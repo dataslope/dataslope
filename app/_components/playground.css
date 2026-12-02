@@ -4315,8 +4315,11 @@ html[data-playground-theme="dark"] .welcome h3 {
   width: 28px;
   height: 28px;
   /* No left margin: the strip's own 2px gap is enough to separate it, and a
-     wider gap made the button read as detached from the tabs it adds to. */
-  margin: auto 4px -1px 0;
+     wider gap made the button read as detached from the tabs it adds to.
+     The bottom margin lifts it clear of the strip's horizontal scrollbar,
+     which TabBar.tsx measures (0 until the tabs overflow), so it stays
+     level with the tabs rather than with the scrollbar under them. */
+  margin: auto 4px calc(var(--playground-tab-scrollbar, 0px) - 1px) 0;
   border-radius: 6px 6px 0 0;
   cursor: pointer;
   flex-shrink: 0;
