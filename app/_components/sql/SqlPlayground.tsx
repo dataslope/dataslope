@@ -27,7 +27,6 @@ import {
   DEFAULT_COMPLETION_TRIGGER,
   setCompletionTrigger,
 } from "../completion/completionPrefs";
-import { Popover } from "@base-ui/react/popover";
 import { Dialog } from "@base-ui/react/dialog";
 import { Tabs } from "@base-ui/react/tabs";
 import { Toast } from "@base-ui/react/toast";
@@ -50,7 +49,6 @@ import {
   Table,
   TriangleAlert,
   Upload,
-  Wand2,
   X,
 } from "lucide-react";
 import { SQLITE_WASM_VERSION } from "../runtime/cdn";
@@ -89,6 +87,7 @@ import {
 } from "./utils/importUtils";
 import { RenameDatabaseDialog } from "./components/RenameDatabaseDialog";
 import { SqlEditorToolbar } from "./components/SqlEditorToolbar";
+import { SqlEditorLeadingActions } from "./components/SqlEditorLeadingActions";
 import { AddRowDialog } from "./components/AddRowDialog";
 import {
   findSampleDatabase,
@@ -562,7 +561,6 @@ function SqlPlaygroundInner() {
   const [triggersSectionExpanded, setTriggersSectionExpanded] = useState(false);
   const [hasEditorSelection, setHasEditorSelection] = useState(false);
   const [isFormatting, setIsFormatting] = useState(false);
-  const [formatPopoverOpen, setFormatPopoverOpen] = useState(false);
   const [engineForRender, setEngineForRender] = useState<SqliteEngine | null>(
     null,
   );
@@ -3686,94 +3684,12 @@ function SqlPlaygroundInner() {
               <div className="editor-wrap" ref={editorHostRef} />
               <SqlEditorToolbar
                 leadingActions={
-                  <div className="sql-editor-corner-actions">
-                    <Popover.Root
-                      open={isFormatting ? false : formatPopoverOpen}
-                      onOpenChange={setFormatPopoverOpen}
-                    >
-                      <Popover.Trigger
-                        openOnHover
-                        delay={150}
-                        closeDelay={100}
-                        render={(triggerProps) => (
-                          <button
-                            {...triggerProps}
-                            type="button"
-                            className="sql-editor-corner-btn"
-                            aria-label="Format code"
-                            aria-busy={isFormatting}
-                            disabled={!loaded || isFormatting}
-                            onClick={() => void handleFormatCode()}
-                          >
-                            {isFormatting ? (
-                              <svg
-                                viewBox="0 0 13 13"
-                                width={13}
-                                height={13}
-                                className="run-btn-spinner"
-                                aria-hidden="true"
-                              >
-                                <circle
-                                  cx="6.5"
-                                  cy="6.5"
-                                  r="5"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth="1.5"
-                                  strokeLinecap="round"
-                                  strokeDasharray="15 9"
-                                />
-                              </svg>
-                            ) : (
-                              <Wand2 size={13} aria-hidden="true" />
-                            )}
-                          </button>
-                        )}
-                      />
-                      <Popover.Portal>
-                        <Popover.Positioner
-                          sideOffset={6}
-                          align="center"
-                          side="bottom"
-                          className="sql-corner-positioner"
-                        >
-                          <Popover.Popup className="bui-popup sql-corner-popover">
-                            Format code
-                          </Popover.Popup>
-                        </Popover.Positioner>
-                      </Popover.Portal>
-                    </Popover.Root>
-                    <Popover.Root>
-                      <Popover.Trigger
-                        openOnHover
-                        delay={150}
-                        closeDelay={100}
-                        render={(triggerProps) => (
-                          <button
-                            {...triggerProps}
-                            type="button"
-                            className="sql-editor-corner-btn"
-                            aria-label="View Query History"
-                            onClick={openQueryHistoryTab}
-                          >
-                            <History size={13} aria-hidden="true" />
-                          </button>
-                        )}
-                      />
-                      <Popover.Portal>
-                        <Popover.Positioner
-                          sideOffset={6}
-                          align="center"
-                          side="bottom"
-                          className="sql-corner-positioner"
-                        >
-                          <Popover.Popup className="bui-popup sql-corner-popover">
-                            Query history
-                          </Popover.Popup>
-                        </Popover.Positioner>
-                      </Popover.Portal>
-                    </Popover.Root>
-                  </div>
+                  <SqlEditorLeadingActions
+                    loaded={loaded}
+                    isFormatting={isFormatting}
+                    onFormat={() => void handleFormatCode()}
+                    onOpenHistory={openQueryHistoryTab}
+                  />
                 }
                 loaded={loaded}
                 running={statusState === "running"}

@@ -692,7 +692,7 @@
      below override the tracks without discarding the split, and a query
      tab comes back at the height it was left. */
   grid-template-rows:
-    auto minmax(0, var(--sql-editor-fr, 0.55fr)) 6px
+    auto minmax(0, var(--sql-editor-fr, 0.55fr)) 1px
     minmax(0, var(--sql-results-fr, 1.45fr));
   min-height: 0;
   /* Same rationale as `.sql-editor-pane min-width: 0` below, keep this
@@ -1784,25 +1784,49 @@ html[data-playground-theme="light"] .sql-result-ok {
 .sql-editor-corner-actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  /* With the buttons' own 6px padding: 16px from the bar's left edge to the
+     Format icon, 20px between "Format" and the History icon. */
+  gap: 8px;
   margin-right: auto;
 }
 
-/* Bare icons: no fill at rest or on hover. Hover only lifts the icon from
-   the dim grey to the body text colour. */
+/* Bare icon and label: no fill at rest or on hover. Hover only lifts them
+   from the dim grey to the body text colour. On desktop each button names
+   itself ("Format", "History"); at the mobile breakpoint the label gives way
+   and the button is the icon alone, with the tooltip below naming it. */
 .sql-editor-corner-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  gap: 5px;
+  height: 28px;
   background: transparent;
   border: none;
   border-radius: calc(var(--radius) - 2px);
   color: var(--text-dim);
   cursor: pointer;
-  padding: 0;
+  padding: 0 6px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
   transition: color 0.15s;
+}
+
+@media (max-width: 768px) {
+  .sql-editor-corner-actions {
+    gap: 4px;
+  }
+
+  .sql-editor-corner-btn {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+  }
+
+  .sql-editor-corner-label {
+    display: none;
+  }
 }
 
 .sql-editor-corner-btn:hover:not(:disabled) {
@@ -1833,6 +1857,14 @@ html[data-playground-theme="light"] .sql-result-ok {
   color: var(--text-muted);
   white-space: nowrap;
   pointer-events: none;
+}
+
+/* A tooltip repeating the label beside it is noise, so it is only shown
+   where the label is hidden (the mobile breakpoint, above). */
+@media (min-width: 769px) {
+  .bui-popup.sql-corner-popover {
+    display: none;
+  }
 }
 
 /* `.sql-rename-popup` / `.sql-rename-form` / `.sql-rename-input` and
@@ -4542,7 +4574,7 @@ html[data-playground-theme="dark"] .sql-result-th-type {
 
 .postgres-panes {
   grid-template-rows:
-    auto minmax(0, var(--sql-editor-fr, 0.55fr)) 6px
+    auto minmax(0, var(--sql-editor-fr, 0.55fr)) 1px
     minmax(0, var(--sql-results-fr, 1.45fr));
 }
 
@@ -5797,9 +5829,18 @@ html[data-playground-theme="dark"] .sql-result-th-type {
    now a hairline with the same 6px grab area, and tint on hover and while
    dragging so the handle is still easy to find. */
 .sql-sidebar-resizer,
+/* The handle's grid track is 1px, the rule itself (see `.sql-panes`), and
+   its 7px grab area straddles it: 3px over the toolbar above, 3px over the
+   results below, lifted over both by the z-index. A 6px track with the rule
+   drawn across its middle left 3px of bare background under the toolbar,
+   so the bar's Run button sat further from its bottom edge than its top,
+   and a 2px strip between the rule and the result grid's header. */
 .sql-resizer {
   background: transparent;
   position: relative;
+  z-index: 1;
+  height: 7px;
+  margin: -3px 0;
 }
 
 .sql-resizer::before,
@@ -5813,7 +5854,7 @@ html[data-playground-theme="dark"] .sql-result-th-type {
 .sql-resizer::before {
   left: 0;
   right: 0;
-  top: 50%;
+  top: 3px;
   height: 1px;
 }
 
