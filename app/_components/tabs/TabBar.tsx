@@ -1,6 +1,14 @@
 "use client";
 
-import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  memo,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Dialog } from "@base-ui/react/dialog";
 import { ContextMenu } from "@base-ui/react/context-menu";
 import { Popover } from "@base-ui/react/popover";
@@ -85,6 +93,34 @@ export function TabBar({
     };
   }, [activeTabId, tabs.length]);
 
+  // The "+" sits beside the strip rather than in it, and the bar aligns both
+  // to its bottom edge. Once the strip overflows it grows a horizontal
+  // scrollbar under the tabs, and the "+" lined up with that scrollbar
+  // instead of with the tabs. Its height is 0 for an overlay scrollbar,
+  // ~10px for a thin one and 17px for a classic one, which only layout can
+  // tell, so it is measured here and the stylesheet lifts the button by it.
+  // A border-box observer, because the strip's content box does not change
+  // when the scrollbar comes or goes: only its outer height does. Keyed on
+  // `sortable`, because turning drag-to-reorder on or off moves the strip in
+  // or out of the DnD context and so remounts it (the file playgrounds only
+  // allow reordering from their second file), and an observer left on the
+  // old element never hears from the new one.
+  const barRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const bar = barRef.current;
+    const strip = stripRef.current;
+    if (!bar || !strip || typeof ResizeObserver === "undefined") return;
+    const sync = () =>
+      bar.style.setProperty(
+        "--playground-tab-scrollbar",
+        `${strip.offsetHeight - strip.clientHeight}px`,
+      );
+    sync();
+    const observer = new ResizeObserver(sync);
+    observer.observe(strip, { box: "border-box" });
+    return () => observer.disconnect();
+  }, [sortable]);
+
   const strip = (
     <div className="playground-tabs" role="tablist" ref={stripRef}>
       {tabs.map((tab) => (
@@ -106,7 +142,7 @@ export function TabBar({
   );
 
   return (
-    <div className={cls}>
+    <div className={cls} ref={barRef}>
       {sortable ? (
         <DndStrip
           tabs={tabs}
