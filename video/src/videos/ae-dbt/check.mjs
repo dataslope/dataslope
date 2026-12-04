@@ -268,8 +268,8 @@ const v2Quoted = [
   "The main distribution is now called just **dbt** and ships under dbt's own product license.",
   "**dbt OSS** is the subset built entirely from Apache 2.0 code.",
   "**dbt Core** names only the Python 1.x line, which is still supported and ends at 1.13.",
-  "so a misspelled column is caught at compile time rather than by the warehouse.",
-  "Every deprecation warning a 1.x project prints has to be resolved before it will run, which in practice means `data_tests:`",
+  "in opt-in `strict` mode it resolves every column and type before anything runs, so a misspelled column is caught at compile time rather than by the warehouse.",
+  "Every deprecation warning a 1.x project prints has to be resolved before it will run, which in practice means test arguments nested under `arguments:`",
 ];
 for (const text of v2Quoted) check(V2_SECTION.includes(text), `dbt.mdx's dbt v2 answer no longer says ${JSON.stringify(text.slice(0, 50))}`);
 const dbtV2 = {
@@ -282,9 +282,10 @@ const dbtV2 = {
   /** The licence of dbt OSS, the subset of the new distribution the page
    *  sets against dbt's own product license: "Apache 2.0". */
   ossLicense: V2_SECTION.match(/\*\*dbt OSS\*\* is the subset built entirely from (Apache [\d.]+) code/)[1],
-  /** The page's first example of a 1.x deprecation v2 refuses: `tests:`
-   *  (its generic-tests block, before the review) now `data_tests:`. */
-  testsKey: V2_SECTION.match(/means `(data_tests):`/)[1],
+  /** The page's first example of a 1.x deprecation v2 refuses: test
+   *  arguments nested under `arguments:`. (It was `tests:` to `data_tests:`
+   *  until 2026-12-04, when the page noted v2 still takes `tests:`.) */
+  argumentsKey: V2_SECTION.match(/means test arguments nested under `(arguments):`/)[1],
 };
 
 // The page's listings the video puts on screen, read verbatim, so the screen

@@ -576,9 +576,9 @@ const V2: React.FC<{ c: Ctx }> = ({ c }) => {
         Caught at compile time, not by the warehouse
       </Line>
       <Line at={yamlAt} x={R_X} y={yamlY} size={24}>
-        Strict YAML: <Code color={ACCENT_INK}>tests:</Code>
+        Strict YAML: test arguments
         <span style={{ opacity: ease(frame, fixedAt - 6, 10) }}>
-          {" "}→ <Code color={OK_INK}>{DBT_V2.testsKey}:</Code>
+          {" "}→ under <Code color={OK_INK}>{DBT_V2.argumentsKey}:</Code>
         </span>
       </Line>
       <Line at={fixedAt} x={R_X} y={yamlY + c.h(40)} color={INK_SOFT}>
