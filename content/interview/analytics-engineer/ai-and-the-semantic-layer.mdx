@@ -101,8 +101,9 @@ gaps, because a model will not ask:
 - **Clear access boundaries**: the assistant's warehouse role is granted
   `SELECT` on the public marts only (dbt's `grants` config). Leaving staging
   and intermediate models `protected` (the default) keeps other projects from
-  building on them, and `private` narrows `ref()` to the model's own group;
-  either one restricts `ref()`, not queries. Deprecated models are removed
+  building on them, and `private` narrows `ref()` to the model's own group.
+  Access control works at build time: it restricts `ref()`, not queries.
+  Deprecated models are removed
   or marked as such.
 - **Metrics in the semantic layer** for every number the business argues about.
 - **Freshness**: source freshness checks, so an answer can say "as of" and the
