@@ -524,7 +524,8 @@ const V2: React.FC<{ c: Ctx }> = ({ c }) => {
   const distAt = c.w("r-v2", "the main distribution is now just called dbt");
   const coreAt = c.w("r-v2", "dbt Core names the Python");
   const endsAt = c.w("r-v2", "ending at one point thirteen");
-  const parsesAt = c.w("r-v2", "It parses and type-checks your SQL");
+  const parsesAt = c.w("r-v2", "It parses your SQL");
+  const strictAt = c.w("r-v2", "in its opt-in strict mode");
   const typoAt = c.w("r-v2", "a misspelled column is caught at compile time");
   const yamlAt = c.w("r-v2", "it validates YAML strictly");
   const fixedAt = c.w("r-v2", "has to be fixed first");
@@ -573,7 +574,7 @@ const V2: React.FC<{ c: Ctx }> = ({ c }) => {
         marks={[{ line: TYPO, text: TYPO, at: typoAt + 4, color: MARK_RED }]}
       />
       <Line at={typoAt + 10} x={R_X} y={sqlTop + listingHeight(1, SIZE) + c.h(14)} color={OK_INK} weight={600}>
-        Caught at compile time, not by the warehouse
+        <span style={{ color: INK_SOFT, opacity: ease(frame, strictAt, 10) }}>Strict mode: </span>caught at compile time, not by the warehouse
       </Line>
       <Line at={yamlAt} x={R_X} y={yamlY} size={24}>
         Strict YAML: test arguments

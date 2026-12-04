@@ -311,8 +311,11 @@ export const script: NarrationScript = {
       text: "R squared is the share of variance explained: one is perfect, zero is no better than the mean.",
     },
     {
+      // Re-voiced (2026-12-04): it said R squared compares
+      // across datasets. It depends on the target's spread in each, so it
+      // compares models on one dataset, as the page now says.
       id: "r-r2-units",
-      text: "It has no units, so it compares across datasets.",
+      text: "It has no units, so it compares models on the same data, but not across datasets.",
     },
     {
       id: "r-values",

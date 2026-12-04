@@ -113,7 +113,7 @@ const Metrics: React.FC<{ c: Ctx }> = ({ c }) => {
         </span>
         <br />
         <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, noUnitsAt - 2, 10) }}>
-          no units, so it compares across datasets
+          no units: compares models on one dataset only
         </span>
       </Note>
       <Note at={valuesAt} x={R_X + 40} y={c.y(800)}>

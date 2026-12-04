@@ -54,12 +54,12 @@ reworded. All four now pass:
 | `mle-deep-learning` | The two old dropout sentences | Re-pinned; the narration already describes inverted dropout |
 | `mle-system-design` | "Feasible only for tiny input spaces" | Re-pinned to the new explanation; the narration already says batch needs every input known in advance |
 
-**Four narrated lines now state what a page corrected.** They need
-re-voicing, about 920 characters in all. That was not done: it is a billed
-ElevenLabs call, and it was held for approval. Proposed wording (the
-on-screen text changes with it):
+**Four narrated lines stated what a page corrected, and were re-voiced**
+(about 920 characters, one beat per video). The on-screen text beside each
+changed with it, and `check:sync` puts every beat of all four videos within
+0.09 s of its cue:
 
-| Video | Beat | Says now | Proposed |
+| Video | Beat | Said | Says now |
 | --- | --- | --- | --- |
 | `da-sql` | `nulls-faster` | "Count of one isn't any faster: engines treat the two the same." | "Count of one is no faster, and on Postgres before version nineteen, it's a little slower." |
 | `ds-ml-evaluation` | `r-r2-units` | "It has no units, so it compares across datasets." | "It has no units, so it compares models on the same data, but not across datasets." |
@@ -67,7 +67,8 @@ on-screen text changes with it):
 | `ae-warehousing` | `arch-rs` | "…with distribution and sort keys you choose, …" | "…with distribution and sort keys it picks automatically unless you set them, …" |
 
 Neither `r-v2` nor `nulls-faster` appears in a kept take (both were voiced
-on their own), so splitting them saves nothing; each is one re-voiced beat.
+on their own), so splitting them would have saved nothing; each was re-voiced
+whole.
 
 **Still true, but narrower than the page now is.** Left as they are:
 `de-pipelines-for-ai` (re-embed everything, without the Voyage 4 exception),

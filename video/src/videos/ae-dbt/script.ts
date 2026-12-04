@@ -509,8 +509,11 @@ export const script: NarrationScript = {
       pauseAfter: 0.8,
     },
     {
+      // Re-voiced (2026-12-04): it said v2 type-checks every model, which
+      // only its opt-in strict mode does (the default reports warnings), as
+      // the page now says.
       id: "r-v2",
-      text: "Question twenty. What is dbt v2, and how does it relate to dbt Core? It's the engine rewritten in Rust, generally available since September 2026: the main distribution is now just called dbt, and dbt Core names the Python one point x line, still supported, and ending at one point thirteen. It parses and type-checks your SQL, so a misspelled column is caught at compile time, and it validates YAML strictly, so every one point x deprecation warning has to be fixed first.",
+      text: "Question twenty. What is dbt v2, and how does it relate to dbt Core? It's the engine rewritten in Rust, generally available since September 2026: the main distribution is now just called dbt, and dbt Core names the Python one point x line, still supported, and ending at one point thirteen. It parses your SQL, and in its opt-in strict mode, a misspelled column is caught at compile time. And it validates YAML strictly, so every one point x deprecation warning has to be fixed first.",
       pauseAfter: 1.0,
     },
 

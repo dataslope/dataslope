@@ -53,7 +53,7 @@ export const ArchScene: React.FC = () => {
   const declareAt = n.word("arch-bq", "partitions and clusters the tables you declare");
   const rsAt = n.word("arch-rs", "Redshift is cluster-based");
   const nodesAt = n.word("arch-rs", "provisioned nodes");
-  const keysAt = n.word("arch-rs", "distribution and sort keys you choose");
+  const keysAt = n.word("arch-rs", "distribution and sort keys it picks automatically");
   const serverlessAt = n.word("arch-rs", "Redshift Serverless");
   const end = n.beat("arch-rs").to;
 
@@ -172,7 +172,7 @@ export const ArchScene: React.FC = () => {
           Provisioned nodes
         </Line>
         <Line x={COL_X[2]} top={lineTop(1)} at={keysAt}>
-          Distribution and sort keys you choose
+          Distribution and sort keys: AUTO, or yours
         </Line>
         <Line x={COL_X[2]} top={lineTop(2)} at={serverlessAt} soft>
           Serverless, RA3: toward separate storage

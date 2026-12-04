@@ -256,8 +256,10 @@ export const script: NarrationScript = {
       pauseAfter: 0.8,
     },
     {
+      // Re-voiced (2026-12-04): it said engines treat the two the same, and
+      // Postgres before 19 runs COUNT(1) slower, as the page now says.
       id: "nulls-faster",
-      text: "Count of one isn't any faster: engines treat the two the same. And count distinct counts the different values, nulls left out.",
+      text: "Count of one is no faster, and on Postgres before version nineteen, it's a little slower. And count distinct counts the different values, nulls left out.",
       pauseAfter: 0.6,
     },
     { id: "anti-in", text: "Nulls also break the most popular answer to the next question." },
