@@ -3689,6 +3689,8 @@ function SqlPlaygroundInner() {
                     isFormatting={isFormatting}
                     onFormat={() => void handleFormatCode()}
                     onOpenHistory={openQueryHistoryTab}
+                    running={statusState === "running"}
+                    onExplain={handleExplain}
                   />
                 }
                 loaded={loaded}
@@ -3699,7 +3701,6 @@ function SqlPlaygroundInner() {
                 onRunSelection={runCurrentSelection}
                 onRunStatement={runStatementAtCursor}
                 onRunAll={runActiveTab}
-                onExplain={handleExplain}
               />
             </div>
 

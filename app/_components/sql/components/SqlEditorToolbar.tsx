@@ -2,13 +2,13 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { Menu } from "@base-ui/react/menu";
-import { ChevronDown, ListTree, Play, Square } from "lucide-react";
+import { ChevronDown, Play, Square } from "lucide-react";
 import { stopRunningQuery } from "../utils/stopQuery";
 
 export interface SqlEditorToolbarProps {
-  /** Editor actions pinned to the bar's left edge (format, query history).
-   *  They are flex children of the bar rather than floated over it, so they
-   *  share its vertical centre with Run and Explain at any bar height. */
+  /** Editor actions pinned to the bar's left edge (format, query history,
+   *  explain). They are flex children of the bar rather than floated over
+   *  it, so they share its vertical centre with Run at any bar height. */
   leadingActions?: ReactNode;
   loaded: boolean;
   running: boolean;
@@ -21,9 +21,6 @@ export interface SqlEditorToolbarProps {
   onRunSelection: () => void;
   onRunStatement: () => void;
   onRunAll: () => void;
-  /** Show the execution plan (EXPLAIN) for the selection / statement at the
-   *  cursor / whole query. */
-  onExplain: () => void;
 }
 
 const SPINNER = (
@@ -165,7 +162,6 @@ export function SqlEditorToolbar({
   onRunSelection,
   onRunStatement,
   onRunAll,
-  onExplain,
 }: SqlEditorToolbarProps) {
   const disabled = !loaded || running;
   // ⌘/Ctrl+Enter triggers the *primary* button (shown by the kbd hint to the
@@ -232,20 +228,7 @@ export function SqlEditorToolbar({
             )}
           </button>
         )}
-        {running ? (
-          <StopButton />
-        ) : (
-          <button
-            type="button"
-            className="sql-explain-btn"
-            disabled={disabled}
-            onClick={onExplain}
-            title="Show the execution plan (EXPLAIN) for the current statement"
-          >
-            <ListTree size={12} aria-hidden="true" />
-            Explain
-          </button>
-        )}
+        {running && <StopButton />}
       </div>
     </div>
   );

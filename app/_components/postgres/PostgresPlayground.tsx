@@ -5527,6 +5527,8 @@ function PostgresPlaygroundInner() {
                     isFormatting={isFormatting}
                     onFormat={() => void handleFormatCode()}
                     onOpenHistory={openQueryHistoryTab}
+                    running={statusState === "running"}
+                    onExplain={handleExplain}
                   />
                 }
                 loaded={loaded}
@@ -5537,7 +5539,6 @@ function PostgresPlaygroundInner() {
                 onRunSelection={runCurrentSelection}
                 onRunStatement={runStatementAtCursor}
                 onRunAll={runActiveTab}
-                onExplain={handleExplain}
               />
             </div>
             {tabs.some((t) => t.kind === "er-diagram") && (

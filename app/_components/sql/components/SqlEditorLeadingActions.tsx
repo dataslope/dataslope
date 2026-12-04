@@ -2,13 +2,19 @@
 
 import { useState, type ReactNode } from "react";
 import { Popover } from "@base-ui/react/popover";
-import { History, Wand2 } from "lucide-react";
+import { History, ListTree, Wand2 } from "lucide-react";
 
 export interface SqlEditorLeadingActionsProps {
   loaded: boolean;
   isFormatting: boolean;
   onFormat: () => void;
   onOpenHistory: () => void;
+  /** A query is running. Explain waits for it, since the engine runs one
+   *  statement at a time. */
+  running: boolean;
+  /** Show the execution plan (EXPLAIN) for the selection, the statement at
+   *  the cursor, or the whole query. */
+  onExplain: () => void;
 }
 
 const FORMAT_SPINNER = (
@@ -52,15 +58,17 @@ function CornerTooltip({ children }: { children: ReactNode }) {
   );
 }
 
-/** Format and Query history, pinned to the left end of the toolbar under
- *  the editor (`SqlEditorToolbar`'s `leadingActions`). Shared by the SQLite,
- *  PostgreSQL and DuckDB playgrounds, which used to carry three identical
- *  copies of this markup. */
+/** Format, Query history and Explain, pinned to the left end of the toolbar
+ *  under the editor (`SqlEditorToolbar`'s `leadingActions`). Shared by the
+ *  SQLite, PostgreSQL and DuckDB playgrounds, which used to carry three
+ *  identical copies of this markup. */
 export function SqlEditorLeadingActions({
   loaded,
   isFormatting,
   onFormat,
   onOpenHistory,
+  running,
+  onExplain,
 }: SqlEditorLeadingActionsProps) {
   const [formatTooltipOpen, setFormatTooltipOpen] = useState(false);
 
@@ -116,6 +124,27 @@ export function SqlEditorLeadingActions({
           )}
         />
         <CornerTooltip>Query history</CornerTooltip>
+      </Popover.Root>
+      <Popover.Root>
+        <Popover.Trigger
+          openOnHover
+          delay={150}
+          closeDelay={100}
+          render={(triggerProps) => (
+            <button
+              {...triggerProps}
+              type="button"
+              className="sql-editor-corner-btn"
+              aria-label="Explain query plan"
+              disabled={!loaded || running}
+              onClick={onExplain}
+            >
+              <ListTree size={13} aria-hidden="true" />
+              <span className="sql-editor-corner-label">Explain</span>
+            </button>
+          )}
+        />
+        <CornerTooltip>Explain query plan</CornerTooltip>
       </Popover.Root>
     </div>
   );

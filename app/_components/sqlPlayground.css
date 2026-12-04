@@ -1837,43 +1837,6 @@ html[data-playground-theme="light"] .sql-result-ok {
   border-radius: 6px;
 }
 
-/* Secondary "Explain" toolbar button (ghost), sits to the right of Run. */
-.sql-explain-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-left: 6px;
-  height: 28px;
-  padding: 0 11px;
-  font-family: var(--font-ui);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text);
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  cursor: pointer;
-  transition:
-    background 0.12s,
-    border-color 0.12s,
-    color 0.12s;
-}
-
-.sql-explain-btn:hover:not(:disabled) {
-  background: var(--bg3);
-  border-color: var(--text-dim);
-}
-
-.sql-explain-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.sql-explain-btn svg {
-  color: var(--text-dim);
-  flex-shrink: 0;
-}
-
 .sql-toolbar .kbd {
   font-weight: normal;
   border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
@@ -1922,11 +1885,11 @@ html[data-playground-theme="light"] .sql-result-ok {
   color: var(--danger, #e35a5a);
 }
 
-/* ─── Editor actions (Format / Query History / future buttons) ───
+/* ─── Editor actions (Format / Query History / Explain) ───
    The left end of the toolbar docked under the editor (SqlEditorToolbar's
    `leadingActions`). They are flex children of the bar, so they sit on its
-   vertical centre with Run and Explain, and `margin-right: auto` keeps the
-   rest of the bar to the right. Their tooltips are portalled; the
+   vertical centre with Run, and `margin-right: auto` keeps the rest of the
+   bar to the right. Their tooltips are portalled; the
    corner-positioner class (z-index: 500) keeps those below the Import /
    Export / Settings menus (z-index: 9999) but above all editor content. */
 .sql-editor-corner-actions {
@@ -1940,7 +1903,7 @@ html[data-playground-theme="light"] .sql-result-ok {
 
 /* Bare icon and label: no fill at rest or on hover. Hover only lifts them
    from the dim grey to the body text colour. On desktop each button names
-   itself ("Format", "History"); at the mobile breakpoint the label gives way
+   itself ("Format", "History", "Explain"); at the mobile breakpoint the label gives way
    and the button is the icon alone, with the tooltip below naming it. */
 .sql-editor-corner-btn {
   display: inline-flex;
@@ -1979,6 +1942,14 @@ html[data-playground-theme="light"] .sql-result-ok {
 
 .sql-editor-corner-btn:hover:not(:disabled) {
   color: var(--text);
+}
+
+/* Explain waits out a running query, and every button waits for the engine
+   to load. Format's own busy state is its spinner, so it stays at full
+   strength while formatting. */
+.sql-editor-corner-btn:disabled:not([aria-busy="true"]) {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .sql-editor-corner-btn:focus-visible {
@@ -6076,7 +6047,7 @@ html[data-playground-theme="dark"] .sql-result-th-type {
   border-radius: 0;
 }
 
-/* Run and Explain stood 26px and 28px tall side by side. */
+/* Run's variants stood 26px tall beside the 28px Stop button. */
 .sql-toolbar .run-btn,
 .sql-toolbar .run-btn-split,
 .sql-toolbar .run-btn-split-main,
@@ -6084,11 +6055,7 @@ html[data-playground-theme="dark"] .sql-result-th-type {
   height: 28px;
 }
 
-.sql-toolbar .sql-explain-btn {
-  margin-left: 8px;
-}
-
-/* Stop, shown in Explain's place once a query has run a while. */
+/* Stop, shown beside Run once a query has run a while. */
 .sql-stop-btn {
   display: inline-flex;
   align-items: center;
