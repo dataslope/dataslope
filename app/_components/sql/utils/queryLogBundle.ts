@@ -15,6 +15,7 @@ import type {
 import { BUNDLE_MAX_LOG_ENTRIES } from "@/lib/workspaces/types";
 import type { QueryHistoryEntry, SavedQuery } from "../types";
 import { flushPersistedStorage, persistAsync } from "./persistedStorage";
+import { publishSavedQueryCount } from "./savedQueryPresence";
 
 export interface QueryLogKeys {
   history: string;
@@ -117,5 +118,6 @@ export function restoreQueryLog(
   );
   persistAsync(keys.history, JSON.stringify(history));
   persistAsync(keys.saved, JSON.stringify(saved));
+  publishSavedQueryCount(keys.saved, saved.length);
   return { history };
 }

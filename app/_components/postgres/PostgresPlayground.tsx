@@ -190,9 +190,11 @@ import { CreateViewDialog } from "../sql/components/CreateViewDialog";
 import { ExplainPlanDialog } from "../sql/components/ExplainPlanDialog";
 import {
   buildExplainSql,
+  explainBlocker,
   formatExplainResult,
   type ExplainOptions,
 } from "../sql/utils/explain";
+import { useHasSavedQueries } from "../sql/utils/savedQueryPresence";
 import { activeSqlForEditor } from "../sql/utils/editorUtils";
 import {
   DatabaseSelector,
@@ -1101,6 +1103,9 @@ function PostgresPlaygroundInner() {
     clearHistory,
     replaceHistory,
   } = useQueryHistory(storageKey("query_history"));
+  // The history tab also lists saved queries, which outlive "Clear
+  // history", so History stays enabled while either list has entries.
+  const hasSavedQueries = useHasSavedQueries(storageKey("saved_queries"));
 
   // The query log travels with a cloud save, never with a share link.
   const queryLogKeys = useMemo(
@@ -1309,6 +1314,10 @@ function PostgresPlaygroundInner() {
 
   // ─── Selection tracking ───────────────────────────────────────────────
   const [hasEditorSelection, setHasEditorSelection] = useState(false);
+  // Why Explain has nothing to act on at the cursor (an empty editor, a
+  // CREATE TABLE, …), or null when it does. Reported by the editor
+  // (`onActiveSqlChange`) and shown as the disabled button's tooltip.
+  const [explainBlock, setExplainBlock] = useState<string | null>(null);
   const setHasEditorSelectionRef = useRef(setHasEditorSelection);
   const [isFormatting, setIsFormatting] = useState(false);
   const isMac = useSyncExternalStore(
@@ -1987,6 +1996,8 @@ function PostgresPlaygroundInner() {
           onSelectionChange: (hasSelection) => {
             setHasEditorSelectionRef.current(hasSelection);
           },
+          onActiveSqlChange: (sql) =>
+            setExplainBlock(explainBlocker("postgres", sql)),
           onDocChange: (code) => {
             const id = activeTabIdRef.current;
             const next = tabsRef.current.map((tab) =>
@@ -5528,7 +5539,9 @@ function PostgresPlaygroundInner() {
                     onFormat={() => void handleFormatCode()}
                     onOpenHistory={openQueryHistoryTab}
                     running={statusState === "running"}
+                    explainBlocker={explainBlock}
                     onExplain={handleExplain}
+                    hasHistory={queryHistory.length > 0 || hasSavedQueries}
                   />
                 }
                 loaded={loaded}

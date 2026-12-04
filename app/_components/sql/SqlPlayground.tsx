@@ -195,7 +195,8 @@ import { SchemaSection } from "./components/SchemaSection";
 import { CreateIndexDialog } from "./components/CreateIndexDialog";
 import { CreateViewDialog } from "./components/CreateViewDialog";
 import { ExplainPlanDialog } from "./components/ExplainPlanDialog";
-import { buildExplainSql, formatExplainResult } from "./utils/explain";
+import { buildExplainSql, explainBlocker, formatExplainResult } from "./utils/explain";
+import { useHasSavedQueries } from "./utils/savedQueryPresence";
 import { activeSqlForEditor } from "./utils/editorUtils";
 import {
   DatabaseSelector,
@@ -560,6 +561,10 @@ function SqlPlaygroundInner() {
   const [indexesSectionExpanded, setIndexesSectionExpanded] = useState(false);
   const [triggersSectionExpanded, setTriggersSectionExpanded] = useState(false);
   const [hasEditorSelection, setHasEditorSelection] = useState(false);
+  // Why Explain has nothing to act on at the cursor (an empty editor, a
+  // CREATE TABLE, …), or null when it does. Reported by the editor
+  // (`onActiveSqlChange`) and shown as the disabled button's tooltip.
+  const [explainBlock, setExplainBlock] = useState<string | null>(null);
   const [isFormatting, setIsFormatting] = useState(false);
   const [engineForRender, setEngineForRender] = useState<SqliteEngine | null>(
     null,
@@ -675,6 +680,9 @@ function SqlPlaygroundInner() {
     clearHistory,
     replaceHistory,
   } = useQueryHistory(storageKey("query_history"));
+  // The history tab also lists saved queries, which outlive "Clear
+  // history", so History stays enabled while either list has entries.
+  const hasSavedQueries = useHasSavedQueries(storageKey("saved_queries"));
 
   // The query log travels with a cloud save, never with a share link.
   const queryLogKeys = useMemo(
@@ -1298,6 +1306,8 @@ function SqlPlaygroundInner() {
           onSelectionChange: (hasSelection) => {
             setHasEditorSelectionRef.current(hasSelection);
           },
+          onActiveSqlChange: (sql) =>
+            setExplainBlock(explainBlocker("sqlite", sql)),
           onDocChange: (code) => {
             const id = activeTabIdRef.current;
             if (!id) return;
@@ -3690,7 +3700,9 @@ function SqlPlaygroundInner() {
                     onFormat={() => void handleFormatCode()}
                     onOpenHistory={openQueryHistoryTab}
                     running={statusState === "running"}
+                    explainBlocker={explainBlock}
                     onExplain={handleExplain}
+                    hasHistory={queryHistory.length > 0 || hasSavedQueries}
                   />
                 }
                 loaded={loaded}

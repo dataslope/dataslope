@@ -1935,14 +1935,17 @@ html[data-playground-theme="light"] .sql-result-ok {
   }
 }
 
-.sql-editor-corner-btn:hover:not(:disabled) {
+.sql-editor-corner-btn:hover:not(:disabled):not([aria-disabled="true"]) {
   color: var(--text);
 }
 
-/* Explain waits out a running query, and every button waits for the engine
-   to load. Format's own busy state is its spinner, so it stays at full
-   strength while formatting. */
-.sql-editor-corner-btn:disabled:not([aria-busy="true"]) {
+/* Disabled: Format until the engine loads; History with nothing to list;
+   Explain with nothing explainable, mid-run or still loading. History and
+   Explain use `aria-disabled` so they can still show why on hover (see
+   `CornerAction`). Format's own busy state is its spinner, so it stays at
+   full strength while formatting. */
+.sql-editor-corner-btn:disabled:not([aria-busy="true"]),
+.sql-editor-corner-btn[aria-disabled="true"] {
   opacity: 0.45;
   cursor: not-allowed;
 }
@@ -1974,11 +1977,28 @@ html[data-playground-theme="light"] .sql-result-ok {
 }
 
 /* A tooltip repeating the label beside it is noise, so it is only shown
-   where the label is hidden (the mobile breakpoint, above). */
+   where the label is hidden (the mobile breakpoint, above). A disabled
+   button's reason is not on the label, so that one shows at every width,
+   and its leading name (for the icon-only layout) is dropped. */
 @media (min-width: 769px) {
-  .bui-popup.sql-corner-popover {
+  .bui-popup.sql-corner-popover:not(.sql-corner-popover--reason) {
     display: none;
   }
+
+  .sql-corner-popover-name {
+    display: none;
+  }
+}
+
+.bui-popup.sql-corner-popover--reason {
+  max-width: 260px;
+  white-space: normal;
+  line-height: 1.45;
+}
+
+.sql-corner-popover-name {
+  font-weight: 600;
+  color: var(--text);
 }
 
 /* `.sql-rename-popup` / `.sql-rename-form` / `.sql-rename-input` and
