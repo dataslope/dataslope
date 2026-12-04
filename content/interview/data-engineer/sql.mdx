@@ -215,7 +215,7 @@ ORDER BY user_id, order_date;`}
 
 ### How do you compute a 7-day moving average?
 
-Use a bounded window frame covering the 6 preceding rows plus the current one:
+Use a bounded window frame covering the 6 preceding rows plus the current one, which spans seven days only when there is exactly one row per day:
 
 <SyntaxBreakdown
   parts={[
@@ -238,7 +238,7 @@ SELECT
 FROM daily_metrics;
 ```
 
-`ROWS` counts physical rows; use `RANGE` when the ordering column can have ties you want treated as a group.
+`ROWS` counts physical rows, so a missing day stretches the window past seven days. Fill the gaps with a date spine first, or frame by date instead: `RANGE BETWEEN INTERVAL '6 days' PRECEDING AND CURRENT ROW` (Postgres 11 and later). `RANGE` also treats rows tied on the ordering column as a group.
 
 ### What is QUALIFY, and which engines support it?
 

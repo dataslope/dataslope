@@ -211,8 +211,9 @@ Match the tool to the bottleneck:
 - **I/O-bound, blocking libraries** → **threads** (they release the GIL while
   waiting; a thread pool caps concurrency).
 - **CPU-bound** → **multiprocessing** (separate processes sidestep the GIL for
-  true parallelism). Python 3.14 added two alternatives inside one process:
-  threads on a free-threaded build, and
+  true parallelism). Python 3.14 gave you two alternatives inside one process:
+  threads on a free-threaded build (experimental in 3.13, officially supported
+  from 3.14), and the new
   `concurrent.futures.InterpreterPoolExecutor`, which runs several
   interpreters that each have their own GIL.
 

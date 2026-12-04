@@ -460,7 +460,9 @@ The `finally` block of a `try`/`except`/`finally` statement runs
 **always**, whether an exception is raised, caught, or not raised at all,
 and even if there is a `return` statement in `try` or `except`. It is
 used for cleanup (closing files, releasing locks) that must happen
-regardless of outcome. It does not suppress exceptions. In `read_file`
+regardless of outcome. It does not suppress exceptions, unless the `finally`
+block itself exits with `return`, `break`, or `continue`, which silently
+drops the exception in flight (Python 3.14 warns about this, PEP 765). In `read_file`
 below, the `return f.read()` still hands back the contents, yet `f.close()`
 in the `finally` block runs first on the way out.
 

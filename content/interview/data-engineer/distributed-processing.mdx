@@ -53,7 +53,8 @@ can't express.
 
 Two Spark 4 changes come up in interviews. ANSI SQL mode is on by default
 since 4.0, so an overflow, an invalid cast, or a division by zero raises an
-error where Spark 3 returned `NULL`. And under Spark Connect the RDD API is
+error where Spark 3 returned `NULL` (for a cast, a division by zero, or a
+decimal overflow) or silently wrapped around (for integer overflow). And under Spark Connect the RDD API is
 not available at all, which is one more reason to stay in DataFrames.
 
 ### What is the difference between a transformation and an action in Spark?
@@ -134,7 +135,10 @@ the hot key to spread it across partitions, then aggregate in two steps);
 filtering or handling null/sentinel keys separately; and, for joins, Spark's
 **Adaptive Query Execution (AQE)**, on by default since Spark 3.2, which
 splits a skewed sort-merge join partition automatically. AQE does not split a
-skewed `groupBy`; salting is still the fix there.
+skewed `groupBy`. For `sum` or `count`, Spark's partial aggregation already
+combines the hot key on each map task before the shuffle, which absorbs the
+skew; salting is the fix when the aggregate cannot be combined that way
+(`collect_list`, percentiles).
 
 Skew is the reason an average partition size tells you nothing about how
 long a stage takes. Four groups with an identical mean and four
@@ -276,7 +280,7 @@ to prefer DataFrames over RDDs and Parquet over CSV.
 - The DataFrame wasn't cached.
   > Caching affects re-use across actions, not the imbalance within a single shuffle stage.
 - [o] Data skew: one \`user_id\` (e.g. a null or a huge account) holds most of the rows, so its partition is enormous.
-  > A hot key concentrates data into a single partition, making one task do most of the work while others idle.
+  > A hot key concentrates data into a single partition, making one task do most of the work while others idle. Partial aggregation shrinks a hot key for \`sum\` or \`count\`, so a straggler this long usually means an aggregate that cannot be combined first, such as \`collect_list\`.
 - Lazy evaluation is delaying the other tasks.
   > Laziness governs when the plan runs, not how work is distributed once a stage executes.`}
 />

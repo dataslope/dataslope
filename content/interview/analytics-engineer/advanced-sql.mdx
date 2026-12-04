@@ -42,8 +42,9 @@ which rows feed the calculation:
 />
 
 Omit `PARTITION BY` and the whole result is one partition; omit the frame and
-ranking functions still work, but running aggregates default to the
-partition-so-far.
+ranking functions still work, but an aggregate with `ORDER BY` defaults to the
+partition so far (every row up to the current one, plus any rows tied with
+it), and one without `ORDER BY` covers the whole partition.
 
 ### Explain `ROW_NUMBER` vs `RANK` vs `DENSE_RANK`.
 

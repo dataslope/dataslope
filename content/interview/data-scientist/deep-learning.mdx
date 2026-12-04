@@ -155,7 +155,12 @@ Weight decay shrinks weights toward zero each step; for plain SGD it is
 equivalent to adding an **L2 penalty** $\frac{\lambda}{2}\lVert \theta
 \rVert^2$ to the loss, whose gradient is $\lambda \theta$. Smaller weights
 mean a smoother function that generalizes better. It is one of the most
-reliable regularizers and is a standard optimizer argument.
+reliable regularizers and is a standard optimizer argument. Under Adam the
+equivalence breaks: an L2 term added to the gradient is divided by Adam's
+per-parameter scaling, so weights with large gradients are decayed less
+than the rest.
+**AdamW** decouples the decay from the gradient update, and is the usual
+choice when training with Adam.
 
 ### What is batch normalization, and why does it help training?
 
@@ -170,12 +175,13 @@ example) is preferred in transformers and RNNs.
 ### At a high level, when do you use a CNN vs. an RNN vs. a transformer?
 
 - **CNN**, grid-structured data with local spatial patterns: images, audio
-  spectrograms. Convolutions share weights and exploit **translation
-  invariance**, learning local features that compose into global ones.
+  spectrograms. Convolutions share weights and are **translation
+  equivariant** (pooling adds approximate invariance), learning local
+  features that compose into global ones.
 - **RNN/LSTM/GRU**, sequential data processed step by step with a hidden
   state carrying context. Good for streaming or strictly ordered signals,
   but slow (sequential) and prone to forgetting long-range context.
-- **Transformer**, sequences (and increasingly images) where
+- **Transformer**, sequences and images, where
   **self-attention** relates every position to every other in parallel.
   Captures long-range dependencies well and trains efficiently on modern
   hardware; it is the backbone of modern language and vision models.
@@ -265,7 +271,7 @@ model = nn.Sequential(
     nn.Linear(128, 10),          # logits; softmax folded into the loss
 )
 loss_fn = nn.CrossEntropyLoss()  # applies log-softmax internally
-optimizer = torch.optim.Adam(model.parameters(), lr=1e-3, weight_decay=1e-4)
+optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-2)  # decoupled decay
 
 # One training step:
 logits = model(x_batch)

@@ -36,15 +36,19 @@ come up in interviews:
   entirely from Apache 2.0 code. **dbt Core** names only the Python 1.x line,
   which is still supported and ends at 1.13. dbt Labs itself merged with
   Fivetran in June 2026.
-- **It understands SQL.** The engine parses and type-checks each model
-  instead of only templating strings, so a misspelled column is caught at
-  compile time rather than by the warehouse.
+- **It understands SQL.** The `dbt` distribution (not dbt OSS) parses each
+  model instead of only templating strings. By default
+  (`static_analysis: baseline`) what it finds is reported as warnings; in
+  opt-in `strict` mode it resolves every column and type before anything
+  runs, so a misspelled column is caught at compile time rather than by the
+  warehouse.
 - **It validates YAML strictly.** v1 silently ignored a misspelled config or
   an unexpected key; v2 raises an error. Every deprecation warning a 1.x
   project prints has to be resolved before it will run, which in practice
-  means `data_tests:`, test arguments nested under `arguments:`, properties
-  such as `freshness` and `access` nested under `config:`, and `--select` in
-  place of `--models`.
+  means test arguments nested under `arguments:`, properties such as
+  `freshness` and `access` nested under `config:`, and `--select` in place of
+  `--models`. (`data_tests:` is the current key; v2 still accepts `tests:` as
+  an alias.)
 
 The YAML on this track is written in that stricter layout, which current
 dbt Core 1.x releases accept too.
@@ -115,7 +119,7 @@ The guard is what makes the model incremental: on a full refresh the branch is s
   parts={[
     { text: "{% if is_incremental() %}", label: "only on an incremental run" },
     { text: "WHERE updated_at >", label: "the watermark comparison" },
-    { text: "(SELECT max(updated_at) FROM this)", label: "the model as it already exists" },
+    { text: "(SELECT max(updated_at) FROM {{ this }})", label: "the model as it already exists" },
   ]}
 />
 
@@ -265,7 +269,7 @@ packages:
 
 ### What is source freshness, and how do you configure it?
 
-Source freshness checks whether a raw source table has been updated recently enough. You declare a `loaded_at_field` (timestamp column) and `freshness` thresholds (`warn_after`, `error_after`) in `sources.yml`, then run `dbt source freshness`. It alerts you when upstream data pipelines are late before bad data propagates through your models.
+Source freshness checks whether a raw source table has been updated recently enough. You declare a `loaded_at_field` (timestamp column) and `freshness` thresholds (`warn_after`, `error_after`) in `sources.yml`, then run `dbt source freshness`. It alerts you when upstream data pipelines are late before bad data propagates through your models. dbt v2 extends freshness to models as well, and its `dbt freshness` command checks sources and models in one run; `dbt source freshness` still works and checks sources only.
 
 Here the `orders` source measures lag from its `_loaded_at` column,
 warning after 6 hours and erroring after 12:

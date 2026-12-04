@@ -97,7 +97,7 @@ objects (`CREATE SEMANTIC VIEW`) that declare logical tables, facts,
 dimensions, and metrics, and Databricks has **metric views** in Unity
 Catalog. Many "ask your data" assistants query one of these rather than a
 BI tool's model. The trade-off to name is portability: a definition written
-for one engine does not move to another. **Apache Ossie**, which began as the
+for one engine does not move to another. **Apache Ossie (Incubating)**, which began as the
 Open Semantic Interchange initiative, is a vendor-neutral specification for
 exchanging those definitions between platforms, with contributors from
 Snowflake, Databricks, Salesforce, and dbt Labs among others.
@@ -207,7 +207,7 @@ plain sum or average.
 
 ### How does a semantic layer handle a ratio metric correctly?
 
-It defines the **numerator and denominator as separate measures** and computes
+It defines the **numerator and denominator as separate metrics** and computes
 the division **at query time** for whatever grain is requested, so
 `revenue / orders` is always summed then divided at the reporting level, never
 pre-divided. This avoids the "average of averages" error when the components

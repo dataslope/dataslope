@@ -146,8 +146,10 @@ The spread this is averaging away.
 During training, each neuron is independently zeroed with probability $p$
 (commonly 0.2–0.5). This prevents co-adaptation: no single unit can rely
 on specific others, so the network learns more redundant, robust
-representations. At inference, dropout is disabled and weights are scaled
-by $(1-p)$ (or equivalently, inverted dropout scales during training).
+representations. Frameworks use *inverted* dropout: the surviving
+activations are scaled up by $1/(1-p)$ during training, so at inference
+dropout is simply disabled. (The original formulation instead scaled the
+weights by $(1-p)$ at inference; the two are equivalent in expectation.)
 
 ### Explain early stopping.
 

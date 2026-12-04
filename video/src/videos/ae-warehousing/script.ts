@@ -326,8 +326,10 @@ export const script: NarrationScript = {
       pauseAfter: 0.5,
     },
     {
+      // Re-voiced (2026-12-04): it said the keys are yours to choose. Both
+      // default to AUTO, which Redshift tunes itself, as the page now says.
       id: "arch-rs",
-      text: "Redshift is cluster-based: provisioned nodes, with distribution and sort keys you choose, though Redshift Serverless and RA3 nodes have moved it toward separate storage.",
+      text: "Redshift is cluster-based: provisioned nodes, with distribution and sort keys it picks automatically unless you set them, though Redshift Serverless and RA3 nodes have moved it toward separate storage.",
       pauseAfter: 0.8,
     },
 

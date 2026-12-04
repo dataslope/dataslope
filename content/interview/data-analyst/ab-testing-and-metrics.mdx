@@ -260,10 +260,10 @@ averaged once.
 ## Concept checks
 
 <MultipleChoice
-  markdown={`An A/B test on 2 million users shows a **0.05%** lift in clicks with a p-value of \`0.001\`. What's the right read?
+  markdown={`An A/B test on 36 million users moves click-through from 30.00% to **30.05%**, with a p-value of \`0.001\`. What's the right read?
 
-- [o] It's statistically significant but likely not practically significant; weigh the 0.05% against costs.
-  > Huge samples make trivial effects significant. Report the effect size and decide whether 0.05% is worth shipping.
+- [o] It's statistically significant but likely not practically significant; weigh the 0.05 points against costs.
+  > Huge samples make trivial effects significant. Report the effect size and decide whether 0.05 points is worth shipping.
 - The test is broken because the lift is so small.
   > A small effect isn't a bug; with enough data it can be measured precisely yet still be too small to matter.
 - A p-value of 0.001 means there's a 0.1% chance the null is true.
@@ -326,10 +326,10 @@ SELECT * FROM (VALUES
   ('Review submitted',18,   310),
   ('Referral shown',  19,   280),
   ('Referral sent',   20,    95),
-  ('Repeat visit',    21,  1420),
-  ('Repeat purchase', 22,   610),
-  ('Subscription offer',23,  480),
-  ('Subscribed',      24,   120)
+  ('Repeat visit',    21,    88),
+  ('Repeat purchase', 22,    61),
+  ('Subscription offer',23,   47),
+  ('Subscribed',      24,    12)
 ) AS t(stage, stage_order, users);`}
   starterCode={`-- Each stage's users as a fraction of the top-of-funnel users.
 SELECT

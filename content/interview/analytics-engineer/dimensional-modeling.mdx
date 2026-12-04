@@ -389,7 +389,7 @@ A wide table (one big table) pre-joins dimensions into the fact, producing a sin
 
 ### How do you handle late-arriving dimension records?
 
-When a fact row arrives before its matching dimension row exists, you either use a **placeholder/default dimension row** (unknown member) and later run a correction job to update fact rows once the dimension record lands, or you hold (buffer) the fact rows until the dimension catches up. The important thing is never to drop the fact row, because the event happened.
+When a fact row arrives before its matching dimension row exists, there are three standard approaches. You can point it at a shared **placeholder/default dimension row** (unknown member) and later run a correction job to update fact rows once the dimension record lands. You can insert an **inferred member**, the technique Kimball recommends: a placeholder dimension row per unresolved natural key, with its attributes marked unknown, which the fact references from the start and which a Type 1 update overwrites in place when the real record arrives, so no fact row needs re-keying. Or you hold (buffer) the fact rows until the dimension catches up. The important thing is never to drop the fact row, because the event happened.
 
 ### How do you handle late-arriving facts?
 
