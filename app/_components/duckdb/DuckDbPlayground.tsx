@@ -5888,8 +5888,9 @@ function DuckDbPlaygroundInner() {
               role="separator"
               aria-orientation="horizontal"
               style={
+                activeTab?.kind === "view-data" ||
                 activeTab?.kind === "er-diagram" ||
-                  activeTab?.kind === "query-history"
+                activeTab?.kind === "query-history"
                   ? { display: "none" }
                   : undefined
               }
