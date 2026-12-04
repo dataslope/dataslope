@@ -288,9 +288,10 @@ training set.
 
 ### Why do float32 vs float64 matter for ML data?
 
-`float32` halves memory and bandwidth versus `float64` and is what GPUs
-and most deep-learning frameworks use, so large feature matrices and model
-weights are typically `float32`. The cost is precision: accumulating many
+`float32` halves memory and bandwidth versus `float64` and is the default in
+most deep-learning frameworks, so large feature matrices and model weights
+are typically `float32`. (GPU tensor cores run fastest a step lower, in
+`bfloat16` or `float16`, which is why training uses mixed precision.) The cost is precision: accumulating many
 `float32` values can lose accuracy, so reductions (sums, means over large
 arrays) are sometimes done in `float64`. Interviewers probe whether you
 know the memory/precision trade-off.
@@ -329,7 +330,7 @@ generator above relies on.
 - It doesn't matter; all approaches are equally fast.
   > Complexity differs sharply at 10 million elements; the algorithm you pick determines whether it's fast.
 - Loop and track the single max, repeating 5 times.
-  > That's $O(5n)$ passes and awkward to implement; a heap or argpartition does it in one pass.
+  > That is $O(kn)$, the same order as argpartition when k is 5, but it is five interpreted passes that each have to mask the maxima already taken; argpartition does the selection in compiled code.
 - Sort all 10 million scores descending, then take the first 5.
   > A full sort is $O(n \\log n)$ and wasteful when you only need 5 items.`}
 />

@@ -133,8 +133,9 @@ about ten steps, one diverging.
 ### Explain dropout, L2, and early stopping as regularizers.
 
 **Dropout** randomly zeros a fraction $p$ of units each training step so
-the network can't co-adapt, at inference it's disabled and activations are
-scaled by $(1 - p)$. **L2** adds $\lambda \lVert \mathbf{w} \rVert^2$
+the network can't co-adapt. Frameworks use *inverted* dropout: the surviving
+activations are scaled up by $1/(1 - p)$ during training, so at inference
+dropout is simply disabled and nothing is rescaled. **L2** adds $\lambda \lVert \mathbf{w} \rVert^2$
 to the loss, shrinking weights toward zero and favoring smoother
 functions. With plain SGD that is the same as weight decay (shrinking every
 weight by a fixed fraction each step); with an adaptive optimizer such as
@@ -210,8 +211,8 @@ model = nn.Sequential(
 
 ### Why are CNNs well suited to images compared to a fully-connected net?
 
-A dense layer on a 224×224×3 image would need hundreds of millions of
-weights for the first layer alone and would treat each pixel position as
+A dense layer of 1,000 units on a 224×224×3 image would need about 150
+million weights for the first layer alone and would treat each pixel position as
 unrelated. Convolutions exploit the spatial structure: local receptive
 fields capture nearby correlations, weight sharing slashes parameter count
 and provides translation equivariance, and stacked layers build a

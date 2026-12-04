@@ -261,7 +261,10 @@ $O((V + E)\log V)$. With negative weights it can return wrong distances,
 because a node it has already settled may later be reached more cheaply;
 use Bellman-Ford there. In the `dijkstra` function below, the `dist` dict holds the best
 known distance and the stale-entry check (`if d > dist.get(u, ...)`) skips
-heap entries that have already been improved.
+heap entries that have already been improved. Because this lazy version never
+marks a node settled, negative edges (with no negative cycle) still give it
+the right distances, but it can re-process nodes and loses the
+$O((V + E)\log V)$ bound; a version that skips settled nodes can return wrong ones.
 
 <CodeBlock
   adapter="python"
@@ -569,9 +572,10 @@ memory-constrained systems.
 ### What makes a sort "stable," and why does it matter?
 
 A stable sort preserves the relative order of elements that compare as
-equal. It matters when sorting by multiple keys sequentially, e.g., sort
-by last name first, then by first name: a stable sort on first name
-preserves the last-name ordering among ties. Python's built-in sort
+equal. It matters when sorting by multiple keys sequentially, e.g., to
+order by last name and then first name, sort by first name, then stably by
+last name: the second pass preserves the first-name ordering among people
+who share a last name. Python's built-in sort
 (Timsort) is stable; heapsort is not.
 
 ### Explain memoization vs tabulation in dynamic programming.

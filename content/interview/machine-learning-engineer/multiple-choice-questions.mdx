@@ -524,7 +524,7 @@ reasoning and runnable code.
 - A decoding temperature that has been set to zero.
   > Greedy decoding reduces randomness without guaranteeing factuality.
 - Too few model parameters, so the fix is to scale the model up.
-  > Larger models hallucinate more fluently, not less reliably.
+  > Scale reduces it on facts the model has seen, but no size removes the incentive to guess, so it is not the fix.
 - [o] It is trained for plausible continuations, not for truth.
   > It fills gaps confidently. Grounding with retrieval, requiring citations, and constrained decoding all reduce it, and none eliminate it, which is why high-stakes outputs need verification rather than trust.`}
 />
@@ -545,10 +545,10 @@ reasoning and runnable code.
 <MultipleChoice
   markdown={`Why is attention's cost a bottleneck for long documents?
 
-- [o] Time and memory scale quadratically with sequence length.
-  > FlashAttention improves the constant and memory pattern; sparse, linear, and sliding-window attention change the asymptotics.
-- Memory use grows linearly with sequence length.
-  > Linear growth would not be a bottleneck.
+- [o] Compute grows quadratically with sequence length.
+  > Every token is scored against every other, so doubling the length quadruples the attention FLOPs. Naive attention also stores the $n \\times n$ score matrix, which is quadratic memory; FlashAttention computes it in tiles and keeps memory linear without changing the FLOPs. Sparse, linear, and sliding-window attention are what change the compute asymptotics.
+- Its compute grows only linearly with sequence length.
+  > What grows linearly is the KV cache, a fixed size per token, and in serving that cache is often what caps memory. Attention's compute still grows with the square of the length.
 - Positional encodings grow ambiguous at length.
   > Extrapolation is a real issue, but not the cost bottleneck.
 - The vocabulary grows with document length.
@@ -1188,8 +1188,8 @@ reasoning and runnable code.
 <MultipleChoice
   markdown={`Why do float32 and float64 matter for ML data?
 
-- [o] float32 halves memory and is what GPUs are tuned for.
-  > Frameworks default to it, and float16 or bfloat16 go further at some numerical risk. Accidentally holding a large dataset as float64 is a common and needless doubling of memory.
+- [o] float32 halves memory and is the framework default.
+  > GPU tensor cores run fastest a step lower, in bfloat16 or float16, which is why training uses mixed precision at some numerical risk. Accidentally holding a large dataset as float64 is a common and needless doubling of memory.
 - float64 always gives better model accuracy.
   > Model accuracy rarely improves, while memory doubles.
 - The difference only affects training runs, never inference.
@@ -1366,7 +1366,7 @@ reasoning and runnable code.
 - [o] GPU slots idling while a batch waits for its longest request.
   > New requests join and finished ones leave at each decode step, which keeps the GPU busy.
 - Nondeterministic outputs at temperature zero.
-  > Unrelated to scheduling.`}
+  > Continuous batching does not fix this. Batch composition varies with load, and kernels that are not batch-invariant then change the numerics, so batching is a common cause of it rather than a cure.`}
 />
 
 <MultipleChoice

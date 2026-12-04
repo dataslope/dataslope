@@ -117,7 +117,7 @@ reasoning and runnable code.
 - A shortest-path tree; failure means the graph is disconnected.
   > Kahn's does not compute distances.
 - [o] A topological ordering, or proof of a cycle.
-  > If it cannot place every node, the remainder contains one. It repeatedly removes nodes with in-degree zero, so a leftover set with no zero-in-degree node is exactly a cycle.
+  > If it cannot place every node, the remainder contains one. It repeatedly removes nodes with in-degree zero, so a leftover set with no zero-in-degree node always contains a cycle, plus any nodes reachable from it.
 - A strongly connected component decomposition.
   > That is Tarjan's or Kosaraju's.`}
 />
@@ -290,7 +290,7 @@ reasoning and runnable code.
 - Versioning the URL.
   > Versioning is a practical necessity, not part of the architectural style.
 - [o] A uniform interface over resources, with stateless requests.
-  > Each request carries everything needed to be understood on its own, which is what lets any server instance handle any request. Statelessness is what lets any server instance handle any request, which is why it matters far beyond style.`}
+  > Each request carries everything needed to be understood on its own, which is what lets any server instance handle any request, and why statelessness matters far beyond style.`}
 />
 
 <MultipleChoice
@@ -454,8 +454,8 @@ reasoning and runnable code.
 
 - [o] When you need immediate revocation.
   > A session can be deleted server-side; a signed token stays valid until it expires. The workarounds (very short expiry plus refresh tokens, or a revocation list) reintroduce the server-side state JWTs were meant to avoid.
-- When the payload is large.
-  > A large payload argues *for* a session, since the token travels on every request, but revocation is the decisive point.
+- When every request travels over HTTPS.
+  > Transport encryption protects a session cookie and a JWT alike, so it favors neither.
 - When the API is serving mobile clients.
   > Client type does not decide this.
 - When you have multiple servers.
@@ -511,7 +511,7 @@ reasoning and runnable code.
 - Two threads competing over one and the same lock.
   > Lock contention is expected behavior, not a bug.
 - A deadlock that resolves itself.
-  > A resolved deadlock is a livelock, which is different again.
+  > A wait that clears on its own was temporary contention, not a deadlock, and neither is a race.
 - [o] Behavior that depends on the interleaving of operations.
   > The result then varies between runs. \`x = x + 1\` is three operations (read, add, write), and two threads can interleave them to lose an update.`}
 />
@@ -561,7 +561,7 @@ reasoning and runnable code.
 - It makes all Python code thread-safe.
   > It guarantees only that a single bytecode instruction is atomic; \`x += 1\` still races.
 - [o] It serializes bytecode, hurting CPU-bound threading.
-  > Simplifying memory management is the reason it exists; I/O-bound work is largely unaffected because threads release it during I/O. Threads release the GIL during I/O, which is why threading still helps a network-bound workload. CPU-bound work needs \`multiprocessing\` or a native extension that releases it.
+  > Simplifying memory management is the reason it exists; I/O-bound work is largely unaffected because threads release it during I/O, which is why threading still helps a network-bound workload. CPU-bound work needs \`multiprocessing\` or a native extension that releases it.
 - It prevents deadlocks, and it hurts when using locks.
   > It does not prevent deadlocks in user code.
 - It only affects Python 2.
@@ -680,7 +680,7 @@ reasoning and runnable code.
 - When the table is being joined to another table.
   > Joins are a prime beneficiary.
 - [o] On write-heavy tables and low-cardinality columns.
-  > Every insert and update has to maintain the index, and a scan is cheaper on a column matching half the table. An index on a boolean column matching half the table is usually ignored by the planner, so it costs writes and returns nothing.
+  > Every insert and update has to maintain the index, and an index on a boolean column matching half the table is usually ignored by the planner in favor of a scan, so it costs writes and returns nothing.
 - On tables with more than a million rows.
   > Large tables are where indexes help most.
 - On columns used in \`WHERE\` clauses.
@@ -721,7 +721,7 @@ reasoning and runnable code.
 - That the database is isolated from network failures.
   > Durability and replication cover failure scenarios.
 - [o] That transactions do not see each other's partial state.
-  > "To a degree" is the important qualifier: only \`SERIALIZABLE\` gives the full guarantee, and most databases default to something weaker.
+  > To a degree set by the isolation level, which is the important qualifier: only \`SERIALIZABLE\` gives the full guarantee, and most databases default to something weaker.
 - That each transaction sees a completely private copy of the data.
   > That describes snapshot isolation specifically, not isolation in general.`}
 />
@@ -747,7 +747,7 @@ reasoning and runnable code.
 - A read that unexpectedly returns \`NULL\`.
   > Unrelated to isolation.
 - [o] A range query returning extra rows on a second run.
-  > Another transaction inserted rows matching the predicate. It is about set membership rather than a single row's value, which is why preventing it needs predicate or range locking.
+  > Another transaction inserted rows matching the predicate. It is about set membership rather than a single row's value, which is why preventing it needs predicate or range locks in a lock-based engine, or a transaction-wide snapshot in an MVCC one.
 - Reading uncommitted data.
   > That is a dirty read.`}
 />
@@ -1048,7 +1048,7 @@ reasoning and runnable code.
 - \`@staticmethod\` receives the instance; \`@classmethod\` does not.
   > Neither receives the instance.
 - [o] One receives the class, the other receives nothing.
-  > \`@classmethod\` gets \`cls\`, which makes it the natural choice for alternative constructors. Because \`@classmethod\` gets \`cls\`, a subclass calling it constructs the subclass rather than the base.
+  > \`@classmethod\` gets \`cls\`, which makes it the natural choice for alternative constructors: a subclass calling one constructs the subclass rather than the base.
 - \`@staticmethod\` cannot be called on an instance.
   > It can be called on either.`}
 />
@@ -1076,7 +1076,7 @@ reasoning and runnable code.
 - That the code runs in a separate thread.
   > No concurrency is involved.
 - That exceptions in the \`try\` block are suppressed.
-  > Suppression requires an \`except\` clause.`}
+  > Suppression requires an \`except\` clause, or a \`return\`, \`break\`, or \`continue\` in \`finally\`, which silently drops the exception and is why PEP 765 warns about it.`}
 />
 
 <MultipleChoice
