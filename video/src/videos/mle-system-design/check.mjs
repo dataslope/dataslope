@@ -69,7 +69,7 @@ const QUOTES = [
   [MSD, "you own latency budgets, scaling, and availability"],
   [MSD, "hybrids (cached batch features + online scoring) are common"],
   [MLOPS, "Choose by the freshness and latency the product needs"],
-  [MSD, "Feasible only for tiny input spaces"],
+  [MSD, "it cannot see the current session and cart"],
   [MLOPS, "<Chart slug=\"batch-size-throughput\" />"],
   // Question 2, both pages.
   [MSD, "When a feature is computed differently at training time than at serving time (different code, data, or timing)"],

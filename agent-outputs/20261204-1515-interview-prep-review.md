@@ -4,7 +4,80 @@ A content review of `content/interview/` (61 files, about 210,000 words), one
 reviewer per track, each reading its track end to end, rerunning the code, and
 checking every time-sensitive claim against a primary source. It follows the
 November review merged in #746 (commit 3bad0849) and does not repeat what that
-fixed. Nothing has been changed yet: this is the list to decide from.
+fixed. The findings were then fixed the same day; "What was fixed" below
+says how, and what is left for the videos.
+
+## What was fixed (2026-12-04)
+
+**74 of the 75 findings are fixed; one is withdrawn.** On a second look, the
+dbt naming row in "Outdated" was wrong: dbt Labs' own comparison post calls
+the Python line "dbt Core v1" and "dbt Core 1.13", which is what the page
+says. Every other row was fixed as its "Fix" column proposes, except where
+noted here:
+
+- **Late-arriving dimensions (DE and AE banks).** The keyed answer stays the
+  shared unknown member followed by a repair. The inferred-member distractor
+  is replaced with a plainly wrong one (load the fact with a `NULL` foreign
+  key, which an inner join then drops without an error). Both topic pages now
+  teach the inferred member as the other standard approach.
+- **The Data Scientist power block** prints both effect sizes: the
+  standardized 0.2 it always had (393 per variant, which the
+  `ds-experiment-design` video narrates as the page's), and the 10% to 12%
+  lift through `proportion_effectsize` (3,835, which agrees with the formula
+  block's 3,843 and with the `power-vs-n` chart).
+- **The service-call circuit breaker** and its chart moved under the retries
+  answer on the Data Engineer orchestration page, so the data-quality breaker
+  answer no longer contradicts itself.
+- **Kafka partitions** now note share groups (production-ready in Kafka 4.2)
+  as the exception to one consumer per partition per group.
+
+Code that changed and was re-run: two Python blocks (the CLT simulation and
+the power block), whose prepopulated outputs were regenerated; the Data
+Analyst `pct_change` query, the Data Engineer SCD2 insert and the funnel
+challenge's starting data, all run on PGlite. Every repository check passes
+(`check:mcq`, `check:mdx`, `check:mdx-tables`, `check:prose`,
+`check:diagrams`, `check:mermaid-code`, and the code and SQL block checks on
+each edited page).
+
+### The interview videos
+
+All 64 interview videos' `check.mjs` ran before and after the edits. Before,
+63 passed; `mle-coding` failed on a timing ratio measured on the run's
+machine (17.5 against a narrated "roughly forty"), and passed on the second
+run. After, four failed, each on a phrase it pins from a page that was
+reworded. All four now pass:
+
+| Video | Pinned | Fix |
+| --- | --- | --- |
+| `ae-ai-semantic-layer` | "it restricts `ref()`, not queries." | The page's new access sentence keeps that phrase |
+| `ae-dbt` | "…which in practice means `data_tests:`" | Re-pinned to the corrected sentence. The screen showed "Strict YAML: `tests:` → `data_tests:`", now false, and shows test arguments moving under `arguments:` instead |
+| `mle-deep-learning` | The two old dropout sentences | Re-pinned; the narration already describes inverted dropout |
+| `mle-system-design` | "Feasible only for tiny input spaces" | Re-pinned to the new explanation; the narration already says batch needs every input known in advance |
+
+**Four narrated lines now state what a page corrected.** They need
+re-voicing, about 920 characters in all. That was not done: it is a billed
+ElevenLabs call, and it was held for approval. Proposed wording (the
+on-screen text changes with it):
+
+| Video | Beat | Says now | Proposed |
+| --- | --- | --- | --- |
+| `da-sql` | `nulls-faster` | "Count of one isn't any faster: engines treat the two the same." | "Count of one is no faster, and on Postgres before version nineteen, it's a little slower." |
+| `ds-ml-evaluation` | `r-r2-units` | "It has no units, so it compares across datasets." | "It has no units, so it compares models on the same data, but not across datasets." |
+| `ae-dbt` | `r-v2` | "It parses and type-checks your SQL, so a misspelled column is caught at compile time, …" | "It parses your SQL, and in its opt-in strict mode, a misspelled column is caught at compile time. And it validates YAML strictly, …" |
+| `ae-warehousing` | `arch-rs` | "…with distribution and sort keys you choose, …" | "…with distribution and sort keys it picks automatically unless you set them, …" |
+
+Neither `r-v2` nor `nulls-faster` appears in a kept take (both were voiced
+on their own), so splitting them saves nothing; each is one re-voiced beat.
+
+**Still true, but narrower than the page now is.** Left as they are:
+`de-pipelines-for-ai` (re-embed everything, without the Voyage 4 exception),
+`de-streaming` (compaction, without tombstones), `de-distributed` (salting as
+the fix, without partial aggregation), `de-orchestration` ("when a task
+misses its target"; Airflow's Deadline Alerts are per run),
+`ae-changing-dimensions` (two of the three late-arriving approaches),
+`ae-metrics` (a ratio's parts as "measures", LookML's term),
+`ae-ai-semantic-layer` (`private` without `protected`) and `ae-testing`
+(source freshness, without v2's model freshness).
 
 ## Summary
 
@@ -103,7 +176,7 @@ Seven claims, each confirmed against the source cited.
 | --- | --- | --- | --- |
 | DE | `pipelines-for-ai.mdx:132-133`, bank `:1349-1358` | Switching embedding models means re-embedding everything. | Voyage 4 models share one embedding space (Jan 2026), so there is a documented exception. ([MongoDB](https://www.mongodb.com/products/updates/the-voyage-4-series-now-available)) |
 | DE | `multiple-choice-questions.mdx:969` | 200 shuffle partitions is "far too many for a small job". | AQE coalescing (on by default) merges them at runtime; it only fails to *raise* the count for a large job. |
-| AE | `dbt.mdx:36` | "dbt Core names only the Python 1.x line". | The docs call it "dbt v1", and `pip install dbt-core` installs dbt OSS. ([dbt](https://docs.getdbt.com/blog/comparing-dbt-and-dbt-oss)) |
+| AE | `dbt.mdx:36` | "dbt Core names only the Python 1.x line". | **Withdrawn.** The same post calls the Python line "dbt Core v1" and "dbt Core 1.13", so the page's wording matches dbt Labs' own. ([dbt](https://docs.getdbt.com/blog/comparing-dbt-and-dbt-oss)) |
 | AE | `testing-and-data-quality.mdx:109-115`, `dbt.mdx:266-268, 440-442` | Freshness is for sources, run with `dbt source freshness`. | v2 adds model freshness and a `dbt freshness` command. ([upgrade guide](https://docs.getdbt.com/docs/dbt-versions/dbt-upgrade/upgrading-to-v2)) |
 | AE | `metrics-and-semantic-layer.mdx:100` | "Apache Ossie". | Still in the incubator since 2026-06-22, so "Apache Ossie (Incubating)". ([Apache](https://incubator.apache.org/projects/ossie.html)) |
 | AE | `data-warehousing.mdx:33-35, 281-282` | Redshift "makes [keys] your job". | Keys default to `AUTO` under automatic table optimization; choosing them is an override. ([AWS](https://docs.aws.amazon.com/redshift/latest/dg/c_ato-enabling-disabling-monitoring.html)) |
