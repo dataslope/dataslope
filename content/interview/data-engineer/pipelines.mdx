@@ -279,7 +279,7 @@ wait_for_file = S3KeySensor(
 
 ### How does Dagster model pipelines differently from Airflow?
 
-Dagster uses **software-defined assets** as the primary abstraction: you declare the data assets a function produces (a table, a file) and Dagster infers the dependency graph from asset lineage rather than explicit task wiring. This makes lineage and freshness tracking first-class. Airflow is more task-centric (what to run and when); Dagster is more asset-centric (what data exists and how it was produced). Dagster also has stronger typing and testing primitives. Airflow 3 narrowed the gap: it has an `@asset` decorator and asset-triggered schedules, and it pins each run to the DAG version it started with, but its unit of work is still the task.
+Dagster uses **software-defined assets** as the primary abstraction: you declare the data assets a function produces (a table, a file) and Dagster infers the dependency graph from asset lineage rather than explicit task wiring. This makes lineage and freshness tracking first-class. Airflow is more task-centric (what to run and when); Dagster is more asset-centric (what data exists and how it was produced). Dagster also has stronger typing and testing primitives. Airflow 3 narrowed the gap: it has an `@asset` decorator and asset-triggered schedules, and, with a versioned DAG bundle such as Git, it pins each run to the DAG version it started with, but its unit of work is still the task.
 
 ### What is data quality testing in a pipeline context?
 
@@ -349,7 +349,7 @@ A **circuit breaker** stops a pipeline from propagating bad data downstream when
 
 ### What is an SLA in a data pipeline, and how do you enforce it?
 
-An **SLA (Service Level Agreement)** in pipeline context is a commitment that a table or dataset will be ready by a certain time (e.g., "the daily_orders table is ready by 06:00 UTC"). Enforce it by: setting a **Deadline Alert** on the DAG in Airflow (3.1 and later; it replaced the SLA callbacks that Airflow 3.0 removed) so a run that finishes late fires a callback; monitoring **data freshness** in the warehouse (e.g., `MAX(updated_at)` checks); and using **priority queues** to ensure critical pipelines get compute resources ahead of lower-priority jobs.
+An **SLA (Service Level Agreement)** in pipeline context is a commitment that a table or dataset will be ready by a certain time (e.g., "the daily_orders table is ready by 06:00 UTC"). Enforce it by: setting a **Deadline Alert** on the DAG in Airflow (3.1 and later; it replaced the SLA callbacks that Airflow 3.0 removed) so a callback fires when a run has not finished by the deadline; monitoring **data freshness** in the warehouse (e.g., `MAX(updated_at)` checks); and using **priority queues** to ensure critical pipelines get compute resources ahead of lower-priority jobs.
 
 ### What is event time vs processing time in streaming?
 

@@ -370,8 +370,10 @@ Use a **z-test** when the population variance is known or the sample is
 large enough (roughly $n \geq 30$) that the sample standard deviation is a
 reliable estimate. Use a **t-test** for small samples where you must
 estimate the variance; the t-distribution has heavier tails to account for
-that extra uncertainty. In practice, software always uses the t-test,
-which converges to the z-test as $n$ grows.
+that extra uncertainty. In practice, software tests a mean with an
+estimated variance by the t-test, which converges to the z-test as $n$
+grows. Tests of a conversion rate or other proportion are z-tests, because
+a proportion's variance follows from $p$ itself.
 
 The code below runs a one-sample t-test asking whether a small sample's
 mean differs from a hypothesized value of 10. It returns the test
@@ -682,7 +684,10 @@ parameter, updated as the data arrives.
 (usually normal) and test parameters of that distribution. **Non-parametric
 tests** make fewer distributional assumptions and work on ranks (Wilcoxon,
 Mann-Whitney, Kruskal-Wallis). Non-parametric tests are preferred for
-small samples, ordinal data, or when normality is clearly violated.
+ordinal data, or when normality is clearly violated and the sample is too
+small for the Central Limit Theorem to help. A small sample alone is not the
+reason: with three observations per group, Mann-Whitney cannot reach
+$p < 0.05$ at all.
 
 The trade, measured by simulation: on normal data the t-test wins
 narrowly, and on heavy-tailed data it loses badly.

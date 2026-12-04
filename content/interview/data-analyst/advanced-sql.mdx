@@ -185,8 +185,8 @@ default for when the offset falls off the edge.
 SELECT day, revenue,
   LAG(revenue) OVER (ORDER BY day)                       AS prev_day,
   revenue - LAG(revenue) OVER (ORDER BY day)             AS day_over_day,
-  (revenue - LAG(revenue) OVER (ORDER BY day))
-    / LAG(revenue) OVER (ORDER BY day)                   AS pct_change
+  (revenue - LAG(revenue) OVER (ORDER BY day)) * 1.0     -- * 1.0: no integer division
+    / NULLIF(LAG(revenue) OVER (ORDER BY day), 0)        AS pct_change
 FROM daily_sales;
 ```
 

@@ -86,8 +86,8 @@ substitute a default.
 
 ### What's the difference between COUNT(*), COUNT(1), and COUNT(col)?
 
-`COUNT(*)` and `COUNT(1)` both count **rows** (identical performance in
-modern engines). `COUNT(col)` counts only rows where `col` **is not
+`COUNT(*)` and `COUNT(1)` both count **rows**: same result, and on Postgres
+before 19, `COUNT(*)` is the faster spelling. `COUNT(col)` counts only rows where `col` **is not
 NULL**, so it can return a smaller number. `COUNT(DISTINCT col)` counts
 distinct non-NULL values.
 
@@ -149,9 +149,10 @@ SELECT city FROM store_b;      -- every row, may have duplicates
 ### What does EXCEPT (or MINUS) do?
 
 `EXCEPT` returns rows from the first query that do **not** appear in the
-second query, after removing duplicates. It is the set-operation
-equivalent of an anti-join on all columns and is useful for quick
-discrepancy checks between two result sets.
+second query, after removing duplicates. It works like an anti-join on all
+columns, with two differences: it deduplicates, and it treats two `NULL`s as
+matching, where `NOT EXISTS` with `=` keeps a `NULL`-keyed row. It is useful
+for quick discrepancy checks between two result sets.
 
 ```sql
 SELECT product_id FROM expected_products
@@ -299,7 +300,9 @@ logical execution order is:
 8. `LIMIT` / `OFFSET`
 
 This is why you cannot reference a `SELECT` alias in a `WHERE` clause
-but can reference it in `ORDER BY` (most engines allow it as a shortcut).
+but can reference it in `ORDER BY`, which runs after `SELECT`. Using the alias
+in `GROUP BY` is the engine-specific shortcut: Postgres accepts it, SQL Server
+does not.
 
 ```sql
 -- WHERE uses the raw column; ORDER BY can reference the alias.

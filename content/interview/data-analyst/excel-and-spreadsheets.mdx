@@ -43,9 +43,9 @@ returns a value from a column to its right, addressed by number.
 ```
 
 Its weaknesses: it only looks **left-to-right** (the key must be the
-leftmost column), the hard-coded `col_index_num` **breaks when you insert
-or reorder columns**, and it's slower than alternatives on large sheets.
-The final `FALSE` forces an exact match, forgetting it is a classic bug.
+leftmost column), and the hard-coded `col_index_num` **breaks when you insert
+or reorder columns**. Speed is not one of them: Microsoft measures it slightly
+faster than `INDEX`/`MATCH`. The final `FALSE` forces an exact match, forgetting it is a classic bug.
 
 ### How does INDEX/MATCH work and why is it more robust than VLOOKUP?
 

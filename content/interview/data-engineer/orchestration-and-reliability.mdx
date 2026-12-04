@@ -125,6 +125,15 @@ default_args = {
 }
 ```
 
+When a task calls an external service, retries pair with a **service-call
+circuit breaker**, a different pattern from the data-quality breaker below.
+After enough failures it opens and stops calling the service for a while,
+then lets a few probe requests through and closes again once they succeed.
+The point of opening the circuit is not to fail faster, it is to stop
+sending load to something that cannot recover while it is under load.
+
+<Chart slug="circuit-breaker-states" />
+
 ### What are data-quality checks, and where do they belong in a DAG?
 
 Data-quality checks validate expectations **before** data flows
@@ -143,17 +152,13 @@ quality-gate task the DAG must pass before continuing. The point is to
 contain a data-quality incident to one table rather than fanning it out to
 every dependent asset and dashboard.
 
-The point of opening the circuit is not to fail faster, it is to stop
-sending load to something that cannot recover while it is under load.
-
-<Chart slug="circuit-breaker-states" />
-
 ### What is an SLA in a pipeline, and how do you enforce it?
 
 An **SLA (Service Level Agreement)** is a commitment that a dataset is
 ready by a certain time ("`daily_orders` is fresh by 06:00 UTC"). Enforce
-it with (1) **SLA/deadline callbacks** that alert when a task misses its
-target; (2) **freshness monitoring** in the warehouse (`MAX(updated_at)`
+it with (1) a **deadline callback** that alerts when a run has not finished
+by its target (in Airflow, a DAG-level Deadline Alert from 3.1, which replaced
+the task SLAs that 3.0 removed); (2) **freshness monitoring** in the warehouse (`MAX(updated_at)`
 checks, or dbt source freshness); (3) **priority** so critical pipelines
 get compute ahead of low-priority jobs. Track the SLA as an **objective
 (SLO)** you measure over time, not just a one-off alert.

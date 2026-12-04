@@ -404,8 +404,8 @@ reasoning and runnable examples.
   > Every dimension carrying an explicit unknown row is what stops an inner join from silently deleting facts.
 - Reject the fact and alert.
   > Alerting is reasonable; rejecting loses the event.
-- Insert a dimension row carrying the key and \`NULL\` for the attributes.
-  > This creates a placeholder indistinguishable from a real member, which then collides when the genuine row arrives.
+- Load the fact now with a \`NULL\` dimension foreign key, and fill the key in once the member arrives.
+  > Every inner join on that key then drops the fact without an error, so totals come up short until someone notices.
 - Use an outer join everywhere instead.
   > Outer joins mask the problem and leave \`NULL\`s scattered through downstream logic.`}
 />
@@ -966,7 +966,7 @@ reasoning and runnable examples.
   markdown={`What is the effect of setting the shuffle partition count too low?
 
 - [o] Each task handles too much data and spills to disk.
-  > Some tasks run out of memory, and the available parallelism is left unused. The default of 200 is a frequent culprit at both ends: far too many for a small job, far too few for a large one.
+  > Some tasks run out of memory, and the available parallelism is left unused. Adaptive Query Execution, on by default since Spark 3.2, coalesces the default of 200 down for a small job, but it cannot raise it for a large one, so a big shuffle still needs a higher setting.
 - The job fails to start.
   > It runs; it just runs badly.
 - Shuffles are skipped entirely.
@@ -1008,8 +1008,8 @@ reasoning and runnable examples.
 
 - Global ordering across the whole topic.
   > Ordering is per partition only.
-- [o] Ordering within the partition, and one consumer per group.
-  > It is why messages that must stay ordered relative to each other need a shared partition key.
+- [o] Ordering within it, and one consumer per consumer group.
+  > It is why messages that must stay ordered relative to each other need a shared partition key. Share groups (production-ready in Kafka 4.2) drop the one-consumer rule, and per-partition ordering with it.
 - Exactly-once delivery.
   > That requires transactions and idempotent producers on top.
 - That each message is delivered to every consumer.
@@ -1026,7 +1026,7 @@ reasoning and runnable examples.
 - Throughput increases proportionally.
   > It cannot; there is nothing more to assign.
 - [o] The surplus consumers simply sit idle.
-  > A partition is assigned to only one consumer in the group. Partition count is therefore the ceiling on a group's parallelism, and it is why it is chosen with headroom.`}
+  > A partition is assigned to only one consumer in a consumer group; a share group is the exception that lets several consumers read one partition. Partition count is therefore the ceiling on a group's parallelism, and it is why it is chosen with headroom.`}
 />
 
 <MultipleChoice
@@ -1114,8 +1114,8 @@ reasoning and runnable examples.
   > That is time-based retention, the other policy.
 - Merging small segment files.
   > Segment management is internal housekeeping.
-- [o] Retaining the most recent value per key indefinitely.
-  > Older values for the same key are discarded. It turns a topic into a changelog you can replay to rebuild current state, which is what makes it suit CDC and state stores.
+- [o] Keeping each key's latest value until a tombstone deletes it.
+  > Older values for the same key are discarded, and a \`null\`-value tombstone removes the key itself after \`delete.retention.ms\`. It turns a topic into a changelog you can replay to rebuild current state, which is what makes it suit CDC and state stores.
 - Compressing messages to save disk.
   > That is message compression, configured separately.`}
 />
@@ -1349,9 +1349,9 @@ reasoning and runnable examples.
   markdown={`Why must every document be re-embedded when you change embedding models?
 
 - [o] Vectors from different models are not in a comparable space.
-  > A query embedded by the new model cannot be meaningfully compared with documents embedded by the old one.
+  > A query embedded by the new model cannot be meaningfully compared with documents embedded by the old one. The exception is a model family whose provider documents a shared embedding space, as Voyage AI did for Voyage 4.
 - The new model always uses a larger dimension.
-  > Sometimes it does, but even equal dimensions are not comparable.
+  > Sometimes it does, but two models with equal dimensions are still not comparable unless their provider documents a shared space.
 - Vector databases reject vectors from two models.
   > Most store them without complaint, which is why mixed indexes fail silently.
 - Old embeddings expire after a fixed period.

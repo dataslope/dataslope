@@ -38,7 +38,12 @@ effect worth detecting.
 
 The code uses `NormalIndPower.solve_power` to back out the per-variant
 sample size needed for a given `effect_size`, `alpha`, and `power`,
-demonstrating how the three inputs determine n.
+demonstrating how the three inputs determine n. `effect_size` is a
+standardized effect, not a raw lift: for two proportions it is Cohen's $h$,
+which `proportion_effectsize` computes from the two rates. A lift from 10%
+to 12% is $h \approx 0.064$ and needs about 3,835 users per variant, within
+a few users of the hand-written formula further down (3,843), which
+approximates the variance slightly differently.
 
 <CodeBlock
   adapter="python"
@@ -46,10 +51,14 @@ demonstrating how the three inputs determine n.
     {
       filename: "main.py",
       starterCode: `from statsmodels.stats.power import NormalIndPower
+from statsmodels.stats.proportion import proportion_effectsize
 
+# Cohen's h for a lift from a 10% baseline to 12%
+effect = proportion_effectsize(0.12, 0.10)
 analysis = NormalIndPower()
 # Required sample size per variant for a two-proportion test
-n = analysis.solve_power(effect_size=0.2, alpha=0.05, power=0.8)
+n = analysis.solve_power(effect_size=effect, alpha=0.05, power=0.8)
+print(f"Cohen's h: {effect:.3f}")
 print(f"Required n per variant: {int(n) + 1}")
 `,
     },

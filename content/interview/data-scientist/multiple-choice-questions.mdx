@@ -102,7 +102,7 @@ reasoning and runnable examples.
 - [o] When the population standard deviation has to be estimated.
   > Which is nearly always, in practice. The t-distribution's heavier tails account for that extra uncertainty, and converge to the normal as n grows.
 - When the underlying data is not remotely normally distributed.
-  > Non-normality calls for a non-parametric test or a transformation.
+  > Normality is not what separates the two; both assume a roughly normal sampling distribution, which the CLT supplies at a reasonable n. Heavy non-normality in a small sample is a reason to consider a rank test instead.
 - When comparing more than two groups.
   > That is ANOVA.
 - Whenever the sample is smaller than 100.
@@ -613,7 +613,7 @@ reasoning and runnable examples.
 - Selects the most predictive original features.
   > It creates new features rather than selecting existing ones.
 - Normalizes every input feature to zero mean and unit variance.
-  > That is a preprocessing step PCA requires, not what it does.
+  > That is preprocessing, not what PCA does. PCA requires centering; scaling to unit variance is a common choice when features are in different units.
 - Removes correlated features.
   > It transforms correlation into orthogonal components rather than deleting features.
 - [o] Projects onto orthogonal directions of maximum variance.
@@ -1020,7 +1020,7 @@ reasoning and runnable examples.
 - The ATT applies only to A/B tests.
   > It is most relevant in observational settings.
 - [o] One averages over everyone, the other over the treated.
-  > The ATE covers the whole population; the ATT covers only those who actually received treatment. They diverge whenever treatment is not randomly assigned, which is exactly when observational methods are being used.
+  > The ATE covers the whole population; the ATT covers only those who actually received treatment. They can diverge when the effect varies across units and treatment is not randomly assigned, which is exactly when observational methods are being used.
 - The ATE requires a control group and the ATT does not.
   > Both need a counterfactual.
 - They are the same when the sample is random.

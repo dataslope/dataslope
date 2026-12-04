@@ -459,7 +459,7 @@ says otherwise.
 - Every row of both frames.
   > Keeping both sides in full is \`how="outer"\`.
 - [o] Every row of \`orders\`, matched or not.
-  > Unmatched customer columns come back as \`NaN\`. A left merge preserves the left frame's rows and cardinality, padding unmatched right-side columns with \`NaN\`.
+  > Unmatched customer columns come back as \`NaN\`. The row count stays the same only if \`customer_id\` is unique in \`customers\`; a duplicated key repeats the matching orders.
 - Every row of \`customers\`, matched or not.
   > Keeping all of the right frame is \`how="right"\`.
 - Only the \`customer_id\` values present in both frames.
@@ -535,7 +535,7 @@ says otherwise.
   markdown={`\`df.pivot(index="store", columns="month", values="revenue")\` raises \`ValueError: Index contains duplicate entries\`. What is the pragmatic fix?
 
 - [o] Use \`pivot_table\`, which aggregates the duplicates.
-  > It takes an \`aggfunc\` such as \`sum\` or \`mean\`. \`pivot\` reshapes only when each index/column pair is unique. \`pivot_table\` accepts an \`aggfunc\`, which is what the duplicate rows need.
+  > \`pivot\` reshapes only when each index/column pair is unique. \`pivot_table\` takes an \`aggfunc\` such as \`sum\` or \`mean\`, which is what the duplicate rows need.
 - Drop the \`columns\` argument.
   > Without it there is nothing to spread across the columns, so the reshape no longer happens.
 - Reset the index first.
@@ -1015,7 +1015,7 @@ says otherwise.
 - A histogram can only display counts, while a bar chart can display any measure.
   > A histogram can show density or relative frequency as well as raw counts.
 - [o] One bins a continuous variable, the other compares categories.
-  > A histogram's bars are adjacent; a bar chart's are separated, and that gap is a real signal. The gap between bars is a real signal: it says the x-axis is categorical, and that reordering the bars loses no information.`}
+  > A histogram's bars are adjacent; a bar chart's are separated, and that gap is a real signal: it says the x-axis is categorical, and that reordering the bars loses no information.`}
 />
 
 <MultipleChoice
@@ -1219,7 +1219,7 @@ says otherwise.
   markdown={`\`VLOOKUP\` is called without its fourth argument. What happens?
 
 - [o] It defaults to approximate match.
-  > That requires the lookup column to be sorted ascending, and otherwise returns a wrong value silently. Always pass \`FALSE\` (or \`0\`) for exact matching. An approximate match on unsorted data returns a neighbouring row's value instead of an error.
+  > That requires the lookup column to be sorted ascending, and on unsorted data it returns a neighbouring row's value instead of an error. Always pass \`FALSE\` (or \`0\`) for exact matching.
 - It raises \`#N/A\` because the argument is required.
   > The argument is optional, so nothing signals that it was left out.
 - It returns the first row of the range.
@@ -1245,7 +1245,7 @@ says otherwise.
   markdown={`Lookups against a pasted list keep returning \`#N/A\` even though the keys look identical on screen. What should you check first?
 
 - [o] Stray whitespace in the keys, which \`TRIM\` and \`CLEAN\` remove.
-  > Non-breaking spaces do it too, and so does text \`"1001"\` against the number \`1001\`. \`"ACME "\` and \`"ACME"\` are different strings, and the difference is invisible. A mismatched type, text \`"1001"\` versus the number \`1001\`, causes the same symptom.
+  > \`"ACME "\` and \`"ACME"\` are different strings, and the difference is invisible. Non-breaking spaces do it too, and \`TRIM\` leaves them in place, so replace them first with \`SUBSTITUTE(A2, CHAR(160), " ")\`. A mismatched type, text \`"1001"\` versus the number \`1001\`, causes the same symptom.
 - Whether the lookup range is sorted.
   > Sorting matters only for approximate match, and it would return a wrong value rather than \`#N/A\`.
 - Whether the two lists hold the same number of rows.
@@ -1288,7 +1288,7 @@ says otherwise.
 - Nothing; they are aliases.
   > They differ precisely in which cell contents qualify.
 - [o] Any non-empty cell, including text and error values.
-  > \`COUNT\` counts numbers only, so a gap between the two flags numbers stored as text. \`COUNTBLANK\` is the complement. A gap between the two is a fast way to spot numbers stored as text.
+  > \`COUNT\` counts numbers only, so a gap between the two is a fast way to spot numbers stored as text. \`COUNTBLANK\` is the complement.
 - Only cells containing formulas.
   > Neither function distinguishes a formula from a typed value; only the result matters.`}
 />

@@ -350,7 +350,7 @@ WHERE b.user_id IS NULL;   -- active in Jan, gone in Feb
 - \`RANK\` is only available inside \`GROUP BY\`.
   > \`RANK\` is a window function and requires an \`OVER\` clause, not \`GROUP BY\`.
 - \`GROUP BY\` cannot sort rows.
-  > \`GROUP BY\` can order its output; the real issue is that it collapses rows.
+  > Sorting is \`ORDER BY\`'s job, and a grouped query can still take one; the real issue is that \`GROUP BY\` collapses rows.
 - [o] You need a value on every original row, and \`GROUP BY\` collapses each group to a single row.
   > A window function keeps all rows while computing per-partition ranks; \`GROUP BY\` would leave one row per region.`}
 />

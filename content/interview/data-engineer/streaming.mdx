@@ -180,9 +180,12 @@ headroom.
 and garbage-collects older values, instead of expiring by time/size. This
 turns a topic into a durable **changelog / snapshot** of current state per
 key (e.g. latest profile per user), useful for rebuilding state stores or
-CDC-style tables. On its own, compaction never deletes a key's latest value,
-however old; a topic that should also expire old keys sets both policies
-(`cleanup.policy=compact,delete`).
+CDC-style tables. Compaction never expires a key's latest value for age
+alone. To delete a key, write a **tombstone** (the key with a `null` value):
+compaction removes the key's older values, and the tombstone itself is
+cleaned out after `delete.retention.ms`. This is how CDC deletes and erasure
+requests reach a compacted topic. A topic that should also expire keys nobody
+tombstones sets both policies (`cleanup.policy=compact,delete`).
 
 ### How does a streaming join differ from a batch join?
 

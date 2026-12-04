@@ -239,7 +239,7 @@ print(f"ROC-AUC: {roc_auc_score(y_test, rf.predict_proba(X_test)[:, 1]):.3f}")
 
 **RMSE** (Root Mean Squared Error) penalizes large errors quadratically; sensitive to outliers. Use when large errors are especially costly.
 **MAE** (Mean Absolute Error) is more robust to outliers and interpretable in the same units as the target.
-**R-squared** ($R^2$) measures the fraction of variance in the target explained by the model (1 is perfect; 0 means no better than the mean). It is scale-free, making it useful for comparing across datasets.
+**R-squared** ($R^2$) measures the fraction of variance in the target explained by the model (1 is perfect; 0 means no better than the mean, and on held-out data it goes negative for a model that does worse). It is unit-free, which makes it useful for comparing models on the same data, but not across datasets: it depends on how much the target varies in each, so the same errors score lower on a sample with a narrower range.
 
 The root mean squared error is $\text{RMSE} = \sqrt{\frac{1}{n}\sum (y_i - \hat{y}_i)^2}$.
 
@@ -433,7 +433,7 @@ Generative models can generate new data and work better with limited labeled dat
 
 A decision tree greedily selects the feature and threshold at each node that maximizes a purity measure: **Gini impurity** or **information gain (entropy)** for classification; **variance reduction** for regression.
 Splits continue until a stopping criterion is met (max depth, min samples per leaf, minimum impurity decrease).
-Trees are interpretable but high-variance; ensembles (random forest, GBM) fix the variance.
+Trees are interpretable but high-variance; bagging (random forest) averages that variance away, while boosting (GBM) builds a strong model from shallow, high-bias trees.
 
 And where the splitting has to stop. Training accuracy climbs to a
 hundred per cent and stays there, which is exactly why it cannot be the
@@ -493,7 +493,7 @@ rather than a minimum.
 **Elastic net** combines L1 (lasso) and L2 (ridge) penalties: $\alpha \cdot \text{L1} + (1-\alpha)\cdot \text{L2}$.
 It inherits lasso's sparsity (feature selection) and ridge's stability when features are highly correlated.
 It is useful when you have many correlated features and want a sparse but stable solution.
-In scikit-learn 1.8 and later, `LogisticRegression` chooses the mix with `l1_ratio` (0 is L2, the default; 1 is L1; anything between is elastic net) and its strength with `C`; the older `penalty=` argument is deprecated.
+In scikit-learn 1.8 and later, `LogisticRegression` chooses the mix with `l1_ratio` (0 is L2, the default; 1 is L1; anything between is elastic net) and its strength with `C` (`C=np.inf` for no penalty); the older `penalty=` argument is deprecated. Any `l1_ratio` above 0 needs `solver="saga"` (`"liblinear"` also takes pure L1), because the default `lbfgs` solver supports only L2.
 
 ### What is feature selection and what methods exist?
 

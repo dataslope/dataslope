@@ -131,7 +131,11 @@ for an embedding call, and the removed document leaves the index.
 
 Everything has to be re-embedded. Vectors from two different models live in
 different spaces, so a query embedded with the new model cannot be compared
-with documents embedded with the old one. Treat it like a blue/green
+with documents embedded with the old one. The one exception is a model family
+whose provider documents a shared embedding space, as Voyage AI did for its
+Voyage 4 models in January 2026: documents indexed with one model in the family
+can be queried with another. Moving into or out of such a family still means
+re-embedding. Treat it like a blue/green
 deployment: build a **new index version** alongside the old, backfill it,
 evaluate retrieval quality on both, then switch an alias atomically and keep the
 old index for rollback. Store the embedding model and version on every vector so
@@ -179,8 +183,10 @@ search) is correct but can defeat the approximate index. Good answers mention
 partitioning by tenant, indexes or engines that filter during the search, and
 testing with realistic, selective filters rather than none. pgvector is a
 post-filtering engine: with an approximate index the `WHERE` clause is applied
-after the index scan, and its iterative index scans keep scanning until enough
-rows pass the filter.
+after the index scan. By default an HNSW scan hands back at most
+`hnsw.ef_search` candidates (40), so a selective filter returns fewer than k
+rows. Iterative index scans, which you enable with `hnsw.iterative_scan`, keep
+scanning until enough rows pass the filter or a scan limit is reached.
 
 ### What is hybrid search, and when do embeddings alone fail?
 

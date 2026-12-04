@@ -460,8 +460,8 @@ aggregation, cross-tabs, and reporting without writing code.
 `VLOOKUP(lookup_value, table_array, col_index, FALSE)` finds a value in
 the first column of a range and returns the value from a specified column
 in the same row. Limitations: it only looks **left-to-right**, is
-fragile when columns are inserted, and is slower than index-match on
-large datasets. `XLOOKUP` (modern Excel) removes most of these
+fragile when columns are inserted, and defaults to approximate match when
+the last argument is left out. `XLOOKUP` (modern Excel) removes most of these
 restrictions.
 
 ### What does XLOOKUP improve over VLOOKUP?
@@ -551,7 +551,7 @@ acquisition moves whether or not the product changed.
 />
 
 <MultipleChoice
-  markdown={`Cities with more firefighters per capita have more fire damage. A colleague concludes "firefighters cause fire damage." What's the flaw?
+  markdown={`Cities with more firefighters have more fire damage. A colleague concludes "firefighters cause fire damage." What's the flaw?
 
 - The data must be wrong.
   > The correlation can be perfectly real; the *causal interpretation* is what's flawed.

@@ -215,7 +215,8 @@ When an attribute changes, you close the existing row by setting its `valid_to` 
 
 The two statements below implement that change for `customer_id = 42`: an
 `UPDATE` closes the current row by setting `valid_to` and `is_current =
-false`, then an `INSERT` adds the new `Austin` version as the current row.
+false`, then an `INSERT` adds the new `Austin` version as the current row,
+under a new surrogate key drawn from a sequence.
 
 ```sql
 -- Step 1: close the existing row
@@ -224,11 +225,11 @@ SET valid_to = CURRENT_DATE - INTERVAL '1 day',
     is_current = false
 WHERE customer_id = 42 AND is_current = true;
 
--- Step 2: insert the new version
+-- Step 2: insert the new version under a new surrogate key
 INSERT INTO dim_customer
-  (customer_id, city, valid_from, valid_to, is_current)
+  (customer_key, customer_id, city, valid_from, valid_to, is_current)
 VALUES
-  (42, 'Austin', CURRENT_DATE, DATE '9999-12-31', true);
+  (nextval('dim_customer_key_seq'), 42, 'Austin', CURRENT_DATE, DATE '9999-12-31', true);
 ```
 
 ### What is a degenerate dimension?
@@ -362,7 +363,9 @@ ORDER BY b.sale_date, b.region;`}
 
 ### How do you handle late-arriving dimension members?
 
-Create a **dummy or unknown dimension row** (e.g., surrogate key = -1) to stand in for the missing member. Facts that arrive before the dimension record is available reference this placeholder. Once the true dimension row is inserted, you can optionally update the fact table's foreign key in a reconciliation step, or accept the unknown row as the historical truth if strict point-in-time accuracy is required.
+Create a **dummy or unknown dimension row** (e.g., surrogate key = -1) to stand in for the missing member. Facts that arrive before the dimension record is available reference this placeholder. Once the true dimension row is inserted, update the fact table's foreign key in a reconciliation step; that repair is what makes the history accurate. Leave facts on the unknown row only when published reports must never change, and accept that those facts stay unattributed.
+
+The other standard approach is an **inferred member**: insert a placeholder row for each unresolved natural key, carrying that natural key and generic "unknown" values for the descriptive attributes (often with a flag marking it inferred), and point the fact at it. When the real member arrives, overwrite that row in place with a Type 1 update. The facts already hold the right surrogate key, so nothing has to be repointed.
 
 ### What is a factless fact table?
 
