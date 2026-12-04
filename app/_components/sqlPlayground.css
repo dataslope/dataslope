@@ -1832,11 +1832,6 @@ html[data-playground-theme="light"] .sql-result-ok {
   border-radius: 8px;
 }
 
-.sql-toolbar .run-btn,
-.sql-toolbar .run-btn-split {
-  border-radius: 6px;
-}
-
 .sql-toolbar .kbd {
   font-weight: normal;
   border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
@@ -6069,7 +6064,8 @@ html[data-playground-theme="dark"] .sql-result-th-type {
   color: var(--red);
   background: transparent;
   border: 1px solid color-mix(in srgb, var(--red) 55%, var(--border));
-  border-radius: 6px;
+  /* The same corner as Run beside it (`.run-btn` in playground.css). */
+  border-radius: 4px;
   cursor: pointer;
   transition: background 0.12s;
 }
