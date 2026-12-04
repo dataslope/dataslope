@@ -140,6 +140,29 @@
   background: var(--bg);
 }
 
+/* Zoom controls: a bordered strip on the canvas colour instead of React
+   Flow's shadowed white buttons, which ignored the playground theme. Set
+   through React Flow's own custom properties so its light/dark defaults
+   never apply. */
+.er-diagram-wrap {
+  --xy-controls-box-shadow: none;
+  --xy-controls-button-background-color: var(--bg);
+  --xy-controls-button-background-color-hover: var(--bg3);
+  --xy-controls-button-color: var(--text-dim);
+  --xy-controls-button-color-hover: var(--text);
+  --xy-controls-button-border-color: var(--border);
+}
+
+.er-diagram-wrap .react-flow__controls {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.er-diagram-wrap .react-flow__controls-button:last-child {
+  border-bottom: none;
+}
+
 /* ── Removed: cardinality toggle panel ── */
 
 .er-diagram-empty {
@@ -152,9 +175,11 @@
   font-family: var(--font-ui);
 }
 
-/* ─── ER Table node ─── */
+/* ─── ER Table node ───
+   Painted on the canvas colour and set apart by its border alone, with no
+   drop shadow and no tinted header band. */
 .er-table-node {
-  background: var(--bg2);
+  background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 6px;
   box-sizing: border-box;
@@ -163,14 +188,13 @@
   width: 230px;
   font-family: var(--font-ui);
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 
 .er-table-node .react-flow__handle {
   width: 8px;
   height: 8px;
   background: var(--primary);
-  border: 2px solid var(--bg2);
+  border: 2px solid var(--bg);
 }
 
 .er-table-header {
@@ -183,7 +207,6 @@
   font-size: 12px;
   font-weight: 600;
   color: var(--text);
-  background: var(--bg3);
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
   overflow: hidden;
@@ -216,8 +239,10 @@
   color: var(--text);
 }
 
+/* Softer than the node's outline and the header rule, so those two read as
+   the frame and the column rules recede behind the text. */
 .er-table-col-row:not(:last-child) {
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
 }
 
 .er-table-col-row.er-table-col-empty {
@@ -229,7 +254,7 @@
   width: 7px;
   height: 7px;
   background: var(--primary);
-  border: 1px solid var(--bg2);
+  border: 1px solid var(--bg);
   opacity: 0.9;
 }
 
