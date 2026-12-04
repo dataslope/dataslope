@@ -113,6 +113,8 @@ pre-transformation timeliness check, whereas a test checks the **content** of
 data (nulls, uniqueness, ranges). You declare a `loaded_at_field` and
 `warn_after`/`error_after` thresholds, then run `dbt source freshness`. It warns
 you an upstream pipeline is late before stale data silently flows downstream.
+On dbt v2, freshness can be set on models too, and `dbt freshness` checks
+sources and models together.
 
 ```yaml
 sources:

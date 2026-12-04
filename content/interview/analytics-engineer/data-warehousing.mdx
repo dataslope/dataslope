@@ -31,8 +31,8 @@ together whether you need it or not.
 warehouses") and auto-manages micro-partitions. **BigQuery** is fully
 serverless: no clusters to size, you pay per bytes scanned (or for reserved
 slots), and it partitions/clusters tables you declare. **Redshift** is
-cluster-based (provisioned nodes) with distribution and sort keys you choose,
-though Redshift Serverless and RA3 nodes have moved it toward decoupled storage.
+cluster-based (provisioned nodes) with distribution and sort keys (`AUTO` by
+default, or set by you), though Redshift Serverless and RA3 nodes have moved it toward decoupled storage.
 
 ### What is columnar storage, and why does it matter for analytics?
 
@@ -108,8 +108,9 @@ query that genuinely reads all of history.
 Clustering **sorts/co-locates** rows by one or more columns *within* storage so
 the engine can skip blocks that can't match a filter. Partitioning is coarse
 (distinct segments, often a hard limit on count); clustering is fine-grained and
-handles high-cardinality columns. Snowflake auto-clusters via micro-partitions
-and optional cluster keys; BigQuery lets you cluster within partitions. Rule of
+handles high-cardinality columns. Snowflake micro-partitions every table
+automatically, and its Automatic Clustering reclusters a table once you give it
+a clustering key; BigQuery lets you cluster within partitions. Rule of
 thumb: partition by date, cluster by frequently filtered high-cardinality keys.
 
 ### Compare the materializations: view vs table vs incremental.
@@ -278,8 +279,10 @@ A **distribution key** decides how rows spread across nodes; choosing the join
 key as `DISTKEY` co-locates matching rows so joins avoid network shuffles. A
 **sort key** orders rows on disk so range filters skip blocks (like clustering).
 Poor distribution causes **skew**, one node holds most rows and becomes the
-bottleneck. Snowflake and BigQuery hide most of this, but Redshift makes it your
-job.
+bottleneck. Snowflake and BigQuery hide most of this. Redshift leaves both keys
+on `AUTO` unless you set them and tunes them from the workload (automatic table
+optimization), so choosing them yourself is an override for join and filter
+patterns you know better than it does.
 
 ### When can partitioning or clustering hurt more than help?
 

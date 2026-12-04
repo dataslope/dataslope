@@ -118,7 +118,7 @@ this track do, and is standard except where a question says otherwise.
 - Move the expression into a \`HAVING\` clause.
   > \`HAVING\` cannot contain a window function, and it would filter rather than compute.
 - [o] Drop the \`ORDER BY\`, or widen the frame explicitly.
-  > \`ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING\` covers the whole partition. Adding \`ORDER BY\` sets the default frame to "start of partition through current row", which is the definition of a running total.
+  > \`ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING\` covers the whole partition. Adding \`ORDER BY\` sets the default frame to "start of partition through current row and its ties", which is the definition of a running total.
 - Add \`ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING\` to the frame.
   > A three-row window is narrower still, not wider.`}
 />
@@ -679,7 +679,7 @@ this track do, and is standard except where a question says otherwise.
 - They expose models over an API.
   > No serving layer is created.
 - They mark models as public for other projects.
-  > That is what access modifiers and model versions do.
+  > That is what access modifiers do.
 - [o] They declare which dashboards depend on which models.
   > Apps and reports too, so lineage extends past the warehouse and impact analysis includes downstream consumers. It answers "what breaks if I change this model?" for things dbt cannot otherwise see.
 - They export the models to a BI tool automatically.
@@ -689,8 +689,8 @@ this track do, and is standard except where a question says otherwise.
 <MultipleChoice
   markdown={`Where does dbt's lineage DAG come from?
 
-- [o] The \`ref()\` and \`source()\` calls in the compiled SQL.
-  > They are parsed into a dependency graph. It is why bypassing \`ref()\` breaks ordering silently: the edge simply never exists.
+- [o] The \`ref()\` and \`source()\` calls in each model.
+  > dbt records them while parsing each model's Jinja, so the graph exists before any SQL is compiled. It is why bypassing \`ref()\` breaks ordering silently: the edge simply never exists.
 - A YAML file that lists each model's dependencies.
   > Nobody maintains that by hand.
 - The order models appear in \`dbt_project.yml\`.
@@ -796,7 +796,7 @@ this track do, and is standard except where a question says otherwise.
   markdown={`How is SCD Type 2 implemented?
 
 - A separate history table queried by union.
-  > Type 4 does use a separate history table; Type 2 keeps versions in the dimension itself.
+  > That is the history-table pattern, which some sources number Type 4 (Kimball's Type 4 is the mini-dimension); Type 2 keeps versions in the dimension itself.
 - A JSON column holding all past values.
   > This stores history but abandons the join semantics that make a dimension usable.
 - [o] A new row per version, keyed by a new surrogate key.
@@ -914,8 +914,8 @@ this track do, and is standard except where a question says otherwise.
 
 - Drop the fact and reload it later.
   > Dropping loses data and hopes someone notices.
-- Insert the dimension row with \`NULL\` for its attributes.
-  > This creates a real-looking member that will later collide with the genuine record.
+- Load the fact with a \`NULL\` foreign key until the dimension arrives.
+  > An inner join to the dimension then drops the row without any error, so the fact silently vanishes from reports.
 - [o] Point it at a placeholder "unknown" member for now.
   > Repair the key once the real row lands. Every dimension having an explicit unknown row is what keeps inner joins from silently deleting facts.
 - Change the join to a cross join.
@@ -1045,7 +1045,7 @@ this track do, and is standard except where a question says otherwise.
   markdown={`What do entities, dimensions, and measures mean in a semantic model?
 
 - [o] Joinable objects, the attributes you slice by, and numbers.
-  > Entities carry the keys, dimensions the attributes, and measures the aggregatable columns metrics are built from. Declaring entities is what lets the layer work out valid join paths rather than having each analyst rediscover them.
+  > Entities carry the keys, dimensions the attributes, and measures the aggregatable columns metrics are built from (in LookML and dbt's legacy spec; dbt's current spec folds the measure into a simple metric). Declaring entities is what lets the layer work out valid join paths rather than having each analyst rediscover them.
 - Tables, columns, and rows respectively.
   > These are semantic concepts, not physical ones.
 - Fact tables, dimension tables, and bridge tables.
@@ -1137,7 +1137,7 @@ this track do, and is standard except where a question says otherwise.
 <MultipleChoice
   markdown={`A \`unique\` test on \`order_id\` fails. What does that actually tell you?
 
-- [o] The model's stated grain is wrong.
+- [o] The data breaks the declared grain.
   > A join fanned out, the source has genuine duplicates, or an incremental run appended rows it should have merged. A failing uniqueness test is nearly always a grain problem, which is why it is the highest-signal test in the suite.
 - The column needs an index.
   > Warehouses generally have no such index, and it would not change the data.
