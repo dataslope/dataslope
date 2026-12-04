@@ -75,7 +75,7 @@ function StopButton() {
       onClick={stopRunningQuery}
       title="Stop this query. The engine cannot be interrupted, so the page reloads and reopens your workspace from its last saved state."
     >
-      <Square size={10} aria-hidden="true" />
+      <Square size={9} aria-hidden="true" />
       Stop
     </button>
   );
@@ -111,7 +111,7 @@ function RunSplit({
         disabled={disabled}
         onClick={onMain}
       >
-        {running ? SPINNER : <Play size={10} aria-hidden="true" />}
+        {running ? SPINNER : <Play size={9} aria-hidden="true" />}
         {running ? (
           <>
             Running…
@@ -217,7 +217,7 @@ export function SqlEditorToolbar({
             disabled={disabled}
             onClick={onRunAll}
           >
-            {running ? SPINNER : <Play size={10} aria-hidden="true" />}
+            {running ? SPINNER : <Play size={9} aria-hidden="true" />}
             {running ? (
               <>
                 Running…

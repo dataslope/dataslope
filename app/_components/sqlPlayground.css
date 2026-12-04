@@ -6050,6 +6050,15 @@ html[data-playground-theme="dark"] .sql-result-th-type {
   height: 28px;
 }
 
+/* Run's play glyph a step under the 10px the shared `.run-btn` gives it,
+   matching Stop's square (`size={9}` in SqlEditorToolbar). The spinner is
+   left at its own size. */
+.sql-toolbar .run-btn svg:not(.run-btn-spinner),
+.sql-toolbar .run-btn-split-main svg:not(.run-btn-spinner) {
+  width: 9px;
+  height: 9px;
+}
+
 /* Stop, shown beside Run once a query has run a while. */
 .sql-stop-btn {
   display: inline-flex;
