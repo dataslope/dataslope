@@ -1832,48 +1832,6 @@ html[data-playground-theme="light"] .sql-result-ok {
   border-radius: 8px;
 }
 
-.sql-toolbar .run-btn,
-.sql-toolbar .run-btn-split {
-  border-radius: 6px;
-}
-
-/* Secondary "Explain" toolbar button (ghost), sits to the right of Run. */
-.sql-explain-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-left: 6px;
-  height: 28px;
-  padding: 0 11px;
-  font-family: var(--font-ui);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text);
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  cursor: pointer;
-  transition:
-    background 0.12s,
-    border-color 0.12s,
-    color 0.12s;
-}
-
-.sql-explain-btn:hover:not(:disabled) {
-  background: var(--bg3);
-  border-color: var(--text-dim);
-}
-
-.sql-explain-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.sql-explain-btn svg {
-  color: var(--text-dim);
-  flex-shrink: 0;
-}
-
 .sql-toolbar .kbd {
   font-weight: normal;
   border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
@@ -1922,11 +1880,11 @@ html[data-playground-theme="light"] .sql-result-ok {
   color: var(--danger, #e35a5a);
 }
 
-/* ─── Editor actions (Format / Query History / future buttons) ───
+/* ─── Editor actions (Format / Query History / Explain) ───
    The left end of the toolbar docked under the editor (SqlEditorToolbar's
    `leadingActions`). They are flex children of the bar, so they sit on its
-   vertical centre with Run and Explain, and `margin-right: auto` keeps the
-   rest of the bar to the right. Their tooltips are portalled; the
+   vertical centre with Run, and `margin-right: auto` keeps the rest of the
+   bar to the right. Their tooltips are portalled; the
    corner-positioner class (z-index: 500) keeps those below the Import /
    Export / Settings menus (z-index: 9999) but above all editor content. */
 .sql-editor-corner-actions {
@@ -1940,7 +1898,7 @@ html[data-playground-theme="light"] .sql-result-ok {
 
 /* Bare icon and label: no fill at rest or on hover. Hover only lifts them
    from the dim grey to the body text colour. On desktop each button names
-   itself ("Format", "History"); at the mobile breakpoint the label gives way
+   itself ("Format", "History", "Explain"); at the mobile breakpoint the label gives way
    and the button is the icon alone, with the tooltip below naming it. */
 .sql-editor-corner-btn {
   display: inline-flex;
@@ -1977,8 +1935,19 @@ html[data-playground-theme="light"] .sql-result-ok {
   }
 }
 
-.sql-editor-corner-btn:hover:not(:disabled) {
+.sql-editor-corner-btn:hover:not(:disabled):not([aria-disabled="true"]) {
   color: var(--text);
+}
+
+/* Disabled: Format until the engine loads; History with nothing to list;
+   Explain with nothing explainable, mid-run or still loading. History and
+   Explain use `aria-disabled` so they can still show why on hover (see
+   `CornerAction`). Format's own busy state is its spinner, so it stays at
+   full strength while formatting. */
+.sql-editor-corner-btn:disabled:not([aria-busy="true"]),
+.sql-editor-corner-btn[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .sql-editor-corner-btn:focus-visible {
@@ -2008,11 +1977,28 @@ html[data-playground-theme="light"] .sql-result-ok {
 }
 
 /* A tooltip repeating the label beside it is noise, so it is only shown
-   where the label is hidden (the mobile breakpoint, above). */
+   where the label is hidden (the mobile breakpoint, above). A disabled
+   button's reason is not on the label, so that one shows at every width,
+   and its leading name (for the icon-only layout) is dropped. */
 @media (min-width: 769px) {
-  .bui-popup.sql-corner-popover {
+  .bui-popup.sql-corner-popover:not(.sql-corner-popover--reason) {
     display: none;
   }
+
+  .sql-corner-popover-name {
+    display: none;
+  }
+}
+
+.bui-popup.sql-corner-popover--reason {
+  max-width: 260px;
+  white-space: normal;
+  line-height: 1.45;
+}
+
+.sql-corner-popover-name {
+  font-weight: 600;
+  color: var(--text);
 }
 
 /* `.sql-rename-popup` / `.sql-rename-form` / `.sql-rename-input` and
@@ -6076,7 +6062,7 @@ html[data-playground-theme="dark"] .sql-result-th-type {
   border-radius: 0;
 }
 
-/* Run and Explain stood 26px and 28px tall side by side. */
+/* Run's variants stood 26px tall beside the 28px Stop button. */
 .sql-toolbar .run-btn,
 .sql-toolbar .run-btn-split,
 .sql-toolbar .run-btn-split-main,
@@ -6084,29 +6070,38 @@ html[data-playground-theme="dark"] .sql-result-th-type {
   height: 28px;
 }
 
-.sql-toolbar .sql-explain-btn {
-  margin-left: 8px;
+/* Run's play glyph a step under the 10px the shared `.run-btn` gives it
+   (`size={9}` in SqlEditorToolbar). The spinner is left at its own size. */
+.sql-toolbar .run-btn svg:not(.run-btn-spinner),
+.sql-toolbar .run-btn-split-main svg:not(.run-btn-spinner) {
+  width: 9px;
+  height: 9px;
 }
 
-/* Stop, shown in Explain's place once a query has run a while. */
+/* Stop, shown beside Run once a query has run a while. No border or fill:
+   the red label and stop-circle icon carry it, and a red tint marks hover. */
 .sql-stop-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   margin-left: 8px;
   height: 28px;
-  padding: 0 11px;
+  padding: 0 8px;
   font-family: var(--font-ui);
   font-size: 12px;
   font-weight: 500;
   color: var(--red);
   background: transparent;
-  border: 1px solid color-mix(in srgb, var(--red) 55%, var(--border));
-  border-radius: 6px;
+  border: none;
+  /* The same corner as Run beside it (`.run-btn` in playground.css), for
+     the hover tint. */
+  border-radius: 4px;
   cursor: pointer;
   transition: background 0.12s;
 }
 
+/* The brand 500 is ~3:1 on a light theme's near-white, enough for the icon
+   but not for 12px text, so the label takes the AA ink. */
 html[data-playground-theme="light"] .sql-stop-btn {
   color: var(--ds-red-ink);
 }
@@ -6115,8 +6110,17 @@ html[data-playground-theme="light"] .sql-stop-btn {
   background: color-mix(in srgb, var(--red) 10%, transparent);
 }
 
+/* lucide's `CircleStop`: an outlined circle around a solid square, both in
+   the brand red whatever the label's shade. */
 .sql-stop-btn svg {
-  fill: currentColor;
+  flex-shrink: 0;
+  fill: none;
+  stroke: var(--red);
+}
+
+.sql-stop-btn svg rect {
+  fill: var(--red);
+  stroke: none;
 }
 
 /* ─── Sidebar ───

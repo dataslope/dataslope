@@ -449,7 +449,7 @@ function ElkEdgeComponent({ id, data, style }: EdgeProps) {
               transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
               fontSize: 10,
               color: "var(--text-dim)",
-              background: "var(--bg2)",
+              background: "var(--bg)",
               padding: "1px 4px",
               borderRadius: 2,
               pointerEvents: "none",

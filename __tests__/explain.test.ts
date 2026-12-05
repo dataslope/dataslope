@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   boxDrawingToAscii,
   buildExplainSql,
+  explainBlocker,
   formatExplainResult,
 } from "../app/_components/sql/utils/explain";
 
@@ -79,5 +80,78 @@ describe("boxDrawingToAscii", () => {
     const line = "\u251c\u2500\u2500 Table: loans \u2500\u2500\u2524";
     expect(boxDrawingToAscii(line)).toHaveLength(line.length);
     expect(boxDrawingToAscii(line)).toBe("+-- Table: loans --+");
+  });
+});
+
+// Explain is disabled, with this reason as its tooltip, when the SQL it would
+// act on has no plan. The lists were measured against the engines: Postgres
+// rejects EXPLAIN on DDL, SQLite returns no rows for it, and DuckDB returns a
+// single box naming the statement type.
+describe("explainBlocker", () => {
+  const plannable = (dialect: "sqlite" | "postgres" | "duckdb", sql: string) =>
+    explainBlocker(dialect, sql) === null;
+
+  it("finds nothing to explain in an empty or comment-only editor", () => {
+    for (const sql of ["", "   \n ", "-- a note", "/* block */\n-- line\n"]) {
+      expect(explainBlocker("postgres", sql)).toMatch(/^Nothing to explain/);
+    }
+  });
+
+  it("allows queries and data changes in every dialect", () => {
+    for (const dialect of ["sqlite", "postgres", "duckdb"] as const) {
+      for (const sql of [
+        "SELECT a FROM t",
+        "with x as (select 1) select * from x",
+        "VALUES (1)",
+        "INSERT INTO t VALUES (1)",
+        "UPDATE t SET a = 2",
+        "DELETE FROM t WHERE a = 1",
+        "EXPLAIN SELECT 1",
+        "CREATE TABLE t2 AS SELECT * FROM t",
+        "/* why */ -- because\n  SELECT 1",
+        ";; SELECT 1",
+      ]) {
+        expect(plannable(dialect, sql), `${dialect}: ${sql}`).toBe(true);
+      }
+    }
+  });
+
+  it("follows each engine's own extensions", () => {
+    expect(plannable("sqlite", "REPLACE INTO t VALUES (1)")).toBe(true);
+    expect(plannable("postgres", "REPLACE INTO t VALUES (1)")).toBe(false);
+    expect(plannable("duckdb", "FROM t")).toBe(true);
+    expect(plannable("postgres", "FROM t")).toBe(false);
+    expect(plannable("postgres", "TABLE t")).toBe(true);
+    expect(plannable("sqlite", "TABLE t")).toBe(false);
+    expect(plannable("postgres", "(SELECT 1)")).toBe(true);
+    expect(plannable("sqlite", "(SELECT 1)")).toBe(false);
+    expect(plannable("postgres", "CREATE MATERIALIZED VIEW mv AS SELECT 1")).toBe(true);
+    expect(plannable("duckdb", "CREATE MATERIALIZED VIEW mv AS SELECT 1")).toBe(false);
+    expect(plannable("duckdb", "SUMMARIZE t")).toBe(true);
+    expect(plannable("duckdb", "CREATE OR REPLACE TABLE x AS FROM t")).toBe(true);
+  });
+
+  it("names the statement that has no plan", () => {
+    expect(explainBlocker("postgres", "create table t (a int)")).toMatch(
+      /^This CREATE TABLE statement has no query plan\./,
+    );
+    expect(explainBlocker("duckdb", "CREATE UNIQUE INDEX i ON t(a)")).toMatch(
+      /^This CREATE INDEX statement/,
+    );
+    expect(explainBlocker("sqlite", "PRAGMA table_info(t)")).toMatch(
+      /^This PRAGMA statement/,
+    );
+    expect(explainBlocker("duckdb", "DROP TABLE t")).toMatch(
+      /^This DROP TABLE statement/,
+    );
+  });
+
+  // CREATE TABLE AS is matched through the column list up to its first `)`,
+  // so an AS inside a column definition does not make it a CTAS.
+  it("does not mistake a generated column for CREATE TABLE AS", () => {
+    expect(
+      plannable("postgres", "CREATE TABLE t (a int GENERATED ALWAYS AS (1) STORED)"),
+    ).toBe(false);
+    expect(plannable("postgres", "CREATE TABLE t2 (a, b) AS SELECT 1, 2")).toBe(true);
   });
 });
