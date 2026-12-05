@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { Menu } from "@base-ui/react/menu";
-import { ChevronDown, Play, Square } from "lucide-react";
+import { ChevronDown, CircleStop, Play } from "lucide-react";
 import { stopRunningQuery } from "../utils/stopQuery";
 
 export interface SqlEditorToolbarProps {
@@ -75,7 +75,7 @@ function StopButton() {
       onClick={stopRunningQuery}
       title="Stop this query. The engine cannot be interrupted, so the page reloads and reopens your workspace from its last saved state."
     >
-      <Square size={9} aria-hidden="true" />
+      <CircleStop size={13} aria-hidden="true" />
       Stop
     </button>
   );

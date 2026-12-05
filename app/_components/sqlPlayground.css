@@ -6070,35 +6070,38 @@ html[data-playground-theme="dark"] .sql-result-th-type {
   height: 28px;
 }
 
-/* Run's play glyph a step under the 10px the shared `.run-btn` gives it,
-   matching Stop's square (`size={9}` in SqlEditorToolbar). The spinner is
-   left at its own size. */
+/* Run's play glyph a step under the 10px the shared `.run-btn` gives it
+   (`size={9}` in SqlEditorToolbar). The spinner is left at its own size. */
 .sql-toolbar .run-btn svg:not(.run-btn-spinner),
 .sql-toolbar .run-btn-split-main svg:not(.run-btn-spinner) {
   width: 9px;
   height: 9px;
 }
 
-/* Stop, shown beside Run once a query has run a while. */
+/* Stop, shown beside Run once a query has run a while. No border or fill:
+   the red label and stop-circle icon carry it, and a red tint marks hover. */
 .sql-stop-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   margin-left: 8px;
   height: 28px;
-  padding: 0 11px;
+  padding: 0 8px;
   font-family: var(--font-ui);
   font-size: 12px;
   font-weight: 500;
   color: var(--red);
   background: transparent;
-  border: 1px solid color-mix(in srgb, var(--red) 55%, var(--border));
-  /* The same corner as Run beside it (`.run-btn` in playground.css). */
+  border: none;
+  /* The same corner as Run beside it (`.run-btn` in playground.css), for
+     the hover tint. */
   border-radius: 4px;
   cursor: pointer;
   transition: background 0.12s;
 }
 
+/* The brand 500 is ~3:1 on a light theme's near-white, enough for the icon
+   but not for 12px text, so the label takes the AA ink. */
 html[data-playground-theme="light"] .sql-stop-btn {
   color: var(--ds-red-ink);
 }
@@ -6107,8 +6110,17 @@ html[data-playground-theme="light"] .sql-stop-btn {
   background: color-mix(in srgb, var(--red) 10%, transparent);
 }
 
+/* lucide's `CircleStop`: an outlined circle around a solid square, both in
+   the brand red whatever the label's shade. */
 .sql-stop-btn svg {
-  fill: currentColor;
+  flex-shrink: 0;
+  fill: none;
+  stroke: var(--red);
+}
+
+.sql-stop-btn svg rect {
+  fill: var(--red);
+  stroke: none;
 }
 
 /* ─── Sidebar ───
