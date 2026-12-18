@@ -38,12 +38,12 @@ export const TOOLS_JAR_CDN = `https://unpkg.com/dataslope-tools-jar@${TOOLS_JAR_
 // Plotly.js (~4.4 MB) loads from jsDelivr on demand so it never lands in
 // the client or Worker bundles. Intentionally NOT in package.json; this
 // constant is the single version pin.
-export const PLOTLY_VERSION = "3.7.0";
+export const PLOTLY_VERSION = "4.3.1";
 export const PLOTLY_CDN = `https://cdn.jsdelivr.net/npm/plotly.js-dist-min@${PLOTLY_VERSION}/+esm`;
 
 // Mermaid likewise loads from jsDelivr on demand (see mdx/mermaid.tsx).
 // Intentionally NOT in package.json; this constant is the single pin.
-export const MERMAID_VERSION = "11.16.1";
+export const MERMAID_VERSION = "11.17.2";
 export const MERMAID_CDN = `https://cdn.jsdelivr.net/npm/mermaid@${MERMAID_VERSION}/+esm`;
 
 // TypeScript compiler for JS/TS intellisense (ts-language-worker.ts),
@@ -65,7 +65,7 @@ export const ESBUILD_WASM_CDN_BASE = `https://cdn.jsdelivr.net/npm/esbuild-wasm@
 // Tailwind's in-browser compiler, injected into web previews that opt in
 // via `previewTailwind`. It's a development-time compiler — don't reuse
 // this pin for anything that ships production pages.
-export const TAILWIND_BROWSER_VERSION = "4.3.3";
+export const TAILWIND_BROWSER_VERSION = "4.3.5";
 export const TAILWIND_BROWSER_CDN = `https://cdn.jsdelivr.net/npm/@tailwindcss/browser@${TAILWIND_BROWSER_VERSION}`;
 
 // esm.sh serves npm packages as ES modules; the React preview rewrites
@@ -93,6 +93,6 @@ export const WASM_XLSXWRITER_CDN = `https://cdn.jsdelivr.net/npm/wasm-xlsxwriter
 // React type declarations for TSX intellisense, lazily fetched and mounted
 // at node_modules paths by the TS language worker. Keep the majors aligned
 // with REACT_VERSION in esmResolve.ts.
-export const REACT_TYPES_VERSION = "19.3.0";
+export const REACT_TYPES_VERSION = "19.3.4";
 export const REACT_DOM_TYPES_VERSION = "19.3.0";
-export const CSSTYPE_VERSION = "3.2.3";
+export const CSSTYPE_VERSION = "3.2.4";

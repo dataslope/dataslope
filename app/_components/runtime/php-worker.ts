@@ -53,10 +53,11 @@ import { PhpOutputRouter } from "./phpOutput";
 
 declare const self: DedicatedWorkerGlobalScope;
 
-const PHP_WASM_VERSION = "0.1.0";
-// php-wasm 0.1.0 exceeds jsDelivr's 150 MB package limit, so jsDelivr returns
-// 403 for every file in the package, see seanmorris/php-wasm#103. unpkg has
-// no such limit and is the upstream-recommended CDN until that's resolved.
+const PHP_WASM_VERSION = "0.2.0";
+// php-wasm 0.1.0 exceeded jsDelivr's 150 MB package limit, so jsDelivr
+// returned 403 for every file in the package (seanmorris/php-wasm#103), and
+// unpkg, which has no such limit, became the CDN. 0.2.0 moved the SDL builds
+// out and fits, but unpkg stays: it has served every version so far.
 const PHP_WASM_CDN = `https://unpkg.com/php-wasm@${PHP_WASM_VERSION}/`;
 
 // PhpWeb loads from the CDN, not the bundle: its constructor dynamically
