@@ -16,9 +16,9 @@ export const CDN_BASE_URL = `https://cdn.jsdelivr.net/gh/dataslope/dataslope@${C
 export const PYODIDE_VERSION = "314.0.8";
 export const PYODIDE_INDEX_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
 
-// PGlite (PostgreSQL 18 in WASM). npm supplies only the types; the runtime
+// PGlite (PostgreSQL 19 in WASM). npm supplies only the types; the runtime
 // is fetched from jsDelivr. Kept equal to the lockfile by `wasmCdnPins.test.ts`.
-export const PGLITE_VERSION = "0.5.17";
+export const PGLITE_VERSION = "0.6.3";
 export const PGLITE_CDN = `https://cdn.jsdelivr.net/npm/@electric-sql/pglite@${PGLITE_VERSION}/dist/index.js`;
 export const PGLITE_WORKER_CDN = `https://cdn.jsdelivr.net/npm/@electric-sql/pglite@${PGLITE_VERSION}/dist/worker/index.js`;
 

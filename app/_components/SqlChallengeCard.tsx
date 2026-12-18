@@ -219,7 +219,7 @@ async function createPostgresChallengeEngine(): Promise<SqlEngineLike> {
       );
     },
     label: "PostgreSQL",
-    version: "18",
+    version: "19",
   };
 }
 
@@ -256,7 +256,7 @@ function defaultSqlEngineLabel(dialect: SqlDialect): string {
     ? "SQLite 3.55"
     : dialect === "duckdb"
       ? `DuckDB ${DUCKDB_VERSION}`
-      : "PostgreSQL 18";
+      : "PostgreSQL 19";
 }
 
 // Dialects that booted at least once this page session, so the boot

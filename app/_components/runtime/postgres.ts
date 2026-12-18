@@ -429,7 +429,8 @@ async function pgHasUserTables(db: PGlite): Promise<boolean> {
 }
 
 interface CreateDbOptions {
-  /** OPFS dataDir (e.g. `"opfs-ahp://workspaces/ws_x/postgres"`);
+  /** OPFS dataDir (`workspacePgDataDir(id)`, e.g.
+   *  `"opfs-ahp://workspaces/ws_x/postgres-19"`);
    *  omitted = in-memory. */
   dataDir?: string;
   /** Force a clean rebuild even when the workspace was populated. */
@@ -452,14 +453,59 @@ async function createFreshDatabase(
   return db;
 }
 
+/**
+ * The folder, inside a workspace's OPFS directory, that holds its PostgreSQL
+ * cluster. A data directory only opens on the major version that wrote it,
+ * so the name carries the major: PGlite 0.6 runs PostgreSQL 19 and cannot
+ * read the PostgreSQL 18 clusters PGlite 0.5 left in `postgres/`. The move
+ * to 19 therefore starts every workspace on an empty cluster here and
+ * deletes the old one (CHANGELOG.md, 2026-12-18). The next major moves the
+ * name again and adds this one to `RETIRED_PG_DATA_DIRS`.
+ */
+export const PG_DATA_DIR = "postgres-19";
+
+/** Clusters an older PostgreSQL major wrote, deleted when a workspace opens. */
+export const RETIRED_PG_DATA_DIRS: readonly string[] = ["postgres"];
+
+/** PGlite's `dataDir` for a workspace. `opfs-ahp://` paths are resolved from
+ *  the OPFS root one segment at a time, so this is the folder
+ *  `workspaces/<id>/postgres-19`. */
+export function workspacePgDataDir(workspaceId: string): string {
+  return `opfs-ahp://workspaces/${workspaceId}/${PG_DATA_DIR}`;
+}
+
+/**
+ * Delete the clusters an older PostgreSQL major left in a workspace. Best
+ * effort and not awaited by the boot: a tab still running the old build holds
+ * access handles on its cluster, which makes the delete fail, and the next
+ * boot after that tab closes tries again.
+ */
+async function removeRetiredPgDataDirs(workspaceId: string): Promise<void> {
+  if (typeof navigator === "undefined" || !navigator.storage?.getDirectory) return;
+  let workspace: FileSystemDirectoryHandle;
+  try {
+    const root = await navigator.storage.getDirectory();
+    const workspaces = await root.getDirectoryHandle("workspaces");
+    workspace = await workspaces.getDirectoryHandle(workspaceId);
+  } catch {
+    return; // No such workspace folder: nothing to delete.
+  }
+  for (const name of RETIRED_PG_DATA_DIRS) {
+    try {
+      await workspace.removeEntry(name, { recursive: true });
+    } catch {
+      // Absent, or still open in another tab.
+    }
+  }
+}
+
 export async function createPostgresEngine(
   initialSampleId: string,
   workspaceId?: string | null,
 ): Promise<PostgresEngine> {
   let sample = findPostgresSampleDatabase(initialSampleId);
-  const dataDir = workspaceId
-    ? `opfs-ahp://workspaces/${workspaceId}/postgres`
-    : undefined;
+  const dataDir = workspaceId ? workspacePgDataDir(workspaceId) : undefined;
+  if (workspaceId) void removeRetiredPgDataDirs(workspaceId);
   let db = await createFreshDatabase(sample, { dataDir });
 
   async function queryRows<T extends Record<string, unknown> = Record<string, unknown>>(

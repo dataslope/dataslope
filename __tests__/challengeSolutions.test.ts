@@ -5,7 +5,7 @@
  * builders/parsers the browser uses — against real engines, without a
  * browser:
  *
- *  - SQL runs on PGlite, the same Postgres 18 compiled to WASM that the
+ *  - SQL runs on PGlite, the same Postgres 19 compiled to WASM that the
  *    browser loads, and its results go through the browser's own converter
  *    (`resultToQueryExecResult`), so a `date` reaches the grader as
  *    `YYYY-MM-DD` here exactly as it does on the page.

@@ -69,7 +69,7 @@ const CATEGORIES: Category[] = [
       "Load data, run queries, and inspect results against embedded or remote engines, all in the browser.",
     items: [
       // Same order as `PLAYGROUNDS`: PostgreSQL · SQLite · DuckDB.
-      { id: "postgres", label: "PostgreSQL", version: "18" },
+      { id: "postgres", label: "PostgreSQL", version: "19" },
       { id: "sqlite", label: "SQLite", version: "3.55" },
       { id: "duckdb", label: "DuckDB", version: "1.32" },
     ],
