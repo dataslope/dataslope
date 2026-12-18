@@ -61,6 +61,24 @@ and is safe to run again.
   `npm install-scripts approve <name>` or `npm install-scripts deny <name>`.
 - `@types/node` follows the runtime, at `^24`.
 
+### C# 15 on .NET 11
+
+- The C# playground and the C# blocks in lessons now compile **C# 15** with
+  Roslyn 5.13 on **.NET 11.0.1**, up from .NET 10.0.7 and Roslyn 4.14. .NET 11
+  is supported until 2028-11-14, the same day as .NET 10.
+- **The old label was wrong.** It said C# 14, but Roslyn 4.14 predates C# 14
+  and compiled C# 13. `Runner.cs` now pins `LanguageVersion.CSharp15` rather
+  than taking Roslyn's latest, and `__tests__/csharpBuild.test.ts` compiles a
+  union, which needs both C# 15 and the .NET 11 library, so the label cannot
+  drift from the compiler again unnoticed.
+- The bundle is served from a new jsDelivr tag, `v1.0.5-cdn-assets`. It is
+  190 files and 37.3 MB (14.3 MB gzipped), up from 183 files and 35.5 MB.
+- .NET 11's `dotnet.js` keeps `withConfigSrc` only as a no-op, so `dotnet.ts`
+  now imports `dotnet.boot.js` and passes it to `withConfig`.
+- `script-runner-src/README.md` has build steps that work: the old ones
+  published 250 files into `cdn-assets/` and ran `generate_boot.py` against a
+  folder that does not exist.
+
 ### Dependency upgrades
 
 Every npm package and in-browser runtime moved to its latest release, apart
@@ -84,6 +102,4 @@ from the holds listed below. The changes worth knowing about:
   ESLint stays on 9, because `eslint-plugin-react`, `eslint-plugin-import` and
   `eslint-plugin-jsx-a11y`, which `eslint-config-next` brings in, do not
   accept 10 yet. `fumadocs-mdx` is pinned to 15.5.1, because 15.5.2 and later
-  import esbuild at runtime, which Turbopack cannot bundle. The C# runtime
-  keeps its .NET 10.0.7 bundle until a rebuild is published under a new CDN
-  tag.
+  import esbuild at runtime, which Turbopack cannot bundle.

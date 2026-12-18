@@ -22,9 +22,12 @@ const RUNTIME_BUNDLE_BASE = `${CDN_BASE_URL}/_dotnet/`;
  * playground by a whole major version — which is the sort of thing that
  * quietly costs a panel its credibility.
  */
-export const DOTNET_VERSION = "10.0.7";
-/** The language version that .NET 10's Roslyn compiles by default. */
-export const CSHARP_VERSION = "14";
+export const DOTNET_VERSION = "11.0.1";
+/** The language version the bundle's Roslyn compiles. `Runner.cs` pins it
+ *  (`LanguageVersion.CSharp15`) rather than taking Roslyn's `Latest`, and
+ *  `csharpBuild.test.ts` compiles a C# 15 feature to hold the label to it:
+ *  this said 14 for a bundle whose Roslyn stopped at 13. */
+export const CSHARP_VERSION = "15";
 const BOOT_SCRIPT_URL = `${RUNTIME_BUNDLE_BASE}dotnet.js`;
 const BOOT_CONFIG_URL = `${RUNTIME_BUNDLE_BASE}dotnet.boot.js`;
 
@@ -96,7 +99,6 @@ function countBundleFetches(onCount: (count: number) => void): () => void {
 /** dotnet.js exports a `dotnet` DotnetHostBuilder as an ES-module named export. */
 interface DotnetHostBuilder {
   withConfig(config: Record<string, unknown>): DotnetHostBuilder;
-  withConfigSrc(configSrc: string): DotnetHostBuilder;
   withResourceLoader(
     loader: (
       type: string,
@@ -129,6 +131,11 @@ interface DotnetModule {
   dotnet: DotnetHostBuilder;
 }
 
+/** Shape of dotnet.boot.js, which `generate_boot.py` writes. */
+interface DotnetBootModule {
+  config: Record<string, unknown>;
+}
+
 /** Compiles and runs, touching nothing the reader can see, so the
  *  reference assemblies are downloaded and Roslyn is warm before Run is
  *  pressed — and the one AppDomain-lifetime hook is in place. */
@@ -152,13 +159,24 @@ export function loadDotnet(
     // BOTH ignore comments matter: without `turbopackIgnore`, Turbopack
     // resolves the jsDelivr URL to the local cdn-assets/_dotnet copy and
     // bundles dotnet.js + the ~3 MB wasm into the Worker build.
-    const dotnetModule = (await import(
-      /* webpackIgnore: true */ /* turbopackIgnore: true */ BOOT_SCRIPT_URL
-    )) as DotnetModule;
+    //
+    // The boot config is imported here and handed over with `withConfig`.
+    // .NET 11's dotnet.js keeps `withConfigSrc` only as a no-op
+    // (`withConfigSrc(e){return this}`), so pointing it at the file boots
+    // with no resources at all: "Expect to have one dotnetwasm asset".
+    const [dotnetModule, bootModule] = (await Promise.all([
+      import(/* webpackIgnore: true */ /* turbopackIgnore: true */ BOOT_SCRIPT_URL),
+      import(/* webpackIgnore: true */ /* turbopackIgnore: true */ BOOT_CONFIG_URL),
+    ])) as [DotnetModule, DotnetBootModule];
     const dotnetBuilder = dotnetModule.dotnet;
     if (!dotnetBuilder) {
       throw new Error(
         "Failed to load .NET runtime: `dotnet` export was not found in dotnet.js.",
+      );
+    }
+    if (!bootModule.config) {
+      throw new Error(
+        "Failed to load .NET runtime: `config` export was not found in dotnet.boot.js.",
       );
     }
 
@@ -166,7 +184,7 @@ export function loadDotnet(
     // instantiates the Mono WASM runtime.
     setLoadingMessage("Downloading the .NET runtime…", 0.15);
     const host = await dotnetBuilder
-      .withConfigSrc(BOOT_CONFIG_URL)
+      .withConfig(bootModule.config)
       .withResourceLoader((_type, name) => {
         // Redirect every framework asset fetch to our jsDelivr CDN bundle.
         return new URL(name.replace(/^\.?\//, ""), RUNTIME_BUNDLE_BASE).href;

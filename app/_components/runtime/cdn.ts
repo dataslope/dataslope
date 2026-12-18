@@ -1,11 +1,14 @@
 // jsDelivr config for the C# .NET WASM bundle (~35 MB), committed under
 // cdn-assets/_dotnet/ but deliberately kept out of public/ so this origin
 // never serves it (see the outputFileTracingExcludes note in
-// next.config.ts). After merging changes under cdn-assets/, bump
-// CDN_ASSETS_TAG and push a matching Git tag:
-//   git tag v1.0.2-cdn-assets && git push origin v1.0.2-cdn-assets
+// next.config.ts). After changing anything under cdn-assets/, bump
+// CDN_ASSETS_TAG and push a matching Git tag on the commit that holds the
+// new files, before anything (a preview build included) deploys with it:
+//   git tag v1.0.5-cdn-assets <commit> && git push origin v1.0.5-cdn-assets
+// jsDelivr caches a tag's files for good, so a mistake takes a new tag,
+// never a moved one.
 
-export const CDN_ASSETS_TAG = "v1.0.4-cdn-assets";
+export const CDN_ASSETS_TAG = "v1.0.5-cdn-assets";
 
 export const CDN_BASE_URL = `https://cdn.jsdelivr.net/gh/dataslope/dataslope@${CDN_ASSETS_TAG}/cdn-assets`;
 

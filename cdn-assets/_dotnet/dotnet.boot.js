@@ -24,6 +24,42 @@ export const config = {
         "virtualPath": "Microsoft.CSharp.dll"
       },
       {
+        "name": "Microsoft.Extensions.Caching.Abstractions.dll",
+        "virtualPath": "Microsoft.Extensions.Caching.Abstractions.dll"
+      },
+      {
+        "name": "Microsoft.Extensions.Configuration.Abstractions.dll",
+        "virtualPath": "Microsoft.Extensions.Configuration.Abstractions.dll"
+      },
+      {
+        "name": "Microsoft.Extensions.DependencyInjection.Abstractions.dll",
+        "virtualPath": "Microsoft.Extensions.DependencyInjection.Abstractions.dll"
+      },
+      {
+        "name": "Microsoft.Extensions.Diagnostics.Abstractions.dll",
+        "virtualPath": "Microsoft.Extensions.Diagnostics.Abstractions.dll"
+      },
+      {
+        "name": "Microsoft.Extensions.FileProviders.Abstractions.dll",
+        "virtualPath": "Microsoft.Extensions.FileProviders.Abstractions.dll"
+      },
+      {
+        "name": "Microsoft.Extensions.Hosting.Abstractions.dll",
+        "virtualPath": "Microsoft.Extensions.Hosting.Abstractions.dll"
+      },
+      {
+        "name": "Microsoft.Extensions.Logging.Abstractions.dll",
+        "virtualPath": "Microsoft.Extensions.Logging.Abstractions.dll"
+      },
+      {
+        "name": "Microsoft.Extensions.Options.dll",
+        "virtualPath": "Microsoft.Extensions.Options.dll"
+      },
+      {
+        "name": "Microsoft.Extensions.Primitives.dll",
+        "virtualPath": "Microsoft.Extensions.Primitives.dll"
+      },
+      {
         "name": "Microsoft.VisualBasic.Core.dll",
         "virtualPath": "Microsoft.VisualBasic.Core.dll"
       },
@@ -720,14 +756,6 @@ export const config = {
       {
         "name": "Microsoft.CodeAnalysis.CSharp.dll",
         "virtualPath": "Microsoft.CodeAnalysis.CSharp.dll"
-      },
-      {
-        "name": "Microsoft.CodeAnalysis.CSharp.Scripting.dll",
-        "virtualPath": "Microsoft.CodeAnalysis.CSharp.Scripting.dll"
-      },
-      {
-        "name": "Microsoft.CodeAnalysis.Scripting.dll",
-        "virtualPath": "Microsoft.CodeAnalysis.Scripting.dll"
       }
     ]
   }
