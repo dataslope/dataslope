@@ -2,6 +2,9 @@
   "name": "dataslope-video",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=24"
+  },
   "description": "Programmatic tutorial videos for Dataslope, rendered with Remotion.",
   "type": "module",
   "scripts": {
@@ -50,5 +53,8 @@
     "playwright-core": "1.66.1",
     "tabbied": "0.10.1",
     "typescript": "6.0.3"
+  },
+  "allowScripts": {
+    "esbuild": true
   }
 }

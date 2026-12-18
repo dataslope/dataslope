@@ -40,7 +40,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version-file: .node-version
 
       # No dependencies: the script is git plus node built-ins. `npm ci` would
       # be a minute spent on nothing.
