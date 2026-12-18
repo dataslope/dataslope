@@ -19,7 +19,7 @@ Plotly Express offers three main map families:
 - **Choropleths**, colored *regions* (country, state, county).
 - **Scatter geos**, *points* on a world map (one dot per
   location).
-- **Mapbox / Density mapbox**, tile-based maps with finer
+- **Tile maps / Density maps**, tile-based maps with finer
   geographic detail (cities, addresses).
 
 ## Choropleths: data per region
@@ -178,24 +178,28 @@ most exactly where the high-latitude countries are:
 
 <Chart slug="mercator-area" />
 
-## Tile-based maps with Mapbox
+## Tile-based maps
 
 For *cities*, *addresses*, or *fine geographic detail*, use
-`px.scatter_mapbox()` or `px.density_mapbox()`. These use map tiles
-(satellite imagery, OpenStreetMap, etc.) underneath:
+`px.scatter_map()` or `px.density_map()`. These use map tiles
+(street maps such as OpenStreetMap, or satellite imagery) underneath:
 
 ```python
-fig = px.scatter_mapbox(
+fig = px.scatter_map(
     df, lat="latitude", lon="longitude", color="...", size="...",
-    mapbox_style="open-street-map",
+    map_style="open-street-map",
     zoom=10, height=600,
     template="simple_white",
 )
 ```
 
-The `"open-street-map"` style is free; other styles need a Mapbox
-access token. (For browser-based learning we'll stop here; the
-choropleth and scatter_geo cover most beginner needs.)
+These maps are drawn by MapLibre and need no access token, whichever
+built-in style you pick (`"open-street-map"`, `"carto-positron"`,
+`"carto-darkmatter"`, ...). Older tutorials use `px.scatter_mapbox()`
+and `mapbox_style=`, which needed a Mapbox token for most styles;
+plotly 6 deprecated them and plotly 7 removed them, so translate them
+to `scatter_map` and `map_style`. (For browser-based learning we'll
+stop here; the choropleth and scatter_geo cover most beginner needs.)
 
 <Figure
   slug="viz-geographic-visualization-inline-cutout"
@@ -283,7 +287,7 @@ the story instant.
 - Two-variable correlation.
   > Two-variable correlation is the domain of scatter plots; a choropleth uses one data value per region as a fill color and cannot directly show the relationship between two variables.
 
-For points (cities, lat/lon observations) use **scatter_geo** or **scatter_mapbox** instead.`}
+For points (cities, lat/lon observations) use **scatter_geo** or **scatter_map** instead.`}
 />
 
 <MultipleChoice

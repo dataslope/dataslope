@@ -432,7 +432,7 @@ plt.show()
 `,
   },
   {
-    cat: "Visualization", icon: "🎨", color: "#f59e0b", name: "plotly", ver: "6.9",
+    cat: "Visualization", icon: "🎨", color: "#f59e0b", name: "plotly", ver: "7.2",
     desc: "Interactive charts, line, bar, scatter, 3D, maps",
     example: `import plotly.express as px
 
