@@ -889,7 +889,7 @@ export function ErDiagramPane({
             nodeTypes={nodeTypes}
             edgeTypes={edgeTypes}
             fitView
-            fitViewOptions={{ padding: 0.15 }}
+            fitViewOptions={{ padding: "15%" }}
             minZoom={0.2}
             maxZoom={2}
             // Nodes are not draggable: ELK edge paths are absolute coordinates
@@ -897,7 +897,7 @@ export function ErDiagramPane({
             nodesDraggable={false}
             nodesConnectable={false}
             elementsSelectable
-            colorMode={isDark ? "dark" : "light"}
+            forceColorMode={isDark ? "dark" : "light"}
             style={{ background: "var(--bg)" }}
             proOptions={{ hideAttribution: true }}
             onNodeClick={(_event, node) => {

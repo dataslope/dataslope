@@ -13,18 +13,18 @@ export const CDN_BASE_URL = `https://cdn.jsdelivr.net/gh/dataslope/dataslope@${C
 // npm package is the headless runtime the block-output generator executes
 // lessons with, so the two must agree (`wasmCdnPins.test.ts`): a lesson's
 // prepopulated output and the reader's own Run come from the same build.
-export const PYODIDE_VERSION = "314.0.7";
+export const PYODIDE_VERSION = "314.0.8";
 export const PYODIDE_INDEX_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
 
 // PGlite (PostgreSQL 18 in WASM). npm supplies only the types; the runtime
 // is fetched from jsDelivr. Kept equal to the lockfile by `wasmCdnPins.test.ts`.
-export const PGLITE_VERSION = "0.5.16";
+export const PGLITE_VERSION = "0.5.17";
 export const PGLITE_CDN = `https://cdn.jsdelivr.net/npm/@electric-sql/pglite@${PGLITE_VERSION}/dist/index.js`;
 export const PGLITE_WORKER_CDN = `https://cdn.jsdelivr.net/npm/@electric-sql/pglite@${PGLITE_VERSION}/dist/worker/index.js`;
 
 // The official SQLite WASM build. As with PGlite, npm supplies only the types
 // and the runtime comes from jsDelivr; `wasmCdnPins.test.ts` keeps the two equal.
-export const SQLITE_WASM_VERSION = "3.54.1-build1";
+export const SQLITE_WASM_VERSION = "3.55.0-build1";
 export const SQLITE_WASM_CDN = `https://cdn.jsdelivr.net/npm/@sqlite.org/sqlite-wasm@${SQLITE_WASM_VERSION}/dist/index.mjs`;
 
 // Java's tools.jar (~18 MB), published as the `dataslope-tools-jar` npm
@@ -79,7 +79,7 @@ export const ESM_SH_ORIGIN = "https://esm.sh";
 // every parquet import and export fails. `parquet-wasm` is therefore pinned
 // exactly in package.json, and `wasmCdnPins.test.ts` fails the build if this
 // constant and the locked version ever drift apart.
-export const PARQUET_WASM_VERSION = "0.7.2";
+export const PARQUET_WASM_VERSION = "0.9.0";
 export const PARQUET_WASM_CDN = `https://cdn.jsdelivr.net/npm/parquet-wasm@${PARQUET_WASM_VERSION}/esm/parquet_wasm_bg.wasm`;
 
 // wasm-xlsxwriter's binary, fetched on demand by the Excel export paths, and
@@ -87,7 +87,7 @@ export const PARQUET_WASM_CDN = `https://cdn.jsdelivr.net/npm/parquet-wasm@${PAR
 // exactly, checked by `wasmCdnPins.test.ts`. The URL was left at 0.13.0 while
 // npm moved the glue to 0.13.1; that pair happened to still link, which is
 // luck rather than a property of patch releases.
-export const WASM_XLSXWRITER_VERSION = "0.13.1";
+export const WASM_XLSXWRITER_VERSION = "0.13.3";
 export const WASM_XLSXWRITER_CDN = `https://cdn.jsdelivr.net/npm/wasm-xlsxwriter@${WASM_XLSXWRITER_VERSION}/web/wasm_xlsxwriter_bg.wasm`;
 
 // React type declarations for TSX intellisense, lazily fetched and mounted

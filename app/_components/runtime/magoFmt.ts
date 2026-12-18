@@ -1,7 +1,8 @@
 // Shared mago_fmt WASM loader (PHP playground); singleton so the WASM
-// compiles once per page. Keep the version in sync with the installed npm
-// package — update both together.
-const MAGO_FMT_VERSION = "1.44.0";
+// compiles once per page. The JS glue comes from the npm package and
+// this binary from jsDelivr, so the two are one build: the package is pinned
+// exactly and `wasmCdnPins.test.ts` keeps this constant equal to it.
+const MAGO_FMT_VERSION = "1.66.2";
 
 let magoFmtInitPromise: Promise<{
   format: (code: string, filename?: string) => string;

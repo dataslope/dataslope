@@ -1,7 +1,8 @@
 // Shared web_fmt WASM loader (JS/TS playgrounds); singleton so the WASM
-// compiles once per page. Keep the version in sync with the installed npm
-// package — update both together.
-const WEB_FMT_VERSION = "0.2.9";
+// compiles once per page. The JS glue comes from the npm package and
+// this binary from jsDelivr, so the two are one build: the package is pinned
+// exactly and `wasmCdnPins.test.ts` keeps this constant equal to it.
+const WEB_FMT_VERSION = "0.2.10";
 
 // House style: 2-space indentation (web_fmt defaults to hard tabs); keep
 // in sync with the adapters' `indentWidth`.

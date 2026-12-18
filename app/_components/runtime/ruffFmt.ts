@@ -1,7 +1,8 @@
 // Shared ruff_fmt WASM loader (Python playground); singleton so the WASM
-// compiles once per page. Keep the version in sync with the installed npm
-// package — update both together.
-const RUFF_FMT_VERSION = "0.15.20";
+// compiles once per page. The JS glue comes from the npm package and
+// this binary from jsDelivr, so the two are one build: the package is pinned
+// exactly and `wasmCdnPins.test.ts` keeps this constant equal to it.
+const RUFF_FMT_VERSION = "0.17.7";
 
 let ruffFmtInitPromise: Promise<{
   format: (input: string, path?: string) => string;

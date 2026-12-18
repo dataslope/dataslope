@@ -527,7 +527,7 @@ for m in regex.finditer(r"\\d+(?:\\.\\d+)?", text):
 `,
   },
   {
-    cat: "Text & Formats", icon: "🧬", color: "#f472b6", name: "lxml", ver: "6.0",
+    cat: "Text & Formats", icon: "🧬", color: "#f472b6", name: "lxml", ver: "6.1",
     desc: "Fast XML/HTML parsing and XPath querying",
     example: `from lxml import etree
 

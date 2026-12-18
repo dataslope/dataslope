@@ -70,7 +70,7 @@ const CATEGORIES: Category[] = [
     items: [
       // Same order as `PLAYGROUNDS`: PostgreSQL · SQLite · DuckDB.
       { id: "postgres", label: "PostgreSQL", version: "18" },
-      { id: "sqlite", label: "SQLite", version: "3.54" },
+      { id: "sqlite", label: "SQLite", version: "3.55" },
       { id: "duckdb", label: "DuckDB", version: "1.32" },
     ],
   },

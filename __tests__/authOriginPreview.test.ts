@@ -148,7 +148,7 @@ function enforcingAuth(env: CloudflareEnv) {
     baseURL: env.BETTER_AUTH_URL,
     emailAndPassword: { enabled: true },
     trustedOrigins: (req) => extraTrustedOrigins(env, req),
-    advanced: { disableOriginCheck: false },
+    advanced: { disableOriginCheck: false, database: { validateSchema: false } },
   });
 }
 
@@ -194,7 +194,8 @@ describe("origin enforcement (email sign-up)", () => {
 /**
  * oAuthProxy engagement. The stored `verification.value.callbackURL` tells us
  * whether the proxy rewrote the flow: on a preview it routes through the
- * preview's /oauth-proxy-callback; on apex/www it stays the raw app path.
+ * preview's /callback/<provider>/oauth-proxy; on apex/www it stays the raw app
+ * path.
  */
 async function socialCallbackURL(origin: string) {
   const sink: { value?: string } = {};
@@ -226,7 +227,7 @@ describe("oAuthProxy on Cloudflare previews", () => {
     // The provider is still sent to the REGISTERED production callback…
     expect(r.redirectUri).toBe(`${APEX}/api/auth/callback/google`);
     // …but the post-auth hop routes back through the preview's proxy endpoint.
-    expect(r.storedCallbackURL).toContain(`${PREVIEW}/api/auth/oauth-proxy-callback`);
+    expect(r.storedCallbackURL).toContain(`${PREVIEW}/api/auth/callback/google/oauth-proxy`);
     // And the state cookie is scoped to the preview host, not dataslope.com.
     expect(r.stateCookieDomain).toBe("x-dataslope.subwaymatch.workers.dev");
   });
