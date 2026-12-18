@@ -1,0 +1,89 @@
+# Changelog
+
+Changes that reach readers or contributors, newest first. Routine content and
+dependency bumps are left to the git history; an entry here is for anything
+that deletes data, changes what a contributor has to install, or needs a step
+run by hand.
+
+## 2026-12-18
+
+### PostgreSQL 19, and every saved Postgres database is deleted
+
+The Postgres playground and the Postgres SQL cards now run **PostgreSQL 19.0
+on PGlite 0.6.3**, up from PostgreSQL 18.7 on PGlite 0.5.17.
+
+A PostgreSQL data directory only opens on the major version that wrote it, so
+nothing saved under 18 can be opened by 19. Those databases are deleted, not
+converted:
+
+- **In the browser.** A workspace's database now lives in OPFS under
+  `workspaces/<id>/postgres-19`. The old `workspaces/<id>/postgres` folder is
+  deleted the first time the workspace opens on the new build, and the
+  workspace starts again from its sample database. Query tabs survive, because
+  they are kept in `localStorage` rather than in the database; the tables they
+  query do not.
+- **Cloud saves and share links.** A Postgres save or share carries the raw
+  data directory, so every one made before the deploy is deleted, its D1 row
+  and its R2 object both, by the one-off step below.
+
+Not affected: a database downloaded with **Export database** is a `.sql` dump
+and imports into PostgreSQL 19 as before, and SQLite and DuckDB workspaces,
+saves and shares are untouched.
+
+**Step to run after the deploy.** Take the time the deployment went live from
+the Cloudflare dashboard, in UTC, and pass it as `--before`. Saves updated
+after it were written by PostgreSQL 19 and are kept. Until this runs, opening
+an old save fails with "PGlite failed to initialize properly".
+
+```bash
+node scripts/drop-postgres-18-saves.mjs --before 2026-12-18T12:00:00Z --dry-run
+```
+
+```bash
+node scripts/drop-postgres-18-saves.mjs --before 2026-12-18T12:00:00Z --remote
+```
+
+It goes through `wrangler` and its login, like `npm run db:migrate:remote`,
+and is safe to run again.
+
+### Node 24 is required
+
+- `.node-version` says `24`, and `engines` in `package.json` (and in `video/`
+  and `cloudflare-cors-proxy/`) says `>=24`. Every workflow reads its Node
+  version from `.node-version`, and so does Cloudflare Workers Builds, whose
+  default was already 24.
+- **npm 11, which Node 24 bundles, runs no dependency install script that
+  `allowScripts` in `package.json` has not approved.** `esbuild`, `workerd`
+  and `@swc/core` are approved. `node-liblzma` and `@mongodb-js/zstd` are
+  denied: they are native optional dependencies of `just-bash` that the site
+  never loads. A new dependency with an install script makes `npm install`
+  print a warning naming it; review it with `npm install-scripts ls`, then
+  `npm install-scripts approve <name>` or `npm install-scripts deny <name>`.
+- `@types/node` follows the runtime, at `^24`.
+
+### Dependency upgrades
+
+Every npm package and in-browser runtime moved to its latest release, apart
+from the holds listed below. The changes worth knowing about:
+
+- **Polar.** `@polar-sh/better-auth` 3.0.3 and `@polar-sh/sdk` 1.9.0, which
+  require Node 24. `lib/billing/polar.ts` uses the SDK's dated `2026-10` API,
+  whose fields are snake_case (`external_id`, `active_subscriptions`,
+  `product_id`).
+- **better-auth 1.7.** Its startup schema check is off
+  (`database.validateSchema: false`); `__tests__/authSchema.test.ts` checks the
+  D1 migrations against the schema better-auth expects instead.
+- **Plotly.js 4 and plotly.py 7.** plotly.py 7 removed the Mapbox functions, so
+  the Plotly course now teaches `px.scatter_map` with `map_style`.
+- **Runtimes.** Pyodide 314.0.8, SQLite 3.55, CheerpJ 5.0, php-wasm 0.2.0,
+  Mermaid 11.17.2, KaTeX 0.19 and the four code formatters (clang-format,
+  ruff, mago, web_fmt).
+- **Held back.** TypeScript stays on 6.0.3, because TypeScript 7 ships no
+  JavaScript API and the in-browser TypeScript runtime
+  (`runtime/tsTranspile.ts`, `runtime/ts-language-worker.ts`) is built on it.
+  ESLint stays on 9, because `eslint-plugin-react`, `eslint-plugin-import` and
+  `eslint-plugin-jsx-a11y`, which `eslint-config-next` brings in, do not
+  accept 10 yet. `fumadocs-mdx` is pinned to 15.5.1, because 15.5.2 and later
+  import esbuild at runtime, which Turbopack cannot bundle. The C# runtime
+  keeps its .NET 10.0.7 bundle until a rebuild is published under a new CDN
+  tag.
