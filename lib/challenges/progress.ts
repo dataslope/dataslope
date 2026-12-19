@@ -263,6 +263,10 @@ export function statusOf(progress: ChallengeProgress): ChallengeStatus {
  * what makes the starter code come back.
  */
 export function readSavedCode(slug: string, taskKey: string): string | null {
+  // Called from a useState initialiser, so it runs during prerendering too.
+  // The server has no saved code, and Node 25+ defines a `localStorage`
+  // global of its own that warns when read without --localstorage-file.
+  if (typeof window === "undefined") return null;
   try {
     const raw = localStorage.getItem(codeKey());
     if (!raw) return null;
