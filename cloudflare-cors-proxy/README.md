@@ -95,7 +95,7 @@ To change the allowlist, edit `ALLOWED_ORIGINS` in `wrangler.toml` (for non-sens
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/) 18+
+- [Node.js](https://nodejs.org/) 24+
 - A [Cloudflare account](https://dash.cloudflare.com/sign-up) (free tier is sufficient)
 - [Wrangler CLI](https://developers.cloudflare.com/workers/wrangler/) (installed as a dev dependency, no global install needed)
 

@@ -362,7 +362,7 @@ describe("against the published .NET runtime", () => {
     const entry = join(BUNDLE, "dotnet.js");
     const mod = (await import(/* @vite-ignore */ entry)) as {
       dotnet: {
-        withConfigSrc(src: string): typeof mod.dotnet;
+        withConfig(config: Record<string, unknown>): typeof mod.dotnet;
         withResourceLoader(
           loader: (type: string, name: string) => string,
         ): typeof mod.dotnet;
@@ -375,8 +375,13 @@ describe("against the published .NET runtime", () => {
         }>;
       };
     };
+    // As the loader does: .NET 11's `withConfigSrc` is a no-op, so the boot
+    // config is imported and passed in.
+    const boot = (await import(
+      /* @vite-ignore */ join(BUNDLE, "dotnet.boot.js")
+    )) as { config: Record<string, unknown> };
     const host = await mod.dotnet
-      .withConfigSrc("./dotnet.boot.js")
+      .withConfig(boot.config)
       .withResourceLoader((_type, name) => {
         const clean = String(name).replace(/^\.?\//, "");
         return /\.m?js$/.test(clean) ? `./${clean}` : new URL(clean, base).href;
@@ -539,6 +544,36 @@ describe("against the published .NET runtime", () => {
       });
       const { result } = await run(source);
       expect(result?.stdout).toBe("from Main\n");
+    },
+    600_000,
+  );
+
+  it.skipIf(!available)(
+    "compiles the C# version the labels claim",
+    async () => {
+      // The labels said C# 14 while the bundle's Roslyn 4.14 stopped at 13,
+      // and nothing noticed: the test above only holds the labels to each
+      // other. A union needs C# 15 *and* .NET 11's library, so this fails
+      // on any older compiler or runtime. Bumping CSHARP_VERSION means
+      // replacing it with a feature of the new version.
+      expect(CSHARP_VERSION).toBe("15");
+      const { source } = composeProgram({
+        entryFilename: "Program.cs",
+        entryCode:
+          'Pet p = new Dog("Rex");\nConsole.WriteLine(p switch { Dog d => d.Name, Cat c => c.Name });\n',
+        files: [
+          [
+            "Pet.cs",
+            "public record class Cat(string Name);\npublic record class Dog(string Name);\npublic union Pet(Cat, Dog);\n",
+          ],
+        ],
+        stdin: null,
+        instrument: true,
+      });
+      const { result, thrown } = await run(source);
+      expect(thrown).toBeUndefined();
+      expect(result?.stderr).toBe("");
+      expect(result?.stdout).toBe("Rex\n");
     },
     600_000,
   );

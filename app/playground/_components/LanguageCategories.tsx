@@ -42,7 +42,7 @@ const CATEGORIES: Category[] = [
       { id: "c", label: "C", version: "C17" },
       { id: "cpp", label: "C++", version: "C++20" },
       { id: "java", label: "Java", version: "8" },
-      { id: "csharp", label: "C#", version: "14 · .NET 10" },
+      { id: "csharp", label: "C#", version: "15 · .NET 11" },
     ],
   },
   {
@@ -69,8 +69,8 @@ const CATEGORIES: Category[] = [
       "Load data, run queries, and inspect results against embedded or remote engines, all in the browser.",
     items: [
       // Same order as `PLAYGROUNDS`: PostgreSQL · SQLite · DuckDB.
-      { id: "postgres", label: "PostgreSQL", version: "18" },
-      { id: "sqlite", label: "SQLite", version: "3.54" },
+      { id: "postgres", label: "PostgreSQL", version: "19" },
+      { id: "sqlite", label: "SQLite", version: "3.55" },
       { id: "duckdb", label: "DuckDB", version: "1.32" },
     ],
   },

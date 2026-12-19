@@ -1128,6 +1128,8 @@ async function runCode(
   // Pass the code as a Python string to avoid template-literal escaping.
   pyodide.globals.set("_user_code_str", code);
   pyodide.globals.set("_pg_entry_filename", entryFilename);
+  // Whether boot phase B has finished; see the plotly setup below.
+  pyodide.globals.set("_pg_packages_ready", packagesReady);
 
   // Wrap user code with a Plotly show() intercept and Jupyter-style
   // last-expression auto-display. The theme-appropriate Plotly template
@@ -1135,17 +1137,24 @@ async function runCode(
   const plotlyDefaultTemplate = theme === "light" ? "plotly" : "plotly_dark";
 
   const wrappedCode = `
-# Plotly arrives with boot phase B (micropip), a stdlib-only run on the
-# bare phase A interpreter simply skips the show() patch.
-try:
-    import plotly as _plotly
-    import plotly.io as _pio
-except Exception:
-    _plotly = None
+# Plotly arrives with boot phase B, which installs in the background while
+# stdlib-only runs go ahead without it. Until phase B has finished, plotly
+# can be importable while its dependencies are not: micropip unpacks plotly
+# from PyPI before narwhals arrives from the Pyodide CDN, and setting the
+# default template imports narwhals, which failed every such run with a
+# ModuleNotFoundError from code it never called. So a run before phase B
+# leaves plotly alone (a run that needs plotly waits for phase B, see
+# runNeedsHeavyPackages), and nothing in this setup can fail the run.
+_plotly = None
+if _pg_packages_ready:
+    try:
+        import plotly as _plotly
+        import plotly.io as _pio
+        _pio.templates.default = "${plotlyDefaultTemplate}"
+    except Exception:
+        _plotly = None
 
 if _plotly is not None:
-    _pio.templates.default = "${plotlyDefaultTemplate}"
-
     _orig_plotly_show = _plotly.io.show
 
     # Plotly figures land in the same ordered output list as prints and

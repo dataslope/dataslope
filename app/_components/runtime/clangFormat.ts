@@ -1,7 +1,8 @@
 // Shared clang-format WASM loader (C/C++/Java/C# playgrounds); singleton
-// so the ~2 MB WASM compiles once per page. Keep the version in sync with
-// the installed npm package — update both together.
-export const CLANG_FORMAT_VERSION = "22.1.8";
+// so the ~2 MB WASM compiles once per page. The JS glue comes from the npm package and
+// this binary from jsDelivr, so the two are one build: the package is pinned
+// exactly and `wasmCdnPins.test.ts` keeps this constant equal to it.
+export const CLANG_FORMAT_VERSION = "23.1.7";
 
 let clangFormatInitPromise: Promise<{
   format: (src: string, fname: string, style?: string) => string;

@@ -266,6 +266,11 @@ export async function createAuth(env: CloudflareEnv, request?: Request) {
           },
         },
       },
+      // Better Auth's own schema check caches its verdict on the instance,
+      // and this one is built per request, so leaving it on would introspect
+      // D1 on every auth request. __tests__/authSchema.test.ts runs the same
+      // check against the migrations instead.
+      database: { validateSchema: false },
     },
     // Membership tier, surfaced on the session (see lib/plan.ts). `plan`
     // column from migrations/auth/0003; `input: false` so users can't set

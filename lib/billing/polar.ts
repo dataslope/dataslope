@@ -4,7 +4,7 @@
  * /api/auth/customer/portal, and /api/auth/polar/webhooks; the
  * signature-verified webhook is the ONLY billing writer of `user.plan`.
  * Checkout sets `externalCustomerId = user.id`, so webhook customers carry
- * `externalId = user.id` and plan updates are one indexed D1 UPDATE.
+ * `external_id = user.id` and plan updates are one indexed D1 UPDATE.
  * Everything keys off `customer.state_changed`: it fires on every transition
  * and carries the FULL current state, so plan derivation is a pure function
  * of the latest event (billing owns paid status; a manual admin plan switch
@@ -15,7 +15,7 @@
  * testing, anything else means production).
  */
 import { checkout, polar, portal, webhooks } from "@polar-sh/better-auth";
-import { Polar } from "@polar-sh/sdk";
+import { createPolarCore } from "@polar-sh/sdk/2026-10";
 
 /** Slugs the client passes to POST /api/auth/checkout to buy Pro. Monthly is
  *  the required product; annual is optional (see POLAR_PRO_ANNUAL_PRODUCT_ID). */
@@ -27,11 +27,13 @@ export const PRO_ANNUAL_PRODUCT_SLUG = "pro-annual";
  *  until the webhook has landed the plan flip. */
 export const CHECKOUT_SUCCESS_URL = "/dashboard/account?checkout=success";
 
-/** The slice of Polar's CustomerState that plan derivation reads. The SDK's
- *  parsed CustomerState is structurally assignable to this. */
+/** The slice of Polar's CustomerState that plan derivation reads, in the
+ *  snake_case the webhook carries on the wire. SDK 1.x hands the payload over
+ *  as parsed, where 0.x renamed it to camelCase, so the SDK's CustomerState is
+ *  structurally assignable to this. */
 export interface CustomerStateLike {
-  externalId?: string | null;
-  activeSubscriptions?: { productId: string }[] | null;
+  external_id?: string | null;
+  active_subscriptions?: { product_id: string }[] | null;
 }
 
 /**
@@ -44,10 +46,10 @@ export function derivePlanFromCustomerState(
   state: CustomerStateLike,
   proProductIds: readonly string[],
 ): "free" | "pro" {
-  const subs = state.activeSubscriptions ?? [];
+  const subs = state.active_subscriptions ?? [];
   if (subs.length === 0) return "free";
   if (proProductIds.length === 0) return "pro";
-  return subs.some((s) => proProductIds.includes(s.productId))
+  return subs.some((s) => proProductIds.includes(s.product_id))
     ? "pro"
     : "free";
 }
@@ -60,13 +62,13 @@ function proProductIds(env: CloudflareEnv): string[] {
 }
 
 /** Apply one customer-state snapshot to the user's `plan` column. Customers
- *  without an externalId were not created through our checkout, nothing to
+ *  without an external_id were not created through our checkout, nothing to
  *  update. */
 export async function applyCustomerState(
   env: CloudflareEnv,
   state: CustomerStateLike,
 ): Promise<void> {
-  const userId = state.externalId;
+  const userId = state.external_id;
   if (!userId) return;
   const plan = derivePlanFromCustomerState(state, proProductIds(env));
   await env.DB.prepare("UPDATE user SET plan = ? WHERE id = ?")
@@ -84,9 +86,11 @@ export async function applyCustomerState(
 export function polarPlugin(env: CloudflareEnv) {
   if (!env.POLAR_ACCESS_TOKEN || !env.POLAR_PRO_PRODUCT_ID) return null;
 
-  const client = new Polar({
+  // A core client: the plugin calls the SDK's standalone functions with it,
+  // which keeps the service classes it does not use out of the Worker.
+  const client = createPolarCore({
     accessToken: env.POLAR_ACCESS_TOKEN,
-    server: env.POLAR_SERVER === "sandbox" ? "sandbox" : "production",
+    environment: env.POLAR_SERVER === "sandbox" ? "sandbox" : "production",
   });
 
   const checkoutPlugin = checkout({

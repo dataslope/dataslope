@@ -95,6 +95,28 @@ const PINS: { pkg: string; file: string; name: string }[] = [
     file: "app/_components/runtime/cdn.ts",
     name: "TYPESCRIPT_VERSION",
   },
+  // The formatters import their wasm-bindgen glue from npm and fetch the
+  // binary from jsDelivr, the same split as parquet-wasm.
+  {
+    pkg: "@wasm-fmt/clang-format",
+    file: "app/_components/runtime/clangFormat.ts",
+    name: "CLANG_FORMAT_VERSION",
+  },
+  {
+    pkg: "@wasm-fmt/ruff_fmt",
+    file: "app/_components/runtime/ruffFmt.ts",
+    name: "RUFF_FMT_VERSION",
+  },
+  {
+    pkg: "@wasm-fmt/mago_fmt",
+    file: "app/_components/runtime/magoFmt.ts",
+    name: "MAGO_FMT_VERSION",
+  },
+  {
+    pkg: "@wasm-fmt/web_fmt",
+    file: "app/_components/runtime/webFmt.ts",
+    name: "WEB_FMT_VERSION",
+  },
 ];
 
 describe("CDN version pins match the installed packages", () => {
@@ -132,7 +154,14 @@ describe("CDN version pins match the installed packages", () => {
     }
   });
 
-  for (const pkg of ["parquet-wasm", "wasm-xlsxwriter"]) {
+  for (const pkg of [
+    "parquet-wasm",
+    "wasm-xlsxwriter",
+    "@wasm-fmt/clang-format",
+    "@wasm-fmt/ruff_fmt",
+    "@wasm-fmt/mago_fmt",
+    "@wasm-fmt/web_fmt",
+  ]) {
     it(`pins ${pkg} exactly, since its glue and binary must be one build`, () => {
       // A caret range lets `npm update` move the glue while the URL stays
       // put, which is exactly how the LinkError above got shipped.

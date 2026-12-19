@@ -54,7 +54,12 @@ export function PlotlyChart({
         responsive: true,
         displayModeBar: true,
         displaylogo: false,
-        modeBarButtonsToRemove: ["sendDataToCloud", "lasso2d"],
+        // Plotly.js 4 turned the "Share chart..." button back on by default
+        // (it uploads the figure to Chart Studio) and renamed it
+        // sendChartToCloud, so the old sendDataToCloud removal no longer
+        // matched anything.
+        showSendToCloud: false,
+        modeBarButtonsToRemove: ["lasso2d"],
       });
       // `animation_frame=` figures carry their frames separately from
       // `layout`; without addFrames the play button and slider draw but

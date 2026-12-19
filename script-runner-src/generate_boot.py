@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-Regenerate public/_dotnet/dotnet.boot.js from the published ScriptRunner.deps.json.
+Regenerate cdn-assets/_dotnet/dotnet.boot.js from the published
+ScriptRunner.deps.json.
 
-Usage:
+Usage, after `dotnet publish -c Release -o bin/publish` (see README.md):
     cd script-runner-src
     python3 generate_boot.py
 
-Or after a fresh publish:
-    python3 generate_boot.py --deps ../public/_dotnet/ScriptRunner.deps.json \
-                              --out  ../public/_dotnet/dotnet.boot.js
+The defaults read bin/publish/ScriptRunner.deps.json and write
+../cdn-assets/_dotnet/dotnet.boot.js; --deps and --out override them.
 """
 import json
 import sys
@@ -18,11 +18,11 @@ import os
 parser = argparse.ArgumentParser()
 parser.add_argument(
     "--deps",
-    default=os.path.join(os.path.dirname(__file__), "..", "public", "_dotnet", "ScriptRunner.deps.json"),
+    default=os.path.join(os.path.dirname(__file__), "bin", "publish", "ScriptRunner.deps.json"),
 )
 parser.add_argument(
     "--out",
-    default=os.path.join(os.path.dirname(__file__), "..", "public", "_dotnet", "dotnet.boot.js"),
+    default=os.path.join(os.path.dirname(__file__), "..", "cdn-assets", "_dotnet", "dotnet.boot.js"),
 )
 args = parser.parse_args()
 

@@ -57,7 +57,7 @@ public partial class Runner
 
             var syntaxTree = CSharpSyntaxTree.ParseText(
                 DefaultUsings + code,
-                CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Latest)
+                CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp15)
             );
             var compilation = CSharpCompilation.Create(
                 $"Playground_{Guid.NewGuid():N}",
@@ -148,7 +148,7 @@ public partial class Runner
         try
         {
             var references = await GetMetadataReferencesAsync();
-            var parseOptions = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Latest);
+            var parseOptions = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp15);
             var text = DefaultUsings + code;
             var offset = DefaultUsings.Length + Math.Clamp(position, 0, code.Length);
             var tree = CSharpSyntaxTree.ParseText(text, parseOptions, path: "Program.cs");

@@ -188,7 +188,7 @@ async function createSqliteChallengeEngine(): Promise<SqlEngineLike> {
       );
     },
     label: "SQLite",
-    version: "3.54",
+    version: "3.55",
   };
 }
 
@@ -219,7 +219,7 @@ async function createPostgresChallengeEngine(): Promise<SqlEngineLike> {
       );
     },
     label: "PostgreSQL",
-    version: "18",
+    version: "19",
   };
 }
 
@@ -253,10 +253,10 @@ export function sqlDialectColdMB(dialect: SqlDialect): number {
 /** Engine label shown before the live runtime reports its exact version. */
 function defaultSqlEngineLabel(dialect: SqlDialect): string {
   return dialect === "sqlite"
-    ? "SQLite 3.54"
+    ? "SQLite 3.55"
     : dialect === "duckdb"
       ? `DuckDB ${DUCKDB_VERSION}`
-      : "PostgreSQL 18";
+      : "PostgreSQL 19";
 }
 
 // Dialects that booted at least once this page session, so the boot

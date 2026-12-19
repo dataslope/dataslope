@@ -72,7 +72,7 @@ jobs:
             app
       - uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version-file: .node-version
       - name: Plan the renders
         id: plan
         working-directory: video
@@ -106,7 +106,7 @@ jobs:
             app
       - uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version-file: .node-version
           cache: npm
           cache-dependency-path: video/package-lock.json
       - name: Install
@@ -139,7 +139,7 @@ jobs:
             app
       - uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version-file: .node-version
       - name: Rewrite the release notes
         working-directory: video
         env:

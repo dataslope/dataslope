@@ -877,7 +877,7 @@ const DEFAULT_PAGE_SIZE = 50;
 
 const RUNTIME_INFO: RuntimeInfo = {
   language: "PostgreSQL",
-  version: "18",
+  version: "19",
   engine: `PGlite ${PGLITE_VERSION}`,
   engineUrl: "https://pglite.dev/",
   notes:

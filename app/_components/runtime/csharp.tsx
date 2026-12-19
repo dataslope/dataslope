@@ -636,7 +636,7 @@ export const csharpAdapter: LanguageAdapter = {
     // Kept a plain literal so `playgroundVersions.test.ts` can read it out
     // of the source; `csharpBuild.test.ts` ties it to DOTNET_VERSION and
     // to what the runtime reports about itself.
-    version: "14 (.NET 10.0.7)",
+    version: "15 (.NET 11.0.1)",
     engine: "Roslyn on Mono / .NET WebAssembly",
     engineUrl: "https://learn.microsoft.com/dotnet/core/wasm/",
     notes:

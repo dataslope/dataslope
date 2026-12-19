@@ -14,6 +14,8 @@ import { linkSocial, listAccounts, unlinkAccount } from "@/lib/auth/client";
 
 /** The subset of a Better Auth account row this section reads. */
 interface LinkedAccount {
+  /** The account row's own id, which is what `unlinkAccount` takes. */
+  id: string;
   providerId: string;
   accountId?: string;
   createdAt?: string | Date;
@@ -94,10 +96,13 @@ export function ConnectedAccountsSection() {
       ) {
         return;
       }
+      // Better Auth unlinks by the account row's id, not by provider.
+      const account = accounts?.find((a) => a.providerId === id);
+      if (!account) return;
       setBusy(id);
       setError(null);
       try {
-        const { error: apiError } = await unlinkAccount({ providerId: id });
+        const { error: apiError } = await unlinkAccount({ accountId: account.id });
         if (apiError) {
           setError(apiError.message ?? `Couldn't disconnect ${label}.`);
         } else {
@@ -111,7 +116,7 @@ export function ConnectedAccountsSection() {
         setBusy(null);
       }
     },
-    [refresh],
+    [accounts, refresh],
   );
 
   // Total sign-in methods, including "credential" (for the lockout guard).
