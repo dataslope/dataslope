@@ -71,6 +71,31 @@ async function writeSomething(workspaceId: string) {
   await flushFileWrites();
 }
 
+/**
+ * Write a file at `path` inside a workspace's OPFS directory directly, the
+ * way a runtime that keeps its own files there (PGlite) does. With
+ * `folderOnly`, create the folders and no file.
+ */
+async function writeRaw(
+  workspaceId: string,
+  path: string[],
+  { folderOnly = false } = {},
+) {
+  const root = await navigator.storage.getDirectory();
+  let dir = await (
+    await root.getDirectoryHandle("workspaces")
+  ).getDirectoryHandle(workspaceId);
+  const folders = folderOnly ? path : path.slice(0, -1);
+  for (const name of folders) {
+    dir = await dir.getDirectoryHandle(name, { create: true });
+  }
+  if (folderOnly) return;
+  const fh = await dir.getFileHandle(path[path.length - 1], { create: true });
+  const writable = await fh.createWritable();
+  await writable.write("page");
+  await writable.close();
+}
+
 describe("recoverOrphanWorkspaces", () => {
   it("registers a changed draft, so every list can show it", async () => {
     const { markWorkspaceDirty } = await import(
@@ -122,6 +147,37 @@ describe("recoverOrphanWorkspaces", () => {
     expect(result.recovered).toHaveLength(0);
     expect(await workspaceExistsInOpfs(draft.id)).toBe(true);
     expect(getWorkspaceRegistry()).toHaveLength(0);
+  });
+
+  it("leaves a Postgres draft alone when its only content is its cluster", async () => {
+    // PGlite writes straight into `postgres-19/`, beside `files/` and `db/`
+    // and not through fileStorage, so a hand-built database leaves both of
+    // those empty. Counting only them deleted this draft as an empty shell.
+    const { workspaceExistsInOpfs, PG_DATA_DIR } = await import(WORKSPACE);
+    const draft = await makeDraft("Default Postgres Workspace", "postgres");
+    await writeRaw(draft.id, [PG_DATA_DIR, "base", "5", "16384"]);
+
+    const { recoverOrphanWorkspaces } = await import(ORPHANS);
+    const result = await recoverOrphanWorkspaces(["postgres"]);
+
+    expect(result).toMatchObject({ reclaimed: 0, skipped: 1 });
+    expect(await workspaceExistsInOpfs(draft.id)).toBe(true);
+  });
+
+  it("deletes a draft whose only content is a retired cluster or empty folders", async () => {
+    // No build can open a PostgreSQL 18 cluster, and a folder with nothing
+    // in it is not work, however deep it is.
+    const { workspaceExistsInOpfs, RETIRED_PG_DATA_DIRS, PG_DATA_DIR } =
+      await import(WORKSPACE);
+    const draft = await makeDraft("Default Postgres Workspace", "postgres");
+    await writeRaw(draft.id, [RETIRED_PG_DATA_DIRS[0], "base", "1", "1259"]);
+    await writeRaw(draft.id, [PG_DATA_DIR, "base", "5"], { folderOnly: true });
+
+    const { recoverOrphanWorkspaces } = await import(ORPHANS);
+    const result = await recoverOrphanWorkspaces(["postgres"]);
+
+    expect(result).toMatchObject({ reclaimed: 1, skipped: 0 });
+    expect(await workspaceExistsInOpfs(draft.id)).toBe(false);
   });
 
   it("ignores the workspace a playground would resume", async () => {
