@@ -66,9 +66,9 @@ Shared by both:
 | --- | --- |
 | Root directory | `/` |
 | Build variable | `NPM_CONFIG_OMIT` = `dev` |
-| Node version | none to set: Workers Builds reads `.node-version` (24) |
+| Node version | none to set: Workers Builds reads `.node-version` (26) |
 
-Node 24's npm runs a dependency's install script only when `allowScripts` in `package.json` approves it, on the build runner as everywhere else; see `CHANGELOG.md` (2026-12-18) for what is approved and why.
+npm 11, which Node 26 bundles, runs a dependency's install script only when `allowScripts` in `package.json` approves it, on the build runner as everywhere else; see `CHANGELOG.md` (2026-12-18) for what is approved and why.
 
 Two things about the Previews Base deploy command are load-bearing. It must not be a bare `npx wrangler versions upload`: that builds the Worker but skips the cache populate step, leaving previews with an empty cache that 500s the home page and `/courses/*`. And it must **not** carry `npm run db:seed:search:remote` — there is one `dataslope-search` database, so a preview seed overwrites production's index with a feature branch's content and nothing looks broken until someone searches.
 

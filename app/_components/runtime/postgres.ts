@@ -21,6 +21,7 @@ import {
   type PostgresSampleDatabase,
 } from "./postgresSamples";
 import { PGLITE_WORKER_CDN } from "./cdn";
+import { PG_DATA_DIR, RETIRED_PG_DATA_DIRS } from "../opfs/workspace";
 import { topoSortByForeignKeys } from "../sql/utils/exportOrder";
 import { defaultGeneratesUniqueValue } from "../sql/utils/duplicateRow";
 import { fetchDatasetText } from "./remoteDatasets";
@@ -452,20 +453,6 @@ async function createFreshDatabase(
   if (sql) await db.exec(sql);
   return db;
 }
-
-/**
- * The folder, inside a workspace's OPFS directory, that holds its PostgreSQL
- * cluster. A data directory only opens on the major version that wrote it,
- * so the name carries the major: PGlite 0.6 runs PostgreSQL 19 and cannot
- * read the PostgreSQL 18 clusters PGlite 0.5 left in `postgres/`. The move
- * to 19 therefore starts every workspace on an empty cluster here and
- * deletes the old one (CHANGELOG.md, 2026-12-18). The next major moves the
- * name again and adds this one to `RETIRED_PG_DATA_DIRS`.
- */
-export const PG_DATA_DIR = "postgres-19";
-
-/** Clusters an older PostgreSQL major wrote, deleted when a workspace opens. */
-export const RETIRED_PG_DATA_DIRS: readonly string[] = ["postgres"];
 
 /** PGlite's `dataDir` for a workspace. `opfs-ahp://` paths are resolved from
  *  the OPFS root one segment at a time, so this is the folder

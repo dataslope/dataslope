@@ -44,6 +44,21 @@ const REGISTRY_KEY = WORKSPACE_REGISTRY_KEY;
 const LEGACY_REGISTRY_KEY = "pg_workspaces";
 const WORKSPACES_DIR = "workspaces";
 
+/**
+ * The folder, inside a workspace's OPFS directory, that holds its PostgreSQL
+ * cluster, beside `files/` and `db/`. A data directory only opens on the
+ * major version that wrote it, so the name carries the major: PGlite 0.6 runs
+ * PostgreSQL 19 and cannot read the PostgreSQL 18 clusters PGlite 0.5 left in
+ * `postgres/`. The move to 19 therefore starts every workspace on an empty
+ * cluster here and deletes the old one (CHANGELOG.md, 2026-12-18). The next
+ * major moves the name again and adds this one to `RETIRED_PG_DATA_DIRS`.
+ */
+export const PG_DATA_DIR = "postgres-19";
+
+/** Clusters an older PostgreSQL major wrote: deleted when a workspace opens,
+ *  and not content, since no build can open them. */
+export const RETIRED_PG_DATA_DIRS: readonly string[] = ["postgres"];
+
 // ---------------------------------------------------------------------------
 // ID generation
 // ---------------------------------------------------------------------------
@@ -327,8 +342,9 @@ export interface OpfsWorkspace {
   name: string;
   playground: string;
   createdAt: number;
-  /** True when `files/` or `db/` holds anything. An empty shell (false) is
-   *  the only thing safe to delete unprompted. */
+  /** True when the workspace holds any file besides its `meta.json` (see
+   *  `directoryHasContent`). An empty shell (false) is the only thing safe to
+   *  delete unprompted. */
   hasContent: boolean;
 }
 
@@ -408,20 +424,32 @@ export async function readOpfsWorkspaceMeta(
   }
 }
 
-/** True when either payload subdirectory holds at least one entry. */
+/**
+ * True when a workspace directory holds a file anywhere besides its own
+ * `meta.json`. Deliberately not a list of the folders that count: a list
+ * of `files/` and `db/` missed `postgres-19/`, where a Postgres workspace
+ * keeps its database, so an orphaned Postgres draft full of hand-built tables
+ * read as an empty shell and the orphan sweep deleted it. Empty folders do
+ * not count (a new workspace is created with empty `files/` and `db/`), and
+ * neither does a retired Postgres cluster.
+ */
 async function directoryHasContent(
   dir: FileSystemDirectoryHandle,
+  isWorkspaceRoot = true,
 ): Promise<boolean> {
   type IterableDir = AsyncIterable<[string, FileSystemHandle]>;
-  for (const sub of ["files", "db"]) {
-    try {
-      const child = await dir.getDirectoryHandle(sub, { create: false });
-      for await (const _entry of child as unknown as IterableDir) {
-        void _entry;
-        return true;
-      }
-    } catch {
-      // Subdirectory absent, which counts as empty.
+  for await (const [name, handle] of dir as unknown as IterableDir) {
+    if (
+      isWorkspaceRoot &&
+      (name === "meta.json" || RETIRED_PG_DATA_DIRS.includes(name))
+    ) {
+      continue;
+    }
+    if (handle.kind === "file") return true;
+    if (
+      await directoryHasContent(handle as FileSystemDirectoryHandle, false)
+    ) {
+      return true;
     }
   }
   return false;
