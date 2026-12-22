@@ -195,6 +195,14 @@ export const unitLabel = (s: SeriesDef, u: SeriesUnit) => `${s.kind === "course"
 /** The opener composition before a unit: `Series-Statistics-3`. */
 export const openerId = (key: string, u: SeriesUnit) => `Series-${key}-${u.n}`;
 
+/** One composition a stitched series plays: a unit's opener or a video in it. */
+export type SeriesPiece = { id: string; unit: SeriesUnit; opener: boolean };
+
+/** What a stitched series plays, in order: before each unit its opener, then
+ *  its videos. render-series stitches these, and video-releases renders them. */
+export const seriesPieces = (key: string, units: SeriesUnit[]): SeriesPiece[] =>
+  units.flatMap((unit) => [{ id: openerId(key, unit), unit, opener: true }, ...unit.videos.map((id) => ({ id, unit, opener: false }))]);
+
 /**
  * The folder under out/ the rendered openers go in, apart from the videos
  * (`out/openers/Series-Statistics-3-4k.mp4`), as thumbnails have

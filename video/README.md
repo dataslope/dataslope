@@ -223,35 +223,48 @@ the unit video, under the one opener, and Statistics Unit 5 is the merged
 
 ### The 1080p releases
 
-Every video is also published at 1080p as a GitHub release, by
-`.github/workflows/video-releases.yml`: one release per Studio folder
-(`videos-statistics`, `videos-interview-analytics-engineer`, …, and
-`videos-landscape` for the stand-alone videos), each video an asset
-`<id>.mp4`, with a table in the release notes of what each file is and the
-commit it was rendered from.
+Each series is published at 1080p as a GitHub release holding **one video**,
+by `.github/workflows/video-releases.yml`: `videos-statistics` has
+`Statistics.mp4`, `videos-interview-data-analyst` has `DataAnalyst.mp4`, and
+so on for every series in `src/series.ts`. Each is what `render:series` makes,
+the whole course or track with an opener before each unit. Beside it is
+`<Series>.chapters.txt`, the chapter list for the YouTube description, which
+the release notes show too. The seventeen stand-alone videos belong to no
+series, so `videos-landscape` holds a file for each. Statistics Unit 5's five
+parts play inside `Stats-5-Sampling` and are not released on their own.
+(Until 2026-12-22 a release held a file per chapter.)
 
-**Only a changed video renders.** The workflow starts on a push to main that
-touches `video/` (Markdown aside), but beside each `<id>.mp4` its release
-keeps `<id>.fingerprint.json`, the `render:all` fingerprint the file was made
-from, and the plan job renders only the videos whose inputs no longer match
-it (`scripts/video-releases.mjs plan`, which runs `render-all.mjs --fhd
---trust-manifest --dry-run` against the published fingerprints). A README
-edit renders nothing, an edit to one scene renders that video, and an edit
-to the shared kit renders every video that imports it. A video whose render
-or upload fails keeps its old fingerprint, so the next run tries it again.
+**Only what changed renders.** A series is stitched from pieces, its openers
+and videos, which are kept in `video-parts`, a **draft** release: only people
+who can push to the repository see it. Beside each `<id>.mp4` there is
+`<id>.fingerprint.json`, the `render:all` fingerprint it was made from. The
+workflow starts on a push to main that touches `video/` (Markdown aside), and
+its plan job picks the pieces whose inputs no longer match
+(`scripts/video-releases.mjs plan`, which runs `render-all.mjs --fhd
+--trust-manifest --dry-run` against those fingerprints). An edit to one scene
+renders that video and stitches its series again; an edit to the shared kit
+renders everything that imports it. Keep `video-parts` a draft and don't
+delete it: without it the next run renders every series from nothing.
 
-The videos to render are packed into parallel jobs of about 25 minutes of
+**A series is only ever stitched from pieces that all match the commit.** If
+one fails to render or upload, its series keeps the video it has, and the next
+run tries again. A stitch that fails is also tried again on the next run.
+
+The pieces to render are packed into parallel jobs of about 25 minutes of
 video each. A 4-core runner renders 1080p at about 1.2 times real time with
 four frames at once (20 s of video in 23.8 s, against 32.0 s with Remotion's
-default of two), so a job takes about half an hour, and all 118 videos (13.4
-hours of video, about 33 jobs) take about an hour and a half on 20 runners.
-A manual run (Actions, "Video releases (1080p)", Run workflow) can name
-videos (`only`), render them unchanged (`force`), or cap a run (`limit`); a
-video over the cap is listed in the run's summary and left for the next
-run. Releases in this public repository are public.
+default of two), so a job takes about half an hour, and all of it (13.4 hours
+of video, about 39 jobs) about an hour on 20 runners. Stitching copies the
+picture, so a series takes minutes: Database Design (18 pieces, 36 minutes)
+stitched in 20 seconds, with sound and picture still within 5 ms of each
+other in its last unit. A manual run (Actions, "Video releases (1080p)", Run
+workflow) can name series or videos (`only`), render them unchanged (`force`),
+or cap a run (`limit`); what is over the cap is listed in the run's summary
+and left for the next run. Releases in this public repository are public, and
+a release file has to be under 2 GiB (the largest series is about 610 MB).
 
 ```bash
-node scripts/video-releases.mjs releases     # the releases and their videos
+node scripts/video-releases.mjs releases     # the releases and what each holds
 ```
 
 ### Why the compositions are 1080p

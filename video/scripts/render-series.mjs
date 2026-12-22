@@ -38,7 +38,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { OPENERS_OUT, openerId, SERIES, unitLabel } from "../src/series.ts";
+import { OPENERS_OUT, SERIES, seriesPieces, unitLabel } from "../src/series.ts";
 
 const VIDEO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(VIDEO_ROOT, "out");
@@ -130,10 +130,7 @@ for (const name of names) {
     console.error(`${name}: no unit matches --units ${unitsArg}`);
     process.exit(1);
   }
-  const pieces = units.flatMap((u) => [
-    { id: openerId(name, u), unit: u, opener: true },
-    ...u.videos.map((id) => ({ id, unit: u, opener: false })),
-  ]);
+  const pieces = seriesPieces(name, units);
   const stem = `${name}${unitsArg ? `-units-${unitsArg}` : ""}${fhd ? "-fhd" : "-4k"}`;
   const output = path.join(SERIES_OUT, `${stem}.mp4`);
 

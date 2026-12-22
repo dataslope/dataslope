@@ -1,26 +1,32 @@
 name: Video releases (1080p)
 
-# Renders the Remotion videos in video/ at 1920x1080 and keeps them in GitHub
-# releases: one release per Studio folder (each course, each interview track,
-# and "videos-landscape" for the stand-alone videos), each video an asset
-# `<id>.mp4`. See video/scripts/video-releases.mjs.
+# Publishes the Remotion videos in video/ at 1920x1080 as GitHub releases, one
+# video per series: each course and each interview track is a release holding
+# `<Series>.mp4`, the whole series with its openers, and its YouTube chapters.
+# The stand-alone videos are in "videos-landscape", a file each. See
+# video/scripts/video-releases.mjs.
 #
-# Nothing renders unless a video changed. A push to main that touches video/
-# starts this workflow, but the plan job only asks for videos whose inputs
-# differ from the fingerprint stored beside their copy in the release
-# (`<id>.fingerprint.json`): every source file the video imports, the shared
-# kit included, its narration and images, its Root.tsx entry, the dependency
-# versions and the render settings (render-all.mjs's fingerprint). A README
-# edit renders nothing; an edit to one scene renders that one video; an edit
-# to the shared editorial kit renders every video that imports it.
+# plan:   asks which pieces (a series' openers and videos, and the stand-alone
+#         videos) no longer match the fingerprint they were rendered from:
+#         every source file they import, the shared kit included, their
+#         narration and images, their Root.tsx entry, the dependency versions
+#         and the render settings (render-all.mjs's fingerprint).
+# render: renders those and nothing else, in parallel jobs of about 25 minutes
+#         of video each, and keeps them in `video-parts`, a draft release only
+#         people who can push to this repository see.
+# stitch: joins the pieces of each series one of them belongs to and publishes
+#         the video. The picture is copied, not encoded again, so it takes
+#         minutes. A series with a piece that failed keeps the video it has.
+# notes:  rewrites the release notes.
 #
-# The videos to render are packed into jobs of about 25 minutes of video each.
-# A 4-core runner renders 1080p at about 1.2 times real time with four frames
-# at once, so a job takes about half an hour, and a change to the shared kit
-# (every video, 13.4 hours of video, about 33 jobs) about an hour and a half
-# on 20 parallel runners. A manual run (Actions > this workflow > Run
-# workflow) can name videos, force them, or cap the run with `limit`; videos
-# over the cap are listed in the run's summary and left for the next run.
+# So a README edit does nothing; an edit to one scene renders that video and
+# stitches its series again; an edit to the shared editorial kit renders and
+# stitches everything. A 4-core runner renders 1080p at about 1.2 times real
+# time with four frames at once, so a job takes about half an hour, and all of
+# it (13.4 hours of video, about 39 jobs) about an hour on 20 parallel runners.
+# A manual run (Actions > this workflow > Run workflow) can name videos or
+# series, force them, or cap the run with `limit`; what is over the cap is
+# listed in the run's summary and left for the next run.
 
 on:
   push:
@@ -33,7 +39,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: "Only these videos (composition ids or folders, comma-separated); empty for every changed video"
+        description: "Only these (series like Statistics, composition ids or folders, comma-separated); empty for everything that changed"
         type: string
         default: ""
       force:
@@ -41,7 +47,7 @@ on:
         type: boolean
         default: false
       limit:
-        description: "Most videos to render in this run (0 for no limit)"
+        description: "Most videos and openers to render in this run (0 for no limit)"
         type: number
         default: 0
 
@@ -61,6 +67,7 @@ jobs:
     outputs:
       count: ${{ steps.plan.outputs.count }}
       batches: ${{ steps.plan.outputs.batches }}
+      series: ${{ steps.plan.outputs.series }}
       releases: ${{ steps.plan.outputs.releases }}
     steps:
       # Only video/ and app/ (for brand.css): the site's content and images
@@ -117,18 +124,53 @@ jobs:
         # Uploading is a step of its own, after this one whatever happens: a
         # video that rendered is published even if another in the batch failed.
         continue-on-error: true
-        run: node scripts/render-all.mjs --fhd --force --videos-only --concurrency 4 "${{ matrix.batch.ids }}"
-      - name: Upload to the releases
+        run: node scripts/render-all.mjs --fhd --force --concurrency 4 "${{ matrix.batch.ids }}"
+      - name: Upload what rendered
         working-directory: video
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/video-releases.mjs upload "${{ matrix.batch.ids }}"
 
-  notes:
+  stitch:
     needs: [plan, render]
-    # After every render job, including failed ones: the notes say what each
-    # release holds, whatever this run managed to add to it.
-    if: always() && needs.plan.outputs.count != '0'
+    # After every render job, including failed ones, and when nothing needed
+    # rendering (a stitch that failed last time). `stitch` itself refuses a
+    # series with a piece that is missing or out of date.
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.series != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        series: ${{ fromJSON(needs.plan.outputs.series) }}
+    name: stitch ${{ matrix.series }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            video
+            app
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: video/package-lock.json
+      # For Remotion's own ffmpeg.
+      - name: Install
+        working-directory: video
+        run: npm ci
+      - name: Stitch and publish
+        working-directory: video
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SERIES: ${{ matrix.series }}
+        run: node scripts/video-releases.mjs stitch "$SERIES"
+
+  notes:
+    needs: [plan, render, stitch]
+    # After everything, including failed jobs: the notes say what each release
+    # holds, whatever this run managed to add to it.
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.releases != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
