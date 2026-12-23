@@ -145,14 +145,14 @@ flowchart TD
     WithFacts --> OrderItems["<code>order_items</code>"]
 ```
 
-## Why copy unit_price?
+## Why keep unit_price on the line item?
 
 `products.current_price` is the price now. `order_items.unit_price` is
 the price charged then.
 
-Copying the price onto the line item is a deliberate denormalization.
-It repeats a fact on purpose because order history must not change
-when a product's current price changes.
+The price on the line item looks like a copy, but it is a different
+fact: what this customer paid. That must not change when the product's
+current price does, so it needs a column of its own.
 
 ```mermaid
 flowchart TD
@@ -161,8 +161,7 @@ flowchart TD
     PastOrder --> LinePrice["Stored <code>unit_price</code>"]
 ```
 
-This is a design trade-off: a little duplication protects historical
-accuracy.
+With its own column, a past order's total stays what the customer paid.
 
 ## Create the schema
 
@@ -423,11 +422,11 @@ Foreign keys make relationships enforceable.`}
 - PostgreSQL cannot join to \`products.current_price\`.
   > PostgreSQL can join tables, but joining to the current price would not preserve history.
 - Every numeric column must be duplicated.
-  > Duplication is a deliberate trade-off here, not a general rule.
+  > The two prices are different facts, so nothing is being duplicated here.
 - It replaces the quantity column.
   > Quantity and unit price are separate line-item facts.
 
-Some controlled duplication protects historical meaning.`}
+A price now and a price charged then are two facts, so they get two columns.`}
 />
 
 <MultipleChoice

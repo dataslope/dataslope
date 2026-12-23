@@ -196,8 +196,9 @@ listing overhead, the engine spends more time opening files than reading
 data, and loses per-file parallelism efficiency. Files that are **too
 large** hurt parallelism and pruning granularity. The usual target is
 **~128 MB to 1 GB** per file. Fix small files with periodic **compaction**
-jobs, or use table formats (Delta Lake, Iceberg, Hudi) that manage file
-manifests and compaction for you.
+jobs. Table formats (Delta Lake, Iceberg, Hudi) track the files in a
+manifest and make compaction a command that is safe to run while others
+read, but you still run or schedule it, or use a managed service that does.
 
 ### What is ETL vs ELT, and why did ELT become the default?
 
