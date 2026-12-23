@@ -1298,7 +1298,7 @@ npm run check:design -- <Id>    # a list to look at: arrow ends, small type, wea
 `check:design` (`src/editorial/designAudit.ts`) measures a frame a second and
 writes no pixels. For every arrow it says what the tip points at and how far
 short of it the tip stops, what the start leaves, and any words the line runs
-through; for text, the sizes under 20px (code and tables: under 22px), the
+through; for text, the sizes under 22px, the
 contrast under 3:1 and any colored text on a tint. It is not a gate. An arrow may well point at a gap in a row or the edge of a chart, so
 look at the frame before changing the scene. `--every 3` samples less often,
 and `--json <file>` keeps every measurement.
