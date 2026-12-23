@@ -1,4 +1,4 @@
-// Checks what the mle-interview overview says about the ten parts it opens
+// Checks what the mle-interview overview says about the eleven parts it opens
 // and about the interview, against the parts' own scripts and the track's
 // pages (content/interview/machine-learning-engineer/). From the repo root:
 //
@@ -19,7 +19,7 @@ const read = (file) => readFileSync(new URL(file, dir), "utf8");
 
 // Node strips the types from script.ts and data.ts.
 const { script } = await import(new URL("./script.ts", import.meta.url).href);
-const { PARTS, QUESTIONS, PROBES, ALSO_COVERED, ADDED, STILL_ASKED, HEROES_IN } = await import(new URL("./data.ts", import.meta.url).href);
+const { PARTS, CASE, QUESTIONS, PROBES, ALSO_COVERED, ADDED, STILL_ASKED, HEROES_IN } = await import(new URL("./data.ts", import.meta.url).href);
 const problems = [];
 const warnings = [];
 
@@ -45,7 +45,8 @@ for (const x of PARTS) {
 for (const row of [...PROBES, ALSO_COVERED, ...ADDED, ...STILL_ASKED]) for (const n of row.parts) if (!PARTS.some((x) => x.n === n)) problems.push(`"${row.name}" points at Part ${n}, which is not in PARTS`);
 
 // The heroes, against what the other parts' writers have declared so far.
-for (const x of PARTS) {
+const COLUMNS = [...PARTS, CASE];
+for (const x of COLUMNS) {
   const file = new URL(`../${x.video}/illustrations.json`, import.meta.url);
   if (!existsSync(file)) {
     warnings.push(`Part ${x.n}: ${x.video}/illustrations.json not written yet; hero assumed ${x.hero}`);
@@ -58,12 +59,12 @@ for (const x of PARTS) {
 // The heroes the series chart draws (data.ts HEROES_IN), against the files:
 // a listed hero with no file would fail every render, and a file not listed
 // is a hero left off the chart.
-for (const x of PARTS) {
+for (const x of COLUMNS) {
   const there = existsSync(new URL(`../../../public/images/${x.video}/${x.hero}.webp`, import.meta.url));
   if (HEROES_IN.has(x.video) && !there) problems.push(`Part ${x.n}: HEROES_IN lists ${x.video}, but public/images/${x.video}/${x.hero}.webp is not there`);
   if (!HEROES_IN.has(x.video) && there) warnings.push(`Part ${x.n}: ${x.hero}.webp is in public/images/ now; add "${x.video}" to HEROES_IN in data.ts`);
 }
-for (const v of HEROES_IN) if (!PARTS.some((x) => x.video === v)) problems.push(`HEROES_IN lists ${v}, which is not a part`);
+for (const v of HEROES_IN) if (!COLUMNS.some((x) => x.video === v)) problems.push(`HEROES_IN lists ${v}, which is not a part`);
 
 // What the narration quotes, still on the pages.
 const quotes = [
@@ -98,24 +99,25 @@ const text = (id) => {
   return b.text;
 };
 const claims = [
-  ["series", `${below100(PARTS.length)[0].toUpperCase()}${below100(PARTS.length).slice(1)} parts follow`],
+  ["series", `${below100(COLUMNS.length)[0].toUpperCase()}${below100(COLUMNS.length).slice(1)} parts follow`],
   ["series-count", `work through ${said(QUESTIONS)} questions`],
   ["rounds", "Expect three rounds"],
   ["rounds", `probe ${below100(PROBES.length)} areas`],
   ["llm", `added is ${below100(ADDED.length)} things`],
-  ["series-parts", "the two LLM parts"],
+  ["series-case", "the two LLM parts"],
+  ["series-case", "Last, a case, start to finish."],
 ];
 for (const [id, phrase] of claims) if (!text(id).includes(phrase)) problems.push(`script.ts "${id}" no longer says "${phrase}"`);
 // The parts are named in series order, by the words of their titles.
 {
-  const spoken = text("series-parts").toLowerCase();
-  const keys = ["generalization", "models", "coding", "statistics", "deep learning", "nlp", "system design", "monitoring", "serving", "evaluating"];
+  const spoken = `${text("series-parts")} ${text("series-case")}`.toLowerCase();
+  const keys = ["generalization", "models", "coding", "statistics", "deep learning", "nlp", "system design", "monitoring", "serving", "evaluating", "a case"];
   const at = keys.map((k) => spoken.indexOf(k));
-  if (at.some((i) => i < 0) || at.some((i, j) => j > 0 && i < at[j - 1])) problems.push(`"series-parts" no longer names the ten parts in order (${keys.filter((k, j) => at[j] < 0).join(", ") || "order"})`);
-  if (keys.length !== PARTS.length) problems.push("the spoken list and PARTS differ in length");
+  if (at.some((i) => i < 0) || at.some((i, j) => j > 0 && i < at[j - 1])) problems.push(`"series-parts" and "series-case" no longer name the parts in order (${keys.filter((k, j) => at[j] < 0).join(", ") || "order"})`);
+  if (keys.length !== COLUMNS.length) problems.push("the spoken list and the parts differ in length");
 }
 
 for (const w of warnings) console.error(`warning: ${w}`);
 for (const p of problems) console.error(p);
 if (problems.length) process.exit(1);
-console.error(`ok: the ten parts count ${QUESTIONS} questions between them (${PARTS.map((x) => x.questions).join(", ")}), as the narration says`);
+console.error(`ok: eleven parts, the ten with questions counting ${QUESTIONS} between them (${PARTS.map((x) => x.questions).join(", ")}) and then the case, as the narration says`);

@@ -27,7 +27,7 @@
  *   copying cannot convert.
  *
  * Next to each video it writes `<name>.chapters.txt`, one line per unit
- * ("0:00 Unit 1 · Thinking statistically"), ready for a YouTube
+ * ("0:00 Unit 1 - Thinking statistically"), ready for a YouTube
  * description, which is where YouTube reads chapters from.
  *
  * ffmpeg and ffprobe are Remotion's own (`npx remotion ffmpeg`), so nothing
@@ -38,7 +38,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { OPENERS_OUT, SERIES, seriesPieces, unitLabel } from "../src/series.ts";
+import { OPENERS_OUT, SERIES, chapterTitle, seriesPieces } from "../src/series.ts";
 
 const VIDEO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(VIDEO_ROOT, "out");
@@ -173,7 +173,6 @@ for (const name of names) {
     t += p.duration;
   }
   const total = t;
-  const chapterTitle = (u) => `${unitLabel(series, u)} · ${u.title}`;
 
   mkdirSync(SERIES_OUT, { recursive: true });
   const list = path.join(SERIES_OUT, `${stem}.concat.txt`);
@@ -209,7 +208,7 @@ for (const name of names) {
 
   rmSync(list);
   const chaptersTxt = path.join(SERIES_OUT, `${stem}.chapters.txt`);
-  writeFileSync(chaptersTxt, chapters.map((c) => `${clock(c.start)} ${chapterTitle(c.unit)}`).join("\n") + "\n");
+  writeFileSync(chaptersTxt, chapters.map((c) => `${clock(c.start)} ${chapterTitle(series, c.unit)}`).join("\n") + "\n");
   console.log(`→ ${path.relative(VIDEO_ROOT, output)} (${clock(probe(output).duration)}, ${Math.round((Date.now() - started) / 1000)}s)`);
   console.log(`→ ${path.relative(VIDEO_ROOT, chaptersTxt)}`);
 }

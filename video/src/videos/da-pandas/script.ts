@@ -262,6 +262,7 @@ export const script: NarrationScript = {
     },
     {
       id: "missing-choose",
+      quick: ["NA"],
       text: "Then drop or fill, depending on why it's missing, and how much. Drop NA on amount keeps two rows. Fill NA with zero keeps all four, but only if missing really means zero.",
       pauseAfter: 0.8,
     },

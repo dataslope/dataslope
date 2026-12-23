@@ -16,10 +16,10 @@ const LEAD = 8;
 const OVERLAP = 6;
 
 /**
- * "AI-assisted analysis" (16:9), Part 8 and the last of the Data Analyst
- * interview prep videos, on the editorial page. Nine questions of the track's
+ * "AI-assisted analysis" (16:9), Part 8 of the Data Analyst interview prep
+ * videos and the last by topic, on the editorial page. Nine questions of the track's
  * AI-assisted analysis page: six in full, a scene or a part of one each, then
- * three short ones and the track's closing line. Every query and result ran
+ * three short ones and the hand-off to the case. Every query and result ran
  * in Postgres (check.mjs, results.json, data.ts).
  *
  * No series intro yet, as in Parts 1 to 7 (see da-sql/Video.tsx for how it

@@ -1,0 +1,476 @@
+{
+  "version": "PostgreSQL 19.0 (PGlite 0.6.3)",
+  "today": "2026-06-30",
+  "needed": 5,
+  "gaps": {
+    "fast": 40,
+    "flip": -13,
+    "honest": 2.93,
+    "margin": 2.22
+  },
+  "trial": {
+    "half": 1565,
+    "total": 3130,
+    "monthly": 1606,
+    "months": 2,
+    "margin": 3.5
+  },
+  "reruns": [
+    2.27,
+    2.23,
+    3.12,
+    2.15,
+    2.59,
+    1.86,
+    1.41,
+    2.5,
+    2.52,
+    3.76,
+    4.1,
+    4.65,
+    2.35,
+    3.96,
+    1.88,
+    1.29,
+    1.95,
+    3.2,
+    2.19,
+    3.45,
+    2.82,
+    1.67,
+    3.52,
+    2.91,
+    3.21,
+    3.34,
+    3.04,
+    1.79,
+    3.15,
+    3,
+    2.94,
+    1.78,
+    6.5,
+    3.77,
+    3.13,
+    3.66,
+    4,
+    2.53,
+    3.2,
+    2.37,
+    2.44,
+    0.22,
+    1.48,
+    2.93,
+    3.46,
+    3.13,
+    1.66,
+    0.86,
+    3.66,
+    2.78,
+    2.69,
+    2.93,
+    2.91,
+    2.98,
+    4.64,
+    2.69,
+    4.39,
+    1.94,
+    1.72,
+    2.42,
+    3.1,
+    3.06,
+    0.68,
+    1.62,
+    2.08,
+    3,
+    0.68,
+    2,
+    4.15,
+    1.42,
+    2.72,
+    2.01,
+    4.11,
+    3.55,
+    2.48,
+    2.88,
+    2.47,
+    2.38,
+    2.12,
+    4.25,
+    3.15,
+    1.97,
+    1.99,
+    1.51,
+    3.25,
+    3.54,
+    1.9,
+    4.19,
+    1.74,
+    1.61,
+    1.71,
+    0.84,
+    0.8,
+    3.43,
+    4.07,
+    2.75,
+    2.17,
+    2.9,
+    1.33,
+    3.77,
+    3.39,
+    1.87,
+    2.41,
+    3.87,
+    3.02,
+    0.6,
+    0.5,
+    3.29,
+    3.27,
+    2.44,
+    4.36,
+    2.68,
+    1.74,
+    1.39,
+    0.89,
+    4.37,
+    2.69,
+    3.55,
+    1.98,
+    4.09,
+    2.3,
+    3.43,
+    3.06,
+    3.35,
+    4.81,
+    3.85,
+    1.38,
+    2.81,
+    3.09,
+    3.93,
+    2.56,
+    3.09,
+    2.69,
+    3.62,
+    2.6,
+    2.46,
+    3.31,
+    3.22,
+    4.38,
+    1.64,
+    1.65,
+    3.68,
+    0.51,
+    2.2,
+    4.07,
+    5.33,
+    4.32,
+    3.34,
+    2.73,
+    3.94,
+    3.26,
+    2.19,
+    1.84,
+    1.92,
+    2.32,
+    3.07,
+    4.33,
+    3.69,
+    3.98,
+    3,
+    4.21,
+    3.16,
+    0.52,
+    4.74,
+    3.85,
+    2.68,
+    2.01,
+    3.43,
+    4.27,
+    4.54,
+    1.74,
+    0.61,
+    1.78,
+    0.89,
+    2.74,
+    3.92,
+    3.62,
+    1.93,
+    2.46,
+    1.94,
+    2.27,
+    1.78,
+    1.08,
+    2.42,
+    4.43,
+    1.76,
+    3.28,
+    4.17,
+    2.82,
+    3.64,
+    3.05,
+    2.67,
+    3.36,
+    2.4,
+    2.95,
+    2.32,
+    3.76,
+    1.76,
+    0.91,
+    2.26
+  ],
+  "sample": [
+    {
+      "id": 4764,
+      "calls": [
+        6,
+        12,
+        20,
+        25
+      ],
+      "left": null,
+      "renewed": true
+    },
+    {
+      "id": 4765,
+      "calls": [
+        6
+      ],
+      "left": 9,
+      "renewed": false
+    },
+    {
+      "id": 4766,
+      "calls": [
+        4,
+        13,
+        18,
+        25
+      ],
+      "left": null,
+      "renewed": true
+    },
+    {
+      "id": 4767,
+      "calls": [
+        6,
+        11,
+        19,
+        26
+      ],
+      "left": null,
+      "renewed": true
+    },
+    {
+      "id": 4768,
+      "calls": [
+        5,
+        11,
+        18,
+        27
+      ],
+      "left": null,
+      "renewed": true
+    },
+    {
+      "id": 4769,
+      "calls": [
+        5,
+        12,
+        19,
+        25
+      ],
+      "left": null,
+      "renewed": true
+    },
+    {
+      "id": 4770,
+      "calls": [
+        13,
+        19,
+        26
+      ],
+      "left": null,
+      "renewed": false
+    },
+    {
+      "id": 4771,
+      "calls": [
+        4,
+        13,
+        20,
+        26
+      ],
+      "left": null,
+      "renewed": true
+    },
+    {
+      "id": 4772,
+      "calls": [
+        5,
+        12,
+        18,
+        27
+      ],
+      "left": null,
+      "renewed": true
+    },
+    {
+      "id": 4773,
+      "calls": [
+        5,
+        11,
+        20,
+        25
+      ],
+      "left": null,
+      "renewed": true
+    },
+    {
+      "id": 4774,
+      "calls": [],
+      "left": 2,
+      "renewed": false
+    },
+    {
+      "id": 4775,
+      "calls": [],
+      "left": 3,
+      "renewed": false
+    },
+    {
+      "id": 4776,
+      "calls": [
+        4,
+        18,
+        27
+      ],
+      "left": null,
+      "renewed": true
+    },
+    {
+      "id": 4777,
+      "calls": [],
+      "left": 2,
+      "renewed": false
+    }
+  ],
+  "steps": {
+    "finished": {
+      "sql": "SELECT finished,\n  COUNT(*) AS customers,\n  ROUND(100.0 * COUNT(renewed_on) / COUNT(*)) AS pct_renewed\nFROM customers\nGROUP BY finished\nORDER BY finished DESC;",
+      "ok": true,
+      "columns": [
+        "finished",
+        "customers",
+        "pct_renewed"
+      ],
+      "rows": [
+        [
+          true,
+          1750,
+          "71"
+        ],
+        [
+          false,
+          7886,
+          "31"
+        ]
+      ]
+    },
+    "offered": {
+      "sql": "SELECT offered,\n  COUNT(*) AS customers,\n  ROUND(100.0 * COUNT(renewed_on) / COUNT(*)) AS pct_renewed\nFROM customers\nGROUP BY offered\nORDER BY offered DESC;",
+      "ok": true,
+      "columns": [
+        "offered",
+        "customers",
+        "pct_renewed"
+      ],
+      "rows": [
+        [
+          true,
+          4873,
+          "32"
+        ],
+        [
+          false,
+          4763,
+          "45"
+        ]
+      ]
+    },
+    "honest": {
+      "sql": "SELECT offered,\n  COUNT(*) AS customers,\n  ROUND(100.0 * COUNT(renewed_on) / COUNT(*)) AS pct_renewed\nFROM customers\nWHERE signed_up + 30 <= '2026-06-30'\nGROUP BY offered\nORDER BY offered DESC;",
+      "ok": true,
+      "columns": [
+        "offered",
+        "customers",
+        "pct_renewed"
+      ],
+      "rows": [
+        [
+          true,
+          3254,
+          "48"
+        ],
+        [
+          false,
+          4763,
+          "45"
+        ]
+      ]
+    },
+    "months": {
+      "sql": "SELECT TO_CHAR(signed_up, 'Mon') AS month,\n  BOOL_AND(offered) AS offered,\n  COUNT(*) AS customers,\n  COUNT(renewed_on) AS renewed,\n  ROUND(100.0 * COUNT(renewed_on) / COUNT(*)) AS pct_renewed\nFROM customers\nGROUP BY 1\nORDER BY MIN(signed_up);",
+      "ok": true,
+      "columns": [
+        "month",
+        "offered",
+        "customers",
+        "renewed",
+        "pct_renewed"
+      ],
+      "rows": [
+        [
+          "Jan",
+          false,
+          1633,
+          710,
+          "43"
+        ],
+        [
+          "Feb",
+          false,
+          1474,
+          704,
+          "48"
+        ],
+        [
+          "Mar",
+          false,
+          1656,
+          730,
+          "44"
+        ],
+        [
+          "Apr",
+          true,
+          1560,
+          750,
+          "48"
+        ],
+        [
+          "May",
+          true,
+          1694,
+          810,
+          "48"
+        ],
+        [
+          "Jun",
+          true,
+          1619,
+          0,
+          "0"
+        ]
+      ]
+    }
+  }
+}

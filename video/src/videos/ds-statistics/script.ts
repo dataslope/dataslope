@@ -122,6 +122,7 @@ export const script: NarrationScript = {
     },
     {
       id: "se",
+      quick: ["SE"],
       text: "Question two. What is the standard error, or SE, and how does it differ from the standard deviation? The standard deviation is the spread of single values: about five here. The standard error is the spread of a statistic, like the mean, from one sample to the next. For independent draws, it's the standard deviation over the square root of n: about point seven, for samples of fifty.",
       pauseAfter: 0.6,
     },
@@ -150,6 +151,7 @@ export const script: NarrationScript = {
     },
     {
       id: "lln",
+      quick: ["CLT", "LLN"],
       text: "Question five. What is the Law of Large Numbers, the LLN, and how does it differ from the CLT? As a sample grows, its mean settles on the population's. One running average: five point nine after ten draws, five point three six after a hundred, five point one one after two thousand. The LLN says where the mean ends up. The CLT says what shape its uncertainty takes on the way.",
       pauseAfter: 0.7,
     },
@@ -158,6 +160,7 @@ export const script: NarrationScript = {
     // ── 6, 7. Maximum likelihood, and unbiased estimators ─────────────────
     {
       id: "mle",
+      quick: ["MLE"],
       scene: true,
       text: "Question six. What is maximum likelihood estimation, or MLE? Choose the parameter that makes the data you saw most probable. Twelve clicks in forty views: across every possible click rate, the likelihood peaks at point three, the share you saw. Ten times the data keeps the peak and narrows the curve. Its width is the precision.",
       pauseAfter: 0.6,
@@ -181,6 +184,7 @@ export const script: NarrationScript = {
     // ── 8. The confidence interval ────────────────────────────────────────
     {
       id: "ci",
+      quick: ["CI"],
       scene: true,
       text: "Question eight. What does a ninety-five percent confidence interval, or CI, actually mean? It describes the procedure, not one interval. Take a hundred samples, build an interval from each, and about ninety-five of them catch the true mean. Here, ninety-four do, and six miss.",
       pauseAfter: 0.6,

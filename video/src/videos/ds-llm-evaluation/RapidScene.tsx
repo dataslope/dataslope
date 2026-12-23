@@ -4,7 +4,7 @@ import { ease } from "../../components/motion";
 import { RapidFire, type RapidItem } from "../../editorial/interview";
 import { type Layout, useLayout } from "../../editorial/layout";
 import { ACCENT_INK, BLUE_INK, INK, INK_SOFT, svgText, TABULAR, label, note } from "../../editorial/style";
-import { Note } from "../../editorial/ui";
+import { NextLine, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { pct, SIZE } from "./data";
@@ -129,9 +129,10 @@ const Contamination: React.FC<{ c: Ctx }> = ({ c }) => {
 };
 
 /**
- * The quick round, questions 8 and 9, then the close of the whole series:
- * the question every round came back to, asked of question 3's interval (80%
- * of 100 replies pass, 72% to 88%), with the parrot back on the page.
+ * The quick round, questions 8 and 9, then the question every round came back
+ * to, asked of question 3's interval (80% of 100 replies pass, 72% to 88%),
+ * with the parrot back on the page, and the bridge into the case that ends
+ * the track.
  */
 export const RapidScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -146,7 +147,8 @@ export const RapidScene: React.FC = () => {
   const roundAt = n.word("close", "Every round on this track");
   const sureAt = n.word("close", "how sure are you");
   const knowAt = n.word("close", "how would you know");
-  const end = n.beat("close").to;
+  const nextAt = n.word("next", "Next");
+  const end = n.beat("next").to;
 
   // The estimate and its interval from question 3, on a scale of pass rates.
   const { p: rate, at100 } = SIZE;
@@ -171,7 +173,7 @@ export const RapidScene: React.FC = () => {
       <Sfx name="el-chime" at={knowAt + 4} level={-34} />
 
       <Drift from={from} to={end + 40} scale={0.015}>
-        {/* The close belongs to no question: it ends the series under the kicker it opened on. */}
+        {/* The close belongs to no question: it ends the questions under the kicker the video opened on. */}
         <Kicker at={from} out={roundAt - 6}>
           Questions 8 and 9
         </Kicker>
@@ -211,6 +213,9 @@ export const RapidScene: React.FC = () => {
             <Mark at={knowAt + 10}>A 95% interval, from 100 graded replies</Mark>
           </span>
         </Note>
+        <NextLine at={nextAt} x={X0} y={y(846)} width={1000}>
+          a case, start to finish
+        </NextLine>
         <Spot id="ds-llm-evaluation-parrot" at={roundAt + 6} left={1260} top={y(360)} width={520} height={480} />
       </Drift>
     </AbsoluteFill>

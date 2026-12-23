@@ -216,6 +216,7 @@ export const script: NarrationScript = {
     // ── 7. k-nearest neighbors ────────────────────────────────────────────
     {
       id: "knn",
+      quick: ["KNN"],
       scene: true,
       text: "Question seven. How does k-nearest neighbors, or KNN, make predictions? It keeps every training point. For a new one, it finds the k closest, and takes a vote. Here, fifteen neighbors, ten against five. There's no training step, but prediction is slow on large data.",
       pauseAfter: 0.6,
@@ -252,6 +253,7 @@ export const script: NarrationScript = {
     // ── 9, 10. PCA, and the curse of dimensionality ───────────────────────
     {
       id: "pca",
+      quick: ["PCA"],
       scene: true,
       text: "Question nine. What is PCA? Principal component analysis finds the directions in which the data varies most, each at right angles to the last, and projects the data onto the first few. On the four iris measurements, scaled first, one component holds seventy-three percent of the variance, and two hold ninety-six. Four columns become two, and the species still separate. It needs centered data, and it only finds straight-line structure.",
       pauseAfter: 0.7,
@@ -272,6 +274,7 @@ export const script: NarrationScript = {
     },
     {
       id: "shap-id",
+      quick: ["ID"],
       text: "Here's a made-up churn table, with a customer ID that means nothing at all. Impurity importance gives the ID forty percent, four times the plan, which really does drive churn.",
       pauseAfter: 0.7,
     },
@@ -302,6 +305,7 @@ export const script: NarrationScript = {
     },
     {
       id: "r-scale",
+      quick: ["KNN"],
       text: "Scale features for anything built on distances or gradient descent: KNN, k-means, support vector machines and linear models. On the wine data, KNN goes from sixty-nine percent to ninety-five once the features are standardized. A tree scores eighty-nine either way.",
     },
     {

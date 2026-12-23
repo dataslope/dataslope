@@ -17,8 +17,8 @@ const OVERLAP = 6;
  * interview videos, on the editorial page: the system design prompt then
  * and now, with the red panda beside it; the three rounds and the four areas
  * they probe, each with the parts that answer it; what LLMs added; and the
- * series itself as a chart of its ten topic videos, ending on the bridge
- * into Part 1.
+ * series itself as a chart of its ten topic videos and the case after them,
+ * ending on the bridge into Part 1.
  *
  * No series intro and no question cards, as in the other interview
  * overviews.

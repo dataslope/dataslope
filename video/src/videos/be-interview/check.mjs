@@ -16,8 +16,8 @@
 //   Part 4 answers together with its twin);
 // - a page stops saying what the narration quotes from it (the round
 //   formats behind the companies' policies);
-// - the narration stops saying, in words, the number of parts, or what it
-//   takes from the pages.
+// - the narration stops saying, in words, the number of parts that answer
+//   questions, that the tenth is a case, or what it takes from the pages.
 /* global console, process, URL */
 import { readFileSync, writeFileSync } from "node:fs";
 
@@ -89,6 +89,7 @@ const text = (id) => {
 };
 const claims = [
   ["series-parts", `${ONES[PARTS.length]} parts follow`],
+  ["series-case", "the tenth is a case"],
   // The formats the page's table describes, said without the companies.
   ["ai-allowed-who", "an hour extending a multi-file project with the assistant built in"],
   ["ai-allowed-who", "unfamiliar code to read, debug and speed up"],

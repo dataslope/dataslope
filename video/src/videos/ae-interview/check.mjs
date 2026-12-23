@@ -10,10 +10,10 @@
 //
 // Then it fails (exit 1) if:
 // - a part's questions are not numbered one after another from one;
-// - the parts are not Parts 0 to 9 in order;
+// - the parts are not Parts 0 to 10 in order;
 // - a page stops saying what the narration rests on;
-// - the narration stops saying how many parts follow, or which one covers
-//   the AI topics.
+// - the narration stops saying how many parts follow, which one covers the
+//   AI topics, or that the last one is a case.
 /* global console, process, URL */
 import { readFileSync, writeFileSync } from "node:fs";
 
@@ -39,6 +39,7 @@ const VIDEOS = [
   "ae-testing",
   "ae-metrics",
   "ae-ai-semantic-layer",
+  "ae-case",
 ];
 const questions = {};
 for (const video of VIDEOS) {
@@ -54,9 +55,10 @@ console.log(JSON.stringify(questions));
 
 const { script } = await import(new URL("./script.ts", import.meta.url).href);
 const { PARTS, TOPIC_PARTS, partOf } = await import(new URL("./data.ts", import.meta.url).href);
-if (PARTS.map((p) => p.n).join() !== "0,1,2,3,4,5,6,7,8,9") problems.push("PARTS is not Parts 0 to 9 in order");
+if (PARTS.map((p) => p.n).join() !== "0,1,2,3,4,5,6,7,8,9,10") problems.push("PARTS is not Parts 0 to 10 in order");
 if (PARTS.map((p) => p.video).join() !== VIDEOS.join()) problems.push("PARTS lists other videos than the ones counted here");
 if (questions["ae-interview"] !== 0) problems.push("this overview asks no numbered question");
+if (questions["ae-case"] !== 0 || TOPIC_PARTS.at(-1)?.video !== "ae-case") problems.push("the last part is the case, which asks no numbered question");
 
 // What the narration rests on, still on the pages.
 const quotes = [
@@ -91,6 +93,7 @@ const text = (id) => {
 };
 const claims = [
   ["series-parts", `${below100(TOPIC_PARTS.length)} parts`],
+  ["series-case", "and last, a case"],
   ["ai-more", `part ${below100(partOf("ae-ai-semantic-layer"))} covers all four`],
   ["ai-four", "four more topics"],
   ["next", "next: facts, dimensions and grain"],
@@ -99,4 +102,4 @@ for (const [id, phrase] of claims) if (!text(id).includes(phrase)) problems.push
 
 for (const p of problems) console.error(p);
 if (problems.length) process.exit(1);
-console.error(`ok: ${TOPIC_PARTS.length} topic parts, ${TOPIC_PARTS.reduce((a, p) => a + questions[p.video], 0)} numbered questions; ${quotes.length} page quotes hold`);
+console.error(`ok: ${TOPIC_PARTS.length} parts after this one, ${TOPIC_PARTS.reduce((a, p) => a + questions[p.video], 0)} numbered questions; ${quotes.length} page quotes hold`);

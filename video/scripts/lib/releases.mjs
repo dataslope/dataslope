@@ -12,7 +12,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { SERIES, seriesPieces } from "../../src/series.ts";
+import { SERIES, chapterTitle, seriesPieces } from "../../src/series.ts";
 import { registry } from "./audio.mjs";
 
 const VIDEO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -38,8 +38,9 @@ export function studioFolders(root = VIDEO_ROOT) {
 }
 
 /**
- * The public releases. A series' release is { tag, title, key, pieces }: one
- * video, <key>.mp4, stitched from `pieces`. The stand-alone videos' is
+ * The public releases. A series' release is { tag, title, key, pieces,
+ * chapters }: one video, <key>.mp4, stitched from `pieces`, and its chapter
+ * list's lines without their times. The stand-alone videos' is
  * { tag, title, pieces }: each piece a video of its own.
  */
 export function releases() {
@@ -47,7 +48,7 @@ export function releases() {
   const ofSeries = Object.entries(SERIES).map(([key, s]) => {
     const pieces = seriesPieces(key, s.units).map((p) => p.id);
     const folder = folders.get(s.units[0].videos[0]);
-    return { tag: `videos-${slug(folder)}`, title: `${s.name} (1080p)`, key, pieces };
+    return { tag: `videos-${slug(folder)}`, title: `${s.name} (1080p)`, key, pieces, chapters: s.units.map((u) => chapterTitle(s, u)) };
   });
   const alone = registry().filter((v) => folders.get(v.id) === STAND_ALONE);
   return [...ofSeries, { tag: `videos-${slug(STAND_ALONE)}`, title: "Stand-alone videos (1080p)", pieces: alone.map((v) => v.id) }];
@@ -60,6 +61,11 @@ export const expandOnly = (names, all = releases()) => names.flatMap((n) => all.
  *  published series from one with a newer piece, or a new order. */
 export const stitchedFrom = (release, prints) => release.pieces.map((id) => ({ id, rendered: prints[id]?.rendered ?? null }));
 
+/** Whether a published series lists its chapters as this commit writes them,
+ *  times aside: "0:00 Part 0 - The interview". */
+const sameChapters = (release, published) =>
+  JSON.stringify(published?.chapters?.map((line) => line.replace(/^[\d:]+ /, ""))) === JSON.stringify(release.chapters);
+
 /**
  * One run's work.
  *
@@ -71,7 +77,7 @@ export const stitchedFrom = (release, prints) => release.pieces.map((id) => ({ i
  *
  * A series is stitched when a piece of it renders in this run, or when what is
  * published was stitched from other renders (a stitch that failed, a new
- * order). It never mixes old and new: while one of its pieces is out of date
+ * order) or lists its chapters in other words. It never mixes old and new: while one of its pieces is out of date
  * and not rendering now, it waits, and its published video stays.
  */
 export function planRun({ all, stale, prints, published, only = null, force = false, limit = Infinity }) {
@@ -90,7 +96,8 @@ export function planRun({ all, stale, prints, published, only = null, force = fa
     const behind = r.pieces.filter((id) => stale.has(id) && !rendering.has(id));
     const changed =
       r.pieces.some((id) => stale.has(id) || rendering.has(id)) ||
-      JSON.stringify(published[r.key]?.pieces) !== JSON.stringify(stitchedFrom(r, prints));
+      JSON.stringify(published[r.key]?.pieces) !== JSON.stringify(stitchedFrom(r, prints)) ||
+      !sameChapters(r, published[r.key]);
     if (!changed) continue;
     if (behind.length) waiting.push({ key: r.key, behind });
     else stitch.push(r.key);

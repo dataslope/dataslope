@@ -16,9 +16,10 @@ export const VIDEO = "be-ai-round";
  *  thing it is about. */
 export const ILLUSTRATIONS = true;
 
-/** The series' ten videos for the close, each with the hero its own folder
- *  draws (agent-outputs/20261106-backend-interview-video-plan.md), from the
- *  overview's capybara to this video's lemur. */
+/** The series' videos for the close, each with the hero its own folder draws
+ *  (agent-outputs/20261106-backend-interview-video-plan.md): from the
+ *  overview's capybara to this video's lemur, then the case that comes after
+ *  it (CASE), which joins the row on the bridge. */
 export const SERIES = [
   { n: 0, title: "The interview", video: "be-interview", hero: "be-interview-capybara" },
   { n: 1, title: "System design", video: "be-system-design", hero: "be-system-design-crow" },
@@ -31,6 +32,7 @@ export const SERIES = [
   { n: 8, title: "Algorithms", video: "be-algorithms", hero: "be-algorithms-pangolin" },
   { n: 9, title: "The AI round", video: "be-ai-round", hero: "be-ai-round-lemur" },
 ] as const;
+export const CASE = { n: 10, title: "A case", video: "be-case", hero: "be-case-bloodhound" } as const;
 
 export const RUNTIME: string = results.runtime;
 

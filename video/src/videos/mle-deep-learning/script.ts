@@ -538,6 +538,7 @@ export const script: NarrationScript = {
     },
     {
       id: "q9-l2",
+      quick: ["L2"],
       text: "L2 penalizes squared weights, pulling them toward zero. With plain SGD that's the same as weight decay; with Adam it isn't, so decay the weights directly. Early stopping keeps the weights from the best validation epoch, and all three limit what a network can memorize.",
       pauseAfter: 0.7,
     },
@@ -594,6 +595,7 @@ export const script: NarrationScript = {
     // ── 14, 15. RNNs, LSTMs and GRUs ─────────────────────────────────────
     {
       id: "q14",
+      quick: ["RNN"],
       scene: true,
       text: "Question fourteen. What is an RNN, and why does it struggle with long sequences?",
     },
@@ -620,6 +622,7 @@ export const script: NarrationScript = {
     },
     {
       id: "q15-gru",
+      quick: ["GRU"],
       text: "The GRU, gated recurrent unit, uses two gates and no separate cell: three blocks of weights to the LSTM's four, for similar results.",
       pauseAfter: 0.6,
     },

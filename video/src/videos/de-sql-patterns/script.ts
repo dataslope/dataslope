@@ -240,7 +240,7 @@ export const script: NarrationScript = {
       text: "Range goes by the order by value, so both payments on the second come in together, and both get four twenty-five.",
       pauseAfter: 0.7,
     },
-    { id: "frame-pick", text: "Rows is predictable once the order by breaks ties, like this ID." },
+    { id: "frame-pick", quick: ["ID"], text: "Rows is predictable once the order by breaks ties, like this ID." },
     {
       id: "frame-pick-range",
       text: "Reach for range when tied values belong together, or when the frame is a span of time.",

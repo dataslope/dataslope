@@ -1,5 +1,5 @@
 // The series this overview introduces: the nine parts of the Backend /
-// Software Engineer track in series order, each with the page it answers
+// Software Engineer track that answer its questions, in series order, each with the page it answers
 // from, the number of questions it answers, its watercolor hero and a short
 // title that fits its column. The counts are the plan's table
 // (agent-outputs/20261106-backend-interview-video-plan.md, "Which video
@@ -39,6 +39,11 @@ export const PARTS: readonly Part[] = [
   { n: 8, title: "Algorithms", questions: 35, video: "be-algorithms", hero: "be-algorithms-pangolin", page: "algorithms" },
   { n: 9, title: "AI round", questions: 7, video: "be-ai-round", hero: "be-ai-round-lemur", page: "ai-assisted-coding" },
 ];
+
+/** Part 10, the last: one open-ended prompt worked start to finish. It
+ *  answers none of the pages' questions, so it is kept out of PARTS and has
+ *  no count. */
+export const CASE = { n: 10, title: "A case", video: "be-case", hero: "be-case-bloodhound" } as const;
 
 /** The part number of each video, by its folder, so a label that
  *  points at a part ("Part 8", "Parts 1 to 5") follows PARTS if the order

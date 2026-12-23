@@ -221,6 +221,7 @@ export const script: NarrationScript = {
     // ── 9, 10. ROC-AUC, PR-AUC, imbalance ─────────────────────────────────
     {
       id: "auc",
+      quick: ["AUC"],
       scene: true,
       text: "Question nine. What is ar-oh-see ay-you-see, and when is pee-ar ay-you-see preferred? The ROC curve, for receiver operating characteristic, plots the true positive rate against the false positive rate at every threshold. The AUC is the area under the curve: point five is chance, one is perfect. Here it's point nine four.",
       // Lets the ROC result land before the second curve starts.
@@ -300,10 +301,12 @@ export const script: NarrationScript = {
     },
     {
       id: "r-metrics",
+      quick: ["RMSE"],
       text: "RMSE, root mean squared error, squares each miss before averaging, so big misses dominate.",
     },
     {
       id: "r-mae",
+      quick: ["MAE", "RMSE"],
       text: "MAE, mean absolute error, counts every unit of miss the same, so outliers sway it less. Both are in the target's units; use RMSE when one big miss costs more than several small ones.",
     },
     {

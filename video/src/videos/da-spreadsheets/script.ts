@@ -123,6 +123,7 @@ export const script: NarrationScript = {
     },
     {
       id: "lookup-limits",
+      quick: ["NA"],
       text: "It only looks right. Ask it for the mug's stock-keeping unit, its SKU, and it searches the SKU column for the word mug, and comes back NA: not available. And that column number is typed in. Insert a category column, and column three is now the category: the mug's price comes back as kitchen.",
       pauseAfter: 0.8,
     },
@@ -173,6 +174,7 @@ export const script: NarrationScript = {
     },
     {
       id: "approx-lamp",
+      quick: ["NA"],
       text: "Instead of NA, you get the lamp's price: twenty-four dollars. On unsorted data, it gets worse.",
       pauseAfter: 0.8,
     },

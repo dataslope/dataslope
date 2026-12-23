@@ -81,7 +81,7 @@ export const WhenNotScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={6} at={qAt - 4} textAt={textAt - 4} size={60}>
-          When should you not use an LLM?
+          When should you not use an LLM at all?
         </QuestionCard>
         <Line x={X0} y={y(286)} at={ruleAt - 4} size={30} weight={600}>
           When <Mark at={ruleAt + 6}>a smaller model or a rule</Mark> does the job better

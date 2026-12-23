@@ -6,7 +6,7 @@ import { BLUE_INK, HAIRLINE, INK, INK_SOFT, TABULAR, label, note } from "../../e
 import { NextLine } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { PARTS, QUESTIONS } from "./data";
+import { CASE, PARTS, QUESTIONS } from "./data";
 import { Drift, Headline, Hero, Kicker, Mark, X0 } from "./parts";
 
 const COLS = 4;
@@ -19,9 +19,9 @@ const ART_GAP = 24;
 const TEXT_W = 216;
 const ITEM_W = ART + ART_GAP + TEXT_W;
 const PITCH_X = (1824 - X0 - ITEM_W) / (COLS - 1);
-const GRID_Y = 320;
-const ROW_H = 196;
-const ROW_GAP = 44;
+const GRID_Y = 296;
+const ROW_H = 152;
+const ROW_GAP = 14;
 /** The text's top in a row, and where its count sits: under a title of two
  *  lines (label 20, gap 6, two title lines of 31, gap 8), so every count in a
  *  row shares a baseline. The hairlines run from the text's top to the
@@ -33,8 +33,10 @@ const TEXT_H = COUNT_TOP + 29 - TEXT_TOP;
 /**
  * The track as a grid of its eight topic parts, each its own watercolor hero
  * beside its title and question count, inking in along the track, four to a
- * row with a hairline between them; then how a part runs, and the bridge into
- * Part 1, whose title goes under the highlighter while the rest dim.
+ * row with a hairline between them; then how those run; then the ninth, the
+ * case, on a row of its own, since it is one long question and not a list;
+ * and the bridge into Part 1, whose title goes under the highlighter while
+ * the rest dim.
  */
 export const SeriesScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -42,9 +44,11 @@ export const SeriesScene: React.FC = () => {
   const { y, h } = useLayout();
 
   const from = n.beat("series").from;
-  const partsAt = n.word("series", "Eight parts follow");
+  const partsAt = n.word("series", "Eight of them");
   const totalAt = n.word("series", "a hundred and fifty-six questions");
   const worksAt = n.word("series-how", "works through the questions");
+  const caseAt = n.word("series-case", "The ninth");
+  const startAt = n.word("series-case", "start to finish");
   const nextAt = n.word("next", "Next");
   const sqlAt = n.word("next", "SQL");
   const end = n.beat("next").to;
@@ -52,7 +56,10 @@ export const SeriesScene: React.FC = () => {
   const itemX = (i: number) => X0 + (i % COLS) * PITCH_X;
   const itemY = (i: number) => y(GRID_Y) + Math.floor(i / COLS) * (h(ROW_H) + h(ROW_GAP));
   const inAt = (i: number) => partsAt + i * 5;
-  const howY = itemY(PARTS.length - 1) + h(ROW_H) + h(40);
+  const howY = itemY(PARTS.length - 1) + h(ROW_H) + h(14);
+  const caseY = howY + h(52);
+  const caseDim = ease(frame, sqlAt, 16) * 0.5;
+  const caseIn = ease(frame, caseAt - 2, 14);
 
   return (
     <AbsoluteFill>
@@ -60,11 +67,12 @@ export const SeriesScene: React.FC = () => {
         <Sfx key={p.n} name="el-tap" at={inAt(i)} level={-36} />
       ))}
       <Sfx name="el-pop" at={totalAt + 4} level={-32} />
+      <Sfx name="el-tap" at={caseAt} level={-34} />
       <Sfx name="el-chime" at={nextAt} level={-34} />
 
       <Drift from={from} to={end + 40} scale={0.015}>
         <Kicker at={from}>What the parts cover</Kicker>
-        <Headline lead="Eight parts," turn={`${QUESTIONS} questions.`} at={from + 2} turnAt={totalAt - 2} size={64} />
+        <Headline lead="Nine parts," turn={`${QUESTIONS} questions.`} at={from + 2} turnAt={totalAt - 2} size={64} />
 
         {PARTS.map((p, i) => {
           const pIn = ease(frame, inAt(i) - 2, 14);
@@ -146,7 +154,33 @@ export const SeriesScene: React.FC = () => {
           Each part: the questions that need a figure, then the rest, quickly.
         </div>
 
-        <NextLine at={nextAt} x={X0} y={howY + h(76)} width={1000}>
+        {/* The ninth: no question count, because it asks one. */}
+        <Hero
+          video={CASE.video}
+          id={CASE.hero}
+          at={caseAt}
+          left={X0}
+          top={caseY + TEXT_TOP + (TEXT_H - ART) / 2}
+          width={ART}
+          height={ART}
+          dim={sqlAt}
+        />
+        <div
+          style={{
+            position: "absolute",
+            left: X0 + ART + ART_GAP,
+            top: caseY + TEXT_TOP + 14,
+            whiteSpace: "nowrap",
+            opacity: caseIn * (1 - caseDim),
+            transform: `translateY(${(1 - caseIn) * 14}px)`,
+          }}
+        >
+          <div style={{ ...label(20, BLUE_INK), ...TABULAR }}>Part {CASE.n}</div>
+          <div style={{ ...note(27, INK), fontWeight: 500, marginTop: 6, lineHeight: 1.15 }}>{CASE.title}</div>
+          <div style={{ ...note(22, INK_SOFT), marginTop: 8, opacity: ease(frame, startAt - 2, 12) }}>One question, start to finish</div>
+        </div>
+
+        <NextLine at={nextAt} x={X0} y={caseY + TEXT_TOP + TEXT_H + h(20)} width={1000}>
           SQL
         </NextLine>
       </Drift>

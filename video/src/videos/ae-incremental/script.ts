@@ -363,6 +363,7 @@ export const script: NarrationScript = {
     },
     {
       id: "key-merge",
+      quick: ["ID"],
       text: "Set the unique key to the event ID, and a merge updates the four it already has and inserts the three it doesn't: twenty-seven rows, and twenty-seven again on a retry. Delete, then insert, on the same key, gets there too.",
       pauseAfter: 0.8,
     },

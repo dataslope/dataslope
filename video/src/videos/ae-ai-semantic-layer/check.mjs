@@ -424,8 +424,8 @@ const claims = [
   ["review-dup", `${money(completed)}, next to the governed ${money(governed)}`],
 ];
 for (const [id, phrase] of claims) if (!text(id).includes(phrase)) problems.push(`script.ts "${id}" no longer says "${phrase}"`);
-// The series ends here: no beat points at a next part.
-if (script.beats.some((b) => /\bnext:/i.test(b.text))) problems.push("the last part of the series has a Next: line");
+// The case follows: the last beat, and only it, points there.
+if (script.beats.filter((b) => /\bnext:/i.test(b.text)).map((b) => b.id).join() !== "next" || script.beats.at(-1).text !== "Next: a case, start to finish.") problems.push("the last beat no longer points at the case");
 
 for (const p of problems) console.error(p);
 if (problems.length) process.exit(1);

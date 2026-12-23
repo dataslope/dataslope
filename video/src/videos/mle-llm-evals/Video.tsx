@@ -17,14 +17,14 @@ const LEAD = 8;
 const OVERLAP = 6;
 
 /**
- * "Evaluating LLM systems" (16:9), Part 10 and the last of the Machine
- * Learning Engineer interview videos, on the editorial page. One running
+ * "Evaluating LLM systems" (16:9), Part 10 of the Machine Learning
+ * Engineer interview videos and the last with questions, on the editorial page. One running
  * system, an assistant that answers from a company's documents and can file
  * a support ticket, gives each of the page's six questions its object: the
  * layers that evaluate it, the judge they lean on, its retrieval half, the
  * ticket tool that makes it an agent, how that agent is graded, and when to
  * use no LLM at all. Every number is check.mjs's (results.json, data.ts).
- * The series ends here, so the close has no "Next" line.
+ * The close hands over to the case that ends the track (mle-case).
  *
  * Every scene boundary is a narration cue, so new audio re-times the cuts
  * along with every animation inside them.

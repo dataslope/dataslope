@@ -17,7 +17,7 @@ const LEAD = 8;
 const OVERLAP = 6;
 
 /**
- * "AI and the semantic layer" (16:9), Part 9 and the last of the Analytics
+ * "AI and the semantic layer" (16:9), Part 9 and the last topic of the Analytics
  * Engineer interview prep videos, on the editorial page. Six of the page's
  * seven questions: five worked through, a scene each, on one thread (the
  * page's eight orders and their three readings of "revenue": 1,450, 1,190

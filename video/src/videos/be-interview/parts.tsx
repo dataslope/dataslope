@@ -13,7 +13,7 @@ import { ILLUSTRATIONS, VIDEO } from "./data";
 export { Drift, Headline, Kicker, Mark, Mono, X0 } from "../da-sql/parts";
 export { Chip, Flow } from "../de-interview/parts";
 
-/** Whether a topic video's hero is in public/ yet. The nine topic videos are
+/** Whether a topic video's hero is in public/ yet. The other parts are
  *  built alongside this one, so a hero that has not been generated is left
  *  out rather than failing the render on a missing file. */
 const present = (video: string, id: string) => getStaticFiles().some((f) => f.name === `images/${video}/${id}.webp`);

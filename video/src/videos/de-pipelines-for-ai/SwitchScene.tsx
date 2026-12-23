@@ -230,7 +230,8 @@ export const SwitchScene: React.FC = () => {
         </Note>
 
         {/* The blue-green switch. */}
-        <Note at={bgAt} x={BG.x1} y={y(250)}>
+        {/* On the table title's line, below the headline that runs this wide. */}
+        <Note at={bgAt} x={BG.x1} y={y(T.top) - 34}>
           <span style={head(22, INK)}>A blue-green switch</span>
         </Note>
         <div

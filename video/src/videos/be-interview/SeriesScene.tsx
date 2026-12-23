@@ -6,12 +6,14 @@ import { BAR, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, label, note } from "../../edit
 import { NextLine, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { PARTS, QUESTIONS } from "./data";
+import { CASE, PARTS, QUESTIONS } from "./data";
 import { Drift, Headline, Kicker, Spot } from "./parts";
 
-const COL_W = 176;
-const GAP = 12;
-const LEFT = (1920 - (PARTS.length * COL_W + (PARTS.length - 1) * GAP)) / 2;
+const COL_W = 160;
+const GAP = 9;
+/** The nine parts' columns, and the case's after them. */
+const COLS = PARTS.length + 1;
+const LEFT = (1920 - (COLS * COL_W + (COLS - 1) * GAP)) / 2;
 /** The bars' baseline and the tallest bar's height, in layout units. */
 const BASE = 720;
 const BAR_MAX = 280;
@@ -31,8 +33,9 @@ const MOST = Math.max(...PARTS.map((p) => p.questions));
  * under the baseline, a bar for the questions it answers and its own
  * watercolor hero standing on the bar. The names ink in along the baseline
  * under the finished headline, and each bar rises, its hero with it, as the
- * narration names that part. The bridge lights Parts 1 and 2 and dims the
- * rest.
+ * narration names that part. The tenth is a case: its name and its hero
+ * stand on the baseline after the ninth, with no bar, because it answers no
+ * question from the pages. The bridge lights Parts 1 and 2 and dims the rest.
  */
 export const SeriesScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -54,6 +57,7 @@ export const SeriesScene: React.FC = () => {
     n.word("series-parts", "algorithms"),
     n.word("series-parts", "the AI-allowed round"),
   ];
+  const caseAt = n.word("series-case", "The tenth is a case");
   const nextAt = n.word("next", "Next");
   const end = n.beat("next").to;
 
@@ -62,6 +66,7 @@ export const SeriesScene: React.FC = () => {
   const nameAt = (i: number) => syntaxAt + 10 + i * 3;
   const barH = (i: number) => h(BAR_MAX) * (PARTS[i].questions / MOST);
   const lit = (i: number) => (i <= 1 ? ease(frame, nextAt - 2, 12) : 0);
+  const casePop = ease(frame, caseAt, 14);
   const dimmed = (i: number) => (i <= 1 ? 0 : ease(frame, nextAt, 16) * 0.55);
 
   return (
@@ -72,6 +77,7 @@ export const SeriesScene: React.FC = () => {
       {PARTS.map((p, i) => (
         <Sfx key={`pop-${p.n}`} name="el-pop" at={riseAt[i]} level={i === 1 ? -33 : -30} />
       ))}
+      <Sfx name="el-pop" at={caseAt} level={-30} />
       <Sfx name="el-chime" at={nextAt} level={-34} />
 
       <Drift from={from} to={end + 40} scale={0.015}>
@@ -85,13 +91,14 @@ export const SeriesScene: React.FC = () => {
             </span>
             , each answered once
           </span>
+          <span style={{ opacity: ease(frame, caseAt, 12) }}>. Then a case</span>
         </div>
 
         <div
           style={{
             position: "absolute",
             left: colX(0) - 8,
-            width: colX(PARTS.length - 1) + COL_W - colX(0) + 16,
+            width: colX(PARTS.length - 1 + casePop) + COL_W - colX(0) + 16,
             top: base,
             height: 1.5,
             background: HAIRLINE,
@@ -112,8 +119,8 @@ export const SeriesScene: React.FC = () => {
               <div
                 style={{
                   position: "absolute",
-                  left: colX(i) + 4,
-                  width: COL_W - 8,
+                  left: colX(i) - 2,
+                  width: COL_W + 4,
                   top: base + 8,
                   height: 66,
                   borderRadius: 10,
@@ -181,6 +188,36 @@ export const SeriesScene: React.FC = () => {
             </React.Fragment>
           );
         })}
+
+        {/* The case: a name and a hero, and nothing to count. */}
+        <div
+          style={{
+            position: "absolute",
+            left: colX(PARTS.length),
+            width: COL_W,
+            top: base + 14,
+            textAlign: "center",
+            opacity: casePop * (1 - dimmed(PARTS.length)),
+            transform: `translateY(${(1 - casePop) * 10}px)`,
+          }}
+        >
+          <div style={label(20, BLUE_INK)}>
+            Part <Num>{CASE.n}</Num>
+          </div>
+          <div style={{ ...note(22, INK), fontWeight: 500, marginTop: 2, lineHeight: 1.15, whiteSpace: "nowrap" }}>{CASE.title}</div>
+        </div>
+        <Spot
+          video={CASE.video}
+          id={CASE.hero}
+          at={caseAt}
+          dim={nextAt}
+          left={colX(PARTS.length) + (COL_W - ART_W) / 2}
+          top={base - 8 - ART_H}
+          width={ART_W}
+          height={ART_H}
+          phase={PARTS.length * 23}
+          amp={3}
+        />
 
         <NextLine at={nextAt} x={LEFT} y={y(LINE_Y)} width={1000}>
           approaching system design

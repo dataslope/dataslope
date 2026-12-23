@@ -8,8 +8,8 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
-import { SAY, say, spokenText, toWritten } from "./lexicon.ts";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { SAY, byLetters, say, spokenText, toWritten } from "./lexicon.ts";
 import type { NarrationAlignmentFile } from "./types.ts";
 
 const NARRATION = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "public", "narration");
@@ -83,6 +83,8 @@ test("initialisms voiced through the lexicon are said as words, by their timing"
         // by another word is timed.
         if (!/^\s+[A-Za-z0-9]/.test(entry.text.slice(b))) continue;
         const key = entry.text.slice(a, b);
+        // LLM is in the table to be spelled out faster, not said as a word.
+        if (SAY[key] === byLetters(key) || SAY[key] === `${byLetters(key)}s`) continue;
         const d = entry.alignment.character_end_times_seconds[b - 1] - entry.alignment.character_start_times_seconds[a];
         durations.set(key, [...(durations.get(key) ?? []), d]);
       }
@@ -93,5 +95,32 @@ test("initialisms voiced through the lexicon are said as words, by their timing"
     const median = sorted[sorted.length >> 1];
     const letters = key.replace(/s$/, "").length;
     assert.ok(median < letters * LETTER_SPEED, `${key}: median ${median.toFixed(2)} s over ${ds.length}, letter speed is ${(letters * LETTER_SPEED).toFixed(2)} s`);
+  }
+});
+
+test("a quick initialism is said by its letters' names, and cues keep the written one", () => {
+  assert.equal(byLetters("CTE"), "see-tee-ee");
+  assert.equal(byLetters("BM25"), "bee-em-twenty-five");
+  assert.equal(spokenText("LRU, or a CTE in SQL. IDs too.", ["LRU", "ID"]), "Ell-ar-you, or a CTE in sequel. Eye-dees too.");
+  const written = "a CTE is";
+  const text = spokenText(written, ["CTE"]);
+  const w = toWritten(
+    written,
+    { characters: [...text], character_start_times_seconds: [...text].map((_, i) => i), character_end_times_seconds: [...text].map((_, i) => i + 1) },
+    ["CTE"],
+  );
+  assert.equal(w.character_start_times_seconds[2], 2);
+  assert.equal(w.character_end_times_seconds[4], 2 + "see-tee-ee".length);
+});
+
+test("every initialism a beat asks to say quickly is in its text", async () => {
+  const videos = join(dirname(fileURLToPath(import.meta.url)), "..", "videos");
+  for (const video of readdirSync(videos)) {
+    const { script } = await import(pathToFileURL(join(videos, video, "script.ts")).href);
+    for (const beat of script.beats) {
+      for (const q of beat.quick ?? []) {
+        assert.notEqual(spokenText(beat.text, [q]), spokenText(beat.text), `${video}/${beat.id}: no "${q}" to say`);
+      }
+    }
   }
 });

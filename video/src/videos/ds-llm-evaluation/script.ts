@@ -2,13 +2,13 @@ import type { NarrationScript } from "../../narration/types";
 import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
 
 /**
- * Narration for "LLM evaluation" (16:9), Part 11 and the last of the Data
- * Scientist interview prep videos
+ * Narration for "LLM evaluation" (16:9), Part 11 of the Data Scientist
+ * interview prep videos
  * (agent-outputs/20261022-0445-data-scientist-interview-video-plan.md), after
  * content/interview/data-scientist/llm-evaluation.mdx. It answers the page's
  * nine questions: seven worked through, numbered aloud, then two in a
- * sentence or two (8 and 9, numbered on screen only), and closes the series
- * on the question every round of the track came back to.
+ * sentence or two (8 and 9, numbered on screen only), closes the questions on
+ * the one every round of the track came back to, and hands over to the case.
  *
  *   1. how the interview changed ("changed").
  *   2. measuring an LLM feature's quality ("measure").
@@ -23,7 +23,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * Written fresh rather than in any other part's words (asked for on
  * 2026-10-22): it opens on one question asked of a model twice, a hook figure
  * no other part uses, and has its own line into the quick round and its own
- * close. The series ends here, so there is no "Next:" bridge.
+ * close. It is the last part with questions: the bridge is into Part 12, the
+ * case.
  *
  * No series intro yet, as in the other parts: the first scene opens at frame
  * 0.
@@ -268,6 +269,8 @@ export const script: NarrationScript = {
     {
       id: "close",
       text: "Every round on this track came back to one question: how sure are you, and how would you know?",
+      pauseAfter: 0.8,
     },
+    { id: "next", text: "Next: a case, start to finish." },
   ],
 };

@@ -181,6 +181,7 @@ export const script: NarrationScript = {
     // ── 4. Change data capture ────────────────────────────────────────────
     {
       id: "cdc",
+      quick: ["CDC"],
       scene: true,
       text: "Question four. What is change data capture, CDC, and when do you use it? The simple alternative is polling: select the rows whose updated at is later than the last run.",
       pauseAfter: 0.6,
@@ -236,6 +237,7 @@ export const script: NarrationScript = {
     },
     {
       id: "evo-iceberg",
+      quick: ["ID"],
       text: "Table formats like Iceberg track columns by ID, so a rename there is safe.",
       pauseAfter: 0.6,
     },

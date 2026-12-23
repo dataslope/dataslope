@@ -3,26 +3,28 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT_INK, HAIRLINE, INK, INK_SOFT, headline, label, note } from "../../editorial/style";
-import { Ink, Num } from "../../editorial/ui";
+import { Ink, NextLine, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { PARTS } from "../ae-interview/data";
 import { VIDEO } from "./data";
 import { artFit, Drift, hasArt, Kicker, line, Mark, SERIES, Spot, X0 } from "./parts";
 
-const COL_W = 168;
+const COL_W = 160;
 const LEFT = (1920 - PARTS.length * COL_W) / 2;
-const ART_W = 140;
+const ART_W = 134;
 const ART_H = 118;
 const ROW_V = 250;
 /** The label over the two questions; the questions, and the answer, below. */
-const ASK_V = 560;
+const ASK_V = 520;
+const NEXT_V = 800;
 
 /**
- * The close of the series, which has no "Next" line. The series' ten heroes
- * in a row, from the overview's platypus to this part's dolphin, inking in as
- * "every round in this series" is said; then the two questions under every
- * round, which an assistant cannot decide, only read: the series' last word.
+ * The close of the topics. The series' heroes in a row, from the overview's
+ * platypus to this part's dolphin, inking in as "every round in this series"
+ * is said; then the two questions under every round, which an assistant
+ * cannot decide, only read. Then the bridge into the case, whose bear joins
+ * the end of the row as "a case" is said.
  */
 export const CloseScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -37,13 +39,17 @@ export const CloseScene: React.FC = () => {
   const eitherAt = n.word("close", "An assistant can't decide either");
   const readAt = n.word("close", "It can only read what you wrote down");
   const literallyAt = n.word("close", "it reads it literally");
-  const end = n.beat("close").to;
+  const nextAt = n.word("next", "Next");
+  const caseAt = n.word("next", "a case");
+  const end = n.beat("next").to;
   const ours = PARTS.findIndex((p) => p.video === VIDEO);
+  // Every part up to this one inks in with the row; the next waits its turn.
+  const partAt = (i: number) => (i > ours ? caseAt - 2 : everyAt + 2 + i * 4);
 
   return (
     <AbsoluteFill>
       {PARTS.map((p, i) => (
-        <Sfx key={p.n} name="el-tap" at={everyAt + 2 + i * 4} level={-37} />
+        <Sfx key={p.n} name={i > ours ? "el-pop" : "el-tap"} at={partAt(i)} level={i > ours ? -31 : -37} />
       ))}
       <Sfx name="el-pencil" at={rowAt} level={-35} />
       <Sfx name="el-pencil" at={numberAt} level={-35} />
@@ -52,9 +58,9 @@ export const CloseScene: React.FC = () => {
       <Drift from={from} to={end + 80} scale={0.015}>
         <Kicker at={from}>{SERIES} · The series</Kicker>
 
-        {/* The ten parts, each with its hero. */}
+        {/* The parts, each with its hero. */}
         {PARTS.map((p, i) => {
-          const at = everyAt + 2 + i * 4;
+          const at = partAt(i);
           const x = LEFT + i * COL_W;
           const art = artFit(p.hero, ART_W, ART_H);
           return (
@@ -118,6 +124,10 @@ export const CloseScene: React.FC = () => {
             </span>
           </span>
         </Ink>
+
+        <NextLine at={nextAt} x={X0} y={y(NEXT_V)} width={1000}>
+          a case, start to finish
+        </NextLine>
       </Drift>
     </AbsoluteFill>
   );

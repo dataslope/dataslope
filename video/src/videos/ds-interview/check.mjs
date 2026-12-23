@@ -1,5 +1,6 @@
 // Counts the questions the ds-interview overview promises, from the eleven
-// parts it introduces, and writes them to results.json, which data.ts reads.
+// parts that hold them (the twelfth is a case, with none to count), and writes
+// them to results.json, which data.ts reads.
 // No runtime is needed. From the repo root:
 //
 //   node video/src/videos/ds-interview/check.mjs

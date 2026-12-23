@@ -497,6 +497,7 @@ export const script: NarrationScript = {
     },
     {
       id: "q7-ours",
+      quick: ["ID"],
       text: "It's a choice per operation, not a label for the database. A redirect answers from whatever copy it reaches; at worst, a brand-new link isn't found yet, or one just taken down still works. New keys can be minted on both sides, if each server draws from its own block of IDs. But a custom alias must be unique, so the side without a majority refuses it.",
       pauseAfter: 0.8,
     },
@@ -576,6 +577,7 @@ export const script: NarrationScript = {
     },
     {
       id: "r-evict",
+      quick: ["LFU", "LRU", "TTL"],
       text: "When a cache fills, LRU, least recently used, drops the entry untouched longest: a good default. LFU, least frequently used, keeps popular keys through a quiet spell. First in, first out evicts in insertion order, used or not. And a TTL expires entries on a timer, bounding staleness whatever the memory pressure. Most systems pair LRU with a TTL.",
       pauseAfter: 0.7,
     },

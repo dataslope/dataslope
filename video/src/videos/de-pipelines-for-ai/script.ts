@@ -2,8 +2,8 @@ import type { NarrationScript } from "../../narration/types";
 import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
 
 /**
- * Narration for "Pipelines for AI" (16:9), Part 11 and the last of the Data
- * Engineer interview prep videos
+ * Narration for "Pipelines for AI" (16:9), Part 11 of the Data Engineer
+ * interview prep videos
  * (agent-outputs/20261030-1600-data-engineer-interview-video-plan.md), after
  * content/interview/data-engineer/pipelines-for-ai.mdx. It answers all eleven
  * of the page's questions, each worked through and numbered aloud; there is
@@ -26,8 +26,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *      ("backfill")
  *
  * It opens where Part 10 ends (its pipelines feed tables and dashboards;
- * some don't) and, as the last part, closes on the habits its answers share.
- * No "Next".
+ * some don't) and closes on the habits its answers share, which are what the
+ * case in Part 12 needs ("next").
  *
  * Reuse. Question 1's scene is ds-llm-evaluation's ChangedScene, copied and
  * re-cued: the core loop as blocks, what is added laid on top. The course
@@ -85,8 +85,8 @@ export const script: NarrationScript = {
   voice: "drew",
   minPause: COURSE_MIN_PAUSE,
   tail: 2.6,
-  // The close is one short beat; this keeps it in the last take rather than
-  // in a take of its own.
+  // The close is short; this keeps it in the last take rather than in a take
+  // of its own.
   takeChars: 2050,
   beats: [
     // ── Opening ───────────────────────────────────────────────────────────
@@ -383,6 +383,8 @@ export const script: NarrationScript = {
       id: "close",
       scene: true,
       text: "Eleven questions, and the same habits under all of them: load incrementally, write idempotently, and make a delete really delete.",
+      pauseAfter: 0.7,
     },
+    { id: "next", text: "Next: a case, start to finish, that needs all three habits." },
   ],
 };

@@ -244,10 +244,12 @@ export const script: NarrationScript = {
     },
     {
       id: "power-mde",
+      quick: ["MDE"],
       text: "Bigger samples shrink the standard error, so smaller effects become detectable. The MDE, the minimum detectable effect, is the smallest lift you want to be able to catch. Pick it before launch, along with power and significance, and the sample size follows.",
     },
     {
       id: "power-worth",
+      quick: ["MDE"],
       text: "Set the MDE at the smallest lift that would be worth the cost of shipping.",
       pauseAfter: 0.7,
     },

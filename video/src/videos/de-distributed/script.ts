@@ -392,6 +392,7 @@ export const script: NarrationScript = {
     // ── 13, 14. Lineage and caching ───────────────────────────────────────
     {
       id: "lineage",
+      quick: ["RDD"],
       scene: true,
       text: "Question thirteen. How does Spark achieve fault tolerance? Through lineage, the resilient in RDD, a resilient distributed dataset: each RDD or DataFrame records the steps that produced it, not the data.",
       pauseAfter: 0.5,
@@ -436,6 +437,7 @@ export const script: NarrationScript = {
     },
     {
       id: "r-rdd",
+      quick: ["RDD"],
       text: "An RDD is a low-level collection of objects Spark can't see inside. A DataFrame has a schema, so the Catalyst optimizer can push filters down, prune columns and generate code. Prefer DataFrames; use RDDs only for logic they can't express.",
     },
     {

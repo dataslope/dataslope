@@ -57,8 +57,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   - "series" to "next": "Decisions, not syntax" as the headline; then the
  *     nine parts as a bar chart of the questions each answers (PARTS in
  *     data.ts), each bar topped by its own small hero, in series order, the
- *     bars rising as "series-parts" names them; <NextLine> on "Next", with
- *     Parts 1 and 2 lit.
+ *     bars rising as "series-parts" names them; the tenth part (CASE), which
+ *     answers no numbered question, as a last column with its hero and no
+ *     bar, on "series-case"; <NextLine> on "Next", with Parts 1 and 2 lit.
  *
  * Facts, all from the pages or counted (check.mjs into results.json; it
  * fails if a page stops saying what the narration quotes, or the narration
@@ -89,7 +90,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     "algorithm practice still matters for AI-off rounds and phone
  *     screens, and the habits on this page matter for AI-on ones".
  *   - "series": the plan's "decisions and trade-offs, never coding syntax".
- *     "series-parts": nine parts after this one. The screen adds 125
+ *     "series-parts": nine parts of questions after this one, and
+ *     "series-case" the tenth, one case with no numbered question, so the
+ *     totals leave it out. The screen adds 125
  *     questions, each answered once: the plan's table, held in data.ts
  *     (PARTS). The seven pages kept ask 127 (check.mjs counts their `###`
  *     headings); this overview answers one, and two near-identical SQL or
@@ -146,7 +149,7 @@ export const script: NarrationScript = {
     },
     {
       id: "ai-llm",
-      text: "System design also takes in features that call a large language model, or LLM: streaming, retries, cost measured in tokens, and prompt injection.",
+      text: "System design also takes in LLM features, ones that call a large language model: streaming, retries, cost measured in tokens, and prompt injection.",
       pauseAfter: 0.6,
     },
     { id: "ai-ask", text: "Ask the recruiter, round by round, whether AI is allowed, and prepare for both." },
@@ -159,8 +162,9 @@ export const script: NarrationScript = {
     {
       id: "series-parts",
       text: "Nine parts follow: system design in two, then API design, databases, concurrency, designing objects, reading code, algorithms, and the AI-allowed round.",
-      pauseAfter: 0.8,
+      pauseAfter: 0.6,
     },
+    { id: "series-case", text: "The tenth is a case, start to finish.", pauseAfter: 0.8 },
     { id: "next", text: "Next: approaching system design." },
   ],
 };

@@ -10,6 +10,9 @@ export type Beat = {
    *  ElevenLabs audio tags (`[curious]`), which are directions rather than
    *  words: they are left out of the captions and can't be cued to. */
   text: string;
+  /** Initialisms in `text` to say by their letters' names ("see-tee-ee" for
+   *  CTE), which goes by faster than plain capitals do (lexicon.ts). */
+  quick?: string[];
   /** Silence after this beat, in seconds. */
   pauseAfter?: number;
   /** A new scene opens on this beat. The timeline then leaves at least the

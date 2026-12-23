@@ -279,6 +279,7 @@ export const script: NarrationScript = {
     },
     {
       id: "rules",
+      quick: ["IQR"],
       text: "The fences sit one and a half times the IQR past the quartiles. The z-score rule flags anything three standard deviations from the mean.",
       pauseAfter: 0.8,
     },

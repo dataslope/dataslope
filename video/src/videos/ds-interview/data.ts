@@ -1,7 +1,8 @@
 // The parts this overview introduces: the eleven topic parts in the track's
 // order, under the titles their own openers carry in the merged video, each
 // with the watercolor hero its own folder holds and the number of questions
-// it answers, counted from the parts by check.mjs into results.json. The two
+// it answers, counted from the parts by check.mjs into results.json; and the
+// twelfth, a case, which has no numbered questions to count. The two
 // perfect scores of the "tell when it's wrong" figure are Part 10's and Part
 // 3's. Pure.
 
@@ -35,6 +36,9 @@ export const PARTS: readonly Part[] = HEROES.map((p, i) => {
   if (counted?.part !== p.video) throw new Error(`results.json has ${counted?.part} where Part ${i + 1} is ${p.video}`);
   return { n: i + 1, questions: counted.questions, ...p };
 });
+
+/** The last part: one case, from the interviewer's sentence to the answer. */
+export const CASE = { n: PARTS.length + 1, title: "Who will cancel?", video: "ds-case", hero: "ds-case-lion" };
 
 /** The track's questions, each answered once: the sum of the parts (158). */
 export const QUESTIONS: number = results.questions;

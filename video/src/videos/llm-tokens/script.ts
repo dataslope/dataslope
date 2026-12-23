@@ -180,6 +180,7 @@ export const script: NarrationScript = {
     // ── Part 3. Byte-pair encoding, by hand ───────────────────────────────
     {
       id: "bpe",
+      quick: ["BPE"],
       scene: true,
       text: "The usual way is called byte pair encoding, or BPE, and you can run it by hand.",
       pauseAfter: 0.6,

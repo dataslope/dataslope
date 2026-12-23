@@ -159,6 +159,7 @@ export const script: NarrationScript = {
     // ── 6. The DAU drop ───────────────────────────────────────────────────
     {
       id: "drop",
+      quick: ["DAU"],
       scene: true,
       text: "Question six. Walk me through diagnosing a sudden eight percent drop in daily active users, DAU. First: is it real? A logging change, a broken pipeline, or a holiday can make that shape on its own.",
     },

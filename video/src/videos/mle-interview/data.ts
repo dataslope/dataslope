@@ -1,7 +1,7 @@
 // The parts this overview introduces: the ten topic videos of the Machine
-// Learning Engineer track in order, each with the questions it answers, its
-// watercolor hero and a short title that fits its column. A part's count is
-// the one it gives itself in its opening ("Eighteen questions: thirteen
+// Learning Engineer track in order, then the case that ends it. Each comes
+// with its watercolor hero and a short title that fits its column, and each
+// topic video with the questions it answers. A part's count is the one it gives itself in its opening ("Eighteen questions: thirteen
 // worked through, then five quick ones."), so the bar a viewer sees here is
 // the number they hear when that part starts. check.mjs reads each part's
 // script and fails when the two differ, or when the narration stops saying
@@ -38,11 +38,15 @@ export const PARTS: readonly Part[] = [
   { n: 10, title: "LLM evals", video: "mle-llm-evals", hero: "mle-llm-evals-pelican", questions: 6 },
 ];
 
-/** Every question the ten parts work through (140). */
+/** The last part: one open-ended prompt, worked start to finish. It asks no
+ *  numbered question, so it has a column on the chart and no bar. */
+export const CASE = { n: 11, title: "A case", video: "mle-case", hero: "mle-case-anteater" } as const;
+
+/** Every question the ten topic parts work through (140). */
 export const QUESTIONS = PARTS.reduce((a, p) => a + p.questions, 0);
 
 /** The topic videos whose hero is in public/images/<video>/<hero>.webp
- *  already. The ten parts are drawn alongside this one, and a render cannot
+ *  already. The parts are drawn alongside this one, and a render cannot
  *  look for a file that may not be there (a missing image fails it), so the
  *  series chart draws a part's hero only once its folder is listed here, and
  *  leaves the rest out. check.mjs fails when a listed hero's file is missing
@@ -59,6 +63,7 @@ export const HEROES_IN: ReadonlySet<string> = new Set([
   "mle-mlops",
   "mle-serving-llms",
   "mle-llm-evals",
+  "mle-case",
 ]);
 
 /** The index's three rounds ("rounds"), as the screen names them. */

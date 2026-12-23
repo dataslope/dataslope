@@ -145,6 +145,7 @@ export const script: NarrationScript = {
     // ── 6. Sample size ────────────────────────────────────────────────────
     {
       id: "size",
+      quick: ["MDE"],
       scene: true,
       text: "Question six. How do you calculate the sample size for an A B test? From four inputs: the baseline rate, the MDE, or minimum detectable effect, alpha, and power. Only the baseline comes from data. The other three are choices.",
       pauseAfter: 0.6,

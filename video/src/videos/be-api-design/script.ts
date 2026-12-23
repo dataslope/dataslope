@@ -349,6 +349,7 @@ export const script: NarrationScript = {
     },
     {
       id: "page-cursor",
+      quick: ["ID"],
       text: "Cursor pagination hands back an opaque cursor marking where the page stopped, here the last article's ID. The next request asks for what comes after it: twenty rows read at any depth, and nothing shifts when articles arrive.",
       pauseAfter: 0.6,
     },
@@ -476,6 +477,7 @@ export const script: NarrationScript = {
     },
     {
       id: "r-naming",
+      quick: ["ID"],
       text: "Name resources with plural nouns for collections and IDs for members: articles, article forty-two, its comments beneath it. No verbs in paths: the method is the verb. An action like publish becomes a state change: patch the status to published.",
       pauseAfter: 0.6,
     },
