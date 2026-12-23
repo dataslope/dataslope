@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { SERIES } from "../../src/series.ts";
 import { registry } from "./audio.mjs";
-import { batch, expandOnly, planRun, releases, stitchedFrom, studioFolders } from "./releases.mjs";
+import { batch, expandOnly, planRun, releases, stamp, stitchedFrom, studioFolders } from "./releases.mjs";
 
 const all = [
   { tag: "a", key: "A", pieces: ["A-open", "A-1", "A-2"], chapters: ["Unit 1 - First", "Unit 2 - Second"] },
@@ -106,4 +106,8 @@ test("jobs fill to about the footage asked for, in order", () => {
     batch(Object.keys(seconds), (id) => seconds[id], 1500).map((b) => [b.n, b.ids, b.seconds]),
     [[1, "a,b", 1200], [2, "c", 600], [3, "d", 2000], [4, "e", 5]],
   );
+});
+
+test("a release's notes give the time to the second, and its zone", () => {
+  assert.equal(stamp("2026-12-23T12:41:07.123Z"), "2026-12-23 12:41:07 UTC");
 });

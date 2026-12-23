@@ -45,7 +45,9 @@
  *   node scripts/video-releases.mjs notes <tags>
  *       Rewrite each release's notes, and delete the files it should no longer
  *       hold: a removed video, or, once a series' video is up, the separate
- *       chapters its release held before 2026-12-22.
+ *       chapters its release held before 2026-12-22. The workflow names every
+ *       release on every run, so a change in how notes are written reaches
+ *       them all.
  *   node scripts/video-releases.mjs releases
  *       List the releases and what each holds.
  */
@@ -56,7 +58,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { OPENERS_OUT } from "../src/series.ts";
 import { registry } from "./lib/audio.mjs";
-import { batch, expandOnly, PARTS_TAG, planRun, releases, stitchedFrom } from "./lib/releases.mjs";
+import { batch, expandOnly, PARTS_TAG, planRun, releases, stamp, stitchedFrom } from "./lib/releases.mjs";
 import { videoTimeline } from "./lib/video-timeline.mjs";
 
 const VIDEO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -177,7 +179,7 @@ async function plan() {
   for (const p of now) seconds.set(p.id, await secondsOf(p.id));
   const batches = batch(now.map((p) => p.id), (id) => seconds.get(id), Math.max(60, Number(opt("--footage") ?? 1500)));
 
-  // The releases this run writes to, and whose notes it rewrites.
+  // The releases this run writes to.
   const touched = RELEASES.filter((r) => (r.key ? stitch.includes(r.key) : now.some((p) => r.pieces.includes(p.id))));
   if (now.some((p) => storeOf(p.id) === PARTS_TAG)) {
     ensureRelease(
@@ -192,7 +194,9 @@ async function plan() {
   output("count", now.length);
   output("batches", JSON.stringify(batches));
   output("series", JSON.stringify(stitch));
-  output("releases", touched.map((r) => r.tag).join(" "));
+  // Every release's notes, so a change in how they are written reaches the
+  // ones nothing was rendered for.
+  output("releases", RELEASES.map((r) => r.tag).join(" "));
 
   const lines = [`### To render: ${now.length}. To stitch: ${stitch.length ? stitch.join(", ") : "none"}.`, ""];
   if (!stale.size && !now.length && !stitch.length) lines.push("Every release is up to date: nothing a video is made from has changed since it was rendered.");
@@ -308,20 +312,21 @@ async function notes() {
         console.log(`${tag}: removed ${name}`);
       }
     };
-    /** A file's row: its link, length and size, commit and date. */
+    /** A file's row: its link, length and size, commit and time. */
     const row = (tag, name, e) => {
       const commit = e.commit ? (repo ? `[\`${e.commit.slice(0, 7)}\`](https://github.com/${repo}/commit/${e.commit})` : `\`${e.commit.slice(0, 7)}\``) : "";
       const link = repo ? `[${name}.mp4](https://github.com/${repo}/releases/download/${tag}/${name}.mp4)` : `${name}.mp4`;
-      return `| ${link} | ${mmss(e.seconds)}, ${Math.round(e.bytes / 1e6)} MB | ${commit} | ${e.rendered.slice(0, 10)} |`;
+      return `| ${link} | ${mmss(e.seconds)}, ${Math.round(e.bytes / 1e6)} MB | ${commit} | ${stamp(e.rendered)} |`;
     };
     const table = ["| Video | Length, size | Made from | On |", "| --- | --- | --- | --- |"];
     const made = "made by the video releases workflow (`.github/workflows/video-releases.yml`), which replaces a file here only when something it is made from changes.";
 
     for (const r of RELEASES.filter((x) => tags.includes(x.tag))) {
       const prints = pullFingerprints(r.tag, dir);
-      if (r.key && !prints[r.key]) {
-        // Not stitched yet (a render failed): what the release holds stays.
-        console.log(`${r.tag}: ${r.key}.mp4 is not up yet; notes and files left as they are`);
+      if (r.key ? !prints[r.key] : !Object.keys(prints).length) {
+        // Not stitched yet (a render failed), or no such release so far: what
+        // it holds stays.
+        console.log(`${r.tag}: ${r.key ? `${r.key}.mp4 is` : "its videos are"} not up yet; notes and files left as they are`);
         continue;
       }
       const name = r.title.replace(/ \(1080p\)$/, "");

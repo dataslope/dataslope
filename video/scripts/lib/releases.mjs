@@ -61,6 +61,10 @@ export const expandOnly = (names, all = releases()) => names.flatMap((n) => all.
  *  published series from one with a newer piece, or a new order. */
 export const stitchedFrom = (release, prints) => release.pieces.map((id) => ({ id, rendered: prints[id]?.rendered ?? null }));
 
+/** An ISO time as a release's notes write it, to the second. GitHub shows
+ *  notes as written, in no reader's own time zone, so it says which it is. */
+export const stamp = (iso) => `${new Date(iso).toISOString().slice(0, 19).replace("T", " ")} UTC`;
+
 /** Whether a published series lists its chapters as this commit writes them,
  *  times aside: "0:00 Part 0 - The interview". */
 const sameChapters = (release, published) =>

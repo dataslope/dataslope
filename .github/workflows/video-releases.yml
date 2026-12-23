@@ -17,7 +17,7 @@ name: Video releases (1080p)
 # stitch: joins the pieces of each series one of them belongs to and publishes
 #         the video. The picture is copied, not encoded again, so it takes
 #         minutes. A series with a piece that failed keeps the video it has.
-# notes:  rewrites the release notes.
+# notes:  rewrites every release's notes.
 #
 # So a README edit does nothing; an edit to one scene renders that video and
 # stitches its series again; an edit to the shared editorial kit renders and

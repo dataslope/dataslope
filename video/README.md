@@ -229,7 +229,8 @@ by `.github/workflows/video-releases.yml`: `videos-statistics` has
 so on for every series in `src/series.ts`. Each is what `render:series` makes,
 the whole course or track with an opener before each unit. Beside it is
 `<Series>.chapters.txt`, the chapter list for the YouTube description, which
-the release notes show too. The seventeen stand-alone videos belong to no
+the release notes show too, under the video's length, size, commit and the
+time it was made (UTC, to the second). The seventeen stand-alone videos belong to no
 series, so `videos-landscape` holds a file for each. Statistics Unit 5's five
 parts play inside `Stats-5-Sampling` and are not released on their own.
 (Until 2026-12-22 a release held a file per chapter.)
