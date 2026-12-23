@@ -127,7 +127,7 @@ export const BatchScene: React.FC = () => {
               <Cell x={x} y={xTop + lift} w={CW} h={cellH} size={26} radius={5} opacity={shown}>
                 {r}
               </Cell>
-              <Cell x={x} y={yTop + lift} w={CW} h={labelH} size={22} radius={5} tone="soft" opacity={shown} style={{ color: INK_SOFT }}>
+              <Cell x={x} y={yTop + lift} w={CW} h={labelH} size={24} radius={5} tone="soft" opacity={shown} style={{ color: INK_SOFT }}>
                 y{r}
               </Cell>
             </React.Fragment>
@@ -151,7 +151,7 @@ export const BatchScene: React.FC = () => {
           </div>
         ))}
         <Line at={shortAt} x={batchX(2) + batchW(2) + 40} y={yTop + labelH / 2 - 16} size={23} color={INK_SOFT}>
-          The last batch is short, and that&apos;s fine
+          The last batch is short, and that’s fine
         </Line>
 
         {/* ── Epoch 2 ── */}
@@ -186,11 +186,11 @@ export const BatchScene: React.FC = () => {
             </Cell>
           );
         })}
-        <Line at={sameAt + 8} x={X0} y={e2Top + cellH + h(24)} size={24} color={ACCENT_INK} out={passAt}>
-          The same order as epoch 1: no shuffle at all
+        <Line at={sameAt + 8} x={X0} y={e2Top + cellH + h(24)} size={24} out={passAt}>
+          <span style={{ color: ACCENT_INK }}>The same order</span> as epoch 1: no shuffle at all
         </Line>
-        <Line at={passAt} x={X0} y={e2Top + cellH + h(24)} size={25} color={OK_INK} weight={600}>
-          One generator for the whole run<Fade at={newAt}>: a new order every epoch</Fade>
+        <Line at={passAt} x={X0} y={e2Top + cellH + h(24)} size={25} weight={600}>
+          One generator for the whole run<Fade at={newAt}>: <span style={{ color: OK_INK }}>a new order</span> every epoch</Fade>
         </Line>
       </Drift>
     </AbsoluteFill>

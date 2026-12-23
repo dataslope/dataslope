@@ -49,7 +49,7 @@ const IdeaLabel: React.FC<{
           whiteSpace: "nowrap",
         }}
       >
-        <div style={{ ...label(21, DATA_INK), fontWeight: 500, ...TABULAR }}>{year}</div>
+        <div style={{ ...label(22, DATA_INK), fontWeight: 500, ...TABULAR }}>{year}</div>
         <div style={{ ...label(25, INK), fontWeight: 500, marginTop: 2 }}>{text}</div>
       </div>
     </>
@@ -85,7 +85,7 @@ const Span: React.FC<{ from: number; to: number; y: number; at: number; numAt: n
           padding: "0 10px",
         }}
       >
-        over {overDecades(from)} years
+        Over {overDecades(from)} years
       </div>
     </>
   );
@@ -154,7 +154,7 @@ export const OpenScene: React.FC = () => {
         turnAt={olderAt + 6}
       />
 
-      <FigLabel n="1" title="Three ideas from this course, by the year they appeared" at={hookFrom - 2} x={96} y={y(290)} />
+      <FigLabel n="1" title="Three ideas, by the year they appeared" at={hookFrom - 2} x={96} y={y(290)} />
       <AbsoluteFill
         style={{
           transform: `translateX(${-lean * 14}px) scale(${1 + zoom * 0.06})`,

@@ -8,15 +8,18 @@ import { Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { EXPLAIN, SLOW, thousands } from "./data";
-import { Drift, Listing, listingHeight, MARK_OK, MARK_RED, OK_INK, PlanBox, QMono, RowGrid, SmallMono, X0 } from "./parts";
+import { Drift, Listing, listingHeight, MARK_OK, MARK_RED, OK_INK, PlanBox, planHeight, QMono, RowGrid, SmallMono, X0 } from "./parts";
 
 const TOP = 300;
-const SIZE = 22;
-const PLAN = 20;
+const SIZE = 24;
+const PLAN = 24;
 const GRID_X = 1010;
 const CELL = 12;
 const PITCH = 15;
-const RIGHT_X = 1350;
+/** Question 2's plan runs the page's width, so what it means stands above it,
+ *  right of the query, in two columns. */
+const SIDE_X = 860;
+const SIDE_X2 = 1240;
 
 /** A count that runs up as the scan reads. */
 const Counter: React.FC<{ from: number; to: number; value: number }> = ({ from, to, value }) => {
@@ -89,7 +92,7 @@ export const SlowScene: React.FC = () => {
 
   // ── Question 2 ──
   const q2ListTop = y(TOP);
-  const q2PlanTop = q2ListTop + listingHeight(EXPLAIN.query.length, 21) + h(24);
+  const q2PlanTop = q2ListTop + listingHeight(EXPLAIN.query.length, SIZE) + h(24);
   const staleOut = analyzeAt + 6;
 
   return (
@@ -132,26 +135,26 @@ export const SlowScene: React.FC = () => {
         />
 
         {/* The table, swept as it is read; the twenty kept rows light. */}
-        <div style={{ position: "absolute", left: GRID_X, top: gridTop - h(40), ...label(21, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, seqAt, 12) * (1 - ease(frame, q2At - 4, 10)) }}>
+        <div style={{ position: "absolute", left: GRID_X, top: gridTop - h(40), ...label(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, seqAt, 12) * (1 - ease(frame, q2At - 4, 10)) }}>
           orders, a thousand rows a square
           <span style={{ opacity: ease(frame, keptAt, 10) }}>; a dot, one kept row</span>
         </div>
         <RowGrid x={GRID_X} top={gridTop} cell={CELL} gap={PITCH - CELL} at={seqAt - 4} sweep={{ from: everyAt, to: everyAt + 50 }} hits={hits} hitAt={keptAt} hitDot out={q2At - 4} />
         <div style={{ position: "absolute", left: GRID_X, top: gridTop + 20 * PITCH + h(20), display: "flex", gap: 44, opacity: 1 - ease(frame, q2At - 4, 10) }}>
           <div style={{ opacity: ease(frame, everyAt, 10) }}>
-            <div style={{ ...label(21, INK_SOFT) }}>Read</div>
+            <div style={{ ...label(22, INK_SOFT) }}>Read</div>
             <div style={{ ...headline(48), color: BLUE_INK }}>
               <Counter from={everyAt} to={everyAt + 50} value={SLOW.orders} />
             </div>
           </div>
           <div style={{ opacity: ease(frame, keptAt, 10) }}>
-            <div style={{ ...label(21, INK_SOFT) }}>Kept</div>
+            <div style={{ ...label(22, INK_SOFT) }}>Kept</div>
             <div style={{ ...headline(48), color: INK }}>
               <Num>{SLOW.kept}</Num>
             </div>
           </div>
           <div style={{ opacity: ease(frame, awayAt, 10) }}>
-            <div style={{ ...label(21, INK_SOFT) }}>Thrown away</div>
+            <div style={{ ...label(22, INK_SOFT) }}>Thrown away</div>
             <div style={{ ...headline(48), color: ACCENT_INK }}>
               <Num>{thousands(SLOW.removed)}</Num>
             </div>
@@ -159,9 +162,9 @@ export const SlowScene: React.FC = () => {
         </div>
 
         {/* The usual fixes, the index first. */}
-        <div style={{ position: "absolute", left: X0, top: planTop + h(186), opacity: 1 - ease(frame, q2At - 4, 10) }}>
-          <div style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap", height: h(52), opacity: ease(frame, indexAt - 2, 12) }}>
-            Fix: an index on <QMono>customer_id</QMono>
+        <div style={{ position: "absolute", left: X0, top: planTop + planHeight(SLOW.plan.length, PLAN) + h(28), opacity: 1 - ease(frame, q2At - 4, 10) }}>
+          <div style={{ ...note(26, INK), whiteSpace: "nowrap", height: h(52), opacity: ease(frame, indexAt - 2, 12) }}>
+            <span style={{ color: OK_INK }}>Fix</span>: an index on <QMono>customer_id</QMono>
           </div>
           <div style={{ display: "flex", gap: 14, opacity: ease(frame, otherAt - 2, 12) }}>
             <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Also:</span>
@@ -182,19 +185,19 @@ export const SlowScene: React.FC = () => {
         {/* ── 2. Reading a plan ── */}
         <Note at={pendingAt - 2} x={X0} y={q2ListTop - h(46)} out={analyzeAt}>
           <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>
-            After <Num>{thousands(EXPLAIN.pending)}</Num> pending orders arrived, before <SmallMono>ANALYZE</SmallMono>
+            After <Num>{thousands(EXPLAIN.pending)}</Num> pending orders arrived, before <SmallMono>ANALYZE</SmallMono> refreshed the statistics
             <span style={{ ...note(22, INK_SOFT), opacity: ease(frame, autoAt, 10) }}>
               {" "}
-              (autovacuum waits for <Num>{thousands(EXPLAIN.autoAfter)}</Num> changes)
+              (autovacuum, which does it by itself, waits for <Num>{thousands(EXPLAIN.autoAfter)}</Num> changes)
             </span>
           </span>
         </Note>
-        <Listing lines={EXPLAIN.query} x={X0} top={q2ListTop} width={680} size={21} at={q2At + 4} />
+        <Listing lines={EXPLAIN.query} x={X0} top={q2ListTop} width={700} size={SIZE} at={q2At + 4} />
         <PlanBox
           lines={EXPLAIN.staleShown}
           x={X0}
           top={q2PlanTop}
-          width={1200}
+          width={1390}
           size={PLAN}
           at={stepAt - 4}
           step={2}
@@ -215,7 +218,7 @@ export const SlowScene: React.FC = () => {
           lines={EXPLAIN.fresh}
           x={X0}
           top={q2PlanTop}
-          width={1200}
+          width={1390}
           size={PLAN}
           at={analyzeAt + 8}
           step={2}
@@ -226,48 +229,48 @@ export const SlowScene: React.FC = () => {
           ]}
         />
 
-        {/* How to read it, on the right. */}
-        <Note at={indentAt} x={RIGHT_X} y={q2ListTop + h(4)} out={compareAt}>
-          <div style={{ ...note(24, INK), width: 460 }}>
-            Indented steps run first and feed the line above them.
-          </div>
+        {/* How to read it, above the plan, right of the query. */}
+        <Note at={indentAt} x={SIDE_X} y={q2ListTop + h(10)} out={compareAt}>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>Indented steps run first and feed the line above them.</span>
         </Note>
-        <Note at={costAt} x={RIGHT_X} y={q2ListTop + h(104)} out={compareAt}>
-          <div style={{ ...note(24, INK), width: 460 }}>
+        <Note at={costAt} x={SIDE_X} y={q2ListTop + h(74)} out={compareAt}>
+          <div style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
             <QMono>cost</QMono>: the planner&rsquo;s estimate, in its own units
           </div>
-          <div style={{ ...note(24, INK), width: 460, marginTop: h(10), opacity: ease(frame, expectsAt, 10) }}>
+          <div style={{ ...note(26, INK), whiteSpace: "nowrap", marginTop: h(18), opacity: ease(frame, expectsAt, 10) }}>
             <QMono>rows</QMono>: the rows it expects
           </div>
         </Note>
-        <Note at={compareAt} x={RIGHT_X} y={q2ListTop + h(4)} out={analyzeAt}>
-          <div style={{ ...label(21, INK_SOFT) }}>Orders it expected</div>
+        <Note at={compareAt} x={SIDE_X} y={q2ListTop + h(4)} out={analyzeAt}>
+          <div style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Orders it expected</div>
           <div style={{ ...headline(64), color: ACCENT_INK, ...TABULAR }}>{EXPLAIN.staleEstimate}</div>
-          <div style={{ ...label(21, INK_SOFT), marginTop: h(14), opacity: ease(frame, expectedAt + 10, 10) }}>Orders it got</div>
-          <div style={{ ...headline(64), color: BLUE_INK, opacity: ease(frame, expectedAt + 10, 10) }}>
+        </Note>
+        <Note at={expectedAt + 10} x={SIDE_X2} y={q2ListTop + h(4)} out={analyzeAt}>
+          <div style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Orders it got</div>
+          <div style={{ ...headline(64), color: BLUE_INK }}>
             <Num>{thousands(EXPLAIN.staleActual)}</Num>
           </div>
         </Note>
-        <Note at={lookupsAt + 2} x={RIGHT_X} y={q2PlanTop + h(170)} out={analyzeAt}>
-          <div style={{ ...note(24, ACCENT_INK), width: 440 }}>
-            so a nested loop: <Num>{thousands(EXPLAIN.lookups)}</Num> index lookups
-          </div>
+        <Note at={lookupsAt + 2} x={SIDE_X} y={q2ListTop + h(146)} out={analyzeAt}>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
+            So a nested loop: <Num>{thousands(EXPLAIN.lookups)}</Num> index lookups
+          </span>
         </Note>
-        <Note at={analyzeAt} x={RIGHT_X} y={q2ListTop + h(4)}>
-          <Listing lines={["ANALYZE orders;"]} x={0} top={0} width={300} size={22} at={analyzeAt} />
-          <div style={{ position: "absolute", top: listingHeight(1, 22) + h(24), ...label(21, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, closeAt, 10) }}>
-            New estimate
-          </div>
-          <div style={{ position: "absolute", top: listingHeight(1, 22) + h(54), ...headline(64), color: OK_INK, whiteSpace: "nowrap", opacity: ease(frame, closeAt, 10) }}>
+        <Listing lines={["ANALYZE orders;"]} x={SIDE_X} top={q2ListTop} width={300} size={SIZE} at={analyzeAt} />
+        <Note at={closeAt} x={SIDE_X2} y={q2ListTop + h(4)}>
+          <div style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>New estimate</div>
+          <div style={{ ...headline(64), color: OK_INK, whiteSpace: "nowrap" }}>
             <Num>{thousands(EXPLAIN.freshEstimate)}</Num>
           </div>
-          <div style={{ position: "absolute", top: listingHeight(1, 22) + h(140), ...note(24, OK_INK), whiteSpace: "nowrap", opacity: ease(frame, hashAt, 10) }}>
-            so a hash join
-          </div>
-          <div style={{ position: "absolute", top: listingHeight(1, 22) + h(204), width: 460, ...note(24, INK), opacity: ease(frame, spillAt, 10) }}>
+        </Note>
+        <Note at={hashAt} x={SIDE_X2 + 270} y={q2ListTop + h(52)}>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>So a hash join</span>
+        </Note>
+        <Note at={spillAt} x={SIDE_X} y={q2ListTop + h(136)}>
+          <div style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
             A spill shows as <QMono>Batches</QMono> above 1, or a sort on <QMono>Disk</QMono>.
           </div>
-          <div style={{ position: "absolute", top: listingHeight(1, 22) + h(276), ...note(24, INK), whiteSpace: "nowrap", opacity: ease(frame, batchAt, 10) }}>
+          <div style={{ ...note(26, INK), whiteSpace: "nowrap", marginTop: h(10), opacity: ease(frame, batchAt, 10) }}>
             This one: <Num>{EXPLAIN.batches}</Num> batch, <Num>{thousands(EXPLAIN.hashKb)}</Num> kB in memory
           </div>
         </Note>

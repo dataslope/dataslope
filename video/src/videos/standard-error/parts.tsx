@@ -2,6 +2,7 @@ import React from "react";
 import { useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { INK } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { H, W } from "../../editorial/ui";
 
 /**
@@ -84,7 +85,7 @@ export const Marked: React.FC<{ at: number; color: string; children: React.React
           transform: `scaleX(${p})`,
         }}
       />
-      <span style={{ position: "relative" }}>{children}</span>
+      <span style={{ position: "relative", color: onTint("currentColor", p) }}>{children}</span>
     </span>
   );
 };

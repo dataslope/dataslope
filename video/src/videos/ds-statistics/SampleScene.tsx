@@ -124,7 +124,7 @@ export const SampleScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={1} at={qAt - 4} textAt={textAt - 4} out={q2At - 4} size={60}>
-          What&apos;s the difference between a parameter and a statistic?
+          What’s the difference between a parameter and a statistic?
         </QuestionCard>
         <QuestionCard n={2} at={q2At} textAt={q2TextAt - 2} out={q3At - 4} size={58}>
           What is the standard error (SE), and how does it differ from the standard deviation?
@@ -134,7 +134,7 @@ export const SampleScene: React.FC = () => {
         </QuestionCard>
 
         {/* ── The population, and its mean: the parameter ── */}
-        <Axes x={XS} y={{ lo: 0, hi: 1, a: popBase, b: popBase - h(POP_H) }} xTicks={[0, 5, 10, 15, 20, 25, 30]} at={popAt - 4} size={19} />
+        <Axes x={XS} y={{ lo: 0, hi: 1, a: popBase, b: popBase - h(POP_H) }} xTicks={[0, 5, 10, 15, 20, 25, 30]} at={popAt - 4} size={22} />
         <Bars
           counts={S.popCounts}
           lo={0}
@@ -147,7 +147,7 @@ export const SampleScene: React.FC = () => {
           opacity={1 - 0.5 * ease(frame, drawAt, 14)}
         />
         <Note at={popAt + 6} x={x(13)} y={popBase - h(150)}>
-          <span style={{ ...partLabel(22, INK_SOFT) }}>the population, simulated</span>
+          <span style={{ ...partLabel(22, INK_SOFT) }}>The population, simulated</span>
         </Note>
         {/* The parameter's line runs through everything, in two pieces so
             it skips the population axis's "5" rather than striking it. */}
@@ -245,12 +245,12 @@ export const SampleScene: React.FC = () => {
           </MathRun>
         </Note>
         <Note at={sevenAt - 2} x={RIGHT_X} y={y(588)} out={panelOut}>
-          <MathRun style={{ fontSize: 28, color: BLUE_INK, ...TABULAR }}>
+          <MathRun style={{ fontSize: 28, color: INK, ...TABULAR }}>
             <I>n</I> = 50: {fmt(S.sigma, 2)} / √50 = <Mark at={sevenAt + 2}>{fmt(S.seFormula, 2)}</Mark>
           </MathRun>
         </Note>
         <Note at={fourAt} x={RIGHT_X} y={y(642)} out={panelOut}>
-          <MathRun style={{ fontSize: 28, color: BLUE_INK, ...TABULAR }}>
+          <MathRun style={{ fontSize: 28, color: INK, ...TABULAR }}>
             <I>n</I> = 200: {fmt(S.sigma, 2)} / √200 = <Mark at={halfAt + 2}>{fmt(S.se200, 2)}</Mark>
           </MathRun>
         </Note>
@@ -264,7 +264,7 @@ export const SampleScene: React.FC = () => {
         </Note>
 
         {/* ── Question 3: 2,000 sample means, on the same axis ── */}
-        <Axes x={XS} y={{ lo: 0, hi: 1, a: pileBase, b: pileBase - h(PILE_H) }} xTicks={[0, 5, 10, 15, 20, 25, 30]} at={drawAt - 2} size={19} />
+        <Axes x={XS} y={{ lo: 0, hi: 1, a: pileBase, b: pileBase - h(PILE_H) }} xTicks={[0, 5, 10, 15, 20, 25, 30]} at={drawAt - 2} size={22} />
         <Bars
           counts={counts}
           lo={meanLo}
@@ -304,7 +304,7 @@ export const SampleScene: React.FC = () => {
           </span>
         </Note>
         <Note at={lopsidedAt} x={x(13)} y={popBase - h(108)}>
-          <span style={{ ...noteText(24, INK_SOFT) }}>lopsided</span>
+          <span style={{ ...noteText(24, INK_SOFT) }}>Lopsided</span>
         </Note>
         <Note at={bellAt + 2} x={RIGHT_X} y={y(762)}>
           <span style={{ ...noteText(24, OK_INK) }}>A narrow bell around 5</span>

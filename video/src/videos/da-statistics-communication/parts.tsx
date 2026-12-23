@@ -86,7 +86,7 @@ export const Axes: React.FC<{
   at: number;
   out?: number;
   size?: number;
-}> = ({ x, y, xTicks, yTicks = [], xFormat = String, yFormat = String, xTitle, yTitle, at: from, out, size = 20 }) => {
+}> = ({ x, y, xTicks, yTicks = [], xFormat = String, yFormat = String, xTitle, yTitle, at: from, out, size = 22 }) => {
   const frame = useCurrentFrame();
   const p = ease(frame, from, 16);
   const t = ease(frame, from + 6, 12);
@@ -116,12 +116,12 @@ export const Axes: React.FC<{
         {/* A title is words: tabular figures would set its hyphens a digit
             wide ("p - value"), so only the ticks take them. */}
         {xTitle ? (
-          <text x={x.b} y={base + 58} textAnchor="end" style={{ ...tickText(19), fontWeight: 500, fontVariantNumeric: "normal" }}>
+          <text x={x.b} y={base + 58} textAnchor="end" style={{ ...tickText(20), fontWeight: 500, fontVariantNumeric: "normal" }}>
             {xTitle}
           </text>
         ) : null}
         {yTitle ? (
-          <text x={left - 14} y={y.b - 26} textAnchor="start" style={{ ...tickText(19), fontWeight: 500, fontVariantNumeric: "normal" }}>
+          <text x={left - 14} y={y.b - 26} textAnchor="start" style={{ ...tickText(20), fontWeight: 500, fontVariantNumeric: "normal" }}>
             {yTitle}
           </text>
         ) : null}
@@ -268,7 +268,7 @@ export const Bracket: React.FC<{
 };
 
 /** A label in the chart face, for axis notes and legends. */
-export const chartLabel = (size = 21, color: string = INK_SOFT): React.CSSProperties => ({ ...label(size, color), whiteSpace: "nowrap" });
+export const chartLabel = (size = 22, color: string = INK_SOFT): React.CSSProperties => ({ ...label(size, color), whiteSpace: "nowrap" });
 
 /** The hairline the page uses for rules, for a divider between two panels. */
 export const RULE = HAIRLINE;

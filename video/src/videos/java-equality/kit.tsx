@@ -4,17 +4,8 @@ import { arrowHead, roundedPolyline } from "../../components/arrow";
 import { ease } from "../../components/motion";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO, SANS } from "../../theme/fonts";
-import {
-  ACCENT,
-  ACCENT_INK,
-  BAR,
-  BLUE_INK,
-  HAIRLINE,
-  HIGHLIGHT,
-  INK,
-  INK_SOFT,
-  label,
-} from "../../editorial/style";
+import { ACCENT_INK, BAR, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, label } from "../../editorial/style";
+import { type LineBand, onTint, underBands } from "../../editorial/tint";
 import { Ink, W, H } from "../../editorial/ui";
 
 /**
@@ -31,9 +22,8 @@ export const REF = BAR;
 export const TRUE_INK = BLUE_INK;
 export const FALSE_INK = ACCENT_INK;
 export const boolInk = (v: boolean) => (v ? TRUE_INK : FALSE_INK);
-/** An object the narration says is shared, and one it says is fresh. */
+/** An object the narration says is shared. */
 export const SHARED_TINT = BAR;
-export const FRESH_TINT = ACCENT;
 
 /** The listing's grey card, and the token inks from `inkOf` (theme/brand.ts). */
 export const LISTING_PAPER = ds("gray", 50);
@@ -74,23 +64,28 @@ export const Code: React.FC<{
   line: string;
   size?: number;
   style?: React.CSSProperties;
-}> = ({ line, size, style }) => (
-  <span
-    style={{
-      fontFamily: MONO,
-      fontSize: size,
-      whiteSpace: "pre",
-      fontVariantLigatures: "none",
-      ...style,
-    }}
-  >
-    {tokenize(line).map((t, i) => (
-      <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
-        {t.text}
-      </span>
-    ))}
-  </span>
-);
+  /** The bands behind it: a token under one turns black. */
+  bands?: readonly LineBand[];
+}> = ({ line, size, style, bands = [] }) => {
+  const frame = useCurrentFrame();
+  return (
+    <span
+      style={{
+        fontFamily: MONO,
+        fontSize: size,
+        whiteSpace: "pre",
+        fontVariantLigatures: "none",
+        ...style,
+      }}
+    >
+      {underBands(frame, line, tokenize(line), bands).map((t, i) => (
+        <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
+          {t.text}
+        </span>
+      ))}
+    </span>
+  );
+};
 
 /** A highlighter stroke behind one listing line, wiped in from the left. By
  *  default it spans the line's code; `col` and `chars` narrow it to a span. */
@@ -226,7 +221,7 @@ export const Listing: React.FC<{
               alignItems: "center",
               justifyContent: "flex-end",
               fontFamily: MONO,
-              fontSize: Math.max(20, size * 0.68),
+              fontSize: Math.max(22, size * 0.68),
               color: INK_SOFT,
               opacity: ease(frame, lineAt[i] - 4, 10),
             }}
@@ -245,7 +240,7 @@ export const Listing: React.FC<{
                 alignItems: "center",
               }}
             >
-              <Code line={line} size={size} />
+              <Code line={line} size={size} bands={marks.filter((m) => m.line === i).map((m) => ({ ...m, start: m.col }))} />
             </Ink>
           ) : null}
         </React.Fragment>
@@ -287,7 +282,7 @@ export const Mono: React.FC<{
   <span
     style={{
       fontFamily: MONO,
-      fontSize: "0.94em",
+      fontSize: "max(22px, 0.94em)",
       fontWeight: weight ?? 500,
       color,
       fontVariantLigatures: "none",
@@ -560,7 +555,7 @@ export const HeapObj: React.FC<{
           <span
             style={{
               fontFamily: SANS,
-              fontSize: 20,
+              fontSize: 22,
               fontWeight: 500,
               color: INK_SOFT,
               lineHeight: 1.1,
@@ -574,7 +569,7 @@ export const HeapObj: React.FC<{
             fontFamily: MONO,
             fontSize: 32,
             fontWeight: 500,
-            color: tint > 0 ? `color-mix(in srgb, ${tintColor} ${Math.round(tint * 100)}%, ${valueInk})` : valueInk,
+            color: onTint(tint > 0 ? `color-mix(in srgb, ${tintColor} ${Math.round(tint * 100)}%, ${valueInk})` : valueInk, mark),
             lineHeight: 1.2,
             fontVariantLigatures: "none",
             whiteSpace: "pre",

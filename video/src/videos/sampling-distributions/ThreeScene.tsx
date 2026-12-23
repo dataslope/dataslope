@@ -4,10 +4,9 @@ import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { ds } from "../../theme/brand";
 import { Axis, Bars, sx, type XScale } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, body, fmt, HAIRLINE, halo, headline, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
+import { ACCENT_INK, body, fmt, HAIRLINE, halo, headline, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import {
   histogram,
@@ -23,7 +22,7 @@ import {
   VIDEO,
 } from "./data";
 import { Bracket, money, POP_FILL, Rule, SAMPLE_FILL } from "./parts";
-import { flash, swell } from "../sampling/emphasis";
+import { flash, swell, EST, EST_INK, EST_DEEP } from "../sampling/emphasis";
 import { useFigNumber } from "../sampling/merged";
 import { SANS } from "../../theme/fonts";
 
@@ -250,7 +249,7 @@ export const ThreeScene: React.FC = () => {
         theseAt - 2,
         <FigLabel
           n={fig(2)}
-          title="The population: a million customers' spend"
+          title="The population: a million customers’ spend"
           at={popFrom - 6}
           x={150}
           y={y(lerp(POP_BIG.label, POP_ROW.label, m))}
@@ -279,7 +278,7 @@ export const ThreeScene: React.FC = () => {
         color={INK}
       />
       <Note at={avgAt} x={sx(X, POPULATION.mean) + 14} y={y(popBase - popH - 40)} out={p1Out}>
-        <span style={{ ...note(24, INK), fontWeight: 500, ...halo }}>average ${fmt(POPULATION.mean)}</span>
+        <span style={{ ...note(24, INK), fontWeight: 500, ...halo }}>Average ${fmt(POPULATION.mean)}</span>
       </Note>
       <Bracket
         x0={sx(X, POPULATION.mean - POPULATION.sd)}
@@ -364,18 +363,18 @@ export const ThreeScene: React.FC = () => {
         distribution
       </Ink>
       <Ink at={kindAt} dur={16} out={p3Out} style={{ left: RX, top: y(300), width: RW }}>
-        <span style={{ ...body(32, true), color: ACCENT_INK }}>One average per sample.</span>
+        <span style={{ ...body(32, true), color: INK }}>One average per sample.</span>
       </Ink>
       {/* Up beside the sample's bars, clear of Fig. 3's tick row and the
           label row under it: the big count on a line of its own. */}
       <div style={{ position: "absolute", left: RX, top: y(400), opacity: counterIn }}>
-        <div style={label(21, INK_SOFT)}>Samples drawn</div>
+        <div style={label(22, INK_SOFT)}>Samples drawn</div>
         <div
           style={{
             ...headline(104),
             ...TABULAR,
             marginTop: 6,
-            color: k >= SAMPLE_COUNT ? INK : ACCENT_INK,
+            color: k >= SAMPLE_COUNT ? INK : EST_INK,
           }}
         >
           {k.toLocaleString("en-US")}
@@ -383,8 +382,8 @@ export const ThreeScene: React.FC = () => {
         <div style={{ ...body(28, true), marginTop: 4 }}>of {N} customers each</div>
       </div>
       <Note at={fiftyAt} x={RX} y={y(790)} width={RW} out={p3Out}>
-        <div style={{ ...note(24, ACCENT_INK), fontWeight: 500 }}>Centered on ${fmt(PILE.mean)}</div>
-        <div style={{ ...note(21, INK_SOFT), marginTop: 6 }}>The population&apos;s average is ${fmt(POPULATION.mean)}.</div>
+        <div style={{ ...note(24, INK), fontWeight: 500 }}>Centered on ${fmt(PILE.mean)}</div>
+        <div style={{ ...note(22, INK_SOFT), marginTop: 6 }}>The population’s average is ${fmt(POPULATION.mean)}.</div>
       </Note>
 
       {swelling(
@@ -407,9 +406,9 @@ export const ThreeScene: React.FC = () => {
           scale={PX}
           base={y(MEANS_BASE)}
           unit={h(unit) * swell(frame, oneAverageAt - 2, 0.12, 22)}
-          color={ACCENT}
+          color={EST}
           gap={2}
-          overlay={frame < fastTo + 6 ? { counts: recent, color: ds("red", 800) } : undefined}
+          overlay={frame < fastTo + 6 ? { counts: recent, color: EST_DEEP } : undefined}
         />
       </div>
       <Averaging
@@ -427,7 +426,7 @@ export const ThreeScene: React.FC = () => {
       {fastSample >= 1 ? <FastDots index={fastSample} /> : null}
       {/* Under the counter, which it follows. */}
       <Note at={thousandAt} x={RX} y={y(592)} from="up" out={piledAt + 10}>
-        <span style={note(22, INK_SOFT)}>each a different {N} of the million</span>
+        <span style={note(22, INK_SOFT)}>Each a different {N} of the million</span>
       </Note>
       <Rule
         x={sx(PX, PILE.mean)}
@@ -443,11 +442,11 @@ export const ThreeScene: React.FC = () => {
         x1={sx(PX, PILE.mean + PILE.sd)}
         y={y(MEANS_BASE - MEANS_H * AT_SD)}
         at={underAt - 2}
-        color={ACCENT}
+        color={EST}
         width={2.6 + emphasis}
       />
       <Note at={underAt + 2} x={sx(PX, PILE.mean + PILE.sd) + 14} y={y(MEANS_BASE - MEANS_H * AT_SD) - 15}>
-        <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, ...halo }}>± ${fmt(PILE.sd)}</span>
+        <span style={{ ...note(24, EST_INK), fontWeight: 500, ...halo }}>± ${fmt(PILE.sd)}</span>
       </Note>
 
       {/* ══ Phase 4: one axis, three widths ══ */}
@@ -483,7 +482,7 @@ export const ThreeScene: React.FC = () => {
         y1={y(POP_ROW.base - POP_ROW.height - 14)}
         at={pinAt - 2}
         dur={20}
-        color={ACCENT}
+        color={EST}
         width={2.2}
         dash="6 6"
       />
@@ -492,7 +491,7 @@ export const ThreeScene: React.FC = () => {
           cx={sx(X, POPULATION.mean)}
           cy={y(POP_ROW.base - POP_ROW.height - 14)}
           r={8 * pop(frame, millionWhyAt - 2, fps, 12)}
-          fill={ACCENT}
+          fill={EST}
           stroke={PAPER}
           strokeWidth={1.5}
         />
@@ -576,7 +575,7 @@ const SampleBlocks: React.FC<{ pickAt: number; fallAt: number; popBase: number; 
   );
 };
 
-/** "Average those forty": a red copy of each block slides into the average,
+/** "Average those forty": an orange copy of each block slides into the average,
  *  which becomes one block and falls into row 3. */
 const Averaging: React.FC<{
   px: XScale;
@@ -616,7 +615,7 @@ const Averaging: React.FC<{
                 cx={lerp(blockLeft(j) + BLOCK_W / 2, mx, c)}
                 cy={y(lerp(blockTop(s) + BLOCK / 2, MERGE_Y, c))}
                 r={6}
-                fill={ACCENT}
+                fill={EST}
                 stroke={PAPER}
                 strokeWidth={1.2}
                 opacity={1 - formed}
@@ -631,13 +630,13 @@ const Averaging: React.FC<{
             width={lerp(20 * formed, meanW(px), becoming)}
             height={lerp(20 * formed, h(EARLY), becoming)}
             rx={lerp(10 * formed, 0, becoming)}
-            fill={ACCENT}
+            fill={EST}
             stroke={PAPER}
             strokeWidth={1.5 * (1 - becoming)}
           />
         ) : null}
         {frame >= blockAt ? (
-          <rect x={meanBinLeft(px, SAMPLE.mean)} y={y(top)} width={meanW(px)} height={h(EARLY)} fill={ACCENT} />
+          <rect x={meanBinLeft(px, SAMPLE.mean)} y={y(top)} width={meanW(px)} height={h(EARLY)} fill={EST} />
         ) : null}
       </svg>
       <div
@@ -647,7 +646,7 @@ const Averaging: React.FC<{
           top: y(MERGE_Y) - 17,
           opacity: labelIn,
           whiteSpace: "nowrap",
-          ...note(26, ACCENT_INK),
+          ...note(26, EST_INK),
           ...TABULAR,
           fontWeight: 500,
           ...halo,
@@ -721,7 +720,7 @@ const StripSample: React.FC<{ index: number; step: Step; popBase: number; px: XS
                 cx={lerp(sx(X, Math.max(0, Math.min(100, v))), mx, c)}
                 cy={lerp(popBase - h(22 + JITTER[j] * 44), stripMid, c)}
                 r={6.5 * appear}
-                fill={c > 0.5 ? ACCENT : SAMPLE_FILL}
+                fill={c > 0.5 ? EST : SAMPLE_FILL}
                 stroke={PAPER}
                 strokeWidth={1.5}
                 opacity={1 - formed}
@@ -737,7 +736,7 @@ const StripSample: React.FC<{ index: number; step: Step; popBase: number; px: XS
           y={top}
           width={lerp(meanW(X), meanW(px), t)}
           height={h(EARLY) * formed}
-          fill={ACCENT}
+          fill={EST}
         />
       ) : null}
     </svg>
@@ -794,7 +793,7 @@ const PileAxis: React.FC<{ scale: XScale; z: number; base: number; at: number }>
                     x={x}
                     y={base + 26}
                     textAnchor="middle"
-                    style={{ fontFamily: SANS, fontSize: 21, fontWeight: 500, fill: INK_SOFT, fontVariantNumeric: "tabular-nums" }}
+                    style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT, fontVariantNumeric: "tabular-nums" }}
                   >
                     {money(v)}
                   </text>
@@ -887,14 +886,14 @@ const WidthTable: React.FC<{ rawAt: number; statAt: number; middleAt: number; te
   return (
     <>
       <Note at={rawAt - 4} x={RX} y={y(282)} width={RW}>
-        <span style={label(21, INK_SOFT)}>Raw values, one per customer</span>
+        <span style={label(22, INK_SOFT)}>Raw values, one per customer</span>
       </Note>
       {row("The population", `± $${fmt(POPULATION.sd)}`, INK, 322, rawAt - 2, 0, tensAt - 2)}
       {row("One sample", `± $${fmt(SAMPLE.sd)}`, INK, 382, rawAt + 2, mark, tensAt + 4, middleAt - 2)}
       <Note at={statAt - 4} x={RX} y={y(466)} width={RW}>
-        <span style={label(21, ACCENT_INK)}>A statistic, one per sample</span>
+        <span style={label(22, EST_INK)}>A statistic, one per sample</span>
       </Note>
-      {row("Sample averages", `± $${fmt(PILE.sd)}`, ACCENT_INK, 506, statAt, 0, barelyAt - 2)}
+      {row("Sample averages", `± $${fmt(PILE.sd)}`, EST_INK, 506, statAt, 0, barelyAt - 2)}
     </>
   );
 };

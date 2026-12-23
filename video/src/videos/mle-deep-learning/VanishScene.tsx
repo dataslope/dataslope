@@ -156,9 +156,9 @@ export const VanishScene: React.FC = () => {
         <Line at={productAt} x={CH_X1 + 60} y={rowTop - h(6)} size={24} color={INK}>
           A product of <Num>20</Num> factors
         </Line>
-        <Line at={belowAt} x={CH_X1 + 60} y={rowTop + h(36)} size={24} color={ACCENT_INK}>
-          Mostly below 1: it vanishes
-          <span style={{ opacity: ease(frame, aboveAt, 10) }}>; above 1, it explodes</span>
+        <Line at={belowAt} x={CH_X1 + 60} y={rowTop + h(36)} size={24} color={INK}>
+          Mostly below 1: it <span style={{ color: ACCENT_INK }}>vanishes</span>
+          <span style={{ opacity: ease(frame, aboveAt, 10) }}>; above 1, it <span style={{ color: ACCENT_INK }}>explodes</span></span>
         </Line>
 
         {/* ── What reaches each layer ── */}
@@ -170,18 +170,18 @@ export const VanishScene: React.FC = () => {
             {ticks.map((e) => (
               <g key={e}>
                 <line x1={CH_X0 - PITCH} x2={CH_X1 + 10} y1={atLog(ys, 10 ** e)} y2={atLog(ys, 10 ** e)} stroke={INK_SOFT} strokeWidth={1} strokeDasharray="2 6" opacity={e === 0 ? 0.9 : 0.5} />
-                <text x={CH_X0 - PITCH - 14} y={atLog(ys, 10 ** e) + 7} textAnchor="end" style={{ ...label(20, INK_SOFT), fill: INK_SOFT, ...TABULAR }}>
+                <text x={CH_X0 - PITCH - 14} y={atLog(ys, 10 ** e) + 7} textAnchor="end" style={{ ...label(22, INK_SOFT), fill: INK_SOFT, ...TABULAR }}>
                   <Pow10 e={e} />
                 </text>
               </g>
             ))}
             <line x1={CH_X0 - PITCH} x2={CH_X1 + 10} y1={bottom} y2={bottom} stroke={INK} strokeWidth={1.4} />
             {[20, 15, 10, 5, 1].map((l) => (
-              <text key={l} x={xOf(l)} y={bottom + 30} textAnchor="middle" style={{ ...label(20, INK_SOFT), fill: INK_SOFT, ...TABULAR }}>
+              <text key={l} x={xOf(l)} y={bottom + 30} textAnchor="middle" style={{ ...label(22, INK_SOFT), fill: INK_SOFT, ...TABULAR }}>
                 {l}
               </text>
             ))}
-            <text x={CH_X1 + 10} y={bottom + 58} textAnchor="end" style={{ ...label(20, INK_SOFT), fill: INK_SOFT }}>
+            <text x={CH_X1 + 10} y={bottom + 58} textAnchor="end" style={{ ...label(22, INK_SOFT), fill: INK_SOFT }}>
               layer, back from the loss
             </text>
           </g>
@@ -202,7 +202,7 @@ export const VanishScene: React.FC = () => {
           ReLU, He: <Num>{VANISH.first.reluHe}</Num>
         </Line>
         <Line at={millionAt} x={CH_X1 + 30} y={endY("reluTwiceHe") - 15} size={22} color={ACCENT_INK}>
-          Twice He&apos;s spread: <Num>1.4</Num> million
+          Twice He’s spread: <Num>1.4</Num> million
         </Line>
         <div style={{ position: "absolute", left: CH_X1 + 30, top: endY("reluTwiceHe") + h(22), opacity: ease(frame, nanAt, 10) }}>
           <Tag tone="red" size={24}>
@@ -228,7 +228,7 @@ export const VanishScene: React.FC = () => {
           <g opacity={ease(frame, fixAt[4], 12)}>
             <circle cx={CX} cy={CY} r={R} fill="none" stroke={INK_SOFT} strokeWidth={2} strokeDasharray="5 6" />
             <line x1={CX} y1={CY} x2={tip[0]} y2={tip[1]} stroke={INK} strokeWidth={3} />
-            <path d={arrowHead(clipLine, 14, 7, { filled: true })} fill={INK} />
+            <path d={arrowHead(clipLine, 14, 7)} fill="none" stroke={INK} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
           </g>
         </Svg>
         <Line at={scaleAt + 6} x={CX + R + 38} y={CY - h(40)} size={22} color={INK_SOFT}>

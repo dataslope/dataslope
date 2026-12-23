@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, INK, INK_SOFT, label } from "../../editorial/style";
+import { INK, INK_SOFT, label } from "../../editorial/style";
 import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -19,7 +19,7 @@ const COL = [500, 790, 1110];
 const RES_X = 1580;
 
 const faint: React.CSSProperties = { ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" };
-const code: React.CSSProperties = { fontFamily: MONO, fontSize: 22, fontWeight: 500, color: INK_SOFT, fontVariantLigatures: "none" };
+const code: React.CSSProperties = { fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK_SOFT, fontVariantLigatures: "none" };
 
 /** A column head: its step number in the accent, then its name. */
 const Head: React.FC<{ x: number; y: number; n?: string; nAt?: number; at: number; children: React.ReactNode }> = ({
@@ -33,7 +33,7 @@ const Head: React.FC<{ x: number; y: number; n?: string; nAt?: number; at: numbe
   <>
     {n ? (
       <Ink at={nAt ?? at} dur={10} style={{ left: x, top: y, whiteSpace: "nowrap" }}>
-        <span style={{ ...label(24, ACCENT_INK), fontWeight: 500 }}>{n}</span>
+        <span style={{ ...label(24, INK), fontWeight: 500 }}>{n}</span>
       </Ink>
     ) : null}
     <Ink at={at} dur={14} style={{ left: x + (n ? 26 : 0), top: y, whiteSpace: "nowrap" }}>
@@ -226,7 +226,7 @@ export const LookupScene: React.FC = () => {
         />
         {t.unchanged ? (
           <Tag at={c.result + 6} x={RES_X + chipWidth(t.result, SIZE) + 16} y={textTop(i) - 1} color={INK_SOFT} size={26}>
-            unchanged
+            Unchanged
           </Tag>
         ) : null}
       </React.Fragment>
@@ -282,7 +282,7 @@ export const LookupScene: React.FC = () => {
       </Head>
       {/* Two of the rules, as the narration names them. */}
       <Ink at={sAt - 2} dur={10} style={{ left: COL[1] + 26, top: headY + 34, whiteSpace: "nowrap" }}>
-        <span style={{ ...code, fontSize: 21 }}>
+        <span style={{ ...code, fontSize: 22 }}>
           noun {RULE_EXAMPLES.noun.join(" ")}
           <Fade at={edAt - 2}>
             <span>&nbsp;&nbsp;verb {RULE_EXAMPLES.verb[0]}</span>
@@ -296,7 +296,7 @@ export const LookupScene: React.FC = () => {
       {/* What WordNet is, under its column, as the narration says it. */}
       <Ink at={dictionaryAt - 2} dur={12} style={{ left: COL[2] + 26, top: headY + 34, whiteSpace: "nowrap" }}>
         <span style={faint}>
-          the dictionary
+          The dictionary
           <Fade at={lemmatizerAt - 2}>
             <span>&nbsp;behind the lemmatizer</span>
           </Fade>

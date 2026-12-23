@@ -112,8 +112,8 @@ export const script: NarrationScript = {
     // ── Part 1. Choosing the pipeline ─────────────────────────────────────
     { id: "hook", scene: true, text: "A model wants numbers, not lists of words.", pauseAfter: 0.7 },
     {
-      id: "unit",
-      text: "So this unit turns text into features: rows of numbers a program can learn from.",
+      id: "turn",
+      text: "So turn the text into features: rows of numbers a program can learn from.",
       pauseAfter: 0.8,
     },
     { id: "menu", text: "But first, a choice. The cleaning steps are a menu, not a recipe.", pauseAfter: 0.6 },

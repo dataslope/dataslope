@@ -31,7 +31,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     is the "standing in for the population's" of the beat "divide";
  *   - spread 20: the standard error is 20 / root n, so 2 at n = 100, 1 at 400,
  *     0.5 at 1,600, and 0.2 (a tenth of 2) at 10,000, a hundred times 100;
- *   - 120 conversion times, normal(8, 2.5), seed 0: mean 8.203 s, standard
+ *   - 120 checkout times (the page calls them conversion times), normal(8, 2.5), seed 0: mean 8.203 s, standard
  *     error 0.219 ("zero point two two"), and the lesson's rough interval,
  *     mean plus or minus 1.96 standard errors ("about two"), is 7.774 to
  *     8.632 ("seven point eight to eight point six"); the value the test
@@ -135,7 +135,7 @@ export const script: NarrationScript = {
     },
     {
       id: "times",
-      text: "A hundred and twenty conversion times average eight point two seconds, with a standard error of zero point two two.",
+      text: "A hundred and twenty checkout times average eight point two seconds, with a standard error of zero point two two.",
       pauseAfter: 0.9,
     },
     {

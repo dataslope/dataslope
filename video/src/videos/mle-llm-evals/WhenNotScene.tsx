@@ -109,16 +109,16 @@ export const WhenNotScene: React.FC = () => {
         </Line>
         <Box r={label} at={labelAt} title="LLM labels data" size={26} />
         <Line x={label.cx + BOX_W / 2 + 40} y={label.cy - 15} at={perLabelAt} size={24} color={INK_SOFT}>
-          once per label
+          Once per label
         </Line>
         <Arrow points={down(label, room > 0 ? check : train)} at={trainAt - 4} />
-        <Box r={check} at={checkAt + 2} title="Check the labels" sub="against a human-labeled sample" tone="lit" size={26} subSize={21} />
+        <Box r={check} at={checkAt + 2} title="Check the labels" sub="against a human-labeled sample" tone="lit" size={26} subSize={22} />
         <Arrow points={down(check, train)} at={checkAt + 10} />
         <Box r={train} at={trainAt} title="Train a small, fast classifier" size={26} />
         <Arrow points={down(train, serve)} at={trainAt + 10} />
         <Box r={serve} at={trainAt + 12} title="Serve it" size={26} />
         <Line x={serve.cx + BOX_W / 2 + 40} y={serve.cy - 15} at={perReqAt} size={24} color={INK_SOFT}>
-          every request
+          Every request
         </Line>
         <Spot id="mle-llm-evals-balance" at={judgeAt} left={check.cx + BOX_W / 2 + 100} top={check.cy - 57} width={120} height={114} />
       </Drift>

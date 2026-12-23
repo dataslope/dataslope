@@ -15,7 +15,7 @@ const COL_X = { stayed: 470, churned: 1130 };
 const ROW_Y0 = 420;
 const ROW_DY = 130;
 /** px per user in a cell's bar. */
-const PER = 2.0;
+const PER = 1.84;
 
 type Col = keyof typeof COL_X;
 const CELLS = CHI.rows.flatMap((row) => (["stayed", "churned"] as Col[]).map((col) => ({ row, col })));
@@ -91,7 +91,7 @@ export const ChiScene: React.FC = () => {
       <div style={{ position: "absolute", inset: 0, opacity: dim * (1 - 0.6 * away), transform: `translateY(${-36 * away}px)` }}>
         <FigLabel n="18" title={`Device and churn for ${fmt(CHI.n, 0)} users`} at={categoriesAt} x={LABEL_X} y={y(290)} />
         <Ink at={usersAt - 2} dur={14} style={{ left: LABEL_X, top: y(290) + 40, whiteSpace: "nowrap" }}>
-          <Label size={21} color={INK_SOFT} weight={520}>
+          <Label size={22} color={INK_SOFT} weight={520}>
             Bars: users counted; dashed boxes: expected if device made no difference
           </Label>
         </Ink>
@@ -108,7 +108,7 @@ export const ChiScene: React.FC = () => {
               transformOrigin: "0 50%",
             }}
           >
-            {c === "stayed" ? "Stayed" : "Churned"}
+            {c === "stayed" ? "Stayed" : "Churned (cancelled)"}
           </div>
         ))}
         {CHI.rows.map((row, i) => (
@@ -182,7 +182,7 @@ export const ChiScene: React.FC = () => {
                   left: x0 + exp * PER + 10,
                   top: top + barH + 10,
                   opacity: e,
-                  ...note(isMobile ? 22 : 20, isMobile && glow > 0.05 ? STAT_INK : INK_SOFT),
+                  ...note(22, isMobile && glow > 0.05 ? STAT_INK : INK_SOFT),
                   fontWeight: isMobile ? 500 : 500,
                   whiteSpace: "nowrap",
                 }}
@@ -219,7 +219,7 @@ export const ChiScene: React.FC = () => {
         })}
 
         <Note at={expectedAt + 4} x={1720} y={y(372)} align="right">
-          <Label size={21} color={STAT_INK} weight={520}>
+          <Label size={22} color={INK} weight={520}>
             Each cell adds gap² ÷ expected
           </Label>
         </Note>

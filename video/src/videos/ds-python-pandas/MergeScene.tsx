@@ -26,10 +26,10 @@ import { Mono, QMono } from "./mono";
 
 const TOP = 400;
 const CUST_X = 640;
-const RESULT_X = 1140;
+const RESULT_X = 1200;
 const HEAD_Y = 296;
 /** The listings under the tables: the call that made the result. */
-const CODE = 20;
+const CODE = 24;
 
 /**
  * Question 5 on the page's orders and customers. Merge: arrows from each
@@ -87,7 +87,7 @@ export const MergeScene: React.FC = () => {
 
   // The calls, under the tables: merge's, then join's in its place.
   const codeTop = og.rowTop(O.rows.length) + h(50);
-  const mergeW = 700;
+  const mergeW = 820;
 
   const header = (word: string, rest: React.ReactNode, at: number, out?: number) => (
     <Note at={at} x={X0} y={y(HEAD_Y)} out={out}>
@@ -181,7 +181,7 @@ export const MergeScene: React.FC = () => {
           ]}
         />
         <Note at={sameAt} x={RESULT_X} y={mg.rowTop(M.rows.length) + h(22)} out={outMatch}>
-          <span style={{ ...label(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>the same four rows</span>
+          <span style={{ ...label(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>The same four rows</span>
         </Note>
 
         {/* ── the calls: merge's with how's join types, then join's ── */}
@@ -202,7 +202,7 @@ export const MergeScene: React.FC = () => {
           lines={COMBINE.joined.lines}
           x={X0}
           top={codeTop}
-          width={860}
+          width={980}
           size={CODE}
           at={indexAt}
           out={outMatch}

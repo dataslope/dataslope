@@ -134,8 +134,8 @@ export const CaseScene: React.FC = () => {
         {/* The arrow and its label step back while the chips fly over them. */}
         <div style={{ position: "absolute", inset: 0, opacity: 1 - 0.75 * (ease(frame, foldingAt, 8) - ease(frame, foldDone, 12)) }}>
           <Arrow from={[X0 + leftW + 22, midY]} to={[TX - 26, midY]} at={lowerAt} />
-          <Ink at={lowerAt + 4} dur={12} style={{ left: X0 + leftW + 30, top: midY - 34, whiteSpace: "nowrap" }}>
-            <span style={{ fontFamily: MONO, fontSize: 21, fontWeight: 500, color: INK_SOFT }}>lower()</span>
+          <Ink at={lowerAt + 4} dur={12} style={{ left: X0 + leftW + 30, top: midY - 38, whiteSpace: "nowrap" }}>
+            <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK_SOFT }}>lower()</span>
           </Ink>
         </div>
         <Tag at={distinctAt} x={X0} y={colBottom + 16} color={INK}>
@@ -176,7 +176,7 @@ export const CaseScene: React.FC = () => {
       </Ink>
       <Ink at={signalAt - 6} dur={16} style={{ left: FIG7_X, top: y(NOTE_Y), whiteSpace: "nowrap" }}>
         <span style={{ ...body(34), color: INK }}>
-          For a name, it&apos;s the <span style={{ fontStyle: SERIF_ITALIC, color: ACCENT_INK }}>signal.</span>
+          For a name, it’s the <span style={{ fontStyle: SERIF_ITALIC }}>signal.</span>
         </span>
       </Ink>
     </AbsoluteFill>

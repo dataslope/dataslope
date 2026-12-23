@@ -3,11 +3,12 @@ import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { ease, pop } from "../../components/motion";
 import { sx, type XScale } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, HAIRLINE, INK, INK_SOFT, note, PAPER } from "../../editorial/style";
+import { BAR, HAIRLINE, INK, INK_SOFT, note, PAPER } from "../../editorial/style";
 import { FigLabel } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { Headline, KEY_INK, Mark, pulse, Spot, Svg, Tag, Wire } from "./parts";
+import { ds, inkOf } from "../../theme/brand";
 
 const X: XScale = { lo: 1972, hi: 1986, x0: 330, x1: 1740 };
 const TICKS = [1972, 1974, 1976, 1978, 1980, 1982, 1984, 1986];
@@ -97,7 +98,7 @@ export const RaceScene: React.FC = () => {
       <Headline at={butAt - 2} lead="Codd had other readers." />
 
       <FigLabel n="4" title="Who sold SQL first" at={raceFrom} x={96} y={y(290)} out={onlyAt - 8} />
-      <FigLabel n="4" title="Who built on Codd's idea" at={onlyAt - 2} x={96} y={y(290)} />
+      <FigLabel n="4" title="Who built on Codd’s idea" at={onlyAt - 2} x={96} y={y(290)} />
 
       {/* ── The year axis ── */}
       <Svg opacity={ease(frame, raceFrom + 2, 14)}>
@@ -115,7 +116,7 @@ export const RaceScene: React.FC = () => {
             top: AXIS + 14,
             transform: "translateX(-50%)",
             opacity: ease(frame, raceFrom + 4, 14),
-            ...note(20, INK_SOFT),
+            ...note(22, INK_SOFT),
           }}
         >
           {t}
@@ -142,7 +143,7 @@ export const RaceScene: React.FC = () => {
       <Tag x={X.x0} y={LANE_IBM - 58} at={raceFrom + 2} dim={onlyAt - 4} size={23} color={INK} weight={500}>
         IBM
       </Tag>
-      <Tag x={sx(X, 1974)} y={LANE_IBM + 18} at={raceFrom + 10} dim={onlyAt - 4} size={20}>
+      <Tag x={sx(X, 1974)} y={LANE_IBM + 18} at={raceFrom + 10} dim={onlyAt - 4} size={22}>
         System R
       </Tag>
       <Tag x={X.x0} y={LANE_CO - 58} at={companyAt - 4} dim={onlyAt - 4} size={23} color={INK} weight={500}>
@@ -166,7 +167,7 @@ export const RaceScene: React.FC = () => {
         width={PAPERS_W}
         height={PAPERS_H}
       />
-      <Tag x={paperX + PAPERS_W / 2 + 28} y={LANE_IBM - PAPERS_GAP - PAPERS_H / 2 - 13} at={publishedAt} dim={onlyAt - 4} size={21}>
+      <Tag x={paperX + PAPERS_W / 2 + 28} y={LANE_IBM - PAPERS_GAP - PAPERS_H / 2 - 13} at={publishedAt} dim={onlyAt - 4} size={22}>
         its papers, published
       </Tag>
       <Wire
@@ -184,19 +185,19 @@ export const RaceScene: React.FC = () => {
       />
 
       {/* ── The launches ── */}
-      <Dot x={sx(X, 1979)} y={LANE_CO} at={seventyNineAt - 2} color={ACCENT} r={13} swell={pulse(frame, buyAt - 2, 20)} dim={onlyAt - 4} />
-      <Tag x={sx(X, 1979) + 24} y={LANE_CO - 52} at={oracleAt - 2} dim={onlyAt - 4} size={26} color={ACCENT_INK} weight={500}>
+      <Dot x={sx(X, 1979)} y={LANE_CO} at={seventyNineAt - 2} color={ds("orange", 500)} r={13} swell={pulse(frame, buyAt - 2, 20)} dim={onlyAt - 4} />
+      <Tag x={sx(X, 1979) + 24} y={LANE_CO - 52} at={oracleAt - 2} dim={onlyAt - 4} size={26} color={inkOf.orange} weight={500}>
         Oracle, 1979
       </Tag>
-      <Tag x={sx(X, 1979) + 24} y={LANE_CO + 20} at={firstAt - 2} dim={onlyAt - 4} size={21} color={INK}>
+      <Tag x={sx(X, 1979) + 24} y={LANE_CO + 20} at={firstAt - 2} dim={onlyAt - 4} size={22} color={INK}>
         the first SQL database <Mark at={buyAt - 2}>on sale</Mark>
       </Tag>
       <Dot x={sx(X, 1981)} y={LANE_IBM} at={eightyOneAt - 2} color={INK} dim={onlyAt - 4} />
-      <Tag x={sx(X, 1981)} y={LANE_IBM + 20} at={eightyOneAt} dim={onlyAt - 4} size={21} color={INK} align="center">
+      <Tag x={sx(X, 1981)} y={LANE_IBM + 20} at={eightyOneAt} dim={onlyAt - 4} size={22} color={INK} align="center">
         SQL/DS, 1981
       </Tag>
       <Dot x={sx(X, 1983)} y={LANE_IBM} at={eightyOneAt + 10} color={INK} dim={onlyAt - 4} />
-      <Tag x={sx(X, 1983)} y={LANE_IBM + 20} at={eightyOneAt + 12} dim={onlyAt - 4} size={21} color={INK} align="center">
+      <Tag x={sx(X, 1983)} y={LANE_IBM + 20} at={eightyOneAt + 12} dim={onlyAt - 4} size={22} color={INK} align="center">
         DB2, 1983
       </Tag>
 
@@ -216,7 +217,7 @@ export const RaceScene: React.FC = () => {
       <Tag x={sx(X, 1981) + 16} y={y(330)} at={turingAt - 4} dim={onlyAt - 4} size={22} color={INK} weight={500}>
         Codd wins the Turing Award
       </Tag>
-      <Tag x={sx(X, 1973) + 26} y={LANE_UCB + 20} at={readingAt} size={21} color={KEY_INK}>
+      <Tag x={sx(X, 1973) + 26} y={LANE_UCB + 20} at={readingAt} size={22} color={KEY_INK}>
         Ingres, 1973: <span style={{ color: INK, fontWeight: 500 }}>spoke QUEL, not SQL</span>
       </Tag>
     </AbsoluteFill>

@@ -321,8 +321,10 @@ out = {
 
 // ── 14. ANOVA ───────────────────────────────────────────────────────────────
 
-/** The page's own three groups, then the Statistics course's pairwise block
- *  (anova-and-chi-square.mdx, seed 0): ten t-tests on five identical groups. */
+/** The page's own three groups, then the question of the Statistics course's
+ *  pairwise block (anova-and-chi-square.mdx): how often ten t-tests on five
+ *  identical groups flag something, over 40,000 trials so that the rate is
+ *  good to a quarter of a point. */
 results.figures.anova = figure(`
 import numpy as np
 from scipy import stats
@@ -339,16 +341,12 @@ within = sum(((np.array(g) - np.mean(g)) ** 2).sum() for g in groups3) / 9
 
 rng = np.random.default_rng(0)
 alpha = 0.05
-n_trials = 800
-any_false_alarm = 0
-for _ in range(n_trials):
-    groups = [rng.normal(100, 15, size=30) for _ in range(5)]
-    fired = False
-    for i in range(5):
-        for j in range(i + 1, 5):
-            if stats.ttest_ind(groups[i], groups[j]).pvalue <= alpha:
-                fired = True
-    any_false_alarm += fired
+n_trials = 40_000
+groups = rng.normal(100, 15, size=(n_trials, 5, 30))
+fired = np.zeros(n_trials, dtype=bool)
+for i in range(5):
+    for j in range(i + 1, 5):
+        fired |= stats.ttest_ind(groups[:, i], groups[:, j], axis=1).pvalue <= alpha
 out = {
     "groups": groups3,
     "means": [round(float(np.mean(g)), 3) for g in groups3],
@@ -357,7 +355,7 @@ out = {
     "p": float(p_value),
     "between": round(float(between), 4),
     "within": round(float(within), 4),
-    "pairwise": round(any_false_alarm / n_trials, 3),
+    "pairwise": round(float(fired.mean()), 3),
 }
 `);
 

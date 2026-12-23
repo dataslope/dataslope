@@ -11,14 +11,14 @@ import { clock, RELEASE_CODE, SAMPLE, SHOP, TIMELINE } from "./data";
 import { Arrow, DiffListing, diffHeight, diffWidth, Drift, FileTab, Headline, Line, Mark, MiniStair, MonoLine } from "./parts";
 
 const X = 96;
-const SIZE = 22;
+const SIZE = 24;
 const ADDED_LINE = RELEASE_CODE.findIndex((l) => l.startsWith("+"));
 const LOOP_LINE = RELEASE_CODE.findIndex((l) => l.includes("for p in parcels"));
 
 /** The two tables, side by side, right of the listing. */
-const T1 = 900;
-const T2 = 1420;
-const T1_W = 330;
+const T1 = 940;
+const T2 = 1430;
+const T1_W = 310;
 const T2_W = 380;
 const HEAD_H = 46;
 const ROW_H = 50;
@@ -58,16 +58,16 @@ export const CodeScene: React.FC = () => {
   const passes = SAMPLE.map((_, k) => everyAt - 4 + k * PASS);
 
   const cell = (text: React.ReactNode, w_: number, mono = false) => (
-    <span style={{ width: w_, flex: "none", ...(mono ? { fontFamily: MONO, fontSize: 22, fontWeight: 500, color: INK } : note(22, INK)) }}>{text}</span>
+    <span style={{ width: w_, flex: "none", ...(mono ? { fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK } : note(24, INK)) }}>{text}</span>
   );
   const table = (x: number, width: number, name: string, cols: readonly [string, number][], rows: readonly (readonly string[])[], at: number) => (
     <>
-      <Line x={x} y={tTop - 44} at={at} size={22}>
-        <MonoLine size={22}>{name}</MonoLine>
+      <Line x={x} y={tTop - 44} at={at} size={24}>
+        <MonoLine>{name}</MonoLine>
       </Line>
       <Ink at={at + 2} dur={14} style={{ left: x, top: tTop, width, height: HEAD_H, display: "flex", alignItems: "center", whiteSpace: "nowrap" }}>
         {cols.map(([c, cw]) => (
-          <span key={c} style={{ ...label(20, INK_SOFT), width: cw, flex: "none" }}>
+          <span key={c} style={{ ...label(22, INK_SOFT), width: cw, flex: "none" }}>
             {c}
           </span>
         ))}
@@ -138,7 +138,7 @@ export const CodeScene: React.FC = () => {
           "parcels",
           [
             ["id", 80],
-            ["status", 250],
+            ["status", 230],
           ],
           SAMPLE.map((p) => [String(p.id), p.status]),
           fieldAt - 4,
@@ -172,7 +172,7 @@ export const CodeScene: React.FC = () => {
               <span>{r.what}</span>
             </Ink>
             <Ink at={r.at + 4} dur={14} style={{ left: T1 + 62, top: stmtY + i * 118 + 56, whiteSpace: "nowrap" }}>
-              <MonoLine size={20} color={INK_SOFT}>
+              <MonoLine color={INK_SOFT}>
                 {r.sql}
               </MonoLine>
             </Ink>

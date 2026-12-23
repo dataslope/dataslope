@@ -199,7 +199,7 @@ export const AntiScene: React.FC = () => {
             </span>
             <br />
             <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
-              The guest order&apos;s <Mono>NULL</Mono> equals no customer&apos;s id.
+              The guest order’s <Mono>NULL</Mono> equals no customer’s id.
             </span>
           </Note>
           <Note at={joinBackAt - 2} x={LIST_X} y={y(TOP) + exceptH + h(124)}>

@@ -9,7 +9,7 @@ import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ds } from "../../theme/brand";
 import { BATCHING } from "./data";
-import { clamp01, commas, Drift, Fade, Line, Mark, MiniMap, OK, OK_INK, Q_W, QueueLane, seeded, Svg, X0 } from "./parts";
+import { clamp01, commas, Drift, Fade, Line, Mark, MiniMap, OK, Q_W, QueueLane, seeded, Svg, X0 } from "./parts";
 
 const B = BATCHING;
 const C = B.chart;
@@ -156,7 +156,7 @@ export const ServingScene: React.FC = () => {
             Latency
           </Line>
           <Line at={latencyAt + 6} x={X0} y={y(330) + h(44)} size={22} color={INK_SOFT}>
-            One request&apos;s time, judged at the tail
+            One request’s time, judged at the tail
           </Line>
           <Svg opacity={ease(frame, latencyAt + 8, 14)}>
             {Array.from({ length: BINS }, (_, i) => {
@@ -184,7 +184,7 @@ export const ServingScene: React.FC = () => {
               return (
                 <g key={m.t} opacity={p}>
                   <line x1={xx} x2={xx} y1={histBottom - histH * 0.62} y2={histBottom + 4} stroke={INK} strokeWidth={2} strokeDasharray="5 4" />
-                  <text x={xx} y={histBottom - histH * 0.62 - 12} textAnchor="middle" style={svgText({ ...label(21, INK), fontWeight: 500 })}>
+                  <text x={xx} y={histBottom - histH * 0.62 - 12} textAnchor="middle" style={svgText({ ...label(22, INK), fontWeight: 500 })}>
                     {m.t}
                   </text>
                 </g>
@@ -192,7 +192,7 @@ export const ServingScene: React.FC = () => {
             })}
             <line x1={X0} x2={X0 + 740} y1={histBottom} y2={histBottom} stroke={INK_SOFT} strokeWidth={1.5} />
           </Svg>
-          <Line at={latencyAt + 12} x={X0} y={histBottom + h(14)} size={20} color={INK_SOFT}>
+          <Line at={latencyAt + 12} x={X0} y={histBottom + h(14)} size={22} color={INK_SOFT}>
             latency of each request
           </Line>
 
@@ -214,8 +214,8 @@ export const ServingScene: React.FC = () => {
             })}
             <line x1={1390} x2={1390} y1={y(470)} y2={y(470) + h(150)} stroke={INK} strokeWidth={2.4} />
           </Svg>
-          <Line at={systemAt + 8} x={1390} y={y(470) + h(166)} size={20} color={INK_SOFT} align="center" width={320}>
-            counted as they finish
+          <Line at={systemAt + 8} x={1390} y={y(470) + h(166)} size={22} color={INK_SOFT} align="center" width={320}>
+            Counted as they finish
           </Line>
         </Fade>
 
@@ -244,24 +244,24 @@ export const ServingScene: React.FC = () => {
               />
             );
           })}
-          <Line at={idleAt + 6} x={GRID.x} y={y(380) + 4 * (GRID.cell + GRID.gap) + h(10)} size={21} color={INK_SOFT}>
+          <Line at={idleAt + 6} x={GRID.x} y={y(380) + 4 * (GRID.cell + GRID.gap) + h(10)} size={22} color={INK_SOFT}>
             {coresLit < 32 ? (
               <>
-                batch of <Num>1</Num>: mostly idle
+                Batch of <Num>1</Num>: mostly idle
               </>
             ) : (
               <>
-                batch of <Num>32</Num>: busy
+                Batch of <Num>32</Num>: busy
               </>
             )}
           </Line>
           <Line at={modelAt} x={GRID.x} y={y(600)} size={22}>
             A simple cost model
           </Line>
-          <Line at={fixedAt + 4} x={GRID.x} y={y(600) + h(40)} size={22} color={BLUE_INK}>
+          <Line at={fixedAt + 4} x={GRID.x} y={y(600) + h(40)} size={22}>
             <Num>{B.model.passMs.toFixed(1)}</Num> ms a pass
           </Line>
-          <Line at={perReqAt} x={GRID.x} y={y(600) + h(76)} size={22} color={BLUE_INK}>
+          <Line at={perReqAt} x={GRID.x} y={y(600) + h(76)} size={22}>
             + <Num>{B.model.perRequestMs.toFixed(2)}</Num> ms a request
           </Line>
 
@@ -272,13 +272,13 @@ export const ServingScene: React.FC = () => {
             {[0, 5, 10].map((v) => (
               <g key={v}>
                 <line x1={CH.x0} x2={CH.x1} y1={ys(v)} y2={ys(v)} stroke={HAIRLINE} strokeWidth={1} opacity={0.5} />
-                <text x={CH.x0 - 14} y={ys(v) + 7} textAnchor="end" style={svgText({ ...label(20, INK_SOFT) })}>
+                <text x={CH.x0 - 14} y={ys(v) + 7} textAnchor="end" style={svgText({ ...label(22, INK_SOFT) })}>
                   {v}×
                 </text>
               </g>
             ))}
             {C.curve.map((p) => (
-              <text key={p.b} x={xs(p.b)} y={y(CH.bottom) + 30} textAnchor="middle" style={svgText({ ...label(20, INK_SOFT) })}>
+              <text key={p.b} x={xs(p.b)} y={y(CH.bottom) + 30} textAnchor="middle" style={svgText({ ...label(22, INK_SOFT) })}>
                 {p.b}
               </text>
             ))}
@@ -293,7 +293,7 @@ export const ServingScene: React.FC = () => {
               <circle key={i} cx={kneeX} cy={ys(k.v)} r={8 * ease(frame, k.at, 10)} fill={k.c} />
             ))}
           </Svg>
-          <Line at={modelAt + 8} x={(CH.x0 + CH.x1) / 2} y={y(CH.bottom) + h(48)} size={20} color={INK_SOFT} align="center" width={300}>
+          <Line at={modelAt + 8} x={(CH.x0 + CH.x1) / 2} y={y(CH.bottom) + h(48)} size={22} color={INK_SOFT} align="center" width={300}>
             batch size
           </Line>
           <Ink at={eightAt} dur={12} style={{ left: kneeX - 250, top: ys(knee.throughputX) - 58, width: 236, textAlign: "right", whiteSpace: "nowrap" }}>
@@ -307,16 +307,16 @@ export const ServingScene: React.FC = () => {
             </span>
           </Ink>
           <Ink at={pastAt + 20} dur={12} style={{ left: CH.x1 + 16, top: ys(big.throughputX) - 16, whiteSpace: "nowrap" }}>
-            <span style={{ ...note(21, BLUE_INK), fontWeight: 500 }}>throughput flattens</span>
+            <span style={{ ...note(22, BLUE_INK), fontWeight: 500 }}>Throughput flattens</span>
           </Ink>
           <Ink at={climbAt} dur={12} style={{ left: CH.x1 + 16, top: ys(big.latencyX) - 16, whiteSpace: "nowrap" }}>
-            <span style={{ ...note(21, INK), fontWeight: 500 }}>latency climbs</span>
+            <span style={{ ...note(22, INK), fontWeight: 500 }}>Latency climbs</span>
           </Ink>
         </Fade>
 
         {/* ── One GPU, simulated at 1,000 requests a second ── */}
         <Fade at={simAt} out={end + 60}>
-          <Line at={simAt} x={X0} y={y(318)} size={21} color={INK_SOFT} out={waitAt - 4}>
+          <Line at={simAt} x={X0} y={y(318)} size={22} color={INK_SOFT} out={waitAt - 4}>
             Simulation: one GPU on that cost model, <Num>{commas(B.heavy.rate)}</Num> requests a second, random arrivals
           </Line>
           <ColumnRule x={950} top={y(406)} height={h(470)} at={queuedAt} />
@@ -329,8 +329,8 @@ export const ServingScene: React.FC = () => {
           <Line at={capAt} x={LEFT.x} y={y(670)} size={22}>
             Capacity: <Num>{Math.round(B.capacityOne)}</Num> a second
           </Line>
-          <Line at={growsAt} x={LEFT.x} y={y(670) + h(42)} size={22} color={ACCENT_INK}>
-            +<Num>{Math.round(B.heavy.backlogGrowth)}</Num> waiting every second
+          <Line at={growsAt} x={LEFT.x} y={y(670) + h(42)} size={22}>
+            <span style={{ color: ACCENT_INK }}>+<Num>{Math.round(B.heavy.backlogGrowth)}</Num></span> waiting every second
           </Line>
         </Fade>
         <Fade at={queuedAt}>
@@ -344,7 +344,7 @@ export const ServingScene: React.FC = () => {
             Whatever has queued, in one pass
           </Line>
           <Ink at={p99SimAt} dur={12} out={replicasAt - 6} style={{ left: RIGHTP.x, top: y(670) + h(42), whiteSpace: "nowrap" }}>
-            <span style={{ ...note(22, OK_INK), fontWeight: 500, display: "inline-flex", alignItems: "center", gap: 10, fontSize: 22 }}>
+            <span style={{ ...note(22, INK), fontWeight: 500, display: "inline-flex", alignItems: "center", gap: 10, fontSize: 22 }}>
               <Tick at={p99SimAt + 4} size={24} color={OK} />
               <span>
                 <Num>99</Num>% finish within <Num>{Math.round(B.heavy.batched.p99)}</Num> ms
@@ -368,7 +368,7 @@ export const ServingScene: React.FC = () => {
             </Fade>
           ))}
           <Ink at={slowerAt} dur={12} style={{ left: RIGHTP.x, top: y(496) + 2 * h(108) + h(70), whiteSpace: "nowrap" }}>
-            <span style={{ ...note(22, OK_INK), fontWeight: 500, display: "inline-flex", alignItems: "center", gap: 10, fontSize: 22 }}>
+            <span style={{ ...note(22, INK), fontWeight: 500, display: "inline-flex", alignItems: "center", gap: 10, fontSize: 22 }}>
               <Tick at={slowerAt + 4} size={24} color={OK} />
               More throughput, and no replica gets slower
             </span>
@@ -412,7 +412,7 @@ export const ServingScene: React.FC = () => {
             At low load, waiting is pure latency
           </Line>
           <Ink at={capItAt} dur={12} style={{ left: LEFT.x, top: y(712) + h(42), whiteSpace: "nowrap" }}>
-            <span style={{ ...note(22, OK_INK), fontWeight: 500, display: "inline-flex", alignItems: "center", gap: 10, fontSize: 22 }}>
+            <span style={{ ...note(22, INK), fontWeight: 500, display: "inline-flex", alignItems: "center", gap: 10, fontSize: 22 }}>
               <Tick at={capItAt + 4} size={24} color={OK} />
               Cap the wait
             </span>

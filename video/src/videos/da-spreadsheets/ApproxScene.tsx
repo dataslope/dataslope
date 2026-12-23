@@ -51,12 +51,12 @@ export const ApproxScene: React.FC = () => {
   const end = n.beat("refs-in").to;
 
   const L = LOOKUPS;
-  const tg = sheetGeometry({ x: X0, top: y(TIERS_Y), widths: [96, 116], rows: 5, rowH: h(ROW) });
+  const tg = sheetGeometry({ x: X0, top: y(TIERS_Y), widths: [104, 132], rows: 5, rowH: h(ROW) });
   const tiers = L.tiers.map((r, i) => (i === 0 ? r.map(String) : [String(r[0]), pct(r[1])]));
   // The order value the tier lookup asks about, as written in its formula.
   const key = Number(/VLOOKUP\((\d+)/.exec(L.approxTier.formula ?? "")?.[1]);
   const tierRow = 2 + L.tiers.slice(1).findLastIndex((r) => Number(r[0]) <= key);
-  const pg = sheetGeometry({ x: X0, top: y(PRODUCTS_Y), widths: [96, 124, 90], rows: 5, rowH: h(ROW) });
+  const pg = sheetGeometry({ x: X0, top: y(PRODUCTS_Y), widths: [104, 138, 98], rows: 5, rowH: h(ROW) });
   const products = L.products.map((r, i) => r.map((v, c) => (i > 0 && c === 2 ? money(v) : String(v))));
   // The last code not above P-105: where approximate match stops.
   const code = /"([^"]+)"/.exec(L.approxId.formula ?? "")?.[1] ?? "";
@@ -71,7 +71,7 @@ export const ApproxScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={6} at={qAt - 4} textAt={textAt - 4}>
-          What&apos;s the difference between exact and approximate match?
+          What’s the difference between exact and approximate match?
         </QuestionCard>
 
         {/* ── Tiers: sorted, as approximate match assumes ── */}
@@ -88,7 +88,7 @@ export const ApproxScene: React.FC = () => {
         />
         <RangeBox g={tg} r0={2} r1={5} c0={0} c1={0} at={sortedAt} out={codesAt} color={ds("blue", 500)} />
         <Note at={sortedAt + 4} x={X0} y={tg.top - h(36)}>
-          <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>Sorted, smallest first</span>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Sorted, smallest first</span>
         </Note>
         {/* Each mode is named over its own formula: approximate here, exact under FALSE. */}
         <Note at={approxAt - 2} x={BAR_X} y={tg.top - h(4)}>
@@ -113,7 +113,7 @@ export const ApproxScene: React.FC = () => {
         </Note>
         {/* What leaving the argument off means, which differs by function. */}
         <Note at={fallsAt} x={BAR_X} y={tg.top + h(150)}>
-          <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
             Left off: <b style={{ color: INK }}>VLOOKUP</b> and <b style={{ color: INK }}>MATCH</b> mean approximate, <b style={{ color: INK }}>XLOOKUP</b> means exact
           </span>
         </Note>
@@ -138,7 +138,7 @@ export const ApproxScene: React.FC = () => {
           tone="bad"
         />
         <Note at={notExistAt} x={BAR_X} y={pg.top + h(52)}>
-          <span style={{ ...note(23, ACCENT_INK), whiteSpace: "nowrap" }}>{code} isn&apos;t in the list</span>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>{code} isn’t in the list</span>
         </Note>
         <FormulaBar
           x={BAR_X}
@@ -158,7 +158,7 @@ export const ApproxScene: React.FC = () => {
         </Note>
         <Note at={unsortedAt - 2} x={BAR_X} y={pg.top + h(200)}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-            Unsorted? <span style={{ color: ACCENT_INK }}>approximate match can land anywhere</span>
+            Unsorted? Approximate match <span style={{ color: ACCENT_INK, fontWeight: 500 }}>can land anywhere</span>
           </span>
         </Note>
         <RangeBox g={pg} r0={lampRow} r1={lampRow} c0={0} c1={2} at={lampAt + 4} color={ACCENT} dash />

@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { INK, INK_SOFT, label, note } from "../../editorial/style";
 import { badgeStyle, ColumnRule, Note, Num } from "../../editorial/ui";
 import { MONO } from "../../theme/fonts";
 import { useNarration } from "../../narration/NarrationContext";
@@ -11,10 +11,10 @@ import { Sfx } from "../../sound/Sfx";
 import { BLIND, DELETE_DAY, IDEM } from "./data";
 import { Drift, lineOf, Listing, listingHeight, Mark, MARK_OK, Mono, OK_INK, Pill, pulse, X0 } from "./parts";
 
-const SIZE = 23;
+const SIZE = 24;
 const LIST_W = 560;
 const A_TOP = 390;
-const B_TOP = 620;
+const B_TOP = 602;
 const COUNT_X = 800;
 const COUNT_GAP = 220;
 /** A count's label and its box, top to bottom, in px (20px label, 8px gap,
@@ -40,7 +40,7 @@ const RunCount: React.FC<{ at: number; x: number; y: number; run: string; value:
   const badge = tone === "bad" ? "red" : tone === "ok" ? "green" : "blue";
   return (
     <div style={{ position: "absolute", left: x, top: y, width: 170, opacity: p, transform: `translateY(${(1 - p) * 10}px)` }}>
-      <div style={{ ...label(20, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>{run}</div>
+      <div style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>{run}</div>
       {/* The number as a house badge, at the box's old size; a second look
           swells it a little (`lit`). */}
       <div
@@ -153,17 +153,17 @@ export const IdemScene: React.FC = () => {
         </Note>
         <Listing lines={blind} x={X0} top={aTop} width={LIST_W} size={SIZE} at={blindAt} dim={overAt} />
         <Note at={tableAt} x={COUNT_X} y={aTop - 40} dim={overAt}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>June 1's events, after each run</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>June 1’s events, after each run</span>
         </Note>
         <RunCount at={eightAt - 2} x={COUNT_X} y={countY(aTop)} run="After run 1" value={IDEM.blind[0]} tone="data" />
         <RunCount at={sixteenAt - 2} x={COUNT_X + COUNT_GAP} y={countY(aTop)} run="After the retry" value={IDEM.blind[1]} tone="bad" lit={pulse(frame, sixteenAt + 8, 20)} />
         <ColumnRule x={COUNT_X + COUNT_RULE} top={countY(aTop)} height={COUNT_H} at={sixteenAt} />
-        <Pill x={COUNT_X + 140} y={aTop + h(120)} at={failAt} tone="bad" size={20}>
-          ✕ failed after the write
+        <Pill x={COUNT_X + 140} y={aTop + h(120)} at={failAt} tone="bad" size={22}>
+          ✕ Failed after the write
         </Pill>
         <Note at={retryAt} x={COUNT_X + 140} y={aTop + h(170)}>
-          <span style={{ ...label(20, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            ↻ retried<span style={{ opacity: ease(frame, againAt, 10) }}>: the same insert, again</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            ↻ Retried<span style={{ opacity: ease(frame, againAt, 10) }}>: the same insert, again</span>
           </span>
         </Note>
 
@@ -189,39 +189,39 @@ export const IdemScene: React.FC = () => {
         <RunCount at={twiceAt + 6} x={COUNT_X + COUNT_GAP} y={countY(bTop) + h(40)} run="After run 2" value={IDEM.over[1]} tone="ok" lit={pulse(frame, twiceAt + 18, 20)} />
         <ColumnRule x={COUNT_X + COUNT_RULE} top={countY(bTop) + h(40)} height={COUNT_H} at={twiceAt + 8} />
         <Note at={emptyAt} x={COUNT_X} y={bTop + bH - h(56)}>
-          <span style={{ ...note(23, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            Insert fails inside it: rolled back, June 1 still has {IDEM.rolledBack}
+          <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            Insert fails inside it: <span style={{ color: OK_INK }}>rolled back</span>, June 1 still has {IDEM.rolledBack}
           </span>
         </Note>
 
         {/* Rows with a key. */}
         <Note at={keyAt} x={NOTE_X} y={bTop + h(30)}>
           <div style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Rows with a key: upsert</div>
-          <div style={{ marginTop: 12, ...note(26, OK_INK), whiteSpace: "nowrap", opacity: ease(frame, mergeAt, 10) }}>
+          <div style={{ marginTop: 12, ...note(26, INK), whiteSpace: "nowrap", opacity: ease(frame, mergeAt, 10) }}>
             <Mono>MERGE INTO …</Mono>
           </div>
-          <div style={{ marginTop: 8, ...note(26, OK_INK), whiteSpace: "nowrap", opacity: ease(frame, mergeAt + 14, 10) }}>
+          <div style={{ marginTop: 8, ...note(26, INK), whiteSpace: "nowrap", opacity: ease(frame, mergeAt + 14, 10) }}>
             <Mono>INSERT … ON CONFLICT DO UPDATE</Mono>
           </div>
           {/* The page's ON CONFLICT upsert, run twice on three staged orders. */}
-          <div style={{ marginTop: 12, ...note(22, OK_INK), whiteSpace: "nowrap", opacity: ease(frame, conflictAt + 12, 10) }}>
+          <div style={{ marginTop: 12, ...note(22, INK), whiteSpace: "nowrap", opacity: ease(frame, conflictAt + 12, 10) }}>
             Run twice: <Num>{IDEM.upsert[0]}</Num> orders, then <Num>{IDEM.upsert[1]}</Num>
           </div>
         </Note>
 
         {/* Why it matters. */}
         <Note at={whyAt} x={NOTE_X} y={aTop - 40}>
-          <span style={{ ...label(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Why it's the foundation</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Why it’s the foundation</span>
         </Note>
         <Note at={repairAt} x={NOTE_X} y={aTop + h(4)}>
           <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
-            A retry or a backfill <b style={{ color: OK_INK }}>repairs</b> a day,
+            A retry or a backfill <b>repairs</b> a day,
             <br />
             never duplicates it
           </span>
         </Note>
         <Note at={autoAt} x={NOTE_X} y={aTop + h(100)}>
-          <span style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>so recovery can be automated</span>
+          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>So recovery can be automated</span>
         </Note>
       </Drift>
     </AbsoluteFill>

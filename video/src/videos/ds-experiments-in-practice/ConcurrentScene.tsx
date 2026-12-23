@@ -3,11 +3,11 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BLUE_INK, HAIRLINE, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { BLUE_INK, HAIRLINE, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { badgeStyle, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { Drift, OK_INK, pulse, TREAT, X0 } from "./parts";
+import { Drift, pulse, TREAT, WARM, X0 } from "./parts";
 
 const GRID = { x: 560, top: 420, cw: 300, ch: 170 };
 
@@ -76,7 +76,7 @@ export const ConcurrentScene: React.FC = () => {
         {/* The grid: two experiments on one set of users. */}
         <div style={{ opacity: gridIn }}>
           {["old", "new"].map((t, c) => (
-            <div key={`c${t}`} style={{ position: "absolute", left: GRID.x + c * GRID.cw, width: GRID.cw, top: y(GRID.top) - h(44), textAlign: "center", ...label(21, INK_SOFT), fontWeight: 500 }}>
+            <div key={`c${t}`} style={{ position: "absolute", left: GRID.x + c * GRID.cw, width: GRID.cw, top: y(GRID.top) - h(44), textAlign: "center", ...label(22, INK_SOFT), fontWeight: 500 }}>
               {t}
             </div>
           ))}
@@ -84,7 +84,7 @@ export const ConcurrentScene: React.FC = () => {
             recommendations
           </div>
           {["old", "new"].map((t, r) => (
-            <div key={`r${t}`} style={{ position: "absolute", left: GRID.x - 110, width: 90, top: y(GRID.top) + r * h(GRID.ch) + h(GRID.ch) / 2 - 14, textAlign: "right", ...label(21, INK_SOFT), fontWeight: 500 }}>
+            <div key={`r${t}`} style={{ position: "absolute", left: GRID.x - 110, width: 90, top: y(GRID.top) + r * h(GRID.ch) + h(GRID.ch) / 2 - 14, textAlign: "right", ...label(22, INK_SOFT), fontWeight: 500 }}>
               {t}
             </div>
           ))}
@@ -125,7 +125,7 @@ export const ConcurrentScene: React.FC = () => {
             const x = GRID.x + c * GRID.cw + GRID.cw / 2;
             const y0 = y(GRID.top) + h(GRID.ch) * 0.78;
             const y1 = y(GRID.top) + h(GRID.ch) * 1.22;
-            const ink = c === 1 ? (differ > 0.5 ? ACCENT : TREAT) : TREAT;
+            const ink = c === 1 ? (differ > 0.5 ? WARM : TREAT) : TREAT;
             return (
               <g key={c}>
                 <line x1={x} x2={x} y1={y0} y2={y0 + (y1 - y0) * lifts} stroke={ink} strokeWidth={4} />
@@ -135,21 +135,21 @@ export const ConcurrentScene: React.FC = () => {
           })}
         </svg>
         <Note at={pricingAt + 6} x={GRID.x + 2 * GRID.cw + 40} y={y(GRID.top) + h(GRID.ch) - h(64)}>
-          <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>Pricing's lift, without and with</span>
+          <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>Pricing’s lift, without and with</span>
         </Note>
         <Note at={recsAt} x={GRID.x + 2 * GRID.cw + 40} y={y(GRID.top) + h(GRID.ch) - h(28)}>
           <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>the new recommendations</span>
         </Note>
         <Note at={interactAt} x={GRID.x + 2 * GRID.cw + 40} y={y(GRID.top) + h(GRID.ch) + h(24)}>
-          <span style={{ ...note(28, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>If they differ, the two interact</span>
+          <span style={{ ...note(28, INK), fontWeight: 500, whiteSpace: "nowrap" }}>If they differ, the two interact</span>
         </Note>
 
         {/* What a factorial design does. */}
         <Note at={indepAt} x={GRID.x + 2 * GRID.cw + 40} y={y(GRID.top) + h(GRID.ch) + h(92)}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Factorial: randomize each test independently</span>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Factorial: randomize each test independently</span>
         </Note>
         <Note at={fillAt} x={GRID.x + 2 * GRID.cw + 40} y={y(GRID.top) + h(GRID.ch) + h(130)}>
-          <span style={{ ...note(24, OK_INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             All four cells fill<span style={{ opacity: ease(frame, estAt, 10) }}>; estimate the interaction</span>
           </span>
         </Note>

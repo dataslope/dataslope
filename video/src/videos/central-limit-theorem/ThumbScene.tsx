@@ -9,7 +9,7 @@ import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, body, fmt, halo, headline, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { FigLabel, Ink, Leader, Note } from "../../editorial/ui";
 import { useFigNumber } from "../sampling/merged";
-import { Marker, swell } from "../sampling/emphasis";
+import { Marker, swell, EST } from "../sampling/emphasis";
 
 const X0 = 980;
 const X1 = 1780;
@@ -92,7 +92,7 @@ export const ThumbScene: React.FC = () => {
     // The first tag says what skewness measures, in the narration's word.
     { head: "Mild skew: fine at 30", tone: INK, sub: (r: (typeof ROWS)[number]) => `lopsidedness (skewness) ${fmt(r.skew, 1)}` },
     { head: "Still lopsided at 30", tone: INK, sub: (r: (typeof ROWS)[number]) => `skewness ${fmt(r.skew, 1)}; a bell is 0` },
-    { head: "Much closer to a bell at 300", tone: ACCENT_INK, sub: (r: (typeof ROWS)[number]) => `skewness ${fmt(r.skew, 1)}` },
+    { head: "Much closer to a bell at 300", tone: INK, sub: (r: (typeof ROWS)[number]) => `skewness ${fmt(r.skew, 1)}` },
   ];
 
   return (
@@ -173,7 +173,7 @@ export const ThumbScene: React.FC = () => {
             </Ink>
             {r.off > 0 ? (
               <Note at={c.tag + 8} x={X1} y={y(r.top + 6)} align="right">
-                <span style={note(20, INK_SOFT)}>
+                <span style={note(22, INK_SOFT)}>
                   {r.off} {r.off === 1 ? "average runs" : "averages run"} past the right edge
                 </span>
               </Note>
@@ -185,10 +185,10 @@ export const ThumbScene: React.FC = () => {
               scale={r.scale}
               base={y(r.base)}
               unit={h(r.unit)}
-              color={ACCENT}
+              color={EST}
               grow={(b) => ease(frame, c.at + b * 0.6, 12)}
             />
-            <Axis scale={r.scale} base={y(r.base)} ticks={r.ticks} format={r.format} at={c.at - 4} size={20} />
+            <Axis scale={r.scale} base={y(r.base)} ticks={r.ticks} format={r.format} at={c.at - 4} size={22} />
             <NormalCurve
               scale={r.scale}
               base={y(r.base)}
@@ -211,10 +211,10 @@ export const ThumbScene: React.FC = () => {
               />
             ) : null}
             <Note at={c.tag} x={tagX} y={y(r.base - 150)}>
-              <div style={{ ...label(19, t.tone), ...halo }}>
+              <div style={{ ...label(22, t.tone), ...halo }}>
                 {i === 2 ? <Marker at={muchAt - 2}>{t.head}</Marker> : t.head}
               </div>
-              <div style={{ ...note(20, INK_SOFT), ...halo }}>{t.sub(r)}</div>
+              <div style={{ ...note(22, INK_SOFT), ...halo }}>{t.sub(r)}</div>
             </Note>
           </React.Fragment>
         );

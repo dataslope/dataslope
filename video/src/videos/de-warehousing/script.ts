@@ -337,7 +337,7 @@ export const script: NarrationScript = {
     },
     {
       id: "sm-fix",
-      text: "Fix them with compaction, a job that rewrites many small files into a few large ones, or let a table format like Delta Lake or Iceberg compact them for you.",
+      text: "Fix them with compaction, a job that rewrites many small files into a few large ones. A table format like Delta Lake or Iceberg makes it one command, which you run or schedule, and it's safe while others read.",
       pauseAfter: 0.6,
     },
     {

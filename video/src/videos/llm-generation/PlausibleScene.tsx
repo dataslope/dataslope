@@ -3,6 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, body, HAIRLINE, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
+import { KEY_BAND } from "../../editorial/tint";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -92,9 +93,9 @@ export const PlausibleScene: React.FC = () => {
                   display: "inline-block",
                   marginLeft: "0.3em",
                   padding: "2px 14px 4px",
-                  background: tint(BAR, 20),
+                  background: KEY_BAND,
                   ...body(36),
-                  color: BLUE_INK,
+                  color: INK,
                   transform: `scale(${1 + swell * 0.04})`,
                   transformOrigin: "0 50%",
                 }}
@@ -104,7 +105,7 @@ export const PlausibleScene: React.FC = () => {
             </Ink>
             <Note at={tagIn[i] - 2} x={X0} y={top + h(TAG_DY)} from="up">
               <Tag tone={c.grounded ? "green" : "red"}>
-                {c.grounded ? "seen millions of times" : "never in its data"}
+                {c.grounded ? "Seen millions of times" : "Never in its data"}
               </Tag>
             </Note>
             {/* The lamp for "I know this one": lit for the fact it knows, and
@@ -123,10 +124,12 @@ export const PlausibleScene: React.FC = () => {
         );
       })}
       <Note at={knowsAt - 2} x={LAMP_X + 44} y={y(ROW_Y[0]) + 14}>
-        <span style={{ ...note(24, GOOD_INK), fontWeight: 500, whiteSpace: "nowrap" }}>“I know this one.”</span>
+        <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>“I know this one.”</span>
       </Note>
       <Note at={fooledAt - 2} x={LAMP_X + 44} y={y(ROW_Y[1]) + 14}>
-        <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>“I know this one.” Fooled.</span>
+        <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          “I know this one.” <span style={{ color: ACCENT_INK }}>Fooled.</span>
+        </span>
       </Note>
 
       {/* Fig. 8: the shape it has seen millions of times. */}

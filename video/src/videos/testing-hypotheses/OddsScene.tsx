@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { Axis, sx, type XScale } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
-import { body, fmt, HAIRLINE, halo, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
+import { body, fmt, HAIRLINE, halo, INK, INK_SOFT, label, note, PAPER, ACCENT, ACCENT_INK } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -107,7 +107,7 @@ export const OddsScene: React.FC = () => {
         <FigLabel n="9" title="Chance at least one test fires, if nothing is real" at={oddsFrom} x={160} y={y(290)} />
         <Axis scale={X} base={y(BASE)} ticks={[1, 5, 10, 15, 20]} at={oddsFrom + 2} />
         <Note at={oddsFrom + 6} x={X.x1} y={y(BASE) + 40} align="right">
-          <Label size={21} color={INK_SOFT} weight={520}>
+          <Label size={22} color={INK_SOFT} weight={520}>
             tests run
           </Label>
         </Note>
@@ -121,14 +121,14 @@ export const OddsScene: React.FC = () => {
         {[0.2, 0.4, 0.6].map((v) => (
           <div
             key={v}
-            style={{ position: "absolute", right: 1920 - X.x0 + 14, top: py(v) - 13, opacity: ease(frame, oddsFrom + 6, 12), ...note(20, INK_SOFT) }}
+            style={{ position: "absolute", right: 1920 - X.x0 + 14, top: py(v) - 13, opacity: ease(frame, oddsFrom + 6, 12), ...note(22, INK_SOFT) }}
           >
             {pct(v, 0)}
           </div>
         ))}
         <Note at={atLeastAt - 2} x={sx(X, 1) - 12} y={py(AT_LEAST.p[0]) - 14} align="right">
-          <Label size={21} color={STAT_INK} style={halo}>
-            one test: 5%
+          <Label size={22} color={STAT_INK} style={halo}>
+            One test: 5%
           </Label>
         </Note>
         <Note at={sixtyAt - 2} x={last[0] - 16} y={last[1] - 58} align="right">
@@ -140,7 +140,7 @@ export const OddsScene: React.FC = () => {
         <div style={{ position: "absolute", inset: 0, opacity: 1 - peekOut }}>
           <FigLabel n="10" title="One test with nothing to find, peeked at" at={peekAt - 4} x={PK.x0} y={y(290)} />
           <Ink at={peekAt} dur={14} style={{ left: PK.x0, top: y(290) + 40, whiteSpace: "nowrap" }}>
-            <Label size={21} color={INK_SOFT} weight={520}>
+            <Label size={22} color={INK_SOFT} weight={520}>
               <MathVar>p</MathVar> after every {PEEK.step} visitors, two identical arms
             </Label>
           </Ink>
@@ -159,21 +159,21 @@ export const OddsScene: React.FC = () => {
             {shownRows
               .filter((r) => r.p < 0.05)
               .map((r) => (
-                <circle key={r.n} cx={pkx(r.n)} cy={pky(r.p)} r={6 + 3 * Math.min(1, dipGlow)} fill={STAT} stroke={PAPER} strokeWidth={1.5} />
+                <circle key={r.n} cx={pkx(r.n)} cy={pky(r.p)} r={6 + 3 * Math.min(1, dipGlow)} fill={ACCENT} stroke={PAPER} strokeWidth={1.5} />
               ))}
           </Svg>
           {[0, 0.5, 1].map((v) => (
-            <div key={v} style={{ position: "absolute", right: 1920 - PK.x0 + 12, top: pky(v) - 13, opacity: ease(frame, peekAt, 12), ...note(20, INK_SOFT) }}>
+            <div key={v} style={{ position: "absolute", right: 1920 - PK.x0 + 12, top: pky(v) - 13, opacity: ease(frame, peekAt, 12), ...note(22, INK_SOFT) }}>
               {v}
             </div>
           ))}
           <Note at={stopAt - 2} x={PK.x1} y={y(PK_BASE) + 56} align="right">
-            <Label size={22} color={STAT_INK} style={halo}>
-              under 0.05: stop and ship?
+            <Label size={22} color={INK} style={halo}>
+              Under 0.05: stop and ship?
             </Label>
           </Note>
           <Note at={dipsAt + 10} x={PK.x1} y={y(PK_BASE) + 94} align="right">
-            <span style={{ ...note(24, STAT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
               Dips under 0.05: {dips} {dips === 1 ? "time" : "times"}, with nothing there
             </span>
           </Note>
@@ -198,7 +198,7 @@ export const OddsScene: React.FC = () => {
           </React.Fragment>
         ))}
         <Ink at={advanceAt - 4} dur={14} style={{ left: B.x0 + 52, top: y(358 + 3 * 58), whiteSpace: "nowrap" }}>
-          <Label size={24} color={STAT_INK}>
+          <Label size={24} color={INK}>
             <Mark at={advanceAt}>All fixed in advance</Mark>
           </Label>
         </Ink>
@@ -207,13 +207,13 @@ export const OddsScene: React.FC = () => {
         <FigLabel n="11" title="The same test, against a raised bar" at={raiseAt - 4} x={B.x0} y={y(640)} />
         <Ink at={raiseAt - 2} dur={14} style={{ left: B.x0, top: y(640) + 44, whiteSpace: "nowrap" }}>
           <Label size={24}>Or raise the bar:</Label>
-          <span style={{ ...note(26, STAT_INK), fontWeight: 500, marginLeft: 14, opacity: ease(frame, sharingAt - 4, 12) }}>
+          <span style={{ ...note(26, INK), fontWeight: 500, marginLeft: 14, opacity: ease(frame, sharingAt - 4, 12) }}>
             0.05 ÷ 20 = {AT_LEAST.bonferroni}
           </span>
           <span style={{ ...label(24, INK_SOFT), marginLeft: 12, opacity: ease(frame, sharingAt + 4, 12) }}>(Bonferroni)</span>
         </Ink>
         <Note at={raiseAt + 2} x={B.x1} y={y(B_BASE) + 40} align="right">
-          <Label size={21} color={INK_SOFT} weight={520}>
+          <Label size={22} color={INK_SOFT} weight={520}>
             p-value
           </Label>
         </Note>
@@ -221,11 +221,11 @@ export const OddsScene: React.FC = () => {
         <Svg opacity={ease(frame, raiseAt - 2, 14)}>
           <line x1={sx(B, bar)} x2={sx(B, bar)} y1={y(B_BASE)} y2={y(B_BASE) - h(86)} stroke={STAT} strokeWidth={2.6 + 2.4 * barGlow} strokeDasharray="5 4" />
           <rect x={B.x0} y={y(B_BASE) - h(86)} width={sx(B, bar) - B.x0} height={h(86)} fill={STAT} opacity={0.12} />
-          <circle cx={sx(B, hitP)} cy={y(B_BASE) - h(40)} r={10} fill={passes ? STAT : RAW} stroke={PAPER} strokeWidth={2} />
+          <circle cx={sx(B, hitP)} cy={y(B_BASE) - h(40)} r={10} fill={passes ? ACCENT : RAW} stroke={PAPER} strokeWidth={2} />
         </Svg>
         <Note at={raiseAt + 4} x={sx(B, hitP) + 16} y={y(B_BASE) - h(40) - 15}>
-          <Label size={21} color={passes ? STAT_INK : INK_SOFT} style={halo}>
-            test {HIT + 1}, {fmt(hitP, 3)}
+          <Label size={22} color={passes ? ACCENT_INK : INK_SOFT} style={halo}>
+            Test {HIT + 1}, {fmt(hitP, 3)}
             {passes ? "" : ": no longer passes"}
           </Label>
         </Note>

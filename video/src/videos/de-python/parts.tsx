@@ -53,7 +53,7 @@ export { FadeIn } from "../ds-python-pandas/parts";
 
 /** Where a measurement ran, small beside its figure. */
 export const Source: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>{children}</span>
+  <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>{children}</span>
 );
 
 /**
@@ -211,7 +211,7 @@ export const Title: React.FC<{ children: React.ReactNode; color?: string; size?:
 }) => <span style={{ ...note(size, color), fontWeight: 500, whiteSpace: "nowrap" }}>{children}</span>;
 
 /** Code set as a figure's title: the title's own size, in the mono face. */
-export const TitleCode: React.FC<{ children: React.ReactNode; size?: number }> = ({ children, size = 22 }) => (
+export const TitleCode: React.FC<{ children: React.ReactNode; size?: number }> = ({ children, size = 24 }) => (
   <span style={{ fontFamily: MONO, fontSize: size, fontWeight: 500, fontVariantLigatures: "none" }}>{children}</span>
 );
 

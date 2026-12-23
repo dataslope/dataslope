@@ -10,11 +10,11 @@ import { MONO } from "../../theme/fonts";
 import { LAYERS } from "./data";
 import { Arrow, BAD, Chip, chipWidth, Drift, FIG_Y, Headline, Kicker, Mark, X0 } from "./parts";
 
-const BOX_W = 292;
-const GAP = 55;
+const BOX_W = 300;
+const GAP = 45;
 const BOX_Y = 336;
 const BOX_H = 232;
-const CHIP = 21;
+const CHIP = 22;
 
 /** One layer of the lesson's diagram: a framed box, its name and gloss at the
  *  top, its example below. */
@@ -48,7 +48,7 @@ const Layer: React.FC<{
       }}
     >
       <div style={{ position: "absolute", left: 20, top: 18, ...label(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{name}</div>
-      {gloss ? <div style={{ position: "absolute", left: 20, top: 56, ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>{gloss}</div> : null}
+      {gloss ? <div style={{ position: "absolute", left: 20, top: 56, ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>{gloss}</div> : null}
       {children}
     </div>
   );
@@ -84,7 +84,7 @@ const ChipRow: React.FC<{ words: readonly string[]; at: number; top: number; tag
                   width: ws[i],
                   top: top + 46,
                   textAlign: "center",
-                  ...note(19, INK_SOFT),
+                  ...note(22, INK_SOFT),
                   opacity: ease(frame, tagAt + i * 3, 10),
                 }}
               >
@@ -162,7 +162,7 @@ export const LayersScene: React.FC = () => {
               top: exTop + 6,
               textAlign: "center",
               fontFamily: MONO,
-              fontSize: 21,
+              fontSize: 24,
               color: INK,
               whiteSpace: "pre",
               opacity: ease(frame, at[0] + 6, 10),
@@ -192,7 +192,7 @@ export const LayersScene: React.FC = () => {
                 display: "flex",
                 justifyContent: "space-between",
                 fontFamily: MONO,
-                fontSize: 21,
+                fontSize: 24,
                 color: INK,
                 opacity: ease(frame, at[4] + 6 + i * 3, 10),
               }}

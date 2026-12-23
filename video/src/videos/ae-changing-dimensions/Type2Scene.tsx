@@ -34,9 +34,8 @@ import {
   Pill,
 } from "./parts";
 
-const ROWS = { headH: 42, rowH: 48, bodySize: 22, headSize: 20 } as const;
-const SIZE = 20;
-const LOAD_SIZE = 21;
+const ROWS = { headH: 42, rowH: 48, bodySize: 24, headSize: 22 } as const;
+const SIZE = 24;
 
 /**
  * Question 2, on the recurring figure. Acme's East version opens onto the
@@ -107,7 +106,7 @@ export const Type2Scene: React.FC = () => {
   const pRows = P.rows.slice(0, 2).map((r) => r.map((v, j) => (P.cols[j] === "amount" ? money(v) : v)));
   const listTop = low;
   const pW = listingWidth(P.lines, SIZE);
-  const gp = geoOf({ cols: P.cols, rows: pRows }, X0 + pW + 70, low, h, ROWS);
+  const gp = geoOf({ cols: P.cols, rows: pRows }, X0 + pW + 60, low, h, ROWS);
   const pRegion = P.cols.indexOf("region_at_order_time");
   const joinOut = closeAt - 6;
   const matched = TYPE2.matched.rows[0];
@@ -115,8 +114,9 @@ export const Type2Scene: React.FC = () => {
   // ── Phase 3: the load, replayed ──
   const C = TYPE2.close;
   const I = TYPE2.insert;
-  const loadW = Math.max(listingWidth(C.lines, LOAD_SIZE), listingWidth(I.lines, LOAD_SIZE));
-  const insertTop = low + listingHeight(C.lines.length, LOAD_SIZE) + h(60);
+  const closeW = listingWidth(C.lines, SIZE);
+  const insertX = X0 + closeW + 60;
+  const loadNoteTop = low + listingHeight(C.lines.length, SIZE) + h(24);
   const loadOut = trapAt + 14;
 
   // ── Phase 4: the trap ──
@@ -130,7 +130,7 @@ export const Type2Scene: React.FC = () => {
       ["customer_id alone", nat[0], money(nat[1])],
     ],
   };
-  const nW = listingWidth(Nq.lines, 22);
+  const nW = listingWidth(Nq.lines, SIZE);
   const gc = geoOf(cmp, X0 + nW + 80, low, h, ROWS);
   const growth = Math.round((Number(nat[1]) / Number(truth[1]) - 1) * 100);
   const trapOut = sayAt - 4;
@@ -303,6 +303,12 @@ export const Type2Scene: React.FC = () => {
             { row: 1, col: col("valid_to"), at: futureAt + 2 },
           ]}
         />
+        <Note at={skAt + 2} x={sideX} y={low + h(4)} out={closesAt - 4}>
+          <div style={{ ...note(25, INK), whiteSpace: "nowrap" }}>Surrogate key: a number the warehouse makes up,</div>
+          <div style={{ ...note(25, INK), whiteSpace: "nowrap", marginTop: 8 }}>
+            one per version, in <QMono>customer_sk</QMono>
+          </div>
+        </Note>
         <Note at={nullAt} x={sideX} y={low + h(4)} out={rowsOut}>
           <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
             <QMono>{west.to}</QMono>, not null:
@@ -353,32 +359,32 @@ export const Type2Scene: React.FC = () => {
         </Note>
 
         {/* ── Phase 3: the two statements, replayed on the figure ── */}
-        <Note at={closeAt + 6} x={X0 + loadW + 60} y={low} out={loadOut}>
-          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>For each row whose tracked columns changed</span>
-        </Note>
         <Listing
           lines={C.lines}
           x={X0}
           top={low}
-          width={loadW}
-          size={LOAD_SIZE}
+          width={closeW}
+          size={SIZE}
           at={closeAt - 4}
           out={loadOut}
           title="1. Close the current row"
           marks={[{ line: lineOf(C.lines, "valid_to"), at: beforeAt }]}
         />
-        <Note at={closeAt + 14} x={X0 + loadW + 60} y={low + h(54)} out={loadOut}>
+        <Note at={closeAt + 14} x={X0} y={loadNoteTop} out={loadOut}>
           <Pill size={22}>
             <Num>{TYPE2.closed}</Num> row
           </Pill>
         </Note>
-        <Listing lines={I.lines} x={X0} top={insertTop} width={loadW} size={LOAD_SIZE} at={insertAt - 2} out={loadOut} title="2. Insert the new version" />
-        <Note at={insertAt + 14} x={X0 + loadW + 60} y={insertTop + h(8)} out={loadOut}>
+        <Note at={closeAt + 20} x={X0} y={loadNoteTop + h(54)} out={loadOut}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>For each row whose tracked columns changed</span>
+        </Note>
+        <Listing lines={I.lines} x={insertX} top={low} width={listingWidth(I.lines, SIZE)} size={SIZE} at={insertAt - 2} out={loadOut} title="2. Insert the new version" />
+        <Note at={insertAt + 14} x={insertX} y={loadNoteTop} out={loadOut}>
           <Pill size={22}>
             <Num>{TYPE2.inserted}</Num> row
           </Pill>
         </Note>
-        <Note at={insertAt + 24} x={X0 + loadW + 60} y={insertTop + h(70)} out={loadOut}>
+        <Note at={insertAt + 24} x={insertX} y={loadNoteTop + h(54)} out={loadOut}>
           <span style={{ ...note(25, OK_INK), whiteSpace: "nowrap" }}>
             = the two versions above (<Num>{TYPE2.samePage}</Num> rows differ)
           </span>
@@ -390,14 +396,14 @@ export const Type2Scene: React.FC = () => {
           x={X0}
           top={low}
           width={nW}
-          size={22}
+          size={SIZE}
           at={trapAt + 10}
           out={trapOut}
           title="Joined on the customer ID alone"
           marks={[{ line: lineOf(Nq.lines, "JOIN dim_customer"), at: trapAt + 26, out: repeatsAt }]}
           gap={{ after: lineOf(Nq.lines, "JOIN dim_customer"), at: repeatsAt - 4, width: 420 }}
         />
-        <Note at={repeatsAt} x={X0 + 30} y={low + listingHeight(Nq.lines.length + 1, 22) + h(14)} out={trapOut}>
+        <Note at={repeatsAt} x={X0 + 30} y={low + listingHeight(Nq.lines.length + 1, SIZE) + h(14)} out={trapOut}>
           <span style={{ ...note(23, ACCENT_INK), whiteSpace: "nowrap" }}>No date window</span>
         </Note>
         <TableName g={gc} at={rowsAt - 6} out={trapOut}>
@@ -418,15 +424,19 @@ export const Type2Scene: React.FC = () => {
           ]}
         />
         <Note at={revAt + 4} x={gc.x} y={gc.rowTop(2) + h(24)} out={trapOut}>
-          <span style={{ ...note(25, ACCENT_INK), whiteSpace: "nowrap" }}>
-            +<Num>{growth}</Num>% revenue
+          <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
+            <span style={{ color: ACCENT_INK }}>
+              +<Num>{growth}</Num>% revenue
+            </span>
             <span style={{ opacity: ease(frame, errAt, 10) }}>, and no error</span>
           </span>
         </Note>
         <Note at={storeAt + 2} x={X0} y={y(LOW + 270)} out={trapOut}>
-          <span style={{ ...note(26, OK_INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
             The fact stores <QMono>customer_sk</QMono> at load time
-            <span style={{ opacity: ease(frame, noDateAt, 10) }}>: no date in the join</span>
+            <span style={{ opacity: ease(frame, noDateAt, 10) }}>
+              : <span style={{ color: OK_INK }}>no date in the join</span>
+            </span>
           </span>
         </Note>
 
@@ -456,12 +466,12 @@ export const Type2Scene: React.FC = () => {
             {[0, 12, 24, 36].map((m) => (
               <g key={m}>
                 <line x1={cx(m)} x2={cx(m)} y1={CH.bottom} y2={CH.bottom + 8} stroke={INK_SOFT} strokeWidth={1.4} />
-                <text x={cx(m)} y={CH.bottom + 32} textAnchor="middle" style={svgText({ fontFamily: SANS, fontSize: 21, fontWeight: 500, color: INK_SOFT })}>
+                <text x={cx(m)} y={CH.bottom + 32} textAnchor="middle" style={svgText({ fontFamily: SANS, fontSize: 22, fontWeight: 500, color: INK_SOFT })}>
                   {m}
                 </text>
               </g>
             ))}
-            <text x={CH.x1} y={CH.bottom + 62} textAnchor="end" style={svgText({ fontFamily: SANS, fontSize: 21, fontWeight: 500, color: INK_SOFT })}>
+            <text x={CH.x1} y={CH.bottom + 62} textAnchor="end" style={svgText({ fontFamily: SANS, fontSize: 22, fontWeight: 500, color: INK_SOFT })}>
               months
             </text>
             <line x1={cx(0)} y1={cy(customers)} x2={cx(months * draw)} y2={cy(customers)} stroke={INK_SOFT} strokeWidth={3} />

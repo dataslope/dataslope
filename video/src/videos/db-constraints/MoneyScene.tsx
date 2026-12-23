@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease, map } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, HAIRLINE, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { ACCENT_INK, HAIRLINE, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -17,6 +17,14 @@ const SIZE = 40;
 /** Columns. Postgres's answer to "= 0.3" sits under its own header, so the
  *  row never reads as a chain of equals signs. */
 const COL = { type: X0, sum: 520, eq: 800, result: 860, test: 1440 } as const;
+
+/** A row's type, in the word the narration uses; under it, what Postgres calls it. */
+const TypeName: React.FC<{ name: string; stored?: string }> = ({ name, stored }) => (
+  <span style={{ position: "relative", display: "inline-block", fontSize: 34, color: INK }}>
+    {name}
+    {stored ? <span style={{ position: "absolute", left: 0, top: "100%", fontSize: 24, color: INK_SOFT }}>{stored}</span> : null}
+  </span>
+);
 
 /**
  * Part 2, money: 0.1 + 0.2 as a float is 0.30000000000000004 and not equal
@@ -106,7 +114,7 @@ export const MoneyScene: React.FC = () => {
 
       <Kicker at={open - 10}>The first constraint</Kicker>
       <Head lead="Ten cents plus twenty." at={open - 6} turn="Thirty?" turnAt={thirtyAt - 2} />
-      <FigLabel n="5" title="The same sum in two types, and Postgres's answers" at={tenAt - 6} x={X0} y={y(FIG_Y - LIFT)} />
+      <FigLabel n="5" title="The same sum in two types, and Postgres’s answers" at={tenAt - 6} x={X0} y={y(FIG_Y - LIFT)} />
 
       {/* Column titles. */}
       {(
@@ -147,7 +155,7 @@ export const MoneyScene: React.FC = () => {
       />
 
       {/* ── As a float ── */}
-      {cell(COL.type, rowA, floatsAt - 2, <span style={{ fontSize: 30, color: INK_SOFT }}>double precision</span>, dimAll)}
+      {cell(COL.type, rowA, floatsAt - 2, <TypeName name="float" stored="double precision" />, dimAll)}
       {cell(COL.sum, rowA, tenAt, "0.1", dimAll)}
       {cell(COL.sum + 96, rowA, twentyAt, "+ 0.2", dimAll)}
       {cell(COL.eq, rowA, approxAt - 4, "=", dimAll)}
@@ -197,7 +205,7 @@ export const MoneyScene: React.FC = () => {
       </Note>
 
       {/* ── As numeric ── */}
-      {cell(COL.type, rowB, numericAt - 2, <span style={{ fontSize: 30, color: INK_SOFT }}>numeric</span>, dimAll)}
+      {cell(COL.type, rowB, numericAt - 2, <TypeName name="numeric" />, dimAll)}
       {cell(COL.sum, rowB, numericAt + 2, "0.1", dimAll)}
       {cell(COL.sum + 96, rowB, numericAt + 5, "+ 0.2", dimAll)}
       {cell(COL.eq, rowB, exactAt - 4, "=", dimAll)}
@@ -216,11 +224,11 @@ export const MoneyScene: React.FC = () => {
             display: "inline-block",
             width: 150,
             height: 56,
-            border: `2.5px dashed ${ACCENT}`,
+            border: `2.5px dashed ${INK_SOFT}`,
             borderRadius: 5,
           }}
         />
-        <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>And if there's no value at all?</span>
+        <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>And if there’s no value at all?</span>
       </Ink>
 
       <Spot id="db-constraints-coins" at={open - 6} left={1470} top={y(748)} width={270} height={230} dim={kindAt} />

@@ -31,8 +31,8 @@ import {
   YEARS,
 } from "./parts";
 
-const ROWS = { headH: 42, rowH: 48, bodySize: 23, headSize: 20 } as const;
-const SIZE = 21;
+const ROWS = { headH: 42, rowH: 48, bodySize: 24, headSize: 22 } as const;
+const SIZE = 24;
 /** The dated axis ends at today here, leaving room for a later move. */
 const TODAY_X = 1400;
 const LATER_X1 = 1800;
@@ -57,7 +57,7 @@ const Bracket: React.FC<{
   return (
     <div style={{ position: "absolute", left: a, top, width: b - a, opacity: p }}>
       <div style={{ position: "absolute", left: 0, right: 0, bottom: -14, height: 12, borderTop: `2px solid ${INK}`, borderLeft: `2px solid ${INK}`, borderRight: `2px solid ${INK}` }} />
-      <div style={{ position: "absolute", left: 0, right: 0, bottom: 8, textAlign: "center", fontFamily: MONO, fontSize: 22, fontWeight: 500, color: INK, whiteSpace: "nowrap" }}>{name}</div>
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 8, textAlign: "center", fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK, whiteSpace: "nowrap" }}>{name}</div>
     </div>
   );
 };
@@ -139,7 +139,7 @@ export const Type3Scene: React.FC = () => {
         <Band x0={westBand.x0} x1={westBand.x1} top={G.bandTop} h={G.bandH} at={textAt + 16} label={west.region} />
         <VMark x={TODAY_X + 15} top={G.bandTop - h(10)} bottom={G.bandTop + G.bandH + h(10)} at={againAt - 6} color={INK_SOFT} />
         <Note at={againAt - 4} x={TODAY_X + 30} y={G.axisTop + h(6)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Later</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Later</span>
         </Note>
         <Band x0={later.x0} x1={later.x1} top={G.bandTop} h={G.bandH} at={againAt + 2} label={twice[tRegion]} />
         <Bracket name="region" at={readsAt + 4} x0={westBand.x0} x1={westBand.x1} moveAt={becomesAt - 6} to={later} top={bracketTop} />

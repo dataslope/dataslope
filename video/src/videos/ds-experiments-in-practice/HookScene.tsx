@@ -3,6 +3,7 @@ import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BLUE_INK, HAIRLINE, INK, INK_SOFT, TABULAR, label, note } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { badgeStyle, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -98,7 +99,7 @@ export const HookScene: React.FC = () => {
         >
           <div style={{ height: HEAD_H, display: "flex", alignItems: "center", padding: `0 ${CELL_PAD}px`, borderBottom: `1px solid ${HAIRLINE}` }}>
             <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>New checkout · A/B test readout</span>
-            <span style={{ marginLeft: 18, display: "inline-flex", alignItems: "center", gap: 8, ...label(20, OK_INK), fontWeight: 500 }}>
+            <span style={{ marginLeft: 18, display: "inline-flex", alignItems: "center", gap: 8, ...label(22, OK_INK), fontWeight: 500 }}>
               <span style={{ width: 10, height: 10, borderRadius: 5, background: OK, opacity: live }} />
               live
             </span>
@@ -153,23 +154,22 @@ export const HookScene: React.FC = () => {
                 }}
               >
                 {/* A flagged row fills between its rules, as a table row is
-                    highlighted: at under half the mark's strength (the owner,
-                    2026-11-13: "make the highlighted background (in red) more
-                    subtle"). */}
+                    highlighted; its text is black. */}
                 {flag > 0 ? (
                   <div
                     style={{
                       position: "absolute",
                       inset: 0,
-                      background: `color-mix(in srgb, ${MARK_BAD} ${flag * 45}%, transparent)`,
+                      background: MARK_BAD,
+                      opacity: flag,
                     }}
                   />
                 ) : null}
-                <span style={{ position: "relative", ...note(27, INK_SOFT), whiteSpace: "nowrap" }}>{r.name}</span>
+                <span style={{ position: "relative", ...note(27, onTint(INK_SOFT, flag)), whiteSpace: "nowrap" }}>{r.name}</span>
                 <span
                   style={{
                     position: "relative",
-                    ...note(30, r.key === "lift" ? OK_INK : r.flag !== undefined && flag > 0.5 ? ACCENT_INK : INK),
+                    ...note(30, r.key === "lift" ? OK_INK : INK),
                     fontWeight: 500,
                     whiteSpace: "nowrap",
                     ...TABULAR,
@@ -207,17 +207,17 @@ export const HookScene: React.FC = () => {
         {/* The round. */}
         <Note at={fourteenAt - 4} x={X0} y={cardBottom + h(40)}>
           <span style={{ ...note(32, INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>
-            Experiments once they're running: <span style={{ color: BLUE_INK }}>14 questions</span>
+            Experiments once they’re running: <span style={{ color: BLUE_INK }}>14 questions</span>
           </span>
         </Note>
         <Note at={tenAt - 2} x={X0} y={cardBottom + h(96)}>
           <span style={{ ...note(27, INK), whiteSpace: "nowrap", ...TABULAR }}>
-            <b style={{ color: BLUE_INK }}>10</b> with a figure each
+            <b>10</b> with a figure each
           </span>
         </Note>
         <Note at={fourAt - 2} x={X0 + 360} y={cardBottom + h(96)}>
           <span style={{ ...note(27, INK), whiteSpace: "nowrap", ...TABULAR }}>
-            <b style={{ color: OK_INK }}>4</b> short ones
+            <b>4</b> short ones
             <span style={{ opacity: ease(frame, passingAt - 2, 10) }}>, taken in passing</span>
           </span>
         </Note>

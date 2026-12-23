@@ -104,7 +104,7 @@ export const CacheScene: React.FC = () => {
           ]}
         />
         <Line at={firstAt} x={X0} y={y(422)} size={22} color={INK_SOFT} dim={dimA}>
-          Every key&apos;s first request pays <Mark at={firstAt + 2}>the miss</Mark>
+          Every key’s first request pays <Mark at={firstAt + 2}>the miss</Mark>
         </Line>
         <Line at={writeAt - 4} x={X0} y={y(482)} size={22} weight={500} color={INK_SOFT} dim={dimA}>
           On a write
@@ -122,7 +122,7 @@ export const CacheScene: React.FC = () => {
 
         {/* ── What follows ── */}
         <Line at={onlyAt} x={1400} y={y(338)} size={22} dim={dimA}>
-          Only what&apos;s asked for is cached
+          Only what’s asked for is cached
         </Line>
         <Line at={failAt} x={1400} y={y(388)} size={22} dim={dimA}>
           A failure falls through to the database
@@ -157,9 +157,9 @@ export const CacheScene: React.FC = () => {
             </div>
           );
         })}
-        <Line at={sizeAt[0] + 10} x={BAR_X} y={rowY(3) - h(4)} size={20} color={INK_SOFT}>
+        <Line at={sizeAt[0] + 10} x={BAR_X} y={rowY(3) - h(4)} size={22} color={INK_SOFT}>
           answered by the cache
-          <span style={{ color: ACCENT_INK, opacity: ease(frame, lossAt[1], 10) }}> · ×: database reads if it dies</span>
+          <span style={{ opacity: ease(frame, lossAt[1], 10) }}> · <b style={{ color: ACCENT_INK }}>×</b>: database reads if it dies</span>
         </Line>
 
         <VRule x={1250} top={y(338)} bottom={y(420)} at={onlyAt} out={dimA} />
@@ -180,15 +180,18 @@ export const CacheScene: React.FC = () => {
           size={22}
           out={replicaAt}
         />
-        <Node x={bx} y={cacheMid - 30} w={D.box.w} h={60} at={replicaAt} tone="ok" title="cache replica" size={21} />
+        <Node x={bx} y={cacheMid - 30} w={D.box.w} h={60} at={replicaAt} tone="ok" title="cache replica" size={22} />
         <Node x={bx} y={storeMid - 30} w={D.box.w} h={60} at={onReadAt + 8} tone={dead > 0.5 && replica < 0.5 ? "bad" : "data"} title="database" size={22} />
         {/* The read path, step by step: check, (miss), read, write the cache, return. */}
         <Flow points={[[ax + D.app.w + 6, appMid - 14], [bx - 60, appMid - 14], [bx - 60, cacheMid], [bx - 8, cacheMid]]} at={checksAt} color={BAR} width={2.4} head={12} glow={trace(checksAt, missAt + 10)} out={dimA} />
         <Flow points={[[ax + D.app.w + 6, appMid + 14], [bx - 60, appMid + 14], [bx - 60, storeMid], [bx - 8, storeMid]]} at={readsAt} color={BAR} width={2.4} head={12} glow={trace(readsAt, readsAt + 24) + trace(writeAt, invalAt)} out={dimA} />
         <Flow points={[[bx + D.box.w / 2, storeMid - 34], [bx + D.box.w / 2, cacheMid + 38]]} at={readsAt + 22} color={BAR} width={2.4} head={12} glow={trace(readsAt + 22, returnsAt)} out={dimA} />
+        <Ink at={returnsAt + 6} dur={10} out={dimA} style={{ right: 1920 - (ax - 120), top: appMid - 15, whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>to the user</span>
+        </Ink>
         <Flow points={[[ax - 6, appMid], [ax - 110, appMid]]} at={returnsAt} color={BAR} width={2.4} head={12} glow={trace(returnsAt, writeAt)} out={dimA} />
         <Ink at={invalAt} dur={12} out={dimA} style={{ left: bx, top: cacheMid - 30 - 40, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(20, INK_SOFT), fontWeight: 500 }}>entry invalidated</span>
+          <span style={{ ...note(22, INK_SOFT), fontWeight: 500 }}>entry invalidated</span>
         </Ink>
         {/* After the simulation: the cache as it serves, then dead. */}
         <Flow points={[[D.app.x + D.app.w + 6, appMid - 14], [D.box.x - 60, appMid - 14], [D.box.x - 60, cacheMid], [D.box.x - 8, cacheMid]]} at={betterAt + 8} color={BAR} width={2.4} head={12} out={deadAt} />
@@ -201,10 +204,10 @@ export const CacheScene: React.FC = () => {
           head={12 + 4 * dead * (1 - replica)}
         />
         <Ink at={deadAt + 6} dur={12} out={replicaAt} style={{ left: D.app.x, top: storeMid + 44, whiteSpace: "nowrap" }}>
-          <span style={{ ...label(21, ACCENT_INK), fontWeight: 500 }}>Every read reaches the database</span>
+          <span style={{ ...label(22, ACCENT_INK), fontWeight: 500 }}>Every read reaches the database</span>
         </Ink>
         <Ink at={replicaAt + 8} dur={12} style={{ left: D.app.x, top: storeMid + 44, whiteSpace: "nowrap" }}>
-          <span style={{ ...label(21, OK_INK), fontWeight: 500 }}>so the cache needs replicas too</span>
+          <span style={{ ...label(22, OK_INK), fontWeight: 500 }}>So the cache needs replicas too</span>
         </Ink>
       </Drift>
     </AbsoluteFill>

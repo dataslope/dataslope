@@ -58,7 +58,7 @@ export const HookScene: React.FC = () => {
       <Drift from={0} to={end + 30} origin={DRIFT_ORIGIN}>
         <Kicker at={-14}>The prompt</Kicker>
         <Ink at={n.beat("hook").from - 6} dur={26} style={{ left: 92, top: y(148), ...headline(58), whiteSpace: "nowrap" }}>
-          Get our orders out of the app's database
+          Get our orders out of the app’s database
         </Ink>
         <Ink at={n.word("hook", "and into the warehouse") - 4} dur={24} style={{ left: 92, top: y(148) + 64, ...headline(58), whiteSpace: "nowrap" }}>
           and into the warehouse, every night.
@@ -87,10 +87,10 @@ export const HookScene: React.FC = () => {
 
         {/* What the script does: from the warehouse's latest change on. */}
         <Ink at={appAt} style={{ left: APP_X, top: top - 38, ...label(23, INK), whiteSpace: "nowrap" }}>
-          The app's orders
+          The app’s orders
         </Ink>
         <Ink at={whAt} style={{ left: WH_X, top: top - 38, ...label(23, INK), whiteSpace: "nowrap" }}>
-          The warehouse's
+          The warehouse’s
         </Ink>
         {Array.from({ length: OLD + NEW }, (_, i) => {
           const fresh = i >= OLD;
@@ -145,7 +145,7 @@ export const HookScene: React.FC = () => {
                   "Loaded at 2:00"
                 )}
               </Ink>
-              <Ink at={errorAt + i * 5} style={{ left: nightX(i), top: nightsTop + 86, ...note(24, OK_INK), whiteSpace: "nowrap", display: "flex", gap: 10, alignItems: "center" }}>
+              <Ink at={errorAt + i * 5} style={{ left: nightX(i), top: nightsTop + 86, ...note(24, INK), whiteSpace: "nowrap", display: "flex", gap: 10, alignItems: "center" }}>
                 <Tick at={errorAt + i * 5} size={22} />
                 No errors
               </Ink>

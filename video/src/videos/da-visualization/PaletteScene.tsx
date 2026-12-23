@@ -50,16 +50,16 @@ const SMALL = { x0: 1440, w: 170, gap: 26, top: 610, hgt: 96, vgap: 34 };
 
 /** Question 17: as most see it, as a deuteranope sees it, labeled in gray. */
 const PANELS = [
-  { x0: 180, x1: 600 },
-  { x0: 760, x1: 1180 },
-  { x0: 1340, x1: 1760 },
+  { x0: 180, x1: 590 },
+  { x0: 740, x1: 1150 },
+  { x0: 1300, x1: 1710 },
 ];
 const P_TOP = 500;
 const P_BASE = 760;
 /** A colorblind-safe pair, dark blue against orange, far apart in lightness too. */
 const SAFE = [ds("blue", 700), ds("orange", 500)] as const;
 
-/** A legend's line sample, in a series' ink. */
+/** A legend's line sample, in a series' color. */
 const Swatch: React.FC<{ color: string }> = ({ color }) => (
   <span style={{ display: "inline-block", width: 26, height: 4, borderRadius: 2, background: color, verticalAlign: "middle", marginRight: 8 }} />
 );
@@ -142,11 +142,11 @@ export const PaletteScene: React.FC = () => {
       <LineSet values={retail.values} x0={p.x0} x1={p.x1} base={pBase} top={pTop} lo={0} hi={100} at={at + 4} color={colors[1]} dots={false} axis={false} edges />
     </>
   );
-  const legend = (p: (typeof PANELS)[number], at: number) => (
-    <div style={{ position: "absolute", left: p.x0, top: pBase + h(34), ...label(20, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, at, 10) }}>
-      <Swatch color={OK} /> {mobile.key}
+  const legend = (p: (typeof PANELS)[number], at: number, colors: readonly [string, string] = [OK, ACCENT], out?: number) => (
+    <div style={{ position: "absolute", left: p.x0, top: pBase + h(34), ...label(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, at, 10) * (out === undefined ? 1 : 1 - ease(frame, out, 10)) }}>
+      <Swatch color={colors[0]} /> {mobile.key}
       <span style={{ display: "inline-block", width: 28 }} />
-      <Swatch color={ACCENT} /> {retail.key}
+      <Swatch color={colors[1]} /> {retail.key}
     </div>
   );
   const gray = ease(frame, grayAt, 16);
@@ -228,7 +228,7 @@ export const PaletteScene: React.FC = () => {
                         x={x + (i + 0.5) * cellW}
                         y={stripTop + stripH + 30}
                         textAnchor="middle"
-                        style={{ ...label(19, INK_SOFT) }}
+                        style={{ ...label(22, INK_SOFT) }}
                         fill={INK_SOFT}
                         opacity={ease(frame, at + 6 + i * 2, 10)}
                       >
@@ -244,7 +244,7 @@ export const PaletteScene: React.FC = () => {
                           x={x + [cellW / 2, STRIP_W / 2, STRIP_W - cellW / 2][i]}
                           y={stripTop + stripH + 30}
                           textAnchor="middle"
-                          style={{ ...label(19, INK_SOFT) }}
+                          style={{ ...label(22, INK_SOFT) }}
                           fill={INK_SOFT}
                           opacity={ease(frame, (k === 1 ? darkAt : at) + 6, 10)}
                         >
@@ -285,7 +285,7 @@ export const PaletteScene: React.FC = () => {
           );
         })}
         <Note at={seeAt + 6} x={ACC.x1 + 14} y={accY(mobile.values.at(-1)!) - 15} out={out15}>
-          <span style={{ ...label(21, BLUE_INK), whiteSpace: "nowrap" }}>{mobile.key}</span>
+          <span style={{ ...label(22, BLUE_INK), whiteSpace: "nowrap" }}>{mobile.key}</span>
         </Note>
         <Note at={accentAt} x={ACC.x1 + 160} y={y(650)} out={out15}>
           <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>
@@ -314,7 +314,7 @@ export const PaletteScene: React.FC = () => {
                 {wrapped ? (
                   <circle cx={discX(i)} cy={discY} r={DISC_R + 7} fill="none" stroke={INK} strokeWidth={1.6} strokeDasharray="4 4" />
                 ) : null}
-                <text x={discX(i)} y={discY + DISC_R + 32} textAnchor="middle" style={{ ...label(19, INK_SOFT) }} fill={INK_SOFT}>
+                <text x={discX(i)} y={discY + DISC_R + 32} textAnchor="middle" style={{ ...label(22, INK_SOFT) }} fill={INK_SOFT}>
                   {i + 1}
                 </text>
               </g>
@@ -351,7 +351,7 @@ export const PaletteScene: React.FC = () => {
             return (
               <g key={i} opacity={p}>
                 <circle cx={discX(i)} cy={foldY} r={DISC_R * p} fill={other ? GRAY : CATS[i]} />
-                <text x={discX(i)} y={foldY + DISC_R + 32} textAnchor="middle" style={{ ...label(19, INK_SOFT) }} fill={INK_SOFT}>
+                <text x={discX(i)} y={foldY + DISC_R + 32} textAnchor="middle" style={{ ...label(22, INK_SOFT) }} fill={INK_SOFT}>
                   {other ? "other" : i + 1}
                 </text>
               </g>
@@ -375,7 +375,7 @@ export const PaletteScene: React.FC = () => {
           return (
             <React.Fragment key={c.key}>
               <LineSet values={c.values} x0={x0} x1={x0 + SMALL.w} base={base} top={top + h(26)} lo={0} hi={100} at={at} dots={false} width={2.4} out={out16} edges />
-              <div style={{ position: "absolute", left: x0, top, ...label(19, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, at + 2, 10) * (1 - ease(frame, out16, 10)) }}>
+              <div style={{ position: "absolute", left: x0, top, ...label(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, at + 2, 10) * (1 - ease(frame, out16, 10)) }}>
                 {c.key}
               </div>
             </React.Fragment>
@@ -384,10 +384,10 @@ export const PaletteScene: React.FC = () => {
 
         {/* ── Question 17: red and green, as two readers see them ── */}
         <Note at={eightAt - 2} x={PANELS[0].x0} y={y(300)}>
-          <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>About 8% of men have red-green color blindness</span>
+          <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>About 8% of men have red-green color blindness,</span>
         </Note>
         <Note at={aloneAt - 2} x={PANELS[0].x0} y={y(350)}>
-          <span style={{ ...note(28, INK), fontWeight: 500, whiteSpace: "nowrap" }}>so color can&apos;t be the only cue</span>
+          <span style={{ ...note(28, INK), fontWeight: 500, whiteSpace: "nowrap" }}>so color can’t be the only cue</span>
         </Note>
 
         <PanelTitle x={PANELS[0].x0} y={pTop - h(56)} at={mostAt - 4}>
@@ -415,12 +415,14 @@ export const PaletteScene: React.FC = () => {
         </PanelTitle>
         <div style={{ position: "absolute", inset: 0, filter: `grayscale(${gray})` }}>
           {lines(PANELS[2], blueOrangeAt - 2, SAFE)}
+          {/* The legend its neighbors have, until the direct labels take over. */}
+          {legend(PANELS[2], blueOrangeAt + 8, SAFE, labelAt - 2)}
           {[
             { key: mobile.key, v: mobile.values.at(-1)!, color: SAFE[0] },
             { key: retail.key, v: retail.values.at(-1)!, color: SAFE[1] },
           ].map((s) => (
             <Note key={s.key} at={labelAt + (s.key === retail.key ? 4 : 0)} x={PANELS[2].x1 + 12} y={pY(s.v) - h(16)}>
-              <span style={{ ...label(21, INK), whiteSpace: "nowrap", borderBottom: `3px solid ${s.color}` }}>{s.key}</span>
+              <span style={{ ...label(22, INK), whiteSpace: "nowrap", borderBottom: `3px solid ${s.color}` }}>{s.key}</span>
             </Note>
           ))}
         </div>

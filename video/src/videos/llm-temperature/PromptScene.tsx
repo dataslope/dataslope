@@ -3,7 +3,8 @@ import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, body, headline, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { ACCENT_INK, BAR, body, headline, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { ILLUSTRATIONS, LOGITS, pct, row, signed, TOKENS, VIDEO } from "./data";
@@ -35,8 +36,8 @@ export const PromptScene: React.FC = () => {
   const blankAt = n.word("hook", "finish");
   const figAt = n.word("logits", "every candidate");
   const scoreAt = n.word("logits", "score called");
-  const catAt = n.word("logits", "cat scores");
-  const rockAt = n.word("logits", "rock scores");
+  const catAt = n.word("scores", "cat scores");
+  const rockAt = n.word("scores", "rock scores");
   const softAt = n.word("softmax", "Softmax");
   const raisesAt = n.word("softmax", "raises");
   const dividesAt = n.word("softmax", "divides");
@@ -67,7 +68,7 @@ export const PromptScene: React.FC = () => {
             width: "2.4em",
             height: "0.8em",
             marginLeft: "0.3em",
-            borderBottom: `6px solid ${ACCENT}`,
+            borderBottom: `6px solid ${BAR}`,
             transformOrigin: "left center",
             transform: `scaleX(${ease(frame, blankAt - 4, 16)})`,
           }}
@@ -93,10 +94,10 @@ export const PromptScene: React.FC = () => {
 
       {/* Column heads. */}
       <Ink at={figAt} dur={14} style={{ left: ZERO - 80, top: y(398) }}>
-        <span style={label(21)}>Score, or logit</span>
+        <span style={label(22)}>Score, or logit</span>
       </Ink>
       <Ink at={softAt + 6} dur={14} style={{ left: P0, top: y(398) }}>
-        <span style={label(21)}>Probability</span>
+        <span style={label(22)}>Probability</span>
       </Ink>
 
       {/* The band behind the row being read out. */}
@@ -124,7 +125,7 @@ export const PromptScene: React.FC = () => {
         />
       </svg>
       <Note at={figAt + 6} x={ZERO} y={bottom + 8} from="up" style={{ transform: "translateX(-50%)" }}>
-        <span style={note(20, INK_SOFT)}>0</span>
+        <span style={note(22, INK_SOFT)}>0</span>
       </Note>
 
       {TOKENS.map((_, i) => {
@@ -137,11 +138,12 @@ export const PromptScene: React.FC = () => {
         const p = AT_T1.probs[i];
         const pGrow = ease(frame, dividesAt + i * 4, 20);
         const pw = (P1 - P0) * p * pGrow;
+        const under = i === bandRow ? band : 0;
         const markAt = i === 0 ? catGetsAt : i === TOKENS.length - 1 ? rockGetsAt : undefined;
         return (
           <React.Fragment key={i}>
             <Ink at={at - 4} dur={12} style={{ left: 160, top: cy + h(BAR_H) / 2 - 24, height: 48, display: "flex", alignItems: "center" }}>
-              <Tok i={i} />
+              <Tok i={i} under={under} />
             </Ink>
             <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
               <rect x={x0} y={cy} width={w} height={h(BAR_H)} fill={FILL[i]} />
@@ -153,10 +155,10 @@ export const PromptScene: React.FC = () => {
               align={v >= 0 ? "left" : "right"}
               y={cy + h(BAR_H) / 2 - 15}
             >
-              <span style={{ ...note(23, TEXT[i]), fontWeight: 500 }}>{signed(v)}</span>
+              <span style={{ ...note(24, onTint(TEXT[i], under)), fontWeight: 500 }}>{signed(v)}</span>
             </Note>
             <Note at={dividesAt + i * 4 + 14} x={P0 + (P1 - P0) * p + 14} y={cy + h(BAR_H) / 2 - 15}>
-              <span style={{ ...note(23, TEXT[i]), fontWeight: 500 }}>
+              <span style={{ ...note(24, markAt === undefined ? TEXT[i] : onTint(TEXT[i], ease(frame, markAt - 2, 12))), fontWeight: 500 }}>
                 {markAt === undefined ? pct(p) : <Marked at={markAt - 2}>{pct(p)}</Marked>}
               </span>
             </Note>
@@ -178,8 +180,8 @@ export const PromptScene: React.FC = () => {
       </Ink>
 
       <Note at={softAt + 8} x={120} y={y(800)}>
-        <span style={note(20, INK_SOFT)}>
-          Illustrative scores for four tokens, not a real model&apos;s output.
+        <span style={note(22, INK_SOFT)}>
+          Illustrative scores for four tokens, not a real model’s output.
         </span>
       </Note>
     </AbsoluteFill>

@@ -66,7 +66,7 @@ export const CloseScene: React.FC = () => {
           ]}
         />
         <Line at={runningAt - 2} x={X0} y={y(640)} size={34} color={INK}>
-          That&apos;s a model you can leave running
+          That’s a model you can leave running
         </Line>
         <NextLine at={nextAt} x={X0} y={y(760)} width={900}>
           serving LLMs

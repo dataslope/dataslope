@@ -1,11 +1,12 @@
 import type { LucideIcon } from "lucide-react";
 import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
-import { arrowHead, lineLength, type Pt, roundedPolyline } from "../../components/arrow";
+import { arrowHead, type Pt, roundedPolyline } from "../../components/arrow";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { OK, OK_INK } from "../../editorial/interview";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HIGHLIGHT, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { badgeStyle, type BadgeTone, outlineBadgeStyle, outlineInk, type OutlineTone } from "../../editorial/ui";
 import { ds } from "../../theme/brand";
 import { MONO, SANS } from "../../theme/fonts";
@@ -130,9 +131,9 @@ export const Fade: React.FC<{ at: number; dur?: number; children: React.ReactNod
   return <span style={{ opacity: ease(frame, at - 2, dur) }}>{children}</span>;
 };
 
-/** Code in a line of text, in the mono face at 0.92em. */
+/** Code in a line of text, in the mono face at 0.92em, never under 22px. */
 export const Code: React.FC<{ children: React.ReactNode; color?: string }> = ({ children, color }) => (
-  <span style={{ fontFamily: MONO, fontSize: "0.92em", fontWeight: 500, fontVariantLigatures: "none", color }}>{children}</span>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontWeight: 500, fontVariantLigatures: "none", color }}>{children}</span>
 );
 
 // ── Badges and marks ─────────────────────────────────────────────────────────
@@ -191,7 +192,7 @@ export const Disc: React.FC<{ n: React.ReactNode; size?: number; text?: number; 
         height: size,
         borderRadius: "50%",
         background: lit > 0 ? `color-mix(in srgb, ${HIGHLIGHT} ${Math.round(lit * 100)}%, ${base.background})` : base.background,
-        color: base.color,
+        color: onTint(base.color as string, lit),
         fontFamily: SANS,
         // The numeral matches the line beside it (one line, one size).
         fontSize: text ?? Math.round(size * 0.5),
@@ -283,7 +284,7 @@ export const Box: React.FC<{
   out?: number;
   dim?: number;
   dashed?: boolean;
-}> = ({ r, at, title, sub, icon: Icon, tone = "plain", tones = [], size = 26, subSize = 21, mono, out, dim, dashed }) => {
+}> = ({ r, at, title, sub, icon: Icon, tone = "plain", tones = [], size = 26, subSize = 22, mono, out, dim, dashed }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const p = pop(frame, at, fps, 16);
@@ -358,8 +359,6 @@ export const Arrow: React.FC<{
     ? Array.from({ length: 41 }, (_, i) => [points[0][0] + ((points[1][0] - points[0][0]) * i) / 40, points[0][1] + ((points[1][1] - points[0][1]) * i) / 40] as Pt)
     : roundedPolyline(points, radius).samples;
   const path = straight ? `M${points[0][0]},${points[0][1]} L${points[1][0]},${points[1][1]}` : roundedPolyline(points, radius).d;
-  const len = lineLength(line);
-  const reach = head ? Math.max(0, (len - head + 1) / len) : 1;
   const headIn = ease(frame, at + dur - 4, 5);
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: (1 - o) * (1 - d) }}>
@@ -372,9 +371,9 @@ export const Arrow: React.FC<{
         strokeLinecap="butt"
         strokeLinejoin="round"
         pathLength={1}
-        strokeDasharray={`${p * reach} 1`}
+        strokeDasharray={`${p} 1`}
       />
-      {head ? <path d={arrowHead(line, head, head * 0.55, { filled: true })} fill={color} opacity={headIn} /> : null}
+      {head ? <path d={arrowHead(line, head, head * 0.55)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={headIn} /> : null}
     </svg>
   );
 };
@@ -402,8 +401,8 @@ export const InlineArrow: React.FC<{ at: number; w?: number; color?: string; siz
   const line: Pt[] = Array.from({ length: 21 }, (_, i) => [2 + ((w - 4) * i) / 20, h / 2] as Pt);
   return (
     <svg width={w} height={h} style={{ display: "block", flex: "none", overflow: "visible", opacity: p }}>
-      <path d={`M2,${h / 2} L${w - 12},${h / 2}`} stroke={color} strokeWidth={2.2} fill="none" />
-      <path d={arrowHead(line, 11, 6, { filled: true })} fill={color} />
+      <path d={`M2,${h / 2} L${w - 2},${h / 2}`} stroke={color} strokeWidth={2.2} fill="none" />
+      <path d={arrowHead(line, 11, 6)} fill="none" stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 };
@@ -422,4 +421,4 @@ export const BAD_INK = ACCENT_INK;
 export const GOOD_INK = OK_INK;
 export const DATA_INK = BLUE_INK;
 /** A label in the chart face. */
-export const chartLabel = (size = 21, color: string = INK_SOFT): React.CSSProperties => ({ ...label(size, color), whiteSpace: "nowrap" });
+export const chartLabel = (size = 22, color: string = INK_SOFT): React.CSSProperties => ({ ...label(size, color), whiteSpace: "nowrap" });

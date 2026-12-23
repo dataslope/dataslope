@@ -42,7 +42,7 @@ const Query: React.FC<{ x: number; y: number; at: number; dim: number }> = ({ x,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        ...label(21, INK),
+        ...label(22, INK),
         fontWeight: 500,
         transform: `scale(${Math.min(1.2, p)})`,
         opacity: Math.min(1, p) * (1 - ease(frame, dim, 12) * 0.65),
@@ -201,13 +201,13 @@ export const HookScene: React.FC = () => {
           );
         })}
         <Ink at={nineAt + 8} dur={14} style={{ left: X0, top: chipsTop + 50, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(21, INK_SOFT) }}>worked through on this diagram</span>
+          <span style={{ ...note(22, INK_SOFT) }}>worked through on this diagram</span>
         </Ink>
         <Ink at={quickAt + 6} dur={14} style={{ left: chipX(9) + 6, top: chipsTop + 50, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(21, INK_SOFT) }}>quick</span>
+          <span style={{ ...note(22, INK_SOFT) }}>quick</span>
         </Ink>
         <Ink at={feedAt + 4} dur={14} style={{ left: chipX(11) - 30, top: chipsTop + 50, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(21, INK), fontWeight: 500 }}>a news feed</span>
+          <span style={{ ...note(22, INK), fontWeight: 500 }}>a news feed</span>
         </Ink>
       </Drift>
     </AbsoluteFill>

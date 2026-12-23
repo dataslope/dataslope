@@ -151,7 +151,7 @@ export const NullsScene: React.FC = () => {
           lines={avgs.lines}
           x={RIGHT_X}
           top={y(TOP)}
-          width={640}
+          width={700}
           size={24}
           at={aggAt}
           marks={[

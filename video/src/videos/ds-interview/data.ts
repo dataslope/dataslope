@@ -45,11 +45,15 @@ export const QUESTIONS: number = results.questions;
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 
+/** Part 10's one-line SELECT, its alias on a line of its own, so the listing
+ *  has the width to set the query at the size the model beside it takes. */
+const aliasBelow = (lines: readonly string[]) => lines.flatMap((l) => l.replace(/ (AS \w+)$/, "\n       $1").split("\n"));
+
 /** Two answers that look perfect, each beside what it should have said: Part
  *  10's retention, counted over an inner join that dropped the users who
  *  left, and Part 3's tree, scored on the rows it trained on. */
 export const WRONG = {
-  query: { lines: RETAIN.innerRate.lines, says: pct(Number(RETAIN.innerRate.rows[0][0])), really: pct(Number(RETAIN.leftRate.rows[0][0])) },
+  query: { lines: aliasBelow(RETAIN.innerRate.lines), says: pct(Number(RETAIN.innerRate.rows[0][0])), really: pct(Number(RETAIN.leftRate.rows[0][0])) },
   model: {
     lines: ["tree = DecisionTreeClassifier()", "tree.fit(X_train, y_train)", "tree.score(X_train, y_train)"],
     says: pct(HOOK.train),

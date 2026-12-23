@@ -19,9 +19,10 @@ import {
   WAITS,
 } from "./data";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, body, fmt, HAIRLINE, headline, INK, INK_SOFT, note, label } from "../../editorial/style";
+import { ACCENT_INK, body, fmt, HAIRLINE, headline, INK, INK_SOFT, note, label } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useFigNumber } from "../sampling/merged";
+import { EST, EST_INK } from "../sampling/emphasis";
 
 /** The figure label's row; the column heads start well clear of it. */
 const LABEL_Y = 104;
@@ -199,7 +200,7 @@ export const ShapesScene: React.FC = () => {
               unit={h(c.popUnit)}
               grow={(b) => ease(frame, at + b * 0.6, 12)}
             />
-            <Axis scale={c.popScale} base={y(POP_BASE)} ticks={c.popTicks} format={c.popFmt} at={at} size={20} />
+            <Axis scale={c.popScale} base={y(POP_BASE)} ticks={c.popTicks} format={c.popFmt} at={at} size={22} />
 
             {/* The step between the rows: "average thirty". */}
             {/* The rule 8px up into the gap under the axis, its label 28px
@@ -207,14 +208,14 @@ export const ShapesScene: React.FC = () => {
             <Ink at={mAt - 6} dur={14} style={{ left: colX(i), top: y(STEP_Y) - 8, width: COL_W }}>
               <div style={{ height: 1, background: HAIRLINE, marginBottom: 28 }} />
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-                <span style={label(19, INK_SOFT)}>↓ Averages of 30</span>
-                <span style={note(20, INK_SOFT)}>
-                  Spread <b style={{ color: ACCENT_INK }}>{fmt(c.simSpread)}</b>
+                <span style={label(22, INK_SOFT)}>↓ Averages of 30</span>
+                <span style={note(22, INK_SOFT)}>
+                  Spread <b style={{ color: EST_INK }}>{fmt(c.simSpread)}</b>
                 </span>
               </div>
               {/* Each pile fills its panel: say how far it is magnified, so
                   its width is not read against the population's. */}
-              <div style={{ ...note(19, INK_SOFT), marginTop: 2 }}>Axis zoomed in {fmt(c.zoom, 1)}×</div>
+              <div style={{ ...note(22, INK_SOFT), marginTop: 2 }}>Axis zoomed in {fmt(c.zoom, 1)}×</div>
             </Ink>
             <Bars
               counts={c.mCounts}
@@ -223,10 +224,10 @@ export const ShapesScene: React.FC = () => {
               scale={c.mScale}
               base={y(MEANS_BASE)}
               unit={h(c.mUnit)}
-              color={ACCENT}
+              color={EST}
               grow={(b) => ease(frame, mAt + Math.abs(b - centre) * 0.7, 12)}
             />
-            <Axis scale={c.mScale} base={y(MEANS_BASE)} ticks={c.mTicks} format={c.mFmt} at={mAt - 4} size={20} />
+            <Axis scale={c.mScale} base={y(MEANS_BASE)} ticks={c.mTicks} format={c.mFmt} at={mAt - 4} size={22} />
             <NormalCurve
               scale={c.mScale}
               base={y(MEANS_BASE)}

@@ -1,12 +1,13 @@
 import type { LucideIcon } from "lucide-react";
 import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
-import { arrowHead, lineLength, roundedPolyline, type Pt } from "../../components/arrow";
+import { arrowHead, roundedPolyline, type Pt } from "../../components/arrow";
 import { Illustration } from "../../components/Illustration";
 import { bob, drift, ease, pop } from "../../components/motion";
 import { OK, OK_INK } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, headline, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
+import { onTint, RIGHT_BAND, WRONG_BAND } from "../../editorial/tint";
 import { Ink, outlineBadgeStyle, type OutlineTone } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { SANS } from "../../theme/fonts";
@@ -41,8 +42,8 @@ export const LONG_W = 1270;
 // ── Colors: brand tokens only ────────────────────────────────────────────────
 
 export const MARK = HIGHLIGHT;
-export const MARK_BAD = `color-mix(in srgb, ${ACCENT} 24%, transparent)`;
-export const MARK_OK = `color-mix(in srgb, ${OK} 22%, transparent)`;
+export const MARK_BAD = WRONG_BAND;
+export const MARK_OK = RIGHT_BAND;
 /** A lit box's outline: the yellow's darker step, which holds an edge. */
 export const LIT_LINE = ds("yellow", 600);
 export const YELLOW_INK = inkOf.yellow;
@@ -161,7 +162,7 @@ export const Mark: React.FC<{ at: number; out?: number; dur?: number; color?: st
           opacity: p > 0 ? 1 - o : 0,
         }}
       />
-      <span style={{ position: "relative" }}>{children}</span>
+      <span style={{ position: "relative", color: onTint("currentColor", p * (1 - o)) }}>{children}</span>
     </span>
   );
 };
@@ -209,7 +210,7 @@ export const Box: React.FC<{
   dashed?: boolean;
   align?: "center" | "left";
   children?: React.ReactNode;
-}> = ({ x, y, w, h, at, title, sub, tone = "plain", to, toAt, lit, litOut, icon: Icon, size = 24, subSize = 20, dim, out, dashed, align = "center", children }) => {
+}> = ({ x, y, w, h, at, title, sub, tone = "plain", to, toAt, lit, litOut, icon: Icon, size = 24, subSize = 22, dim, out, dashed, align = "center", children }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const p = pop(frame, at, fps, 16);
@@ -287,8 +288,6 @@ export const Flow: React.FC<{
     samples.length > 2
       ? samples
       : Array.from({ length: 41 }, (_, i) => [points[0][0] + ((points[1][0] - points[0][0]) * i) / 40, points[0][1] + ((points[1][1] - points[0][1]) * i) / 40] as Pt);
-  const len = lineLength(line);
-  const reach = head > 0 ? Math.max(0, (len - head + 1) / len) : 1;
   const [sx, sy] = points[0];
   const [tx, ty] = points[points.length - 1];
   const across = Math.abs(tx - sx) >= Math.abs(ty - sy);
@@ -307,9 +306,9 @@ export const Flow: React.FC<{
           <path d={path} fill="none" stroke={color} strokeWidth={width} strokeDasharray={dash} />
         </g>
       ) : (
-        <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p * reach} 1`} />
+        <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p} 1`} />
       )}
-      {head > 0 ? <path d={arrowHead(line, head, head * 0.53, { filled: true })} fill={color} opacity={ease(frame, at + dur - 4, 5)} /> : null}
+      {head > 0 ? <path d={arrowHead(line, head, head * 0.53)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, at + dur - 4, 5)} /> : null}
     </svg>
   );
 };
@@ -405,7 +404,7 @@ export const Loop: React.FC<{
   inkAt?: Partial<Record<Stage, number>>;
   dim?: number;
   out?: number;
-}> = ({ x, y, at, size = 20, lit, inkAt = {}, dim, out }) => {
+}> = ({ x, y, at, size = 22, lit, inkAt = {}, dim, out }) => {
   const frame = useCurrentFrame();
   const o = out === undefined ? 0 : ease(frame, out, 10);
   const d = dim === undefined ? 0 : ease(frame, dim, 12) * 0.55;
@@ -516,7 +515,7 @@ export const ClockIcon: React.FC<{ x: number; y: number; r: number; t: number; c
 };
 
 /** The loop at its corner size, top right of a deep dive, beside its question. */
-export const CORNER_SIZE = 19;
+export const CORNER_SIZE = 22;
 export const CornerLoop: React.FC<{ at: number; lit?: React.ComponentProps<typeof Loop>["lit"]; out?: number }> = ({ at, lit, out }) => {
   const { y } = useLayout();
   return <Loop x={RIGHT - 16 - loopWidth(CORNER_SIZE)} y={y(KICKER_Y) - 2} at={at} size={CORNER_SIZE} lit={lit} out={out} />;

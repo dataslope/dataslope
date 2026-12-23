@@ -65,7 +65,7 @@ export const Axis: React.FC<{
   at: number;
   opacity?: number;
   size?: number;
-}> = ({ scale, base, ticks, format = (v) => String(v), title, at, opacity = 1, size = 21 }) => {
+}> = ({ scale, base, ticks, format = (v) => String(v), title, at, opacity = 1, size = 22 }) => {
   const frame = useCurrentFrame();
   const p = ease(frame, at, 16);
   const t = ease(frame, at + 6, 12);
@@ -103,7 +103,7 @@ export const Axis: React.FC<{
             textAnchor="end"
             style={{
               fontFamily: SANS,
-              fontSize: 19,
+              fontSize: 22,
               fontWeight: 500,
               fill: INK_SOFT,
             }}

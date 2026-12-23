@@ -154,7 +154,7 @@ export const AgentEvalScene: React.FC = () => {
             Checked with code, not a judge
           </Line>
           <Line x={X0} y={y(386) + 3 * 58 + 92} at={existsAt} size={22} color={INK_SOFT}>
-            The ticket exists with the right fields, or it doesn&apos;t
+            The ticket exists with the right fields, or it doesn’t
           </Line>
 
           {/* The trajectory. */}
@@ -169,7 +169,7 @@ export const AgentEvalScene: React.FC = () => {
               </Tag>
             ))}
           </div>
-          {["Search the docs", "Read another user's tickets", "File the ticket"].map((s, i) => {
+          {["Search the docs", "Read another user’s tickets", "File the ticket"].map((s, i) => {
             const bad = i === 1;
             const lit = bad ? ease(frame, neverAt, 10) : 0;
             const at = aloneAt + i * 6;
@@ -200,7 +200,7 @@ export const AgentEvalScene: React.FC = () => {
           </Line>
           <Line x={RIGHT_X + 446} y={y(486) + 58 + 3} at={neverAt + 6} size={24} color={BAD_INK} weight={600}>
             <Mark at={neverAt + 10} color={MARK_BAD}>
-              A path you&apos;d never allow
+              A path you’d never allow
             </Mark>
           </Line>
         </Clear>
@@ -249,7 +249,7 @@ export const AgentEvalScene: React.FC = () => {
             </Tag>
           </span>
         </Line>
-        <Line x={X0} y={y(372) + 4 * 46 + 162} at={tauAt + 4} size={20} color={INK_SOFT}>
+        <Line x={X0} y={y(372) + 4 * 46 + 162} at={tauAt + 4} size={22} color={INK_SOFT}>
           {SOURCES.tauBench}
         </Line>
         <Line x={X0} y={y(372) + 4 * 46 + 230} at={customerAt} size={28} color={GOOD_INK} weight={600}>
@@ -264,18 +264,18 @@ export const AgentEvalScene: React.FC = () => {
           {[0, 0.5, 1].map((v) => (
             <g key={v}>
               <line x1={CH.x0 - 20} x2={CH.x1 + 20} y1={yv(v)} y2={yv(v)} stroke={INK_SOFT} strokeWidth={1} strokeDasharray="2 6" opacity={0.5} />
-              <text x={CH.x0 - 34} y={yv(v) + 7} textAnchor="end" style={svgText({ ...label(20, INK_SOFT), ...TABULAR })}>
+              <text x={CH.x0 - 34} y={yv(v) + 7} textAnchor="end" style={svgText({ ...label(22, INK_SOFT), ...TABULAR })}>
                 {pct(v)}
               </text>
             </g>
           ))}
           <line x1={CH.x0 - 20} x2={CH.x1 + 20} y1={yv(0) + 0.5} y2={yv(0) + 0.5} stroke={INK} strokeWidth={1.6} />
           {PASS_K.k.map((k) => (
-            <text key={k} x={xk(k)} y={yv(0) + 32} textAnchor="middle" style={svgText({ ...label(20, INK_SOFT), ...TABULAR })}>
+            <text key={k} x={xk(k)} y={yv(0) + 32} textAnchor="middle" style={svgText({ ...label(22, INK_SOFT), ...TABULAR })}>
               {k}
             </text>
           ))}
-          <text x={CH.x1 + 20} y={yv(0) + 62} textAnchor="end" style={svgText({ ...label(19, INK_SOFT) })}>
+          <text x={CH.x1 + 20} y={yv(0) + 62} textAnchor="end" style={svgText({ ...label(22, INK_SOFT) })}>
             attempts, k
           </text>
           <path d={pathOf(atK)} fill="none" stroke={DATA} strokeWidth={4} strokeLinejoin="round" pathLength={1} strokeDasharray={`${draw} 1`} />
@@ -301,7 +301,7 @@ export const AgentEvalScene: React.FC = () => {
             top: y(300) + 6,
             display: "flex",
             gap: 26,
-            ...label(21, INK),
+            ...label(22, INK),
           }}
         >
           <span style={{ display: "flex", alignItems: "center", gap: 8, color: DATA, opacity: ease(frame, atKAt, 12) }}>

@@ -3,15 +3,15 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT_INK, INK, INK_SOFT, TABULAR, label, note } from "../../editorial/style";
+import { KEY_BAND } from "../../editorial/tint";
 import { badgeStyle, Note } from "../../editorial/ui";
-import { ds } from "../../theme/brand";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { BOUNDARY } from "./data";
-import { Drift, Headline, Kicker, Listing, listingHeight, Spot, X0 } from "./parts";
+import { Drift, Headline, Kicker, Listing, listingHeight, MARK_BAD, Spot, X0 } from "./parts";
 
 const TOP = 330;
-const SIZE = 22;
+const SIZE = 24;
 const WIDTH = 880;
 /** The line of the assistant's query that carries the bug. */
 const BUG_LINE = 3;
@@ -48,10 +48,10 @@ export const HookScene: React.FC = () => {
   const dim = ease(frame, firstAt, 14) * 0.5;
 
   // The round's split, two badges after "9 questions:": the short ones on a
-  // lighter tint, where the original pills set them on a paler fill.
+  // lighter tint.
   const split = [
     { at: sixAt, text: "6 in full", tint: undefined },
-    { at: threeAt, text: "3 short", tint: `color-mix(in srgb, ${ds("blue", 400)} 11%, transparent)` },
+    { at: threeAt, text: "3 short", tint: KEY_BAND },
   ];
 
   return (
@@ -69,7 +69,7 @@ export const HookScene: React.FC = () => {
 
         {/* ── The assistant's reply ── */}
         <div style={{ position: "absolute", left: X0, top: y(TOP), opacity: ease(frame, draftAt - 6, 10) * (1 - dim) }}>
-          <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>Assistant</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Assistant</span>
         </div>
         <Listing
           lines={lines}
@@ -80,7 +80,7 @@ export const HookScene: React.FC = () => {
           at={draftAt - 4}
           lineAt={lineAt}
           dim={firstAt}
-          marks={[{ line: BUG_LINE, at: rightAt, color: `color-mix(in srgb, ${ds("red", 500)} 22%, transparent)` }]}
+          marks={[{ line: BUG_LINE, at: rightAt, color: MARK_BAD }]}
         />
         <Note at={rightAt + 4} x={X0 + WIDTH + 20} y={bugY - 4} dim={firstAt}>
           <span style={{ ...note(26, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Right?</span>

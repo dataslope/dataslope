@@ -29,7 +29,7 @@ const PREFIX_W = 1000;
 const TAIL_W = 84;
 /** controlling-cost's own timestamp, the one its block puts at the top. */
 const STAMP = "Session started 2026-08-03T14:22:01Z";
-const STAMP_W = 486;
+const STAMP_W = 506;
 /** The per-turn price of the prefix, full and cached. */
 const PRICE_HEAD_Y = 688;
 const PRICE_ROW_Y = [742, 812];
@@ -145,7 +145,7 @@ export const CacheScene: React.FC = () => {
           <span style={label(23, PAPER)}>computed once</span>
         </Ink>
         <Note at={rowAt[0] + 18} x={X0 + PREFIX_W + 6} y={rowY(0) - 34}>
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>new message</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>New message</span>
         </Note>
       </div>
 
@@ -164,7 +164,7 @@ export const CacheScene: React.FC = () => {
           alignItems: "center",
           justifyContent: "center",
           fontFamily: MONO,
-          fontSize: 20,
+          fontSize: 22,
           fontWeight: 500,
           // Red text on its red tint (the owner, 2026-11-13).
           color: outlineInk("red"),
@@ -176,10 +176,12 @@ export const CacheScene: React.FC = () => {
         {STAMP}
       </div>
       <Note at={byteAt - 2} x={X0} y={rowY(2) + rh + 14}>
-        <span style={{ ...note(23, POINT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>A timestamp on top: new bytes every turn</span>
+        <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ color: POINT_INK }}>A timestamp on top:</span> new bytes every turn
+        </span>
       </Note>
       <Note at={fullAt - 2} x={X0 + STAMP_W + PREFIX_W + TAIL_W + 22} y={rowY(2) + rh + 14} align="right">
-        <span style={{ ...note(23, INPUT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>back to full price</span>
+        <span style={{ ...note(23, INPUT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Back to full price</span>
       </Note>
       {/* The exact prefix the cache matches, outlined on turn 2. */}
       <div
@@ -207,8 +209,8 @@ export const CacheScene: React.FC = () => {
         </span>
       </Ink>
       {[
-        { name: "full price", w: FULL_W, fill: INPUT, ink: INPUT_INK, at: workAt - 4, value: PREFIX.full, valueAt: tenCentsAt, digits: 2 },
-        { name: "cache hit", w: FULL_W * CACHE_FRACTION.mid, fill: CACHED, ink: CACHED_INK, at: twentiethAt - 4, value: PREFIX.cached, valueAt: halfAt, digits: 3 },
+        { name: "Full price", w: FULL_W, fill: INPUT, ink: INPUT_INK, at: workAt - 4, value: PREFIX.full, valueAt: tenCentsAt, digits: 2 },
+        { name: "Cache hit", w: FULL_W * CACHE_FRACTION.mid, fill: CACHED, ink: CACHED_INK, at: twentiethAt - 4, value: PREFIX.cached, valueAt: halfAt, digits: 3 },
       ].map((r, i) => {
         const ry = y(PRICE_ROW_Y[i]);
         return (
@@ -252,7 +254,7 @@ export const CacheScene: React.FC = () => {
         }}
       >
         {/* Blue text on its blue tint (the owner, 2026-11-13). */}
-        <span style={{ ...label(21, outlineInk("blue")), whiteSpace: "nowrap" }}>a tenth</span>
+        <span style={{ ...label(22, outlineInk("blue")), whiteSpace: "nowrap" }}>a tenth</span>
       </div>
       <Note at={twentiethAt + 2} x={PRICE_X + FULL_W * CACHE_FRACTION.mid + 130} y={y(PRICE_ROW_Y[1]) + h(16) - 16}>
         <span style={{ ...note(25, CACHED_INK), fontWeight: 500, whiteSpace: "nowrap" }}>a twentieth</span>

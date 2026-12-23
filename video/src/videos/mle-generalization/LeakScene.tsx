@@ -103,7 +103,7 @@ export const LeakScene: React.FC = () => {
             <span style={line(24, INK_SOFT)}>Random columns, coin-flip labels</span>
           </Say>
           <Say at={hereAt} x={BX + GRID.cols * (GRID.cw + GRID.gap) + 22 + 20} y={BTOP - h(44)} width={120} align="center">
-            <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>label</span>
+            <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Label</span>
           </Say>
           <DataBlock
             x={BX}
@@ -115,7 +115,7 @@ export const LeakScene: React.FC = () => {
           />
           <Say at={heldAt + 4} x={BX} y={BTOP + GRID.rows * pitchY + h(16)}>
             <span style={line(23, INK)}>
-              the fold held out
+              The fold held out
               <span style={{ opacity: ease(frame, insideAt - 2, 10), color: INK_SOFT }}>; the pick now never sees it</span>
             </span>
           </Say>
@@ -125,7 +125,7 @@ export const LeakScene: React.FC = () => {
             </span>
           </Say>
           <Say at={trainRowsAt + 2} x={BX} y={BTOP + GRID.rows * pitchY + h(56)}>
-            <span style={line(23, OK_INK)}>The pick redone on each fold’s training rows only</span>
+            <span style={line(23, INK)}>The pick redone on each fold’s training rows only</span>
           </Say>
         </Fade>
 
@@ -156,15 +156,15 @@ export const LeakScene: React.FC = () => {
           </span>
         </Say>
         <Say at={hardAt - 2} x={RX} y={y(838)}>
-          <span style={line(24, ACCENT_INK)}>What leaks hard: anything that saw the label</span>
+          <span style={line(24, INK)}>What leaks hard: anything that saw the label</span>
         </Say>
 
         {/* ── The fixes, where the block was ── */}
         {[
-          { text: "Fit every transform inside the training split, as one pipeline", at: fitAt, color: OK_INK, top: y(430), rule: true },
+          { text: "Fit every transform inside the training split, as one pipeline", at: fitAt, color: INK, top: y(430), rule: true },
           { text: "Audit features for proxies of the label, such as", at: auditAt, color: INK, top: y(540), rule: true },
-          { text: "a refund flag, in a fraud model", at: refundAt, color: ACCENT_INK, top: y(540) + h(56), rule: false },
-          { text: "a total computed with data from after the prediction", at: totalAt, color: ACCENT_INK, top: y(540) + h(104), rule: false },
+          { text: "a refund flag, in a fraud model", at: refundAt, color: INK_SOFT, top: y(540) + h(56), rule: false },
+          { text: "a total computed with data from after the prediction", at: totalAt, color: INK_SOFT, top: y(540) + h(104), rule: false },
         ].map((f) => (
           <React.Fragment key={f.text}>
             {f.rule ? (

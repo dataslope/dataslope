@@ -53,7 +53,11 @@ export const script: NarrationScript = {
     },
     {
       id: "logits",
-      text: "First, it gives every candidate a score, called a logit. Say cat scores three point two... and rock scores minus zero point four.",
+      text: "First, it gives every candidate word, or token, a score, called a logit.",
+    },
+    {
+      id: "scores",
+      text: "Say cat scores three point two... and rock scores minus zero point four.",
       pauseAfter: 0.35,
     },
     {
@@ -108,7 +112,7 @@ export const script: NarrationScript = {
     {
       id: "rule",
       scene: true,
-      text: "So a LOW temperature plays it safe, when there's one right answer, like extraction or code. And a HIGH one brings variety.",
+      text: "So a LOW temperature plays it safe, when there's one right answer, like pulling a date out of an email, or writing code. And a HIGH one brings variety.",
       pauseAfter: 0.4,
     },
     {

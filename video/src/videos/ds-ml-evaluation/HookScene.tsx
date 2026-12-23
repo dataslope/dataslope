@@ -171,7 +171,7 @@ export const HookScene: React.FC = () => {
         })}
         {Array.from({ length: TOTAL }, (_, i) => (
           <Note key={i} at={fifteenAt + i * 1.4} x={X0 + i * (TILE + TILE_GAP)} y={y(TILES_Y) + h(TILE) + h(8)} width={TILE} style={{ textAlign: "center" }} dim={firstAt + 4}>
-            <span style={{ ...label(20, i === 0 && frame >= firstAt ? INK : INK_SOFT), ...TABULAR, fontWeight: 500 }}>{i + 1}</span>
+            <span style={{ ...label(22, i === 0 && frame >= firstAt ? INK : INK_SOFT), ...TABULAR, fontWeight: 500 }}>{i + 1}</span>
           </Note>
         ))}
         <Note at={realAt - 2} x={X0} y={y(TILES_Y) + h(96)} dim={firstAt + 4}>

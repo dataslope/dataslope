@@ -156,7 +156,7 @@ export const HookScene: React.FC = () => {
                 dim={dim}
               >
                 <span
-                  style={{ ...note(44, BLUE_INK), fontWeight: 500, ...TABULAR }}
+                  style={{ ...note(44, INK), fontWeight: 500, ...TABULAR }}
                 >
                   {Math.round(p.model.test * 100)}%
                 </span>
@@ -171,7 +171,7 @@ export const HookScene: React.FC = () => {
           dim={lineAt}
         >
           <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
-            on the {MOONS.nTest} points they haven&apos;t seen
+            On the {MOONS.nTest} points they haven’t seen
           </span>
         </Note>
 

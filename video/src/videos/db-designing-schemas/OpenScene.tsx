@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, body, HAIRLINE, headline, INK, INK_SOFT } from "../../editorial/style";
+import { body, HAIRLINE, headline, INK, INK_SOFT } from "../../editorial/style";
 import { Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { ds, inkOf } from "../../theme/brand";
@@ -63,7 +63,7 @@ export const OpenScene: React.FC = () => {
       </Ink>
       {halves.map((h, i) => (
         <Ink key={h.text} at={h.at - 4} dur={16} style={{ left: 96, top: y(350 + i * 52), display: "flex", alignItems: "center", gap: 18, whiteSpace: "nowrap" }}>
-          <span style={{ width: 9, height: 9, borderRadius: "50%", background: ACCENT_INK, display: "inline-block" }} />
+          <span style={{ width: 9, height: 9, borderRadius: "50%", background: INK, display: "inline-block" }} />
           <span style={{ ...body(34, true), color: INK }}>
             for{" "}
             {i === 1 ? (
@@ -107,10 +107,10 @@ export const OpenScene: React.FC = () => {
           </div>
         ) : null}
         <Ink at={guessAt - 2} dur={16} style={{ left: 484, top: y(690), whiteSpace: "nowrap" }}>
-          <span style={{ ...body(32, true), color: ACCENT_INK }}>a first guess</span>
+          <span style={{ ...body(32, true), color: INK }}>A first guess</span>
         </Ink>
         <Ink at={storeAt - 2} dur={14} style={{ left: 150, top: y(786), whiteSpace: "nowrap" }}>
-          <span style={{ ...body(26, true), color: INK_SOFT }}>an online store</span>
+          <span style={{ ...body(26, true), color: INK_SOFT }}>An online store</span>
         </Ink>
       </div>
     </AbsoluteFill>

@@ -6,7 +6,7 @@ import { body, HAIRLINE, INK, INK_SOFT } from "../../editorial/style";
 import { Ink, outlineBadgeStyle } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { Arrow, H0, Head, Label, Mark, pulse, Spot, STAT } from "./parts";
+import { Arrow, H0, Head, Label, Mark, pulse, Spot } from "./parts";
 
 /** Where the gavel sits, here and in the courtroom scene, so it carries over the cut. */
 export const GAVEL = { left: 120, top: 660, width: 270, height: 270 };
@@ -148,17 +148,17 @@ export const NullScene: React.FC = () => {
           would data like mine be <Mark at={surprisingAt}>surprising?</Mark>
         </span>
       </div>
-      <Arrow from={[leftX + 140, boxTop + 150]} to={[leftX + 60, outTop - 14]} at={veryAt - 4} color={STAT} width={2.8} />
+      <Arrow from={[leftX + 140, boxTop + 150]} to={[leftX + 60, outTop - 14]} at={veryAt - 4} color={INK} width={2.8} />
       <Arrow from={[rightX + 140, boxTop + 150]} to={[rightX + 220, outTop - 14]} at={ordinaryAt - 4} color={INK} width={2.4} />
       <Ink at={veryAt} dur={14} style={{ left: leftX - 30, top: outTop, whiteSpace: "nowrap" }}>
         <Label size={22} color={INK_SOFT}>
           Very surprising
         </Label>
       </Ink>
-      {/* The two outcomes as outlined badges, each in its arrow's ink (the
-          owner, 2026-11-13: outlined, no fill). */}
+      {/* The two outcomes as outlined badges in ink (the owner,
+          2026-11-13: outlined, no fill); neither one is an error. */}
       <Ink at={rejectAt - 4} dur={14} style={{ left: leftX - 30, top: outTop + 40 }}>
-        <span style={{ ...body(38, true), ...outlineBadgeStyle("red", 38) }}>
+        <span style={{ ...body(38, true), ...outlineBadgeStyle("ink", 38) }}>
           Reject <H0 />
         </span>
       </Ink>

@@ -3,13 +3,13 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, INK, INK_SOFT, TABULAR, fmt, label, note } from "../../editorial/style";
+import { ACCENT, INK, INK_SOFT, TABULAR, fmt, label, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { I, MathRun } from "../../editorial/math";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { GD } from "./data";
-import { Drift, Mark, OK, OK_INK, PanelTitle } from "./parts";
+import { Drift, Mark, OK, PanelTitle } from "./parts";
 
 const W = 470;
 const LEFTS = [150, 725, 1300];
@@ -118,9 +118,9 @@ export const GdScene: React.FC = () => {
   ];
   const slow = GD.runs["0.004"][GD.steps - 1];
   const labels = [
-    { text: `Still at ${fmt(slow)} after ${GD.steps - 1} steps`, at: stillAt - 2, ink: ACCENT_INK },
-    { text: "Halves the distance every step", at: halvesAt + 4, ink: OK_INK },
-    { text: "Overshoots: the loss explodes", at: explodesAt - 2, ink: ACCENT_INK },
+    { text: `Still at ${fmt(slow)} after ${GD.steps - 1} steps`, at: stillAt - 2, ink: INK },
+    { text: "Halves the distance every step", at: halvesAt + 4, ink: INK },
+    { text: "Overshoots: the loss explodes", at: explodesAt - 2, ink: INK },
   ];
   const titles = [
     { text: "Learning rate 0.004", at: smallAt - 4 },

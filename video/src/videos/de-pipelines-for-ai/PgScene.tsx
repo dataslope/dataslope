@@ -3,12 +3,12 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard, Tick } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BLUE_INK, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
+import { ACCENT_INK, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MONO } from "../../theme/fonts";
-import { Chip, DATA, DATA_TINT, Drift, head, lineOf, madeUp, Mark, MARK_BAD, MARK_OK, OK_INK, SqlListing, sqlListingHeight, X0 } from "./parts";
+import { Chip, DATA, DATA_TINT, Drift, head, lineOf, madeUp, Mark, MARK_BAD, MARK_OK, SqlListing, sqlListingHeight, X0 } from "./parts";
 
 /** pgvector's nearest-neighbour search with an access filter and a join, in
  *  its own syntax (`<=>` is its cosine distance). Shown, not run: no vector
@@ -117,13 +117,13 @@ export const PgScene: React.FC = () => {
             alignItems: "center",
             paddingLeft: 18,
             overflow: "hidden",
-            ...note(23, BLUE_INK),
+            ...note(23, INK),
             fontWeight: 500,
             whiteSpace: "nowrap",
             opacity: grow,
           }}
         >
-          <span style={{ opacity: ease(frame, millionsAt - 2, 10) }}>millions of vectors: pgvector</span>
+          <span style={{ opacity: ease(frame, millionsAt - 2, 10) }}>Millions of vectors: pgvector</span>
         </div>
         <div
           style={{
@@ -149,18 +149,18 @@ export const PgScene: React.FC = () => {
             opacity: growRight,
           }}
         >
-          <span style={{ opacity: ease(frame, billionsAt - 2, 10) }}>billions: a dedicated vector database</span>
+          <span style={{ opacity: ease(frame, billionsAt - 2, 10) }}>Billions: a dedicated vector database</span>
         </div>
 
         {/* pgvector. */}
-        <Note at={extAt - 2} x={X0} y={listTop - 64}>
+        <Note at={extAt - 2} x={X0} y={listTop - 72}>
           <span style={head(23, INK)}>
             pgvector, the Postgres extension
-            <span style={{ opacity: ease(frame, defaultAt - 2, 10), color: BLUE_INK }}>: a strong default</span>
+            <span style={{ opacity: ease(frame, defaultAt - 2, 10) }}>: a strong default</span>
           </span>
         </Note>
-        <Note at={inPgAt - 2} x={X0} y={listTop - 30}>
-          <span style={madeUp(19)}>Its search is one more SQL statement (pgvector&apos;s syntax, shown, not run)</span>
+        <Note at={inPgAt - 2} x={X0} y={listTop - 38}>
+          <span style={madeUp(22)}>Search is one more SQL statement (pgvector’s syntax, not run)</span>
         </Note>
         <SqlListing
           lines={QUERY}
@@ -177,9 +177,9 @@ export const PgScene: React.FC = () => {
         />
         {/* What the search line does. */}
         <Note at={inPgAt + 16} x={X0 + 790} y={listTop + 16 + lineOf(QUERY, "ORDER BY") * 43 + 6}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
             ← <span style={{ fontFamily: MONO, fontVariantLigatures: "none", color: INK }}>&lt;=&gt;</span> is cosine distance to{" "}
-            <span style={{ fontFamily: MONO, color: INK }}>$1</span>, the query&apos;s vector
+            <span style={{ fontFamily: MONO, color: INK }}>$1</span>, the query’s vector
           </span>
         </Note>
         {reasons.map((r, i) => (
@@ -193,19 +193,19 @@ export const PgScene: React.FC = () => {
 
         {/* The caveat: Question 8's trap. */}
         <Note at={caveatAt - 2} x={X0} y={listTop + sqlListingHeight(QUERY.length, 24) + 26 + reasons.length * 44 + 8}>
-          <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap", display: "block", lineHeight: 1.4 }}>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap", display: "block", lineHeight: 1.4 }}>
             With an approximate index,{" "}
             <span style={{ opacity: ease(frame, whenAt - 2, 10) }}>
               check when <span style={{ fontFamily: MONO, fontVariantLigatures: "none" }}>WHERE</span> runs:
             </span>
             <br />
-            <span style={{ opacity: ease(frame, afterAt - 2, 10) }}>after the search, it can leave you short</span>
+            <span style={{ opacity: ease(frame, afterAt - 2, 10) }}>after the search, it can <span style={{ color: ACCENT_INK }}>leave you short</span></span>
             <span style={{ opacity: ease(frame, trapAt - 2, 10), fontWeight: 500 }}> (question 8)</span>
           </span>
         </Note>
 
         {/* A dedicated vector database. */}
-        <Note at={dedAt - 2} x={RIGHT_X} y={listTop - 64}>
+        <Note at={dedAt - 2} x={RIGHT_X} y={listTop - 72}>
           <span style={head(23, INK)}>A dedicated vector database</span>
         </Note>
         <Note at={costAt - 2} x={RIGHT_X} y={listTop - 18}>
@@ -222,12 +222,12 @@ export const PgScene: React.FC = () => {
 
         {/* What an interviewer wants. */}
         <Note at={leanAt - 2} x={RIGHT_X} y={y(630) + 18}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>The answer they want</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>The answer they want</span>
         </Note>
         <Note at={leanAt} x={RIGHT_X} y={y(630) + 58}>
-          <span style={{ ...note(28, OK_INK), fontWeight: 500, whiteSpace: "nowrap", lineHeight: 1.5 }}>
+          <span style={{ ...note(28, INK), fontWeight: 500, whiteSpace: "nowrap", lineHeight: 1.5 }}>
             <Mark at={leanAt + 4} color={MARK_OK}>
-              Which way you&apos;d lean
+              Which way you’d lean
             </Mark>
             <span style={{ opacity: ease(frame, herePgAt - 2, 10) }}>: pgvector,</span>
             <br />

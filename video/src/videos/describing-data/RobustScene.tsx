@@ -116,7 +116,7 @@ export const RobustScene: React.FC = () => {
         The middle half stays put.
       </Ink>
 
-      <FigLabel n="6" title="Ten incomes" at={incomesFrom} x={160} y={y(330)} />
+      <FigLabel n="6" title="Ten incomes, in thousands of dollars" at={incomesFrom} x={160} y={y(330)} />
 
       <div style={{ position: "absolute", inset: 0, opacity: 1 - dimAll }}>
         {/* ── The two readouts, and the center each one goes with ── */}
@@ -188,8 +188,8 @@ export const RobustScene: React.FC = () => {
               })}
             </Svg>
           ) : null}
-          <Tag x={medX} y={strip - BOX_H / 2 - 54} opacity={ease(frame, typicalAt - 4, 16)} size={21} bold>
-            median {fmt(ROBUST.median, 1)}
+          <Tag x={medX} y={strip - BOX_H / 2 - 54} opacity={ease(frame, typicalAt - 4, 16)} size={22} bold>
+            Median {fmt(ROBUST.median, 1)}
           </Tag>
 
           {/* The axis, broken on the way out to the tenth income. */}
@@ -199,15 +199,15 @@ export const RobustScene: React.FC = () => {
           </Svg>
           <AxisBreak x={BREAK_X} y={strip + 30} opacity={ease(frame, incomesFrom + 2, 14)} />
           {[40, 80, 120].map((v) => (
-            <Tag key={v} x={xOf(v)} y={strip + 42} opacity={ease(frame, incomesFrom + 6, 14) * (1 - sticks)} color={INK_SOFT} size={20}>
+            <Tag key={v} x={xOf(v)} y={strip + 42} opacity={ease(frame, incomesFrom + 6, 14) * (1 - sticks)} color={INK_SOFT} size={22}>
               {v}
             </Tag>
           ))}
-          <Tag x={FAR_X} y={strip + 42} opacity={ease(frame, thousandAt, 12)} color={INK_SOFT} size={20}>
+          <Tag x={FAR_X} y={strip + 42} opacity={ease(frame, thousandAt, 12)} color={INK_SOFT} size={22}>
             9,000
           </Tag>
           <Tag x={tenthX} y={strip - 64} opacity={ease(frame, tenthAt - 2, 12) * (1 - ease(frame, sdAt - 6, 10))} size={23} bold>
-            the tenth
+            The tenth
           </Tag>
           {/* On the round trip, what the tenth earns, live. */}
           <Tag x={tenthX} y={strip - 64} opacity={roundTrip} color={BLUE_INK} size={23} bold>
@@ -224,8 +224,8 @@ export const RobustScene: React.FC = () => {
             })}
           </Svg>
           <Bracket x0={xOf(38) - 12} x1={xOf(120) + 12} y={strip - 34} at={betweenAt - 4} out={halfAt - 6} up />
-          <Tag x={(xOf(38) + xOf(120)) / 2} y={strip - 80} opacity={ease(frame, betweenAt, 12) * (1 - ease(frame, halfAt - 6, 10))} size={21}>
-            nine between 38 and 120
+          <Tag x={(xOf(38) + xOf(120)) / 2} y={strip - 80} opacity={ease(frame, betweenAt, 12) * (1 - ease(frame, halfAt - 6, 10))} size={22}>
+            Nine between 38 and 120
           </Tag>
           <Pulse x={xOf(120)} y={strip} at={hundredAt + 4} color={DATA} r={R} />
           <Pulse x={(q1x + q3x) / 2} y={strip - BOX_H / 2} at={pairIqrAt - 2} color={INK} r={8} />
@@ -235,18 +235,18 @@ export const RobustScene: React.FC = () => {
           <Pulse x={tenthX} y={strip} at={topAt - 2} color={DATA} r={R} />
 
           {/* The quartiles and their range. */}
-          <Tag x={q1x} y={strip + BOX_H / 2 + 50} opacity={ease(frame, firstAt - 2, 12) * (1 - sticks)} size={21}>
+          <Tag x={q1x} y={strip + BOX_H / 2 + 50} opacity={ease(frame, firstAt - 2, 12) * (1 - sticks)} size={22}>
             Q1 {fmt(ROBUST.q1, 2)}
           </Tag>
-          <Tag x={q3x} y={strip + BOX_H / 2 + 50} opacity={ease(frame, thirdAt - 2, 12) * (1 - sticks)} size={21}>
+          <Tag x={q3x} y={strip + BOX_H / 2 + 50} opacity={ease(frame, thirdAt - 2, 12) * (1 - sticks)} size={22}>
             Q3 {fmt(ROBUST.q3, 2)}
           </Tag>
           {/* What a quartile is: how far up the sorted incomes it sits. */}
-          <Tag x={q1x} y={strip + BOX_H / 2 + 78} opacity={ease(frame, quarterAt - 4, 12) * (1 - sticks)} color={INK_SOFT} size={20}>
-            a quarter up
+          <Tag x={q1x + 46} y={strip + BOX_H / 2 + 78} opacity={ease(frame, quarterAt - 4, 12) * (1 - sticks)} color={INK_SOFT} size={22} align="right">
+            A quarter up
           </Tag>
-          <Tag x={q3x} y={strip + BOX_H / 2 + 78} opacity={ease(frame, threeQuartersAt - 4, 12) * (1 - sticks)} color={INK_SOFT} size={20}>
-            three quarters up
+          <Tag x={q3x - 48} y={strip + BOX_H / 2 + 78} opacity={ease(frame, threeQuartersAt - 4, 12) * (1 - sticks)} color={INK_SOFT} size={22} align="left">
+            Three quarters up
           </Tag>
           <Pulse x={q1x} y={strip} at={quarterAt - 2} color={INK} r={8} />
           <Pulse x={q3x} y={strip} at={threeQuartersAt - 2} color={INK} r={8} />
@@ -265,7 +265,7 @@ export const RobustScene: React.FC = () => {
 
         {/* The median absolute deviation: the middle of the sorted distances. */}
         <Ink at={madAt - 2} dur={14} style={{ left: 160, top: y(DIST_Y) - 46, whiteSpace: "nowrap" }}>
-          <span style={label(22, INK)}>Each income's distance from the median, sorted</span>
+          <span style={label(22, INK)}>Each income’s distance from the median, sorted</span>
         </Ink>
         {ROBUST.distances.map((d, i) => {
           const a = ease(frame, typicalAt + i * 2.5, 10);

@@ -29,8 +29,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *
  *   1. "What is Big-O notation, and why do interviewers care?" ("big").
  *      A grid of n by n dots (every pair) beside one row of n dots (one
- *      pass); then a table of n, pairs and one pass at 100, 1,000 (counted,
- *      marked so) and 1,000,000; then the modeled times, 83 minutes against
+ *      pass); then a table of n, pairs and one pass at 100, 1,000 (counted)
+ *      and 1,000,000; then the modeled times, 83 minutes against
  *      0.01 s, under a label "model: 100 million checks a second, an
  *      assumption". "big-next" lights the 100 row in yellow: there the brute
  *      force is fine.

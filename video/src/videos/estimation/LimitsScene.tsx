@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { Axis, Bars, sx, type XScale } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
-import { body, fmt, halo, HIGHLIGHT, INK, INK_SOFT, note, PAPER } from "../../editorial/style";
+import { body, fmt, halo, HIGHLIGHT, INK, INK_SOFT, note, PAPER, BAR, ACCENT } from "../../editorial/style";
 import { FigLabel, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -100,28 +100,28 @@ export const LimitsScene: React.FC = () => {
           return <circle key={j} cx={sx(XL, v)} cy={y(L_STRIP) + h((JIT[j] - 0.5) * 30)} r={5.5 * a} fill={DATA} stroke={PAPER} strokeWidth={1} opacity={0.85} />;
         })}
       </Svg>
-      <Axis scale={XL} base={y(L_AXIS)} ticks={[0, 2, 4, 6, 8, 10, 12, 14]} at={informationAt + 2} />
+      <Axis scale={XL} base={y(L_AXIS)} ticks={[0, 5, 10]} at={informationAt + 2} />
       <Note at={biasedAt + 8} x={sx(XL, BIASED.cutoff) + 12} y={y(L_STRIP - 30)}>
-        <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>never recorded</span>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Never recorded</span>
       </Note>
       <Bars counts={lCounts} lo={XL.lo} bin={BIN} scale={XL} base={y(L_HIST)} unit={h(Math.min(8, L_HIST_H / Math.max(1, ...lCounts)))} color={EST} gap={0.5} />
       <Note at={carriesAt + 4} x={sx(XL, BIASED.mean)} y={y(L_HIST) - h(L_HIST_H) - 34} from="up">
-        <span style={{ ...note(20, INK_SOFT), ...halo, whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
+        <span style={{ ...note(22, INK_SOFT), ...halo, whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
           {BIASED.means.length.toLocaleString("en-US")} resampled averages
         </span>
       </Note>
       <IntervalBar x0={sx(XL, BIASED.lo)} x1={sx(XL, BIASED.hi)} y={y(L_BAR)} at={confidentAt - 2} dur={14} color={INK} width={4} tick={10} />
       <Note at={confidentAt + 4} x={sx(XL, BIASED.lo) - 12} y={y(L_BAR) + 18} align="right">
-        <span style={{ ...note(21, INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>
+        <span style={{ ...note(22, INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>
           {fmt(BIASED.lo)} to {fmt(BIASED.hi)}
         </span>
       </Note>
       <Rule x={sx(XL, BIASED.trueMean)} y0={y(L_BAR) + 20} y1={y(L_STRIP - 40)} at={wrongAt - 4} dur={16} color={INK} width={2.4} dash="7 6" />
-      <Note at={wrongAt} x={sx(XL, BIASED.trueMean) + 12} y={y(L_BAR) - 12}>
-        <span style={{ ...note(21, INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>true mean, {fmt(BIASED.trueMean, 0)}: outside it</span>
+      <Note at={wrongAt} x={sx(XL, BIASED.trueMean) + 22} y={y(L_BAR) - 12}>
+        <span style={{ ...note(22, INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>True mean, {fmt(BIASED.trueMean, 0)}: outside it</span>
       </Note>
       <Svg opacity={ease(frame, wrongAt + 4, 10)}>
-        <circle cx={sx(XL, BIASED.trueMean)} cy={y(L_BAR)} r={9 + 3 * pulse(frame, wrongAt + 4, 16)} fill="none" stroke={EST} strokeWidth={2.6} />
+        <circle cx={sx(XL, BIASED.trueMean)} cy={y(L_BAR)} r={9 + 3 * pulse(frame, wrongAt + 4, 16)} fill="none" stroke={ACCENT} strokeWidth={2.6} />
       </Svg>
 
       {/* ── Fig. 12: the maximum ── */}
@@ -149,7 +149,7 @@ export const LimitsScene: React.FC = () => {
         })}
       </Svg>
       <Note at={edgesAt + 4} x={XR.x0} y={y(R_STRIP) + 18}>
-        <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>the sample’s largest values</span>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>The sample’s largest values</span>
       </Note>
       <Rule
         x={sx(XR, MAXIMUM.sampleMax)}
@@ -162,8 +162,8 @@ export const LimitsScene: React.FC = () => {
         dash="7 6"
       />
       <Note at={neverAt + 2} x={sx(XR, MAXIMUM.sampleMax) + 14} y={y(R_STRIP + 60)}>
-        <span style={{ ...note(21, INK), fontWeight: 500, whiteSpace: "nowrap", lineHeight: 1.35 }}>
-          a resample
+        <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap", lineHeight: 1.35 }}>
+          A resample
           <br />
           never gets
           <br />
@@ -171,7 +171,7 @@ export const LimitsScene: React.FC = () => {
         </span>
       </Note>
       <Note at={maximumAt - 4} x={sx(XR, top.v) - 14} y={y(R_BASE) - h(R_H) - 4} align="right" from="right">
-        <span style={{ ...note(21, EST_INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>
+        <span style={{ ...note(22, EST_INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>
           {Math.round(MAXIMUM.atTop * 100)}% of resamples: exactly {fmt(MAXIMUM.sampleMax)}
         </span>
       </Note>
@@ -187,9 +187,9 @@ export const LimitsScene: React.FC = () => {
           </Marked>
           ,
         </Slot>
-        <Slot at={aimedAt - 6} style={{ color: EST_INK }}>
+        <Slot at={aimedAt - 6} style={{ color: INK }}>
           not whether it’s aimed at the truth.
-          <div style={{ height: 3, marginTop: 2, background: EST, width: `${100 * ease(frame, truthAt - 10, 18)}%`, borderRadius: 2 }} />
+          <div style={{ height: 3, marginTop: 2, background: BAR, width: `${100 * ease(frame, truthAt - 10, 18)}%`, borderRadius: 2 }} />
         </Slot>
       </div>
     </AbsoluteFill>

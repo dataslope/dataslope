@@ -34,7 +34,7 @@ const MiniBars: React.FC<{ t: number; x: number; top: number; height: number; at
           top: top + height + 12,
           textAlign: "center",
           opacity: ease(frame, at + 4, 12),
-          ...note(20, INK_SOFT),
+          ...note(22, INK_SOFT),
         }}
       >
         <MathRun>
@@ -73,7 +73,7 @@ export const RuleScene: React.FC = () => {
         <div style={{ ...headline(64), lineHeight: 1.08 }}>Low plays it safe.</div>
       </Ink>
       <Ink at={rightAt - 2} dur={18} style={{ left: 340, top: y(342), width: 960 }}>
-        <div style={{ ...body(32) }}>One right answer: extraction, analysis, code.</div>
+        <div style={{ ...body(32) }}>One right answer: a date in an email, a line of code.</div>
       </Ink>
 
       <MiniBars t={1.5} x={128} top={y(500)} height={h(120)} at={highAt - 6} />
@@ -91,7 +91,7 @@ export const RuleScene: React.FC = () => {
         </div>
       </Ink>
       <Ink at={eitherAt - 2} dur={18} style={{ left: 120, top: y(808), whiteSpace: "nowrap" }}>
-        <div style={{ ...body(36, true), color: ACCENT_INK }}>Either way, it’s behind every word.</div>
+        <div style={{ ...body(36, true), color: INK }}>Either way, it’s behind every word.</div>
       </Ink>
 
       {ILLUSTRATIONS ? (

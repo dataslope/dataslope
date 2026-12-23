@@ -3,10 +3,11 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { BLUE_INK, HAIRLINE, INK, INK_SOFT, PAPER, TABULAR, label, note } from "../../editorial/style";
-import { Note } from "../../editorial/ui";
+import { HAIRLINE, INK, INK_SOFT, PAPER, TABULAR, label, note } from "../../editorial/style";
+import { badgeStyle, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
+import { SANS } from "../../theme/fonts";
 import { PIVOT, printed } from "./data";
 import { Drift, MARK, MARK_KEY, Mono, pulse, Sheet, sheetGeometry, X0 } from "./parts";
 
@@ -48,16 +49,13 @@ const Area: React.FC<{
         padding: "12px 16px",
       }}
     >
-      <div style={{ ...label(20, INK_SOFT) }}>{name}</div>
+      <div style={{ ...label(22, INK_SOFT) }}>{name}</div>
       {chip && cp > 0 ? (
         <div
           style={{
-            display: "inline-block",
-            marginTop: 12,
-            padding: "6px 14px",
-            borderRadius: 6,
-            background: MARK_KEY,
-            ...label(22, BLUE_INK),
+            ...badgeStyle("blue", 24),
+            fontFamily: SANS,
+            marginTop: 10,
             opacity: cp,
             transform: `translateY(${(1 - cp) * -24}px)`,
           }}
@@ -102,7 +100,7 @@ export const PivotScene: React.FC = () => {
   const twoAt = n.word("crosstab-count", "that cell says two");
   const end = n.beat("lookup-in").to;
 
-  const g = sheetGeometry({ x: X0, top: y(SHEET_Y), widths: [50, 90, 104, 100], rows: 11, rowH: h(ROW) });
+  const g = sheetGeometry({ x: X0, top: y(SHEET_Y), widths: [58, 104, 126, 118], rows: 11, rowH: h(ROW) });
   const orders = PIVOT.orders.map((r) => r.map(String));
   // North in 2024-03: the orders the 290 is made of.
   const northMarch = PIVOT.orders.flatMap((r, i) => (i > 0 && r[1] === "North" && r[2] === PIVOT.months[2] ? [i + 1] : []));
@@ -111,7 +109,7 @@ export const PivotScene: React.FC = () => {
   const pg = sheetGeometry({
     x: PANEL_X,
     top: boxY(2) + h(20),
-    widths: [170, 110, 110, 110],
+    widths: [170, 122, 122, 122],
     rows: 4,
     rowH: h(ROW),
     firstCol: 5,
@@ -146,7 +144,6 @@ export const PivotScene: React.FC = () => {
           at={asked - 8}
           cellAt={(r) => asked - 6 + (r - 1) * 2}
           bold={(r) => r === 1}
-          size={20}
           fills={[
             ...Array.from({ length: 10 }, (_, i) => ({ r: i + 2, c: 1, at: groupsAt + i, out: aggAt + 4, color: MARK_KEY })),
             ...Array.from({ length: 10 }, (_, i) => ({ r: i + 2, c: 3, at: aggAt + i, out: rowsAt, color: MARK })),
@@ -155,7 +152,7 @@ export const PivotScene: React.FC = () => {
         />
         <Note at={dragAt - 2} x={X0} y={g.bottom + h(20)}>
           <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
-            SQL&apos;s <Mono>GROUP BY</Mono>, by dragging
+            SQL’s <Mono>GROUP BY</Mono>, by dragging
           </span>
         </Note>
 
@@ -182,17 +179,16 @@ export const PivotScene: React.FC = () => {
           at={q2TextAt + 10}
           cellAt={(r, c) => summedAt + 2 + (r - 1) * 3 + c}
           bold={(r, c) => r === 1 || c === 0}
-          size={21}
           swaps={swaps}
           fills={[{ r: 2, c: 3, at: northAt + 4, color: MARK }]}
         />
         <Note at={sqlAt - 2} x={PANEL_X} y={pg.bottom + h(20)}>
-          <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
             In SQL: <Mono color={INK}>SUM(CASE WHEN …)</Mono>
           </span>
         </Note>
-        <Note at={twoAt - 2} x={pg.colMid(3) + 70} y={pg.rowTop(2) + 4}>
-          <span style={{ ...note(23, INK), whiteSpace: "nowrap", ...TABULAR }}>
+        <Note at={twoAt - 2} x={pg.right + 20} y={pg.rowTop(2) + 4}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap", ...TABULAR }}>
             <b>{printed(PIVOT.countGrid[0][2].value)}</b> orders made the {printed(PIVOT.grid[0][2].value)}
           </span>
         </Note>

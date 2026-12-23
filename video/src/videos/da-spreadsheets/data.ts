@@ -38,6 +38,8 @@ type Figures = {
   };
   references: { rows: (string | number | null)[][]; absolute: Cell[]; relative: Cell[]; named: Cell[] };
   text: Record<"clean" | "username" | "join" | "serial" | "days" | "datevalue", Cell> & {
+    /** The one-cell sheet the username formula reads: its header and an address. */
+    contact: string[];
     emails: string[];
     repeated: Cell[];
     /** COUNTIF($A$2:A2,A2)>1 filled down: only a later copy flags. */

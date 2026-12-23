@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { HAIRLINE, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { Ink, Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -17,7 +17,7 @@ const xAt = (m: number) => X0 + m * PX;
 const BAR_Y = 384;
 const BAR_H = 80;
 const TICK_Y = 482;
-const TOTAL_Y = 512;
+const TOTAL_Y = 520;
 const ROWS_Y = [580, 650, 700, 750];
 const TEXT_X = 300;
 
@@ -32,7 +32,7 @@ const ACTIVITIES: Record<string, { text: string; cue: string }[]> = {
   ],
   Plan: [
     { text: "Choose the approach,", cue: "choose the approach" },
-    { text: " name the files you'll touch,", cue: "name the files you'll touch" },
+    { text: " name the files you’ll touch,", cue: "name the files you'll touch" },
     { text: " list the edge cases,", cue: "list the edge cases" },
     { text: " out loud.", cue: "out loud" },
   ],
@@ -44,7 +44,7 @@ const ACTIVITIES: Record<string, { text: string; cue: string }[]> = {
   Verify: [
     { text: "The edge cases,", cue: "the edge cases" },
     { text: " a last read of the whole diff,", cue: "a last read of the whole diff" },
-    { text: " what you'd do with more time.", cue: "and what you'd do with more time" },
+    { text: " what you’d do with more time.", cue: "and what you'd do with more time" },
   ],
 };
 const BEAT: Record<string, string> = { Orient: "hour-orient", Plan: "hour-plan", Build: "hour-build", Verify: "hour-verify" };
@@ -188,8 +188,8 @@ export const HourScene: React.FC = () => {
                   opacity: ease(frame, p.named, 10),
                 }}
               >
-                <span style={{ ...label(22, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>{p.phase}</span>
-                <span style={{ ...note(20, INK), whiteSpace: "nowrap" }}>{p.time}</span>
+                <span style={{ ...label(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{p.phase}</span>
+                <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>{p.time}</span>
               </div>
             </React.Fragment>
           );
@@ -197,10 +197,10 @@ export const HourScene: React.FC = () => {
 
         {/* Minutes under the bar; 50 and 55 arrive with the total. */}
         <Note at={sixtyAt} x={xAt(0)} y={y(TICK_Y)}>
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>0</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>0</span>
         </Note>
         <Note at={sixtyAt + 6} x={xAt(60)} y={y(TICK_Y)} align="right">
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
             <Num>60</Num> min
           </span>
         </Note>
@@ -244,8 +244,8 @@ export const HourScene: React.FC = () => {
 
         {/* What the rest of the hour is for, beside its dashed tail. */}
         <Note at={spareAt} x={xAt(HOUR.hi) + 16} y={y(TOTAL_Y) + 8}>
-          <div style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap", lineHeight: 1.3 }}>
-            the rest is spare,
+          <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", lineHeight: 1.3 }}>
+            The rest is spare,
             <div style={{ opacity: ease(frame, questionsAt - 2, 10) }}>
               for questions<span style={{ opacity: ease(frame, lateAt - 2, 10) }}> or a late bug</span>
             </div>
@@ -260,9 +260,9 @@ export const HourScene: React.FC = () => {
           return (
             <React.Fragment key={p.phase}>
               <Ink at={p.named} dur={12} style={{ left: X0, top: y(ROWS_Y[i]), opacity: 1 - d }}>
-                <span style={{ ...label(24, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>{p.phase}</span>
+                <span style={{ ...label(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{p.phase}</span>
               </Ink>
-              <div style={{ position: "absolute", left: TEXT_X, top: y(ROWS_Y[i]) - 1, width: 1380, ...note(24, INK), lineHeight: 1.3, opacity: 1 - d }}>
+              <div style={{ position: "absolute", left: TEXT_X, top: y(ROWS_Y[i]) - 1, width: 1380, ...note(24, INK), lineHeight: 1.3, textWrap: "balance", opacity: 1 - d }}>
                 {p.items.map((a) => (
                   <span key={a.cue} style={{ opacity: ease(frame, a.at - 2, 10) }}>
                     {a.text}
@@ -277,7 +277,7 @@ export const HourScene: React.FC = () => {
           <span style={line(30, INK)}>
             <b>Narrate throughout:</b>{" "}
             <span style={{ opacity: ease(frame, hearAt - 6, 10) }}>
-              the interviewer <Mark at={hearAt + 6}>can&apos;t grade reasoning they can&apos;t hear.</Mark>
+              the interviewer <Mark at={hearAt + 6}>can’t grade reasoning they can’t hear.</Mark>
             </span>
           </span>
         </Note>

@@ -2,10 +2,10 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease, map } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BLUE_INK, HIGHLIGHT, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
+import { ACCENT_INK, HIGHLIGHT, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { Drift, Headline, Kicker, Line, Mark, OK, OK_INK, reach, VRule, X0 } from "./parts";
+import { Drift, Headline, Kicker, Line, Mark, OK, reach, VRule, X0 } from "./parts";
 
 const COL_B = 980;
 
@@ -133,7 +133,7 @@ export const EdgeScene: React.FC = () => {
         <Headline lead="When to use one" at={from + 4} size={64} />
 
         {/* What it buys. */}
-        <WordRow x={X0} y={benY} size={28} items={benefits.map((b) => ({ ...b, ink: OK_INK }))} />
+        <WordRow x={X0} y={benY} size={28} items={benefits.map((b) => ({ ...b, ink: INK }))} />
 
         {/* What goes where. */}
         <VRule
@@ -148,11 +148,11 @@ export const EdgeScene: React.FC = () => {
           ])}
           at={dynAt}
         />
-        <Line x={X0} y={headY} at={useAt} size={29} weight={500} color={OK_INK}>
+        <Line x={X0} y={headY} at={useAt} size={29} weight={500} color={INK}>
           At the edge: <span style={{ color: INK_SOFT, fontWeight: 500 }}>static or cacheable</span>
         </Line>
         <WordRow x={X0} y={itemY} size={27} items={kinds.map((k) => ({ ...k, ink: INK }))} />
-        <Line x={COL_B} y={headY} at={dynAt} size={29} weight={500} color={BLUE_INK}>
+        <Line x={COL_B} y={headY} at={dynAt} size={29} weight={500} color={INK}>
           To the origin
         </Line>
         <Line x={COL_B} y={itemY + 4} at={dynAt + 4} size={26} weight={500}>
@@ -163,27 +163,27 @@ export const EdgeScene: React.FC = () => {
           or get a short time to live
           <span style={{ opacity: ease(frame, glossAt, 10) }}>: how long the edge may keep a copy</span>
         </Line>
-        <Line x={COL_B} y={itemY + 128} at={handAt} size={24} weight={500} color={OK_INK}>
-          even those save handshake round trips at the edge
+        <Line x={COL_B} y={itemY + 128} at={handAt} size={24} weight={500} color={INK_SOFT}>
+          Even those save handshake round trips at the edge
         </Line>
 
         {/* The short link's redirect: from the origin's side to the edge. */}
-        <Line x={redirX} y={redirY} at={popularAt + 4} size={26} weight={500} color={BLUE_INK}>
-          A popular short link&apos;s redirect, the same for everyone
+        <Line x={redirX} y={redirY} at={popularAt + 4} size={26} weight={500} color={INK}>
+          A popular short link’s redirect, the same for everyone
         </Line>
         {/* Its price, under it in the edge's column, then the fix. */}
         <Line x={X0} y={noteY} at={priceAt} size={25} weight={500}>
           The price
         </Line>
-        <Line x={X0} y={noteY + 44} at={countAt - 6} size={24} weight={500} color={ACCENT_INK} width={720}>
-          A click the edge answers never reaches your servers, so they can&apos;t count it
+        <Line x={X0} y={noteY + 44} at={countAt - 6} size={24} weight={500} color={INK} width={720}>
+          A click the edge answers never reaches your servers, so they <span style={{ color: ACCENT_INK }}>can’t count it</span>
         </Line>
-        <Line x={X0} y={noteY + 128} at={downAt} size={24} weight={500} color={ACCENT_INK} width={720}>
+        <Line x={X0} y={noteY + 128} at={downAt} size={24} weight={500} color={INK} width={720}>
           A link you take down keeps working there until its time to live runs out
         </Line>
         {/* The timer at the line's own size, centred on it, 10px before it. */}
         <Timer x={X0 + 36 - 10 - TIMER_TEXT / 2} y={noteY + 226 + (TIMER_TEXT * 1.3) / 2} size={TIMER_TEXT} at={shortAt} />
-        <Line x={X0 + 36} y={noteY + 226} at={shortAt + 4} size={TIMER_TEXT} weight={500} color={OK_INK}>
+        <Line x={X0 + 36} y={noteY + 226} at={shortAt + 4} size={TIMER_TEXT} weight={500} color={INK}>
           so keep that time to live short
         </Line>
 

@@ -3,11 +3,11 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { sx, type XScale } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { dec, DIFF_A, LAG1_FLIPS, LAG1_WALK, STEPS, WALK_A } from "./data";
-import { COLOR, COLOR_INK, Headline, Layer, leaveAt, prose, ValueGrid, useValueY, walkD } from "./parts";
+import { COLOR, COLOR_INK, Headline, Layer, leaveAt, prose, STEP_COLOR, useValueY, ValueGrid, walkD } from "./parts";
 
 const X: XScale = { lo: 0, hi: 300, x0: 200, x1: 1150 };
 const WALK = { lo: -5, hi: 30, top: 300, bottom: 520, ticks: [0, 10, 20, 30] } as const;
@@ -99,7 +99,7 @@ export const WhyScene: React.FC = () => {
           <path
             d={walkD(WALK_A, X, yOf, SHOWN - 1)}
             fill="none"
-            stroke={ACCENT}
+            stroke={STEP_COLOR}
             strokeWidth={5}
             strokeLinejoin="round"
             strokeLinecap="round"
@@ -110,7 +110,7 @@ export const WhyScene: React.FC = () => {
 
       {/* The flips: one tick per step, up or down. */}
       <Ink at={flipsAt - 8} dur={14} style={{ left: 200, top: mid - half - 64 }}>
-        <span style={prose(20)}>Its differences, one per step</span>
+        <span style={prose(22)}>Its differences, one per step</span>
       </Ink>
       <Layer opacity={ease(frame, flipsAt - 8, 10)}>
         <line x1={X.x0} x2={X.x1} y1={mid} y2={mid} stroke={INK} strokeWidth={1.6} />
@@ -122,7 +122,7 @@ export const WhyScene: React.FC = () => {
               x2={sx(X, i + 0.5)}
               y1={mid}
               y2={mid - d * half}
-              stroke={i < SHOWN - 1 ? ACCENT : COLOR.a}
+              stroke={i < SHOWN - 1 ? STEP_COLOR : COLOR.a}
               strokeWidth={2}
             />
           ))}
@@ -136,7 +136,7 @@ export const WhyScene: React.FC = () => {
             right: 1920 - X.x0 + 16,
             top: mid - v * half - 14,
             opacity: ease(frame, flipsAt - 2, 10),
-            ...note(20, INK_SOFT),
+            ...note(22, INK_SOFT),
           }}
         >
           {v > 0 ? "+1" : "−1"}
@@ -145,15 +145,15 @@ export const WhyScene: React.FC = () => {
 
       {/* Right column: neighbours in the walk, the worked example, neighbours in the flips. */}
       <Note at={eachAt} x={RIGHT} y={y(300) - 8}>
-        <div style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Each point against the next</div>
+        <div style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Each point against the next</div>
         {/* The figure, then what it is on a line of its own: one size per line. */}
         <div style={{ ...headline(72), color: COLOR_INK.a, marginTop: 10 }}>{dec(LAG1_WALK)}</div>
-        <div style={{ ...note(21, INK_SOFT), marginTop: 6 }}>correlation</div>
+        <div style={{ ...note(22, INK_SOFT), marginTop: 6 }}>correlation</div>
       </Note>
 
       <Ink at={subtractAt - 4} dur={14} style={{ left: RIGHT, top: tableTop, width: 540 }}>
         <div style={{ position: "relative", height: 40 }}>
-          <span style={{ ...label(21, INK), position: "absolute", left: 0, top: 4 }}>Walk</span>
+          <span style={{ ...label(22, INK), position: "absolute", left: 0, top: 4 }}>Walk</span>
           {WALK_A.slice(0, SHOWN).map((v, i) => (
             <span
               key={i}
@@ -173,14 +173,14 @@ export const WhyScene: React.FC = () => {
         <div style={{ height: 1.5, background: HAIRLINE, marginTop: 8 }} />
       </Ink>
       <div style={{ position: "absolute", left: RIGHT, top: tableTop + 60, width: 540, height: 40 }}>
-        <span style={{ ...label(21, INK), position: "absolute", left: 0, top: 4, opacity: ease(frame, afterAt - 6, 10) }}>
+        <span style={{ ...label(22, INK), position: "absolute", left: 0, top: 4, opacity: ease(frame, afterAt - 6, 10) }}>
           Difference
         </span>
         {DIFF_A.slice(0, SHOWN - 1).map((d, i) => (
           <span
             key={i}
             style={{
-              ...note(24, ACCENT_INK),
+              ...note(24, STEP_COLOR),
               fontWeight: 500,
               position: "absolute",
               left: CELLS_X - RIGHT + (i + 0.5) * CELL,
@@ -196,12 +196,12 @@ export const WhyScene: React.FC = () => {
       </div>
 
       <Note at={backAt} x={RIGHT} y={mid - 56}>
-        <div style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Each flip against the next</div>
+        <div style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Each flip against the next</div>
         <div style={{ ...headline(72), color: COLOR_INK.a, marginTop: 10 }}>{dec(LAG1_FLIPS)}</div>
-        <div style={{ ...note(21, INK_SOFT), marginTop: 6 }}>correlation</div>
+        <div style={{ ...note(22, INK_SOFT), marginTop: 6 }}>correlation</div>
       </Note>
       <Note at={backAt + 10} x={RIGHT} y={mid + 122} width={540}>
-        <span style={prose(20)}>{STEPS} differences, each one exactly a flip.</span>
+        <span style={prose(22)}>{STEPS} differences, each one exactly a flip.</span>
       </Note>
     </AbsoluteFill>
   );

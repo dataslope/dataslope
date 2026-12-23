@@ -2,8 +2,9 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { BAR, BLUE_INK } from "../../editorial/style";
+import { BLUE_INK } from "../../editorial/style";
 import { FigLabel } from "../../editorial/ui";
+import { KEY_BAND } from "../../editorial/tint";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { SENTENCES } from "./data";
@@ -73,7 +74,6 @@ export const PeriodScene: React.FC = () => {
   const ends = [at("million.", 7), at("smiled.", 6)];
   const fig3 = 1 - ease(frame, andAt, 14) * 0.45;
   const fig4 = 1 - ease(frame, readingAt, 14) * 0.3;
-  const blue = `color-mix(in srgb, ${BAR} 26%, transparent)`;
   const one = (i: number, a: number, out?: number, color?: string, pulse?: number) => ({ from: i, to: i + 1, at: a, out, color, pulse });
 
   return (
@@ -112,8 +112,8 @@ export const PeriodScene: React.FC = () => {
             ...ends.map((i, k) => one(i, endAt, splitAt, undefined, allAt + 8 + k * 3)),
             one(dr, titleAt, splitAt, undefined, allAt),
             one(dec, decimalAt, splitAt, undefined, allAt + 4),
-            one(dr, abbrAt, undefined, blue),
-            one(dec, decimalsAt, undefined, blue),
+            one(dr, abbrAt, undefined, KEY_BAND),
+            one(dec, decimalsAt, undefined, KEY_BAND),
           ]}
         />
         {SENTENCES.naive.map((w, i) => (
@@ -144,13 +144,13 @@ export const PeriodScene: React.FC = () => {
           2.5 cut
         </Tag>
         <Tag at={periodsAt} x={row[smiled].mid} y={tagY} align="center">
-          period gone
+          Period gone
         </Tag>
       </div>
 
       <div style={{ position: "absolute", inset: 0, opacity: fig4 }}>
         {/* Fig. 4: Punkt's three sentences. */}
-        <FigLabel n="4" title="Punkt's sentences" at={nltkAt - 2} x={X0} y={y(FIG4_Y)} />
+        <FigLabel n="4" title="Punkt’s sentences" at={nltkAt - 2} x={X0} y={y(FIG4_Y)} />
         <LabelEnd
           at={punktAt}
           x={figRight}
@@ -163,7 +163,7 @@ export const PeriodScene: React.FC = () => {
           <Chip look="tinted" key={i} text={s} x={row4[i].x} y={y(ROW4_Y)} at={row4At[i]} size={SIZE} tones={[{ at: cleanAt, tone: "good" }]} />
         ))}
         <Tag at={cleanAt + 6} x={X0} y={y(ROW4_Y) + chipHeight(SIZE) + 12} color={BLUE_INK}>
-          knows abbreviations and decimals
+          Knows abbreviations and decimals
         </Tag>
       </div>
       <Sfx name="el-pop" at={cleanAt} level={-32} />

@@ -8,7 +8,7 @@ import { Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { HISTORY, TYPE2 } from "./data";
-import { colsOf, DataTable, Drift, geoOf, Mark, MARK_BAD, MARK_OK, OK_INK, rowsAt, TableName, X0 } from "./parts";
+import { colsOf, DataTable, Drift, geoOf, Mark, MARK_BAD, MARK_OK, OK_INK, pick, rowsAt, TableName, X0 } from "./parts";
 
 /** Each type's band, top to bottom, in layout units. */
 const BANDS = [330, 540, 750] as const;
@@ -18,7 +18,7 @@ const TABLE_X = 420;
  *  top). */
 const VERDICT = 124;
 /** The table rows here, before `h()`. */
-const ROWS = { headH: 40, rowH: 46, bodySize: 21, headSize: 19 } as const;
+const ROWS = { headH: 40, rowH: 46, bodySize: 24, headSize: 22 } as const;
 
 /**
  * Question 1, on the page's customer 42 and her two orders. Three bands, one
@@ -78,7 +78,7 @@ export const HistoryScene: React.FC = () => {
   const t2To = T2.cols.indexOf("valid_to");
   const t2Cur = T2.cols.indexOf("is_current");
   const g2 = geoOf(T2, TABLE_X, tableTop(1), h, ROWS);
-  const O2 = HISTORY.t2Orders;
+  const O2 = pick(HISTORY.t2Orders, ["order_id", "order_date", "city"]);
   const o2City = O2.cols.indexOf("city");
   const go2 = geoOf(O2, g2.right + 54, tableTop(1), h, ROWS);
 
@@ -90,9 +90,9 @@ export const HistoryScene: React.FC = () => {
   const g3 = geoOf(T3, TABLE_X, tableTop(2), h, ROWS);
 
   const bands = [
-    { at: t1At, name: "Type 1", what: "overwrite" },
-    { at: t2At, name: "Type 2", what: "add a row" },
-    { at: t3At, name: "Type 3", what: "previous value" },
+    { at: t1At, name: "Type 1", what: "Overwrite" },
+    { at: t2At, name: "Type 2", what: "Add a row" },
+    { at: t3At, name: "Type 3", what: "Previous value" },
   ];
   const lit = ease(frame, standardAt, 12);
 
@@ -140,10 +140,10 @@ export const HistoryScene: React.FC = () => {
         {/* The verdict: Type 2 marked in the right answer's green as the
             standard, Type 1 kept for typos. */}
         <Note at={standardAt + 6} x={X0} y={top(1) + h(VERDICT)}>
-          <span style={{ ...label(21, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The standard</span>
+          <span style={{ ...label(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The standard</span>
         </Note>
         <Note at={typoAt - 2} x={X0} y={top(0) + h(VERDICT)}>
-          <span style={{ ...label(21, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Right for a typo</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Right for a typo</span>
         </Note>
 
         {/* ── Type 1 ── */}
@@ -172,7 +172,7 @@ export const HistoryScene: React.FC = () => {
           ]}
         />
         <Note at={movedAt + 4} x={go1.right + 30} y={go1.rowTop(0) + h(4)}>
-          <span style={{ ...note(23, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Placed in Boston,
             <br />
             now counted for Austin
@@ -244,7 +244,7 @@ export const HistoryScene: React.FC = () => {
           </span>
         </Note>
         <Note at={againAt + 2} x={g3.right + 40} y={g3.rowTop(0) - h(44)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Then a second move, to Denver</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Then a second move, to Denver</span>
         </Note>
       </Drift>
     </AbsoluteFill>

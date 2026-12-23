@@ -3,29 +3,16 @@ import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { ease, pop } from "../../components/motion";
 import { Axis, sx, type XScale } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
+import { onTint } from "../../editorial/tint";
 import { I, MathRun } from "../../editorial/math";
-import {
-  ACCENT,
-  ACCENT_INK,
-  BAR,
-  BLUE_INK,
-  body,
-  fmt,
-  halo,
-  headline,
-  HIGHLIGHT,
-  INK,
-  INK_SOFT,
-  label,
-  note,
-} from "../../editorial/style";
+import { BAR, BLUE_INK, body, fmt, halo, headline, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { AGES, mulberry32 } from "./data";
 import { Marked, Span } from "./parts";
 import { useFigNumber } from "../sampling/merged";
-import { swell } from "../sampling/emphasis";
+import { swell, EST, EST_INK } from "../sampling/emphasis";
 
 const X: XScale = { lo: 10, hi: 80, x0: 160, x1: 1760 };
 const TICKS = [10, 20, 30, 40, 50, 60, 70, 80];
@@ -93,7 +80,7 @@ export const FormulaScene: React.FC = () => {
 
       {/* ── The shortcut ── */}
       <Ink at={divideAt - 6} dur={14} style={{ left: 120, top: y(214) }}>
-        <span style={label(21, INK_SOFT)}>The standard error of an average</span>
+        <span style={label(22, INK_SOFT)}>The standard error of an average</span>
       </Ink>
       <Ink at={divideAt} dur={18} style={{ left: 116, top: y(248), fontSize: 124, lineHeight: 1.02, color: INK, whiteSpace: "nowrap" }}>
         <MathRun>
@@ -121,7 +108,7 @@ export const FormulaScene: React.FC = () => {
 
       {/* ── The lesson's numbers through it ── */}
       <Ink at={tenAt - 8} dur={14} style={{ left: 120, top: y(420) }}>
-        <span style={label(21, INK_SOFT)}>For the {AGES.n} ages</span>
+        <span style={label(22, INK_SOFT)}>For the {AGES.n} ages</span>
       </Ink>
       <div
         style={{
@@ -142,7 +129,7 @@ export const FormulaScene: React.FC = () => {
         <Ink at={rootAt - 2} dur={14} style={{ position: "relative" }}>
           <span style={{ display: "inline-flex", flexDirection: "column" }}>
             <span>÷ √{AGES.n}</span>
-            <span style={{ ...note(21, INK_SOFT), letterSpacing: "normal", marginTop: 4, marginLeft: "1.6em" }}>
+            <span style={{ ...note(22, INK_SOFT), letterSpacing: "normal", marginTop: 4, marginLeft: "1.6em" }}>
               √{AGES.n} is about {fmt(AGES.sqrtN)}
             </span>
           </span>
@@ -152,9 +139,9 @@ export const FormulaScene: React.FC = () => {
         <Ink at={zeroAt - 2} dur={14} style={{ position: "relative" }}>
           <span style={{ display: "inline-flex", flexDirection: "column" }}>
             <span>
-              = <Marked at={zeroAt + 8} color={HIGHLIGHT}><span style={{ color: ACCENT_INK }}>{fmt(AGES.se)}</span></Marked>
+              = <Marked at={zeroAt + 8} color={HIGHLIGHT}><span style={{ color: onTint(EST_INK, ease(frame, zeroAt + 8, 12)) }}>{fmt(AGES.se)}</span></Marked>
             </span>
-            <span style={{ ...note(21, INK_SOFT), letterSpacing: "normal", marginTop: 4, marginLeft: 60, opacity: ease(frame, zeroAt + 4, 14) }}>
+            <span style={{ ...note(22, INK_SOFT), letterSpacing: "normal", marginTop: 4, marginLeft: 60, opacity: ease(frame, zeroAt + 4, 14) }}>
               years
             </span>
           </span>
@@ -183,13 +170,13 @@ export const FormulaScene: React.FC = () => {
       <Span x0={sx(X, AGES.min)} x1={sx(X, AGES.max)} y={y(STRIP_TOP - 18)} at={decadesAt - 6} dur={20} color={BLUE_INK} />
       <AverageBand at={averageAt - 2} mx={mx} />
       <Note at={decadesAt} x={160} y={y(806)}>
-        <span style={{ ...body(32, true), color: BLUE_INK }}>
-          The ages: {Math.round(AGES.min)} to {Math.round(AGES.max)} years.
+        <span style={{ ...body(32, true), color: INK }}>
+          <span style={{ color: BLUE_INK }}>The ages:</span> {Math.round(AGES.min)} to {Math.round(AGES.max)} years.
         </span>
       </Note>
       <Note at={yearAt - 2} x={mx - 16} y={y(806)}>
-        <span style={{ ...body(32, true), color: ACCENT_INK }}>
-          Their average: {fmt(AGES.mean)}, give or take {fmt(AGES.se)}.
+        <span style={{ ...body(32, true), color: INK }}>
+          <span style={{ color: EST_INK }}>Their average:</span> {fmt(AGES.mean)}, give or take {fmt(AGES.se)}.
         </span>
       </Note>
       <OneAverage from={oneFrom - 4} at={seenAt} out={contrastFrom - 14} />
@@ -226,10 +213,11 @@ const OneAverage: React.FC<{ from: number; at: number; out: number }> = ({ from,
             opacity={(1 - c) * 0.85}
           />
         ))}
-        <circle cx={mx} cy={y(mid)} r={13 * ease(frame, at + 8, 10)} fill={ACCENT} />
+        <line x1={mx} x2={mx} y1={y(mid)} y2={y(STRIP_TOP - 14)} stroke={EST} strokeWidth={2} opacity={ease(frame, at + 12, 10)} />
+        <circle cx={mx} cy={y(mid)} r={13 * ease(frame, at + 8, 10)} fill={EST} />
       </svg>
-      <Note at={at + 12} x={mx + 26} y={y(mid) - 16} out={out}>
-        <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, ...halo }}>one average, {fmt(AGES.mean)}</span>
+      <Note at={at + 12} x={mx} y={y(STRIP_TOP - 14) - 38} out={out}>
+        <span style={{ ...note(24, EST_INK), fontWeight: 500, whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)", ...halo }}>One average, {fmt(AGES.mean)}</span>
       </Note>
     </>
   );
@@ -267,8 +255,8 @@ const AverageBand: React.FC<{ at: number; mx: number }> = ({ at, mx }) => {
   const top = y(STRIP_TOP - 30);
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, opacity: p }}>
-      <rect x={x0} y={top} width={x1 - x0} height={y(BASE) - top} fill={ACCENT} opacity={0.3} />
-      <line x1={mx} x2={mx} y1={top} y2={y(BASE)} stroke={ACCENT} strokeWidth={2.6} />
+      <rect x={x0} y={top} width={x1 - x0} height={y(BASE) - top} fill={EST} opacity={0.3} />
+      <line x1={mx} x2={mx} y1={top} y2={y(BASE)} stroke={EST} strokeWidth={2.6} />
     </svg>
   );
 };

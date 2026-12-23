@@ -31,7 +31,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * whose word disappears throws in the Studio rather than silently drifting.
  *
  * Facts. Every query and result on screen ran in Postgres (PGlite,
- * PostgreSQL 18, the engine the page's blocks run), by check.mjs into
+ * PostgreSQL 19, the engine the page's blocks run), by check.mjs into
  * results.json, which data.ts reads:
  *   - "mistakes", the page's nine orders and its query (each WHERE broken
  *     after its column, to fit the panel): the assistant's BETWEEN total is

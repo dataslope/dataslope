@@ -8,7 +8,7 @@ import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { BIAS } from "./data";
-import { at, Axes, Bracket, Dots, Drift, mulberry32, OK_INK, type Scale, VLine } from "./parts";
+import { at, Axes, Bracket, Dots, Drift, mulberry32, OK_INK, type Scale, VLine, WARM, WARM_INK } from "./parts";
 
 const BAR_X = 340;
 const BAR_W = 1160;
@@ -126,16 +126,20 @@ export const BiasScene: React.FC = () => {
             top: y(BAR_Y),
             width: (BAR_X + BAR_W - churnX) * barP,
             height: h(BAR_H),
-            background: `color-mix(in srgb, ${ACCENT} ${15 + 60 * churnP}%, ${BAR})`,
+            background: `color-mix(in srgb, ${WARM} ${100 * churnP}%, ${BAR})`,
             opacity: 0.85,
           }}
         />
         <Note at={usersAt + 8} x={BAR_X} y={y(BAR_Y + BAR_H) + h(10)}>
-          <span style={{ ...note(23, BLUE_INK), whiteSpace: "nowrap" }}>stayed: the users a survey reaches</span>
+          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
+            <span style={{ color: BLUE_INK, fontWeight: 500 }}>stayed</span>: the users a survey reaches
+          </span>
         </Note>
         <Note at={quarterAt - 2} x={churnX} y={y(BAR_Y + BAR_H) + h(10)}>
-          <div style={{ ...note(23, ACCENT_INK), whiteSpace: "nowrap", ...TABULAR }}>churned: {pct}</div>
-          <div style={{ ...note(23, ACCENT_INK), whiteSpace: "nowrap" }}>mostly the unhappiest</div>
+          <div style={{ ...note(23, INK), whiteSpace: "nowrap", ...TABULAR }}>
+            <span style={{ color: WARM_INK, fontWeight: 500 }}>churned</span>: {pct}
+          </div>
+          <div style={{ ...note(23, INK), whiteSpace: "nowrap" }}>mostly the unhappiest</div>
         </Note>
         <Note at={survivorAt - 2} x={NOTE_X} y={y(BAR_Y) - h(4)}>
           <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Survivorship bias</span>
@@ -152,14 +156,14 @@ export const BiasScene: React.FC = () => {
           x={STRIP}
           y={{ lo: 0, hi: 1, a: y(STRIP_BASE), b: y(STRIP_ROWS[0].y) }}
           xTicks={[0, 2, 4, 6, 8, 10]}
-          xTitle="each dot: one user's satisfaction score, out of 10"
+          xTitle="each dot: one user’s satisfaction score, out of 10"
           at={unhappiestAt - 4}
           out={stripsOut}
         />
         {STRIP_ROWS.map((row, r) => (
           <React.Fragment key={row.key}>
             <Note at={unhappiestAt + r * 6 - 4} out={stripsOut} x={120} y={y(row.y) - 16}>
-              <span style={{ ...label(23, r === 0 ? ACCENT_INK : BLUE_INK), whiteSpace: "nowrap" }}>{row.key}</span>
+              <span style={{ ...label(23, r === 0 ? WARM_INK : BLUE_INK), whiteSpace: "nowrap" }}>{row.key}</span>
             </Note>
             <Dots
               dots={BIAS.strips[row.key].map((v, i) => ({
@@ -168,7 +172,7 @@ export const BiasScene: React.FC = () => {
                 at: unhappiestAt + r * 6 + i * 0.4,
               }))}
               r={7}
-              color={r === 0 ? ACCENT : BAR}
+              color={r === 0 ? WARM : BAR}
               opacity={0.6}
               out={stripsOut}
             />
@@ -181,7 +185,7 @@ export const BiasScene: React.FC = () => {
           y={ys}
           xTicks={[5.6, 6, 6.4, 6.8, 7.2, 7.6]}
           xFormat={(v) => fmt(v, 1)}
-          xTitle="each dot: one survey's average score, out of 10"
+          xTitle="each dot: one survey’s average score, out of 10"
           at={truthAt - 6}
         />
         {ROWS.map((row, r) => (
@@ -208,11 +212,11 @@ export const BiasScene: React.FC = () => {
           top={linesTop}
           bottom={linesBottom}
           at={stayedNumAt - 4}
-          color={ACCENT}
+          color={BAR}
           width={2.4}
           side="right"
           labelY={y(452)}
-          label={<span style={{ ...note(24, ACCENT_INK), fontWeight: 500 }}>stayed {fmt(BIAS.stayed)}</span>}
+          label={<span style={{ ...note(24, BLUE_INK), fontWeight: 500 }}>stayed {fmt(BIAS.stayed)}</span>}
         />
         <Dots dots={dots} r={8} opacity={0.55} />
         <Note at={scatterAt} x={NOTE_X} y={y(ROWS[0].y) - 16}>
@@ -225,16 +229,20 @@ export const BiasScene: React.FC = () => {
           <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>Less noise…</span>
         </Note>
         <Bracket x0={tx} x1={sx} y={y(478)} up at={nothingAt} color={ACCENT}>
-          <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>the same bias</span>
+          <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The same bias</span>
         </Bracket>
         {/* In the plot's empty lower right, clear of the axis row and the notes column. */}
         {[
-          { at: Math.min(fixAt + 10, randomAt), text: "The fix: a random sample of everyone" },
-          { at: strataAt, text: "or stratified: a set share per group" },
+          { at: Math.min(fixAt + 10, randomAt), lead: "The fix: ", key: "a random sample", text: " of everyone" },
+          { at: strataAt, text: "Or stratified: a set share per group" },
           { at: exitAt, text: "For those who left: an exit survey" },
         ].map((line, i) => (
           <Note key={line.text} at={line.at - 2} x={1060} y={y(ROWS[1].y) + h(50) + i * 32}>
-            <span style={{ ...note(23, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>{line.text}</span>
+            <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
+              {line.lead}
+              {line.key ? <span style={{ color: OK_INK, fontWeight: 500 }}>{line.key}</span> : null}
+              {line.text}
+            </span>
           </Note>
         ))}
       </Drift>

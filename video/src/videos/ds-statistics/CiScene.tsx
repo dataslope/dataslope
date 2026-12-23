@@ -9,7 +9,7 @@ import { I, MathRun } from "../../editorial/math";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { CI } from "./data";
-import { Axes, Curve, Drift, Mark, noteText, OK_INK, pulse, Strike, Svg, X0 } from "./parts";
+import { Axes, Curve, Drift, Mark, noteText, pulse, Strike, Svg, X0 } from "./parts";
 
 const LEFT = X0 + 40;
 const RIGHT = 1180;
@@ -89,7 +89,7 @@ export const CiScene: React.FC = () => {
           yTicks={[90, 95, 100, 105, 110]}
           at={takeAt}
           out={clearAt}
-          size={19}
+          size={22}
         />
         <Curve points={[[LEFT - 20, vy(TRUTH)], [RIGHT + 20, vy(TRUTH)]]} at={takeAt + 4} dur={16} out={clearAt} color={INK} width={2.4} dash="8 6" />
         <Note at={buildAt + 4} x={SIDE_X} y={y(300)} out={clearAt}>
@@ -153,12 +153,12 @@ export const CiScene: React.FC = () => {
           </span>
         </Note>
         <Note at={randomAt} x={SIDE_X} y={y(700)} out={clearAt}>
-          <span style={{ ...noteText(26, OK_INK) }}>
+          <span style={{ ...noteText(26, INK) }}>
             The <Mark at={testAt}>interval is random</Mark>
           </span>
         </Note>
         <Note at={eitherAt} x={SIDE_X} y={y(770)} out={clearAt}>
-          <span style={{ ...noteText(24, INK_SOFT) }}>Each one covers it, or doesn&apos;t</span>
+          <span style={{ ...noteText(24, INK_SOFT) }}>Each one covers it, or doesn’t</span>
         </Note>
       </Drift>
     </AbsoluteFill>

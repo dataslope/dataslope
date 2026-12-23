@@ -76,7 +76,7 @@ export const GeometricScene: React.FC = () => {
       <Drift from={geoFrom} to={n.beat("five").to + 50}>
         <FigLabel n="5" title="Calls until the first sale" at={triesAt - 4} x={160} y={y(300)} />
         <Note at={fiveAt + 4} x={1500} y={y(304)} align="right">
-          <span style={code(21, INK_SOFT)}>geom({GEOMETRIC.p})</span>
+          <span style={code(24, INK_SOFT)}>geom({GEOMETRIC.p})</span>
         </Note>
 
         {/* Each call: a one-in-five chance of a sale. */}
@@ -99,7 +99,7 @@ export const GeometricScene: React.FC = () => {
           </Svg>
         ) : null}
         <Note at={fiveAt + 4} x={PIE_X} y={y(PIE_Y) + PIE_R + 16} style={{ transform: "translateX(-50%)" }}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>each call: a 1-in-5 chance</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Each call: a 1-in-5 chance</span>
         </Note>
 
         <Axis scale={X} base={base} ticks={[1, 5, 10, 15, 20]} at={triesAt - 10} />
@@ -135,15 +135,15 @@ export const GeometricScene: React.FC = () => {
         </Note>
         <VRule x={meanX} bottom={base} top={base - h(TALL - 120)} at={averageAt - 2} />
         <Note at={callsAt - 2} x={meanX + 12} y={base - h(TALL - 110)}>
-          <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>average {GEOMETRIC.mean}</span>
+          <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Average {GEOMETRIC.mean}</span>
         </Note>
         <Note at={likeliestAt} x={meanX + 12} y={base - h(TALL - 146)}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>but not the likeliest</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>but not the likeliest</span>
         </Note>
         <Bracket x0={tailX0} x1={tailX1} y={tailY} at={tenAt - 4} color={ASK} />
         <Note at={elevenAt} x={(tailX0 + tailX1) / 2 - 130} y={tailY - h(50)}>
           <span style={{ ...askNote(26), whiteSpace: "nowrap" }}>
-            more than {GEOMETRIC.moreThan}: <Count at={elevenAt - 4} dur={16} to={GEOMETRIC.sfMoreThan * 100} suffix="%" />
+            More than {GEOMETRIC.moreThan}: <Count at={elevenAt - 4} dur={16} to={GEOMETRIC.sfMoreThan * 100} suffix="%" />
           </span>
         </Note>
       </Drift>

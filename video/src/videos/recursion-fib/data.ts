@@ -66,23 +66,26 @@ const place = (calls: readonly Call[]): { nodes: Placed[]; leaves: number } => {
 export const TREE_N = M.treeN;
 
 /**
- * Naive fib(5), every call. A call redoes earlier work when it computes an n
- * (2 or more: 0 and 1 are answered on the spot) that an earlier call already
- * computed, and so does every call beneath it. `repeat` marks that whole
- * branch; `branchRoot` marks the call that starts it.
+ * Naive fib(5), every call. `repeat` marks a call whose n an earlier call
+ * already answered. `inBranch` marks the ones the table does away with or
+ * answers: a call that computes such an n (2 or more, since 0 and 1 are
+ * answered on the spot, memo or no memo) and every call beneath it.
+ * `branchRoot` is the call that starts such a branch.
  */
 const naive = place(M.naiveTree);
-const recomputes = (c: Placed) => c.n >= 2 && M.naiveTree.slice(0, c.i).some((d) => d.n === c.n);
+const answeredBefore = (c: Placed) => M.naiveTree.slice(0, c.i).some((d) => d.n === c.n);
+const recomputes = (c: Placed) => c.n >= 2 && answeredBefore(c);
 const inRepeat = (i: number): boolean => i >= 0 && (recomputes(naive.nodes[i]) || inRepeat(naive.nodes[i].parent));
 export const NAIVE_TREE = naive.nodes.map((c) => ({
   ...c,
-  repeat: inRepeat(c.i),
+  repeat: answeredBefore(c),
+  inBranch: inRepeat(c.i),
   branchRoot: recomputes(c) && !inRepeat(c.parent),
 }));
 export const NAIVE_LEAVES = naive.leaves;
 export const NAIVE_CALLS = NAIVE_TREE.length;
 export const DISTINCT = new Set(NAIVE_TREE.map((c) => c.n)).size;
-/** Calls inside a repeated branch. */
+/** Calls whose answer an earlier call already had: all but the first of each value. */
 export const REPEATS = NAIVE_TREE.filter((c) => c.repeat).length;
 /** How many times each n is called in fib(5). */
 export const TIMES_CALLED = (n: number) => NAIVE_TREE.filter((c) => c.n === n).length;
@@ -107,7 +110,7 @@ export const memoAt = (path: string) => MEMO_TREE.find((c) => c.path === path);
 // The memo answers exactly the calls that started a repeated branch, and
 // makes every other call the naive version made outside those branches.
 {
-  const kept = NAIVE_TREE.filter((c) => !c.repeat || c.branchRoot).map((c) => c.path);
+  const kept = NAIVE_TREE.filter((c) => !c.inBranch || c.branchRoot).map((c) => c.path);
   const hits = NAIVE_TREE.filter((c) => c.branchRoot).map((c) => c.path);
   const same = (a: string[], b: string[]) => a.length === b.length && a.every((p) => b.includes(p));
   if (!same(kept, MEMO_TREE.map((c) => c.path)) || !same(hits, MEMO_TREE.filter((c) => c.kind === "hit").map((c) => c.path))) {

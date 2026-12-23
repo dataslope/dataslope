@@ -11,7 +11,7 @@ import { TAILS, type Tail } from "./data";
 import { Drift, Mark, Pulse, STAT, STAT_INK, Svg, Tag, count } from "./parts";
 
 /** Standardized values: the body from -4 to 4 SD in bars, the far values as dots. */
-const X: XScale = { lo: -12, hi: 12, x0: 300, x1: 1500 };
+const X: XScale = { lo: -12, hi: 12, x0: 324, x1: 1500 };
 const EDGE = 12;
 const COL = 0.25;
 const ROWS = { normal: 585, heavy: 815 } as const;
@@ -91,18 +91,18 @@ export const TailScene: React.FC = () => {
           })}
         </Svg>
         {beyondLo.length ? (
-          <Tag x={X.x0} y={base + 48} opacity={ease(frame, dotsAt + spread, 12)} color={INK_SOFT} size={20} align="left">
+          <Tag x={X.x0} y={base + 48} opacity={ease(frame, dotsAt + spread, 12)} color={INK_SOFT} size={22} align="left">
             {beyondLo.length} more past −12, out to {fmt(beyondLo[0], 0).replace("-", "−")}
           </Tag>
         ) : null}
         {beyondHi.length ? (
-          <Tag x={X.x1} y={base + 48} opacity={ease(frame, dotsAt + spread, 12)} color={INK_SOFT} size={20} align="right">
+          <Tag x={X.x1} y={base + 48} opacity={ease(frame, dotsAt + spread, 12)} color={INK_SOFT} size={22} align="right">
             {beyondHi.length} more past +12, out to +{fmt(beyondHi[beyondHi.length - 1], 0)}
           </Tag>
         ) : null}
         <div style={{ position: "absolute", left: 1570, top: base - h(120), opacity: ease(frame, dotsAt - 2, 10), whiteSpace: "nowrap" }}>
           <div style={{ ...note(56, STAT_INK), ...TABULAR, fontWeight: 500, lineHeight: 1 }}>{shown}</div>
-          <div style={{ ...note(21, INK_SOFT), marginTop: 8 }}>of {t.n.toLocaleString("en-US")} beyond 4 SD</div>
+          <div style={{ ...note(22, INK_SOFT), marginTop: 8 }}>of {t.n.toLocaleString("en-US")} beyond 4 SD</div>
         </div>
       </React.Fragment>
     );
@@ -139,14 +139,14 @@ export const TailScene: React.FC = () => {
             ))}
           </Svg>
         ) : null}
-        <Tag x={sx(X, -8)} y={y(ROWS.normal) - h(BODY_H) - 4} opacity={ease(frame, fourAt, 12)} color={INK_SOFT} size={21}>
-          beyond 4 SD
+        <Tag x={sx(X, -8)} y={y(ROWS.normal) - h(BODY_H) - 4} opacity={ease(frame, fourAt, 12)} color={INK_SOFT} size={22}>
+          Beyond 4 SD
         </Tag>
-        <Tag x={sx(X, 8)} y={y(ROWS.normal) - h(BODY_H) - 4} opacity={ease(frame, fourAt, 12)} color={INK_SOFT} size={21}>
-          beyond 4 SD
+        <Tag x={sx(X, 8)} y={y(ROWS.normal) - h(BODY_H) - 4} opacity={ease(frame, fourAt, 12)} color={INK_SOFT} size={22}>
+          Beyond 4 SD
         </Tag>
         {[-12, -8, -4, 0, 4, 8, 12].map((v) => (
-          <Tag key={v} x={sx(X, v)} y={y(ROWS.heavy) + 10} opacity={ease(frame, heavyAt, 14)} color={INK_SOFT} size={20}>
+          <Tag key={v} x={sx(X, v)} y={y(ROWS.heavy) + 10} opacity={ease(frame, heavyAt, 14)} color={INK_SOFT} size={22}>
             {v > 0 ? `+${v}` : v < 0 ? `−${-v}` : "0"}
           </Tag>
         ))}
@@ -174,7 +174,7 @@ export const TailScene: React.FC = () => {
         })}
       </div>
       <Ink at={mistakeAt - 6} dur={16} style={{ left: 1100, top: y(915), whiteSpace: "nowrap" }}>
-        <span style={{ ...note(23, STAT_INK), fontWeight: 500, background: PAPER }}>Far out is not the same as wrong.</span>
+        <span style={{ ...note(23, INK), fontWeight: 500, background: PAPER }}>Far out is not the same as wrong.</span>
       </Ink>
     </AbsoluteFill>
   );

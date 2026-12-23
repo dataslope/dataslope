@@ -73,6 +73,8 @@ export const TableScene: React.FC = () => {
   const planAt = n.word("table", "plan");
   const churnedAt = n.word("table", "churned");
   const quarterAt = n.word("table", "this quarter");
+  const churnWordAt = n.word("churn", "Churned");
+  const cancelledAt = n.word("churn", "cancelled");
   const everyoneAt = n.word("overall", "everyone");
   const oneFiftyAt = n.word("overall", "a hundred and fifty");
   const fifteenAt = n.word("overall", "Fifteen percent");
@@ -146,9 +148,21 @@ export const TableScene: React.FC = () => {
         ] as const
       ).map(([t, x, at]) => (
         <Ink key={t} at={at} dur={12} style={{ left: x - CELL_W / 2, top: y(HEAD_Y) - 14, width: CELL_W, textAlign: "center" }}>
-          <span style={label(23, t === "Churned" ? STAT_INK : INK_SOFT)}>{t}</span>
+          <span style={label(23, t === "Churned" ? STAT_INK : INK_SOFT)}>
+            {t === "Churned" ? (
+              <Sweep at={churnWordAt - 2} out={everyoneAt - 4}>
+                {t}
+              </Sweep>
+            ) : (
+              t
+            )}
+          </span>
         </Ink>
       ))}
+      {/* What the column's word means, over it. */}
+      <Ink at={cancelledAt - 6} dur={12} style={{ left: COL.churned - CELL_W / 2, top: y(HEAD_Y) - 50, width: CELL_W, textAlign: "center" }}>
+        <span style={label(22, INK)}>They cancelled</span>
+      </Ink>
       <div
         style={{
           position: "absolute",

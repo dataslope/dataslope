@@ -3,12 +3,12 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard, Tick } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { BAR, BLUE_INK, HAIRLINE, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { BAR, HAIRLINE, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { COST, KB, MB } from "./data";
-import { Drift, FileBar, OK, OK_INK, VRule, X0 } from "./parts";
+import { Drift, FileBar, OK, VRule, X0 } from "./parts";
 
 const BILL_Y = 296;
 const READ_Y = 474;
@@ -53,14 +53,14 @@ export const CostScene: React.FC = () => {
 
   const w = (bytes: number) => Math.max(4, (BAR_W * bytes) / COST.csv.read);
   const bills = [
-    { at: scansAt, sub: scansAt + 12, title: "The data your queries scan", who: "like BigQuery on demand" },
-    { at: computeAt, sub: computeAt + 12, title: "The compute time they use", who: "like a running Redshift cluster" },
-    { at: storeAt, sub: smallerAt, title: "and storage, billed too", who: "usually the smaller part" },
+    { at: scansAt, sub: scansAt + 12, title: "The data your queries scan", who: "Like BigQuery on demand" },
+    { at: computeAt, sub: computeAt + 12, title: "The compute time they use", who: "Like a running Redshift cluster" },
+    { at: storeAt, sub: smallerAt, title: "And storage, billed too", who: "Usually the smaller part" },
   ];
   const reads = [
     { at: csvAt, sizeAt: csvAt + 6, bytes: COST.csv.read, size: MB(COST.csv.read), what: "the CSV, read whole" },
     { at: pqAt, sizeAt: pqAt + 6, bytes: COST.parquet.read, size: MB(COST.parquet.read), what: "Parquet: three columns" },
-    { at: marchAt + 4, sizeAt: kbAt, bytes: COST.march.read, size: KB(COST.march.read), what: "Parquet by month: March's file, three columns" },
+    { at: marchAt + 4, sizeAt: kbAt, bytes: COST.march.read, size: KB(COST.march.read), what: "Parquet by month: March’s file, three columns" },
   ];
   const levers = [
     { at: incAt, text: "Incremental models, not full refreshes" },
@@ -94,14 +94,14 @@ export const CostScene: React.FC = () => {
               {i ? <div style={{ width: 1, background: HAIRLINE, opacity: ease(frame, b.at - 2, 14) }} /> : null}
               <div style={{ opacity: ease(frame, b.at, 12) }}>
                 <div style={{ ...note(24, INK), fontWeight: 500 }}>{b.title}</div>
-                <div style={{ ...note(21, BLUE_INK), marginTop: 10, opacity: ease(frame, b.sub, 10) }}>{b.who}</div>
+                <div style={{ ...note(22, INK_SOFT), marginTop: 10, opacity: ease(frame, b.sub, 10) }}>{b.who}</div>
               </div>
             </React.Fragment>
           ))}
         </div>
 
         {/* ── Read less ── */}
-        <div style={{ position: "absolute", left: X0, top: y(READ_Y) - h(44), ...label(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, lessAt, 12) }}>
+        <div style={{ position: "absolute", left: X0, top: y(READ_Y) - h(44), ...label(24, INK), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, lessAt, 12) }}>
           Read less <span style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>· the revenue query on the million sales, bytes DuckDB read</span>
         </div>
         {reads.map((r, i) => (
@@ -126,12 +126,12 @@ export const CostScene: React.FC = () => {
         ))}
 
         {/* What the bytes are, on the scan-billed warehouse: its own tables bill logical bytes. */}
-        <div style={{ position: "absolute", left: X0, top: y(READ_Y) + 2 * h(STEP) + h(58), ...note(21, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, kbAt + 16, 12) }}>
-          On BigQuery&apos;s own tables, a query is billed by the columns and partitions it reads, before compression.
+        <div style={{ position: "absolute", left: X0, top: y(READ_Y) + 2 * h(STEP) + h(58), ...note(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, kbAt + 16, 12) }}>
+          On BigQuery’s own tables, a query is billed by the columns and partitions it reads, before compression.
         </div>
 
         {/* ── Compute less often ── */}
-        <div style={{ position: "absolute", left: X0, top: y(COMPUTE_Y) - h(44), ...label(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, oftenAt, 12) }}>
+        <div style={{ position: "absolute", left: X0, top: y(COMPUTE_Y) - h(44), ...label(24, INK), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, oftenAt, 12) }}>
           Compute less often
         </div>
         {levers.map((l, i) => (
@@ -159,7 +159,7 @@ export const CostScene: React.FC = () => {
         <VRule x={(X0 + 528 + STORE_X) / 2} top={y(COMPUTE_Y) - h(44)} height={h(44) + 3 * h(44) - h(10)} at={coldAt} />
 
         {/* ── Store cheaper ── */}
-        <div style={{ position: "absolute", left: STORE_X, top: y(COMPUTE_Y) - h(44), ...label(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, coldAt, 12) }}>
+        <div style={{ position: "absolute", left: STORE_X, top: y(COMPUTE_Y) - h(44), ...label(24, INK), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, coldAt, 12) }}>
           Store cheaper
         </div>
         <div

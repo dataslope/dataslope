@@ -1,12 +1,14 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
-import { OK, OK_INK, QuestionCard } from "../../editorial/interview";
+import { OK_INK, QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT_INK, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
-import { Ink, Note, outlineInk } from "../../editorial/ui";
+import { Badge, Ink, Note } from "../../editorial/ui";
+import { RIGHT_BAND } from "../../editorial/tint";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
+import { SANS } from "../../theme/fonts";
 import { INGREDIENTS, PROMPT } from "./data";
 import { ColumnRule, Drift, INGREDIENT_HUE, ingredientBand, line, Mark, PromptListing, X0 } from "./parts";
 
@@ -82,7 +84,7 @@ export const PromptScene: React.FC = () => {
     { span: span("constraints", 1), at: mustAt, color: ingredientBand("constraints"), out: lift },
     { span: span("check"), at: testsAt, color: ingredientBand("check"), out: lift },
     { span: SIXTY, at: noticeAt + 2, color: HIGHLIGHT },
-    { span: ALLOWED, at: allowedAt, color: `color-mix(in srgb, ${OK} 28%, transparent)` },
+    { span: ALLOWED, at: allowedAt, color: RIGHT_BAND },
   ];
 
   return (
@@ -112,24 +114,19 @@ export const PromptScene: React.FC = () => {
           {chips.map((c) => {
             const p = ease(frame, c.at - 2, 12);
             return (
-              <span
+              <Badge
                 key={c.role}
+                tone={INGREDIENT_HUE[c.role]}
                 style={{
-                  padding: "5px 13px",
-                  borderRadius: 8,
+                  // The band its span takes in the prompt, so the two match.
                   background: ingredientBand(c.role),
-                  // Text in its band's own hue, the badge ink (the owner,
-                  // 2026-11-13: "Make sure each colored badge's text color
-                  // matches the background hue").
-                  ...note(24, outlineInk(INGREDIENT_HUE[c.role])),
-                  fontWeight: 500,
-                  whiteSpace: "nowrap",
+                  fontFamily: SANS,
                   opacity: p,
                   transform: `translateY(${(1 - p) * 10}px)`,
                 }}
               >
                 {c.text}
-              </span>
+              </Badge>
             );
           })}
         </div>
@@ -140,7 +137,7 @@ export const PromptScene: React.FC = () => {
         </Ink>
         <PromptListing lines={WEAK} x={X0} top={listTop} width={LEFT_W} size={SIZE} at={weakAt} />
         <Note at={wishAt} x={X0} y={listTop + 104}>
-          <span style={line(26, ACCENT_INK)}>
+          <span style={line(26, INK)}>
             <b>A wish</b>
           </span>
         </Note>
@@ -164,12 +161,12 @@ export const PromptScene: React.FC = () => {
             stays in the weak column. */}
         <Note at={noticeAt} x={BETTER_X} y={y(790)}>
           <span style={line(26, INK)}>
-            <Mark at={noticeAt + 6}>The edge</Mark> comes with <b style={{ color: OK_INK }}>its answer.</b>
+            <Mark at={noticeAt + 6}>The edge</Mark> comes with <b>its answer.</b>
             <span style={{ opacity: ease(frame, nameAt - 2, 10), fontWeight: 500 }}> Name the answer, not just the edge.</span>
           </span>
         </Note>
         <Note at={otherwiseAt - 2} x={X0} y={y(600)} width={LEFT_W}>
-          <div style={{ ...note(25, ACCENT_INK), lineHeight: 1.35 }}>
+          <div style={{ ...note(25, INK), lineHeight: 1.35 }}>
             Left out, the assistant decides: inside the window, or out?
             <span style={{ opacity: ease(frame, agreesAt - 2, 10) }}> And its test agrees with itself.</span>
           </div>

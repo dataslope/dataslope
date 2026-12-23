@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { I, M, MathRun } from "../../editorial/math";
-import { ACCENT, ACCENT_INK, body, HAIRLINE, headline, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
+import { BAR, body, HAIRLINE, headline, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
 import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -100,7 +100,7 @@ export const TempScene: React.FC = () => {
       {STOPS.map((s) => (
         <div
           key={s}
-          style={{ position: "absolute", right: 1920 - GRID_X[0] + 14, top: base - full * s - 13, opacity: chart, ...note(20, INK_SOFT) }}
+          style={{ position: "absolute", right: 1920 - GRID_X[0] + 14, top: base - full * s - 13, opacity: chart, ...note(22, INK_SOFT) }}
         >
           {Math.round(s * 100)}%
         </div>
@@ -154,7 +154,7 @@ export const TempScene: React.FC = () => {
           top: base + 62,
           whiteSpace: "nowrap",
           opacity: ease(frame, orderAt - 8, 12) * scaledIn,
-          ...label(20),
+          ...label(22),
         }}
       >
         Score ÷ <M>T</M>
@@ -167,7 +167,7 @@ export const TempScene: React.FC = () => {
         </span>
       </Ink>
       <Ink at={start + 4} dur={14} style={{ left: PANEL, top: y(390) }}>
-        <span style={label(21)}>Temperature</span>
+        <span style={label(22)}>Temperature</span>
       </Ink>
       <Ink at={start + 6} dur={16} style={{ left: PANEL - 4, top: y(424) }}>
         <span style={{ ...headline(100), fontVariantNumeric: "tabular-nums lining-nums", whiteSpace: "nowrap" }}>
@@ -181,7 +181,7 @@ export const TempScene: React.FC = () => {
         {TICKS.map((v) => (
           <line key={v} x1={tx(v)} x2={tx(v)} y1={y(612) - 8} y2={y(612) + 8} stroke={INK} strokeWidth={1.4} />
         ))}
-        <circle cx={tx(t)} cy={y(612)} r={14} fill={ACCENT} stroke={PAPER} strokeWidth={3} />
+        <circle cx={tx(t)} cy={y(612)} r={14} fill={BAR} stroke={PAPER} strokeWidth={3} />
       </Svg>
       {TICKS.map((v) => (
         <div
@@ -192,7 +192,7 @@ export const TempScene: React.FC = () => {
             top: y(612) + 22,
             transform: "translateX(-50%)",
             opacity: ease(frame, start + 10, 12),
-            ...note(20, INK_SOFT),
+            ...note(22, INK_SOFT),
           }}
         >
           {v}
@@ -211,7 +211,7 @@ export const TempScene: React.FC = () => {
       <Ink at={zeroAt + 2} out={aboveAt - 6} dur={16} style={{ left: PANEL, top: noteY, width: 570 }}>
         <div style={{ ...body(32), color: INK, textWrap: "balance" }}>
           At 0, always the top token.
-          <span style={{ display: "block", color: ACCENT_INK, opacity: ease(frame, greedyAt - 4, 12) }}>Greedy decoding.</span>
+          <span style={{ display: "block", color: INK, opacity: ease(frame, greedyAt - 4, 12) }}>Greedy decoding.</span>
         </div>
       </Ink>
       {/* Once the dial has passed 1. */}

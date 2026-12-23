@@ -139,7 +139,7 @@ export const Bracket: React.FC<{
  */
 export const Underline: React.FC<{ at: number; color?: string; children: React.ReactNode }> = ({
   at,
-  color = ACCENT,
+  color = BAR,
   children,
 }) => {
   const frame = useCurrentFrame();

@@ -11,10 +11,15 @@ import { ISLANDS } from "./data";
 import { colsOf, DataTable, Drift, geoOf, lineOf, Listing, MARK, MARK_BAD, MARK_OK, QMono, rowsAt, TableName, X0 } from "./parts";
 
 const TOP = 320;
-const LIST_X = 600;
-const LIST_W = 560;
-const SIZE = 19;
-const RESULT_X = 1180;
+const LIST_X = 596;
+/** The nested step, then the query around it, which leaves the result room
+ *  for every column it returns. */
+const INNER_W = 720;
+const OUTER_W = 524;
+const SIZE = 24;
+const RESULT_X = 1150;
+/** The tables' cell padding: the logins, the query and its result share a row. */
+const PAD = 16;
 
 /** One blue tint per island, lightest first: data, told apart by tone. */
 const TINTS = [ds("blue", 100), ds("blue", 200), ds("blue", 300)].map((c) => `color-mix(in srgb, ${c} 85%, transparent)`);
@@ -23,7 +28,8 @@ const TINTS = [ds("blue", 100), ds("blue", 200), ds("blue", 300)].map((c) => `co
  * Question 9 on the page's daily_logins: user 1's nine logins, numbered by
  * date, with the key the page's query builds (the date minus the number, in
  * days), tinted by island as the key holds still inside each run. The page's
- * query beside it, and user 1's three islands: 3, 2 and 4 days. Then the
+ * query beside it, first the step that builds the key, then the grouping
+ * around it, and user 1's three islands: 3, 2 and 4 days. Then the
  * catch, the video's own second login on January 2: the number moves and the
  * date doesn't, the key goes wrong, and the first two streaks come out as one
  * that never happened (January 1 to 6, 4 rows). Deduplicating the days first
@@ -55,7 +61,7 @@ export const IslandsScene: React.FC = () => {
 
   // ── User 1's logins and their keys ──
   const K = ISLANDS.keys;
-  const kg = geoOf(K, X0, y(TOP), h, { rowH: 48, bodySize: 22, headSize: 20, extra: ISLANDS.dupKeys.rows });
+  const kg = geoOf(K, X0, y(TOP), h, { rowH: 48, pad: PAD, extra: ISLANDS.dupKeys.rows });
   const grp = K.cols.indexOf("grp");
   const rnCol = K.cols.indexOf("rn");
   const keys = [...new Set(K.rows.map((r) => r[grp]))];
@@ -70,12 +76,12 @@ export const IslandsScene: React.FC = () => {
   const out = catchAt - 4;
 
   // ── The page's query and its result ──
-  const Q = ISLANDS.page;
   const R = ISLANDS.userOne;
-  const rg = geoOf(R, RESULT_X, y(TOP), h, { rowH: 50, bodySize: 21, headSize: 19, extra: ISLANDS.dupIslands.rows });
-  // The fix's result goes under the wrong one, which stays up to compare.
-  const dg = geoOf(ISLANDS.dedupedIslands, RESULT_X, rg.rowTop(3) + h(100), h, { rowH: 50, bodySize: 21, headSize: 19 });
+  const fixed = ISLANDS.dedupedIslands;
   const W = ISLANDS.dupIslands;
+  const rg = geoOf(R, RESULT_X, y(TOP), h, { rowH: 50, pad: PAD, extra: W.rows });
+  // The fix's result goes under the wrong one, which stays up to compare.
+  const dg = geoOf(fixed, RESULT_X, rg.rowTop(3) + h(108), h, { rowH: 50, pad: PAD });
   const wrong = W.rows.flatMap((r, i) => (R.rows.some((s) => s.join() === r.join()) ? [] : [i]));
   const startCol = R.cols.indexOf("island_start");
   // The duplicate's rows whose key puts them in one of those false islands:
@@ -126,11 +132,11 @@ export const IslandsScene: React.FC = () => {
             ]}
           />
           {/* The breaks are labelled once the key's column is open beside them. */}
-          <Note at={stillAt + 12} x={kg.right + 14} y={kg.rowTop(3) - h(18)} out={out}>
-            <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>gap</span>
+          <Note at={stillAt + 12} x={kg.right + 12} y={kg.rowTop(3) - h(18)} out={out}>
+            <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>gap</span>
           </Note>
-          <Note at={stillAt + 16} x={kg.right + 14} y={kg.rowTop(5) - h(18)} out={out}>
-            <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>gap</span>
+          <Note at={stillAt + 16} x={kg.right + 12} y={kg.rowTop(5) - h(18)} out={out}>
+            <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>gap</span>
           </Note>
 
           <TableName g={kg} at={catchAt} >
@@ -149,20 +155,28 @@ export const IslandsScene: React.FC = () => {
             ]}
           />
 
-          {/* ── The page's query ── */}
+          {/* ── The page's query: the step that builds the key, then the
+              query around it ── */}
           <Listing
-            lines={Q.lines}
+            lines={ISLANDS.inner}
             x={LIST_X}
             top={y(TOP)}
-            width={LIST_W}
+            width={INNER_W}
             size={SIZE}
             at={numberAt - 4}
-            marks={[
-              // One mark for the key's line, once it is typed: it holds the
-              // numbering and the subtraction both.
-              { line: lineOf(Q.lines, "login_date - ROW_NUMBER"), at: subtractAt + 2 },
-              { line: lineOf(Q.lines, "GROUP BY user_id, grp"), at: groupAt + 2, color: MARK_OK },
-            ]}
+            out={keyAt + 4}
+            // One mark for the key's line, once it is typed: it holds the
+            // numbering and the subtraction both.
+            marks={[{ line: lineOf(ISLANDS.inner, "login_date - ROW_NUMBER"), at: subtractAt + 2 }]}
+          />
+          <Listing
+            lines={ISLANDS.outer}
+            x={LIST_X}
+            top={y(TOP)}
+            width={OUTER_W}
+            size={SIZE}
+            at={keyAt + 8}
+            marks={[{ line: lineOf(ISLANDS.outer, "GROUP BY user_id, grp"), at: groupAt + 2, color: MARK_OK }]}
           />
 
           {/* ── User 1's islands ── */}
@@ -192,8 +206,8 @@ export const IslandsScene: React.FC = () => {
             ])}
           />
           <Note at={mergeAt + 14} x={RESULT_X} y={rg.rowTop(3) + h(20)}>
-            <span style={{ ...note(24, ACCENT_INK), whiteSpace: "nowrap" }}>
-              Jan <Num>{Number(W.rows[wrong[0]][startCol].slice(8))}</Num> to <Num>{Number(W.rows[wrong[0]][startCol + 1].slice(8))}</Num>: a streak that never happened
+            <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
+              Jan <Num>{Number(W.rows[wrong[0]][startCol].slice(8))}</Num> to <Num>{Number(W.rows[wrong[0]][startCol + 1].slice(8))}</Num>: <span style={{ color: ACCENT_INK }}>a streak that never happened</span>
             </span>
           </Note>
           <TableName g={dg} at={dedupAt + 2}>
@@ -201,24 +215,24 @@ export const IslandsScene: React.FC = () => {
           </TableName>
           <DataTable
             g={dg}
-            cols={colsOf(ISLANDS.dedupedIslands, { streak_days: { ink: BLUE_INK } })}
+            cols={colsOf(fixed, { streak_days: { ink: BLUE_INK } })}
             at={dedupAt + 2}
-            rows={rowsAt(ISLANDS.dedupedIslands.rows, dedupAt + 6, 3)}
-            bands={ISLANDS.dedupedIslands.rows.map((_, row) => ({ row, at: dedupAt + 16 + row * 3, color: MARK_OK }))}
+            rows={rowsAt(fixed.rows, dedupAt + 6, 3)}
+            bands={fixed.rows.map((_, row) => ({ row, at: dedupAt + 16 + row * 3, color: MARK_OK }))}
           />
           <Note at={dedupAt + 8} x={RESULT_X} y={dg.rowTop(3) + h(20)}>
-            <div style={{ ...note(23, OK_INK), whiteSpace: "nowrap" }}>
-              <QMono>{dedupSelect}</QMono> first
+            <div style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+              <QMono>{dedupSelect}</QMono> first,
             </div>
-            <div style={{ ...note(23, INK), whiteSpace: "nowrap", marginTop: 8 }}>back to three islands</div>
+            <div style={{ ...note(24, OK_INK), whiteSpace: "nowrap", marginTop: 6 }}>back to three islands</div>
           </Note>
           <Note at={threeAt + 10} x={RESULT_X} y={rg.rowTop(3) + h(20)} out={out}>
-            <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+            <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
               <Num>{ISLANDS.userOne.rows.length}</Num> islands from <Num>{K.rows.length}</Num> logins
             </span>
           </Note>
           <Note at={keyAt} x={X0} y={kg.rowTop(K.rows.length) + h(18)} out={out}>
-            <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
+            <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
               <QMono>grp</QMono>: one per island
             </span>
           </Note>

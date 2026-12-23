@@ -243,17 +243,17 @@ export const QuantScene: React.FC = () => {
           <Line at={priceAt} x={X0} y={riskTop} size={24} color={INK_SOFT}>
             The price is quality
           </Line>
-          <Line at={slipsAt} x={X0} y={riskTop + h(42)} size={26} color={ACCENT_INK}>
-            Reasoning and rare cases slip first
+          <Line at={slipsAt} x={X0} y={riskTop + h(42)} size={26} color={INK}>
+            Reasoning and rare cases <span style={{ color: ACCENT_INK }}>slip first</span>
           </Line>
-          <Line at={perplexAt} x={X0} y={riskTop + h(84)} size={26} color={ACCENT_INK}>
+          <Line at={perplexAt} x={X0} y={riskTop + h(84)} size={26} color={INK}>
             Average perplexity can still look fine
           </Line>
           <Line at={kernelsAt} x={X0} y={riskTop + h(126)} size={26} color={INK}>
             Fast kernels may be missing for the format
           </Line>
           <VRule x={880} top={riskTop + h(40)} bottom={riskTop + h(160)} at={evalAt} />
-          <Line at={evalAt} x={940} y={riskTop + h(42)} size={30} color={OK_INK}>
+          <Line at={evalAt} x={940} y={riskTop + h(42)} size={30} color={INK}>
             Evaluate on your own task
           </Line>
           <Line at={genericAt} x={940} y={riskTop + h(90)} size={26} color={INK}>
@@ -274,13 +274,13 @@ export const QuantScene: React.FC = () => {
             const ink = bad > 0 ? `color-mix(in srgb, ${ACCENT_INK} ${bad * 100}%, ${ds("blue", 500)})` : gone > 0 ? `color-mix(in srgb, ${IDLE_INK} ${gone * 100}%, ${ds("blue", 500)})` : ds("blue", 500);
             return (
               <div key={t} style={{ position: "absolute", left: tokX(i), width: SLOT - 20, top: draftY, display: "flex", justifyContent: "center", fontSize: 28 }}>
-                <span style={{ ...tokenStyle("pale", 28), color: ink, background: "transparent", opacity: ease(frame, proposeAt + i * 5, 8), border: `2px dashed ${edge}`, padding: "4px 11px" }}>
+                <span style={{ ...tokenStyle("pale", 28), color: ink, opacity: ease(frame, proposeAt + i * 5, 8), border: `2px dashed ${edge}`, padding: "4px 11px" }}>
                   {i === 2 ? <Strike at={rejectsAt + 4}>{t}</Strike> : t}
                 </span>
               </div>
             );
           })}
-          <Box x={X0} y={largeY - 8} w={230} h={68} at={verifyAt} title="Large model" sub="one forward pass" size={24} subSize={20} />
+          <Box x={X0} y={largeY - 8} w={230} h={68} at={verifyAt} title="Large model" sub="one forward pass" size={24} subSize={22} />
           <Flow points={[[X0 + 236, largeY + 24], [tokX(0) - 12, largeY + 24]]} at={verifyAt + 4} />
           {["the", "next", "tokens"].map((t, i) => {
             const p = i < 2 ? verdict(i) : ease(frame, ownAt, 12);
@@ -298,23 +298,23 @@ export const QuantScene: React.FC = () => {
               </div>
             ) : null,
           )}
-          <Line at={rejectsAt + 4} out={ownAt - 6} x={tokX(2) + (SLOT - 20) / 2} width={240} align="center" y={largeY - h(34)} size={21} color={ACCENT_INK}>
-            rejected
+          <Line at={rejectsAt + 4} out={ownAt - 6} x={tokX(2) + (SLOT - 20) / 2} width={240} align="center" y={largeY - h(34)} size={22} color={ACCENT_INK}>
+            Rejected
           </Line>
-          <Line at={ownAt} x={tokX(2) + (SLOT - 20) / 2} width={240} align="center" y={largeY - h(34)} size={21} color={OK_INK}>
-            its own token
+          <Line at={ownAt} x={tokX(2) + (SLOT - 20) / 2} width={240} align="center" y={largeY - h(34)} size={22} color={OK_INK}>
+            Its own token
           </Line>
-          <Line at={dropsAt + 4} x={tokX(3) + (SLOT - 20) / 2} width={240} align="center" y={largeY - h(34)} size={21} color={IDLE_INK}>
-            dropped
+          <Line at={dropsAt + 4} x={tokX(3) + (SLOT - 20) / 2} width={240} align="center" y={largeY - h(34)} size={22} color={IDLE_INK}>
+            Dropped
           </Line>
           <Bracket x1={tokX(0) + 10} x2={tokX(3) + SLOT - 30} y={largeY + h(72)} at={stepAt} />
           <Line at={stepAt + 4} x={tokX(0) + 10} y={largeY + h(88)} size={26} color={INK}>
             <Mark at={stepAt + 6}>About one decode step:</Mark>
             <span style={{ opacity: ease(frame, dominatesAt, 10) }}> one read of the weights</span>
           </Line>
-          <Line at={distAt} x={X0} y={y(590)} size={28} color={OK_INK}>
+          <Line at={distAt} x={X0} y={y(590)} size={28} color={INK}>
             Same output distribution
-            <span style={{ color: INK, opacity: ease(frame, notPriceAt, 10) }}>, so quality isn&apos;t the price</span>
+            <span style={{ opacity: ease(frame, notPriceAt, 10) }}>, so quality isn’t the price</span>
           </Line>
           <Line at={ruleAt} x={X0} y={y(590)} size={28} color={INK_SOFT} out={distAt - 4}>
             The standard acceptance rule
@@ -359,7 +359,7 @@ export const QuantScene: React.FC = () => {
                       about <Num>{TPP(r.tpp)}</Num> tokens
                     </>
                   )}
-                  {j === 1 ? <span style={{ color: OK_INK, opacity: ease(frame, predictAt, 10) }}> · predictable text: helps most</span> : null}
+                  {j === 1 ? <span style={{ opacity: ease(frame, predictAt, 10) }}> · predictable text: <span style={{ color: OK_INK }}>helps most</span></span> : null}
                 </Line>
               </React.Fragment>
             );
@@ -367,7 +367,7 @@ export const QuantScene: React.FC = () => {
           <Line at={costAt} x={X0} y={simTop + 3 * h(52) + h(16)} size={24} color={INK}>
             The draft model costs time and memory of its own
             <span style={{ opacity: ease(frame, loseAt, 10) }}>
-              , <span style={{ color: ACCENT_INK }}>so a draft that is usually wrong can lose</span>
+              , so a draft that is usually wrong <span style={{ color: ACCENT_INK }}>can lose</span>
             </span>
           </Line>
         </Enter>

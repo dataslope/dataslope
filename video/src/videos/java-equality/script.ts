@@ -51,7 +51,7 @@ export const script: NarrationScript = {
     {
       id: "refs",
       scene: true,
-      text: "A string variable never holds the letters. It holds a reference, an arrow to an object on the heap.",
+      text: "A string variable never holds the letters. It holds a reference, an arrow to an object on the heap, where Java keeps its objects.",
       pauseAfter: 0.35,
     },
     {
@@ -67,7 +67,7 @@ export const script: NarrationScript = {
     {
       id: "boxing",
       scene: true,
-      text: "Numbers hide a sharper trap. Box one hundred twenty-seven into two Integers, and equals equals says true.",
+      text: "Numbers hide a sharper trap. Java can wrap a plain number in an object, an Integer. That is boxing. Box one hundred twenty-seven into two Integers, and equals equals says true.",
       pauseAfter: 0.3,
     },
     {
@@ -89,7 +89,7 @@ export const script: NarrationScript = {
     {
       id: "rule",
       scene: true,
-      text: "So save equals equals for primitives, or for when you mean the same object. To compare contents, call dot equals.",
+      text: "So save equals equals for plain values like int, or for when you mean the same object. To compare contents, call dot equals.",
     },
   ],
 };

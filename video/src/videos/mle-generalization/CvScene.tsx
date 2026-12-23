@@ -58,11 +58,11 @@ export const CvScene: React.FC = () => {
   const holdAt = n.word("cv-when", "one hold-out wins");
   const groupsAt = n.word("cv-groups", "The follow-up");
   const simAt = n.word("cv-groups", "Simulate sixty users");
-  const shuffledAt = n.word("cv-groups", "Shuffled folds");
-  const bothAt = n.word("cv-groups", "on both sides");
-  const ninetyAt = n.word("cv-groups", "ninety-seven percent");
-  const groupedAt = n.word("cv-groups", "Grouped by user");
-  const fiftyAt = n.word("cv-groups", "it scores fifty");
+  const shuffledAt = n.word("cv-shuffled", "Shuffled folds");
+  const bothAt = n.word("cv-shuffled", "most users on both sides");
+  const ninetyAt = n.word("cv-shuffled", "ninety-seven percent");
+  const groupedAt = n.word("cv-grouped", "Grouped by user");
+  const fiftyAt = n.word("cv-grouped", "it scores fifty");
   const keepAt = n.word("cv-keep", "keep each user");
   const forwardAt = n.word("cv-keep", "validate only forward");
   const timeAt = n.word("cv-keep", "with time series");
@@ -178,7 +178,7 @@ export const CvScene: React.FC = () => {
             );
           })}
           <Say at={scoreAt} x={SCORE_X} y={gridTop - h(56)}>
-            <span style={line(24, INK_SOFT)}>accuracy</span>
+            <span style={line(24, INK_SOFT)}>Accuracy</span>
           </Say>
           <Say at={anyAt - 2} x={X0} y={gridTop + K * rowP + h(10)}>
             <span style={line(26, INK_SOFT)}>Any one could have been your only validation set</span>
@@ -186,7 +186,7 @@ export const CvScene: React.FC = () => {
           <Say at={meanAt - 2} x={X0} y={gridTop + K * rowP + h(60)}>
             <span style={line(32, INK)}>
               Mean <span style={TABULAR}>{pct(CV.mean, 1)}</span> ± <span style={TABULAR}>{(CV.std * 100).toFixed(1)}</span>
-              <span style={{ opacity: ease(frame, steadyAt - 2, 10), color: OK_INK }}>: steadier than any one fold</span>
+              <span style={{ opacity: ease(frame, steadyAt - 2, 10) }}>: steadier than any one fold</span>
             </span>
           </Say>
           <Say at={meanAt + 10} x={X0} y={gridTop + K * rowP + h(118)}>
@@ -223,7 +223,7 @@ export const CvScene: React.FC = () => {
             { at: compareAt, text: "Comparing models reliably" },
           ].map((r, i) => (
             <Say key={r.text} at={r.at - 2} x={1180} y={gridTop + i * h(62)}>
-              <span style={line(26, OK_INK)}>{r.text}</span>
+              <span style={line(26, INK)}>{r.text}</span>
             </Say>
           ))}
           <Say at={daysAt - 2} x={1180} y={gridTop + 2 * h(62) + h(40)}>
@@ -232,7 +232,7 @@ export const CvScene: React.FC = () => {
           <Say at={daysAt + 8} x={1180} y={gridTop + 2 * h(62) + h(84)}>
             <span style={line(26, INK)}>
               <M>k</M> folds cost <M>k</M> runs
-              <span style={{ opacity: ease(frame, holdAt - 2, 10), color: OK_INK }}>: one hold-out wins</span>
+              <span style={{ opacity: ease(frame, holdAt - 2, 10) }}>: one hold-out wins</span>
             </span>
           </Say>
         </Fade>
@@ -278,17 +278,19 @@ export const CvScene: React.FC = () => {
                 <span style={line(26, INK)}>
                   {pnl.name}
                   <span style={{ ...line(24, INK_SOFT), opacity: ease(frame, pnl.markAt, 10) }}>
-                    {k === 0 ? ": users on both sides" : ": each user on one side"}
+                    {k === 0 ? ": most users on both sides" : ": each user on one side"}
                   </span>
                 </span>
               </Say>
-              <Say at={pnl.scoreAt - 2} x={UX + CV.users * UP + 26} y={pnl.top + h(40)}>
-                <span style={{ ...headline(64), color: pnl.ink, ...TABULAR, whiteSpace: "nowrap" }}>{pct(pnl.score)}</span>
+              <Say at={pnl.scoreAt - 2} x={UX + CV.users * UP + 26} y={pnl.top + h(26)}>
+                <span style={{ ...headline(64), color: pnl.ink, ...TABULAR, whiteSpace: "nowrap", display: "block" }}>{pct(pnl.score)}</span>
+                <span style={{ ...line(24, INK_SOFT), display: "block", marginTop: 6 }}>accuracy</span>
               </Say>
             </React.Fragment>
           ))}
           <Say at={shuffledAt + 6} x={UX - 10} y={y(870)}>
-            <div style={{ display: "flex", gap: 30, alignItems: "center", ...label(22, INK_SOFT) }}>
+            <div style={{ display: "flex", gap: 34, alignItems: "center", ...label(24, INK_SOFT) }}>
+              <span>One column per user:</span>
               <span style={{ display: "inline-flex", gap: 10, alignItems: "center" }}>
                 <svg width={14} height={14}>
                   <circle cx={7} cy={7} r={6} fill={BAR} />
@@ -301,6 +303,14 @@ export const CvScene: React.FC = () => {
                 </svg>
                 validation row
               </span>
+              <span style={{ display: "inline-flex", gap: 10, alignItems: "center", opacity: ease(frame, bothAt, 10) }}>
+                <span style={{ width: 16, height: 5, borderRadius: 2, background: ACCENT }} />
+                on both sides
+              </span>
+              <span style={{ display: "inline-flex", gap: 10, alignItems: "center", opacity: ease(frame, groupedAt + 8, 10) }}>
+                <span style={{ width: 16, height: 5, borderRadius: 2, background: OK }} />
+                on one side
+              </span>
             </div>
           </Say>
         </Fade>
@@ -308,7 +318,7 @@ export const CvScene: React.FC = () => {
         {/* ── One fold each; and time only forward ── */}
         <Fade from={keepAt - 4} out={mapAt - 6}>
           <Say at={keepAt} x={X0} y={y(280)}>
-            <span style={line(34, OK_INK)}>User, session, patient: each inside one fold</span>
+            <span style={line(34, INK)}>User, session, patient: <span style={{ color: OK_INK }}>each inside one fold</span></span>
           </Say>
           <Say at={timeAt - 2} x={X0} y={y(410)}>
             <span style={line(26, INK)}>

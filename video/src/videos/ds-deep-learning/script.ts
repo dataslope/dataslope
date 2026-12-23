@@ -193,7 +193,7 @@ export const script: NarrationScript = {
     },
     {
       id: "opt-in",
-      text: "The step size was a question in the machine learning round. This one is about the path.",
+      text: "The gradient gives a direction. The optimizer decides the step.",
     },
 
     // ── 6. Optimizers ─────────────────────────────────────────────────────
@@ -309,6 +309,10 @@ export const script: NarrationScript = {
       id: "attn",
       scene: true,
       text: "Question twelve. What is self-attention?",
+    },
+    {
+      id: "attn-why",
+      text: "It lets each token draw on the others, weighted by relevance. A token's query is what it looks for, its key is what it offers, and its value is what it passes on.",
     },
     {
       // Re-voiced after the take (review P3 #12): where q, k and v come from,

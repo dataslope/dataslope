@@ -84,7 +84,7 @@ export const HookScene: React.FC = () => {
         {/* ── The table: a thousand squares of a thousand orders ── */}
         <div style={{ position: "absolute", left: X0, top: y(GRID_TOP) - 44, ...label(22, INK), whiteSpace: "nowrap", opacity: ease(frame, tableAt, 12) }}>
           orders: <Num>{thousands(SLOW.orders)}</Num> rows
-          <span style={{ ...note(21, INK_SOFT), marginLeft: 16 }}>each square, a thousand</span>
+          <span style={{ ...note(22, INK_SOFT), marginLeft: 16 }}>Each square, a thousand</span>
         </div>
         <RowGrid x={X0} top={y(GRID_TOP)} at={ordersAt - 6} />
         <div
@@ -122,6 +122,8 @@ export const HookScene: React.FC = () => {
             <div
               key={i}
               style={{
+                // Marks its number as a badge's for the design audit.
+                ["--ed-badge" as string]: 1,
                 position: "absolute",
                 left: chipX(i),
                 top: y(CHIPS_Y),

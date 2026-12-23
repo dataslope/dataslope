@@ -3,13 +3,13 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard, Tick } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BAR, BLUE_INK, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { ACCENT_INK, BAR, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { Ink, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ds } from "../../theme/brand";
 import { FUNNEL } from "./data";
-import { commas, Drift, Fade, Line, LIT_LINE, Mark, MiniMap, OK, OK_INK, Q_SIZE, Q_W, seeded, Spot, Svg, Tag, X0 } from "./parts";
+import { commas, Drift, Fade, Line, LIT_LINE, Mark, MiniMap, OK, Q_SIZE, Q_W, seeded, Spot, Svg, Tag, X0 } from "./parts";
 
 /** The funnel's centre line and its stages' widths, top to bottom. */
 const FX = 420;
@@ -54,7 +54,6 @@ export const RecScene: React.FC = () => {
   const tenAt = n.word("q10-why", "Ten million items");
   const timesAt = n.word("q10-why", "twenty thousand times the work");
   const candAt = n.word("q10-why", "the work of five hundred");
-  const onlyAt = n.word("q10-why", "it only ever sees the five hundred");
   const coldAt = n.word("q10-cold", "Cold start is a new user or item");
   const itemAt = n.word("q10-cold", "or item with no history");
   const nothingAt = n.word("q10-cold", "nothing to embed");
@@ -148,7 +147,7 @@ export const RecScene: React.FC = () => {
 
         {/* ── The funnel ── */}
         <Fade out={coldAt - 4}>
-          <Line at={millionsAt} x={FX} y={stageTop(0) - h(46)} size={22} color={BLUE_INK} align="center" width={400}>
+          <Line at={millionsAt} x={FX} y={stageTop(0) - h(46)} size={22} align="center" width={400}>
             Millions of items
           </Line>
           <Svg>
@@ -183,22 +182,22 @@ export const RecScene: React.FC = () => {
             Final list
           </Line>
           {/* What each stage is. */}
-          <Line at={lightAt} x={TEXT_X} y={stageTop(0) + 2} size={21}>
+          <Line at={lightAt} x={TEXT_X} y={stageTop(0) + 2} size={22}>
             A light model: nearest neighbors over embeddings
           </Line>
-          <Line at={hundredAt} x={TEXT_X} y={stageTop(0) + 36} size={21} color={BLUE_INK}>
+          <Line at={hundredAt} x={TEXT_X} y={stageTop(0) + 36} size={22}>
             Down to a few hundred candidates
           </Line>
-          <Line at={rankingAt} x={TEXT_X} y={stageTop(1) + 2} size={21}>
+          <Line at={rankingAt} x={TEXT_X} y={stageTop(1) + 2} size={22}>
             A heavier model, rich cross features
           </Line>
-          <Line at={scoresAt} x={TEXT_X} y={stageTop(1) + 36} size={21} color={INK_SOFT}>
-            Scores each one&apos;s chance of a click or a purchase
+          <Line at={scoresAt} x={TEXT_X} y={stageTop(1) + 36} size={22} color={INK_SOFT}>
+            Scores each one’s chance of a click or a purchase
           </Line>
-          <Line at={rerankAt + 6} x={TEXT_X} y={stageTop(2) + 2} size={21}>
+          <Line at={rerankAt + 6} x={TEXT_X} y={stageTop(2) + 2} size={22}>
             Business rules: diversity, freshness, promotions
           </Line>
-          <Line at={abAt} x={TEXT_X} y={stageTop(2) + 36} size={21} color={INK_SOFT}>
+          <Line at={abAt} x={TEXT_X} y={stageTop(2) + 36} size={22} color={INK_SOFT}>
             Ranker versions compared in A/B tests on revenue or engagement
           </Line>
           <Spot id="funnel" at={funnelAt} x={1600} y={y(330)} w={160} />
@@ -208,7 +207,7 @@ export const RecScene: React.FC = () => {
             <Num>{commas(FUNNEL.items)}</Num> items
           </Line>
           <div style={{ position: "absolute", left: X0, top: y(732) + 36, width: 2000 * ease(frame, tenAt, 26), height: 26, background: BAR, borderRadius: 4 }} />
-          <Line at={candAt} x={X0} y={y(732) + h(84)} size={22} color={ease(frame, onlyAt, 10) > 0.5 ? BLUE_INK : INK}>
+          <Line at={candAt} x={X0} y={y(732) + h(84)} size={22}>
             <Num>{FUNNEL.candidates}</Num> candidates
           </Line>
           <div style={{ position: "absolute", left: X0, top: y(732) + h(84) + 36, width: 4 * ease(frame, candAt, 8), height: 26, background: BAR, borderRadius: 2 }} />
@@ -219,14 +218,14 @@ export const RecScene: React.FC = () => {
               </Mark>
             </span>
           </Ink>
-          <Line at={timesAt + 16} x={X0} y={y(732) + h(84) + 76} size={20} color={INK_SOFT}>
+          <Line at={timesAt + 16} x={X0} y={y(732) + h(84) + 76} size={22} color={INK_SOFT}>
             Round numbers, for scale
           </Line>
         </Fade>
 
         {/* ── Cold start: a new user's row, a new item's column ── */}
         <Fade at={coldAt - 6}>
-          <Line at={coldAt - 4} x={GRID.x} y={gy(0) - h(48)} size={21} color={INK_SOFT}>
+          <Line at={coldAt - 4} x={GRID.x} y={gy(0) - h(48)} size={22} color={INK_SOFT}>
             Users by items: past clicks and purchases
           </Line>
           <div
@@ -273,59 +272,59 @@ export const RecScene: React.FC = () => {
               );
             }),
           )}
-          <Line at={coldAt + 2} x={GRID.x - 24} y={gy(newUser) + 2} size={21} align="right" width={160}>
-            new user
+          <Line at={coldAt + 2} x={GRID.x - 24} y={gy(newUser) + 2} size={22} align="right" width={160}>
+            New user
           </Line>
-          <Line at={itemAt} x={gx(newItem) + GRID.cell / 2} y={gy(GRID.users - 1) + GRID.step + 10} size={21} align="center" width={160}>
-            new item
+          <Line at={itemAt} x={gx(newItem) + GRID.cell / 2} y={gy(GRID.users - 1) + GRID.step + 10} size={22} align="center" width={160}>
+            New item
           </Line>
 
           <Line at={nothingAt} x={RIGHT_X} y={y(360)} size={24}>
             No history
           </Line>
-          <Line at={nothingAt + 4} x={RIGHT_X} y={y(360) + h(40)} size={21} color={INK_SOFT}>
+          <Line at={nothingAt + 4} x={RIGHT_X} y={y(360) + h(40)} size={22} color={INK_SOFT}>
             Collaborative filtering has nothing to embed
           </Line>
           <Line at={contentAt} x={RIGHT_X} y={y(470)} size={22}>
-            Fall back to content, or to what&apos;s popular
+            Fall back to content, or to what’s popular
           </Line>
-          <Ink at={metaAt} dur={10} style={{ left: RIGHT_X, top: y(470) + h(46), whiteSpace: "nowrap", display: "flex", gap: 14, fontSize: 21 }}>
-            <Tag size={21}>item metadata</Tag>
+          <Ink at={metaAt} dur={10} style={{ left: RIGHT_X, top: y(470) + h(46), whiteSpace: "nowrap", display: "flex", gap: 14, fontSize: 22 }}>
+            <Tag size={22}>item metadata</Tag>
             <span style={{ opacity: ease(frame, prefAt, 10) }}>
-              <Tag size={21}>sign-up preferences</Tag>
+              <Tag size={22}>sign-up preferences</Tag>
             </span>
             <span style={{ opacity: ease(frame, popularAt, 10) }}>
-              <Tag size={21}>popular</Tag>
+              <Tag size={22}>popular</Tag>
             </span>
           </Ink>
           <Ink at={hybridAt} dur={12} style={{ left: RIGHT_X, top: y(470) + h(110), whiteSpace: "nowrap" }}>
-            <span style={{ ...note(22, OK_INK), fontWeight: 500, display: "inline-flex", alignItems: "center", gap: 10, fontSize: 22 }}>
+            <span style={{ ...note(22, INK), fontWeight: 500, display: "inline-flex", alignItems: "center", gap: 10, fontSize: 22 }}>
               <Tick at={hybridAt + 4} size={24} color={OK} />
               Hybrid: both signals, blended with learned weights
             </span>
           </Ink>
-          <Line at={neverAt} x={RIGHT_X} y={y(700)} size={22} color={ACCENT_INK}>
-            Never shown, so never clicked, so never shown
+          <Line at={neverAt} x={RIGHT_X} y={y(700)} size={22}>
+            Never shown, so never clicked, so <span style={{ color: ACCENT_INK }}>never shown</span>
           </Line>
-          <Line at={loopAt} x={RIGHT_X} y={y(700) + h(40)} size={21} color={INK_SOFT}>
-            Question 8&apos;s loop again
+          <Line at={loopAt} x={RIGHT_X} y={y(700) + h(40)} size={22} color={INK_SOFT}>
+            Question 8’s loop again
           </Line>
           <Ink at={purposeAt} dur={12} style={{ left: RIGHT_X, top: y(700) + h(96), whiteSpace: "nowrap" }}>
-            <span style={{ ...note(22, OK_INK), fontWeight: 500, display: "inline-flex", alignItems: "center", gap: 10, fontSize: 22 }}>
+            <span style={{ ...note(22, INK), fontWeight: 500, display: "inline-flex", alignItems: "center", gap: 10, fontSize: 22 }}>
               <Tick at={purposeAt + 4} size={24} color={OK} />
               Give new items exposure on purpose
             </span>
           </Ink>
           {/* The key to the grid's colors. */}
-          <Ink at={metaAt + 10} dur={12} style={{ left: GRID.x, top: gy(GRID.users) + h(56), whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 10, fontSize: 20 }}>
+          <Ink at={metaAt + 10} dur={12} style={{ left: GRID.x, top: gy(GRID.users) + h(56), whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 10, fontSize: 22 }}>
             <span style={{ width: 20, height: 20, borderRadius: 4, background: BAR, display: "inline-block" }} />
-            <span style={{ ...label(20, INK_SOFT), marginRight: 18 }}>interaction</span>
+            <span style={{ ...label(22, INK_SOFT), marginRight: 18 }}>interaction</span>
             <span style={{ width: 20, height: 20, borderRadius: 4, background: ds("blue", 200), display: "inline-block" }} />
-            <span style={{ ...label(20, INK_SOFT) }}>fallback guess</span>
+            <span style={{ ...label(22, INK_SOFT) }}>fallback guess</span>
           </Ink>
-          <Ink at={purposeAt} dur={12} style={{ left: GRID.x, top: gy(GRID.users) + h(56) + 36, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 10, fontSize: 20 }}>
+          <Ink at={purposeAt} dur={12} style={{ left: GRID.x, top: gy(GRID.users) + h(56) + 36, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 10, fontSize: 22 }}>
             <span style={{ width: 20, height: 20, borderRadius: 4, background: OK, display: "inline-block" }} />
-            <span style={{ ...label(20, INK_SOFT) }}>shown on purpose</span>
+            <span style={{ ...label(22, INK_SOFT) }}>shown on purpose</span>
           </Ink>
         </Fade>
       </Drift>

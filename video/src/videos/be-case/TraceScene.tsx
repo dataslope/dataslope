@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease, map } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT, label, note, svgText } from "../../editorial/style";
+import { ACCENT, BAR, HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT, label, note, svgText } from "../../editorial/style";
 import { Ink, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -11,12 +11,12 @@ import { Drift, Fixes, Headline, lerp, Line, MonoLine } from "./parts";
 
 const X = 96;
 /** The milliseconds' right edge, then the bars. */
-const MS_R = 736;
-const BX0 = 770;
+const MS_R = 838;
+const BX0 = 872;
 const BX1 = 1800;
 /** Queries spelled out at the top; the rest pile up under them. */
 const READABLE = 5;
-const ROW_H = 44;
+const ROW_H = 48;
 /** How much of the request the close view holds, in ms. */
 const NEAR = 62;
 const FAR = 2120;
@@ -88,13 +88,13 @@ export const TraceScene: React.FC = () => {
         <Headline lead="No slow query." turn="401 quick ones." at={isntAt} turnAt={countAt + 44} size={70} />
 
         {/* ── The request ── */}
-        <Ink at={openAt - 16} dur={14} style={{ left: X, top: top + 6, whiteSpace: "nowrap" }}>
-          <MonoLine size={20}>GET /parcels</MonoLine>
+        <Ink at={openAt - 16} dur={14} style={{ left: X, top: top + 2, whiteSpace: "nowrap" }}>
+          <MonoLine>GET /parcels</MonoLine>
         </Ink>
-        <Ink at={openAt - 10} dur={14} style={{ right: 1920 - MS_R, top: top + 6, whiteSpace: "nowrap" }}>
+        <Ink at={openAt - 10} dur={14} style={{ right: 1920 - MS_R, top: top + 2, whiteSpace: "nowrap" }}>
           <span
             style={{
-              ...note(20, INK),
+              ...note(24, INK),
               background: HIGHLIGHT,
               backgroundSize: `${ease(frame, lastedAt, 12) * 100}% 100%`,
               backgroundRepeat: "no-repeat",
@@ -126,7 +126,7 @@ export const TraceScene: React.FC = () => {
               return (
                 <g key={`${k}-${t}`} opacity={set.o * ease(frame, takeAt + 8, 14)}>
                   <line x1={x} x2={x} y1={top} y2={base + 6} stroke={HAIRLINE} strokeWidth={1} opacity={0.35} />
-                  <text x={x} y={base + 32} textAnchor="middle" style={svgText(label(20, INK_SOFT))}>
+                  <text x={x} y={base + 32} textAnchor="middle" style={svgText(label(22, INK_SOFT))}>
                     {set.text(t)}
                   </text>
                 </g>
@@ -155,7 +155,7 @@ export const TraceScene: React.FC = () => {
                 <rect
                   key={i}
                   x={bx(s.start)}
-                  y={rowY(i) + (small ? 0 : 8)}
+                  y={rowY(i) + (small ? 0 : 10)}
                   width={Math.max(small ? 4 : 5, bx(s.start + s.ms) - bx(s.start)) * shown}
                   height={small ? 4 : 28}
                   fill={BAR}
@@ -174,12 +174,12 @@ export const TraceScene: React.FC = () => {
                 style={{ position: "absolute", left: X - 10, top: rowY(i) + 3, width: MS_R - X + 20, height: ROW_H - 6, background: HIGHLIGHT, borderRadius: 4, opacity: lit }}
               />
               <Ink at={rowAt(i)} dur={12} style={{ left: X, top: rowY(i), height: ROW_H, display: "flex", alignItems: "center", whiteSpace: "nowrap" }}>
-                <MonoLine size={19} color={i === 0 ? INK : INK_SOFT}>
+                <MonoLine color={i === 0 ? INK : INK_SOFT}>
                   {statement(i)}
                 </MonoLine>
               </Ink>
               <Ink at={rowAt(i) + 4} dur={12} style={{ right: 1920 - MS_R, top: rowY(i), height: ROW_H, display: "flex", alignItems: "center", whiteSpace: "nowrap" }}>
-                <span style={note(20, INK)}>
+                <span style={note(24, INK)}>
                   <Num>{SPANS[i].ms.toFixed(1)}</Num> ms
                 </span>
               </Ink>
@@ -205,7 +205,7 @@ export const TraceScene: React.FC = () => {
             </div>
           </div>
         ) : null}
-        <Line x={BX0 + 40} y={base - 78} at={waitAt + 12} size={26} color={ACCENT_INK}>
+        <Line x={BX0 + 40} y={base - 78} at={waitAt + 12} size={26}>
           Waiting for the one before
         </Line>
 

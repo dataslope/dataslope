@@ -8,7 +8,7 @@ import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { SANS } from "../../theme/fonts";
 import { HERO } from "./data";
-import { Drift, Headline, Kicker, OK_INK, Spot, X0 } from "./parts";
+import { Drift, Headline, Kicker, Spot, X0 } from "./parts";
 
 /** The hero at most half its pixels, as a 4K render needs: 1373x1022 → 620x462. */
 const HERO_W = 620;
@@ -97,15 +97,13 @@ export const HookScene: React.FC = () => {
         {/* The round. */}
         <Note at={fifteenAt - 2} x={X0} y={y(LIST_Y + 330)}>
           <span style={{ ...note(32, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            <span style={{ color: BLUE_INK }}>
-              <Num>15</Num> questions
-            </span>
+            <Num>15</Num> questions
             <span style={{ opacity: ease(frame, dimAt, 12) }}> on dimensional modeling</span>
           </span>
         </Note>
         <Note at={tenAt - 2} x={X0} y={y(LIST_Y + 392)}>
           <span style={{ ...note(27, INK), whiteSpace: "nowrap" }}>
-            <b style={{ color: BLUE_INK }}>
+            <b>
               <Num>10</Num>
             </b>{" "}
             worked through
@@ -114,7 +112,7 @@ export const HookScene: React.FC = () => {
         </Note>
         <Note at={fiveAt - 2} x={X0 + 470} y={y(LIST_Y + 392)}>
           <span style={{ ...note(27, INK), whiteSpace: "nowrap" }}>
-            <b style={{ color: OK_INK }}>
+            <b>
               <Num>5</Num>
             </b>{" "}
             quick ones to close

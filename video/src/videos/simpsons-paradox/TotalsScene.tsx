@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, body, headline, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, body, halo, headline, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { COLOR, COLOR_INK, GROUPS, NAME, pct, TOTAL, VIDEO } from "./data";
@@ -43,7 +43,7 @@ export const TotalsScene: React.FC = () => {
           {/* Sized in em and to the words, so it underlines them in any face. */}
           <svg
             viewBox="0 0 380 30"
-            style={{ position: "absolute", left: -6, top: "0.93em", width: "calc(100% + 12px)", height: "auto", overflow: "visible" }}
+            style={{ position: "absolute", left: -6, top: "1em", width: "calc(100% + 12px)", height: "auto", overflow: "visible" }}
           >
             <path
               d="M4,18 C80,8 190,6 372,14"
@@ -91,7 +91,7 @@ export const TotalsScene: React.FC = () => {
           <React.Fragment key={g}>
             <Ink at={figAt + (g === "men" ? 2 : 6)} dur={14} style={{ left: 160, top: top + 4 }}>
               <div style={{ ...body(34), color: INK }}>{NAME[g]}</div>
-              <div style={{ ...note(20, INK_SOFT), marginTop: 2 }}>{t.applied.toLocaleString("en-US")} applied</div>
+              <div style={{ ...note(22, INK_SOFT), marginTop: 2 }}>{t.applied.toLocaleString("en-US")} applied</div>
             </Ink>
             <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
               <rect x={SCALE.x0} y={top} width={w} height={h(BAR_H)} fill={COLOR[g]} />
@@ -99,8 +99,8 @@ export const TotalsScene: React.FC = () => {
             {/* The rate, and under it on a line of its own the count it is
                 made of: one line, one size. */}
             <Note at={growAt[g] + 10} x={SCALE.x0 + w + 22} y={top + h(BAR_H) / 2 - 46}>
-              <div style={{ ...headline(56), color: COLOR_INK[g], whiteSpace: "nowrap" }}>{pct(t.rate)}</div>
-              <div style={{ ...note(21, INK_SOFT), marginTop: 6, whiteSpace: "nowrap" }}>
+              <div style={{ ...headline(56), color: COLOR_INK[g], whiteSpace: "nowrap", ...halo }}>{pct(t.rate)}</div>
+              <div style={{ ...note(22, INK_SOFT), marginTop: 6, whiteSpace: "nowrap", ...halo }}>
                 {t.admitted.toLocaleString("en-US")} admitted
               </div>
             </Note>
@@ -109,7 +109,7 @@ export const TotalsScene: React.FC = () => {
       })}
 
       <Note at={growAt.women + 20} x={160} y={y(792)}>
-        <span style={note(20, INK_SOFT)}>
+        <span style={note(22, INK_SOFT)}>
           Source: Bickel, Hammel and O&apos;Connell, <i>Science</i>, 1975. The six departments took 4,526
           applications.
         </span>

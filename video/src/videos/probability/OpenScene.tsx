@@ -102,7 +102,7 @@ export const OpenScene: React.FC = () => {
         return (
           <React.Fragment key={k}>
             <Ink at={seen ? haveAt - 4 : seenAt - 2} dur={14} out={halfFrom - 8} style={{ left: x0, top: y(300), whiteSpace: "nowrap" }}>
-              <span style={label(24, seen ? INK : INK_SOFT)}>{seen ? "The data you have" : "Data you haven't seen"}</span>
+              <span style={label(24, seen ? INK : INK_SOFT)}>{seen ? "The data you have" : "Data you haven’t seen"}</span>
             </Ink>
             <Svg opacity={(1 - panelsOut) * (1 - panelsBack * 0.45)}>
               {SHAPE.map((s, i) => {
@@ -140,7 +140,7 @@ export const OpenScene: React.FC = () => {
             </Svg>
             {seen ? (
               <Note at={summaryAt} x={x0 + PANEL.w * 0.44 + 14} y={y(PANEL.base - PANEL.tall - 40)} out={halfFrom - 8}>
-                <span style={{ ...note(21, STAT_INK), fontWeight: 500 }}>a summary</span>
+                <span style={{ ...note(22, STAT_INK), fontWeight: 500 }}>A summary</span>
               </Note>
             ) : (
               <div
@@ -232,7 +232,7 @@ export const OpenScene: React.FC = () => {
         color={STAT}
       />
       <Note at={headsAt - 2} x={STRIP.x0 - STRIP.r} y={y(STRIP.y) - STRIP.r - 56}>
-        <span style={{ ...note(22, STAT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>the first {COIN.streak}: all heads</span>
+        <span style={{ ...note(22, STAT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The first {COIN.streak}: all heads</span>
       </Note>
       <Note at={overAt + 4} x={STRIP.x0 + STRIP.count * STRIP.pitch} y={y(STRIP.y) - 16}>
         <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>…</span>

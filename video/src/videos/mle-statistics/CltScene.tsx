@@ -49,9 +49,9 @@ export const CltScene: React.FC = () => {
   const formulaAt = n.word("q2-sim", "the formula's point four seven seven");
   const meansAt = n.word("q2-limit", "means and sums");
   const accuracyAt = n.word("q2-limit", "so accuracy and average loss");
-  const medianAt = n.word("q2-limit", "For a median");
-  const p95At = n.word("q2-limit", "ninety-fifth percentile latency");
-  const noFormulaAt = n.word("q2-limit", "no such formula");
+  const medianAt = n.word("q2-median", "For a median");
+  const p95At = n.word("q2-median", "ninety-fifth percentile latency");
+  const noFormulaAt = n.word("q2-median", "isn't that simple");
   const q3At = n.word("q3", "Question three");
   const q3TextAt = n.word("q3", "What is the Law of Large Numbers");
   const lawAt = n.word("q3", "The law says where");
@@ -120,7 +120,7 @@ export const CltScene: React.FC = () => {
         <Ink at={largeAt} dur={16} out={q2Out} style={{ left: X0, top: y(318), whiteSpace: "nowrap" }}>
           <span style={{ ...note(28, INK) }}>
             For a large enough sample, the sample mean is approximately normal,{" "}
-            <span style={{ opacity: ease(frame, shapeAt - 2, 10) }}>whatever the population&apos;s shape</span>
+            <span style={{ opacity: ease(frame, shapeAt - 2, 10) }}>whatever the population’s shape</span>
           </span>
         </Ink>
         <Ink at={finiteAt} dur={16} out={q2Out} style={{ left: X0, top: y(364), whiteSpace: "nowrap" }}>
@@ -167,7 +167,7 @@ export const CltScene: React.FC = () => {
             </Mark>
             <span style={{ opacity: ease(frame, formulaAt - 2, 10) }}>
               {" "}
-              against the formula&apos;s{" "}
+              against the formula’s{" "}
               <MathRun>
                 <I>σ</I> / √<I>n</I>
               </MathRun>{" "}
@@ -213,7 +213,7 @@ export const CltScene: React.FC = () => {
           ))}
         </Svg>
         {[2, 4, 6, 8].map((v) => (
-          <Line key={v} at={lawAt} x={X0 - 14} y={ly(v) - 14} size={20} color={INK_SOFT} align="right" width={60}>
+          <Line key={v} at={lawAt} x={X0 - 14} y={ly(v) - 14} size={22} color={INK_SOFT} align="right" width={60}>
             <Num>{v}</Num>
           </Line>
         ))}

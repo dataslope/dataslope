@@ -2,13 +2,13 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { fmt, HAIRLINE, headline, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { fmt, HAIRLINE, headline, INK, INK_SOFT, label, note, ACCENT, ACCENT_INK } from "../../editorial/style";
 import { ds } from "../../theme/brand";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { mulberry32, num, pct, TEST } from "./data";
-import { Big, Count, DATA, DATA_INK, Headline, Kicker, lerp, Pulse, SOFT, STAT, STAT_INK, Strike, Svg, Sweep, VBracket } from "./parts";
+import { Big, Count, DATA, DATA_INK, Headline, Kicker, lerp, Pulse, SOFT, Strike, Svg, Sweep, VBracket } from "./parts";
 
 /** The tree: where each node's label is centred. */
 const NODE = {
@@ -207,7 +207,7 @@ export const TestScene: React.FC = () => {
         <Ink at={answerAt + 2} dur={14} style={{ left: 1390, top: y(654), whiteSpace: "nowrap" }}>
           <div style={{ ...note(26, INK), marginBottom: 16 }}>The answer</div>
           <span style={{ opacity: ease(frame, nineAt - 4, 12) }}>
-            <Big size={100} color={STAT_INK} italic>
+            <Big size={100} color={INK} italic>
               about {pct(TEST.treePpv)}
             </Big>
           </span>
@@ -230,17 +230,17 @@ export const TestScene: React.FC = () => {
           {edge(NODE.root, NODE.healthy, ninetyNineKAt - 6)}
           {edge(NODE.sick, NODE.sickPos, catchesAt - 6, DATA)}
           {edge(NODE.sick, NODE.sickNeg, caughtAt, INK_SOFT)}
-          {edge(NODE.healthy, NODE.healthyPos, onePctAt - 6, STAT)}
+          {edge(NODE.healthy, NODE.healthyPos, onePctAt - 6, ACCENT)}
           {edge(NODE.healthy, NODE.healthyNeg, alarmsAt + 2, INK_SOFT)}
         </Svg>
         {(
           [
             [NODE.root, walkAt - 2, num(TEST.population), "people", INK],
             [NODE.sick, hundredAt - 2, num(TEST.sick), "have it", DATA_INK],
-            [NODE.healthy, ninetyNineKAt - 2, num(TEST.healthy), "don't", INK],
+            [NODE.healthy, ninetyNineKAt - 2, num(TEST.healthy), "don’t", INK],
             [NODE.sickPos, catchesAt - 2, "count:tp", "caught", DATA_INK],
             [NODE.sickNeg, caughtAt + 4, num(TEST.fn), "missed", INK_SOFT],
-            [NODE.healthyPos, onePctAt - 2, "count:fp", "false alarms", STAT_INK],
+            [NODE.healthyPos, onePctAt - 2, "count:fp", "false alarms", ACCENT_INK],
             [NODE.healthyNeg, alarmsAt + 6, num(TEST.tn), "cleared", INK_SOFT],
           ] as const
         ).map(([p, cue, big, small, color], i) => {
@@ -269,7 +269,7 @@ export const TestScene: React.FC = () => {
                     big
                   )}
                 </div>
-                <div style={{ ...note(21, INK_SOFT) }}>{small}</div>
+                <div style={{ ...note(22, INK_SOFT) }}>{small}</div>
               </div>
             </div>
           );
@@ -279,10 +279,10 @@ export const TestScene: React.FC = () => {
         <Pulse x={NODE.healthy[0]} y={y(NODE.healthy[1])} at={dontAt - 2} r={80} color={INK_SOFT} />
         {/* The two rates, on the branches they decide. */}
         <Note at={catchesAt} x={(NODE.sick[0] + NODE.sickPos[0]) / 2 - 16} y={y((NODE.sick[1] + NODE.sickPos[1]) / 2) - 14} align="right">
-          <span style={{ ...note(21, DATA_INK), fontWeight: 500, whiteSpace: "nowrap" }}>99%</span>
+          <span style={{ ...note(22, DATA_INK), fontWeight: 500, whiteSpace: "nowrap" }}>99%</span>
         </Note>
         <Note at={flagsAt + 2} x={(NODE.healthy[0] + NODE.healthyPos[0]) / 2 - 16} y={y((NODE.healthy[1] + NODE.healthyPos[1]) / 2) - 14} align="right">
-          <span style={{ ...note(21, STAT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>1%</span>
+          <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>1%</span>
         </Note>
       </div>
 
@@ -301,7 +301,7 @@ export const TestScene: React.FC = () => {
               cx={lerp(from[0], tx, go)}
               cy={lerp(from[1], ty, go)}
               r={GRID.r * (sick ? 1 + 0.25 * Math.min(1, lit) : 1)}
-              fill={sick ? DATA : STAT}
+              fill={sick ? DATA : ACCENT}
               opacity={sick ? 1 : lerp(1, 0.55, sickLit) * lerp(1, 0.6, ease(frame, areSickAt - 2, 12))}
             />
           );
@@ -313,14 +313,14 @@ export const TestScene: React.FC = () => {
       </Note>
       <Note at={peopleAt} x={GRID.x0} y={gridBottom + 14}>
         <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
-          <span style={{ color: STAT_INK, fontWeight: 500 }}>{num(TEST.fp)} false alarms</span>, and{" "}
+          <span style={{ color: ACCENT_INK, fontWeight: 500 }}>{num(TEST.fp)} false alarms</span>, and{" "}
           <Count at={peopleAt} dur={20} to={TEST.positives} format={num} /> positives in all
         </span>
       </Note>
       {/* The answer on a line of its own, and the division it comes from
           on the line under it. */}
       <Ink at={percentAt - 4} dur={16} style={{ left: GRID.x0, top: gridBottom + 56, whiteSpace: "nowrap" }}>
-        <Big size={130} color={STAT_INK} italic>
+        <Big size={130} color={INK} italic>
           {pct(TEST.treePpv)}
         </Big>
         <div style={{ ...note(26, INK), marginTop: 2 }}>
@@ -335,7 +335,7 @@ export const TestScene: React.FC = () => {
           <span style={{ opacity: ease(frame, simAt + 14, 10) }}>
             {num(TEST.simSickPositive)} sick of {num(TEST.simPositives)} positives,
           </span>{" "}
-          <span style={{ color: STAT_INK, fontWeight: 500, opacity: ease(frame, pointOneAt - 4, 10) }}>{fmt(TEST.simPpv * 100, 1)}%</span>
+          <span style={{ fontWeight: 500, opacity: ease(frame, pointOneAt - 4, 10) }}>{fmt(TEST.simPpv * 100, 1)}%</span>
         </div>
       </Note>
     </AbsoluteFill>

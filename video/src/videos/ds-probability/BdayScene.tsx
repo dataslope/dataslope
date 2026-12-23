@@ -15,7 +15,7 @@ import { at, Axes, DATA, DATA_LIGHT, Drift, math, OK, OK_INK, Person, pulse, typ
  *  is: a paper disc (`disc` radius) keeps the chords off each one, and the
  *  discs stay 18px apart round the ring. */
 const RING = { cx: 470, cy: 590, r: 245, person: 40, disc: 24 };
-const PLOT = { left: 1000, right: 1780, top: 400, base: 800 };
+const PLOT = { left: 1000, right: 1780, top: 428, base: 822 };
 
 /** Every pair of the room's people, in the order they are drawn. */
 const PAIRS = (() => {
@@ -26,7 +26,7 @@ const PAIRS = (() => {
 
 /** The complement's working, over the chart: where it starts, and its two
  *  rows, spaced evenly between the question and the chart's axis title. */
-const WORK = { x: 940, noMatch: 240, match: 300 };
+const WORK = { x: 940, noMatch: 268, match: 324 };
 
 /**
  * Question 12, the opening's room. Its 23 people around a ring, every one
@@ -155,7 +155,7 @@ export const BdayScene: React.FC = () => {
           </MathRun>
         </Note>
         <Note at={fiftyAt} x={WORK.x} y={y(WORK.match)}>
-          <MathRun style={math(32, OK_INK)}>
+          <MathRun style={math(32, INK)}>
             P(match) = 1 − {pct(BDAY.noMatch, 1)} = {pct(BDAY.exact, 1)}
           </MathRun>
         </Note>

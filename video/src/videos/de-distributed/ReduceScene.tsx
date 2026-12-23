@@ -102,10 +102,10 @@ export const ReduceScene: React.FC = () => {
         {/* What groupByKey sends: every pair. */}
         <Note at={allAt - 2} x={A_X} y={y(312)}>
           <span style={{ display: "flex", gap: 8, alignItems: "center", whiteSpace: "nowrap" }}>
-            <Chip mono size={21} tone="red">
+            <Chip mono size={22} tone="red">
               groupByKey
             </Chip>
-            <span style={{ ...label(20, INK_SOFT) }}>sends</span>
+            <span style={{ ...label(22, INK_SOFT) }}>sends</span>
           </span>
         </Note>
         {MR.splits.map((sp, s) =>
@@ -118,7 +118,7 @@ export const ReduceScene: React.FC = () => {
           }),
         )}
         <Note at={afterAt - 2} x={A_X} y={y(856)}>
-          <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             <Num>{MR.shuffled}</Num> pairs cross
           </span>
         </Note>
@@ -126,10 +126,10 @@ export const ReduceScene: React.FC = () => {
         {/* What reduceByKey sends: each machine's sums. */}
         <Note at={rbkAt - 2} x={B_X} y={y(312)}>
           <span style={{ display: "flex", gap: 8, alignItems: "center", whiteSpace: "nowrap" }}>
-            <Chip mono size={21} tone="green">
+            <Chip mono size={22} tone="green">
               reduceByKey
             </Chip>
-            <span style={{ ...label(20, INK_SOFT) }}>sends</span>
+            <span style={{ ...label(22, INK_SOFT) }}>sends</span>
           </span>
         </Note>
         {MR.combined.map((parts, s) =>
@@ -141,7 +141,7 @@ export const ReduceScene: React.FC = () => {
               <React.Fragment key={`${s}-${slot}`}>
                 <PairCard dept={pt.dept} value={pt.salary} strong={summed} width={CARD_W} height={cardH} pose={{ x: B_X - (1 - p) * 16, top: y(slotTop(s, slot)), opacity: p }} />
                 {summed ? (
-                  <div style={{ position: "absolute", left: B_X + CARD_W + 16, top: y(slotTop(s, slot)) + cardH / 2 - 13, ...label(20, OK_INK), whiteSpace: "nowrap", opacity: p }}>
+                  <div style={{ position: "absolute", left: B_X + CARD_W + 16, top: y(slotTop(s, slot)) + cardH / 2 - 13, ...label(22, INK_SOFT), whiteSpace: "nowrap", opacity: p }}>
                     120 + 140
                   </div>
                 ) : null}
@@ -150,7 +150,7 @@ export const ReduceScene: React.FC = () => {
           }),
         )}
         <Note at={sixAt - 2} x={B_X} y={y(856)}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             <Num>{MR.combinedShuffled}</Num> sums cross
           </span>
         </Note>
@@ -165,14 +165,14 @@ export const ReduceScene: React.FC = () => {
           </span>
         </Note>
         <Note at={millionAt - 2} x={BAR_X} y={y(420)}>
-          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
-            <span style={{ fontFamily: MONO, fontSize: 21, fontWeight: 500 }}>groupByKey</span> shuffles <b style={{ color: ACCENT_INK }}><Num>{count(REDUCE.groupByKey)}</Num> values</b>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+            <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500 }}>groupByKey</span> shuffles <b style={{ color: ACCENT_INK }}><Num>{count(REDUCE.groupByKey)}</Num> values</b>
           </span>
         </Note>
         <div style={{ position: "absolute", left: BAR_X, top: y(462), width: BAR_W * big, height: h(34), background: `color-mix(in srgb, ${ACCENT} 55%, ${PAPER})`, borderRadius: 3 }} />
         <Note at={fourAt - 2} x={BAR_X} y={y(530)}>
-          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
-            <span style={{ fontFamily: MONO, fontSize: 21, fontWeight: 500 }}>reduceByKey</span> shuffles <b style={{ color: OK_INK }}><Num>{count(REDUCE.reduceByKey)}</Num> partial counts</b>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+            <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500 }}>reduceByKey</span> shuffles <b style={{ color: OK_INK }}><Num>{count(REDUCE.reduceByKey)}</Num> partial counts</b>
           </span>
         </Note>
         <div
@@ -187,28 +187,28 @@ export const ReduceScene: React.FC = () => {
           }}
         />
         <Note at={fewerAt - 2} x={BAR_X + 30} y={y(574)}>
-          <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             <Num>{REDUCE.ratio}</Num> × fewer
           </span>
         </Note>
         {/* Why else, and what to use. */}
         <Note at={hotAt - 2} x={R_X} y={y(660)}>
-          <span style={{ ...note(23, ACCENT_INK), fontWeight: 500, display: "block", lineHeight: 1.3, whiteSpace: "nowrap" }}>
-            groupByKey: a hot key&apos;s every value
+          <span style={{ ...note(24, INK), fontWeight: 500, display: "block", lineHeight: 1.3, whiteSpace: "nowrap" }}>
+            <span style={{ fontFamily: MONO, fontSize: 24 }}>groupByKey</span>: a hot key’s every value
             <br />
-            in one task&apos;s memory
+            in one task’s memory
           </span>
         </Note>
         <Note at={preferAt - 2} x={R_X} y={y(752)}>
-          <span style={{ ...note(23, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            Prefer <span style={{ fontFamily: MONO, fontSize: 21 }}>reduceByKey</span>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            Prefer <span style={{ fontFamily: MONO, fontSize: 24 }}>reduceByKey</span>
             <span style={{ opacity: ease(frame, dfAt, 10) }}>
-              , or <span style={{ fontFamily: MONO, fontSize: 21 }}>groupBy().agg()</span>
+              , or <span style={{ fontFamily: MONO, fontSize: 24 }}>groupBy().agg()</span>
             </span>
           </span>
         </Note>
         <Note at={assocAt - 2} x={R_X} y={y(796)}>
-          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>when the aggregation is associative</span>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>when the aggregation is associative</span>
         </Note>
       </Drift>
     </AbsoluteFill>

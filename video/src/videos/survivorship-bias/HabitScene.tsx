@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, body, headline, HIGHLIGHT, INK, label } from "../../editorial/style";
+import { body, headline, HIGHLIGHT, INK, label } from "../../editorial/style";
 import { Ink, outlineBadgeStyle } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -82,7 +82,7 @@ export const HabitScene: React.FC = () => {
           </span>
         </Ink>
         <Ink at={missingAt - 4} dur={14} style={{ left: GONE_X, top: y(222) }}>
-          <span style={label(22, ACCENT_INK)}>Missing from it</span>
+          <span style={label(22, INK)}>Missing from it</span>
         </Ink>
 
         {ROWS.map((r, i) => {
@@ -110,7 +110,7 @@ export const HabitScene: React.FC = () => {
       {/* The question, in two inks. */}
       <div style={{ position: "absolute", left: 116, top: y(728), display: "flex", gap: "0.26em", ...headline(84), opacity: back(beAt) }}>
         <Ink at={askAt - 2} dur={18} style={{ position: "relative", whiteSpace: "nowrap" }}>
-          Ask what's missing,
+          Ask what’s missing,
         </Ink>
         <Ink at={whyAt - 4} dur={16} style={{ position: "relative", ...headline(84, true), color: INK, whiteSpace: "nowrap" }}>
           and why.
@@ -122,7 +122,7 @@ export const HabitScene: React.FC = () => {
         y={y(850)}
         width={1000}
         next={{ at: nextAt, text: "how far a fair sample can miss." }}
-        merged={[{ at: fairAt - 4, text: "Even a fair sample won't hit the truth exactly." }]}
+        merged={[{ at: fairAt - 4, text: "Even a fair sample won’t hit the truth exactly." }]}
       />
 
       {ILLUSTRATIONS ? (

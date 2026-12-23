@@ -412,6 +412,7 @@ const says = [
   ["q11-net", "five thousand four hundred and eighteen", R.cnn.total === 5418],
   ["q11-cost", "fifty thousand", Math.round(R.cnn.conv1Positions / 1000) === 50],
   ["q11-cost", "twenty-two million", Math.round(R.cnn.conv1Macs / 1e6) === 22],
+  ["q11-cost", "a seventh of the dense layer's", Math.round((R.cnn.imageInputs * R.cnn.denseUnits) / R.cnn.conv1Macs) === 7],
   ["r-twice", "twenty-three percent", Math.round(R.doubleSoftmax.bestP * 100) === 23],
   ["r-twice", "one point four six", R.doubleSoftmax.lossFloor === 1.46],
   ["q14-why", "a thousand trillion", R.rnn.rnnProduct > 5e-16 && R.rnn.rnnProduct < 2e-15],

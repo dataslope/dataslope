@@ -8,6 +8,7 @@ import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { READINGS } from "./data";
 import {
+  Box,
   Bracket,
   Clear,
   type Col,
@@ -27,10 +28,20 @@ import {
 
 /** Where the query and the result sit: the right of the page. */
 const R_X = 780;
-const SIZE = 20;
+const SIZE = 24;
+
+/** The page's query as the screen sets it: its comment left off, and the
+ *  second reading's name on a line of its own, so the listing fits. */
+const queryLines = (lines: readonly string[]) =>
+  lines
+    .filter((l) => !l.startsWith("--"))
+    .flatMap((l) => {
+      const k = l.indexOf(") AS completed_orders");
+      return k < 0 ? [l] : [l.slice(0, k + 1), `    ${l.slice(k + 2)}`];
+    });
 
 /** The five guesses, as the page asks them. */
-const GUESSES = ["Net of refunds?", "Cancelled orders?", "Test accounts?", "Which of three tables?", "Which join path, and does it fan out?"];
+const GUESSES = ["Net of refunds?", "Cancelled orders?", "Test accounts?", "Which of three tables?", "Which join path, and does it fan out (count an order twice)?"];
 
 /**
  * Question 1. The hard part is the definitions, not the SQL; the five things
@@ -38,7 +49,8 @@ const GUESSES = ["Net of refunds?", "Cancelled orders?", "Test accounts?", "Whic
  * query, run: three readings of "revenue", 1,450, 1,190 and 440, the orders
  * each one leaves out fading as it is read. All three run without an error,
  * 3.3 times apart. No query finds the right one in the rows: it is a
- * decision, which the next question writes down.
+ * decision, and an arrow takes it to where it gets written down: the metric
+ * an assistant reads, which the next question is about.
  */
 export const T2sScene: React.FC = () => {
   const n = useNarration();
@@ -84,12 +96,12 @@ export const T2sScene: React.FC = () => {
   // The rows: orders on the left, customers on the right until the query
   // takes its place.
   const aTop = y(350);
-  const top = y(318);
+  const top = y(300);
   const headH = h(38);
-  const rowH = h(36);
+  const rowH = h(40);
   const ordersCols: Col[] = READINGS.orders.columns.map((c) => ({ name: c, numeric: c === "amount" }));
   const testIds = new Set(READINGS.customers.rows.filter((r) => r[1] === true).map((r) => r[0]));
-  const ordersG = tableGeometry({ x: X0, top, cols: ordersCols, rows: READINGS.orders.rows.map((r) => r.map(String)), headH, rowH, headSize: 20, bodySize: 22, pad: 16 });
+  const ordersG = tableGeometry({ x: X0, top, cols: ordersCols, rows: READINGS.orders.rows.map((r) => r.map(String)), headH, rowH, headSize: 22, bodySize: 24, pad: 16 });
   const leftOut = (status: unknown) => status !== "completed";
   const ordersRows: TableRow[] = READINGS.orders.rows.map((r, i) => ({
     cells: r.map(String),
@@ -101,23 +113,27 @@ export const T2sScene: React.FC = () => {
   // from the test account" leaves out are the ones still lit.
   const testMarks = READINGS.orders.rows.flatMap((r, i) => (testIds.has(r[1]) ? [{ row: i, col: custCol, at: testAt + 4, out: nameAt }] : []));
   const custCols: Col[] = READINGS.customers.columns.map((c) => ({ name: c }));
-  const custG = tableGeometry({ x: R_X, top, cols: custCols, rows: READINGS.customers.rows.map((r) => r.map(String)), headH, rowH, headSize: 20, bodySize: 22, pad: 16 });
+  const custG = tableGeometry({ x: R_X, top, cols: custCols, rows: READINGS.customers.rows.map((r) => r.map(String)), headH, rowH, headSize: 22, bodySize: 24, pad: 16 });
   const custRows: TableRow[] = READINGS.customers.rows.map((r, i) => ({ cells: r.map(String), at: fiveAt + 4 + i * 2 }));
   const testRow = READINGS.customers.rows.findIndex((r) => r[1] === true);
 
   // The query and its one-row result.
-  const q = READINGS.query;
+  const q = queryLines(READINGS.query);
   const qW = listingWidth(q, SIZE);
-  const resultTop = top + listingHeight(q.length, SIZE) + h(78);
+  const resultTop = top + listingHeight(q.length, SIZE) + h(64);
   const resCols: Col[] = READINGS.result.columns.map((c) => ({ name: c, numeric: true }));
   const values = READINGS.result.rows[0].map(String);
-  const resG = tableGeometry({ x: R_X, top: resultTop, cols: resCols, rows: [values], headH, rowH: h(40), headSize: 20, bodySize: 24, pad: 18 });
+  const resG = tableGeometry({ x: R_X, top: resultTop, cols: resCols, rows: [values], headH, rowH: h(42), headSize: 22, bodySize: 24, pad: 14 });
   const valueAt = [everyValAt, completedValAt, governedValAt];
   const resRows: TableRow[] = [{ cells: ["", "", ""], at: everyAt }];
-  const bracketY = resG.rowTop(1) + h(22);
+  const bracketY = resG.rowTop(1) + h(18);
 
   // The verdict and the decision, on the left once the rows have gone.
   const verdictTop = y(330);
+  const decisionTop = verdictTop + h(150);
+  // Where the decision is written down: the metric's box, level with the
+  // middle of the decision's two lines, and the arrow between them.
+  const metric = { x: 860, y: decisionTop + 66 - h(52), w: 560, h: h(104) };
 
   return (
     <AbsoluteFill>
@@ -189,7 +205,8 @@ export const T2sScene: React.FC = () => {
           out={pastAt}
           marks={[
             { line: "AS every_order", at: everyAt, out: completedAt },
-            { line: "AS completed_orders", at: completedAt, out: governedAt },
+            { line: "SUM(o.amount) FILTER (WHERE", at: completedAt, out: governedAt },
+            { line: "AS completed_orders", at: completedAt + 4, out: governedAt },
             { line: "SUM(o.amount) FILTER (", at: governedAt },
             { line: "AND NOT c.is_test", at: governedAt + 4 },
             { line: "AS governed_net_revenue", at: governedAt + 8 },
@@ -214,28 +231,31 @@ export const T2sScene: React.FC = () => {
             The biggest is <Num>{`${READINGS.ratio}×`}</Num> the smallest
           </span>
         </Ink>
-        <Ink at={validAt} dur={12} style={{ left: resG.right + 50, top: resG.top + headH / 2 - 16 }}>
+        <Ink at={validAt} dur={12} style={{ left: resG.right + 32, top: resG.top + headH / 2 - 16 }}>
           <span style={line(24, INK)}>Each reading runs: no error</span>
         </Ink>
-        <Ink at={nothingAt} dur={12} style={{ left: resG.right + 50, top: resG.rowTop(0) + h(40) / 2 - 16 }}>
+        <Ink at={nothingAt} dur={12} style={{ left: resG.right + 32, top: resG.rowTop(0) + h(42) / 2 - 16 }}>
           <span style={line(24, INK_SOFT)}>Nothing looks wrong</span>
         </Ink>
 
         {/* The failure, named; and why no query finds the right reading. */}
         <Ink at={fluentAt} dur={16} style={{ left: X0, top: verdictTop }}>
-          <span style={{ ...note(34, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>A fluent, plausible, wrong number</span>
+          <span style={{ ...note(34, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            A fluent, plausible, <span style={{ color: ACCENT_INK }}>wrong</span> number
+          </span>
         </Ink>
         <Ink at={noQueryAt} dur={14} style={{ left: X0, top: verdictTop + h(76) }}>
           <span style={line(28, INK)}>No query finds the right one in the rows.</span>
         </Ink>
-        <Ink at={decisionAt - 2} dur={20} style={{ left: X0 - 4, top: verdictTop + h(150), ...headline(52), whiteSpace: "nowrap" }}>
+        <Ink at={decisionAt - 2} dur={20} style={{ left: X0 - 4, top: decisionTop, ...headline(52), whiteSpace: "nowrap" }}>
           Revenue is a decision,
           <br />
           not a column.
         </Ink>
-        <Flow points={[[X0 + 360, verdictTop + h(150) + 88], [1856, verdictTop + h(150) + 88]]} at={writtenAt} dur={20} />
-        <Ink at={writtenAt + 8} dur={14} style={{ left: 1856, top: verdictTop + h(150) + 88 - h(54), textAlign: "right", transform: "translateX(-100%)" }}>
-          <span style={line(24, INK_SOFT)}>Written down where the assistant reads it</span>
+        <Flow points={[[X0 + 560, metric.y + metric.h / 2], [metric.x - 10, metric.y + metric.h / 2]]} at={writtenAt} dur={16} />
+        <Box x={metric.x} y={metric.y} w={metric.w} h={metric.h} at={writtenAt + 10} title="net_revenue" mono size={26} sub="Completed orders, no test accounts" subSize={24} />
+        <Ink at={writtenAt + 16} dur={14} style={{ left: metric.x, top: metric.y + metric.h + h(14) }}>
+          <span style={line(24, INK)}>Written down where the assistant reads it</span>
         </Ink>
       </Drift>
     </AbsoluteFill>

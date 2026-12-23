@@ -88,7 +88,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     ≈ 63% of page loads hit at least one" on "sixty-three percent".
  *   q3: question card; the API as two plain cards, "create: long URL → key"
  *     and "redirect: key → long URL". No code, no HTTP syntax.
- *   q3-key: the 62 characters in three groups (a–z, A–Z, 0–9), then an ID
+ *   q3-key: the 62 characters in three groups (0–9, a–z, A–Z, the order
+ *     check.mjs encodes in), each on its word, then an ID
  *     encoded to its six-character key; "62⁶ ≈ 57 billion keys, over 15
  *     years at 10 million a day" (results.json keyLengths).
  *   q3-temp: a third column beside the API, "which kind": "temporary (302)"
@@ -96,7 +97,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   q3-hash: the alternative beside it: a long URL through a hash to a few
  *     characters; "taken?" (yellow) then "add a salt, hash again"; "store
  *     only if absent: no two servers claim one key" in green; and, in gray,
- *     the same long URL always gets the same key.
+ *     the same long URL usually gets the same key (a salted one differs).
  *   q3-diagram: the page's diagram, drawn box by box as named: client, load
  *     balancer, two app servers, cache, key-value store (system-design.mdx's
  *     mermaid); "100 : 1" on the cache's arrow.
@@ -115,12 +116,14 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     red on "walk through".
  *   q3-edges: Question one's edges, under them: "Custom aliases: the same
  *     keys, stored only if free"; "Expiry: a column the redirect checks".
- *   q4: question card; the q3 diagram returns, and the load balancer, the
- *     cache and the store are ringed in red on their words. On "Lose the
- *     cache", the cache fades and every arrow it carried reroutes to the store.
+ *   q4, q4-count: question card; the q3 diagram returns with its counter,
+ *     and the load balancer, the store, the cache and the counter are ringed
+ *     in red on their words. q4-lose: on "Lose the cache", the cache fades
+ *     and every arrow it carried reroutes to the store.
  *   q4-fix: each ring is answered: a second load balancer drawn dashed
  *     (standby), a replica beside the store with a failover arrow, a replica
- *     beside the cache; then the whole diagram is copied into two zone
+ *     beside the cache. q4-counter: the counter stays one machine; under it,
+ *     how long a block lasts. q4-zones: the whole diagram sorts into two zone
  *     outlines. Rings turn green as each is answered.
  *   q4-goal: the green diagram holds, with the line "no single machine's
  *     death causes an outage".
@@ -130,8 +133,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     as said; the retry line (dashed) climbing to 300 against the 100 that
  *     callers offer, in red; the breaker's error rate falling to zero, in
  *     green, on "recovers". The breaker-switch spot.
- *   q4-how: four green lines beside the time axis: retry with backoff and
- *     jitter, under a small retry budget; while it's open, fail fast, or
+ *   q4-how: green lines beside the time axis: retry with backoff and
+ *     jitter (glossed in gray), under a small retry budget; while it's open, fail fast, or
  *     serve a cached answer.
  *   q5: question card; a world outline with an origin dot in Virginia and a
  *     user in Sydney. The globe spot.
@@ -209,7 +212,10 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   - single points of failure (q4): the page's answer (one database, one
  *     load balancer, one cache; active-passive pairs, replicated databases
  *     with failover, multiple app servers, several availability zones). The
- *     breaker: charts/circuit-breaker-states.mjs's simulation, copied with its
+ *     counter is the follow-up's: a block of a million IDs lasts one of two
+ *     servers 4.8 hours at the estimate's ten million links a day, 1.6 at its
+ *     peak (results.json key.blockHours), so losing it stops nothing for
+ *     hours. The breaker: charts/circuit-breaker-states.mjs's simulation, copied with its
  *     seed (rng(7)) and checked against its caption: trips above 50% errors,
  *     open 12 s, probes with 10% of traffic, the first probe fails and the
  *     second closes it; the retry loop's offered load peaks at 300 against
@@ -415,12 +421,28 @@ export const script: NarrationScript = {
     {
       id: "q4",
       scene: true,
-      text: "Question four. What is a single point of failure, and how do you remove one? It's any component whose failure takes the system down. This diagram has three: one load balancer, one store, and one cache. Lose the cache, and every read lands on the store at once.",
+      text: "Question four. What is a single point of failure, and how do you remove one? It's any component whose failure takes the system down.",
+    },
+    {
+      id: "q4-count",
+      text: "This diagram has four: one load balancer, one store, one cache, and one counter.",
+    },
+    {
+      id: "q4-lose",
+      text: "Lose the cache, and every read lands on the store at once.",
       pauseAfter: 0.7,
     },
     {
       id: "q4-fix",
-      text: "Remove each with redundancy. Run the load balancers as an active-passive pair, so a standby takes over when the active one dies. Replicate the store, with failover to a replica, and give the cache replicas too. Then spread it all across availability zones: separate data centers in one region.",
+      text: "Remove each with redundancy. Run the load balancers as an active-passive pair, so a standby takes over when the active one dies. Replicate the store, with failover to a replica, and give the cache replicas too.",
+    },
+    {
+      id: "q4-counter",
+      text: "The counter is less urgent: with a block in hand, a server can work for hours without it, long enough to replace it.",
+    },
+    {
+      id: "q4-zones",
+      text: "Then spread it all across availability zones: separate data centers in one region.",
       pauseAfter: 0.6,
     },
     {

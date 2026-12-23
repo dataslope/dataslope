@@ -308,7 +308,7 @@ export const Key: React.FC<{ at: number; out?: number; swatch: string; edge?: st
   return (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 10, opacity: p * (1 - o), transform: `translateY(${(1 - p) * 8}px)` }}>
       <span style={{ width: 26, height: 18, borderRadius: 3, background: swatch, boxShadow: edge ? `inset 0 0 0 2px ${edge}` : undefined }} />
-      <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>{children}</span>
+      <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>{children}</span>
     </span>
   );
 };
@@ -366,7 +366,7 @@ export const useGeo = (z = 1): Geo => {
   };
 };
 
-const axisText = (size = 21, weight = 500): React.CSSProperties => ({ fontFamily: SANS, fontSize: size, fontWeight: weight, fill: INK_SOFT });
+const axisText = (size = 22, weight = 500): React.CSSProperties => ({ fontFamily: SANS, fontSize: size, fontWeight: weight, fill: INK_SOFT });
 
 /** Baseline, gridlines and their labels for a geometry. `money` labels the
  *  gridlines in cents of input at the example price instead of tokens. */

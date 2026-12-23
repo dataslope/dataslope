@@ -10,9 +10,12 @@ import { Sfx } from "../../sound/Sfx";
 import { dollars, FEB, INVOICED, INVOICED_ANNUAL, JAN, SQL } from "./data";
 import { Bear, BESIDE, Centered, Drift, InvoiceBars, Listing, listingHeight, Mark, Strike, useYear, YearAxis } from "./parts";
 
-const FACT_X = 520;
-const DIM_W = 300;
-const LIST_X = 1072;
+const FACT_X = 480;
+const FACT_W = 340;
+const DIM_W = 260;
+const LIST_X = 920;
+/** The type of the tables' columns and of the query. */
+const SIZE = 24;
 /** The invoices table's top. */
 const ERD_V = 410;
 
@@ -52,7 +55,8 @@ export const HookScene: React.FC = () => {
   const fact = useEntityLayout({
     x: FACT_X,
     y: y(ERD_V),
-    width: 380,
+    width: FACT_W,
+    text: SIZE,
     name: "invoices",
     columns: [{ name: "invoice_id", key: "PK" }, { name: "customer_id", key: "FK" }, { name: "plan_id", key: "FK" }, { name: "invoice_date", key: "FK" }, { name: "amount" }],
   });
@@ -60,12 +64,12 @@ export const HookScene: React.FC = () => {
   // straight; the other two stand above and below it.
   const planY = fact.rows[2].mid - (fact.rows[0].mid - fact.top);
   const dims = [
-    useEntityLayout({ x: 96, y: planY - h(178), width: DIM_W, name: "customers", columns: [{ name: "customer_id", key: "PK" }] }),
-    useEntityLayout({ x: 96, y: planY, width: DIM_W, name: "plans", columns: [{ name: "plan_id", key: "PK" }] }),
-    useEntityLayout({ x: 96, y: planY + h(178), width: DIM_W, name: "dates", columns: [{ name: "date", key: "PK" }] }),
+    useEntityLayout({ x: 96, y: planY - h(178), width: DIM_W, text: SIZE, name: "customers", columns: [{ name: "customer_id", key: "PK" }] }),
+    useEntityLayout({ x: 96, y: planY, width: DIM_W, text: SIZE, name: "plans", columns: [{ name: "plan_id", key: "PK" }] }),
+    useEntityLayout({ x: 96, y: planY + h(178), width: DIM_W, text: SIZE, name: "dates", columns: [{ name: "date", key: "PK" }] }),
   ];
   const keys = ["customer_id", "plan_id", "invoice_date"];
-  const listTop = y(ERD_V) + (fact.height - listingHeight(SQL.fast.length, 21)) / 2;
+  const listTop = y(ERD_V) + (fact.height - listingHeight(SQL.fast.length, SIZE)) / 2;
 
   return (
     <AbsoluteFill>
@@ -120,12 +124,12 @@ export const HookScene: React.FC = () => {
             />
           </React.Fragment>
         ))}
-        <Listing lines={SQL.fast} x={LIST_X} top={listTop} size={21} at={sumAt - 4} out={answerOut} marks={[{ line: "SUM(amount)", text: "SUM(amount)", at: revenueAt }]} />
+        <Listing lines={SQL.fast} x={LIST_X} top={listTop} size={SIZE} at={sumAt - 4} out={answerOut} marks={[{ line: "SUM(amount)", text: "SUM(amount)", at: revenueAt }]} />
 
         {/* ── What it returns ── */}
         <div style={{ position: "absolute", left: 96, top: y(196), whiteSpace: "nowrap", ...note(28, INK), opacity: ease(frame, runsAt, 14) }}>
           <Strike at={arrivedAt - 6}>Monthly revenue</Strike>
-          <span style={{ marginLeft: 26, color: BLUE_INK, opacity: ease(frame, arrivedAt, 14) }}>When the money arrived</span>
+          <span style={{ marginLeft: 26, opacity: ease(frame, arrivedAt, 14) }}>When the money arrived</span>
         </div>
         <YearAxis at={runsAt} lit={[JAN, FEB]} litAt={janAt - 20} />
         <InvoiceBars at={runsAt + 8} split={annualAt} />

@@ -68,7 +68,7 @@ export const MiddleScene: React.FC = () => {
 
       <Drift from={start} to={n.beat("square").from} amount={0.012} origin="45% 60%">
         <Kicker at={start - 6}>Context windows</Kicker>
-        <Headline lead="It doesn't read it all" turn="equally well." at={start - 4} turnAt={readAt + 6} out={biggerAt - 8} />
+        <Headline lead="It doesn’t read it all" turn="equally well." at={start - 4} turnAt={readAt + 6} out={biggerAt - 8} />
         <Headline lead="A bigger window is permission," turn="not a recommendation." at={biggerAt - 4} turnAt={notAt - 2} size={56} />
 
         {/* Fig. 15: recall by position, the lesson's stylized U. */}
@@ -96,7 +96,7 @@ export const MiddleScene: React.FC = () => {
           })}
         </Svg>
         {R_TICKS.map((r) => (
-          <div key={r} style={{ position: "absolute", right: 1920 - CX0 + 14, top: yAt(r) - 13, opacity: ease(frame, start, 12), ...note(20, INK_SOFT) }}>
+          <div key={r} style={{ position: "absolute", right: 1920 - CX0 + 14, top: yAt(r) - 13, opacity: ease(frame, start, 12), ...note(22, INK_SOFT) }}>
             {Math.round(r * 100)}%
           </div>
         ))}
@@ -110,14 +110,14 @@ export const MiddleScene: React.FC = () => {
               top: y(C_BASE) + 12,
               textAlign: "center",
               opacity: ease(frame, start + 2, 12),
-              ...note(20, INK_SOFT),
+              ...note(22, INK_SOFT),
             }}
           >
             {p.position}
           </div>
         ))}
         <Ink at={start + 6} dur={12} style={{ left: CX0, top: y(C_BASE) + 46, width: CX1 - CX0, textAlign: "center" }}>
-          <span style={label(20)}>Where the fact sits in the context</span>
+          <span style={label(22)}>Where the fact sits in the context</span>
         </Ink>
         <Note at={startAt - 2} x={pts[0][0] + 16} y={pts[0][1] - 46}>
           <span style={{ ...note(26, BLUE_INK), fontWeight: 500, ...halo }}>{Math.round(first.recall * 100)}%</span>
@@ -136,12 +136,12 @@ export const MiddleScene: React.FC = () => {
         {/* What matters goes where recall is strong. */}
         <Note at={firstLastAt - 2} x={CX0 - 40} y={y(C_BASE) + 54}>
           <Tag tone="green" size={22}>
-            key facts here
+            Key facts here
           </Tag>
         </Note>
         <Note at={firstLastAt + 6} x={CX1 + 40} y={y(C_BASE) + 54} align="right">
           <Tag tone="green" size={22}>
-            or here
+            Or here
           </Tag>
         </Note>
         <Note at={chaptersAt - 2} x={1490} y={y(640)} width={340}>

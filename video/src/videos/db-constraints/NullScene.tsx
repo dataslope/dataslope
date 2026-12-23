@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { Entity, useEntityLayout } from "../../editorial/erd";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, INK, INK_SOFT, note } from "../../editorial/style";
+import { INK, INK_SOFT, note } from "../../editorial/style";
 import { badgeStyle, FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -75,9 +75,10 @@ export const NullScene: React.FC = () => {
     x: X0,
     y: y(CARD_Y),
     width: 380,
+    text: 24,
     name: "accounts",
     columns: [
-      { name: "id", type: "serial", key: "PK" },
+      { name: "id", type: "integer", key: "PK" },
       { name: "email", type: "text" },
       { name: "status", type: "text" },
     ],
@@ -140,7 +141,7 @@ export const NullScene: React.FC = () => {
                 boxSizing: "border-box",
                 // A value is a filled cell; null is the empty slot, its dashed
                 // outline the only thing there.
-                border: isNull ? `3px dashed ${ACCENT}` : undefined,
+                border: isNull ? `3px dashed ${INK_SOFT}` : undefined,
                 borderRadius: 5,
                 background: isNull ? "transparent" : ds("gray", 100),
                 display: "flex",
@@ -154,7 +155,7 @@ export const NullScene: React.FC = () => {
             >
               {k.show}
             </div>
-            <span style={{ ...note(26, isNull ? ACCENT_INK : INK_SOFT), fontWeight: isNull ? 500 : 500, whiteSpace: "nowrap" }}>
+            <span style={{ ...note(26, isNull ? INK : INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
               {k.says}
             </span>
           </div>
@@ -228,7 +229,7 @@ export const NullScene: React.FC = () => {
         <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>twice?</span>
       </Ink>
       <Note at={leaveAt + 10} x={TABLE_X} y={g.top - h(40)} out={senseAt}>
-        <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>status left out</span>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Status left out</span>
       </Note>
     </AbsoluteFill>
   );

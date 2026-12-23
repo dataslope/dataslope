@@ -69,7 +69,7 @@ const Sensitive: React.FC<{ c: Ctx }> = ({ c }) => {
         );
       })}
       <Note at={smallerAt - 2} x={R_X + 40} y={c.y(690)}>
-        <span style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+        <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
           Capped: more sensitive<span style={{ opacity: ease(frame, swingAt - 4, 10) }}>, and more robust</span>
         </span>
       </Note>
@@ -197,7 +197,7 @@ const AaTest: React.FC<{ c: Ctx }> = ({ c }) => {
         </div>
       </Note>
       <Note at={bugAt} x={R_X + 40} y={c.y(610)}>
-        <span style={{ ...note(27, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Far more than 5%: a bug</span>
+        <span style={{ ...note(27, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Far more than 5%: <span style={{ color: ACCENT_INK }}>a bug</span></span>
       </Note>
     </>
   );

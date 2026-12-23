@@ -4,6 +4,7 @@ import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { BAR, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
+import { cellInk, cellInked } from "../../editorial/tint";
 import { Ink } from "../../editorial/ui";
 import { ds } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
@@ -49,7 +50,7 @@ export { colsOf, geoOf, RowBracket, rowsAt, type FrameStep } from "../da-advance
 export const MARK_EDGE = ds("yellow", 600);
 
 /**
- * Code inside a line of type, at 0.92em of the line (never under 19px), so it
+ * Code inside a line of type, at 0.92em of the line (never under 22px), so it
  * stays within the 12% a line's sizes may differ by (README, "One line, one
  * size, one family"). `Mono` takes a color and weight; `QMono` is the
  * interview kit's name for the same thing, kept so questions read as they
@@ -59,7 +60,7 @@ export const Mono: React.FC<{ children: React.ReactNode; color?: string; weight?
   <span
     style={{
       fontFamily: MONO,
-      fontSize: "max(19px, 0.92em)",
+      fontSize: "max(22px, 0.92em)",
       fontStyle: "normal",
       fontWeight: weight ?? 500,
       color,
@@ -134,8 +135,8 @@ export type StripDay = {
 
 /** Text that replaces a cell's own on a cue: a missing day's null, then 0. */
 export type StripFill = { index: number; at: number; text: string; color: string; italic?: boolean };
-/** A tint over a cell, on a cue (MARK, MARK_BAD, MARK_OK). */
-/** A tint on one cell. `edge` turns the cell's border to that color while
+/** A tint on one cell, on a cue (MARK, MARK_BAD, MARK_OK); its value takes the
+ *  ink a table cell takes under the same band. `edge` turns the cell's border to that color while
  *  the tint is on (a green fill takes a green border, not the strip's blue). */
 export type StripMark = { index: number; at: number; out?: number; color: string; edge?: string };
 /** A span of days, drawn as a bracket under the strip with its label below. */
@@ -202,6 +203,9 @@ export const DayStrip: React.FC<{
         const tints = marks
           .filter((m) => m.index === i)
           .map((m) => ({ m, w: ease(frame, m.at, 12) * (m.out === undefined ? 1 : 1 - ease(frame, m.out, 10)) }));
+        const bands = tints.map((t) => t.m);
+        // A band takes the day's own tint off, so its color is the band's.
+        const own = 1 - Math.max(0, ...tints.map((t) => t.w));
         const baseEdge = d.present || solid > 0.5 ? (bare ? "transparent" : BAR) : INK_SOFT;
         const edged = tints.filter((t) => t.m.edge && t.w > 0).pop();
         const edge = edged ? `color-mix(in srgb, ${edged.m.edge} ${Math.round(edged.w * 100)}%, ${baseEdge})` : baseEdge;
@@ -217,7 +221,7 @@ export const DayStrip: React.FC<{
                 boxSizing: "border-box",
                 borderRadius: 8,
                 border: `2.5px ${d.present || solid > 0.5 ? "solid" : "dashed"} ${edge}`,
-                background: `color-mix(in srgb, ${BAR} ${18 * filled}%, ${PAPER})`,
+                background: `color-mix(in srgb, ${BAR} ${18 * filled * own}%, ${PAPER})`,
                 opacity: p,
                 transform: `scale(${0.85 + 0.15 * p})`,
                 overflow: "hidden",
@@ -226,10 +230,10 @@ export const DayStrip: React.FC<{
               {tints.map(({ m, w }, k) =>
                 w > 0 ? <div key={k} style={{ position: "absolute", inset: 0, background: m.color, opacity: w }} /> : null,
               )}
-              {d.value !== undefined && !fill ? <CellText text={d.value} size={valueSize} color={INK} /> : null}
+              {d.value !== undefined && !fill ? <CellText text={d.value} size={valueSize} color={cellInk(frame, INK, bands)} bands={bands} /> : null}
               {fill ? (
                 <div style={{ position: "absolute", inset: 0, opacity: fillP }}>
-                  <CellText text={fill.text} size={valueSize} color={fill.color} italic={fill.italic} />
+                  <CellText text={fill.text} size={valueSize} color={cellInk(frame, fill.color, bands)} bands={bands} italic={fill.italic} />
                 </div>
               ) : null}
             </div>
@@ -240,7 +244,7 @@ export const DayStrip: React.FC<{
                 top: g.top + g.cellH + h(8),
                 width: g.cell,
                 textAlign: "center",
-                ...label(20, INK_SOFT),
+                ...label(22, INK_SOFT),
                 fontVariantNumeric: "tabular-nums",
                 opacity: p,
               }}
@@ -258,7 +262,7 @@ export const DayStrip: React.FC<{
   );
 };
 
-const CellText: React.FC<{ text: string; size: number; color: string; italic?: boolean }> = ({ text, size, color, italic }) => (
+const CellText: React.FC<{ text: string; size: number; color: string; bands: readonly StripMark[]; italic?: boolean }> = ({ text, size, color, bands, italic }) => (
   <div
     style={{
       position: "absolute",
@@ -271,6 +275,7 @@ const CellText: React.FC<{ text: string; size: number; color: string; italic?: b
       fontWeight: 500,
       fontStyle: italic ? "italic" : undefined,
       color,
+      ...cellInked(bands),
       fontVariantLigatures: "none",
     }}
   >

@@ -82,7 +82,7 @@ export const AmortScene: React.FC = () => {
   const count = ease(frame, addAt + 4, 24);
   const perAppend = AMORTIZED.copiesPerAppend * count;
   const at = AMORTIZED.copiesPerAppendAt;
-  const tick = svgText({ fontFamily: SANS, fontSize: 20, fontWeight: 500, color: INK_SOFT, ...TABULAR });
+  const tick = svgText({ fontFamily: SANS, fontSize: 22, fontWeight: 500, color: INK_SOFT, ...TABULAR });
 
   return (
     <AbsoluteFill>
@@ -99,7 +99,7 @@ export const AmortScene: React.FC = () => {
           What is amortized <M>O(1)</M> and when does it apply?
         </QuestionCard>
         <Line at={spreadsAt} x={96} y={y(262)} size={26} color={INK_SOFT}>
-          A rare expensive step&apos;s cost, spread over the cheap ones around it
+          A rare expensive step’s cost, spread over the cheap ones around it
         </Line>
 
         {/* The chart. */}
@@ -127,7 +127,7 @@ export const AmortScene: React.FC = () => {
             </g>
           ))}
         </Svg>
-        <Line at={appendAt + 10} x={CX1} y={base + 56} size={20} color={INK_SOFT} weight={500} align="right" width={400}>
+        <Line at={appendAt + 10} x={CX1} y={base + 56} size={22} color={INK_SOFT} weight={500} align="right" width={400}>
           items appended
         </Line>
         <Svg>
@@ -149,11 +149,11 @@ export const AmortScene: React.FC = () => {
           {sweep > 0 && sweep < 1 ? <line x1={px(k)} x2={px(k)} y1={top - 20} y2={base} stroke={INK_SOFT} strokeWidth={1.6} strokeDasharray="4 4" /> : null}
         </Svg>
         {/* Legend, at the right end of the chart's own line. */}
-        <div style={{ position: "absolute", left: 830, top: top - 64, display: "flex", alignItems: "center", gap: 14, fontSize: 21, opacity: ease(frame, doublesAt, 12), whiteSpace: "nowrap" }}>
+        <div style={{ position: "absolute", left: 830, top: top - 64, display: "flex", alignItems: "center", gap: 14, fontSize: 22, opacity: ease(frame, doublesAt, 12), whiteSpace: "nowrap" }}>
           <span style={{ width: 30, borderTop: `3px solid ${BAR}` }} />
-          <span style={label(21, BLUE_INK)}>list</span>
+          <span style={label(22, BLUE_INK)}>list</span>
           <span style={{ width: 30, marginLeft: 12, borderTop: `3px dashed ${INK_SOFT}` }} />
-          <span style={label(21, INK_SOFT)}>doubling</span>
+          <span style={label(22, INK_SOFT)}>doubling</span>
         </div>
 
         <VRule x={1130} top={top - 64} bottom={base + 80} at={roomAt} />
@@ -199,7 +199,7 @@ export const AmortScene: React.FC = () => {
             one append copies <Num>{int(lastItems)}</Num>
           </Mark>
         </Line>
-        <Line at={budgetAt} x={RX} y={y(850)} size={24} weight={500} color={OK_INK}>
+        <Line at={budgetAt} x={RX} y={y(850)} size={24} weight={500} color={INK}>
           On a latency budget, allocate up front
         </Line>
 

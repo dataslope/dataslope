@@ -3,18 +3,18 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, INK, INK_SOFT, note } from "../../editorial/style";
+import { ACCENT_INK, INK, note } from "../../editorial/style";
 import { Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { LATE } from "./data";
-import { colsOf, DataTable, Drift, geoOf, lineOf, Listing, listingHeight, MARK_BAD, MARK_KEY, MARK_OK, OK_INK, TableName, X0 } from "./parts";
+import { colsOf, DataTable, Drift, geoOf, lineOf, Listing, listingWidth, MARK_BAD, MARK_KEY, MARK_OK, OK_INK, QMono, TableName, X0 } from "./parts";
 
-const ROW1 = 330;
-const ROW2 = 580;
-const SIZE = 20;
-const SIDE_SIZE = 19;
-const ROWS = { headH: 38, rowH: 42, bodySize: 21, headSize: 19 } as const;
+const ROW1 = 290;
+/** The second row's figures, under the first's three rows and their note. */
+const ROW2 = 516;
+const SIZE = 24;
+const ROWS = { headH: 38, rowH: 42, bodySize: 24, headSize: 22 } as const;
 
 /** "1110.00" as "1,110.00". */
 const dollars = (v: string) => Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -27,9 +27,11 @@ const dollars = (v: string) => Number(v).toLocaleString("en-US", { minimumFracti
  * arrives, an UPDATE fills the placeholder in place, and the report shows
  * Tulsa while the fact row still holds the same key. The placeholder is
  * inserted the way a load job would, before the lookup: for every staged
- * customer the dimension lacks, under a key from a sequence. Then the
- * alternative: one shared unknown row, which leaves facts to re-key, and
- * re-keying needs the customer's own ID kept with each fact.
+ * customer the dimension lacks, under a key from a sequence. One listing at a
+ * time stands on the left: the lookup, the placeholder, the update. Then the
+ * alternative takes the page, in the same two places: one shared unknown row
+ * in the dimension, order 203 on key -1, and the customer's own ID kept with
+ * each fact, which is what re-keying it later needs.
  */
 export const LateScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -71,19 +73,27 @@ export const LateScene: React.FC = () => {
   const dCity = D.cols.indexOf("city");
   const dInf = D.cols.indexOf("inferred");
   const placeholder = LATE.dimMid.rows[2];
-  const sideX = gd.right + 50;
-  const sideW = 1824 - sideX;
 
   // ── Row 2: the lookup, and what it loaded ──
   const Lq = LATE.load;
   const loadTop = y(ROW2) + h(40);
-  const loadW = 560;
+  const loadW = listingWidth(Lq.lines, SIZE);
   const F = LATE.facts;
   const gf = geoOf(F, X0 + loadW + 50, loadTop, h, ROWS);
   const fKey = F.cols.indexOf("customer_key");
   const R = LATE.reportAfter;
   const gr = geoOf(R, gf.right + 50, loadTop, h, { ...ROWS, extra: LATE.report.rows });
   const rCity = R.cols.indexOf("city");
+
+  // ── The other way: one unknown row for every such customer ──
+  const altOut = sharedAt - 8;
+  const altDim = { cols: ["customer_key", "customer_id", "city"], rows: [...before.map((r) => r.slice(0, 3)), ["−1", "", "Unknown"]] };
+  const gad = geoOf(altDim, gd.x, gd.top, h, ROWS);
+  const altFacts = {
+    cols: ["order_id", "customer_key", "amount", "customer_id"],
+    rows: F.rows.map((r, i) => [r[0], i === 2 ? "−1" : r[fKey], r[F.cols.indexOf("amount")], S.rows[i][S.cols.indexOf("customer_id")]]),
+  };
+  const gaf = geoOf(altFacts, gd.x, loadTop, h, ROWS);
 
   return (
     <AbsoluteFill>
@@ -114,15 +124,16 @@ export const LateScene: React.FC = () => {
             { row: 2, col: S.cols.indexOf("customer_id"), at: orderAt + 10, out: vanishAt },
             { row: 2, col: S.cols.indexOf("customer_id"), at: vanishAt + 2, out: againstAt, color: MARK_BAD },
           ]}
-          bands={[{ row: 2, at: vanishAt + 2, out: againstAt, color: `color-mix(in srgb, ${ACCENT_INK} 10%, transparent)` }]}
+          bands={[{ row: 2, at: vanishAt + 2, out: againstAt, color: MARK_BAD }]}
         />
-        <TableName g={gd} at={beforeAt - 4}>
+        <TableName g={gd} at={beforeAt - 4} out={altOut}>
           dim_customer
         </TableName>
         <DataTable
           g={gd}
           cols={colsOf(D)}
           at={beforeAt - 4}
+          out={altOut}
           rows={[
             { cells: before[0], at: beforeAt },
             { cells: before[1], at: beforeAt + 3 },
@@ -140,18 +151,18 @@ export const LateScene: React.FC = () => {
           ]}
         />
         <Note at={beforeAt + 8} x={gd.x} y={gd.rowTop(2) + h(10)} out={insteadAt + 4}>
-          <span style={{ ...note(23, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             No customer <Num>77</Num> yet
           </span>
         </Note>
 
-        {/* The two statements that fix it, beside the table they change. */}
+        {/* The two statements that fix it, each in the lookup's place. */}
         <Listing
           lines={LATE.placeholder.lines}
-          x={sideX}
-          top={y(ROW1) + h(40)}
-          width={sideW}
-          size={SIDE_SIZE}
+          x={X0}
+          top={loadTop}
+          width={loadW}
+          size={SIZE}
           at={insteadAt - 2}
           out={arrivesAt - 2}
           title="Placeholder for each staged customer it lacks"
@@ -162,11 +173,12 @@ export const LateScene: React.FC = () => {
         />
         <Listing
           lines={LATE.arrive.lines}
-          x={sideX}
-          top={y(ROW1) + h(40)}
-          width={sideW}
-          size={SIDE_SIZE}
+          x={X0}
+          top={loadTop}
+          width={loadW}
+          size={SIZE}
           at={arrivesAt}
+          out={altOut}
           title="When 77 arrives"
           marks={[{ line: lineOf(LATE.arrive.lines, "'Tulsa'"), at: placeAt + 2 }]}
         />
@@ -179,16 +191,18 @@ export const LateScene: React.FC = () => {
           width={loadW}
           size={SIZE}
           at={lookAt - 2}
-          title="The load's key lookup"
-          marks={[{ line: lineOf(Lq.lines, "JOIN dim_customer"), at: lookAt + 8, out: againstAt }]}
+          out={insteadAt - 8}
+          title="The load’s key lookup"
+          marks={[{ line: lineOf(Lq.lines, "JOIN dim_customer"), at: lookAt + 8 }]}
         />
-        <TableName g={gf} at={lookAt + 6}>
+        <TableName g={gf} at={lookAt + 6} out={altOut}>
           fact_orders, as loaded
         </TableName>
         <DataTable
           g={gf}
           cols={colsOf(F)}
           at={lookAt + 6}
+          out={altOut}
           rows={[
             { cells: F.rows[0], at: lookAt + 12 },
             { cells: F.rows[1], at: lookAt + 15 },
@@ -202,7 +216,7 @@ export const LateScene: React.FC = () => {
         <Note at={sevenAt} x={gf.x} y={gf.rowTop(2) + h(14)} out={againstAt}>
           <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             $<Num>{dollars(LATE.loaded)}</Num> of $<Num>{dollars(LATE.stagedSum)}</Num>
-            <span style={{ opacity: ease(frame, errorAt, 10) }}>, and no error</span>
+            <span style={{ color: INK, opacity: ease(frame, errorAt, 10) }}>, and no error</span>
           </span>
         </Note>
         <Note at={againstAt + 10} x={gf.x} y={gf.rowTop(3) + h(14)} out={touchedAt - 2}>
@@ -210,36 +224,63 @@ export const LateScene: React.FC = () => {
         </Note>
 
         {/* The report, once the customer is real. */}
-        <TableName g={gr} at={pointsAt}>
+        <TableName g={gr} at={pointsAt} out={altOut}>
           The report
         </TableName>
         <DataTable
           g={gr}
           cols={colsOf(R)}
           at={pointsAt}
+          out={altOut}
           rows={R.rows.map((cells, i) => ({ cells, at: pointsAt + 4 + i * 3 }))}
           marks={[{ row: 2, col: rCity, at: tulsaAt + 2, color: MARK_OK }]}
         />
-        <Note at={touchedAt + 4} x={gf.x} y={gf.rowTop(3) + h(14)}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            The fact still holds <Num>{F.rows[2][fKey]}</Num>: never touched
+        <Note at={touchedAt + 4} x={gf.x} y={gf.rowTop(3) + h(14)} out={altOut}>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            The fact still holds <Num>{F.rows[2][fKey]}</Num>: <span style={{ color: OK_INK }}>never touched</span>
           </span>
         </Note>
 
-        {/* The other way. */}
-        <Note at={sharedAt} x={X0} y={loadTop + listingHeight(Lq.lines.length, SIZE) + h(40)}>
-          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
-            or one shared unknown row
+        {/* The other way, in the same two places. */}
+        <Note at={sharedAt} x={X0} y={loadTop - h(4)}>
+          <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>
+            Or one shared unknown row
             <span style={{ opacity: ease(frame, minusAt, 10) }}>
-              , key <b style={{ color: INK }}>−1</b>:
+              , key <b>−1</b>
             </span>
+          </span>
+        </Note>
+        <TableName g={gad} at={sharedAt}>
+          dim_customer
+        </TableName>
+        <DataTable
+          g={gad}
+          cols={colsOf(altDim, { customer_key: { numeric: true }, customer_id: { numeric: true } })}
+          at={sharedAt}
+          rows={altDim.rows.map((cells, i) => ({ cells, at: sharedAt + 2 + i * 3 }))}
+          bands={[{ row: 2, at: sharedAt + 10 }]}
+        />
+        <TableName g={gaf} at={minusAt}>
+          fact_orders
+        </TableName>
+        <DataTable
+          g={gaf}
+          cols={colsOf(altFacts, { customer_key: { numeric: true }, customer_id: { at: needsAt } })}
+          at={minusAt}
+          rows={altFacts.rows.map((cells, i) => ({ cells, at: minusAt + 4 + i * 3 }))}
+          marks={[
+            { row: 2, col: 1, at: rekeyAt - 6, color: MARK_BAD },
+            { row: 2, col: 3, at: ownAt, color: MARK_OK },
+          ]}
+        />
+        <Note at={rekeyAt - 4} x={X0} y={loadTop + h(48)}>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Every such fact is <span style={{ color: ACCENT_INK }}>re-keyed later</span></span>
+        </Note>
+        <Note at={needsAt} x={X0} y={loadTop + h(92)}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+            So each fact keeps the customer&rsquo;s own
             <br />
-            <span style={{ opacity: ease(frame, rekeyAt - 4, 10) }}>every fact re-keyed later</span>
-            <span style={{ opacity: ease(frame, needsAt, 10) }}>,</span>
-            <br />
-            <span style={{ opacity: ease(frame, needsAt, 10) }}>
-              which needs <span style={{ color: INK, fontWeight: 500, opacity: 0.4 + 0.6 * ease(frame, ownAt, 10) }}>its customer_id kept</span>
-            </span>
+            <QMono>customer_id</QMono>
           </span>
         </Note>
       </Drift>

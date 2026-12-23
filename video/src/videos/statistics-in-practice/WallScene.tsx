@@ -2,12 +2,12 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { BAR, body, HAIRLINE, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, BAR, body, HAIRLINE, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { jitter, SLICES, type Slice } from "./data";
-import { Arrow, Check, Cross, Headline, lerp, Marker, Ring, STAT, STAT_INK, Strike, Svg, Wall } from "./parts";
+import { Arrow, Check, Cross, Headline, lerp, Marker, Ring, STAT, Strike, Svg, Wall } from "./parts";
 
 export const WALL_X = 960;
 export const WALL_TOP = 300;
@@ -22,12 +22,12 @@ const THUMB_X = [160, 395, 630];
 const THUMB_Y = [400, 596];
 /** The "by day" slice sits nearest the wall, where the trap's arrow lands. */
 const THUMBS: { title: string; slice?: Slice; corr?: boolean }[] = [
-  { title: "by time", slice: SLICES.time },
-  { title: "by party size", slice: SLICES.size },
-  { title: "by day", slice: SLICES.day },
-  { title: "by smoker", slice: SLICES.smoker },
-  { title: "by sex", slice: SLICES.sex },
-  { title: "correlations", corr: true },
+  { title: "By time", slice: SLICES.time },
+  { title: "By party size", slice: SLICES.size },
+  { title: "By day", slice: SLICES.day },
+  { title: "By smoker", slice: SLICES.smoker },
+  { title: "By sex", slice: SLICES.sex },
+  { title: "Correlations", corr: true },
 ];
 const DAY_THUMB = 2;
 /** The middle of Friday's bar in the "by day" slice. */
@@ -46,9 +46,14 @@ export const LEAD_DY = 8;
  *  other: plain words, no card round them. `x`, `y` is the top left of where
  *  its box used to be; the words keep that box's top line and take its left
  *  edge, so they share one edge with the "Confirming" column they settle in. */
-export const Lead: React.FC<{ x: number; y: number; opacity?: number }> = ({ x, y, opacity = 1 }) => (
+export const Lead: React.FC<{ x: number; y: number; opacity?: number; children?: React.ReactNode }> = ({
+  x,
+  y,
+  opacity = 1,
+  children = "Does Friday tip more?",
+}) => (
   <div style={{ position: "absolute", left: x, top: y + LEAD_DY, opacity, whiteSpace: "nowrap" }}>
-    <span style={{ ...body(34, true), color: INK }}>Does Friday tip more?</span>
+    <span style={{ ...body(34, true), color: INK }}>{children}</span>
   </div>
 );
 
@@ -68,7 +73,7 @@ const Thumb: React.FC<{ x: number; y: number; t: number; title: string; slice?: 
   const base = y + h(THUMB_H);
   return (
     <>
-      <div style={{ position: "absolute", left: x, top: y, opacity: Math.min(1, t), whiteSpace: "nowrap", ...label(20, INK_SOFT) }}>
+      <div style={{ position: "absolute", left: x, top: y, opacity: Math.min(1, t), whiteSpace: "nowrap", ...label(22, INK_SOFT) }}>
         {title}
       </div>
       <Svg opacity={Math.min(1, t)}>
@@ -273,28 +278,28 @@ export const WallScene: React.FC = () => {
         to={[THUMB_X[DAY_THUMB] + THUMB_W + 18, y(CARD_TO.y) + 32]}
         at={crossingAt - 4}
         dur={18}
-        color={STAT}
+        color={ACCENT}
         width={4.4}
       />
       <Ink at={suggestedAt - 4} dur={14} style={{ left: THUMB_X[DAY_THUMB], top: y(THUMB_Y[0]) + h(THUMB_H) + 8, whiteSpace: "nowrap" }}>
-        <span style={{ ...note(20, STAT_INK), fontWeight: 500 }}>the same data</span>
+        <span style={{ ...note(22, INK), fontWeight: 500 }}>The same data</span>
       </Ink>
       <Cross x={WALL_X} y={y(CARD_TO.y) + 32} at={tiltedAt - 4} size={56} />
       <Ink at={veryAt - 4} dur={14} style={{ left: THUMB_X[DAY_THUMB], top: y(THUMB_Y[0]) + h(THUMB_H) + 36, whiteSpace: "nowrap" }}>
-        <span style={{ ...note(24, STAT_INK), fontWeight: 500 }}>picked for looking best</span>
+        <span style={{ ...note(24, INK), fontWeight: 500 }}>Picked for looking best</span>
       </Ink>
       {/* Below and right of the cross, whose lower arm ends at x 988, 60 px under the card's top. */}
       <Ink at={tiltedAt - 4} dur={14} style={{ left: 1004, top: y(CARD_TO.y) + 74, whiteSpace: "nowrap" }}>
-        <span style={{ ...note(24, STAT_INK), fontWeight: 500 }}>Tilted before it runs:</span>
+        <span style={{ ...note(24, INK), fontWeight: 500 }}>Tilted before it runs:</span>
       </Ink>
-      <div style={{ position: "absolute", left: 1004, top: y(CARD_TO.y) + 108, display: "flex", gap: "0.3em", whiteSpace: "nowrap", ...note(22, STAT_INK) }}>
+      <div style={{ position: "absolute", left: 1004, top: y(CARD_TO.y) + 108, display: "flex", gap: "0.3em", whiteSpace: "nowrap", ...note(22, INK) }}>
         <Ink at={luckFrom - 2} dur={14} style={{ position: "relative" }}>
-          <span style={{ ...note(22, STAT_INK) }}>
-            part of its lead is <Marker at={luckAt - 2}>luck,</Marker>
+          <span style={{ ...note(22, INK) }}>
+            Part of its lead is <Marker at={luckAt - 2}>luck,</Marker>
           </span>
         </Ink>
         <Ink at={evidenceAt - 6} dur={14} style={{ position: "relative" }}>
-          <span style={{ ...note(22, STAT_INK) }}>counted as evidence</span>
+          <span style={{ ...note(22, INK) }}>counted as evidence</span>
         </Ink>
       </div>
 
@@ -305,7 +310,7 @@ export const WallScene: React.FC = () => {
           </span>
         </Ink>
         <Ink at={lieAt - 6} dur={14} style={{ position: "relative" }}>
-          <span style={{ ...body(38, true), color: STAT_INK }}>is a lie.</span>
+          <span style={{ ...body(38, true), color: ACCENT_INK }}>is a lie.</span>
         </Ink>
       </div>
     </AbsoluteFill>

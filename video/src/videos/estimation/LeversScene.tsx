@@ -126,7 +126,7 @@ export const LeversScene: React.FC = () => {
         return (
           <React.Fragment key={p.title}>
             <Ink at={p.at} dur={14} style={{ left: x0, top: y(300), whiteSpace: "nowrap" }}>
-              <span style={{ ...label(26, EST_INK), fontWeight: 500 }}>{k + 1}</span>
+              <span style={{ ...label(26, INK), fontWeight: 500 }}>{k + 1}</span>
               <span style={{ ...label(26, INK), fontWeight: 500, marginLeft: 12 }}>{p.title}</span>
             </Ink>
             <Ink at={k === 0 ? twoHundredAt - 4 : k === 1 ? holdAt - 4 : p.at + 6} dur={14} style={{ left: x0, top: y(344), whiteSpace: "nowrap" }}>
@@ -176,10 +176,10 @@ export const LeversScene: React.FC = () => {
         );
       })}
       <Note at={widerAt - 2} x={PANELS[0]} y={y(384)}>
-        <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>Each interval’s width beside it</span>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Each interval’s width beside it</span>
       </Note>
       <Note at={quadruplesAt - 2} x={PANELS[1] + BAR_X0} y={y(384)}>
-        <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>Each row has four times the data</span>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Each row has four times the data</span>
       </Note>
 
       {/* The recipe the next scene reuses: short enough to read in the pause

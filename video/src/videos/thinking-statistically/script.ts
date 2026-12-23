@@ -45,7 +45,10 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     (five vanilla, two chocolate, three strawberry), whose mode is vanilla;
  *     the "Encoding traps" block's four zip codes, stored by pandas as int64,
  *     with mean 48,755.25, "forty-eight thousand, seven hundred and
- *     fifty-five"; its $42.50 price doubled is $85.00. On screen only:
+ *     fifty-five"; the gap between its first and third prices, $22.51, and
+ *     between the same rows' zip codes, 84,104. The test is the gap, not
+ *     doubling: a temperature, a year and a date are quantities whose
+ *     doubles mean nothing. On screen only:
  *     that frame's price median, $14.12, beside its mean of $18.93, and the
  *     ordered-categorical block's plan sizes, S/L/M/M/L/S/M, median M.
  *   - The claims without a number are the lessons' own: nominal data has no
@@ -247,9 +250,10 @@ export const script: NarrationScript = {
       pauseAfter: 0.45,
     },
     { id: "place", text: "That isn't a place. It's the average of four labels.", pauseAfter: 0.45 },
+    { id: "catch", text: "One test catches it.", pauseAfter: 0.3 },
     {
-      id: "double",
-      text: "One test catches it. Would doubling the value mean anything? Double a price, and it costs twice as much. Double a zip code... and you get nonsense.",
+      id: "gap",
+      text: "Does the gap between two values mean anything? Between two prices, it's money. Between two zip codes... it's nonsense.",
       pauseAfter: 0.4,
     },
     { id: "dtype", text: "The data type only says how a number is stored. What it means is your call." },

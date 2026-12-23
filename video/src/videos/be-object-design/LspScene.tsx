@@ -14,7 +14,6 @@ const CALLER_X = 650;
 const UNIT = 40;
 const RECT_X = 1080;
 const SQ_X = 1460;
-const BASE = 640;
 /** Where the pointer from "The square promises less" starts: past the end
  *  of that line (25px Inter), clear of its last word. */
 const WHICH_END = 1312;
@@ -97,7 +96,9 @@ export const LspScene: React.FC = () => {
   const sqW = ease(frame, handAt + 10, 12);
   const sqH = ease(frame, handAt + 30, 12);
   const sq = lerp(lerp(3, LISKOV.width, sqW), LISKOV.height, sqH);
-  const base = y(BASE);
+  // The shapes stand beside the caller's steps, their tops on the first.
+  const base = topRow + LISKOV.height * UNIT;
+  const ruleTop = y(704);
   const rectDone = frame >= expectsAt + 6;
   const setBack = 1 - ease(frame, old, 12) * 0.62;
   const sqDone = frame >= sixteenAt - 2;
@@ -125,10 +126,10 @@ export const LspScene: React.FC = () => {
         </Line>
 
         {/* The hierarchy. */}
-        <Line x={X0} y={topRow - 60} at={trapAt} size={21} color={ACCENT_INK} weight={500} out={fixAt}>
+        <Line x={X0} y={topRow - 60} at={trapAt} size={22} color={INK} weight={500} out={fixAt}>
           The classic trap
         </Line>
-        <Line x={X0} y={topRow - 60} at={fixAt + 10} size={21} color={OK_INK} weight={500}>
+        <Line x={X0} y={topRow - 60} at={fixAt + 10} size={22} color={INK} weight={500}>
           The fix
         </Line>
         <Box x={rectBox.x} y={rectBox.y} w={NODE.w} h={NODE.h} at={usableAt + 4} title={frame < rectAt ? "Parent" : "Rectangle"} lit={pulse(frame, rectAt, 20)} tones={[[siblingsAt + 10, "ok"]]} />
@@ -146,25 +147,24 @@ export const LspScene: React.FC = () => {
           ]}
         />
         <Flow points={[[X0 + 70, lowRow - 8], [X0 + 70, topRow + NODE.h + 8]]} at={usableAt + 14} out={dontAt} />
-        <Line x={X0 + 92} y={(topRow + NODE.h + lowRow) / 2 - 14} at={usableAt + 16} size={21} color={INK_SOFT} weight={500} out={dontAt}>
+        <Line x={X0 + 92} y={(topRow + NODE.h + lowRow) / 2 - 14} at={usableAt + 16} size={22} color={INK_SOFT} weight={500} out={dontAt}>
           is a
         </Line>
-        <Line x={X0} y={lowRow + NODE.h + 18} at={equalAt} size={21} color={INK_SOFT} weight={500} out={dontAt}>
-          keeps width and height equal
+        <Line x={X0} y={lowRow + NODE.h + 18} at={equalAt} size={22} color={INK_SOFT} weight={500} out={dontAt}>
+          Keeps width and height equal
         </Line>
-        {/* Its note in the box's green, not gray (the owner, 2026-11-13). */}
-        <Box x={shapeBox.x} y={shapeBox.y} w={shapeBox.w} h={shapeBox.h} at={siblingsAt} title="Shape" tone="ok" sub={<span style={{ color: OK_INK }}>each works out its own area</span>} subSize={20} />
+        <Box x={shapeBox.x} y={shapeBox.y} w={shapeBox.w} h={shapeBox.h} at={siblingsAt} title="Shape" tone="ok" sub={<span style={{ color: INK }}>each works out its own area</span>} subSize={22} />
         <Flow points={[[X0 + NODE.w / 2, lowRow - 8], [X0 + NODE.w / 2, topRow + NODE.h + 8]]} at={siblingsAt + 14} dur={10} width={2.2} head={12} />
         <Flow points={[[X0 + 250 + NODE.w / 2, lowRow - 8], [X0 + 250 + NODE.w / 2, topRow + NODE.h + 8]]} at={siblingsAt + 18} dur={10} width={2.2} head={12} />
-        <Line x={X0} y={lowRow + NODE.h + 18} at={resizedAt} size={22} weight={500} color={OK_INK}>
-          Or: shapes that can&apos;t be resized
+        <Line x={X0} y={lowRow + NODE.h + 18} at={resizedAt} size={22} weight={500} color={INK}>
+          Or: shapes that can’t be resized
         </Line>
 
         <VRule x={(X0 + 250 + NODE.w + CALLER_X) / 2} top={topRow - 60} bottom={lowRow + NODE.h + 50} at={codeAt} />
         <VRule x={(RECT_X + LISKOV.width * UNIT + SQ_X) / 2} top={base - LISKOV.width * UNIT} bottom={base + 112} at={squareAt + 4} dim={old} />
 
         {/* The caller written for rectangles. */}
-        <Line x={CALLER_X} y={topRow - 60} at={codeAt} size={21} color={INK_SOFT} weight={500} dim={old}>
+        <Line x={CALLER_X} y={topRow - 60} at={codeAt} size={22} color={INK_SOFT} weight={500} dim={old}>
           Code written for rectangles
         </Line>
         {[
@@ -180,21 +180,21 @@ export const LspScene: React.FC = () => {
         ))}
 
         {/* The rule, in plain words. */}
-        <Line x={CALLER_X} y={y(764)} at={demandAt - 4} size={25} weight={500}>
-          A subclass mustn&apos;t demand more of its callers,
+        <Line x={CALLER_X} y={ruleTop} at={demandAt - 4} size={25} weight={500}>
+          A subclass mustn’t demand more of its callers,
         </Line>
-        <Line x={CALLER_X} y={y(764) + 48} at={promiseAt - 2} size={25} weight={500}>
+        <Line x={CALLER_X} y={ruleTop + 48} at={promiseAt - 2} size={25} weight={500}>
           or <Mark at={promiseAt + 4}>promise them less</Mark>.
         </Line>
         {/* Which half the square breaks: the caller's promise, "expected 20". */}
-        <Line x={CALLER_X} y={y(764) + 104} at={whichAt} size={25} weight={500} color={ACCENT_INK} dim={old}>
+        <Line x={CALLER_X} y={ruleTop + 104} at={whichAt} size={25} weight={500} color={INK} dim={old}>
           The square promises less: <span style={{ opacity: ease(frame, aloneAt, 10) }}>its width moves its height.</span>
         </Line>
-        <Flow points={[[WHICH_END, y(764) + 120], [SQ_X + 60, y(764) + 120], [SQ_X + 60, y(BASE) + 128]]} at={whichAt + 8} dur={12} width={2.2} head={12} color={ACCENT} dim={old} />
+        <Flow points={[[WHICH_END, ruleTop + 120], [SQ_X + 60, ruleTop + 120], [SQ_X + 60, base + 128]]} at={whichAt + 8} dur={12} width={2.2} head={12} color={ACCENT} dim={old} />
 
         {/* The two shapes, to scale, each named under its base. */}
         <Shape x={RECT_X} base={base} w={rw} h={rh} at={rectAt} tone={rectDone ? "ok" : "data"} dim={old} />
-        <Line x={RECT_X} y={base + 14} at={rectAt} size={21} color={INK_SOFT} weight={500} dim={old}>
+        <Line x={RECT_X} y={base + 14} at={rectAt} size={22} color={INK_SOFT} weight={500} dim={old}>
           rectangle
         </Line>
         <Line x={RECT_X} y={base + 46} at={widthAt + 4} size={25} weight={500} color={rectDone ? OK_INK : INK} dim={old}>
@@ -206,7 +206,7 @@ export const LspScene: React.FC = () => {
         <Mark2 at={expectsAt + 8} kind="tick" size={30} style={{ left: RECT_X + 160, top: base + 48, opacity: setBack }} />
 
         <Shape x={SQ_X} base={base} w={sq} h={sq} at={squareAt + 4} tone={sqDone ? "bad" : "data"} dim={old} />
-        <Line x={SQ_X} y={base + 14} at={squareAt + 4} size={21} color={INK_SOFT} weight={500} dim={old}>
+        <Line x={SQ_X} y={base + 14} at={squareAt + 4} size={22} color={INK_SOFT} weight={500} dim={old}>
           square
         </Line>
         <Line x={SQ_X} y={base + 46} at={handAt + 8} size={25} weight={500} color={sqDone ? ACCENT_INK : INK} dim={old}>
@@ -216,11 +216,11 @@ export const LspScene: React.FC = () => {
           </span>
         </Line>
         <Mark2 at={sixteenAt + 4} kind="cross" size={30} style={{ left: SQ_X + 160, top: base + 48, opacity: setBack }} />
-        <Line x={SQ_X} y={base + 88} at={sixteenAt + 8} size={21} color={ACCENT_INK} weight={500} dim={old}>
-          expected {LISKOV.width * LISKOV.height}
+        <Line x={SQ_X} y={base + 88} at={sixteenAt + 8} size={22} color={INK_SOFT} weight={500} dim={old}>
+          Expected {LISKOV.width * LISKOV.height}
         </Line>
-        <Line x={SQ_X} y={base + 46} at={tooAt} size={21} color={INK_SOFT} weight={500} out={handAt + 6}>
-          width sets height
+        <Line x={SQ_X} y={base + 46} at={tooAt} size={22} color={INK_SOFT} weight={500} out={handAt + 6}>
+          Width sets height
         </Line>
       </Drift>
     </AbsoluteFill>

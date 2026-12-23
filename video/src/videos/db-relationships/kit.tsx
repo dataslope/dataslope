@@ -1,8 +1,20 @@
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { arrowHead, type Cubic, cubicPath, lineLength, sampleCubic } from "../../components/arrow";
+import { arrowHead, type Cubic, cubicPath, sampleCubic } from "../../components/arrow";
 import { ease } from "../../components/motion";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, PAPER, label } from "../../editorial/style";
+import {
+  ACCENT,
+  ACCENT_INK,
+  BAR,
+  BLUE_INK,
+  HAIRLINE,
+  HIGHLIGHT,
+  INK,
+  INK_SOFT,
+  label,
+  PAPER,
+} from "../../editorial/style";
+import { cellInk, cellInked, onTint, tinted, WRONG_BAND, KEY_BAND } from "../../editorial/tint";
 import { Ink, type Pt } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
@@ -20,8 +32,8 @@ import type { Cell } from "./data";
 export const MARK = HIGHLIGHT;
 export const KEY = BAR;
 export const KEY_INK = BLUE_INK;
-export const MARK_KEY = `color-mix(in srgb, ${BAR} 18%, transparent)`;
-export const MARK_BAD = `color-mix(in srgb, ${ACCENT} 24%, transparent)`;
+export const MARK_KEY = KEY_BAND;
+export const MARK_BAD = WRONG_BAND;
 
 export const LISTING_PAPER = ds("gray", 50);
 const TOKEN_INK = {
@@ -50,10 +62,11 @@ const tokenize = (line: string): Token[] => {
   return out;
 };
 
-const Code: React.FC<{ line: string; size?: number }> = ({ line, size }) => (
+/** One line of SQL, colored; black as far as a mark covers it (`marked`, 0 to 1). */
+const Code: React.FC<{ line: string; size?: number; marked?: number }> = ({ line, size, marked = 0 }) => (
   <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
     {tokenize(line).map((t, i) => (
-      <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
+      <span key={i} style={{ color: onTint(t.color, marked), fontWeight: t.weight ?? 400 }}>
         {t.text}
       </span>
     ))}
@@ -144,7 +157,7 @@ export const Listing: React.FC<{
               alignItems: "center",
               justifyContent: "flex-end",
               fontFamily: MONO,
-              fontSize: Math.max(20, Math.round(size * 0.72)),
+              fontSize: Math.max(22, Math.round(size * 0.72)),
               color: INK_SOFT,
               opacity: ease(frame, lineAt[i] - 4, 10),
             }}
@@ -162,7 +175,7 @@ export const Listing: React.FC<{
               alignItems: "center",
             }}
           >
-            <Code line={line} size={size} />
+            <Code line={line} size={size} marked={tinted(frame, mark ? [mark] : [])} />
           </Ink>
         </React.Fragment>
       ))}
@@ -172,7 +185,7 @@ export const Listing: React.FC<{
 
 /** Code set inside running text or a label, at the text's own size. */
 export const Mono: React.FC<{ children: React.ReactNode; color?: string; weight?: number }> = ({ children, color, weight }) => (
-  <span style={{ fontFamily: MONO, fontSize: "0.94em", fontWeight: weight ?? 500, color }}>{children}</span>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.94em)", fontWeight: weight ?? 500, color }}>{children}</span>
 );
 
 /** "Fig. 2" and a title that may hold code: the shared FigLabel, widened. */
@@ -262,7 +275,7 @@ export type CellMark = { row: number; col: number; at: number; out?: number; col
 /** A wash behind a whole row. */
 export type RowBand = { row: number; at: number; out?: number; color?: string };
 
-const CellText: React.FC<{ value: Cell; color: string; mark?: CellMark }> = ({ value, color, mark }) => {
+const CellText: React.FC<{ value: Cell; color: string; mark?: CellMark; bands: readonly RowBand[] }> = ({ value, color, mark, bands }) => {
   const frame = useCurrentFrame();
   const w = mark ? ease(frame, mark.at, 12) : 0;
   const gone = mark?.out === undefined ? 0 : ease(frame, mark.out, 10);
@@ -279,7 +292,7 @@ const CellText: React.FC<{ value: Cell; color: string; mark?: CellMark }> = ({ v
           }}
         />
       ) : null}
-      <span style={{ position: "relative", display: "inline-block", padding: "0.12em 0.1em", margin: "-0.12em -0.1em", color }}>
+      <span style={{ position: "relative", display: "inline-block", padding: "0.12em 0.1em", margin: "-0.12em -0.1em", color: cellInk(frame, color, mark ? [mark] : [], tinted(frame, bands)), ...cellInked(mark ? [mark] : []) }}>
         {shown(value)}
       </span>
     </span>
@@ -408,8 +421,9 @@ export const DbTable: React.FC<{
                 <div key={j} style={cellBox(j)}>
                   <CellText
                     value={v}
-                    color={v === null ? ACCENT_INK : (colInk[j] ?? INK)}
+                    color={v === null ? INK_SOFT : (colInk[j] ?? INK)}
                     mark={marks.find((m) => m.row === i && m.col === j)}
+                    bands={bands.filter((b) => b.row === i)}
                   />
                 </div>
               ))}
@@ -453,7 +467,7 @@ export const ErrorBox: React.FC<{
         background: `color-mix(in srgb, ${ACCENT} ${9 + Math.round(pulse * 8)}%, ${PAPER})`,
         padding: "16px 22px 18px",
         fontFamily: MONO,
-        fontSize: 21,
+        fontSize: 24,
         lineHeight: 1.5,
         whiteSpace: "pre-wrap",
         color: INK,
@@ -500,7 +514,6 @@ export const KeyArrow: React.FC<{ from: Pt; to: Pt; at: number; out?: number; co
   const head = 13;
   const curve: Cubic = [from, [fx + bend, fy], [tx - Math.sign(tx - fx) * head - bend, ty], to];
   const line = sampleCubic(curve);
-  const reach = (lineLength(line) - head + 1) / lineLength(line);
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: (1 - o) * opacity }}>
       <circle cx={fx} cy={fy} r={4 + swell * 2} fill={color} />
@@ -510,9 +523,9 @@ export const KeyArrow: React.FC<{ from: Pt; to: Pt; at: number; out?: number; co
         stroke={color}
         strokeWidth={2.5 + swell * 2}
         pathLength={1}
-        strokeDasharray={`${p * reach} 1`}
+        strokeDasharray={`${p} 1`}
       />
-      <path d={arrowHead(line, head, 7, { filled: true })} fill={color} opacity={ease(frame, at + 12, 5)} />
+      <path d={arrowHead(line, head, 7)} fill="none" stroke={color} strokeWidth={2.5 + swell * 2} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, at + 12, 5)} />
     </svg>
   );
 };

@@ -11,8 +11,8 @@ import { PAIR } from "./data";
 import { Drift, Headline, Hero, Kicker, Mark, OK_INK, X0 } from "./parts";
 
 const TOP = 300;
-const SIZE = 22;
-const LIST_W = 880;
+const SIZE = 24;
+const LIST_W = 904;
 const LIST_GAP = 28;
 /** The totals and what each query keeps, right of its listing. */
 const NOTE_X = X0 + LIST_W + 34;
@@ -45,8 +45,8 @@ export const AiScene: React.FC = () => {
   const listH = listingHeight(PAIR.wrong.lines.length, SIZE);
   const last = PAIR.wrong.lines.length - 1;
   const rows = [
-    { ...PAIR.wrong, at: writeAt - 6, mark: MARK_BAD, ink: ACCENT_INK, keeps: "stops as January 31 begins" },
-    { ...PAIR.right, at: wrongAt - 6, mark: MARK_OK, ink: OK_INK, keeps: "all of January" },
+    { ...PAIR.wrong, at: writeAt - 6, mark: MARK_BAD, ink: ACCENT_INK, keeps: "Stops as January 31 begins" },
+    { ...PAIR.right, at: wrongAt - 6, mark: MARK_OK, ink: OK_INK, keeps: "All of January" },
   ].map((r, i) => ({ ...r, top: y(TOP) + i * (listH + h(LIST_GAP)) }));
   const roundsY = y(ROUNDS_Y);
 

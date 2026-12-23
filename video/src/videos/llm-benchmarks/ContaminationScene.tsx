@@ -20,7 +20,7 @@ const TABLE_Y = 470;
 const RESULT_X = 640;
 const ROW_STEP = 62;
 /** Where the table's rules stop, short of the bracket beside it. */
-const RULE_X1 = 790;
+const RULE_X1 = 812;
 
 /**
  * Pitfall two, contamination (Fig. 6): how a test reaches the training data,
@@ -130,7 +130,7 @@ export const ContaminationScene: React.FC = () => {
           />
         </Svg>
         <Ink at={sameAt + 4} dur={14} style={{ left: RULE_X1 + 44, top: (rowY(0) + rowY(1)) / 2 - 14, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(23, INK), fontWeight: 500 }}>the same number</span>
+          <span style={{ ...note(23, INK), fontWeight: 500 }}>The same number</span>
         </Ink>
 
         {/* The case that proved it. */}
@@ -149,14 +149,14 @@ export const ContaminationScene: React.FC = () => {
         {/* The defense. */}
         <Ink at={defenseAt - 4} dur={14} style={{ left: X0, top: y(808), whiteSpace: "nowrap" }}>
           <span style={{ ...note(26, INK), fontWeight: 500 }}>
-            The defense: a test it <Marked at={seenAt - 2}>can&apos;t have seen</Marked>
+            The defense: a test it <Marked at={seenAt - 2}>can’t have seen</Marked>
           </span>
         </Ink>
         <Tag at={privateAt - 2} x={X0 + 640} y={y(808) - 8} tone="green">
-          kept private
+          Kept private
         </Tag>
         <Tag at={newerAt - 2} x={X0 + 840} y={y(808) - 8} tone="green">
-          newer than its training
+          Newer than its training
         </Tag>
       </Drift>
 

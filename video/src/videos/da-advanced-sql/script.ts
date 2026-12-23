@@ -30,7 +30,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * Every animation in the scenes is cued to a word below, so edit freely: a cue
  * whose word disappears throws in the Studio rather than silently drifting.
  *
- * Facts. Every statement on screen ran in Postgres (PGlite, PostgreSQL 18,
+ * Facts. Every statement on screen ran in Postgres (PGlite, PostgreSQL 19,
  * the engine the page's blocks run), from a fresh database per figure, by
  * check.mjs into results.json, which data.ts reads; every error is Postgres's
  * own text:

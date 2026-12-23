@@ -4,13 +4,13 @@ import { ease } from "../../components/motion";
 import { normalPdf } from "../../editorial/charts";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BAR, BLUE_INK, HAIRLINE, INK, INK_SOFT, TABULAR, fmt } from "../../editorial/style";
+import { ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, TABULAR, fmt } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { I, MathRun } from "../../editorial/math";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { EFFECT } from "./data";
-import { at, Axes, Curve, Drift, Mark, MARK_BAD, MARK_OK, noteText, OK_INK, type Scale, Svg, WARM_INK, X0 } from "./parts";
+import { at, Axes, Curve, Drift, Mark, MARK_BAD, MARK_OK, noteText, type Scale, Svg, X0 } from "./parts";
 
 const XS: Scale = { lo: 40, hi: 160, a: X0, b: 1060 };
 const BASE = 800;
@@ -74,7 +74,7 @@ export const EffectScene: React.FC = () => {
         </QuestionCard>
 
         <Note at={howBigAt} x={X0} y={y(300)}>
-          <span style={{ ...noteText(26, INK) }}>How big a difference is, which a p-value doesn&apos;t say</span>
+          <span style={{ ...noteText(26, INK) }}>How big a difference is, which a p-value doesn’t say</span>
         </Note>
         <Axes
           x={XS}
@@ -82,7 +82,7 @@ export const EffectScene: React.FC = () => {
           xTicks={[55, 70, 85, 100, 115, 130, 145]}
           xTitle={`score (SD ${SD})`}
           at={usersAt - 4}
-          size={19}
+          size={22}
         />
         <Curve points={curve(100)} at={usersAt} dur={26} color={INK_SOFT} width={3.2} />
         <Curve points={curve(muB)} at={usersAt + 8} dur={26} color={BAR} width={3.2} dash="10 7" />
@@ -92,12 +92,11 @@ export const EffectScene: React.FC = () => {
 
         {/* ── The magnifier on the two means ── */}
         <Svg opacity={zp}>
-          <line x1={at(XS, 100)} x2={ZOOM.a - 20} y1={base - h(HEIGHT) - h(6)} y2={y(ZOOM_Y) - h(60)} stroke={HAIRLINE} strokeWidth={1.4} />
           <line x1={ZOOM.a} x2={ZOOM.b} y1={y(ZOOM_Y)} y2={y(ZOOM_Y)} stroke={INK} strokeWidth={1.6} />
           {[100, 100.1, 100.2].map((v) => (
             <g key={v}>
               <line x1={at(ZOOM, v)} x2={at(ZOOM, v)} y1={y(ZOOM_Y)} y2={y(ZOOM_Y) + 7} stroke={INK} strokeWidth={1.2} />
-              <text x={at(ZOOM, v)} y={y(ZOOM_Y) + 30} textAnchor="middle" fill={INK_SOFT} style={{ ...noteText(19, INK_SOFT), ...TABULAR }}>
+              <text x={at(ZOOM, v)} y={y(ZOOM_Y) + 30} textAnchor="middle" fill={INK_SOFT} style={{ ...noteText(22, INK_SOFT), ...TABULAR }}>
                 {fmt(v, 1)}
               </text>
             </g>
@@ -122,8 +121,8 @@ export const EffectScene: React.FC = () => {
           </span>
         </Note>
         <Note at={dAt} x={SIDE_X} y={y(636)}>
-          <span style={{ ...noteText(30, WARM_INK), ...TABULAR }}>
-            Cohen&apos;s{" "}
+          <span style={{ ...noteText(30, INK), ...TABULAR }}>
+            Cohen’s{" "}
             <MathRun>
               <I>d</I> ={" "}
               <span style={{ opacity: ease(frame, lessAt - 2, 10) }}>
@@ -151,7 +150,7 @@ export const EffectScene: React.FC = () => {
           </span>
         </Note>
         <Note at={reportAt} x={X0} y={y(866)}>
-          <span style={{ ...noteText(26, OK_INK) }}>
+          <span style={{ ...noteText(26, INK) }}>
             Report the effect size
             <span style={{ opacity: ease(frame, intervalAt - 2, 10) }}>, with its interval,</span> beside every p-value
           </span>

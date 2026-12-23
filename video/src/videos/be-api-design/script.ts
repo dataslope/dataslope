@@ -20,8 +20,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *      one scene.
  *   9. "How do you rate-limit an API, and how should clients learn their
  *      limits?" ("limit"), from the client's side, as the plan asks: the
- *      429, the headers, backing off. Part 2 (Scaling) answers how the
- *      server counts, and the beat says so.
+ *      429, the headers, backing off. The server's side is one sentence, a
+ *      token bucket; Part 2 (Scaling) runs it.
  *   10. "REST vs GraphQL vs gRPC, when does each fit?" ("styles").
  *   Quick ("rapid-in"): 11. "How should you name REST resources?"; 12. "How
  *   do you design a clean resource API for, say, a blog?"; 13. "How do you
@@ -97,8 +97,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     token still accepted until "exp" on a clock (red). revoke-hybrid: a
  *     15-minute access token beside a long refresh token with a revoke
  *     switch; the 15 minutes marked as the window a banned user keeps.
- *   limit: QuestionCard 9; a bucket icon labelled "Part 2: how the server
- *     counts". limit-contract: an example 429 response, the video's own
+ *   limit: QuestionCard 9; a bucket of coins beside the token bucket's one
+ *     sentence. limit-contract: an example 429 response, the video's own
  *     values (X-RateLimit-Limit: 100, X-RateLimit-Remaining: 0,
  *     X-RateLimit-Reset, Retry-After: 30), each header lit as it is named.
  *     limit-client: a client gauge reading Remaining and slowing; then a
@@ -416,7 +416,7 @@ export const script: NarrationScript = {
     {
       id: "limit",
       scene: true,
-      text: "Question nine. How do you rate-limit an API, and how should clients learn their limits? The server caps requests per client per window, commonly with a token bucket, which allows short bursts. Part two, on scaling, covers how it counts.",
+      text: "Question nine. How do you rate-limit an API, and how should clients learn their limits? The server caps requests per client per window, commonly with a token bucket, which allows short bursts.",
       pauseAfter: 0.5,
     },
     {

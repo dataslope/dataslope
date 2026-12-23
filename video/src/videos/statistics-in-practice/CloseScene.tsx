@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { Axis, sx, type XScale } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
-import { body, fmt, HAIRLINE, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
+import { BAR, body, fmt, HAIRLINE, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
 import { Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -37,7 +37,7 @@ export const CloseScene: React.FC = () => {
   const groupsAt = n.word("began", "two groups");
   const gapAt = n.word("began", "a gap");
   const questionAt = n.word("began", "one question");
-  const couldAt = n.word("began", "Could");
+  const couldAt = n.word("began-luck", "Could");
   const answerFrom = n.beat("answer").from;
   const everythingAt = n.word("since", "Everything");
   const honestlyAt = n.word("since", "honestly", { edge: "end" });
@@ -82,8 +82,8 @@ export const CloseScene: React.FC = () => {
         </Ink>
         <Ink at={hasntAt - 10} dur={18} style={{ position: "relative" }}>
           <span style={{ ...body(40, true), color: INK_SOFT }}>of </span>
-          <span style={{ ...body(40, true), color: STAT_INK, position: "relative", display: "inline-block" }}>
-            data that hasn&apos;t answered it yet.
+          <span style={{ ...body(40, true), color: INK, position: "relative", display: "inline-block" }}>
+            data that hasn’t answered it yet.
             <span
               style={{
                 position: "absolute",
@@ -91,7 +91,7 @@ export const CloseScene: React.FC = () => {
                 bottom: "-0.08em",
                 width: `calc(100% * ${ease(frame, endAt - 2, 26)})`,
                 height: 3,
-                background: STAT,
+                background: BAR,
                 borderRadius: 2,
               }}
             />
@@ -135,15 +135,15 @@ export const CloseScene: React.FC = () => {
         </Ink>
         {/* The course's first answer: the two groups were one process. */}
         <Note at={answerFrom + 4} x={X.x1 + 50} y={y((ROW_A + ROW_B) / 2) - 28}>
-          <span style={{ ...note(21, INK_SOFT), display: "block", whiteSpace: "nowrap" }}>Both drawn from</span>
-          <span style={{ ...note(21, INK_SOFT), display: "block", whiteSpace: "nowrap" }}>the same process</span>
+          <span style={{ ...note(22, INK_SOFT), display: "block", whiteSpace: "nowrap" }}>Both drawn from</span>
+          <span style={{ ...note(22, INK_SOFT), display: "block", whiteSpace: "nowrap" }}>the same process</span>
         </Note>
         <div style={{ position: "absolute", left: 160, top: y(668), display: "flex", gap: "0.3em", whiteSpace: "nowrap", ...body(48, true) }}>
           <Ink at={couldAt - 6} dur={20} style={{ position: "relative" }}>
             <span style={{ ...body(48, true), color: INK }}>Could this just be luck?</span>
           </Ink>
           <Ink at={answerFrom - 2} dur={18} style={{ position: "relative" }}>
-            <span style={{ ...body(48, true), color: STAT_INK }}>Back then, it was.</span>
+            <span style={{ ...body(48, true), color: INK }}>Back then, it was.</span>
           </Ink>
         </div>
 
@@ -154,7 +154,7 @@ export const CloseScene: React.FC = () => {
         <div style={{ position: "absolute", left: 160, top: y(792), display: "flex", gap: 34, whiteSpace: "nowrap" }}>
           {TOOLS.map((t, i) => (
             <Ink key={t} at={toolAt(i)} dur={12} style={{ position: "relative" }}>
-              <span style={{ ...note(26, i === TOOLS.length - 1 ? STAT_INK : INK), fontWeight: 500 }}>{t}</span>
+              <span style={{ ...note(26, INK), fontWeight: 500 }}>{t}</span>
             </Ink>
           ))}
         </div>

@@ -8,23 +8,23 @@ import { NextLine, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { RAPID } from "./data";
-import { colsOf, DataTable, Drift, ErrorBox, geoOf, Headline, Kicker, lineOf, Listing, listingHeight, MARK_BAD, MARK_OK, QMono, rowsAt, Spot, TableName, X0 } from "./parts";
+import { CODE, colsOf, DataTable, Drift, ErrorBox, geoOf, Headline, Kicker, lineOf, Listing, listingHeight, MARK_BAD, MARK_OK, QMono, ROWS, rowsAt, Spot, TableName, X0 } from "./parts";
 
 /** Where the answers go: right of the list. */
-const R_X = 740;
-const TOP = 320;
-const LIST_TOP = 300;
+const R_X = 610;
+const TOP = 300;
+const LIST_TOP = 292;
+const LIST_W = 450;
 const ROW = 46;
-const SIZE = 19;
 
 type Ctx = { w: (beat: string, phrase: string) => number; y: Layout["y"]; h: Layout["h"]; T: number };
 
-/** A result in the round's compact rows. */
-const geo = (c: Ctx, t: { cols: readonly string[]; rows: readonly (readonly string[])[] }, x: number, top: number, rowH = 42) =>
-  geoOf(t, x, top, c.h, { headH: 42, rowH, bodySize: 22, headSize: 20 });
+/** A result, in the video's rows. */
+const geo = (c: Ctx, t: { cols: readonly string[]; rows: readonly (readonly string[])[] }, x: number, top: number, rowH: number = ROWS.rowH) =>
+  geoOf(t, x, top, c.h, { ...ROWS, rowH });
 
 /** Below a listing of `lines` lines. */
-const under = (c: Ctx, lines: number) => c.T + listingHeight(lines, SIZE) + c.h(18);
+const under = (c: Ctx, lines: number) => c.T + listingHeight(lines, CODE) + c.h(18);
 
 /** The first rows of a result. */
 const head = (t: { cols: string[]; rows: string[][] }, k: number) => ({ cols: t.cols, rows: t.rows.slice(0, k) });
@@ -43,7 +43,7 @@ const Having: React.FC<{ c: Ctx }> = ({ c }) => {
   const noAt = c.w("r-having-refused", "Postgres refuses");
   const H = RAPID.having;
   const e = RAPID.inWhere;
-  const g = geo(c, H, R_X + 764, c.T);
+  const g = geo(c, H, R_X + 850 + 28, c.T);
   const whereTop = under(c, H.lines.length);
   const bad = lineOf(e.lines, "WHERE COUNT(*)");
   return (
@@ -52,8 +52,8 @@ const Having: React.FC<{ c: Ctx }> = ({ c }) => {
         lines={H.lines}
         x={R_X}
         top={c.T}
-        width={740}
-        size={SIZE}
+        width={850}
+        size={CODE}
         at={at - 4}
         marks={[
           { line: lineOf(H.lines, "WHERE amount"), at: at + 6 },
@@ -65,15 +65,15 @@ const Having: React.FC<{ c: Ctx }> = ({ c }) => {
         lines={e.lines}
         x={R_X}
         top={whereTop}
-        width={740}
-        size={SIZE}
+        width={850}
+        size={CODE}
         at={countAt + 2}
         marks={[
           { line: bad, at: countAt + 8, out: noAt },
           { line: bad, at: noAt, color: MARK_BAD },
         ]}
       />
-      <ErrorBox x={R_X} top={whereTop + listingHeight(e.lines.length, SIZE) + c.h(14)} width={740} at={noAt - 2} kind={e.kind} message={e.message} size={21} />
+      <ErrorBox x={R_X} top={whereTop + listingHeight(e.lines.length, CODE) + c.h(14)} width={850} at={noAt - 2} kind={e.kind} message={e.message} size={CODE} />
     </>
   );
 };
@@ -88,18 +88,18 @@ const Window: React.FC<{ c: Ctx }> = ({ c }) => {
   const G = RAPID.grouped;
   const W = head(RAPID.windowed, 6);
   const gg = geo(c, G, R_X, c.T + c.h(40));
-  const wg = geo(c, W, R_X + 360, c.T + c.h(40));
+  const wg = geo(c, W, R_X + 390, c.T + c.h(40));
   const total = W.cols.indexOf("region_total");
   return (
     <>
       <Note at={at} x={R_X} y={c.T}>
-        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
+        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
           <QMono>GROUP BY</QMono>: {RAPID.sales} rows in, {G.rows.length} out
         </span>
       </Note>
       <DataTable g={gg} cols={colsOf(G)} at={fourAt - 4} rows={rowsAt(G.rows, fourAt, 3)} dim={keepsAt} />
-      <Note at={keepsAt} x={R_X + 360} y={c.T}>
-        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
+      <Note at={keepsAt} x={R_X + 390} y={c.T}>
+        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
           <QMono>OVER (PARTITION BY region)</QMono>: all {RAPID.sales} kept
         </span>
       </Note>
@@ -110,8 +110,8 @@ const Window: React.FC<{ c: Ctx }> = ({ c }) => {
         rows={rowsAt(W.rows, keepsAt + 4, 2)}
         marks={W.rows.map((_, row) => ({ row, col: total, at: besideAt + 2 + row * 2, color: MARK_OK }))}
       />
-      <Note at={keepsAt + 18} x={R_X + 360} y={wg.rowTop(W.rows.length) + c.h(10)}>
-        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>…and {RAPID.sales - W.rows.length} more rows</span>
+      <Note at={keepsAt + 18} x={R_X + 390} y={wg.rowTop(W.rows.length) + c.h(10)}>
+        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>…and {RAPID.sales - W.rows.length} more rows</span>
       </Note>
     </>
   );
@@ -134,7 +134,7 @@ const Rank: React.FC<{ c: Ctx }> = ({ c }) => {
   const name = col("name");
   return (
     <>
-      <Listing lines={R.lines} x={R_X} top={c.T} width={780} size={SIZE} at={at - 6} />
+      <Listing lines={R.lines} x={R_X} top={c.T} width={860} size={CODE} at={at - 6} />
       <DataTable
         g={g}
         cols={colsOf(R, { row_number: { at: rnAt, ink: BLUE_INK }, rank: { at: rankAt, ink: BLUE_INK }, dense_rank: { at: denseAt, ink: BLUE_INK } })}
@@ -147,7 +147,7 @@ const Rank: React.FC<{ c: Ctx }> = ({ c }) => {
         ]}
       />
       <Note at={arbitraryAt + 6} x={R_X} y={g.rowTop(R.rows.length) + c.h(18)}>
-        <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
           <QMono>ROW_NUMBER</QMono> on a tie: {ties.map((row) => R.rows[row][name]).join(" or ")} could be {R.rows[ties[0]][col("row_number")]}
         </span>
       </Note>
@@ -159,7 +159,7 @@ const Rank: React.FC<{ c: Ctx }> = ({ c }) => {
 
 const Dod: React.FC<{ c: Ctx }> = ({ c }) => {
   const at = c.w("r-dod", "For a day-over-day change");
-  const lagAt = c.w("r-dod", "lag puts yesterday's amount");
+  const lagAt = c.w("r-dod", "lag puts yesterday’s amount");
   const subAt = c.w("r-dod", "you subtract");
   const gapAt = c.w("r-dod-gap", "Fill in any missing days");
   const D = head(RAPID.dod, 4);
@@ -167,7 +167,7 @@ const Dod: React.FC<{ c: Ctx }> = ({ c }) => {
   const ch = D.cols.indexOf("dod_change");
   return (
     <>
-      <Listing lines={RAPID.dod.lines} x={R_X} top={c.T} width={680} size={SIZE} at={at - 4} marks={[{ line: 1, at: lagAt + 2 }]} />
+      <Listing lines={RAPID.dod.lines} x={R_X} top={c.T} width={860} size={CODE} at={at - 4} marks={[{ line: 1, at: lagAt + 2 }]} />
       <DataTable
         g={g}
         cols={colsOf(D, { dod_change: { ink: BLUE_INK } })}
@@ -176,7 +176,7 @@ const Dod: React.FC<{ c: Ctx }> = ({ c }) => {
         marks={D.rows.map((_, row) => ({ row, col: ch, at: subAt + 2 + row * 3, color: MARK_OK }))}
       />
       <Note at={gapAt} x={R_X} y={g.rowTop(D.rows.length) + c.h(18)}>
-        <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
           <QMono>LAG</QMono> reads the row before, so give every day a row first
         </span>
       </Note>
@@ -191,15 +191,15 @@ const TopN: React.FC<{ c: Ctx }> = ({ c }) => {
   const numberAt = c.w("r-topn", "number the rows inside each region");
   const keepAt = c.w("r-topn", "keep row numbers two or lower");
   const T = RAPID.topN;
-  const g = geo(c, T, R_X + 640, c.T, 40);
+  const g = geo(c, T, R_X + 775 + 26, c.T);
   return (
     <>
       <Listing
         lines={T.lines}
         x={R_X}
         top={c.T}
-        width={620}
-        size={SIZE}
+        width={775}
+        size={CODE}
         at={at - 4}
         marks={[
           { line: 2, at: numberAt + 2 },
@@ -234,7 +234,7 @@ const Running: React.FC<{ c: Ctx }> = ({ c }) => {
   const ttotal = Tt.cols.indexOf("running_total");
   return (
     <>
-      <Listing lines={RAPID.running.lines} x={R_X} top={c.T} width={680} size={SIZE} at={at - 4} marks={[{ line: lineOf(RAPID.running.lines, "SUM(amount)"), at: at + 8 }]} />
+      <Listing lines={RAPID.running.lines} x={R_X} top={c.T} width={860} size={CODE} at={at - 4} marks={[{ line: lineOf(RAPID.running.lines, "SUM(amount)"), at: at + 8 }]} />
       <DataTable
         g={g}
         cols={colsOf(R, { running_total: { ink: BLUE_INK } })}
@@ -243,7 +243,7 @@ const Running: React.FC<{ c: Ctx }> = ({ c }) => {
         marks={nums.map((t, row) => ({ row, col: rt, at: t, color: MARK_OK }))}
       />
       <Note at={frameAt} x={R_X} y={g.rowTop(R.rows.length) + c.h(18)}>
-        <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
           The frame by default: <QMono>RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</QMono>
         </span>
       </Note>
@@ -271,7 +271,7 @@ const Latest: React.FC<{ c: Ctx }> = ({ c }) => {
   const newestAt = c.w("r-latest", "newest first");
   const oneAt = c.w("r-latest", "keep row one");
   const twelveAt = c.w("r-latest", "twelve customers, twelve rows");
-  const L = head(RAPID.latest, 4);
+  const L = head(RAPID.latest, 3);
   const g = geo(c, L, R_X, under(c, RAPID.latest.lines.length));
   return (
     <>
@@ -279,8 +279,8 @@ const Latest: React.FC<{ c: Ctx }> = ({ c }) => {
         lines={RAPID.latest.lines}
         x={R_X}
         top={c.T}
-        width={740}
-        size={SIZE}
+        width={925}
+        size={CODE}
         at={at - 4}
         marks={[
           { line: lineOf(RAPID.latest.lines, "ORDER BY order_date DESC"), at: newestAt },
@@ -288,8 +288,8 @@ const Latest: React.FC<{ c: Ctx }> = ({ c }) => {
         ]}
       />
       <DataTable g={g} cols={colsOf(L)} at={oneAt - 2} rows={rowsAt(L.rows, oneAt + 2)} />
-      <Note at={twelveAt} x={g.right + 24} y={g.rowTop(0)}>
-        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>
+      <Note at={twelveAt} x={g.right + 36} y={g.rowTop(0)}>
+        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>
           {RAPID.orders} orders in,
           <br />
           {RAPID.latest.rows.length} rows out:
@@ -316,8 +316,8 @@ const Pivot: React.FC<{ c: Ctx }> = ({ c }) => {
         lines={P.lines}
         x={R_X}
         top={c.T}
-        width={870}
-        size={SIZE}
+        width={1080}
+        size={CODE}
         at={at - 4}
         marks={[
           { line: 2, at: mobileAt },
@@ -337,7 +337,7 @@ const Count: React.FC<{ c: Ctx }> = ({ c }) => {
   const colAt = c.w("r-count", "count of a column skips its nulls");
   const distinctAt = c.w("r-count", "count distinct counts unique values");
   const eightAt = c.w("r-count", "eight views");
-  const reachAt = c.w("r-count", "That's volume against reach");
+  const reachAt = c.w("r-count", "That’s volume against reach");
   const C = RAPID.counts;
   const g = geo(c, C, R_X, under(c, C.lines.length));
   return (
@@ -346,8 +346,8 @@ const Count: React.FC<{ c: Ctx }> = ({ c }) => {
         lines={C.lines}
         x={R_X}
         top={c.T}
-        width={680}
-        size={SIZE}
+        width={860}
+        size={CODE}
         at={at - 4}
         marks={[
           { line: 1, at: at + 6 },
@@ -361,8 +361,8 @@ const Count: React.FC<{ c: Ctx }> = ({ c }) => {
           {C.rows[0][C.cols.indexOf("all_rows")]} views: volume; {C.rows[0][C.cols.indexOf("people")]} people: reach
         </span>
       </Note>
-      <Note at={eightAt} x={g.right + 24} y={g.rowTop(0)}>
-        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
+      <Note at={eightAt} x={g.right + 36} y={g.rowTop(0)}>
+        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
           From a log of
           <br />8 page views
         </span>
@@ -419,7 +419,7 @@ export const RapidScene: React.FC = () => {
           x={X0}
           top={y(LIST_TOP)}
           rowH={h(ROW)}
-          width={560}
+          width={LIST_W}
           at={nineAt}
           end={end}
         />

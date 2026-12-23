@@ -9,7 +9,7 @@ import { M } from "../../editorial/math";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { PEEK, PEEK_RATES, pct } from "./data";
-import { at, Axes, Drift, OK_INK, type Scale, Svg } from "./parts";
+import { at, Axes, Drift, type Scale, Svg } from "./parts";
 
 const BOX = { left: 170, right: 1060, top: 360, bottom: 790 };
 const P_MAX = 0.6;
@@ -112,7 +112,7 @@ export const PeekScene: React.FC = () => {
           at={asked - 4}
         />
         <Note at={everyAt - 2} x={BOX.left + 20} y={y(BOX.top) - h(4)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Both arms identical · recomputed every 100 visitors</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Both arms identical · recomputed every 100 visitors</span>
         </Note>
         <Svg>
           <line
@@ -120,7 +120,7 @@ export const PeekScene: React.FC = () => {
             x2={BOX.left + (BOX.right - BOX.left) * thr}
             y1={at(ys, 0.05)}
             y2={at(ys, 0.05)}
-            stroke={ACCENT}
+            stroke={INK_SOFT}
             strokeWidth={2.2}
             strokeDasharray="7 6"
           />
@@ -137,20 +137,20 @@ export const PeekScene: React.FC = () => {
           ) : null}
         </Svg>
         <Note at={dipAt} x={BOX.right} y={at(ys, 0.05) - h(36)} width={150} align="right">
-          <span style={{ ...label(21, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
             <M>p = 0.05</M>
           </span>
         </Note>
         {/* The two crossings are named in the open space above the dip, where
             no part of the line runs through them. */}
         <Note at={eightHundredAt} x={at(xs, 800) + 20} y={y(426)}>
-          <span style={{ ...note(25, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Under 0.05 at 800<span style={{ opacity: ease(frame, twoThousandAt, 8) }}>, and again at 2,000</span>
           </span>
         </Note>
         <Note at={stopAt} x={at(xs, 800) + 20} y={y(470)}>
-          <span style={{ ...note(25, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            Stop at either<span style={{ opacity: ease(frame, noiseAt, 8) }}>: you&apos;ve shipped noise</span>
+          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            Stop at either<span style={{ opacity: ease(frame, noiseAt, 8) }}>: you’ve shipped <span style={{ color: ACCENT_INK }}>noise</span></span>
           </span>
         </Note>
         <Note at={finalAt} x={at(xs, PEEK.planned) - 14} y={at(ys, PEEK.final) + h(16)} width={250} align="right">
@@ -175,7 +175,7 @@ export const PeekScene: React.FC = () => {
             <React.Fragment key={r.text}>
               <div style={{ position: "absolute", left: COL_X, top, ...note(23, INK), whiteSpace: "nowrap", opacity: p, ...TABULAR }}>
                 {r.text}
-                <span style={{ ...label(21, INK_SOFT) }}> · {r.r.looks} {r.r.looks === 1 ? "look" : "looks"}</span>
+                <span style={{ ...label(22, INK_SOFT) }}> · {r.r.looks} {r.r.looks === 1 ? "look" : "looks"}</span>
               </div>
               <div
                 style={{
@@ -202,7 +202,7 @@ export const PeekScene: React.FC = () => {
           );
         })}
         <Note at={valueAts[0] + 4} x={xr(0.05) - 80} y={y(812)} width={160} style={{ textAlign: "center" }}>
-          <span style={{ ...label(20, INK), fontWeight: 500, whiteSpace: "nowrap" }}>5% promised</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>5% promised</span>
         </Note>
 
         {/* Why the bars grow, and what to do instead. */}
@@ -210,7 +210,7 @@ export const PeekScene: React.FC = () => {
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Each look: one more chance at a false positive</span>
         </Note>
         <Note at={fixAt} x={COL_X} y={y(896)}>
-          <span style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Fix n in advance<span style={{ opacity: ease(frame, sequentialAt, 8) }}>, or test sequentially</span>
           </span>
         </Note>

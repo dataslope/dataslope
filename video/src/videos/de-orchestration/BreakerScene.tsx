@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease, map } from "../../components/motion";
 import { QuestionCard, Tick } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, halo, label, note, svgText } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, label, note, svgText } from "../../editorial/style";
 import { Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -59,8 +59,8 @@ export const BreakerScene: React.FC = () => {
   const nodeH = h(52);
   const downY = (i: number) => y(330) + i * h(70);
   const badX = 200;
-  const brkX = 430;
-  const downX = 680;
+  const brkX = 416;
+  const downX = 664;
   const ring = pulse(frame, oneAt + 4, 30);
 
   // ── The chart, on the right ───────────────────────────────────────────────
@@ -152,7 +152,7 @@ export const BreakerScene: React.FC = () => {
             <Cross at={fastAt + 2} size={30} />
           </div>
         ) : null}
-        <Pill x={brkX - 50} y={midY - nodeH / 2 - h(56)} at={alertAt} tone="red" size={21}>
+        <Pill x={brkX - 50} y={midY - nodeH / 2 - h(56)} at={alertAt} tone="red" size={22}>
           alert
         </Pill>
         {DOWN.map((name, i) => (
@@ -160,9 +160,9 @@ export const BreakerScene: React.FC = () => {
             <Edge
               points={[
                 [brkX + 87, midY],
-                [downX - 130, midY],
-                [downX - 130, downY(i)],
-                [downX - 96, downY(i)],
+                [downX - 134, midY],
+                [downX - 134, downY(i)],
+                [downX - 106, downY(i)],
               ]}
               at={jobAt + 10 + i * 2}
               dur={10}
@@ -174,12 +174,12 @@ export const BreakerScene: React.FC = () => {
             <TaskBox
               cx={downX + 20}
               cy={downY(i)}
-              w={226}
+              w={244}
               h={h(46)}
               at={jobAt + 12 + i * 2}
               tones={[{ at: haltAt + i * 2, tone: "quiet" }]}
               mono={!name.includes(" ")}
-              size={21}
+              size={24}
             >
               {name}
             </TaskBox>
@@ -187,7 +187,7 @@ export const BreakerScene: React.FC = () => {
         ))}
         {DOWN.map((name, i) =>
           frame >= everyAt + i * 3 ? (
-            <div key={name} style={{ position: "absolute", left: downX + 142, top: downY(i) - 12 }}>
+            <div key={name} style={{ position: "absolute", left: downX + 150, top: downY(i) - 12 }}>
               <Tick at={everyAt + i * 3} size={24} />
             </div>
           ) : null,
@@ -196,9 +196,9 @@ export const BreakerScene: React.FC = () => {
           <circle cx={badX} cy={midY} r={106 + 8 * ring} fill="none" stroke={ACCENT} strokeWidth={2.4} opacity={ease(frame, oneAt, 10) * (0.5 + 0.5 * ring)} strokeDasharray="6 5" />
         </svg>
         <Note at={oneAt + 6} x={badX - 100} y={midY + h(116)}>
-          <span style={{ ...note(23, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Stays one bad table</span>
+          <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Stays one bad table</span>
         </Note>
-        <Note at={spreadAt + 4} x={downX - 92} y={downY(DOWN.length - 1) + h(40)}>
+        <Note at={spreadAt + 4} x={downX - 102} y={downY(DOWN.length - 1) + h(40)}>
           <span style={{ ...note(23, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Downstream untouched</span>
         </Note>
         <Note at={fastAt + 4} x={X0} y={y(262)}>
@@ -208,41 +208,48 @@ export const BreakerScene: React.FC = () => {
           </span>
         </Note>
         <Note at={pointAt} x={X0} y={y(760)}>
-          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>In services, the point isn&apos;t failing faster:</span>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>In services, the point isn’t failing faster:</span>
         </Note>
         <Note at={loadAt} x={X0} y={y(800)}>
-          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>stop the load on what can&apos;t recover under it</span>
+          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>stop the load on what can’t recover under it</span>
         </Note>
 
         {/* The name's home: a failing dependency, a model. */}
-        <div style={{ position: "absolute", left: TX0, top: errTop - h(44), ...label(21, INK), fontWeight: 500, whiteSpace: "nowrap", opacity: chartIn }}>
+        <div style={{ position: "absolute", left: TX0, top: errTop - h(44), ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap", opacity: chartIn }}>
           Error rate at the dependency
-          <span style={{ color: INK_SOFT, fontWeight: 500, opacity: ease(frame, modelAt, 10) }}> · a service&apos;s breaker, a model</span>
+          <span style={{ color: INK_SOFT, fontWeight: 500, opacity: ease(frame, modelAt, 10) }}> · a service’s breaker, a model</span>
         </div>
-        <div style={{ position: "absolute", left: TX0, top: reqTop - h(44), ...label(21, INK), fontWeight: 500, whiteSpace: "nowrap", opacity: chartIn }}>
+        <div style={{ position: "absolute", left: TX0, top: reqTop - h(44), ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap", opacity: chartIn }}>
           Requests per second reaching it
+          <span style={{ color: INK_SOFT, opacity: ease(frame, nothingAt + 8, 12) }}>
+            {" "}
+            · open <Num>{BREAKER.openFor}</Num> s at a time: nothing gets through
+          </span>
         </div>
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: chartIn }}>
-          {/* The breaker's states, across both panels. */}
+          {/* The breaker's states, in each panel, clear of its title. */}
           {BREAKER.bands.map((b, i) => {
             const p = b.state === "open" ? ease(frame, i === 0 ? nothingAt : probeAt, 10) : ease(frame, probeAt + (i === 1 ? 4 : 30), 8);
-            return (
+            return [
+              [errTop, errBot],
+              [reqTop, reqBot],
+            ].map(([top, bot]) => (
               <rect
-                key={i}
+                key={`${i}-${top}`}
                 x={tx(b.t0)}
-                y={errTop - 8}
+                y={top}
                 width={tx(b.t1) - tx(b.t0)}
-                height={reqBot - errTop + 8}
+                height={bot - top}
                 fill={INK}
                 opacity={(b.state === "open" ? 0.09 : 0.18) * p}
               />
-            );
+            ));
           })}
           {/* Axes. */}
           {[0, 0.5, 1].map((r) => (
             <g key={r}>
-              <line x1={TX0} x2={TX1} y1={ey(r)} y2={ey(r)} stroke={r === BREAKER.trip ? ACCENT : INK_SOFT} strokeWidth={r === BREAKER.trip ? 1.8 : 1} strokeDasharray={r === BREAKER.trip ? "6 5" : r ? "2 6" : undefined} opacity={r === BREAKER.trip ? ease(frame, tripsAt, 10) : r ? 0.5 : 1} />
-              <text x={TX0 - 12} y={ey(r) + 7} textAnchor="end" style={svgText({ ...label(19, INK_SOFT), fontWeight: 500 })}>
+              <line x1={TX0} x2={TX1} y1={ey(r)} y2={ey(r)} stroke={INK_SOFT} strokeWidth={r === BREAKER.trip ? 1.6 : 1} strokeDasharray={r && r !== BREAKER.trip ? "2 6" : undefined} opacity={r === BREAKER.trip ? ease(frame, tripsAt, 10) : r ? 0.5 : 1} />
+              <text x={TX0 - 12} y={ey(r) + 7} textAnchor="end" style={svgText({ ...label(22, INK_SOFT), fontWeight: 500 })}>
                 {`${r * 100}%`}
               </text>
             </g>
@@ -250,17 +257,17 @@ export const BreakerScene: React.FC = () => {
           {[0, 100, 200, 300].filter((v) => v <= yMax).map((v) => (
             <g key={v}>
               <line x1={TX0} x2={TX1} y1={ry(v)} y2={ry(v)} stroke={INK_SOFT} strokeWidth={1} strokeDasharray={v ? "2 6" : undefined} opacity={v ? 0.5 : 1} />
-              <text x={TX0 - 12} y={ry(v) + 7} textAnchor="end" style={svgText({ ...label(19, INK_SOFT), fontWeight: 500 })}>
+              <text x={TX0 - 12} y={ry(v) + 7} textAnchor="end" style={svgText({ ...label(22, INK_SOFT), fontWeight: 500 })}>
                 {v}
               </text>
             </g>
           ))}
           {[0, 30, 60, 90, 120].map((t) => (
-            <text key={t} x={tx(t)} y={reqBot + 28} textAnchor="middle" style={svgText({ ...label(19, INK_SOFT), fontWeight: 500 })}>
+            <text key={t} x={tx(t)} y={reqBot + 28} textAnchor="middle" style={svgText({ ...label(22, INK_SOFT), fontWeight: 500 })}>
               {t}
             </text>
           ))}
-          <text x={TX1} y={reqBot + 56} textAnchor="end" style={svgText({ ...label(19, INK_SOFT) })}>
+          <text x={TX1} y={reqBot + 56} textAnchor="end" style={svgText({ ...label(22, INK_SOFT) })}>
             seconds
           </text>
           {/* Retries alone. */}
@@ -271,13 +278,8 @@ export const BreakerScene: React.FC = () => {
           <path d={path(BREAKER.allowed, tNow, ry)} fill="none" stroke={OK} strokeWidth={3} />
         </svg>
         <Note at={tripsAt + 8} x={TX1 + 12} y={ey(BREAKER.trip) - 15}>
-          <span style={{ ...label(20, ACCENT_INK), whiteSpace: "nowrap" }}>
-            trips at <Num>{BREAKER.trip * 100}</Num>%
-          </span>
-        </Note>
-        <Note at={nothingAt + 8} x={tx(firstOpen.t0)} y={ry(yMax) - h(4)} from="up">
-          <span style={{ ...label(20, INK), ...halo, fontWeight: 500, whiteSpace: "nowrap" }}>
-            open <Num>{BREAKER.openFor}</Num> s at a time: nothing gets through
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>
+            Trips at <Num>{BREAKER.trip * 100}</Num>%
           </span>
         </Note>
         {/* Each half-open probe, named under the axis on a leader. */}
@@ -299,24 +301,24 @@ export const BreakerScene: React.FC = () => {
           ))}
         </svg>
         <Note at={probeAt + 12} x={tx(failedProbe.t0 + 0.5) - 8} y={reqBot + h(70) - 12} align="right">
-          <span style={{ ...label(20, ACCENT_INK), whiteSpace: "nowrap" }}>half-open: probe fails</span>
+          <span style={{ ...label(22, ACCENT_INK), whiteSpace: "nowrap" }}>Half-open: probe fails</span>
         </Note>
         <Note at={probeAt + 36} x={tx(lastProbe.t0 + 0.5) + 8} y={reqBot + h(104) - 12}>
-          <span style={{ ...label(20, OK_INK), whiteSpace: "nowrap" }}>half-open: probe passes, closed</span>
+          <span style={{ ...label(22, OK_INK), whiteSpace: "nowrap" }}>Half-open: probe passes, closed</span>
         </Note>
         <Note at={probeAt + 46} x={TX1 + 12} y={ry(BREAKER.offered) - 14}>
-          <span style={{ ...label(20, OK_INK), whiteSpace: "nowrap" }}>with a breaker</span>
+          <span style={{ ...label(22, OK_INK), whiteSpace: "nowrap" }}>With a breaker</span>
         </Note>
         <Note at={threeAt} x={TX1 + 12} y={ry(BREAKER.retryOffered[N - 1]) - 14}>
-          <span style={{ ...label(20, ACCENT_INK), whiteSpace: "nowrap" }}>
-            retries only, peak <Num>{BREAKER.retryPeak}</Num>
+          <span style={{ ...label(22, ACCENT_INK), whiteSpace: "nowrap" }}>
+            Retries only: <Num>{BREAKER.retryPeak}</Num>
           </span>
         </Note>
         <Note at={neverAt + 20} x={TX1 + 12} y={ey(BREAKER.retryEndErrorRate) - 14}>
-          <span style={{ ...label(20, ACCENT_INK), whiteSpace: "nowrap" }}>never recovers</span>
+          <span style={{ ...label(22, ACCENT_INK), whiteSpace: "nowrap" }}>Never recovers</span>
         </Note>
         <Note at={probeAt + 46} x={TX1 + 12} y={ey(BREAKER.endErrorRate) - 26}>
-          <span style={{ ...label(20, BLUE_INK), whiteSpace: "nowrap" }}>recovers</span>
+          <span style={{ ...label(22, BLUE_INK), whiteSpace: "nowrap" }}>Recovers</span>
         </Note>
       </Drift>
     </AbsoluteFill>

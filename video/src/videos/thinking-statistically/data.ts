@@ -115,10 +115,10 @@ export const ZIPS = {
   priceMean: m.zips.priceMean,
   /** The middle price, which the mean is pulled past. */
   priceMedian: m.zips.priceMedian,
-  price: m.zips.price,
-  priceDoubled: m.zips.priceDoubled,
-  zip: m.zips.zip,
-  zipDoubled: m.zips.zipDoubled,
+  /** The two rows the gap test compares, larger first, and what it gets. */
+  gapRows: m.zips.gapRows as readonly number[],
+  priceGap: m.zips.priceGap,
+  zipGap: m.zips.zipGap,
 };
 
 /** The lesson's ordered plan sizes, S/M/L, and their median: a real size. */

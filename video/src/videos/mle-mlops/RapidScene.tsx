@@ -9,7 +9,7 @@ import { OutlineBadge } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { SANS } from "../../theme/fonts";
-import { BadgeRow, BLOCK, BLOCK_SOFT, Box, Drift, Flow, Headline, Kicker, Line, LIT_LINE, Mark, OK_INK, Svg, X0 } from "./parts";
+import { BadgeRow, BLOCK, BLOCK_SOFT, Box, Drift, Flow, Headline, Kicker, Line, LIT_LINE, Mark, Svg, X0 } from "./parts";
 
 /** Where the answers go: right of the list. */
 const R_X = 800;
@@ -60,11 +60,11 @@ const Registry: React.FC<{ c: Ctx }> = ({ c }) => {
       <Flow points={[[R_X + 314, c.y(648) + c.h(28)], [R_X + 377, c.y(648) + c.h(28)]]} at={prodAt - 4} head={12} />
       <Box x={R_X + 380} y={c.y(648)} w={180} h={c.h(56)} at={prodAt - 2} title="Production" size={22} tone="plain" to="ok" toAt={prodAt + 8} />
       <div style={{ position: "absolute", left: R_X + 190 + 190 * moved, top: top - 48, width: 170, display: "flex", justifyContent: "center", opacity: ease(frame, aliasAt - 6, 10) }}>
-        <OutlineBadge size={21} style={{ fontFamily: SANS }}>
+        <OutlineBadge size={22} style={{ fontFamily: SANS }}>
           champion
         </OutlineBadge>
       </div>
-      <Line at={lookupAt - 2} x={R_X} y={c.y(760)} size={26} color={OK_INK}>
+      <Line at={lookupAt - 2} x={R_X} y={c.y(760)} size={26} color={INK}>
         <Mark at={lookupAt + 6}>A rollback is a lookup</Mark>
         <span style={{ opacity: ease(frame, rebuildAt - 2, 10) }}>, not a rebuild</span>
       </Line>
@@ -116,11 +116,11 @@ const Retrain: React.FC<{ c: Ctx }> = ({ c }) => {
       <Box x={RT.x} y={midY + bh / 2 + c.h(56)} w={RT.w} h={bh} at={gateAt - 2} title="Gate" size={24} lit={gateAt} />
       <Flow points={[[RT.x + RT.w / 2, midY + bh * 1.5 + c.h(56) + 4], [RT.x + RT.w / 2, midY + bh * 1.5 + c.h(112) - 3]]} at={rolloutAt - 4} head={12} />
       <Box x={RT.x} y={midY + bh * 1.5 + c.h(112)} w={RT.w} h={bh} at={rolloutAt - 2} title="Staged rollout" size={23} lit={rolloutAt} />
-      <Line at={ctAt - 2} x={R_X} y={rowY(4) + c.h(30)} size={25} color={OK_INK}>
+      <Line at={ctAt - 2} x={R_X} y={rowY(4) + c.h(30)} size={25} color={INK}>
         Continuous training automates them
       </Line>
       <Line at={gateAt - 4} x={R_X} y={rowY(4) + c.h(76)} size={22} color={INK_SOFT}>
-        every version through the same gate and rollout
+        Every version through the same gate and rollout
       </Line>
     </>
   );
@@ -162,14 +162,14 @@ const BlueGreen: React.FC<{ c: Ctx }> = ({ c }) => {
       <Flow key={live} points={[[tr.x + tr.w + 4, trMid], [SWITCH_X, trMid], [SWITCH_X, live + env.h / 2], [env.x - 3, live + env.h / 2]]} at={live === blueY ? servesAt : flipAt} dur={8} color={BAR} width={5} head={16} radius={14} />
       {/* The way back to blue, ready if anything breaks. */}
       <Flow points={[[tr.x + tr.w + 4, trMid - 18], [BACK_X, trMid - 18], [BACK_X, blueY + env.h / 2], [env.x - 3, blueY + env.h / 2]]} at={backAt} dur={14} color={BAR} width={3} head={13} radius={12} dash="9 7" />
-      <Line at={flipAt + 4} x={tr.x} y={tr.y + env.h + c.h(20)} size={21} color={INK_SOFT}>
+      <Line at={flipAt + 4} x={tr.x} y={tr.y + env.h + c.h(20)} size={22} color={INK_SOFT}>
         One switch
         <span style={{ opacity: ease(frame, backAt, 10) }}>, and back</span>
       </Line>
-      <Line at={backAt + 4} x={tr.x} y={tr.y + env.h + c.h(20) + 30} size={21} color={INK_SOFT}>
+      <Line at={backAt + 4} x={tr.x} y={tr.y + env.h + c.h(20) + 30} size={22} color={INK_SOFT}>
         if anything breaks
       </Line>
-      <Line at={downAt - 2} x={R_X} y={c.y(660)} size={24} color={OK_INK}>
+      <Line at={downAt - 2} x={R_X} y={c.y(660)} size={24} color={INK}>
         Near-zero downtime
         <span style={{ opacity: ease(frame, instantAt - 2, 10) }}>, instant rollback</span>
       </Line>
@@ -190,7 +190,7 @@ const Tracking: React.FC<{ c: Ctx }> = ({ c }) => {
   const at0 = c.w("r-tracking", "Experiment tracking");
   const toolsAt = c.w("r-tracking", "MLflow");
   const wbAt = c.w("r-tracking", "Weights and Biases");
-  const logsAt = c.w("r-tracking", "logs every run's");
+  const logsAt = c.w("r-tracking", "logs every run’s");
   const prodAt = c.w("r-tracking", "which run made the model in production");
   const cols = ["run", "hyperparameters", "metrics", "code version", "artifact"];
   const colW = [80, 220, 140, 180, 140];
@@ -213,7 +213,7 @@ const Tracking: React.FC<{ c: Ctx }> = ({ c }) => {
         ]}
       />
       {cols.map((t, i) => (
-        <Line key={t} at={logsAt + i * 3} x={colX[i]} y={top - c.h(40)} size={20} color={INK_SOFT}>
+        <Line key={t} at={logsAt + i * 3} x={colX[i]} y={top - c.h(42)} size={22} color={INK_SOFT}>
           {t}
         </Line>
       ))}
@@ -225,7 +225,7 @@ const Tracking: React.FC<{ c: Ctx }> = ({ c }) => {
         const lit = r === pick ? link : 0;
         return (
           <div key={r} style={{ position: "absolute", left: R_X - 8, top: top + r * rowH, width: 776, height: rowH - 8, borderRadius: 6, background: lit > 0 ? `color-mix(in srgb, ${HIGHLIGHT} ${lit * 100}%, transparent)` : "transparent", opacity: p }}>
-            <span style={{ position: "absolute", left: 8, top: (rowH - 8) / 2 - 14, lineHeight: "28px", ...label(21, INK) }}>{r + 1}</span>
+            <span style={{ position: "absolute", left: 8, top: (rowH - 8) / 2 - 15, ...label(24, INK), lineHeight: "30px" }}>{r + 1}</span>
             {colW.slice(1).map((w, k) => (
               <span key={k} style={{ position: "absolute", left: colX[k + 1] - R_X + 8, top: (rowH - 8) / 2 - 7, width: w * (0.5 + ((r * 3 + k * 5) % 4) * 0.1), height: 14, borderRadius: 4, background: k === 3 ? BLOCK : BLOCK_SOFT, opacity: ease(frame, logsAt + k * 3, 10) }} />
             ))}
@@ -274,10 +274,10 @@ const Package: React.FC<{ c: Ctx }> = ({ c }) => {
       <Svg>
         <rect x={OL.x} y={OL.y} width={OL.w} height={OL.h} rx={8} fill="none" stroke={INK_SOFT} strokeWidth={2} strokeDasharray="10 7" style={{ clipPath: `inset(-4px ${(1 - outline) * 100}% -4px -4px)` }} />
       </Svg>
-      <Line at={contAt + 4} x={OL.x + 16} y={OL.y + 10} size={21} color={INK_SOFT}>
-        container
+      <Line at={contAt + 4} x={OL.x + 16} y={OL.y + 10} size={22} color={INK_SOFT}>
+        Container
       </Line>
-      <Line at={matchAt - 2} x={R_X} y={OL.y + OL.h + c.h(30)} size={25} color={OK_INK}>
+      <Line at={matchAt - 2} x={R_X} y={OL.y + OL.h + c.h(30)} size={25} color={INK}>
         <Mark at={matchAt + 6}>Serving matches training</Mark>
       </Line>
       <Line at={onnxAt - 2} x={OX} y={box.top - c.h(40)} size={23} color={INK}>

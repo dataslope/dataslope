@@ -3,6 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { Ink, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -94,7 +95,7 @@ export const AskScene: React.FC = () => {
           Slow for whom?
         </Ink>
         <Twenty x={X + 2} y={y(212)} on={1} last at={oneAt - 8} onAt={oneAt + 4} size={22} gap={6} />
-        <Line x={X + 2} y={y(212) + 38} at={oneAt + 6} {...answer} color={ACCENT_INK}>
+        <Line x={X + 2} y={y(212) + 38} at={oneAt + 6} {...answer} color={INK}>
           One request in twenty
         </Line>
 
@@ -194,11 +195,11 @@ export const AskScene: React.FC = () => {
         <Line x={sx(1)} y={sy(SUMMARY.before.median) - 56} at={eightyAt} out={oneAt - 2} size={26} color={BLUE_INK}>
           <Num>{Math.round(SUMMARY.before.median)}</Num> ms
         </Line>
-        <Line x={sx(released + 6)} y={sy(SUMMARY.during.median) - 58} at={ninetyAt} size={26} color={BLUE_INK}>
+        <Line x={sx(released + 6)} y={sy(SUMMARY.during.median) - 58} at={ninetyAt} size={26} color={onTint(BLUE_INK, ease(frame, didAt, 20))}>
           Typical request: <Num>{Math.round(SUMMARY.during.median)}</Num> ms
         </Line>
         <Line x={sx(1)} y={sy(SUMMARY.before.p95) - 48} at={usedAt} size={26} color={ACCENT_INK}>
-          <span style={{ background: HIGHLIGHT, borderRadius: 4, padding: "0 6px", margin: "0 -6px" }}>0.1 s</span>
+          <span style={{ background: HIGHLIGHT, color: INK, borderRadius: 4, padding: "0 6px", margin: "0 -6px" }}>0.1 s</span>
         </Line>
         <Line x={sx(released) - 18} y={sy(2060) - 26} at={twoAt} out={p95At - 6} size={34} color={ACCENT_INK} align="right">
           2 s

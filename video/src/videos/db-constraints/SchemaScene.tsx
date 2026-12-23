@@ -67,9 +67,10 @@ export const SchemaScene: React.FC = () => {
     x: X0,
     y: y(CARD_Y),
     width: 380,
+    text: 24,
     name: "products",
     columns: [
-      { name: "id", type: "serial", key: "PK" },
+      { name: "id", type: "integer", key: "PK" },
       { name: "name", type: "text" },
       { name: "price", type: "numeric" },
     ],
@@ -117,7 +118,7 @@ export const SchemaScene: React.FC = () => {
       {WRITERS.map((w, i) => (
         <React.Fragment key={w}>
           <Ink at={everyAt + i * 4} dur={12} out={errorAt} style={{ left: wx(i), top: wy, width: 120, textAlign: "center" }}>
-            <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>{w}</span>
+            <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>{w}</span>
           </Ink>
           <Arrow
             from={[wx(i) + 60, wy - 8]}

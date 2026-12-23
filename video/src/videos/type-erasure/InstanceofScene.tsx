@@ -2,7 +2,8 @@ import React from "react";
 import { AbsoluteFill } from "remotion";
 import { useNarration } from "../../narration/NarrationContext";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, INK_SOFT, note } from "../../editorial/style";
+import { INK_SOFT, note } from "../../editorial/style";
+import { WRONG_BAND } from "../../editorial/tint";
 import { Note } from "../../editorial/ui";
 import {
   CHECK_ERROR,
@@ -74,10 +75,10 @@ export const InstanceofScene: React.FC = () => {
         size={SIZE}
         at={anywayAt - 6}
         lineAt={CHECK_JS.map((_, i) => anywayAt - 2 + i * 3)}
-        marks={[{ ...CHECK_RUN_SPAN, at: noUserAt - 2, color: `color-mix(in srgb, ${ACCENT} 26%, transparent)` }]}
+        marks={[{ ...CHECK_RUN_SPAN, at: noUserAt - 2, color: WRONG_BAND }]}
       />
       <Note at={noUserAt + 4} x={JS_X} y={top + listingHeight(CHECK_JS.length, SIZE) + 26} width={JS_W}>
-        <span style={note(21, INK_SOFT)}>
+        <span style={note(24, INK_SOFT)}>
           The interface was erased, so nothing in <Mono>check.js</Mono> defines <Mono>User</Mono>.
         </span>
       </Note>

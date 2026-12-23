@@ -5,7 +5,7 @@ import { ease } from "../../components/motion";
 import { Relation, useEntityLayout, type EntityLayout } from "../../editorial/erd";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { BAR, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, note, PAPER } from "../../editorial/style";
+import { BAR, HAIRLINE, HIGHLIGHT, INK, note, PAPER } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -46,7 +46,7 @@ const Stream: React.FC<{ at: number; x: number; top: number; width: number; heig
   out,
 }) => {
   const frame = useCurrentFrame();
-  const lineH = 36;
+  const lineH = 40;
   const o = out === undefined ? 0 : ease(frame, out, 10);
   if (frame < at || o >= 1) return null;
   return (
@@ -72,7 +72,7 @@ const Stream: React.FC<{ at: number; x: number; top: number; width: number; heig
               alignItems: "center",
               gap: 12,
               fontFamily: MONO,
-              fontSize: 21,
+              fontSize: 24,
               color: INK,
               opacity: fade,
               whiteSpace: "nowrap",
@@ -201,7 +201,7 @@ export const OltpScene: React.FC = () => {
         </QuestionCard>
 
         {/* ── OLTP ── */}
-        <PanelHead at={oltpAt - 2} x={X0} y={y(262)} width={760} sub="online transaction processing: the app's database" subAt={oltpAt + 10}>
+        <PanelHead at={oltpAt - 2} x={X0} y={y(262)} width={760} sub="Online transaction processing: the app’s database" subAt={oltpAt + 10}>
           OLTP
         </PanelHead>
         <Chip layout={customers} at={normAt - 6} />
@@ -218,7 +218,7 @@ export const OltpScene: React.FC = () => {
         </Note>
         <Note at={normAt} x={X0} y={PROP(46)}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-            Normalized: <b style={{ color: BLUE_INK }}>third normal form</b>
+            Normalized: <b>third normal form</b>
           </span>
         </Note>
         <Note at={rowAt} x={X0} y={PROP(92)}>
@@ -226,7 +226,7 @@ export const OltpScene: React.FC = () => {
         </Note>
 
         {/* ── OLAP ── */}
-        <PanelHead at={olapAt - 2} x={R_X} y={y(262)} width={800} sub="online analytical processing: the warehouse" subAt={olapAt + 10}>
+        <PanelHead at={olapAt - 2} x={R_X} y={y(262)} width={800} sub="Online analytical processing: the warehouse" subAt={olapAt + 10}>
           OLAP
         </PanelHead>
         <Chip layout={fact} at={starAt - 6} />
@@ -245,7 +245,7 @@ export const OltpScene: React.FC = () => {
         </Note>
         <Note at={starAt} x={R_X} y={PROP(46)}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-            Denormalized: <b style={{ color: BLUE_INK }}>stars</b>
+            Denormalized: <b>stars</b>
           </span>
         </Note>
         <Note at={wideAt} x={R_X} y={PROP(92)}>
@@ -262,10 +262,10 @@ export const OltpScene: React.FC = () => {
         {/* Under the arrow, a hairline and 28px of white before the words
             (README: room under a rule). */}
         <Note at={jobAt} x={orders.right + 56} y={y(CHIP_TOP) + h(100) + 18}>
-          <div style={{ ...note(21, INK), fontWeight: 500, whiteSpace: "nowrap", background: PAPER, borderTop: `1px solid ${HAIRLINE}`, paddingTop: 28 }}>
+          <div style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap", background: PAPER, borderTop: `1px solid ${HAIRLINE}`, paddingTop: 28 }}>
             the data
             <br />
-            engineer&apos;s job
+            engineer’s job
           </div>
         </Note>
       </Drift>

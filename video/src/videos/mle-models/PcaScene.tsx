@@ -134,11 +134,11 @@ export const PcaScene: React.FC = () => {
               return (
                 <g key={i}>
                   <rect x={bx + i * (bw + 8)} y={bBase - bh} width={bw} height={bh} rx={3} fill={lit > 0 ? `color-mix(in srgb, ${ds("blue", 700)} ${lit * 100}%, ${DATA})` : DATA} />
-                  <text x={bx + i * (bw + 8) + bw / 2} y={bBase + 28} textAnchor="middle" style={{ ...svgText(label(20, INK_SOFT)), ...TABULAR }}>
+                  <text x={bx + i * (bw + 8) + bw / 2} y={bBase + 28} textAnchor="middle" style={{ ...svgText(label(22, INK_SOFT)), ...TABULAR }}>
                     {i + 1}
                   </text>
                   {i < 2 ? (
-                    <text x={bx + i * (bw + 8) + bw / 2} y={bBase - bh - 12} textAnchor="middle" opacity={lit} style={{ ...svgText(label(21, INK)), ...TABULAR }}>
+                    <text x={bx + i * (bw + 8) + bw / 2} y={bBase - bh - 12} textAnchor="middle" opacity={lit} style={{ ...svgText(label(22, INK)), ...TABULAR }}>
                       {pct(v, 1)}
                     </text>
                   ) : null}
@@ -165,7 +165,7 @@ export const PcaScene: React.FC = () => {
         {/* ── The trap ── */}
         <Fade at={trapFrom - 4}>
           <Line at={signalAt - 4} x={R} y={y(320)} size={34}>
-            <Mark at={signalAt}>Variance isn&apos;t signal</Mark>
+            <Mark at={signalAt}>Variance isn’t signal</Mark>
           </Line>
           <Line at={simAt - 2} x={R} y={y(392)} size={24} color={INK_SOFT}>
             The simulated cloud, colored by its label
@@ -173,14 +173,14 @@ export const PcaScene: React.FC = () => {
           <Line at={firstAt - 2} x={R} y={y(480)} size={28}>
             1st: {pct(t.ratio[0])} of the variance
           </Line>
-          <Line at={coinAt - 2} x={R} y={y(526)} size={28} color={ACCENT_INK}>
-            Predicts the label at {pct(t.first, 1)}
+          <Line at={coinAt - 2} x={R} y={y(526)} size={28}>
+            Predicts the label at <span style={{ color: ACCENT_INK }}>{pct(t.first, 1)}</span>
           </Line>
           <Line at={otherAt - 2} x={R} y={y(610)} size={28}>
             2nd: {pct(t.ratio[1])} of the variance
           </Line>
-          <Line at={ninetyAt - 2} x={R} y={y(656)} size={28} color={OK_INK}>
-            Predicts the label at {pct(t.second)}
+          <Line at={ninetyAt - 2} x={R} y={y(656)} size={28}>
+            Predicts the label at <span style={{ color: OK_INK }}>{pct(t.second)}</span>
           </Line>
           <Line at={neverAt - 2} x={R} y={y(750)} size={28}>
             PCA never sees the label

@@ -118,13 +118,13 @@ export const NoiseScene: React.FC = () => {
           <Note at={threeAt + 8} x={CHART.x0 + 12} y={at(ys, NOISE.band[1]) - h(36)}>
             {/* The band is two standard deviations either side (check.mjs);
                 the ±3% beside the chart is one, so the band says its width. */}
-            <span style={{ ...label(21, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-              its normal band: ±2 standard deviations, about ±{Math.round(NOISE.sdShare * 200)}%
+            <span style={{ ...label(22, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+              Its normal band: ±2 standard deviations, about ±{Math.round(NOISE.sdShare * 200)}%
             </span>
           </Note>
           <Note at={dipAt + 6} x={at(xs, days + 1) + 10} align="right" y={at(ys, NOISE.band[0]) + h(14)}>
             <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-              <Mark at={insideAt}>today: −2%, inside it</Mark>
+              <Mark at={insideAt}>Today: −2%, inside it</Mark>
             </span>
           </Note>
           <Note at={weeksAt} x={CHART.x0} y={y(CHART.bottom) + h(64)}>
@@ -135,15 +135,16 @@ export const NoiseScene: React.FC = () => {
             <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>An ordinary day: about ±3%</span>
           </Note>
           <Note at={threeAt + 6} x={SIDE_X} y={y(412)}>
-            <span style={{ ...label(21, INK_SOFT), ...TABULAR, whiteSpace: "nowrap" }}>
-              standard deviation {(NOISE.sdShare * 100).toFixed(1)}% of {num(NOISE.mean)}
+            <span style={{ ...label(22, INK_SOFT), ...TABULAR, whiteSpace: "nowrap" }}>
+              Standard deviation {(NOISE.sdShare * 100).toFixed(1)}% of {num(NOISE.mean)}
             </span>
           </Note>
           <Note at={countAt + 4} x={SIDE_X} y={y(470)}>
-            <span style={{ ...note(28, WARM_INK), fontWeight: 500, ...TABULAR, whiteSpace: "nowrap" }}>
-              <Mark at={testingAt} color={`color-mix(in srgb, ${WARM} 22%, transparent)`}>
-                {NOISE.beyondTwo} of {NOISE.days} days moved more than 2%
-              </Mark>
+            <span style={{ ...note(28, INK), fontWeight: 500, ...TABULAR, whiteSpace: "nowrap" }}>
+              <span style={{ color: WARM_INK }}>
+                {NOISE.beyondTwo} of {NOISE.days} days
+              </span>{" "}
+              <Mark at={testingAt}>moved more than 2%</Mark>
             </span>
           </Note>
 

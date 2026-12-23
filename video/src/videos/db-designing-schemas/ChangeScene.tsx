@@ -13,6 +13,20 @@ import { Chip, Drift, Head, Kicker, PathArrow, Ping } from "./parts";
 const CHIP_Y = 310;
 const CHIP_X = [120, 360, 600, 840, 1080, 1320];
 const CHIP_W = 196;
+const CHIP_H = 42;
+/** A version's box: all six are one height, so the arrows between them run
+ *  through every box's middle. */
+const VERSION: React.CSSProperties = {
+  ...label(22),
+  boxSizing: "border-box",
+  width: CHIP_W - 24,
+  height: CHIP_H,
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  borderRadius: 6,
+  fontWeight: 500,
+};
 /** How far the schema grows while the versions arrive. */
 const DRIFT = 0.025;
 
@@ -50,13 +64,13 @@ export const ChangeScene: React.FC = () => {
   // The new tables stack beside tasks, each level with the row its line
   // leaves from, so every line runs straight across: labels by the header,
   // task_history by title, projects' id by project_id.
-  const tasks = useEntityLayout({ x: 120, y: y(400), width: 330, ...TRACKER.tasks });
+  const tasks = useEntityLayout({ x: 120, y: y(400), width: 330, text: 24, ...TRACKER.tasks });
   const besideX = 640;
   const levelHead = (rowMid: number) => rowMid - h(ENTITY.head) / 2;
-  const labels = useEntityLayout({ x: besideX, y: tasks.y, width: 300, ...TRACKER.labels });
-  const history = useEntityLayout({ x: besideX, y: levelHead(tasks.anchor("right", "title")[1]), width: 300, ...TRACKER.history });
+  const labels = useEntityLayout({ x: besideX, y: tasks.y, width: 300, text: 24, ...TRACKER.labels });
+  const history = useEntityLayout({ x: besideX, y: levelHead(tasks.anchor("right", "title")[1]), width: 300, text: 24, ...TRACKER.history });
   const projectsY = tasks.anchor("right", "project_id")[1] - (ENTITY.border + h(ENTITY.head) + h(ENTITY.row) / 2);
-  const projects = useEntityLayout({ x: besideX, y: projectsY, width: 300, ...TRACKER.projects });
+  const projects = useEntityLayout({ x: besideX, y: projectsY, width: 300, text: 24, ...TRACKER.projects });
   const pId = projects.anchor("left", "id");
   const tP = tasks.anchor("right", "project_id");
 
@@ -68,7 +82,7 @@ export const ChangeScene: React.FC = () => {
     { at: historyAt, text: "v5 history" },
   ];
   // The dependents of a live schema: the why-schemas-change flowchart's five.
-  const dependents = ["Existing data", "Application code", "Reports and queries", "Tests and fixtures", "People's workflows"];
+  const dependents = ["Existing data", "Application code", "Reports and queries", "Tests and fixtures", "People’s workflows"];
   const depX = 1240;
   const depY = (i: number) => y(432 + i * 92);
   // The schema as one thing: a frame round both boxes, which the dependents lean on.
@@ -112,17 +126,15 @@ export const ChangeScene: React.FC = () => {
       {versions.map((v, i) => (
         <Ink key={v.text} at={v.at - 4} dur={14} style={{ left: CHIP_X[i], top: y(CHIP_Y), whiteSpace: "nowrap" }}>
           {/* Outlined in the ink, v1 included (the owner, 2026-11-13). */}
-          <Chip outline="clear" size={21} width={CHIP_W - 24}>
-            {v.text}
-          </Chip>
+          <span style={{ ...VERSION, border: `2px solid ${INK}`, color: INK }}>{v.text}</span>
         </Ink>
       ))}
       {versions.slice(1).map((v, i) => (
         <PathArrow
           key={i}
           points={[
-            [CHIP_X[i] + CHIP_W - 24, y(CHIP_Y) + 22],
-            [CHIP_X[i + 1], y(CHIP_Y) + 22],
+            [CHIP_X[i] + CHIP_W - 24, y(CHIP_Y) + CHIP_H / 2],
+            [CHIP_X[i + 1] - 4, y(CHIP_Y) + CHIP_H / 2],
           ]}
           at={v.at - 8}
           dur={8}
@@ -133,8 +145,8 @@ export const ChangeScene: React.FC = () => {
       {/* "Learning about the world": the run goes on past v5. */}
       <PathArrow
         points={[
-          [CHIP_X[4] + CHIP_W - 24, y(CHIP_Y) + 22],
-          [CHIP_X[5], y(CHIP_Y) + 22],
+          [CHIP_X[4] + CHIP_W - 24, y(CHIP_Y) + CHIP_H / 2],
+          [CHIP_X[5] - 4, y(CHIP_Y) + CHIP_H / 2],
         ]}
         at={learningAt - 6}
         dur={10}
@@ -143,20 +155,7 @@ export const ChangeScene: React.FC = () => {
         dash="6 6"
       />
       <Ink at={learningAt} dur={14} style={{ left: CHIP_X[5], top: y(CHIP_Y), whiteSpace: "nowrap" }}>
-        <span
-          style={{
-            display: "inline-flex",
-            padding: "6px 14px",
-            borderRadius: 5,
-            border: `2px dashed ${HAIRLINE}`,
-            width: CHIP_W - 24,
-            boxSizing: "border-box",
-            justifyContent: "center",
-            ...label(21, INK_SOFT),
-          }}
-        >
-          v6 and on
-        </span>
+        <span style={{ ...VERSION, border: `2px dashed ${HAIRLINE}`, color: INK_SOFT }}>v6 and on</span>
       </Ink>
 
       {/* ── The schema, growing with them ── */}
@@ -216,7 +215,7 @@ export const ChangeScene: React.FC = () => {
         }}
       />
       <Ink at={schemaAt - 2} dur={14} style={{ left: frameBox.right - 210, top: frameBox.bottom + 12, whiteSpace: "nowrap" }}>
-        <span style={{ ...label(21, INK_SOFT) }}>the live schema</span>
+        <span style={{ ...label(22, INK_SOFT) }}>the live schema</span>
       </Ink>
       <div style={{ position: "absolute", left: from[0] - 5, top: from[1] - 5, width: 10, height: 10, borderRadius: 5, background: INK, opacity: ease(frame, leanAt[0] - 6, 8) }} />
     </AbsoluteFill>

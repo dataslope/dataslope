@@ -2,13 +2,14 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, headline, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
+import { headline, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
 import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MONO } from "../../theme/fonts";
 import { W2V, W2V_PAPER } from "./data";
 import { DATA, DATA_INK, DATA_WASH, Headline, Kicker, Mark, pulse, SHEET, SOFT, Svg, Tag, Wire } from "./parts";
+import { ds, inkOf } from "../../theme/brand";
 
 type Word = "man" | "woman" | "king" | "queen";
 
@@ -86,9 +87,9 @@ const PaperCard: React.FC<{
         boxSizing: "border-box",
       }}
     >
-      <div style={{ position: "absolute", left: pad, right: pad, top: 20, display: "flex", justifyContent: "space-between", ...note(19, INK_SOFT), whiteSpace: "nowrap" }}>
+      <div style={{ position: "absolute", left: pad, right: pad, top: 20, display: "flex", justifyContent: "space-between", ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
         <span>arXiv</span>
-        <span style={{ color: ACCENT_INK, fontWeight: 500, opacity: ease(frame, dateAt, 10) }}>{W2V_PAPER.date}</span>
+        <span style={{ color: INK, fontWeight: 500, opacity: ease(frame, dateAt, 10) }}>{W2V_PAPER.date}</span>
       </div>
       {/* The masthead rule; the title starts 28px below it. */}
       <div style={{ position: "absolute", left: pad, right: pad, top: 52, height: 1.5, background: INK }} />
@@ -98,10 +99,10 @@ const PaperCard: React.FC<{
         </div>
       </Ink>
       <Ink at={authorAt} dur={14} style={{ left: pad, top: 170, width: width - 2 * pad }}>
-        <div style={{ ...label(21, INK), lineHeight: 1.35 }}>{W2V_PAPER.authors}</div>
+        <div style={{ ...label(22, INK), lineHeight: 1.35 }}>{W2V_PAPER.authors}</div>
       </Ink>
       <Ink at={placeAt} dur={14} style={{ left: pad, top: 238, whiteSpace: "nowrap" }}>
-        <div style={{ ...label(21, INK_SOFT), fontWeight: 500 }}>{W2V_PAPER.place}</div>
+        <div style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>{W2V_PAPER.place}</div>
       </Ink>
       {Array.from({ length: 5 }, (_, i) => {
         const w = ease(frame, at + 14 + i * 6, 12);
@@ -195,25 +196,25 @@ export const VectorScene: React.FC = () => {
         <ellipse cx={(man[0] + woman[0]) / 2} cy={man[1]} rx={210} ry={70} fill={DATA_WASH} />
       </Svg>
       {/* man to woman, then the same step from king. */}
-      <Wire points={[[man[0] + 16, man[1]], [woman[0] - 18, woman[1]]]} at={manAt + 4} dur={16} color={ACCENT} width={3} />
-      <Wire points={[[king[0] + 16, king[1]], [query[0] - 18, query[1]]]} at={womanAt} dur={18} color={ACCENT} width={3} dash="9 7" />
+      <Wire points={[[man[0] + 16, man[1]], [woman[0] - 18, woman[1]]]} at={manAt + 4} dur={16} color={ds("orange", 500)} width={3} />
+      <Wire points={[[king[0] + 16, king[1]], [query[0] - 18, query[1]]]} at={womanAt} dur={18} color={ds("orange", 500)} width={3} dash="9 7" />
       <Svg opacity={ease(frame, womanAt + 14, 10)}>
-        <g transform={`translate(${query[0]} ${query[1]})`} stroke={ACCENT} strokeWidth={3.4} strokeLinecap="round">
+        <g transform={`translate(${query[0]} ${query[1]})`} stroke={ds("orange", 500)} strokeWidth={3.4} strokeLinecap="round">
           <line x1={-10} y1={-10} x2={10} y2={10} />
           <line x1={10} y1={-10} x2={-10} y2={10} />
         </g>
         {/* From where the sum lands to the nearest real word. */}
         <line x1={query[0] - 8} y1={query[1] + 8} x2={queen[0] + 14} y2={queen[1] - 12} stroke={INK_SOFT} strokeWidth={1.8} strokeDasharray="5 5" opacity={ring} />
-        <circle cx={queen[0]} cy={queen[1]} r={30} fill="none" stroke={ACCENT} strokeWidth={2.8} pathLength={1} strokeDasharray={`${ring} 1`} />
+        <circle cx={queen[0]} cy={queen[1]} r={30} fill="none" stroke={ds("orange", 500)} strokeWidth={2.8} pathLength={1} strokeDasharray={`${ring} 1`} />
       </Svg>
-      <Tag x={query[0] + 22} y={query[1] - 62} at={womanAt + 12} size={24} color={ACCENT_INK} weight={500}>
+      <Tag x={query[0] + 22} y={query[1] - 62} at={womanAt + 12} size={24} color={inkOf.orange} weight={500}>
         king − man + woman
       </Tag>
       <Tag x={queen[0] + 46} y={queen[1] + 4} at={nearestAt} size={23} color={INK} weight={500}>
-        nearest other word: <span style={{ fontFamily: MONO, fontWeight: 500 }}>{W2V.analogy[0].word}</span>
+        Nearest other word: <span style={{ fontFamily: MONO, fontWeight: 500 }}>{W2V.analogy[0].word}</span>
       </Tag>
-      <Tag x={(man[0] + woman[0]) / 2} y={man[1] + 54} at={manAt + 8} align="center" size={20} color={INK_SOFT} weight={500}>
-        one step, man to woman
+      <Tag x={(man[0] + woman[0]) / 2} y={man[1] + 54} at={manAt + 8} align="center" size={22} color={INK_SOFT} weight={500}>
+        One step, man to woman
       </Tag>
 
       {/* ── The paper behind it, assembled as the narration names its parts ── */}
@@ -222,9 +223,9 @@ export const VectorScene: React.FC = () => {
       {/* ── Fig. 12 ── */}
       <FigLabel n="12" title="The six words nearest to excellent" at={rememberAt - 2} x={LX} y={y(290)} />
       <Ink at={rememberAt} style={{ left: LX, top: LTOP - 4, whiteSpace: "nowrap" }}>
-        <div style={{ ...label(22, INK_SOFT) }}>
-          In a bag of words, <span style={{ fontFamily: MONO, fontSize: "0.92em", color: INK }}>great</span> and{" "}
-          <span style={{ fontFamily: MONO, fontSize: "0.92em", color: INK }}>excellent</span> share <Mark at={columnsAt}>nothing</Mark>
+        <div style={{ ...label(24, INK_SOFT) }}>
+          In a bag of words, <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", color: INK }}>great</span> and{" "}
+          <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", color: INK }}>excellent</span> share <Mark at={columnsAt}>nothing</Mark>
         </div>
       </Ink>
       {W2V.excellent.map((w, i) => {
@@ -256,8 +257,8 @@ export const VectorScene: React.FC = () => {
           </React.Fragment>
         );
       })}
-      <Tag x={BAR0} y={LTOP + 56 + 6 * ROW + 6} at={rememberAt + 34} size={20} color={INK_SOFT}>
-        bar: how close each word sits to excellent
+      <Tag x={BAR0} y={LTOP + 56 + 6 * ROW + 6} at={rememberAt + 34} size={22} color={INK_SOFT}>
+        Bar: how close each word sits to excellent
       </Tag>
     </AbsoluteFill>
   );

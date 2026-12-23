@@ -8,7 +8,7 @@ import { Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { pct, TEST } from "./data";
-import { DATA, Drift, Mark, OK_INK, pulse, Svg } from "./parts";
+import { DATA, Drift, Mark, pulse, Svg } from "./parts";
 
 const BOX_H = 66;
 const GRID = { x: 1040, y: 340, cols: 33, pitch: 23, r: 8 };
@@ -172,7 +172,7 @@ export const TestScene: React.FC = () => {
         </Count>
 
         {/* The three numbers a positive needs, named where they sit. */}
-        <Note at={sensAt + 2} x={TP.x} y={y(TP.y) - BOX_H / 2 - 40}>
+        <Note at={sensAt + 2} x={TP.x} y={y(TP.y) - BOX_H / 2 - 52}>
           <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>sensitivity, on the sick</span>
         </Note>
         {/* Sensitivity's other half: the healthy it clears. The 5% on the
@@ -188,7 +188,8 @@ export const TestScene: React.FC = () => {
             false-positive rate = 1 − specificity = <span style={TABULAR}>{pct(TEST.fpRate)}</span>
           </span>
         </Note>
-        <Note at={baseAt + 2} x={ROOT.x} y={y(ROOT.y) - BOX_H / 2 - 40}>
+        {/* The base rate is the 1% on the branch, so its name stands beside it. */}
+        <Note at={baseAt + 2} x={ROOT.x + ROOT.w - 32} y={(mid(ROOT) + mid(SICK)) / 2 - 29} align="right">
           <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>the base rate</span>
         </Note>
 
@@ -219,8 +220,8 @@ export const TestScene: React.FC = () => {
           </span>
         </Note>
         <Note at={sixAt} x={GRID.x} y={gridBottom + 68}>
-          <span style={{ ...note(36, OK_INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>
-            {TEST.truePos} of {TEST.positives}: <span style={{ background: HIGHLIGHT, padding: "0 6px", borderRadius: 4 }}>one in six</span>, about{" "}
+          <span style={{ ...note(36, INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>
+            {TEST.truePos} of {TEST.positives}: <span style={{ background: HIGHLIGHT, color: INK, padding: "0 6px", borderRadius: 4 }}>one in six</span>, about{" "}
             {pct(TEST.posteriorFloat)}
           </span>
         </Note>

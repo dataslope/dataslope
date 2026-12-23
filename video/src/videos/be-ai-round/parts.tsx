@@ -1,6 +1,6 @@
 import React from "react";
 import { getStaticFiles, useCurrentFrame, useVideoConfig } from "remotion";
-import { arrowHead, lineLength, roundedPolyline, type Pt } from "../../components/arrow";
+import { arrowHead, roundedPolyline, type Pt } from "../../components/arrow";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { OK, OK_INK } from "../../editorial/interview";
@@ -123,7 +123,7 @@ export const toneFill = (t: Tone) => TONE[t].fill;
 
 /**
  * A box: a rounded rectangle that pops in on `at`, with a title and an
- * optional line under it. `lit` (a frame) washes it in the highlighter's
+ * optional line under it, in ink on every tone: the hue is the outline's. `lit` (a frame) washes it in the highlighter's
  * yellow from then on, `litOut` lifts the wash again: the part of the
  * drawing the narration is on.
  */
@@ -144,7 +144,7 @@ export const Node: React.FC<{
   litOut?: number;
   dashed?: boolean;
   children?: React.ReactNode;
-}> = ({ x, y, w, h, at, title, sub, tone = "data", size = 24, subSize = 20, dim, out, lit, litOut, dashed, children }) => {
+}> = ({ x, y, w, h, at, title, sub, tone = "data", size = 24, subSize = 22, dim, out, lit, litOut, dashed, children }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const p = pop(frame, at, fps, 16);
@@ -162,8 +162,7 @@ export const Node: React.FC<{
         width: w,
         height: h,
         boxSizing: "border-box",
-        // Lit, the box takes the highlighter's own hue: a gold outline and
-        // ink type, since blue reads poorly on yellow.
+        // Lit, the box takes the highlighter's own hue: a gold outline.
         border: `${2.5 + 1.5 * l}px ${dashed ? "dashed" : "solid"} color-mix(in srgb, ${LIT_LINE} ${l * 100}%, ${t.line})`,
         borderRadius: 8,
         background: `color-mix(in srgb, ${HIGHLIGHT} ${l * 100}%, ${t.fill})`,
@@ -178,7 +177,7 @@ export const Node: React.FC<{
         transformOrigin: "50% 50%",
       }}
     >
-      <span style={{ ...label(size, `color-mix(in srgb, ${INK} ${l * 100}%, ${t.ink})`), fontWeight: 500, whiteSpace: "nowrap", textAlign: "center" }}>{title}</span>
+      <span style={{ ...label(size, INK), fontWeight: 500, whiteSpace: "nowrap", textAlign: "center" }}>{title}</span>
       {sub ? <span style={{ ...note(subSize, INK_SOFT), whiteSpace: "nowrap", textAlign: "center" }}>{sub}</span> : null}
       {children}
     </div>
@@ -220,8 +219,6 @@ export const Flow: React.FC<{
           { length: 41 },
           (_, i) => [points[0][0] + ((points[1][0] - points[0][0]) * i) / 40, points[0][1] + ((points[1][1] - points[0][1]) * i) / 40] as Pt,
         );
-  const len = lineLength(sampled);
-  const reach = Math.max(0, (len - head + 1) / len);
   const [sx, sy] = points[0];
   const [tx, ty] = points[points.length - 1];
   const across = Math.abs(tx - sx) >= Math.abs(ty - sy);
@@ -249,10 +246,10 @@ export const Flow: React.FC<{
           strokeLinecap="round"
           strokeLinejoin="round"
           pathLength={1}
-          strokeDasharray={`${p * reach} 1`}
+          strokeDasharray={`${p} 1`}
         />
       )}
-      <path d={arrowHead(sampled, head, 8, { filled: true })} fill={color} opacity={ease(frame, at + dur - 4, 5)} />
+      <path d={arrowHead(sampled, head, 8)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, at + dur - 4, 5)} />
     </svg>
   );
 };
@@ -268,7 +265,7 @@ export const Pill: React.FC<{
   dim?: number;
   solid?: boolean;
   children: React.ReactNode;
-}> = ({ x, y, at, tone = "data", size = 21, out, dim, solid, children }) => {
+}> = ({ x, y, at, tone = "data", size = 22, out, dim, solid, children }) => {
   const frame = useCurrentFrame();
   const d = dim === undefined ? 0 : ease(frame, dim, 12) * 0.6;
   const t = TONE[tone];

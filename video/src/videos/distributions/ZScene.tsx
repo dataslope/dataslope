@@ -55,12 +55,12 @@ export const ZScene: React.FC = () => {
   const twoSdAt = n.word("z", "two standard deviations");
   const isTwoAt = n.word("z", "Its z is two");
   const isTwoEnd = n.word("z", "two", { nth: 2, edge: "end" });
-  const percentAt = n.word("position", "two percent");
-  const positionAt = n.word("position", "position");
-  const lookAt = n.word("position", "Look up");
-  const leftAt = n.word("position", "to its left");
-  const sevenAt = n.word("position", "ninety-seven point seven");
-  const belowAt = n.word("position", "fall below");
+  const chanceAt = n.word("position", "probability");
+  const positionAt = n.word("lookup", "position");
+  const lookAt = n.word("lookup", "Look up");
+  const leftAt = n.word("lookup", "to its left");
+  const sevenAt = n.word("lookup", "ninety-seven point seven");
+  const belowAt = n.word("lookup", "fall below");
   const onlyAt = n.word("skew-in", "only works");
   const reallyAt = n.word("skew-in", "really is normal");
   const hundredThirtyAt = n.word("z", "a hundred and thirty");
@@ -87,7 +87,7 @@ export const ZScene: React.FC = () => {
       <Sfx name="el-tap" at={scoreAt - 2} level={-29} />
       <Sfx name="el-pencil" at={thirtyAt - 4} level={-34} />
       <Sfx name="el-pop" at={isTwoAt - 4 + 16} level={-29} />
-      <Sfx name="el-scratch" at={percentAt + 4} level={-31} />
+      <Sfx name="el-scratch" at={chanceAt + 4} level={-31} />
       <Sfx name="el-whoosh" at={leftAt - 6} level={-34} />
 
       <Head
@@ -125,7 +125,7 @@ export const ZScene: React.FC = () => {
               <line key={k} x1={zx(k)} x2={zx(k)} y1={base} y2={base + 7} stroke={INK} strokeWidth={1.2} />
             ))}
           </Svg>
-          <div style={{ position: "absolute", left: 96, top: base + 10, opacity: ease(frame, zFrom, 14), ...label(21, INK_SOFT) }}>Score</div>
+          <div style={{ position: "absolute", left: 96, top: base + 10, opacity: ease(frame, zFrom, 14), ...label(22, INK_SOFT) }}>Score</div>
           {TICKS.map((k) => (
             <Centered
               key={k}
@@ -156,7 +156,7 @@ export const ZScene: React.FC = () => {
               </text>
             ))}
           </Svg>
-          <div style={{ position: "absolute", left: 96, top: zY + 10, opacity: ease(frame, zScoreAt, 14), ...label(21, INK_SOFT) }}>
+          <div style={{ position: "absolute", left: 96, top: zY + 10, opacity: ease(frame, zScoreAt, 14), ...label(22, INK_SOFT) }}>
             <M>z</M>
           </div>
 
@@ -176,7 +176,8 @@ export const ZScene: React.FC = () => {
           {/* 130, then the same point on the z ruler. */}
           <Svg opacity={ease(frame, scoreAt - 4, 10)}>
             <line x1={x130} x2={x130} y1={base} y2={lerp(base, py(pdf(x)), ease(frame, scoreAt, 14))} stroke={ASK} strokeWidth={2.4} />
-            {drop > 0 ? <line x1={x130} x2={x130} y1={base} y2={lerp(base, zY, drop)} stroke={ASK} strokeWidth={2} strokeDasharray="5 5" /> : null}
+            {/* Starts under the tick label, which sits on the same line. */}
+            {lerp(base, zY, drop) > base + 46 ? <line x1={x130} x2={x130} y1={base + 46} y2={lerp(base, zY, drop)} stroke={ASK} strokeWidth={2} strokeDasharray="5 5" /> : null}
             <circle cx={x130} cy={lerp(base, zY, drop)} r={9 + throb * 5} fill={ASK} stroke={PAPER} strokeWidth={2} />
             {ring > 0 ? <circle cx={x130} cy={base} r={10 + ring * 16} fill="none" stroke={ASK} strokeWidth={2} opacity={ring} /> : null}
           </Svg>
@@ -188,25 +189,25 @@ export const ZScene: React.FC = () => {
             </span>
           </Note>
 
-          {/* A position, not a chance; the area is the percentile. */}
-          <Note at={percentAt - 4} x={x130 + 30} y={y(380)}>
+          {/* A position, not a probability; the area is the percentile. */}
+          <Note at={chanceAt - 4} x={x130 + 30} y={y(380)}>
             <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-              not a <Strike at={percentAt + 4}>2% chance</Strike>
+              A <Strike at={chanceAt + 4}>probability</Strike>
             </span>
           </Note>
           <Note at={lookAt} x={x130 + 30} y={y(426)}>
-            <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>the area to its left:</span>
+            <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>The area to its left:</span>
           </Note>
-          <Centered x={zx(-0.6)} y={py(pdf(mu - 0.6 * sigma)) + h(70)} opacity={ease(frame, sevenAt - 10, 8)} style={{ ...askNote(38), ...halo }}>
+          <Centered x={zx(-0.6)} y={py(pdf(mu - 0.6 * sigma)) + h(70)} opacity={ease(frame, sevenAt - 10, 8)} style={{ ...askNote(38), color: INK, ...halo }}>
             <Count at={sevenAt - 10} dur={16} to={Z.below} suffix="%" />
           </Centered>
           <Note at={belowAt - 4} x={x130 + 30} y={y(462)}>
-            <span style={code(22, INK)}>norm.cdf({fmt(Z.z, 0)}) = {fmt(Z.below / 100, 3)}</span>
+            <span style={code(24, INK)}>norm.cdf({fmt(Z.z, 0)}) = {fmt(Z.below / 100, 3)}</span>
           </Note>
         </div>
         <Note at={reallyAt - 2} x={x130 + 30} y={y(512)}>
           <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>
-            only if the data <span style={{ color: ASK_INK }}>really is normal</span>
+            Only if the data <span style={{ fontWeight: 600 }}>really is normal</span>
           </span>
         </Note>
       </Drift>

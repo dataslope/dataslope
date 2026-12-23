@@ -2,12 +2,12 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, headline, INK, INK_SOFT, label, PAPER } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, BAR, headline, INK, INK_SOFT, label, PAPER } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ds } from "../../theme/brand";
-import { Curve, Drift, fly, Headline, Kicker, Machine, OK_INK, Spot, X0 } from "./parts";
+import { Curve, Drift, fly, Headline, Kicker, Machine, Spot, X0 } from "./parts";
 
 const ROWS = 12;
 const BOX_X = X0;
@@ -25,8 +25,8 @@ const W_W = 260;
 const W_TOP = 330;
 const W_PITCH = 82;
 const W_H = 64;
-const PIECE_X = W_X + 128;
-const PIECE_W = 112;
+const PIECE_X = W_X + 142;
+const PIECE_W = 104;
 
 const RES_X = 1160;
 const RES_W = 170;
@@ -96,7 +96,7 @@ export const HookScene: React.FC = () => {
           dim={giveAt + 20}
         />
         <Note at={fitsAt + 6} x={BOX_X + BOX_W + 14} y={y(BOX_BOTTOM) + h(20)} out={cutAt + 10}>
-          <span style={{ ...label(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Doesn&apos;t fit</span>
+          <span style={{ ...label(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Doesn’t fit</span>
         </Note>
 
         {/* Six machines, a piece each. */}
@@ -112,7 +112,7 @@ export const HookScene: React.FC = () => {
               toneAt={k === SLOW ? slowAt : undefined}
             />
             <Note at={giveAt - 2 + k * 2} x={W_X + 16} y={workerMid(k) - 14}>
-              <span style={{ ...label(21, k === SLOW && slow > 0.5 ? ACCENT_INK : INK_SOFT), whiteSpace: "nowrap" }}>machine {k + 1}</span>
+              <span style={{ ...label(22, k === SLOW && slow > 0.5 ? ACCENT_INK : INK_SOFT), whiteSpace: "nowrap" }}>machine {k + 1}</span>
             </Note>
             <Curve from={[BOX_X + BOX_W + 6, y(485)]} to={[W_X - 8, workerMid(k)]} at={giveAt + k * 2} dur={16} color={INK_SOFT} width={1.6} head={11} />
             <Curve
@@ -161,7 +161,7 @@ export const HookScene: React.FC = () => {
         {/* One result. */}
         <Machine x={RES_X} top={y(RES_TOP)} width={RES_W} height={h(RES_H)} at={bringAt + 10} tone="ok" fill={`color-mix(in srgb, ${ds("green", 100)} 60%, ${PAPER})`} />
         <Note at={bringAt + 14} x={RES_X} y={resMid - 16} width={RES_W} align="left" style={{ textAlign: "center" }}>
-          <span style={{ ...label(23, OK_INK), fontWeight: 500 }}>one result</span>
+          <span style={{ ...label(23, INK), fontWeight: 500 }}>one result</span>
         </Note>
 
         {/* What every answer turns on, where it happens. */}
@@ -186,12 +186,12 @@ export const HookScene: React.FC = () => {
           {/* The count and its word at one size: a label beside a big
               number matches it. */}
           <span style={{ ...headline(56), color: INK, whiteSpace: "nowrap" }}>
-            <span style={{ color: BLUE_INK }}>17</span> questions
+            17 questions
           </span>
         </Note>
         <Note at={workedAt - 2} x={RES_X} y={y(752)}>
           <span style={{ ...label(24, INK), whiteSpace: "nowrap" }}>
-            <b style={{ color: BLUE_INK }}>14</b> worked through
+            <b>14</b> worked through
             <span style={{ opacity: ease(frame, quickAt - 2, 10), color: INK_SOFT }}>
               {" · "}
               <b style={{ color: INK }}>3</b> quick ones

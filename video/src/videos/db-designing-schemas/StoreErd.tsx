@@ -4,7 +4,8 @@ import type { Pt } from "../../components/arrow";
 import { ease } from "../../components/motion";
 import { Entity, Relation, useEntityLayout } from "../../editorial/erd";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, body, INK_SOFT, label, note, PAPER } from "../../editorial/style";
+import { BAR, BLUE_INK, body, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
+import { KEY_BAND } from "../../editorial/tint";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -25,12 +26,12 @@ export function useStoreLayout() {
   const { y } = useLayout();
   const top = y(STORE_TOP);
   const bottom = y(STORE_BOTTOM);
-  const customers = useEntityLayout({ x: STORE_X[0], y: top, width: STORE_W, ...STORE.customers });
-  const orders = useEntityLayout({ x: STORE_X[1], y: top, width: STORE_W, ...STORE.orders });
-  const orderItems = useEntityLayout({ x: STORE_X[2], y: top, width: STORE_W, ...STORE.orderItems });
-  const categories = useEntityLayout({ x: STORE_X[0], y: bottom, width: STORE_W, ...STORE.categories });
-  const productCategories = useEntityLayout({ x: STORE_X[1], y: bottom, width: STORE_W, ...STORE.productCategories });
-  const products = useEntityLayout({ x: STORE_X[2], y: bottom, width: STORE_W, ...STORE.products });
+  const customers = useEntityLayout({ x: STORE_X[0], y: top, width: STORE_W, text: 24, ...STORE.customers });
+  const orders = useEntityLayout({ x: STORE_X[1], y: top, width: STORE_W, text: 24, ...STORE.orders });
+  const orderItems = useEntityLayout({ x: STORE_X[2], y: top, width: STORE_W, text: 24, ...STORE.orderItems });
+  const categories = useEntityLayout({ x: STORE_X[0], y: bottom, width: STORE_W, text: 24, ...STORE.categories });
+  const productCategories = useEntityLayout({ x: STORE_X[1], y: bottom, width: STORE_W, text: 24, ...STORE.productCategories });
+  const products = useEntityLayout({ x: STORE_X[2], y: bottom, width: STORE_W, text: 24, ...STORE.products });
 
   const gapMid = (STORE_X[0] + STORE_W + STORE_X[1]) / 2;
   const c = customers.anchor("right", "id");
@@ -60,7 +61,7 @@ export type StoreLayout = ReturnType<typeof useStoreLayout>;
  * Part 2's diagram, built as the narration walks the steps: the four nouns'
  * boxes (step two), their facts (three), the key instead of a copied email,
  * the lines and the two tables that resolve many to many (four), the keys
- * (five), the quantity rule (six), and the copied price (seven). It lives in
+ * (five), the quantity rule (six), and the two prices (seven). It lives in
  * a layer over the Part 2 scenes, so it never cross-fades with itself; for
  * the price figure the four boxes not holding a price leave the page.
  */
@@ -103,7 +104,7 @@ export const StoreErd: React.FC = () => {
   const quantityAt = n.word("rules", "quantity");
   const zeroAt = n.word("rules", "zero mugs");
   const everyFactAt = n.word("copy", "every fact");
-  const copiesAt = n.word("copy", "copies one fact");
+  const copiesAt = n.word("prices", "Two prices");
   const todayAt = n.word("then", "today");
   const chargedAt = n.word("then", "charged");
   const leaveAt = n.beat("mug").from - 4;
@@ -117,10 +118,8 @@ export const StoreErd: React.FC = () => {
   const relateFrom = n.beat("relate").from;
   const copyFrom = n.beat("copy").from;
   const all = (e: { columns: readonly unknown[] }) => e.columns.map((_, i) => i);
-  const KEY_WASH = `color-mix(in srgb, var(--ds-blue-300) 55%, ${PAPER})`;
-  const BAD_WASH = `color-mix(in srgb, var(--ds-red-300) 55%, ${PAPER})`;
 
-  // The boxes that hold no price set back on "copies", and leave for the figure.
+  // The boxes that hold no price set back on "Two prices", and leave for the figure.
   const setBack = copiesAt;
   const fx = (k: number) => ({ dim: setBack, out: leaveAt + k * 2 });
 
@@ -146,7 +145,7 @@ export const StoreErd: React.FC = () => {
       <Sfx name="el-sprinkle" at={keysAt} level={-34} />
       <Sfx name="el-whoosh" at={leaveAt} level={-34} />
 
-      <FigLabel n="1" title="The store's schema, one step at a time" at={n.beat("entities").from - 2} x={STORE_X[0]} y={y(262)} out={leaveAt} />
+      <FigLabel n="1" title="The store’s schema, one step at a time" at={n.beat("entities").from - 2} x={STORE_X[0]} y={y(262)} out={leaveAt} />
       {/* The two boxes that stay beside Fig. 2 are still Fig. 1's. */}
       <Ink at={leaveAt + 12} dur={16} style={{ left: STORE_X[2], top: y(262), whiteSpace: "nowrap" }}>
         <span style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>Their schema, from Fig. 1</span>
@@ -200,12 +199,12 @@ export const StoreErd: React.FC = () => {
         to="zero-or-many"
         at={placesAt - 2}
         label="places"
-        labelPos={[L.customers.right + 10, lines.places[0][1] - 38]}
+        labelPos={[L.customers.right + 10, lines.places[0][1] - 46]}
         {...fx(0)}
       />
       {/* "Many orders", "each order", "exactly one customer": each side lit as it is named. */}
       <RowWash e={L.orders} rows={all(L.orders)} at={manyOrdersAt - 2} out={manyOrdersAt + 24} />
-      <RowWash e={L.orders} rows={[1]} at={eachOrderAt - 2} out={exactlyAt + 30} color={KEY_WASH} />
+      <RowWash e={L.orders} rows={[1]} at={eachOrderAt - 2} out={exactlyAt + 30} color={KEY_BAND} />
       <RowWash e={L.customers} rows={all(L.customers)} at={exactlyAt - 2} out={exactlyAt + 30} />
       {/* ...and the line's two ends, which say the same thing: many at orders, exactly one at customers. */}
       <Ping x={lines.places[lines.places.length - 1][0] - 18} y={lines.places[lines.places.length - 1][1]} at={manyOrdersAt} r={24} />
@@ -290,39 +289,39 @@ export const StoreErd: React.FC = () => {
       />
       <QuantityMark e={L.orderItems} at={quantityAt} out={copyFrom - 6} zeroAt={zeroAt} />
       <RowWash e={L.orderItems} rows={[3]} at={copiesAt + 8} />
-      {/* "Without that copy": the copy struck, until step eight walks the design as it is. */}
-      <RowStrike e={L.orderItems} index={3} at={n.word("without", "Without that copy")} out={n.beat("review").from - 4} />
+      {/* "Without the price charged": it is struck, until step eight walks the design as it is. */}
+      <RowStrike e={L.orderItems} index={3} at={n.word("without", "Without the price charged")} out={n.beat("review").from - 4} />
       <Relation name="orders contain order_items" points={lines.contains} from="exactly-one" to="zero-or-many" at={itemsAt + 10} {...fx(2)} />
       <Relation name="products sold as order_items" points={lines.sold} from="exactly-one" to="zero-or-many" at={itemsAt + 16} />
 
       {/* "It points at the customer's row". */}
-      <RowWash e={L.customers} rows={[0]} at={rowAtCue - 2} out={relateFrom - 6} color={KEY_WASH} />
+      <RowWash e={L.customers} rows={[0]} at={rowAtCue - 2} out={relateFrom - 6} color={KEY_BAND} />
       {/* "How many connect to how many?": each side lit as it is asked. */}
       <RowWash e={L.customers} rows={all(L.customers)} at={howManyA - 2} out={howManyA + 22} />
       <RowWash e={L.orders} rows={all(L.orders)} at={howManyB - 2} out={howManyB + 22} />
       {/* "So they meet in a table": the two sides lit before the table arrives between them. */}
       <RowWash e={L.products} rows={all(L.products)} at={meetAt - 4} out={pcAt + 10} />
       <RowWash e={L.categories} rows={all(L.categories)} at={meetAt} out={pcAt + 10} />
-      {/* "Refused by Postgres itself": the rule's row, struck in the accent. */}
-      <RowWash e={L.orderItems} rows={[2]} at={itselfAt - 4} out={copyFrom - 6} color={BAD_WASH} />
+      {/* "Refused by Postgres itself": the rule's own row, lit. */}
+      <RowWash e={L.orderItems} rows={[2]} at={itselfAt - 4} out={copyFrom - 6} color={KEY_BAND} />
 
       {/* "Every fact in one place": each box's facts lit in turn. */}
       {[L.customers, L.orders, L.categories, L.products].map((e, k) => (
         <RowWash key={k} e={e} rows={e.columns.map((_, i) => i).filter((i) => i > 0)} at={everyFactAt + k * 4} out={everyFactAt + k * 4 + 24} />
       ))}
 
-      {/* ── Step seven: the one fact kept twice, tagged inside its rows (the rail is beside them) ── */}
-      <Note at={todayAt - 2} x={L.products.right - 14} y={rowBox(L.products, 2).mid - 16} align="right" from="right" out={leaveAt + 40}>
-        <span style={{ ...body(24, true), color: ACCENT_INK, whiteSpace: "nowrap" }}>today</span>
+      {/* ── Step seven: the two prices, each tagged beside its row ── */}
+      <Note at={todayAt - 2} x={L.products.left - 14} y={rowBox(L.products, 2).mid - 16} align="right" from="right" out={leaveAt + 40}>
+        <span style={{ ...body(24, true), color: INK, whiteSpace: "nowrap" }}>today</span>
       </Note>
-      <Note at={chargedAt - 2} x={L.orderItems.right - 14} y={rowBox(L.orderItems, 3).mid - 16} align="right" from="right" out={leaveAt + 40}>
-        <span style={{ ...body(24, true), color: ACCENT_INK, whiteSpace: "nowrap" }}>then</span>
+      <Note at={chargedAt - 2} x={L.orderItems.left - 14} y={rowBox(L.orderItems, 3).mid - 16} align="right" from="right" out={leaveAt + 40}>
+        <span style={{ ...body(24, true), color: INK, whiteSpace: "nowrap" }}>then</span>
       </Note>
     </AbsoluteFill>
   );
 };
 
-/** The quantity rule: the row washed in the accent, and "> 0" beside it. */
+/** The quantity rule: the row framed in blue, and "> 0" beside it. */
 const QuantityMark: React.FC<{ e: ReturnType<typeof useStoreLayout>["orderItems"]; at: number; out: number; zeroAt: number }> = ({
   e,
   at,
@@ -344,7 +343,7 @@ const QuantityMark: React.FC<{ e: ReturnType<typeof useStoreLayout>["orderItems"
           top: r.top + 3,
           width: (e.width - 6) * p,
           height: e.row - 6,
-          border: `2px solid ${ACCENT}`,
+          border: `2px solid ${BAR}`,
           boxSizing: "border-box",
           borderRadius: 4,
           opacity: 1 - o,
@@ -356,7 +355,7 @@ const QuantityMark: React.FC<{ e: ReturnType<typeof useStoreLayout>["orderItems"
           position: "absolute",
           left: e.right - 74,
           top: r.mid - 15,
-          ...note(22, ACCENT_INK),
+          ...note(22, BLUE_INK),
           fontWeight: 500,
           opacity: p * (1 - o),
           whiteSpace: "nowrap",

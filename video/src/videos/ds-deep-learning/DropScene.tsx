@@ -3,13 +3,13 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard, Tick } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BLUE_INK, INK, TABULAR, note } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, BLUE_INK, INK, INK_SOFT, TABULAR, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { I, MathRun } from "../../editorial/math";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { DECAY, DROPOUT, OVERFIT } from "./data";
-import { at, Axes, CELL_BAD, CELL_OK, Cells, Curve, Drift, Fade, Mark, num, OK, OK_INK, type Scale, Tagline, X0 } from "./parts";
+import { at, Axes, CELL_OK, Cells, Curve, Drift, Fade, Mark, num, OK, OK_INK, type Scale, Tagline, X0 } from "./parts";
 
 // ── Question 8 ──
 const CX = 330;
@@ -126,8 +126,8 @@ export const DropScene: React.FC = () => {
             size={24}
             bracket={false}
             look={(_, c) => ({
-              tint: { color: kept(c) ? CELL_OK : CELL_BAD, at: kept(c) ? doublesAt : halfAt },
-              ink: { color: kept(c) ? OK_INK : ACCENT_INK, at: kept(c) ? doublesAt : halfAt },
+              tint: kept(c) ? { color: CELL_OK, at: doublesAt } : undefined,
+              ink: { color: kept(c) ? OK_INK : INK_SOFT, at: kept(c) ? doublesAt : halfAt },
             })}
           />
           <Tagline x={X0} y={y(R3) + h(14)} at={doublesAt - 2} size={22} color={INK}>
@@ -150,7 +150,7 @@ export const DropScene: React.FC = () => {
             this draw {D.outSum.toFixed(2)}
           </Tagline>
           <Note at={expectedAt - 2} x={SUM_X} y={y(R3) + h(64)}>
-            <span style={{ ...note(23, OK_INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>
+            <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>
               Averaged over 100,000 draws: {D.meanSum.toFixed(2)}
             </span>
           </Note>
@@ -177,7 +177,7 @@ export const DropScene: React.FC = () => {
               Each step, every weight <Mark at={shrinksAt + 4}>shrinks a little toward zero</Mark>
             </span>
           </Note>
-          <Tagline x={X0} y={y(390)} at={sgdAt - 2} size={21}>
+          <Tagline x={X0} y={y(390)} at={sgdAt - 2} size={22}>
             Plain SGD, from{" "}
             <MathRun>
               <I>w</I> = ({DECAY.w.map((v) => num(v, 1)).join(", ")})
@@ -252,14 +252,14 @@ export const DropScene: React.FC = () => {
           </Note>
           {/* Why Adam breaks the equivalence, then the fix. */}
           <Note at={butAt - 2} x={X0} y={y(690)}>
-            <span style={{ ...note(25, ACCENT_INK), whiteSpace: "nowrap" }}>With Adam, the two differ: it divides{" "}
+            <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>With Adam, the two differ: it divides{" "}
               <MathRun>
                 <I>λw</I>
               </MathRun>{" "}
-              by each weight&apos;s gradient size too,</span>
+              by each weight’s gradient size too,</span>
           </Note>
           <Note at={barelyAt - 4} x={X0} y={y(732)}>
-            <span style={{ ...note(25, ACCENT_INK), whiteSpace: "nowrap" }}>so weights with big gradients are barely decayed</span>
+            <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>so weights with big gradients are <span style={{ color: ACCENT_INK }}>barely decayed</span></span>
           </Note>
           <Note at={adamwAt - 2} x={X0} y={y(782)}>
             <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
@@ -281,10 +281,10 @@ export const DropScene: React.FC = () => {
           />
           <Curve points={plain} x={xs} y={ys} at={toyAt} dur={30} color={ACCENT} width={3} clip={clip} />
           <Curve points={decayed} x={xs} y={ys} at={holdsAt - 4} dur={30} color={OK} width={3.4} clip={clip} />
-          <Tagline x={at(xs, 4000) - 210} y={at(ys, OVERFIT.endVal) - h(40)} at={climbedAt} size={20} color={ACCENT_INK}>
+          <Tagline x={at(xs, 4000) - 210} y={at(ys, OVERFIT.endVal) - h(40)} at={climbedAt} size={22} color={ACCENT_INK}>
             plain: {OVERFIT.endVal.toFixed(2)}
           </Tagline>
-          <Tagline x={at(xs, 4000) - 260} y={at(ys, OVERFIT.decayEndVal) + h(12)} at={holdsAt + 4} size={20} color={OK_INK}>
+          <Tagline x={at(xs, 4000) - 260} y={at(ys, OVERFIT.decayEndVal) + h(12)} at={holdsAt + 4} size={22} color={OK_INK}>
             <Mark at={bnInAt}>weight decay: {OVERFIT.decayEndVal.toFixed(2)}</Mark>
           </Tagline>
         </Fade>

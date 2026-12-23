@@ -18,7 +18,6 @@ import {
   geoOf,
   lineOf,
   Listing,
-  listingHeight,
   MARK,
   MARK_BAD,
   MARK_EDGE,
@@ -33,9 +32,9 @@ const STRIP_Y = 290;
 const CELL = 84;
 const GAP = 10;
 const LIST_Y = 500;
-const LIST_W = 780;
-const SIZE = 19;
-const SUM_X = 960;
+const LIST_W = 880;
+const SIZE = 24;
+const SUM_X = 1048;
 
 const DAY = 86_400_000;
 const dayNum = (iso: string) => Number(iso.slice(8));
@@ -113,7 +112,7 @@ export const MovingScene: React.FC = () => {
       ["spine, then ROWS", covers(spineStart), String(daysAcross(spineStart, lastDay)), L.spine.avg_7],
     ],
   };
-  const sg = geoOf(summary, SUM_X, y(LIST_Y), h, { rowH: 52, bodySize: 22, headSize: 20 });
+  const sg = geoOf(summary, SUM_X, y(LIST_Y), h, { rowH: 52 });
   const avg = summary.cols.indexOf("avg_7");
   const rowCol = summary.cols.indexOf("rows");
 
@@ -121,12 +120,12 @@ export const MovingScene: React.FC = () => {
   const P = MOVING.page;
   const F = SPINE.filled;
   const out7 = q8At - 4;
-  // A note under a listing keeps 40px of air below its box.
-  const underList = (lines: number) => y(LIST_Y) + listingHeight(lines, SIZE) + h(40);
+  // Under the summary, one note at a time: the code a frame's row stands for.
+  const underSum = sg.rowTop(3) + h(28);
   // The spine's average: the same ROWS frame, as it ran over the filled days.
-  const spineAvg = SPINE.filledAvg.lines.flatMap((l, i, all) => (l.includes("AVG(daily_value) OVER") ? [l.trim(), all[i + 1].trim().replace(/,$/, "")] : []));
-  if (spineAvg.length !== 2 || !spineAvg[1].startsWith("ROWS BETWEEN 6 PRECEDING")) throw new Error("the spine's average is not the ROWS frame");
-  const code: React.CSSProperties = { fontFamily: MONO, fontSize: 20, fontWeight: 500, color: BLUE_INK, whiteSpace: "pre", fontVariantLigatures: "none" };
+  const spineFrame = /ROWS BETWEEN 6 PRECEDING AND CURRENT ROW/.exec(SPINE.filledAvg.lines.join(" "))?.[0];
+  if (!spineFrame) throw new Error("the spine's average is not the ROWS frame");
+  const code: React.CSSProperties = { fontFamily: MONO, fontSize: SIZE, lineHeight: 1.5, fontWeight: 500, color: INK, whiteSpace: "pre", fontVariantLigatures: "none", marginTop: 8 };
 
   return (
     <AbsoluteFill>
@@ -150,8 +149,8 @@ export const MovingScene: React.FC = () => {
 
           {/* ── The metric, on the opening's thirteen days ── */}
           <Ink at={metricAt - 2} dur={12} style={{ left: X0, top: g.top - h(40), whiteSpace: "nowrap" }}>
-            <span style={label(21, INK_SOFT)}>
-              <span style={{ fontFamily: MONO, fontWeight: 500 }}>daily_metrics</span>: the video&rsquo;s own values, on user 1&rsquo;s login days
+            <span style={label(24, INK_SOFT)}>
+              <span style={{ fontFamily: MONO, fontWeight: 500 }}>daily_metrics</span>: one made-up value per login day
             </span>
           </Ink>
           <DayStrip
@@ -162,7 +161,7 @@ export const MovingScene: React.FC = () => {
             valueSize={24}
             fills={missing.flatMap((index, k) => [
               { index, at: nullAt + 2 + k * 3, text: "null", color: INK_SOFT, italic: true },
-              { index, at: zerosAt + 4 + k * 3, text: "0", color: OK_INK },
+              { index, at: zerosAt + 4 + k * 3, text: "0", color: INK },
             ])}
             marks={[
               ...missing.map((index, k) => ({ index, at: missingAt + 2 + k * 2, out: thirteenthAt, color: MARK, edge: MARK_EDGE })),
@@ -216,14 +215,14 @@ export const MovingScene: React.FC = () => {
           />
 
           {/* The ROWS frame's short windows, and the CASE that nulls them. */}
-          <Note at={shortAt} x={X0} y={underList(P.lines.length)} out={generateAt - 2}>
-            <div style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
+          <Note at={shortAt} x={SUM_X} y={underSum} out={rangeAt - 2}>
+            <div style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
               The first <Num>{MOVING.full.nulled}</Num> rows have short frames:{" "}
               <span style={{ opacity: ease(frame, nullFirstAt - 2, 10) }}>null them</span>
             </div>
-            <div style={{ ...code, marginTop: 6, opacity: ease(frame, nullFirstAt + 2, 12) }}>
+            <div style={{ ...code, opacity: ease(frame, nullFirstAt + 2, 12) }}>
               {MOVING.full.lines[0]}
-              <span style={{ color: INK_SOFT, fontWeight: 500 }}>{"   -- w: the frame above"}</span>
+              <span style={{ color: INK_SOFT, fontWeight: 500 }}>{"  -- w: this frame"}</span>
               {`\n${MOVING.full.lines[1]}`}
             </div>
           </Note>
@@ -249,14 +248,12 @@ export const MovingScene: React.FC = () => {
               { row: 2, col: avg, at: ninetyFiveAt + 2, color: MARK_OK },
             ]}
           />
-          <Note at={calendarAt} x={SUM_X} y={sg.rowTop(3) + h(26)}>
-            <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>By the calendar:</div>
-            <div style={{ fontFamily: MONO, fontSize: 20, fontWeight: 500, color: BLUE_INK, marginTop: 6, whiteSpace: "pre", fontVariantLigatures: "none" }}>
-              {MOVING.rangeClause.replace(/\)$/, "")}
-            </div>
+          <Note at={calendarAt} x={SUM_X} y={underSum} out={q8At}>
+            <div style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>By the calendar:</div>
+            <div style={code}>{MOVING.rangeClause.replace(/\)$/, "").replace(" AND CURRENT", "\n  AND CURRENT")}</div>
           </Note>
-          <Note at={skipsAt} x={SUM_X} y={sg.rowTop(3) + h(110)} out={q8At}>
-            <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+          <Note at={skipsAt} x={SUM_X} y={underSum + h(118)} out={q8At}>
+            <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
               The missing days are skipped, <b style={{ opacity: ease(frame, backAt - 2, 10) }}>not counted as zero</b>
             </span>
           </Note>
@@ -279,12 +276,12 @@ export const MovingScene: React.FC = () => {
             ]}
           />
           {/* The step the 95.0 comes from: the same frame, over the filled days. */}
-          <Note at={againAt + 4} x={X0} y={underList(F.lines.length)}>
-            <div style={{ ...note(22, INK), whiteSpace: "nowrap" }}>Then the same frame, over these rows:</div>
-            <div style={{ ...code, marginTop: 6 }}>{`${spineAvg[0]}\n  ${spineAvg[1]}`}</div>
+          <Note at={againAt + 4} x={SUM_X} y={underSum}>
+            <div style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Then the same frame, over these rows:</div>
+            <div style={code}>{spineFrame}</div>
           </Note>
-          <Note at={calendarTableAt - 2} x={SUM_X} y={sg.rowTop(3) + h(110)}>
-            <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
+          <Note at={calendarTableAt - 2} x={SUM_X} y={underSum + h(92)}>
+            <span style={{ ...note(26, INK_SOFT), whiteSpace: "nowrap" }}>
               No <QMono>generate_series</QMono>? Join a calendar table
             </span>
           </Note>

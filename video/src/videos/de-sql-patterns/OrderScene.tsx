@@ -13,7 +13,7 @@ import { Drift, ElbowArrow, ErrorBox, lineOf, Listing, listingHeight, Mark, MARK
 
 const SIZE = 24;
 const LIST_Y = 300;
-const LIST_W = 640;
+const LIST_W = 700;
 const STEP_X = 880;
 const STEP_Y = 300;
 const STEP_PITCH = 62;
@@ -175,7 +175,7 @@ export const OrderScene: React.FC = () => {
           ))}
           {/* Window functions are computed at SELECT, QUALIFY right after. */}
           <Note at={windowsAt} x={arrowX + 90} y={rowY(4) + h(6)} out={madeAt - 4}>
-            <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+            <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
               Window functions here,{" "}
               <span style={{ opacity: ease(frame, qualifyAt - 2, 10) }}>
                 then <QMono>QUALIFY</QMono>
@@ -196,12 +196,12 @@ export const OrderScene: React.FC = () => {
             color={ACCENT}
           />
           <Note at={madeAt + 12} x={arrowX + 90} y={rowY(2) + h(14)} out={aliasOut}>
-            <span style={{ ...note(24, ACCENT_INK), whiteSpace: "nowrap", fontWeight: 500 }}>
-              <Mono>WHERE</Mono> can&apos;t see them
+            <span style={{ ...note(26, ACCENT_INK), whiteSpace: "nowrap", fontWeight: 500 }}>
+              <Mono>WHERE</Mono> can’t see them
             </span>
           </Note>
           <Note at={madeAt + 2} x={arrowX + 90} y={rowY(4) + h(6)} out={aliasOut}>
-            <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Row numbers and aliases are made here</span>
+            <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>Row numbers and aliases are made here</span>
           </Note>
           <ElbowArrow
             points={[
@@ -215,7 +215,7 @@ export const OrderScene: React.FC = () => {
             color={OK}
           />
           <Note at={laterAt + 10} x={arrowX + 60} y={rowY(5) + h(18)} out={aliasOut}>
-            <span style={{ ...note(24, INK), whiteSpace: "nowrap", fontWeight: 500 }}>
+            <span style={{ ...note(26, INK), whiteSpace: "nowrap", fontWeight: 500 }}>
               <Mono>ORDER BY</Mono> can
             </span>
           </Note>
@@ -289,7 +289,7 @@ export const OrderScene: React.FC = () => {
             at={tryAt - 2}
             marks={[{ line: lineOf(A.lines, "WHERE"), at: tryAt + 8, color: MARK_BAD }]}
           />
-          <ErrorBox x={X0} top={y(LIST_Y) + aggH + 18} width={LIST_W} at={refusesAt} kind={A.kind} message={A.message} size={21} markAt={yetAt} />
+          <ErrorBox x={X0} top={y(LIST_Y) + aggH + 18} width={LIST_W} at={refusesAt} kind={A.kind} message={A.message} size={24} markAt={yetAt} />
 
           {/* ── Row filters still go in WHERE ── */}
           <Note at={earlyAt - 2} x={X0} y={notesY}>
@@ -337,7 +337,7 @@ const StepBadge: React.FC<{ n: number }> = ({ n }) => (
 /** A figure's small title, over its top. */
 const Caption: React.FC<{ at: number; out?: number; x: number; top: number; children: React.ReactNode }> = ({ at, out, x, top, children }) => (
   <Ink at={at} out={out} dur={12} style={{ left: x, top, whiteSpace: "nowrap" }}>
-    <span style={label(21, INK_SOFT)}>{children}</span>
+    <span style={label(23, INK_SOFT)}>{children}</span>
   </Ink>
 );
 
@@ -368,7 +368,7 @@ const Group: React.FC<{ region: string; at: number; x: number; top: number; kept
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          ...label(20, ink),
+          ...label(22, ink),
         }}
       >
         {region}

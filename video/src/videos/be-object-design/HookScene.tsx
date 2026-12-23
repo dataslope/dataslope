@@ -6,7 +6,7 @@ import { BAR, BLUE_INK, HIGHLIGHT, INK, PAPER, label } from "../../editorial/sty
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ds } from "../../theme/brand";
-import { ACCENT_INK, ArtSpot, Box, Drift, Flow, Headline, Kicker, Line, OK_INK, Pill, pulse, VRule, X0 } from "./parts";
+import { ArtSpot, Box, Drift, Flow, Headline, Kicker, Line, Pill, pulse, VRule, X0 } from "./parts";
 
 /** The checkout, as the shop's five steps. */
 const STEPS = ["cart", "pay", "invoice", "email", "stock"];
@@ -116,10 +116,10 @@ export const HookScene: React.FC = () => {
               <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: hover * (1 - ease(frame, dim, 12)) }}>
                 <rect x={bandX} y={rowMid - OPT_H / 2 - 6} width={bandW} height={OPT_H + 12} rx={10} fill={HIGHLIGHT} />
               </svg>
-              <Line x={NEW.x + NEW.w / 2} y={rowMid - 15} at={landsAt + i * 3} size={23} weight={500} color={OK_INK} align="center" width={NEW.w} dim={dim}>
+              <Line x={NEW.x + NEW.w / 2} y={rowMid - 15} at={landsAt + i * 3} size={23} weight={500} align="center" width={NEW.w} dim={dim}>
                 A new piece
               </Line>
-              <Line x={EDIT.x + EDIT.w / 2} y={rowMid - 15} at={editAt + i * 3} size={23} weight={500} color={ACCENT_INK} align="center" width={EDIT.w} dim={dim}>
+              <Line x={EDIT.x + EDIT.w / 2} y={rowMid - 15} at={editAt + i * 3} size={23} weight={500} align="center" width={EDIT.w} dim={dim}>
                 An edit to working code
               </Line>
             </React.Fragment>

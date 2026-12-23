@@ -16,7 +16,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *      their attributes, the foreign key instead of a copied email, the two
  *      different many-to-manys (product_categories holds only pairs,
  *      order_items holds facts of its own), keys, the CHECK on quantity, and
- *      the deliberate copy of the price charged. case-study-blog.mdx makes
+ *      the price charged, a fact of its own beside
+ *      the catalog's price (the lesson calls it a deliberate copy). case-study-blog.mdx makes
  *      the same moves on a blog (author_id instead of an email, a junction
  *      table with a composite key), so it is told once, here.
  *   3. Changing a live schema ("change" to "rescue"), after
@@ -162,9 +163,9 @@ export const script: NarrationScript = {
     {
       id: "copy",
       scene: true,
-      text: "Step seven, normalize: every fact in one place. Except this design copies one fact, on purpose.",
-      pauseAfter: 0.3,
+      text: "Step seven, normalize: every fact in one place.",
     },
+    { id: "prices", text: "Two prices look like a copy, but they're two facts.", pauseAfter: 0.3 },
     {
       id: "then",
       text: "Products holds the price today. Order items holds the price charged, back then.",
@@ -176,7 +177,7 @@ export const script: NarrationScript = {
       text: "Total her order from its lines, and it's forty-four dollars, what she paid. Total it from today's prices, and it says forty-eight. History would quietly rewrite itself.",
       pauseAfter: 0.6,
     },
-    { id: "without", text: "Without that copy, forty-eight is all it could say.", pauseAfter: 0.8 },
+    { id: "without", text: "Without the price charged, forty-eight is all it could say.", pauseAfter: 0.8 },
     { id: "review", text: "That's step eight: walk real rows through the design, and see what breaks." },
 
     // ── Part 3. Changing a live schema ────────────────────────────────────
@@ -227,7 +228,7 @@ export const script: NarrationScript = {
       id: "scale",
       scene: true,
       text: "And clear design keeps paying off as you grow. Cram the whole store into one wide table, and every rule gets tangled together.",
-      // The wide table pans past in the pause.
+      // The three counts under the wide table are read in the pause.
       pauseAfter: 1.6,
     },
     { id: "apart", text: "Kept apart and joined by keys, each table grows by its own rules.", pauseAfter: 0.35 },

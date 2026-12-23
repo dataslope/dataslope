@@ -28,7 +28,7 @@ const Metrics: React.FC<{ c: Ctx }> = ({ c }) => {
   const squaresAt = c.w("r-metrics", "squares each miss");
   const dominateAt = c.w("r-metrics", "big misses dominate");
   const maeAt = c.w("r-mae", "MAE, mean absolute error");
-  const unitsAt = c.w("r-mae", "Both are in the target's units");
+  const unitsAt = c.w("r-mae", "Both are in the target’s units");
   const useAt = c.w("r-mae", "use RMSE when");
   const r2At = c.w("r-r2", "R squared is the share");
   const noUnitsAt = c.w("r-r2-units", "no units");
@@ -45,7 +45,7 @@ const Metrics: React.FC<{ c: Ctx }> = ({ c }) => {
   return (
     <>
       <Note at={rmseAt - 4} x={R_X + 40} y={c.y(330)}>
-        <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Five predictions: each miss&apos;s share of the total</span>
+        <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Five predictions: each miss’s share of the total</span>
       </Note>
       {rows.map((r, i) => {
         const total = r.vals.reduce((a, b) => a + b, 0);
@@ -76,7 +76,7 @@ const Metrics: React.FC<{ c: Ctx }> = ({ c }) => {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    ...label(20, PAPER),
+                    ...label(22, PAPER),
                     fontWeight: 500,
                     ...TABULAR,
                   }}
@@ -92,13 +92,15 @@ const Metrics: React.FC<{ c: Ctx }> = ({ c }) => {
         );
       })}
       <Note at={dominateAt} x={R_X + 40} y={c.y(600)}>
-        <span style={{ ...note(25, WARM_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Squared, the two big misses dominate</span>
+        <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          Squared, <span style={{ color: WARM_INK }}>the two big misses</span> dominate
+        </span>
       </Note>
       {/* RMSE's root brings it back to the target's units too: the choice is
           about what a big miss costs, not about units. */}
       <Note at={unitsAt - 2} x={R_X + 40} y={c.y(652)}>
         <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
-          Both in the target&apos;s units
+          Both in the target’s units
           <span style={{ opacity: ease(frame, useAt - 2, 10) }}>
             : <b>RMSE</b> when big misses cost more
           </span>
@@ -113,11 +115,11 @@ const Metrics: React.FC<{ c: Ctx }> = ({ c }) => {
         </span>
         <br />
         <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, noUnitsAt - 2, 10) }}>
-          no units: compares models on one dataset only
+          No units: compares models on one dataset only
         </span>
       </Note>
       <Note at={valuesAt} x={R_X + 40} y={c.y(800)}>
-        <span style={{ ...note(28, BLUE_INK), whiteSpace: "nowrap", ...TABULAR }}>
+        <span style={{ ...note(28, INK), whiteSpace: "nowrap", ...TABULAR }}>
           RMSE <b>{fmt(METRICS.rmse)}</b> · MAE <b>{fmt(METRICS.mae)}</b> ·{" "}
           <MathRun>
             <I>R</I>²
@@ -189,13 +191,13 @@ const Xent: React.FC<{ c: Ctx }> = ({ c }) => {
       {/* The answer, and why: how hard each loss still pushes on the logit
           behind a sigmoid when the model is this wrong. */}
       <Note at={useAt - 2} x={box.right + 30} y={c.y(box.top) + c.h(250)}>
-        <span style={{ ...note(28, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+        <span style={{ ...note(28, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
           <Mark at={useAt + 4}>So use cross-entropy</Mark>
         </span>
       </Note>
       <Note at={gradAt - 2} x={box.right + 30} y={c.y(box.top) + c.h(302)}>
         <div style={{ whiteSpace: "nowrap" }}>
-          <div style={{ ...label(21, INK_SOFT), fontWeight: 500 }}>
+          <div style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>
             Gradient at <span style={TABULAR}>{LOSS.at}</span>, behind a sigmoid:
           </div>
           <div style={{ ...note(24, OK_INK), fontWeight: 500 }}>
@@ -203,7 +205,7 @@ const Xent: React.FC<{ c: Ctx }> = ({ c }) => {
           </div>
           <div style={{ ...note(24, BLUE_INK), fontWeight: 500, opacity: ease(frame, flatAt - 4, 10) }}>
             Squared error <span style={TABULAR}>{fmt(LOSS.sqGrad)}</span>
-            <span style={{ color: ACCENT_INK }}>: flat</span>
+            <b style={{ color: INK }}>: flat</b>
           </div>
         </div>
       </Note>
@@ -234,7 +236,7 @@ const Select: React.FC<{ c: Ctx }> = ({ c }) => {
         </Note>
       ))}
       <Note at={noiseAt - 2} x={R_X + 40} y={c.y(380) + 3 * c.h(72) + c.h(20)}>
-        <span style={{ ...note(32, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+        <span style={{ ...note(32, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
           Gap within its noise? <span style={{ opacity: ease(frame, simplerAt - 4, 10) }}><Mark at={simplerAt}>Take the simpler one</Mark></span>
         </span>
         <br />

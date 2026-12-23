@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
-import { OK_INK, QuestionCard } from "../../editorial/interview";
+import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT_INK, BLUE_INK, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { Note, Num } from "../../editorial/ui";
@@ -9,7 +9,7 @@ import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { COST, thousands } from "./data";
 import { CHART } from "./HookScene";
-import { costScale, CostChart, Drift, Gap, Mark, pulse, X0 } from "./parts";
+import { CostCaption, costScale, CostChart, Drift, Gap, Mark, pulse, X0 } from "./parts";
 
 const COL_X = 1420;
 
@@ -72,13 +72,7 @@ export const WhenScene: React.FC = () => {
 
       {/* The hook's chart, standing where it was: outside the slow push, so
           the cut between the two scenes leaves it exactly in place. */}
-        <div style={{ position: "absolute", left: X0, top: y(CHART.labelY), ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-          Rows one run processes
-          <span style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>
-            {" "}
-            · a model: <Num>{thousands(COST.daily)}</Num> new rows a day, log scale
-          </span>
-        </div>
+        <CostCaption x={X0} y={y(CHART.labelY)} at={-100} />
         <CostChart
           x0={CHART.x0}
           x1={CHART.x1}
@@ -87,6 +81,8 @@ export const WhenScene: React.FC = () => {
           at={-100}
           fullAt={-100}
           dotAt={-100}
+          startAt={-100}
+          startOut={incAt}
           incAt={incAt}
           growAt={recoveryAt + 4}
           spikesAt={spikeAt}
@@ -98,7 +94,7 @@ export const WhenScene: React.FC = () => {
         </div>
         <div style={{ position: "absolute", left: CHART.x1 + 40, top: blueY - 15, ...note(24, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
           <span style={{ display: "inline-block", transform: `scale(${1 + 0.06 * pulse(frame, flatAt, 20)})`, transformOrigin: "0 50%" }}>
-            One day&apos;s rows: <Num>{thousands(COST.daily)}</Num>
+            One day’s rows: <Num>{thousands(COST.daily)}</Num>
           </span>
         </div>
         <Gap x={CHART.x1 + 14} y0={redY} y1={blueY} at={ratioAt - 4} />
@@ -111,7 +107,7 @@ export const WhenScene: React.FC = () => {
 
       <Drift from={from} to={end + 30}>
         <QuestionCard n={1} at={qAt - 4} textAt={textAt - 4} size={56}>
-          When do you use an incremental model, and what&apos;s the catch?
+          When do you use an incremental model, and what’s the catch?
         </QuestionCard>
 
         {/* ── When, and the catch ── */}
@@ -121,15 +117,15 @@ export const WhenScene: React.FC = () => {
           </span>
         </Note>
         <Note at={eventsAt - 2} x={COL_X} y={top + 34}>
-          <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>Events, logs, page views</span>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Events, logs, page views</span>
         </Note>
         <Note at={catchAt - 2} x={COL_X} y={top + 110}>
-          <span style={{ ...label(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The catch</span>
+          <span style={{ ...label(24, INK), fontWeight: 600, whiteSpace: "nowrap" }}>The catch</span>
         </Note>
         {catches.map((c, i) => (
           <Note key={c.text} at={c.at - 2} x={COL_X} y={top + 152 + i * 38}>
-            <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
-              <span style={{ ...label(23, ACCENT_INK), marginRight: "0.5em" }}>{i + 1}</span>
+            <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+              <span style={{ ...label(24, INK_SOFT), marginRight: "0.5em" }}>{i + 1}</span>
               {c.text}
             </span>
           </Note>
@@ -157,7 +153,7 @@ export const WhenScene: React.FC = () => {
               <span style={{ color: INK_SOFT, margin: "0 0.5em" }}>·</span>
               Small, or changes broadly every run:{" "}
             </span>
-            <span style={{ color: OK_INK, fontWeight: 600, opacity: ease(frame, plainAt - 2, 10) }}>a plain table</span>
+            <span style={{ fontWeight: 600, opacity: ease(frame, plainAt - 2, 10) }}>a plain table</span>
           </span>
         </Note>
       </Drift>

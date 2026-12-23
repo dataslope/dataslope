@@ -2,12 +2,12 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, body, headline, INK, INK_SOFT, note } from "../../editorial/style";
+import { body, headline, INK, INK_SOFT, note } from "../../editorial/style";
 import { FigLabel, Ink, Leader, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { MONO } from "../../theme/fonts";
 import { COUNTS, LENGTHS, spell, THE } from "./data";
-import { colMid, colX, DocTable, TABLE_BOTTOM } from "./parts";
+import { colMid, colX, DocTable, TABLE_BOTTOM, THE_COLOR, THE_INK } from "./parts";
 
 const THE_COUNT = COUNTS[0][THE];
 const SAME = COUNTS.every((row) => row[THE] === THE_COUNT);
@@ -37,7 +37,7 @@ export const CountsScene: React.FC = () => {
     <AbsoluteFill>
       {/* One line in two inks; the second half follows the first in the flow. */}
       <div style={{ position: "absolute", left: 116, top: y(104), display: "flex", gap: "0.26em", ...headline(56) }}>
-        <Ink at={start - 14} dur={20} style={{ position: "relative", whiteSpace: "nowrap" }}>
+        <Ink at={start - 2} dur={18} style={{ position: "relative", whiteSpace: "nowrap" }}>
           By raw count,
         </Ink>
         <Ink
@@ -58,12 +58,12 @@ export const CountsScene: React.FC = () => {
           [colMid(THE), y(TABLE_BOTTOM) + 16],
         ]}
         at={twoAt + 6}
-        color={ACCENT}
+        color={THE_COLOR}
         dot={false}
         width={2}
       />
       <Note at={twoAt + 8} x={colX(THE) + 4} y={y(NOTE_Y)}>
-        <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+        <span style={{ ...note(22, THE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
           {THE_COUNT} in every row
         </span>
       </Note>
@@ -78,8 +78,8 @@ export const CountsScene: React.FC = () => {
           <div style={{ ...body(36, true), color: INK, lineHeight: 1.25 }}>
             The same in all three rows, so this column cannot tell Doc 1 from Doc 3.
           </div>
-          <div style={{ ...note(21, INK_SOFT), marginTop: 18 }}>
-            Counts of the lesson&apos;s <span style={{ fontFamily: MONO, fontSize: "0.92em", color: INK }}>.split()</span> tokens.
+          <div style={{ ...note(24, INK_SOFT), marginTop: 18 }}>
+            Each document split at its spaces, with <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", color: INK }}>.split()</span>.
             {LENGTH ? ` Every document is ${spell(LENGTH)} words long.` : null}
           </div>
         </Ink>

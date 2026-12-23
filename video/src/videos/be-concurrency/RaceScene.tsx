@@ -5,6 +5,7 @@ import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BLUE_INK, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { Note, Num } from "../../editorial/ui";
+import { RIGHT_BAND, WRONG_BAND } from "../../editorial/tint";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { RACE } from "./data";
@@ -62,7 +63,8 @@ const Order: React.FC<{ threads: string; result: number; x: number; y: number; a
   // The order the pass/fail line points at is ringed once, on its word.
   const lit = flash === undefined ? 0 : pulse(frame, flash, 22);
   const right = result === RACE.one.right;
-  const ink = judged > 0.5 ? (right ? OK_INK : ACCENT_INK) : INK;
+  // Black on the band of a right result, brand red on a wrong one's.
+  const ink = judged > 0.5 && !right ? ACCENT_INK : INK;
   return (
     <div style={{ position: "absolute", left: x, top: y, display: "flex", alignItems: "center", gap: 4, fontSize: 22, opacity: Math.min(1, p) * (1 - dim), transform: `scale(${0.85 + 0.15 * Math.min(1, p)})`, transformOrigin: "0 50%" }}>
       {[...threads].map((c, i) => (
@@ -75,7 +77,8 @@ const Order: React.FC<{ threads: string; result: number; x: number; y: number; a
           fontWeight: 500,
           padding: "0 6px",
           borderRadius: 5,
-          background: judged > 0 ? tint(right ? OK : ACCENT, 18 * judged + 30 * lit) : "transparent",
+          ...(right ? {} : { ["--ed-badge" as string]: 1 }),
+          background: judged > 0 ? `color-mix(in srgb, ${right ? RIGHT_BAND : WRONG_BAND} ${100 * judged}%, transparent)` : "transparent",
           boxShadow: lit > 0 ? `0 0 0 ${2.5 * lit}px ${right ? OK : ACCENT}` : undefined,
         }}
       >
@@ -169,7 +172,7 @@ export const RaceScene: React.FC = () => {
 
         {/* The shared counter. */}
         <Note at={classicAt} x={X0} y={y(356)}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500 }}>The counter</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>The counter</span>
         </Note>
         <div
           style={{
@@ -190,7 +193,7 @@ export const RaceScene: React.FC = () => {
         {/* Two threads, three steps each. */}
         {[0, 1].map((t) => (
           <Note key={t} at={twoAt + t * 4} x={X0} y={rowY[t] + chipH / 2 - 14}>
-            <span style={{ ...label(21, THREAD[t].ink), fontWeight: 500, whiteSpace: "nowrap" }}>thread {t + 1}</span>
+            <span style={{ ...label(22, THREAD[t].ink), fontWeight: 500, whiteSpace: "nowrap" }}>thread {t + 1}</span>
           </Note>
         ))}
         {[0, 1].map((t) =>
@@ -218,20 +221,20 @@ export const RaceScene: React.FC = () => {
                   height: chipH,
                   boxSizing: "border-box",
                   borderRadius: toFuse > 0.5 ? 0 : 5,
-                  // Tint only, no border, and the text in the tint's own hue
-                  // (the value too, which was blue): the owner, 2026-11-13.
+                  // Tint only, no border (the owner, 2026-11-13), and black
+                  // text on it (2026-12-23).
                   background: tint(lost > 0 ? ACCENT : th.fill, 20),
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   gap: "0.3em",
-                  fontSize: 21,
+                  fontSize: 22,
                   opacity: p * (1 - fused),
                 }}
               >
-                <span style={{ ...label(21, lost > 0 ? ACCENT_INK : th.ink), fontWeight: 500 }}>{step}</span>
+                <span style={{ ...label(22, INK), fontWeight: 500 }}>{step}</span>
                 {valued > 0 ? (
-                  <span style={{ ...label(21, lost > 0 ? ACCENT_INK : th.ink), fontWeight: 500, opacity: valued }}>
+                  <span style={{ ...label(22, INK), fontWeight: 500, opacity: valued }}>
                     <Num>{seen.value}</Num>
                   </span>
                 ) : null}
@@ -251,7 +254,8 @@ export const RaceScene: React.FC = () => {
               height: chipH,
               boxSizing: "border-box",
               borderRadius: 5,
-              // Tint only, no border, and the padlock in the text's color: the owner, 2026-11-13.
+              // Tint only, no border (the owner, 2026-11-13); the padlock
+              // says whose it is, the text is black (2026-12-23).
               background: tint(THREAD[t].fill, 20),
               display: "flex",
               alignItems: "center",
@@ -261,20 +265,20 @@ export const RaceScene: React.FC = () => {
             }}
           >
             <LockGlyph size={24} color={THREAD[t].ink} />
-            <span style={{ ...label(21, THREAD[t].ink), fontWeight: 500, whiteSpace: "nowrap" }}>read, add, write</span>
+            <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>read, add, write</span>
           </div>
         ))}
         <Flow points={[[STEP_X, y(736)], [STEP_X + 6 * SLOT - 10, y(736)]]} at={bothReadAt} color={INK_SOFT} width={2} head={13} out={fixAt} />
         <Note at={bothReadAt + 4} x={STEP_X + 6 * SLOT + 6} y={y(736) - 15} out={fixAt}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500 }}>time</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>time</span>
         </Note>
         <Note at={lostAt} x={STEP_X} y={y(762)} out={fixAt}>
-          <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            Two increments, and the counter reads <Num>{LOST.result}</Num>: one is lost
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            Two increments, and the counter reads <Num>{LOST.result}</Num>: <span style={{ color: ACCENT_INK }}>one is lost</span>
           </span>
         </Note>
         <Note at={sectionAt + 4} x={STEP_X} y={y(736)}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>One critical section: a lock around all three</span>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>One critical section: a lock around all three</span>
         </Note>
 
         {/* Every order the six steps can run in. */}
@@ -336,14 +340,14 @@ export const RaceScene: React.FC = () => {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    ...label(21, THREAD[who(c)].ink),
+                    ...label(22, INK),
                     fontWeight: 500,
                   }}
                 >
                   thread {who(c) + 1}
                 </span>
               ))}
-              <span style={{ marginLeft: 12, ...label(24, judged > 0.5 ? OK_INK : INK), fontWeight: 500, padding: "0 6px", borderRadius: 5, background: tint(OK, 18 * judged) }}>
+              <span style={{ marginLeft: 12, ...label(24, INK), fontWeight: 500, padding: "0 6px", borderRadius: 5, background: `color-mix(in srgb, ${RIGHT_BAND} ${100 * judged}%, transparent)` }}>
                 <Num>{o.result}</Num>
               </span>
             </div>
@@ -354,9 +358,9 @@ export const RaceScene: React.FC = () => {
         <Note at={pauseAt} x={X0} y={y(846)} out={fixAt}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             Which order runs is timing:
-            <b style={{ color: OK_INK, opacity: ease(frame, passAt, 10) }}> ✓ today: pass</b>
+            <b style={{ opacity: ease(frame, passAt, 10) }}> <span style={{ color: OK_INK }}>✓</span> today: pass</b>
             <span style={{ color: INK_SOFT, opacity: ease(frame, failAt, 10) }}> · </span>
-            <b style={{ color: ACCENT_INK, opacity: ease(frame, failAt, 10) }}>✕ tomorrow: fail</b>
+            <b style={{ opacity: ease(frame, failAt, 10) }}><span style={{ color: ACCENT_INK }}>✕</span> tomorrow: fail</b>
             <span style={{ color: INK_SOFT, opacity: ease(frame, sameAt, 10) }}> · same code, no change</span>
           </span>
         </Note>

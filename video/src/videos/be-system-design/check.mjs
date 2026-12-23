@@ -106,7 +106,11 @@ const ID_BLOCK = 1_000_000;
 const firstBlock = Math.floor((counted[0].id - 1) / ID_BLOCK);
 const blocks = [0, 1].map((i) => ({ lo: (firstBlock + i) * ID_BLOCK + 1, hi: (firstBlock + i + 1) * ID_BLOCK }));
 check(counted.every((c) => c.id >= blocks[0].lo && c.id <= blocks[0].hi), "the counted IDs sit in the first server's block");
-R.key = { alphabet: ALPHABET, keyLengths, counted, idBlock: ID_BLOCK, blocks };
+// How long a block lasts one of the diagram's two app servers, at the
+// estimate's rate: what a server can do with the counter gone.
+const blockHours = ID_BLOCK / (writeQps / 2) / 3600;
+check(blockHours / A.peakFactor > 1, "a block outlasts an hour even at the peak");
+R.key = { alphabet: ALPHABET, keyLengths, counted, idBlock: ID_BLOCK, blocks, blockHours };
 
 // ── 2. The latency ladder (charts/memory-latency-ladder.mjs, read) ──────────
 {
@@ -331,6 +335,7 @@ const said = [
   ["q3-blocks", "a million at a time", 1e6, R.key.idBlock],
   ["q3-coord", "once per million IDs", 1e6, R.key.idBlock],
   ["q2-cache", "five gigabytes", 5e9, R.estimate.dayInMemoryBytes],
+  ["q4-counter", "for hours", 5, Math.round(R.key.blockHours)],
   ["q4-retry-sim", "three hundred requests a second", 300, R.breaker.retryPeak],
   ["q4-retry-sim", "a hundred", 100, R.breaker.offered],
   ["q4-states", "errors pass half", 0.5, R.breaker.trip],

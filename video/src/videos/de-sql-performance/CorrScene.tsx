@@ -9,12 +9,15 @@ import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MONO } from "../../theme/fonts";
 import { CORR, thousands } from "./data";
-import { Drift, Listing, listingHeight, MARK_OK, MARK_RED, OK, OK_INK, PlanBox, planHeight, SmallMono, X0 } from "./parts";
+import { Drift, Listing, listingHeight, MARK_OK, MARK_RED, OK, OK_INK, PlanBox, planHeight, X0 } from "./parts";
 
 const TOP = 330;
-const SIZE = 21;
-const PLAN = 20;
+const SIZE = 24;
+const PLAN = 24;
 const R_X = 1180;
+/** The rewrite's column, right of its plan. */
+const FIX_X = 1300;
+const FIX_W = 524;
 
 /**
  * Question 7, on the page's correlated subquery over the video's own 10,000
@@ -25,9 +28,9 @@ const R_X = 1180;
  * plan, one Hash Join with the same 10,000 rows, which comes in as the
  * correlated plan leaves, so the left of the frame is never empty; under it,
  * what each form reads: 100,000,000 rows against the rewrite's two scans of
- * 10,000. The window function also does it. Last, DuckDB's plan for the
- * original: its optimizer decorrelates it into a hash join over a group by
- * on its own.
+ * 10,000. The window function also does it. Last, in the listing's place,
+ * DuckDB's plan for the original: its optimizer decorrelates it into a hash
+ * join over a group by on its own.
  */
 export const CorrScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -68,7 +71,7 @@ export const CorrScene: React.FC = () => {
   const rewriteRead = CORR.rewriteRows.reduce((a, b) => a + b, 0);
   const total = CORR.loops * CORR.perLoop;
   const rewriteTop = y(TOP);
-  const duckTop = rewriteTop + listingHeight(CORR.rewrite.length, 20) + h(150);
+  const underFix = rewriteTop + listingHeight(CORR.rewrite.length, SIZE) + h(18);
   const ops = CORR.duckOps;
 
   return (
@@ -94,7 +97,7 @@ export const CorrScene: React.FC = () => {
           lines={CORR.correlated}
           x={X0}
           top={y(TOP)}
-          width={720}
+          width={780}
           size={SIZE}
           at={outerAt - 6}
           out={fixOut}
@@ -104,7 +107,7 @@ export const CorrScene: React.FC = () => {
           lines={CORR.correlatedPlan}
           x={X0}
           top={planTop}
-          width={960}
+          width={1080}
           size={PLAN}
           step={2}
           at={subAt - 6}
@@ -117,7 +120,7 @@ export const CorrScene: React.FC = () => {
           ]}
         />
         <Note at={perRowAt} x={R_X} y={y(TOP)} out={countOut}>
-          <div style={{ ...label(21, INK_SOFT) }}>Rows read</div>
+          <div style={{ ...label(22, INK_SOFT) }}>Rows read</div>
           <div style={{ ...note(30, INK), whiteSpace: "nowrap", marginTop: h(10) }}>
             <Num>{thousands(CORR.loops)}</Num> runs
             <span style={{ opacity: ease(frame, scanAt, 10) }}>
@@ -135,7 +138,7 @@ export const CorrScene: React.FC = () => {
           lines={CORR.rewritePlan}
           x={X0}
           top={y(TOP)}
-          width={1020}
+          width={1130}
           size={PLAN}
           step={2}
           at={cteAt + 4}
@@ -148,47 +151,65 @@ export const CorrScene: React.FC = () => {
           ]}
         />
         {/* What each form reads: the count from before, and the rewrite's. */}
-        <Note at={twiceAt} x={X0} y={y(TOP) + planHeight(CORR.rewritePlan.length, PLAN) + h(36)}>
-          <div style={{ ...label(21, INK_SOFT) }}>Rows read</div>
-          <div style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap", marginTop: h(8), opacity: ease(frame, twentyAt, 10) }}>
-            Rewrite: {CORR.rewriteScans} scans × <Num>{thousands(scanRows)}</Num> = <Num>{thousands(rewriteRead)}</Num>
+        <Note at={twiceAt} x={X0} y={y(TOP) + planHeight(CORR.rewritePlan.length, PLAN) + h(26)}>
+          <div style={{ ...label(22, INK_SOFT) }}>Rows read</div>
+          <div style={{ ...note(26, INK), whiteSpace: "nowrap", marginTop: h(8), opacity: ease(frame, twentyAt, 10) }}>
+            Rewrite: {CORR.rewriteScans} scans × <Num>{thousands(scanRows)}</Num> ={" "}
+            <span style={{ color: OK_INK }}>
+              <Num>{thousands(rewriteRead)}</Num>
+            </span>
           </div>
-          <div style={{ ...note(26, ACCENT_INK), whiteSpace: "nowrap", marginTop: h(6), opacity: ease(frame, notAt, 10) }}>
-            Correlated: <Num>{thousands(CORR.loops)}</Num> × <Num>{thousands(CORR.perLoop)}</Num> = <Num>{thousands(total)}</Num>
+          <div style={{ ...note(26, INK), whiteSpace: "nowrap", marginTop: h(6), opacity: ease(frame, notAt, 10) }}>
+            Correlated: <Num>{thousands(CORR.loops)}</Num> × <Num>{thousands(CORR.perLoop)}</Num> ={" "}
+            <span style={{ color: ACCENT_INK }}>
+              <Num>{thousands(total)}</Num>
+            </span>
           </div>
         </Note>
-        <Note at={onceAt} x={R_X} y={rewriteTop - h(46)}>
+        <Note at={onceAt} x={FIX_X} y={rewriteTop - h(46)} out={someAt - 4}>
           <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>The usual rewrite</span>
         </Note>
-        <Listing lines={CORR.rewrite} x={R_X} top={rewriteTop} width={640} size={20} at={onceAt} marks={[{ line: "WITH dept_avgs", at: cteAt + 4, color: MARK_OK }]} />
-        <Note at={sameAt + 4} x={R_X} y={rewriteTop + listingHeight(CORR.rewrite.length, 20) + h(18)}>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 10, ...note(24, INK), whiteSpace: "nowrap" }}>
+        <Listing
+          lines={CORR.rewrite}
+          x={FIX_X}
+          top={rewriteTop}
+          width={FIX_W}
+          size={SIZE}
+          at={onceAt}
+          out={someAt - 4}
+          marks={[{ line: "WITH dept_avgs", at: cteAt + 4, color: MARK_OK }]}
+        />
+        <Note at={sameAt + 4} x={FIX_X} y={underFix} out={someAt - 4}>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 10, ...note(26, INK), whiteSpace: "nowrap" }}>
             The same rows: <Num>{CORR.differ}</Num> differ
-            <Tick at={sameAt + 12} size={24} color={OK} />
+            <Tick at={sameAt + 12} size={26} color={OK} />
           </span>
         </Note>
-        <Note at={windowAt} x={R_X} y={rewriteTop + listingHeight(CORR.rewrite.length, 20) + h(62)}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
-            or <SmallMono>AVG(salary) OVER (PARTITION BY department)</SmallMono>
-          </span>
+        <Note at={windowAt} x={FIX_X} y={underFix + h(50)} out={someAt - 4}>
+          <div style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Or a window function:</div>
+          <div style={{ fontFamily: MONO, fontSize: SIZE, lineHeight: 1.45, fontWeight: 500, color: INK, whiteSpace: "pre", fontVariantLigatures: "none", marginTop: 4 }}>
+            {"AVG(salary)\n  OVER (PARTITION BY department)"}
+          </div>
         </Note>
 
         {/* ── DuckDB decorrelates it on its own ── */}
-        <Note at={someAt} x={R_X} y={duckTop}>
-          <div style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Some optimizers rewrite it themselves.</div>
-          <div style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap", marginTop: h(14), opacity: ease(frame, duckAt, 10) }}>
+        <Note at={someAt} x={FIX_X} y={rewriteTop}>
+          <div style={{ ...note(26, INK), whiteSpace: "nowrap" }}>Some optimizers rewrite it themselves.</div>
+          <div style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap", marginTop: h(30), opacity: ease(frame, duckAt, 10) }}>
             DuckDB {CORR.duckVersion}, the original query&rsquo;s plan:
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: h(12) }}>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 10px", width: FIX_W, marginTop: h(12) }}>
             {ops.map((op, i) => (
               <React.Fragment key={op}>
-                {i > 0 ? <span style={{ ...note(22, INK_SOFT), opacity: ease(frame, asHashAt - 4 + i * 4, 10) }}>{i === 1 ? "of" : "and"}</span> : null}
+                {/* The join, then the two sides it reads on their own line. */}
+                {i === 1 ? <span style={{ flexBasis: "100%" }} /> : null}
+                {i > 0 ? <span style={{ ...note(24, INK_SOFT), opacity: ease(frame, asHashAt - 4 + i * 4, 10) }}>{i === 1 ? "of" : "and"}</span> : null}
                 <span
                   style={{
                     fontFamily: MONO,
-                    fontSize: 21,
-                    fontWeight: op === "HASH_JOIN" ? 500 : 500,
-                    color: op === "HASH_JOIN" ? OK_INK : INK,
+                    fontSize: SIZE,
+                    fontWeight: 500,
+                    color: INK,
                     opacity: ease(frame, asHashAt - 4 + i * 4, 10),
                   }}
                 >
@@ -197,7 +218,7 @@ export const CorrScene: React.FC = () => {
               </React.Fragment>
             ))}
           </div>
-          <div style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap", marginTop: h(18), opacity: ease(frame, readAt, 10) }}>
+          <div style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap", marginTop: h(36), opacity: ease(frame, readAt, 10) }}>
             Read the plan before you rewrite.
           </div>
         </Note>

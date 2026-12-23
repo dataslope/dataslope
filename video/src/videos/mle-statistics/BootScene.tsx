@@ -129,7 +129,7 @@ export const BootScene: React.FC = () => {
         {/* ── Left: ten points, resampled ── */}
         <div style={{ position: "absolute", inset: 0, opacity: 1 - ease(frame, out, 12) }}>
           <Heading at={resampleAt} x={X0} y={y(286)}>
-            Resample with replacement, at the data&apos;s own size
+            Resample with replacement, at the data’s own size
           </Heading>
           {[0, 1, 2, 3].map((r) => {
             const at = r === 0 ? resampleAt + 2 : sizeAt + 4 + (r - 1) * 8;
@@ -174,7 +174,7 @@ export const BootScene: React.FC = () => {
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "center",
-                            ...label(20, "var(--ds-white)"),
+                            ...label(22, "var(--ds-white)"),
                             fontWeight: 600,
                             zIndex: 10,
                           }}
@@ -210,7 +210,7 @@ export const BootScene: React.FC = () => {
             × <Num>5,000</Num>,{" "}
             <span style={{ opacity: ease(frame, percentilesAt - 2, 10) }}>then read the percentiles</span>
           </Line>
-          <Line at={noFormulaAt} x={DISC_X0} y={y(736)} size={28} color={OK_INK} weight={600}>
+          <Line at={noFormulaAt} x={DISC_X0} y={y(736)} size={28} weight={600}>
             No formula needed
           </Line>
         </div>
@@ -274,8 +274,8 @@ export const BootScene: React.FC = () => {
             The middle <Num>95%</Num>
           </Line>
           <Baseline x0={R_X0} x1={R_X1} base={bootBase} at={fiveKAt} ticks={[100, 110, 120, 130].map((v) => ({ v, x: bx(v), text: `${v} ms` }))} />
-          <Line at={betweenAt + 4} x={R_X0} y={bootBase + h(56)} size={26} color={OK_INK} weight={600}>
-            <Num>95%</Num> interval: <Num>{Math.round(BOOT_P95.low)}</Num> to <Num>{Math.round(BOOT_P95.high)}</Num> ms
+          <Line at={betweenAt + 4} x={R_X0} y={bootBase + h(56)} size={26} weight={600}>
+            <Num>95%</Num> interval: <span style={{ color: OK_INK }}><Num>{Math.round(BOOT_P95.low)}</Num> to <Num>{Math.round(BOOT_P95.high)}</Num> ms</span>
           </Line>
         </div>
 
@@ -308,7 +308,7 @@ export const BootScene: React.FC = () => {
         <ColumnRule x={(X0 + uCols * (uW + uGap) + 1020) / 2 - 10} top={y(296)} height={y(860) - y(296)} at={rowsAt} />
 
         <Heading at={rowsAt} x={ax0} y={y(296)}>
-          The accuracy&apos;s <Num>95%</Num> interval
+          The accuracy’s <Num>95%</Num> interval
         </Heading>
         {/* The true spread, over 3,000 fresh datasets. */}
         <Svg opacity={ease(frame, narrowAt, 12)}>
@@ -351,10 +351,10 @@ export const BootScene: React.FC = () => {
           Resample users
         </Line>
         <Baseline x0={lx0 - 20} x1={ax1} base={y(680)} at={rowsAt} ticks={[0.8, 0.85, 0.9].map((v) => ({ v, x: ax(v), text: `${Math.round(v * 100)}%` }))} />
-        <Line at={narrowAt} x={ax0} y={y(770)} size={28} color={BAD_INK} weight={600}>
-          Rows as if independent: <Num>{Math.round(CLUSTER.narrower * 100)}%</Num> too narrow
+        <Line at={narrowAt} x={ax0} y={y(770)} size={28} weight={600}>
+          Rows as if independent: <span style={{ color: BAD_INK }}><Num>{Math.round(CLUSTER.narrower * 100)}%</Num> too narrow</span>
         </Line>
-        <Line at={wholeAt + 4} x={ax0} y={y(822)} size={28} color={OK_INK} weight={600}>
+        <Line at={wholeAt + 4} x={ax0} y={y(822)} size={28} weight={600}>
           Resample whole users
         </Line>
       </Drift>

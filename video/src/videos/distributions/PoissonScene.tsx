@@ -4,12 +4,14 @@ import { ease } from "../../components/motion";
 import { Axis, sx, type XScale } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
 import { body, fmt, INK, INK_SOFT, label, note, TABULAR } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { POISSON } from "./data";
 import {
   ASK,
+  ASK_INK,
   askNote,
   Bracket,
   Centered,
@@ -114,7 +116,7 @@ export const PoissonScene: React.FC = () => {
       <div style={{ position: "absolute", inset: 0, opacity: 1 - dim }}>
         <Drift from={poissonFrom} to={n.beat("geometric-in").to + 30}>
           {/* ── Fig. 3: the tickets, hour by hour ── */}
-          <FigLabel n="3" title="A help desk's tickets, hour by hour" at={deskAt - 4} x={160} y={y(290)} />
+          <FigLabel n="3" title="A help desk’s tickets, hour by hour" at={deskAt - 4} x={160} y={y(290)} />
           <Svg>
             {POISSON.dayHours.map((count, i) =>
               Array.from({ length: count }, (_, j) => {
@@ -151,14 +153,14 @@ export const PoissonScene: React.FC = () => {
               x={STRIP_X0 + i * STRIP_STEP}
               y={y(STRIP_BASE) + 8}
               opacity={ease(frame, countAt - 4 + i * 0.6, 8)}
-              style={note(19, INK_SOFT)}
+              style={note(22, INK_SOFT)}
             >
               {count}
             </Centered>
           ))}
           <Note at={countAt + 10} x={STRIP_X0 - 22} y={y(STRIP_BASE) + 40}>
-            <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>
-              tickets in each hour
+            <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
+              Tickets in each hour
               <span style={{ opacity: ease(frame, hoursEnd, 12) }}>: 24 of the {fmt(POISSON.hours, 0)} simulated</span>
             </span>
           </Note>
@@ -166,7 +168,7 @@ export const PoissonScene: React.FC = () => {
           {/* ── Fig. 4: how many in one hour ── */}
           <FigLabel n="4" title={`Tickets in one hour, at a rate of ${POISSON.lambda}`} at={poissonAt - 10} x={160} y={y(540)} />
           <Note at={poissonAt} x={1100} y={y(544)} align="right">
-            <span style={code(21, INK_SOFT)}>poisson({POISSON.lambda})</span>
+            <span style={code(24, INK_SOFT)}>poisson({POISSON.lambda})</span>
           </Note>
           <Axis scale={X} base={base} ticks={POISSON.k} at={poissonAt - 10} />
           <KBars
@@ -202,7 +204,7 @@ export const PoissonScene: React.FC = () => {
           </Note>
           <VRule x={mx} bottom={base} top={base - h(TALL + 54)} at={meanAt - 4} />
           <Note at={meanAt} x={mx + 34} y={base - h(TALL + 52)}>
-            <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>mean {POISSON.mean}</span>
+            <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Mean {POISSON.mean}</span>
           </Note>
 
           {/* ── The numbers ── */}
@@ -211,13 +213,13 @@ export const PoissonScene: React.FC = () => {
           </Ink>
           <Ink at={eightyAt - 8} dur={16} style={{ left: PANEL_X, top: y(458), whiteSpace: "nowrap" }}>
             <span style={{ ...body(46, true), color: INK }}>
-              one hour in {POISSON.oneIn}
+              One hour in {POISSON.oneIn}
             </span>
           </Ink>
           <Ink at={formulaAt - 6} dur={14} style={{ left: PANEL_X, top: y(540), whiteSpace: "nowrap" }}>
             <span style={{ ...note(24, INK), fontWeight: 500 }}>
               <Sweep at={formulaAt - 2}>
-                Formula <span style={askNote(24)}>{fmt(POISSON.sfAtLeast * 100, 2)}%</span>
+                Formula <span style={{ ...askNote(24), color: onTint(ASK_INK, ease(frame, formulaAt - 2, 12)) }}>{fmt(POISSON.sfAtLeast * 100, 2)}%</span>
               </Sweep>
             </span>
           </Ink>
@@ -227,7 +229,7 @@ export const PoissonScene: React.FC = () => {
             </span>
           </Ink>
           <Note at={simulateAt} x={PANEL_X} y={y(624)}>
-            <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
+            <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
               <span style={TABULAR}>{fmt(Math.round(POISSON.hours * sims), 0)}</span> hours, a tick for each count
             </span>
           </Note>
@@ -237,7 +239,7 @@ export const PoissonScene: React.FC = () => {
             </span>
           </Ink>
           <Note at={varyAt} x={PANEL_X} y={y(734)}>
-            <span style={{ ...askNote(23), whiteSpace: "nowrap" }}>Real variance far above the mean?</span>
+            <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Real variance far above the mean?</span>
           </Note>
           <Note at={clumpingAt - 2} x={PANEL_X} y={y(770)}>
             <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: 10 }}>

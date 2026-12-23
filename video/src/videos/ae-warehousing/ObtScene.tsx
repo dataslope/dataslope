@@ -12,9 +12,9 @@ import { kb, mb, OBT, SAMPLE } from "./data";
 import { Box, COLUMN_TINT, DataTable, Drift, FileBar, Flow, MARK_BAD, MARK_OK, OK_INK, SmallMono, TableName, tableGeometry, X0, KindTag } from "./parts";
 
 const TABLE_Y = 382;
-const HEAD_H = 38;
-const ROW_H = 32;
-const LOW_Y = 630;
+const HEAD_H = 40;
+const ROW_H = 39;
+const LOW_Y = 642;
 const BAR_X = 520;
 const PX_PER_KB = 0.8;
 const FLOW_Y = 790;
@@ -23,8 +23,8 @@ const NEW_NAME = OBT.rename.newName;
 
 /**
  * Question 10, with the modeling page's one-big-table question as the card's
- * second line. The star (three of the million sales in fct_sales, keyed to a
- * five-row dim_category) pre-joined into one wide table that carries the
+ * second line. The star (three of the million sales in fct_sales, by their
+ * key and amount, against a five-row dim_category) pre-joined into one wide table that carries the
  * category and department on every row. Then the measured cost of the
  * copies: each copied column compresses to the size of the key it replaces.
  * Then the real cost: renaming "Home" touches one dimension row in the star
@@ -65,17 +65,17 @@ export const ObtScene: React.FC = () => {
   const deptOf = (name: string) => dimRows.find((r) => r[1] === name)?.[2] ?? "?";
   const sample = SAMPLE.rows.slice(0, 3);
   const at = (c: string) => SAMPLE.cols.indexOf(c);
-  const fctRows = sample.map((r) => [r[at("sale_id")], idOf(r[at("category")]), r[at("amount")]]);
-  const obtRows = sample.map((r) => [r[at("sale_id")], r[at("category")], deptOf(r[at("category")]), r[at("amount")]]);
+  const fctRows = sample.map((r) => [idOf(r[at("category")]), r[at("amount")]]);
+  const obtRows = sample.map((r) => [r[at("category")], deptOf(r[at("category")]), r[at("amount")]]);
   const HOME = dimRows.findIndex((r) => r[1] === "Home");
-  const obtHome = obtRows.map((r, i) => (r[1] === "Home" ? i : -1)).filter((i) => i >= 0);
+  const obtHome = obtRows.map((r, i) => (r[0] === "Home" ? i : -1)).filter((i) => i >= 0);
 
   const top = y(TABLE_Y);
-  const geo = { headH: h(HEAD_H), rowH: h(ROW_H), headSize: 20, bodySize: 20, pad: 16 };
-  const fct = tableGeometry({ x: X0, top, cols: [{ name: "sale_id" }, { name: "category_id" }, { name: "amount", numeric: true }], rows: fctRows, ...geo });
-  const dim = tableGeometry({ x: fct.right + 48, top, cols: [{ name: "category_id" }, { name: "category" }, { name: "department" }], rows: dimRows, extra: [["", NEW_NAME, ""]], ...geo });
-  const obtX = 1800 - tableGeometry({ x: 0, top, cols: [{ name: "sale_id" }, { name: "category" }, { name: "department" }, { name: "amount", numeric: true }], rows: obtRows, extra: [["", NEW_NAME, "", ""]], ...geo }).width;
-  const obt = tableGeometry({ x: obtX, top, cols: [{ name: "sale_id" }, { name: "category" }, { name: "department" }, { name: "amount", numeric: true }], rows: obtRows, extra: [["", NEW_NAME, "", ""]], ...geo });
+  const geo = { headH: h(HEAD_H), rowH: h(ROW_H), headSize: 22, bodySize: 24, pad: 16 };
+  const fct = tableGeometry({ x: X0, top, cols: [{ name: "category_id" }, { name: "amount", numeric: true }], rows: fctRows, ...geo });
+  const dim = tableGeometry({ x: fct.right + 60, top, cols: [{ name: "category_id" }, { name: "category" }, { name: "department" }], rows: dimRows, extra: [["", NEW_NAME, ""]], ...geo });
+  const obtX = 1800 - tableGeometry({ x: 0, top, cols: [{ name: "category" }, { name: "department" }, { name: "amount", numeric: true }], rows: obtRows, extra: [[NEW_NAME, "", ""]], ...geo }).width;
+  const obt = tableGeometry({ x: obtX, top, cols: [{ name: "category" }, { name: "department" }, { name: "amount", numeric: true }], rows: obtRows, extra: [[NEW_NAME, "", ""]], ...geo });
   const tablesDim = serveAt - 2;
   const lowTop = (i: number) => y(LOW_Y) + i * h(44);
   const cheapOut = costAt - 2;
@@ -114,7 +114,7 @@ export const ObtScene: React.FC = () => {
         </TableName>
         <DataTable
           g={fct}
-          cols={[{ name: "sale_id" }, { name: "category_id", ink: BLUE_INK }, { name: "amount", numeric: true }]}
+          cols={[{ name: "category_id", ink: BLUE_INK }, { name: "amount", numeric: true }]}
           rows={fctRows.map((cells, i) => ({ cells, at: preAt + i * 3 }))}
           at={preAt - 4}
           dim={tablesDim}
@@ -139,11 +139,11 @@ export const ObtScene: React.FC = () => {
         </TableName>
         <DataTable
           g={obt}
-          cols={[{ name: "sale_id" }, { name: "category" }, { name: "department" }, { name: "amount", numeric: true }]}
+          cols={[{ name: "category" }, { name: "department" }, { name: "amount", numeric: true }]}
           rows={obtRows.map((cells, i) => ({ cells, at: flatAt + 4 + i * 3 }))}
           at={flatAt}
-          marks={obtHome.map((row) => ({ row, col: 1, at: wideAt + 4, color: MARK_BAD }))}
-          swaps={obtHome.map((row) => ({ row, col: 1, at: renameAt + 10, value: NEW_NAME }))}
+          marks={obtHome.map((row) => ({ row, col: 0, at: wideAt + 4, color: MARK_BAD }))}
+          swaps={obtHome.map((row) => ({ row, col: 0, at: renameAt + 10, value: NEW_NAME }))}
           dim={tablesDim}
         />
         <Note at={skipAt} x={obt.x} y={obt.rowTop(obtRows.length) + h(18)} out={cheapOut}>
@@ -190,7 +190,7 @@ export const ObtScene: React.FC = () => {
           </span>
         </Note>
         <Note at={keyAt + 4} x={1000} y={lowTop(2) + h(2)} out={cheapOut}>
-          <span style={{ ...note(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The copied name costs what the key did</span>
+          <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>The copied name costs what the key did</span>
         </Note>
 
         {/* ── The cost: a rename ── */}
@@ -219,14 +219,14 @@ export const ObtScene: React.FC = () => {
         </Note>
 
         {/* ── Where each belongs ── */}
-        <Box x={X0} y={flowTop} w={330} h={flowH} at={upstreamAt} title="Star: fact and dimensions" size={21} />
+        <Box x={X0} y={flowTop} w={330} h={flowH} at={upstreamAt} title="Star: fact and dimensions" size={22} />
         <Note at={rebuiltAt} x={X0} y={flowTop + flowH + h(12)}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>Upstream: the source</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Upstream: the source</span>
         </Note>
         <Flow points={[[X0 + 330 + 12, flowTop + flowH / 2], [620 - 12, flowTop + flowH / 2]]} at={rebuiltAt} dur={12} width={2.6} head={13} />
-        <Box x={620} y={flowTop} w={250} h={flowH} at={serveAt} title={<SmallMono>obt_sales</SmallMono>} icon={Table2} size={22} tone="ok" />
+        <Box x={620} y={flowTop} w={250} h={flowH} at={serveAt} title={<SmallMono>obt_sales</SmallMono>} icon={Table2} size={26} tone="ok" />
         <Note at={speedAt} x={620} y={flowTop + flowH + h(12)}>
-          <span style={{ ...note(21, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Serving, where speed matters</span>
+          <span style={{ ...note(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Serving, where speed matters</span>
         </Note>
         <Flow points={[[870 + 12, flowTop + flowH / 2], [1020 - 12, flowTop + flowH / 2]]} at={speedAt + 4} dur={12} width={2.6} head={13} />
         <Box x={1020} y={flowTop} w={250} h={flowH} at={speedAt + 8} title="Dashboard" icon={LayoutDashboard} size={22} />

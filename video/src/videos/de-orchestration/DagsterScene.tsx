@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { BAR, BLUE_INK, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
+import { BAR, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { MONO } from "../../theme/fonts";
 import { useNarration } from "../../narration/NarrationContext";
@@ -80,7 +80,7 @@ export const DagsterScene: React.FC = () => {
           <span style={{ ...note(30, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Task-centric</span>
         </Note>
         <Note at={taskAt + 8} x={LEFT} y={y(334)}>
-          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>what to run, and when</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>What to run, and when</span>
         </Note>
         {TASKS.map((t, i) => (
           <TaskBox key={t.name} cx={t.cx} cy={cy} w={200} h={taskH} at={stepsAt + i * 4} size={25}>
@@ -99,12 +99,12 @@ export const DagsterScene: React.FC = () => {
           />
         ))}
         <Note at={wireAt + 8} x={LEFT} y={cy + h(62)}>
-          <span style={{ fontFamily: MONO, fontSize: 25, fontWeight: 500, color: INK, whiteSpace: "pre", fontVariantLigatures: "none" }}>
+          <span style={{ fontFamily: MONO, fontSize: 26, fontWeight: 500, color: INK, whiteSpace: "pre", fontVariantLigatures: "none" }}>
             load(transform(extract()))
           </span>
         </Note>
         <Note at={wireAt + 16} x={LEFT} y={cy + h(112)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>The order, written by hand</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>The order, written by hand</span>
         </Note>
 
         {/* The two models side by side: a hairline in the gap, from the heads
@@ -117,7 +117,7 @@ export const DagsterScene: React.FC = () => {
         </Note>
         <Note at={assetAt + 8} x={RIGHT_X} y={y(334)}>
           <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
-            what data exists, and how it was made
+            What data exists, and how it was made
           </span>
         </Note>
         {ASSETS.map((a, i) => (
@@ -130,7 +130,7 @@ export const DagsterScene: React.FC = () => {
             at={declareAt + 4 + i * 5}
             shape="asset"
             mono
-            size={23}
+            size={24}
             tones={[
               { at: declareAt + 4 + i * 5, tone: "data" },
               { at: linAt + (2 - i) * 5, tone: "lit" },
@@ -141,7 +141,7 @@ export const DagsterScene: React.FC = () => {
           </TaskBox>
         ))}
         <Note at={fileAt} x={RIGHT_X} y={cy - assetH / 2 - h(46)}>
-          <span style={{ ...label(20, BLUE_INK), whiteSpace: "nowrap" }}>Each one a table or a file</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Each one a table or a file</span>
         </Note>
         {ASSETS.map((a) =>
           a.reads ? (
@@ -153,7 +153,7 @@ export const DagsterScene: React.FC = () => {
                 width: assetW,
                 top: cy + assetH / 2 + h(12),
                 textAlign: "center",
-                ...label(20, INK_SOFT),
+                ...label(22, INK_SOFT),
                 whiteSpace: "nowrap",
                 opacity: ease(frame, readsAt, 10),
               }}
@@ -187,7 +187,7 @@ export const DagsterScene: React.FC = () => {
           </React.Fragment>
         ))}
         <Note at={readsAt + 16} x={RIGHT_X} y={cy + h(96)}>
-          <span style={{ ...label(21, BLUE_INK), whiteSpace: "nowrap" }}>The order, worked out from the data</span>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>The order, worked out from the data</span>
         </Note>
 
         {/* What the asset model gives you for free: each asset fresh, and when. */}
@@ -211,10 +211,10 @@ export const DagsterScene: React.FC = () => {
           );
         })}
         <Pill x={RIGHT_X} y={y(660)} at={linAt} tone="green" size={23}>
-          lineage, built in
+          Lineage, built in
         </Pill>
         <Pill x={RIGHT_X + 260} y={y(660)} at={freshAt + 6} tone="green" size={23}>
-          freshness, built in
+          Freshness, built in
         </Pill>
         <Note at={knowsAt} x={RIGHT_X} y={y(728)}>
           <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>

@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
-import { OK_INK, QuestionCard } from "../../editorial/interview";
+import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT_INK, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { Note, Num } from "../../editorial/ui";
@@ -16,6 +16,7 @@ import {
   listingHeight,
   MARK_GREEN,
   MARK_RED,
+  planHeight,
   planLineMid,
   PlanBox,
   SmallMono,
@@ -23,8 +24,8 @@ import {
 } from "./parts";
 
 const TOP = 300;
-const SIZE = 21;
-const PSIZE = 19;
+const SIZE = 24;
+const PLAN_W = 1030;
 const R_X = 1320;
 
 /**
@@ -83,12 +84,15 @@ export const PlanScene: React.FC = () => {
   const listTop = y(TOP);
   const planTop = listTop + listingHeight(PLAN.fn.length, SIZE) + h(24);
   const rangePlanTop = listTop + listingHeight(PLAN.range.length, SIZE) + h(24);
-  const rangeShown = PLAN.rangePlan.filter((l) => !l.includes("Index Cond"));
+  const rangeShown = PLAN.rangePlan.filter((l) => !l.includes("Index Cond") && !/^\s+AND /.test(l));
 
   // The tree's arrow: from the Seq Scan up to the Aggregate it feeds.
-  const aggY = planLineMid(planTop, lineOf(PLAN.fnPlan, "Aggregate"), PSIZE);
-  const seqY = planLineMid(planTop, lineOf(PLAN.fnPlan, "Seq Scan"), PSIZE);
-  const arrowX = X0 + 900;
+  const aggY = planLineMid(planTop, lineOf(PLAN.fnPlan, "Aggregate"), SIZE);
+  const seqY = planLineMid(planTop, lineOf(PLAN.fnPlan, "Seq Scan"), SIZE);
+  const arrowX = X0 + PLAN_W + 40;
+
+  const underPlan = planTop + planHeight(PLAN.fnPlan.length, SIZE) + h(26);
+  const underRange = rangePlanTop + planHeight(rangeShown.length, SIZE) + h(30);
 
   // The notes beside the plan, one per row at a reading pitch.
   const rows = (i: number) => planTop + h(4) + i * h(46);
@@ -118,7 +122,7 @@ export const PlanScene: React.FC = () => {
           lines={PLAN.fn}
           x={X0}
           top={listTop}
-          width={860}
+          width={PLAN_W}
           size={SIZE}
           at={explainAt - 4}
           out={fixOut}
@@ -131,8 +135,8 @@ export const PlanScene: React.FC = () => {
           lines={PLAN.fnPlan}
           x={X0}
           top={planTop}
-          width={860}
-          size={PSIZE}
+          width={PLAN_W}
+          size={SIZE}
           at={treeAt - 4}
           out={fixOut}
           marks={[
@@ -179,7 +183,7 @@ export const PlanScene: React.FC = () => {
 
         {/* ── What this plan says ── */}
         <Note at={hasAt} x={R_X} y={rows(0)} out={fixOut}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
             An index on <SmallMono color={INK}>created_at</SmallMono> exists
           </span>
         </Note>
@@ -194,7 +198,7 @@ export const PlanScene: React.FC = () => {
           </span>
         </Note>
         <Note at={millionAt} x={R_X} y={rows(3)} out={fixOut}>
-          <span style={{ ...note(24, ACCENT_INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             Threw away <b><Num>{thousands(PLAN.fnRemoved)}</Num></b>
           </span>
         </Note>
@@ -204,7 +208,7 @@ export const PlanScene: React.FC = () => {
           <div style={{ ...note(22, INK), whiteSpace: "nowrap", marginTop: h(6), opacity: ease(frame, gapAt, 10) }}>so a big gap means a bad choice</div>
           <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", marginTop: h(6), opacity: ease(frame, loopAt, 10) }}>such as a nested loop over too many rows</div>
         </Note>
-        <Note at={causeAt} x={X0} y={planTop + h(206)} out={fixOut}>
+        <Note at={causeAt} x={X0} y={underPlan} out={fixOut}>
           <div style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             The cause: <SmallMono color={ACCENT_INK}>created_at::date</SmallMono>
             <span style={{ opacity: ease(frame, dateAt, 10) }}>, a date made from every row&rsquo;s timestamp.</span>
@@ -219,7 +223,7 @@ export const PlanScene: React.FC = () => {
           lines={PLAN.range}
           x={X0}
           top={listTop}
-          width={860}
+          width={PLAN_W}
           size={SIZE}
           at={rangeAt}
           marks={[
@@ -231,30 +235,30 @@ export const PlanScene: React.FC = () => {
           lines={rangeShown}
           x={X0}
           top={rangePlanTop}
-          width={1150}
-          size={PSIZE}
+          width={PLAN_W}
+          size={SIZE}
           at={rangeAt + 8}
           marks={[
             { line: "Index Only Scan", text: "Index Only Scan", at: onlyAt, color: MARK_GREEN },
-            { line: "Index Only Scan", text: `(rows=${PLAN.rangeEstimate})`, at: rightAt, color: MARK_GREEN },
-            { line: "Index Only Scan", text: `actual rows=${PLAN.rangeActual}.00`, at: rightAt + 4, color: MARK_GREEN },
+            { line: `(rows=${PLAN.rangeEstimate})`, text: `(rows=${PLAN.rangeEstimate})`, at: rightAt, color: MARK_GREEN },
+            { line: `(rows=${PLAN.rangeEstimate})`, text: `actual rows=${PLAN.rangeActual}.00`, at: rightAt + 4, color: MARK_GREEN },
           ]}
         />
         <Note at={rightAt} x={R_X + 30} y={rangePlanTop + h(20)}>
           <div style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             Estimated <b><Num>{thousands(PLAN.rangeEstimate)}</Num></b>
           </div>
-          <div style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap", marginTop: h(8) }}>
+          <div style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap", marginTop: h(8) }}>
             Actual <Num>{thousands(PLAN.rangeActual)}</Num>
           </div>
         </Note>
-        <Note at={sargAt} x={X0} y={rangePlanTop + h(200)}>
+        <Note at={sargAt} x={X0} y={underRange}>
           <span style={{ ...note(30, INK), whiteSpace: "nowrap" }}>
-            <b style={{ color: OK_INK }}>Sargable</b>
+            <b>Sargable</b>
             <span style={{ opacity: ease(frame, searchAt, 10) }}>: a filter the index can search.</span>
           </span>
         </Note>
-        <Note at={otherAt} x={X0} y={rangePlanTop + h(258)}>
+        <Note at={otherAt} x={X0} y={underRange + h(60)}>
           <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
             The other usual fixes:
             <span style={{ color: INK, opacity: ease(frame, exprAt, 10) }}>

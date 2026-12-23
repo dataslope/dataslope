@@ -34,7 +34,7 @@ export const BoxScene: React.FC = () => {
 
   const start = n.beat("boxing").from;
   const trapAt = n.word("boxing", "sharper trap");
-  const boxAt = n.word("boxing", "Box");
+  const boxAt = n.word("boxing", "Box", { nth: 1 });
   const n127At = n.word("boxing", "one hundred twenty-seven");
   const intsAt = n.word("boxing", "two Integers");
   const eqAt = n.word("boxing", "equals equals");
@@ -124,7 +124,7 @@ export const BoxScene: React.FC = () => {
         Two boxings of 127, then two of 128
       </Fig>
       <Ink at={trueAt - 8} dur={12} style={{ left: OUT_X, top: y(330) }}>
-        <span style={label(21, INK_SOFT)}>Prints</span>
+        <span style={label(22, INK_SOFT)}>Prints</span>
       </Ink>
       <Listing
         lines={L}
@@ -175,7 +175,7 @@ export const BoxScene: React.FC = () => {
         ),
       )}
       <Ink at={stillTrueAt + 8} dur={14} style={{ left: LEFT, top: top + listingHeight(L.length, SIZE) + 28 }}>
-        <span style={note(20, INK_SOFT)}>OpenJDK {JAVA_MAJOR}, default settings.</span>
+        <span style={note(22, INK_SOFT)}>OpenJDK {JAVA_MAJOR}, default settings.</span>
       </Ink>
 
       {ILLUSTRATIONS ? (

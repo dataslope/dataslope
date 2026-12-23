@@ -1,15 +1,17 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { arrowHead } from "../../components/arrow";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HIGHLIGHT, INK, INK_SOFT, TABULAR, label, note } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { Note } from "../../editorial/ui";
 import { ds } from "../../theme/brand";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { NOVELTY } from "./data";
-import { at, Axes, Curve, Drift, OK_INK, type Scale, WARM, WARM_INK, X0 } from "./parts";
+import { at, Axes, Curve, Drift, type Scale, WARM, WARM_INK, X0 } from "./parts";
 
 const PLOT = { x0: 210, x1: 1180, top: 440, base: 810 };
 const SKETCH = { x0: 1380, x1: 1780, mid: 580, amp: 90 };
@@ -55,6 +57,12 @@ export const NoveltyScene: React.FC = () => {
   const past = ease(frame, pastAt, 14);
   const wrong = ease(frame, wrongAt, 12);
   const novInk = wrong > 0.5 ? ACCENT_INK : WARM_INK;
+  // Week one's number, and the arrow to it from what reading it costs.
+  const firstY = at(yS, NOVELTY.novelty[0]) + 4;
+  const wrongLine = [
+    [at(x, 2.5) + 2, firstY],
+    [at(x, 1) + 116, firstY],
+  ] as const;
 
   // Primacy, sketched: a dip below zero that recovers above it.
   const sk = Array.from({ length: 41 }, (_, i) => {
@@ -78,9 +86,9 @@ export const NoveltyScene: React.FC = () => {
         </QuestionCard>
         <Note at={newAt} x={X0} y={y(330)}>
           <span style={{ ...note(27, INK), whiteSpace: "nowrap" }}>
-            New gets clicked because it's new.{" "}
+            New gets clicked because it’s new.{" "}
             <span style={{ opacity: ease(frame, realAt, 10) }}>The lift is real</span>
-            <span style={{ opacity: ease(frame, lastAt, 10), color: ACCENT_INK }}>, and it doesn't last.</span>
+            <span style={{ opacity: ease(frame, lastAt, 10) }}>, and it doesn’t last.</span>
           </span>
         </Note>
 
@@ -101,28 +109,36 @@ export const NoveltyScene: React.FC = () => {
         />
         <Curve points={pts(NOVELTY.novelty)} x={x} y={yS} at={upAt} dur={Math.max(20, underAt - upAt + 6)} color={wrong > 0.5 ? ACCENT : WARM} dots={5} />
         <Curve points={pts(NOVELTY.durable)} x={x} y={yS} at={plainAt} dur={26} color={BAR} dots={5} />
-        <Note at={upAt + 4} x={at(x, 1) + 18} y={at(yS, NOVELTY.novelty[0]) - 16}>
-          <span style={{ ...label(23, novInk), fontWeight: 500, ...TABULAR }}>+{NOVELTY.novelty[0].toFixed(1)}%</span>
+        <Note at={upAt + 4} x={at(x, 1) + 18} y={at(yS, NOVELTY.novelty[0]) - 12}>
+          <span style={{ ...label(23, onTint(novInk, past)), fontWeight: 500, ...TABULAR }}>+{NOVELTY.novelty[0].toFixed(1)}%</span>
         </Note>
-        <Note at={underAt} x={at(x, 8) + 14} y={at(yS, NOVELTY.novelty[7]) - 6}>
+        <Note at={underAt} x={at(x, 8) + 14} y={at(yS, NOVELTY.novelty[7]) - 20}>
           <span style={{ ...label(22, novInk), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>+{NOVELTY.novelty[7].toFixed(1)}%</span>
         </Note>
         <Note at={plainAt + 18} x={at(x, 8) + 14} y={at(yS, NOVELTY.durable[7]) - 24}>
           <span style={{ ...label(22, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>+{NOVELTY.durable[7].toFixed(1)}%</span>
         </Note>
         <Note at={plainAt + 8} x={at(x, 3.2)} y={at(yS, NOVELTY.durable[2]) - h(48)}>
-          <span style={{ ...label(21, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>a plainer change</span>
+          <span style={{ ...label(22, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>a plainer change</span>
         </Note>
         {/* Each band carries its own label: week one while it is the one
             read, then the first weeks once they are what to run past. */}
-        <Note at={readAt + 2} x={at(x, 1.5)} y={y(PLOT.top) - h(6)} out={pastAt}>
-          <span style={{ ...label(21, INK), fontWeight: 500, whiteSpace: "nowrap" }}>read in week one</span>
+        <Note at={readAt + 2} x={at(x, 1.5)} y={y(PLOT.top) + 4} out={pastAt}>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>read in week one</span>
         </Note>
-        <Note at={pastAt + 4} x={at(x, 0.6) + 10} y={y(PLOT.top) - h(6)}>
-          <span style={{ ...label(21, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>run past these weeks</span>
+        <Note at={pastAt + 4} x={at(x, 0.6) + 10} y={y(PLOT.top) + 4}>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>run past these weeks</span>
         </Note>
-        <Note at={wrongAt} x={at(x, 2.2)} y={at(yS, 11)}>
-          <span style={{ ...note(27, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>→ you'd ship the wrong one</span>
+        {/* Level with week one's number, and pointing at it. */}
+        <Note at={wrongAt} x={at(x, 2.5) + 12} y={firstY - 18}>
+          <span style={{ ...note(27, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>You’d ship the wrong one</span>
+        </Note>
+        <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: ease(frame, wrongAt + 2, 10) }}>
+          <path d={`M${wrongLine[0]} L${wrongLine[1]}`} fill="none" stroke={ACCENT} strokeWidth={2.4} strokeLinecap="round" />
+          <path d={arrowHead(wrongLine, 12, 7.4)} fill="none" stroke={ACCENT} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        <Note at={upAt + 10} x={at(x, 2) + 18} y={at(yS, 9) - 14}>
+          <span style={{ ...label(22, novInk), fontWeight: 500, whiteSpace: "nowrap" }}>the novelty</span>
         </Note>
 
         {/* Primacy: the mirror, as a sketch. */}
@@ -142,28 +158,28 @@ export const NoveltyScene: React.FC = () => {
           />
         </svg>
         <Note at={primacyAt + 6} x={SKETCH.x1 - 140} y={y(SKETCH.mid) + h(12)}>
-          <span style={{ ...label(19, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>a sketch, no data</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>A sketch, no data</span>
         </Note>
         <Note at={resistAt + 4} x={SKETCH.x0 + 20} y={y(SKETCH.mid) + h(118)}>
-          <span style={{ ...label(21, WARM_INK), fontWeight: 500, whiteSpace: "nowrap" }}>resist at first</span>
+          <span style={{ ...label(22, WARM_INK), fontWeight: 500, whiteSpace: "nowrap" }}>resist at first</span>
         </Note>
         <Note at={learnAt} x={SKETCH.x1 - 200} y={y(SKETCH.mid) - h(150)}>
-          <span style={{ ...label(21, WARM_INK), fontWeight: 500, whiteSpace: "nowrap" }}>until they learn it</span>
+          <span style={{ ...label(22, WARM_INK), fontWeight: 500, whiteSpace: "nowrap" }}>until they learn it</span>
         </Note>
 
         {/* The defences, for both. */}
         <Note at={pastAt} x={SKETCH.x0} y={y(752)}>
-          <span style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Run past the first weeks</span>
+          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Run past the first weeks</span>
         </Note>
         <Note at={compareAt} x={SKETCH.x0} y={y(794)}>
-          <span style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Compare new users
             <br />
             <span style={{ opacity: ease(frame, returningAt - 2, 10) }}>with returning ones</span>
           </span>
         </Note>
         <Note at={neverAt} x={SKETCH.x0} y={y(864)}>
-          <span style={{ ...label(20, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>(new users never saw the old version)</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>(new users never saw the old version)</span>
         </Note>
       </Drift>
     </AbsoluteFill>

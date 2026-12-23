@@ -4,6 +4,7 @@ import { ease } from "../../components/motion";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
 import { ACCENT_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, label } from "../../editorial/style";
+import { type LineBand, onTint, tinted, underBands } from "../../editorial/tint";
 import { Ink } from "../../editorial/ui";
 import type { Truth } from "./data";
 
@@ -66,23 +67,28 @@ export const Code: React.FC<{
   line: string;
   size?: number;
   style?: React.CSSProperties;
-}> = ({ line, size, style }) => (
-  <span
-    style={{
-      fontFamily: MONO,
-      fontSize: size,
-      whiteSpace: "pre",
-      fontVariantLigatures: "none",
-      ...style,
-    }}
-  >
-    {tokenize(line).map((t, i) => (
-      <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
-        {t.text}
-      </span>
-    ))}
-  </span>
-);
+  /** The bands behind it: a token under one turns black. */
+  bands?: readonly LineBand[];
+}> = ({ line, size, style, bands = [] }) => {
+  const frame = useCurrentFrame();
+  return (
+    <span
+      style={{
+        fontFamily: MONO,
+        fontSize: size,
+        whiteSpace: "pre",
+        fontVariantLigatures: "none",
+        ...style,
+      }}
+    >
+      {underBands(frame, line, tokenize(line), bands).map((t, i) => (
+        <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
+          {t.text}
+        </span>
+      ))}
+    </span>
+  );
+};
 
 /** A highlighter stroke behind part of one listing line, wiped in from the
  *  left: `start` and `chars` count characters, so it spans the code. */
@@ -209,7 +215,7 @@ export const Listing: React.FC<{
               alignItems: "center",
               justifyContent: "flex-end",
               fontFamily: MONO,
-              fontSize: Math.max(20, size * 0.68),
+              fontSize: Math.max(22, size * 0.68),
               color: INK_SOFT,
               opacity: ease(frame, lineAt[i] - 4, 10),
             }}
@@ -227,7 +233,7 @@ export const Listing: React.FC<{
               alignItems: "center",
             }}
           >
-            <Code line={line} size={size} />
+            <Code line={line} size={size} bands={marks.filter((m) => m.line === i)} />
           </Ink>
         </React.Fragment>
       ))}
@@ -276,7 +282,7 @@ export const Mono: React.FC<{
   <span
     style={{
       fontFamily: MONO,
-      fontSize: "0.94em",
+      fontSize: "max(22px, 0.94em)",
       fontWeight: weight,
       color,
       fontVariantLigatures: "none",
@@ -286,6 +292,10 @@ export const Mono: React.FC<{
   </span>
 );
 
+/** How far in the wash behind a table's cell is (0 to 1): on one, a value and
+ *  a truth word print black. */
+const Under = React.createContext(0);
+
 /** A truth value: its lamp, then its word, sized in em so it sits in any line. */
 export const TruthWord: React.FC<{
   value: Truth;
@@ -294,10 +304,11 @@ export const TruthWord: React.FC<{
   style?: React.CSSProperties;
 }> = ({ value, size = 24, weight = 500, style }) => {
   const t = TRUTH[truthKey(value)];
+  const under = React.useContext(Under);
   return (
     <span
       style={{
-        ...label(size, t.ink),
+        ...label(size, onTint(t.ink, under)),
         fontWeight: weight,
         display: "inline-flex",
         alignItems: "center",
@@ -322,12 +333,14 @@ export const TruthWord: React.FC<{
 
 /** A value in a result table, as Postgres returned it. NULL is set apart in
  *  the unknown's ink, the way a client marks it. */
-export const SqlValue: React.FC<{ value: string | number | null }> = ({ value }) =>
-  value === null ? (
-    <span style={{ color: UNKNOWN_INK, fontWeight: 500 }}>NULL</span>
+export const SqlValue: React.FC<{ value: string | number | null }> = ({ value }) => {
+  const under = React.useContext(Under);
+  return value === null ? (
+    <span style={{ color: onTint(UNKNOWN_INK, under), fontWeight: 500 }}>NULL</span>
   ) : (
     <span style={{ color: INK }}>{value}</span>
   );
+};
 
 export type Column = {
   title: React.ReactNode;
@@ -476,7 +489,7 @@ export const Table: React.FC<{
           <span
             style={{
               fontFamily: MONO,
-              fontSize: Math.max(20, Math.round(size * 0.78)),
+              fontSize: Math.max(22, Math.round(size * 0.78)),
               fontWeight: 500,
               color: INK_SOFT,
               whiteSpace: "nowrap",
@@ -507,7 +520,11 @@ export const Table: React.FC<{
                 fontVariantLigatures: "none",
               }}
             >
-              {v}
+              <Under.Provider
+                value={tinted(frame, marks.filter((m) => !m.ring && m.row === ri && (m.col === undefined || m.col === ci)))}
+              >
+                {v}
+              </Under.Provider>
             </span>
           </Ink>
         )),
@@ -517,7 +534,7 @@ export const Table: React.FC<{
           <span
             style={{
               fontFamily: MONO,
-              fontSize: Math.max(20, Math.round(size * 0.82)),
+              fontSize: Math.max(22, Math.round(size * 0.82)),
               color: footer.color ?? INK_SOFT,
               whiteSpace: "nowrap",
             }}
@@ -546,7 +563,7 @@ export const Underline: React.FC<{
         style={{
           position: "absolute",
           left: -4,
-          top: "0.96em",
+          top: "1.04em",
           width: "calc(100% + 8px)",
           height: "auto",
           overflow: "visible",

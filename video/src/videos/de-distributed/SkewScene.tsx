@@ -116,7 +116,7 @@ export const SkewScene: React.FC = () => {
           yTicks={[0, 100_000, 200_000, 300_000, 400_000]}
           yFormat={(v) => (v === 0 ? "0" : `${v / 1000}k`)}
           at={modelAt}
-          size={19}
+          size={22}
         />
         <Svg>
           {SKEW.before.map((_, i) => {
@@ -143,13 +143,13 @@ export const SkewScene: React.FC = () => {
           <line x1={X0 - 24} x2={sx(SKEW.partitions - 1) + BAR_W + 24} y1={meanY} y2={meanY} stroke={INK} strokeWidth={2} strokeDasharray="7 6" opacity={ease(frame, avgAt, 12)} />
         </Svg>
         {SKEW.before.map((_, i) => (
-          <div key={i} style={{ position: "absolute", left: sx(i), width: BAR_W, top: sy.a + 8, textAlign: "center", ...label(19, INK_SOFT), opacity: grow(i) }}>
+          <div key={i} style={{ position: "absolute", left: sx(i), width: BAR_W, top: sy.a + 8, textAlign: "center", ...label(22, INK_SOFT), opacity: grow(i) }}>
             {i + 1}
           </div>
         ))}
         <Note at={avgAt + 2} x={sx(2)} y={meanY - h(36)}>
           <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            average <Num>{count(SKEW.mean)}</Num>
+            Average <Num>{count(SKEW.mean)}</Num>
             <span style={{ opacity: ease(frame, neverAt, 10), color: INK_SOFT }}>, never moves</span>
           </span>
         </Note>
@@ -163,7 +163,7 @@ export const SkewScene: React.FC = () => {
         </Note>
         <Note at={largestAt + 4} x={sx(MAX_AFTER) + BAR_W / 2 - 110} y={meanY - h(78)}>
           <span style={{ ...note(23, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            largest <Num>{count(SKEW.maxAfter)}</Num>
+            Largest <Num>{count(SKEW.maxAfter)}</Num>
           </span>
         </Note>
 
@@ -192,7 +192,7 @@ export const SkewScene: React.FC = () => {
           </span>
         </Note>
         <Note at={waitAt - 2} x={R_X} y={y(470)} out={saltAt}>
-          <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Every core waits for it</span>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Every core waits for it</span>
         </Note>
         <Note at={suffixAt} x={R_X} y={y(470)}>
           <span style={{ display: "flex", gap: 10, alignItems: "center", whiteSpace: "nowrap", ...note(24, INK) }}>
@@ -213,20 +213,20 @@ export const SkewScene: React.FC = () => {
           </span>
         </Note>
         <Note at={stageAt - 2} x={R_X} y={y(536)}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The stage waits for the largest</span>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>The stage waits for the largest</span>
         </Note>
         <Note at={twoAt - 2} x={R_X} y={y(604)}>
           <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Aggregate in two steps
-            <span style={{ ...note(22, INK_SOFT), fontWeight: 500 }}>, if it can&apos;t combine locally</span>
+            <span style={{ ...note(22, INK_SOFT), fontWeight: 500 }}>, if it can’t combine locally</span>
           </span>
         </Note>
         <Note at={saltedAt} x={R_X} y={y(644)}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
-            <b style={{ color: OK_INK }}>1</b> by salted key
+            <b>1</b> by salted key
             <span style={{ opacity: ease(frame, thenAt, 10) }}>
               {", then "}
-              <b style={{ color: OK_INK }}>2</b> by key
+              <b>2</b> by key
             </span>
           </span>
         </Note>
@@ -234,7 +234,7 @@ export const SkewScene: React.FC = () => {
           <span style={{ display: "flex", gap: 10, alignItems: "center", whiteSpace: "nowrap", ...note(24, INK) }}>
             <b>In a join:</b>
             <span style={{ opacity: ease(frame, copyAt, 10), display: "flex", gap: 10, alignItems: "center" }}>
-              <span style={{ ...note(22, INK_SOFT) }}>the other side&apos;s</span>
+              <span style={{ ...note(22, INK_SOFT) }}>the other side’s</span>
               <Chip size={26} mono>
                 guest
               </Chip>
@@ -252,7 +252,7 @@ export const SkewScene: React.FC = () => {
           </span>
         </Note>
         <Note at={matchAt - 2} x={R_X} y={y(740)}>
-          <span style={{ ...note(23, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Every salted row still finds its match</span>
+          <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Every salted row still finds its match</span>
         </Note>
         <Note at={nullsAt - 2} x={R_X} y={y(792)}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
@@ -263,7 +263,7 @@ export const SkewScene: React.FC = () => {
           <span style={{ ...note(23, INK), display: "block", lineHeight: 1.35, whiteSpace: "nowrap" }}>
             Or: adaptive query execution<span style={{ opacity: ease(frame, splitAt, 10) }}> splits skewed join partitions</span>
             <br />
-            <span style={{ ...note(21, INK_SOFT), opacity: ease(frame, splitAt + 8, 10) }}>re-planning while the job runs</span>
+            <span style={{ ...note(22, INK_SOFT), opacity: ease(frame, splitAt + 8, 10) }}>re-planning while the job runs</span>
           </span>
         </Note>
       </Drift>

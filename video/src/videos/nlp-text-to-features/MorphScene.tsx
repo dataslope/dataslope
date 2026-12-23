@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BLUE_INK, HAIRLINE, headline, note } from "../../editorial/style";
+import { BLUE_INK, HAIRLINE, headline, note } from "../../editorial/style";
 import { ColumnRule, FigLabel, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -47,7 +47,7 @@ const Worked: React.FC<{
   // A what-if names itself in the blue its result takes, where a box once
   // held it apart.
   const cap = (text: string, col: number, opacity = 1, color = INK_SOFT, weight = 500) => (
-    <span style={{ gridRow: 1, gridColumn: col, justifySelf: "center", ...note(20, color), fontWeight: weight, opacity, whiteSpace: "nowrap" }}>{text}</span>
+    <span style={{ gridRow: 1, gridColumn: col, justifySelf: "center", ...note(22, color), fontWeight: weight, opacity, whiteSpace: "nowrap" }}>{text}</span>
   );
   const val = (col: number, children: React.ReactNode, c: string = INK, opacity = 1) => (
     <span style={{ gridRow: 2, gridColumn: col, justifySelf: "center", ...headline(44), color: c, opacity, whiteSpace: "nowrap" }}>
@@ -185,7 +185,7 @@ export const MorphScene: React.FC = () => {
       {/* The two worked products side by side, a hairline between them that
           inks with the second. */}
       <ColumnRule x={RULE_X} top={y(EQ_Y) - 4} height={WORKED_H} at={theAt - 4} />
-      <Worked j={THE} x={WORKED_B} top={y(EQ_Y)} at={theAt - 4} resultAt={timesZeroAt} color={ACCENT_INK} out={twiceFrom - 10} />
+      <Worked j={THE} x={WORKED_B} top={y(EQ_Y)} at={theAt - 4} resultAt={timesZeroAt} color={INK} out={twiceFrom - 10} />
       {/* "Frequent here": what cat would score if Doc 1 used it twice. */}
       <Worked
         j={CAT}
@@ -194,7 +194,7 @@ export const MorphScene: React.FC = () => {
         at={twiceFrom - 2}
         resultAt={twiceAt - 4}
         color={BLUE_INK}
-        ghost={{ count: TWICE.count, score: TWICE.tfidf, caption: "if twice" }}
+        ghost={{ count: TWICE.count, score: TWICE.tfidf, caption: "If twice" }}
       />
 
       <Note at={tieAt - 2} out={ruleAt - 6} x={X0} y={y(FOOT_Y)}>

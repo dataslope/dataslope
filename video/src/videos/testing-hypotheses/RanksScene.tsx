@@ -63,7 +63,7 @@ export const RanksScene: React.FC = () => {
   const swellAt = n.word("welch", "swell");
   const welchAt = n.word("welch", "Welch's");
   const nothingAt = n.word("welch", "nothing");
-  const sevenAt = n.word("welch", "point seven two");
+  const sevenAt = n.word("welch-p", "point seven two");
   const mannAt = n.word("mwu", "Mann-Whitney");
   const ranksAt = n.word("mwu", "ranks");
   const shiftAt = n.word("mwu", "shift");
@@ -227,31 +227,31 @@ export const RanksScene: React.FC = () => {
               top: y(RANK_Y) + 46,
               transform: "translateX(-50%)",
               opacity: ease(frame, ranksAt, 12),
-              ...note(20, INK_SOFT),
+              ...note(22, INK_SOFT),
             }}
           >
             {r}
           </div>
         ))}
         <Note at={ranksAt + 6} x={RX1} y={y(RANK_Y) + 84} align="right">
-          <Label size={21} color={INK_SOFT} weight={520}>
+          <Label size={22} color={INK_SOFT} weight={520}>
             rank, shortest to longest
           </Label>
         </Note>
         <Note at={monsterAt + 4} x={XB.x0 + 4} y={y(ROWS[0]) - 76} align="right">
           <Label size={22} color={STAT_INK} style={halo}>
-            three tickets each that ran for hours
+            Three tickets each that ran for hours
           </Label>
         </Note>
         <Note at={nothingAt - 4} x={WELCH_X} y={y(AXIS) + 46}>
           <span style={{ ...note(26, INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>
-            Means {fmt(MWU.meanA, 0)} and {fmt(MWU.meanB, 0)}: Welch&apos;s t-test, <MathVar>p</MathVar> = <Mark at={sevenAt - 2}>{fmt(MWU.welchP, 2)}</Mark>
+            Means {fmt(MWU.meanA, 0)} and {fmt(MWU.meanB, 0)}: Welch’s t-test, <MathVar>p</MathVar> = <Mark at={sevenAt - 2}>{fmt(MWU.welchP, 2)}</Mark>
           </span>
         </Note>
         {/* Gone with the mean lines it names. */}
         <Note at={welchAt - 2} x={mx(MWU.meanB) + 12} y={y(ROWS[0]) - 24} out={ranksAt - 6}>
-          <Label size={21} color={STAT_INK} style={halo}>
-            the means
+          <Label size={22} color={STAT_INK} style={halo}>
+            The means
           </Label>
         </Note>
         <Note at={p033At - 4} x={rankX(MEAN_RANK[1]) + 16} y={y(RANK_Y) - 128}>
@@ -260,13 +260,13 @@ export const RanksScene: React.FC = () => {
           </span>
         </Note>
         <Note at={shiftAt} x={rankX(MEAN_RANK[0]) - 14} y={y(RANK_Y) - 62} align="right">
-          <Label size={21} color={INK_SOFT} weight={520} style={halo}>
-            average ranks, A and B
+          <Label size={22} color={INK_SOFT} weight={520} style={halo}>
+            Average ranks, A and B
           </Label>
         </Note>
         <Note at={standsAt - 4} x={RX1} y={y(RANK_Y) - 70} align="right">
           <span style={{ ...label(22, STAT_INK), ...halo, display: "inline-block", transform: `scale(${1 + 0.06 * farGlow})`, transformOrigin: "100% 50%" }}>
-            the six monsters: ranks {Math.min(...OUT_RANKS)} to {Math.max(...OUT_RANKS)}
+            The six monsters: ranks {Math.min(...OUT_RANKS)} to {Math.max(...OUT_RANKS)}
           </span>
         </Note>
       </div>
@@ -288,26 +288,26 @@ export const RanksScene: React.FC = () => {
         <Label size={26}>0</Label>
       </div>
       <Note at={answersAt + 2} x={E.x1} y={y(E_BASE) + 18} align="right">
-        <Label size={21} color={INK_SOFT}>
-          the effect
+        <Label size={22} color={INK_SOFT}>
+          The effect
         </Label>
       </Note>
       <Note at={zeroAt + 2} x={sx(E, 0) - 24} y={y(E_BASE) - h(150) - 18} align="right">
         <Label size={24} color={STAT_INK}>
-          what a test asks
+          What a test asks
         </Label>
       </Note>
       <Bracket x0={sx(E, 0)} x1={sx(E, 2.2)} y={y(E_BASE) - h(60)} at={bigAt - 6} color={DATA} width={3} up />
       <Note at={bigAt - 2} x={sx(E, 1.1)} y={y(E_BASE) - h(60) - 50} from="up">
         <span style={{ display: "inline-block", transform: "translateX(-50%)" }}>
           <Label size={24} color={DATA_INK}>
-            how big?
+            How big?
           </Label>
         </span>
       </Note>
       <Note at={meansAt - 4} x={sx(E, 2.4)} y={y(E_BASE) - h(60) - 50}>
         <Label size={24} color={INK_SOFT}>
-          and what does it mean?
+          And what does it mean?
         </Label>
       </Note>
       <Ink at={everyAt + 14} dur={18} style={{ left: 160, top: y(300), whiteSpace: "nowrap" }}>

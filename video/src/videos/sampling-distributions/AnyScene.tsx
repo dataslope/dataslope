@@ -6,25 +6,12 @@ import { Sfx } from "../../sound/Sfx";
 import { useFigNumber, useMergedPart } from "../sampling/merged";
 import { Axis, Bars, sx, type XScale } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
-import { ds } from "../../theme/brand";
-import {
-  ACCENT,
-  ACCENT_INK,
-  body,
-  fmt,
-  HAIRLINE,
-  halo,
-  headline,
-  HIGHLIGHT,
-  INK,
-  INK_SOFT,
-  label,
-  note,
-} from "../../editorial/style";
+import { body, fmt, HAIRLINE, halo, headline, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { FigLabel, Ink, NextLine, Note } from "../../editorial/ui";
 import { ANY_N, ANY_SAMPLES, LOPSIDED, peak, STATS } from "./data";
 import { Bracket, POP_FILL, Rule } from "./parts";
-import { flash, Marker, swell } from "../sampling/emphasis";
+import { flash, Marker, swell, EST, EST_INK, EST_DEEP } from "../sampling/emphasis";
 
 /** One axis for the population and all three statistics. */
 const X: XScale = { lo: 0, hi: 300, x0: 330, x1: 1490 };
@@ -133,17 +120,16 @@ export const AnyScene: React.FC = () => {
 
       {/* Column heads. */}
       <Note at={centerAt - 2} x={COL_CENTER} y={y(338)}>
-        <span style={label(20, INK_SOFT)}>Center</span>
+        <span style={label(22, INK_SOFT)}>Center</span>
       </Note>
       <Note at={widthAt - 2} x={COL_SPREAD} y={y(338)}>
-        <span style={{ ...label(20, INK_SOFT), opacity: 1 - named }}>Spread</span>
+        <span style={{ ...label(22, INK_SOFT), opacity: 1 - named }}>Spread</span>
       </Note>
       <div style={{ position: "absolute", left: COL_SPREAD, top: y(338), opacity: named }}>
-        <span style={{ ...label(20, ACCENT_INK), whiteSpace: "nowrap" }}>Standard error</span>
+        <span style={{ ...label(22, EST_INK), whiteSpace: "nowrap" }}>Standard error</span>
       </div>
 
-      {/* The mean's row, as the bridge asks about its shape: lit, with its
-          name turning to the accent (below). A highlight, not a ring: no
+      {/* The mean's row, as the bridge asks about its shape: lit. A highlight, not a ring: no
           outline is drawn around the row. */}
       <div
         style={{
@@ -176,7 +162,7 @@ export const AnyScene: React.FC = () => {
       <Axis scale={X} base={y(POP_ROW.base)} ticks={[]} at={takeAt} />
       <Note at={lopsidedAt + 6} x={sx(X, 120)} y={y(POP_ROW.base - 62)}>
         <span style={{ ...note(22, INK_SOFT), ...halo }}>
-          <Marker at={tailAt - 2}>a long tail to the right</Marker>
+          <Marker at={tailAt - 2}>A long tail to the right</Marker>
           <span style={{ opacity: ease(frame, incomesAt - 2, 12) }}>, like incomes</span>
         </span>
       </Note>
@@ -195,7 +181,7 @@ export const AnyScene: React.FC = () => {
               <span
                 style={{
                   ...body(32, true),
-                  color: r === 0 && meanRow > 0 ? `color-mix(in srgb, ${ACCENT_INK} ${Math.round(meanRow * 100)}%, ${INK})` : INK,
+                  color: INK,
                 }}
               >
                 {s.name}
@@ -208,7 +194,7 @@ export const AnyScene: React.FC = () => {
               scale={X}
               base={y(base)}
               unit={h(unit)}
-              color={r === 0 && surprise > 0 ? `color-mix(in srgb, ${ds("red", 800)} ${Math.round(surprise * 100)}%, ${ACCENT})` : ACCENT}
+              color={r === 0 && surprise > 0 ? `color-mix(in srgb, ${EST_DEEP} ${Math.round(surprise * 100)}%, ${EST})` : EST}
               gap={1.5}
               grow={(i) => ease(frame, at - 2 + Math.abs(s.hist.lo + (i + 0.5) * s.hist.bin - mid) * 0.12, 12)}
             />
@@ -218,7 +204,7 @@ export const AnyScene: React.FC = () => {
               ticks={last ? TICKS : []}
               format={thousands}
               at={at - 6}
-              size={20}
+              size={22}
             />
             <Rule
               x={sx(X, s.center)}
@@ -234,7 +220,7 @@ export const AnyScene: React.FC = () => {
               x1={sx(X, s.center + s.sd)}
               y={bracketY}
               at={widthAt - 2 + r * 3}
-              color={named > 0 || widthLit > 0 ? ACCENT_INK : INK}
+              color={named > 0 || widthLit > 0 ? EST_INK : INK}
               width={2.4 + named + 1.2 * widthLit * (1 - named)}
               tick={8}
             />
@@ -244,7 +230,7 @@ export const AnyScene: React.FC = () => {
             <Note at={widthAt + r * 3} x={COL_SPREAD} y={y(base - 58)}>
               <span
                 style={{
-                  ...note(26, ACCENT_INK),
+                  ...note(26, r === 0 ? onTint(EST_INK, meanRow) : EST_INK),
                   fontWeight: 500,
                   display: "inline-block",
                   transformOrigin: "left center",
@@ -271,7 +257,7 @@ export const AnyScene: React.FC = () => {
 
       {/* "The maximum lands far out, wide and lopsided." */}
       <Note at={farAt} x={sx(X, 175)} y={y(STAT_ROWS[2] - 92)}>
-        <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, ...halo }}>far out, wide, and lopsided</span>
+        <span style={{ ...note(22, INK), ...halo }}>Far out, wide, and lopsided</span>
       </Note>
     </AbsoluteFill>
   );

@@ -32,8 +32,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *
  * Facts. Every number is the page's own chart data, computed by check.mjs into
  * results.json, which data.ts reads:
- *   - the encoding ranking: color saturation about 3 times the error of
- *     position.
+ *   - the encoding ranking: the order alone, after Cleveland and McGill,
+ *     1984, who gave no size of error for area or color saturation.
  *   - five shares, 31, 24, 22.5, 14 and 8.5 percent: SUV and truck 1.5
  *     points apart.
  *   - 420 tickets: by channel, Email 149 down to Social 41; by hours to
@@ -99,8 +99,8 @@ export const script: NarrationScript = {
       text: "Under all of it is how accurately people read each encoding.",
     },
     {
-      id: "choose-rank",
-      text: "Position comes first, then length, angle and area, and color saturation last, at about three times the error of position.",
+      id: "choose-order",
+      text: "Position comes first, then length, angle and area, and color saturation last.",
       pauseAfter: 0.7,
     },
     { id: "line-in", text: "Two choices come up in almost every interview." },

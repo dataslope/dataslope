@@ -2,8 +2,9 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BAR, BLUE_INK, body, INK, INK_SOFT, note, SERIF_ITALIC } from "../../editorial/style";
+import { ACCENT_INK, BLUE_INK, body, INK, INK_SOFT, note, SERIF_ITALIC } from "../../editorial/style";
 import { FigLabel, Ink } from "../../editorial/ui";
+import { KEY_BAND } from "../../editorial/tint";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MONO } from "../../theme/fonts";
@@ -20,7 +21,6 @@ const NOTE_Y = 790;
 const INSET_X = 1060;
 /** The marks a sentence tokenizer reads as ends: a pale wash of the blue the
  *  video gives a unit worth keeping. */
-const CLUE = `color-mix(in srgb, ${BAR} 26%, transparent)`;
 
 const find = (list: readonly string[], t: string) => {
   const i = list.indexOf(t);
@@ -44,15 +44,15 @@ const Recipe: React.FC<{ at: number; onAt: number; doesAt: number; y: number; ca
 }) => (
   <>
     <Ink at={at} dur={14} style={{ left: X0, top: y - 8, whiteSpace: "nowrap" }}>
-      <div style={{ fontFamily: MONO, fontSize: 23, fontWeight: 500, color: INK, fontVariantLigatures: "none" }}>{call}</div>
+      <div style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK, fontVariantLigatures: "none" }}>{call}</div>
     </Ink>
-    <Ink at={onAt} dur={14} style={{ left: X0, top: y + 24, whiteSpace: "nowrap" }}>
-      <div style={{ fontFamily: MONO, fontSize: 20, fontWeight: 500, color: INK_SOFT, fontVariantLigatures: "none" }}>
+    <Ink at={onAt} dur={14} style={{ left: X0, top: y + 26, whiteSpace: "nowrap" }}>
+      <div style={{ fontFamily: MONO, fontSize: 22, fontWeight: 500, color: INK_SOFT, fontVariantLigatures: "none" }}>
         on {on}
       </div>
     </Ink>
-    <Ink at={doesAt} dur={14} style={{ left: X0, top: y + 56, whiteSpace: "nowrap" }}>
-      <div style={note(20, INK_SOFT)}>{does}</div>
+    <Ink at={doesAt} dur={14} style={{ left: X0, top: y + 60, whiteSpace: "nowrap" }}>
+      <div style={note(22, INK_SOFT)}>{does}</div>
     </Ink>
   </>
 );
@@ -169,7 +169,7 @@ export const PunctScene: React.FC = () => {
           { from: bang - "World".length, to: bang + 1, at: exclAt, out: secondAt },
           ...punctuation.map((i, k) => ({ from: i, to: i + 1, at: charactersAt + k, out: surviveAt })),
           ...apostrophes.map((i) => ({ from: i, to: i + 1, at: apostropheAt, out: lookAt })),
-          ...ends.map((i, k) => ({ from: i, to: i + 1, at: cluesAt + k, out: everywhereAt, color: CLUE })),
+          ...ends.map((i, k) => ({ from: i, to: i + 1, at: cluesAt + k, out: everywhereAt, color: KEY_BAND })),
         ]}
       />
 
@@ -221,7 +221,7 @@ export const PunctScene: React.FC = () => {
           )),
         )}
         <Tag at={punctuationAt - 4} x={layouts[0][world].mid} y={y(ROWS_Y[0]) + chipHeight(SIZE) + 10} align="center">
-          the whole word lost
+          The whole word lost
         </Tag>
         <Tag at={loseAt} x={layouts[0][PUNCT.split.length - 1].right + 22} y={y(ROWS_Y[0]) + 14} color={INK} size={22}>
           {PUNCT.isalpha.length} of {PUNCT.split.length} kept
@@ -249,7 +249,7 @@ export const PunctScene: React.FC = () => {
           dur={14}
           style={{ left: INSET_X, top: y(NOTE_Y) - 6 + i * 38, whiteSpace: "nowrap", display: "flex", alignItems: "baseline", gap: 16 }}
         >
-          <span style={{ fontFamily: MONO, fontSize: 22, fontWeight: 500, color: INK_SOFT, fontVariantLigatures: "none", width: 330 }}>{r.call}</span>
+          <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK_SOFT, fontVariantLigatures: "none", width: 362 }}>{r.call}</span>
           <span style={{ ...note(24, r.color), fontWeight: 500 }}>
             {r.n} {r.n === 1 ? "sentence" : "sentences"}
           </span>

@@ -30,7 +30,7 @@ const KINDS = [
 /**
  * Part 3, third scene: what an outlier is (far away, nothing more), its three
  * kinds, and the lesson's two flagging rules disagreeing on two hundred
- * skewed incomes: six flagged by the box-plot fences, two by the z-score.
+ * skewed incomes: six flagged by the IQR fence, two by the z-score.
  */
 export const OutlierScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -51,10 +51,10 @@ export const OutlierScene: React.FC = () => {
   const flagFrom = n.beat("flag").from;
   const twoHundredAt = n.word("flag", "two hundred");
   const genuineAt = n.word("flag", "genuine");
-  const fencesAt = n.word("flag", "box-plot fences");
-  const sixAt = n.word("flag", "six");
-  const zAt = n.word("flag", "z-score");
-  const twoAt = n.word("flag", "just two");
+  const fencesAt = n.word("counts", "One common rule");
+  const sixAt = n.word("counts", "six");
+  const zAt = n.word("counts", "Another");
+  const twoAt = n.word("counts", "just two");
   const ordinaryAt = n.word("ordinary", "ordinary");
   const fourAt = n.word("ordinary", "Four");
   const verdictFrom = n.beat("verdict").from;
@@ -63,11 +63,11 @@ export const OutlierScene: React.FC = () => {
   const whyAt = n.word("verdict", "why");
   const decideAt = n.word("verdict", "decide");
   const actAt = KINDS.map((k) => n.word("verdict", k.actWord));
-  const fencesSitAt = n.word("rules", "fences sit");
-  const halfIqrAt = n.word("rules", "one and a half");
-  const zRuleWordAt = n.word("rules", "z-score rule");
-  const zRuleAt = n.word("rules", "three standard deviations");
-  const fromMeanAt = n.word("rules", "mean");
+  const fenceNamedAt = n.word("fence", "fence");
+  const halfIqrAt = n.word("fence", "one and a half");
+  const zRuleWordAt = n.word("zrule", "z-score rule");
+  const zRuleAt = n.word("zrule", "three standard deviations");
+  const fromMeanAt = n.word("zrule", "mean");
   const lookAt = n.word("plot-in", "look");
 
   const strip = y(STRIP);
@@ -118,7 +118,7 @@ export const OutlierScene: React.FC = () => {
 
       <Spot id="describing-data-magnifier" at={lookAt - 6} left={1600} top={y(112)} width={200} height={203} />
 
-      <FigLabel n="10" title="Two hundred skewed incomes, and two genuine high earners" at={outlierFrom} x={160} y={y(330)} />
+      <FigLabel n="10" title="Two hundred skewed incomes, and two genuine high earners, in thousands of dollars" at={outlierFrom} x={160} y={y(330)} />
 
       <Drift from={outlierFrom} to={lookAt + 40} scale={0.018} origin={[960, base]}>
         {/* The four flags that are only the long tail. */}
@@ -134,9 +134,9 @@ export const OutlierScene: React.FC = () => {
             <line x1={fenceX} x2={fenceX} y1={base} y2={base - (base - (strip - JIT - 40)) * fence} stroke={INK} strokeWidth={2.4} strokeDasharray="8 6" />
           </Svg>
         ) : null}
-        <Tag x={fenceX - 10} y={strip - JIT - 100} opacity={ease(frame, fencesAt, 12)} size={21} bold align="right">
+        <Tag x={fenceX - 10} y={strip - JIT - 100} opacity={ease(frame, fenceNamedAt - 4, 12)} size={22} bold align="right">
           <div style={{ textAlign: "right" }}>
-            <div>box-plot fence</div>
+            <div>The IQR fence</div>
             <div style={{ fontWeight: 500, opacity: ease(frame, halfIqrAt - 4, 12) }}>
               Q3 + 1.5 × IQR = <span style={TABULAR}>{fmt(OUTLIERS.upper, 1)}</span>
             </div>
@@ -147,8 +147,8 @@ export const OutlierScene: React.FC = () => {
             <line x1={zX} x2={zX} y1={base} y2={base - (base - (strip - JIT - 40)) * zLine} stroke={STAT} strokeWidth={2.4} strokeDasharray="8 6" />
           </Svg>
         ) : null}
-        <Tag x={zX + 10} y={strip - JIT - 100} opacity={ease(frame, zAt, 12)} color={STAT_INK} size={21} bold align="left">
-          <div>z-score cut</div>
+        <Tag x={zX + 10} y={strip - JIT - 100} opacity={ease(frame, zRuleWordAt - 4, 12)} color={STAT_INK} size={22} bold align="left">
+          <div>The z-score cut</div>
           <div style={{ fontWeight: 500, opacity: ease(frame, zRuleAt - 4, 12) }}>
             mean + 3 SD = <span style={TABULAR}>{fmt(OUTLIERS.zCut, 1)}</span>
           </div>
@@ -161,7 +161,7 @@ export const OutlierScene: React.FC = () => {
             if (a <= 0) return null;
             return <circle key={i} cx={sx(X, v)} cy={ySpread(i)} r={R * (planted.has(v) ? 1.3 : 1)} fill={DATA} opacity={0.78 * a} stroke={PAPER} strokeWidth={1} />;
           })}
-          {/* Rings: the fences' six in ink, the z-score's two in red. */}
+          {/* Rings: the fence's six in ink, the z-score's two in orange. */}
           {OUTLIERS.iqrFlagged.map((v, k) => {
             const p = ease(frame, sixAt - 6 + k * 3, 8);
             return p > 0 ? <circle key={`i${k}`} cx={sx(X, v)} cy={ySpread(at(v))} r={(R + 7) * p} fill="none" stroke={INK} strokeWidth={2.2} /> : null;
@@ -180,7 +180,7 @@ export const OutlierScene: React.FC = () => {
         ))}
         <Pulse x={sx(X, 200)} y={ySpread(at(200))} at={kindAt[2] - 2} color={DATA} r={7} />
         {/* Each rule pointed at as it is defined. */}
-        <Pulse x={fenceX} y={strip - JIT - 40} at={fencesSitAt - 2} color={INK} r={6} />
+        <Pulse x={fenceX} y={strip - JIT - 40} at={fenceNamedAt - 2} color={INK} r={6} />
         <Pulse x={zX} y={strip - JIT - 40} at={zRuleWordAt - 2} color={STAT} r={6} />
         {OUTLIERS.zFlagged.map((v, k) => (
           <Pulse key={`m${v}`} x={sx(X, v)} y={ySpread(at(v))} at={fromMeanAt - 2 + k * 4} color={STAT} r={R + 13} />
@@ -199,18 +199,18 @@ export const OutlierScene: React.FC = () => {
 
         {/* The bulk: two hundred draws from one skewed distribution. */}
         <Bracket x0={sx(X, 5)} x1={sx(X, 40)} y={strip - JIT - 14} at={twoHundredAt - 4} out={fencesAt - 4} up />
-        <Tag x={sx(X, 5)} y={strip - JIT - 58} opacity={ease(frame, twoHundredAt, 12) * (1 - ease(frame, fencesAt - 4, 10))} size={21} align="left">
+        <Tag x={sx(X, 5)} y={strip - JIT - 58} opacity={ease(frame, twoHundredAt, 12) * (1 - ease(frame, fencesAt - 4, 10))} size={22} align="left">
           200 skewed incomes
         </Tag>
 
         {/* The counts. */}
         <Tag x={fenceX - 12} y={strip + JIT + 26} opacity={ease(frame, sixAt, 12)} size={22} bold align="right">
-          fences: {OUTLIERS.iqrFlags} flagged
+          One rule: {OUTLIERS.iqrFlags} flagged
         </Tag>
         <Tag x={sx(X, 160)} y={strip + JIT + 26} opacity={ease(frame, twoAt + 2, 12)} color={STAT_INK} size={22} bold>
-          z-score: {OUTLIERS.zFlags} flagged
+          Another: {OUTLIERS.zFlags} flagged
         </Tag>
-        <Tag x={(fenceX + zX) / 2} y={strip - JIT - 46} opacity={ease(frame, ordinaryAt - 2, 12)} color={INK} size={20}>
+        <Tag x={(fenceX + zX) / 2} y={strip - JIT - 46} opacity={ease(frame, ordinaryAt - 2, 12)} color={INK} size={22}>
           {OUTLIERS.tailFlags} from the tail
         </Tag>
       </Drift>
@@ -246,7 +246,7 @@ export const OutlierScene: React.FC = () => {
                 k.eg
               )}
             </div>
-            <div style={{ ...note(24, STAT_INK), fontWeight: 500, marginTop: 14, opacity: ease(frame, actAt[i] - 4, 12), whiteSpace: "nowrap", ...halo }}>
+            <div style={{ ...note(24, INK), fontWeight: 500, marginTop: 14, opacity: ease(frame, actAt[i] - 4, 12), whiteSpace: "nowrap", ...halo }}>
               {k.act}
             </div>
           </div>

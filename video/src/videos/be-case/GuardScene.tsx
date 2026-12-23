@@ -10,7 +10,7 @@ import { COUNT_TEST, SUMMARY, TESTS, TIMELINE } from "./data";
 import { Cross, DiffListing, diffWidth, Drift, FileTab, Headline, Line, MinuteChart, minuteScale, OK_INK, Svg, Tick, type MinuteGeo } from "./parts";
 
 const X = 96;
-const SIZE = 20;
+const SIZE = 24;
 /** The results' two columns, by their centres. */
 const REL = 640;
 const FIX = 820;
@@ -51,7 +51,7 @@ export const GuardScene: React.FC = () => {
   const release = TESTS.countTest.release;
   const fix = TESTS.countTest.fix;
 
-  const g: MinuteGeo = { x0: 1130, x1: 1800, top: y(300), base: y(830), max: 3400 };
+  const g: MinuteGeo = { x0: 1190, x1: 1800, top: y(300), base: y(830), max: 3400 };
   const { sx, sy } = minuteScale(g);
   const drawn = ease(frame, from + 4, 80) * (TIMELINE.minutes.length - 1);
   const alert = ease(frame, alertAt, 18);

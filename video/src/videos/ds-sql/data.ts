@@ -83,6 +83,8 @@ export const RATE = {
   pgBare: refused("rate", "bare"),
   /** On the two variants with sessions: integer division, truncated. */
   pgTruncated: query("rate", "truncated"),
+  /** The same query with the numerator times 1.0. */
+  pgWidened: query("rate", "widened"),
   /** With * 1.0 and NULLIF. */
   pgFixed: query("rate", "fixed"),
 };

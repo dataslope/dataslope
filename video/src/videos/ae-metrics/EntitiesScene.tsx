@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { ease, pop } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { BAR, BLUE_INK, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { BAR, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { ColumnRule, Ink, Num, OutlineBadge } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -16,7 +16,9 @@ const COL_W = 500;
 const COL_GAP = 60;
 const RUN_Y = 500;
 const MID_X = 690;
-const TABLE_X = 1150;
+const TABLE_X = 1160;
+/** How many of the twelve rows are drawn; the line under them says so. */
+const SHOWN = 5;
 
 type Role = { role: string; name: string; at: number };
 
@@ -47,11 +49,11 @@ const ModelBox: React.FC<{ x: number; y: number; w: number; at: number; name: st
         transformOrigin: "0 0",
       }}
     >
-      <div style={{ fontFamily: MONO, fontSize: 23, fontWeight: 500, color: INK, whiteSpace: "nowrap" }}>{name}</div>
+      <div style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK, whiteSpace: "nowrap" }}>{name}</div>
       {rows.map((r) => (
-        <div key={r.role + r.name} style={{ display: "flex", alignItems: "baseline", gap: "0.6em", fontSize: 21, marginTop: 12, opacity: ease(frame, r.at, 10), whiteSpace: "nowrap" }}>
-          <span style={{ fontFamily: SANS, fontSize: 21, fontWeight: 500, color: BLUE_INK, width: 116 }}>{r.role}</span>
-          <span style={{ fontFamily: MONO, fontSize: 21, color: INK }}>{r.name}</span>
+        <div key={r.role + r.name} style={{ display: "flex", alignItems: "baseline", gap: "0.6em", fontSize: 24, marginTop: 10, opacity: ease(frame, r.at, 10), whiteSpace: "nowrap" }}>
+          <span style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, color: INK_SOFT, width: 112 }}>{r.role}</span>
+          <span style={{ fontFamily: MONO, fontSize: 24, color: INK }}>{r.name}</span>
         </div>
       ))}
     </div>
@@ -114,19 +116,18 @@ export const EntitiesScene: React.FC = () => {
   const colX = (i: number) => X0 + i * (COL_W + COL_GAP);
   const runTop = y(RUN_Y);
   const result = BY_ORDER.query.result;
+  const shown = result.rows.slice(0, SHOWN);
   const tg = tableGeometry({
     x: TABLE_X,
     top: runTop + h(44),
     cols: result.cols.map((name) => ({ name })),
     rows: result.rows,
-    headH: h(34),
-    rowH: h(25),
-    headSize: 20,
-    bodySize: 20,
-    pad: 16,
+    headH: h(40),
+    rowH: h(43),
+    bodySize: 24,
   });
   const ordersTop = runTop;
-  const itemsTop = runTop + h(200);
+  const itemsTop = runTop + h(190);
   const stepTop = (i: number) => runTop + h(64) + i * h(46);
 
   return (
@@ -173,7 +174,7 @@ export const EntitiesScene: React.FC = () => {
         <ModelBox
           x={X0}
           y={ordersTop}
-          w={470}
+          w={500}
           at={cols[0].exAt - 2}
           name="orders"
           rows={[
@@ -185,7 +186,7 @@ export const EntitiesScene: React.FC = () => {
         <ModelBox
           x={X0}
           y={itemsTop}
-          w={470}
+          w={500}
           at={cols[0].exAt + 4}
           name="order_items"
           rows={[
@@ -199,36 +200,41 @@ export const EntitiesScene: React.FC = () => {
         {/* ── Both by order: each at its own grain, then the join ── */}
         <Ink at={askAt} dur={12} style={{ left: MID_X, top: runTop }}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap", background: `color-mix(in srgb, var(--ds-yellow-300) ${55 * ease(frame, askAt + 4, 10)}%, transparent)`, padding: "2px 8px", margin: "0 -8px" }}>
-            <b>revenue and units by order</b>
+            <b>Revenue and units by order</b>
           </span>
         </Ink>
         <Ink at={grainAt} dur={12} style={{ left: MID_X, top: stepTop(0) }}>
-          <span style={noteLine(22, BLUE_INK)}>
+          <span style={noteLine(22, INK)}>
             <Mono>SUM(amount)</Mono> per order, on orders
           </span>
         </Ink>
         <Ink at={grainAt + 8} dur={12} style={{ left: MID_X, top: stepTop(1) }}>
-          <span style={noteLine(22, BLUE_INK)}>
+          <span style={noteLine(22, INK)}>
             <Mono>SUM(qty)</Mono> per order, on order_items
           </span>
         </Ink>
         <Ink at={joinsAt} dur={12} style={{ left: MID_X, top: stepTop(2) }}>
-          <span style={noteLine(22, INK)}>then joined on the order</span>
+          <span style={noteLine(22, INK)}>Then joined on the order</span>
         </Ink>
         <Flow points={[[MID_X + 300, stepTop(2) + h(16)], [TABLE_X - 24, stepTop(2) + h(16)]]} at={joinsAt + 6} dur={10} />
 
         <TableName g={tg} at={joinsAt + 4}>
-          <span style={{ fontSize: 21 }}>by order</span>
+          By order
         </TableName>
         <DataTable
           g={tg}
           cols={result.cols.map((name) => ({ name, numeric: true }))}
           at={joinsAt + 4}
-          rows={result.rows.map((cells, i) => ({ cells, at: joinsAt + 8 + i * 2 }))}
+          rows={shown.map((cells, i) => ({ cells, at: joinsAt + 8 + i * 3 }))}
         />
+        <Ink at={joinsAt + 24} dur={12} style={{ left: tg.x, top: tg.rowTop(SHOWN) + h(12) }}>
+          <div style={{ ...noteLine(22, INK_SOFT) }}>
+            The first <Num>{SHOWN}</Num> of <Num>{BY_ORDER.orders}</Num> orders
+          </div>
+        </Ink>
         <Ink at={totalAt} dur={12} style={{ left: tg.right + 50, top: tg.top + h(60) }}>
           <div style={{ ...noteLine(23, INK_SOFT) }}>
-            <Num>{BY_ORDER.orders}</Num> rows
+            All <Num>{BY_ORDER.orders}</Num>:
           </div>
         </Ink>
         <Ink at={totalAt + 4} dur={12} style={{ left: tg.right + 50, top: tg.top + h(110) }}>

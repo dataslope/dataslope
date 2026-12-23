@@ -2,6 +2,8 @@ import React from "react";
 import { useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { HIGHLIGHT } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
+import { ds, inkOf } from "../../theme/brand";
 
 /**
  * Small, calm ways for Unit 5's five videos to make the spoken phrase
@@ -10,6 +12,14 @@ import { HIGHLIGHT } from "../../editorial/style";
  * sweeps under the words being read, a number that counts to its result.
  * Each is cued from a narration frame, like everything else in the scenes.
  */
+
+/** A statistic computed from a sample (an average, its spread, the pile a
+ *  thousand of them make), beside raw data in the brand blue. Red is only
+ *  for what is wrong: a biased sample, what it leaves out. */
+export const EST = ds("orange", 500);
+export const EST_INK = inkOf.orange;
+/** The averages that have just landed in a pile. */
+export const EST_DEEP = ds("orange", 800);
 
 const clamp01 = (t: number) => Math.max(0, Math.min(1, t));
 
@@ -59,7 +69,7 @@ export const Marker: React.FC<{
           opacity: 1 - o,
         }}
       />
-      <span style={{ position: "relative" }}>{children}</span>
+      <span style={{ position: "relative", color: onTint("currentColor", p * (1 - o)) }}>{children}</span>
     </span>
   );
 };

@@ -5,6 +5,7 @@ import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, fmt, HAIRLINE, headline as headlineStyle, HIGHLIGHT, INK, INK_SOFT, label, PAPER, svgText, TABULAR } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { type BadgeTone, badgeStyle, H, Ink, outlineBadgeStyle, W } from "../../editorial/ui";
 import { colors, ds } from "../../theme/brand";
 import { ILLUSTRATIONS, VIDEO } from "./data";
@@ -130,7 +131,7 @@ export const Marked: React.FC<{ at: number; color?: string; out?: number; childr
           opacity: 1 - o,
         }}
       />
-      <span style={{ position: "relative" }}>{children}</span>
+      <span style={{ position: "relative", color: onTint("currentColor", p * (1 - o)) }}>{children}</span>
     </span>
   );
 };
@@ -391,7 +392,7 @@ export const Track: React.FC<{
         {ticks.map((v) => (
           <g key={v}>
             <line x1={X(v)} x2={X(v)} y1={y + 2} y2={y + 9} stroke={INK_SOFT} strokeWidth={1.4} />
-            <text x={X(v)} y={y + 32} textAnchor="middle" style={svgText({ ...label(20, INK_SOFT), fontWeight: 500, ...TABULAR })}>
+            <text x={X(v)} y={y + 32} textAnchor="middle" style={svgText({ ...label(22, INK_SOFT), fontWeight: 500, ...TABULAR })}>
               {v}
             </text>
           </g>

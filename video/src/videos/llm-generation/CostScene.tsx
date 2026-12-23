@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BAR, BLUE_INK, headline, INK, INK_SOFT, label, note, TABULAR } from "../../editorial/style";
+import { ACCENT_INK, BAR, headline, INK, INK_SOFT, label, note, TABULAR } from "../../editorial/style";
 import { FigLabel, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -47,7 +47,7 @@ export const CostScene: React.FC = () => {
 
       <Drift from={start} to={n.beat("middle").from} amount={0.012} origin="45% 60%">
         <Kicker at={start - 6}>Context windows</Kicker>
-        <Headline lead="Filling it isn't free." turn="You pay every turn." at={start - 4} turnAt={payAt - 2} />
+        <Headline lead="Filling it isn’t free." turn="You pay every turn." at={start - 4} turnAt={payAt - 2} />
 
         {/* Fig. 14: the same document, billed again on every turn. */}
         <FigLabel n="14" title="One 500,000-token document in a 1,000,000-token window, resent every turn" at={start} x={X0} y={y(240)} />
@@ -76,7 +76,7 @@ export const CostScene: React.FC = () => {
                 justifyContent: "center",
                 opacity: Math.min(1, s),
                 transform: `translateY(${(1 - Math.min(1, s)) * -20}px)`,
-                ...note(26, BLUE_INK),
+                ...note(26, INK),
                 fontWeight: 500,
               }}
             >
@@ -86,7 +86,7 @@ export const CostScene: React.FC = () => {
         })}
         {Array.from({ length: MONEY.turns }, (_, j) => (
           <Note key={j} at={blockAt(j)} x={X0 + j * BLOCK_PITCH + BLOCK_W / 2} y={y(BLOCK_Y) + bh + 12} from="up" style={{ transform: "translateX(-50%)" }}>
-            <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>turn {j + 1}</span>
+            <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>turn {j + 1}</span>
           </Note>
         ))}
 
@@ -100,9 +100,9 @@ export const CostScene: React.FC = () => {
           </div>
         ) : null}
         <Note at={cacheAt - 2} x={X0} y={y(BILL_Y) + 190}>
-          <span style={{ ...note(26, INK) }}>unless a cache steps in</span>
-          <div style={{ ...note(21, INK_SOFT), marginTop: 6 }}>
-            A cache bills a repeated prefix at a tenth of the input price or less (Unit 4).
+          <span style={{ ...note(26, INK) }}>Unless a cache steps in</span>
+          <div style={{ ...note(22, INK_SOFT), marginTop: 6 }}>
+            A cache bills a repeated prefix at a tenth of the input price or less.
           </div>
         </Note>
       </Drift>

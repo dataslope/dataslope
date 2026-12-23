@@ -61,10 +61,10 @@ export const MenuScene: React.FC = () => {
   const hookFrom = n.beat("hook").from;
   const numbersAt = n.word("hook", "numbers");
   const listsAt = n.word("hook", "not lists");
-  const turnsAt = n.word("unit", "turns text");
-  const featuresAt = n.word("unit", "features");
-  const rowsAt = n.word("unit", "rows of numbers");
-  const learnAt = n.word("unit", "learn from");
+  const turnsAt = n.word("turn", "turn the text");
+  const featuresAt = n.word("turn", "features");
+  const rowsAt = n.word("turn", "rows of numbers");
+  const learnAt = n.word("turn", "learn from");
   const menuAt = n.word("menu", "a menu");
   const choiceAt = n.word("menu", "a choice");
   const recipeAt = n.word("menu", "recipe");
@@ -117,13 +117,13 @@ export const MenuScene: React.FC = () => {
         ))}
       </ChipRow>
       <Note at={turnsAt} x={X0} y={y(WORDS_LABEL_Y)}>
-        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>a list of words</span>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>A list of words</span>
       </Note>
       {/* From just past the last chip (it ends near x 592) to the first cell. */}
       <Arrow from={[604, y(ROW_Y) + 22]} to={[CELL.x0 - 2, y(ROW_Y) + 22]} at={turnsAt} dur={16} color={INK_SOFT} />
       {BOW.vocab.map((w, j) => (
         <Note key={w} at={numbersAt + j} x={CELL.x0 + j * CELL.step + CELL.w / 2} y={y(CELL.top) - 34} style={{ transform: "translateX(-50%)" }}>
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>{w}</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>{w}</span>
         </Note>
       ))}
       {ROW.map((c, j) => (
@@ -141,7 +141,7 @@ export const MenuScene: React.FC = () => {
       ))}
       <Note at={featuresAt - 2} x={CELL.x0} y={y(WORDS_LABEL_Y)}>
         <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
-          <Mark at={rowsAt - 2}>a row of numbers</Mark>: features
+          <Mark at={rowsAt - 2}>A row of numbers</Mark>: features
         </span>
       </Note>
 
@@ -149,7 +149,7 @@ export const MenuScene: React.FC = () => {
       <FigLabel n="2" title="The cleaning steps: a menu, not a recipe" at={menuAt - 4} x={X0} y={y(FIG2_Y)} />
       <Card at={tokenizeAt - 4} x={TOKENIZE.x} y={y(STATION_Y)} w={TOKENIZE.w} h={h(STATION_H)}>
         <span style={label(26, INK)}>Tokenize</span>
-        <span style={{ ...note(20, INK_SOFT), marginTop: 6 }}>nearly always</span>
+        <span style={{ ...note(22, INK_SOFT), marginTop: 6 }}>nearly always</span>
       </Card>
       {QUESTIONS.map((q, k) => (
         <React.Fragment key={q}>
@@ -174,7 +174,7 @@ export const MenuScene: React.FC = () => {
 
       {/* ── The one question, the lesson's callout ── */}
       <Note at={testAt - 2} x={X0} y={y(TEST_Y) - 38}>
-        <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>The same test, at every step</span>
+        <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>The same test, at every step</span>
       </Note>
       <Ink at={doesAt - 4} dur={22} style={{ left: X0, top: y(TEST_Y), ...body(40, true), color: INK, whiteSpace: "nowrap" }}>
         Does what this step throws away <Mark at={matterAt - 2}>matter to your task?</Mark>

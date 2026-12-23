@@ -8,22 +8,7 @@ import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { SANS } from "../../theme/fonts";
 import { int, modelOf, PRICES, THINKING, usd } from "./data";
-import {
-  Drift,
-  FIG_Y,
-  Guide,
-  HBar,
-  Headline,
-  INPUT,
-  Marked,
-  Svg,
-  OUTPUT,
-  OUTPUT_INK,
-  POINT_INK,
-  pulse,
-  THINK_FILL,
-  X0,
-} from "./parts";
+import { Drift, FIG_Y, Guide, HBar, Headline, INPUT, Marked, Svg, OUTPUT, OUTPUT_INK, pulse, THINK_FILL, X0 } from "./parts";
 
 const ROW_Y0 = 396;
 const ROW_DY = 88;
@@ -99,7 +84,7 @@ export const ThinkScene: React.FC = () => {
           { name: `${int(THINKING.visible)}-token answer: ${usd(ansCost, 3)}`, fill: OUTPUT, at: surpriseAt + 2 },
           { name: "thinking, billed as output", fill: THINK_FILL, at: outputAt - 4 },
         ].map((k, i) => (
-          <Ink key={k.name} at={k.at} dur={12} style={{ left: [860, 1086, 1446][i], top: y(FIG_Y) + 2, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 10 }}>
+          <Ink key={k.name} at={k.at} dur={12} style={{ left: [834, 1086, 1446][i], top: y(FIG_Y) + 2, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 10 }}>
             <span
               style={{
                 width: 26,
@@ -110,7 +95,7 @@ export const ThinkScene: React.FC = () => {
                 transform: `scale(${1 + (i === 1 ? pulse(frame, answerAt, 20) * 0.3 : 0)})`,
               }}
             />
-            <span style={label(21, i === 2 ? OUTPUT_INK : INK_SOFT)}>{k.name}</span>
+            <span style={label(22, i === 2 ? OUTPUT_INK : INK_SOFT)}>{k.name}</span>
           </Ink>
         ))}
 
@@ -145,7 +130,7 @@ export const ThinkScene: React.FC = () => {
               <Note at={timesAt[i]} x={ansX1 + px(thinkCost(r.thinking)) * g + 18} y={ry + bh / 2 - 18}>
                 <span style={{ display: "flex", alignItems: "baseline", gap: 14, whiteSpace: "nowrap" }}>
                   <span style={{ ...note(24, INK_SOFT), ...TABULAR }}>{usd(r.cost, 5)}</span>
-                  <span style={{ ...note(26, markAt[i] > 0 ? POINT_INK : INK), fontWeight: 500, ...TABULAR }}>
+                  <span style={{ ...note(26, INK), fontWeight: 500, ...TABULAR }}>
                     {markAt[i] > 0 ? <Marked at={markAt[i]}>{`${r.times.toFixed(1)}x`}</Marked> : `${r.times.toFixed(1)}x`}
                   </span>
                 </span>
@@ -163,17 +148,17 @@ export const ThinkScene: React.FC = () => {
           {AXIS_TICKS.map((v) => (
             <g key={v}>
               <line x1={BAR_X + px(v)} x2={BAR_X + px(v)} y1={axisY} y2={axisY + 7} stroke={INK} strokeWidth={1.2} />
-              <text x={BAR_X + px(v)} y={axisY + 30} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 20, fontWeight: 500, fill: INK_SOFT }}>
+              <text x={BAR_X + px(v)} y={axisY + 30} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
                 {usd(v)}
               </text>
             </g>
           ))}
-          <text x={BAR_X + BAR_MAX + 18} y={axisY + 30} style={{ fontFamily: SANS, fontSize: 20, fontWeight: 500, fill: INK_SOFT }}>
+          <text x={BAR_X + BAR_MAX + 18} y={axisY + 30} style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
             cost per request
           </text>
         </Svg>
         <Note at={longerAt - 6} x={ansX0 - 30} y={axisY + 50}>
-          <span style={{ ...note(24, OUTPUT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>the same answer in every row</span>
+          <span style={{ ...note(24, OUTPUT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The same answer in every row</span>
         </Note>
         {/* The answer's slice glows down the rows as it is named again. */}
         {rows.map((_, i) => {

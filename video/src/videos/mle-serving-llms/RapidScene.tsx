@@ -7,7 +7,7 @@ import { INK, INK_SOFT } from "../../editorial/style";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { Num } from "../../editorial/ui";
-import { BLUE_INK, Box, Bracket, CACHE, DATA, Drift, Flow, Headline, IDLE, IDLE_INK, Kicker, Line, Mark, OK_INK, Svg, TokenRow, X0 } from "./parts";
+import { BLUE_INK, Box, Bracket, CACHE, DATA, Drift, Flow, Headline, IDLE, IDLE_INK, Kicker, Line, Mark, Svg, TokenRow, X0 } from "./parts";
 
 /** Where the answers go: right of the list. */
 const R_X = 800;
@@ -18,7 +18,7 @@ type Ctx = { w: (beat: string, phrase: string) => number; y: Layout["y"]; h: Lay
 
 // ── 1. Prefix caching: the shared prompt's cache once, each prefill after it ──
 const Prefix: React.FC<{ c: Ctx }> = ({ c }) => {
-  const sharedAt = c.w("r-prefix", "compute a shared system prompt's cache once");
+  const sharedAt = c.w("r-prefix", "compute a shared system prompt’s cache once");
   const afterAt = c.w("r-prefix", "covers only what comes after it");
   const sx = R_X;
   const sw = 420;
@@ -39,11 +39,11 @@ const Prefix: React.FC<{ c: Ctx }> = ({ c }) => {
           </g>
         ))}
       </Svg>
-      <Line at={sharedAt + 14} x={sx + 14} y={rowsY[0] + 2} size={21} color={INK_SOFT}>
-        reused
+      <Line at={sharedAt + 14} x={sx + 14} y={rowsY[0] + 2} size={22} color={INK_SOFT}>
+        Reused
       </Line>
       <Line at={afterAt} x={sx} y={rowsY[2] + c.h(58)} size={24} color={INK}>
-        Each request&apos;s prefill: <Mark at={afterAt + 6}>only what comes after</Mark>
+        Each request’s prefill: <Mark at={afterAt + 6}>only what comes after</Mark>
       </Line>
     </>
   );
@@ -68,10 +68,10 @@ const Route: React.FC<{ c: Ctx }> = ({ c }) => {
       <Box x={boxX} y={up - 34} w={220} h={68} at={smallAt} title="Small model" />
       <Box x={boxX} y={low - 40} w={300} h={80} at={easyAt + 10} title="Large model" />
       <Line at={easyAt + 4} x={split + 20} y={up - 44} size={22} color={INK}>
-        easy
+        Easy
       </Line>
       <Line at={easyAt + 10} x={split + 20} y={low - 44} size={22} color={INK_SOFT}>
-        hard
+        Hard
       </Line>
     </>
   );
@@ -111,20 +111,20 @@ const Reason: React.FC<{ c: Ctx }> = ({ c }) => {
           );
         })}
       </Svg>
-      <Line at={budgetAt + 6} x={pre.x + pre.w / 2} width={pre.w} align="center" y={top + bh / 2 - 15} size={21} color={INK}>
+      <Line at={budgetAt + 6} x={pre.x + pre.w / 2} width={pre.w} align="center" y={top + bh / 2 - 15} size={22} color={INK}>
         Prefill
       </Line>
       <Line at={decodeAt + 6} x={sx(0)} y={top + bh + c.h(14)} size={22} color={IDLE_INK}>
-        decode steps of thinking, billed like any output
+        Decode steps of thinking, billed like any output
       </Line>
       <Line at={firstAt + 6} x={sx(THINK)} y={top - c.h(36)} size={22} color={BLUE_INK}>
-        first visible word
+        First visible word
       </Line>
       <Bracket x1={pre.x} x2={thinkEnd} y={top + bh + c.h(62)} at={waitsAt} />
       <Line at={waitsAt + 6} x={pre.x} y={top + bh + c.h(76)} size={24} color={INK}>
         <Mark at={waitsAt + 10}>The wait</Mark> before the first visible word
       </Line>
-      <Line at={spendAt} x={R_X} y={top + bh + c.h(150)} size={26} color={OK_INK}>
+      <Line at={spendAt} x={R_X} y={top + bh + c.h(150)} size={26} color={INK}>
         Spend them only where a request needs them
       </Line>
     </>
@@ -147,7 +147,7 @@ const Stream: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line at={workAt} x={R_X} y={c.y(580)} size={26} color={INK_SOFT}>
         not the work
       </Line>
-      <Line at={readerAt} x={R_X} y={c.y(660)} size={28} color={OK_INK}>
+      <Line at={readerAt} x={R_X} y={c.y(660)} size={28} color={INK}>
         Same work, earlier start
       </Line>
     </>

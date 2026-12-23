@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { during, ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { HAIRLINE, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { partOf } from "./data";
@@ -16,6 +16,8 @@ const ROOT_Y = 288;
 /** The heading's line, in px: the fork starts under it. */
 const ROOT_LINE = 46;
 const FORK_Y = 376;
+/** The advice on the heading's line, clear of its right end. */
+const ADVICE_X = 1130;
 const HEAD_Y = 432;
 const CAPTION_Y = 480;
 const COL_L = 120;
@@ -75,7 +77,7 @@ const FormatRow: React.FC<{ c: number; i: number; format: Format; out: number }>
           (40px, so it reads as a label rather than a word in another
           size), in the style the three live rounds' blocks use. */}
       {format.part ? (
-        <span style={{ ...label(22, BLUE_INK), marginLeft: 40, opacity: ease(frame, format.at + 12, 12) }}>Part {format.part}</span>
+        <span style={{ ...label(22, INK_SOFT), marginLeft: 40, opacity: ease(frame, format.at + 12, 12) }}>Part {format.part}</span>
       ) : null}
     </div>
   );
@@ -90,7 +92,7 @@ const Moved: React.FC<{ at: number; title: string; part: React.ReactNode; first?
   return (
     <div style={{ flex: 1, paddingLeft: first ? 0 : 40, opacity: p, transform: `translateY(${(1 - p) * 10}px)` }}>
       <div style={{ ...note(30, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{title}</div>
-      <div style={{ ...label(22, BLUE_INK), marginTop: 10, whiteSpace: "nowrap", opacity: ease(frame, at + 12, 12) }}>{part}</div>
+      <div style={{ ...label(22, INK_SOFT), marginTop: 10, whiteSpace: "nowrap", opacity: ease(frame, at + 12, 12) }}>{part}</div>
     </div>
   );
 };
@@ -113,7 +115,7 @@ const Divider: React.FC<{ at: number }> = ({ at }) => {
  * finishes unseen, its envelope (the scene's one spot) fading; then the live
  * rounds, where the interviewer watches you reason, three things they ask
  * with the parts that answer them, and the four LLM topics system design
- * also takes in. "Ask the recruiter" is written across the fork at the end,
+ * also takes in. "Ask the recruiter" is written beside the round at the end,
  * algorithm practice under the banned head and practising with the assistant
  * under the allowed one. The fork recedes while the take-home is up under it.
  */
@@ -292,7 +294,7 @@ export const AiScene: React.FC = () => {
             opacity: ease(frame, drivingAt + 4, 12),
           }}
         >
-          Practice driving and checking the assistant: <span style={label(22, BLUE_INK)}>Part {partOf("be-ai-round")}</span>
+          Practice driving and checking the assistant: <span style={label(22, INK_SOFT)}>Part {partOf("be-ai-round")}</span>
         </div>
         <div
           style={{
@@ -305,7 +307,7 @@ export const AiScene: React.FC = () => {
             opacity: ease(frame, practiceAt - 2, 12) * recede,
           }}
         >
-          Algorithm practice still matters: <span style={label(22, BLUE_INK)}>Part {partOf("be-algorithms")}</span>
+          Algorithm practice still matters: <span style={label(22, INK_SOFT)}>Part {partOf("be-algorithms")}</span>
         </div>
         {allowed.map((f, i) => (
           <FormatRow key={f.text} c={0} i={i} format={f} out={cardsOut} />
@@ -392,21 +394,21 @@ export const AiScene: React.FC = () => {
               {t.text}
             </span>
           ))}
-          <span style={{ ...label(26, BLUE_INK), marginLeft: 22, opacity: ease(frame, llmTopics[3].at + 12, 12) }}>
+          <span style={{ ...label(26, INK_SOFT), marginLeft: 22, opacity: ease(frame, llmTopics[3].at + 12, 12) }}>
             Part {partOf("be-ai-round")}
           </span>
         </div>
 
-        {/* The advice, across the fork, between its two heads. */}
+        {/* The advice, beside the round it is about, above the split: on
+            the heads' line it would read as a third kind. */}
         <div
           style={{
             position: "absolute",
-            left: 960 - 300,
-            width: 600,
-            // On the heads' baseline, which their larger type sets lower.
-            top: headTop + 4,
-            textAlign: "center",
+            left: ADVICE_X,
+            // On the heading's baseline, which its larger type sets lower.
+            top: rootTop + 3,
             ...note(28, INK),
+            lineHeight: `${ROOT_LINE}px`,
             whiteSpace: "nowrap",
             opacity: ease(frame, askAt - 2, 12),
           }}

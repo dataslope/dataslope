@@ -142,7 +142,7 @@ export const OrderScene: React.FC = () => {
 
         {/* ── The logical order, not the engine's plan ── */}
         <Note at={logicalAt - 2} x={STEP_X} y={rowY(STEPS.length) + h(10)}>
-          <div style={{ ...note(24, INK), whiteSpace: "nowrap", fontWeight: 500 }}>That&apos;s the logical order.</div>
+          <div style={{ ...note(24, INK), whiteSpace: "nowrap", fontWeight: 500 }}>That’s the logical order.</div>
           <div style={{ ...note(24, INK), whiteSpace: "nowrap", marginTop: 6, opacity: ease(frame, engineAt - 2, 10) }}>
             The engine may plan the work differently, <Mark at={matchAt}>but the answer must match</Mark>.
           </div>
@@ -222,7 +222,7 @@ export const OrderScene: React.FC = () => {
         />
         <Note at={aliasAt + 12} x={arrowX + 90} y={rowY(2) + h(14)}>
           <span style={{ ...note(24, ACCENT_INK), whiteSpace: "nowrap", fontWeight: 500 }}>
-            <Mono>WHERE</Mono> can&apos;t use it
+            <Mono>WHERE</Mono> can’t use it
           </span>
         </Note>
         <ElbowArrow
@@ -283,7 +283,7 @@ const StepBadge: React.FC<{ n: number }> = ({ n }) => (
 /** A figure's small title, over its top. */
 const Caption: React.FC<{ at: number; x: number; top: number; children: React.ReactNode }> = ({ at, x, top, children }) => (
   <Ink at={at} dur={12} style={{ left: x, top, whiteSpace: "nowrap" }}>
-    <span style={label(21, INK_SOFT)}>{children}</span>
+    <span style={label(22, INK_SOFT)}>{children}</span>
   </Ink>
 );
 
@@ -313,7 +313,7 @@ const Group: React.FC<{ region: string; at: number; x: number; top: number; kept
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          ...label(20, ink),
+          ...label(22, ink),
         }}
       >
         {region}

@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { Axis, sx, type XScale } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
-import { body, fmt, halo, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { body, fmt, halo, INK, INK_SOFT, label, note, ACCENT_INK } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -17,7 +17,7 @@ const PANEL_X = 1340;
 
 /**
  * Part 4 opens: five hundred measurements, a normal fitted to them, and
- * what the fitted model can answer (its 95th percentile). Then the catch: a
+ * what the two fitted numbers answer on their own (the 95th percentile). Then the catch: a
  * fit returns numbers for any shape, the skewed incomes included.
  */
 export const FitScene: React.FC = () => {
@@ -35,7 +35,8 @@ export const FitScene: React.FC = () => {
   const fitAt = n.word("fitted", "normal fit");
   const meanAt = n.word("fitted", "seventy-one point nine");
   const spreadAt = n.word("fitted", "five point seven five");
-  const questionsAt = n.word("use", "questions");
+  const standInAt = n.word("use", "two numbers");
+  const fiveHundredAt = n.word("use", "all five hundred");
   const pctAt = n.word("use", "ninety-fifth percentile");
   const eightyAt = n.word("use", "eighty-one point four");
   const alwaysAt = n.word("always", "ALWAYS");
@@ -97,10 +98,10 @@ export const FitScene: React.FC = () => {
         <VRule x={qx} bottom={base} top={base - h(TALL - 60)} at={pctAt - 4} color={ASK} dash="6 5" />
         <Note at={eightyAt - 6} x={qx + 14} y={base - h(TALL - 50)}>
           <div style={{ ...askNote(24), whiteSpace: "nowrap", ...halo }}>95th percentile: {fmt(FIT.ppf95, 1)}</div>
-          <div style={{ ...code(20, INK_SOFT), marginTop: 6 }}>.ppf(0.95)</div>
+          <div style={{ ...code(24, INK_SOFT), marginTop: 6 }}>.ppf(0.95)</div>
         </Note>
         <Note at={pctAt + 6} x={qx + 14} y={base - h(150)}>
-          <span style={{ ...askNote(21), whiteSpace: "nowrap", ...halo }}>5% above it</span>
+          <span style={{ ...askNote(22), whiteSpace: "nowrap", ...halo }}>5% above it</span>
         </Note>
 
         {/* ── The fit ── */}
@@ -129,15 +130,17 @@ export const FitScene: React.FC = () => {
           </Ink>
         ))}
         <Ink at={fitAt - 4} dur={14} style={{ left: PANEL_X, top: y(584), whiteSpace: "nowrap" }}>
-          <span style={code(22, INK)}>stats.norm.fit(sample)</span>
+          <span style={code(24, INK)}>stats.norm.fit(sample)</span>
         </Ink>
-        <Note at={questionsAt} x={PANEL_X} y={y(624)}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>then the model answers questions</span>
+        <Note at={standInAt} x={PANEL_X} y={y(624)}>
+          <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
+            Two numbers<span style={{ opacity: ease(frame, fiveHundredAt - 4, 12) }}>, for all {FIT.n}</span>
+          </span>
         </Note>
 
         {/* The catch: the skewed incomes get numbers too. */}
         <Ink at={wrongAt - 6} dur={14} style={{ left: PANEL_X, top: y(690), whiteSpace: "nowrap" }}>
-          <span style={code(22, INK)}>stats.norm.fit(incomes)</span>
+          <span style={code(24, INK)}>stats.norm.fit(incomes)</span>
         </Ink>
         <Note at={wrongAt} x={PANEL_X} y={y(728)}>
           <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
@@ -145,7 +148,9 @@ export const FitScene: React.FC = () => {
           </span>
         </Note>
         <Note at={answerAt} x={PANEL_X} y={y(766)}>
-          <span style={{ ...body(28, true), color: ASK, whiteSpace: "nowrap" }}>an answer, for the wrong shape</span>
+          <span style={{ ...body(28, true), color: INK, whiteSpace: "nowrap" }}>
+            An answer, for the <span style={{ color: ACCENT_INK }}>wrong shape</span>
+          </span>
         </Note>
       </Drift>
     </AbsoluteFill>

@@ -5,6 +5,7 @@ import { Entity, Relation, useEntityLayout } from "../../editorial/erd";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { Badge, Ink, Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -29,10 +30,10 @@ const ERD_Y = 300;
 const ZOOM_Y = 620;
 const LIST_Y = 300;
 const RESULT_X = 1260;
-const BARS_Y = 560;
+const BARS_Y = 520;
 const BAR_X = 260;
 const BAR_W = 860;
-const BAR_ROW = 26;
+const BAR_ROW = 29;
 
 /**
  * Question 2, the fan trap. Orders and their items, one to many. Zoomed to
@@ -88,6 +89,7 @@ export const FanScene: React.FC = () => {
     x: X0,
     y: y(ERD_Y),
     width: 300,
+    text: 24,
     name: "orders",
     columns: [
       { name: "order_id", key: "PK" },
@@ -98,6 +100,7 @@ export const FanScene: React.FC = () => {
     x: 620,
     y: y(ERD_Y),
     width: 340,
+    text: 24,
     name: "order_items",
     columns: [{ name: "order_id", key: "FK" }, { name: "item" }, { name: "qty" }],
   });
@@ -116,7 +119,8 @@ export const FanScene: React.FC = () => {
   const first = firstTwo[0][0];
 
   // ── Phase B: all twelve ──
-  const page = FAN.page.sql;
+  // The page's query without its two comments: the notes beside it say them.
+  const page = FAN.page.sql.filter((l) => !l.startsWith("--"));
   const listTop = y(LIST_Y);
   const rg = tableGeometry({
     x: RESULT_X,
@@ -132,7 +136,7 @@ export const FanScene: React.FC = () => {
   const maxCounted = Math.max(...FAN.perOrder.map((o) => o.counted));
   const px = BAR_W / maxCounted;
   const maxItems = Math.max(...FAN.perOrder.map((o) => o.items));
-  const tellTop = notesTop + h(224);
+  const tellTop = notesTop + h(206);
 
   return (
     <AbsoluteFill>
@@ -163,7 +167,7 @@ export const FanScene: React.FC = () => {
           out={phaseOut}
         />
         <Note at={detailAt + 10} x={items.right + 40} y={items.top + h(4)} out={phaseOut}>
-          <span style={noteLine(22, INK_SOFT)}>many rows per order</span>
+          <span style={noteLine(22, INK_SOFT)}>Many rows per order</span>
         </Note>
 
         {/* ── Orders 1 and 2: 150.00, then 350.00 joined ── */}
@@ -193,7 +197,7 @@ export const FanScene: React.FC = () => {
           out={phaseOut}
         />
         <TableName g={jg} at={joinAt - 2} out={phaseOut}>
-          joined
+          Joined
         </TableName>
         <DataTable
           g={jg}
@@ -235,18 +239,17 @@ export const FanScene: React.FC = () => {
           </span>
         </Note>
 
-        {/* ── All twelve: the page's query, as written ── */}
+        {/* ── All twelve: the page's query ── */}
         <Listing
           lines={page}
           x={X0}
           top={listTop}
-          width={1060}
-          size={20}
+          width={760}
           at={phaseOut + 8}
           marks={[{ line: "JOIN", at: tellAt + 2, color: MARK }]}
         />
         <TableName g={rg} at={bigAt - 6}>
-          result
+          Result
         </TableName>
         <DataTable
           g={rg}
@@ -257,14 +260,14 @@ export const FanScene: React.FC = () => {
         />
         <Note at={rowsAt} x={RESULT_X} y={notesTop}>
           <span style={noteLine(23, INK)}>
-            from <b>
+            From <b>
               <Num>{FAN.joinedRows}</Num> joined rows
             </b>
           </span>
         </Note>
         <Note at={becomesAt} x={RESULT_X} y={notesTop + h(40)}>
           <span style={noteLine(23, INK)}>
-            orders alone: <Num>{money(FAN.revenue)}</Num>
+            Orders alone: <Num>{money(FAN.revenue)}</Num>
           </span>
         </Note>
         <Note at={doubleAt} x={RESULT_X} y={notesTop + h(80)}>
@@ -294,7 +297,7 @@ export const FanScene: React.FC = () => {
           return (
             <React.Fragment key={o.order}>
               <div style={{ position: "absolute", left: X0, top, width: 120, height: h(BAR_ROW), display: "flex", alignItems: "center", opacity: p }}>
-                <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>
+                <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
                   order <Num>{o.order}</Num>
                 </span>
               </div>
@@ -327,7 +330,7 @@ export const FanScene: React.FC = () => {
                   opacity: ease(frame, at + o.items * 4, 10),
                 }}
               >
-                <span style={{ ...label(20, o.items > 1 ? ACCENT_INK : BLUE_INK), whiteSpace: "nowrap", background: lit > 0 ? `color-mix(in srgb, var(--ds-yellow-300) ${55 * lit}%, transparent)` : undefined, padding: "0 4px", margin: "0 -4px" }}>
+                <span style={{ ...label(22, onTint(o.items > 1 ? ACCENT_INK : BLUE_INK, lit)), whiteSpace: "nowrap", background: lit > 0 ? `color-mix(in srgb, var(--ds-yellow-300) ${55 * lit}%, transparent)` : undefined, padding: "0 4px", margin: "0 -4px" }}>
                   <Num>{o.items}</Num>×
                 </span>
               </div>
@@ -354,7 +357,7 @@ export const FanScene: React.FC = () => {
           </span>
         </Note>
         <Note at={outAt + 12} x={RESULT_X + 104} y={tellTop + h(52)}>
-          <span style={{ fontFamily: MONO, fontSize: 21, color: INK_SOFT, whiteSpace: "nowrap" }}>JOIN</span>
+          <span style={{ fontFamily: MONO, fontSize: 24, color: INK_SOFT, whiteSpace: "nowrap" }}>JOIN</span>
         </Note>
 
         {/* ── Why every test passed, and the one that fails ── */}
@@ -371,7 +374,7 @@ export const FanScene: React.FC = () => {
           </span>
         </Note>
         <Note at={repeatAt} x={RESULT_X} y={tellTop + h(238)}>
-          <span style={noteLine(22, ACCENT_INK)}>
+          <span style={noteLine(22, INK)}>
             <b>
               <Num>{FAN.joinedRepeats}</Num> orders repeat
             </b>

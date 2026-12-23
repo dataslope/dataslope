@@ -209,7 +209,7 @@ export const MontyScene: React.FC = () => {
           <span style={{ ...label(30 + 4 * pulse(frame, landAt + 10, 20), closeOn > 0.5 ? OK_INK : INK), ...TABULAR }}>2/3</span>
         </Note>
         <Note at={neverAt} x={DOOR.xs[2]} width={DOOR.w} y={doorTop + doorH + 70} from="up" style={{ textAlign: "center" }}>
-          <span style={{ ...label(21, INK_SOFT) }}>never the car</span>
+          <span style={{ ...label(22, INK_SOFT) }}>never the car</span>
         </Note>
 
         {/* ── The page's 100,000 games ── */}

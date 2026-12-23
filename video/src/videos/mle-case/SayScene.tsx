@@ -12,7 +12,7 @@ import { SCRIPT_FIXED } from "./code";
 import { BACK, BATCH, BIG, PAIRS, SERVE, two } from "./data";
 import {
   ACCENT,
-  ACCENT_INK,
+  
   Anteater,
   clamp01,
   COL,
@@ -187,7 +187,7 @@ export const SayScene: React.FC = () => {
               </Svg>
               <div style={{ position: "absolute", left: COL, top: cy - 19, height: 80, opacity: p, whiteSpace: "nowrap" }}>
                 <div style={{ ...note(27, INK), lineHeight: "38px" }}>{f.title}</div>
-                <div style={{ ...note(27, ACCENT_INK), lineHeight: "42px", fontWeight: 600, opacity: ease(frame, putAt + 8 + i * 12, 10) }}>{f.back}</div>
+                <div style={{ ...note(27, INK), lineHeight: "42px", fontWeight: 600, opacity: ease(frame, putAt + 8 + i * 12, 10) }}>{f.back}</div>
               </div>
             </React.Fragment>
           );

@@ -85,8 +85,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     beside it into a bell.
  *   q2-sim: "formula 0.477" and "simulated 0.475" under the bell, each lit
  *     as said; "3,000 samples of 40" as the note.
- *   q2-limit: two chips, "mean" and "sum" (green), then "median" and "p95
- *     latency" (yellow, "no formula"), on "no such formula".
+ *   q2-limit, q2-median: two chips, "mean" and "sum" (green), then "median"
+ *     and "p95 latency" (yellow, "no simple formula": theirs needs the
+ *     density at the quantile), and "its spread needs another method".
  *   q3: question card; a running mean (LLN.at) settling onto the dashed
  *     population mean, "where" labelled at the end of the line, "shape"
  *     pointing back at the bell from q2.
@@ -352,7 +353,11 @@ export const script: NarrationScript = {
     },
     {
       id: "q2-limit",
-      text: "It covers means and sums, so accuracy and average loss. For a median, or a ninety-fifth percentile latency, there's no such formula.",
+      text: "It covers means and sums, so accuracy and average loss.",
+    },
+    {
+      id: "q2-median",
+      text: "For a median, or a ninety-fifth percentile latency, the formula isn't that simple.",
       pauseAfter: 1.2,
     },
     {

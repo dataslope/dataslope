@@ -1,10 +1,11 @@
 import React from "react";
 import { getStaticFiles, useCurrentFrame, useVideoConfig } from "remotion";
-import { arrowHead, lineLength, roundedPolyline, type Pt } from "../../components/arrow";
+import { arrowHead, roundedPolyline, type Pt } from "../../components/arrow";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { OK, OK_INK } from "../../editorial/interview";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { underBands, RIGHT_BAND } from "../../editorial/tint";
 import { Badge, type BadgeTone, Ink } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO, SANS } from "../../theme/fonts";
@@ -62,7 +63,7 @@ export const Chip: React.FC<{ tone: BadgeTone; size?: number; style?: React.CSSP
 export const line = (size = 26, color: string = INK): React.CSSProperties => ({ ...note(size, color), whiteSpace: "nowrap" });
 
 /** A mark's green band: the right answer. */
-export const MARK_GREEN = `color-mix(in srgb, ${OK} 24%, transparent)`;
+export const MARK_GREEN = RIGHT_BAND;
 
 /**
  * The index of the line in `lines` that holds `text`. A highlight finds its
@@ -89,6 +90,14 @@ export const Clear: React.FC<{ at: number; children: React.ReactNode }> = ({ at,
 };
 
 // ── Listings: SQL, dbt models and YAML ──────────────────────────────────────
+
+/** A query with each join's ON on a line of its own under it, which is how
+ *  every listing here sets one: the same query, narrow enough for 24px. */
+export const onBelow = (lines: readonly string[]): string[] =>
+  lines.flatMap((l) => {
+    const k = l.startsWith("JOIN ") ? l.indexOf(" ON ") : -1;
+    return k < 0 ? [l] : [l.slice(0, k), `  ${l.slice(k + 1)}`];
+  });
 
 export type Lang = "sql" | "dbt" | "yaml";
 
@@ -144,16 +153,20 @@ const yamlTokens = (line: string): Token[] => {
   ];
 };
 
-/** One printed line, colored for its language. */
-export const Code: React.FC<{ line: string; size: number; lang?: Lang; color?: string }> = ({ line, size, lang = "sql", color }) => (
-  <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
-    {(lang === "yaml" ? yamlTokens(line) : sqlTokens(line)).map((t, i) => (
-      <span key={i} style={{ color: color ?? t.color, fontWeight: t.weight ?? 400 }}>
-        {t.text}
-      </span>
-    ))}
-  </span>
-);
+/** One printed line, colored for its language; what a band covers goes black
+ *  as it comes in. */
+export const Code: React.FC<{ line: string; size: number; lang?: Lang; color?: string; marks?: readonly LineMark[] }> = ({ line, size, lang = "sql", color, marks = [] }) => {
+  const frame = useCurrentFrame();
+  return (
+    <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
+      {underBands(frame, line, (lang === "yaml" ? yamlTokens(line) : sqlTokens(line)).map((t) => ({ ...t, color: color ?? t.color })), marks).map((t, i) => (
+        <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
+          {t.text}
+        </span>
+      ))}
+    </span>
+  );
+};
 
 const geometry = (size: number) => ({ lineH: Math.round(size * 1.8), padY: Math.round(size * 0.66), padX: Math.round(size * 0.8) });
 
@@ -285,7 +298,7 @@ export const Listing: React.FC<{
   /** A line that fades back, by text, from a frame (the rows a reading
    *  ignores). */
   fades?: readonly { line: string; at: number; out?: number }[];
-}> = ({ lines, x, top, width, size = 20, lang = "sql", at, lineAt, step = 3, marks = [], inserts = [], dim, out, fades = [] }) => {
+}> = ({ lines, x, top, width, size = 22, lang = "sql", at, lineAt, step = 3, marks = [], inserts = [], dim, out, fades = [] }) => {
   const frame = useCurrentFrame();
   const g = geometry(size);
   const p = ease(frame, at, 16);
@@ -317,7 +330,7 @@ export const Listing: React.FC<{
         const faded = fade ? ease(frame, fade.at, 12) * (fade.out === undefined ? 1 : 1 - ease(frame, fade.out, 12)) : 0;
         return (
           <Ink key={i} at={cue} dur={14} style={{ left: g.padX, top: g.padY + i * g.lineH, height: g.lineH, display: "flex", alignItems: "center", opacity: 1 - 0.6 * faded }}>
-            {ins && frame >= ins.at ? <InsertedLine line={l} ins={ins} size={size} lang={lang} /> : <Code line={l} size={size} lang={lang} />}
+            {ins && frame >= ins.at ? <InsertedLine line={l} ins={ins} size={size} lang={lang} /> : <Code line={l} size={size} lang={lang} marks={marks.filter((m) => (m.kind ?? "band") === "band" && lineOf(lines, m.line) === i)} />}
           </Ink>
         );
       })}
@@ -380,7 +393,7 @@ export const Box: React.FC<{
   out?: number;
   align?: "center" | "top";
   children?: React.ReactNode;
-}> = ({ x, y, w, h, at, title, sub, tone = "plain", toTone, toAt, size = 24, subSize = 21, mono, dashed, dim, out, align = "center", children }) => {
+}> = ({ x, y, w, h, at, title, sub, tone = "plain", toTone, toAt, size = 24, subSize = 22, mono, dashed, dim, out, align = "center", children }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const p = pop(frame, at, fps, 16);
@@ -459,8 +472,6 @@ export const Flow: React.FC<{
     samples.length > 2
       ? samples
       : Array.from({ length: 41 }, (_, i) => [points[0][0] + ((points[1][0] - points[0][0]) * i) / 40, points[0][1] + ((points[1][1] - points[0][1]) * i) / 40] as Pt);
-  const len = lineLength(line);
-  const reach = cut === undefined ? Math.max(0, (len - head + 1) / len) : 1;
   const [sx, sy] = points[0];
   const [tx, ty] = points[points.length - 1];
   const across = Math.abs(tx - sx) >= Math.abs(ty - sy);
@@ -479,9 +490,9 @@ export const Flow: React.FC<{
           <path d={path} fill="none" stroke={color} strokeWidth={width} strokeDasharray={dash} />
         </g>
       ) : (
-        <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p * reach} 1`} />
+        <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p} 1`} />
       )}
-      {cut === undefined ? <path d={arrowHead(line, head, 7, { filled: true })} fill={color} opacity={ease(frame, at + dur - 4, 5)} /> : null}
+      {cut === undefined ? <path d={arrowHead(line, head, 7)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, at + dur - 4, 5)} /> : null}
     </svg>
   );
 };

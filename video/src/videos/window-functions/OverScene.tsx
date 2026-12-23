@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, headline, INK } from "../../editorial/style";
+import { headline, INK } from "../../editorial/style";
 import { Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { OVER_SQL, PARTITIONS, WINDOWED } from "./data";
@@ -68,7 +68,7 @@ export const OverScene: React.FC = () => {
     <AbsoluteFill>
       <Headline
         kicker="Window functions in SQL"
-        line1="Each region's total,"
+        line1="Each region’s total,"
         line2="beside every sale."
         at={open - 40}
         mark={{ kind: "under", at: besideAt - 2 }}
@@ -119,7 +119,7 @@ export const OverScene: React.FC = () => {
           dur={12}
           style={cellBox(g, ci, top + 2, g.headH - 2)}
         >
-          <HeadText color={ci === TOTAL_COL ? ACCENT_INK : undefined}>{c}</HeadText>
+          <HeadText color={ci === TOTAL_COL ? INK : undefined}>{c}</HeadText>
         </Ink>
       ))}
       {WINDOWED.rows.map((row, i) =>
@@ -130,7 +130,12 @@ export const OverScene: React.FC = () => {
             dur={12}
             style={cellBox(g, ci, g.rowTop(i), g.rowH)}
           >
-            <CellText col={WINDOWED.columns[ci]} value={v} weight={ci === TOTAL_COL ? 650 : undefined} />
+            <CellText
+              col={WINDOWED.columns[ci]}
+              value={v}
+              weight={ci === TOTAL_COL ? 650 : undefined}
+              under={[{ at: shareAt + (i >= PARTITIONS[1].first ? 6 : 0) }]}
+            />
           </Ink>
         )),
       )}

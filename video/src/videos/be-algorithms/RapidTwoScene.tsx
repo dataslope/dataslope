@@ -68,7 +68,7 @@ const ArrayList: React.FC<{ c: Ctx }> = ({ c }) => {
     <>
       <Line at={indexAt} x={R_X} y={c.T} size={24} weight={500}>
         Array: index in <M>O(1)</M>, cache-friendly
-        <span style={{ opacity: ease(frame, shiftsAt, 10), color: ACCENT_INK }}>; a middle insert shifts the rest</span>
+        <span style={{ opacity: ease(frame, shiftsAt, 10) }}>; a middle insert shifts the rest</span>
       </Line>
       {Array.from({ length: 7 }, (_, i) => (
         <Cell key={i} x={R_X + i * cw} y={c.T + c.h(50)} at={indexAt + i * 2} value="" w={cw - 8} h={50} dx={i >= 3 ? cw * shift : 0} tone={i >= 3 && shift > 0 ? "bad" : lit(i) ? "look" : "data"} />
@@ -76,7 +76,7 @@ const ArrayList: React.FC<{ c: Ctx }> = ({ c }) => {
       <Cell x={R_X + 3 * cw} y={c.T + c.h(50)} at={shiftsAt + 16} value="" w={cw - 8} h={50} tone="look" opacity={ins} />
       <Line at={listAt} x={R_X} y={lTop - c.h(52)} size={24} weight={500}>
         Linked list: splice in <M>O(1)</M>, given the node
-        <span style={{ opacity: ease(frame, walkAt, 10), color: ACCENT_INK }}>; finding it is a walk</span>
+        <span style={{ opacity: ease(frame, walkAt, 10) }}>; finding it is a walk</span>
       </Line>
       {[0, 1, 2, 3].map((i) => (
         <React.Fragment key={i}>
@@ -122,7 +122,7 @@ const Bst: React.FC<{ c: Ctx }> = ({ c }) => {
         </span>
       </Line>
       <Line at={heightAt} x={R_X} y={c.T + c.h(46)} size={24} weight={500}>
-        An operation costs the tree&apos;s height.
+        An operation costs the tree’s height.
         <span style={{ opacity: ease(frame, orderAt, 10) }}>
           {" "}
           Height, <Num>{int(RAPID.bstKeys)}</Num> keys:
@@ -142,7 +142,7 @@ const Bst: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line at={avlAt} x={R_X + 620} y={c.T + c.h(190)} size={24} weight={500}>
         AVL, red-black:
       </Line>
-      <Line at={avlAt + 6} x={R_X + 620} y={c.T + c.h(234)} size={24} weight={500} color={OK_INK}>
+      <Line at={avlAt + 6} x={R_X + 620} y={c.T + c.h(234)} size={24} weight={500} color={INK}>
         stay at <M>O(log n)</M>
       </Line>
     </>
@@ -206,7 +206,7 @@ const Traverse: React.FC<{ c: Ctx }> = ({ c }) => {
           </Line>
           <div style={{ position: "absolute", left: rx, top: c.T + c.h(72) + i * c.h(120), display: "flex", gap: 18, fontSize: 26 }}>
             {r.order.map((v, k) => (
-              <span key={k} style={{ ...label(26, BLUE_INK), ...TABULAR, fontWeight: 500, opacity: ease(frame, r.at + 4 + k * 3, 8) }}>
+              <span key={k} style={{ ...label(26, INK), ...TABULAR, fontWeight: 500, opacity: ease(frame, r.at + 4 + k * 3, 8) }}>
                 {v}
               </span>
             ))}
@@ -260,12 +260,12 @@ const BstHeap: React.FC<{ c: Ctx }> = ({ c }) => {
         const inRange = i >= 3 && i <= 6;
         const isNext = i === 4;
         const tone = frame >= rangeAt && inRange ? "ok" : frame >= nextAt && frame < rangeAt && isNext ? "look" : "data";
-        return <Cell key={v} x={R_X + i * 70} y={sTop} at={orderAt + 4 + i * 2} value={v} w={62} h={50} size={20} tone={tone} />;
+        return <Cell key={v} x={R_X + i * 70} y={sTop} at={orderAt + 4 + i * 2} value={v} w={62} h={50} size={24} tone={tone} />;
       })}
       <Line at={nextAt} x={R_X} y={sTop + c.h(76)} size={23}>
         Next key after <Num>{keys[3]}</Num>: <M>O(log n)</M>
       </Line>
-      <Line at={rangeAt} x={R_X} y={sTop + c.h(118)} size={23} color={OK_INK} weight={500}>
+      <Line at={rangeAt} x={R_X} y={sTop + c.h(118)} size={23} color={INK} weight={500}>
         A range: <M>O(log n)</M> to find its start, then one step per key
       </Line>
     </>
@@ -291,7 +291,7 @@ const LOOKUP = [0, 1, 3, 5, 8];
 const Trie: React.FC<{ c: Ctx }> = ({ c }) => {
   const frame = useCurrentFrame();
   const storesAt = c.w("r-trie", "A trie stores strings a character per level");
-  const lookupAt = c.w("r-trie", "a lookup costs the key's length");
+  const lookupAt = c.w("r-trie", "a lookup costs the key’s length");
   const manyAt = c.w("r-trie", "however many keys");
   const usesAt = c.w("r-trie", "autocomplete, IP routing");
   const memAt = c.w("r-trie", "It takes more memory");
@@ -318,13 +318,13 @@ const Trie: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line at={lookupAt} x={rx} y={c.T + c.h(86)} size={24}>
         Look up <span style={{ fontFamily: MONO, fontWeight: 500 }}>cart</span>: <Num>4</Num> steps, its length
       </Line>
-      <Line at={manyAt} x={rx} y={c.T + c.h(128)} size={24} color={OK_INK} weight={500}>
-        however many keys are stored
+      <Line at={manyAt} x={rx} y={c.T + c.h(128)} size={24} color={INK} weight={500}>
+        However many keys are stored
       </Line>
-      <Line at={usesAt} x={rx} y={c.T + c.h(200)} size={24} weight={500} color={BLUE_INK}>
+      <Line at={usesAt} x={rx} y={c.T + c.h(200)} size={24} weight={500} color={INK}>
         Autocomplete, IP routing
       </Line>
-      <Line at={memAt} x={rx} y={c.T + c.h(242)} size={24} color={ACCENT_INK}>
+      <Line at={memAt} x={rx} y={c.T + c.h(242)} size={24} color={INK}>
         More memory: a node per character
       </Line>
     </>
@@ -365,16 +365,16 @@ const Binary: React.FC<{ c: Ctx }> = ({ c }) => {
         <div key={k} style={{ position: "absolute", left: R_X + a * W, top: barY + 44 + k * 7, width: Math.max(2, (b - a) * W), height: 4, background: k === shown - 1 ? INK : BAR, borderRadius: 2 }} />
       ))}
       <Line at={probesAt} x={R_X} y={barY + c.h(190)} size={26} weight={500}>
-        Probes: <span style={{ ...TABULAR, color: OK_INK }}>{shown}</span> at most
+        Probes: <span style={{ ...TABULAR, color: INK }}>{shown}</span> at most
       </Line>
-      <Line at={offAt} x={R_X} y={barY + c.h(250)} size={24} color={ACCENT_INK} weight={500}>
+      <Line at={offAt} x={R_X} y={barY + c.h(250)} size={24} color={INK} weight={500}>
         Bugs: off-by-one bounds
       </Line>
-      <Line at={overflowAt} x={R_X} y={barY + c.h(294)} size={24} color={ACCENT_INK} weight={500}>
-        In C or Java, <span style={{ fontFamily: MONO }}>(lo + hi) / 2</span> can overflow an <span style={{ fontFamily: MONO }}>int</span>
+      <Line at={overflowAt} x={R_X} y={barY + c.h(294)} size={24} color={INK} weight={500}>
+        In C or Java, <span style={{ fontFamily: MONO }}>(lo + hi) / 2</span> <span style={{ color: ACCENT_INK }}>can overflow</span> an <span style={{ fontFamily: MONO }}>int</span>
       </Line>
-      <Line at={overflowAt + 16} x={R_X} y={barY + c.h(338)} size={24} color={OK_INK} weight={500}>
-        The safe midpoint: <span style={{ fontFamily: MONO }}>lo + (hi - lo) / 2</span>
+      <Line at={overflowAt + 16} x={R_X} y={barY + c.h(338)} size={24} color={INK} weight={500}>
+        <span style={{ color: OK_INK }}>The safe midpoint:</span> <span style={{ fontFamily: MONO }}>lo + (hi - lo) / 2</span>
       </Line>
     </>
   );
@@ -422,18 +422,18 @@ const Pointers: React.FC<{ c: Ctx }> = ({ c }) => {
       ))}
       {/* Each cell's index, above it, as the Two Sum row in HashScene has. */}
       {nums.map((_, i) => (
-        <div key={`i${i}`} style={{ position: "absolute", left: R_X + i * cw, width: cw - 10, top: rowY - 34, textAlign: "center", ...label(20, INK_SOFT), ...TABULAR, opacity: ease(frame, walkAt + 6, 10) }}>
+        <div key={`i${i}`} style={{ position: "absolute", left: R_X + i * cw, width: cw - 10, top: rowY - 34, textAlign: "center", ...label(22, INK_SOFT), ...TABULAR, opacity: ease(frame, walkAt + 6, 10) }}>
           {i}
         </div>
       ))}
-      <Line at={walkAt + 6} x={R_X + nums.length * cw + 30} y={rowY - 36} size={20} color={INK_SOFT}>
+      <Line at={walkAt + 6} x={R_X + nums.length * cw + 30} y={rowY - 36} size={22} color={INK_SOFT}>
         index
       </Line>
       {[
         { i: s.lo, t: "left" },
         { i: s.hi, t: "right" },
       ].map((ptr) => (
-        <div key={ptr.t} style={{ position: "absolute", left: R_X + ptr.i * cw - 5, width: cw, top: rowY + 70, textAlign: "center", ...label(21, INK), opacity: ease(frame, walkAt + 10, 8) }}>
+        <div key={ptr.t} style={{ position: "absolute", left: R_X + ptr.i * cw - 5, width: cw, top: rowY + 70, textAlign: "center", ...label(22, INK), opacity: ease(frame, walkAt + 10, 8) }}>
           ↑ {ptr.t}
         </div>
       ))}
@@ -447,7 +447,7 @@ const Pointers: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line at={bigAt} x={R_X} y={rowY + c.h(172)} size={24}>
         Too big: move the right
       </Line>
-      <Line at={linearAt} x={R_X} y={rowY + c.h(230)} size={25} weight={500} color={OK_INK}>
+      <Line at={linearAt} x={R_X} y={rowY + c.h(230)} size={25} weight={500} color={INK}>
         Returns indices <span style={{ fontFamily: MONO }}>{PAGE.twoPointers[0]}</span>: <Num>{va}</Num> + <Num>{vb}</Num> = <Num>{target}</Num>
       </Line>
       <Line at={linearAt + 8} x={R_X} y={rowY + c.h(274)} size={25} weight={500}>
@@ -504,7 +504,7 @@ const Window: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line at={longestAt} x={R_X} y={rowY + c.h(110)} size={24}>
         Longest without a repeat, so far: <b style={{ ...TABULAR, color: OK_INK }}>{st.best}</b>
       </Line>
-      <Line at={passAt} x={R_X} y={rowY + c.h(156)} size={24} weight={500} color={OK_INK}>
+      <Line at={passAt} x={R_X} y={rowY + c.h(156)} size={24} weight={500} color={INK}>
         One pass. The answer: <Num>{PAGE.window[0]}</Num>
       </Line>
     </>
@@ -544,7 +544,7 @@ const Adjacency: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line at={listAt + 8} x={R_X + side + 70} y={top + c.h(40)} size={22} color={INK_SOFT}>
         the dot in the corner, to scale
       </Line>
-      <Line at={matrixAt} x={R_X + side + 70} y={top + c.h(110)} size={24} weight={500} color={ACCENT_INK}>
+      <Line at={matrixAt} x={R_X + side + 70} y={top + c.h(110)} size={24} weight={500} color={INK}>
         Matrix: <Num>{int(A.matrixCells)}</Num> cells
       </Line>
       <Line at={emptyAt} x={R_X + side + 70} y={top + c.h(150)} size={22} color={INK_SOFT}>
@@ -596,7 +596,7 @@ const Cycle: React.FC<{ c: Ctx }> = ({ c }) => {
           <span style={{ ...label(23, INK), fontWeight: 500 }}>{m.t}</span>
         </div>
       ))}
-      <Line at={backAt} x={rx} y={c.T + c.h(250)} size={24} weight={500} color={ACCENT_INK}>
+      <Line at={backAt} x={rx} y={c.T + c.h(250)} size={24} weight={500} color={INK}>
         C → A reaches a node on the path:
       </Line>
       <Line at={backAt + 8} x={rx} y={c.T + c.h(292)} size={24} weight={500} color={ACCENT_INK}>
@@ -665,12 +665,21 @@ const Topo: React.FC<{ c: Ctx }> = ({ c }) => {
 
 const Kahn: React.FC<{ c: Ctx }> = ({ c }) => {
   const frame = useCurrentFrame();
-  const removesAt = c.w("r-kahn", "Kahn's algorithm keeps removing nodes with nothing pointing in");
+  const removesAt = c.w("r-kahn", "Kahn’s algorithm keeps removing nodes with nothing pointing in");
   const leftAt = c.w("r-kahn", "If any are left");
   const cycleAt = c.w("r-kahn", "the graph has a cycle");
   const edges = RAPID.kahnCyclicEdges;
   const out = RAPID.kahnCyclic;
   const pos = (i: number): P => [R_X + 80 + i * 200, c.T + c.h(170) + (i === 2 ? c.h(90) : 0)];
+  // Two edges between one pair run side by side, each to its own right, so
+  // the cycle reads as two arrows.
+  const lane = (a: number, b: number): [P, P] => {
+    const [p, q] = [pos(a), pos(b)];
+    if (!edges.some(([s, t]) => s === b && t === a)) return [p, q];
+    const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const [dx, dy] = [(-(q[1] - p[1]) / len) * 11, ((q[0] - p[0]) / len) * 11];
+    return [[p[0] + dx, p[1] + dy], [q[0] + dx, q[1] + dy]];
+  };
   const nodes = [0, 1, 2, 3];
   const removed = (i: number) => out.includes(i) && frame >= removesAt + 16;
   return (
@@ -679,7 +688,7 @@ const Kahn: React.FC<{ c: Ctx }> = ({ c }) => {
         Remove nodes with nothing pointing in (in-degree 0), one by one
       </Line>
       {edges.map(([a, b]) => (
-        <Edge key={`${a}${b}`} from={pos(a)} to={pos(b)} at={removesAt + 4} r={30} side={a > b ? -22 : 22} color={removed(a) ? INK_SOFT : a === 2 && b === 1 && frame >= cycleAt ? ACCENT : INK_SOFT} opacity={removed(a) ? 0.25 : 1} />
+        <Edge key={`${a}${b}`} from={lane(a, b)[0]} to={lane(a, b)[1]} at={removesAt + 4} r={30} color={removed(a) ? INK_SOFT : a === 2 && b === 1 && frame >= cycleAt ? ACCENT : INK_SOFT} opacity={removed(a) ? 0.25 : 1} />
       ))}
       {nodes.map((i) => (
         <GraphNode key={i} x={pos(i)[0]} y={pos(i)[1]} at={removesAt + 2} name={String(i)} tone={removed(i) ? "ok" : frame >= leftAt ? "bad" : "data"} />
@@ -687,8 +696,8 @@ const Kahn: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line at={removesAt + 16} x={R_X} y={c.T + c.h(380)} size={24}>
         Removed: <span style={{ fontFamily: MONO, fontWeight: 500, color: OK_INK }}>[{out.join(", ")}]</span>; every node left has an edge pointing in
       </Line>
-      <Line at={leftAt} x={R_X} y={c.T + c.h(424)} size={24} weight={500} color={ACCENT_INK}>
-        <Num>{nodes.length - out.length}</Num> of <Num>{nodes.length}</Num> left<span style={{ opacity: ease(frame, cycleAt, 10) }}>: the graph has a cycle</span>
+      <Line at={leftAt} x={R_X} y={c.T + c.h(424)} size={24} weight={500} color={INK}>
+        <Num>{nodes.length - out.length}</Num> of <Num>{nodes.length}</Num> left<span style={{ opacity: ease(frame, cycleAt, 10) }}>: <span style={{ color: ACCENT_INK }}>the graph has a cycle</span></span>
       </Line>
     </>
   );
@@ -780,7 +789,7 @@ export const RapidTwoScene: React.FC = () => {
     { n: 28, label: "Adjacency list or matrix", beat: "r-adjacency", body: <Adjacency c={c} /> },
     { n: 29, label: "A cycle in a directed graph", beat: "r-cycle", body: <Cycle c={c} /> },
     { n: 30, label: "Topological sort", beat: "r-topo", body: <Topo c={c} /> },
-    { n: 31, label: "Kahn's algorithm", beat: "r-kahn", body: <Kahn c={c} /> },
+    { n: 31, label: "Kahn’s algorithm", beat: "r-kahn", body: <Kahn c={c} /> },
     { n: 32, label: "Bit tricks", beat: "r-bits", body: <Bits c={c} /> },
   ].map(({ beat, ...item }) => ({ ...item, at: n.beat(beat).from }));
 

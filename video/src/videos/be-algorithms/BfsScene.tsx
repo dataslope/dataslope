@@ -3,12 +3,12 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { TABULAR } from "../../editorial/style";
+import { INK, TABULAR } from "../../editorial/style";
 import { Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { CHAIN, TRAVERSAL } from "./data";
-import { ACCENT, ACCENT_INK, BAR, BLUE_FILL, BLUE_INK, Cell, Drift, Edge, Flow, GraphNode, HIGHLIGHT, INK_SOFT, Line, OK_INK, Svg, int, VRule } from "./parts";
+import { ACCENT, ACCENT_INK, BAR, BLUE_FILL, Cell, Drift, Edge, Flow, GraphNode, HIGHLIGHT, INK_SOFT, Line, Svg, int, VRule } from "./parts";
 import { M } from "../../editorial/math";
 
 type P = readonly [number, number];
@@ -152,10 +152,10 @@ export const BfsScene: React.FC = () => {
           </React.Fragment>
         ))}
         <Line at={shortAt} x={140} y={y(626)} size={24}>
-          <b style={{ color: BLUE_INK }}>BFS</b>: shortest paths, unweighted<span style={{ opacity: ease(frame, fewestAt, 10) }}>; fewest edges first</span>
+          <b style={{ color: INK }}>BFS</b>: shortest paths, unweighted<span style={{ opacity: ease(frame, fewestAt, 10) }}>; fewest edges first</span>
         </Line>
         <Line at={dfsForAt} x={140} y={y(666)} size={24}>
-          <b style={{ color: BLUE_INK }}>DFS</b>: cycle detection, topological sort, backtracking
+          <b style={{ color: INK }}>DFS</b>: cycle detection, topological sort, backtracking
         </Line>
 
         <VRule x={510} top={gTop - 76} bottom={gTop + 250} at={rightAt.A} />
@@ -188,17 +188,17 @@ export const BfsScene: React.FC = () => {
           BFS queue: the widest level, <b style={{ ...TABULAR }}>{int(TRAVERSAL.bfsPeak)}</b> nodes
         </Line>
         <Line at={pathAt} x={TREE.x0} y={baseY + 64} size={24}>
-          DFS stack: one path, <b style={{ ...TABULAR, color: BLUE_INK }}>{TRAVERSAL.dfsPeak}</b> nodes
+          DFS stack: one path, <b style={{ ...TABULAR, color: INK }}>{TRAVERSAL.dfsPeak}</b> nodes
         </Line>
         {/* The other shape, where it flips. */}
         <Line at={flipsAt} x={TREE.x0} y={baseY + 106} size={24}>
-          A chain of <Num>{int(CHAIN.nodes)}</Num>: BFS <b style={{ ...TABULAR, color: BLUE_INK }}>{CHAIN.bfsPeak}</b>
+          A chain of <Num>{int(CHAIN.nodes)}</Num>: BFS <b style={{ ...TABULAR, color: INK }}>{CHAIN.bfsPeak}</b>
           <span style={{ opacity: ease(frame, wholeAt, 10) }}>
             , DFS <b style={{ ...TABULAR, color: ACCENT_INK }}>{int(CHAIN.dfsPath)}</b>
           </span>
         </Line>
-        <Line at={dequeAt - 4} x={140} y={rowY1 - 68} size={22} weight={500} color={ACCENT_INK}>
-          Also asked: What is a deque, and when should you prefer it over a list?
+        <Line at={dequeAt - 4} x={140} y={rowY1 - 68} size={22} weight={500} color={INK}>
+          <span style={{ color: ACCENT_INK }}>Also asked:</span> What is a deque, and when should you prefer it over a list?
         </Line>
 
         {/* The queue itself: list or deque. */}
@@ -215,7 +215,7 @@ export const BfsScene: React.FC = () => {
               y={rowY1}
               at={dequeAt + i * 2}
               value={QUEUED[i]}
-              size={22}
+              size={24}
               w={64}
               h={52}
               tone={first ? "look" : "data"}
@@ -228,7 +228,7 @@ export const BfsScene: React.FC = () => {
         {Array.from({ length: CELLS - 1 }, (_, i) => (
           <Flow key={`s${i}`} points={[[cx0 + (i + 1) * 76 + 46, rowY1 + 71], [cx0 + (i + 1) * 76 - 12, rowY1 + 71]]} at={poppingAt + 18 + i * 2} dur={10} color={ACCENT} width={2} head={9} />
         ))}
-        <Line at={poppingAt + 18} x={cx0 + CELLS * 76 + 20} y={rowY1 + 12} size={23} color={ACCENT_INK} weight={500}>
+        <Line at={poppingAt + 18} x={cx0 + CELLS * 76 + 20} y={rowY1 + 12} size={23} color={INK} weight={500}>
           Every item behind it shifts
           <span style={{ opacity: ease(frame, billionAt, 10) }}>
             : <b style={TABULAR}>{int(TRAVERSAL.listShifts)}</b> moves for this tree
@@ -246,7 +246,7 @@ export const BfsScene: React.FC = () => {
               y={rowY2}
               at={dequeAt + 6 + i * 2}
               value={QUEUED[i]}
-              size={22}
+              size={24}
               w={64}
               h={52}
               tone={first ? "look" : "data"}
@@ -255,7 +255,7 @@ export const BfsScene: React.FC = () => {
             />
           );
         })}
-        <Line at={eitherAt + 6} x={cx0 + CELLS * 76 + 20} y={rowY2 + 12} size={23} color={OK_INK} weight={500}>
+        <Line at={eitherAt + 6} x={cx0 + CELLS * 76 + 20} y={rowY2 + 12} size={23} color={INK} weight={500}>
           Pops either end in <M>O(1)</M>
         </Line>
       </Drift>

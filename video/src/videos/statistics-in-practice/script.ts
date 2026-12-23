@@ -42,9 +42,12 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     states one pre-declared hypothesis and tests it on data not yet looked
  *     at; testing on the data that suggested it makes "your p-value ... a
  *     lie"; the hold-out tip, "explore freely on, say, 70% of the rows, and
- *     lock away the other 30% untouched ... test it once". On screen that is
- *     171 bills and 73 (measure.py draws which, for the layout only, so the
- *     video runs no test on them: "whatever that says is the answer"). Friday
+ *     lock away the other 30% untouched ... test it once". The 244 bills the
+ *     Friday lead came from were all explored, so none of them can test it
+ *     ("seen"): it waits for new bills, and the split is shown on the next
+ *     244, before anyone looks. That is 171 bills and 73 (measure.py draws
+ *     which, for the layout only, so the video runs no test on them:
+ *     "whatever that says is the answer"). Friday
  *     is picked as the best of four noisy groups, so part of its lead is luck
  *     ("luck"), the lesson's "garden of forking paths". The series taught that
  *     trap as p-hacking (testing-hypotheses, "hacked"), so "metric" says so.
@@ -147,11 +150,13 @@ export const script: NarrationScript = {
     { id: "lie", text: "[slowly] A p-value from the data that suggested the question is a lie.", pauseAfter: 0.7 },
     { id: "split-in", text: "So where does the fresh data come from?" },
     {
-      id: "split",
+      id: "seen",
       scene: true,
-      text: "If you can't collect more, split what you have before you explore. Seventy percent to roam in... and thirty locked away.",
-      pauseAfter: 0.4,
+      text: "Not from these bills. You've already seen every one, so Friday has to wait for new ones.",
+      pauseAfter: 0.6,
     },
+    { id: "split", text: "Next time, split before you explore.", pauseAfter: 0.4 },
+    { id: "seventy", text: "Seventy percent to roam in... and thirty locked away.", pauseAfter: 0.4 },
     { id: "carry", text: "When a lead turns up, carry the question across the wall, but not the data.", pauseAfter: 0.3 },
     {
       id: "once",
@@ -258,9 +263,10 @@ export const script: NarrationScript = {
     {
       id: "began",
       scene: true,
-      text: "This course began with two groups, a gap between them, and one question. Could this just be luck?",
-      pauseAfter: 0.6,
+      text: "We began with two groups, a gap between them, and one question.",
+      pauseAfter: 0.4,
     },
+    { id: "began-luck", text: "Could this just be luck?", pauseAfter: 0.6 },
     { id: "answer", text: "Back then, it was.", pauseAfter: 0.8 },
     { id: "since", text: "Everything since has been a way to answer it honestly.", pauseAfter: 0.5 },
     {

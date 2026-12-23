@@ -151,8 +151,8 @@ export const BatchScene: React.FC = () => {
               a weight
               <span style={{ display: "flex", alignItems: "center", gap: 14, marginLeft: 34, opacity: ease(frame, whichAt - 4, 10) }}>
                 <svg width={18} height={34} style={{ overflow: "visible" }}>
-                  <path d="M9,33 V14" stroke={BAR} strokeWidth={5} />
-                  <path d={arrowHead([[9, 33], [9, 24], [9, 14], [9, 1]], 15, 9, { filled: true })} fill={BAR} />
+                  <path d="M9,33 V1" stroke={BAR} strokeWidth={5} />
+                  <path d={arrowHead([[9, 33], [9, 24], [9, 14], [9, 1]], 15, 9)} fill="none" stroke={BAR} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
                 its gradient: which way to move
               </span>
@@ -164,14 +164,13 @@ export const BatchScene: React.FC = () => {
                 const cy = mid - w - g * moved;
                 const tip = cy - len;
                 const headLen = Math.min(18, Math.abs(len) * 0.5);
-                const dir = Math.sign(len);
                 return (
                   <React.Fragment key={i}>
                     <line x1={wx(i)} x2={wx(i)} y1={mid - half} y2={mid + half} stroke={ds("gray", 200)} strokeWidth={2} />
                     {Math.abs(len) > 3 ? (
                       <>
-                        <line x1={wx(i)} x2={wx(i)} y1={cy} y2={tip + dir * headLen * 0.8} stroke={BAR} strokeWidth={6} />
-                        <path d={arrowHead([[wx(i), cy], [wx(i), (cy + tip) / 2], [wx(i), tip]], headLen, headLen * 0.58, { filled: true })} fill={BAR} />
+                        <line x1={wx(i)} x2={wx(i)} y1={cy} y2={tip} stroke={BAR} strokeWidth={6} />
+                        <path d={arrowHead([[wx(i), cy], [wx(i), (cy + tip) / 2], [wx(i), tip]], headLen, headLen * 0.58)} fill="none" stroke={BAR} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
                       </>
                     ) : null}
                     <circle cx={wx(i)} cy={cy} r={11} fill={INK} />
@@ -196,7 +195,7 @@ export const BatchScene: React.FC = () => {
           xTitle="Steps"
         />
         <Curve plot={plot} xs={xs} ys={BATCH.loss} p={clamp01((frame - dropsAt + 6) / Math.max(1, nothingAt + 18 - dropsAt))} color={ds("gray", 400)} width={3.5} dash="4 9" dot={false} />
-        <Ink at={worksAt + 4} dur={14} out={fallsAt - 6} style={{ left: plotX(plot, 96), top: plotY(plot, 1.32) - 16, whiteSpace: "nowrap", ...note(22, INK_SOFT) }}>
+        <Ink at={worksAt + 4} dur={14} out={fallsAt - 6} style={{ left: plotX(plot, 96), top: plotY(plot, 1.32) - 16, whiteSpace: "nowrap", ...note(24, INK_SOFT) }}>
           What a working loop does
         </Ink>
         <Curve

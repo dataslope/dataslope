@@ -103,7 +103,7 @@ export const TurnScene: React.FC = () => {
     [String(customer), String(old.id), old.plan, DAY],
     [String(customer), String(now.id), now.plan, DAY],
   ];
-  const g = tableGeometry({ x: TABLE_X, top: y(280), cols: COLS, rows, headH: h(44), rowH: h(56), bodySize: 24, headSize: 21, pad: 18 });
+  const g = tableGeometry({ x: TABLE_X, top: y(280), cols: COLS, rows, headH: h(44), rowH: h(56), bodySize: 24, headSize: 22, pad: 16 });
   const netTop = g.rowTop(2);
   const net = now.pays - old.paid;
 
@@ -194,7 +194,7 @@ export const TurnScene: React.FC = () => {
           </Ink>
         ))}
         {/* The two rows, totalled for their customer: one small step down. */}
-        <Ink at={totalAt} dur={16} out={rowsOut} style={{ left: TABLE_X + 18, top: netTop + h(16), whiteSpace: "nowrap" }}>
+        <Ink at={totalAt} dur={16} out={rowsOut} style={{ left: TABLE_X + 16, top: netTop + h(16), whiteSpace: "nowrap" }}>
           <span style={note(26, INK)}>
             Customer {customer}:{" "}
             <span style={{ ...TABULAR, opacity: ease(frame, byAt, 12) }}>
@@ -232,7 +232,7 @@ export const TurnScene: React.FC = () => {
           );
         })}
         <Ink at={countAt + 4} dur={14} out={gridOut} style={{ left: TABLE_X + columns * pitch + 48, top: gridTop + h(8), whiteSpace: "nowrap" }}>
-          <span style={note(28, ACCENT_INK)}>{total} subscriptions stopped</span>
+          <span style={note(28, INK)}>{total} subscriptions stopped</span>
         </Ink>
         <Ink at={seventyAt} dur={16} out={gridOut} style={{ left: TABLE_X + columns * pitch + 48, top: gridTop + h(76), whiteSpace: "nowrap" }}>
           <span style={{ ...note(28, BLUE_INK), lineHeight: 1.35 }}>
@@ -246,13 +246,13 @@ export const TurnScene: React.FC = () => {
         <Caption at={rightAt} x={TABLE_X} y={gridTop + h(20)} out={rowsOut} size={24} color={INK}>
           What to compare, month by month
         </Caption>
-        <Listing lines={SQL.bySubscription} x={TABLE_X} top={gridTop + h(58)} width={RIGHT - TABLE_X} size={23} at={rightAt + 4} out={byAt - 2} marks={[{ line: "GROUP BY", text: "subscription_id", at: stopAt }]} />
+        <Listing lines={SQL.bySubscription} x={TABLE_X} top={gridTop + h(58)} width={RIGHT - TABLE_X} size={24} at={rightAt + 4} out={byAt - 2} marks={[{ line: "GROUP BY", text: "subscription_id", at: stopAt }]} />
         <Listing
           lines={SQL.byCustomer}
           x={TABLE_X}
           top={gridTop + h(58)}
           width={RIGHT - TABLE_X}
-          size={23}
+          size={24}
           at={byAt - 14}
           lineAt={[byAt - 2, byAt - 2, byAt - 2]}
           out={rowsOut}

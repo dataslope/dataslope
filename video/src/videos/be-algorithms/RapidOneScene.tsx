@@ -14,7 +14,6 @@ import {
   ACCENT_INK,
   BAR,
   BLUE_FILL,
-  BLUE_INK,
   Cell,
   Cross,
   Drift,
@@ -68,7 +67,7 @@ const Merge: React.FC<{ c: Ctx }> = ({ c }) => {
   const sortsAt = c.w("r-merge", "sorts each half");
   const mergesAt = c.w("r-merge", "merges in linear time");
   const alwaysAt = c.w("r-merge", "n log n always");
-  const pythonAt = c.w("r-merge", "Python's sort builds on it");
+  const pythonAt = c.w("r-merge", "Python’s sort builds on it");
   const input = PAGE_INPUTS.mergeSort;
   const mid = Math.floor(input.length / 2);
   const left = input.slice(0, mid);
@@ -98,7 +97,7 @@ const Merge: React.FC<{ c: Ctx }> = ({ c }) => {
         <M>O(n log n)</M> always, stable, <M>O(n)</M> extra memory
       </Line>
       <Line at={pythonAt} x={R_X} y={c.T + 4 * step + c.h(54)} size={24} color={INK_SOFT}>
-        Python&apos;s own sort builds on it
+        Python’s own sort builds on it
       </Line>
     </>
   );
@@ -146,10 +145,10 @@ const Heapsort: React.FC<{ c: Ctx }> = ({ c }) => {
           );
         })}
       </Svg>
-      <Line at={cacheAt + 6} x={R_X} y={rowY + c.h(70)} size={24} color={ACCENT_INK} weight={500}>
+      <Line at={cacheAt + 6} x={R_X} y={rowY + c.h(70)} size={24} color={INK} weight={500}>
         Parent to child is a jump across the array: less cache-friendly than quicksort
       </Line>
-      <Line at={suitsAt} x={R_X} y={rowY + c.h(118)} size={25} weight={500} color={OK_INK}>
+      <Line at={suitsAt} x={R_X} y={rowY + c.h(118)} size={25} weight={500} color={INK}>
         It suits tight memory
       </Line>
     </>
@@ -213,7 +212,7 @@ const InPlace: React.FC<{ c: Ctx }> = ({ c }) => {
         In place: <M>O(1)</M> extra<span style={{ opacity: ease(frame, stackAt, 10) }}>, or <M>O(log n)</M> of stack</span>
       </Line>
       <Row values={values} x={R_X} y={c.T + c.h(52)} at={inAt + 4} />
-      <Line at={quickAt} x={R_X} y={c.T + c.h(122)} size={24} color={BLUE_INK} weight={500}>
+      <Line at={quickAt} x={R_X} y={c.T + c.h(122)} size={24} color={INK} weight={500}>
         Quicksort, with random pivots
       </Line>
       <Line at={outAt} x={R_X} y={b2} size={25} weight={500}>
@@ -224,7 +223,7 @@ const InPlace: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line at={outAt + 14} x={R_X + 7 * 68 + 24} y={b2 + c.h(52) + 74} size={22} color={INK_SOFT}>
         a buffer as big as the input
       </Line>
-      <Line at={mergeAt} x={R_X} y={b2 + c.h(52) + 140} size={24} color={BLUE_INK} weight={500}>
+      <Line at={mergeAt} x={R_X} y={b2 + c.h(52) + 140} size={24} color={INK} weight={500}>
         Merge sort
       </Line>
     </>
@@ -270,8 +269,8 @@ const Master: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line at={piecesAt} x={R_X} y={rowY(levels) + c.h(4)} size={24}>
         Combining costs <M>n</M> a level; the smallest pieces number <M>n</M>
       </Line>
-      <Line at={tieAt} x={R_X} y={rowY(levels) + c.h(46)} size={25} weight={500} color={OK_INK}>
-        They tie: <M>n</M> a level, <M>log n</M> levels<span style={{ opacity: ease(frame, nlognAt, 10) }}>, so <M>O(n log n)</M></span>
+      <Line at={tieAt} x={R_X} y={rowY(levels) + c.h(46)} size={25} weight={500} color={INK}>
+        <span style={{ color: OK_INK }}>They tie:</span> <M>n</M> a level, <M>log n</M> levels<span style={{ opacity: ease(frame, nlognAt, 10) }}>, so <M>O(n log n)</M></span>
       </Line>
       <Line at={combDomAt} x={R_X} y={rowY(levels) + c.h(96)} size={24}>
         Combining dominates: the top level sets the cost
@@ -394,7 +393,7 @@ const DivideDp: React.FC<{ c: Ctx }> = ({ c }) => {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            ...label(20, INK),
+            ...label(22, INK),
             ...TABULAR,
             opacity: ease(frame, dpAt + 4 + f.depth * 3, 8),
           }}
@@ -426,8 +425,8 @@ const Memo: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line at={tabAt} x={R_X} y={c.T + c.h(50)} size={24} weight={500}>
         Tabulation: fill a table from the bottom up
       </Line>
-      <Row values={[...fibs.slice(0, 10), last]} x={R_X} y={c.T + c.h(102)} at={tabAt + 4} w={56} gap={6} size={21} />
-      <Line at={tabAt + 26} x={R_X} y={c.T + c.h(166)} size={21} color={INK_SOFT}>
+      <Row values={[...fibs.slice(0, 10), last]} x={R_X} y={c.T + c.h(102)} at={tabAt + 4} w={56} gap={6} />
+      <Line at={tabAt + 26} x={R_X} y={c.T + c.h(166)} size={22} color={INK_SOFT}>
         From fib(0) to fib(10), <Num>{last}</Num>
       </Line>
       <Line at={naiveAt} x={R_X} y={c.T + c.h(226)} size={23} weight={500}>
@@ -455,7 +454,7 @@ const Classic: React.FC<{ c: Ctx }> = ({ c }) => {
     <>
       {problems.map((p, i) => (
         <React.Fragment key={p.name}>
-          <Line at={p.at - 2} x={R_X} y={c.T + i * c.h(76) + 8} size={24} weight={500} color={BLUE_INK}>
+          <Line at={p.at - 2} x={R_X} y={c.T + i * c.h(76) + 8} size={24} weight={500} color={INK}>
             {p.name}
           </Line>
           <Line at={p.at + 8} x={R_X + 470} y={c.T + i * c.h(76) + 8} size={23} color={INK_SOFT}>
@@ -492,7 +491,7 @@ const Coin: React.FC<{ v: number; x: number; y: number; at: number; tone: "bad" 
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        ...label(26, tone === "ok" ? OK_INK : ACCENT_INK),
+        ...label(26, INK),
         ...TABULAR,
         opacity: p,
         transform: `scale(${0.7 + 0.3 * p})`,
@@ -521,7 +520,7 @@ const Greedy: React.FC<{ c: Ctx }> = ({ c }) => {
         Greedy: the best-looking step each time
       </Line>
       <Line at={safeAt} x={R_X} y={c.T + c.h(44)} size={23} color={INK_SOFT}>
-        safe only when local choices provably add up
+        Safe only when local choices provably add up
       </Line>
       <Line at={sixAt} x={R_X} y={c.T + c.h(104)} size={24} weight={500}>
         Make <Num>{g.reduce((s, v) => s + v, 0)}</Num> from coins of 1, 3 and 4
@@ -544,7 +543,7 @@ const Greedy: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line at={twoAt + 10} x={coinX(f, f.length) + 20} y={y2 - 16} size={24} weight={500} color={OK_INK}>
         <Num>{f.length}</Num> coins
       </Line>
-      <Line at={schedAt} x={R_X} y={c.T + c.h(400)} size={24} weight={500} color={OK_INK}>
+      <Line at={schedAt} x={R_X} y={c.T + c.h(400)} size={24} weight={500} color={INK}>
         Safe: scheduling by earliest finish time
       </Line>
     </>
@@ -556,7 +555,7 @@ const Greedy: React.FC<{ c: Ctx }> = ({ c }) => {
 const Backtrack: React.FC<{ c: Ctx }> = ({ c }) => {
   const frame = useCurrentFrame();
   const buildsAt = c.w("r-backtrack", "Backtracking builds a candidate step by step");
-  const dropsAt = c.w("r-backtrack", "drops a branch the moment it can't succeed");
+  const dropsAt = c.w("r-backtrack", "drops a branch the moment it can’t succeed");
   const usesAt = c.w("r-backtrack", "N-Queens, Sudoku, permutations");
   // check.mjs's run: orderings of 1, 2, 3 with no digit in its own place,
   // every candidate it tried, in order, and whether it could still succeed.
@@ -636,7 +635,7 @@ const Backtrack: React.FC<{ c: Ctx }> = ({ c }) => {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                ...label(22, off ? ACCENT_INK : win ? OK_INK : BLUE_INK),
+                ...label(22, INK),
                 ...TABULAR,
                 opacity: ease(frame, triedAt(j), 8),
               }}
@@ -649,7 +648,7 @@ const Backtrack: React.FC<{ c: Ctx }> = ({ c }) => {
               </div>
             ) : null}
             {win ? (
-              <div style={{ position: "absolute", left: x - 60, width: 120, top: y + 30, textAlign: "center", fontFamily: MONO, fontSize: 20, fontWeight: 500, color: OK_INK, opacity: ease(frame, triedAt(j) + 6, 8) }}>
+              <div style={{ position: "absolute", left: x - 60, width: 120, top: y + 27, textAlign: "center", fontFamily: MONO, fontSize: 24, fontWeight: 500, color: OK_INK, opacity: ease(frame, triedAt(j) + 6, 8) }}>
                 {p.join("")}
               </div>
             ) : null}
@@ -657,9 +656,9 @@ const Backtrack: React.FC<{ c: Ctx }> = ({ c }) => {
         );
       })}
       <Line at={dropsAt} x={R_X} y={ly(3) + c.h(70)} size={24}>
-        A branch that can&apos;t succeed is dropped at once: <span style={{ color: ACCENT_INK }}>nothing under it is tried</span>
+        A branch that can’t succeed is dropped at once: <b>nothing under it is tried</b>
       </Line>
-      <Line at={usesAt} x={R_X} y={ly(3) + c.h(112)} size={24} weight={500} color={BLUE_INK}>
+      <Line at={usesAt} x={R_X} y={ly(3) + c.h(112)} size={24} weight={500} color={INK}>
         N-Queens, Sudoku, permutations
       </Line>
     </>
@@ -693,7 +692,7 @@ export const RapidOneScene: React.FC = () => {
     { n: 15, label: "Divide and conquer or DP", beat: "r-dc", body: <DivideDp c={c} /> },
     { n: 16, label: "Memoization or tabulation", beat: "r-memo", body: <Memo c={c} /> },
     { n: 17, label: "Classic DP problems", beat: "r-classic", body: <Classic c={c} /> },
-    { n: 18, label: "Greedy, and when it's safe", beat: "r-greedy", body: <Greedy c={c} /> },
+    { n: 18, label: "Greedy, and when it’s safe", beat: "r-greedy", body: <Greedy c={c} /> },
     { n: 19, label: "Backtracking", beat: "r-backtrack", body: <Backtrack c={c} /> },
   ].map(({ beat, ...item }) => ({ ...item, at: n.beat(beat).from }));
 

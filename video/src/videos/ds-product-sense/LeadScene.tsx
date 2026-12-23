@@ -9,7 +9,7 @@ import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { GOODHART, LEAD } from "./data";
-import { at, Axes, Bracket, Clear, DATA, Drift, madeUp, Mark, type Scale, Svg, VLine, WARM, WARM_INK, X0 } from "./parts";
+import { at, Axes, Bracket, Clear, DATA, Drift, madeUp, Mark, MARK_BAD, type Scale, Svg, VLine, WARM, WARM_INK, X0 } from "./parts";
 
 const CHART = { x0: X0 + 70, x1: 1060, top: 360, bottom: 740 };
 const SIDE_X = 1180;
@@ -65,10 +65,10 @@ const Bar: React.FC<{ x: number; base: number; height: number; at: number; color
     <>
       <div style={{ position: "absolute", left: x, top: base - height * p, width: BARS.w, height: height * p, background: color, borderRadius: "4px 4px 0 0", opacity: 0.88 }} />
       {/* The value at the size of the bar's own name under it (the owner, 2026-11-11). */}
-      <div style={{ position: "absolute", left: x - 40, width: BARS.w + 80, top: base - height * p - 36, textAlign: "center", ...label(21, ink), fontWeight: 500, ...TABULAR, opacity: ease(frame, from + 8, 10) }}>
+      <div style={{ position: "absolute", left: x - 40, width: BARS.w + 80, top: base - height * p - 36, textAlign: "center", ...label(22, ink), fontWeight: 500, ...TABULAR, opacity: ease(frame, from + 8, 10) }}>
         {value}
       </div>
-      <div style={{ position: "absolute", left: x - 40, width: BARS.w + 80, top: base + 10, textAlign: "center", ...label(21, INK_SOFT), opacity: p }}>{name}</div>
+      <div style={{ position: "absolute", left: x - 40, width: BARS.w + 80, top: base + 10, textAlign: "center", ...label(22, INK_SOFT), opacity: p }}>{name}</div>
     </>
   );
 };
@@ -175,7 +175,7 @@ export const LeadScene: React.FC = () => {
           color={INK}
           dash="7 6"
           width={2}
-          label={<span style={{ ...label(21, INK), fontWeight: 500, whiteSpace: "nowrap" }}>onboarding change</span>}
+          label={<span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>onboarding change</span>}
           labelY={y(CHART.top) - h(44)}
         />
         <Bracket x0={at(xs, dropLead)} x1={at(xs, dropLag)} y={at(ys, 0.334)} at={lagDropAt + 10} out={out3} color={INK}>
@@ -215,13 +215,13 @@ export const LeadScene: React.FC = () => {
           <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>if it causes the outcome,</span>
         </Note>
         <Note at={corrAt} x={SIDE_X} y={y(684)} out={out3}>
-          <span style={{ ...note(25, ACCENT_INK), whiteSpace: "nowrap" }}>not just correlates with it</span>
+          <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>not just correlates with it</span>
         </Note>
 
         {/* ── Question 4: Goodhart's law, cleared on the bridge ── */}
         <Clear at={featureAt}>
           <QuestionCard n={4} at={q4At} textAt={q4TextAt - 2} size={60}>
-            What is Goodhart&apos;s law?
+            What is Goodhart’s law?
           </QuestionCard>
           <Note at={lawAt - 2} x={X0} y={y(300)}>
             <span style={{ fontFamily: SERIF, fontSize: 40, fontStyle: SERIF_ITALIC, color: INK, whiteSpace: "nowrap" }}>
@@ -232,7 +232,7 @@ export const LeadScene: React.FC = () => {
           <Note at={rewardAt} x={X0} y={y(380)}>
             <span style={{ ...note(26, INK_SOFT), whiteSpace: "nowrap" }}>
               Reward closing tickets fast
-              <span style={{ opacity: ease(frame, earlyAt, 10) }}>, and some close before it&apos;s solved</span>
+              <span style={{ opacity: ease(frame, earlyAt, 10) }}>, and some close before it’s solved</span>
             </span>
           </Note>
           <Note at={closeAt - 2} x={X0} y={y(BARS.top) - h(96)}>
@@ -242,7 +242,7 @@ export const LeadScene: React.FC = () => {
           <Bar x={X0 + 210} base={base} height={GOODHART.closeHoursNow * hourScale} at={threeAt - 2} color={DATA} value={`${GOODHART.closeHoursNow} h`} name="after" ink={BLUE_INK} />
           <Note at={reopenAt - 2} x={760} y={y(BARS.top) - h(96)}>
             <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-              <Mark at={handsAt} color={`color-mix(in srgb, ${ACCENT} 22%, transparent)`}>
+              <Mark at={handsAt} color={MARK_BAD}>
                 Tickets reopened
               </Mark>
             </span>
@@ -250,7 +250,7 @@ export const LeadScene: React.FC = () => {
           <Bar x={790} base={base} height={GOODHART.reopenWas * pctScale} at={reopenAt} color={ACCENT} value={`${GOODHART.reopenWas}%`} name="before" ink={ACCENT_INK} />
           <Bar x={970} base={base} height={GOODHART.reopenNow * pctScale} at={fifteenAt - 2} color={ACCENT} value={`${GOODHART.reopenNow}%`} name="after" ink={ACCENT_INK} />
           <Note at={counterAt} x={1210} y={y(BARS.top) + h(40)}>
-            <span style={{ ...note(30, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>← the counter-metric</span>
+            <span style={{ ...note(30, INK), fontWeight: 500, whiteSpace: "nowrap" }}>← the counter-metric</span>
           </Note>
           <Note at={counterAt + 6} x={1210} y={y(BARS.top) + h(90)}>
             <span style={{ ...note(25, INK_SOFT), whiteSpace: "nowrap" }}>that catches it</span>

@@ -27,7 +27,6 @@ import {
   Mark,
   mulberry32,
   OK,
-  OK_INK,
   Points,
   pulse,
   type Scale,
@@ -89,7 +88,7 @@ export const LogitScene: React.FC = () => {
   const oddsAt = n.word("logit-how", "the log odds");
   const sigAt = n.word("logit-how", "through the sigmoid");
   const squeezeAt = n.word("logit-how", "squeezes any number");
-  const radiusAt = n.word("logit-fit", "the mean radius");
+  const radiusAt = n.word("logit-data", "the mean radius");
   const fitAt = n.word("logit-fit", "The score is minus");
   const fifteenAt = n.word("logit-fit", "At a radius of fifteen");
   const p56At = n.word("logit-fit", "fifty-six percent");
@@ -226,7 +225,7 @@ export const LogitScene: React.FC = () => {
             align="right"
             from="right"
           >
-            <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>
+            <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
               {LOGIT.malignant} malignant, at 1
             </span>
           </Note>
@@ -237,7 +236,7 @@ export const LogitScene: React.FC = () => {
             align="right"
             from="right"
           >
-            <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>
+            <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
               {LOGIT.n - LOGIT.malignant} benign, at 0
             </span>
           </Note>
@@ -360,7 +359,7 @@ export const LogitScene: React.FC = () => {
           </Note>
 
           <Note at={sigAt} x={COL} y={y(TOP) + h(130)} out={out1}>
-            <Formula color={OK_INK}>
+            <Formula color={INK}>
               <V>p</V> = 1 / (1 + <V>e</V>
               <sup>−z</sup>)
             </Formula>
@@ -373,25 +372,25 @@ export const LogitScene: React.FC = () => {
           </Note>
 
           <Note at={fifteenAt + 4} x={COL} y={y(TOP) + h(270)} out={out1}>
-            <Formula color={BLUE_INK} size={28}>
-              radius 15 → <V>z</V> = {fmt(ex.z, 2)} → <V>p</V> = {fmt(ex.p, 2)}
+            <Formula color={INK} size={28}>
+              Radius 15 → <V>z</V> = {fmt(ex.z, 2)} → <V>p</V> = {fmt(ex.p, 2)}
             </Formula>
           </Note>
           <Note at={oddsXAt} x={COL} y={y(TOP) + h(340)} out={out1}>
             <Formula size={28}>
-              each unit of radius: odds × {fmt(LOGIT.oddsPerUnit, 2)}
+              Each unit of radius: odds × {fmt(LOGIT.oddsPerUnit, 2)}
             </Formula>
           </Note>
 
           <Note at={varAt} x={COL} y={y(TOP)}>
             <span
               style={{
-                ...note(24, ACCENT_INK),
+                ...note(24, INK),
                 fontWeight: 500,
                 whiteSpace: "nowrap",
               }}
             >
-              A straight line&apos;s errors can&apos;t have constant variance
+              A straight line’s errors can’t have constant variance
             </span>
           </Note>
           <Note at={assumesAt} x={COL} y={y(TOP) + h(40)}>
@@ -402,7 +401,7 @@ export const LogitScene: React.FC = () => {
           <Note at={insideAt} x={COL} y={y(TOP) + h(130)}>
             <span
               style={{
-                ...note(28, OK_INK),
+                ...note(28, INK),
                 fontWeight: 500,
                 whiteSpace: "nowrap",
               }}

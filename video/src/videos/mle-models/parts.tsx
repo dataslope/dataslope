@@ -1,11 +1,12 @@
 import React, { useId } from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
-import { arrowHead, lineLength, roundedPolyline, type Pt } from "../../components/arrow";
+import { arrowHead, roundedPolyline, type Pt } from "../../components/arrow";
 import { Illustration } from "../../components/Illustration";
 import { bob, drift, ease, pop } from "../../components/motion";
 import { OK, OK_INK } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
+import { onTint, RIGHT_BAND, WRONG_BAND } from "../../editorial/tint";
 import { Ink } from "../../editorial/ui";
 import { I, MathRun } from "../../editorial/math";
 import { Sfx } from "../../sound/Sfx";
@@ -48,8 +49,8 @@ export const TINT = [ds("blue", 50), ds("blue", 100)] as const;
 /** What the narration points at, as a line or a ring (the wash is HIGHLIGHT). */
 export const POINT = ds("yellow", 600);
 export const POINT_INK = inkOf.yellow;
-export const MARK_OK = `color-mix(in srgb, ${OK} 22%, transparent)`;
-export const MARK_BAD = `color-mix(in srgb, ${ACCENT} 22%, transparent)`;
+export const MARK_OK = RIGHT_BAND;
+export const MARK_BAD = WRONG_BAND;
 
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /** "74.5%", "89%". */
@@ -165,7 +166,7 @@ export const Mark: React.FC<{ at: number; out?: number; dur?: number; color?: st
           opacity: p > 0 ? 1 - o : 0,
         }}
       />
-      <span style={{ position: "relative" }}>{children}</span>
+      <span style={{ position: "relative", color: onTint("currentColor", p * (1 - o)) }}>{children}</span>
     </span>
   );
 };
@@ -339,7 +340,7 @@ export const Axes: React.FC<{
   out?: number;
   dim?: number;
   size?: number;
-}> = ({ x, y, xTicks, yTicks = [], xFormat = String, yFormat = String, xTitle, yTitle, at: from, out, dim, size = 20 }) => {
+}> = ({ x, y, xTicks, yTicks = [], xFormat = String, yFormat = String, xTitle, yTitle, at: from, out, dim, size = 22 }) => {
   const frame = useCurrentFrame();
   const p = ease(frame, from, 16);
   const t = ease(frame, from + 6, 12);
@@ -920,7 +921,7 @@ export const Box: React.FC<{
   subSize?: number;
   dim?: number;
   out?: number;
-}> = ({ x, y, w, h, at: from, title, sub, color = INK, size = 24, subSize = 20, dim, out }) => {
+}> = ({ x, y, w, h, at: from, title, sub, color = INK, size = 24, subSize = 22, dim, out }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const p = pop(frame, from, fps, 16);
@@ -976,12 +977,10 @@ export const Flow: React.FC<{
     samples.length > 2
       ? samples
       : Array.from({ length: 41 }, (_, i) => [points[0][0] + ((points[1][0] - points[0][0]) * i) / 40, points[0][1] + ((points[1][1] - points[0][1]) * i) / 40] as Pt);
-  const len = lineLength(line);
-  const reach = Math.max(0, (len - head + 1) / len);
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: (1 - o) * (1 - d) }}>
-      <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p * reach} 1`} />
-      <path d={arrowHead(line, head, 7, { filled: true })} fill={color} opacity={ease(frame, from + dur - 4, 5)} />
+      <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p} 1`} />
+      <path d={arrowHead(line, head, 7)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, from + dur - 4, 5)} />
     </svg>
   );
 };
@@ -1163,7 +1162,7 @@ export const PlanList: React.FC<{
               }}
             />
             <div style={{ position: "absolute", left: 0, top: 0, height: row, display: "flex", alignItems: "center", fontSize: size, whiteSpace: "nowrap" }}>
-              <span style={{ ...note(size, r.quick ? INK_SOFT : ACCENT_INK), ...TABULAR, width: 120 }}>{r.range}</span>
+              <span style={{ ...note(size, onTint(r.quick ? INK_SOFT : ACCENT_INK, band)), ...TABULAR, width: 120 }}>{r.range}</span>
               <span style={{ ...note(size, ink) }}>{r.name}</span>
               {tick > 0 ? (
                 <svg width={size} height={size} viewBox="0 0 24 24" style={{ marginLeft: 18, overflow: "visible" }}>

@@ -2,13 +2,14 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { body, fmt, headline, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { body, fmt, headline, INK, INK_SOFT, label, note, BAR, BLUE_INK, ACCENT_INK } from "../../editorial/style";
+import { onTint, tinted } from "../../editorial/tint";
 import { badgeStyle, FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MONO } from "../../theme/fonts";
 import { FLAVORS } from "./data";
-import { Kicker, lerp, Mark, pulse, RAW, Spot, STAT, STAT_INK, Strike } from "./parts";
+import { Kicker, lerp, Mark, pulse, RAW, Spot, Strike } from "./parts";
 
 const CHIP = 96;
 const CHIP_PITCH = 132;
@@ -37,8 +38,8 @@ const SLOTS = (() => {
 })();
 
 /** The dtype's badge, gray, and the yellow it turns on "stored". */
-const DTYPE_BADGE = badgeStyle("gray", 22);
-const DTYPE_LIT = badgeStyle("yellow", 22);
+const DTYPE_BADGE = badgeStyle("gray", 24);
+const DTYPE_LIT = badgeStyle("yellow", 24);
 
 /**
  * Part 3 opens: favorite flavors stored as the codes 1, 2 and 3, a mean of
@@ -108,7 +109,7 @@ export const FlavorScene: React.FC = () => {
           <Ink key={name} at={codeAt[i] - 4} dur={14} style={{ position: "relative", whiteSpace: "nowrap" }}>
             <Mark at={quantitiesAt - 2 + i * 5} out={honestAt + i * 3}>
               <span style={{ ...note(30, INK), fontWeight: 500 }}>{i + 1}</span>
-              <span style={note(30, INK_SOFT)}> = {name}</span>
+              <span style={note(30, onTint(INK_SOFT, tinted(frame, [{ at: quantitiesAt - 2 + i * 5, out: honestAt + i * 3 }])))}> = {name}</span>
             </Mark>
           </Ink>
         ))}
@@ -170,7 +171,7 @@ export const FlavorScene: React.FC = () => {
                 top: CHIP + 10,
                 transform: "translateX(-50%)",
                 whiteSpace: "nowrap",
-                ...note(21, asLabels > 0.5 ? INK : INK_SOFT),
+                ...note(22, asLabels > 0.5 ? INK : INK_SOFT),
                 fontWeight: lerp(500, 600, asLabels),
               }}
             >
@@ -183,7 +184,7 @@ export const FlavorScene: React.FC = () => {
 
       {/* The computer's view of the column: integers, as pandas stores them. */}
       <Ink at={computerAt - 4} dur={14} style={{ left: DTYPE_X, top: y(CHIP_Y) + 4, whiteSpace: "nowrap" }}>
-        <div style={label(20, INK_SOFT)}>Stored as whole numbers</div>
+        <div style={label(22, INK_SOFT)}>Stored as whole numbers</div>
         {/* A gray house badge that turns the highlighter's yellow on "stored". */}
         <div
           style={{
@@ -207,16 +208,16 @@ export const FlavorScene: React.FC = () => {
           <span style={label(22, INK_SOFT)}>Mean of the column</span>
         </Ink>
         <Ink at={mathAt - 2} dur={26} out={honestAt - 2} style={{ position: "relative" }}>
-          <span style={{ fontFamily: MONO, fontSize: 22, color: INK }}>
+          <span style={{ fontFamily: MONO, fontSize: 24, color: INK }}>
             ({FLAVORS.answers.join(" + ")}) ÷ {FLAVORS.answers.length}
           </span>
         </Ink>
       </div>
-      <Ink at={eightAt - 6} dur={16} style={{ left: 156, top: y(660), ...headline(140), color: STAT_INK, whiteSpace: "nowrap" }}>
+      <Ink at={eightAt - 6} dur={16} style={{ left: 156, top: y(660), ...headline(140), color: ACCENT_INK, whiteSpace: "nowrap" }}>
         <Strike at={noAt}>{mean}</Strike>
       </Ink>
       <Note at={noAt + 6} x={160} y={y(826)}>
-        <span style={{ ...body(32, true), color: INK, whiteSpace: "nowrap" }}>names no flavor at all</span>
+        <span style={{ ...body(32, true), color: INK, whiteSpace: "nowrap" }}>Names no flavor at all</span>
       </Note>
       </div>
 
@@ -267,7 +268,7 @@ export const FlavorScene: React.FC = () => {
               width: lerp(CHIP, STACK_W, t),
               height: lerp(CHIP, h(BLOCK) - 4, t),
               borderRadius: lerp(6, 3, t),
-              background: s.col === 0 ? `color-mix(in srgb, ${STAT} ${Math.round(vanilla * 70)}%, ${RAW})` : RAW,
+              background: s.col === 0 ? `color-mix(in srgb, ${BAR} ${Math.round(vanilla * 70)}%, ${RAW})` : RAW,
               // Leaves the chip with the chip's outline, which fades as it lands.
               border: `2px solid color-mix(in srgb, ${INK} ${Math.round((1 - t) * 100)}%, transparent)`,
               boxSizing: "border-box",
@@ -277,7 +278,7 @@ export const FlavorScene: React.FC = () => {
         );
       })}
       <Note at={vanillaAt - 4} x={STACK_X[0]} y={y(STACK_BASE) - h(FLAVORS.counts[NAMES[0]] * BLOCK) - 44}>
-        <span style={{ ...label(24, STAT_INK), whiteSpace: "nowrap" }}>Most common: {FLAVORS.mode}</span>
+        <span style={{ ...label(24, BLUE_INK), whiteSpace: "nowrap" }}>Most common: {FLAVORS.mode}</span>
       </Note>
     </AbsoluteFill>
   );

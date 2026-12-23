@@ -9,7 +9,7 @@ import { SANS } from "../../theme/fonts";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { STREAM, WATERMARK, WINDOWS } from "./data";
-import { Box, Drift, LANE_FILL, OK, OK_INK, pulse, USER_COLOR, USER_INK, X0 } from "./parts";
+import { Box, Drift, LANE_FILL, OK, OK_INK, pulse, USER_COLOR, X0 } from "./parts";
 
 const AX0 = 360;
 const AX1 = 1700;
@@ -134,8 +134,8 @@ export const TimeScene: React.FC = () => {
   const windows = [0, 1, 2];
   const bandFill = (w: number) => (w % 2 ? PAPER : LANE_FILL);
   const AXES = [
-    { y: evY, at: eventAt, name: "event time", sub: "when it happened", subAt: stampedAt, below: false },
-    { y: prY, at: procAt, name: "processing time", sub: "when it arrived", subAt: procAt + 8, below: true },
+    { y: evY, at: eventAt, name: "Event time", sub: "When it happened", subAt: stampedAt, below: false },
+    { y: prY, at: procAt, name: "Processing time", sub: "When it arrived", subAt: procAt + 8, below: true },
   ];
   const evCounts = WINDOWS.tumblingEvent;
   const prCounts = WINDOWS.tumblingProcessing;
@@ -209,7 +209,7 @@ export const TimeScene: React.FC = () => {
               </svg>
               <Note at={a.at} x={X0} y={a.y - h(30)}>
                 <div style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{a.name}</div>
-                <div style={{ ...label(20, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, a.subAt, 10) }}>{a.sub}</div>
+                <div style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, a.subAt, 10) }}>{a.sub}</div>
               </Note>
             </React.Fragment>
           );
@@ -251,7 +251,7 @@ export const TimeScene: React.FC = () => {
                 opacity={ease(frame, a.at + 8, 10)}
                 style={svgText({
                   fontFamily: SANS,
-                  fontSize: 20,
+                  fontSize: 22,
                   fontWeight: 500,
                   color: INK_SOFT,
                   fontVariantNumeric: "tabular-nums",
@@ -308,7 +308,7 @@ export const TimeScene: React.FC = () => {
           );
         })}
         <Note at={correctAt} x={AX1 + 14} y={evY - h(BAND) + h(8)}>
-          <span style={{ ...label(21, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>✓ correct</span>
+          <span style={{ ...label(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>✓ Correct</span>
         </Note>
 
         {/* The clicks: a dot on each axis, joined. */}
@@ -349,12 +349,15 @@ export const TimeScene: React.FC = () => {
           ) : null}
         </svg>
         <Note at={deeAt + 4} x={X0} y={y(720)} out={q8Out}>
-          <span style={{ ...note(25, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            dee's click: happened at <Num>{dee.t}</Num> s, arrived at <Num>{dee.arrive}</Num> s
+          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            dee’s click: happened at <Num>{dee.t}</Num> s,{" "}
+            <span style={{ color: ACCENT_INK }}>
+              arrived at <Num>{dee.arrive}</Num> s
+            </span>
           </span>
           <span style={{ ...label(23, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, wrongAt, 10) }}>
             {" "}
-            · the click that sat after {aheadOfDee.user}'s from <Num>{aheadOfDee.t}</Num> s in partition <Num>{dee.partition}</Num>
+            · the click that sat after {aheadOfDee.user}’s from <Num>{aheadOfDee.t}</Num> s in partition <Num>{dee.partition}</Num>
           </span>
         </Note>
 
@@ -368,25 +371,25 @@ export const TimeScene: React.FC = () => {
           ))}
         </div>
         <Note at={apartAt} x={X0} y={y(766)} out={byArrivalAt}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>each pulls the two apart</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Each pulls the two apart</span>
         </Note>
 
         {/* ── Question 9: the labels that ride on the sweep. ─────────────── */}
         <Note at={allowAt + 4} x={ex(pt) - 40} y={prY + h(BAND) + h(20)} out={q9Out}>
-          <span style={{ ...label(20, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             now: <Num>{pt.toFixed(1)}</Num> s
           </span>
         </Note>
         {wm3 !== null ? (
           <Note at={allowAt + 6} x={ex(Math.max(0, wm3)) + 8} y={evY - h(BAND) - h(34)} out={q9Out}>
-            <span style={{ ...label(20, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            <span style={{ ...label(22, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
               watermark, delay 3: <Num>{Math.max(0, wm3)}</Num> s
             </span>
           </Note>
         ) : null}
         {wm10 !== null ? (
           <Note at={tenAt + 6} x={ex(Math.max(0, wm10)) - 8} y={evY - h(BAND) - h(34)} out={q9Out} align="right">
-            <span style={{ ...label(20, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            <span style={{ ...label(22, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
               delay 10: <Num>{Math.max(0, wm10)}</Num> s
             </span>
           </Note>
@@ -407,10 +410,10 @@ export const TimeScene: React.FC = () => {
         <Note at={benAt} x={940} y={y(762)} out={q9Out}>
           <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
             <span style={{ background: HIGHLIGHT, borderRadius: 4, padding: "0 6px" }}>
-              <b style={{ color: USER_INK.ben }}>ben</b>'s click from <Num>{ben.t}</Num> s
+              <b>ben</b>’s click from <Num>{ben.t}</Num> s
             </span>
             <span style={{ opacity: ease(frame, minusAt, 10) }}>
-              : <Num>{ben.t}</Num> − <Num>{t3.delay}</Num> = <Num>{ben.t - t3.delay}</Num>, the window's end
+              : <Num>{ben.t}</Num> − <Num>{t3.delay}</Num> = <Num>{ben.t - t3.delay}</Num>, the window’s end
             </span>
           </span>
         </Note>
@@ -420,15 +423,15 @@ export const TimeScene: React.FC = () => {
             <span style={{ opacity: ease(frame, withFourAt + 4, 8) }}>
               , with <Num>{WATERMARK.firstOnTime}</Num>
             </span>
-            <span style={{ color: ACCENT_INK, fontWeight: 500, opacity: deeLate }}>
-              ; dee's click arrives behind <Num>{WATERMARK.deeBehind}</Num> s: late
+            <span style={{ opacity: deeLate }}>
+              ; dee’s click arrives behind <Num>{WATERMARK.deeBehind}</Num> s: <span style={{ color: ACCENT_INK }}>late</span>
             </span>
           </span>
         </Note>
         <Note at={laterAt + 4} x={X0} y={y(854)} out={q9Out}>
           <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
             Delay <Num>{t10.delay}</Num> s: it counts, <Num>{t10.firstCount}</Num> clicks, but closes at <Num>{t10.closeFirst}</Num> s,{" "}
-            <b style={{ color: ACCENT_INK }}>
+            <b>
               <Num>{WATERMARK.closeLater}</Num> s later
             </b>
           </span>
@@ -437,7 +440,7 @@ export const TimeScene: React.FC = () => {
           <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Longer delay: more complete, later
             <br />
-            <span style={{ ...label(20, INK_SOFT), opacity: ease(frame, stateAt, 10) }}>and more state held</span>
+            <span style={{ ...label(22, INK_SOFT), opacity: ease(frame, stateAt, 10) }}>and more state held</span>
           </span>
         </Note>
 
@@ -458,7 +461,7 @@ export const TimeScene: React.FC = () => {
               <>
                 <b>2</b> Later than that: a side output
                 <span style={{ opacity: ease(frame, streamAt, 10) }}>, a separate stream</span>
-                <span style={{ color: OK_INK, fontWeight: 500, opacity: ease(frame, silenceAt, 10) }}>, never silently dropped</span>
+                <span style={{ opacity: ease(frame, silenceAt, 10) }}>, <span style={{ color: OK_INK }}>never silently dropped</span></span>
               </>
             ),
           },
@@ -466,7 +469,7 @@ export const TimeScene: React.FC = () => {
             at: upsertAt,
             body: (
               <>
-                <b>3</b> The sink upserts<span style={{ color: OK_INK, fontWeight: 500, opacity: ease(frame, replacesAt, 10) }}>: one row, replaced</span>
+                <b>3</b> The sink upserts<span style={{ opacity: ease(frame, replacesAt, 10) }}>: one row, replaced</span>
               </>
             ),
           },
@@ -476,7 +479,7 @@ export const TimeScene: React.FC = () => {
           </Note>
         ))}
         <Note at={mixAt} x={X0} y={y(720) + 3 * h(44) + h(6)}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Early, on-time and late results: how late, and how much it matters, decides the mix</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Early, on-time and late results: how late, and how much it matters, decides the mix</span>
         </Note>
         {/* The window's row in the sink: four, then five, in place. */}
         <Box x={1420} y={y(712)} w={380} h={h(64)} at={updateAt} size={24}>
@@ -500,7 +503,7 @@ export const TimeScene: React.FC = () => {
           }}
         />
         <Note at={updateAt + 4} x={1420} y={y(712) + h(74)}>
-          <span style={{ ...label(20, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>the window's row in the sink</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>The window’s row in the sink</span>
         </Note>
         {firings.map((f) => {
           const p = ease(frame, f.at - 2, 10);
@@ -512,7 +515,7 @@ export const TimeScene: React.FC = () => {
                 <path d={`M${ex(f.pt)},${top} l26,9 l-26,9 z`} fill={BLUE_INK} />
               </svg>
               <Note at={f.at} x={ex(f.pt) + 32} y={top + h(4)}>
-                <span style={{ ...label(20, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>{f.text}</span>
+                <span style={{ ...label(22, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>{f.text}</span>
               </Note>
             </React.Fragment>
           );

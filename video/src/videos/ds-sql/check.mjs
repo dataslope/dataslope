@@ -1,5 +1,5 @@
 // Runs every statement the ds-sql video shows on the site's Postgres engine
-// (PGlite, PostgreSQL 18), the engine the Data Scientist SQL page's blocks
+// (PGlite, PostgreSQL 19), the engine the Data Scientist SQL page's blocks
 // run in the reader's browser, and writes what came back to results.json,
 // which data.ts reads. From the repo root:
 //
@@ -185,7 +185,7 @@ const FIRST_SIX = "WHERE variant IN ('A', 'B', 'C', 'D', 'E', 'F')";
 results.figures.rate = await figure(PAGE_FUNNEL, {
   page: "SELECT\n  variant,\n  sessions,\n  conversions,\n  ROUND(conversions * 1.0 / NULLIF(sessions, 0), 4) AS conversion_rate\nFROM funnel\nORDER BY variant;",
   firstSix: `SELECT variant, sessions, conversions,\n  ROUND(conversions * 1.0 / NULLIF(sessions, 0), 4) AS conversion_rate\nFROM funnel\n${FIRST_SIX}\nORDER BY variant;`,
-  bare: `SELECT variant, conversions / sessions AS rate\nFROM funnel\n${FIRST_SIX}\nORDER BY variant;`,
+  bare: `SELECT variant,\n  conversions / sessions AS rate\nFROM funnel\n${FIRST_SIX}\nORDER BY variant;`,
   zeros: "SELECT COUNT(*) AS no_sessions FROM funnel WHERE sessions = 0;",
   // Not shown (the screen strikes a COALESCE through): rounded, since
   // Postgres prints the unrounded ratio with twenty decimal places.
@@ -193,7 +193,8 @@ results.figures.rate = await figure(PAGE_FUNNEL, {
   // The funnel's first six rows as data.
   funnel: `SELECT variant, sessions, conversions\nFROM funnel\n${FIRST_SIX}\nORDER BY variant;`,
   // Integer division on the two variants with sessions, then the fix.
-  truncated: "SELECT variant, conversions / sessions AS rate\nFROM funnel\nWHERE variant IN ('A', 'B')\nORDER BY variant;",
+  truncated: "SELECT variant,\n  conversions / sessions AS rate\nFROM funnel\nWHERE variant IN ('A', 'B')\nORDER BY variant;",
+  widened: "SELECT variant,\n  ROUND(conversions * 1.0 / sessions, 4) AS rate\nFROM funnel\nWHERE variant IN ('A', 'B')\nORDER BY variant;",
   fixed: `SELECT variant,\n  ROUND(conversions * 1.0 / NULLIF(sessions, 0), 4) AS rate\nFROM funnel\n${FIRST_SIX}\nORDER BY variant;`,
 });
 
@@ -213,7 +214,7 @@ results.figures.cohort = await figure(ACTIVITY, {
 // 5. Sessionization: the page's block, and the same steps for user 1 with
 //    the gap in whole minutes, for the timeline (not shown as SQL).
 results.figures.sessions = await figure(PAGE_HITS, {
-  page: "WITH gaps AS (\n  SELECT user_id, ts,\n    CASE\n      WHEN ts - LAG(ts) OVER (PARTITION BY user_id ORDER BY ts) > INTERVAL '30 minutes'\n        OR LAG(ts) OVER (PARTITION BY user_id ORDER BY ts) IS NULL\n      THEN 1 ELSE 0\n    END AS is_new_session\n  FROM hits\n)\nSELECT user_id, ts,\n  SUM(is_new_session) OVER (PARTITION BY user_id ORDER BY ts) AS session_id\nFROM gaps\nORDER BY user_id, ts;",
+  page: "WITH gaps AS (\n  SELECT user_id, ts,\n    CASE\n      WHEN ts - LAG(ts) OVER (PARTITION BY user_id ORDER BY ts)\n             > INTERVAL '30 minutes'\n        OR LAG(ts) OVER (PARTITION BY user_id ORDER BY ts) IS NULL\n      THEN 1 ELSE 0\n    END AS is_new_session\n  FROM hits\n)\nSELECT user_id, ts,\n  SUM(is_new_session) OVER (\n    PARTITION BY user_id ORDER BY ts\n  ) AS session_id\nFROM gaps\nORDER BY user_id, ts;",
   userOne:
     "SELECT to_char(ts, 'HH24:MI') AS time,\n  (EXTRACT(EPOCH FROM ts - LAG(ts) OVER (ORDER BY ts)) / 60)::int AS gap_min\nFROM hits\nWHERE user_id = 1\nORDER BY ts;",
   userOneSteps:
@@ -237,7 +238,7 @@ results.figures.pct = await figure(REQUESTS, {
 
 // At speed.
 results.figures.having = await figure(PAGE_EVENTS, {
-  page: "SELECT region, COUNT(*) AS n, SUM(amount) AS revenue\nFROM events\nWHERE amount > 0          -- row filter, before grouping\nGROUP BY region\nHAVING COUNT(*) >= 2      -- group filter, after aggregation\nORDER BY revenue DESC;",
+  page: "SELECT region, COUNT(*) AS n, SUM(amount) AS revenue\nFROM events\nWHERE amount > 0  -- row filter, before grouping\nGROUP BY region\nHAVING COUNT(*) >= 2  -- group filter, after aggregation\nORDER BY revenue DESC;",
   inWhere: "SELECT region, COUNT(*) AS n\nFROM events\nWHERE COUNT(*) >= 2\nGROUP BY region;",
 });
 results.figures.window = await figure(PAGE_SALES, {

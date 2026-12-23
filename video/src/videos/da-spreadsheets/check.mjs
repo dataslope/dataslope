@@ -18,8 +18,9 @@
 // Excel. A number stored as text is entered with Excel's leading apostrophe.
 //
 // The sheets are the video's own unless noted: the page gives formulas but no
-// data. Its own examples (PROPER(TRIM("  aVA smith ")), the username before
-// the @, TEXTJOIN, SUMIFS on "2024-03", the $F$1 tax rate) are used as given.
+// data. Its own examples (PROPER(TRIM("  aVA smith ")), TEXTJOIN, SUMIFS on
+// "2024-03", the $F$1 tax rate) are used as given; its username formula reads
+// the address from a cell.
 /* global console, process, URL */
 import { writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -240,10 +241,10 @@ const TIERS = [
 
 {
   const emails = ["email", "ava@example.com", "ben@example.com", "ava@example.com", "cy@example.com"];
-  const b = book({ calc: [[null]], emails: emails.map((e) => [e]) });
+  const contact = ["email", "ava.smith@example.com"];
+  const b = book({ calc: [[null]], contact: contact.map((e) => [e]), emails: emails.map((e) => [e]) });
   const formulas = {
     clean: '=PROPER(TRIM("  aVA smith "))',
-    username: '=LEFT("ava.smith@example.com",FIND("@","ava.smith@example.com")-1)',
     join: '=TEXTJOIN(" ",TRUE,"Ava","","Smith")',
     serial: "=DATE(2024,3,1)",
     days: "=DATE(2024,3,31)-DATE(2024,3,1)",
@@ -252,11 +253,15 @@ const TIERS = [
   Object.values(formulas).forEach((f, i) => b.set("calc", `A${i + 1}`, f));
   b.set("emails", "B2", "=COUNTIF($A$2:$A$5,A2)>1");
   b.fill("emails", "B2", ["B3", "B4", "B5"]);
+  // The username is everything before the @ of the address in A2.
+  b.set("contact", "B2", '=LEFT(A2,FIND("@",A2)-1)');
   // Counting only down to its own row flags the repeat and not the first copy.
   b.set("emails", "C2", "=COUNTIF($A$2:A2,A2)>1");
   b.fill("emails", "C2", ["C3", "C4", "C5"]);
   results.figures.text = {
     ...Object.fromEntries(Object.keys(formulas).map((id, i) => [id, b.cell("calc", `A${i + 1}`)])),
+    username: b.cell("contact", "B2"),
+    contact,
     emails,
     repeated: ["B2", "B3", "B4", "B5"].map((r) => b.cell("emails", r)),
     later: ["C2", "C3", "C4", "C5"].map((r) => b.cell("emails", r)),

@@ -31,7 +31,7 @@ const BAR_W = 760;
  * Question 1. Big-O as the count of what the code does: a double loop checks
  * every pair (the grid's upper triangle), one pass touches each item once
  * (the row under it). The table puts numbers on both at a hundred, a
- * thousand (counted while it ran, and marked so) and a million; then the
+ * thousand (counted while it ran) and a million; then the
  * million modeled at an assumed rate, 83 minutes against a hundredth of a
  * second, on one scale. The hundred's row lights last: there, the brute
  * force is fine.
@@ -133,7 +133,7 @@ export const BigScene: React.FC = () => {
         {/* The table: n, pairs, one pass. */}
         <div style={{ position: "absolute", left: 0, top: tTop, opacity: ease(frame, loopAt, 12) }}>
           {COLS.map((c) => (
-            <div key={c.name} style={{ position: "absolute", left: c.right - 360, width: 360, textAlign: "right", ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>
+            <div key={c.name} style={{ position: "absolute", left: c.right - 360, width: 360, textAlign: "right", ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
               {c.name}
             </div>
           ))}
@@ -180,11 +180,6 @@ export const BigScene: React.FC = () => {
                   {v}
                 </div>
               ))}
-              {r.counted ? (
-                <div style={{ position: "absolute", left: COLS[2].right + 44, top: rowTop(i) + 14, ...note(22, INK_SOFT), opacity: p, whiteSpace: "nowrap" }}>
-                  Counted; the rest worked out
-                </div>
-              ) : null}
             </React.Fragment>
           );
         })}

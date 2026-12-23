@@ -139,7 +139,7 @@ export const WhyScene: React.FC = () => {
           opacity: boxIn,
         }}
       >
-        <span style={label(30, INK)}>model</span>
+        <span style={label(30, INK)}>Model</span>
       </div>
 
       {/* Reading: every prompt token goes in together. */}
@@ -162,7 +162,7 @@ export const WhyScene: React.FC = () => {
           })}
         </div>
       ))}
-      <Arrow from={[MODEL.x - 112, midY]} to={[MODEL.x - GAP, midY]} at={onceAt - 2} dur={10} color={INPUT} width={3} />
+      <Arrow from={[MODEL.x - 86, midY]} to={[MODEL.x - GAP, midY]} at={onceAt - 2} dur={10} color={INPUT} width={3} />
       <Note at={passAt - 4} x={X0} y={y(COUNT_Y)}>
         <span style={{ ...note(27, INK), fontWeight: 500, ...TABULAR, whiteSpace: "nowrap" }}>
           {prompt.length} tokens, 1 pass
@@ -208,7 +208,7 @@ export const WhyScene: React.FC = () => {
       ].map((m) => (
         <React.Fragment key={m.x}>
           <Note at={m.at - 4} x={m.x} y={y(COUNT_Y) + 88}>
-            <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>work per pass</span>
+            <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Work per pass</span>
           </Note>
           <div
             style={{
@@ -231,7 +231,7 @@ export const WhyScene: React.FC = () => {
         </React.Fragment>
       ))}
       <Note at={waitsAt - 4} x={RIGHT_X + 160 + METER_W + 110} y={y(COUNT_Y) + 88}>
-        <span style={{ ...note(22, OUTPUT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>the rest waits</span>
+        <span style={{ ...note(22, OUTPUT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The rest waits</span>
       </Note>
 
       {/* The gap the price reflects. */}

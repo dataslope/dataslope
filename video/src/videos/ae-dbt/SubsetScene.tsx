@@ -9,7 +9,7 @@ import { Sfx } from "../../sound/Sfx";
 import { GRAPH, selection, SELECTORS } from "./data";
 import { Code, Drift, edgeKey, Graph, type GEdge, type GNode, Line, Listing, listingWidth, nodeOf, sliceLayout, SLICE_EDGE, type ToneCue, X0 } from "./parts";
 
-const SIZE = 21;
+const SIZE = 24;
 const READ_X = 900;
 
 /**
@@ -47,10 +47,12 @@ export const SubsetScene: React.FC = () => {
   const q4At = n.word("subset-plus", "which is how question four counted a change");
   const end = n.beat("subset-plus").to;
 
-  // The page's three commands, without their comments.
+  // The page's three commands, without their comments; the first has its
+  // plus once the plus is what is being said.
   const cmds = SELECTORS.filter((l) => l.startsWith("dbt "));
-  const listTop = y(300);
-  const top = y(536);
+  const shown = frame >= frontAt ? cmds : cmds.map((l) => l.replace(" +", " "));
+  const listTop = y(280);
+  const top = y(530);
   const row = h(80);
   const slice = sliceLayout({ left: X0, top, row });
 
@@ -108,14 +110,14 @@ export const SubsetScene: React.FC = () => {
         </QuestionCard>
 
         <Listing
-          lines={cmds}
+          lines={shown}
           x={X0}
           top={listTop}
           width={listingWidth(cmds, SIZE)}
           size={SIZE}
           at={flagAt}
           marks={[
-            { line: "+fct_orders", text: "fct_orders", at: nameAt + 2 },
+            frame >= frontAt ? { line: "fct_orders", text: "+fct_orders", at: frontAt } : { line: "fct_orders", text: "fct_orders", at: nameAt + 2 },
             { line: "marts", text: "marts", at: folderAt + 2 },
             { line: "tag:nightly", text: "tag:nightly", at: tagAt + 2 },
           ]}
@@ -151,10 +153,10 @@ export const SubsetScene: React.FC = () => {
         <Line at={parentsAt + 4} x={parentMid("stg_orders")} y={notesY} out={frontAt - 4} color={INK_SOFT}>
           Parents: read as they stand in your schema
         </Line>
-        <Line at={freshAt} x={parentMid("dim_customer")} y={notesY + h(40)} out={frontAt - 4} color={ACCENT_INK} weight={600}>
+        <Line at={freshAt} x={parentMid("dim_customer")} y={notesY + h(40)} out={frontAt - 4} weight={600}>
           <span style={{ opacity: 1 }}>In a fresh dev schema: </span>
           <span style={{ opacity: ease(frame, notYetAt, 10) }}>
-            <Code>{missing}</Code> not built yet
+            <Code>{missing}</Code> <span style={{ color: ACCENT_INK }}>not built yet</span>
           </span>
         </Line>
       </Drift>

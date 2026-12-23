@@ -4,7 +4,7 @@ import { ease } from "../../components/motion";
 import { Axis } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
 import { M } from "../../editorial/math";
-import { ACCENT_INK, halo, headline, INK_SOFT, label, note, PAPER } from "../../editorial/style";
+import { halo, headline, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { dec, R_WALKS, STEPS, WALK_A, WALK_B } from "./data";
@@ -61,7 +61,7 @@ export const PairScene: React.FC = () => {
         ticks={[0, 100, 200, 300]}
         format={(v) => (v === 300 ? "300 flips" : String(v))}
         at={start - 30}
-        size={20}
+        size={22}
       />
 
       <Layer>
@@ -88,22 +88,22 @@ export const PairScene: React.FC = () => {
 
       {/* Each line named at its end, in its own ink. */}
       <Note at={start - 20} x={WALK_X.x1 + 16} y={end(WALK_A) - 16}>
-        <span style={{ ...note(21, COLOR_INK.a), fontWeight: 500, ...halo }}>Walk a</span>
+        <span style={{ ...note(22, COLOR_INK.a), fontWeight: 500, ...halo }}>Walk a</span>
       </Note>
       <Note at={n.beat("pair").to - 6} x={WALK_X.x1 + 16} y={end(WALK_B) - 12}>
-        <span style={{ ...note(21, COLOR_INK.b), fontWeight: 500, ...halo }}>Walk b</span>
+        <span style={{ ...note(22, COLOR_INK.b), fontWeight: 500, ...halo }}>Walk b</span>
       </Note>
 
       <Ink at={corrAt - 4} dur={14} style={{ left: R_X, top: y(380) }}>
-        <span style={label(21, INK_SOFT)}>
+        <span style={label(22, INK_SOFT)}>
           Their correlation, <M>r</M>
         </span>
       </Ink>
       <Ink at={numberAt - 2} dur={18} style={{ left: R_X - 6, top: y(380) + 44 }}>
-        <span style={{ ...headline(120), color: ACCENT_INK }}>{dec(R_WALKS)}</span>
+        <span style={{ ...headline(120), color: INK }}>{dec(R_WALKS)}</span>
       </Ink>
       <Note at={numberAt + 14} x={R_X} y={y(380) + 186} width={1800 - R_X}>
-        <span style={prose(20)}>0 means no linear relation, 1 means a perfect one.</span>
+        <span style={prose(22)}>0 means no linear relation, 1 means a perfect one.</span>
       </Note>
 
       <Spot

@@ -20,7 +20,7 @@ import {
   Drift,
   Line,
   Mark,
-  OK_INK,
+  
   Q_SIZE,
   Q_W,
   Spot,
@@ -216,9 +216,12 @@ export const PrefillScene: React.FC = () => {
                 Array.from({ length: 21 }, (_, k) => [lastX + k * 1.8, axisY] as Pt),
                 12,
                 6,
-                { filled: true },
               )}
-              fill={INK_SOFT}
+              fill="none"
+              stroke={INK_SOFT}
+              strokeWidth={1.6}
+              strokeLinecap="round"
+              strokeLinejoin="round"
             />
           </g>
         </Svg>
@@ -343,15 +346,15 @@ export const PrefillScene: React.FC = () => {
             then it streams quickly
           </Line>
           <VRule x={COL_B - 80} top={lowY} bottom={lowY + h(130)} at={shortenAt - 2} />
-          <Line at={shortenAt - 2} x={COL_B} y={lowY} size={28} color={OK_INK}>
+          <Line at={shortenAt - 2} x={COL_B} y={lowY} size={28} color={INK}>
             Shorten the prompt
           </Line>
-          <Line at={prefixAt - 2} x={COL_B} y={lowY + h(46)} size={28} color={OK_INK}>
+          <Line at={prefixAt - 2} x={COL_B} y={lowY + h(46)} size={28} color={INK}>
             Cache a long shared prefix
           </Line>
-          <Line at={batchAt - 2} x={COL_B} y={lowY + h(92)} size={28} color={ACCENT_INK}>
+          <Line at={batchAt - 2} x={COL_B} y={lowY + h(92)} size={28} color={INK}>
             <Strike at={delayAt}>Wait to fill a bigger batch</Strike>
-            <span style={{ opacity: ease(frame, delayAt + 4, 12) }}>: only adds delay</span>
+            <span style={{ color: ACCENT_INK, opacity: ease(frame, delayAt + 4, 12) }}>: only adds delay</span>
           </Line>
         </>
       </Drift>

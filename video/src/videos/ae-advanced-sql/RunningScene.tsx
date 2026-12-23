@@ -22,7 +22,6 @@ import {
   MARK_BLUE,
   MARK_GREEN,
   MARK_RED,
-  OK_INK,
   QMono,
   RowBracket,
   rowsAt,
@@ -31,32 +30,35 @@ import {
 } from "./parts";
 
 const TOP = 320;
-const SIZE = 19;
-const RESULT_X = 860;
+const SIZE = 24;
+const RESULT_X = 975;
 /** The first days shown, before the gap to the last. */
 const SHOWN = 8;
 
 /**
- * The page's chart (charts/window-frame-rows-range.mjs) as the definition:
- * fourteen rows ordered by day, days 4 and 5 three rows each, the current
- * row the first of day 5. ROWS stops at the current row; RANGE runs on to
- * the end of its peer group, two rows past it.
+ * The definition, drawn on the four payments the queries then run on: a cell
+ * each, in day order, its amount inside. The current row is the first of
+ * January 2's two. ROWS stops at it; RANGE runs on to the end of its peer
+ * group, one row past it.
  */
-const CHART_DAYS = [1, 2, 3, 4, 4, 4, 5, 5, 5, 6, 7, 8, 9, 10];
-const CURRENT = 6;
-const PEER_END = CHART_DAYS.lastIndexOf(CHART_DAYS[CURRENT]);
-const CELL = 44;
-const CELL_GAP = 6;
-const STRIP_X = 430;
+const PAYMENTS = FRAME.rows.rows.map(([, day, amount]) => ({ day, amount, name: `Jan ${Number(day.slice(8))}` }));
+const CURRENT = PAYMENTS.findIndex((p, i) => PAYMENTS.findIndex((q) => q.day === p.day) === i && PAYMENTS.filter((q) => q.day === p.day).length > 1);
+const PEER_END = PAYMENTS.reduce((last, p, i) => (p.day === PAYMENTS[CURRENT].day ? i : last), CURRENT);
+const CELL = 140;
+const CELL_GAP = 8;
+const STRIP_X = 530;
+/** The payments' result, beside their query. */
+const PAY_X = 1120;
 
 /**
  * Questions 6 and 7. The page's 24 days of amounts: SUM over ROWS BETWEEN
  * UNBOUNDED PRECEDING AND CURRENT ROW, the total climbing beside the rows to
  * 411 while a bracket beside the table grows with it; then a seven-row
  * trailing average, its first six windows short (n_rows 1 to 6, in red).
- * Then ROWS against RANGE: the page's chart as the definition, and Data
- * Analyst Part 4's four payments, two on January 2: ROWS climbs 100, 350,
- * 425; RANGE gives both January 2 rows 425; no frame is RANGE.
+ * Then ROWS against RANGE on Data Analyst Part 4's four payments, two on
+ * January 2: first as a strip of cells, the definition, then run: ROWS
+ * climbs 100, 350, 425; RANGE gives both January 2 rows 425; no frame is
+ * RANGE.
  */
 export const RunningScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -138,22 +140,22 @@ export const RunningScene: React.FC = () => {
     { at: fewerAt + 20, from: 0, to: short[short.length - 1] },
   ];
 
-  // ── 7. The definition, the page's chart ──
-  const dayY = y(318);
-  const rowsY = dayY + h(36);
-  const rangeY = rowsY + h(52);
-  const stripH = h(34);
+  // ── 7. The definition, on the payments ──
+  const dayY = y(262);
+  const rowsY = dayY + h(38);
+  const rangeY = rowsY + h(58);
+  const stripH = h(46);
   const cellX = (i: number) => STRIP_X + i * (CELL + CELL_GAP);
   const curX = cellX(CURRENT) + CELL / 2;
 
   // ── 7. The payments ──
   const PR = FRAME.rows;
-  const lowTop = y(540);
-  const pg = geoOf(PR, 930, lowTop, h, { rowH: 50 });
+  const lowTop = y(492);
+  const pg = geoOf(PR, PAY_X, lowTop, h, { rowH: 50 });
   const tc = PR.cols.indexOf("total");
   const peers = PR.rows.flatMap((r, i) => (r[1] === PR.rows[1][1] ? [i] : []));
   const toRange = PR.rows.flatMap((r, row) => (r[tc] !== FRAME.range.rows[row][tc] ? [{ row, col: tc, at: onceAt + 6, value: FRAME.range.rows[row][tc] }] : []));
-  const listW = 760;
+  const listW = 940;
   const notesY = lowTop + listingHeight(PR.lines.length, SIZE) + h(28);
   const pickY = pg.rowTop(PR.rows.length) + h(36);
 
@@ -211,7 +213,7 @@ export const RunningScene: React.FC = () => {
             <span style={{ ...note(25, INK), whiteSpace: "nowrap", ...TABULAR }}>{R.rows.length} days</span>
           </Note>
           <Note at={elevenAt + 6} x={rg.right + 40} y={rg.rowTop(last) + h(4)} out={avgAt - 2}>
-            <span style={{ ...note(25, OK_INK), whiteSpace: "nowrap", ...TABULAR }}>{RUNNING.last} on the last day</span>
+            <span style={{ ...note(25, INK), whiteSpace: "nowrap", ...TABULAR }}>{RUNNING.last} on the last day</span>
           </Note>
 
           <Listing
@@ -239,19 +241,30 @@ export const RunningScene: React.FC = () => {
           />
           <RowBracket g={tg} steps={trailSteps} />
           <Note at={fewerAt + 8} x={tg.right + 40} y={tg.rowTop(1) + h(4)}>
-            <span style={{ ...note(25, ACCENT_INK), whiteSpace: "nowrap", ...TABULAR }}>The first {short.length}: fewer than 7 rows</span>
+            <span style={{ ...note(25, INK), whiteSpace: "nowrap", ...TABULAR }}>
+              The first {short.length}:{" "}
+              <span style={{ color: ACCENT_INK }}>
+                fewer
+                <br />
+                than 7 rows
+              </span>
+            </span>
           </Note>
-          <Note at={flagAt} x={tg.right + 40} y={tg.rowTop(1) + h(50)}>
-            <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>Flag them, or leave them out</span>
+          <Note at={flagAt} x={tg.right + 40} y={tg.rowTop(1) + h(86)}>
+            <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
+              Flag them, or
+              <br />
+              leave them out
+            </span>
           </Note>
         </Stage>
 
         {/* ── 7. The definition: ROWS stops, RANGE runs on through the peers ── */}
         <Stage from={q7At + 8}>
-          <Note at={physAt - 6} x={STRIP_X - 70} y={dayY}>
-            <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>day</span>
+          <Note at={physAt - 6} x={X0} y={dayY}>
+            <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Four payments, in day order</span>
           </Note>
-          {CHART_DAYS.map((d, i) => (
+          {PAYMENTS.map((d, i) => (
             <div
               key={i}
               style={{
@@ -260,26 +273,26 @@ export const RunningScene: React.FC = () => {
                 top: dayY,
                 width: CELL,
                 textAlign: "center",
-                ...label(20, i >= CURRENT && i <= PEER_END ? INK : INK_SOFT),
+                ...label(22, i >= CURRENT && i <= PEER_END ? INK : INK_SOFT),
                 ...TABULAR,
-                opacity: ease(frame, physAt - 6 + i, 8),
+                opacity: ease(frame, physAt - 6 + i * 2, 8),
               }}
             >
-              {d}
+              {d.name}
             </div>
           ))}
           {[
-            { y: rowsY, at: physAt, text: "ROWS UNBOUNDED PRECEDING", to: CURRENT, note: "Positions, up to here" },
-            { y: rangeY, at: valuesAt, text: "RANGE UNBOUNDED PRECEDING", to: PEER_END, note: "Values: the rest of the day comes too" },
+            { y: rowsY, at: physAt, text: "ROWS UNBOUNDED PRECEDING", to: CURRENT, name: "Positions", note: ", up to here" },
+            { y: rangeY, at: valuesAt, text: "RANGE UNBOUNDED PRECEDING", to: PEER_END, name: "Values", note: ": the rest of the day comes too" },
           ].map((s) => (
             <React.Fragment key={s.text}>
-              <Note at={s.at - 4} x={X0 - 16} y={s.y + stripH / 2 - 14}>
-                <span style={{ fontFamily: MONO, fontSize: 19, fontWeight: 500, color: INK, whiteSpace: "pre", fontVariantLigatures: "none" }}>{s.text}</span>
+              <Note at={s.at - 4} x={X0} y={s.y + stripH / 2 - 18}>
+                <span style={{ fontFamily: MONO, fontSize: SIZE, fontWeight: 500, color: INK, whiteSpace: "pre", fontVariantLigatures: "none" }}>{s.text}</span>
               </Note>
-              {CHART_DAYS.map((_, i) => {
+              {PAYMENTS.map((d, i) => {
                 const inside = i <= s.to;
                 const peer = i > CURRENT && i <= s.to;
-                const p = ease(frame, s.at + 2 + i * 1.5, 8);
+                const p = ease(frame, s.at + 2 + i * 4, 8);
                 const fill = peer ? ACCENT : BAR;
                 return (
                   <div
@@ -290,15 +303,28 @@ export const RunningScene: React.FC = () => {
                       top: s.y,
                       width: CELL,
                       height: stripH,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontFamily: MONO,
+                      fontSize: SIZE,
+                      fontWeight: 500,
+                      color: inside ? INK : INK_SOFT,
+                      ...TABULAR,
                       borderRadius: 4,
                       background: inside ? `color-mix(in srgb, ${fill} ${peer ? 70 : 55}%, ${PAPER})` : ds("gray", 100),
                       opacity: p,
                     }}
-                  />
+                  >
+                    {d.amount}
+                  </div>
                 );
               })}
-              <Note at={s.at + 20} x={cellX(CHART_DAYS.length - 1) + CELL + 40} y={s.y + stripH / 2 - 15}>
-                <span style={{ ...note(22, s.to > CURRENT ? ACCENT_INK : INK), whiteSpace: "nowrap" }}>{s.note}</span>
+              <Note at={s.at + 20} x={cellX(PAYMENTS.length - 1) + CELL + 40} y={s.y + stripH / 2 - 16}>
+                <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+                  {s.name}
+                  <span style={{ color: s.to > CURRENT ? ACCENT_INK : INK }}>{s.note}</span>
+                </span>
               </Note>
             </React.Fragment>
           ))}
@@ -317,10 +343,10 @@ export const RunningScene: React.FC = () => {
             }}
           />
           <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: ease(frame, physAt - 2, 10) }}>
-            <path d={`M${curX},${rangeY + stripH + h(16)} L${curX},${rangeY + stripH + h(30)}`} stroke={INK} strokeWidth={2} />
+            <path d={`M${curX},${rangeY + stripH + h(16)} L${curX},${rangeY + stripH + h(28)}`} stroke={INK} strokeWidth={2} />
           </svg>
-          <Note at={physAt} x={curX - 60} y={rangeY + stripH + h(34)}>
-            <span style={{ ...label(20, INK), whiteSpace: "nowrap" }}>current row</span>
+          <Note at={physAt} x={curX + 12} y={rangeY + stripH + h(14)}>
+            <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>current row</span>
           </Note>
 
           {/* ── The four payments ── */}
@@ -376,14 +402,16 @@ export const RunningScene: React.FC = () => {
             ]}
           />
           <Note at={restAt + 6} x={X0} y={notesY}>
-            <span style={{ ...note(24, ACCENT_INK), whiteSpace: "nowrap" }}>No frame: the total including the rest of the day</span>
+            <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+              No frame: the total including <b>the rest of the day</b>
+            </span>
           </Note>
           <Note at={soFarAt} x={X0} y={notesY + h(42)}>
             <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>not the total so far</span>
           </Note>
           <Note at={writeAt} x={pg.x} y={pickY}>
-            <span style={{ ...note(24, OK_INK), whiteSpace: "nowrap" }}>
-              Running total: <QMono>ROWS</QMono> and an <QMono>ORDER BY</QMono> that breaks ties
+            <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+              <b>Running total:</b> <QMono>ROWS</QMono> and an <QMono>ORDER BY</QMono> that breaks ties
             </span>
           </Note>
           <Note at={spanAt} x={pg.x} y={pickY + h(46)}>

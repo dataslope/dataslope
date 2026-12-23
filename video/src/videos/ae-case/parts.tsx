@@ -309,7 +309,7 @@ export const Waterfall: React.FC<{
               {WORDS[p.kind]}
             </Centered>
             {c ? (
-              <Centered x={mid} y={f.juneY + 48} at={c.at} size={21} color={INK_SOFT}>
+              <Centered x={mid} y={f.juneY + 48} at={c.at} size={22} color={INK_SOFT}>
                 {c.text}
               </Centered>
             ) : null}

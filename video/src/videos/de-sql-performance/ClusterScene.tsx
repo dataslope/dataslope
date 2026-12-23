@@ -132,7 +132,7 @@ export const ClusterScene: React.FC = () => {
         <Note at={pgAt} x={R_X} y={y(TOP) - h(6)}>
           <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>Postgres: no clustered index</span>
         </Note>
-        <Listing lines={CLUSTER.sql} x={R_X} top={y(TOP) + h(40)} width={R_W} size={21} at={commandAt - 2} marks={[{ line: "CLUSTER", at: commandAt + 8 }]} />
+        <Listing lines={CLUSTER.sql} x={R_X} top={y(TOP) + h(40)} width={R_W} size={24} at={commandAt - 2} marks={[{ line: "CLUSTER", at: commandAt + 8 }]} />
         <PageStrip
           x={R_X}
           y={stripY}
@@ -153,13 +153,20 @@ export const ClusterScene: React.FC = () => {
           </span>
         </Note>
         <Note at={shareAt} x={R_X} y={stripY + h(104)}>
-          <span style={{ ...note(26, OK_INK), whiteSpace: "nowrap" }}>
-            After: all <Num>20</Num> on page <Num>{page}</Num>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
+            After: all <Num>20</Num> on{" "}
+            <span style={{ color: OK_INK }}>
+              page <Num>{page}</Num>
+            </span>
           </span>
         </Note>
         <Note at={keptAt} x={R_X} y={stripY + h(150)}>
-          <div style={{ ...note(24, ACCENT_INK), width: R_W, opacity: ease(frame, lastAt, 10) }}>
-            A new order for 42 lands on page <Num>{thousands(CLUSTER.newPage)}</Num>, the last
+          <div style={{ ...note(24, INK), width: R_W, opacity: ease(frame, lastAt, 10) }}>
+            A new order for 42 lands on{" "}
+            <span style={{ color: ACCENT_INK }}>
+              page <Num>{thousands(CLUSTER.newPage)}</Num>
+            </span>
+            , the last
           </div>
           <div style={{ ...note(22, INK_SOFT), width: R_W, marginTop: h(10) }}>
             CLUSTER runs once; Postgres doesn&rsquo;t keep the order

@@ -8,7 +8,7 @@ import { NextLine, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { pct, SIZE } from "./data";
-import { BAD, Clear, DATA, Drift, Headline, Kicker, Mark, MARK_BAD, OK_INK, Spot, Strike, Tag, X0 } from "./parts";
+import { BAD, Clear, DATA, Drift, Headline, Kicker, Mark, MARK_BAD, Spot, Strike, Tag, X0 } from "./parts";
 
 /** Where the answers go: right of the list. */
 const R_X = 820;
@@ -24,7 +24,7 @@ const Thumbs: React.FC<{ c: Ctx }> = ({ c }) => {
   const whyAt = c.w("r-thumbs", "Why is a thumbs-up rate");
   const reasons = [
     { text: "Few people click", at: c.w("r-thumbs", "Few people click") },
-    { text: "The ones who do aren't typical", at: c.w("r-thumbs", "the ones who do aren't typical") },
+    { text: "The ones who do aren’t typical", at: c.w("r-thumbs", "the ones who do aren’t typical") },
   ];
   const rewardsAt = c.w("r-thumbs", "it rewards a confident tone");
   const correctAt = c.w("r-thumbs", "over a correct answer");
@@ -43,11 +43,11 @@ const Thumbs: React.FC<{ c: Ctx }> = ({ c }) => {
       </Note>
       {reasons.map((r, i) => (
         <Note key={r.text} at={r.at - 2} x={R_X + 30} y={c.y(390) + i * c.h(50)}>
-          <span style={{ ...note(27, ACCENT_INK), whiteSpace: "nowrap" }}>{r.text}</span>
+          <span style={{ ...note(27, INK), whiteSpace: "nowrap" }}>{r.text}</span>
         </Note>
       ))}
       <Note at={rewardsAt - 2} x={R_X + 30} y={c.y(490)}>
-        <span style={{ ...note(27, ACCENT_INK), whiteSpace: "nowrap" }}>
+        <span style={{ ...note(27, INK), whiteSpace: "nowrap" }}>
           It rewards <Mark at={rewardsAt + 8} color={MARK_BAD}>a confident tone</Mark>
           <span style={{ opacity: ease(frame, correctAt - 2, 10) }}>
             {" "}over <Strike at={correctAt + 8}>a correct answer</Strike>
@@ -79,11 +79,11 @@ const Thumbs: React.FC<{ c: Ctx }> = ({ c }) => {
 const Contamination: React.FC<{ c: Ctx }> = ({ c }) => {
   const frame = useCurrentFrame();
   const contamAt = c.w("r-contam", "benchmark contamination");
-  const itemsAt = c.w("r-contam", "test items were in a model's training data");
+  const itemsAt = c.w("r-contam", "test items were in a model’s training data");
   const memoryAt = c.w("r-contam", "measures memory");
   const skillAt = c.w("r-contam", "not skill");
   const actions = [
-    { text: "Don't pick a model on leaderboards alone", at: c.w("r-contam", "Don't pick a model") },
+    { text: "Don’t pick a model on leaderboards alone", at: c.w("r-contam", "Don’t pick a model") },
     { text: "Keep your own eval set private", at: c.w("r-contam-keep", "Keep your own eval set private") },
     { text: "Refresh it with recent cases", at: c.w("r-contam-keep", "refresh it with recent cases") },
     { text: "Never train on it", at: c.w("r-contam-keep", "never train on it") },
@@ -106,19 +106,19 @@ const Contamination: React.FC<{ c: Ctx }> = ({ c }) => {
         {bench > 0 ? <circle cx={cx + 150} cy={cy} r={70 * bench} fill={BAD} opacity={0.6 * ease(frame, memoryAt, 12)} clipPath="url(#contam-clip)" /> : null}
       </svg>
       <Note at={contamAt + 4} x={cx - 110} y={cy - c.h(170)}>
-        <span style={{ ...label(20, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>a model&apos;s training data</span>
+        <span style={{ ...label(22, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>a model’s training data</span>
       </Note>
       <Note at={itemsAt + 4} x={cx + 120} y={cy + c.h(84)}>
-        <span style={{ ...label(20, INK), fontWeight: 500, whiteSpace: "nowrap" }}>a benchmark&apos;s test items</span>
+        <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>a benchmark’s test items</span>
       </Note>
       <Note at={memoryAt} x={cx + 250} y={cy - c.h(20)}>
         <span style={{ ...note(28, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-          memory<span style={{ opacity: ease(frame, skillAt - 2, 10) }}>, not skill</span>
+          Memory<span style={{ opacity: ease(frame, skillAt - 2, 10) }}>, not skill</span>
         </span>
       </Note>
       {actions.map((a, i) => (
         <Note key={a.text} at={a.at - 2} x={R_X} y={c.y(650) + i * c.h(52)}>
-          <span style={{ ...note(26, i === 0 ? INK : OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             {a.text}
             {i === actions.length - 1 ? <span style={{ opacity: ease(frame, promptsAt - 2, 10) }}> or put it in few-shot prompts</span> : null}
           </span>

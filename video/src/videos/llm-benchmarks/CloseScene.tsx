@@ -103,7 +103,7 @@ export const CloseScene: React.FC = () => {
         {/* Your examples, run one after another. */}
         <Ink at={runAt - 4} dur={12} style={{ left: X0, top: y(CARDS_Y) - 60, whiteSpace: "nowrap" }}>
           <span style={{ ...label(24, INK), fontWeight: 500 }}>
-            <Marked at={examplesAt - 2}>your examples</Marked>
+            <Marked at={examplesAt - 2}>Your examples</Marked>
           </span>
         </Ink>
         <Svg>
@@ -131,11 +131,11 @@ export const CloseScene: React.FC = () => {
           })}
         </Svg>
         <Ink at={hourAt - 2} dur={12} style={{ left: X0 + 15 * (CARD_W + CARD_GAP) + 16, top: y(CARDS_Y) + 26, whiteSpace: "nowrap" }}>
-          <span style={note(24, INK_SOFT)}>in an hour</span>
+          <span style={note(24, INK_SOFT)}>In an hour</span>
         </Ink>
         <Ink at={knowAt - 2} dur={18} style={{ left: X0, top: y(784), whiteSpace: "nowrap" }}>
           <span style={{ ...body(46, true), color: INK }}>
-            You&apos;ll know if it&apos;s <Marked at={enoughAt - 2}>good enough.</Marked>
+            You’ll know if it’s <Marked at={enoughAt - 2}>good enough.</Marked>
           </span>
         </Ink>
       </Drift>

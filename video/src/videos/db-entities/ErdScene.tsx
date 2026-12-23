@@ -60,7 +60,7 @@ export const ErdScene: React.FC = () => {
   const manyKeyAt = n.word("line", "zero or many", { nth: 2 });
   const end = n.beat("line").to;
 
-  const customers = useEntityLayout({ x: CUSTOMERS_X, y: y(TOP), width: 400, name: "customers", columns: ERD.customers });
+  const customers = useEntityLayout({ x: CUSTOMERS_X, y: y(TOP), width: 400, text: 24, name: "customers", columns: ERD.customers });
   // orders sits one row higher, so its foreign key is level with the key it names.
   const fkRow = ERD.orders.findIndex((c) => c.name === ERD.fk.col);
   const refRow = ERD.customers.findIndex((c) => c.name === ERD.fk.refCol);
@@ -68,6 +68,7 @@ export const ErdScene: React.FC = () => {
     x: ORDERS_X,
     y: y(TOP) + (refRow - fkRow) * customers.row,
     width: 480,
+    text: 24,
     name: "orders",
     columns: ERD.orders,
   });

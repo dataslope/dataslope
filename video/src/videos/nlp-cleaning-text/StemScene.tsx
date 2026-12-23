@@ -101,7 +101,7 @@ export const StemScene: React.FC = () => {
       <Spot id="nlp-cleaning-text-dictionary" at={twoAt} left={1468} top={46} width={320} height={220} />
 
       <div style={{ position: "absolute", inset: 0, opacity: dim }}>
-        <FigLabel n="14" title="Porter's stems" at={from} x={X0} y={y(FIG_Y)} />
+        <FigLabel n="14" title="Porter’s stems" at={from} x={X0} y={y(FIG_Y)} />
         <LabelEnd at={portersAt} x={1800} y={y(FIG_Y)} call="PorterStemmer().stem(w)" count={`Porter, ${PORTER_YEAR}`} countAt={nineteenAt} />
         {groups.map((rows, g) =>
           rows.map((r, i) => {
@@ -120,14 +120,14 @@ export const StemScene: React.FC = () => {
         {/* Clear of the chip by more than a word's space at the chip's size,
             so the 21px note is not read as part of a 36px line. */}
         <Tag at={pastAt} x={geo[0].stemX + chipWidth(stemOf("ran"), SIZE) + 32} y={rowTop(3) + 14}>
-          missed
+          Missed
         </Tag>
         <Tag at={wordsAt} x={GROUP_X[1]} y={rowTop(3) + 6}>
-          not words
+          Not words
         </Tag>
         <Bracket x={g3.stemX + organW + 16} y0={rowTop(0) + 6} y1={rowTop(2) + chipH - 6} at={collapseAt + 10} />
         <Tag at={overAt} x={GROUP_X[2]} y={rowTop(3) + 6}>
-          over-stemming: three words, one stem
+          Over-stemming: three words, one stem
         </Tag>
       </div>
     </AbsoluteFill>

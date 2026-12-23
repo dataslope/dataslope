@@ -22,20 +22,21 @@ const pct = (a, b) => (b / a - 1) * 100;
 const out = {};
 
 // ── 1. The encoding ranking (encoding-accuracy) ─────────────────────────────
-// Relative judgement error, normalised so position = 1 (Cleveland & McGill and
-// the work that extended it), as the page's chart gives it.
+// The order is published: Cleveland and McGill, "Graphical Perception", 1984,
+// Table 1. Its experiments measured position, length and angle, and placed
+// area and color saturation after them without a size of error, so `sketch` is
+// only a drawn bar's length, in no unit, and no number from it is shown.
 out.encodings = {
   rows: [
-    { key: "Position", error: 1.0 },
-    { key: "Length", error: 1.4 },
-    { key: "Angle", error: 1.8 },
-    { key: "Area", error: 2.5 },
-    // The page's chart says "Color saturation", after Cleveland & McGill: the
-    // shade of one hue carrying a quantity, not distinct hues for categories.
-    { key: "Color saturation", error: 3.0 },
+    { key: "Position", sketch: 1.0 },
+    { key: "Length", sketch: 1.4 },
+    { key: "Angle", sketch: 1.8 },
+    { key: "Area", sketch: 2.5 },
+    // "Color saturation" is their term: the shade of one hue carrying a
+    // quantity, not distinct hues for categories.
+    { key: "Color saturation", sketch: 3.0 },
   ],
 };
-out.encodings.colorVsPosition = round(out.encodings.rows[4].error / out.encodings.rows[0].error, 1);
 
 // ── 2. Line or bar (line-vs-bar-four-cases) ─────────────────────────────────
 out.lineBar = {
@@ -328,7 +329,7 @@ console.log(`wrote ${file.pathname}`);
 console.log(
   JSON.stringify(
     {
-      colorVsPosition: out.encodings.colorVsPosition,
+      encodings: out.encodings.rows.map((r) => r.key),
       closest: out.pie.closest,
       tickets: out.tickets.byChannel,
       truncation: [out.truncation.realPct, out.truncation.croppedRatio],

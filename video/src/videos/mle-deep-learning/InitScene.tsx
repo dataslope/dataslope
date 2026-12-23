@@ -97,14 +97,14 @@ export const InitScene: React.FC = () => {
 
         {/* ── The explosion, small ── */}
         <Line at={thatAt - 4} x={MINI_X0 - 80} y={y(290)} size={22} color={INK_SOFT}>
-          Question <Num>5</Num>, ReLU at twice He&apos;s spread
+          Question <Num>5</Num>, ReLU at twice He’s spread
         </Line>
         <Svg>
           <g opacity={ease(frame, thatAt - 4, 12)}>
             {[0, 3, 6].map((e) => (
               <g key={e}>
                 <line x1={MINI_X0} x2={MINI_X1} y1={atLog(ys, 10 ** e)} y2={atLog(ys, 10 ** e)} stroke={INK_SOFT} strokeDasharray="2 6" opacity={0.5} />
-                <text x={MINI_X0 - 12} y={atLog(ys, 10 ** e) + 7} textAnchor="end" style={{ ...label(20, INK_SOFT), fill: INK_SOFT, ...TABULAR }}>
+                <text x={MINI_X0 - 12} y={atLog(ys, 10 ** e) + 7} textAnchor="end" style={{ ...label(22, INK_SOFT), fill: INK_SOFT, ...TABULAR }}>
                   <Pow10 e={e} />
                 </text>
               </g>
@@ -112,10 +112,10 @@ export const InitScene: React.FC = () => {
             <line x1={MINI_X0} x2={MINI_X1} y1={bottom} y2={bottom} stroke={INK} strokeWidth={1.4} />
             <path d={mini(VANISH.byLayer.reluHe)} fill="none" stroke={OK} strokeWidth={3} />
             <path d={mini(VANISH.byLayer.reluTwiceHe)} fill="none" stroke={ACCENT} strokeWidth={3 + 2 * lit} />
-            <text x={MINI_X0} y={bottom + 30} style={{ ...label(20, INK_SOFT), fill: INK_SOFT, ...TABULAR }}>
+            <text x={MINI_X0} y={bottom + 30} style={{ ...label(22, INK_SOFT), fill: INK_SOFT, ...TABULAR }}>
               20
             </text>
-            <text x={MINI_X1} y={bottom + 30} textAnchor="end" style={{ ...label(20, INK_SOFT), fill: INK_SOFT, ...TABULAR }}>
+            <text x={MINI_X1} y={bottom + 30} textAnchor="end" style={{ ...label(22, INK_SOFT), fill: INK_SOFT, ...TABULAR }}>
               layer 1
             </text>
           </g>
@@ -147,7 +147,7 @@ export const InitScene: React.FC = () => {
 
         {/* ── Equal starts stay equal ── */}
         <Line at={equalAt} x={MINI_X0 - 80} y={y(606)} size={22} color={INK_SOFT}>
-          <Num>16</Num> hidden units after <Num>{INIT.steps.toLocaleString("en-US")}</Num> steps: the first four&apos;s <Num>64</Num> incoming weights
+          <Num>16</Num> hidden units after <Num>{INIT.steps.toLocaleString("en-US")}</Num> steps: the first four’s <Num>64</Num> incoming weights
         </Line>
         {rows.map((r) => (
           <React.Fragment key={r.name}>
@@ -175,8 +175,8 @@ export const InitScene: React.FC = () => {
             />
           ) : null}
         </Svg>
-        <Line at={copiesAt + 4} x={IMG_X + 3 * IMG_PITCH + imgW + 44} y={rows[0].top + h(4)} size={24} color={ACCENT_INK}>
-          All <Num>{INIT.hidden}</Num> identical
+        <Line at={copiesAt + 4} x={IMG_X + 3 * IMG_PITCH + imgW + 44} y={rows[0].top + h(4)} size={24} color={INK}>
+          <span style={{ color: ACCENT_INK }}>All <Num>{INIT.hidden}</Num> identical</span>
           <span style={{ opacity: ease(frame, oneUnitAt, 10) }}>: one unit in effect</span>
         </Line>
         <Line at={xavStartAt + 10} x={IMG_X + 3 * IMG_PITCH + imgW + 44} y={rows[1].top + h(4)} size={24} color={INK}>

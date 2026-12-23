@@ -32,7 +32,7 @@ export const RuleScene: React.FC = () => {
         </div>
       </Ink>
       <Ink at={tfidfAt + 10} dur={20} style={{ left: 120, top: y(590) }}>
-        <div style={{ ...label(21, INK_SOFT), marginBottom: 14 }}>The lesson&apos;s formula</div>
+        <div style={{ ...label(22, INK_SOFT), marginBottom: 14 }}>The formula</div>
         {/* In the math face: tf, idf and df are names, upright; w, d and N
             are variables, in italic. */}
         <div style={{ ...headline(44), whiteSpace: "nowrap" }}>

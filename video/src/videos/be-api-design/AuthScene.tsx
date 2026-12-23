@@ -5,6 +5,7 @@ import { QuestionCard, Tick } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
 import { Note, Num } from "../../editorial/ui";
+import { KEY_BAND, onTint } from "../../editorial/tint";
 import { inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
 import { useNarration } from "../../narration/NarrationContext";
@@ -20,8 +21,9 @@ const PANELS = [
 ];
 /** A JWT's three parts, each in its own ink: header, payload, signature. */
 const PART_INK = { header: inkOf.orange, payload: BLUE_INK, signature: inkOf.purple, dot: INK };
-const TOKEN_SIZE = 20;
-const TOKEN_LINE = 42;
+const TOKEN_SIZE = 24;
+const TOKEN_LINE = 38;
+const TOKEN_LEAD = 32;
 const minutes = AUTH.lifetimeMinutes;
 
 /** The token, broken into lines of TOKEN_LINE characters, each character
@@ -147,7 +149,7 @@ export const AuthScene: React.FC = () => {
   // Question 7's panels leave as Question 8 arrives.
   const leave = q8At - 6;
   const headTop = y(300);
-  const bodyTop = y(420);
+  const bodyTop = y(404);
 
   // ── Session ──
   const S = PANELS[0];
@@ -161,7 +163,8 @@ export const AuthScene: React.FC = () => {
   const J = PANELS[1];
   const lines = tokenLines();
   const tokenTop = bodyTop + h(34);
-  const claimsTop = tokenTop + lines.length * 28 + h(80);
+  const claimsTop = tokenTop + lines.length * TOKEN_LEAD + h(68);
+  const claimsH = 4 * 36 + 19;
   const claimLine = (k: string, v: string | number) => `"${k}": ${typeof v === "string" ? `"${v}"` : v}`;
 
   // ── OAuth ──
@@ -174,8 +177,8 @@ export const AuthScene: React.FC = () => {
   const srvTop = y(340);
   const storeB = { x: 200, y: y(470), w: 400, h: h(100) };
   const jx = 980;
-  const jReqW = 500;
-  const twoH = msgHeight(2, 21);
+  const jReqW = 520;
+  const twoH = msgHeight(2);
   const svcRow = y(590);
   const tl = { x0: X0 + 340, x1: 1780, top: y(790) };
   const SEG = 6;
@@ -227,7 +230,7 @@ export const AuthScene: React.FC = () => {
 
         {/* Session: an opaque ID in a cookie, and the server's store. */}
         <Note at={cookieAt} x={S.x} y={bodyTop} out={leave}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
             In a cookie:{" "}
             <span style={{ color: INK }}>
               <Mark at={charsAt}>
@@ -247,35 +250,38 @@ export const AuthScene: React.FC = () => {
         </Note>
         <Flow points={[[S.x + 60, cookieTop + cookieH + 10], [S.x + 60, storeTop - 10]]} at={meanAt - 4} out={leave} color={BAR} head={13} />
         <Note at={meanAt} x={S.x + 90} y={cookieTop + cookieH + h(26)} out={leave}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>meaningless without the store</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Meaningless without the store</span>
         </Note>
-        <Node x={S.x} y={storeTop} w={420} h={h(110)} at={storesAt} out={leave} tone="data" title="the server's session store" size={23}>
-          <span style={{ fontFamily: MONO, fontSize: 21, color: INK, whiteSpace: "nowrap", opacity: ease(frame, meanAt + 6, 10) }}>
+        <Node x={S.x} y={storeTop} w={420} h={h(110)} at={storesAt} out={leave} tone="data" title="the server’s session store" size={23}>
+          <span style={{ fontFamily: MONO, fontSize: 24, color: INK, whiteSpace: "nowrap", opacity: ease(frame, meanAt + 6, 10) }}>
             {sid.slice(0, 6)}… → user 42
           </span>
         </Node>
 
         {/* JWT: 164 characters anyone can read, signed. */}
         <Note at={thisAt} x={J.x} y={bodyTop} out={leave}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
             <span style={{ color: INK }}><Num>{AUTH.chars}</Num> characters</span>:{" "}
             <span style={{ color: PART_INK.header }}>header</span>.<span style={{ color: PART_INK.payload }}>payload</span>.
             <span style={{ color: PART_INK.signature }}>signature</span>
           </span>
         </Note>
         {lines.map((runs, i) => (
-          <Note key={i} at={thisAt + 4 + i * 4} x={J.x} y={tokenTop + i * 28} out={leave}>
-            <span style={{ fontFamily: MONO, fontSize: TOKEN_SIZE, lineHeight: "28px", whiteSpace: "pre", fontVariantLigatures: "none" }}>
-              {runs.map((r, k) => (
-                <span key={k} style={{ color: PART_INK[r.kind], fontWeight: r.kind === "dot" ? 500 : 500, background: r.kind === "payload" ? `color-mix(in srgb, ${BAR} ${18 * ease(frame, decodeAt, 10) * (1 - ease(frame, leave, 4))}%, transparent)` : undefined }}>
-                  {r.text}
-                </span>
-              ))}
+          <Note key={i} at={thisAt + 4 + i * 4} x={J.x} y={tokenTop + i * TOKEN_LEAD} out={leave}>
+            <span style={{ fontFamily: MONO, fontSize: TOKEN_SIZE, lineHeight: `${TOKEN_LEAD}px`, whiteSpace: "pre", fontVariantLigatures: "none" }}>
+              {runs.map((r, k) => {
+                const lit = r.kind === "payload" ? ease(frame, decodeAt, 10) * (1 - ease(frame, leave, 4)) : 0;
+                return (
+                  <span key={k} style={{ color: onTint(PART_INK[r.kind], lit), fontWeight: 500, background: lit > 0 ? `color-mix(in srgb, ${KEY_BAND} ${100 * lit}%, transparent)` : undefined }}>
+                    {r.text}
+                  </span>
+                );
+              })}
             </span>
           </Note>
         ))}
         <Note at={decodeAt + 4} x={J.x} y={claimsTop - h(40)} out={leave}>
-          <span style={{ ...label(21, BLUE_INK), whiteSpace: "nowrap" }}>The payload, decoded without the key</span>
+          <span style={{ ...label(22, BLUE_INK), whiteSpace: "nowrap" }}>The payload, decoded without the key</span>
         </Note>
         <Note at={decodeAt + 8} x={J.x} y={claimsTop} out={leave}>
           <div style={{ borderTop: `2px solid ${BAR}`, borderBottom: `1px solid ${HAIRLINE}`, padding: "8px 16px", background: LISTING_PAPER, width: 440 }}>
@@ -285,7 +291,7 @@ export const AuthScene: React.FC = () => {
               { k: "iat", v: AUTH.claims.iat, at: roleAt + 8, plain: true },
               { k: "exp", v: AUTH.claims.exp, at: expAt },
             ].map((c) => (
-              <div key={c.k} style={{ fontFamily: MONO, fontSize: 22, lineHeight: "34px", color: INK, whiteSpace: "pre", opacity: ease(frame, c.at - 4, 10) }}>
+              <div key={c.k} style={{ fontFamily: MONO, fontSize: 24, lineHeight: "36px", color: INK, whiteSpace: "pre", opacity: ease(frame, c.at - 4, 10) }}>
                 {c.k === "role" ? (
                   <>
                     <span style={{ fontWeight: 500 }}>&quot;role&quot;</span>: <Strike at={adminAt + 10}>&quot;{AUTH.claims.role}&quot;</Strike>
@@ -300,15 +306,15 @@ export const AuthScene: React.FC = () => {
             ))}
           </div>
         </Note>
-        <Note at={sigAt} x={J.x} y={claimsTop + h(184)} out={leave}>
+        <Note at={sigAt} x={J.x} y={claimsTop + claimsH + h(14)} out={leave}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
             The <span style={{ color: PART_INK.signature, fontWeight: 500 }}>signature</span> proves who issued it
           </span>
         </Note>
-        <Note at={verifiesAt} x={J.x} y={claimsTop + h(228)} out={leave}>
+        <Note at={verifiesAt} x={J.x} y={claimsTop + claimsH + h(52)} out={leave}>
           <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 23 }}>
             <Cross at={verifiesAt + 2} size={22} />
-            <span style={{ ...note(23, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Role changed: it no longer verifies</span>
+            <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Role changed: it no longer verifies</span>
           </div>
         </Note>
 
@@ -317,11 +323,11 @@ export const AuthScene: React.FC = () => {
         <Node x={O.x + 290} y={oTop} w={200} h={h(70)} at={appAt + 6} out={leave} tone="plain" title="an app" size={24} />
         <Flow points={[[O.x + 158, oTop + h(35)], [O.x + 282, oTop + h(35)]]} at={appAt + 10} out={leave} color={INK_SOFT} width={2.2} head={11} />
         <Note at={appAt + 12} x={O.x + 170} y={oTop - h(36)} out={leave}>
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>allow</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>allow</span>
         </Note>
         <Node x={O.x} y={svcTop} w={O.w} h={h(80)} at={appAt + 10} out={leave} tone="data" title="another service, your data" size={23} />
         <Flow points={[[O.x + 390, oTop + h(78)], [O.x + 390, svcTop - 10]]} at={appAt + 16} out={leave} color={OK} width={2.6} head={13} />
-        <Pill x={O.x + 410} y={(oTop + h(78) + svcTop) / 2 - 22} at={appAt + 20} out={leave} tone="ok" size={20}>
+        <Pill x={O.x + 410} y={(oTop + h(78) + svcTop) / 2 - 22} at={appAt + 20} out={leave} tone="ok" size={22}>
           token
         </Pill>
         <Note at={passAt} x={O.x} y={(oTop + h(78) + svcTop) / 2 - 16} out={leave}>
@@ -346,7 +352,7 @@ export const AuthScene: React.FC = () => {
 
         {/* Question 8, sessions: one shared store, and a deleted session. */}
         <Note at={instantAt} x={X0} y={bTop}>
-          <span style={{ ...label(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Sessions: revoke at once</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Sessions: revoke at once</span>
         </Note>
         {[0, 1].map((i) => (
           <React.Fragment key={i}>
@@ -355,21 +361,21 @@ export const AuthScene: React.FC = () => {
           </React.Fragment>
         ))}
         <Node x={storeB.x - 80} y={storeB.y} w={storeB.w + 120} h={storeB.h} at={instantAt + 6} lit={pulse(frame, sharesAt + 4, 20)} tone="data" title="one shared session store" size={23}>
-          <span style={{ fontFamily: MONO, fontSize: 21, color: INK, whiteSpace: "nowrap", opacity: 1 - deleted * 0.75 }}>
+          <span style={{ fontFamily: MONO, fontSize: 24, color: INK, whiteSpace: "nowrap", opacity: 1 - deleted * 0.75 }}>
             <Strike at={deleteAt + 4}>{sid.slice(0, 6)}… → user 42</Strike>
           </span>
         </Node>
-        <Msg x={X0} y={storeB.y + storeB.h + h(28)} w={300} at={failsAt} lines={[{ t: "GET /articles/42" }, { t: `Cookie: session=${sid.slice(0, 4)}…`, color: INK_SOFT }]} size={21} />
-        <Flow points={[[X0 + 308, storeB.y + storeB.h + h(28) + twoH / 2], [X0 + 372, storeB.y + storeB.h + h(28) + twoH / 2]]} at={failsAt + 6} color={INK_SOFT} width={2.2} head={11} />
-        <Msg x={X0 + 380} y={storeB.y + storeB.h + h(28)} w={300} at={failsAt + 10} tone="ok" lines={[{ t: "401 Unauthorized" }, { t: "refused at once", color: OK_INK }]} size={21} />
+        <Msg x={X0} y={storeB.y + storeB.h + h(28)} w={350} at={failsAt} lines={[{ t: "GET /articles/42" }, { t: `Cookie: session=${sid.slice(0, 4)}…`, color: INK_SOFT }]} />
+        <Flow points={[[X0 + 358, storeB.y + storeB.h + h(28) + twoH / 2], [X0 + 422, storeB.y + storeB.h + h(28) + twoH / 2]]} at={failsAt + 6} color={INK_SOFT} width={2.2} head={11} />
+        <Msg x={X0 + 430} y={storeB.y + storeB.h + h(28)} w={284} at={failsAt + 10} tone="ok" lines={[{ t: "401 Unauthorized" }, { t: "refused at once", color: OK_INK }]} />
 
         {/* JWTs: checked locally, valid until they expire. */}
         <Note at={locallyAt} x={jx} y={bTop}>
-          <span style={{ ...label(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>A JWT, checked locally</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>A JWT, checked locally</span>
         </Note>
-        <Msg x={jx} y={srvTop} w={jReqW} at={locallyAt + 2} size={21} lines={[{ t: "GET /articles/42" }, { t: "Authorization: Bearer eyJhbGciOi…" }]} />
-        <Flow points={[[jx + jReqW + 8, srvTop + twoH / 2], [1560, srvTop + twoH / 2]]} at={locallyAt + 8} color={INK_SOFT} width={2.2} head={11} />
-        <Msg x={1568} y={srvTop} w={220} at={validAt + 4} tone="bad" size={21} lines={[{ t: "200 OK" }, { t: "still let in", color: ACCENT_INK }]} />
+        <Msg x={jx} y={srvTop} w={jReqW} at={locallyAt + 2} lines={[{ t: "GET /articles/42" }, { t: "Authorization: Bearer eyJhbGciOi…" }]} />
+        <Flow points={[[jx + jReqW + 8, srvTop + twoH / 2], [1572, srvTop + twoH / 2]]} at={locallyAt + 8} color={INK_SOFT} width={2.2} head={11} />
+        <Msg x={1580} y={srvTop} w={220} at={validAt + 4} tone="bad" lines={[{ t: "200 OK" }, { t: "still let in", color: ACCENT_INK }]} />
         {/* The clock at the note's own size, centred on its line, 10px before it. */}
         <Clock x={jx + 74 - 10 - CLOCK_TEXT / 2} y={srvTop + twoH + h(40) + (CLOCK_TEXT * 1.3) / 2} size={CLOCK_TEXT} at={validAt + 8} color={ACCENT} />
         <Note at={validAt + 10} x={jx + 74} y={srvTop + twoH + h(40)}>
@@ -378,7 +384,7 @@ export const AuthScene: React.FC = () => {
           </span>
         </Note>
         <Note at={lookupAt} x={jx + 74} y={srvTop + twoH + h(80)}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>unless every check looks it up again</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Unless every check looks it up again</span>
         </Note>
         {["orders", "search", "billing"].map((s, i) => (
           <React.Fragment key={s}>
@@ -390,7 +396,7 @@ export const AuthScene: React.FC = () => {
         ))}
         <Note at={withoutAt} x={jx} y={svcRow + h(96)}>
           <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
-            Each verifies the signature itself, <b style={{ color: OK_INK }}>no session store</b>
+            Each verifies the signature itself, <b>no session store</b>
           </span>
         </Note>
 
@@ -451,21 +457,21 @@ export const AuthScene: React.FC = () => {
           }}
         />
         <Note at={revokedAt} x={banX + 14} y={tl.top + h(50) + 1}>
-          <span style={{ ...note(21, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             <span style={{ opacity: 1 - ease(frame, bannedAt + 8, 6) }}>can be revoked</span>
           </span>
         </Note>
         <Note at={bannedAt + 8} x={banX + 14} y={tl.top + h(50) + 1}>
-          <span style={{ ...note(21, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>revoked</span>
+          <span style={{ ...note(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>revoked</span>
         </Note>
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: ease(frame, bannedAt, 8) }}>
           <line x1={banX} y1={tl.top - 10} x2={banX} y2={tl.top + h(50) + 40} stroke={ACCENT} strokeWidth={2.6} strokeDasharray="6 5" />
         </svg>
         <Note at={bannedAt} x={banX - 14} y={tl.top - h(42)} align="right">
-          <span style={{ ...label(21, ACCENT_INK), whiteSpace: "nowrap" }}>banned</span>
+          <span style={{ ...label(22, ACCENT_INK), whiteSpace: "nowrap" }}>banned</span>
         </Note>
         <Note at={mostAt} x={banX + 14} y={tl.top - h(42)}>
-          <span style={{ ...label(21, ACCENT_INK), whiteSpace: "nowrap", boxShadow: `0 0 0 ${2 * pulse(frame, mostAt + 8, 20)}px ${PAPER}` }}>
+          <span style={{ ...label(22, ACCENT_INK), whiteSpace: "nowrap", boxShadow: `0 0 0 ${2 * pulse(frame, mostAt + 8, 20)}px ${PAPER}` }}>
             keeps access at most <Num>{minutes}</Num> min
           </span>
         </Note>

@@ -12,9 +12,9 @@ import { TYPE0 } from "./data";
 import { colsOf, DataTable, Drift, geoOf, lineOf, Listing, listingHeight, MARK_OK, OK_INK, TableName, X0 } from "./parts";
 
 const TOP = 330;
-const SIZE = 23;
+const SIZE = 24;
 const TABLE_X = 1100;
-const ROWS = { headH: 40, rowH: 46, bodySize: 24, headSize: 20 } as const;
+const ROWS = { headH: 40, rowH: 46, bodySize: 24, headSize: 22 } as const;
 /** The space between two of the row's columns, a hairline centred in it:
  *  40px of clear page either side of the rule. */
 const COL_GAP = 80;
@@ -112,7 +112,7 @@ export const Type0Scene: React.FC = () => {
           marks={[{ line: lineOf(F.lines, "ON CONFLICT"), at: ignoreAt, out: secondAt }]}
         />
         <Note at={onceAt + 12} x={X0 + listW + 24} y={firstTop + h(44)}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             <Num>{TYPE0.firstCount}</Num> row written
           </span>
         </Note>
@@ -130,7 +130,7 @@ export const Type0Scene: React.FC = () => {
           ]}
         />
         <Note at={nothingAt + 4} x={X0 + listW + 24} y={laterTop + h(44)}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             <Num>{TYPE0.laterCount}</Num> rows written
           </span>
         </Note>
@@ -150,7 +150,7 @@ export const Type0Scene: React.FC = () => {
           marks={[{ row: 0, col: T.cols.indexOf("signup_date"), at: standsAt + 2, color: MARK_OK }]}
         />
         <Note at={nothingAt + 8} x={g.right + 24} y={g.rowTop(1) + h(8)} out={standsAt + 18}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>ignored</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>ignored</span>
         </Note>
         <Note at={standsAt + 26} x={TABLE_X} y={g.rowTop(1) + h(20)}>
           <span style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The first value stands</span>
@@ -174,7 +174,7 @@ export const Type0Scene: React.FC = () => {
           ]}
         />
         <Note at={sourceAt} x={TABLE_X} y={gm.rowTop(M.rows.length) + h(16)}>
-          <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
             The source sent {sent}: ignored
           </span>
         </Note>
@@ -198,7 +198,7 @@ export const Type0Scene: React.FC = () => {
                   <div style={{ marginTop: 12 }}>
                     <span
                       style={{
-                        ...label(21, INK),
+                        ...label(22, INK),
                         fontWeight: 500,
                         whiteSpace: "nowrap",
                         padding: "1px 6px",

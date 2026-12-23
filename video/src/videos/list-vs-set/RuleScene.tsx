@@ -108,7 +108,7 @@ export const RuleScene: React.FC = () => {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            ...note(19, LIST_INK),
+            ...note(22, INK),
             fontWeight: 500,
             opacity: ease(frame, sevenAt + i * 3, 8),
           }}
@@ -118,7 +118,7 @@ export const RuleScene: React.FC = () => {
       ))}
       <Ink at={sevenAt + 14} dur={14} style={{ left: BAR_X + BAR_W + 18, top: y(BUILD_Y), whiteSpace: "nowrap" }}>
         <div style={{ ...note(22, SET_INK), fontWeight: 500 }}>{fmt(BUILD_MS, 1)} ms</div>
-        <div style={{ ...note(20, INK_SOFT), marginTop: 4 }}>{fmt(BUILD_SCANS, 1)} scans</div>
+        <div style={{ ...note(22, INK_SOFT), marginTop: 4 }}>{fmt(BUILD_SCANS, 1)} scans</div>
       </Ink>
 
       {/* ── Memory ── */}
@@ -128,11 +128,11 @@ export const RuleScene: React.FC = () => {
         <rect x={BAR_X} y={y(MEM_Y) + 44} width={SET_BYTES * bytePx * memSet} height={34} fill={SET} />
       </svg>
       <Ink at={memoryAt} dur={12} style={{ left: BAR_X + LIST_BYTES * bytePx + 16, top: y(MEM_Y) + 4, height: 26, display: "flex", alignItems: "center", whiteSpace: "nowrap" }}>
-        <span style={{ ...note(21, LIST_INK), fontWeight: 500 }}>list {fmt(MB(LIST_BYTES), 1)} MB</span>
+        <span style={{ ...note(22, LIST_INK), fontWeight: 500 }}>list {fmt(MB(LIST_BYTES), 1)} MB</span>
       </Ink>
       <Ink at={memoryAt + 16} dur={14} style={{ left: BAR_X + BAR_W + 18, top: y(MEM_Y) + 30, whiteSpace: "nowrap" }}>
         <div style={{ ...note(22, SET_INK), fontWeight: 500 }}>{fmt(MB(SET_BYTES), 1)} MB</div>
-        <div style={{ ...note(20, INK_SOFT), marginTop: 4 }}>{fmt(SET_BYTES / LIST_BYTES, 1)}× the list</div>
+        <div style={{ ...note(22, INK_SOFT), marginTop: 4 }}>{fmt(SET_BYTES / LIST_BYTES, 1)}× the list</div>
       </Ink>
 
       {/* ── Every lookup after ── */}
@@ -156,7 +156,7 @@ const RowLabel: React.FC<{ at: number; y: number; title: string; sub: string }> 
   <Ink at={at} dur={14} style={{ left: LEFT, top: y, width: LABEL_W }}>
     <div style={{ ...label(24, INK) }}>{title}</div>
     <div style={{ marginTop: 8 }}>
-      <Code line={sub} size={22} />
+      <Code line={sub} size={24} />
     </div>
   </Ink>
 );

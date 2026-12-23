@@ -70,6 +70,14 @@ const slice = (t: Table, col: string, lo: number, hi: number): Table => {
   return { cols: t.cols, rows: t.rows.filter((r) => Number(r[j]) >= lo && Number(r[j]) <= hi) };
 };
 
+/** A statement's lines broken elsewhere, where a person would break them for
+ *  the page: the text must be the one that ran, spaces aside. */
+const reflowed = (lines: readonly string[], to: string): string[] => {
+  const bare = (s: string) => s.replace(/\s+/g, "");
+  if (bare(lines.join("")) !== bare(to)) throw new Error(`not the statement that ran: ${lines.join(" ")}`);
+  return to.split("\n");
+};
+
 /** Two results that must say the same thing. */
 const same = (a: Table, b: Table, what: string) => {
   if (JSON.stringify(a.rows) !== JSON.stringify(b.rows)) throw new Error(`${what}: the results differ`);
@@ -197,9 +205,16 @@ same({ cols: SPINE.filled.cols, rows: SPINE.page.rows.slice(0, SPINE.filled.rows
 
 // ── 9. Gaps and islands ─────────────────────────────────────────────────────
 
+const islandsQuery = query("own", "islands", "page").lines;
+const innerFrom = islandsQuery.indexOf("FROM (") + 1;
+const innerTo = islandsQuery.indexOf(") t");
+if (innerFrom < 1 || innerTo < innerFrom) throw new Error("the islands query has no nested step");
 export const ISLANDS = {
-  /** The page's query, as the page prints it. */
-  page: query("own", "islands", "page"),
+  /** The page's query in the two halves the narration takes in turn: the
+   *  nested step that builds the key, and the query that groups by it, with
+   *  the step it has just shown as an ellipsis. */
+  inner: islandsQuery.slice(innerFrom, innerTo).map((l) => l.replace(/^ {2}/, "")),
+  outer: [...islandsQuery.slice(0, innerFrom - 1), "FROM (…) t", ...islandsQuery.slice(innerTo + 1)],
   logins: Number(scalar("own", "islands", "counts", "logins")),
   /** User 1's logins, numbered, with the key the query groups by. */
   keys: table("own", "islands", "userOne"),
@@ -228,10 +243,11 @@ if (query("own", "anti", "notIn").rows.length !== ANTI.notIn.rows.length) throw 
 
 // ── 11. A recursive CTE ─────────────────────────────────────────────────────
 
+const orgTree = query("own", "recursive", "page");
 export const RECURSIVE = {
   employees: table("own", "recursive", "table"),
-  /** The page's query, as the page prints it, on the video's own staff. */
-  page: query("own", "recursive", "page"),
+  /** The page's query on the video's own staff, without its blank lines. */
+  page: { ...orgTree, lines: orgTree.lines.filter((l) => l.trim() !== "") },
   levels: table("own", "recursive", "levels"),
   /** The cap on a walk of a loop, and the deepest row it reached. */
   cap: step("own", "recursive", "loop").sql.split("\n").map((l) => l.trim()).find((l) => l.startsWith("WHERE t.depth"))!,
@@ -244,13 +260,21 @@ const rowNumbers = table("daSql", "rapid", "rowNumbers");
 const pageRunning = table("own", "cte", "running");
 const runningOne = table("own", "cte", "runningOne");
 same({ cols: runningOne.cols, rows: pageRunning.rows.filter((r) => r[0] === "1").map((r) => r.slice(1)) }, runningOne, "the running total on user 1");
+const nested = query("own", "cte", "subquery");
+const running = query("own", "cte", "runningOne");
 export const RAPID = {
   // 12. Duplicates (da-sql's).
   users: table("daSql", "rapid", "users"),
   duplicates: query("daSql", "rapid", "duplicates"),
   rowNumbers,
   // 13. A CTE against a subquery, on the page's orders.
-  subquery: query("own", "cte", "subquery"),
+  subquery: {
+    ...nested,
+    lines: reflowed(
+      nested.lines,
+      "SELECT user_id, total\nFROM (\n  SELECT user_id, SUM(amount) AS total\n  FROM orders GROUP BY user_id\n) t\nWHERE t.total > 700\nORDER BY user_id;",
+    ),
+  },
   cte: query("own", "cte", "cte"),
   /** The video's own threshold: no user's total passes the page's 1000. */
   threshold: Number(/total > (\d+)/.exec(step("own", "cte", "cte").sql)![1]),
@@ -262,7 +286,10 @@ export const RAPID = {
   // 15. LAG and LEAD.
   lag: query("own", "lag", "both"),
   // 16. The page's running total, and ds-sql's tie under the default frame.
-  running: query("own", "cte", "runningOne"),
+  running: {
+    ...running,
+    lines: running.lines.flatMap((l) => (/PARTITION BY user_id ORDER BY/.test(l) ? [l.replace(/ ORDER BY.*/, ""), l.replace(/PARTITION BY user_id /, "")] : [l])),
+  },
   tied: query("dsSql", "ties", "running"),
   // 17. Pivoting (ds-sql's).
   pivot: query("dsSql", "pivot", "pivot"),

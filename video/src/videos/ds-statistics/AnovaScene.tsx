@@ -3,13 +3,13 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, PAPER, TABULAR, fmt } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, PAPER, TABULAR, fmt, label } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { MONO } from "../../theme/fonts";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ANOVA } from "./data";
-import { Axes, Curve, Drift, Mark, noteText, OK_INK, Svg, WARM, WARM_INK, X0 } from "./parts";
+import { Axes, Curve, Drift, Mark, noteText, partLabel, Svg, WARM, WARM_INK, X0 } from "./parts";
 
 const GROUP_X = [300, 560, 820];
 const LO = 4.6;
@@ -24,8 +24,8 @@ const PENT = { cx: 1700, cy: 760, r: 100 };
  * Question 14 on the page's three groups: each group's four values and its
  * mean, the grand mean across all twelve, the gaps between the group means
  * and the grand mean (between) against the spread inside each group
- * (within), F = 37.9. Then the course's pairwise block: ten t-tests on five
- * identical groups, which flag something about a third of the time.
+ * (within), F = 37.9. Then ten t-tests on five identical groups, which flag
+ * something more than a quarter of the time.
  */
 export const AnovaScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -44,9 +44,10 @@ export const AnovaScene: React.FC = () => {
   const whichAt = n.word("anova", "not which");
   const tukeyAt = n.word("anova", "A post-hoc test");
   const pairsAt = n.word("anova-pairs", "it beats testing every pair");
-  const tenAt = n.word("anova-pairs", "Ten t-tests");
-  const thirdAt = n.word("anova-pairs", "about a third of the time");
-  const end = n.beat("anova-pairs").to;
+  const tenAt = n.word("anova-ten", "Ten t-tests");
+  const quarterAt = n.word("anova-ten", "more than a quarter of the time");
+  const flagAt = n.word("anova-ten", "flag something");
+  const end = n.beat("anova-ten").to;
 
   const base = y(BASE);
   const vy = (v: number) => base - ((v - LO) / (HI - LO)) * (base - y(TOP));
@@ -65,7 +66,7 @@ export const AnovaScene: React.FC = () => {
       <Sfx name="el-pencil" at={withinAt + 2} level={-34} />
       <Sfx name="el-pop" at={valueAt} level={-30} />
       <Sfx name="el-sprinkle" at={tenAt + 2} level={-36} />
-      <Sfx name="el-tap" at={thirdAt} level={-32} />
+      <Sfx name="el-tap" at={quarterAt} level={-32} />
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={14} at={qAt - 4} textAt={textAt - 4} size={60}>
@@ -81,8 +82,8 @@ export const AnovaScene: React.FC = () => {
           xTicks={[]}
           yTicks={[5, 5.5, 6, 6.5]}
           yFormat={(v) => fmt(v, 1)}
+          yTitle="value, made-up data"
           at={testAt}
-          size={19}
         />
         <Curve points={[[GROUP_X[0] - 120, vy(grand)], [GROUP_X[2] + 120, vy(grand)]]} at={betweenAt - 2} dur={16} color={INK} width={2} dash="7 6" />
         <Svg>
@@ -96,6 +97,9 @@ export const AnovaScene: React.FC = () => {
             const hi = Math.max(...g);
             return (
               <g key={k}>
+                <text x={gx} y={base + 34} textAnchor="middle" fill={INK_SOFT} opacity={pIn} style={{ ...label(22, INK_SOFT) }}>
+                  Group {"ABC"[k]}
+                </text>
                 {g.map((v, i) => (
                   <circle key={i} cx={gx - 36 + i * 24} cy={vy(v)} r={9 * pIn} fill={BAR} opacity={0.85} />
                 ))}
@@ -115,6 +119,9 @@ export const AnovaScene: React.FC = () => {
             );
           })}
         </Svg>
+        <Note at={betweenAt} x={GROUP_X[1] - 63} y={vy(grand) + 8}>
+          <span style={{ ...partLabel(22, INK) }}>overall mean</span>
+        </Note>
         <Note at={betweenAt + 6} x={SIDE_X} y={y(420)}>
           <span style={{ ...noteText(26, WARM_INK) }}>
             Spread <b>between</b> the groups
@@ -136,11 +143,11 @@ export const AnovaScene: React.FC = () => {
         <Note at={someAt} x={SIDE_X} y={y(596)}>
           <span style={{ ...noteText(24, INK) }}>
             A big F: some mean differs,{" "}
-            <span style={{ color: ACCENT_INK, opacity: ease(frame, whichAt - 2, 10) }}>not which</span>
+            <span style={{ fontWeight: 600, opacity: ease(frame, whichAt - 2, 10) }}>not which</span>
           </span>
         </Note>
-        <Note at={tukeyAt} x={SIDE_X} y={y(640)} dim={pairsAt}>
-          <span style={{ ...noteText(24, OK_INK) }}>A post-hoc test, like Tukey&apos;s, finds the pairs</span>
+        <Note at={tukeyAt} x={SIDE_X} y={y(640)}>
+          <span style={{ ...noteText(24, INK) }}>A post-hoc test, like Tukey’s, finds the pairs</span>
         </Note>
 
         {/* ── Testing every pair instead ── */}
@@ -150,7 +157,7 @@ export const AnovaScene: React.FC = () => {
             if (p <= 0) return null;
             const [x0, y0] = pent[a];
             const [x1, y1] = pent[b];
-            const fire = i === 6 ? ease(frame, thirdAt + 2, 10) : 0;
+            const fire = i === 6 ? ease(frame, quarterAt + 2, 10) : 0;
             return (
               <line
                 key={i}
@@ -174,10 +181,14 @@ export const AnovaScene: React.FC = () => {
             <br />5 identical groups
           </div>
         </Note>
-        <Note at={thirdAt} x={SIDE_X} y={y(800)}>
-          <span style={{ ...noteText(24, ACCENT_INK) }}>
-            flag something <Mark at={thirdAt + 4}>about a third of the time</Mark>
-          </span>
+        <Note at={flagAt} x={SIDE_X} y={y(788)}>
+          <div style={{ ...noteText(24, ACCENT_INK), lineHeight: 1.4 }}>
+            flag something
+            <br />
+            <span style={{ opacity: ease(frame, quarterAt - 2, 10) }}>
+              <Mark at={quarterAt + 4}>more than a quarter of the time</Mark>
+            </span>
+          </div>
         </Note>
       </Drift>
     </AbsoluteFill>

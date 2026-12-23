@@ -134,6 +134,11 @@ export const script: NarrationScript = {
       pauseAfter: 0.6,
     },
     {
+      id: "rag-embed",
+      text: "An embedding model turns a text into a list of numbers, a vector, so that similar meanings land close together.",
+      pauseAfter: 0.6,
+    },
+    {
       id: "rag-halves",
       text: "Two halves. Offline, a pipeline builds the index. Online, each question is embedded, searched with a filter, reranked, and the best hits fill the prompt.",
       pauseAfter: 0.6,

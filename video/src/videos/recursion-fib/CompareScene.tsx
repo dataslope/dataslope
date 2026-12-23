@@ -5,6 +5,7 @@ import { bob, ease, pop } from "../../components/motion";
 import { useNarration } from "../../narration/NarrationContext";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT_INK, HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { onTint, tinted } from "../../editorial/tint";
 import { Ink, Note } from "../../editorial/ui";
 import { M } from "../../editorial/math";
 import { commas, fmtTime, ILLUSTRATIONS, MACHINE, ROWS, VIDEO } from "./data";
@@ -70,6 +71,8 @@ export const CompareScene: React.FC = () => {
     ...note(size, color),
     fontWeight: 500,
   });
+  /** A memo value's ink: black where the highlighter is behind it. */
+  const swiped = (isLast: boolean, at: number) => (isLast ? onTint(MEMO_INK, tinted(frame, [{ at }])) : MEMO_INK);
   /** A highlighter swipe behind the n = 50 value of a column. */
   const swipe = (at: number) => ({
     position: "absolute" as const,
@@ -110,7 +113,7 @@ export const CompareScene: React.FC = () => {
         ] as const
       ).map(([key, title, at]) => (
         <Ink key={key} at={at} dur={12} style={{ left: COL[key] - 200, width: 200, top: y(HEAD_Y), textAlign: "right" }}>
-          <span style={label(21, INK_SOFT)}>{title}</span>
+          <span style={label(22, INK_SOFT)}>{title}</span>
         </Ink>
       ))}
       <div
@@ -145,13 +148,13 @@ export const CompareScene: React.FC = () => {
               </span>
             </Ink>
             <Ink at={stagger(ninetyAt)} dur={12} style={cell(i, COL.memoCalls, 200)}>
-              <span style={{ position: "relative", ...num(isLast ? 34 : 28, MEMO_INK) }}>
+              <span style={{ position: "relative", ...num(isLast ? 34 : 28, swiped(isLast, ninetyAt + 6)) }}>
                 {isLast ? <span style={swipe(ninetyAt + 6)} /> : null}
                 {commas(r.memoCalls)}
               </span>
             </Ink>
             <Ink at={stagger(microAt)} dur={12} style={cell(i, COL.memoTime, 200)}>
-              <span style={{ position: "relative", ...num(isLast ? 34 : 28, MEMO_INK) }}>
+              <span style={{ position: "relative", ...num(isLast ? 34 : 28, swiped(isLast, microAt + 6)) }}>
                 {isLast ? <span style={swipe(microAt + 6)} /> : null}
                 {fmtTime(r.memoSeconds)}
               </span>
@@ -168,17 +171,17 @@ export const CompareScene: React.FC = () => {
 
       {/* What the columns say, one note under each group. */}
       <Note at={twoAt} x={GROUP.memo[0]} y={y(NOTE_Y)} from="up" width={GROUP.memo[1] - GROUP.memo[0]}>
-        <span style={note(21, INK_SOFT)}>
+        <span style={note(24, INK_SOFT)}>
           Calls: <M style={{ color: MEMO_INK }}>2n - 1</M> at every <M>n</M>, two more per step.
         </span>
       </Note>
-      <Note at={removesAt} x={GROUP.naive[0]} y={y(NOTE_Y)} from="up" width={GROUP.naive[1] - GROUP.naive[0]}>
-        <span style={note(21, INK_SOFT)}>
+      <Note at={removesAt} x={GROUP.naive[0]} y={y(NOTE_Y)} from="up">
+        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
           Stack depth: the most calls open at once, the same <M>n</M> in both.
         </span>
       </Note>
       <Note at={microAt + 10} x={LEFT} y={y(FOOT_Y)} from="up">
-        <span style={note(20, INK_SOFT)}>
+        <span style={note(22, INK_SOFT)}>
           Same machine and method as Fig. 3: {MACHINE.compiler}, -O2, best of {MACHINE.rounds} timing rounds. Memo times include
           making the table.
         </span>

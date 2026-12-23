@@ -147,7 +147,7 @@ export const CondScene: React.FC = () => {
           <span style={{ ...note(24, INK_SOFT), opacity: quiet, whiteSpace: "nowrap" }}>out of all six faces</span>
         </Note>
         <Note at={sixAt + 2} x={X0} y={y(DIE.y + DIE.size + 96)} out={out1}>
-          <MathRun style={{ ...math(38, OK_INK), ...ROW }}>
+          <MathRun style={{ ...math(38, INK), ...ROW }}>
             <P>
               six
               <Given />
@@ -191,9 +191,9 @@ export const CondScene: React.FC = () => {
           <MathRun style={math(46)}>
             = <Frac top={COND.pSixAndEven} bottom={COND.pEven} /> =
             {/* Clear of the "=": the mark's wash reaches 0.14em past its text. */}
-            <span style={{ display: "inline-block", marginLeft: "0.32em" }}>
+            <span style={{ display: "inline-block", marginLeft: "0.32em", color: OK_INK }}>
               <Mark at={thirdAt} color={MARK_OK}>
-                <span style={{ color: OK_INK }}>{COND.pSixGivenEven}</span>
+                {COND.pSixGivenEven}
               </Mark>
             </span>
           </MathRun>
@@ -242,7 +242,7 @@ export const CondScene: React.FC = () => {
         </Ink>
 
         {/* Which event is which, then what you know (the likelihood, marked as
-            it is in the theorem) and what you want (the answer, in green). */}
+            it is in the theorem) and what you want (the answer). */}
         <Note at={diseaseAt} x={X0} y={y(590)}>
           <span style={{ ...note(26, INK_SOFT), whiteSpace: "nowrap" }}>
             <MathRun style={mathFace(INK)}>
@@ -278,7 +278,7 @@ export const CondScene: React.FC = () => {
             You want{" "}
             <MathRun
               style={{
-                ...mathFace(OK_INK),
+                ...mathFace(INK),
                 display: "inline-block",
                 transform: `scale(${1 + 0.07 * pulse(frame, numbersAt, 22)})`,
                 transformOrigin: "0 50%",

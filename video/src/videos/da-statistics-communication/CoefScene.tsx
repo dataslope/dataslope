@@ -3,13 +3,13 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, TABULAR, fmt, label, note } from "../../editorial/style";
+import { BAR, BLUE_INK, INK, INK_SOFT, TABULAR, fmt, label, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { SANS } from "../../theme/fonts";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { CORR, SHAPE } from "./data";
-import { at, Axes, Dots, Drift, mulberry32, OK_INK, type Scale, Svg } from "./parts";
+import { at, Axes, Dots, Drift, mulberry32, OK_INK, type Scale, Svg, WARM, WARM_INK } from "./parts";
 
 const SCALE_Y = 430;
 const R: Scale = { lo: -1, hi: 1, a: 420, b: 1500 };
@@ -133,7 +133,7 @@ export const CoefScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={3} at={qAt - 4} textAt={textAt - 4} size={56}>
-          What&apos;s the difference between correlation and the correlation coefficient?
+          What’s the difference between correlation and the correlation coefficient?
         </QuestionCard>
 
         <Note at={ideaAt - 2} x={96} y={y(300)}>
@@ -157,7 +157,7 @@ export const CoefScene: React.FC = () => {
                 x={at(R, t)}
                 y={sy + 34}
                 textAnchor="middle"
-                style={{ fontFamily: SANS, fontSize: 21, fontWeight: 500, fill: INK_SOFT, fontVariantNumeric: "tabular-nums" }}
+                style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT, fontVariantNumeric: "tabular-nums" }}
               >
                 {t === 0 ? "0" : t < 0 ? `−${Math.abs(t)}` : String(t)}
               </text>
@@ -169,7 +169,7 @@ export const CoefScene: React.FC = () => {
           <span style={{ ...label(23, INK), whiteSpace: "nowrap" }}>coefficient</span>
         </Note>
         <Note at={pearsonAt + 4} x={R.b + 40} y={sy - 36}>
-          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>Pearson&apos;s r:</span>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>Pearson’s r:</span>
         </Note>
         <Note at={lineAt + 2} x={R.b + 40} y={sy - 4}>
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>how close to a straight line</span>
@@ -184,8 +184,8 @@ export const CoefScene: React.FC = () => {
 
         {/* ── A U ── */}
         <Axes x={uxs} y={uys} xTicks={[-3, 0, 3]} xFormat={(v) => (v < 0 ? `−${-v}` : String(v))} xTitle="y = x²" at={missAt} />
-        <Dots dots={uDots} r={6} color={ACCENT} opacity={0.8} />
-        <Marker r={SHAPE.uPearson} y={sy} at={zeroAt} color={ACCENT_INK} row={0}>
+        <Dots dots={uDots} r={6} color={WARM} opacity={0.8} />
+        <Marker r={SHAPE.uPearson} y={sy} at={zeroAt} color={WARM_INK} row={0}>
           the U: r = {fmt(SHAPE.uPearson)}
         </Marker>
 
@@ -195,7 +195,7 @@ export const CoefScene: React.FC = () => {
         <Marker r={SHAPE.ePearson} y={sy} at={eightAt} color={BLUE_INK} row={0} align="end">
           the curve: r = {fmt(SHAPE.ePearson)}
         </Marker>
-        <Marker r={SHAPE.eSpearman} y={sy} at={perfectAt} color={OK_INK} row={1} align="start">
+        <Marker r={SHAPE.eSpearman} y={sy} at={perfectAt} color={BLUE_INK} row={1} align="start">
           Spearman: {fmt(SHAPE.eSpearman)}
         </Marker>
         <Note at={spearmanAt} x={E_X.a} y={y(PANEL.top) - 10}>
@@ -204,14 +204,14 @@ export const CoefScene: React.FC = () => {
 
         <Note at={useAt - 2} x={96} y={y(492)}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
-            Spearman for <span style={{ color: OK_INK, fontWeight: 500 }}>monotonic, not straight</span>, or ordinal data
+            Spearman for <b>monotonic, not straight</b>, or ordinal data
             <span style={{ color: INK_SOFT, opacity: ease(frame, ordinalAt - 2, 10) }}> (ranked categories, like a 1-to-5 rating)</span>
           </span>
         </Note>
 
-        {/* Spearman misses the U as well: a reason to plot first. */}
+        {/* Spearman misses the U as well: a reason to plot first. In the U's own color, like its r. */}
         <Note at={neitherAt - 2} x={(U_X.a + U_X.b) / 2 - 200} width={400} y={y(586)} from="up" style={{ textAlign: "center" }}>
-          <span style={{ ...note(23, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>
+          <span style={{ ...note(23, WARM_INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>
             Spearman: {SHAPE.uSpearman < 0 ? `−${fmt(-SHAPE.uSpearman)}` : fmt(SHAPE.uSpearman)}
           </span>
         </Note>

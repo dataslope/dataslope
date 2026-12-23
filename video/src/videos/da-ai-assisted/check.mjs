@@ -1,5 +1,5 @@
 // Runs every statement the da-ai-assisted video shows on the site's Postgres
-// engine (PGlite, PostgreSQL 18), the engine the Data Analyst AI-assisted
+// engine (PGlite, PostgreSQL 19), the engine the Data Analyst AI-assisted
 // analysis page's blocks run in the reader's browser, and writes what came
 // back to results.json, which data.ts reads. From the repo root:
 //
@@ -35,14 +35,13 @@ const PAGE_ORDERS = `CREATE TABLE orders AS SELECT * FROM (VALUES
 const results = { figures: {} };
 
 // The assistant's January total against the half-open one: the page's query
-// (its comments dropped, and each WHERE broken after the column so the
-// listing fits its panel at 20px), then each order with which filter keeps it.
+// (its comments dropped, and the half-open range on two lines so the listing
+// fits its panel at 24px), then each order with which filter keeps it.
 results.figures.boundary = await figure(PAGE_ORDERS, {
   table: "SELECT order_id, order_ts, amount, status FROM orders ORDER BY order_id;",
   page: `SELECT
   SUM(amount) FILTER (
-    WHERE order_ts
-      BETWEEN '2026-01-01' AND '2026-01-31'
+    WHERE order_ts BETWEEN '2026-01-01' AND '2026-01-31'
   ) AS assistant_total,
   SUM(amount) FILTER (
     WHERE order_ts >= '2026-01-01'

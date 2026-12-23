@@ -10,13 +10,13 @@ import { Sfx } from "../../sound/Sfx";
 import { inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
 import { INDEX, thousands } from "./data";
-import { Bar, Drift, Listing, listingHeight, PageStrip, PlanBox, SmallMono, X0 } from "./parts";
+import { Bar, Drift, Listing, listingHeight, PageStrip, PlanBox, planHeight, SmallMono, X0 } from "./parts";
 
 const TOP = 330;
-const SIZE = 21;
-const PLAN = 20;
-const R_X = 1240;
-const R_W = 570;
+const SIZE = 24;
+const PLAN = 24;
+const R_X = 1270;
+const R_W = 544;
 const TREE_TOP = 320;
 const STRIP_Y = 700;
 
@@ -38,7 +38,7 @@ const Node: React.FC<{ x: number; y: number; keys: readonly string[]; at: number
             x={x - w / 2 + i * slot + slot / 2}
             y={y + 29}
             textAnchor="middle"
-            style={svgText({ fontFamily: MONO, fontSize: 21, fontWeight: hot === i ? 500 : 400, color: k === "…" ? INK_SOFT : INK })}
+            style={svgText({ fontFamily: MONO, fontSize: 24, fontWeight: hot === i ? 500 : 400, color: k === "…" ? INK_SOFT : INK })}
           >
             {k}
           </text>
@@ -87,7 +87,7 @@ export const IndexScene: React.FC = () => {
   const queryTop = createTop + listingHeight(1, SIZE) + h(20);
   const planTop = queryTop + listingHeight(INDEX.query.length, SIZE) + h(22);
   const shippedPlanTop = y(TOP) + listingHeight(INDEX.shippedQuery.length, SIZE) + h(22);
-  const barsTop = shippedPlanTop + h(180);
+  const barsTop = shippedPlanTop + planHeight(INDEX.shippedPlan.length, PLAN) + h(26);
 
   // The tree: a root, two inner nodes, a leaf holding 42.
   const rootX = R_X + R_W / 2;
@@ -123,7 +123,7 @@ export const IndexScene: React.FC = () => {
           lines={INDEX.plan}
           x={X0}
           top={planTop}
-          width={940}
+          width={1110}
           size={PLAN}
           at={findsAt - 6}
           step={2}
@@ -136,7 +136,7 @@ export const IndexScene: React.FC = () => {
 
         {/* ── Right: the B-tree, schematic ── */}
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: 1 - treeOut }}>
-          <text x={R_X} y={tY - 14} style={svgText({ ...label(21, INK_SOFT) })} opacity={ease(frame, treeAt, 12)}>
+          <text x={R_X} y={tY - 14} style={svgText({ ...label(22, INK_SOFT) })} opacity={ease(frame, treeAt, 12)}>
             B-tree on customer_id (drawn)
           </text>
           {/* Each edge starts inside its parent (the node, drawn after, covers
@@ -154,9 +154,9 @@ export const IndexScene: React.FC = () => {
           <Node x={leafX} y={leafY} keys={["41", "42", "43", "…"]} at={treeAt + 8} hot={1} hotAt={findsAt + 4} />
         </svg>
         <div
-          style={{ position: "absolute", left: leafX + 140, top: leafY + 6, ...note(21, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, pointsAt, 12) * (1 - treeOut) }}
+          style={{ position: "absolute", left: leafX + 140, top: leafY + 6, ...note(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, pointsAt, 12) * (1 - treeOut) }}
         >
-          each key points at its rows
+          Each key points at its rows
         </div>
 
         {/* From the one entry, a line to each of its twenty pages. */}
@@ -222,13 +222,13 @@ export const IndexScene: React.FC = () => {
           <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>
             Inserting <Num>10,000</Num> rows: write-ahead log records
           </span>
-          <div style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap", marginTop: h(8) }}>
+          <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", marginTop: h(4) }}>
             Every change is written to this log first, so its records count the writes
           </div>
         </Note>
         <Bar
           x={X0}
-          y={barsTop + h(84)}
+          y={barsTop + h(72)}
           width={720}
           value={INDEX.walNone}
           max={INDEX.walThree}
@@ -240,7 +240,7 @@ export const IndexScene: React.FC = () => {
         />
         <Bar
           x={X0}
-          y={barsTop + h(174)}
+          y={barsTop + h(144)}
           width={720}
           value={INDEX.walThree}
           max={INDEX.walThree}

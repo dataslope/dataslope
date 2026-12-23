@@ -13,10 +13,10 @@ import { ColumnRule, Cylinder, cylinderH, Drift, Flow, Node, Svg, X0 } from "./p
 
 const COL_HEAD = 316;
 const R_X = 980;
-const SHAPE_W = 240;
-const SHAPE_GAP = 50;
+const SHAPE_W = 256;
+const SHAPE_GAP = 38;
 const SHAPES_TOP = 436;
-const SHAPE_H = 186;
+const SHAPE_H = 200;
 
 /** A small table drawn as a header strip and row stripes. */
 const MiniTable: React.FC<{
@@ -44,7 +44,7 @@ const MiniTable: React.FC<{
     <g opacity={p}>
       <rect x={x} y={y} width={w} height={headH + rows * rowH} rx={4} fill={PAPER} stroke={BAR} strokeWidth={2} />
       <rect x={x} y={y} width={w} height={headH} rx={4} fill={`color-mix(in srgb, ${BAR} 18%, ${PAPER})`} />
-      <text x={x + 14} y={y + 24} style={svgText({ fontFamily: MONO, fontSize: 20, fontWeight: 500, color: INK })}>
+      <text x={x + 14} y={y + 26} style={svgText({ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK })}>
         {name}
       </text>
       {Array.from({ length: rows }, (_, i) => (
@@ -92,12 +92,12 @@ const Shape: React.FC<{ x: number; y: number; at: number; name: string; pattern:
         {children}
       </div>
       <div style={{ ...label(23, INK), fontWeight: 500, marginTop: 14, whiteSpace: "nowrap" }}>{name}</div>
-      <div style={{ ...note(21, INK_SOFT), marginTop: 6, whiteSpace: "nowrap" }}>{pattern}</div>
+      <div style={{ ...note(22, INK_SOFT), marginTop: 6, whiteSpace: "nowrap" }}>{pattern}</div>
     </div>
   );
 };
 
-const mono = (color: string = INK): React.CSSProperties => ({ fontFamily: MONO, fontSize: 19, fontWeight: 500, color, whiteSpace: "pre", fontVariantLigatures: "none", lineHeight: "26px" });
+const mono = (color: string = INK): React.CSSProperties => ({ fontFamily: MONO, fontSize: 24, fontWeight: 500, color, whiteSpace: "pre", fontVariantLigatures: "none", lineHeight: "32px" });
 
 /**
  * Question 1, with system design's SQL-or-NoSQL question under it. Left,
@@ -243,7 +243,7 @@ export const NosqlScene: React.FC = () => {
             ))}
           </div>
           <Note at={safeAt} x={X0} y={tTop + 34 + 5 * rowH + h(96)}>
-            <span style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The safe default for most applications</span>
+            <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>The safe default for most applications</span>
           </Note>
         </div>
 
@@ -277,7 +277,7 @@ export const NosqlScene: React.FC = () => {
           </Note>
           <Shape x={R_X} y={y(SHAPES_TOP)} at={schemaAt} name="Document" pattern="Any shape, changing">
             <div style={{ position: "absolute", left: 0, top: 26 }}>
-              {['{', '  "name": "Ava",', '  "tags": ["vip"],', '  "address": {…}', '}'].map((l, i) => (
+              {['{', ' "name": "Ava",', ' "tags": ["vip"],', ' "address": {…}', '}'].map((l, i) => (
                 <div key={i} style={mono(i === 0 || i === 4 ? INK_SOFT : INK)}>
                   {l}
                 </div>
@@ -288,8 +288,8 @@ export const NosqlScene: React.FC = () => {
             <div style={{ position: "absolute", left: 0, top: 22, display: "flex", flexDirection: "column", gap: 14 }}>
               {["user:41", "user:42", "user:43", "user:44"].map((k, i) => (
                 <div key={k} style={{ display: "flex", gap: 10, alignItems: "center", opacity: ease(frame, kvAt + 2 + i * 2, 8) }}>
-                  <span style={{ ...mono(BLUE_INK), fontWeight: 500, lineHeight: "24px" }}>{k}</span>
-                  <span style={{ ...mono(INK_SOFT), lineHeight: "24px" }}>→</span>
+                  <span style={{ ...mono(BLUE_INK), fontWeight: 500, lineHeight: "28px" }}>{k}</span>
+                  <span style={{ ...mono(INK_SOFT), lineHeight: "28px" }}>→</span>
                   <span style={{ display: "inline-block", width: 64, height: 12, borderRadius: 6, background: `color-mix(in srgb, ${INK} 22%, ${PAPER})` }} />
                 </div>
               ))}
@@ -308,7 +308,7 @@ export const NosqlScene: React.FC = () => {
             </div>
           </Shape>
           <Note at={patternAt} x={R_X + SHAPE_W + SHAPE_GAP} y={y(SHAPES_TOP) - h(40)}>
-            <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>One access pattern, known in advance, at huge volume</span>
+            <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>One access pattern, known in advance, at huge volume</span>
           </Note>
           <Note at={priceAt} x={R_X} y={y(SHAPES_TOP) + SHAPE_H + h(122)}>
             <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>The price: weaker consistency, limited joins</span>
@@ -343,14 +343,14 @@ export const NosqlScene: React.FC = () => {
         </Note>
 
         {/* A query nobody planned for. */}
-        <Node x={newQ.x} y={newQ.y} w={newQ.w} h={newQ.h} at={askAt} tone="look" title="a new query" sub="next year's" size={24} bare />
+        <Node x={newQ.x} y={newQ.y} w={newQ.w} h={newQ.h} at={askAt} tone="look" title="a new query" sub="next year’s" size={24} bare />
         <Flow points={[[newQ.x - 8, newMid], [sqlC + 200, newMid]]} at={relNewAt} color={inkOf.yellow} width={2.6} dash="9 7" />
         <Svg opacity={ease(frame, joinAt - 4, 12)}>
           <line x1={sqlC - 30} y1={newMid} x2={sqlC + 40} y2={newMid} stroke={OK} strokeWidth={3} pathLength={1} strokeDasharray={`${ease(frame, joinAt, 12)} 1`} />
-          <text x={sqlC - 85} y={newMid + 7} textAnchor="middle" style={svgText({ fontFamily: MONO, fontSize: 19, fontWeight: 500, color: INK })}>
+          <text x={sqlC - 90} y={newMid + 7} textAnchor="middle" style={svgText({ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK })}>
             orders
           </text>
-          <text x={sqlC + 95} y={newMid + 7} textAnchor="middle" style={svgText({ fontFamily: MONO, fontSize: 19, fontWeight: 500, color: INK })}>
+          <text x={sqlC + 95} y={newMid + 7} textAnchor="middle" style={svgText({ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK })}>
             users
           </text>
         </Svg>
@@ -372,7 +372,7 @@ export const NosqlScene: React.FC = () => {
           dash="9 7"
         />
         <Note at={copiedAt + 6} x={copyX - 30} y={copyY - h(60)}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>arranged for the new one</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>arranged for the new one</span>
         </Note>
       </Drift>
     </AbsoluteFill>

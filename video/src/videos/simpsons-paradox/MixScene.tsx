@@ -109,7 +109,7 @@ export const MixScene: React.FC = () => {
           <React.Fragment key={g}>
             <Ink at={whereAt - 4 + gi * 4} dur={14} style={{ left: 120, top: top + 6 }}>
               <div style={{ ...body(34), color: INK }}>{NAME[g]}</div>
-              <div style={{ ...note(20, INK_SOFT), marginTop: 2 }}>
+              <div style={{ ...note(22, INK_SOFT), marginTop: 2 }}>
                 {TOTAL[g].applied.toLocaleString("en-US")} applicants
               </div>
             </Ink>
@@ -174,12 +174,12 @@ export const MixScene: React.FC = () => {
       {/* The key: what the shades mean. */}
       <Note at={whereAt + 20} x={BX0} y={y(790)}>
         <div style={{ display: "flex", alignItems: "center", gap: 22, whiteSpace: "nowrap" }}>
-          <span style={label(20, INK_SOFT)}>Darker is harder to get into. Admitted, both groups:</span>
+          <span style={label(22, INK_SOFT)}>Darker is harder to get into. Admitted, both groups:</span>
           {DEPTS.map((d) => (
             <span key={d.dept} style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
               <span style={{ width: 18, height: 18, background: ds("gray", step(d)), display: "inline-block" }} />
-              <span style={{ ...note(21, INK), fontWeight: 500 }}>{d.dept}</span>
-              <span style={note(21, INK_SOFT)}>{pct(d.rate, 0)}</span>
+              <span style={{ ...note(22, INK), fontWeight: 500 }}>{d.dept}</span>
+              <span style={note(22, INK_SOFT)}>{pct(d.rate, 0)}</span>
             </span>
           ))}
         </div>

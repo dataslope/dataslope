@@ -9,17 +9,17 @@ import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { SESSION } from "./data";
-import { colsOf, DataTable, Drift, geoOf, lineOf, Listing, MARK, MARK_OK, OK, OK_INK, rowsAt, TableName, X0 } from "./parts";
+import { CODE, colsOf, DataTable, Drift, geoOf, lineOf, Listing, MARK, MARK_OK, OK, OK_INK, rowsAt, TableName, X0 } from "./parts";
 
 /** The timeline: 08:30 to 15:00, across the page. */
 const T0 = 8 * 60 + 30;
 const T1 = 15 * 60;
 const AX_X0 = 170;
 const AX_X1 = 1760;
-const AXIS_Y = 370;
-const TABLE_TOP = 500;
-const SQL_X = 760;
-const SQL_SIZE = 19;
+const AXIS_Y = 357;
+const TABLE_TOP = 495;
+const SQL_X = 740;
+const SQL_W = 1010;
 /** What the narration points at (the rule, the long gaps, the hits that open
  *  a session) is yellow, like the is_new marks in the table: a new session is
  *  not an error, so the series' red stays off it. The words stay in ink. */
@@ -37,9 +37,11 @@ const tx = (m: number) => AX_X0 + ((m - T0) / (T1 - T0)) * (AX_X1 - AX_X0);
  * thirty-minute threshold (a common one, not the definition) as a scale bar;
  * LAG brings each the gap before it, the gaps over thirty minutes (and the
  * first hit) are flagged, and the running sum of the flags numbers three
- * sessions, bracketed under the dots. The
- * steps as a table, named as user 1's so it is not read as the output of the
- * page's query beside it, whose top rule lines up with that name.
+ * sessions, bracketed under the dots. The steps as a table, named as user 1's
+ * so it is not read as the output of the page's query beside it, whose top
+ * rule lines up with that name. The query comes in two halves, each up while
+ * it is talked about: the CTE that flags the gaps, then the SELECT that sums
+ * the flags.
  */
 export const SessionScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -73,7 +75,12 @@ export const SessionScene: React.FC = () => {
   const totalHits = SESSION.perUser.rows.reduce((a, r) => a + Number(r[2]), 0);
   const totalSessions = SESSION.perUser.rows.reduce((a, r) => a + Number(r[1]), 0);
 
-  const g = geoOf(S, X0, y(TABLE_TOP), h, { rowH: 38, headH: 42, bodySize: 22, headSize: 19 });
+  const g = geoOf(S, X0, y(TABLE_TOP), h, { rowH: 40, headH: 42 });
+  // The page's query in its two halves.
+  const Q = SESSION.page.lines;
+  const cteEnd = Q.indexOf(")") + 1;
+  const flagLines = Q.slice(0, cteEnd);
+  const sumLines = ["WITH gaps AS (…)", ...Q.slice(cteEnd)];
   const axisIn = ease(frame, groupsAt, 16);
 
   return (
@@ -96,7 +103,7 @@ export const SessionScene: React.FC = () => {
           {Array.from({ length: 7 }, (_, k) => 9 + k).map((hr) => (
             <g key={hr} opacity={ease(frame, groupsAt + 6 + (hr - 9) * 2, 10)}>
               <line x1={tx(hr * 60)} x2={tx(hr * 60)} y1={ay} y2={ay + 8} stroke={INK_SOFT} strokeWidth={1.4} />
-              <text x={tx(hr * 60)} y={ay + 32} textAnchor="middle" fill={INK_SOFT} style={{ ...label(19, INK_SOFT), ...TABULAR }}>
+              <text x={tx(hr * 60)} y={ay + 38} textAnchor="middle" fill={INK_SOFT} style={{ ...label(22, INK_SOFT), ...TABULAR }}>
                 {hr}:00
               </text>
             </g>
@@ -104,8 +111,8 @@ export const SessionScene: React.FC = () => {
           {/* The rule: thirty minutes, to scale. */}
           <g opacity={ease(frame, thirtyAt - 2, 12)}>
             <rect x={tx(T1 - 30)} y={ay - 100} width={tx(T0 + 30) - tx(T0)} height={10} rx={3} fill={POINT_FILL} />
-            <text x={tx(T1)} y={ay - 110} textAnchor="end" fill={INK} style={{ ...label(19, INK) }}>
-              a common threshold: 30 min
+            <text x={tx(T1)} y={ay - 110} textAnchor="end" fill={INK} style={{ ...label(22, INK) }}>
+              A common threshold: 30 min
             </text>
           </g>
           {/* Sessions, bracketed under the dots as they are numbered. */}
@@ -116,8 +123,8 @@ export const SessionScene: React.FC = () => {
             const p = ease(frame, sumAt + 6 + k * 6, 12);
             return (
               <g key={s} opacity={p}>
-                <path d={`M${a},${ay + 48} L${a},${ay + 56} L${b},${ay + 56} L${b},${ay + 48}`} fill="none" stroke={OK} strokeWidth={3} />
-                <text x={(a + b) / 2} y={ay + 82} textAnchor="middle" fill={OK_INK} style={{ ...label(19, OK_INK), fontWeight: 500 }}>
+                <path d={`M${a},${ay + 52} L${a},${ay + 60} L${b},${ay + 60} L${b},${ay + 52}`} fill="none" stroke={OK} strokeWidth={3} />
+                <text x={(a + b) / 2} y={ay + 86} textAnchor="middle" fill={OK_INK} style={{ ...label(22, OK_INK), fontWeight: 500 }}>
                   session {s}
                 </text>
               </g>
@@ -138,7 +145,7 @@ export const SessionScene: React.FC = () => {
                   stroke={hot > 0.5 ? POINT : INK_SOFT}
                   strokeWidth={long ? 2.6 : 1.8}
                 />
-                <text x={mid} y={ay - 54} textAnchor="middle" fill={hot > 0.5 ? INK : INK_SOFT} style={{ ...label(19, hot > 0.5 ? INK : INK_SOFT), fontWeight: long ? 500 : 500, ...TABULAR }}>
+                <text x={mid} y={ay - 54} textAnchor="middle" fill={hot > 0.5 ? INK : INK_SOFT} style={{ ...label(22, hot > 0.5 ? INK : INK_SOFT), fontWeight: 500, ...TABULAR }}>
                   {long ? `${r[gap]} min` : r[gap]}
                 </text>
               </g>
@@ -156,13 +163,13 @@ export const SessionScene: React.FC = () => {
             );
           })}
         </svg>
-        <div style={{ position: "absolute", left: AX_X0 - 10, top: ay - h(116), ...label(19, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, hitsAt, 12) }}>
-          user 1, January 1
+        <div style={{ position: "absolute", left: AX_X0 - 10, top: ay - h(116), ...label(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, hitsAt, 12) }}>
+          User 1, January 1
         </div>
 
         {/* ── The steps, and the page's query ── */}
         <TableName g={g} at={hitsAt + 2}>
-          user 1, step by step
+          User 1, step by step
         </TableName>
         <DataTable
           g={g}
@@ -179,20 +186,30 @@ export const SessionScene: React.FC = () => {
           ]}
         />
         <Listing
-          lines={SESSION.page.lines}
+          lines={flagLines}
           x={SQL_X}
           top={g.top - 38}
-          width={1060}
-          size={SQL_SIZE}
+          width={SQL_W}
+          size={CODE}
           at={lagAt - 4}
+          out={sumAt - 6}
           marks={[
-            { line: lineOf(SESSION.page.lines, "WHEN ts - LAG(ts)"), at: lagAt + 6 },
-            { line: lineOf(SESSION.page.lines, "OR LAG(ts)"), at: firstAt },
-            { line: lineOf(SESSION.page.lines, "SUM(is_new_session)"), at: sumAt + 4, color: MARK_OK },
+            { line: lineOf(flagLines, "WHEN ts - LAG(ts)"), at: lagAt + 6 },
+            { line: lineOf(flagLines, "> INTERVAL"), at: flagAt + 6 },
+            { line: lineOf(flagLines, "OR LAG(ts)"), at: firstAt },
           ]}
         />
+        <Listing
+          lines={sumLines}
+          x={SQL_X}
+          top={g.top - 38}
+          width={SQL_W}
+          size={CODE}
+          at={sumAt - 2}
+          marks={[0, 1, 2].map((k) => ({ line: lineOf(sumLines, "SUM(is_new_session)") + k, at: sumAt + 8 + k * 3, color: MARK_OK }))}
+        />
         <Note at={gapsAt} x={X0} y={g.rowTop(S.rows.length) + h(14)} out={allAt}>
-          <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>Gaps over 30 minutes open a session</span>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Gaps over 30 minutes open a session</span>
         </Note>
         <Note at={allAt} x={X0} y={g.rowTop(S.rows.length) + h(14)}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap", ...TABULAR }}>

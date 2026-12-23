@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
-import { OK_INK, QuestionCard } from "../../editorial/interview";
+import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT_INK, BAR, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { Ink, Note } from "../../editorial/ui";
@@ -59,7 +59,9 @@ const RISKS = [
  * fallback; structured output the "invalid" loop; cost the quota, now counted
  * in tokens, and a spend alert; caching the cache and the provider's prefix
  * caching; quality an eval set and a log under the provider. The concerns run
- * along the top as they are named.
+ * along the top as they are named. Two edges are the drawing's own: a hit goes
+ * from the cache straight back to the app server, and a queued job leaves the
+ * queue for the provider.
  */
 export const DesignScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -100,8 +102,9 @@ export const DesignScene: React.FC = () => {
   const redactAt = n.word("design-quality", "personal data redacted");
   const end = n.beat("design-quality").to;
 
-  // Every box and edge of the page's flowchart is the page's: its labels come
-  // from results.json, so the drawing can't name a box the page doesn't.
+  // Every box of the flowchart is the page's, and so is every edge read with
+  // edge(): the labels come from results.json, so the drawing can't name a
+  // box the page doesn't.
   const title = (id: keyof typeof BOX) => {
     const t = DESIGN.nodes[id];
     if (!t) throw new Error(`the page's flowchart has no node ${id}`);
@@ -125,7 +128,15 @@ export const DesignScene: React.FC = () => {
   const llmY = interpolate(settle, [0, 1], [y(430), y(BOX.LLM.row)]);
   const loopY = y(LOOP_Y);
   const cacheX = BOX.Cache.x + BOX.Cache.w / 2;
-  const vToApiX = 650;
+  // Two arrows reach the app server from below, side by side: the validated
+  // reply, and a hit straight from the cache.
+  const vToApiX = 600;
+  const hitToApiX = 656;
+  const hitX = BOX.Cache.x + 40;
+  const hitY = bottom("Cache") + h(80);
+  // The queue's way to the provider, under the validation loop.
+  const jobsX = 676;
+  const jobsY = y(788);
   const queueTop = y(ROW_B);
   const streamLabel = edge("API", "C").label;
   const missLabel = edge("Cache", "LLM").label;
@@ -171,7 +182,7 @@ export const DesignScene: React.FC = () => {
         <Ink at={modelAt} dur={14} out={risksOut} style={{ left: X0, top: y(STRIP_Y), display: "flex", alignItems: "baseline", gap: 14, fontSize: 25 }}>
           <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>The model is</span>
           {risks.map((r, i) => (
-            <span key={r.text} style={{ ...note(25, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, r.at - 2, 8) }}>
+            <span key={r.text} style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, r.at - 2, 8) }}>
               {r.text}
               {i < risks.length - 1 ? "," : ""}
             </span>
@@ -239,13 +250,29 @@ export const DesignScene: React.FC = () => {
         <Flow points={[[right("C") + 6, mid("C") - 18], [BOX.API.x - 8, mid("API") - 18]]} at={reqAt + 8} color={INK} head={13} />
         <Flow points={[[BOX.API.x - 6, mid("C") + 18], [right("C") + 8, mid("C") + 18]]} at={backAt + 8} color={BAR} head={13} lit={streamAt} litOut={failAt - 4} />
         <Note at={backAt + 14} x={right("C") + 8} y={mid("C") + 28}>
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>{streamLabel}</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>{streamLabel}</span>
         </Note>
         <Flow points={[[right("API") + 6, mid("API")], [BOX.Q.x - 8, mid("Q")]]} at={quotaAt - 6} head={13} />
         <Flow points={[[right("Q") + 6, mid("Q")], [BOX.Cache.x - 8, mid("Cache")]]} at={cacheBoxAt - 6} head={13} lit={cacheAt} litOut={qualityAt - 4} />
         <Flow points={[[cacheX, bottom("Cache") + 6], [cacheX, top("LLM") - 8]]} at={missAt} head={13} lit={failAt} litOut={shapeAt - 4} />
         <Note at={missAt + 4} x={cacheX - 14} y={y(510)} align="right">
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>{missLabel}</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>{missLabel}</span>
+        </Note>
+        {/* A hit answers from the cache: back to the app server, no provider. */}
+        <Flow
+          points={[
+            [hitX, bottom("Cache") + 6],
+            [hitX, hitY],
+            [hitToApiX, hitY],
+            [hitToApiX, bottom("API") + 8],
+          ]}
+          at={cacheBoxAt + 10}
+          head={13}
+          lit={cacheAt}
+          litOut={qualityAt - 4}
+        />
+        <Note at={cacheBoxAt + 14} x={hitX - 14} y={hitY - 32} align="right">
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>hit</span>
         </Note>
         <Flow points={[[BOX.LLM.x - 6, mid("LLM")], [right("V") + 8, mid("V")]]} at={validAt - 6} head={13} />
         <Flow
@@ -262,7 +289,7 @@ export const DesignScene: React.FC = () => {
           litOut={costAt - 4}
         />
         <Note at={validAt + 14} x={1000} y={loopY + 8}>
-          <span style={{ ...note(20, ACCENT_INK), whiteSpace: "nowrap" }}>{invalidLabel}</span>
+          <span style={{ ...note(22, ACCENT_INK), whiteSpace: "nowrap" }}>{invalidLabel}</span>
         </Note>
         <Flow
           points={[
@@ -278,6 +305,21 @@ export const DesignScene: React.FC = () => {
         {/* Latency: a queue for long jobs, with a status endpoint the client polls. */}
         <Node x={QUEUE.x} y={queueTop} w={QUEUE.w} h={bh} at={queueAt} title="Queue" sub="long jobs" tone="plain" lit={queueAt} litOut={failAt - 4} />
         <Flow points={[[475, bottom("API") + 6], [475, queueTop - 8]]} at={queueAt + 4} head={13} />
+        {/* A long job leaves the queue for the provider when its turn comes. */}
+        <Flow
+          points={[
+            [QUEUE.x + QUEUE.w + 6, queueTop + bh * 0.8],
+            [jobsX, queueTop + bh * 0.8],
+            [jobsX, jobsY],
+            [BOX.LLM.x + 190, jobsY],
+            [BOX.LLM.x + 190, bottom("LLM") + 8],
+          ]}
+          at={queueAt + 16}
+          dur={20}
+          head={13}
+          lit={queueAt + 16}
+          litOut={failAt - 4}
+        />
         <Ink at={statusAt} dur={12} style={{ left: QUEUE.x, top: y(732) + 6 }}>
           <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>status endpoint</span>
         </Ink>
@@ -293,7 +335,7 @@ export const DesignScene: React.FC = () => {
           color={INK_SOFT}
         />
         <Note at={statusAt + 10} x={BOX.C.x + 78} y={y(640)}>
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>polls</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>polls</span>
         </Note>
 
         {/* Failure: on the provider edge. */}
@@ -312,21 +354,21 @@ export const DesignScene: React.FC = () => {
           );
         })}
         <Note at={codesAt} x={LABEL_X} y={y(514)}>
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>on 429s and server errors</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>on 429s and server errors</span>
         </Note>
         <Note at={breakerAt + 14} x={LABEL_X} y={y(576)}>
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>stops calling a failing provider</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>stops calling a failing provider</span>
         </Note>
         <Note at={fallbackAt + 8} x={LABEL_X} y={y(640)}>
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>smaller model, cached answer,</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>smaller model, cached answer,</span>
         </Note>
         <Note at={fallbackAt + 20} x={LABEL_X} y={y(666)}>
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>or a graceful &ldquo;try again&rdquo;</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>or a graceful &ldquo;try again&rdquo;</span>
         </Note>
 
         {/* Structured output: validate, retry or repair. */}
-        <Ink at={trustAt} dur={12} style={{ left: BOX.V.x, top: y(800) }}>
-          <span style={{ ...note(23, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Never trust the shape</span>
+        <Ink at={trustAt} dur={12} style={{ left: BOX.V.x, top: y(812) }}>
+          <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Never trust the shape</span>
         </Ink>
 
         {/* Cost: a spend alert on the quota. */}
@@ -335,7 +377,7 @@ export const DesignScene: React.FC = () => {
         </Ink>
 
         {/* Quality: an eval set, and logs, under the provider. */}
-        <Node x={BOX.LLM.x} y={y(812)} w={BOX.LLM.w} h={h(70)} at={evalAt} title="Evaluation set" sub="runs on every change" size={21} subSize={19} tone="ok" />
+        <Node x={BOX.LLM.x} y={y(812)} w={BOX.LLM.w} h={h(70)} at={evalAt} title="Evaluation set" sub="runs on every change" size={22} subSize={22} tone="ok" />
         <Node
           x={1420}
           y={y(812)}
@@ -344,8 +386,8 @@ export const DesignScene: React.FC = () => {
           at={logsAt}
           title="Logs: inputs, outputs"
           sub={<span style={{ opacity: ease(frame, redactAt, 10) }}>personal data redacted</span>}
-          size={21}
-          subSize={19}
+          size={22}
+          subSize={22}
           tone="plain"
         />
         <Flow
@@ -361,7 +403,7 @@ export const DesignScene: React.FC = () => {
           color={INK_SOFT}
         />
         <Note at={evalAt + 30} x={X0} y={y(860)}>
-          <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>The design, with what each concern adds</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>The design, with what each concern adds</span>
         </Note>
       </Drift>
     </AbsoluteFill>

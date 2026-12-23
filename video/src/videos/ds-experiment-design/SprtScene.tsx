@@ -3,7 +3,8 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BAR, BLUE_INK, HIGHLIGHT, INK, INK_SOFT, TABULAR, label, note } from "../../editorial/style";
+import { I, MathRun } from "../../editorial/math";
+import { BAR, BLUE_INK, HIGHLIGHT, INK, INK_SOFT, TABULAR, label, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -14,6 +15,14 @@ const BOX = { left: 190, right: 1100, top: 340, bottom: 800 };
 const PAIRS = 300;
 const COL_X = 1210;
 const BAR_W = 500;
+
+/** A hypothesis by its symbol, set as question 8 sets it. */
+const Hyp: React.FC<{ n: 0 | 1 }> = ({ n }) => (
+  <MathRun>
+    <I>H</I>
+    <sub style={{ fontSize: "0.8em", verticalAlign: "-0.25em", lineHeight: 0, marginRight: 6 }}>{n}</sub>
+  </MathRun>
+);
 
 /**
  * Question 10. The SPRT on pairs of users, one from each arm: the running
@@ -108,13 +117,14 @@ export const SprtScene: React.FC = () => {
           <line x1={BOX.left} x2={BOX.left + (BOX.right - BOX.left) * bounds} y1={at(ys, SPRT.lower)} y2={at(ys, SPRT.lower)} stroke={INK} strokeWidth={2.6} strokeDasharray="8 6" />
         </Svg>
         <Note at={boundsAt + 6} x={BOX.right - 6} y={at(ys, SPRT.upper) - h(40)} width={620} align="right">
-          <span style={{ ...label(21, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            stop: an effect · {upperLog} = {SPRT.upper.toFixed(2)}
+          <span style={{ ...label(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            Stop: an effect · {upperLog} = {SPRT.upper.toFixed(2)}
           </span>
         </Note>
-        <Note at={boundsAt + 10} x={BOX.right - 6} y={at(ys, SPRT.lower) + h(18)} width={620} align="right">
-          <span style={{ ...label(21, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            stop: favors no effect · {lowerLog} = −{(-SPRT.lower).toFixed(2)}
+        {/* At the left, where neither path comes near the lower line. */}
+        <Note at={boundsAt + 10} x={BOX.left + 6} y={at(ys, SPRT.lower) - h(40)}>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            Stop: favors no effect · {lowerLog} = −{(-SPRT.lower).toFixed(2)}
           </span>
         </Note>
         <Curve points={effect} x={xs} y={ys} at={topAt - 2} dur={Math.max(20, concludeAt - topAt + 6)} color={BAR} width={2.6} />
@@ -124,18 +134,18 @@ export const SprtScene: React.FC = () => {
           <circle cx={at(xs, SPRT.examples.none.n)} cy={at(ys, SPRT.lower)} r={9 * ease(frame, bottomAt + 18, 10)} fill={INK} />
         </Svg>
         <Note at={betweenAt} x={BOX.left + 20} y={at(ys, 2.7)}>
-          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>in between: keep going</span>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>In between: keep going</span>
         </Note>
 
         {/* The two hypotheses, and what 2,000 runs each way cost. */}
         <Note at={h0At - 2} x={COL_X} y={y(340)}>
           <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
-            <b>H₀</b> no effect
+            <Hyp n={0} /> no effect
           </span>
         </Note>
         <Note at={h1At - 2} x={COL_X} y={y(384)}>
           <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
-            <b>H₁</b> the effect designed for, 0.2 SD
+            <Hyp n={1} /> the effect designed for, 0.2 SD
           </span>
         </Note>
         <Note at={runAt} x={COL_X} y={y(470)}>
@@ -143,7 +153,7 @@ export const SprtScene: React.FC = () => {
         </Note>
         <Note at={wrongAt} x={COL_X} y={y(514)}>
           <span style={{ ...note(27, INK), whiteSpace: "nowrap", ...TABULAR }}>
-            False positives <b style={{ color: ACCENT_INK }}>{pct(SPRT.falsePositive, 1)}</b>
+            False positives <b>{pct(SPRT.falsePositive, 1)}</b>
             <span style={{ ...note(25, INK_SOFT), opacity: ease(frame, builtAt, 10) }}> · built for 2.5%</span>
           </span>
         </Note>
@@ -156,7 +166,7 @@ export const SprtScene: React.FC = () => {
           const top = y(640) + i * h(92);
           return (
             <React.Fragment key={b.text}>
-              <div style={{ position: "absolute", left: COL_X, top, ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap", opacity: p }}>
+              <div style={{ position: "absolute", left: COL_X, top, ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap", opacity: p }}>
                 {b.text}
                 <span style={{ color: b.ink, opacity: ease(frame, bothAt + i * 6, 10) }}> · power {pct(b.power, 1)}</span>
               </div>
@@ -175,7 +185,7 @@ export const SprtScene: React.FC = () => {
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Classic SPRT: two fixed hypotheses only</span>
         </Note>
         <Note at={liveAt} x={COL_X} y={y(862)}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Live metrics: mixture SPRT, group-sequential</span>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Live metrics: mixture SPRT, group-sequential</span>
         </Note>
       </Drift>
     </AbsoluteFill>

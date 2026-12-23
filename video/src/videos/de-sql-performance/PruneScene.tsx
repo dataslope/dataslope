@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, PAPER, TABULAR, label, note } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, BAR, INK, INK_SOFT, PAPER, TABULAR, label, note } from "../../editorial/style";
 import { Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -14,12 +14,12 @@ const BOX_TOP = 300;
 const BOX_W = 128;
 const BOX_H = 78;
 const BOX_GAP = 12;
-const SIZE = 21;
-const PLAN = 20;
+const SIZE = 24;
+const PLAN = 24;
 const LIST_TOP = 450;
-const R_X = 1290;
+const R_X = 1230;
 /** Lines of the twelve-scan plan shown before the ellipsis note. */
-const FN_SHOWN = 6;
+const FN_SHOWN = 4;
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -28,7 +28,7 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
  * per partition, with its real row count. March's sum filtered on the date
  * itself: the plan Postgres printed scans orders_2024_03 alone, so March
  * lights and the other eleven fade. Then the same sum through EXTRACT: the
- * plan's Append over all twelve (shown to its first two scans, then counted),
+ * plan's Append over all twelve (shown to its first scan, then counted),
  * every box lit in red to the cut, and the same total: in Postgres, which the
  * narration and the note say, since some engines still prune through a
  * function. The fix is printed whole: the range on the raw column, as March's
@@ -80,7 +80,7 @@ export const PruneScene: React.FC = () => {
 
         {/* ── The twelve partitions ── */}
         <Note at={splitAt} x={X0} y={y(BOX_TOP) - h(40)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...label(23, INK_SOFT), whiteSpace: "nowrap" }}>
             orders, <SmallMono>PARTITION BY RANGE (order_date)</SmallMono>: one table per month, rows in each
           </span>
         </Note>
@@ -117,8 +117,8 @@ export const PruneScene: React.FC = () => {
                 transform: `translateY(${(1 - shown) * 10}px)`,
               }}
             >
-              <span style={{ ...label(21, INK) }}>{MONTHS[i]}</span>
-              <span style={{ ...note(20, BLUE_INK), ...TABULAR }}>{thousands(p.orders)}</span>
+              <span style={{ ...label(22, INK) }}>{MONTHS[i]}</span>
+              <span style={{ ...note(22, INK), ...TABULAR }}>{thousands(p.orders)}</span>
             </div>
           );
         })}
@@ -129,7 +129,7 @@ export const PruneScene: React.FC = () => {
           lines={PRUNE.marchPlan}
           x={X0}
           top={marchPlanTop}
-          width={1120}
+          width={1340}
           size={PLAN}
           at={marchAt + 4}
           out={wrapAt - 2}
@@ -139,8 +139,11 @@ export const PruneScene: React.FC = () => {
           ]}
         />
         <Note at={skipsAt} x={R_X} y={y(LIST_TOP)} out={wrapAt - 2}>
-          <div style={{ ...note(28, OK_INK), whiteSpace: "nowrap" }}>
-            <b>1</b> of 12 partitions read
+          <div style={{ ...note(28, INK), whiteSpace: "nowrap" }}>
+            <span style={{ color: OK_INK }}>
+              <b>1</b> of 12
+            </span>{" "}
+            partitions read
           </div>
           <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", marginTop: h(8) }}>
             SUM = <Num>{thousands(Number(PRUNE.marchSum))}</Num>
@@ -161,38 +164,40 @@ export const PruneScene: React.FC = () => {
           lines={fnLines}
           x={X0}
           top={fnPlanTop}
-          width={1120}
+          width={1060}
           size={PLAN}
           step={2}
           at={goneAt - 4}
           marks={[
             { line: "Append", text: "Append", at: goneAt + 4, color: MARK_RED },
             { line: "orders_2024_01", text: "orders_2024_01", at: allAt },
-            { line: "orders_2024_02", text: "orders_2024_02", at: allAt + 3 },
           ]}
         />
         <Note at={allAt} x={X0 + 30} y={fnPlanTop + planHeight(FN_SHOWN, PLAN) + h(14)}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
-            … then the same Seq Scan on the other ten: <b>{PRUNE.fnScans}</b> in all
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
+            … then the same Seq Scan on the other eleven: <b>{PRUNE.fnScans}</b> in all
           </span>
         </Note>
         <Note at={sameAt} x={R_X} y={y(LIST_TOP)}>
-          <div style={{ ...note(28, ACCENT_INK), whiteSpace: "nowrap", opacity: ease(frame, allAt, 10) }}>
-            <b>{PRUNE.fnScans}</b> of 12 partitions read, in Postgres
+          <div style={{ ...note(28, INK), whiteSpace: "nowrap", opacity: ease(frame, allAt, 10) }}>
+            <span style={{ color: ACCENT_INK }}>
+              <b>{PRUNE.fnScans}</b> of 12
+            </span>{" "}
+            partitions read, in Postgres
           </div>
           <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", marginTop: h(8) }}>
             SUM = <Num>{thousands(Number(PRUNE.fnSum))}</Num>, the same
           </div>
         </Note>
         <Note at={enginesAt} x={R_X} y={y(LIST_TOP) + h(104)}>
-          <div style={{ ...note(22, INK_SOFT), width: 600 }}>Some engines still prune through a function.</div>
+          <div style={{ ...note(24, INK_SOFT), width: 600 }}>Some engines still prune through a function.</div>
         </Note>
         <Note at={keyAt} x={R_X} y={y(LIST_TOP) + h(164)}>
-          <div style={{ ...note(24, OK_INK), whiteSpace: "nowrap" }}>Filter on the partition key itself, as a range:</div>
-          <div style={{ position: "relative", height: listingHeight(range.length, 20), marginTop: h(12) }}>
-            <Listing lines={range} x={0} top={0} width={560} size={20} at={keyAt + 4} />
+          <div style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Filter on the partition key itself, as a range:</div>
+          <div style={{ position: "relative", height: listingHeight(range.length, SIZE), marginTop: h(12) }}>
+            <Listing lines={range} x={0} top={0} width={594} size={SIZE} at={keyAt + 4} />
           </div>
-          <div style={{ ...note(24, OK_INK), whiteSpace: "nowrap", marginTop: h(12), opacity: ease(frame, keyAt + 16, 10) }}>and confirm it in the plan.</div>
+          <div style={{ ...note(24, INK), whiteSpace: "nowrap", marginTop: h(12), opacity: ease(frame, keyAt + 16, 10) }}>and confirm it in the plan.</div>
         </Note>
       </Drift>
     </AbsoluteFill>

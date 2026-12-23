@@ -88,7 +88,7 @@ export const BridgeScene: React.FC = () => {
           {LINE.ticks.map((t) => (
             <g key={t} opacity={ease(frame, from, 14)}>
               <line x1={LINE.x0} x2={LINE.x1} y1={py(t)} y2={py(t)} stroke={t === LINE.lo ? INK : HAIRLINE} strokeWidth={t === LINE.lo ? 2 : 1} opacity={t === LINE.lo ? 1 : 0.5} />
-              <text x={LINE.x0 - 16} y={py(t) + 7} textAnchor="end" style={{ ...svgText(note(21, INK_SOFT)), ...TABULAR }}>
+              <text x={LINE.x0 - 16} y={py(t) + 7} textAnchor="end" style={{ ...svgText(note(22, INK_SOFT)), ...TABULAR }}>
                 {dollars(t)}
               </text>
             </g>
@@ -99,7 +99,7 @@ export const BridgeScene: React.FC = () => {
             <circle key={i} cx={px(i)} cy={py(MRR[i])} r={9 * dip} fill={i === JUN ? ACCENT : BAR} stroke={PAPER} strokeWidth={3} />
           ))}
           {MONTHS.map((m, i) => (
-            <text key={m} x={px(i)} y={y(LINE.base) + 34} textAnchor="middle" opacity={ease(frame, from + 2 + i * 2, 10)} style={svgText(note(20, i === JUN && dip > 0.5 ? INK : INK_SOFT))}>
+            <text key={m} x={px(i)} y={y(LINE.base) + 34} textAnchor="middle" opacity={ease(frame, from + 2 + i * 2, 10)} style={svgText(note(22, i === JUN && dip > 0.5 ? INK : INK_SOFT))}>
               {m}
             </text>
           ))}
@@ -135,7 +135,7 @@ export const BridgeScene: React.FC = () => {
         <Ink at={changeAt} dur={16} style={{ left: TABLE_X, top: g.rowTop(4) + h(98), whiteSpace: "nowrap" }}>
           <span style={note(28, INK)}>
             = <Mark at={changeAt + 8}>the change</Mark>
-            <span style={{ ...TABULAR, color: ACCENT_INK, marginLeft: 16, opacity: ease(frame, downAt + 8, 12) }}>{signed(JUNE.change)}</span>
+            <span style={{ ...TABULAR, marginLeft: 16, opacity: ease(frame, downAt + 8, 12) }}>{signed(JUNE.change)}</span>
           </span>
         </Ink>
 

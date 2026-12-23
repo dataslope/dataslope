@@ -3,7 +3,8 @@ import { useCurrentFrame, useVideoConfig } from "remotion";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { OK, OK_INK } from "../../editorial/interview";
-import { ACCENT, ACCENT_INK, BAR, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, note } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, note } from "../../editorial/style";
+import { KEY_BAND, RIGHT_BAND, underBands, WRONG_BAND } from "../../editorial/tint";
 import { Ink, OutlineBadge, type OutlineTone } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO, SANS } from "../../theme/fonts";
@@ -58,7 +59,7 @@ export const Mono: React.FC<{ children: React.ReactNode; color?: string; weight?
   <span
     style={{
       fontFamily: MONO,
-      fontSize: "max(19px, 0.92em)",
+      fontSize: "max(22px, 0.92em)",
       fontStyle: "normal",
       fontWeight: weight ?? 500,
       color,
@@ -83,12 +84,23 @@ export const lineOf = (lines: readonly string[], text: string): number => {
   return i;
 };
 
+/**
+ * A query's long SELECT item with its `AS name` moved to a line of its own,
+ * so the line is short enough to set at 24px. Whitespace only: the text is
+ * the statement that ran.
+ */
+export const asBelow = (lines: readonly string[], name: string): string[] =>
+  lines.flatMap((l) => {
+    const k = l.indexOf(` AS ${name}`);
+    return k < 0 ? [l] : [l.slice(0, k), `${" ".repeat(l.length - l.trimStart().length + 2)}${l.slice(k + 1)}`];
+  });
+
 /** A mark's red band: the trap or the error. */
-export const MARK_RED = `color-mix(in srgb, ${ACCENT} 26%, transparent)`;
+export const MARK_RED = WRONG_BAND;
 /** A mark's green band: the right answer. */
-export const MARK_GREEN = `color-mix(in srgb, ${OK} 24%, transparent)`;
+export const MARK_GREEN = RIGHT_BAND;
 /** A key column's blue band. */
-export const MARK_BLUE = `color-mix(in srgb, ${BAR} 20%, transparent)`;
+export const MARK_BLUE = KEY_BAND;
 
 // ── SQL ──────────────────────────────────────────────────────────────────────
 
@@ -136,16 +148,19 @@ const tokenize = (line: string): Token[] => {
   return out;
 };
 
-/** One line of SQL, colored. */
-export const Code: React.FC<{ line: string; size: number }> = ({ line, size }) => (
-  <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
-    {tokenize(line).map((t, i) => (
-      <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
-        {t.text}
-      </span>
-    ))}
-  </span>
-);
+/** One line of code, colored; what a mark covers goes black as it comes in. */
+export const Code: React.FC<{ line: string; size: number; marks?: readonly LineMark[] }> = ({ line, size, marks = [] }) => {
+  const frame = useCurrentFrame();
+  return (
+    <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
+      {underBands(frame, line, tokenize(line), marks).map((t, i) => (
+        <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
+          {t.text}
+        </span>
+      ))}
+    </span>
+  );
+};
 
 const geometry = (size: number) => ({ lineH: Math.round(size * 1.8), padY: Math.round(size * 0.66), padX: Math.round(size * 0.8) });
 
@@ -199,8 +214,9 @@ const Band: React.FC<{ lines: readonly string[]; mark: LineMark; size: number; p
   const line = lines[i];
   const start = mark.text === undefined ? line.length - line.trimStart().length : indexOfNth(line, mark.text, mark.nth);
   if (start < 0) throw new Error(`line ${JSON.stringify(line)} has no ${JSON.stringify(mark.text)}`);
-  const marked = mark.text === undefined ? line.length - start : mark.text.length;
-  const chars = mark.text === undefined && /[;,]$/.test(line) ? marked : /[;,]/.test(line[start + marked] ?? "") ? marked + 1 : marked;
+  // The band ends at the span's last character: a comma or a semicolon after
+  // it belongs to the line, not to what is marked.
+  const chars = mark.text === undefined ? line.length - start : mark.text.length;
   const open = (c: string | undefined) => c === undefined || c === " ";
   const padL = open(line[start - 1]) ? 0.32 : 0.04;
   const padR = open(line[start + chars]) ? 0.32 : 0.04;
@@ -253,7 +269,7 @@ export const Listing: React.FC<{
   marks?: readonly LineMark[];
   dim?: number;
   out?: number;
-}> = ({ lines, x, top, width, size = 21, at, lineAt, step = 3, marks = [], dim, out }) => {
+}> = ({ lines, x, top, width, size = 22, at, lineAt, step = 3, marks = [], dim, out }) => {
   const frame = useCurrentFrame();
   const g = geometry(size);
   const p = ease(frame, at, 16);
@@ -282,7 +298,7 @@ export const Listing: React.FC<{
         const lat = lineAt?.[i] ?? at + 4 + i * step;
         return frame >= lat - 1 ? (
           <Ink key={i} at={lat} dur={14} style={{ left: g.padX, top: g.padY + i * g.lineH, height: g.lineH, display: "flex", alignItems: "center" }}>
-            <Code line={line} size={size} />
+            <Code line={line} size={size} marks={marks.filter((m) => !m.strike && lineOf(lines, m.line) === i)} />
           </Ink>
         ) : null;
       })}

@@ -88,7 +88,7 @@ export const HeadsScene: React.FC = () => {
         </QuestionCard>
 
         {/* The input vector, 512 wide and whole, reaching every head. */}
-        <Line at={qAt + 10} x={X0} y={inTop - 2} size={22} color={INK_SOFT}>
+        <Line at={qAt + 10} x={X0} y={inTop - 2} size={24} color={INK_SOFT}>
           <Num>{H.width}</Num> wide
         </Line>
         <Svg>
@@ -106,7 +106,7 @@ export const HeadsScene: React.FC = () => {
             return <line key={i} x1={x1} y1={y1} x2={lerp(x1, x2, p)} y2={lerp(y1, y2, p)} stroke={BAR} strokeWidth={1.6} opacity={0.75} />;
           })}
         </Svg>
-        <Line at={smallerAt + 8} x={X0} y={vecBase - h(34)} size={22} color={INK_SOFT}>
+        <Line at={smallerAt + 8} x={X0} y={vecBase - h(34)} size={24} color={INK_SOFT}>
           <Num>{H.headWidth}</Num> each
         </Line>
 
@@ -144,10 +144,10 @@ export const HeadsScene: React.FC = () => {
           })}
         </Svg>
         {[
-          { i: SYNTAX, text: "syntax", at: syntaxAt },
-          { i: PRONOUN, text: "which noun “it” means", at: nounAt },
+          { i: SYNTAX, text: "Syntax", at: syntaxAt },
+          { i: PRONOUN, text: "Which noun “it” means", at: nounAt },
         ].map((l) => (
-          <Line key={l.text} at={l.at} x={headX(l.i) + HEAD_W / 2} y={gridTop + h(GRID) + 8} size={21} align="center" width={280}>
+          <Line key={l.text} at={l.at} x={headX(l.i) + HEAD_W / 2} y={gridTop + h(GRID) + 8} size={24} align="center" width={300}>
             {l.text}
           </Line>
         ))}
@@ -168,8 +168,8 @@ export const HeadsScene: React.FC = () => {
         <Svg>
           <rect x={headX(0)} y={outTop + BAR_H + 10} width={H.heads * HEAD_W * ease(frame, wholeAt, 24)} height={5} rx={2.5} fill={GOLD} />
         </Svg>
-        <Line at={concatAt + 20} x={X0} y={outTop - 2} size={22} color={INK_SOFT}>
-          joined
+        <Line at={concatAt + 20} x={X0} y={outTop - 2} size={24} color={INK_SOFT}>
+          Joined
         </Line>
 
         {/* The cost: the same multiply-adds per pair as one head of 512. */}

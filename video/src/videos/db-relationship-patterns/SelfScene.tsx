@@ -11,14 +11,14 @@ import { Chip, CHIP_H, Drift, Edge, FIG_ABOVE, Head, KEY_INK, Kicker, MARK, MARK
 /** How far the self-reference's loop runs out to the left of the box. */
 const LOOP = 110;
 /** Wide enough for a chip's second line, "id 20 · manager_id 18". */
-const CHIP_W = 280;
+const CHIP_W = 316;
 /** Each level of the org chart, before `y()`: low enough that its figure
  *  label clears the headline. */
 const LEVEL_Y = [374, 486, 598, 710, 822];
-const TREE_X = 1240;
-const SIDE_X = 920;
+const TREE_X = 1232;
+const SIDE_X = 880;
 /** The "5 levels" bracket, clear of the role tags beside the chips. */
-const BRACKET_X = TREE_X + CHIP_W + 110;
+const BRACKET_X = TREE_X + CHIP_W + 104;
 
 /**
  * Part 5: a manager is an employee too, so the foreign key points back into
@@ -52,6 +52,7 @@ export const SelfScene: React.FC = () => {
     x: 300,
     y: y(380),
     width: 440,
+    text: 24,
     name: "employees",
     columns: [
       { name: "id", type: "integer", key: "PK" },
@@ -115,7 +116,7 @@ export const SelfScene: React.FC = () => {
           labelPos={[a[0] - LOOP - 116, (a[1] + b[1]) / 2 - 16]}
         />
         <Tag at={ownTableAt} x={table.x} y={table.bottom + 24} italic size={22}>
-          manager_id holds another row's id
+          manager_id holds another row’s id
         </Tag>
 
         {/* ── The rows, as the hierarchy they make ── */}

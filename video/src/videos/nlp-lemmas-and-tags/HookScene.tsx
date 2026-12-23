@@ -118,7 +118,7 @@ export const HookScene: React.FC = () => {
       <Sfx name="el-whoosh" at={raceAt - 4} level={-36} />
       <Sfx name="el-tap" at={dictionaryAt} level={-26} />
 
-      <Kicker at={from - 6}>WordNet&apos;s lemmatizer</Kicker>
+      <Kicker at={from - 6}>WordNet’s lemmatizer</Kicker>
       <Headline lead="Running goes in," turn="running comes out." at={from - 4} turnAt={resultAt[0] - 2} out={treatsAt - 6} />
       <Headline lead="By default," turn="every word is a noun." at={treatsAt - 6} turnAt={nounAt - 4} />
 
@@ -154,7 +154,7 @@ export const HookScene: React.FC = () => {
         );
       })}
       <Tag at={dictionaryAt + 4} x={RESULT_X} y={rowTop(0) + chipH + 12} color={INK} size={22}>
-        already a dictionary form
+        Already a dictionary form
       </Tag>
 
       {/* Fig. 2: running is a noun as well as a verb. */}
@@ -173,7 +173,7 @@ export const HookScene: React.FC = () => {
       ))}
       {/* Under the phrase's running, once the phrase is there to read it in. */}
       <Tag at={raceRunningAt} x={phrase[runningIdx].mid} y={phraseTop + chipH + 12} align="center" color={INK} size={22}>
-        a noun
+        A noun
       </Tag>
       <Ink at={oneWordAt} dur={14} out={raceAt - 10} style={{ left: RIGHT_X, top: phraseTop + 6, whiteSpace: "nowrap" }}>
         <span style={label(26, INK_SOFT)}>

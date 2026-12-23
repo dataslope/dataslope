@@ -4,6 +4,7 @@ import { ease } from "../../components/motion";
 import { QuestionCard, Tick } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BLUE_INK, INK, INK_SOFT, PAPER, TABULAR, label, note } from "../../editorial/style";
+import { onTint, WRONG_BAND } from "../../editorial/tint";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -11,7 +12,7 @@ import { MONO } from "../../theme/fonts";
 import { NOTEBOOK, num, pct } from "./data";
 import { Drift, madeUp, Mark, MARK_OK, OK_INK, X0 } from "./parts";
 
-const NB = { x: X0, top: 360, w: 720, cellH: 76, gap: 16 };
+const NB = { x: X0, top: 360, w: 780, cellH: 76, gap: 16 };
 const LIST_X = 960;
 const LIST_TOP = 330;
 const LIST_ROW = 92;
@@ -42,16 +43,16 @@ const Cell: React.FC<{ y: number; at: number; code: string; rows?: string; rowsA
         padding: "0 20px",
         borderRadius: 10,
         border: `2px solid color-mix(in srgb, ${ACCENT} ${100 * b}%, ${INK_SOFT})`,
-        background: `color-mix(in srgb, ${ACCENT} ${8 * b}%, ${PAPER})`,
+        background: `color-mix(in srgb, ${WRONG_BAND} ${100 * b}%, ${PAPER})`,
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
         opacity: p,
       }}
     >
-      <span style={{ fontFamily: MONO, fontSize: 22, fontWeight: 500, color: INK, whiteSpace: "pre", fontVariantLigatures: "none" }}>{code}</span>
+      <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK, whiteSpace: "pre", fontVariantLigatures: "none" }}>{code}</span>
       {rows ? (
-        <span style={{ ...label(20, b > 0.5 ? ACCENT_INK : BLUE_INK), fontWeight: 500, ...TABULAR, opacity: r, whiteSpace: "nowrap" }}>{rows}</span>
+        <span style={{ ...label(22, onTint(BLUE_INK, b)), fontWeight: 500, ...TABULAR, opacity: r, whiteSpace: "nowrap" }}>{rows}</span>
       ) : null}
     </div>
   );
@@ -61,7 +62,7 @@ const Cell: React.FC<{ y: number; at: number; code: string; rows?: string; rowsA
  * Question 7. An assistant's notebook, three cells with their row counts: the
  * join leaves 6,700 of 10,000 rows, a third gone without a word (made-up
  * numbers). Down the right, the checks in the order they are read, each
- * ticked, two wrong tests under theirs, and the last one, reproducing the
+ * ticked, two cases under the test's, and the last one, reproducing the
  * headline number another way, in green.
  */
 export const CheckScene: React.FC = () => {
@@ -78,10 +79,10 @@ export const CheckScene: React.FC = () => {
   const dropsAt = n.word("check", "quietly drops a third of the rows");
   const countAt = n.word("check", "Count rows at every step");
   const items = [
-    { text: "Silent data loss: count rows at every step", at: lossAt },
-    { text: "Leakage: a scaler fit before the split", at: n.word("check-list", "Then leakage") },
-    { text: "The wrong test", at: n.word("check-test", "The wrong test") },
-    { text: "Causal claims it can't support", at: n.word("check-rest", "causal claims") },
+    { text: "No silent data loss: rows counted at every step", at: lossAt },
+    { text: "No leakage: the scaler fit after the split", at: n.word("check-list", "Then leakage") },
+    { text: "The right test", at: n.word("check-test", "The wrong test") },
+    { text: "Only causal claims it can support", at: n.word("check-rest", "causal claims") },
   ];
   const pairedAt = n.word("check-test", "a before and after on the same users");
   const twentyAt = n.word("check-test", "twenty segments tested at five percent each");
@@ -106,9 +107,9 @@ export const CheckScene: React.FC = () => {
 
         {/* The notebook. */}
         <Note at={juniorAt} x={NB.x} y={y(NB.top - 46)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>
-            Read it like a junior colleague&apos;s notebook
-            <span style={{ opacity: ease(frame, slipAt - 2, 10), color: ACCENT_INK }}>, with extra suspicion</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
+            Read it like a junior colleague’s notebook
+            <span style={{ opacity: ease(frame, slipAt - 2, 10) }}>, with extra suspicion</span>
           </span>
         </Note>
         <Cell y={cellY(0)} at={juniorAt + 4} code={'orders = pd.read_csv("orders.csv")'} rows={`${num(NOTEBOOK.rows)} rows`} rowsAt={countAt} />
@@ -122,8 +123,8 @@ export const CheckScene: React.FC = () => {
         />
         <Cell y={cellY(2)} at={juniorAt + 12} code={'df.groupby("segment")["revenue"].mean()'} />
         <Note at={dropsAt + 8} x={NB.x} y={cellY(3) + h(4)}>
-          <span style={{ ...note(26, ACCENT_INK), fontWeight: 500, ...TABULAR, whiteSpace: "nowrap" }}>
-            A third of the rows, gone without a word (−{pct(NOTEBOOK.lost)})
+          <span style={{ ...note(26, INK), fontWeight: 500, ...TABULAR, whiteSpace: "nowrap" }}>
+            A third of the rows, <span style={{ color: ACCENT_INK }}>gone without a word</span> (−{pct(NOTEBOOK.lost)})
           </span>
         </Note>
         <Note at={dropsAt + 12} x={NB.x} y={cellY(3) + h(52)}>
@@ -140,11 +141,11 @@ export const CheckScene: React.FC = () => {
           </Note>
         ))}
         <Note at={pairedAt} x={LIST_X + 40} y={y(LIST_TOP) + 2 * h(LIST_ROW) + h(38)}>
-          <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>
-            a before and after on the same users, tested as two groups
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
+            The same users before and after: a paired test
             <br />
             <span style={{ opacity: ease(frame, twentyAt - 2, 10) }}>
-              {NOTEBOOK.segments} segments tested at {pct(NOTEBOOK.alpha)} each, with no correction
+              {NOTEBOOK.segments} segments at {pct(NOTEBOOK.alpha)} each: corrected for {NOTEBOOK.segments} tests
             </span>
           </span>
         </Note>

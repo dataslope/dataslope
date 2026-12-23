@@ -220,7 +220,7 @@ export const CurveScene: React.FC = () => {
       <Spot id="nlp-counting-words-novel" at={emmaAt - 4} out={switchAt - 4} left={1500} top={y(116)} width={300} height={193} />
 
       {/* ── Figure labels: the same counts, plain then log ── */}
-      <FigLabel n="1" title="The novel's words, ranked by count, on plain axes" at={from} x={96} y={y(290)} out={logAt - 6} />
+      <FigLabel n="1" title="The novel’s words, ranked by count, on plain axes" at={from} x={96} y={y(290)} out={logAt - 6} />
       <FigLabel n="2" title="The same counts, on log scales" at={logAt + 4} x={96} y={y(290)} />
 
       <Svg opacity={axesIn}>
@@ -333,31 +333,31 @@ export const CurveScene: React.FC = () => {
       {LIN_TICKS.map((v) => (
         <div
           key={`l${v}`}
-          style={{ position: "absolute", left: CX0 - 30, top: linY(v), transform: "translate(-100%, -50%)", opacity: axesIn * linTicksO, ...note(20, INK_SOFT), ...TABULAR }}
+          style={{ position: "absolute", left: CX0 - 30, top: linY(v), transform: "translate(-100%, -50%)", opacity: axesIn * linTicksO, ...note(22, INK_SOFT), ...TABULAR }}
         >
           {fmt(v, 0)}
         </div>
       ))}
       {LOG_TICKS.map((v, i) => (
         <React.Fragment key={`g${v}`}>
-          <div style={{ position: "absolute", left: CX0 - 30, top: logY(v), transform: "translate(-100%, -50%)", opacity: logTicksO, ...note(20, INK_SOFT), ...TABULAR }}>
+          <div style={{ position: "absolute", left: CX0 - 30, top: logY(v), transform: "translate(-100%, -50%)", opacity: logTicksO, ...note(22, INK_SOFT), ...TABULAR }}>
             <Mark at={tenAt + i * 5} out={straightensAt}>{fmt(v, 0)}</Mark>
           </div>
-          <div style={{ position: "absolute", left: logX(v), top: CY1 + 14, transform: "translateX(-50%)", opacity: logTicksO, ...note(20, INK_SOFT), ...TABULAR }}>
+          <div style={{ position: "absolute", left: logX(v), top: CY1 + 14, transform: "translateX(-50%)", opacity: logTicksO, ...note(22, INK_SOFT), ...TABULAR }}>
             <Mark at={tenAt + i * 5} out={straightensAt}>{fmt(v, 0)}</Mark>
           </div>
         </React.Fragment>
       ))}
-      <Tag x={CX0 - 14} y={CY0 - 58} at={from + 4} size={20} weight={500}>
+      <Tag x={CX0 - 14} y={CY0 - 58} at={from + 4} size={22} weight={500}>
         times it appears
         <span style={{ opacity: ease(frame, logAt + 20, 12) }}>, log scale</span>
       </Tag>
       {/* Two labels crossfading rather than a hidden suffix, so "rank" ends
           at the axis end on both views. */}
-      <Tag x={CX1} y={CY1 + 62} at={from + 6} out={logAt + 14} align="right" size={20} weight={500}>
+      <Tag x={CX1} y={CY1 + 62} at={from + 6} out={logAt + 14} align="right" size={22} weight={500}>
         rank
       </Tag>
-      <Tag x={CX1} y={CY1 + 62} at={logAt + 18} align="right" size={20} weight={500}>
+      <Tag x={CX1} y={CY1 + 62} at={logAt + 18} align="right" size={22} weight={500}>
         rank, log scale
       </Tag>
 
@@ -371,14 +371,14 @@ export const CurveScene: React.FC = () => {
             top: CY1 + 12,
             transform: "translateX(-50%)",
             opacity: barIn(i + 1) * wordsOut,
-            ...label(20, INK),
+            ...label(22, INK),
             fontWeight: 500,
           }}
         >
           {i === 0 ? <Mark at={toAt - 2}>{r.word}</Mark> : r.word}
         </div>
       ))}
-      <div style={{ position: "absolute", left: linX(0.5), top: CY1 + 14, transform: "translateX(-50%)", opacity: ease(frame, countsAt + 6, 10) * linTicksO, ...note(20, INK_SOFT), ...TABULAR }}>
+      <div style={{ position: "absolute", left: linX(0.5), top: CY1 + 14, transform: "translateX(-50%)", opacity: ease(frame, countsAt + 6, 10) * linTicksO, ...note(22, INK_SOFT), ...TABULAR }}>
         1
       </div>
       {[...tickO].map(([v, o]) => (
@@ -386,7 +386,7 @@ export const CurveScene: React.FC = () => {
           <Svg opacity={o}>
             <line x1={linX(v - 0.5)} x2={linX(v - 0.5)} y1={CY1 + 1} y2={CY1 + 8} stroke={INK} strokeWidth={1.2} />
           </Svg>
-          <div style={{ position: "absolute", left: linX(v - 0.5), top: CY1 + 14, transform: "translateX(-50%)", opacity: o, ...note(20, INK_SOFT), ...TABULAR }}>
+          <div style={{ position: "absolute", left: linX(v - 0.5), top: CY1 + 14, transform: "translateX(-50%)", opacity: o, ...note(22, INK_SOFT), ...TABULAR }}>
             {niceRank(v)}
           </div>
         </React.Fragment>
@@ -399,7 +399,7 @@ export const CurveScene: React.FC = () => {
           top: CY1 + 14,
           transform: "translateX(-50%)",
           opacity: counterOn * linTicksO,
-          ...note(20, DATA_INK),
+          ...note(22, DATA_INK),
           fontWeight: 500,
           ...TABULAR,
         }}
@@ -416,7 +416,7 @@ export const CurveScene: React.FC = () => {
         y={firstTop - 40 + lerp(0, 6, t)}
         at={fiveAt - 2}
         out={straightensAt - 6}
-        size={21}
+        size={22}
         color={DATA_INK}
         weight={500}
         style={{ background: PAPER, padding: "0 6px" }}
@@ -427,10 +427,10 @@ export const CurveScene: React.FC = () => {
       {/* ── More than half the words, flat on the floor ── */}
       <Bracket x0={twiceX0} x1={CX1} y={bracketY} at={halfAt - 2} out={tailOut} color={INK} up={false} />
       <Tag x={(twiceX0 + CX1) / 2} y={bracketY - 66} at={halfAt} out={tailOut} align="center" size={22} color={INK} weight={500}>
-        more than half the different words: <span style={TABULAR}>{pct(EMMA.onceOrTwiceShare)}</span>
+        More than half the different words: <span style={TABULAR}>{pct(EMMA.onceOrTwiceShare)}</span>
       </Tag>
-      <Tag x={(twiceX0 + CX1) / 2} y={bracketY - 36} at={onceAt - 2} out={tailOut} align="center" size={21} color={INK_SOFT} weight={500}>
-        used <Mark at={onceAt}>once or twice</Mark>
+      <Tag x={(twiceX0 + CX1) / 2} y={bracketY - 36} at={onceAt - 2} out={tailOut} align="center" size={22} color={INK_SOFT} weight={500}>
+        Used <Mark at={onceAt}>once or twice</Mark>
       </Tag>
       <Svg opacity={0.14 * pulse(frame, floorAt - 4, 40) * (1 - t)}>
         <rect x={twiceX0} y={CY1 - 20} width={CX1 - twiceX0} height={20} fill={DATA} />
@@ -439,10 +439,10 @@ export const CurveScene: React.FC = () => {
       {/* ── The law, on log axes ── */}
       {/* In the grid row between 1,000 and 100, clear of both gridlines. */}
       <Tag x={logX(900)} y={zipfY} at={zipfAt - 2} size={24} color={INK} weight={500} style={HALO}>
-        Zipf&apos;s law
+        Zipf’s law
       </Tag>
-      <Tag x={logX(900)} y={zipfY + 34} at={overAt - 2} size={21} color={INK_SOFT} weight={500} style={HALO}>
-        count falls as one over the rank
+      <Tag x={logX(900)} y={zipfY + 34} at={overAt - 2} size={22} color={INK_SOFT} weight={500} style={HALO}>
+        Count falls as one over the rank
         {/* Mounted only once it shows, so the halo never runs on past the
             visible words over the 10,000 gridline. */}
         {frame >= slopeAt ? (
@@ -452,13 +452,15 @@ export const CurveScene: React.FC = () => {
         ) : null}
       </Tag>
       {/* The run's label sits on the 100 gridline under it, haloed. */}
-      <Tag x={(D[0] + C[0]) / 2} y={logY(100) - 14} at={furtherAt + 10} align="center" size={21} color={INK} weight={500} style={HALO}>
-        <Mark at={stepAlongAt} out={thousandAt - 6}>one step along</Mark>: <Mark at={furtherAt + 8} out={slopeAt}>10×</Mark> the rank
+      <Tag x={(D[0] + C[0]) / 2} y={logY(100) - 14} at={furtherAt + 10} align="center" size={22} color={INK} weight={500} style={HALO}>
+        <Mark at={stepAlongAt} out={thousandAt - 6}>One step along</Mark>: <Mark at={furtherAt + 8} out={slopeAt}>10×</Mark> the rank
       </Tag>
-      <Tag x={A[0] - 14} y={(A[1] + D[1]) / 2 - 14} at={tenthAt + 2} align="right" size={21} color={INK} weight={500} style={HALO}>
-        <Mark at={stepDownAt} out={thousandAt - 6}>one step down</Mark>: <Mark at={tenthAt + 2} out={slopeAt}>a tenth</Mark> the count
+      <Tag x={A[0] - 14} y={(A[1] + D[1]) / 2 - 30} at={tenthAt + 2} align="right" size={22} color={INK} weight={500} style={{ ...HALO, textAlign: "right", lineHeight: 1.35 }}>
+        <Mark at={stepDownAt} out={thousandAt - 6}>One step down</Mark>:
+        <br />
+        <Mark at={tenthAt + 2} out={slopeAt}>a tenth</Mark> the count
       </Tag>
-      <Tag x={logX(24)} y={logY(10000) + 8} at={thousandAt} size={21} color={DATA_INK} weight={500} style={HALO}>
+      <Tag x={logX(24)} y={logY(10000) + 8} at={thousandAt} size={22} color={DATA_INK} weight={500} style={HALO}>
         Emma, ranks 1 to <span style={TABULAR}>{fmt(EMMA.fitRanks, 0)}</span>
         <span style={{ opacity: ease(frame, itsSlopeAt, 12) }}>
           : slope <Mark at={pointAt}>{EMMA.slope.toFixed(2).replace("-", "−")}</Mark>

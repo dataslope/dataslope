@@ -9,25 +9,11 @@ import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MONO } from "../../theme/fonts";
 import { ITER } from "./data";
-import {
-  Console,
-  consoleHeight,
-  Drift,
-  FadeIn,
-  lineOf,
-  Listing,
-  listingHeight,
-  Mark,
-  MARK_BAD,
-  MARK_OK,
-  OK_INK,
-  Title,
-  X0,
-} from "./parts";
+import { Console, consoleHeight, Drift, FadeIn, lineOf, Listing, listingHeight, Mark, MARK_BAD, MARK_OK, Title, X0 } from "./parts";
 import { Mono } from "./mono";
 
 const TOP = 322;
-const SIZE = 22;
+const SIZE = 24;
 const RIGHT_X = 1000;
 const ROWS = 4;
 /** The four rows of a pass, drawn large: the definitions are the scene's
@@ -89,7 +75,7 @@ const Pass: React.FC<{ x: number; top: number; at: number; label: string; spent?
           position: "absolute",
           left: x + ROWS * PITCH + 6,
           top: top + BLOCK / 2 - 15,
-          ...note(22, INK_SOFT),
+          ...note(24, INK_SOFT),
           whiteSpace: "nowrap",
           opacity: ease(frame, at - 10, 10),
         }}
@@ -100,8 +86,8 @@ const Pass: React.FC<{ x: number; top: number; at: number; label: string; spent?
   );
 };
 
-/** What Python raises when a spent iterator is asked for more: its kind, in
- *  the error box's red, after the call that raised it. */
+/** What Python raises when a spent iterator is asked for more: its kind,
+ *  after the call that raised it, in the error box's red tint. */
 const Raised: React.FC<{ x: number; top: number; at: number; out: number; call: string; kind: string }> = ({
   x,
   top,
@@ -127,7 +113,7 @@ const Raised: React.FC<{ x: number; top: number; at: number; out: number; call: 
       }}
     >
       <span>{call}</span>
-      <span style={{ color: ACCENT_INK, fontWeight: 500 }}>{kind}</span>
+      <span style={{ fontWeight: 500 }}>{kind}</span>
     </div>
   </Note>
 );
@@ -194,14 +180,14 @@ export const IterScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={5} at={qAt - 4} textAt={textAt - 4} size={60}>
-          What&apos;s the difference between an iterable and an iterator?
+          What’s the difference between an iterable and an iterator?
         </QuestionCard>
 
         {/* ── The two definitions, each with its pass over four rows ── */}
         <Note at={iterableAt - 2} x={X0} y={defTop} out={outDefs}>
           <span style={{ display: "flex", gap: 36, alignItems: "baseline", whiteSpace: "nowrap" }}>
             <Title size={26}>Iterable</Title>
-            <span style={{ ...note(22, INK_SOFT) }}>
+            <span style={{ ...note(24, INK_SOFT) }}>
               <Mono>list</Mono>, <Mono>dict</Mono>
             </span>
           </span>
@@ -216,12 +202,12 @@ export const IterScene: React.FC = () => {
             </FadeIn>
           </span>
         </Note>
-        <Pass x={X0} top={row1} at={freshAt + 4} label="loop 1" out={outPasses} />
-        <Pass x={X0} top={row2} at={freshAt + 4 + PER} label="loop 2" out={outPasses} />
+        <Pass x={X0} top={row1} at={freshAt + 4} label="Loop 1" out={outPasses} />
+        <Pass x={X0} top={row2} at={freshAt + 4 + PER} label="Loop 2" out={outPasses} />
         <Note at={iteratorAt - 2} x={RIGHT_X} y={defTop} out={outDefs}>
           <span style={{ display: "flex", gap: 36, alignItems: "baseline", whiteSpace: "nowrap" }}>
             <Title size={26}>Iterator</Title>
-            <span style={{ ...note(22, INK_SOFT) }}>
+            <span style={{ ...note(24, INK_SOFT) }}>
               a generator<span style={{ opacity: ease(useCurrentFrame(), fileAt, 10) }}>, an open file</span>
             </span>
           </span>
@@ -239,10 +225,10 @@ export const IterScene: React.FC = () => {
             </FadeIn>
           </span>
         </Note>
-        <Pass x={RIGHT_X} top={row1} at={placeAt + 2} label="loop 1" spent out={outPasses} />
+        <Pass x={RIGHT_X} top={row1} at={placeAt + 2} label="Loop 1" spent out={outPasses} />
         {/* The second loop gets nothing: next() on a spent iterator raises. */}
         <Note at={stopAt - 6} x={RIGHT_X + ROWS * PITCH + 6} y={row2 + BLOCK / 2 - h(15)} out={outPasses}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>loop 2</span>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Loop 2</span>
         </Note>
         <Raised
           x={RIGHT_X}
@@ -263,11 +249,12 @@ export const IterScene: React.FC = () => {
           x={X0}
           top={twiceTop + liH + h(14)}
           width={300}
+          size={SIZE}
           at={fourAgainAt - 6}
           marks={[{ line: 0, at: fourAgainAt, color: MARK_OK }]}
         />
         <Note at={isAt} x={X0 + 330} y={twiceTop + liH + h(22)}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
             <Mark at={newOneAt}>
               <Mono>iter(rows) is rows</Mono>: {ITER.list.isIter}
             </Mark>
@@ -283,26 +270,27 @@ export const IterScene: React.FC = () => {
           x={RIGHT_X}
           top={twiceTop + liH + h(14)}
           width={300}
+          size={SIZE}
           at={zeroAt - 6}
           marks={[{ line: 0, at: zeroAt + 4, color: MARK_BAD }]}
         />
         <Note at={isAt} x={RIGHT_X + 330} y={twiceTop + liH + h(22)}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
             <Mark at={itselfAt}>
-              <Mono>iter(rows) is rows</Mono>: <span style={{ color: ACCENT_INK, fontWeight: 500 }}>{ITER.gen.isIter}</span>
+              <Mono>iter(rows) is rows</Mono>: <span style={{ fontWeight: 500 }}>{ITER.gen.isIter}</span>
             </Mark>
           </span>
         </Note>
 
         {/* ── The trap: counted, then loaded ── */}
         <Note at={bitesAt} x={X0} y={defTop - h(40)}>
-          <Title color={ACCENT_INK}>Counted for the log, then loaded</Title>
+          <Title>Counted for the log, then loaded</Title>
         </Note>
         <Listing
           lines={T}
           x={X0}
           top={defTop}
-          width={800}
+          width={830}
           size={SIZE}
           at={bitesAt + 2}
           marks={[
@@ -315,14 +303,15 @@ export const IterScene: React.FC = () => {
           x={RIGHT_X}
           top={defTop + h(10)}
           width={300}
+          size={SIZE}
           at={countedAt - 4}
           marks={[{ line: 0, at: countedAt + 8, color: MARK_BAD }]}
         />
         <Note at={errorAt} x={RIGHT_X + 330} y={defTop + h(18)}>
-          <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Zero rows loaded, no error</span>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}><span style={{ color: ACCENT_INK }}>Zero rows loaded</span>, no error</span>
         </Note>
-        <Note at={listFixAt} x={RIGHT_X} y={defTop + consoleHeight(1) + h(40)}>
-          <span style={{ ...note(24, OK_INK), whiteSpace: "nowrap" }}>
+        <Note at={listFixAt} x={RIGHT_X} y={defTop + consoleHeight(1, SIZE) + h(40)}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             Two passes: <Mono>rows = list(...)</Mono>
             <span style={{ opacity: ease(useCurrentFrame(), againAt, 10) }}>, or call <Mono>parse_rows</Mono> again</span>
           </span>

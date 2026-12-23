@@ -2,12 +2,13 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, body, headline, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { BAR, BLUE_INK, body, headline, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { KICKER_Y, X0 } from "./kit";
 import { Drift, Fade, pulse, Spot } from "./parts";
+import { ds, inkOf } from "../../theme/brand";
 
 const SIZE = 88;
 
@@ -48,7 +49,7 @@ const Phrase: React.FC<{ at: number; underlineAt: number; color: string; childre
 const Gloss: React.FC<{ at: number; form: string; gist: string; color: string }> = ({ at, form, gist, color }) => (
   <Ink at={at} dur={14} style={{ position: "relative", alignSelf: "center", marginLeft: 116, whiteSpace: "nowrap" }}>
     <div style={{ ...label(24, color), fontWeight: 500 }}>{form}</div>
-    <div style={{ ...note(21, INK_SOFT), marginTop: 4 }}>{gist}</div>
+    <div style={{ ...note(22, INK_SOFT), marginTop: 4 }}>{gist}</div>
   </Ink>
 );
 
@@ -125,10 +126,10 @@ export const OathScene: React.FC = () => {
             <Gloss at={secondAt - 2} form="Second normal form" gist="No partial dependencies" color={BLUE_INK} />
           </div>
           <div style={{ ...line(530), transform: `translateY(${-lift * 4}px)` }}>
-            <Phrase at={nothingAt - 2} underlineAt={nothingIsAt} color={ACCENT}>
+            <Phrase at={nothingAt - 2} underlineAt={nothingIsAt} color={ds("orange", 500)}>
               and nothing but the key.
             </Phrase>
-            <Gloss at={thirdAt - 2} form="Third normal form" gist="No transitive dependencies" color={ACCENT_INK} />
+            <Gloss at={thirdAt - 2} form="Third normal form" gist="No transitive dependencies" color={inkOf.orange} />
           </div>
 
           {/* Who said it that way, and what got added. */}
@@ -139,7 +140,7 @@ export const OathScene: React.FC = () => {
             <span style={{ ...body(25, true), color: INK_SOFT }}>A Simple Guide to Five Normal Forms in Relational Database Theory</span>
           </Ink>
           <Ink at={coddAt - 2} dur={20} style={{ left: X0, top: y(714), whiteSpace: "nowrap" }}>
-            <span style={{ ...body(40, true), color: ACCENT_INK }}>…so help me Codd.</span>
+            <span style={{ ...body(40, true), color: INK }}>…so help me Codd.</span>
           </Ink>
         </Fade>
         </div>

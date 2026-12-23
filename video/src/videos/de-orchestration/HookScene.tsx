@@ -3,13 +3,13 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { Tick } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, BAR, HAIRLINE, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { Note, Num } from "../../editorial/ui";
 import { MONO } from "../../theme/fonts";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { FRESH } from "./data";
-import { Drift, Headline, Kicker, OK_INK, Pill, Spot, X0 } from "./parts";
+import { Drift, Headline, Kicker, Pill, Spot, X0 } from "./parts";
 
 const CARD_TOP = 320;
 const CARD_W = 720;
@@ -97,7 +97,7 @@ export const HookScene: React.FC = () => {
           }}
         >
           <div style={{ height: HEAD_H, display: "flex", alignItems: "center", borderBottom: `1px solid ${HAIRLINE}` }}>
-            <span style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>Last night&apos;s runs</span>
+            <span style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>Last night’s runs</span>
           </div>
           {JOBS.map((j, i) => {
             const p = ease(frame, startAt + 6 + i * 4, 10);
@@ -120,7 +120,7 @@ export const HookScene: React.FC = () => {
               >
                 <span style={{ fontFamily: MONO, fontSize: 26, fontWeight: 500, color: INK_SOFT, fontVariantLigatures: "none" }}>{j.time}</span>
                 <span style={{ ...note(29, INK), fontWeight: 500, flex: 1 }}>{j.name}</span>
-                <span style={{ display: "flex", alignItems: "center", gap: 10, ...note(26, OK_INK), fontWeight: 500, opacity: ease(frame, ok, 8) }}>
+                <span style={{ display: "flex", alignItems: "center", gap: 10, ...note(26, INK), fontWeight: 500, opacity: ease(frame, ok, 8) }}>
                   success
                   {frame >= ok ? <Tick at={ok} size={26} /> : <span style={{ width: 26 }} />}
                 </span>
@@ -192,7 +192,7 @@ export const HookScene: React.FC = () => {
               width: BAR_W + 40,
               top: base + h(10),
               textAlign: "center",
-              ...label(20, d.v === 0 ? ACCENT_INK : INK_SOFT),
+              ...label(22, d.v === 0 ? ACCENT_INK : INK_SOFT),
               opacity: dashP * (1 - dim),
             }}
           >
@@ -200,14 +200,14 @@ export const HookScene: React.FC = () => {
           </div>
         ))}
         <Note at={yestAt + 2} x={DASH_X} y={top + cardH + h(22)} out={roundAt}>
-          <span style={{ ...note(27, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>June 3 never loaded: still yesterday&apos;s numbers</span>
+          <span style={{ ...note(27, INK), fontWeight: 500, whiteSpace: "nowrap" }}>June 3 <span style={{ color: ACCENT_INK }}>never loaded</span>: still yesterday’s numbers</span>
         </Note>
 
         {/* The round. */}
         {[
-          { text: "tasks in order", at: orderAt },
-          { text: "recovery from failure", at: recoverAt },
-          { text: "bad data caught early", at: badAt },
+          { text: "Tasks in order", at: orderAt },
+          { text: "Recovery from failure", at: recoverAt },
+          { text: "Bad data caught early", at: badAt },
         ].map((c, i) => (
           <Pill key={c.text} x={X0 + [0, 270, 620][i]} y={y(650)} at={c.at - 2} tone="blue" size={25}>
             {c.text}
@@ -216,14 +216,12 @@ export const HookScene: React.FC = () => {
         <Note at={fourteenAt - 4} x={X0} y={y(740)}>
           <span style={{ ...note(32, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Orchestration and reliability:{" "}
-            <span style={{ color: BLUE_INK }}>
-              <Num>14</Num> questions
-            </span>
+            <Num>14</Num> questions
           </span>
         </Note>
         <Note at={elevenAt - 2} x={X0} y={y(800)}>
           <span style={{ ...note(27, INK), whiteSpace: "nowrap" }}>
-            <b style={{ color: BLUE_INK }}>
+            <b>
               <Num>11</Num>
             </b>{" "}
             with a figure each
@@ -231,7 +229,7 @@ export const HookScene: React.FC = () => {
         </Note>
         <Note at={threeAt - 2} x={X0 + 330} y={y(800)}>
           <span style={{ ...note(27, INK), whiteSpace: "nowrap" }}>
-            <b style={{ color: OK_INK }}>
+            <b>
               <Num>3</Num>
             </b>{" "}
             quick ones

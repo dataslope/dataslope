@@ -8,10 +8,10 @@ import { Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { EVAL } from "./data";
-import { artBox, Box, Chip, Clear, Cross, Drift, Flow, line, Listing, listingHeight, listingWidth, Mark, MARK_GREEN, OK_INK, Spot, Wash, X0 } from "./parts";
+import { artBox, Box, Chip, Clear, Cross, Drift, Flow, line, Listing, listingHeight, listingWidth, Mark, MARK_GREEN, OK_INK, onBelow, Spot, Wash, X0 } from "./parts";
 
-const SIZE = 19;
-const GAP = 60;
+const SIZE = 24;
+const GAP = 26;
 
 /** The kinds of question a golden set mixes, each with an example from the
  *  same orders. */
@@ -46,8 +46,8 @@ const Golden: React.FC<{
       <div style={{ position: "absolute", left: x, top: bottom - 1, width: width * p, height: 1.5, background: INK }} />
       <Ink at={at + 2} dur={12} style={{ left: x, top, width, height: rowH }}>
         <div style={{ position: "relative", width, height: rowH, display: "flex", alignItems: "center" }}>
-          <span style={{ ...label(21, INK_SOFT), width: colW[0], paddingLeft: 14, whiteSpace: "nowrap" }}>{head[0]}</span>
-          <span style={{ ...label(21, INK_SOFT), width: colW[1], paddingLeft: 14, whiteSpace: "nowrap" }}>{head[1]}</span>
+          <span style={{ ...label(22, INK_SOFT), width: colW[0], paddingLeft: 14, whiteSpace: "nowrap" }}>{head[0]}</span>
+          <span style={{ ...label(22, INK_SOFT), width: colW[1], paddingLeft: 14, whiteSpace: "nowrap" }}>{head[1]}</span>
         </div>
       </Ink>
       {rows.map((r, i) => (
@@ -121,17 +121,19 @@ export const EvalScene: React.FC = () => {
   const reference = EVAL.candidates[0];
   const golden = artBox("ae-ai-semantic-layer-golden", 190);
 
-  // The three answers, side by side.
-  const listTop = top + h(96);
-  const widths = EVAL.candidates.map((c) => listingWidth(c.lines, SIZE));
+  // The three answers, side by side, under their question.
+  const runTop = y(250);
+  const listTop = runTop + h(86);
+  const queries = EVAL.candidates.map((c) => onBelow(c.lines));
+  const widths = queries.map((q) => listingWidth(q, SIZE));
   const xs = widths.map((_, i) => X0 + widths.slice(0, i).reduce((a, b) => a + b, 0) + i * GAP);
-  const tallest = Math.max(...EVAL.candidates.map((c) => listingHeight(c.lines.length, SIZE)));
+  const tallest = Math.max(...queries.map((q) => listingHeight(q.length, SIZE)));
   const valueTop = listTop + tallest + h(18);
   const valueAt = [firstAt + 10, fortyAt, ninetyAt];
 
   // The grid: rows A, B, C; a column per way of scoring.
-  const gridTop = valueTop + h(78);
-  const gridRow = h(44);
+  const gridTop = valueTop + h(66);
+  const gridRow = h(42);
   const COLS = ["Same text", "Runs", "Same result"];
   const colX = (j: number) => X0 + 90 + j * 210;
   const colAt = [textCmpAt, countAt, setsAt];
@@ -144,9 +146,9 @@ export const EvalScene: React.FC = () => {
   const loopTop = y(706);
   const loopH = h(78);
   const BOXES = [
-    { x: X0, w: 400, title: "Change" },
-    { x: X0 + 480, w: 340, title: "Run the golden set" },
-    { x: X0 + 900, w: 220, title: "Compare" },
+    { x: X0, w: 440, title: "Change" },
+    { x: X0 + 520, w: 340, title: "Run the golden set" },
+    { x: X0 + 940, w: 220, title: "Compare" },
   ];
 
   return (
@@ -211,7 +213,7 @@ export const EvalScene: React.FC = () => {
             </span>
           </Ink>
           <Ink at={refAt} dur={14} style={{ left: 940, top: top + h(144) }}>
-            <span style={line(24, INK_SOFT)}>not only a reference query</span>
+            <span style={line(24, INK_SOFT)}>Not only a reference query</span>
           </Ink>
           <Ink at={manyAt} dur={14} style={{ left: 940, top: top + h(186) }}>
             <span style={line(24, INK_SOFT)}>Many different queries are correct</span>
@@ -221,7 +223,7 @@ export const EvalScene: React.FC = () => {
 
         {/* Three answers to one question, each run. */}
         <Clear at={declineRowAt[0]}>
-          <Ink at={runFrom} dur={14} style={{ left: X0, top }}>
+          <Ink at={runFrom} dur={14} style={{ left: X0, top: runTop }}>
             <span style={line(28, INK_SOFT)}>
               One question:{" "}
               <span style={{ color: INK, fontWeight: 500, opacity: ease(frame, oneQAt, 10) }}>{EVAL.question}</span>
@@ -236,7 +238,7 @@ export const EvalScene: React.FC = () => {
                     {c.id} <span style={{ color: INK_SOFT }}>· {c.label}</span>
                   </span>
                 </Ink>
-                <Listing lines={c.lines} x={xs[i]} top={listTop} width={widths[i]} size={SIZE} at={at + 2} step={2} />
+                <Listing lines={queries[i]} x={xs[i]} top={listTop} width={widths[i]} size={SIZE} at={at + 2} step={2} />
                 <Ink at={valueAt[i]} dur={12} style={{ left: xs[i], top: valueTop }}>
                   <span style={{ ...note(28, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
                     <span style={{ color: INK_SOFT }}>→ </span>
@@ -253,7 +255,7 @@ export const EvalScene: React.FC = () => {
           <Wash x={colX(2) - 70} y={gridTop - 6} w={140} h={gridRow * 4 + 8} at={accuracyAt} color={MARK_GREEN} />
           {COLS.map((col, j) => (
             <Ink key={col} at={colAt[j]} dur={12} style={{ left: colX(j) - 100, width: 200, top: gridTop, height: gridRow, display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <span style={{ ...label(22, j === 2 && frame >= accuracyAt ? OK_INK : INK_SOFT), whiteSpace: "nowrap" }}>{col}</span>
+              <span style={{ ...label(22, j === 2 && frame >= accuracyAt ? INK : INK_SOFT), whiteSpace: "nowrap" }}>{col}</span>
             </Ink>
           ))}
           {EVAL.candidates.map((c, i) => (
@@ -275,13 +277,15 @@ export const EvalScene: React.FC = () => {
           ))}
           <div style={{ position: "absolute", left: X0, top: gridTop + gridRow - 1, width: colX(2) + 100 - X0, height: 1, background: HAIRLINE, opacity: ease(frame, textCmpAt, 12) }} />
           <Ink at={failsAt} dur={12} style={{ left: colX(2) + 140, top: gridTop + 2 * gridRow + 6 }}>
-            <span style={line(23, ACCENT_INK)}>B: right, failed by its text</span>
+            <span style={line(24, INK)}>B: right, failed by its text</span>
           </Ink>
           <Ink at={passesAt} dur={12} style={{ left: colX(2) + 140, top: gridTop + 3 * gridRow + 6 }}>
-            <span style={line(23, ACCENT_INK)}>C: wrong, passed because it runs</span>
+            <span style={line(24, INK)}>C: wrong, passed because it runs</span>
           </Ink>
           <Ink at={accuracyAt} dur={14} style={{ left: colX(2) + 140, top: gridTop + 6 }}>
-            <span style={{ ...line(26, OK_INK), fontWeight: 500 }}>Same result: execution accuracy</span>
+            <span style={{ ...line(26, INK), fontWeight: 500 }}>
+              Same result: <span style={{ color: OK_INK }}>execution accuracy</span>
+            </span>
           </Ink>
 
           {/* Its blind spot: C again, on the orders without the test
@@ -290,12 +294,12 @@ export const EvalScene: React.FC = () => {
             <span style={{ ...line(24, ACCENT_INK), fontWeight: 500 }}>A match by luck</span>
           </Ink>
           <Ink at={withoutAt} dur={12} style={{ left: xs[2], top: valueTop + h(64) + h(44) }}>
-            <span style={line(23, INK_SOFT)}>Without the test account&apos;s orders:</span>
+            <span style={line(24, INK_SOFT)}>Without the test account’s orders:</span>
           </Ink>
           <Ink at={tooAt} dur={12} style={{ left: xs[2], top: valueTop + h(64) + h(84) }}>
-            <span style={{ ...line(23, INK), whiteSpace: "nowrap" }}>
+            <span style={{ ...line(24, INK), whiteSpace: "nowrap" }}>
               <span style={{ color: INK_SOFT }}>→ </span>
-              <span style={{ color: ACCENT_INK, fontWeight: 500 }}>{EVAL.withoutTest.C}</span>, the same as A&apos;s {EVAL.withoutTest.A}
+              <span style={{ fontWeight: 600 }}>{EVAL.withoutTest.C}</span>, the same as A’s {EVAL.withoutTest.A}
             </span>
           </Ink>
           <Ink at={dataAt} dur={14} style={{ left: xs[2], top: valueTop + h(64) + h(136) }}>
@@ -347,7 +351,7 @@ export const EvalScene: React.FC = () => {
           <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>A regression suite</span>
         </Ink>
         <Box x={BOXES[0].x} y={loopTop} w={BOXES[0].w} h={loopH} at={changeAt} title="Change" size={24} align="top">
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
             {["models", "semantic layer", "prompt", "LLM"].map((p, i) => (
               <span key={p} style={{ opacity: ease(frame, partsAt[i], 10) }}>
                 {p}

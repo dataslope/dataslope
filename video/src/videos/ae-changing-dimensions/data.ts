@@ -48,6 +48,14 @@ const table = (figure: string, id: string): Table => {
 
 const query = (figure: string, id: string): Query => ({ lines: step(figure, id).sql.split("\n"), ...table(figure, id) });
 
+/** The same statement on other lines: only the line breaks and indents may
+ *  differ from the SQL that ran. */
+const relaid = (q: Query, lines: string[]): Query => {
+  const words = (ls: string[]) => ls.join(" ").split(/\s+/).join(" ").trim();
+  if (words(lines) !== words(q.lines)) throw new Error(`relaid: not the statement that ran: ${words(q.lines)}`);
+  return { ...q, lines };
+};
+
 /** One cell of a result, by row and column name. */
 export const cell = (t: Table, row: number, col: string) => {
   const j = t.cols.indexOf(col);
@@ -100,7 +108,15 @@ export const TYPE2 = {
   /** Acme's two versions: 1001 East to 2023-06-14, 1002 West from 2023-06-15. */
   rows42: table("scd", "rows42"),
   /** The page's point-in-time read, all 24 rows (5001 East, 5002 West). */
-  read: query("scd", "page"),
+  read: relaid(query("scd", "page"), [
+    "SELECT f.order_id, c.region AS region_at_order_time,",
+    "       f.amount",
+    "FROM fact_orders f",
+    "JOIN dim_customer c",
+    "    ON  c.customer_id = f.customer_id",
+    "    AND f.order_date BETWEEN c.valid_from AND c.valid_to",
+    "ORDER BY f.order_id;",
+  ]),
   /** 24 matched rows, 24 distinct orders. */
   matched: table("scd", "matched"),
   /** The close UPDATE and the INSERT, one row each, on the table before the

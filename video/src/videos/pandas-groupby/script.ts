@@ -53,7 +53,7 @@ export const script: NarrationScript = {
     {
       id: "miss",
       scene: true,
-      text: "Now the part most people miss. Agg gives you one row per group.",
+      text: "Now the part most people miss. What you just saw is agg, and it gives you one row per group.",
       pauseAfter: 0.3,
     },
     {

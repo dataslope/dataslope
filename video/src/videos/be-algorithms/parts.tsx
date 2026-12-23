@@ -1,12 +1,14 @@
 import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
-import { arrowHead, lineLength, roundedPolyline, type Pt } from "../../components/arrow";
+import { arrowHead, roundedPolyline, type Pt } from "../../components/arrow";
 import { Illustration } from "../../components/Illustration";
 import { bob, drift, ease, pop } from "../../components/motion";
 import { OK, OK_INK } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
+import { RIGHT_BAND, WRONG_BAND } from "../../editorial/tint";
 import { Ink } from "../../editorial/ui";
+import { onTint } from "../../editorial/tint";
 import { MONO } from "../../theme/fonts";
 import { ILLUSTRATIONS, VIDEO } from "./data";
 
@@ -30,8 +32,8 @@ export const HEAD_Y = 150;
 /** The page's right margin. */
 export const RIGHT = 1824;
 
-export const MARK_BAD = `color-mix(in srgb, ${ACCENT} 26%, transparent)`;
-export const MARK_OK = `color-mix(in srgb, ${OK} 24%, transparent)`;
+export const MARK_BAD = WRONG_BAND;
+export const MARK_OK = RIGHT_BAND;
 export const BLUE_FILL = `color-mix(in srgb, ${BAR} 14%, ${PAPER})`;
 
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -104,7 +106,7 @@ export const Headline: React.FC<{ lead: string; turn?: string; at: number; turnA
 
 /** Code inside running text, at the text's own size (QMono's spacing). */
 export const Mono: React.FC<{ children: React.ReactNode; color?: string; weight?: number }> = ({ children, color, weight }) => (
-  <span style={{ fontFamily: MONO, fontSize: "max(19px, 0.92em)", fontStyle: "normal", fontWeight: weight ?? 500, color, fontVariantLigatures: "none", wordSpacing: "-0.3em" }}>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontStyle: "normal", fontWeight: weight ?? 500, color, fontVariantLigatures: "none", wordSpacing: "-0.3em" }}>
     {children}
   </span>
 );
@@ -138,7 +140,7 @@ export const Mark: React.FC<{ at: number; out?: number; dur?: number; color?: st
           opacity: p > 0 ? 1 - o : 0,
         }}
       />
-      <span style={{ position: "relative" }}>{children}</span>
+      <span style={{ position: "relative", color: onTint("currentColor", p * (1 - o)) }}>{children}</span>
     </span>
   );
 };
@@ -263,7 +265,7 @@ export const Node: React.FC<{
   lit?: number;
   dashed?: boolean;
   mono?: boolean;
-}> = ({ x, y, w, h, at, title, sub, tone = "data", size = 26, subSize = 21, dim, out, lit = 0, dashed, mono }) => {
+}> = ({ x, y, w, h, at, title, sub, tone = "data", size = 26, subSize = 22, dim, out, lit = 0, dashed, mono }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const p = pop(frame, at, fps, 16);
@@ -292,7 +294,7 @@ export const Node: React.FC<{
         transform: `scale(${0.9 + 0.1 * Math.min(1, p)})`,
       }}
     >
-      <span style={{ ...label(size, t.ink), fontWeight: 500, whiteSpace: "nowrap", ...(mono ? { fontFamily: MONO } : {}) }}>{title}</span>
+      <span style={{ ...label(size, INK), fontWeight: 500, whiteSpace: "nowrap", ...(mono ? { fontFamily: MONO } : {}) }}>{title}</span>
       {sub ? <span style={{ ...note(subSize, INK_SOFT), whiteSpace: "nowrap" }}>{sub}</span> : null}
     </div>
   );
@@ -322,12 +324,10 @@ export const Flow: React.FC<{
     samples.length > 2
       ? samples
       : Array.from({ length: 41 }, (_, i) => [points[0][0] + ((points[1][0] - points[0][0]) * i) / 40, points[0][1] + ((points[1][1] - points[0][1]) * i) / 40] as Pt);
-  const len = lineLength(line);
-  const reach = Math.max(0, (len - head + 1) / len);
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: (1 - o) * (1 - d) * opacity }}>
-      <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p * reach} 1`} />
-      <path d={arrowHead(line, head, 7, { filled: true })} fill={color} opacity={ease(frame, at + dur - 4, 5)} />
+      <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p} 1`} />
+      <path d={arrowHead(line, head, 7)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, at + dur - 4, 5)} />
     </svg>
   );
 };
@@ -429,7 +429,7 @@ export const Cell: React.FC<{
         fontFamily: MONO,
         fontSize: size,
         fontWeight: 500,
-        color: t.ink,
+        color: INK,
         opacity: p * (1 - o) * opacity,
         transform: `scale(${0.85 + 0.15 * p})`,
       }}
@@ -444,7 +444,7 @@ export const Cell: React.FC<{
 export const NODE_R = 30;
 
 /** A graph node's disc, by tone: borderless, so tinted deeper than TONE's box
- *  fills, with the label in the tone's ink still clearing AA on it. */
+ *  fills, with its name in black on it. */
 const NODE_FILL: Record<Tone, string> = {
   data: `color-mix(in srgb, ${BAR} 24%, ${PAPER})`,
   ok: `color-mix(in srgb, ${OK} 26%, ${PAPER})`,
@@ -509,7 +509,7 @@ export const GraphNode: React.FC<{
           justifyContent: "center",
           // A ring takes 2px off each side, so a hollow node's name is set
           // a step smaller to keep clear of it.
-          ...label(outline ? Math.min(26, Math.round(r * 0.9)) : 26, outline ? INK : t.ink),
+          ...label(outline ? Math.min(26, Math.round(r * 0.9)) : 26, INK),
           fontWeight: 500,
           opacity: Math.min(1, p),
           transform: `scale(${0.85 + 0.15 * Math.min(1, p)})`,

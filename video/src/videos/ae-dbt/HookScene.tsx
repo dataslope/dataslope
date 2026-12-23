@@ -114,7 +114,7 @@ export const HookScene: React.FC = () => {
         {/* The build steps, over their columns, as each one runs. */}
         {colX.map((cx, i) => (
           <Note key={i} at={runAt + 4 + i * 10} x={cx - 60} y={stepY} width={120} style={{ textAlign: "center" }}>
-            <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Step {i + 1}</span>
+            <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Step {i + 1}</span>
           </Note>
         ))}
 
@@ -127,7 +127,7 @@ export const HookScene: React.FC = () => {
         <Spot id="weaver-bird" at={modelsAt} left={1290} top={y(300)} {...bird} />
 
         {/* The round: twenty questions, ten big and ten small. */}
-        <div style={{ position: "absolute", left: X0, top: planTop, display: "flex", alignItems: "center", gap: 10, fontSize: 21 }}>
+        <div style={{ position: "absolute", left: X0, top: planTop, display: "flex", alignItems: "center", gap: 10, fontSize: 22 }}>
           {Array.from({ length: ROUND }, (_, i) => {
             const big = i < 10;
             const a = big ? tenAt + i * 2 : quickAt + (i - 10) * 2;
@@ -147,7 +147,7 @@ export const HookScene: React.FC = () => {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    ...label(big ? 21 : 19, BLUE_INK),
+                    ...label(22, BLUE_INK),
                     fontWeight: 500,
                     opacity: p,
                     transform: `scale(${0.6 + 0.4 * p})`,

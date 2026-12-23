@@ -5,24 +5,24 @@ import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { ENTITY, type EntityLayout } from "../../editorial/erd";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, headline, HIGHLIGHT, INK, INK_SOFT, label, PAPER } from "../../editorial/style";
+import { ACCENT_INK, BAR, BLUE_INK, headline, HIGHLIGHT, INK, INK_SOFT, label, PAPER } from "../../editorial/style";
+import { RIGHT_BAND } from "../../editorial/tint";
 import { Ink } from "../../editorial/ui";
-import { ds, inkOf } from "../../theme/brand";
+import { inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
 import { ILLUSTRATIONS, VIDEO } from "./data";
 
 /**
  * This video's own pieces, on top of the editorial kit and the ERD kit
  * (editorial/erd.tsx). The color roles: entities and rows in the kit's ink and
- * box fill, keys in the data blue, the accent for what the narration points
- * at (a circled noun, a refused value), and the page's yellow for a fact being
- * read.
+ * box fill, blue for keys and for what the narration points at (a circled noun),
+ * red for what is refused or wrong, and the page's yellow for a fact being read.
  */
 
-export const STAT = ACCENT;
-export const STAT_INK = ACCENT_INK;
+export const STAT = BAR;
+export const STAT_INK = BLUE_INK;
 /** Accepted: a row the narrow domain lets in. */
-export const OK_WASH = `color-mix(in srgb, ${ds("green", 500)} 20%, transparent)`;
+export const OK_WASH = RIGHT_BAND;
 export const OK_INK = inkOf.green;
 
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -334,7 +334,7 @@ export const RowType: React.FC<{ layout: EntityLayout; row: number; at: number; 
         padding: `0 ${ENTITY.pad}px`,
         boxSizing: "border-box",
         fontFamily: MONO,
-        fontSize: 19,
+        fontSize: layout.text - 2,
         color: INK_SOFT,
         whiteSpace: "nowrap",
         opacity: p,
@@ -399,7 +399,7 @@ export const Bracket: React.FC<{ x: number; y0: number; y1: number; at: number; 
   at,
   out,
   left = false,
-  color = ACCENT,
+  color = INK,
 }) => {
   const frame = useCurrentFrame();
   const p = ease(frame, at, 14);

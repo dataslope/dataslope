@@ -11,7 +11,7 @@ import { FLAT, FLAT_AFTER, NORM_CUSTOMERS, NORM_ORDERS, UPDATE_ROWS, UPDATE_SQL 
 import { colsOf, DataTable, Drift, ElbowArrow, geoOf, KEY_INK, Mark, MARK, MARK_BAD, MARK_KEY, Mono, OK_INK, PanelHead, TableName, X0 } from "./parts";
 
 const RIGHT_X = 1000;
-const OPTS = { headH: 46, rowH: 50, bodySize: 24, headSize: 21 } as const;
+const OPTS = { headH: 46, rowH: 50, bodySize: 24, headSize: 22 } as const;
 
 /**
  * Question 5, on why-normalization's shop (re-run here). Normalized,
@@ -65,6 +65,8 @@ export const NormScene: React.FC = () => {
       [cg.right + 8, cg.rowMid(0)],
     ] as const;
   const update = UPDATE_SQL.replace(/;$/, "").replace("UPDATE orders_flat SET ", "UPDATE … SET ");
+  /** The statement breaks before its WHERE. */
+  const whereAt = update.indexOf("WHERE");
   const below = fg.rowTop(FLAT.rows.length);
 
   return (
@@ -85,11 +87,11 @@ export const NormScene: React.FC = () => {
           <Mark at={denormWordAt} out={onceAt}>
             denormalization
           </Mark>
-          : what&apos;s the trade-off?
+          : what’s the trade-off?
         </QuestionCard>
 
         {/* ── Normalized: each fact once ── */}
-        <PanelHead at={onceAt - 4} x={X0} y={y(262)} width={760} sub="each piece of data stored once" subAt={onceAt + 4}>
+        <PanelHead at={onceAt - 4} x={X0} y={y(262)} width={760} sub="Each piece of data stored once" subAt={onceAt + 4}>
           Normalized
         </PanelHead>
         <TableName g={cg} at={onceAt}>
@@ -120,7 +122,7 @@ export const NormScene: React.FC = () => {
         </Note>
 
         {/* ── Denormalized: copied onto each order ── */}
-        <PanelHead at={copiesAt - 4} x={RIGHT_X} y={y(262)} width={800} sub="copied onto every order" subAt={copiesAt + 4}>
+        <PanelHead at={copiesAt - 4} x={RIGHT_X} y={y(262)} width={800} sub="Copied onto every order" subAt={copiesAt + 4}>
           Denormalized
         </PanelHead>
         <TableName g={fg} at={copiesAt}>
@@ -138,41 +140,43 @@ export const NormScene: React.FC = () => {
           swaps={[{ row: 0, col: fEmail, at: rushedAt + 8, value: newEmail }]}
         />
         <Note at={fasterAt} x={RIGHT_X} y={below + h(20)}>
-          <span style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>No join: faster reads</span>
+          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>No join: <span style={{ color: OK_INK }}>faster reads</span></span>
         </Note>
         <Note at={priceAt} x={RIGHT_X} y={below + h(62)}>
-          <span style={{ ...note(25, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Costs: storage
-            <span style={{ opacity: ease(frame, disagreeAt, 10) }}>, and copies that can disagree</span>
+            <span style={{ opacity: ease(frame, disagreeAt, 10) }}>, and <span style={{ color: ACCENT_INK }}>copies that can disagree</span></span>
           </span>
         </Note>
         <Note at={rushedAt} x={RIGHT_X} y={below + h(118)}>
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
-            <Mono>{update}</Mono>
+            <Mono>{update.slice(0, whereAt)}</Mono>
+            <br />
+            <Mono>{`  ${update.slice(whereAt)}`}</Mono>
             <span style={{ opacity: ease(frame, rushedAt + 10, 10) }}>
               {" "}
               → {UPDATE_ROWS} row
             </span>
           </span>
         </Note>
-        <Note at={twoAt + 6} x={RIGHT_X} y={below + h(160)}>
-          <span style={{ ...note(30, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Ada now has two emails.</span>
+        <Note at={twoAt + 6} x={RIGHT_X} y={below + h(188)}>
+          <span style={{ ...note(30, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Ada now has two emails.</span>
         </Note>
 
         {/* ── Where each belongs, one line each, so the warehouse's reason fits under them ── */}
         <Note at={writesAt} x={X0} y={og.rowTop(NORM_ORDERS.rows.length) + h(36)}>
-          <span style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Normalize: frequent writes that must stay consistent</span>
+          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Normalize: frequent writes that must stay consistent</span>
         </Note>
         <Note at={readsAt} x={RIGHT_X} y={og.rowTop(NORM_ORDERS.rows.length) + h(36)}>
-          <span style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Denormalize: reads dominate,
-            <span style={{ color: INK, opacity: ease(frame, warehouseAt - 2, 10) }}> like a warehouse</span>
+            <span style={{ opacity: ease(frame, warehouseAt - 2, 10) }}> like a warehouse</span>
           </span>
         </Note>
         {/* Why the warehouse's copies do not drift apart the way orders_flat's did. */}
         <Note at={affordAt} x={RIGHT_X} y={og.rowTop(NORM_ORDERS.rows.length) + h(84)}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
-            its copies: <span style={{ opacity: ease(frame, rebuildsAt, 10) }}>rebuilt by one pipeline,</span>
+            Its copies: <span style={{ opacity: ease(frame, rebuildsAt, 10) }}>rebuilt by one pipeline,</span>
             <span style={{ opacity: ease(frame, handAt, 10) }}> never edited by hand</span>
           </span>
         </Note>

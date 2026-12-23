@@ -332,7 +332,7 @@ export const SwapScene: React.FC<{ variant: Variant }> = ({ variant }) => {
               tint={isPtr ? Math.max(arrived * 0.3, settled * 0.16) : settled * 0.16}
               tintColor={isPtr ? ADDR : ACCENT}
             >
-              {isPtr ? null : <Val>{String(i + 1)}</Val>}
+              {isPtr ? null : <Val under={settled}>{String(i + 1)}</Val>}
             </MemBox>
           </React.Fragment>
         );
@@ -346,7 +346,7 @@ export const SwapScene: React.FC<{ variant: Variant }> = ({ variant }) => {
               {isPtr ? (
                 <Ink at={c.valuesAt[i]} dur={14} style={{ position: "relative" }}>
                   <Marked p={holdMark(i)}>
-                    <Val kind="addr">{i === 0 ? FIG3.aHolds : FIG3.bHolds}</Val>
+                    <Val kind="addr" under={holdMark(i)}>{i === 0 ? FIG3.aHolds : FIG3.bHolds}</Val>
                   </Marked>
                 </Ink>
               ) : null}
@@ -397,7 +397,7 @@ export const SwapScene: React.FC<{ variant: Variant }> = ({ variant }) => {
               opacity: ease(frame, c.mainAt + 6, 10),
             }}
           >
-            <Val>{t.value}</Val>
+            <Val under={isPtr ? Math.max(arrived, settled) : 0}>{t.value}</Val>
           </div>
         ) : null,
       )}
@@ -413,7 +413,9 @@ export const SwapScene: React.FC<{ variant: Variant }> = ({ variant }) => {
             />
           ))
         : ([0, 1] as const).map((i) => (
-            <React.Fragment key={i}>
+            // Gone before a and b trade: past that, an arrow would say that a
+            // copy of 1 came out as 2.
+            <div key={i} style={{ opacity: 1 - ease(frame, c.tradeAt - 10, 8) }}>
               <CopyArrow x={COL[i] + INT_W / 2} y0={mainBottom} y1={swapBoxTop} at={c.arrowsAt + i * 6} />
               <Ink
                 at={c.arrowsAt + 8 + i * 6}
@@ -426,9 +428,9 @@ export const SwapScene: React.FC<{ variant: Variant }> = ({ variant }) => {
                   alignItems: "center",
                 }}
               >
-                <span style={{ ...note(20, INK_SOFT) }}>copy</span>
+                <span style={note(22, INK_SOFT)}>copy</span>
               </Ink>
-            </React.Fragment>
+            </div>
           ))}
 
       {/* What the program printed. */}
@@ -446,7 +448,7 @@ export const SwapScene: React.FC<{ variant: Variant }> = ({ variant }) => {
         </Badge>
       </Ink>
       <Note at={c.namesAt + 14} x={FRAME_L} y={y(NOTE_Y)} from="up">
-        <span style={note(21, INK_SOFT)}>
+        <span style={note(24, INK_SOFT)}>
           Addresses from one run, printed with <Mono>%p</Mono>. They change on every run.
         </span>
       </Note>

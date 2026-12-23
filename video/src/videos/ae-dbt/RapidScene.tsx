@@ -24,6 +24,7 @@ import {
   Line,
   Listing,
   listingHeight,
+  listingLineMid,
   lineOf,
   listingWidth,
   Mark,
@@ -41,7 +42,7 @@ import {
 const R_X = 1000;
 const LIST_TOP = 290;
 const ROW = 50;
-const SIZE = 19;
+const SIZE = 24;
 
 type Ctx = { w: (beat: string, phrase: string) => number; y: Layout["y"]; h: Layout["h"] };
 
@@ -63,8 +64,8 @@ const Seeds: React.FC<{ c: Ctx }> = ({ c }) => {
   const top = c.y(LIST_TOP) + c.h(80);
   const mid = top + BOX_H / 2;
   const nodes: GNode[] = [
-    { id: "csv", title: "country_codes.csv", slot: { x: R_X, cy: mid, w: 262 }, at: csvAt + 4, base: "soft" },
-    { id: "table", title: "country_codes", slot: { x: R_X + 520, cy: mid, w: 206 }, at: loadedAt + 10 },
+    { id: "csv", title: "country_codes.csv", slot: { x: R_X, cy: mid, w: 284 }, at: csvAt + 4, base: "soft" },
+    { id: "table", title: "country_codes", slot: { x: R_X + 520, cy: mid, w: MODEL_W }, at: loadedAt + 10 },
   ];
   return (
     <>
@@ -72,7 +73,7 @@ const Seeds: React.FC<{ c: Ctx }> = ({ c }) => {
         CSV files in the repository, loaded as tables
       </Fact>
       <Graph nodes={nodes} edges={[{ from: "csv", to: "table", at: loadedAt + 2, dur: 16 }]} />
-      <Line at={loadedAt + 4} x={R_X + 300} y={mid - c.h(48)} color={INK}>
+      <Line at={loadedAt + 4} x={R_X + 340} y={mid - c.h(48)} color={INK}>
         <Code>dbt seed</Code>
       </Line>
       <Line at={refAt} x={R_X} y={top + c.h(96)}>
@@ -90,14 +91,16 @@ const Seeds: React.FC<{ c: Ctx }> = ({ c }) => {
 const Macros: React.FC<{ c: Ctx }> = ({ c }) => {
   const jinjaAt = c.w("r-macros", "A macro is a reusable Jinja function");
   const emitsAt = c.w("r-macros", "emits amount cents over a hundred point oh");
-  const calledAt = c.w("r-macros", "wherever it's called");
+  const calledAt = c.w("r-macros", "wherever it’s called");
   const onceAt = c.w("r-macros", "Written once");
   const handAt = c.w("r-macros", "Typed by hand over a plain hundred");
   const intAt = c.w("r-macros", "Postgres divides integers");
-  const lines = LISTING.macro;
-  const top = c.y(LIST_TOP) + c.h(56);
-  const resY = top + listingHeight(lines.length, SIZE) + c.h(36);
-  const COL2 = R_X + 420;
+  // The page's listing without its blank line, the usage's alias on a line
+  // of its own.
+  const lines = LISTING.macro.filter(Boolean).flatMap((l) => l.replace(/(-- SELECT .*) (AS \w+)$/, "$1\n--   $2").split("\n"));
+  const top = c.y(LIST_TOP) + c.h(48);
+  const resY = top + listingHeight(lines.length, SIZE) + c.h(26);
+  const COL2 = R_X + 440;
   /** The expression each way, as Postgres ran it on the video's 1999 cents. */
   const viaMacro = MACRO.expandedSql[0].replace(/^SELECT /, "").replace(/::numeric\(10, 2\)/, "").replace(/ AS amount_usd FROM orders$/, "");
   const byHand = MACRO.integerSql[0].replace(/^SELECT /, "").replace(/ AS amount_usd FROM orders$/, "");
@@ -126,24 +129,24 @@ const Macros: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line at={onceAt + 2} x={R_X} y={resY + c.h(40)} size={22} color={INK_SOFT}>
         <Code>{viaMacro}</Code>, the macro
       </Line>
-      <Line at={onceAt + 6} x={R_X} y={resY + c.h(78)} size={36} weight={600} color={OK_INK}>
+      <Line at={onceAt + 6} x={R_X} y={resY + c.h(78)} size={36} weight={600}>
         <Mark at={onceAt + 12} color={MARK_GREEN}>
           <Num>{MACRO.expanded}</Num>
         </Mark>
       </Line>
-      <VRule x={COL2 - 30} top={resY + c.h(40)} bottom={resY + c.h(128)} at={handAt} />
+      <VRule x={COL2 - 22} top={resY + c.h(40)} bottom={resY + c.h(128)} at={handAt} />
       <Line at={handAt} x={COL2} y={resY + c.h(40)} size={22} color={INK_SOFT}>
         <Code>{byHand}</Code>, by hand
       </Line>
       {/* The result arrives as the division is named, so its label never
           stands beside an empty slot, and it holds through "nineteen
           dollars" and the pause after. */}
-      <Line at={intAt + 4} x={COL2} y={resY + c.h(78)} size={36} weight={600} color={ACCENT_INK}>
+      <Line at={intAt + 4} x={COL2} y={resY + c.h(78)} size={36} weight={600}>
         <Mark at={intAt + 10} color={MARK_RED}>
           <Num>{MACRO.integer}</Num>
         </Mark>
       </Line>
-      <Line at={intAt + 10} x={COL2 + 100} y={resY + c.h(90)} color={ACCENT_INK}>
+      <Line at={intAt + 10} x={COL2 + 100} y={resY + c.h(90)}>
         Integer division
       </Line>
     </>
@@ -183,10 +186,10 @@ const Packages: React.FC<{ c: Ctx }> = ({ c }) => {
         ]}
       />
       <Listing lines={["dbt deps"]} x={R_X} top={depsY} width={listingWidth(["dbt deps"], SIZE) + 20} size={SIZE} at={depsAt} />
-      <Line at={depsAt + 6} x={R_X + 160} y={depsY + 6} color={INK_SOFT}>
+      <Line at={depsAt + 6} x={R_X + listingWidth(["dbt deps"], SIZE) + 44} y={listingLineMid(depsY, 0, SIZE) - 15} color={INK_SOFT}>
         Installs it
       </Line>
-      <Spot id="parcel" at={sharedAt + 4} left={1560} top={c.y(LIST_TOP) + c.h(90)} {...parcel} />
+      <Spot id="parcel" at={sharedAt + 4} left={1590} top={c.y(LIST_TOP) + c.h(90)} {...parcel} />
     </>
   );
 };
@@ -228,17 +231,17 @@ const Exposures: React.FC<{ c: Ctx }> = ({ c }) => {
   const reachedAt = c.w("r-exposures", "reached the revenue dashboard");
   // The path lights from "question four's change", so it is whole by
   // "reached" and holds about 3.5 s, not the 1.5 s it had lit on "reached".
-  const changeAt = c.w("r-exposures", "question four's change");
+  const changeAt = c.w("r-exposures", "question four’s change");
   const frame = useCurrentFrame();
   const lines = LISTING.exposure;
-  const top = c.y(LIST_TOP) + c.h(92);
-  const gTop = top + listingHeight(lines.length, SIZE) + c.h(46);
+  const top = c.y(LIST_TOP) + c.h(80);
+  const gTop = top + listingHeight(lines.length, SIZE) + c.h(24);
   const dash = artBox("dashboard", 200);
   const deps = GRAPH.exposure.dependsOn;
   const slots = {
     fct_orders: { x: R_X, cy: gTop + BOX_H / 2, w: MODEL_W },
-    dim_customer: { x: R_X, cy: gTop + BOX_H / 2 + c.h(74), w: MODEL_W },
-    dashboard: { x: R_X + 380, cy: gTop + BOX_H / 2 + c.h(37), w: DASH_W },
+    dim_customer: { x: R_X, cy: gTop + BOX_H / 2 + c.h(62), w: MODEL_W },
+    dashboard: { x: R_X + 380, cy: gTop + BOX_H / 2 + c.h(31), w: DASH_W },
   };
   const nodes: GNode[] = [
     { id: "fct_orders", slot: slots.fct_orders, at: sitAt, tones: [{ at: reachedAt, tone: "lit" }] },
@@ -275,7 +278,7 @@ const Exposures: React.FC<{ c: Ctx }> = ({ c }) => {
         ]}
       />
       <Graph nodes={nodes} edges={edges} />
-      <Spot id="dashboard" at={dashAt} left={1560} top={c.y(LIST_TOP) + c.h(110)} {...dash} />
+      <Spot id="dashboard" at={dashAt} left={1600} top={c.y(LIST_TOP) + c.h(110)} {...dash} />
     </>
   );
 };
@@ -292,11 +295,11 @@ const Docs: React.FC<{ c: Ctx }> = ({ c }) => {
   const cmds = ["dbt docs generate", "dbt docs serve"];
   const top = c.y(LIST_TOP) + c.h(56);
   const descY = top + listingHeight(2, SIZE) + c.h(30);
-  const gTop = descY + c.h(96);
+  const gTop = descY + c.h(110);
   const row = c.h(52);
-  const lay = sliceLayout({ left: R_X, top: gTop, pitch: 270, row, w: 190, sources: false });
+  const lay = sliceLayout({ left: R_X, top: gTop, pitch: 296, row, sources: false });
   const ids = ["stg_orders", "stg_customers", "dim_customer", "fct_orders"] as const;
-  const nodes: GNode[] = ids.map((id, i) => ({ id, slot: lay[id], at: graphAt + i * 2, size: 20, h: 44 }));
+  const nodes: GNode[] = ids.map((id, i) => ({ id, slot: lay[id], at: graphAt + i * 2 }));
   const edges: GEdge[] = GRAPH.edges
     .filter(([a, b]) => (ids as readonly string[]).includes(a) && (ids as readonly string[]).includes(b))
     // Whole by "the same ref and source calls", so it is up for about 3.5 s
@@ -316,10 +319,10 @@ const Docs: React.FC<{ c: Ctx }> = ({ c }) => {
         at={genAt + 2}
         lineAt={[genAt + 6, serveAt]}
       />
-      <Line at={genAt + 10} x={R_X + 300} y={top + c.h(8)} color={INK_SOFT}>
+      <Line at={genAt + 10} x={R_X + 340} y={listingLineMid(top, 0, SIZE) - 15} color={INK_SOFT}>
         Builds the site
       </Line>
-      <Line at={serveAt + 4} x={R_X + 300} y={top + c.h(46)} color={INK_SOFT}>
+      <Line at={serveAt + 4} x={R_X + 340} y={listingLineMid(top, 1, SIZE) - 15} color={INK_SOFT}>
         Opens it
       </Line>
       <Line at={descAt} x={R_X} y={descY}>
@@ -337,12 +340,12 @@ const Docs: React.FC<{ c: Ctx }> = ({ c }) => {
 
 const Project: React.FC<{ c: Ctx }> = ({ c }) => {
   const rootAt = c.w("r-project", "The root configuration");
-  const nameAt = c.w("r-project", "the project's name");
+  const nameAt = c.w("r-project", "the project’s name");
   const foldersAt = c.w("r-project", "its folders");
   const defaultsAt = c.w("r-project", "default configs by folder");
   const matAt = c.w("r-project", "such as a materialization");
-  const folderAt = c.w("r-project", "A folder's setting overrides the project's");
-  const modelAt = c.w("r-project", "a model's own config overrides both");
+  const folderAt = c.w("r-project", "A folder’s setting overrides the project’s");
+  const modelAt = c.w("r-project", "a model’s own config overrides both");
   const frame = useCurrentFrame();
   const top = c.y(LIST_TOP) + c.h(100);
   const STEP = c.h(96);
@@ -385,7 +388,7 @@ const Project: React.FC<{ c: Ctx }> = ({ c }) => {
                 ]}
                 at={l.at - 2}
               />
-              <Line at={l.at + 6} x={R_X + (i - 1) * 60 + 44} y={top + (i - 1) * STEP + BOX_H + c.h(4)} size={20} color={INK_SOFT}>
+              <Line at={l.at + 6} x={R_X + (i - 1) * 60 + 44} y={top + (i - 1) * STEP + BOX_H + c.h(4)} size={22} color={INK_SOFT}>
                 overridden by
               </Line>
             </>
@@ -427,13 +430,13 @@ const Versions: React.FC<{ c: Ctx }> = ({ c }) => {
     ...v.map((x, i) => ({
       id: x.id,
       title: x.file,
-      slot: { x: R_X + 300, cy: vy(i), w: 290 },
+      slot: { x: R_X + 330, cy: vy(i), w: 314 },
       at: x.at,
       // The pinned one in yellow, as it is named; the new one stays in ink.
       tones: i === 0 ? [{ at: pinAt + 10, tone: "lit" as const }] : [],
     })),
   ];
-  const edges: GEdge[] = v.map((x) => ({ from: "dim_customer", to: x.id, at: x.at - 4, toPort: { side: "left" }, turnX: R_X + 250 }));
+  const edges: GEdge[] = v.map((x) => ({ from: "dim_customer", to: x.id, at: x.at - 4, toPort: { side: "left" }, turnX: R_X + 278 }));
   const pinY = vy(1) + c.h(92);
   const noneY = pinY + c.h(104);
   return (
@@ -454,10 +457,10 @@ const Versions: React.FC<{ c: Ctx }> = ({ c }) => {
           {" "}→ <Code>latest_version</Code>
         </span>
       </Line>
-      <Line at={highestAt} x={R_X} y={noneY + c.h(44)} color={ACCENT_INK} weight={600}>
-        By default the highest: v2, for everyone at once
+      <Line at={highestAt} x={R_X} y={noneY + c.h(44)} weight={600}>
+        By default the highest: v2, <span style={{ color: ACCENT_INK }}>for everyone at once</span>
       </Line>
-      <Line at={setAt} x={R_X} y={noneY + c.h(88)} color={OK_INK} weight={600}>
+      <Line at={setAt} x={R_X} y={noneY + c.h(88)} weight={600}>
         <Code color={OK_INK}>{LATEST}</Code>
         <span style={{ opacity: ease(frame, movedAt, 10) }}> until consumers have moved</span>
       </Line>
@@ -476,7 +479,7 @@ const Debug: React.FC<{ c: Ctx }> = ({ c }) => {
   const errAt = c.w("r-debug", "on a connection error");
   const beforeAt = c.w("r-debug", "before you debug any model");
   const top = c.y(LIST_TOP) + c.h(64);
-  const checksY = top + listingHeight(1, SIZE) + c.h(36);
+  const checksY = top + listingHeight(1, SIZE) + c.h(32);
   const plug = artBox("plug", 190);
   const checks = [
     { t: <><Code>profiles.yml</Code> is valid</>, at: profilesAt },
@@ -515,7 +518,7 @@ const Debug: React.FC<{ c: Ctx }> = ({ c }) => {
  *  built twice in CI: by the old version and the new, with the same model
  *  compared. No version is named, because the steps hold for any. */
 const Upgrade: React.FC<{ c: Ctx }> = ({ c }) => {
-  const notesAt = c.w("r-upgrade", "Read the release's upgrade notes");
+  const notesAt = c.w("r-upgrade", "Read the release’s upgrade notes");
   const clearAt = c.w("r-upgrade", "clear every deprecation warning");
   const firstAt = c.w("r-upgrade", "on the old version first");
   const bothAt = c.w("r-upgrade", "run both versions in CI");
@@ -527,7 +530,7 @@ const Upgrade: React.FC<{ c: Ctx }> = ({ c }) => {
   const STEP = c.h(58);
   const figTop = top + 3 * STEP + c.h(8);
   const W_BUILD = 190;
-  const W_MODEL = 170;
+  const W_MODEL = 184;
   const cy = (i: number) => figTop + BOX_H / 2 + i * c.h(82);
   const lanes = ["Old version", "New version"];
   const nodes: GNode[] = lanes.flatMap((name, i) => [

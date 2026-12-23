@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { Axis, sx, type XScale } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
-import { fmt, halo, INK, INK_SOFT, note, PAPER } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, fmt, halo, INK, INK_SOFT, note, PAPER } from "../../editorial/style";
 import { FigLabel, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -75,7 +75,7 @@ export const UniformScene: React.FC = () => {
             <MathVar>p</MathVar> is a random number.
           </>
         } at={uniformFrom - 6} bAt={randomAt - 4} out={hackingAt - 8} />
-      <Head a="Keep the winner:" b="that's p-hacking." at={hackingAt - 4} bAt={hackingAt + 4} />
+      <Head a="Keep the winner:" b="that’s p-hacking." at={hackingAt - 4} bAt={hackingAt + 4} />
 
       {/* ── Fig. 7: 5,000 p-values from a world with no effect ── */}
       <FigLabel n="7" title={`${fmt(NULL_P.runs, 0)} tests with no effect: their p-values`} at={trueAt - 4} x={HX.x0} y={y(300)} />
@@ -120,12 +120,12 @@ export const UniformScene: React.FC = () => {
       ))}
       <Note at={equallyAt + 4} x={HX.x1} y={hy(NULL_P.runs / 20) - 44} align="right">
         <Label size={22} style={halo}>
-          every value equally likely
+          Every value equally likely
         </Label>
       </Note>
       <Note at={oneUnderAt} x={sx(HX, 0.05) + 8} y={hy(NULL_P.bins[0]) - 80}>
         <Label size={22} color={STAT_INK} style={halo}>
-          under 0.05: about 1 in 20
+          Under 0.05: about 1 in 20
         </Label>
       </Note>
 
@@ -153,7 +153,7 @@ export const UniformScene: React.FC = () => {
             y={y(T_ROW0 + HIT * T_DY) - 12}
             width={(TX.x1 - TX.x0) * ease(frame, hereAt - 2, 10)}
             height={24}
-            fill={STAT}
+            fill={ACCENT}
             opacity={0.16}
           />
         ) : null}
@@ -167,7 +167,7 @@ export const UniformScene: React.FC = () => {
           return (
             <g key={i} opacity={hit ? 1 : others}>
               <line x1={TX.x0} x2={TX.x1} y1={cy} y2={cy} stroke={INK} strokeWidth={0.8} opacity={0.12} />
-              <circle cx={cx} cy={cy} r={r} fill={hit ? STAT : DOT} stroke={PAPER} strokeWidth={1.4} />
+              <circle cx={cx} cy={cy} r={r} fill={hit ? ACCENT : DOT} stroke={PAPER} strokeWidth={1.4} />
             </g>
           );
         })}
@@ -181,7 +181,7 @@ export const UniformScene: React.FC = () => {
             right: 1920 - TX.x0 + 18,
             top: y(T_ROW0 + i * T_DY) - 13,
             opacity: ease(frame, rowAt(i), 8) * others,
-            ...note(19, INK_SOFT),
+            ...note(22, INK_SOFT),
           }}
         >
           {i + 1}
@@ -193,7 +193,7 @@ export const UniformScene: React.FC = () => {
           right: 1920 - TX.x0 + 18,
           top: y(T_ROW0 + HIT * T_DY) - 15,
           opacity: ease(frame, fourteenAt - 4, 10),
-          ...note(22, STAT_INK),
+          ...note(22, ACCENT_INK),
           fontWeight: 500,
         }}
       >
@@ -201,15 +201,15 @@ export const UniformScene: React.FC = () => {
       </div>
       {/* On the hit's own row, past the 0.05 line: no other dot shares it. */}
       <Note at={pointAt - 2} x={sx(TX, 0.05) + 24} y={y(T_ROW0 + HIT * T_DY) - 16}>
-        <span style={{ ...note(24, STAT_INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>
+        <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>
           <MathVar>p</MathVar> = {fmt(TWENTY.p[HIT], 3)}
-          <span style={{ ...note(22, STAT_INK), fontWeight: 520, opacity: ease(frame, discoveryAt - 4, 12) }}>
+          <span style={{ ...note(22, INK), fontWeight: 520, opacity: ease(frame, discoveryAt - 4, 12) }}>
             {" "}· reported as a discovery
           </span>
         </span>
       </Note>
       <Note at={nothingAt} x={TX.x1} y={y(T_BASE) + 44} align="right">
-        <Label size={21} color={INK_SOFT} weight={520}>
+        <Label size={22} color={INK_SOFT} weight={520}>
           p-value
         </Label>
       </Note>

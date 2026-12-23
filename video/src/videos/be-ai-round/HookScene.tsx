@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { Tick } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
+import { HAIRLINE, HIGHLIGHT, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
 import { Ink, outlineInk } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -24,7 +24,7 @@ const ROW_Y = 790;
 const ROW_H = 36;
 
 const GROUPS = [
-  { title: "The round", cards: ["What's graded", "The 60 minutes", "A good prompt"] },
+  { title: "The round", cards: ["What’s graded", "The 60 minutes", "A good prompt"] },
   { title: "Designing with an LLM", cards: ["An LLM feature", "Its cost", "Prompt injection"] },
   { title: "You", cards: ["Day to day"] },
 ] as const;
@@ -118,7 +118,7 @@ export const HookScene: React.FC = () => {
         <Headline lead="The code gets written" turn="either way." at={writtenAt - 4} turnAt={eitherAt} size={66} />
         <Ink at={gradedAt - 2} dur={16} style={{ left: X0, top: y(246) }}>
           <span style={line(30, INK)}>
-            What&apos;s graded is <Mark at={aroundAt + 2}>everything around it.</Mark>
+            What’s graded is <Mark at={aroundAt + 2}>everything around it.</Mark>
           </span>
         </Ink>
 
@@ -141,8 +141,8 @@ export const HookScene: React.FC = () => {
             }}
           >
             <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: BAR_H, background: ds("gray", 50), borderBottom: `1.5px solid ${HAIRLINE}` }} />
-            <span style={{ position: "absolute", left: 22, top: 10, fontFamily: MONO, fontSize: 20, color: INK, fontWeight: 500 }}>limiter.py</span>
-            <span style={{ position: "absolute", left: SPLIT - WIN.x + 22, top: 10, ...label(20, INK_SOFT), opacity: paneP }}>assistant</span>
+            <span style={{ position: "absolute", left: 22, top: 7, fontFamily: MONO, fontSize: 24, color: INK, fontWeight: 500 }}>limiter.py</span>
+            <span style={{ position: "absolute", left: SPLIT - WIN.x + 22, top: 10, ...label(22, INK_SOFT), opacity: paneP }}>assistant</span>
             <div style={{ position: "absolute", left: SPLIT - WIN.x, top: 0, bottom: 0, width: 1.5, background: HAIRLINE, opacity: paneP }} />
           </div>
 
@@ -217,7 +217,7 @@ export const HookScene: React.FC = () => {
           >
             {[150, 210, 120, 180].map((w, i) => (
               <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, height: 22, opacity: ease(frame, writtenAt + 10 + i * 3, 8) }}>
-                <span style={{ fontFamily: MONO, fontSize: 19, color: INK_SOFT, width: 14 }}>+</span>
+                <span style={{ fontFamily: MONO, fontSize: 24, color: INK_SOFT, width: 14 }}>+</span>
                 <div style={{ width: w, height: 10, borderRadius: 5, background: INK_SOFT, opacity: 0.4 }} />
               </div>
             ))}
@@ -242,11 +242,13 @@ export const HookScene: React.FC = () => {
                 // border"; it was ink-bordered, lit yellow on the cue).
                 // Reject keeps its plain bordered button.
                 ...(b.at === null
-                  ? { border: `2px solid ${INK_SOFT}`, background: PAPER, ...label(19, INK) }
+                  ? { border: `2px solid ${INK_SOFT}`, background: PAPER, ...label(22, INK) }
                   : {
                       background: `color-mix(in srgb, ${ds("green", 400)} ${12 + 12 * lit(b.at)}%, ${PAPER})`,
-                      ...label(19, outlineInk("green")),
+                      ...label(22, outlineInk("green")),
                       fontWeight: 500,
+                      // A badge, which the design audit lets keep its hue.
+                      ["--ed-badge" as string]: 1,
                     }),
                 display: "flex",
                 alignItems: "center",
@@ -277,7 +279,7 @@ export const HookScene: React.FC = () => {
               opacity: ease(frame, writtenAt + 26, 10),
             }}
           >
-            <span style={{ fontFamily: MONO, fontSize: 19, color: INK_SOFT }}>pytest</span>
+            <span style={{ fontFamily: MONO, fontSize: 24, color: INK }}>pytest</span>
             {[0, 1, 2].map((k) => (
               <Tick key={k} at={checkAt + 6 + k * 4} size={22} />
             ))}
@@ -332,7 +334,7 @@ export const HookScene: React.FC = () => {
                       transform: `translateX(${(1 - p) * -10}px)`,
                     }}
                   >
-                    <span style={{ ...label(24, ACCENT_INK), fontWeight: 500, width: 18 }}>{first + i + 1}</span>
+                    <span style={{ ...label(24, INK_SOFT), fontWeight: 500, width: 18 }}>{first + i + 1}</span>
                     <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{title}</span>
                   </div>
                 );

@@ -5,7 +5,7 @@ import type { Cardinality } from "../../components/crowsfoot";
 import { ease } from "../../components/motion";
 import { Entity, Relation, useEntityLayout } from "../../editorial/erd";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, body, halo, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { BAR, body, halo, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { Ink, NextLine } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -20,12 +20,16 @@ const LOW_Y = 615;
 const TEXT_X = 1100;
 const SENT_Y = 330;
 const SENT_STEP = 76;
-/** The query's FROM and joins, then what it returns, then the bridge. */
-const QUERY_Y = 360;
-const QUERY_SIZE = 22;
-const RESULT_Y = 594;
-const RESULT_SIZE = { head: 19, body: 22 };
-const NEXT_Y = 780;
+/** What a join is, the query's FROM and joins, what it returns, then the bridge. */
+const JOIN_Y = 292;
+const QUERY_Y = 378;
+const QUERY_SIZE = 24;
+const RESULT_Y = 618;
+const RESULT_SIZE = { head: 22, body: 24 };
+const NEXT_Y = 806;
+/** The query's result without its line numbers, which nobody mentions. */
+const SHOWN = PATH.cols.flatMap((c, i) => (c === "line_number" ? [] : [i]));
+const RESULT = { cols: SHOWN.map((i) => PATH.cols[i]), rows: PATH.rows.map((r) => SHOWN.map((i) => r[i])) };
 
 type Line = {
   name: string;
@@ -66,12 +70,14 @@ export const ShopScene: React.FC = () => {
   const workAt = n.word("wrong", "needs work");
   const joinsFrom = n.beat("joins").from;
   const followAt = n.word("joins", "follow the keys");
-  const joinAt = n.word("joins", "join");
-  const queryAt = n.word("joins", "query");
-  const adaAt = n.word("joins", "Ada");
-  const herOrderAt = n.word("joins", "her order");
-  const linesAt = n.word("joins", "its lines");
-  const productsPathAt = n.word("joins", "their products");
+  const joinAt = n.word("join", "join");
+  const matchesAt = n.word("join", "matches");
+  const thatKeyAt = n.word("join", "that key");
+  const queryAt = n.word("join", "query");
+  const adaAt = n.word("path", "Ada");
+  const herOrderAt = n.word("path", "her order");
+  const linesAt = n.word("path", "its lines");
+  const productsPathAt = n.word("path", "their products");
   const notebooksAt = n.word("result", "Two notebooks");
   const pensAt = n.word("result", "three pens");
   const exactlyAt = n.word("next", "exactly one row");
@@ -85,6 +91,7 @@ export const ShopScene: React.FC = () => {
     x: LEFT_X,
     y: y(TOP_Y),
     width: 330,
+    text: 24,
     name: "customers",
     columns: [{ name: "id", key: "PK" }, { name: "name" }, { name: "email", key: "UK" }],
   });
@@ -92,6 +99,7 @@ export const ShopScene: React.FC = () => {
     x: RIGHT_BOX_X,
     y: y(TOP_Y),
     width: 380,
+    text: 24,
     name: "orders",
     columns: [{ name: "id", key: "PK" }, { name: "customer_id", key: "FK" }, { name: "placed_on" }, { name: "status" }],
   });
@@ -99,6 +107,7 @@ export const ShopScene: React.FC = () => {
     x: LEFT_X,
     y: y(LOW_Y),
     width: 330,
+    text: 24,
     name: "products",
     columns: [{ name: "id", key: "PK" }, { name: "name" }, { name: "price" }],
   });
@@ -106,6 +115,7 @@ export const ShopScene: React.FC = () => {
     x: RIGHT_BOX_X,
     y: y(LOW_Y),
     width: 380,
+    text: 24,
     name: "order_items",
     columns: [
       { name: "order_id", key: "PK, FK" },
@@ -145,13 +155,18 @@ export const ShopScene: React.FC = () => {
   const rg = tableGeometry({
     x: TEXT_X,
     top: y(RESULT_Y),
-    cols: PATH.cols,
-    rows: PATH.rows,
+    cols: RESULT.cols,
+    rows: RESULT.rows,
     headH: y(46) - y(0),
     rowH: y(56) - y(0),
     size: RESULT_SIZE,
   });
-  const P = { customer: 0, product: 3, quantity: 4 } as const;
+  const P = {
+    customer: RESULT.cols.indexOf("customer"),
+    order: RESULT.cols.indexOf("order_id"),
+    product: RESULT.cols.indexOf("product"),
+    quantity: RESULT.cols.indexOf("quantity"),
+  };
 
   return (
     <AbsoluteFill>
@@ -217,7 +232,7 @@ export const ShopScene: React.FC = () => {
         />
         {/* The first key on two columns: said in a line, left to Unit 4. */}
         <Ink at={itemsAt + 24} dur={14} style={{ left: items.x, top: items.bottom + 14, whiteSpace: "nowrap" }}>
-          <span style={note(21, INK_SOFT)}>
+          <span style={note(22, INK_SOFT)}>
             Two PKs: <Mark at={nameAt + 15}>together, they name each row.</Mark>
           </span>
         </Ink>
@@ -238,14 +253,14 @@ export const ShopScene: React.FC = () => {
                 transform: i === 1 ? undefined : "translateX(-50%)",
                 opacity: ease(frame, readAt + i * 6 + 10, 12),
                 whiteSpace: "nowrap",
-                ...note(21, INK_SOFT),
+                ...note(22, INK_SOFT),
                 ...halo,
               }}
             >
               {l.verb}
             </div>
-            {/* The line being read, traced over in the accent. */}
-            <Relation name={`${l.name}, read`} points={l.points} from={l.from} to={l.to} at={s[i].from - 4} color={ACCENT} out={s[i].to + 10} />
+            {/* The line being read, traced over in blue. */}
+            <Relation name={`${l.name}, read`} points={l.points} from={l.from} to={l.to} at={s[i].from - 4} color={BAR} out={s[i].to + 10} />
           </React.Fragment>
         ))}
         {/* The query's path, traced in the key blue. */}
@@ -263,7 +278,7 @@ export const ShopScene: React.FC = () => {
               style={{ left: TEXT_X, top: y(SENT_Y + i * SENT_STEP), whiteSpace: "nowrap", display: "flex", alignItems: "baseline", gap: 16 }}
             >
               {/* The number in its sentence's own face and size, set apart by color and weight. */}
-              <span style={{ ...body(33), color: ACCENT_INK, fontWeight: 500 }}>{i + 1}</span>
+              <span style={{ ...body(33), color: INK_SOFT, fontWeight: 500 }}>{i + 1}</span>
               <span style={{ ...body(33), color: INK }}>
                 {t.lead} <Mark at={t.countAt}>{t.count}</Mark> {t.tail}
               </span>
@@ -276,9 +291,14 @@ export const ShopScene: React.FC = () => {
           </Ink>
         </AbsoluteFill>
 
-        {/* ── The lesson's query: one join for each line, then its result ── */}
+        {/* ── What a join is, then the query: one join for each line, and its result ── */}
+        <Ink at={joinAt - 2} dur={14} style={{ left: TEXT_X, top: y(JOIN_Y), whiteSpace: "nowrap" }}>
+          <span style={note(26, INK)}>
+            A <Mark at={joinAt + 6} out={matchesAt}>join</Mark> matches rows from two tables <Mark at={thatKeyAt - 2} out={adaAt}>on a key</Mark>
+          </span>
+        </Ink>
         <Ink at={queryAt - 2} dur={14} style={{ left: TEXT_X, top: y(QUERY_Y) - 44, whiteSpace: "nowrap" }}>
-          <span style={label(22, INK_SOFT)}>The query: one join for each key</span>
+          <span style={label(24, INK_SOFT)}>The query: one join for each key</span>
         </Ink>
         <Listing
           lines={PATH_JOINS}
@@ -290,14 +310,14 @@ export const ShopScene: React.FC = () => {
           lineAt={joinLineAt}
         />
         <Ink at={rowsAt - 6} dur={14} style={{ left: TEXT_X, top: y(RESULT_Y) - 44, whiteSpace: "nowrap" }}>
-          <span style={label(22, INK_SOFT)}>What it returns</span>
+          <span style={label(24, INK_SOFT)}>What it returns</span>
         </Ink>
         <DbTable
           g={rg}
-          cols={PATH.cols}
-          rows={PATH.rows.map((cells, i) => ({ cells, at: rowsAt + i * 6 }))}
+          cols={RESULT.cols}
+          rows={RESULT.rows.map((cells, i) => ({ cells, at: rowsAt + i * 6 }))}
           at={rowsAt - 6}
-          numeric={[1, 2, 4]}
+          numeric={[P.order, P.quantity]}
           marks={[
             { row: 0, col: P.customer, at: rowsAt + 10, color: MARK },
             { row: 0, col: P.product, at: notebooksAt, color: MARK },

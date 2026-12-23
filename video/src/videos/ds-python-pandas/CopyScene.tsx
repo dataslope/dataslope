@@ -3,8 +3,9 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, BAR, BLUE_INK, HAIRLINE, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { BAR, BLUE_INK, HAIRLINE, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { Badge, Note } from "../../editorial/ui";
+import { ds, inkOf } from "../../theme/brand";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { COPY } from "./data";
@@ -19,10 +20,9 @@ import {
   Mark,
   MARK,
   MARK_BAD,
+  MARK_KEY,
   MARK_OK,
-  OK_INK,
   TableName,
-  useRedUnderMarks,
   X0,
 } from "./parts";
 import { CODE_BADGE, Mono } from "./mono";
@@ -81,7 +81,6 @@ export const CopyScene: React.FC = () => {
   const sg = geoOf(sel, SEL_X, y(FRAME_Y), h, { rowH: 52 });
   const L = COPY.loc;
   const badMarks = north.map((row) => ({ row, col: amount, at: origAt + 4, out: fixAt, color: MARK_BAD }));
-  const redInk = useRedUnderMarks(F.rows, badMarks, BLUE_INK);
 
   // The two steps of the chained line, bracketed by character.
   const line = COPY.chained.lines[0];
@@ -109,7 +108,7 @@ export const CopyScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={8} at={qAt - 4} textAt={textAt - 4} size={60}>
-          You set a value on some filtered rows, and the frame didn&apos;t change. Why?
+          You set a value on some filtered rows, and the frame didn’t change. Why?
         </QuestionCard>
 
         {/* ── The chained line, in two steps ── */}
@@ -126,7 +125,7 @@ export const CopyScene: React.FC = () => {
           <path
             d={`M${bx(split) + 6},${brY} v10 H${bx(eq) - 2} v-10`}
             fill="none"
-            stroke={ACCENT}
+            stroke={ds("orange", 500)}
             strokeWidth={2.4}
             pathLength={1}
             strokeDasharray={`${step2} 1`}
@@ -136,7 +135,7 @@ export const CopyScene: React.FC = () => {
           <span style={{ ...label(22, BLUE_INK), fontWeight: 500 }}>1 select</span>
         </Note>
         <Note at={setAt + 4} x={bx(split) + 8} y={brY + h(18)} out={outChain}>
-          <span style={{ ...label(22, ACCENT), fontWeight: 500 }}>2 set</span>
+          <span style={{ ...label(22, inkOf.orange), fontWeight: 500 }}>2 set</span>
         </Note>
 
         {/* ── df, and the selection the set lands on ── */}
@@ -150,14 +149,10 @@ export const CopyScene: React.FC = () => {
           rows={F.rows.map((cells, i) => ({ cells, at: rowsAt - 2 + i * 2 }))}
           bands={north.map((row) => ({ row, at: selectAt + 2, out: secondAt, color: MARK }))}
           marks={[...badMarks, ...north.map((row) => ({ row, col: amount, at: zeroAt + 6, color: MARK_OK }))]}
-          swaps={
-            // Red ink under the red mark until the mark has gone, then the
-            // fix's zeros (one swap per cell, so one or the other).
-            frame < zeroAt - 6 ? redInk : north.map((row, k) => ({ row, col: amount, at: zeroAt + k * 4, value: L.rows[row][amount], color: OK_INK }))
-          }
+          swaps={north.map((row, k) => ({ row, col: amount, at: zeroAt + k * 4, value: L.rows[row][amount] }))}
         />
         <TableName g={sg} at={selectAt + 6} out={neverAt + 10}>
-          the selection, <Mark at={copyMayAt}>a copy</Mark>
+          The selection, <Mark at={copyMayAt}>a copy</Mark>
         </TableName>
         <DataTable
           g={sg}
@@ -170,7 +165,7 @@ export const CopyScene: React.FC = () => {
 
         {/* ── pandas 3 ── */}
         <Note at={threeAt} x={RIGHT_X} y={y(FRAME_Y) - h(4)} out={outChain}>
-          <Badge tone="blue" size={22} style={CODE_BADGE}>
+          <Badge tone="blue" size={24} style={CODE_BADGE}>
             pandas {COPY.version.split(".")[0]}
           </Badge>
           <span style={{ ...note(24, INK_SOFT), marginLeft: 14, whiteSpace: "nowrap" }}>copy-on-write: every selection acts as a copy</span>
@@ -182,18 +177,18 @@ export const CopyScene: React.FC = () => {
           at={nowAt - 2}
           kind={COPY.chained.warning.kind}
           message={COPY.chained.warning.message}
-          size={20}
+          size={SIZE}
           out={outChain}
         />
-        <Note at={olderAt} x={RIGHT_X} y={y(FRAME_Y) + h(220)} out={outChain}>
+        <Note at={olderAt} x={RIGHT_X} y={y(FRAME_Y) + h(206)} out={outChain}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             Older pandas: <Mono>SettingWithCopyWarning</Mono>
           </span>
         </Note>
 
         {/* ── The fix ── */}
-        <Listing lines={L.lines} x={X0} top={y(TOP)} width={760} size={SIZE - 2} at={locAt - 4} marks={[{ line: 0, at: locAt + 6, color: MARK_OK }]} />
-        <Listing lines={S.lines} x={RIGHT_X} top={y(FRAME_Y)} width={740} size={SIZE - 4} at={subsetAt} marks={[{ line: 0, at: purposeAt + 2, color: MARK_OK }]} />
+        <Listing lines={L.lines} x={X0} top={y(TOP)} width={760} size={SIZE} at={locAt - 4} marks={[{ line: 0, at: locAt + 6, color: MARK_OK }]} />
+        <Listing lines={S.lines} x={RIGHT_X} top={y(FRAME_Y)} width={740} size={SIZE} at={subsetAt} marks={[{ line: 0, at: purposeAt + 2, color: MARK_OK }]} />
 
         {/* ── Bridge: a frame turned on its side ── */}
         <div
@@ -213,7 +208,7 @@ export const CopyScene: React.FC = () => {
           }}
         >
           {Array.from({ length: 6 }, (_, i) => (
-            <div key={i} style={{ border: `1px solid ${HAIRLINE}`, background: i < 3 ? `color-mix(in srgb, ${BAR} 18%, transparent)` : "transparent" }} />
+            <div key={i} style={{ border: `1px solid ${HAIRLINE}`, background: i < 3 ? MARK_KEY : "transparent" }} />
           ))}
         </div>
       </Drift>

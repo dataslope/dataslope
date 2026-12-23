@@ -92,7 +92,7 @@ export const WindowScene: React.FC = () => {
           What is a context window, and why does its size matter?
         </QuestionCard>
 
-        <Line at={mostAt} x={X0} y={y(330)} size={26}>
+        <Line at={mostAt} x={X0} y={y(330)} size={28}>
           The most tokens the model can attend to at once
         </Line>
 
@@ -129,8 +129,8 @@ export const WindowScene: React.FC = () => {
             style={{
               position: "absolute",
               left: (s === ans ? ansX : s.x) + 6,
-              top: top - h(40),
-              ...label(22, INK),
+              top: top - h(42),
+              ...label(24, INK),
               fontWeight: 500,
               whiteSpace: "nowrap",
               opacity: ease(frame, s.at + 6, 12) * (s === ans ? swapShown : 1),
@@ -141,15 +141,15 @@ export const WindowScene: React.FC = () => {
           ),
         )}
         {swapShown > 0 ? (
-          <div style={{ position: "absolute", left: overX + 6, top: top - h(40), ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, pastAt + 4, 12) * swapShown }}>
+          <div style={{ position: "absolute", left: overX + 6, top: top - h(42), ...label(24, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, pastAt + 4, 12) * swapShown }}>
             more documents
           </div>
         ) : null}
         <div style={{ position: "absolute", left: over.x + 6, top: top + H + h(18), ...label(24, ACCENT_INK), fontWeight: 600, whiteSpace: "nowrap", opacity: ease(frame, invisAt, 12) * (1 - wide) }}>
-          invisible
+          Invisible
         </div>
-        <div style={{ position: "absolute", left: edge - 150, top: top - h(78), width: 150, textAlign: "right", ...label(21, ACCENT_INK), fontWeight: 500, opacity: ease(frame, pastAt + 8, 12) }}>
-          the limit
+        <div style={{ position: "absolute", left: edge - 150, top: top - h(82), width: 150, textAlign: "right", ...label(24, ACCENT_INK), fontWeight: 500, opacity: ease(frame, pastAt + 8, 12) }}>
+          The limit
         </div>
 
         {/* Prompt and output, bracketed under the window. */}
@@ -161,29 +161,29 @@ export const WindowScene: React.FC = () => {
             <path key={i} d={`M${a},${top + H + h(14)} L${a},${top + H + h(26)} L${b},${top + H + h(26)} L${b},${top + H + h(14)}`} fill="none" stroke={INK_SOFT} strokeWidth={2} />
           ))}
         </Svg>
-        <Line at={promptAt + 10} x={(segs[0].x + lerp(segs[2].x + segs[2].px, overX + overW, wide)) / 2} y={top + H + h(36)} size={22} align="center" width={200} color={INK_SOFT}>
-          prompt
+        <Line at={promptAt + 10} x={(segs[0].x + lerp(segs[2].x + segs[2].px, overX + overW, wide)) / 2} y={top + H + h(36)} size={24} align="center" width={200} color={INK_SOFT}>
+          Prompt
         </Line>
-        <Line at={promptAt + 14} x={ansX + ans.px / 2} y={top + H + h(36)} size={22} align="center" width={200} color={INK_SOFT}>
-          output
+        <Line at={promptAt + 14} x={ansX + ans.px / 2} y={top + H + h(36)} size={24} align="center" width={200} color={INK_SOFT}>
+          Output
         </Line>
 
-        <Line at={competeAt} x={X0} y={y(680)} size={26}>
+        <Line at={competeAt} x={X0} y={y(680)} size={28}>
           All of it competes for one window
         </Line>
-        <Line at={longerAt} x={X0} y={y(736)} size={26}>
+        <Line at={longerAt} x={X0} y={y(730)} size={28}>
           A longer window <Mark at={longerAt + 8}>costs more</Mark>
         </Line>
 
         {/* A window big enough for everything still doesn't retire retrieval. */}
-        <Line at={retireAt} x={X0} y={y(800)} size={26} weight={600}>
-          Big enough for everything, it still doesn&apos;t retire retrieval:
+        <Line at={retireAt} x={X0} y={y(800)} size={28} weight={600}>
+          Big enough for everything, it still doesn’t retire retrieval:
         </Line>
-        <Line at={paidAt} x={X0 + 30} y={y(846)} size={24}>
+        <Line at={paidAt} x={X0 + 30} y={y(846)} size={26}>
           every prompt token is paid for on every request
         </Line>
-        <Line at={worseAt} x={X0 + 30} y={y(886)} size={24} color={ACCENT_INK}>
-          answers tend to get worse as loosely relevant text fills it
+        <Line at={worseAt} x={X0 + 30} y={y(886)} size={26}>
+          answers tend to <span style={{ color: ACCENT_INK }}>get worse</span> as loosely relevant text fills it
         </Line>
 
       </Drift>

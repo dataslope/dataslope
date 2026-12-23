@@ -103,7 +103,7 @@ export const SrmScene: React.FC = () => {
         </svg>
         {/* At the dashed line's end, apart from the bars' own counts. */}
         <Note at={askedAt + 6} x={BARS_X + 2 * BAR_W + GAP + 52} y={sy(bad.expected) - h(28)}>
-          <span style={{ ...label(21, INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>
             asked for:
             <br />
             {count(bad.expected)} each
@@ -213,7 +213,7 @@ export const SrmScene: React.FC = () => {
               width: MINI_W + 20,
               top: y(MINI_BASE) + h(10),
               textAlign: "center",
-              ...label(20, INK_SOFT),
+              ...label(22, INK_SOFT),
               fontWeight: 500,
               ...TABULAR,
               opacity: ease(frame, fineAt + 8 + i * 4, 10),
@@ -247,11 +247,11 @@ export const SrmScene: React.FC = () => {
         </Note>
         {causes.map((c, i) => (
           <Note key={c.text} at={c.at - 2} x={RIGHT_X} y={y(450) + i * h(56)}>
-            <span style={{ ...note(29, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>· {c.text}</span>
+            <span style={{ ...note(29, INK), fontWeight: 500, whiteSpace: "nowrap" }}>· {c.text}</span>
           </Note>
         ))}
         <Note at={findAt - 2} x={RIGHT_X} y={y(640)}>
-          <span style={{ ...note(30, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Find it before you read a single result.</span>
+          <span style={{ ...note(30, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Find it before you read a single result.</span>
         </Note>
       </Drift>
     </AbsoluteFill>

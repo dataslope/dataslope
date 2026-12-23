@@ -1,10 +1,11 @@
 import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
-import { arrowHead, lineLength, roundedPolyline, type Pt } from "../../components/arrow";
+import { arrowHead, roundedPolyline, type Pt } from "../../components/arrow";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { OK, OK_INK } from "../../editorial/interview";
 import { ACCENT, ACCENT_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { underBands, RIGHT_BAND, WRONG_BAND } from "../../editorial/tint";
 import { Badge, type BadgeTone, Ink } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO, SANS } from "../../theme/fonts";
@@ -64,9 +65,9 @@ export const SERIES = "Analytics engineer interview questions";
 export const RIGHT = 1824;
 
 /** A mark's red band: the trap or the error. */
-export const MARK_RED = `color-mix(in srgb, ${ds("red", 500)} 26%, transparent)`;
+export const MARK_RED = WRONG_BAND;
 /** A mark's green band: the right answer. */
-export const MARK_GREEN = `color-mix(in srgb, ${OK} 24%, transparent)`;
+export const MARK_GREEN = RIGHT_BAND;
 /** A neutral gray band: a row picked out without a verdict. */
 export const MARK_GRAY = `color-mix(in srgb, ${ds("gray", 400)} 26%, transparent)`;
 
@@ -87,10 +88,10 @@ export const linesFrom = (lines: readonly string[], first: string, last?: string
 
 /**
  * Code inside a line of type, at 0.92em so it stays within the 12% a line's
- * sizes may differ by, and never under 19px.
+ * sizes may differ by, and never under 22px.
  */
 export const SmallMono: React.FC<{ children: React.ReactNode; color?: string }> = ({ children, color }) => (
-  <span style={{ fontFamily: MONO, fontSize: "max(19px, 0.92em)", fontStyle: "normal", fontWeight: 500, fontVariantLigatures: "none", wordSpacing: "-0.3em", color }}>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontStyle: "normal", fontWeight: 500, fontVariantLigatures: "none", wordSpacing: "-0.3em", color }}>
     {children}
   </span>
 );
@@ -160,15 +161,19 @@ const tokenize = (line: string, lang: Lang): Token[] => {
   return out;
 };
 
-const Code: React.FC<{ line: string; size: number; lang: Lang }> = ({ line, size, lang }) => (
-  <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
-    {tokenize(line, lang).map((t, i) => (
-      <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
-        {t.text}
-      </span>
-    ))}
-  </span>
-);
+/** One line of code, colored; what a mark covers goes black as it comes in. */
+const Code: React.FC<{ line: string; size: number; lang: Lang; marks: readonly LineMark[] }> = ({ line, size, lang, marks }) => {
+  const frame = useCurrentFrame();
+  return (
+    <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
+      {underBands(frame, line, tokenize(line, lang), marks).map((t, i) => (
+        <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
+          {t.text}
+        </span>
+      ))}
+    </span>
+  );
+};
 
 const geometry = (size: number) => ({ lineH: Math.round(size * 1.8), padY: Math.round(size * 0.66), padX: Math.round(size * 0.8) });
 
@@ -210,8 +215,9 @@ const Band: React.FC<{ lines: readonly string[]; mark: LineMark; size: number; p
   const line = lines[i];
   const start = mark.text === undefined ? line.length - line.trimStart().length : line.indexOf(mark.text);
   if (start < 0) throw new Error(`line ${JSON.stringify(line)} has no ${JSON.stringify(mark.text)}`);
-  const marked = mark.text === undefined ? line.length - start : mark.text.length;
-  const chars = /[;,]/.test(line[start + marked] ?? "") ? marked + 1 : marked;
+  // The band ends at the span's last character: a comma or a semicolon after
+  // it belongs to the line, not to what is marked.
+  const chars = mark.text === undefined ? line.length - start : mark.text.length;
   const open = (c: string | undefined) => c === undefined || c === " ";
   const padL = open(line[start - 1]) ? 0.32 : 0.04;
   const padR = open(line[start + chars]) ? 0.32 : 0.04;
@@ -247,7 +253,7 @@ export const Listing: React.FC<{
   marks?: readonly LineMark[];
   dim?: number;
   out?: number;
-}> = ({ lines, lang = "sql", x, top, width, size = 22, at, step = 3, marks = [], dim, out }) => {
+}> = ({ lines, lang = "sql", x, top, width, size = 24, at, step = 3, marks = [], dim, out }) => {
   const frame = useCurrentFrame();
   const g = geometry(size);
   const p = ease(frame, at, 16);
@@ -273,7 +279,7 @@ export const Listing: React.FC<{
       {lines.map((line, i) =>
         frame >= at + 3 + i * step ? (
           <Ink key={i} at={at + 4 + i * step} dur={14} style={{ left: g.padX, top: g.padY + i * g.lineH, height: g.lineH, display: "flex", alignItems: "center" }}>
-            <Code line={line} size={size} lang={lang} />
+            <Code line={line} size={size} lang={lang} marks={marks.filter((m) => lineOf(lines, m.line) === i)} />
           </Ink>
         ) : null,
       )}
@@ -294,8 +300,8 @@ export const ListingTitle: React.FC<{ x: number; top: number; at: number; out?: 
   const frame = useCurrentFrame();
   const d = dim === undefined ? 0 : ease(frame, dim, 14) * 0.55;
   return (
-    <Ink at={at} dur={12} out={out} style={{ left: x, top: top - 40, whiteSpace: "nowrap", opacity: 1 - d }}>
-      <span style={{ ...label(21, INK), fontWeight: 500 }}>{children}</span>
+    <Ink at={at} dur={12} out={out} style={{ left: x, top: top - 44, whiteSpace: "nowrap", opacity: 1 - d }}>
+      <span style={{ ...label(24, INK), fontWeight: 500 }}>{children}</span>
     </Ink>
   );
 };
@@ -356,7 +362,7 @@ export const Chip: React.FC<{ tone: BadgeTone; size?: number; style?: React.CSSP
 export const VERDICT_H = 46;
 
 /** A result table's geometry at the video's result sizes. */
-export const resultGeometry = (x: number, top: number, cols: readonly string[], rows: readonly (readonly string[])[], h: (v: number) => number, size = 21) =>
+export const resultGeometry = (x: number, top: number, cols: readonly string[], rows: readonly (readonly string[])[], h: (v: number) => number, size = 24) =>
   tableGeometry({
     x,
     top,
@@ -364,7 +370,7 @@ export const resultGeometry = (x: number, top: number, cols: readonly string[], 
     rows,
     headH: h(38),
     rowH: h(38),
-    headSize: size - 1,
+    headSize: Math.min(22, size),
     bodySize: size,
     pad: 16,
   });
@@ -442,7 +448,7 @@ export const Box: React.FC<{
   align?: "center" | "left";
   /** Drawn under the title, in its own style (a tile's value). */
   children?: React.ReactNode;
-}> = ({ x, y, w, h, at, title, sub, tones = [], mono, size = 22, subSize = 20, dashed, glow = 0, dim, out, align = "center", children }) => {
+}> = ({ x, y, w, h, at, title, sub, tones = [], mono, size = 22, subSize = 22, dashed, glow = 0, dim, out, align = "center", children }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const p = pop(frame, at, fps, 16);
@@ -519,8 +525,6 @@ export const Flow: React.FC<{
     samples.length > 2
       ? samples
       : Array.from({ length: 41 }, (_, i) => [points[0][0] + ((points[1][0] - points[0][0]) * i) / 40, points[0][1] + ((points[1][1] - points[0][1]) * i) / 40] as Pt);
-  const len = lineLength(line);
-  const reach = noHead ? 1 : Math.max(0, (len - head + 1) / len);
   const [sx, sy] = points[0];
   const [tx, ty] = points[points.length - 1];
   const across = Math.abs(tx - sx) >= Math.abs(ty - sy);
@@ -539,9 +543,9 @@ export const Flow: React.FC<{
           <path d={path} fill="none" stroke={color} strokeWidth={width} strokeDasharray={dash} />
         </g>
       ) : (
-        <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p * reach} 1`} />
+        <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p} 1`} />
       )}
-      {noHead ? null : <path d={arrowHead(line, head, 7.5, { filled: true })} fill={color} opacity={ease(frame, at + dur - 4, 5)} />}
+      {noHead ? null : <path d={arrowHead(line, head, 7.5)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, at + dur - 4, 5)} />}
     </svg>
   );
 };

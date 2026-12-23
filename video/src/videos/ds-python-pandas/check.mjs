@@ -206,7 +206,7 @@ results.figures.shapes = figure(
     pct: `df["pct_of_region"] = (
     df["amount"] / df.groupby("region")["amount"].transform("sum") * 100
 )
-df.round(1)`,
+df`,
   },
 );
 

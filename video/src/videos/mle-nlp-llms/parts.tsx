@@ -1,12 +1,13 @@
 import type { LucideIcon } from "lucide-react";
 import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
-import { arrowHead, lineLength, roundedPolyline, type Pt } from "../../components/arrow";
+import { arrowHead, roundedPolyline, type Pt } from "../../components/arrow";
 import { Illustration } from "../../components/Illustration";
 import { bob, drift, ease, pop } from "../../components/motion";
 import { OK, OK_INK } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { onTint, RIGHT_BAND, WRONG_BAND } from "../../editorial/tint";
 import { Ink, outlineBadgeStyle, type OutlineTone } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO, SANS } from "../../theme/fonts";
@@ -34,8 +35,8 @@ export const Q_SIZE = 56;
 // ── Colors: inkOf (theme/brand.ts) and the editorial palette only ────────────
 
 export const MARK = HIGHLIGHT;
-export const MARK_BAD = `color-mix(in srgb, ${ACCENT} 24%, transparent)`;
-export const MARK_OK = `color-mix(in srgb, ${OK} 24%, transparent)`;
+export const MARK_BAD = WRONG_BAND;
+export const MARK_OK = RIGHT_BAND;
 /** A filled shape that must hold its shape on white: a step deeper than a tint. */
 export const DATA_FILL = ds("blue", 200);
 export const DATA_DEEP = ds("blue", 400);
@@ -151,7 +152,7 @@ export const Mark: React.FC<{ at: number; out?: number; dur?: number; color?: st
           opacity: p > 0 ? 1 - o : 0,
         }}
       />
-      <span style={{ position: "relative" }}>{children}</span>
+      <span style={{ position: "relative", color: onTint("currentColor", p * (1 - o)) }}>{children}</span>
     </span>
   );
 };
@@ -182,7 +183,7 @@ export const Line: React.FC<{
 
 /** Code in a line of prose: the mono face at 0.92em, never under 19px. */
 export const Code: React.FC<{ children: React.ReactNode; color?: string }> = ({ children, color }) => (
-  <span style={{ fontFamily: MONO, fontSize: "max(19px, 0.92em)", fontWeight: 500, fontVariantLigatures: "none", color, whiteSpace: "pre" }}>{children}</span>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontWeight: 500, fontVariantLigatures: "none", color, whiteSpace: "pre" }}>{children}</span>
 );
 
 // ── Boxes, chips and arrows ──────────────────────────────────────────────────
@@ -222,7 +223,7 @@ export const Box: React.FC<{
   out?: number;
   dashed?: boolean;
   children?: React.ReactNode;
-}> = ({ x, y, w, h, at, tone = "plain", turn, size = 24, sub, subSize = 20, icon: Icon, dim, out, dashed, children }) => {
+}> = ({ x, y, w, h, at, tone = "plain", turn, size = 24, sub, subSize = 22, icon: Icon, dim, out, dashed, children }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const p = pop(frame, at, fps, 16);
@@ -340,16 +341,14 @@ export const Flow: React.FC<{
     samples.length > 2
       ? samples
       : Array.from({ length: 41 }, (_, i) => [points[0][0] + ((points[1][0] - points[0][0]) * i) / 40, points[0][1] + ((points[1][1] - points[0][1]) * i) / 40] as Pt);
-  const len = lineLength(line);
-  const reach = head > 0 ? Math.max(0, (len - head + 1) / len) : 1;
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: (1 - o) * (1 - d) * opacity }}>
       {dash ? (
         <path d={path} fill="none" stroke={color} strokeWidth={width} strokeDasharray={dash} style={{ clipPath: `inset(0 ${(1 - p) * 100}% 0 0)` }} />
       ) : (
-        <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p * reach} 1`} />
+        <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p} 1`} />
       )}
-      {head > 0 ? <path d={arrowHead(line, head, head * 0.53, { filled: true })} fill={color} opacity={ease(frame, at + dur - 4, 5)} /> : null}
+      {head > 0 ? <path d={arrowHead(line, head, head * 0.53)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, at + dur - 4, 5)} /> : null}
     </svg>
   );
 };

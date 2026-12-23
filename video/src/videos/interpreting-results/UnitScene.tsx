@@ -8,7 +8,7 @@ import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ds } from "../../theme/brand";
 import { DISTRICTS, signed } from "./data";
-import { DATA, DATA_INK, Drift, Headline, lerp, Marker, MathVar, partial, Ring, STAT_INK, Svg } from "./parts";
+import { DATA, DATA_INK, Drift, Headline, lerp, Marker, MathVar, partial, Ring, Svg } from "./parts";
 
 const XD = [10, 86] as const;
 const YD = [24, 94] as const;
@@ -17,7 +17,7 @@ const BOTTOM = 800;
 const AGG = { x0: 200, x1: 700 };
 const IND = { x0: 1060, x1: 1560 };
 /** Six districts, told apart by hue. */
-const HUES = [ds("blue", 500), ds("green", 600), ds("orange", 500), ds("purple", 500), ds("teal", 500), ds("red", 500)];
+const HUES = [ds("blue", 500), ds("green", 600), ds("orange", 500), ds("purple", 500), ds("teal", 500), ds("yellow", 700)];
 
 /** Least squares inside one district, for its own line. */
 const fit = (xs: readonly number[], ys: readonly number[]) => {
@@ -85,10 +85,10 @@ export const UnitScene: React.FC = () => {
         <span style={label(24, color)}>{title}</span>
       </Ink>
       <Note at={at + 6} x={(p.x0 + p.x1) / 2} y={bottom + 14} from="up">
-        <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>{xTitle}</span>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>{xTitle}</span>
       </Note>
       {[40, 60, 80].map((v) => (
-        <div key={v} style={{ position: "absolute", right: 1920 - p.x0 + 10, top: py(v) - 13, opacity: ease(frame, at + 4, 12), ...note(20, INK_SOFT), ...TABULAR }}>
+        <div key={v} style={{ position: "absolute", right: 1920 - p.x0 + 10, top: py(v) - 13, opacity: ease(frame, at + 4, 12), ...note(22, INK_SOFT), ...TABULAR }}>
           {v}%
         </div>
       ))}
@@ -145,11 +145,11 @@ export const UnitScene: React.FC = () => {
               <span style={{ ...note(22, INK_SOFT), marginLeft: 10, opacity: ease(frame, averagesAt - 4, 10) }}>averaged over the six</span>
             </span>
           </>,
-          STAT_INK,
+          INK,
           "income, one dot per person",
         )}
         <Note at={countingAt - 2} x={AGG.x0 + 12} y={top + 6}>
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>average turnout</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>average turnout</span>
         </Note>
 
         <Svg>

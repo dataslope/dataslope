@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BLUE_INK, INK, INK_SOFT, TABULAR, note } from "../../editorial/style";
+import { ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, TABULAR, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -27,11 +27,20 @@ import {
 } from "./parts";
 import { QMono } from "./mono";
 
-const TOP = 340;
+const TOP = 330;
 const TABLE_X = 190;
-const LIST_X = 660;
-const SIZE = 19;
-const LIST_W = 760;
+const LIST_X = 640;
+const SIZE = 24;
+const LIST_W = 950;
+/** Question 8: two listings side by side, each over its result. The papers
+ *  are one height, so the results line up row for row. */
+const LAST_TOP = 306;
+const LAST_LINES = 7;
+const LAST_W = 780;
+const WIDE_X = 970;
+const WIDE_W = 660;
+/** A listing on paper `LAST_LINES` lines tall. */
+const onPaper = (lines: readonly string[]) => [...lines, ...Array<string>(Math.max(0, LAST_LINES - lines.length)).fill("")];
 
 /**
  * Questions 6, 7 and 8 on the video's own four payments, two of them on
@@ -92,7 +101,7 @@ export const FrameScene: React.FC = () => {
 
   // One result table under the listing; its totals change as the frame does.
   const R = FRAME.rows;
-  const rg = geoOf(R, LIST_X, y(TOP) + listingHeight(5, SIZE) + h(22), h, { rowH: 50 });
+  const rg = geoOf(R, LIST_X, y(TOP) + listingHeight(5, SIZE) + h(20), h, { rowH: 45 });
   const tc = R.cols.indexOf("total");
   const swapsFrom = (t: { rows: readonly (readonly string[])[] }, at: number) =>
     t.rows.flatMap((r, row) => (r[tc] !== R.rows[row][tc] ? [{ row, col: tc, at, value: r[tc] }] : []));
@@ -102,12 +111,13 @@ export const FrameScene: React.FC = () => {
   // ── Question 8 ──
   const LD = FRAME.lastDefault;
   const LW = FRAME.lastWide;
-  const ldg = geoOf(LD, X0, y(TOP) + listingHeight(LD.lines.length, SIZE) + h(22), h, { rowH: 50 });
-  const lwg = geoOf(LW, 1000, y(TOP) + listingHeight(LW.lines.length, SIZE) + h(22), h, { rowH: 50 });
+  const lastResult = y(LAST_TOP) + listingHeight(LAST_LINES, SIZE) + h(20);
+  const ldg = geoOf(LD, X0, lastResult, h, { rowH: 45 });
+  const lwg = geoOf(LW, WIDE_X, lastResult, h, { rowH: 45 });
   const lc = LD.cols.indexOf("last");
   // FIRST_VALUE and NTH_VALUE take the default frame's place on the left.
   const FN = FRAME.firstNth;
-  const fng = geoOf(FN, X0, y(TOP) + listingHeight(FN.lines.length, SIZE) + h(22), h, { rowH: 50 });
+  const fng = geoOf(FN, X0, lastResult, h, { rowH: 45 });
   const fc = FN.cols.indexOf("first");
   const nc = FN.cols.indexOf("third");
   const nulls = FN.rows.flatMap((r, i) => (r[nc] === "null" ? [i] : []));
@@ -134,7 +144,7 @@ export const FrameScene: React.FC = () => {
           What is the default frame, and why does it matter?
         </QuestionCard>
         <QuestionCard n={8} at={q8At} textAt={q8TextAt - 2} size={60}>
-          What&apos;s the <QMono>LAST_VALUE</QMono> gotcha?
+          What’s the <QMono>LAST_VALUE</QMono> gotcha?
         </QuestionCard>
 
         {/* ── Four payments, two on one day ── */}
@@ -149,8 +159,15 @@ export const FrameScene: React.FC = () => {
           rows={rowsAt(P.rows, asked - 2)}
           bands={peers.map((row) => ({ row, at: sameDayAt, color: MARK }))}
         />
-        <Note at={sliceAt} x={TABLE_X} y={pg.rowTop(P.rows.length) + h(24)} out={out78} width={420}>
-          <span style={{ ...note(24, INK_SOFT) }}>The frame: the rows the function sees for this one</span>
+        {/* The key to the bracket: its dot stands before the row it names. */}
+        <Note at={sliceAt} x={TABLE_X} y={pg.rowTop(P.rows.length) + h(24)} out={out78} width={400}>
+          <span style={{ ...note(24, INK_SOFT) }}>
+            The frame: the rows the function sees for the{" "}
+            <span style={{ whiteSpace: "nowrap" }}>
+              <span style={{ display: "inline-block", width: 10, height: 10, borderRadius: 5, background: BAR, margin: "0 7px 3px 3px" }} />
+              current row
+            </span>
+          </span>
         </Note>
         <RowBracket
           g={pg}
@@ -235,7 +252,7 @@ export const FrameScene: React.FC = () => {
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Tied days share one total</span>
         </Note>
         <Note at={writeAt} x={rg.right + 30} y={rg.rowTop(1) + h(50)} out={leaveOutAt - 2}>
-          <span style={{ ...note(24, OK_INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             Row by row: <QMono>ROWS</QMono> and a unique <QMono>ORDER BY</QMono>
           </span>
         </Note>
@@ -248,20 +265,20 @@ export const FrameScene: React.FC = () => {
           rows={rowsAt(whole.rows, leaveOutAt, 1)}
           marks={whole.rows.map((_, row) => ({ row, col: tc, at: sixOhFiveAt + 2 + row * 2, color: MARK_OK }))}
         />
-        <Note at={noFrameAt + 4} x={LIST_X} y={rg.rowTop(R.rows.length) + h(22)} out={leaveOutAt - 2}>
+        <Note at={noFrameAt + 4} x={LIST_X} y={rg.rowTop(R.rows.length) + h(20)} out={leaveOutAt - 2}>
           <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
             No frame: <QMono>RANGE</QMono> from the start to this row
           </span>
         </Note>
-        <Note at={runningAt + 4} x={LIST_X} y={rg.rowTop(R.rows.length) + h(62)} out={leaveOutAt - 2}>
+        <Note at={runningAt + 4} x={LIST_X} y={rg.rowTop(R.rows.length) + h(58)} out={leaveOutAt - 2}>
           <span style={{ ...note(25, ACCENT_INK), whiteSpace: "nowrap" }}>A running total, not the total</span>
         </Note>
-        <Note at={sixOhFiveAt + 6} x={LIST_X} y={rg.rowTop(R.rows.length) + h(22)} out={out78}>
+        <Note at={sixOhFiveAt + 6} x={LIST_X} y={rg.rowTop(R.rows.length) + h(20)} out={out78}>
           <span style={{ ...note(25, OK_INK), whiteSpace: "nowrap" }}>No ORDER BY: the whole partition</span>
         </Note>
 
         {/* ── Question 8: LAST_VALUE, with the default frame and widened ── */}
-        <Listing lines={LD.lines} x={X0} top={y(TOP)} width={820} size={SIZE} at={q8At + 6} out={firstAt - 2} marks={[{ line: 1, at: endsAt }]} />
+        <Listing lines={onPaper(LD.lines)} x={X0} top={y(LAST_TOP)} width={LAST_W} size={SIZE} at={q8At + 6} out={firstAt - 2} marks={[{ line: 1, at: endsAt }]} />
         <DataTable
           g={ldg}
           cols={colsOf(LD, { last: { ink: BLUE_INK } })}
@@ -271,9 +288,9 @@ export const FrameScene: React.FC = () => {
           marks={LD.rows.map((_, row) => ({ row, col: lc, at: ownAt + row * 3, color: MARK_BAD }))}
         />
         <Note at={ownAt + 8} x={ldg.right + 24} y={ldg.rowTop(1)} out={firstAt - 2}>
-          <span style={{ ...note(24, ACCENT_INK), whiteSpace: "nowrap" }}>Each row&apos;s own amount</span>
+          <span style={{ ...note(24, ACCENT_INK), whiteSpace: "nowrap" }}>Each row’s own amount</span>
         </Note>
-        <Listing lines={LW.lines} x={1000} top={y(TOP)} width={800} size={SIZE} at={widenAt - 4} marks={[{ line: 2, at: widenAt + 6, color: MARK_OK }, { line: 3, at: widenAt + 10, color: MARK_OK }]} />
+        <Listing lines={onPaper(LW.lines)} x={WIDE_X} top={y(LAST_TOP)} width={WIDE_W} size={SIZE} at={widenAt - 4} marks={[{ line: 2, at: widenAt + 6, color: MARK_OK }, { line: 3, at: widenAt + 10, color: MARK_OK }]} />
         <DataTable
           g={lwg}
           cols={colsOf(LW, { last: { ink: BLUE_INK } })}
@@ -283,10 +300,10 @@ export const FrameScene: React.FC = () => {
         />
         {/* FIRST_VALUE is right on every row; NTH_VALUE waits for its row. */}
         <Listing
-          lines={FN.lines}
+          lines={onPaper(FN.lines)}
           x={X0}
-          top={y(TOP)}
-          width={820}
+          top={y(LAST_TOP)}
+          width={LAST_W}
           size={SIZE}
           at={firstAt - 2}
           marks={[
@@ -305,7 +322,7 @@ export const FrameScene: React.FC = () => {
             ...(nth < 0 ? [] : [{ row: nth, col: nc, at: reachesAt + 2 }]),
           ]}
         />
-        <Note at={realAt + 8} x={1000} y={lwg.rowTop(LW.rows.length) + h(20)}>
+        <Note at={realAt + 8} x={WIDE_X} y={lwg.rowTop(LW.rows.length) + h(18)}>
           <span style={{ ...note(24, OK_INK), whiteSpace: "nowrap", ...TABULAR }}>
             <Mark at={bridgeAt}>The real last day: {LW.rows[0][lc]}</Mark>
           </span>

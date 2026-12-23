@@ -4,10 +4,11 @@ import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { OK, OK_INK } from "../../editorial/interview";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, PAPER, TABULAR, label, note, svgText } from "../../editorial/style";
-import { Ink } from "../../editorial/ui";
+import { onTint, type Tint, tinted, underBands, WRONG_BAND } from "../../editorial/tint";
+import { Ink, Note, Num } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
-import { COST, fullRows, ILLUSTRATIONS, incrementalRows, VIDEO } from "./data";
+import { COST, fullRows, ILLUSTRATIONS, incrementalRows, thousands, VIDEO } from "./data";
 
 /**
  * Pieces this video needs beyond the shared editorial kit and the interview
@@ -43,11 +44,21 @@ export {
   type TableGeometry,
   type TableRow,
 } from "../da-sql/parts";
-export { Flow, PgError, SmallMono } from "../be-databases/parts";
+export { Flow, PgError } from "../be-databases/parts";
 export { OK, OK_INK };
 
 /** The page's right margin. */
 export const RIGHT = 1824;
+
+/** Code and result cells, at one size across the video. */
+export const CODE = 24;
+
+/** Code inside a sentence: it follows its sentence, never under 22px. */
+export const SmallMono: React.FC<{ children: React.ReactNode; color?: string }> = ({ children, color }) => (
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontStyle: "normal", fontWeight: 500, fontVariantLigatures: "none", wordSpacing: "-0.3em", color }}>
+    {children}
+  </span>
+);
 
 /**
  * The index of the line that holds `text`. A highlight finds its line by
@@ -61,7 +72,7 @@ export const lineOf = (lines: readonly string[], text: string): number => {
 };
 
 /** A mark's red band: the trap or the error. */
-export const MARK_RED = `color-mix(in srgb, ${ds("red", 500)} 24%, transparent)`;
+export const MARK_RED = WRONG_BAND;
 
 // ── SQL, and dbt's Jinja around it ──────────────────────────────────────────
 
@@ -94,16 +105,19 @@ const tokenize = (line: string): Token[] => {
   return out;
 };
 
-/** One line of SQL (or dbt), colored. */
-export const Code: React.FC<{ line: string; size: number }> = ({ line, size }) => (
-  <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
-    {tokenize(line).map((t, i) => (
-      <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
-        {t.text}
-      </span>
-    ))}
-  </span>
-);
+/** One line of code, colored; what a mark covers goes black as it comes in. */
+export const Code: React.FC<{ line: string; size: number; marks?: readonly LineMark[] }> = ({ line, size, marks = [] }) => {
+  const frame = useCurrentFrame();
+  return (
+    <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
+      {underBands(frame, line, tokenize(line), marks).map((t, i) => (
+        <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
+          {t.text}
+        </span>
+      ))}
+    </span>
+  );
+};
 
 const geometry = (size: number) => ({ lineH: Math.round(size * 1.8), padY: Math.round(size * 0.66), padX: Math.round(size * 0.8) });
 
@@ -167,7 +181,7 @@ export const SqlListing: React.FC<{
   dims?: readonly { line: string; at: number; out?: number }[];
   dim?: number;
   out?: number;
-}> = ({ lines, x, top, width, size = 20, at, step = 3, marks = [], dims = [], dim, out }) => {
+}> = ({ lines, x, top, width, size = CODE, at, step = 3, marks = [], dims = [], dim, out }) => {
   const frame = useCurrentFrame();
   const g = geometry(size);
   const p = ease(frame, at, 16);
@@ -243,7 +257,7 @@ export const SqlListing: React.FC<{
               dur={14}
               style={{ left: g.padX, top: tops[i], height: g.lineH * open[i], display: "flex", alignItems: "center", opacity: op * (1 - 0.62 * dimmed), overflow: "visible" }}
             >
-              <Code line={v.text} size={size} />
+              <Code line={v.text} size={size} marks={marks.filter((m) => findLine(lines, m.line) === i)} />
             </Ink>
           );
         });
@@ -297,7 +311,8 @@ export const CELL = 38;
  * One event (or row) as an outlined box with its id in it: the house's
  * diagram box, 2px ink and no fill, a tone coloring the outline and the
  * number together. Centred on `x`, its top at `y`. `dashed` draws a slot that
- * is empty (a row the table should hold and does not).
+ * is empty (a row the table should hold and does not). `bands` says when a
+ * wash runs under the cell: its number is black on it.
  */
 export const Cell: React.FC<{
   x: number;
@@ -310,7 +325,8 @@ export const Cell: React.FC<{
   out?: number;
   dim?: number;
   opacity?: number;
-}> = ({ x, y, at, label: text, tones = [], size = CELL, dashed, out, dim, opacity = 1 }) => {
+  bands?: readonly Tint[];
+}> = ({ x, y, at, label: text, tones = [], size = CELL, dashed, out, dim, opacity = 1, bands = [] }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const p = pop(frame, at, fps, 18);
@@ -331,7 +347,7 @@ export const Cell: React.FC<{
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        ...note(20, toneMix(frame, tones, TONE_INK)),
+        ...note(22, onTint(toneMix(frame, tones, TONE_INK), tinted(frame, bands))),
         ...TABULAR,
         lineHeight: 1,
         opacity: Math.min(1, p) * (1 - o) * (1 - d) * opacity,
@@ -412,7 +428,8 @@ const fullPath = (s: ReturnType<typeof costScale>) =>
  * `fullAt`, the incremental line (blue, its twelve refresh spikes included)
  * on `incAt`, its spikes rising on `growAt` when given (drawn whole with the
  * line otherwise); `spikesAt` lights every spike, `lastAt` the last one alone;
- * `dotAt` marks day 730's one day of arrivals before the line exists.
+ * `dotAt` marks day 730's one day of arrivals before the line exists;
+ * `startAt` marks what the table held on day 0.
  */
 export const CostChart: React.FC<{
   x0: number;
@@ -430,8 +447,10 @@ export const CostChart: React.FC<{
   spikesOut?: number;
   lastAt?: number;
   dayAt?: number;
+  startAt?: number;
+  startOut?: number;
   out?: number;
-}> = ({ x0, x1, top, bottom, at, fullAt, fullDur = 40, incAt, incDur = 36, growAt, dotAt, spikesAt, spikesOut, lastAt, dayAt, out }) => {
+}> = ({ x0, x1, top, bottom, at, fullAt, fullDur = 40, incAt, incDur = 36, growAt, dotAt, spikesAt, spikesOut, lastAt, dayAt, startAt, startOut, out }) => {
   const frame = useCurrentFrame();
   const p = ease(frame, at, 14);
   const o = out === undefined ? 0 : ease(frame, out, 10);
@@ -444,7 +463,8 @@ export const CostChart: React.FC<{
   const last = lastAt === undefined ? 0 : ease(frame, lastAt, 14);
   const dot = dotAt === undefined ? 0 : ease(frame, dotAt, 10) * (1 - incP);
   const day = dayAt === undefined ? 0 : ease(frame, dayAt, 12);
-  const tick = svgText({ ...label(19, INK_SOFT), fontWeight: 500 });
+  const start = startAt === undefined ? 0 : ease(frame, startAt, 12) * (startOut === undefined ? 1 : 1 - ease(frame, startOut, 10));
+  const tick = svgText({ ...label(22, INK_SOFT), fontWeight: 500 });
   const id = `cost-${Math.round(x0)}-${Math.round(top)}`;
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: p * (1 - o) }}>
@@ -465,15 +485,17 @@ export const CostChart: React.FC<{
         </g>
       ))}
       <line x1={x0} x2={x1} y1={bottom} y2={bottom} stroke={INK} strokeWidth={1.6} />
-      {[0, 365, 730].map((d) => (
-        <text key={d} x={s.dx(d)} y={bottom + 30} textAnchor="middle" style={d === 730 && day > 0 ? svgText({ ...label(19, INK), fontWeight: 600 }) : tick}>
-          day {d}
-        </text>
-      ))}
-      {/* "Two years in": day 730, lit under its tick. */}
-      {day > 0 ? <rect x={s.dx(730) - 44} y={bottom + 10} width={88 * day} height={28} rx={4} fill={HIGHLIGHT} /> : null}
+      {[0, 365, 730].map((d) =>
+        d === 730 && day > 0 ? null : (
+          <text key={d} x={s.dx(d)} y={bottom + 30} textAnchor="middle" style={tick}>
+            {`day ${d}`}
+          </text>
+        ),
+      )}
+      {/* "Two years in": day 730's tick, lit. */}
+      {day > 0 ? <rect x={s.dx(730) - 47} y={bottom + 9} width={94 * day} height={30} rx={4} fill={HIGHLIGHT} /> : null}
       {day > 0 ? (
-        <text x={s.dx(730)} y={bottom + 30} textAnchor="middle" style={svgText({ ...label(19, INK), fontWeight: 600 })}>
+        <text x={s.dx(730)} y={bottom + 30} textAnchor="middle" style={svgText({ ...label(22, INK), fontWeight: 600 })}>
           day 730
         </text>
       ) : null}
@@ -485,9 +507,38 @@ export const CostChart: React.FC<{
       })}
       {fullP > 0 ? <path d={fullPath(s)} fill="none" stroke={ACCENT} strokeWidth={3.2} clipPath={`url(#${id}-full)`} /> : null}
       {incP > 0 ? <path d={incrementalPath(s, grow)} fill="none" stroke={BAR} strokeWidth={2.6} strokeLinejoin="round" clipPath={`url(#${id}-inc)`} /> : null}
+      {start > 0 ? (
+        <g opacity={start}>
+          <circle cx={s.dx(0)} cy={s.ly(COST.seedRows)} r={5} fill={ACCENT} />
+          <text x={s.dx(0) + 16} y={s.ly(COST.seedRows) + 24} style={svgText({ ...note(22, ACCENT_INK), fontWeight: 500 })}>
+            {thousands(COST.seedRows)}
+          </text>
+        </g>
+      ) : null}
       {dot > 0 ? <circle cx={s.dx(730)} cy={s.ly(COST.daily)} r={6} fill={BAR} opacity={dot} /> : null}
       {fullP >= 1 ? <circle cx={s.dx(730)} cy={s.ly(COST.fullAtEnd)} r={5} fill={ACCENT} /> : null}
     </svg>
+  );
+};
+
+/** What the chart plots, over it: rows per run, and the table behind them (what
+ *  it held on day 0, and what each day adds). `tableAt` and `dayAt` bring
+ *  in the two halves of the second part. */
+export const CostCaption: React.FC<{ x: number; y: number; at: number; tableAt?: number; dayAt?: number }> = ({ x, y, at, tableAt = at, dayAt = at }) => {
+  const frame = useCurrentFrame();
+  return (
+    <Note at={at} x={x} y={y}>
+      <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+        Rows one run processes
+        <span style={{ ...note(24, INK_SOFT), fontWeight: 500, opacity: ease(frame, tableAt, 10) }}>
+          {" "}
+          · <Num>{thousands(COST.seedRows)}</Num> rows to start
+        </span>
+        <span style={{ ...note(24, INK_SOFT), fontWeight: 500, opacity: ease(frame, dayAt, 10) }}>
+          , then <Num>{thousands(COST.daily)}</Num> new ones a day, log scale
+        </span>
+      </span>
+    </Note>
   );
 };
 

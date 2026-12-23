@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, BAR, HAIRLINE, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
 import { Ink, Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -110,7 +110,7 @@ export const ProcScene: React.FC = () => {
         </Note>
         <Node x={L.x} y={y(L.top)} w={L.w} h={h(L.h)} at={threadsAt + 2} tone="plain" fill="transparent" line={HAIRLINE} stroke={1.5} />
         <Ink at={threadsAt + 6} dur={12} style={{ left: L.x + 40, top: y(L.top) + h(18) }}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
             one process<span style={{ opacity: ease(frame, shareAt, 10) }}>: its memory, shared</span>
           </span>
         </Ink>
@@ -140,29 +140,29 @@ export const ProcScene: React.FC = () => {
         <Flow points={[[threadX(0) + 60, threadTop - 8], [cellX(WRITE) + CELL_W / 2 - 14, cellTop + cellH + 8]]} at={writesAt} color={THREAD[0].fill} width={3} />
         <Flow points={[[cellX(WRITE) + CELL_W / 2 + 14, cellTop + cellH + 8], [threadX(1) + 30, threadTop - 8]]} at={readsAt} color={THREAD[1].fill} width={3} />
         <Note at={writesAt + 4} x={threadX(0) - 6} y={y(540)}>
-          <span style={{ ...label(20, THREAD[0].ink), fontWeight: 500 }}>write</span>
+          <span style={{ ...label(22, THREAD[0].ink), fontWeight: 500 }}>write</span>
         </Note>
         <Note at={readsAt + 4} x={threadX(1) + 50} y={y(540)}>
-          <span style={{ ...label(20, THREAD[1].ink), fontWeight: 500 }}>read</span>
+          <span style={{ ...label(22, THREAD[1].ink), fontWeight: 500 }}>read</span>
         </Note>
         {/* Two write the same cell. */}
         <Flow points={[[threadX(1) + 140, threadTop - 8], [cellX(CLASH) + 18, cellTop + cellH + 8]]} at={dangerAt + 6} color={ACCENT} width={3} />
         <Flow points={[[threadX(2) + 85, threadTop - 8], [cellX(CLASH) + CELL_W - 18, cellTop + cellH + 8]]} at={dangerAt + 10} color={ACCENT} width={3} />
         <Note at={cheapAt} x={L.x} y={y(L.top + L.h + 24)} out={dangerAt - 2}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Talking is cheap: just memory</span>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Talking is cheap: just memory</span>
         </Note>
         <Note at={corruptAt + 4} x={L.x} y={y(L.top + L.h + 24)}>
-          <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Two threads, one cell: corrupted state</span>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Two threads, one cell: <span style={{ color: ACCENT_INK }}>corrupted state</span></span>
         </Note>
         {/* Which runtime the parallel claim is about. */}
         <Note at={cpythonAt} x={L.x} y={y(L.top + L.h + 76)}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
-            <b style={{ color: BLUE_INK }}>In CPython</b>
+            <b>In CPython</b>
             <span style={{ opacity: ease(frame, turnsAt, 10) }}>, these threads take turns (question 4)</span>
           </span>
         </Note>
         <Note at={parallelAt} x={L.x} y={y(L.top + L.h + 116)}>
-          <span style={{ ...note(23, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Processes are how Python runs in parallel</span>
+          <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Processes are how Python runs in parallel</span>
         </Note>
 
         {/* Processes: each its own memory. */}
@@ -178,7 +178,7 @@ export const ProcScene: React.FC = () => {
             <React.Fragment key={j}>
               <Node x={pX(j)} y={pTop} w={P_W} h={pH} at={at} tone="plain" fill="transparent" line={dead > 0.5 ? ACCENT : HAIRLINE} stroke={dead > 0.5 ? 2.5 : 1.5} lit={j === 1 ? pulse(frame, crashAt + 4, 20) : 0} />
               <Ink at={at + 4} dur={12} style={{ left: pX(j) + 20, top: pTop + h(16) }}>
-                <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>process {j + 1}</span>
+                <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>process {j + 1}</span>
               </Ink>
               {[0, 1].map((k) => (
                 <Node
@@ -208,7 +208,7 @@ export const ProcScene: React.FC = () => {
             the pipe below can leave from their bottom edges. */}
         {[0, 1, 2].map((j) => (
           <Note key={j} at={crashAt + 10} x={pX(j) + 20} y={pTop + h(222)}>
-            <span style={{ ...label(21, j === 1 ? ACCENT_INK : OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>{j === 1 ? "process 2: crashed" : "runs on"}</span>
+            <span style={{ ...label(22, j === 1 ? ACCENT_INK : OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>{j === 1 ? "process 2: crashed" : "still running"}</span>
           </Note>
         ))}
 
@@ -239,11 +239,11 @@ export const ProcScene: React.FC = () => {
         </Note>
         <Note at={memAt} x={R_X} y={pipeY + h(84)}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-            and each process costs <b style={{ color: BLUE_INK }}>more memory</b>
+            And each process costs <b>more memory</b>
           </span>
         </Note>
         <Note at={memAt + 16} x={R_X} y={pipeY + h(132)}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>(the exception: memory shared on purpose, with its own locks)</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>(the exception: memory shared on purpose, with its own locks)</span>
         </Note>
       </Drift>
     </AbsoluteFill>

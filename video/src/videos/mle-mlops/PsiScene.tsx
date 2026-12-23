@@ -9,7 +9,7 @@ import { ColumnRule, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { PSI, PSI_EDGES, PSI_NOISE } from "./data";
-import { BadgeRow, BLOCK_SOFT, CornerLoop, LONG_Q, LONG_W, Drift, Flow, lerp, Line, Mark, OK, OK_INK, pct, Phase, Svg, X0, YELLOW_INK } from "./parts";
+import { BadgeRow, BLOCK_SOFT, CornerLoop, LONG_Q, LONG_W, Drift, Flow, lerp, Line, Mark, OK, OK_INK, pct, Phase, Svg, X0 } from "./parts";
 
 const RIGHT_X = 1000;
 const RULE_X = 930;
@@ -36,18 +36,18 @@ const Buckets: React.FC<{ x: number; y: number; w: number; h: number; trainAt: n
         );
       })}
       <line x1={x} x2={x + w} y1={y + h} y2={y + h} stroke={INK_SOFT} strokeWidth={1.4} />
-      <text x={x} y={y + h + 30} style={svgText(label(20, INK_SOFT))} opacity={tp}>
-        ten buckets, each a tenth of training
+      <text x={x} y={y + h + 30} style={svgText(label(22, INK_SOFT))} opacity={tp}>
+        Ten buckets, each a tenth of training
       </text>
       <g opacity={tp}>
         <rect x={x + w - 330} y={y - 34} width={16} height={16} rx={3} fill={BLOCK_SOFT} />
-        <text x={x + w - 306} y={y - 20} style={svgText(label(20, INK_SOFT))}>
+        <text x={x + w - 306} y={y - 20} style={svgText(label(22, INK_SOFT))}>
           training
         </text>
       </g>
       <g opacity={np}>
         <rect x={x + w - 180} y={y - 34} width={16} height={16} rx={3} fill={BAR} />
-        <text x={x + w - 156} y={y - 20} style={svgText(label(20, BLUE_INK))}>
+        <text x={x + w - 156} y={y - 20} style={svgText(label(22, BLUE_INK))}>
           now
         </text>
       </g>
@@ -180,7 +180,7 @@ export const PsiScene: React.FC = () => {
           {/* The page's third dependency (bins, sample size, smoothing): a
               bucket the window leaves empty sends the log to infinity, which
               is why the page's compute_psi adds an eps to every count. */}
-          <Line at={logAt + 12} x={chart.x} y={chart.top + chart.h + h(64)} size={21} color={INK_SOFT}>
+          <Line at={logAt + 12} x={chart.x} y={chart.top + chart.h + h(64)} size={22} color={INK_SOFT}>
             An empty bucket gets a tiny <M>ε</M>, or <M>ln 0</M> makes PSI infinite
           </Line>
           <ColumnRule x={RULE_X} top={y(410)} height={chart.h + h(70)} at={addAt} />
@@ -200,7 +200,7 @@ export const PsiScene: React.FC = () => {
             </MathRun>
           </Line>
           <Line at={addAt + 10} x={RIGHT_X} y={y(410) + h(64)} size={22} color={INK_SOFT}>
-            over the ten buckets; <M>c</M> a bucket&apos;s share now, <M>t</M> in training
+            Over the ten buckets; <M>c</M> a bucket’s share now, <M>t</M> in training
           </Line>
 
           {/* B: two windows scored, and the conventions. */}
@@ -215,7 +215,7 @@ export const PsiScene: React.FC = () => {
             {[0, STABLE, ACTION, TOP].map((v) => (
               <React.Fragment key={v}>
                 <line x1={sx(v)} x2={sx(v)} y1={scale.top - 8} y2={scale.top + 8} stroke={INK_SOFT} strokeWidth={1.6} />
-                <text x={sx(v)} y={scale.top + 34} textAnchor="middle" style={svgText(label(21, INK_SOFT))}>
+                <text x={sx(v)} y={scale.top + 34} textAnchor="middle" style={svgText(label(22, INK_SOFT))}>
                   {v === 0 ? "0" : String(v)}
                 </text>
               </React.Fragment>
@@ -223,13 +223,13 @@ export const PsiScene: React.FC = () => {
             <rect x={sx(0)} y={scale.top - 5} width={(sx(STABLE) - sx(0)) * ease(frame, stableAt, 14)} height={10} rx={3} fill={BLOCK_SOFT} />
             <rect x={sx(ACTION)} y={scale.top - 5} width={(sx(TOP) - sx(ACTION)) * ease(frame, actionAt, 14)} height={10} rx={3} fill={ACCENT} opacity={0.75} />
           </Svg>
-          <Line at={stableAt} x={(sx(0) + sx(STABLE)) / 2} width={220} align="center" y={scale.top - h(46)} size={21} color={INK}>
-            stable
+          <Line at={stableAt} x={(sx(0) + sx(STABLE)) / 2} width={220} align="center" y={scale.top - h(46)} size={22} color={INK}>
+            Stable
           </Line>
-          <Line at={actionAt} x={(sx(ACTION) + sx(TOP)) / 2} width={220} align="center" y={scale.top - h(46)} size={21} color={ACCENT_INK}>
-            needs action
+          <Line at={actionAt} x={(sx(ACTION) + sx(TOP)) / 2} width={220} align="center" y={scale.top - h(46)} size={22} color={ACCENT_INK}>
+            Needs action
           </Line>
-          <Line at={convAt - 2} x={RIGHT_X} y={scale.top + h(64)} size={23} color={YELLOW_INK}>
+          <Line at={convAt - 2} x={RIGHT_X} y={scale.top + h(64)} size={23} color={INK}>
             <Mark at={convAt + 4}>Conventions, not significance tests</Mark>
           </Line>
         </Phase>
@@ -259,7 +259,7 @@ export const PsiScene: React.FC = () => {
               </React.Fragment>
             );
           })}
-          <Line at={ksAt + 10} x={X0} y={y(400) + 4 * h(60) + h(10)} size={21} color={INK_SOFT}>
+          <Line at={ksAt + 10} x={X0} y={y(400) + 4 * h(60) + h(10)} size={22} color={INK_SOFT}>
             KS: the Kolmogorov-Smirnov test
           </Line>
           <ColumnRule x={RULE_X - 120} top={y(330)} height={4 * h(60) + h(110)} at={warnAt} />
@@ -272,7 +272,7 @@ export const PsiScene: React.FC = () => {
           <Line at={proveAt - 2} x={RIGHT_X - 120} y={y(400) + h(46)} size={25} color={INK}>
             <Mark at={proveAt + 4}>A warning, not proof the model got worse</Mark>
           </Line>
-          <Line at={outcomesAt - 2} x={RIGHT_X - 120} y={y(540)} size={26} color={OK_INK}>
+          <Line at={outcomesAt - 2} x={RIGHT_X - 120} y={y(540)} size={26} color={INK}>
             For proof, measure outcomes:
           </Line>
           <BadgeRow
@@ -297,8 +297,8 @@ export const PsiScene: React.FC = () => {
             Simulation: no drift at all, a reference of <Num>{PSI_NOISE.reference.toLocaleString("en-US")}</Num> values,{" "}
             <Num>{PSI_NOISE.tries.toLocaleString("en-US")}</Num> tries per window
           </Line>
-          <Line at={noDriftAt + 6} x={nb.x} y={y(460)} size={21} color={INK_SOFT}>
-            share of tries scoring over <Num>0.1</Num>
+          <Line at={noDriftAt + 6} x={nb.x} y={y(460)} size={22} color={INK_SOFT}>
+            Share of tries scoring over <Num>0.1</Num>
           </Line>
           {[
             { name: "window of 100", v: noise100.over01, at: hundredAt, color: ACCENT, ink: ACCENT_INK, text: `${pct(noise100.over01)}: false alarms`, sub: `median PSI ${noise100.median.toFixed(2)}` },
@@ -315,7 +315,7 @@ export const PsiScene: React.FC = () => {
                 <Line at={i === 0 ? halfAt - 2 : neverAt - 2} x={nb.x + nb.w * r.v + 18} y={top + 2} size={24} color={r.ink}>
                   {r.text}
                 </Line>
-                <Line at={(i === 0 ? halfAt : neverAt) + 10} x={nb.x + nb.w * r.v + 18 + (i === 0 ? 260 : 170)} y={top + 4} size={21} color={INK_SOFT}>
+                <Line at={(i === 0 ? halfAt : neverAt) + 10} x={nb.x + nb.w * r.v + 18 + (i === 0 ? 260 : 170)} y={top + 4} size={22} color={INK_SOFT}>
                   {r.sub}
                 </Line>
               </React.Fragment>
@@ -325,10 +325,10 @@ export const PsiScene: React.FC = () => {
             <line x1={nb.x} x2={nb.x} y1={y(500)} y2={y(510) + h(90) + 46} stroke={INK_SOFT} strokeWidth={1.4} />
             <line x1={nb.x + nb.w} x2={nb.x + nb.w} y1={y(500)} y2={y(510) + h(90) + 46} stroke={INK_SOFT} strokeWidth={1.4} strokeDasharray="3 5" />
           </Svg>
-          <Line at={hundredAt} x={nb.x + nb.w} width={120} align="center" y={y(510) + h(90) + 54} size={21} color={INK_SOFT}>
+          <Line at={hundredAt} x={nb.x + nb.w} width={120} align="center" y={y(510) + h(90) + 54} size={22} color={INK_SOFT}>
             100%
           </Line>
-          <Line at={hundredAt} x={nb.x} width={80} align="center" y={y(510) + h(90) + 54} size={21} color={INK_SOFT}>
+          <Line at={hundredAt} x={nb.x} width={80} align="center" y={y(510) + h(90) + 54} size={22} color={INK_SOFT}>
             0
           </Line>
         </Phase>
@@ -368,25 +368,25 @@ export const PsiScene: React.FC = () => {
               return <circle key={`b${k}`} cx={cx} cy={cy} r={9} fill={fill} opacity={Math.max(o, opened)} />;
             })}
           </Svg>
-          <Line at={edgesAt + 4} x={wallX} width={260} align="center" y={ed.base - h(200) - 38} size={21} color={ACCENT_INK}>
-            <span style={{ opacity: 1 - opened }}>training maximum</span>
+          <Line at={edgesAt + 4} x={wallX} width={260} align="center" y={ed.base - h(200) - 38} size={22} color={ACCENT_INK}>
+            <span style={{ opacity: 1 - opened }}>Training maximum</span>
           </Line>
           <Flow points={[[wallX - 2, ed.base + 34], [wallX + 300, ed.base + 34]]} at={openReadAt - 8} dur={18} color={OK} head={14} />
           <Line at={openReadAt} x={wallX + 312} y={ed.base + 14} size={28} color={OK_INK}>
             <M>∞</M>
           </Line>
-          <Line at={dropAt - 2} x={wallX + 40} y={ed.base + h(30)} size={21} color={INK_SOFT}>
-            <span style={{ opacity: 1 - opened }}>beyond it: not counted</span>
+          <Line at={dropAt - 2} x={wallX + 40} y={ed.base + h(30)} size={22} color={INK_SOFT}>
+            <span style={{ opacity: 1 - opened }}>Beyond it: not counted</span>
           </Line>
-          <Line at={closedAt - 2} x={1390} y={y(500)} size={26} color={ACCENT_INK}>
-            Closed edges: <b><Num>{PSI_EDGES.closed.toFixed(2)}</Num></b>
+          <Line at={closedAt - 2} x={1390} y={y(500)} size={26} color={INK}>
+            Closed edges: <b style={{ color: ACCENT_INK }}><Num>{PSI_EDGES.closed.toFixed(2)}</Num></b>
             <span style={{ opacity: ease(frame, stableEAt, 10) }}>, &ldquo;stable&rdquo;</span>
           </Line>
-          <Line at={openReadAt - 2} x={1390} y={y(500) + h(50)} size={26} color={OK_INK}>
-            Open edges: <b><Num>{PSI_EDGES.open.toFixed(2)}</Num></b>
+          <Line at={openReadAt - 2} x={1390} y={y(500) + h(50)} size={26} color={INK}>
+            Open edges: <b style={{ color: OK_INK }}><Num>{PSI_EDGES.open.toFixed(2)}</Num></b>
           </Line>
           <Line at={atLineAt - 2} x={1390} y={y(500) + h(96)} size={23} color={INK}>
-            right at the action line, <Num>{ACTION}</Num>
+            Right at the action line, <Num>{ACTION}</Num>
           </Line>
         </Phase>
       </Drift>

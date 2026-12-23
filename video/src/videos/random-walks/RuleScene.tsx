@@ -57,19 +57,19 @@ export const RuleScene: React.FC = () => {
   const n = useNarration();
   const { y } = useLayout();
   const start = n.beat("rule").from;
-  const trustAt = n.word("rule", "before trusting");
+  const asksAt = n.word("rule", "whether a series");
   const walkAt = n.word("rule", "This walk");
-  const failsAt = n.word("rule", "fails");
+  const driftsAt = n.word("rule", "drifts");
   const diffsAt = n.word("rule", "Its differences");
-  const passAt = n.word("rule", "pass");
+  const steadyAt = n.word("rule", "don't");
 
   const head = y(400);
   const row = (i: number) => y(470) + i * 104;
   const rows = [
-    { at: walkAt, verdictAt: failsAt, spark: "walk" as const, name: "Walk a", p: dec(ADF_WALK), verdict: "Non-stationary", ink: ACCENT_INK },
+    { at: walkAt, verdictAt: driftsAt, spark: "walk" as const, name: "Walk a", p: dec(ADF_WALK), verdict: "Non-stationary", ink: ACCENT_INK },
     {
       at: diffsAt,
-      verdictAt: passAt,
+      verdictAt: steadyAt,
       spark: "flips" as const,
       name: "Its differences",
       p: ADF_DIFF < 0.001 ? "below 0.001" : dec(ADF_DIFF, 3),
@@ -87,11 +87,11 @@ export const RuleScene: React.FC = () => {
         Test each series for stationarity.
       </Ink>
 
-      <Ink at={trustAt - 4} dur={16} style={{ left: LEFT, top: head, width: 1180 }}>
+      <Ink at={asksAt - 4} dur={16} style={{ left: LEFT, top: head, width: 1180 }}>
         <div style={{ position: "relative", height: 34 }}>
-          <span style={{ ...label(20, INK_SOFT), position: "absolute", left: 0 }}>Series</span>
-          <span style={{ ...label(20, INK_SOFT), position: "absolute", left: COL.p - LEFT }}>Dickey-Fuller p-value</span>
-          <span style={{ ...label(20, INK_SOFT), position: "absolute", left: COL.verdict - LEFT }}>Verdict</span>
+          <span style={{ ...label(22, INK_SOFT), position: "absolute", left: 0 }}>Series</span>
+          <span style={{ ...label(22, INK_SOFT), position: "absolute", left: COL.p - LEFT }}>Dickey-Fuller p-value</span>
+          <span style={{ ...label(22, INK_SOFT), position: "absolute", left: COL.verdict - LEFT }}>Verdict</span>
         </div>
         <div style={{ height: 2, background: INK }} />
       </Ink>
@@ -116,10 +116,11 @@ export const RuleScene: React.FC = () => {
         </React.Fragment>
       ))}
 
-      <Note at={passAt + 10} x={LEFT} y={row(2) + 20} width={1100}>
-        <span style={prose(21)}>
-          The lesson’s rule: a p-value under 0.05 rejects the unit root, so the series counts as stationary.
-        </span>
+      <Note at={steadyAt + 10} x={LEFT} y={row(2) + 20} width={1100}>
+        <div style={prose(22)}>Stationary: it stays around one level instead of drifting.</div>
+        <div style={{ ...prose(22), marginTop: 8 }}>
+          Dickey-Fuller test: a p-value under 0.05 counts as stationary.
+        </div>
       </Note>
 
       <Spot id="random-walks-balloons" at={start + 6} box={{ left: 1420, top: y(300), width: 390, height: y(700) - y(300) }} />

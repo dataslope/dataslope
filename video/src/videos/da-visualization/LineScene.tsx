@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BAR, HIGHLIGHT, INK, INK_SOFT, TABULAR, fmt, label, note } from "../../editorial/style";
+import { BAR, HIGHLIGHT, INK, INK_SOFT, TABULAR, fmt, label, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -108,13 +108,13 @@ export const LineScene: React.FC = () => {
           <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Both honest, so choose:</span>
         </Note>
         <Note at={neighbourAt} out={out2} x={CHOOSE_X} y={y(ROWS[0].top) + h(36)}>
-          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Bars compare neighbours,</span>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Bars compare neighbors,</span>
         </Note>
         <Note at={shapeAt} out={out2} x={CHOOSE_X} y={y(ROWS[0].top) + h(72)}>
-          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>a line carries the shape;</span>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>a line carries the shape</span>
         </Note>
         <Note at={longerAt} out={out2} x={CHOOSE_X} y={y(ROWS[0].top) + h(108)}>
-          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>longer series: the line</span>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Longer series: the line</span>
         </Note>
         <PanelTitle x={COLS[0].x0} y={y(ROWS[1].top) - h(62)} at={typesAt - 4} out={out2}>
           As a line, over six issue types
@@ -123,7 +123,7 @@ export const LineScene: React.FC = () => {
         {/* The cross sits beside its chart like the ticks; its words go under it, clear of the bars. */}
         <Verdict ok={false} x={COLS[0].x1 + 20} y={y(ROWS[1].top)} at={wrongAt} out={out2} />
         <Note at={wrongAt + 4} out={out2} x={COLS[0].x0} y={y(ROWS[1].base) + h(46)}>
-          <span style={{ ...label(22, ACCENT_INK), whiteSpace: "nowrap" }}>A trend through no order</span>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>A trend through no order</span>
         </Note>
         <PanelTitle x={COLS[1].x0} y={y(ROWS[1].top) - h(62)} at={typesAt} out={out2}>
           As bars, over six issue types
@@ -142,7 +142,7 @@ export const LineScene: React.FC = () => {
               width: 240,
               top: ly - 16,
               textAlign: "center",
-              ...label(21, INK),
+              ...label(22, INK),
               whiteSpace: "nowrap",
               opacity: ease(frame, fiveAt + 18, 10),
               ...TABULAR,

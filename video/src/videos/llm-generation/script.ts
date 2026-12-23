@@ -86,8 +86,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     permission, not a recommendation", with its "three relevant chapters"
  *     and "put the important material at the beginning or the end"
  *     ("the three chapters that matter", "first or last"); 8,000 to 1,000,000 tokens is 125
- *     times the length and 15,625 times the naive attention work ("over
- *     fifteen thousand", the lesson's "about 15,600-fold").
+ *     times the length and 15,623 times the attention scores, each token
+ *     scoring itself and every token before it ("over fifteen thousand", the
+ *     lesson's "about 15,600-fold"); 6 tokens take 21 scores and 12 take 78.
  *   - reasoning-models: the thinking transcript is its first block's, and its
  *     arithmetic is checked in measure.py (240 is simple interest; 1,259.71
  *     is compound). The page estimates its length as words times 1.3 (~72
@@ -278,7 +279,12 @@ export const script: NarrationScript = {
     {
       id: "square",
       scene: true,
-      text: "Why did long context take years to build? Every token attends to every other token, so the work grows with the square of the length.",
+      text: "Why did long context take years to build?",
+      pauseAfter: 0.4,
+    },
+    {
+      id: "triangle",
+      text: "Every token scores itself and every token before it, so the work grows roughly with the square of the length.",
       pauseAfter: 0.6,
     },
     {

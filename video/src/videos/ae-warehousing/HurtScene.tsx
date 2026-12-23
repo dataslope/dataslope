@@ -120,10 +120,10 @@ export const HurtScene: React.FC = () => {
           One file
         </div>
         {/* The day files' total, so the grid is not read by its area. */}
-        <div style={{ position: "absolute", left: X0, top: gridY + Math.ceil(SMALL.day.files / COLS) * pitchY + h(8), ...note(21, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, kbAt + 6, 12) }}>
+        <div style={{ position: "absolute", left: X0, top: gridY + Math.ceil(SMALL.day.files / COLS) * pitchY + h(8), ...note(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, kbAt + 6, 12) }}>
           <Num>{mb(SMALL.day.bytes)}</Num> in all
         </div>
-        <div style={{ position: "absolute", left: ONE_X, top: gridY + oneH + h(10), ...note(21, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, tinyAt + 10, 12) }}>
+        <div style={{ position: "absolute", left: ONE_X, top: gridY + oneH + h(10), ...note(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, tinyAt + 10, 12) }}>
           <Num>{mb(SMALL.one.bytes)}</Num>
         </div>
 
@@ -147,14 +147,14 @@ export const HurtScene: React.FC = () => {
         </Note>
         <Note at={opensAt} x={TEXT_X} y={textTop(2)}>
           <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
-            A scan of the year opens <b style={{ color: ACCENT_INK }}>{SMALL.day.read} files</b>
+            A scan of the year opens <b>{SMALL.day.read} files</b>
             <span style={{ color: INK_SOFT, opacity: ease(frame, opensAt + 26, 10) }}>
               , against <Num>{SMALL.one.read}</Num>
             </span>
           </span>
         </Note>
         <Note at={footersAt + 14} x={TEXT_X + 22} y={textTop(1) + h(38)}>
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>A footer: the file&rsquo;s schema and statistics, read before any data</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>A footer: the file&rsquo;s schema and statistics, read before any data</span>
         </Note>
 
         {/* ── By month: coarser, and still far too small for this volume ── */}
@@ -163,7 +163,7 @@ export const HurtScene: React.FC = () => {
           <span style={{ color: INK_SOFT, fontWeight: 500 }}>
             · <Num>{SMALL.month.files}</Num> files of about <Num>{kb(SMALL.month.avg)}</Num>
           </span>
-          <span style={{ color: ACCENT_INK, fontWeight: 500, opacity: ease(frame, tinyMonthAt, 10) }}>, still far under the usual {TARGET_TEXT}</span>
+          <span style={{ fontWeight: 500, opacity: ease(frame, tinyMonthAt, 10) }}>, still far under the usual {TARGET_TEXT}</span>
         </div>
         {Array.from({ length: SMALL.month.files }, (_, m) => {
           const p = ease(frame, grainAt + 4 + m * 1.5, 10);
@@ -202,20 +202,20 @@ export const HurtScene: React.FC = () => {
         >
           <Tick at={wholeAt} size={23} color={OK} />
           <span>
-            At this size, <b style={{ color: OK_INK }}>one file</b>
+            At this size, <b>one file</b>
           </span>
         </div>
 
         {/* ── A cluster key nothing filters on ── */}
-        <Box x={X0} y={y(KEY_Y)} w={340} h={h(64)} at={clusterAt} title={<>Cluster key: <span style={{ fontFamily: MONO }}>sale_id</span></>} size={22} tone="bad" />
+        <Box x={X0} y={y(KEY_Y)} w={340} h={h(64)} at={clusterAt} title={<>Cluster key: <span style={{ fontFamily: MONO }}>sale_id</span></>} size={24} tone="bad" />
         <Cog x={X0 + 340 + 56} y={y(KEY_Y) + h(32)} r={26} at={maintAt - 4} color={ACCENT} />
         <Note at={nothingAt} x={X0 + 340 + 112} y={y(KEY_Y) + h(2)}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
-            No query filters on <SmallMono>sale_id</SmallMono>: <b style={{ color: ACCENT_INK }}>nothing skipped</b>
+            No query filters on <SmallMono>sale_id</SmallMono>: <b>nothing skipped</b>
           </span>
         </Note>
         <Note at={maintAt} x={X0 + 340 + 112} y={y(KEY_Y) + h(36)}>
-          <span style={{ ...note(23, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The sorting still costs maintenance</span>
+          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>The sorting still costs maintenance</span>
         </Note>
 
         {/* ── The rule ── */}

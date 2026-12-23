@@ -23,7 +23,7 @@ import {
 import { QMono } from "./mono";
 
 const TOP = 380;
-const SIZE = 20;
+const SIZE = 24;
 const AGG_X = 560;
 const TRANSFORM_X = 900;
 const APPLY_X = 1220;
@@ -163,7 +163,7 @@ export const ShapesScene: React.FC = () => {
           bands={AP.rows.map((_, row) => ({ row, at: rowAt + row * 2, color: MARK }))}
         />
         <Note at={rowAt} x={APPLY_X} y={under(AP.rows.length)} out={out3}>
-          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Each region&apos;s largest order</span>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Each region’s largest order</span>
         </Note>
         <Note at={slowAt} x={APPLY_X} y={under(AP.rows.length) + h(40)} out={out3}>
           <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Most flexible, and slowest</span>

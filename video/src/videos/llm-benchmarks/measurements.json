@@ -1,7 +1,7 @@
 {
  "generatedBy": "src/videos/llm-benchmarks/measure.py",
  "python": "3.13.18",
- "numpy": "2.5.3",
+ "numpy": "2.4.6",
  "score": [
   {
    "name": "MMLU",
@@ -127,6 +127,16 @@
    "100": 0.595
   },
   "keptN": 0
+ },
+ "thirty": {
+  "n": 30,
+  "trueA": 0.8,
+  "trueB": 0.7,
+  "within": 2,
+  "share": 0.3906,
+  "aheadA": 0.7743,
+  "tied": 0.0796,
+  "aheadB": 0.1461
  },
  "harness": {
   "cheap": {

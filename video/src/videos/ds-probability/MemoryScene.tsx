@@ -10,7 +10,7 @@ import { Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MEMORY, pct } from "./data";
-import { at, Axes, DATA, Drift, Given, math, mathFace, OK_INK, pulse, type Scale, Svg, V, X0 } from "./parts";
+import { at, Axes, DATA, Drift, Given, math, mathFace, pulse, type Scale, Svg, V, X0 } from "./parts";
 
 const PLOT = { left: 200, right: 1160, top: 420, base: 800 };
 const TABLE = { x: 1300, top: 430, row: 74 };
@@ -144,12 +144,12 @@ export const MemoryScene: React.FC = () => {
               style={{ textAlign: "center" }}
             >
               <span style={{ ...label(24, INK), ...TABULAR, fontWeight: 500 }}>{pct(MEMORY.exact)}</span>
-              {i === 0 ? <div style={{ ...label(21, INK), marginTop: 2 }}>of the bar</div> : null}
+              {i === 0 ? <div style={{ ...label(22, INK), marginTop: 2 }}>of the bar</div> : null}
             </Note>
           );
         })}
         <Note at={averageAt + 10} x={at(xs, 22)} y={at(ys, 0.62)}>
-          <span style={{ ...label(23, INK), whiteSpace: "nowrap" }}>waits average 12 minutes</span>
+          <span style={{ ...label(23, INK), whiteSpace: "nowrap" }}>Waits average 12 minutes</span>
         </Note>
 
         {/* The same answer, three times. */}
@@ -171,11 +171,15 @@ export const MemoryScene: React.FC = () => {
             >
               {w.s} min
             </span>
-            <span style={{ ...note(34, OK_INK), ...TABULAR, fontWeight: 500, whiteSpace: "nowrap" }}>{pct(MEMORY.exact)}</span>
+            <span style={{ ...note(34, INK), ...TABULAR, fontWeight: 500, whiteSpace: "nowrap" }}>{pct(MEMORY.exact)}</span>
           </Note>
         ))}
         <Note at={otherAt} x={TABLE.x} y={y(TABLE.top) + 3 * TABLE.row + 30} width={500}>
-          <span style={{ ...note(26, INK), fontWeight: 500 }}>No other continuous distribution does that.</span>
+          <span style={{ ...note(26, INK), fontWeight: 500 }}>
+            No other continuous
+            <br />
+            distribution does that.
+          </span>
         </Note>
       </Drift>
     </AbsoluteFill>

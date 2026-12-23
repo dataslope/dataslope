@@ -121,7 +121,7 @@ export const DualScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={9} at={qAt - 4} textAt={textAt - 4} out={out9} size={60}>
-          What is a <Mark at={dualAxisAt + 2}>dual-axis chart</Mark>, and what&apos;s{" "}
+          What is a <Mark at={dualAxisAt + 2}>dual-axis chart</Mark>, and what’s{" "}
           <Mark at={riskAt} color={MARK_BAD}>
             the risk
           </Mark>
@@ -149,7 +149,7 @@ export const DualScene: React.FC = () => {
             <circle cx={crossX} cy={crossY} r={22} fill="none" stroke={ACCENT} strokeWidth={2.6} strokeDasharray="5 5" opacity={ring} />
           </Svg>
         ) : null}
-        <div style={{ position: "absolute", left: LEFT.x0, top: base + h(28), ...label(20, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, nothingAt, 10) * (1 - ease(frame, out9, 10)) }}>
+        <div style={{ position: "absolute", left: LEFT.x0, top: base + h(26), ...label(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, nothingAt, 10) * (1 - ease(frame, out9, 10)) }}>
           <Swatch color={CATS[0]} /> revenue
           <span style={{ display: "inline-block", width: 28 }} />
           <Swatch color={CATS[3]} /> the metric
@@ -160,7 +160,7 @@ export const DualScene: React.FC = () => {
           </span>
         </Note>
         <Verdict ok={false} x={LEFT.x0} y={base + h(64)} at={noiseAt + 4} out={out9}>
-          Its noise looks as big as revenue&apos;s climb
+          Its noise looks as big as revenue’s climb
         </Verdict>
         <Verdict ok={false} x={RIGHT.x0} y={base + h(64)} at={overtakeAt + 4} out={outZero}>
           Flat, and a crossover the axes invented
@@ -180,7 +180,7 @@ export const DualScene: React.FC = () => {
           One axis, nothing to tune
         </Verdict>
         <Note at={panelsAt - 2} x={RIGHT.x0} y={base + h(110)} out={out9}>
-          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>or two aligned panels, one axis each</span>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Or two aligned panels, one axis each</span>
         </Note>
 
         {/* ── Question 10: a window, an inverted axis, zeros for a gap ── */}

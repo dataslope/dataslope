@@ -50,7 +50,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     debug unfamiliar code, defend a design), with "Part 9", "Part 7" and
  *     "Parts 1 and 2" under them, and the four LLM topics as a line of
  *     words, labelled "Part 9". "ai-ask" writes "Ask the recruiter, for
- *     every round" across the fork; "ai-ask-practice" puts how to prepare
+ *     every round" beside its heading; "ai-ask-practice" puts how to prepare
  *     under each head, "algorithm practice still matters: Part 8" under
  *     banned and "practise driving and checking the assistant: Part 9" under
  *     allowed.

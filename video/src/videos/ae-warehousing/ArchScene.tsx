@@ -151,7 +151,7 @@ export const ArchScene: React.FC = () => {
         </svg>
         <Cell x={COL_X[1]} top={capY} at={nothingAt + 8} step={step} lines={["No one: a shared pool, lent out"]} />
         {[0, 1, 2].map((i) => (
-          <Box key={i} x={COL_X[2] + i * 114} y={figBottom - h(76)} w={98} h={h(76)} at={pickAt + 4 + i * 4} title="Node" size={21} />
+          <Box key={i} x={COL_X[2] + i * 114} y={figBottom - h(76)} w={98} h={h(76)} at={pickAt + 4 + i * 4} title="Node" size={22} />
         ))}
         <Cell x={COL_X[2]} top={capY} at={pickAt + 12} step={step} lines={["You pick the nodes"]} />
 

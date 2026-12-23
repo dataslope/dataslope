@@ -9,15 +9,25 @@ import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MONO } from "../../theme/fonts";
 import { MERGE, PAGE_MERGE } from "./data";
-import { type Col, Count, DataTable, Drift, Mark, MARK, MARK_BAD, MARK_OK, SmallMono, SqlListing, tableGeometry, TableName, type TableRow, X0 } from "./parts";
+import { CODE, type Col, Count, DataTable, Drift, listingHeight, Mark, MARK, MARK_BAD, MARK_OK, SmallMono, SqlListing, tableGeometry, TableName, type TableRow, X0 } from "./parts";
 
-const SIZE = 19;
-const STAGED_X = X0;
-const DIM_X = 640;
-const BLIND_X = 1200;
-const NOTE_X = 1010;
+const SIZE = CODE;
+/** The page's MERGE, its two long clauses broken where they breathe, so it
+ *  stands beside the tables it works on. */
+const MERGE_SQL = PAGE_MERGE.flatMap((l) =>
+  l.startsWith("WHEN MATCHED") ? l.split(/ (?=name = )/).map((s, i) => (i ? `  ${s}` : s)) : l.startsWith("WHEN NOT MATCHED") ? l.split(/ (?=INSERT )/).map((s, i) => (i ? `  ${s}` : s)) : [l],
+);
+if (MERGE_SQL.join(" ").replace(/\s+/g, " ") !== PAGE_MERGE.join(" ").replace(/\s+/g, " ")) throw new Error("the MERGE on screen is not the page's");
+const LIST_W = 740;
+/** The batch above the table it merges into, and the blind copy beside. */
+const TABLE_X = 900;
+const BLIND_X = 1484;
 /** Layout values (through `y()`). */
-const ROW_C = { listing: 248, dbt: 262, tables: 520 };
+const ROW_C = { listing: 248 };
+
+/** The two clauses, by what each of their lines says. */
+const UPDATE = ["WHEN MATCHED", "name = s.name"];
+const INSERT = ["WHEN NOT MATCHED", "INSERT (", "VALUES ("];
 
 /** A timestamp as a date: every one here is midnight. */
 const day = (rows: string[][], col: number) => rows.map((r) => r.map((v, j) => (j === col ? v.slice(0, 10) : v)));
@@ -76,7 +86,9 @@ export const MergeScene: React.FC = () => {
   const end = n.beat("merge-delete-flag").to;
 
   const row = (k: keyof typeof ROW_C) => y(ROW_C[k]);
-  const top = row("tables");
+  const top = row("listing");
+  const listBottom = top + listingHeight(MERGE_SQL.length, SIZE);
+  const table = { headH: 42, rowH: 46, headSize: 22, bodySize: SIZE, pad: 14 };
 
   // ── The tables ────────────────────────────────────────────────────────────
   const cols: Col[] = [{ name: "customer_id", numeric: true }, { name: "name" }, { name: "updated_at" }];
@@ -87,17 +99,17 @@ export const MergeScene: React.FC = () => {
   // carries it.
   const cy = before.find((r) => r[1] === "Cy") ?? before[before.length - 1];
   const stagedRows: TableRow[] = staged.map((cells, i) => ({ cells, at: stagedAt + 6 + i * 4 }));
-  const stagedG = tableGeometry({ x: STAGED_X, top, cols, rows: stagedRows.map((r) => r.cells), headH: 36, rowH: 34, headSize: 20, bodySize: 21, pad: 16 });
+  const stagedG = tableGeometry({ x: TABLE_X, top: top + 40, cols, rows: stagedRows.map((r) => r.cells), ...table });
   const benRow = before.findIndex((r) => r[0] === "2");
   const cyRow = before.indexOf(cy);
   const dimRows: TableRow[] = [
     ...before.map((cells, i) => ({ cells, at: targetAt + 6 + i * 3 })),
     { cells: after[after.length - 1], at: insertsDeeAt + 4, grow: true },
   ];
-  const dimG = tableGeometry({ x: DIM_X, top, cols, rows: dimRows.map((r) => r.cells), extra: after, headH: 36, rowH: 34, headSize: 20, bodySize: 21, pad: 16 });
+  const dimG = tableGeometry({ x: TABLE_X, top: stagedG.rowTop(staged.length) + 98, cols, rows: dimRows.map((r) => r.cells), extra: after, ...table });
   const blindCols: Col[] = MERGE.blind.cols.map((c) => ({ name: c, numeric: c === "customer_id" }));
   const blindRows: TableRow[] = MERGE.blind.rows.map((cells, i) => ({ cells, at: blindAt + 6 + i * 3 }));
-  const blindG = tableGeometry({ x: BLIND_X, top, cols: blindCols, rows: MERGE.blind.rows, headH: 36, rowH: 34, headSize: 20, bodySize: 21, pad: 16 });
+  const blindG = tableGeometry({ x: BLIND_X, top: top + 40, cols: blindCols, rows: MERGE.blind.rows, ...table });
   // Rows a blind insert holds more than once.
   const repeated = MERGE.blind.rows.map((r, i) => ({ i, id: r[0] })).filter(({ id }) => MERGE.blind.rows.filter((r) => r[0] === id).length > 1);
 
@@ -120,42 +132,42 @@ export const MergeScene: React.FC = () => {
 
         {/* The page's MERGE. */}
         <SqlListing
-          lines={PAGE_MERGE}
+          lines={MERGE_SQL}
           x={X0}
           top={row("listing")}
-          width={840}
+          width={LIST_W}
           size={SIZE}
           at={matchesAt - 4}
           step={2}
           marks={[
             { line: "ON t.customer_id", at: keyAt, out: hereAt },
-            { line: "WHEN MATCHED", at: updatesAt, out: hereAt },
-            { line: "WHEN NOT MATCHED", at: insertsAt, out: hereAt },
-            { line: "VALUES (", at: insertsAt + 4, out: hereAt },
-            { line: "WHEN MATCHED", at: firstAt, out: againAt, color: MARK_OK },
-            { line: "WHEN NOT MATCHED", at: insertsDeeAt, out: againAt, color: MARK_OK },
-            { line: "VALUES (", at: insertsDeeAt + 4, out: againAt, color: MARK_OK },
-            { line: "WHEN MATCHED", at: bothAt, out: blindAt },
+            ...UPDATE.map((line, i) => ({ line, at: updatesAt + i * 4, out: hereAt })),
+            ...INSERT.map((line, i) => ({ line, at: insertsAt + i * 4, out: hereAt })),
+            ...UPDATE.map((line, i) => ({ line, at: firstAt + i * 4, out: againAt, color: MARK_OK })),
+            ...INSERT.map((line, i) => ({ line, at: insertsDeeAt + i * 4, out: againAt, color: MARK_OK })),
+            ...UPDATE.map((line, i) => ({ line, at: bothAt + i * 4, out: blindAt })),
           ]}
         />
 
         {/* Where dbt runs it. */}
-        <Note at={dbtAt} x={NOTE_X} y={row("dbt")}>
+        <Note at={dbtAt} x={X0} y={listBottom + 30}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             A merge-style incremental strategy runs it
             <span style={{ opacity: ease(frame, uniqueAt, 10) }}>
-              , keyed on <span style={{ fontFamily: MONO, fontSize: "0.92em", fontWeight: 500 }}>unique_key</span>
+              , keyed on <SmallMono>unique_key</SmallMono>
             </span>
           </span>
         </Note>
-        <Note at={adapterAt} x={NOTE_X} y={row("dbt") + 44}>
-          <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>Which strategy you get: the adapter, and your config</span>
+        <Note at={adapterAt} x={X0} y={listBottom + 72}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Which strategy you get: the adapter, and your config</span>
         </Note>
-        <Note at={deleteAt} x={NOTE_X} y={row("dbt") + 112}>
-          <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>This merge never sees a delete</span>
+        <Note at={deleteAt} x={X0} y={listBottom + 138}>
+          <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            This merge <span style={{ color: ACCENT_INK }}>never sees a delete</span>
+          </span>
         </Note>
-        <Note at={flagAt} x={NOTE_X} y={row("dbt") + 156}>
-          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
+        <Note at={flagAt} x={X0} y={listBottom + 182}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             Unless deletes arrive as <Mark at={flaggedAt}>flagged rows</Mark>
             <span style={{ color: INK_SOFT, opacity: ease(frame, otherwiseAt, 10) }}>; otherwise, a full refresh</span>
           </span>
@@ -163,7 +175,7 @@ export const MergeScene: React.FC = () => {
 
         {/* staged_customers: the batch. */}
         <TableName g={stagedG} at={stagedAt}>
-          <span style={{ fontFamily: MONO, fontSize: 21 }}>staged_customers</span>
+          <span style={{ fontFamily: MONO, fontSize: CODE }}>staged_customers</span>
         </TableName>
         <DataTable
           g={stagedG}
@@ -175,8 +187,8 @@ export const MergeScene: React.FC = () => {
             { row: 1, col: 1, at: deeAt, color: MARK, out: insertsDeeAt },
           ]}
         />
-        <Note at={removedAt + 4} x={STAGED_X} y={stagedG.rowTop(staged.length) + 14}>
-          <span style={{ ...note(21, ACCENT_INK), whiteSpace: "nowrap" }}>
+        <Note at={removedAt + 4} x={TABLE_X} y={stagedG.rowTop(staged.length) + 12}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             {cy[1]}, deleted at the source
             <span style={{ opacity: ease(frame, batchAt, 10) }}>: not in the batch</span>
           </span>
@@ -184,7 +196,7 @@ export const MergeScene: React.FC = () => {
 
         {/* dim_customer: merged into, twice. */}
         <TableName g={dimG} at={targetAt}>
-          <span style={{ fontFamily: MONO, fontSize: 21 }}>dim_customer</span>
+          <span style={{ fontFamily: MONO, fontSize: CODE }}>dim_customer</span>
         </TableName>
         <DataTable
           g={dimG}
@@ -204,24 +216,24 @@ export const MergeScene: React.FC = () => {
           bands={[{ row: cyRow, at: keepsAt, color: MARK_BAD }]}
         />
         <Count
-          x={DIM_X}
+          x={TABLE_X}
           y={dimG.rowTop(4) + 14}
           at={fourAt}
-          size={23}
+          size={24}
           steps={[
             { at: fourAt, text: <><Num>{MERGE.after.rows.length}</Num> rows</>, color: INK },
             { at: nothingAt, text: <>Again: <Num>{MERGE.touched[1]}</Num> matched, none inserted</>, color: INK },
-            { at: stillAt, text: <>Again: still <Num>{MERGE.afterRetry.rows.length}</Num> rows</>, color: OK_INK },
+            { at: stillAt, text: <>Again: <span style={{ color: OK_INK }}>still <Num>{MERGE.afterRetry.rows.length}</Num> rows</span></>, color: INK },
           ]}
         />
-        <Note at={keepsAt} x={dimG.right + 18} y={dimG.rowTop(cyRow) + 6}>
-          <span style={{ ...note(21, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>kept</span>
+        <Note at={keepsAt} x={dimG.right + 14} y={dimG.rowTop(cyRow) + 8}>
+          <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>kept</span>
         </Note>
 
-        {/* The same batch, inserted blindly twice. */}
-        <TableName g={blindG} at={blindAt}>
-          <span style={{ ...label(21, INK) }}>
-            A blind <span style={{ fontFamily: MONO, fontSize: "0.92em" }}>INSERT</span>, <span style={{ opacity: ease(frame, twiceAt, 8) }}>twice</span>
+        {/* The same batch, inserted blindly twice; gone before the deletes. */}
+        <TableName g={blindG} at={blindAt} out={deleteAt - 4}>
+          <span style={{ ...label(24, INK) }}>
+            A blind <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)" }}>INSERT</span>, <span style={{ opacity: ease(frame, twiceAt, 8) }}>twice</span>
           </span>
         </TableName>
         <DataTable
@@ -229,14 +241,16 @@ export const MergeScene: React.FC = () => {
           cols={blindCols}
           rows={blindRows}
           at={blindAt + 2}
+          out={deleteAt - 4}
           marks={repeated.map(({ i }) => ({ row: i, col: 0, at: sevenAt + 4, color: MARK_BAD }))}
         />
         <Count
           x={BLIND_X}
           y={blindG.rowTop(MERGE.blind.rows.length) + 14}
           at={sevenAt}
-          size={23}
-          steps={[{ at: sevenAt, text: <><Num>{MERGE.blind.rows.length}</Num> rows for <Num>{MERGE.after.rows.length}</Num> customers</>, color: ACCENT_INK }]}
+          out={deleteAt - 4}
+          size={24}
+          steps={[{ at: sevenAt, text: <><span style={{ color: ACCENT_INK }}><Num>{MERGE.blind.rows.length}</Num> rows</span> for <Num>{MERGE.after.rows.length}</Num> customers</>, color: INK }]}
         />
       </Drift>
     </AbsoluteFill>

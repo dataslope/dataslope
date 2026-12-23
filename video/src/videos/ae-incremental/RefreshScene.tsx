@@ -4,7 +4,7 @@ import { ease } from "../../components/motion";
 import { OK_INK, QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, TABULAR, label, note } from "../../editorial/style";
-import { ColumnRule, NextLine, Note, Num } from "../../editorial/ui";
+import { NextLine, Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ds, inkOf } from "../../theme/brand";
@@ -15,23 +15,26 @@ import { Cell, type CellTone, Count, costScale, CostChart, Drift, Flow, Mark, Sm
 const TL = 330;
 const P = 46;
 const X = (id: number) => TL + (id - 0.5) * P;
-const COL2 = 860;
 const CH = { x0: 230, x1: 860 };
 const SPLIT_X = 1200;
 const SPLIT_W = 520;
 /** Layout values (through `y()`). */
-const ROW_C = { cols: 286, flow: 330, follow: 425, answer: 460, fct: 515, raw: 568, note1: 625, note2: 660, note3: 695, chartLabel: 296, chartTop: 352, chartBot: 580, split: 340, rule: 680, rule2: 720, next: 778, fixes: 574 };
+const ROW_C = { flow: 284, flow2: 348, follow: 425, answer: 460, fct: 515, raw: 568, note1: 625, note2: 660, note3: 695, chartLabel: 296, chartTop: 352, chartBot: 580, split: 340, rule: 680, rule2: 720, next: 778, fixes: 574 };
 
+const FLOW_X = 370;
 /**
  * One run drawn as two steps: the source, an arrow carrying what the run
- * reads, and what it does to the model's table. Boxes outlined in ink (the
- * house's diagram box), the arrow black, each part arriving on its cue.
+ * reads, and what it does to the model's table, its name on the left. The two
+ * runs stand one under the other, so each step sits over the other run's.
+ * Boxes outlined in ink (the house's diagram box), the arrow black, each part
+ * arriving on its cue.
  */
-const RunFlow: React.FC<{ x: number; top: number; at: number; arrowAt: number; endAt: number; arrow: string; end: React.ReactNode }> = ({ x, top, at, arrowAt, endAt, arrow, end }) => {
+const RunFlow: React.FC<{ name: React.ReactNode; top: number; at: number; arrowAt: number; endAt: number; arrow: string; end: React.ReactNode }> = ({ name, top, at, arrowAt, endAt, arrow, end }) => {
   const frame = useCurrentFrame();
-  const H = 46;
-  const srcW = 156;
-  const gap = 190;
+  const x = FLOW_X;
+  const H = 54;
+  const srcW = 186;
+  const gap = 300;
   const box = (left: number, p: number, children: React.ReactNode) => (
     <div
       style={{
@@ -45,7 +48,7 @@ const RunFlow: React.FC<{ x: number; top: number; at: number; arrowAt: number; e
         borderRadius: 6,
         display: "flex",
         alignItems: "center",
-        ...label(21, INK),
+        ...label(24, INK),
         whiteSpace: "nowrap",
         opacity: p,
         transform: `scale(${0.92 + 0.08 * p})`,
@@ -59,9 +62,12 @@ const RunFlow: React.FC<{ x: number; top: number; at: number; arrowAt: number; e
   );
   return (
     <>
-      {box(x, ease(frame, at, 12), <SmallMono>raw_events</SmallMono>)}
-      <Flow points={[[x + srcW + 12, top + H / 2], [x + srcW + gap - 12, top + H / 2]]} at={arrowAt} color={INK} width={2.4} head={13} />
-      <div style={{ position: "absolute", left: x + srcW, width: gap, top: top + H + 10, textAlign: "center", ...note(20, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, arrowAt + 6, 10) }}>
+      <Note at={at - 2} x={X0} y={top + 11}>
+        <div style={{ ...note(26, INK), fontWeight: 600, whiteSpace: "nowrap" }}>{name}</div>
+      </Note>
+      {box(x, ease(frame, at, 12), <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500 }}>raw_events</span>)}
+      <Flow points={[[x + srcW + 12, top + H / 2], [x + srcW + gap - 12, top + H / 2]]} at={arrowAt} color={INK} width={2.6} head={15} />
+      <div style={{ position: "absolute", left: x + srcW, width: gap, top: top - 9, textAlign: "center", ...note(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, arrowAt + 6, 10) }}>
         {arrow}
       </div>
       {box(x + srcW + gap, ease(frame, endAt, 12), end)}
@@ -179,13 +185,10 @@ export const RefreshScene: React.FC = () => {
           What is the difference between <span style={{ whiteSpace: "nowrap" }}><SmallMono>dbt run --full-refresh</SmallMono></span> and a normal incremental run?
         </QuestionCard>
 
-        {/* ── Two runs, side by side ── */}
+        {/* ── Two runs, one under the other ── */}
         <div style={{ opacity: 1 - ease(frame, phase1Out, 10) }}>
-          <Note at={normalAt - 2} x={X0} y={row("cols")}>
-            <div style={{ ...note(26, INK), fontWeight: 600, whiteSpace: "nowrap" }}>A normal run</div>
-          </Note>
           <RunFlow
-            x={X0}
+            name="A normal run"
             top={row("flow")}
             at={normalAt}
             arrowAt={filtersAt}
@@ -193,26 +196,20 @@ export const RefreshScene: React.FC = () => {
             arrow="new rows only"
             end={
               <>
-                Merged into{" "}<SmallMono>fct_events</SmallMono>
+                Merged into{" "}<span style={{ fontFamily: MONO, fontWeight: 500 }}>fct_events</span>
               </>
             }
           />
-          <ColumnRule x={COL2 - 60} top={row("cols")} height={row("flow") + 50 - row("cols")} at={fullAt - 2} />
-          <Note at={fullAt - 2} x={COL2} y={row("cols")}>
-            <div style={{ ...note(26, INK), fontWeight: 600, whiteSpace: "nowrap" }}>
-              <SmallMono>--full-refresh</SmallMono>
-            </div>
-          </Note>
           <RunFlow
-            x={COL2}
-            top={row("flow")}
+            name={<SmallMono>--full-refresh</SmallMono>}
+            top={row("flow2")}
             at={fullAt}
             arrowAt={ignoresAt}
             endAt={rebuildsAt}
             arrow="every row, no check"
             end={
               <>
-                <SmallMono>fct_events</SmallMono>, dropped and rebuilt
+                <span style={{ fontFamily: MONO, fontWeight: 500 }}>fct_events</span>, dropped and rebuilt
               </>
             }
           />
@@ -230,10 +227,10 @@ export const RefreshScene: React.FC = () => {
 
           {/* The strict filter's table, and its source. */}
           <Note at={stripsAt} x={X0} y={row("fct") + 6}>
-            <span style={{ fontFamily: MONO, fontSize: 21, fontWeight: 500, color: INK, whiteSpace: "nowrap" }}>fct_events</span>
+            <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK, whiteSpace: "nowrap" }}>fct_events</span>
           </Note>
           <Note at={stripsAt} x={X0} y={row("raw") + 6}>
-            <span style={{ fontFamily: MONO, fontSize: 21, fontWeight: 500, color: INK, whiteSpace: "nowrap" }}>raw_events</span>
+            <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK, whiteSpace: "nowrap" }}>raw_events</span>
           </Note>
           {sourceIds.map((id, i) => (
             <Cell key={`r${id}`} x={X(id)} y={row("raw")} at={stripsAt + 4 + i * 0.6} label={id} tones={rawTones(id)} out={extra.includes(id) ? nothingAt : undefined} />
@@ -261,17 +258,17 @@ export const RefreshScene: React.FC = () => {
             x={X(27) + 40}
             y={row("fct") + 6}
             at={stripsAt + 10}
-            size={22}
+            size={24}
             steps={[
               { at: stripsAt, text: <><Num>{REFRESH.afterStrict.target}</Num> rows</>, color: INK_SOFT },
-              { at: readsAt + 10, text: <><Num>{REFRESH.refreshed.target}</Num> rows</>, color: OK_INK },
+              { at: readsAt + 10, text: <><Num>{REFRESH.refreshed.target}</Num> rows</>, color: INK },
             ]}
           />
           <Count
             x={X(27) + 40}
             y={row("raw") + 6}
             at={stripsAt + 6}
-            size={22}
+            size={24}
             steps={[
               { at: stripsAt, text: <><Num>{REFRESH.afterStrict.source}</Num> rows</>, color: INK_SOFT },
               { at: deleteAt + 6, text: <><Num>{REFRESH.drift.source}</Num> rows</>, color: INK_SOFT },
@@ -280,9 +277,9 @@ export const RefreshScene: React.FC = () => {
           <Note at={nothingAt} x={X0} y={row("note1")} out={readsAt - 4}>
             <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
               The next normal run finds <Num>{REFRESH.normalFinds}</Num> rows
-              <span style={{ color: ACCENT_INK, opacity: ease(frame, wrongAt, 10) }}>
+              <span style={{ opacity: ease(frame, wrongAt, 10) }}>
                 <span style={{ color: INK_SOFT, margin: "0 0.5em" }}>·</span>
-                <span style={{ opacity: ease(frame, missingAt, 10) }}>
+                <span style={{ color: ACCENT_INK, opacity: ease(frame, missingAt, 10) }}>
                   {missing.join(" and ")} missing
                 </span>
                 <span style={{ opacity: ease(frame, existsAt, 10) }}>, {extra.join(", ")} no longer exists</span>
@@ -292,18 +289,21 @@ export const RefreshScene: React.FC = () => {
           <Note at={exactlyAt} x={X0} y={row("note1")}>
             <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
               Full refresh: every source row,{" "}
-              <b style={{ color: OK_INK }}>
-                <Num>{REFRESH.refreshed.target}</Num> rows, nothing missing, nothing extra
+              <b>
+                <span style={{ color: OK_INK }}>
+                  <Num>{REFRESH.refreshed.target}</Num> rows
+                </span>
+                , nothing missing, nothing extra
               </b>
             </span>
           </Note>
           <Note at={schemaAt} x={X0} y={row("note2")}>
-            <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>It&apos;s also how a schema change gets applied</span>
+            <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>It’s also how a schema change gets applied</span>
           </Note>
           {/* The follow-up to that: on_schema_change adds the column on a
               normal run, but never backfills the rows already loaded. */}
           <Note at={configAt - 2} x={X0} y={row("note3")}>
-            <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>
+            <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
               Without one, <SmallMono color={INK}>on_schema_change</SmallMono> can add a new column
               <span style={{ opacity: ease(frame, emptyAt, 10) }}>, but leaves it empty in old rows</span>
             </span>
@@ -314,9 +314,9 @@ export const RefreshScene: React.FC = () => {
         <Note at={chartAt - 2} x={X0} y={row("chartLabel")}>
           <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Rows one run processes
-            <span style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>
+            <span style={{ ...note(24, INK_SOFT), fontWeight: 500 }}>
               {" "}
-              · the same model, <Num>{thousands(COST.daily)}</Num> rows a day
+              · the same table, <Num>{thousands(COST.daily)}</Num> rows a day
             </span>
           </span>
         </Note>
@@ -365,7 +365,7 @@ export const RefreshScene: React.FC = () => {
           </span>
         </Note>
         <Note at={standAt} x={X0} y={row("rule2")}>
-          <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
             A refresh schedule is no substitute for a correct filter
             <span style={{ opacity: ease(frame, largestAt, 10) }}>, and the largest models may not afford one</span>
           </span>

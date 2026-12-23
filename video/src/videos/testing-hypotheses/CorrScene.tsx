@@ -135,12 +135,12 @@ export const CorrScene: React.FC = () => {
       </Ink>
       {/* The three readings, one under another. */}
       {[
-        { at: eightAt - 2, node: <>Pearson&apos;s r: {fmt(CURVE.pearson, 2)}</>, color: STAT_INK, note: "on the rising curve" },
+        { at: eightAt - 2, node: <>Pearson’s r: {fmt(CURVE.pearson, 2)}</>, color: STAT_INK, note: "on the rising curve" },
         {
           at: spearmanAt - 2,
           node: (
             <>
-              Spearman&apos;s <Greek>ρ</Greek>: <span style={{ opacity: ease(frame, nineAt - 2, 10) }}>{fmt(CURVE.spearman, 2)}</span>
+              Spearman’s <Greek>ρ</Greek>: <span style={{ opacity: ease(frame, nineAt - 2, 10) }}>{fmt(CURVE.spearman, 2)}</span>
             </>
           ),
           color: DATA_INK,
@@ -153,7 +153,7 @@ export const CorrScene: React.FC = () => {
             <span style={{ ...note(32, r.color), fontWeight: 500 }}>{r.node}</span>
           </Ink>
           <Ink at={r.at + 10} dur={14} style={{ left: S.x0, top: y(S_Y) + 90 + i * 100 + 44, whiteSpace: "nowrap" }}>
-            <Label size={21} color={INK_SOFT} weight={520}>
+            <Label size={22} color={INK_SOFT} weight={520}>
               {r.note}
             </Label>
           </Ink>
@@ -237,30 +237,30 @@ export const CorrScene: React.FC = () => {
         <M>y</M>
       </div>
       <Note at={straightAt + 4} x={BOX.x1 - 10} y={bottom - 50} align="right" out={ranksAt - 4}>
-        <Label size={21} color={STAT_INK} style={halo}>
-          Pearson&apos;s straight line
+        <Label size={22} color={STAT_INK} style={halo}>
+          Pearson’s straight line
         </Label>
       </Note>
       <Note at={curveAt} x={BOX.x0} y={top - 44} out={ranksAt - 4}>
-        <Label size={21} color={INK_SOFT} weight={520} style={halo}>
-          a curve that always rises
+        <Label size={22} color={INK_SOFT} weight={520} style={halo}>
+          A curve that always rises
         </Label>
       </Note>
       <Note at={risingAt - 4} x={BOX.x0} y={top - 44} out={nearAt - 4}>
-        <Label size={21} color={DATA_INK} style={halo}>
-          the same points, as ranks
+        <Label size={22} color={DATA_INK} style={halo}>
+          The same points, as ranks
         </Label>
       </Note>
       <Note at={thoughAt - 2} x={px(0, U.xlo, U.xhi)} y={py(U_FIT.a, U.ylo, U.yhi) - 40} from="up">
         <span style={{ display: "inline-block", transform: "translateX(-50%)" }}>
-          <Label size={21} color={STAT_INK} style={halo}>
-            the best straight line: flat
+          <Label size={22} color={STAT_INK} style={halo}>
+            The best straight line: flat
           </Label>
         </span>
       </Note>
       <Note at={uAt} x={BOX.x0} y={top - 44}>
-        <Label size={21} color={INK_SOFT} weight={520} style={halo}>
-          a U: y is x squared, plus a little noise
+        <Label size={22} color={INK_SOFT} weight={520} style={halo}>
+          A U: y is x squared, plus a little noise
         </Label>
       </Note>
       <Ink at={onXAt - 2} dur={14} style={{ left: px(0, U.xlo, U.xhi), top: py(19, U.ylo, U.yhi), whiteSpace: "nowrap" }}>

@@ -3,13 +3,14 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BLUE_INK, INK, INK_SOFT, TABULAR, note } from "../../editorial/style";
+import { BLUE_INK, INK, INK_SOFT, TABULAR, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MONO } from "../../theme/fonts";
 import { GRAND_TOTAL, NORTH_PCT, WINDOW } from "./data";
 import {
+  asBelow,
   Chip,
   colsOf,
   DataTable,
@@ -33,16 +34,17 @@ import {
   X0,
 } from "./parts";
 
-const TOP = 330;
+const TOP = 290;
+/** Question 3 is asked in two lines, so its page starts lower. */
+const MIX_TOP = 330;
 const LIST_X = 640;
-const SIZE = 21;
-/** Question 2's listing and result: smaller, so all six columns fit. */
-const RUN_SIZE = 20;
+const SIZE = 24;
 /** Question 2's run, under the breakdown: the listing left, its result right. */
-const RUN_TOP = 470;
-const RUN_X = 1000;
-/** Question 3's listing, larger: it has the page to itself until the trap. */
-const MIX_SIZE = 23;
+const RUN_TOP = 430;
+const RUN_X = 990;
+/** The run's statement with the long window's name on a line of its own, so
+ *  its result fits beside it. */
+const RUN_LINES = asBelow(WINDOW.parts.lines, "running");
 /** Question 3's trap, beside the query that works. */
 const TRAP_X = 1120;
 
@@ -138,14 +140,14 @@ export const WindowScene: React.FC = () => {
   ];
   const P = WINDOW.parts;
   const runTop = y(RUN_TOP);
-  const pg = geoOf(P, RUN_X, runTop, h, { rowH: 44, bodySize: 22, headSize: 20 });
+  const pg = geoOf(P, RUN_X, runTop, h, { rowH: 44, pad: 14 });
   const pc = (name: string) => P.cols.indexOf(name);
   const southFirst = P.rows.findIndex((r) => r[pc("region")] === "South");
   const clauseX = X0;
-  const clauseTop = runTop + listingHeight(P.lines.length, RUN_SIZE) + h(34);
-  const windowLines = ["AS all_rows", "AS by_region", "AS running"];
-  const windowAt = [nothingAt, partedAt, orderedAt];
-  const runLineAt = P.lines.map((l) => {
+  const clauseTop = runTop + listingHeight(RUN_LINES.length, SIZE) + h(34);
+  const windowLines = ["AS all_rows", "AS by_region", "ORDER BY day)", "AS running"];
+  const windowAt = [nothingAt, partedAt, orderedAt, orderedAt + 2];
+  const runLineAt = RUN_LINES.map((l) => {
     const k = windowLines.findIndex((w) => l.includes(w));
     return k < 0 ? stackAt : windowAt[k] - 2;
   });
@@ -153,7 +155,7 @@ export const WindowScene: React.FC = () => {
 
   // ── Question 3 ──
   const M = WINDOW.share;
-  const mg = geoOf(M, X0, y(TOP) + listingHeight(M.lines.length, MIX_SIZE) + h(26), h, { rowH: 54, bodySize: 26, headSize: 22 });
+  const mg = geoOf(M, X0, y(MIX_TOP) + listingHeight(M.lines.length, SIZE) + h(26), h, { rowH: 54, bodySize: 26, headSize: 22 });
   const mc = (name: string) => M.cols.indexOf(name);
   const northRow = M.rows.findIndex((r) => r[0] === "North");
   const B = WINDOW.shareBare;
@@ -256,17 +258,18 @@ export const WindowScene: React.FC = () => {
         <SyntaxBreak parts={parts} x={X0} top={y(TOP) - h(10)} at={q2At + 10} out={out2} />
         <Stage from={partAt - 4} to={out2}>
           <Listing
-            lines={P.lines}
+            lines={RUN_LINES}
             x={X0}
             top={runTop}
-            size={RUN_SIZE}
+            size={SIZE}
             at={stackAt - 4}
             lineAt={runLineAt}
             marks={[
               { line: "OVER () AS all_rows", at: nothingAt + 2, out: partedAt },
               { line: "AS by_region", at: partedAt + 2, out: orderedAt },
-              { line: "AS running", at: orderedAt + 2, out: nobodyAt },
-              { line: "AS running", text: "ORDER BY day", at: nobodyAt + 4 },
+              { line: "ORDER BY day)", at: orderedAt + 2, out: nobodyAt },
+              { line: "AS running", at: orderedAt + 8, out: nobodyAt },
+              { line: "ORDER BY day)", text: "ORDER BY day", at: nobodyAt + 4 },
             ]}
           />
           <DataTable
@@ -297,11 +300,8 @@ export const WindowScene: React.FC = () => {
           />
           {/* ── The frame nobody wrote: a slot in the clause ── */}
           <Note at={nobodyAt} x={clauseX} y={clauseTop}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: MONO, fontSize: 22, fontWeight: 500, color: INK, whiteSpace: "pre", fontVariantLigatures: "none" }}>
-              <span>OVER (PARTITION BY region</span>
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 14, fontFamily: MONO, fontSize: 22, fontWeight: 500, color: INK, whiteSpace: "pre", fontVariantLigatures: "none" }}>
-              <span>{"      ORDER BY day"}</span>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: MONO, fontSize: SIZE, fontWeight: 500, color: INK, whiteSpace: "pre", fontVariantLigatures: "none" }}>
+              <span>OVER (PARTITION BY region ORDER BY day</span>
               <span
                 style={{
                   display: "inline-block",
@@ -316,10 +316,10 @@ export const WindowScene: React.FC = () => {
               <span>)</span>
             </div>
           </Note>
-          <Note at={startAt} x={clauseX} y={clauseTop + h(94)}>
+          <Note at={startAt} x={clauseX} y={clauseTop + h(50)}>
             <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>The default: from the start of the partition to the current row</span>
           </Note>
-          <Note at={tiesAt} x={clauseX} y={clauseTop + h(134)}>
+          <Note at={tiesAt} x={clauseX} y={clauseTop + h(88)}>
             <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>With ties: question 7</span>
           </Note>
         </Stage>
@@ -329,15 +329,15 @@ export const WindowScene: React.FC = () => {
           <Listing
             lines={M.lines}
             x={X0}
-            top={y(TOP)}
-            size={MIX_SIZE}
+            top={y(MIX_TOP)}
+            size={SIZE}
             at={collapsesAt - 6}
             dim={dropAt + 2}
             marks={[
               { line: "SUM(amount) AS total", at: collapsesAt + 2, out: windowKeepsAt },
               { line: windowLine, at: windowKeepsAt + 2, out: afterAt },
               { line: "GROUP BY region", at: byRegionAt, color: MARK_KEY },
-              { line: windowLine, text: "SUM(amount)", at: byRegionAt + 6, color: MARK_KEY },
+              { line: windowLine, text: "SUM(amount)", at: byRegionAt + 6, out: sumsAt, color: MARK_KEY },
               { line: windowLine, text: "SUM(SUM(amount)) OVER ()", at: sumsAt + 2, out: dropAt },
               { line: windowLine, text: "SUM(", at: dropAt + 2, strike: true },
             ]}
@@ -355,10 +355,10 @@ export const WindowScene: React.FC = () => {
           />
           {/* Each step beside the line that does it: the window is written
               above the GROUP BY it runs after. */}
-          <Note at={byRegionAt + 4} x={notesX} y={listingLineMid(y(TOP), groupLine, MIX_SIZE) - 16} out={dropAt - 2}>
-            <span style={{ ...note(24, BLUE_INK), whiteSpace: "nowrap" }}>1. Group: one row per region</span>
+          <Note at={byRegionAt + 4} x={notesX} y={listingLineMid(y(MIX_TOP), groupLine, SIZE) - 16} out={dropAt - 2}>
+            <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>1. Group: one row per region</span>
           </Note>
-          <Note at={sumsAt + 4} x={notesX} y={listingLineMid(y(TOP), sumsLine, MIX_SIZE) - 16} out={dropAt - 2}>
+          <Note at={sumsAt + 4} x={notesX} y={listingLineMid(y(MIX_TOP), sumsLine, SIZE) - 16} out={dropAt - 2}>
             <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>2. Window: summed over the groups</span>
           </Note>
           <Note at={shareAt + 6} x={mg.right + 30} y={mg.rowTop(northRow) + h(6)} dim={dropAt + 2}>
@@ -368,11 +368,11 @@ export const WindowScene: React.FC = () => {
           </Note>
 
           {/* ── The trap: no outer SUM ── */}
-          <Note at={dropAt + 2} x={TRAP_X} y={y(TOP) - h(40)}>
-            <span style={{ ...note(22, ACCENT_INK), whiteSpace: "nowrap" }}>Without the outer SUM</span>
+          <Note at={dropAt + 2} x={TRAP_X} y={y(MIX_TOP) - h(40)}>
+            <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>Without the outer SUM</span>
           </Note>
-          <Listing lines={B.lines} x={TRAP_X} top={y(TOP)} size={SIZE} at={dropAt + 2} marks={[{ line: "OVER () AS grand_total", at: refusesAt, color: MARK_RED }]} />
-          <ErrorBox x={TRAP_X} top={y(TOP) + bareH + h(24)} width={664} at={refusesAt + 4} kind={B.kind} message={B.message} size={20} />
+          <Listing lines={B.lines} x={TRAP_X} top={y(MIX_TOP)} size={SIZE} at={dropAt + 2} marks={[{ line: "OVER () AS grand_total", at: refusesAt, color: MARK_RED }]} />
+          <ErrorBox x={TRAP_X} top={y(MIX_TOP) + bareH + h(24)} width={690} at={refusesAt + 4} kind={B.kind} message={B.message} size={22} />
         </Stage>
       </Drift>
     </AbsoluteFill>

@@ -4,6 +4,7 @@ import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT_INK, BAR, HIGHLIGHT, INK, INK_SOFT, label, note, svgText } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -70,6 +71,8 @@ export const NonaddScene: React.FC = () => {
   const twoFiveAt = n.word("nonadd-ratio", "two point five percent");
   const end = n.beat("nonadd-ratio").to;
   const phaseOut = breakAt;
+  // The grid comes in with the answer; its stored counts wait for theirs.
+  const gridAt = becauseAt + 8;
   const ratioAt = breakAt + 10;
 
   // ── The grid: orders by products ──
@@ -92,7 +95,7 @@ export const NonaddScene: React.FC = () => {
   const R = DISTINCT.recount;
   const rg = tableGeometry({
     x: RECOUNT_X,
-    top: recountTop + listingHeight(R.sql.length, 22) + h(24),
+    top: recountTop + listingHeight(R.sql.length, 24) + h(24),
     cols: R.result.cols.map((name) => ({ name })),
     rows: R.result.rows,
     headH: h(38),
@@ -105,15 +108,15 @@ export const NonaddScene: React.FC = () => {
   const days = RATIO.days;
   const dg = tableGeometry({ x: X0, top: ratioTop, cols: days.cols.map((name) => ({ name })), rows: days.rows, headH: h(40), rowH: h(46), bodySize: 24 });
   const avgTop = dg.rowTop(days.rows.length) + h(56);
-  const avgH = listingHeight(RATIO.averaged.sql.length, 20);
+  const avgH = listingHeight(RATIO.averaged.sql.length, 24);
   const poolTop = avgTop + avgH + h(40);
-  const resX = X0 + 800;
+  const resX = X0 + 910;
   const ag = tableGeometry({ x: resX, top: avgTop, cols: RATIO.averaged.result.cols.map((name) => ({ name })), rows: RATIO.averaged.result.rows, headH: h(36), rowH: h(46), bodySize: 26 });
   const pg = tableGeometry({ x: resX, top: poolTop, cols: RATIO.pooled.result.cols.map((name) => ({ name })), rows: RATIO.pooled.result.rows, headH: h(36), rowH: h(46), bodySize: 26 });
 
   return (
     <AbsoluteFill>
-      <Sfx name="el-sprinkle" at={storeDistinctAt} level={-34} />
+      <Sfx name="el-sprinkle" at={gridAt} level={-34} />
       <Sfx name="el-scratch" at={twentyFourAt + 2} level={-31} />
       <Sfx name="el-tap" at={sevenAt + 4} level={-33} />
       <Sfx name="el-pencil" at={productAAt} level={-35} />
@@ -136,9 +139,9 @@ export const NonaddScene: React.FC = () => {
         <Svg opacity={1 - ease(frame, phaseOut, 10)}>
           {/* Product A's column, lit. */}
           <rect x={colMid(aCol) - COL / 2 + 3} y={gridTop + 4} width={COL - 6} height={(gridBottom - gridTop - 4) * lit} rx={4} fill={HIGHLIGHT} />
-          {ease(frame, storeDistinctAt - 6, 10) > 0 ? (
+          {ease(frame, gridAt - 6, 10) > 0 ? (
             <>
-              <text x={X0} y={gridTop + headH / 2 + 7} style={svgText(label(20, INK_SOFT))} opacity={ease(frame, storeDistinctAt - 6, 10)}>
+              <text x={X0} y={gridTop + headH / 2 + 7} style={svgText(label(22, INK_SOFT))} opacity={ease(frame, gridAt - 6, 10)}>
                 order
               </text>
               {products.map((p, j) => (
@@ -147,31 +150,31 @@ export const NonaddScene: React.FC = () => {
                   x={colMid(j)}
                   y={gridTop + headH / 2 + 7}
                   textAnchor="middle"
-                  style={svgText({ ...label(20, ease(frame, sevenAt + j * 2, 8) > 0.5 ? OK_INK : INK_SOFT), fontFamily: MONO })}
-                  opacity={ease(frame, storeDistinctAt - 4 + j, 10)}
+                  style={svgText({ ...label(24, onTint(ease(frame, sevenAt + j * 2, 8) > 0.5 ? OK_INK : INK_SOFT, j === aCol ? lit : 0)), fontFamily: MONO })}
+                  opacity={ease(frame, gridAt - 4 + j, 10)}
                 >
                   {p}
                 </text>
               ))}
-              <text x={countX + 70} y={gridTop + headH / 2 + 7} textAnchor="end" style={svgText({ ...label(20, INK_SOFT), fontFamily: MONO })} opacity={ease(frame, storeDistinctAt + 10, 10)}>
+              <text x={countX + 70} y={gridTop + headH / 2 + 7} textAnchor="end" style={svgText({ ...label(22, INK_SOFT), fontFamily: MONO })} opacity={ease(frame, storeDistinctAt + 10, 10)}>
                 products
               </text>
-              <line x1={X0} y1={gridTop + headH} x2={(countX + 74 - X0) * ease(frame, storeDistinctAt - 6, 14) + X0} y2={gridTop + headH} stroke={INK} strokeWidth={1.5} />
+              <line x1={X0} y1={gridTop + headH} x2={(countX + 74 - X0) * ease(frame, gridAt - 6, 14) + X0} y2={gridTop + headH} stroke={INK} strokeWidth={1.5} />
             </>
           ) : null}
           {orders.map((o, i) => {
-            const at = storeDistinctAt + i * 2;
+            const at = gridAt + i * 2;
             const p = ease(frame, at, 10);
             if (p <= 0) return null;
             return (
               <g key={o.id} opacity={p}>
-                <text x={X0 + 50} y={rowMid(i) + 7} textAnchor="end" style={svgText({ ...note(20, INK_SOFT), fontVariantNumeric: "tabular-nums" })}>
+                <text x={X0 + 50} y={rowMid(i) + 8} textAnchor="end" style={svgText({ ...note(24, INK_SOFT), fontVariantNumeric: "tabular-nums" })}>
                   {o.id}
                 </text>
                 {products.map((prod, j) =>
                   has.has(`${o.id}:${prod}`) ? <circle key={prod} cx={colMid(j)} cy={rowMid(i)} r={8.5} fill={j === aCol && lit > 0.5 ? ds("yellow", 600) : BAR} /> : null,
                 )}
-                <text x={countX + 70} y={rowMid(i) + 7} textAnchor="end" style={svgText({ ...note(21, INK), fontVariantNumeric: "tabular-nums" })} opacity={ease(frame, addUpAt - 10 + i, 8)}>
+                <text x={countX + 70} y={rowMid(i) + 8} textAnchor="end" style={svgText({ ...note(24, INK), fontVariantNumeric: "tabular-nums" })} opacity={ease(frame, addUpAt - 10 + i, 8)}>
                   {o.count}
                 </text>
               </g>
@@ -179,10 +182,10 @@ export const NonaddScene: React.FC = () => {
           })}
           {/* The stored counts, summed. */}
           <line x1={countX} y1={gridBottom + 6} x2={countX + 74} y2={gridBottom + 6} stroke={INK} strokeWidth={1.5} opacity={ease(frame, twentyFourAt - 4, 8)} />
-          <text x={countX + 70} y={gridBottom + 36} textAnchor="end" style={svgText({ ...label(24, ACCENT_INK), fontWeight: 600, fontVariantNumeric: "tabular-nums" })} opacity={ease(frame, twentyFourAt, 8)}>
+          <text x={countX + 70} y={gridBottom + 36} textAnchor="end" style={svgText({ ...label(26, ACCENT_INK), fontWeight: 600, fontVariantNumeric: "tabular-nums" })} opacity={ease(frame, twentyFourAt, 8)}>
             {DISTINCT.summed}
           </text>
-          <text x={countX - 14} y={gridBottom + 36} textAnchor="end" style={svgText({ ...note(21, ACCENT_INK), fontFamily: MONO })} opacity={ease(frame, twentyFourAt, 8)}>
+          <text x={countX - 14} y={gridBottom + 36} textAnchor="end" style={svgText({ ...note(24, ACCENT_INK), fontFamily: MONO })} opacity={ease(frame, twentyFourAt, 8)}>
             SUM
           </text>
           {/* The products the items table really holds. */}
@@ -210,11 +213,11 @@ export const NonaddScene: React.FC = () => {
 
         {/* ── The recount, from the rows ── */}
         <Note at={recountAt} x={RECOUNT_X} y={recountTop - h(46)} out={phaseOut}>
-          <span style={noteLine(24, OK_INK)}>
+          <span style={noteLine(24, INK)}>
             <b>Recount from the rows</b>
           </span>
         </Note>
-        <Listing lines={R.sql} x={RECOUNT_X} top={recountTop} width={660} size={22} at={recountAt + 4} out={phaseOut} />
+        <Listing lines={R.sql} x={RECOUNT_X} top={recountTop} width={660} at={recountAt + 4} out={phaseOut} />
         <DataTable
           g={rg}
           cols={R.result.cols.map((name) => ({ name, numeric: true }))}
@@ -224,12 +227,12 @@ export const NonaddScene: React.FC = () => {
           marks={[{ row: 0, col: 0, at: recountAt + 18, color: MARK_OK }]}
         />
         <Note at={sketchAt} x={RECOUNT_X} y={rg.rowTop(1) + h(48)} out={phaseOut}>
-          <span style={noteLine(24, OK_INK)}>
+          <span style={noteLine(24, INK)}>
             <b>Or merge distinct-count sketches</b>
           </span>
         </Note>
         <Note at={smallAt} x={RECOUNT_X} y={rg.rowTop(1) + h(88)} out={phaseOut}>
-          <span style={noteLine(22, INK_SOFT)}>small summaries built to combine</span>
+          <span style={noteLine(22, INK_SOFT)}>Small summaries built to combine</span>
         </Note>
 
         {/* ── Ratios: averaged, and summed then divided ── */}
@@ -250,7 +253,7 @@ export const NonaddScene: React.FC = () => {
             { row: 1, col: 2, at: sumBothAt + 4, color: MARK_OK },
           ]}
         />
-        <Listing lines={RATIO.averaged.sql} x={X0} top={avgTop} width={740} size={20} at={avgAt - 2} />
+        <Listing lines={RATIO.averaged.sql} x={X0} top={avgTop} width={870} at={avgAt - 2} />
         <DataTable
           g={ag}
           cols={RATIO.averaged.result.cols.map((name) => ({ name, numeric: true }))}
@@ -258,7 +261,7 @@ export const NonaddScene: React.FC = () => {
           rows={RATIO.averaged.result.rows.map((cells) => ({ cells, at: twentySixAt - 2 }))}
           marks={[{ row: 0, col: 0, at: twentySixAt + 2, color: MARK_BAD }]}
         />
-        <Listing lines={RATIO.pooled.sql} x={X0} top={poolTop} width={740} size={20} at={sumBothAt - 2} />
+        <Listing lines={RATIO.pooled.sql} x={X0} top={poolTop} width={870} at={sumBothAt - 2} />
         <DataTable
           g={pg}
           cols={RATIO.pooled.result.cols.map((name) => ({ name, numeric: true }))}

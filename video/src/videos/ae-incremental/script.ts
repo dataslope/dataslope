@@ -44,8 +44,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * On screen, scene by scene (what phase 2 builds; red the trap, green the
  * right answer, yellow what the narration points at, blue data). Code is on
  * screen only as evidence: the model's guard, the filter, the merge; short.
- *   - "hook": the page's chart (charts/incremental-vs-full-refresh.mjs, its
- *     data from COST): rows processed per run against days, the full-rebuild
+ *   - "hook-start" and "hook": the page's chart
+ *     (charts/incremental-vs-full-refresh.mjs, its data from COST), its
+ *     200,000 rows marked on day 0: rows processed per run against days, the full-rebuild
  *     line drawing itself up to "6,040,000" at day 730 beside a flat "8,000"
  *     marker for one day's arrivals; the snail (the hero) at the foot of the
  *     flat line. "plan": seven numbered squares. Two spots: the envelope
@@ -58,8 +59,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     the incremental line's twelve spikes highlighted (yellow), "full
  *     refresh every 60 days". "when-not": the data-warehousing card as a
  *     second line; "small, or changes broadly: a plain table" (green).
- *   - "filter": QuestionCard 2; dbt.mdx's model (its config and its
- *     is_incremental() guard) on the left, and beside it the SQL it compiles
+ *   - "filter": QuestionCard 2; dbt.mdx's model from its SELECT on (the
+ *     query and its is_incremental() guard) on the left, and beside it the SQL it compiles
  *     to, the warehousing page's block, with "{{ source(...) }} -> raw_events"
  *     and "{{ this }} -> fct_events" as two small notes. "filter-run" and
  *     "filter-load": two
@@ -139,9 +140,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * the pages' blocks out of the pages at run time and fails if a quoted
  * sentence moves.
  *   - "hook", "when-flat", "when-spikes", "refresh-cost": the dbt page's
- *     chart, charts/incremental-vs-full-refresh.mjs (a model, and said as
- *     one: "a table that gains eight thousand rows a day"): 200,000 rows on
- *     day 0, 8,000 a day; a full rebuild at day 730 reprocesses 6,040,000
+ *     chart, charts/incremental-vs-full-refresh.mjs: 200,000 rows on day 0,
+ *     8,000 a day, both said in "hook-start" and written over the chart, so
+ *     the total can be checked (200,000 + 730 x 8,000); a full rebuild at day 730 reprocesses 6,040,000
  *     rows, 755 times one day ("seven hundred fifty-five"); a refresh every 60
  *     days, the last at day 720, 5,960,000 rows ("almost six million").
  *     Summed over the 730 runs: the incremental model processes 45,584,000
@@ -246,9 +247,13 @@ export const script: NarrationScript = {
   beats: [
     // ── Opening ───────────────────────────────────────────────────────────
     {
-      id: "hook",
+      id: "hook-start",
       scene: true,
-      text: "Take a table that gains eight thousand rows a day. Rebuild all of it every night, and two years in, each run reprocesses over six million rows to add eight thousand.",
+      text: "Take a table of two hundred thousand rows that gains eight thousand a day.",
+    },
+    {
+      id: "hook",
+      text: "Rebuild all of it every night, and two years in, each run reprocesses over six million rows to add eight thousand.",
       pauseAfter: 0.7,
     },
     { id: "hook-snail", text: "An incremental model processes only the new ones.", pauseAfter: 0.6 },

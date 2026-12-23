@@ -1,5 +1,5 @@
 // Runs every statement the da-advanced-sql video shows on the site's Postgres
-// engine (PGlite, PostgreSQL 18), the engine the Data Analyst advanced SQL
+// engine (PGlite, PostgreSQL 19), the engine the Data Analyst advanced SQL
 // page's blocks run in the reader's browser, and writes what came back to
 // results.json, which data.ts reads. From the repo root:
 //
@@ -166,8 +166,10 @@ results.figures.last = await figure(PAGE_TXNS, {
 //    average rounded to cents as the page rounds it, so it prints at its
 //    scale ("175.00") like every other amount on screen.
 results.figures.running = await figure(PAGE_TXNS, {
+  // Question 9's listing; question 10's adds the average to it.
+  total: "SELECT day, amount,\n  SUM(amount) OVER (ORDER BY day) AS running_total\nFROM txns\nORDER BY day;",
   both:
-    "SELECT day, amount,\n  SUM(amount) OVER (ORDER BY day) AS running_total,\n  ROUND(AVG(amount) OVER (ORDER BY day\n    ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS moving_avg_3\nFROM txns\nORDER BY day;",
+    "SELECT day, amount,\n  SUM(amount) OVER (ORDER BY day) AS running_total,\n  ROUND(AVG(amount) OVER (ORDER BY day\n    ROWS BETWEEN 2 PRECEDING\n         AND CURRENT ROW), 2) AS moving_avg_3\nFROM txns\nORDER BY day;",
   centered:
     "SELECT day, amount,\n  ROUND(AVG(amount) OVER (ORDER BY day\n    ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING), 2) AS centered_3\nFROM txns\nORDER BY day;",
   // Rapid fire: LAG and day-over-day change, on the same days.

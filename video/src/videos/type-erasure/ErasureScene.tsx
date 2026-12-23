@@ -4,7 +4,7 @@ import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useNarration } from "../../narration/NarrationContext";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, headline, INK_SOFT, label } from "../../editorial/style";
+import { ACCENT_INK, BAR, headline, INK_SOFT, label } from "../../editorial/style";
 import { Ink } from "../../editorial/ui";
 import { ILLUSTRATIONS, tscCommand, USER_JS, USER_RUN, USER_TS, VIDEO } from "./data";
 import { Arrow, Fig, FileTab, Listing, listingHeight, lineTop, Mono, OK_INK, Terminal } from "./kit";
@@ -86,7 +86,7 @@ export const ErasureScene: React.FC = () => {
             <path
               d="M4,16 C90,8 220,6 394,13"
               fill="none"
-              stroke={ACCENT}
+              stroke={BAR}
               strokeWidth={5}
               strokeLinecap="round"
               pathLength={1}

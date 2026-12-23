@@ -128,8 +128,8 @@ export const RolloutScene: React.FC = () => {
             { text: "full", at: stagesAt + 10 },
           ]}
         />
-        <Line at={backAt - 2} x={X0 + 500} y={y(250)} size={24} color={OK_INK}>
-          each with a way back
+        <Line at={backAt - 2} x={X0 + 500} y={y(250)} size={24} color={INK}>
+          Each with a way back
         </Line>
 
         {/* ── Traffic through the router ── */}
@@ -137,21 +137,21 @@ export const RolloutScene: React.FC = () => {
         <Box x={ROUTER.x} y={box(mid)} w={ROUTER.w} h={BOX_H + 18} at={shadowAt} title="Router" sub="traffic weights" size={24} lit={flipAt} litOut={stateAt} />
         <Box x={MODEL.x} y={box(curMid)} w={MODEL.w} h={BOX_H} at={shadowAt + 4} title="Current Model" size={24} />
         <Box x={MODEL.x} y={box(newMid)} w={MODEL.w} h={BOX_H} at={mirrorAt} title="New Model" size={24} dashed={canary < 0.5} />
-        <Flow points={[[USERS.x + USERS.w + 4, mid], [ROUTER.x - 3, mid]]} at={shadowAt} color={BAR} width={12} head={20} />
+        <Flow points={[[USERS.x + USERS.w + 4, mid], [ROUTER.x - 3, mid]]} at={shadowAt} color={BAR} width={12} head={32} />
         <Flow
           points={[[routerX + 4, mid - 12], [routerX + 60, mid - 12], [routerX + 60, curMid], [MODEL.x - 3, curMid]]}
           at={shadowAt + 4}
           color={BAR}
           width={2 + 10 * (1 - share)}
-          head={18}
+          head={16 + 16 * (1 - share)}
         />
-        <Flow points={[[routerX + 4, mid + 12], [routerX + 60, mid + 12], [routerX + 60, newMid], [MODEL.x - 3, newMid]]} at={mirrorAt} color={BAR} width={6} head={16} dash="10 7" opacity={mirrored} />
+        <Flow points={[[routerX + 4, mid + 12], [routerX + 60, mid + 12], [routerX + 60, newMid], [MODEL.x - 3, newMid]]} at={mirrorAt} color={BAR} width={6} head={20} dash="10 7" opacity={mirrored} />
         {share > 0.002 ? (
-          <Flow points={[[routerX + 4, mid + 12], [routerX + 60, mid + 12], [routerX + 60, newMid], [MODEL.x - 3, newMid]]} at={sliceAt} color={BAR} width={2 + 10 * share} head={14 + 6 * share} />
+          <Flow points={[[routerX + 4, mid + 12], [routerX + 60, mid + 12], [routerX + 60, newMid], [MODEL.x - 3, newMid]]} at={sliceAt} color={BAR} width={2 + 10 * share} head={14 + 18 * share} />
         ) : null}
         {/* What the branch to the new model carries, under the router. */}
-        <Line at={mirrorAt + 6} x={routerX + 44} width={360} align="right" y={newMid - 4} size={21} color={BLUE_INK}>
-          {snap > 0.5 ? "back to 0%" : ramp > 0.5 ? "ramping up" : canary > 0.5 ? "1–5% of traffic" : "a mirrored copy"}
+        <Line at={mirrorAt + 6} x={routerX + 44} width={360} align="right" y={newMid - 4} size={22} color={BLUE_INK}>
+          {snap > 0.5 ? "Back to 0%" : ramp > 0.5 ? "Ramping up" : canary > 0.5 ? "1–5% of traffic" : "A mirrored copy"}
         </Line>
         {/* Where the predictions go. */}
         <Flow points={[[MODEL.x + MODEL.w + 4, curMid], [OUT_X - 8, curMid]]} at={shadowAt + 8} color={BAR} head={14} />
@@ -160,8 +160,8 @@ export const RolloutScene: React.FC = () => {
         </Line>
         <Flow points={[[MODEL.x + MODEL.w + 4, newMid], [LOG.x - 3, newMid]]} at={logAt} color={BAR} head={14} opacity={1 - canary * 0.6} />
         <Box x={LOG.x} y={box(newMid)} w={LOG.w} h={BOX_H} at={logAt} title="Log" icon={ScrollText} size={24} dim={canaryAt} />
-        <Line at={noneAt} x={LOG.x} y={newMid + BOX_H / 2 + 12} size={21} color={INK_SOFT} dim={canaryAt}>
-          never returned
+        <Line at={noneAt} x={LOG.x} y={newMid + BOX_H / 2 + 12} size={22} color={INK_SOFT} dim={canaryAt}>
+          Never returned
         </Line>
         {/* In a canary, its slice does reach users. */}
         <Flow points={[[MODEL.x + MODEL.w + 4, newMid - 16], [MODEL.x + MODEL.w + 44, newMid - 16], [MODEL.x + MODEL.w + 44, curMid + 26], [OUT_X - 8, curMid + 26]]} at={sliceAt + 6} color={BAR} width={2 + 4 * share} head={12} out={momentAt + 6} radius={12} />
@@ -179,11 +179,11 @@ export const RolloutScene: React.FC = () => {
           <Gauge cx={1430} cy={y(336)} r={42} t={breach} at={guardAt} />
           <Gauge cx={1640} cy={y(336)} r={42} t={breach * 0.4} at={guardAt + 6} />
           <Svg>
-            <text x={1430} y={y(336) + 30} textAnchor="middle" style={svgText(label(21, INK))}>
-              business
+            <text x={1430} y={y(336) + 30} textAnchor="middle" style={svgText(label(22, INK))}>
+              Business
             </text>
-            <text x={1640} y={y(336) + 30} textAnchor="middle" style={svgText(label(21, INK))}>
-              model health
+            <text x={1640} y={y(336) + 30} textAnchor="middle" style={svgText(label(22, INK))}>
+              Model health
             </text>
           </Svg>
         </Phase>
@@ -197,17 +197,17 @@ export const RolloutScene: React.FC = () => {
         <Svg opacity={ease(frame, registryAt, 10)}>
           <line x1={X0 - 10} x2={X0 + 2 * reg.w + 34} y1={shelfY} y2={shelfY} stroke={INK} strokeWidth={3} strokeLinecap="round" />
         </Svg>
-        <Line at={configAt - 2} x={X0} y={shelfY + h(24)} size={23} color={OK_INK}>
+        <Line at={configAt - 2} x={X0} y={shelfY + h(24)} size={23} color={INK}>
           A config change, not a redeploy
         </Line>
 
         <Line at={stateAt - 2} x={960} y={reg.top - h(46)} size={24} color={INK}>
-          The catch is state<span style={{ opacity: ease(frame, dontAt - 2, 10) }}>: these don&apos;t flip back</span>
+          The catch is state<span style={{ opacity: ease(frame, dontAt - 2, 10) }}>: these don’t flip back</span>
         </Line>
         <Box x={960} y={reg.top} w={260} h={h(64)} at={storeAt - 2} title="Feature store writes" size={22} tone="lit" />
         <Box x={1240} y={reg.top} w={260} h={h(64)} at={abAt - 2} title="A/B assignment logs" size={22} tone="lit" />
         <Box x={1520} y={reg.top} w={150} h={h(64)} at={cachesAt - 2} title="Caches" size={22} tone="lit" />
-        <Line at={rehearseAt - 2} x={960} y={reg.top + h(64) + h(32)} size={25} color={OK_INK}>
+        <Line at={rehearseAt - 2} x={960} y={reg.top + h(64) + h(32)} size={25} color={INK}>
           <Mark at={rehearseAt + 4}>So rehearse it</Mark>
         </Line>
       </Drift>

@@ -61,6 +61,7 @@ export const BadgeScene: React.FC = () => {
     x: EMP_X,
     y: y(420),
     width: 300,
+    text: 24,
     name: "employees",
     columns: [{ name: "id", key: "PK" }, { name: "name" }],
   });
@@ -68,6 +69,7 @@ export const BadgeScene: React.FC = () => {
     x: BOX_X,
     y: y(310),
     width: 340,
+    text: 24,
     name: "devices",
     columns: [{ name: "id", key: "PK" }, { name: "employee_id", key: "FK" }],
   });
@@ -75,6 +77,7 @@ export const BadgeScene: React.FC = () => {
     x: BOX_X,
     y: y(560),
     width: 340,
+    text: 24,
     name: "badges",
     columns: [{ name: "id", key: "PK" }, { name: "employee_id", key: "FK, UK" }],
   });
@@ -227,7 +230,7 @@ export const BadgeScene: React.FC = () => {
           pulse={errPulse}
         />
         <Ink at={neverAt} dur={14} style={{ left: RIGHT_X, top: y(ERROR_Y) + 176, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(22, INK_SOFT) }}>
+          <span style={{ ...note(26, INK_SOFT) }}>
             The <Mono>UNIQUE</Mono> rule on <Mono>employee_id</Mono> did this, not the picture.
           </span>
         </Ink>

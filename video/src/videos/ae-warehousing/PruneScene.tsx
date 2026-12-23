@@ -138,7 +138,7 @@ export const PruneScene: React.FC = () => {
           const tone = regionLit > 0.5 ? "bad" : lit > 0.5 ? "look" : "plain";
           return (
             <div key={name} style={{ opacity: 1 - 0.65 * skipped }}>
-              <Box x={folderX(i)} y={folderY(i)} w={FOLDER_W} h={h(FOLDER_H)} at={splitsAt + 4 + i * 2} title={name} mono size={22} tone={tone} />
+              <Box x={folderX(i)} y={folderY(i)} w={FOLDER_W} h={h(FOLDER_H)} at={splitsAt + 4 + i * 2} title={name} mono size={24} tone={tone} />
             </div>
           );
         })}
@@ -152,8 +152,8 @@ export const PruneScene: React.FC = () => {
         <Note at={marchAt} x={FX} y={y(PLAN_Y) - h(4)} out={oneAt - 6}>
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>DuckDB&rsquo;s plan</span>
         </Note>
-        <Listing lines={marchPlan} x={FX} top={y(PLAN_Y) + h(40)} width={740} size={21} at={oneAt - 6} out={allAt - 4} marks={[{ line: "Scanning Files", at: oneAt + 4 }]} />
-        <Listing lines={regionPlan} x={FX} top={y(PLAN_Y) + h(40)} width={740} size={21} at={allAt - 2} marks={[{ line: "Total Files Read", at: allAt + 6, color: MARK_BAD }]} />
+        <Listing lines={marchPlan} x={FX} top={y(PLAN_Y) + h(40)} width={740} size={24} at={oneAt - 6} out={allAt - 4} marks={[{ line: "Scanning Files", at: oneAt + 4 }]} />
+        <Listing lines={regionPlan} x={FX} top={y(PLAN_Y) + h(40)} width={740} size={24} at={allAt - 2} marks={[{ line: "Total Files Read", at: allAt + 6, color: MARK_BAD }]} />
         <Note at={oneAt + 6} x={FX} y={y(PLAN_Y) - h(4)} out={allAt - 4}>
           <span style={{ ...note(23, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             March: <Num>{readOne}</Num> file of <Num>{ofAll}</Num>
@@ -179,17 +179,17 @@ export const PruneScene: React.FC = () => {
           {yTicks.map((t) => (
             <g key={t}>
               <line x1={PX0} x2={PX1} y1={py(t)} y2={py(t)} stroke={INK} strokeOpacity={t === 0 ? 0.5 : 0.12} strokeWidth={t === 0 ? 1.5 : 1} />
-              <text x={PX0 - 12} y={py(t) + 7} textAnchor="end" style={svgText(label(19, INK_SOFT))}>
+              <text x={PX0 - 12} y={py(t) + 7} textAnchor="end" style={svgText(label(22, INK_SOFT))}>
                 {t === yTicks[yTicks.length - 1] ? `${t} GB` : t}
               </text>
             </g>
           ))}
           {xTicks.map((t) => (
-            <text key={t} x={px(t)} y={y(PY_BOTTOM) + 30} textAnchor="middle" style={svgText(label(19, INK_SOFT))}>
+            <text key={t} x={px(t)} y={y(PY_BOTTOM) + 30} textAnchor="middle" style={svgText(label(22, INK_SOFT))}>
               {t}
             </text>
           ))}
-          <text x={(PX0 + PX1) / 2} y={y(PY_BOTTOM) + 64} textAnchor="middle" style={svgText(label(20, INK_SOFT))}>
+          <text x={(PX0 + PX1) / 2} y={y(PY_BOTTOM) + 64} textAnchor="middle" style={svgText(label(22, INK_SOFT))}>
             Days the query filters to
           </text>
           {/* Unpartitioned: every query reads the whole year. */}
@@ -216,13 +216,13 @@ export const PruneScene: React.FC = () => {
         <Note at={sixteenAt} x={SEVEN_X} y={py(m.typicalGb) - h(66)}>
           <span style={{ ...note(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             7 days: <Num>{m.typicalGb}</Num> GB
-            <span style={{ opacity: ease(frame, fiftyAt, 10) }}>
+            <span style={{ color: INK, opacity: ease(frame, fiftyAt, 10) }}>
               , about <Num>{Math.round(m.ratio / 10) * 10}</Num> times less
             </span>
           </span>
         </Note>
         <Note at={billedAt} x={SEVEN_X} y={py(m.typicalGb) - h(36)}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>and billed that way</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>And billed that way</span>
         </Note>
         <Note at={nothingAt} x={X0} y={y(800)}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>

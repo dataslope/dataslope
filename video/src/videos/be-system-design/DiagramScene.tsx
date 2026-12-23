@@ -110,7 +110,7 @@ export const DiagramScene: React.FC = () => {
   const sub = (lo: number) => (
     <span style={{ position: "relative", display: "inline-block" }}>
       <span style={{ opacity: ease(frame, statelessAt, 10) * (1 - ids) }}>stateless</span>
-      <span style={{ position: "absolute", left: "50%", top: 0, transform: "translateX(-50%)", whiteSpace: "nowrap", color: OK_INK, fontWeight: 500, opacity: ids }}>
+      <span style={{ position: "absolute", left: "50%", top: 0, transform: "translateX(-50%)", whiteSpace: "nowrap", color: INK, fontWeight: 500, opacity: ids }}>
         from <Num>{int(lo)}</Num>
       </span>
     </span>
@@ -147,10 +147,10 @@ export const DiagramScene: React.FC = () => {
         {/* The store, the cache in front of it, the app tier, the balancer. */}
         <Box r={B.store} at={storeAt} title="Key-value store" tone="data" />
         <Line x={B.store.cx} y={B.store.cy + B.store.h / 2 + 22} at={byKeyAt} size={22} color={INK_SOFT} align="center" width={360}>
-          every lookup is by key
+          Every lookup is by key
         </Line>
         <Box r={B.cache} at={cacheAt + 4} title="Cache" tone="data" tones={[{ at: miss[1] + 9, tone: "quiet" }, { at: sixAt + 30, tone: "data" }]} />
-        <Line x={B.cache.cx + B.cache.w / 2 + 30} y={B.cache.cy - 15} at={ratioAt} size={22} color={BLUE_INK} weight={500}>
+        <Line x={B.cache.cx + B.cache.w / 2 + 30} y={B.cache.cy - 15} at={ratioAt} size={22} color={INK} weight={500}>
           <Num>{ESTIMATE.assumptions.readsPerWrite}</Num> reads : <Num>1</Num> write
         </Line>
         {(["app1", "app2"] as const).map((k, i) => (
@@ -226,12 +226,12 @@ export const DiagramScene: React.FC = () => {
         <Line x={RX} y={y(296) + 176} at={sixAt} out={sumsOut} size={26} weight={500} color={INK}>
           <Num>3</Num> trips + SSD ≈ <Num>{LADDER.path.missMs}</Num> ms
         </Line>
-        <Line x={RX} y={y(296) + 228} at={sixAt + 8} out={sumsOut} size={21} color={INK_SOFT}>
+        <Line x={RX} y={y(296) + 228} at={sixAt + 8} out={sumsOut} size={22} color={INK_SOFT}>
           Network time only, from the ladder
         </Line>
 
         {/* The counter, and the blocks that replace it. */}
-        <Box r={counter} at={askAt} title="counter" tone="bad" tones={[{ at: counterCalm, tone: "plain" }]} />
+        <Box r={counter} at={askAt} title="Counter" tone="bad" tones={[{ at: counterCalm, tone: "plain" }]} />
         <Arrow points={[[B.app1.cx + B.app1.w / 2 + 8, counter.cy], [counter.cx - counter.w / 2 - 8, counter.cy]]} at={askAt + 6} dur={8} head={11} color={ACCENT} out={counterCalm} />
         <Arrow points={[[B.app2.cx - B.app2.w / 2 - 8, counter.cy], [counter.cx + counter.w / 2 + 8, counter.cy]]} at={askAt + 8} dur={8} head={11} color={ACCENT} out={counterCalm} />
         <Ring r={counter} at={bottleAt} pad={12} out={counterCalm} />
@@ -249,13 +249,13 @@ export const DiagramScene: React.FC = () => {
         <Line x={RX} y={y(296) + 48} at={bottleAt} size={26} weight={500} color={ACCENT_INK} dim={blockAt}>
           A bottleneck
         </Line>
-        <Line x={RX} y={y(296) + 96} at={failAt} size={26} weight={500} color={ACCENT_INK} dim={blockAt}>
+        <Line x={RX} y={y(296) + 96} at={failAt} size={26} weight={500} color={INK} dim={blockAt}>
           and one more thing to fail
         </Line>
         <Line x={RX} y={y(296) + 176} at={blockAt} size={26} weight={500} color={OK_INK}>
           A block of IDs per server
         </Line>
-        <Line x={RX} y={y(296) + 224} at={millionAt} size={26} weight={500} color={OK_INK}>
+        <Line x={RX} y={y(296) + 224} at={millionAt} size={26} weight={500} color={INK}>
           <Num>{int(KEY.idBlock)}</Num> at a time
         </Line>
         <Line x={RX} y={y(296) + 300} at={stillAt} size={24} weight={500}>
@@ -282,13 +282,13 @@ export const DiagramScene: React.FC = () => {
             </span>
           </Line>
         ))}
-        <Line x={X0} y={keysY + 228} at={walkAt + 6} size={23} weight={500} color={ACCENT_INK} width={360}>
+        <Line x={X0} y={keysY + 228} at={walkAt + 6} size={23} weight={500} color={INK} width={360}>
           Anyone can walk through them
         </Line>
-        <Line x={X0} y={keysY + 290} at={scrambleAt} size={23} weight={500} color={OK_INK}>
+        <Line x={X0} y={keysY + 290} at={scrambleAt} size={23} weight={500} color={INK}>
           Scramble the ID first,
         </Line>
-        <Line x={X0} y={keysY + 330} at={useHashAt} size={23} weight={500} color={OK_INK}>
+        <Line x={X0} y={keysY + 330} at={useHashAt} size={23} weight={500} color={INK}>
           or use the hash
         </Line>
 

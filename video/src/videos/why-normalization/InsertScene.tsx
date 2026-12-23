@@ -48,7 +48,7 @@ export const InsertScene: React.FC = () => {
 
   return (
     <AbsoluteFill>
-      <Headline kicker="Insertion anomaly" lead="No order," turn="no customer." at={open} underlineAt={refusedAt} />
+      <Headline kicker="Insertion anomaly" lead="No order," turn="no customer." at={open} underlineAt={refusedAt} bad />
 
       <Fig n="3" at={open + 6} y={y(FIG_Y)}>
         Adding Alan, who has not ordered yet

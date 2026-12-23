@@ -9,27 +9,11 @@ import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MONO } from "../../theme/fonts";
 import { DEDUP } from "./data";
-import {
-  colsOf,
-  Console,
-  DataTable,
-  Drift,
-  geoOf,
-  lineOf,
-  Listing,
-  listingHeight,
-  Mark,
-  MARK,
-  MARK_OK,
-  OK_INK,
-  TableName,
-  Title,
-  X0,
-} from "./parts";
+import { colsOf, Console, DataTable, Drift, geoOf, lineOf, Listing, listingHeight, Mark, MARK, MARK_OK, TableName, Title, X0 } from "./parts";
 import { Mono } from "./mono";
 
 const TOP = 330;
-const SIZE = 21;
+const SIZE = 24;
 const MID_X = 560;
 const RIGHT_X = 1360;
 
@@ -163,9 +147,9 @@ export const DedupScene: React.FC = () => {
             {"}"}
           </span>
         </Note>
-        <Console lines={DEDUP.first.out} x={RIGHT_X} top={y(TOP) + h(80)} width={300} at={orderAt - 4} out={out7} marks={[{ line: 0, at: orderAt + 4, color: MARK_OK }]} />
+        <Console lines={DEDUP.first.out} x={RIGHT_X} top={y(TOP) + h(80)} width={300} size={SIZE} at={orderAt - 4} out={out7} marks={[{ line: 0, at: orderAt + 4, color: MARK_OK }]} />
         <Note at={keptAt} x={RIGHT_X} y={y(TOP) + h(160)} out={out7}>
-          <span style={{ ...note(24, OK_INK), whiteSpace: "nowrap" }}>The first of each, in order</span>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>The first of each, in order</span>
         </Note>
 
         {/* ── The latest instead: plain records, and a dict ── */}
@@ -206,7 +190,7 @@ export const DedupScene: React.FC = () => {
           lines={DL}
           x={MID_X}
           top={y(TOP)}
-          width={870}
+          width={960}
           size={SIZE}
           at={mapAt - 4}
           out={outDict}
@@ -220,6 +204,7 @@ export const DedupScene: React.FC = () => {
           x={MID_X}
           top={y(TOP) + listingHeight(DL.length, SIZE) + h(16)}
           width={360}
+          size={SIZE}
           at={replaceAt + 10}
           out={outDict}
         />
@@ -229,7 +214,7 @@ export const DedupScene: React.FC = () => {
           lines={LL}
           x={MID_X}
           top={y(TOP)}
-          width={680}
+          width={740}
           size={SIZE}
           at={q8TextAt + 4}
           marks={[

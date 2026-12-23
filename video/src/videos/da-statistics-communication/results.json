@@ -1189,15 +1189,15 @@
       }
     },
     "shape": {
-      "setup": "x = np.linspace(-3, 3, 41)\nu = pd.DataFrame({\"x\": x, \"y\": x ** 2})\ne = pd.DataFrame({\"x\": x, \"y\": np.exp(x)})",
+      "setup": "x = np.linspace(-3, 3, 41)\n# rounded, so the two sides of the U tie exactly and Spearman is a true zero\nu = pd.DataFrame({\"x\": x, \"y\": (x ** 2).round(9)})\ne = pd.DataFrame({\"x\": x, \"y\": np.exp(x)})",
       "steps": {
         "uPearson": {
           "code": "round(float(u[\"x\"].corr(u[\"y\"])), 2)",
           "ok": true,
           "value": {
             "kind": "value",
-            "repr": "-0.0",
-            "str": "-0.0"
+            "repr": "0.0",
+            "str": "0.0"
           },
           "stdout": "",
           "displays": [],
@@ -1208,8 +1208,8 @@
           "ok": true,
           "value": {
             "kind": "value",
-            "repr": "-0.01",
-            "str": "-0.01"
+            "repr": "0.0",
+            "str": "0.0"
           },
           "stdout": "",
           "displays": [],
@@ -1283,7 +1283,7 @@
               ],
               [
                 -1.65,
-                2.723
+                2.722
               ],
               [
                 -1.5,
@@ -1291,7 +1291,7 @@
               ],
               [
                 -1.35,
-                1.823
+                1.822
               ],
               [
                 -1.2,
@@ -1315,7 +1315,7 @@
               ],
               [
                 -0.45,
-                0.203
+                0.202
               ],
               [
                 -0.3,
@@ -1379,7 +1379,7 @@
               ],
               [
                 1.95,
-                3.803
+                3.802
               ],
               [
                 2.1,
@@ -1403,7 +1403,7 @@
               ],
               [
                 2.85,
-                8.122
+                8.123
               ],
               [
                 3,

@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, body, fmt, HAIRLINE, INK, INK_SOFT, label } from "../../editorial/style";
+import { body, fmt, HAIRLINE, INK, INK_SOFT, label } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -10,8 +10,8 @@ import { DIVERSITY, EMMA } from "./data";
 import { flow, HBar, Headline, Kicker, Marked, numStyle, pulse, REPEAT_WASH, Spot, Tile } from "./parts";
 
 const LEFT_X = 120;
-const LEFT_MAX = 985;
-const SIZE = 22;
+const LEFT_MAX = 1050;
+const SIZE = 24;
 /** Fig. 3, on the right. */
 const RX = 1080;
 const BAR_X = 1330;
@@ -73,7 +73,7 @@ export const DiversityScene: React.FC = () => {
 
   // ── Fig. 3: Emma, read further and further ──
   const rows = EMMA.byLength.map((r, i) => ({
-    name: i === EMMA.byLength.length - 1 ? `all ${fmt(r.words, 0)}` : `first ${fmt(r.words, 0)}`,
+    name: i === EMMA.byLength.length - 1 ? `All ${fmt(r.words, 0)}` : `First ${fmt(r.words, 0)}`,
     value: r.value,
     at: [r100Said, r1k, r10k, rAll][i] - 2,
     valueAt: [r100, r1kv, r10kv, rAllv][i] - 2,
@@ -144,7 +144,7 @@ export const DiversityScene: React.FC = () => {
             over <span style={numStyle(24, INK)}>{rep.total}</span> words
           </span>
           <span style={{ opacity: ease(frame, scoreAt - 2, 10) }}>
-            = <span style={{ ...numStyle(26, ACCENT_INK), fontWeight: 500 }}>{fmt(rep.value, 2)}</span>
+            = <span style={{ ...numStyle(26, INK), fontWeight: 500 }}>{fmt(rep.value, 2)}</span>
           </span>
         </div>
       </Note>
@@ -156,7 +156,7 @@ export const DiversityScene: React.FC = () => {
       <Note at={perfectAt - 4} x={LEFT_X} y={y(660) + h(54) + 4}>
         <div style={{ ...label(24, INK_SOFT), whiteSpace: "nowrap" }}>
           <span style={numStyle(24, INK)}>{vary.distinct}</span> different over <span style={numStyle(24, INK)}>{vary.total}</span> words ={" "}
-          <span style={{ ...numStyle(26, ACCENT_INK), fontWeight: 500 }}>{fmt(vary.value, 1)}</span>
+          <span style={{ ...numStyle(26, INK), fontWeight: 500 }}>{fmt(vary.value, 1)}</span>
         </div>
       </Note>
 

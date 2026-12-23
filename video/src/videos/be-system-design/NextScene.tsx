@@ -1,138 +1,101 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
-import type { Pt } from "../../components/arrow";
 import { ease } from "../../components/motion";
 import { Tick } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { BLUE_INK, INK, INK_SOFT, PAPER, note } from "../../editorial/style";
+import { BAR, BLUE_INK, INK, INK_SOFT, note } from "../../editorial/style";
 import { NextLine, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ESTIMATE } from "./data";
-import { ART, Arrow, Drift, Headline, int, Kicker, Line, OK, OK_INK, sig, Spot, X0 } from "./parts";
+import { overRoute, sideRoute } from "./diagram";
+import { ART, Arrow, between, Box, Drift, Headline, int, Kicker, Line, type Rect, sig, Spot, X0 } from "./parts";
 
-/** The finished design in miniature: two zones of four boxes, every box
- *  green, and above them the client reaching them through Question five's
- *  edge. Only the edge is labelled: the rest is Question four's picture. */
-const MiniDesign: React.FC<{ at: number; y: (v: number) => number }> = ({ at, y }) => {
+/** The finished design: Question four's two zones, every box named, with
+ *  Question five's edge in front. Rows are `PITCH` apart from `TOP`. */
+const COL = { a: 293, b: 883 };
+const SIDE = { a: 122, b: 1054 };
+const TOP = 440;
+const PITCH = 110;
+const row = (cx: number, i: number, w: number, h = 60): Rect => ({ cx, cy: TOP + i * PITCH, w, h });
+const D = {
+  client: { cx: 156, cy: 327, w: 120, h: 54 },
+  edge: { cx: 420, cy: 327, w: 150, h: 54 },
+  lb: row(COL.a, 0, 220),
+  lbB: row(COL.b, 0, 220),
+  app1: row(COL.a, 1, 200),
+  app2: row(COL.b, 1, 200),
+  counter: { ...row(588, 1, 130, 54), cy: TOP + PITCH + 10 },
+  cache: row(COL.a, 2, 170),
+  cacheB: row(COL.b, 2, 170),
+  store: row(COL.a, 3, 220),
+  storeB: row(COL.b, 3, 220),
+} satisfies Record<string, Rect>;
+const ZONE = { top: D.lb.cy - 54, bottom: D.store.cy + 54 };
+const ZONE_X = [
+  { x0: SIDE.a - 26, x1: 708, name: "zone A" },
+  { x0: 740, x1: SIDE.b + 26, name: "zone B" },
+];
+
+const FinishedDesign: React.FC<{ at: number }> = ({ at }) => {
   const frame = useCurrentFrame();
-  const cols = [260, 560];
-  const rows = [y(380), y(450), y(520), y(590)];
-  const w = 150;
-  const h = 44;
-  const client = { x: 300, y: y(300) };
-  const edge = { x: 470, y: y(300) };
-  const fill = `color-mix(in srgb, ${OK} 12%, ${PAPER})`;
-  const edges: Pt[][] = [
-    [
-      [client.x + 50 + 6, client.y],
-      [edge.x - 50 - 6, edge.y],
-    ],
-    [
-      [edge.x - 30, edge.y + 18 + 4],
-      [cols[0] + 20, rows[0] - h / 2 - 8],
-    ],
-    [
-      [cols[0], rows[0] + h / 2 + 6],
-      [cols[0], rows[1] - h / 2 - 6],
-    ],
-    [
-      [cols[0] + w / 2 + 4, rows[0] + 14],
-      [cols[1] - w / 2 - 6, rows[1] - 12],
-    ],
-    [
-      [cols[0], rows[1] + h / 2 + 6],
-      [cols[0], rows[2] - h / 2 - 6],
-    ],
-    [
-      [cols[1], rows[1] + h / 2 + 6],
-      [cols[1], rows[2] - h / 2 - 6],
-    ],
-    [
-      [cols[0] + w / 2 + 6, rows[2]],
-      [cols[1] - w / 2 - 6, rows[2]],
-    ],
-    [
-      [cols[0] + w / 2 + 6, rows[3]],
-      [cols[1] - w / 2 - 6, rows[3]],
-    ],
-  ];
+  const lines = at + 12;
+  const small = { head: 11, width: 2.2, dur: 10 } as const;
   return (
     <>
       <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: ease(frame, at + 6, 14) }}>
-        {cols.map((cx) => (
-          <rect key={cx} x={cx - w / 2 - 24} y={rows[0] - h / 2 - 22} width={w + 48} height={rows[3] - rows[0] + h + 44} rx={18} fill="none" stroke={INK_SOFT} strokeWidth={1.8} strokeDasharray="8 6" />
+        {ZONE_X.map((z) => (
+          <rect key={z.name} x={z.x0} y={ZONE.top} width={z.x1 - z.x0} height={ZONE.bottom - ZONE.top} rx={18} fill="none" stroke={INK_SOFT} strokeWidth={1.8} strokeDasharray="8 6" />
         ))}
       </svg>
-      {cols.flatMap((cx, c) =>
-        rows.map((cy, r) => {
-          const p = ease(frame, at + c * 3 + r * 2, 12);
-          const standby = c === 1 && r === 0;
-          return (
-            <div
-              key={`${c}${r}`}
-              style={{
-                position: "absolute",
-                left: cx - w / 2,
-                top: cy - h / 2,
-                width: w,
-                height: h,
-                boxSizing: "border-box",
-                border: `2.2px ${standby ? "dashed" : "solid"} ${OK}`,
-                borderRadius: 8,
-                background: fill,
-                opacity: p,
-                transform: `scale(${0.9 + 0.1 * p})`,
-              }}
-            />
-          );
-        }),
-      )}
-      <div
-        style={{
-          position: "absolute",
-          left: client.x - 50,
-          top: client.y - 18,
-          width: 100,
-          height: 36,
-          boxSizing: "border-box",
-          border: `2.2px solid ${INK_SOFT}`,
-          borderRadius: 5,
-          opacity: ease(frame, at, 12),
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          left: edge.x - 50,
-          top: edge.y - 18,
-          width: 100,
-          height: 36,
-          boxSizing: "border-box",
-          border: `2.2px solid ${OK}`,
-          borderRadius: 5,
-          background: fill,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          ...note(20, OK_INK),
-          fontWeight: 500,
-          opacity: ease(frame, at + 3, 12),
-        }}
-      >
-        edge
-      </div>
-      {edges.map((pts, i) => (
-        <Arrow key={i} points={pts} at={at + 8 + i * 2} dur={10} head={9} width={2} color={INK} />
+      {ZONE_X.map((z) => (
+        <Line key={z.name} x={z.x0 + 4} y={ZONE.bottom + 10} at={at + 10} size={22} color={INK_SOFT}>
+          {z.name}
+        </Line>
       ))}
+      <Box r={D.client} at={at} title="Client" tone="quiet" />
+      <Box r={D.edge} at={at + 2} title="CDN edge" />
+      <Box r={D.lb} at={at + 4} title="Load balancer" sub="active" />
+      <Box r={D.lbB} at={at + 5} title="Load balancer" sub="standby" tone="quiet" dashed />
+      <Box r={D.app1} at={at + 6} title="App server" />
+      <Box r={D.counter} at={at + 7} title="Counter" />
+      <Box r={D.app2} at={at + 7} title="App server" />
+      <Box r={D.cache} at={at + 8} title="Cache" tone="data" />
+      <Box r={D.cacheB} at={at + 9} title="Cache" sub="replica" tone="data" />
+      <Box r={D.store} at={at + 10} title="Key-value store" tone="data" />
+      <Box r={D.storeB} at={at + 11} title="Key-value store" sub="replica" tone="data" />
+      <Arrow points={between(D.client, D.edge)} at={lines} {...small} />
+      <Arrow points={between(D.edge, D.lb)} at={lines + 1} {...small} />
+      <Arrow points={between(D.edge, D.lbB)} at={lines + 2} {...small} dash="7 6" color={INK_SOFT} />
+      <Arrow points={between(D.lb, D.app1)} at={lines + 3} {...small} />
+      <Arrow points={between(D.lb, D.app2)} at={lines + 4} {...small} />
+      {[D.app1, D.app2].map((app, i) => {
+        const s = i ? 1 : -1;
+        return (
+          <Arrow
+            key={i}
+            points={[[D.counter.cx + s * (D.counter.w / 2 + 8), D.counter.cy], [app.cx - s * (app.w / 2 + 8), D.counter.cy]]}
+            at={lines + 5 + i}
+            {...small}
+            dash="6 5"
+            color={INK_SOFT}
+          />
+        );
+      })}
+      <Arrow points={between(D.app1, D.cache)} at={lines + 6} {...small} />
+      <Arrow points={between(D.app2, D.cacheB)} at={lines + 7} {...small} />
+      <Arrow points={between(D.cache, D.cacheB)} at={lines + 8} {...small} color={BAR} />
+      <Arrow points={sideRoute(D.app1, D.store, SIDE.a)} at={lines + 8} {...small} />
+      <Arrow points={overRoute(D.app2, D.store, SIDE.b, D.cache.cy + D.cache.h / 2)} at={lines + 9} {...small} />
+      <Arrow points={between(D.store, D.storeB)} at={lines + 10} {...small} color={BAR} />
     </>
   );
 };
 
 /**
  * The close: the first design, sized for its estimate (35,000 redirects a
- * second, which Part 2 opens on) and with no single point of failure, drawn
- * small and green behind its edge; then the name of Part 2, which opens on
+ * second, which Part 2 opens on) and with no single machine that can take it
+ * down, every box named; then the name of Part 2, which opens on
  * ten times that traffic. The crow looks along its signpost to what comes
  * next.
  */
@@ -149,8 +112,8 @@ export const NextScene: React.FC = () => {
   const end = n.beat("next-10x").to;
 
   const peak = sig(ESTIMATE.peakReadQps);
-  const textX = 800;
-  const crowW = 420;
+  const textX = 1150;
+  const crowW = 380;
   const crowH = Math.round((crowW * ART.crow[1]) / ART.crow[0]);
 
   return (
@@ -162,21 +125,21 @@ export const NextScene: React.FC = () => {
       <Drift from={from} to={end + 40}>
         <Kicker at={from}>Backend engineer interview questions · Approaching system design</Kicker>
         <Headline lead="A first design" at={firstAt} size={70} />
-        <MiniDesign at={firstAt + 4} y={y} />
+        <FinishedDesign at={firstAt + 4} />
 
-        <Line x={textX} y={y(388)} at={sizedAt} size={26} color={INK_SOFT} weight={500}>
+        <Line x={textX} y={y(340)} at={sizedAt} size={26} color={INK_SOFT} weight={500}>
           Sized for its estimate
         </Line>
-        <Line x={textX} y={y(388) + 46} at={sizedAt + 4} size={34} color={BLUE_INK} weight={500}>
+        <Line x={textX} y={y(340) + 46} at={sizedAt + 4} size={34} color={BLUE_INK} weight={500}>
           <Num>{int(peak)}</Num> redirects a second
         </Line>
-        <div style={{ position: "absolute", left: textX, top: y(508), display: "flex", alignItems: "center", gap: 14, fontSize: 26, opacity: ease(frame, noneAt, 12) }}>
+        <div style={{ position: "absolute", left: textX, top: y(460), display: "flex", alignItems: "center", gap: 14, fontSize: 26, opacity: ease(frame, noneAt, 12) }}>
           {frame >= noneAt ? <Tick at={noneAt + 4} size={28} /> : <span style={{ width: 28 }} />}
-          <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>No single point of failure</span>
+          <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>No single machine can take it down</span>
         </div>
 
-        <Spot id="crow" at={firstAt + 10} left={1372} top={y(330)} width={crowW} height={crowH} />
-        <NextLine at={nextAt} x={X0} y={y(790)} width={1100}>
+        <Spot id="crow" at={firstAt + 10} left={1330} top={y(540)} width={crowW} height={crowH} />
+        <NextLine at={nextAt} x={X0} y={y(800)} width={1100}>
           scaling a design
         </NextLine>
       </Drift>

@@ -72,9 +72,9 @@ export const FilterScene: React.FC = () => {
   const builtAt = n.word("filter-pre-why", "built over everything");
   const skipAt = n.word("filter-pre-why", "points it has to skip");
   const fixes = [
-    { text: "partition by tenant", at: n.word("filter-fix", "partition by tenant") },
-    { text: "filter during the search", at: n.word("filter-fix", "an engine that checks the filter") },
-    { text: "test with realistic, selective filters", at: n.word("filter-fix", "test with realistic, selective filters") },
+    { text: "Partition by tenant", at: n.word("filter-fix", "partition by tenant") },
+    { text: "Filter during the search", at: n.word("filter-fix", "an engine that checks the filter") },
+    { text: "Test with realistic, selective filters", at: n.word("filter-fix", "test with realistic, selective filters") },
   ];
   const stepAt = n.word("filter-fix", "at each step of the search");
   const tenAt = n.word("filter-fix", "until it has ten");
@@ -160,11 +160,11 @@ export const FilterScene: React.FC = () => {
         </svg>
         <QueryMark x={px(Q.x)} y={py(Q.y)} at={postAt} />
         <Note at={yourAt + 4} x={SC.x} y={top + SC.h + 20}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
             <span style={{ display: "inline-block", width: 14, height: 14, borderRadius: 7, background: DATA, marginRight: 8 }} />
-            this user&apos;s tenant
+            This user’s tenant
             <span style={{ display: "inline-block", width: 12, height: 12, borderRadius: 6, background: QUIET, margin: "0 8px 0 24px" }} />
-            everyone else&apos;s
+            Everyone else’s
           </span>
         </Note>
         <Note at={postAt} x={SC.x} y={top + SC.h + 60} dim={preAt}>
@@ -187,9 +187,9 @@ export const FilterScene: React.FC = () => {
           </span>
         </Note>
         <Note at={builtAt - 2} x={SC.x} y={top + SC.h + 176}>
-          <span style={{ ...note(22, ACCENT_INK), whiteSpace: "nowrap" }}>
-            but it wasn&apos;t built for the subset
-            <span style={{ opacity: ease(frame, skipAt - 2, 10) }}>: most points it visits are skipped</span>
+          <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
+            but it wasn’t built for the subset
+            <span style={{ opacity: ease(frame, skipAt - 2, 10) }}>: most points it visits are <span style={{ color: ACCENT_INK }}>skipped</span></span>
           </span>
         </Note>
 
@@ -202,7 +202,7 @@ export const FilterScene: React.FC = () => {
           </span>
         </Note>
         <Note at={topAt - 2} x={GRID.x} y={gridTop - 72}>
-          <span style={madeUp(19)}>{num(total)} seeded searches, one square each</span>
+          <span style={madeUp(22)}>{num(total)} seeded searches, one square each</span>
         </Note>
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
           {FILTER.kept.map((k, i) => {
@@ -222,16 +222,16 @@ export const FilterScene: React.FC = () => {
           })}
         </svg>
         <Note at={emptyAt - 2} x={GRID.x} y={gridTop + 10 * (GRID.cell + GRID.gap) + 18}>
-          <span style={{ ...note(28, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(28, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             <Mark at={emptyAt + 4} color={MARK_BAD}>
               {num(empty)} of {num(total)} come back empty: {pct(FILTER.emptyShare)}
             </Mark>
           </span>
         </Note>
         <Note at={emptyAt + 6} x={GRID.x} y={gridTop + 10 * (GRID.cell + GRID.gap) + 62}>
-          <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
             <span style={{ display: "inline-block", width: 14, height: 14, borderRadius: 3, background: DATA, marginRight: 8, verticalAlign: "-1px" }} />
-            the rest found one
+            The rest found one
           </span>
         </Note>
 

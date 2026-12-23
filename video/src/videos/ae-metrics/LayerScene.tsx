@@ -17,7 +17,8 @@ const MODELS_Y = 640;
 const BOX_W = 220;
 const BOX_GAP = 30;
 const R_X = 1060;
-const SQL_SIZE = 19;
+const SQL_SIZE = 24;
+const SQL_W = 766;
 const WHY_Y = 790;
 
 /**
@@ -56,7 +57,7 @@ export const LayerScene: React.FC = () => {
 
   const toolsTop = y(TOOLS_Y);
   const layerTop = y(LAYER_Y);
-  const layerH = h(120);
+  const layerH = h(134);
   const modelsTop = y(MODELS_Y);
   const boxH = h(56);
   const wide = 3 * BOX_W + 2 * BOX_GAP;
@@ -65,10 +66,10 @@ export const LayerScene: React.FC = () => {
   const tools = ["Dashboard", "Notebook", "Spreadsheet"];
   const models = ["orders", "customers", "order_items"];
 
-  const monthTop = toolsTop + h(40);
+  const monthTop = toolsTop + h(34);
   const monthH = listingHeight(LAYER_SQL.byMonth.length, SQL_SIZE);
-  const regionLabel = monthTop + monthH + h(40);
-  const regionTop = regionLabel + h(40);
+  const regionLabel = monthTop + monthH + h(28);
+  const regionTop = regionLabel + h(38);
   const sqlMarks = (lines: readonly string[], offset: number) => [
     ...(lines.some((l) => l.startsWith("JOIN")) ? [{ line: "JOIN", at: joinsAt + 2 + offset }] : []),
     { line: "SUM(o.amount)", text: "SUM(o.amount)", at: aggAt + 2 + offset },
@@ -99,22 +100,24 @@ export const LayerScene: React.FC = () => {
         ))}
         <Node x={X0} y={layerTop} w={wide} h={layerH} at={governedAt} title="Semantic layer" size={26}>
           <Ink at={sumAt} dur={16} style={{ position: "relative", left: 0, top: 0 }}>
-            <span style={{ fontFamily: MONO, fontSize: SQL_SIZE, color: INK, whiteSpace: "nowrap" }}>
-              completed_revenue = SUM(amount) where status = &apos;completed&apos;
-            </span>
+            <div style={{ fontFamily: MONO, fontSize: SQL_SIZE, lineHeight: 1.4, color: INK, whiteSpace: "nowrap", textAlign: "center" }}>
+              completed_revenue = SUM(amount)
+              <br />
+              where status = &apos;completed&apos;
+            </div>
           </Ink>
         </Node>
         <Ink at={onceAt} dur={12} style={{ left: X0 + wide + 24, top: layerTop + layerH / 2 - 16 }}>
           <span style={noteLine(22, OK_INK)}>
-            <b>defined once</b>
+            <b>Defined once</b>
           </span>
         </Ink>
         {models.map((m, i) => (
-          <Node key={m} x={boxX(i)} y={modelsTop} w={BOX_W} h={boxH} at={modelsAt + i * 3} title={m} mono size={22} />
+          <Node key={m} x={boxX(i)} y={modelsTop} w={BOX_W} h={boxH} at={modelsAt + i * 3} title={m} mono size={24} />
         ))}
         {/* Each tier named as the narration names it. */}
         <Ink at={modelsAt + 8} dur={12} style={{ left: X0 + wide + 24, top: modelsTop + boxH / 2 - 15 }}>
-          <span style={noteLine(22, INK_SOFT)}>models</span>
+          <span style={noteLine(22, INK_SOFT)}>Models</span>
         </Ink>
         <Ink at={biAt + 8} dur={12} style={{ left: X0 + wide + 24, top: toolsTop + boxH / 2 - 15 }}>
           <span style={noteLine(22, INK_SOFT)}>BI tools</span>
@@ -134,24 +137,24 @@ export const LayerScene: React.FC = () => {
             <b>completed revenue by month</b>
           </span>
         </Ink>
-        <Listing lines={LAYER_SQL.byMonth} x={R_X} top={monthTop} width={640} size={SQL_SIZE} at={writesAt} marks={sqlMarks(LAYER_SQL.byMonth, 0)} />
+        <Listing lines={LAYER_SQL.byMonth} x={R_X} top={monthTop} width={SQL_W} size={SQL_SIZE} at={writesAt} marks={sqlMarks(LAYER_SQL.byMonth, 0)} />
         <Ink at={regionAt} dur={12} style={{ left: R_X, top: regionLabel }}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
             <span style={{ color: INK_SOFT }}>Spreadsheet: </span>
             <b>completed revenue by region</b>
           </span>
         </Ink>
-        <Listing lines={LAYER_SQL.byRegion} x={R_X} top={regionTop} width={640} size={SQL_SIZE} at={writesAt + 8} marks={sqlMarks(LAYER_SQL.byRegion, 3)} />
+        <Listing lines={LAYER_SQL.byRegion} x={R_X} top={regionTop} width={SQL_W} size={SQL_SIZE} at={writesAt + 8} marks={sqlMarks(LAYER_SQL.byRegion, 3)} />
 
         {/* ── What it means, apart from how it is computed ── */}
         <Ink at={meansAt - 2} dur={14} style={{ left: X0, top: whyTop }}>
           <div style={{ ...label(24, INK), fontWeight: 600, whiteSpace: "nowrap" }}>What it means</div>
-          <div style={{ ...note(22, INK_SOFT), marginTop: 10, whiteSpace: "nowrap" }}>one definition, in the layer</div>
+          <div style={{ ...note(22, INK_SOFT), marginTop: 10, whiteSpace: "nowrap" }}>One definition, in the layer</div>
         </Ink>
         <ColumnRule x={X0 + 380} top={whyTop + 4} height={h(70)} at={computesAt - 2} />
         <Ink at={computesAt - 2} dur={14} style={{ left: X0 + 420, top: whyTop }}>
           <div style={{ ...label(24, INK), fontWeight: 600, whiteSpace: "nowrap" }}>How it&rsquo;s computed</div>
-          <div style={{ ...note(22, INK_SOFT), marginTop: 10, whiteSpace: "nowrap" }}>written per request</div>
+          <div style={{ ...note(22, INK_SOFT), marginTop: 10, whiteSpace: "nowrap" }}>Written per request</div>
         </Ink>
       </Drift>
     </AbsoluteFill>

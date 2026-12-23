@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { arrowHead, type Cubic, cubicPath, lineLength, sampleCubic } from "../../components/arrow";
+import { arrowHead, type Cubic, cubicPath, sampleCubic } from "../../components/arrow";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
@@ -43,12 +43,10 @@ const Arc: React.FC<{ from: readonly [number, number]; to: readonly [number, num
   const end: readonly [number, number] = [to[0], to[1] - RUN];
   const curve: Cubic = [from, [from[0], peak], [to[0], peak], end];
   const line = [...sampleCubic(curve), to];
-  const len = lineLength(line);
-  const reach = (len - head + 1) / len;
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: (1 - o) * opacity }}>
-      <path d={`${cubicPath(curve)} L${to[0]},${to[1]}`} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" pathLength={1} strokeDasharray={`${p * reach} 1`} />
-      <path d={arrowHead(line, head, 7, { filled: true })} fill={color} opacity={ease(frame, at + 12, 5)} />
+      <path d={`${cubicPath(curve)} L${to[0]},${to[1]}`} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" pathLength={1} strokeDasharray={`${p} 1`} />
+      <path d={arrowHead(line, head, 7)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, at + 12, 5)} />
     </svg>
   );
 };
@@ -56,10 +54,11 @@ const Arc: React.FC<{ from: readonly [number, number]; to: readonly [number, num
 /**
  * Question 8 on the page's 24 months of revenue. The page's breakdown of
  * revenue - LAG(revenue) OVER (...), then the months as a line: the first
- * month's change null; January 2024 against December's peak (-285) and,
+ * month's change null; January 2024 against December's peak (the drop in
+ * red, -285 beside it) and,
  * with LAG(revenue, 12), against January a year earlier (-45). Then March
  * 2023 taken out: the twelve-back arrows slide a month, eight of them now
- * land on the wrong month, March 2024's on February 2023.
+ * land on the wrong month, and March 2024's, on February 2023, stays.
  */
 export const LagScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -167,15 +166,18 @@ export const LagScene: React.FC = () => {
             <line key={m} x1={px(i)} x2={px(i)} y1={py1 + 18} y2={py1 + 26} stroke={INK_SOFT} strokeWidth={1.5} opacity={ease(frame, qAt + 30, 12)} />
           ))}
           {[0, jan23, jan24, months.length - 1].map((i) => (
-            <text key={i} x={px(i)} y={py1 + 54} textAnchor="middle" style={svgText({ ...label(20, INK_SOFT), ...TABULAR })} opacity={ease(frame, qAt + 34, 12)}>
+            <text key={i} x={px(i)} y={py1 + 54} textAnchor="middle" style={svgText({ ...label(22, INK_SOFT), ...TABULAR })} opacity={ease(frame, qAt + 34, 12)}>
               {monthName(months[i])}
             </text>
           ))}
-          <text x={px(mar23)} y={py1 + 54} textAnchor="middle" style={svgText({ ...label(20, ACCENT_INK), ...TABULAR })} opacity={ease(frame, takeAt, 10)}>
+          <text x={px(mar23)} y={py1 + 54} textAnchor="middle" style={svgText({ ...label(22, ACCENT_INK), ...TABULAR })} opacity={ease(frame, takeAt, 10)}>
             {monthName(months[mar23])}
           </text>
         </svg>
 
+        <Note at={qAt + 24} x={X0} y={py0 - 78}>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>Monthly revenue</span>
+        </Note>
         {/* The first month: nothing before it. */}
         <Note at={nullAt - 2} x={px(0) - 20} y={py(rev[0]) - 64} out={momAt}>
           <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
@@ -185,9 +187,14 @@ export const LagScene: React.FC = () => {
         {/* One month back, the change written onto the later month. */}
         <Arc from={top(0)} to={top(1)} peak={py(rev[0]) - 56} at={ontoAt} color={INK} width={2.2} out={firstAt} />
 
-        {/* ── January 2024: a month back, and twelve back ── */}
-        <Arc from={top(dec23)} to={top(jan24)} peak={py(rev[dec23]) - 50} at={fallsAt - 4} color={ACCENT} out={takeAt} />
-        <Note at={fallsAt + 4} x={px(jan24) + 18} y={py(rev[dec23]) - 40} out={takeAt}>
+        {/* ── January 2024: a month back, the drop itself, and twelve back ── */}
+        <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: 1 - ease(frame, takeAt, 10) }}>
+          <path d={pathOf([pt(dec23), pt(jan24)])} fill="none" stroke={ACCENT} strokeWidth={5} strokeLinecap="round" pathLength={1} strokeDasharray={`${ease(frame, fallsAt - 4, 16)} 1`} opacity={ease(frame, fallsAt - 4, 3)} />
+          {[dec23, jan24].map((i) => (
+            <circle key={i} cx={px(i)} cy={py(rev[i])} r={6} fill={BAR} stroke={PAPER} strokeWidth={2} opacity={ease(frame, fallsAt - 4, 6)} />
+          ))}
+        </svg>
+        <Note at={fallsAt + 4} x={px(jan24) + 18} y={(py(rev[dec23]) + py(rev[jan24])) / 2 - 18} out={takeAt}>
           <span style={{ ...note(24, ACCENT_INK), ...halo, whiteSpace: "nowrap" }}>{LAG.january.mom}</span>
         </Note>
         {/* The revenue the two changes are taken between. */}
@@ -219,6 +226,7 @@ export const LagScene: React.FC = () => {
               color={ACCENT}
               width={isMarch ? 3.2 : 1.8}
               opacity={isMarch ? 1 : 0.55}
+              out={isMarch ? undefined : marchAt}
             />
           );
         })}
@@ -226,16 +234,20 @@ export const LagScene: React.FC = () => {
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Lag counts rows, not months</span>
         </Note>
         <Note at={eightAt + 2} x={X0} y={y(340)}>
-          <span style={{ ...note(24, ACCENT_INK), whiteSpace: "nowrap", ...TABULAR }}>{LAG_WRONG.length} comparisons land on the wrong month</span>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap", ...TABULAR }}>{LAG_WRONG.length} comparisons land on the wrong month</span>
         </Note>
         {/* March's label beside its own arrowhead, right of every arc. */}
         <Note at={marchAt + 6} x={px(mar24) + 26} y={py(rev[mar24]) - 150}>
-          <span style={{ ...note(24, ACCENT_INK), whiteSpace: "nowrap" }}>
-            {wrongMarch.change}, should be {rightMarch}
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+            Mar 2024: <span style={{ color: ACCENT_INK }}>{wrongMarch.change}</span>,
+            <br />
+            should be {rightMarch}
           </span>
         </Note>
         <Note at={spineAt} x={X0} y={y(380)}>
-          <span style={{ ...note(24, OK_INK), whiteSpace: "nowrap" }}>Put the months on a spine first</span>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+            Put the months <span style={{ color: OK_INK }}>on a spine</span> first
+          </span>
         </Note>
         <Note at={selfAt} x={NOTE_X} y={y(330)} out={momAt}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>No self join</span>

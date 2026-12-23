@@ -4,13 +4,13 @@ import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { M } from "../../editorial/math";
-import { ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, label, svgText } from "../../editorial/style";
+import { ACCENT_INK, BAR, INK, INK_SOFT, label, svgText } from "../../editorial/style";
 import { ColumnRule, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ds } from "../../theme/brand";
 import { DRIFT } from "./data";
-import { BadgeRow, Box, CornerLoop, LONG_Q, LONG_W, Drift, lerp, Line, Mark, OK_INK, pct, Phase, rng, Svg, X0, YELLOW_INK } from "./parts";
+import { BadgeRow, Box, CornerLoop, LONG_Q, LONG_W, Drift, lerp, Line, Mark, pct, Phase, rng, Svg, X0 } from "./parts";
 
 const PANEL_B = 1000;
 const RULE_X = 930;
@@ -99,7 +99,7 @@ const Scatter: React.FC<{ x: number; y: number; w: number; h: number; at: number
         {model > 0 ? <line {...learned} stroke={MODEL_LINE} strokeWidth={2.6} strokeDasharray="8 6" opacity={model} /> : null}
         <line {...line} stroke={INK} strokeWidth={2.6} strokeDasharray="8 6" />
       </g>
-      <text x={x + w} y={y + h + 30} textAnchor="end" style={svgText(label(20, INK_SOFT))}>
+      <text x={x + w} y={y + h + 30} textAnchor="end" style={svgText(label(22, INK_SOFT))}>
         first feature
       </text>
     </Svg>
@@ -108,7 +108,7 @@ const Scatter: React.FC<{ x: number; y: number; w: number; h: number; at: number
 
 /** A scatter's key: a dot of each color and what it is, inking in on `at`. */
 const Key: React.FC<{ x: number; y: number; at: number; items: readonly { color: string; text: React.ReactNode }[] }> = ({ x, y, at, items }) => (
-  <Line at={at} x={x} y={y} size={21} color={INK_SOFT}>
+  <Line at={at} x={x} y={y} size={22} color={INK_SOFT}>
     {items.map((it, i) => (
       <span key={i} style={{ display: "inline-flex", alignItems: "center", marginLeft: i ? 24 : 0 }}>
         <svg width={14} height={14} style={{ marginRight: 8, flex: "none" }}>
@@ -135,10 +135,10 @@ const Deciles: React.FC<{ x: number; y: number; w: number; h: number; at: number
       })}
       <line x1={x} x2={x + w} y1={y + h} y2={y + h} stroke={INK_SOFT} strokeWidth={1.4} />
       <line x1={x - 6} x2={x + w + 6} y1={Y(0.1)} y2={Y(0.1)} stroke={INK} strokeWidth={2} strokeDasharray="6 6" />
-      <text x={x + w + 14} y={Y(0.1) + 7} style={svgText(label(20, INK))}>
+      <text x={x + w + 14} y={Y(0.1) + 7} style={svgText(label(22, INK))}>
         training: 10% each
       </text>
-      <text x={x} y={y + h + 30} style={svgText(label(20, INK_SOFT))}>
+      <text x={x} y={y + h + 30} style={svgText(label(22, INK_SOFT))}>
         first feature, by training decile
       </text>
     </Svg>
@@ -235,7 +235,7 @@ export const DriftScene: React.FC = () => {
             Data drift: <M>P(x)</M> moves
           </Line>
           <Line at={customerAt - 2} x={X0} y={y(330) + h(44)} size={22} color={INK_SOFT}>
-            A new kind of customer<span style={{ opacity: ease(frame, unitsAt - 2, 10) }}>, a sensor&apos;s new units</span>
+            A new kind of customer<span style={{ opacity: ease(frame, unitsAt - 2, 10) }}>, a sensor’s new units</span>
           </Line>
           <Scatter x={X0 + 20} y={sc.top} w={sc.w} h={sc.h} at={dataDefAt} shift={shift} turn={0} />
           <ColumnRule x={RULE_X} top={y(330)} height={sc.top + sc.h - y(330)} at={conceptDefAt} />
@@ -246,10 +246,10 @@ export const DriftScene: React.FC = () => {
             Fraud tactics evolve<span style={{ opacity: ease(frame, meanAt - 2, 10) }}>: the same features mean something new</span>
           </Line>
           <Scatter x={PANEL_B + 20} y={sc.top} w={sc.w} h={sc.h} at={conceptDefAt} shift={0} turn={turn} model={ease(frame, conceptDefAt + 10, 12)} />
-          <Line at={dataDefAt + 30} x={X0 + 20 + sc.w + 30} y={sc.top + sc.h * 0.3} size={21} color={INK_SOFT}>
-            the points move,
+          <Line at={dataDefAt + 30} x={X0 + 20 + sc.w + 30} y={sc.top + sc.h * 0.3} size={22} color={INK_SOFT}>
+            The points move,
           </Line>
-          <Line at={dataDefAt + 40} x={X0 + 20 + sc.w + 30} y={sc.top + sc.h * 0.3 + 30} size={21} color={INK_SOFT}>
+          <Line at={dataDefAt + 40} x={X0 + 20 + sc.w + 30} y={sc.top + sc.h * 0.3 + 30} size={22} color={INK_SOFT}>
             the boundary stays
           </Line>
           {/* What the colors are: each point's label under the true rule. */}
@@ -262,15 +262,15 @@ export const DriftScene: React.FC = () => {
               { color: NEG, text: <M>y = 0</M> },
             ]}
           />
-          <Key x={X0 + 20 + sc.w + 30} y={sc.top + sc.h * 0.3 + 150} at={dataDefAt + 54} items={[{ color: GHOST, text: "before the shift" }]} />
-          <Line at={conceptDefAt + 40} x={PANEL_B + 20 + sc.w + 30} y={sc.top + sc.h * 0.3} size={21} color={INK_SOFT}>
-            the points stay,
+          <Key x={X0 + 20 + sc.w + 30} y={sc.top + sc.h * 0.3 + 150} at={dataDefAt + 54} items={[{ color: GHOST, text: "Before the shift" }]} />
+          <Line at={conceptDefAt + 40} x={PANEL_B + 20 + sc.w + 30} y={sc.top + sc.h * 0.3} size={22} color={INK_SOFT}>
+            The points stay,
           </Line>
-          <Line at={conceptDefAt + 50} x={PANEL_B + 20 + sc.w + 30} y={sc.top + sc.h * 0.3 + 30} size={21} color={INK_SOFT}>
+          <Line at={conceptDefAt + 50} x={PANEL_B + 20 + sc.w + 30} y={sc.top + sc.h * 0.3 + 30} size={22} color={INK_SOFT}>
             the true boundary turns;
           </Line>
-          <Line at={conceptDefAt + 58} x={PANEL_B + 20 + sc.w + 30} y={sc.top + sc.h * 0.3 + 60} size={21} color={INK_SOFT}>
-            the model&apos;s (pale) stays
+          <Line at={conceptDefAt + 58} x={PANEL_B + 20 + sc.w + 30} y={sc.top + sc.h * 0.3 + 60} size={22} color={INK_SOFT}>
+            the model’s (pale) stays
           </Line>
           <Key
             x={PANEL_B + 20 + sc.w + 30}
@@ -300,9 +300,9 @@ export const DriftScene: React.FC = () => {
             <Mark at={psiAt}>
               PSI <Num>{fmtPsi(DRIFT.data.psiX1)}</Num>:
             </Mark>
-            <span style={{ color: YELLOW_INK, opacity: ease(frame, alarmAt, 10) }}> a loud alarm</span>
+            <span style={{ opacity: ease(frame, alarmAt, 10) }}> a loud alarm</span>
           </Line>
-          <Line at={risesAt - 2} x={X0} y={ch.top + ch.h + h(110)} size={25} color={BLUE_INK}>
+          <Line at={risesAt - 2} x={X0} y={ch.top + ch.h + h(110)} size={25} color={INK}>
             Accuracy <Num>{pct(DRIFT.same.accuracy)}</Num>
             <span style={{ opacity: ease(frame, r84At - 2, 10) }}>
               {" "}
@@ -322,11 +322,11 @@ export const DriftScene: React.FC = () => {
             Every PSI under <Num>{conceptBound}</Num>
             <span style={{ opacity: ease(frame, underAt + 6, 10) }}>: both features and the predictions</span>
           </Line>
-          <Line at={changedAt - 2} x={PANEL_B} y={ch.top + ch.h + h(110)} size={25} color={ACCENT_INK}>
+          <Line at={changedAt - 2} x={PANEL_B} y={ch.top + ch.h + h(110)} size={25} color={INK}>
             Accuracy <Num>{pct(DRIFT.same.accuracy)}</Num>
             <span style={{ opacity: ease(frame, r61At - 2, 10) }}>
               {" "}
-              → <b><Num>{pct(DRIFT.concept.accuracy)}</Num></b>
+              → <b style={{ color: ACCENT_INK }}><Num>{pct(DRIFT.concept.accuracy)}</Num></b>
             </span>
           </Line>
           <Line at={changedAt + 4} x={PANEL_B} y={ch.top + ch.h + h(158)} size={22} color={INK_SOFT}>
@@ -337,16 +337,16 @@ export const DriftScene: React.FC = () => {
         {/* ── C: what the inputs say, against what happened ── */}
         <Phase from={rangAt - 4}>
           <Line at={rangAt - 2} x={grid.x + grid.cw / 2} width={grid.cw} align="center" y={grid.top - h(44)} size={22} color={INK_SOFT}>
-            accuracy held
+            Accuracy held
           </Line>
           <Line at={rangAt - 2} x={grid.x + grid.cw * 1.5 + grid.gap} width={grid.cw} align="center" y={grid.top - h(44)} size={22} color={INK_SOFT}>
-            accuracy fell
+            Accuracy fell
           </Line>
           <Line at={rangAt} x={grid.x - 24} width={220} align="right" y={grid.top + grid.ch / 2 - 15} size={22} color={INK_SOFT}>
-            inputs alarm
+            Inputs alarm
           </Line>
           <Line at={rangAt + 4} x={grid.x - 24} width={220} align="right" y={grid.top + grid.ch + grid.gap + grid.ch / 2 - 15} size={22} color={INK_SOFT}>
-            inputs quiet
+            Inputs quiet
           </Line>
           {[0, 1].map((r) =>
             [0, 1].map((c) => {
@@ -373,7 +373,7 @@ export const DriftScene: React.FC = () => {
           <Line at={labelsAt - 2} x={X0} y={grid.top + 2 * grid.ch + grid.gap + h(56)} size={25} color={INK}>
             Confirming concept drift takes labels:
           </Line>
-          <Line at={trackAt - 2} x={X0} y={grid.top + 2 * grid.ch + grid.gap + h(98)} size={25} color={OK_INK}>
+          <Line at={trackAt - 2} x={X0} y={grid.top + 2 * grid.ch + grid.gap + h(98)} size={25} color={INK}>
             <Mark at={trackAt + 6}>accuracy and calibration over time</Mark>
             <span style={{ color: INK_SOFT, opacity: ease(frame, cohortsAt - 2, 10) }}>, against stable cohorts</span>
           </Line>

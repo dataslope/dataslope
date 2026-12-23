@@ -7,7 +7,7 @@ import { ACCENT, BLUE_INK, INK, INK_SOFT, label } from "../../editorial/style";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { FAKE_SENT } from "./data";
-import { ArtSpot, Box, Drift, Flow, lerp, Line, Mark, Mark2, OK, OK_INK, pulse, VRule, X0 } from "./parts";
+import { ArtSpot, Box, Drift, Flow, lerp, Line, Mark, Mark2, OK, pulse, VRule, X0 } from "./parts";
 
 const CONF = { x: X0, w: 400, top: 420, h: 110 };
 const SOCKET = { w: 116, h: 76 };
@@ -124,16 +124,16 @@ export const DipScene: React.FC = () => {
           lit={socketLit + pulse(frame, sendAt, 20)}
           radius={8}
         >
-          <span style={{ ...label(20, OK_INK), fontWeight: 500, textAlign: "center", lineHeight: 1.15 }}>
+          <span style={{ ...label(22, INK), fontWeight: 500, textAlign: "center", lineHeight: 1.15 }}>
             sends a
             <br />
             message
           </span>
         </Box>
-        <Line x={dockX} y={mid - PLUG.h / 2 - 40} at={prodAt} size={21} color={INK_SOFT} weight={500} out={testAt + 2}>
+        <Line x={dockX} y={mid - PLUG.h / 2 - 40} at={prodAt} size={22} color={INK_SOFT} weight={500} out={testAt + 2}>
           in production
         </Line>
-        <Line x={dockX} y={mid - PLUG.h / 2 - 40} at={testAt + 8} size={21} color={INK_SOFT} weight={500}>
+        <Line x={dockX} y={mid - PLUG.h / 2 - 40} at={testAt + 8} size={22} color={INK_SOFT} weight={500}>
           in a test
         </Line>
         {/* Its note in blue, not gray (the owner, 2026-11-13). */}
@@ -145,7 +145,7 @@ export const DipScene: React.FC = () => {
           at={passedAt + 4}
           title="Email sender"
           sub={emailNote > 0 ? <span style={{ color: BLUE_INK, opacity: emailNote }}>the concrete piece</span> : undefined}
-          subSize={20}
+          subSize={22}
           tone="data"
           dim={testAt + 6}
           out={inversionAt}
@@ -153,7 +153,7 @@ export const DipScene: React.FC = () => {
         <Box x={lerp(HOME_X, dockX, fakeIn)} y={fakeY} w={PLUG.w} h={PLUG.h} at={testAt + 2} title="Recording fake" tone="data" />
 
         {/* What the fake recorded. */}
-        <Line x={CONF.x} y={top + CONF.h + 44} at={recordsAt + 4} size={21} color={INK_SOFT} weight={500}>
+        <Line x={CONF.x} y={top + CONF.h + 44} at={recordsAt + 4} size={22} color={INK_SOFT} weight={500}>
           The fake recorded one message
         </Line>
         <Line x={CONF.x} y={top + CONF.h + 78} at={recordsAt + 10} size={26} color={BLUE_INK} weight={500}>
@@ -162,14 +162,14 @@ export const DipScene: React.FC = () => {
         <div style={{ position: "absolute", left: CONF.x + 590, top: top + CONF.h + 80, width: 32, height: 32 }}>
           <Mark2 at={checksAt} kind="tick" size={32} />
         </div>
-        <Line x={CONF.x + 636} y={top + CONF.h + 82} at={checksAt + 2} size={23} color={OK_INK} weight={500}>
+        <Line x={CONF.x + 636} y={top + CONF.h + 82} at={checksAt + 2} size={23} color={INK} weight={500}>
           Checked, no mail server
         </Line>
 
         <ArtSpot id="plug" at={lampAt} left={1360} top={y(380)} h={190} />
 
         {/* The arrows, before and after. */}
-        <Line x={B.conf.x} y={rowTop - 48} at={inversionAt} size={21} color={INK_SOFT} weight={500}>
+        <Line x={B.conf.x} y={rowTop - 48} at={inversionAt} size={22} color={INK_SOFT} weight={500}>
           Before
         </Line>
         <Box x={B.conf.x} y={rowTop} w={B.conf.w} h={rowH} at={inversionAt} title="Confirmation" size={23} tones={[[noLongerAt + 10, "bad"]]} />
@@ -178,7 +178,7 @@ export const DipScene: React.FC = () => {
         <Mark2 at={noLongerAt + 12} kind="cross" size={30} style={{ left: (B.conf.x + B.conf.w + B.email.x) / 2 - 15, top: rowMid - 50 }} />
 
         <VRule x={(B.email.x + B.email.w + A.conf.x - 14) / 2} top={rowTop - 48} bottom={rowTop + rowH + 50} at={noLongerAt} />
-        <Line x={A.conf.x} y={rowTop - 48} at={noLongerAt} size={21} color={OK_INK} weight={500}>
+        <Line x={A.conf.x} y={rowTop - 48} at={noLongerAt} size={22} color={INK} weight={500}>
           After
         </Line>
         <Box x={A.conf.x} y={rowTop} w={A.conf.w} h={rowH} at={noLongerAt + 4} title="Confirmation" size={23} tone="ok" />
@@ -213,7 +213,7 @@ export const DipScene: React.FC = () => {
           { x: A.conf.x + A.conf.w / 2, t: "policy" },
           { x: A.email.x + A.email.w / 2, t: "detail" },
         ].map((l, i) => (
-          <Line key={i} x={l.x} y={rowTop + rowH + 22} at={policyAt + (i % 2) * 6} size={21} color={INK_SOFT} weight={500} align="center" width={200}>
+          <Line key={i} x={l.x} y={rowTop + rowH + 22} at={policyAt + (i % 2) * 6} size={22} color={INK_SOFT} weight={500} align="center" width={200}>
             {l.t}
           </Line>
         ))}

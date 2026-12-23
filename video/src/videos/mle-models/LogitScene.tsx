@@ -129,7 +129,8 @@ export const LogitScene: React.FC = () => {
         <div
           style={{
             position: "absolute",
-            left: R,
+            // The type lines up with the lines above and below it.
+            left: R - 24,
             top: y(346),
             padding: "18px 24px",
             borderRadius: 8,
@@ -137,10 +138,10 @@ export const LogitScene: React.FC = () => {
             opacity: ease(frame, runAt, 12),
           }}
         >
-          <div style={{ ...mono(22), opacity: ease(frame, accAt - 4, 10) }}>
+          <div style={{ ...mono(24), opacity: ease(frame, accAt - 4, 10) }}>
             <Mark at={accAt}>{acc}</Mark>
           </div>
-          <div style={{ ...mono(22), marginTop: 12, opacity: ease(frame, probsAt - 4, 10) }}>
+          <div style={{ ...mono(24), marginTop: 12, opacity: ease(frame, probsAt - 4, 10) }}>
             {head}
             {vals.map((v, i) =>
               i === 0 ? (

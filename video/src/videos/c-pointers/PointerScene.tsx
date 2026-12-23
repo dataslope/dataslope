@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, HAIRLINE, headline, INK_SOFT, label, note } from "../../editorial/style";
+import { ACCENT_INK, BAR, HAIRLINE, headline, INK_SOFT, label, note } from "../../editorial/style";
 import { Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { FIG1, ILLUSTRATIONS, SIZEOF_INT, SIZEOF_PTR, VIDEO } from "./data";
@@ -143,7 +143,7 @@ export const PointerScene: React.FC = () => {
             <path
               d="M4,16 C90,8 220,6 394,13"
               fill="none"
-              stroke={ACCENT}
+              stroke={BAR}
               strokeWidth={5}
               strokeLinecap="round"
               pathLength={1}
@@ -207,7 +207,7 @@ export const PointerScene: React.FC = () => {
               }}
             >
               <span style={label(22, INK_SOFT)}>prints</span>
-              <span style={{ fontSize: 23, color: VALUE_INK }}>
+              <span style={{ fontSize: 26, color: VALUE_INK }}>
                 <Mono weight={500}>{out}</Mono>
               </span>
             </Ink>
@@ -287,7 +287,7 @@ export const PointerScene: React.FC = () => {
               transform: `translateY(${-changed * 16}px)`,
             }}
           >
-            <Val>42</Val>
+            <Val under={flash}>42</Val>
           </div>
           <div
             style={{
@@ -297,7 +297,7 @@ export const PointerScene: React.FC = () => {
               transform: `translateY(${(1 - changed) * 16}px)`,
             }}
           >
-            <Val>100</Val>
+            <Val under={flash}>100</Val>
           </div>
         </div>
       </MemBox>
@@ -315,7 +315,7 @@ export const PointerScene: React.FC = () => {
       >
         <Ink at={storesAt} dur={14} style={{ position: "relative" }}>
           <Marked p={valueMark}>
-            <Val kind="addr" size={26}>
+            <Val kind="addr" size={26} under={valueMark}>
               {FIG1.n}
             </Val>
           </Marked>
@@ -351,19 +351,19 @@ export const PointerScene: React.FC = () => {
           dur={12}
           style={{ left: s.x, top: y(SIZE_Y), width: s.w, textAlign: "center", whiteSpace: "nowrap" }}
         >
-          <span style={note(21, INK_SOFT)}>
+          <span style={note(24, INK_SOFT)}>
             <Mono>{s.type}</Mono>, {s.bytes} bytes
           </span>
         </Ink>
       ))}
 
       <Note at={machineAt - 2} x={STRIP_L} y={y(NOTE_Y)} from="up">
-        <span style={note(21, INK_SOFT)}>
+        <span style={note(24, INK_SOFT)}>
           Sizes from <Mono>sizeof</Mono> on x86-64 Linux, gcc 13.
         </span>
       </Note>
-      <Note at={changeAt - 2} x={STRIP_L} y={y(NOTE_Y) + 34} from="up">
-        <span style={note(21, INK_SOFT)}>
+      <Note at={changeAt - 2} x={STRIP_L} y={y(NOTE_Y) + 38} from="up">
+        <span style={note(24, INK_SOFT)}>
           Addresses from one run, printed with <Mono>%p</Mono>. They change on every run.
         </span>
       </Note>

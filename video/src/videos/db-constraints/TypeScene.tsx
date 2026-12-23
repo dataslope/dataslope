@@ -66,9 +66,10 @@ export const TypeScene: React.FC = () => {
     x: X0,
     y: y(CARD_Y),
     width: 380,
+    text: 24,
     name: "order_items",
     columns: [
-      { name: "id", type: "serial", key: "PK" },
+      { name: "id", type: "integer", key: "PK" },
       { name: "sku", type: "text" },
       { name: "quantity", type: "integer" },
     ],
@@ -99,7 +100,7 @@ export const TypeScene: React.FC = () => {
       <Sfx name="el-pencil" at={bigAt - 10} level={-34} />
 
       <Kicker at={open - 10}>The first constraint</Kicker>
-      <Head lead="Every column has a type." at={open - 6} turn="That's a rule." turnAt={integerAt} />
+      <Head lead="Every column has a type." at={open - 6} turn="That’s a rule." turnAt={integerAt} />
 
       <FigLabel n="4" title="What an integer column lets in" at={open - 4} x={X0} y={y(FIG_Y)} />
       <Entity layout={card} at={open - 2} marks={{ quantity: { at: meansAt, out: moneyAt } }} dim={moneyAt} />
@@ -163,7 +164,7 @@ export const TypeScene: React.FC = () => {
                   x={sxi(v)}
                   y={lineY + 40}
                   textAnchor="middle"
-                  style={{ ...note(21, INK_SOFT), fontVariantNumeric: "tabular-nums" }}
+                  style={{ ...note(22, INK_SOFT), fontVariantNumeric: "tabular-nums" }}
                   fill={INK_SOFT}
                 >
                   {v < 0 ? `−${-v}` : v}

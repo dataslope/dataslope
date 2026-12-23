@@ -101,7 +101,7 @@ export const ToolScene: React.FC = () => {
   const out9 = q10At - 4;
   // The revenue column, order 3's value typed as text.
   const textRow = 1 + PIVOT.orders.findIndex((r) => r[0] === 3);
-  const g = sheetGeometry({ x: RIGHT_X + 60, top: y(LIST_Y) - h(20), widths: [120], rows: 11, rowH: h(38), firstCol: 3 });
+  const g = sheetGeometry({ x: RIGHT_X + 60, top: y(LIST_Y) - h(20), widths: [128], rows: 11, rowH: h(38), firstCol: 3 });
   const revenue = PIVOT.orders.map((r) => [String(r[3])]);
   const C = CONDITIONS;
 
@@ -143,7 +143,7 @@ export const ToolScene: React.FC = () => {
           out={out9}
           items={[
             { at: outgrowAt, text: "Data past what a sheet handles" },
-            { at: repeatAt, text: "Work that's repeated and audited" },
+            { at: repeatAt, text: "Work that’s repeated and audited" },
             { at: joinsAt, text: "Joins across several tables" },
           ]}
         />
@@ -154,7 +154,7 @@ export const ToolScene: React.FC = () => {
         </Note>
         <Note at={weeklyAt - 2} x={X0} y={y(LIST_Y) + h(54) + h(PITCH) * 4 + h(20)} out={out9}>
           <span style={{ ...note(28, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            The same manual steps every week? <Mark at={sqlAt}>it belongs in SQL</Mark>
+            The same manual steps every week? <Mark at={sqlAt}>It belongs in SQL</Mark>
           </span>
         </Note>
 
@@ -183,14 +183,14 @@ export const ToolScene: React.FC = () => {
           fills={[{ r: textRow, c: 0, at: textNumAt, color: MARK_BAD }]}
         />
         <Note at={textNumAt + 4} x={g.right + 24} y={g.rowTop(textRow)}>
-          <span style={{ ...note(23, ACCENT_INK), whiteSpace: "nowrap" }}>
-            Typed as text: it sits <b>left</b>, where numbers sit right
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+            <b style={{ color: ACCENT_INK }}>Typed as text</b>: it sits <b>left</b>, where numbers sit right
           </span>
         </Note>
         <FormulaBar
           x={g.right + 24}
           top={g.rowTop(8)}
-          width={420}
+          width={440}
           formula={C.textTotal.formula ?? ""}
           at={dropsAt}
           typeDur={8}
@@ -207,7 +207,7 @@ export const ToolScene: React.FC = () => {
         <FormulaBar
           x={g.right + 24}
           top={g.rowTop(8) + h(116)}
-          width={420}
+          width={440}
           formula={C.textCell.formula ?? ""}
           at={insteadAt + 20}
           typeDur={8}
@@ -218,7 +218,7 @@ export const ToolScene: React.FC = () => {
         <FormulaBar
           x={g.right + 24}
           top={g.rowTop(8) + h(176)}
-          width={420}
+          width={440}
           formula={C.textValue.formula ?? ""}
           at={crawlAt - 6}
           typeDur={8}

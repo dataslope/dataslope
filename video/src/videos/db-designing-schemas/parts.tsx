@@ -6,6 +6,7 @@ import { bob, ease, pop } from "../../components/motion";
 import { ENTITY, type EntityLayout } from "../../editorial/erd";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, body, HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT, label, PAPER } from "../../editorial/style";
+import { cellInk, cellInked, tinted, WRONG_BAND, KEY_BAND } from "../../editorial/tint";
 import { badgeStyle, Ink, outlineBadgeStyle } from "../../editorial/ui";
 import { ds } from "../../theme/brand";
 import { MONO, SANS } from "../../theme/fonts";
@@ -24,8 +25,8 @@ import { type Cell, ILLUSTRATIONS, VIDEO } from "./data";
 
 export const KEY = BAR;
 export const KEY_INK = BLUE_INK;
-export const MARK_BAD = `color-mix(in srgb, ${ACCENT} 26%, transparent)`;
-export const MARK_KEY = `color-mix(in srgb, ${BAR} 18%, transparent)`;
+export const MARK_BAD = WRONG_BAND;
+export const MARK_KEY = KEY_BAND;
 
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const clamp01 = (t: number) => Math.max(0, Math.min(1, t));
@@ -116,7 +117,7 @@ export const Mark: React.FC<{ at: number; out?: number; dur?: number; color?: st
 export const Underline: React.FC<{ at: number; out?: number; color?: string; children: React.ReactNode }> = ({
   at,
   out,
-  color = ACCENT,
+  color = ds("orange", 500),
   children,
 }) => {
   const frame = useCurrentFrame();
@@ -298,7 +299,7 @@ export const Ping: React.FC<{ x: number; y: number; at: number; color?: string; 
   x,
   y,
   at,
-  color = ACCENT,
+  color = BAR,
   r = 26,
   dur = 22,
 }) => {
@@ -365,12 +366,13 @@ export const GhostRow: React.FC<{ e: EntityLayout; index: number; name: string; 
         borderRadius: 4,
         display: "flex",
         alignItems: "center",
-        // Where the box sets its names: after the key badge, as erd.tsx sizes it.
-        paddingLeft: ENTITY.pad + (e.columns.some((c) => c.key?.includes(",")) ? 74 : e.columns.some((c) => c.key) ? 32 : 0) + ENTITY.gap - 4,
+        // On the line the box's own names start from: this row's edge is 4px
+        // in, and its border 2px.
+        paddingLeft: e.nameX - e.left - 6,
         opacity: p * (1 - o),
         transform: `translateX(${(1 - p) * -12}px)`,
         fontFamily: MONO,
-        fontSize: 21,
+        fontSize: e.text,
         color: ACCENT_INK,
       }}
     >
@@ -515,7 +517,7 @@ export const StepList: React.FC<{ named: readonly number[]; railFrom: number; ac
                 fontFamily: SANS,
                 fontWeight: 500,
                 // 20px, within 12% of the 22px step beside it.
-                fontSize: 20,
+                fontSize: 22,
                 color: fill > 0.5 ? PAPER : INK,
                 transform: `scale(${1 + sw * 0.25})`,
                 opacity: lerp(1, lerp(0.55, 1, Math.max(lit, done)), rail),
@@ -604,6 +606,8 @@ export const tableGeometry = ({
 
 /** A highlighter stroke behind one cell's text. */
 export type CellMark = { row: number; col: number; at: number; out?: number; color?: string };
+/** A wash a scene lays across a whole row: the row's text turns black under it. */
+export type RowBand = { row: number; at: number; out?: number };
 /** A cell whose value changes: the old fades and the new inks in. */
 export type CellSwap = { row: number; col: number; at: number; value: string; color?: string };
 
@@ -614,7 +618,13 @@ const wipe = (p: number): React.CSSProperties => {
   return { WebkitMaskImage: mask, maskImage: mask, filter: `blur(${(1 - p) * 1.4}px)` };
 };
 
-const CellText: React.FC<{ value: Cell; color: string; mark?: CellMark; swaps: CellSwap[] }> = ({ value, color, mark, swaps }) => {
+const CellText: React.FC<{ value: Cell; color: string; mark?: CellMark; bands: readonly RowBand[]; swaps: CellSwap[] }> = ({
+  value,
+  color,
+  mark,
+  bands,
+  swaps,
+}) => {
   const frame = useCurrentFrame();
   const current = swaps.filter((s) => frame >= s.at).pop();
   const next = swaps.find((s) => frame < s.at);
@@ -642,7 +652,8 @@ const CellText: React.FC<{ value: Cell; color: string; mark?: CellMark; swaps: C
           display: "inline-block",
           padding: "0.12em 0.1em",
           margin: "-0.12em -0.1em",
-          color: current ? (current.color ?? color) : isNull ? ACCENT_INK : color,
+          color: cellInk(frame, current ? (current.color ?? color) : isNull ? INK_SOFT : color, mark ? [mark] : [], tinted(frame, bands)),
+          ...cellInked(mark ? [mark] : []),
           fontStyle: isNull ? "italic" : undefined,
           opacity: fade,
           ...(current ? wipe(ease(frame, current.at, 14)) : {}),
@@ -672,9 +683,10 @@ export const DbTable: React.FC<{
   /** A badge after a column's title from a frame on ("NOT NULL"). */
   badges?: readonly { col: number; at: number; text: string }[];
   marks?: readonly CellMark[];
+  bands?: readonly RowBand[];
   swaps?: readonly CellSwap[];
   colInk?: Readonly<Record<number, string>>;
-}> = ({ g, cols, rows, at, numeric = [], colAt = {}, ghostCols = [], ghostOut, badges = [], marks = [], swaps = [], colInk = {} }) => {
+}> = ({ g, cols, rows, at, numeric = [], colAt = {}, ghostCols = [], ghostOut, badges = [], marks = [], bands = [], swaps = [], colInk = {} }) => {
   const frame = useCurrentFrame();
   const p = ease(frame, at, 16);
   if (p <= 0) return null;
@@ -786,6 +798,7 @@ export const DbTable: React.FC<{
                       value={v}
                       color={colInk[j] ?? INK}
                       mark={marks.find((m) => m.row === i && m.col === j)}
+                      bands={bands.filter((b) => b.row === i)}
                       swaps={swaps.filter((s) => s.row === i && s.col === j)}
                     />
                   </div>
@@ -828,7 +841,7 @@ export const ErrorBox: React.FC<{
         background: `color-mix(in srgb, ${ACCENT} 9%, ${PAPER})`,
         padding: "14px 22px 16px",
         fontFamily: MONO,
-        fontSize: 21,
+        fontSize: 24,
         lineHeight: 1.45,
         whiteSpace: "pre-wrap",
         color: INK,
@@ -898,5 +911,5 @@ export const Chip: React.FC<{
 
 /** Code inside running text, at the text's own size. */
 export const Mono: React.FC<{ children: string; color?: string; weight?: number }> = ({ children, color, weight }) => (
-  <span style={{ fontFamily: MONO, fontSize: "0.92em", fontWeight: weight ?? 500, color }}>{children}</span>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontWeight: weight ?? 500, color }}>{children}</span>
 );

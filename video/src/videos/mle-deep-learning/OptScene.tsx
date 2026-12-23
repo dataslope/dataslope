@@ -172,7 +172,7 @@ export const OptScene: React.FC = () => {
               ))}
               {/* Each bar's gradient, under it. */}
               {OPTIM.gradientScale.map((gs, k) => (
-                <div key={k} style={{ position: "absolute", left: g.x + k * 62 - 15, width: 80, top: base + 6, textAlign: "center", ...note(20, INK_SOFT), ...TABULAR, opacity: ease(frame, g.at, 10) }}>
+                <div key={k} style={{ position: "absolute", left: g.x + k * 62 - 15, width: 80, top: base + 6, textAlign: "center", ...note(22, INK_SOFT), ...TABULAR, opacity: ease(frame, g.at, 10) }}>
                   {gs}
                 </div>
               ))}
@@ -219,7 +219,7 @@ export const OptScene: React.FC = () => {
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      ...label(20, INK),
+                      ...label(24, INK),
                       ...TABULAR,
                     }}
                   >

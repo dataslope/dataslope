@@ -148,7 +148,8 @@ round(float(residual("ice").corr(residual("drown"))), 2)`,
 /** The video's own: a U and an exponential curve, r against Spearman. */
 results.figures.shape = figure(
   `x = np.linspace(-3, 3, 41)
-u = pd.DataFrame({"x": x, "y": x ** 2})
+# rounded, so the two sides of the U tie exactly and Spearman is a true zero
+u = pd.DataFrame({"x": x, "y": (x ** 2).round(9)})
 e = pd.DataFrame({"x": x, "y": np.exp(x)})`,
   {
     uPearson: 'round(float(u["x"].corr(u["y"])), 2)',

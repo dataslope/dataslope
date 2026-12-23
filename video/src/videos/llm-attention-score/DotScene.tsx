@@ -139,21 +139,21 @@ export const DotScene: React.FC = () => {
         {[0.5, 1].map((v) => (
           <g key={v}>
             <line x1={O[0] + v * U} x2={O[0] + v * U} y1={O[1]} y2={O[1] + 8} stroke={LINE} strokeWidth={1.6} />
-            <text x={O[0] + v * U} y={O[1] + 34} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 20, fontWeight: 500, fill: INK_SOFT }}>
+            <text x={O[0] + v * U} y={O[1] + 34} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
               {one(v)}
             </text>
             <line x1={O[0] - 8} x2={O[0]} y1={O[1] - v * U} y2={O[1] - v * U} stroke={LINE} strokeWidth={1.6} />
-            <text x={O[0] - 16} y={O[1] - v * U + 7} textAnchor="end" style={{ fontFamily: SANS, fontSize: 20, fontWeight: 500, fill: INK_SOFT }}>
+            <text x={O[0] - 16} y={O[1] - v * U + 7} textAnchor="end" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
               {one(v)}
             </text>
           </g>
         ))}
         <circle cx={O[0]} cy={O[1]} r={4.5} fill={INK} />
         {/* Axis names: a vector's first number runs right, its second up. */}
-        <text x={O[0] + 0.58 * U} y={O[1] + 70} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 20, fontWeight: 500, fill: INK_SOFT }}>
+        <text x={O[0] + 0.58 * U} y={O[1] + 70} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
           first number
         </text>
-        <text x={O[0] + 12} y={O[1] - 1.12 * U - 14} style={{ fontFamily: SANS, fontSize: 20, fontWeight: 500, fill: INK_SOFT }}>
+        <text x={O[0] + 12} y={O[1] - 1.12 * U - 14} style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
           second number
         </text>
       </Svg>
@@ -168,7 +168,7 @@ export const DotScene: React.FC = () => {
         />
       </Svg>
       <Fade at={lengthOneAt - 2} out={keepsAt + 10} style={{ left: O[0] + U * 0.74 + 12, top: O[1] - U * 0.74 - 40, ...halo }}>
-        <Tag size={21}>length one</Tag>
+        <Tag size={22}>Length one</Tag>
       </Fade>
       {/* The pronoun's short key, scaled up to length one for cosine; attention leaves it short. */}
       <Svg opacity={ghost}>
@@ -183,7 +183,7 @@ export const DotScene: React.FC = () => {
 
       {/* Tip labels. */}
       <Fade at={queryAt + 4} style={{ left: q[0] + 18, top: q[1] - 6, ...halo }}>
-        <span style={{ ...label(22, QUERY_INK), whiteSpace: "nowrap" }}>query</span>
+        <span style={{ ...label(24, QUERY_INK), whiteSpace: "nowrap" }}>Query</span>
       </Fade>
       {TOKENS.map((t, i) => {
         const [x, ty] = keyTips[i];
@@ -191,7 +191,7 @@ export const DotScene: React.FC = () => {
           i === 0 ? { left: x + 18, top: ty - 30 } : i === 1 ? { left: x + 18, top: ty - 16 } : { left: x + 4, top: ty - 72 };
         return (
           <Fade key={t} at={keyAt(i) + 8} style={{ ...pos, ...halo }}>
-            <span style={{ ...label(22, KEY_INK), whiteSpace: "nowrap" }}>
+            <span style={{ ...label(24, KEY_INK), whiteSpace: "nowrap" }}>
               <Mono>{t}</Mono>
             </span>
           </Fade>
@@ -199,18 +199,18 @@ export const DotScene: React.FC = () => {
       })}
       {/* The payoff: the pronoun's key points roughly the query's way, but it is short. */}
       <Fade at={shortAt - 2} style={{ left: itTip[0] + 40, top: itTip[1] - 152, ...halo }}>
-        <Tag size={21} color={KEY_INK}>
-          short key, score {two(TROPHY.rows[2].dot)}
+        <Tag size={22} color={KEY_INK}>
+          Short key, score {two(TROPHY.rows[2].dot)}
         </Tag>
       </Fade>
       <Fade at={cosineSaysAt - 2} style={{ left: itTip[0] + 40, top: itTip[1] - 122, ...halo }}>
-        <Tag size={21}>cosine would give {three(COSINE[2])}</Tag>
+        <Tag size={22}>Cosine would give {three(COSINE[2])}</Tag>
       </Fade>
 
       {/* ── Fig. 4: multiply the matching numbers, and add ── */}
       <FigLabel n="4" title="Multiply the matching numbers, and add" at={keysAt - 2} x={L.chip} y={y(FIG_Y)} />
       <Fade at={keysAt - 2} style={{ left: L.chip, top: headY + 10 }}>
-        <span style={{ ...label(23, QUERY_INK), whiteSpace: "nowrap" }}>
+        <span style={{ ...label(24, QUERY_INK), whiteSpace: "nowrap" }}>
           Query, from <Mono>it</Mono>
         </span>
       </Fade>
@@ -281,7 +281,7 @@ export const DotScene: React.FC = () => {
         );
       })}
       <Fade at={matchingAt - 2} out={addAt + 30} style={{ left: L.key, top: rowY(3) - 18 }}>
-        <Tag size={21}>First with first, second with second</Tag>
+        <Tag size={22}>First with first, second with second</Tag>
       </Fade>
 
       {/* Cosine, the course's earlier measure, is this same sum. */}

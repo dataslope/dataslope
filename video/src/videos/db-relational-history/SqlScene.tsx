@@ -2,14 +2,27 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, body, HAIRLINE, headline, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { BLUE_INK, body, HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { badgeStyle, FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { Card, Headline, KEY, KEY_INK, Mark, pulse, Spot, Svg, Tick } from "./parts";
+import { MONO } from "../../theme/fonts";
+import { ADA, ORDERS, ORDERS_OF } from "./data";
+import { Card, Headline, KEY_INK, Mark, pulse, RecordNode, Spot, Tag, Tick, Wire } from "./parts";
 
-const LANE_X0 = 520;
-const LANE_X1 = 1280;
+/** Fig. 3: where both diagrams start, and where their second half does. */
+const START_X = 520;
+const START_W = 170;
+const NEXT_X = 790;
+const NODE_H = 62;
+/** One order's customer number, in the row of them. */
+const VALUE_W = 72;
+const VALUE_GAP = 10;
+const valueX = (i: number) => NEXT_X + i * (VALUE_W + VALUE_GAP) + VALUE_W / 2;
+/** Where the answer to the question goes, right of the last value. */
+const ANSWER_X = NEXT_X + ORDERS.length * (VALUE_W + VALUE_GAP) + 20;
+/** The orders a pointer leads to, one after the other. */
+const LED_TO = ORDERS_OF(ADA.id);
 /** The letters SEQUEL takes from the words, as [word, letters taken, of
  *  which the first `kept` stay in SQL]. */
 const TAKEN: readonly [string, number, number][] = [
@@ -18,10 +31,6 @@ const TAKEN: readonly [string, number, number][] = [
   ["Query", 3, 1],
   ["Language", 1, 1],
 ];
-/** How far the matching-values bar runs once System R answers: short of the
- *  pointer bar, since the claim is "fast enough", not "as fast". The bars
- *  have no scale and stand for no measured speed. */
-const ENOUGH = 0.86;
 const SEQUEL = ["S", "E", "Q", "U", "E", "L"];
 const VOWEL = [false, true, false, true, true, false];
 
@@ -68,15 +77,12 @@ export const SqlScene: React.FC = () => {
 
   // Fig. 3 stays until the two names arrive with the next headline.
   const lanesOut = namesAt - 6;
-  const LANE_A = y(410);
-  const LANE_B = y(520);
-  const pointerBar = ease(frame, imsAt - 2, 12);
-  // Matching values is an open question while the critics doubt it, an
-  // outline with a question mark, and fills in once System R answers.
-  const outline = ease(frame, matchingAt - 4, 20);
-  const valueBar = ENOUGH * ease(frame, couldAt - 2, 16);
+  const LANE_A = y(400);
+  const LANE_B = y(540);
+  // Matching values is an open question while the critics doubt it: every
+  // order's number is checked in turn, and System R answers.
+  const checkedAt = (i: number) => matchingAt + 8 + i * 5;
   const question = ease(frame, fastAt - 2, 10) * (1 - ease(frame, couldAt - 2, 8));
-  const enoughX = LANE_X0 + (LANE_X1 - LANE_X0) * ENOUGH;
 
   // ── The letters ──
   const letterSize = 170;
@@ -88,7 +94,7 @@ export const SqlScene: React.FC = () => {
 
   return (
     <AbsoluteFill>
-      {/* ── Sound: the two bars, System R, the letters, the stamp, the drop ── */}
+      {/* ── Sound: the two ways, System R, the letters, the stamp, the drop ── */}
       <Sfx name="el-whoosh" at={imsAt - 2} level={-34} />
       <Sfx name="el-pencil" at={matchingAt - 4} level={-35} />
       <Sfx name="el-pop" at={systemRAt - 4} level={-30} />
@@ -99,7 +105,7 @@ export const SqlScene: React.FC = () => {
       <Sfx name="el-tap" at={vowelsAt + 6} level={-30} />
       <Sfx name="el-pop" at={sqlAt - 4} level={-29} />
 
-      <Headline at={doubtFrom - 4} lead="IBM wasn't sold." out={namesAt - 8} />
+      <Headline at={doubtFrom - 4} lead="IBM wasn’t sold." out={namesAt - 8} />
       <Headline at={namesAt - 4} lead="A query language" turn="almost like English." turnAt={englishAt - 4} out={diedAt - 6} />
       <Headline at={diedAt - 2} lead="Boyce never saw" turn="what it became." turnAt={twentiesAt - 4} />
 
@@ -109,37 +115,54 @@ export const SqlScene: React.FC = () => {
         <span style={{ ...label(23, INK) }}>Follow a pointer, as IMS does</span>
       </Ink>
       <Ink at={fortuneAt - 2} dur={14} out={lanesOut} style={{ left: 96, top: LANE_A + 18, whiteSpace: "nowrap" }}>
-        <span style={{ ...note(21, INK_SOFT) }}>IBM&apos;s big earner</span>
+        <span style={{ ...note(22, INK_SOFT) }}>IBM’s big earner</span>
       </Ink>
       <Ink at={matchingAt - 6} dur={14} out={lanesOut} style={{ left: 96, top: LANE_B - 16, whiteSpace: "nowrap" }}>
         <span style={{ ...label(23, INK) }}>Match a value</span>
       </Ink>
-      <Svg opacity={1 - ease(frame, lanesOut, 12)}>
-        {[LANE_A, LANE_B].map((ly, i) => (
-          <line key={i} x1={LANE_X0} x2={LANE_X1} y1={ly} y2={ly} stroke={HAIRLINE} strokeWidth={1} strokeDasharray="3 6" opacity={ease(frame, (i ? matchingAt : imsAt) - 6, 10)} />
-        ))}
-        {pointerBar > 0 ? <rect x={LANE_X0} y={LANE_A - 13} width={(LANE_X1 - LANE_X0) * pointerBar} height={26} rx={3} fill={INK_SOFT} /> : null}
-        {outline > 0 && valueBar < ENOUGH ? (
-          <rect
-            opacity={1 - valueBar / ENOUGH}
-            x={LANE_X0}
-            y={LANE_B - 13}
-            width={(enoughX - LANE_X0) * outline}
-            height={26}
-            rx={3}
-            fill="none"
-            stroke={KEY}
-            strokeWidth={2}
-            strokeDasharray="7 6"
+      {/* A pointer goes from one record straight to the next. */}
+      <RecordNode x={START_X + START_W / 2} y={LANE_A} w={START_W} h={NODE_H} size={26} text={ADA.name} at={imsAt - 4} out={lanesOut} />
+      {LED_TO.map((o, i) => (
+        <React.Fragment key={o.id}>
+          <Wire
+            points={[
+              [i ? NEXT_X + (i - 1) * 220 + 120 : START_X + START_W, LANE_A],
+              [NEXT_X + i * 220, LANE_A],
+            ]}
+            at={imsAt + 4 + i * 8}
+            out={lanesOut}
           />
-        ) : null}
-        {valueBar > 0 ? <rect x={LANE_X0} y={LANE_B - 13} width={(LANE_X1 - LANE_X0) * valueBar} height={26} rx={3} fill={KEY} /> : null}
-      </Svg>
+          <RecordNode x={NEXT_X + i * 220 + 60} y={LANE_A} w={120} h={NODE_H} size={26} text={String(o.id)} at={imsAt + 10 + i * 8} out={lanesOut} />
+        </React.Fragment>
+      ))}
+      {/* A value has no arrow: each order's customer number is checked against hers. */}
+      <RecordNode x={START_X + START_W / 2} y={LANE_B} w={START_W} h={NODE_H} size={26} text={`${ADA.id}  ${ADA.name}`} at={matchingAt - 6} out={lanesOut} />
+      <Ink at={matchingAt - 2} dur={10} out={lanesOut} style={{ left: (START_X + START_W + NEXT_X) / 2 - 10, top: LANE_B - 22, whiteSpace: "nowrap" }}>
+        <span style={{ fontFamily: MONO, fontSize: 32, color: INK_SOFT }}>=</span>
+      </Ink>
+      <Tag x={NEXT_X} y={LANE_B - NODE_H / 2 - 38} at={matchingAt - 2} out={lanesOut} size={22}>
+        Every order’s customer number
+      </Tag>
+      {ORDERS.map((o, i) => (
+        <RecordNode
+          key={o.id}
+          x={valueX(i)}
+          y={LANE_B}
+          w={VALUE_W}
+          h={NODE_H}
+          size={26}
+          text={String(o.customerId)}
+          at={matchingAt - 4 + i * 2}
+          out={lanesOut}
+          swell={pulse(frame, checkedAt(i), 12)}
+          wash={o.customerId === ADA.id ? { at: checkedAt(i), color: HIGHLIGHT } : undefined}
+        />
+      ))}
       {question > 0 ? (
         <div
           style={{
             position: "absolute",
-            left: enoughX + 18,
+            left: ANSWER_X,
             top: LANE_B - 30,
             opacity: question * (1 - ease(frame, lanesOut, 10)),
             transform: `scale(${0.6 + 0.4 * Math.min(1, pop(frame, fastAt - 2, fps, 12))})`,
@@ -150,13 +173,13 @@ export const SqlScene: React.FC = () => {
           ?
         </div>
       ) : null}
-      <Tick x={enoughX + 40} y={LANE_B} at={couldAt + 8} out={lanesOut} />
-      <Ink at={couldAt + 10} dur={12} out={lanesOut} style={{ left: enoughX + 72, top: LANE_B - 16, whiteSpace: "nowrap" }}>
-        <span style={{ ...note(23, KEY_INK), fontWeight: 500 }}>It could.</span>
+      <Tick x={ANSWER_X + 18} y={LANE_B} at={couldAt + 8} out={lanesOut} />
+      <Ink at={couldAt + 10} dur={12} out={lanesOut} style={{ left: ANSWER_X + 50, top: LANE_B - 16, whiteSpace: "nowrap" }}>
+        <span style={{ ...note(24, KEY_INK), fontWeight: 500 }}>It could.</span>
       </Ink>
       <Card
-        x={LANE_X0}
-        top={y(600)}
+        x={START_X}
+        top={y(650)}
         width={560}
         height={150}
         at={sanJoseAt - 4}
@@ -176,7 +199,7 @@ export const SqlScene: React.FC = () => {
       <Ink at={languageAt - 2} dur={22} style={{ left: 96, top: y(380), whiteSpace: "nowrap" }}>
         <div style={{ ...headline(52), color: INK_SOFT }}>
           {TAKEN.map(([w, k, kept], i) => {
-            const taken = frame >= englishAt + i * 4 ? ACCENT_INK : INK;
+            const taken = frame >= englishAt + i * 4 ? BLUE_INK : INK;
             return (
               <React.Fragment key={w}>
                 {i ? " " : ""}
@@ -218,7 +241,7 @@ export const SqlScene: React.FC = () => {
                 opacity: p * (1 - d),
                 transform: `translateY(${(1 - p) * 30 + d * 120}px) rotate(${d * (i % 2 ? 18 : -14)}deg) scale(${VOWEL[i] ? 1 : 1 + lastSwell * 0.07})`,
                 transformOrigin: "50% 80%",
-                color: VOWEL[i] ? INK : sqlInk > 0.5 ? ACCENT_INK : INK,
+                color: VOWEL[i] ? INK : sqlInk > 0.5 ? BLUE_INK : INK,
               }}
             >
               {ch}
@@ -261,8 +284,8 @@ export const SqlScene: React.FC = () => {
         </span>
       </Ink>
       <Ink at={livesAt - 2} dur={18} style={{ left: 96, top: y(842), whiteSpace: "nowrap" }}>
-        <span style={{ ...note(23, INK_SOFT) }}>
-          His name lives on in <Mark at={normalAt}>Boyce–Codd normal form</Mark>, 1974.
+        <span style={{ ...note(24, INK) }}>
+          His name lives on in <Mark at={normalAt}>Boyce–Codd normal form</Mark>, a stricter third normal form.
         </span>
       </Ink>
     </AbsoluteFill>

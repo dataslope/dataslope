@@ -256,8 +256,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     factor 0.5, 2,000 points, half held out): linear 54.3%, RBF 88.7%.
  *     Support vectors when fitted on 200, 2,000 and 20,000 points: 90, 590,
  *     5,308. Fit times on 4,000, 8,000 and 16,000 points, measured once in
- *     Pyodide: each doubling more than tripled it (svm.doubling; check.mjs
- *     asserts both ratios exceed 3, and the narration says only that).
+ *     Pyodide: each doubling more than quadrupled it (svm.doubling; check.mjs
+ *     asserts both ratios exceed 4, and the narration says only that).
  *   - scale: the page's list of what needs scaling, and that trees don't.
  *     The simulated customers: kNN (k = 15, five-fold) 74.5% raw, 74.5% on
  *     income alone, 89.1% standardized. The page's rows with one column
@@ -490,7 +490,7 @@ export const script: NarrationScript = {
     },
     {
       id: "svm-time",
-      text: "Timed once, doubling the rows more than tripled the fit time.",
+      text: "Timed once, doubling the rows more than quadrupled the fit time.",
       pauseAfter: 0.8,
     },
     { id: "scale-in", text: "Distances, margins and gradients all take a feature's units at face value." },

@@ -118,7 +118,7 @@ export const script: NarrationScript = {
     },
     {
       id: "sixteen",
-      text: "NLTK, the Python toolkit this course uses, says sixteen: can't becomes two, Doctor keeps its period, and the dollar sign stands alone.",
+      text: "NLTK, a classic Python toolkit, says sixteen: can't becomes two, Doctor keeps its period, and the dollar sign stands alone.",
       pauseAfter: 0.9,
     },
 
@@ -198,7 +198,7 @@ export const script: NarrationScript = {
       pauseAfter: 0.5,
     },
     { id: "opaque", text: "That's powerful, but opaque.", pauseAfter: 0.8 },
-    { id: "course", text: "This course sticks to rules and counts, where the intuition lives.", pauseAfter: 0.8 },
+    { id: "counts", text: "Rules and counts still go a long way, and they're where the intuition lives.", pauseAfter: 0.8 },
     { id: "pipe-in", text: "And rules like these run in a pipeline." },
 
     // ── Part 3. The pipeline ──────────────────────────────────────────────

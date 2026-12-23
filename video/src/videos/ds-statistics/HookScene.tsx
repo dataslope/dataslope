@@ -79,7 +79,7 @@ export const HookScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <Kicker at={from}>Data scientist interview questions</Kicker>
-        <Headline lead="Statistics:" turn="the round you're rustiest on" at={from + 4} turnAt={rustyAt - 4} size={72} />
+        <Headline lead="Statistics:" turn="the round you’re rustiest on" at={from + 4} turnAt={rustyAt - 4} size={72} />
 
         <Spot id="ds-statistics-hedgehog" at={from + 8} left={1210} top={y(300)} width={600} height={430} />
 

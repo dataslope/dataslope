@@ -23,8 +23,8 @@ const RULES_X = 1236;
 const COLS = [
   { title: "name", width: 150 },
   { title: "id", width: 70, align: "right" },
-  { title: "id <> 1", width: 180 },
-  { title: "id <> 3", width: 180 },
+  { title: "id <> 1", width: 190 },
+  { title: "id <> 3", width: 190 },
   { title: "id <> NULL", width: 200 },
   { title: "id NOT IN (subquery)", width: 300 },
 ] as const;
@@ -170,7 +170,7 @@ export const ChainScene: React.FC = () => {
               alignItems: "center",
             }}
           >
-            <span style={label(22, INK_SOFT)}>The whole chain</span>
+            <span style={label(24, INK_SOFT)}>The whole chain</span>
           </Ink>
           <Ink at={resultAt} dur={14} style={{ position: "relative" }}>
             <TruthWord value={GRACE.result} size={28} weight={500} />
@@ -180,7 +180,7 @@ export const ChainScene: React.FC = () => {
 
       {/* Why: an AND that holds an unknown is false or unknown, never true. */}
       <Ink at={oneUnknownAt - 4} dur={14} style={{ left: RULES_X, top: y(SHORT_Y) + 6 }}>
-        <span style={label(22, INK_SOFT)}>
+        <span style={label(24, INK_SOFT)}>
           An <Mono color={INK}>AND</Mono> that holds an unknown
         </span>
       </Ink>
@@ -210,7 +210,7 @@ export const ChainScene: React.FC = () => {
         </Ink>
       ))}
       <Note at={neverAt} x={RULES_X} y={y(TERMS_Y) + 118} from="up">
-        <span style={{ ...note(21, ACCENT_INK), fontWeight: 500 }}>Either way, never true.</span>
+        <span style={{ ...note(24, INK), fontWeight: 500 }}>Either way, never true.</span>
       </Note>
 
       {/* Fig. 4: every customer through the same chain. */}
@@ -226,8 +226,8 @@ export const ChainScene: React.FC = () => {
         rows={CHAIN.map((r) => [
           <SqlValue key="n" value={r.name} />,
           <SqlValue key="i" value={r.id} />,
-          ...r.terms.map((t, k) => <TruthWord key={k} value={t} size={22} />),
-          <TruthWord key="r" value={r.result} size={22} weight={500} />,
+          ...r.terms.map((t, k) => <TruthWord key={k} value={t} size={24} />),
+          <TruthWord key="r" value={r.result} size={24} weight={500} />,
         ])}
         rowAt={CHAIN.map((_, i) => everyFrom - 6 + i * 3)}
         cellAt={(row, col) => (col === notInCol ? (CHAIN[row].result === false ? falseAt : unknownAt) - 2 : undefined)}
@@ -256,7 +256,7 @@ export const ChainScene: React.FC = () => {
           top: tableTop - 6,
           width: NOT_IN_W + 12,
           height: tableGeometry(CELL).headH + CHAIN.length * tableGeometry(CELL).rowH + 12,
-          border: `2.5px solid ${ACCENT}`,
+          border: `2.5px solid ${INK}`,
           borderRadius: 8,
           opacity: ease(frame, notOneAt - 6, 12),
           clipPath: `inset(0 0 ${(1 - ease(frame, notOneAt - 6, 16)) * 100}% 0)`,
@@ -264,7 +264,7 @@ export const ChainScene: React.FC = () => {
       />
       <Ink at={notOneAt} dur={18} style={{ left: LEFT + TABLE_W + 48, top: tableTop + 40, width: 440 }}>
         <div style={{ ...body(32, true), color: INK }}>Not one row is true,</div>
-        <div style={{ ...note(21, INK_SOFT), marginTop: 12 }}>
+        <div style={{ ...note(24, INK_SOFT), marginTop: 12 }}>
           so <Mono color={INK}>WHERE</Mono> keeps none of them:
         </div>
         <div

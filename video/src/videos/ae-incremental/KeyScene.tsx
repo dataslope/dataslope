@@ -13,6 +13,7 @@ import {
   Cell,
   type CellTone,
   CELL,
+  CODE,
   type Col,
   Count,
   DataTable,
@@ -40,7 +41,7 @@ const P = 44;
 /** The column of event `id`. */
 const X = (id: number) => TL + (id - 0.5) * P;
 /** Layout values (through `y()`). */
-const ROW_C = { answer: 267, config: 320, spot: 368, dup: 544, batch: 583, base: 715, bottom: 769 };
+const ROW_C = { answer: 267, config: 320, spot: 344, dup: 524, batch: 563, base: 690, bottom: 746 };
 const LEDGER_X = 1240;
 /** The uniqueness test, clear of the error box on its left and of the
  *  table's count on its right. */
@@ -178,22 +179,26 @@ export const KeyScene: React.FC = () => {
     cols: ledgerCols,
     rows: ledgerRows.map((r) => r.cells),
     extra: [["", String(S.overlapAppend.retry.target), String(S.overlapMerge.retry.target)]],
-    headH: 40,
-    rowH: 40,
-    headSize: 20,
-    bodySize: 22,
+    headH: 42,
+    rowH: 44,
+    headSize: 22,
+    bodySize: CODE,
   });
 
   const testCols: Col[] = DUP_KEY.test.found.cols.map((c) => ({ name: c, numeric: true }));
   const testRows: TableRow[] = DUP_KEY.test.found.rows.map((r) => ({ cells: r, at: testAt + 10 }));
-  const testG = tableGeometry({ x: TEST_X, top: row("bottom") + 44, cols: testCols, rows: testRows.map((r) => r.cells), headH: 36, rowH: 36, headSize: 20, bodySize: 22 });
+  const testG = tableGeometry({ x: TEST_X, top: row("bottom") + 44, cols: testCols, rows: testRows.map((r) => r.cells), headH: 40, rowH: 44, headSize: 22, bodySize: CODE });
 
   const counts = (
     first: number,
     distinct: number,
+    ink: string,
   ) => (
     <>
-      <Num>{first}</Num> rows for <Num>{distinct}</Num> events
+      <span style={{ color: ink }}>
+        <Num>{first}</Num> rows
+      </span>{" "}
+      for <Num>{distinct}</Num> events
     </>
   );
 
@@ -233,12 +238,12 @@ export const KeyScene: React.FC = () => {
           )}
           x={X0}
           top={row("config")}
-          width={720}
-          size={19}
+          width={880}
+          size={CODE}
           at={matchAt}
           marks={[{ line: "unique_key", text: "unique_key='event_id'", at: keyAt + 4 }]}
         />
-        <Spot art="key" at={keyAt} left={940} top={row("spot")} width={150} />
+        <Spot art="key" at={keyAt} left={1045} top={row("spot")} width={150} />
 
         {/* The three strategies' results. */}
         <DataTable
@@ -265,17 +270,17 @@ export const KeyScene: React.FC = () => {
           x={X0}
           y={row("dup") + 4}
           at={appendedAt}
-          size={23}
+          size={24}
           steps={[
             { at: appendedAt, text: <>No key: <b>append</b></>, color: INK },
-            { at: keyAt, text: <>Keyed on <span style={{ fontFamily: MONO, fontSize: "0.92em" }}>event_id</span>: <b>merge</b></>, color: INK },
+            { at: keyAt, text: <>Keyed on <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.94em)" }}>event_id</span>: <b>merge</b></>, color: INK },
             { at: twiceAt, text: <>The same <b>merge</b>, a duplicate in the batch</>, color: INK },
           ]}
         />
 
         {/* The run's batch: the overlap window, seven rows. */}
         <Note at={readAt} x={X0} y={BATCH + 6}>
-          <span style={{ fontFamily: MONO, fontSize: 21, fontWeight: 500, color: INK, whiteSpace: "nowrap" }}>batch</span>
+          <span style={{ fontFamily: MONO, fontSize: CODE, fontWeight: 500, color: INK, whiteSpace: "nowrap" }}>batch</span>
         </Note>
         {batch.map((id, k) => (
           <Cell
@@ -289,7 +294,7 @@ export const KeyScene: React.FC = () => {
         ))}
         <Cell x={X(27)} y={row("dup")} at={twiceAt + 6} label={27} tones={[{ at: twiceAt + 6, tone: "bad" }]} />
         <Note at={readAt + 6} x={X(27) + 44} y={BATCH + 6} out={twiceAt - 4}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
             <Num>{batch.length}</Num> read
             <span style={{ opacity: ease(frame, fourAt, 10) }}>
               , <Num>{already.length}</Num> already loaded
@@ -297,12 +302,12 @@ export const KeyScene: React.FC = () => {
           </span>
         </Note>
         <Note at={twiceAt + 8} x={X(27) + 44} y={row("dup") + 6}>
-          <span style={{ ...note(22, ACCENT_INK), whiteSpace: "nowrap" }}>27, sent twice</span>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>27, sent twice</span>
         </Note>
 
         {/* fct_events. */}
         <Note at={tableAt} x={X0} y={BASE + 6}>
-          <span style={{ fontFamily: MONO, fontSize: 21, fontWeight: 500, color: INK, whiteSpace: "nowrap" }}>fct_events</span>
+          <span style={{ fontFamily: MONO, fontSize: CODE, fontWeight: 500, color: INK, whiteSpace: "nowrap" }}>fct_events</span>
         </Note>
         {copies.map((c, k) => {
           const p = c.drop === undefined ? 1 : ease(frame, c.drop, 14);
@@ -313,34 +318,34 @@ export const KeyScene: React.FC = () => {
           x={X(27) + 44}
           y={BASE + 6}
           at={tableAt + 20}
-          size={22}
+          size={24}
           steps={[
             { at: tableAt, text: <><Num>{loadedBefore}</Num> rows</> },
-            { at: holdsAt + 12, text: counts(S.overlapAppend.first.target, S.overlapAppend.first.distinct), color: ACCENT_INK },
-            { at: thirtyEightAt, text: counts(S.overlapAppend.retry.target, S.overlapAppend.retry.distinct), color: ACCENT_INK },
+            { at: holdsAt + 12, text: counts(S.overlapAppend.first.target, S.overlapAppend.first.distinct, ACCENT_INK) },
+            { at: thirtyEightAt, text: counts(S.overlapAppend.retry.target, S.overlapAppend.retry.distinct, ACCENT_INK) },
             { at: keyAt, text: <><Num>{loadedBefore}</Num> rows</> },
-            { at: twentySevenAt, text: counts(S.overlapMerge.first.target, S.overlapMerge.first.distinct), color: OK_INK },
+            { at: twentySevenAt, text: counts(S.overlapMerge.first.target, S.overlapMerge.first.distinct, OK_INK) },
             { at: mergeOut, text: <><Num>{loadedBefore}</Num> rows</> },
-            { at: bothAt + 22, text: counts(DUP_KEY.first.target, DUP_KEY.first.distinct), color: ACCENT_INK },
+            { at: bothAt + 22, text: counts(DUP_KEY.first.target, DUP_KEY.first.distinct, ACCENT_INK) },
           ]}
         />
         <Note at={noErrorAt} x={X(27) + 44} y={BASE + 40}>
-          <span style={{ ...note(22, ACCENT_INK), whiteSpace: "nowrap" }}>and no error</span>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>and no error</span>
         </Note>
         <Note at={uncheckedAt} x={X0} y={row("bottom")} out={nextRunAt - 4}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-            <span style={{ fontFamily: MONO, fontSize: "0.92em", fontWeight: 500 }}>unique_key</span> is a match rule, not a check
+            <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.94em)", fontWeight: 500 }}>unique_key</span> is a match rule, not a check
           </span>
         </Note>
 
         {/* The next run, and the test that would have caught it. */}
         <Note at={nextRunAt} x={X0} y={row("bottom")}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>The next run&apos;s merge</span>
+          <span style={{ ...label(24, INK_SOFT), whiteSpace: "nowrap" }}>The next run’s merge</span>
         </Note>
-        <PgError x={X0} top={row("bottom") + 40} width={760} at={refusesAt} message={DUP_KEY.error} size={20} />
+        <PgError x={X0} top={row("bottom") + 40} width={810} at={refusesAt} message={DUP_KEY.error} size={CODE} />
         <Note at={testAt} x={TEST_X} y={row("bottom")}>
-          <span style={{ ...label(21, INK), whiteSpace: "nowrap" }}>
-            A <span style={{ fontFamily: MONO, fontSize: "0.92em", fontWeight: 500, color: OK_INK }}>unique</span> test on <span style={{ fontFamily: MONO, fontSize: "0.92em", fontWeight: 500 }}>event_id</span> finds it
+          <span style={{ ...label(24, INK), whiteSpace: "nowrap" }}>
+            A <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.94em)", fontWeight: 500 }}>unique</span> test on <span style={{ fontFamily: MONO, fontSize: "0.94em", fontWeight: 500 }}>event_id</span> finds it
           </span>
         </Note>
         <DataTable g={testG} cols={testCols} rows={testRows} at={testAt + 6} marks={[{ row: 0, col: 0, at: testAt + 18, color: MARK_BAD }]} />

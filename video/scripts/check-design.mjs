@@ -9,7 +9,11 @@
  *   nowhere.
  * - Type: the smallest sizes on each page. A video is watched on a phone too,
  *   where a 1920-wide page is about 400 points across.
- * - Contrast: any text under 3:1 against what is behind it.
+ *   Code and tables are the first thing a phone loses, so theirs starts
+ *   higher: 24 to 26px where the page has room, and nothing under 22.
+ * - Contrast: any text under 3:1 against what is behind it, and any colored
+ *   text on a tint. A band already carries the color, so text on it is black
+ *   (but for a wrong table cell, whose red text is the owner's pick).
  *
  * A list to look at, not a gate: an arrow can point at a line, a gap in a row
  * or an edge the audit does not know, so look at the frame before changing
@@ -38,7 +42,8 @@ const NEAR = 3;
 const FAR = 60;
 /** The dot an arrow may start from. */
 const DOT = 9;
-const SMALL = 20;
+const SMALL = 22;
+const SMALL_CODE = 22;
 const LOW = 3;
 
 const browserExecutable = process.env.REMOTION_BROWSER_EXECUTABLE ?? null;
@@ -117,8 +122,9 @@ for (const composition of compositions) {
     if (t.n < 2) continue; // a color on its way to another
     const words = `${key.slice(key.indexOf('"'))} @${t.last}`;
     const add = (label) => groups.set(label, [...(groups.get(label) ?? []), words]);
-    if (Number(size) < SMALL) add(`type ${size}px ${family}`);
-    if (Number(contrast) < LOW) add(`contrast ${contrast}`);
+    if (Number(size) < (family === "mono" ? SMALL_CODE : SMALL)) add(`type ${size}px ${family}`);
+    if (/^\S+ \S+ \S+ tint "/.test(key)) add("colored text on a tint");
+    else if (Number(contrast) < LOW) add(`contrast ${contrast}`);
   }
   for (const [label, words] of [...groups].sort(([a], [b]) => a.localeCompare(b, "en", { numeric: true })))
     found.push(`${label}, ${words.length} ${words.length === 1 ? "run" : "runs"}: ${words.slice(0, 3).join(", ")}${words.length > 3 ? ", …" : ""}`);

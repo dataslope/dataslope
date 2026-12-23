@@ -145,6 +145,7 @@ export const script: NarrationScript = {
       text: "Here are a thousand users, split by plan, and by whether they churned this quarter.",
       pauseAfter: 0.3,
     },
+    { id: "churn", text: "Churned just means they cancelled.", pauseAfter: 0.4 },
     { id: "overall", text: "Across everyone, a hundred and fifty churned. Fifteen percent.", pauseAfter: 0.4 },
     {
       id: "paid",

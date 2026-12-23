@@ -16,7 +16,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   3. What design buys ("ask" to "unit"): the notebook question as a short
  *      join, the free-text order that makes it a project, three bad rows the
  *      schema refuses, the rule in the schema guarding the whole building,
- *      and a type as a rule (the Mars Climate Orbiter).
+ *      and a name that carries its unit (the Mars Climate Orbiter).
  *
  * Every animation in the scenes is cued to a word below, so edit freely: a cue
  * whose word disappears throws in the Studio rather than silently drifting.
@@ -103,7 +103,11 @@ export const script: NarrationScript = {
     {
       id: "legal",
       scene: true,
-      text: "And nothing in that update was illegal. Postgres did exactly what it was told.",
+      text: "And nothing in that update was illegal.",
+    },
+    {
+      id: "told",
+      text: "Postgres, the database we're using, did exactly what it was told.",
       pauseAfter: 0.4,
     },
     {
@@ -131,7 +135,8 @@ export const script: NarrationScript = {
       text: "Which things become tables? Which facts become columns? Which rows need an identity? Which tables point to which? And which values must be present, unique, or limited?",
       pauseAfter: 0.9,
     },
-    { id: "sql", text: "SQL is just how you write the answers down. It isn't the design." },
+    { id: "sql", text: "SQL, the language you talk to a database in, is just how you write the answers down." },
+    { id: "isnt", text: "It isn't the design." },
     {
       id: "library",
       scene: true,
@@ -170,13 +175,13 @@ export const script: NarrationScript = {
     { id: "refused", text: "Here, each one bounces, and Postgres names the rule it broke.", pauseAfter: 1.1 },
     {
       id: "building",
-      text: "That rule lives in the schema, so it doesn't guard one app's front door. It guards the whole building.",
-      pauseAfter: 2.0,
+      text: "That rule lives in the schema, the design as the database keeps it, so it doesn't guard one app's front door.",
     },
+    { id: "whole", text: "It guards the whole building.", pauseAfter: 2.0 },
+    { id: "name", scene: true, text: "Even a column's name can save you.", pauseAfter: 0.35 },
     {
       id: "orbiter",
-      scene: true,
-      text: "Even a type is a rule. In nineteen ninety-nine, NASA lost the Mars Climate Orbiter because one program wrote pound-force seconds and another read newton-seconds.",
+      text: "In nineteen ninety-nine, NASA lost the Mars Climate Orbiter because one program wrote pound-force seconds and another read newton-seconds.",
       pauseAfter: 0.7,
     },
     { id: "factor", text: "The numbers were just numbers. Nothing said which.", pauseAfter: 0.6 },

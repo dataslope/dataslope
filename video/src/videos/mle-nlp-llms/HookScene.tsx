@@ -72,9 +72,9 @@ export const HookScene: React.FC = () => {
     return `M${x1},${arcY} Q${(x1 + x2) / 2},${arcY + depth * 2} ${x2},${arcY}`;
   };
   const stages = [
-    { text: "tokens", at: cutAt, top: rowTop + 6 },
-    { text: "vectors", at: vecAt, top: base - h(54) },
-    { text: "attention", at: attnAt, top: arcY + h(40) },
+    { text: "Tokens", at: cutAt, top: rowTop + 6 },
+    { text: "Vectors", at: vecAt, top: base - h(54) },
+    { text: "Attention", at: attnAt, top: arcY + h(40) },
   ];
   const dim = nineteenAt - 4;
 
@@ -195,10 +195,10 @@ export const HookScene: React.FC = () => {
           );
         })}
         <Ink at={fourteenAt + 10} dur={14} style={{ left: X0, top: y(744) + 62, whiteSpace: "nowrap" }}>
-          <span style={note(23, INK_SOFT)}>worked through</span>
+          <span style={note(23, INK_SOFT)}>Worked through</span>
         </Ink>
         <Ink at={fiveAt + 8} dur={14} style={{ left: X0 - 10 + 14 * 58 + 34 + 6, top: y(744) + 62, whiteSpace: "nowrap" }}>
-          <span style={note(23, INK_SOFT)}>quick, at the end</span>
+          <span style={note(23, INK_SOFT)}>Quick, at the end</span>
         </Ink>
       </Drift>
     </AbsoluteFill>

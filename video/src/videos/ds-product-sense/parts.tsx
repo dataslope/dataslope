@@ -3,6 +3,7 @@ import { useCurrentFrame, useVideoConfig } from "remotion";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { HIGHLIGHT, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { ds } from "../../theme/brand";
 import { ILLUSTRATIONS, VIDEO } from "./data";
 
@@ -46,7 +47,7 @@ export const DATA_LIGHT = ds("blue", 200);
 export const BAD = ds("red", 500);
 
 /** The small print every made-up number carries. */
-export const madeUp = (size = 19): React.CSSProperties => ({ ...label(size, INK_SOFT), whiteSpace: "nowrap" });
+export const madeUp = (size = 22): React.CSSProperties => ({ ...label(size, INK_SOFT), whiteSpace: "nowrap" });
 
 /**
  * A metric written as a chip: its name in a rounded box that inks in on `at`.
@@ -81,7 +82,7 @@ export const Chip: React.FC<{
         border: `2.2px solid ${ink}`,
         borderRadius: 10,
         background: `color-mix(in srgb, ${HIGHLIGHT} ${l * 100}%, ${PAPER})`,
-        ...note(size, ink),
+        ...note(size, onTint(ink, l)),
         fontWeight: weight,
         whiteSpace: "nowrap",
         opacity: p * (1 - d) * (1 - o),
@@ -184,7 +185,7 @@ export const Step: React.FC<{
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          ...label(21, INK),
+          ...label(22, INK),
           fontWeight: 500,
         }}
       >

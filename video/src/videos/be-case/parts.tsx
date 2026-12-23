@@ -2,7 +2,7 @@ import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
-import { ACCENT, ACCENT_INK, BAR, HAIRLINE, INK, INK_SOFT, label, note, svgText } from "../../editorial/style";
+import { ACCENT, BAR, HAIRLINE, INK, INK_SOFT, label, note, svgText } from "../../editorial/style";
 import { Ink } from "../../editorial/ui";
 import { MONO } from "../../theme/fonts";
 import { Headline as BaseHeadline, lerp, Strike } from "../be-code-review/parts";
@@ -49,7 +49,7 @@ export const Headline: React.FC<React.ComponentProps<typeof BaseHeadline>> = (pr
 
 /** Code or a statement inside a line of its own, in the listing's mono. */
 export const MonoLine: React.FC<{ size?: number; color?: string; weight?: number; children: React.ReactNode }> = ({
-  size = 20,
+  size = 24,
   color = INK,
   weight = 500,
   children,
@@ -93,7 +93,7 @@ export const Fixes: React.FC<{
               {cue === undefined ? fix : <Strike at={cue}>{fix}</Strike>}
             </span>
             {because[i] !== undefined && cue !== undefined ? (
-              <span style={{ ...note(23, ACCENT_INK), opacity: ease(frame, cue + 10, 12) }}>{because[i]}</span>
+              <span style={{ ...note(23, INK_SOFT), opacity: ease(frame, cue + 10, 12) }}>{because[i]}</span>
             ) : null}
           </div>
         );
@@ -158,7 +158,7 @@ export const MinuteChart: React.FC<{
       {ticks.map((t) => (
         <g key={t.text} opacity={p * (t.o ?? 1)}>
           <line x1={g.x0} x2={g.x0 + (g.x1 - g.x0) * p} y1={sy(t.ms)} y2={sy(t.ms)} stroke={HAIRLINE} strokeWidth={1} opacity={0.35} />
-          <text x={g.x0 - 12} y={sy(t.ms) + 7} textAnchor="end" style={svgText(label(20, INK_SOFT))}>
+          <text x={g.x0 - 12} y={sy(t.ms) + 7} textAnchor="end" style={svgText(label(22, INK_SOFT))}>
             {t.text}
           </text>
         </g>
@@ -168,7 +168,7 @@ export const MinuteChart: React.FC<{
       {hours.map((h) => (
         <g key={h} opacity={p}>
           <line x1={sx(MINUTE_TICKS[h].m)} x2={sx(MINUTE_TICKS[h].m)} y1={g.base} y2={g.base + 7} stroke={INK} strokeWidth={1.2} />
-          <text x={sx(MINUTE_TICKS[h].m)} y={g.base + 32} textAnchor="middle" style={svgText(label(20, INK_SOFT))}>
+          <text x={sx(MINUTE_TICKS[h].m)} y={g.base + 32} textAnchor="middle" style={svgText(label(22, INK_SOFT))}>
             {MINUTE_TICKS[h].text}
           </text>
         </g>
@@ -299,7 +299,7 @@ export const DotAxes: React.FC<{ geo: DotGeo; at: number; small?: boolean }> = (
       ].map((t) => (
         <g key={t.text} opacity={p}>
           <line x1={g.x0} x2={g.x0 + (g.x1 - g.x0) * p} y1={sy(t.ms)} y2={sy(t.ms)} stroke={HAIRLINE} strokeWidth={1} opacity={0.35} />
-          <text x={g.x0 - 14} y={sy(t.ms) + 7} textAnchor="end" style={svgText(label(20, INK_SOFT))}>
+          <text x={g.x0 - 14} y={sy(t.ms) + 7} textAnchor="end" style={svgText(label(22, INK_SOFT))}>
             {t.text}
           </text>
         </g>
@@ -308,13 +308,13 @@ export const DotAxes: React.FC<{ geo: DotGeo; at: number; small?: boolean }> = (
       {[1, 10, 100, 1000].map((v) => (
         <g key={v} opacity={p}>
           <line x1={sx(v)} x2={sx(v)} y1={g.base} y2={g.base + 7} stroke={INK} strokeWidth={1.2} />
-          <text x={sx(v)} y={g.base + 32} textAnchor="middle" style={svgText(label(20, INK_SOFT))}>
+          <text x={sx(v)} y={g.base + 32} textAnchor="middle" style={svgText(label(22, INK_SOFT))}>
             {v.toLocaleString("en-US")}
           </text>
         </g>
       ))}
       {small ? null : (
-        <text x={(sx(10) + sx(100)) / 2} y={g.base + 32} textAnchor="middle" style={svgText(label(20, INK_SOFT))} opacity={p}>
+        <text x={(sx(10) + sx(100)) / 2} y={g.base + 32} textAnchor="middle" style={svgText(label(22, INK_SOFT))} opacity={p}>
           Parcels
         </text>
       )}

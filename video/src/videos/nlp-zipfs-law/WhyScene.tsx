@@ -16,17 +16,17 @@ const GX = 96;
  *  2026-11-13: "black border, black text, and a transparent background for
  *  all badges"). */
 const CHIP_INK = outlineInk("ink");
-const CHIP_W = 126;
+const CHIP_W = 134;
 const CHIP_H = 38;
 const COL = CHIP_W + 6;
 /** The two spots, in a column on the right. */
-const SPOT_X = 1470;
+const SPOT_X = 1560;
 const SPOT = 230;
 
 /**
  * Part 5: why it matters. Emma's top hundred words, the few that fill 60% of
  * the book (Fig. 6), with the seventy on NLTK's English stopword list struck
- * out in red as they are counted, leaving the book's own words in blue; a
+ * out in ink as they are counted, leaving the book's own words in blue; a
  * sieve for stopwords (blue pebbles kept, red grit through) and a balance for
  * IDF (a blue gem outweighs a red heap), each named as it is said.
  */
@@ -65,7 +65,7 @@ export const WhyScene: React.FC = () => {
 
       <Headline at={from - 2} lead="A few words fill" turn="most of the text." turnAt={fillAt} />
 
-      <FigLabel n="6" title="The novel's top 100 words, in rank order" at={from} x={96} y={y(286)} />
+      <FigLabel n="6" title="The novel’s top 100 words, in rank order" at={from} x={96} y={y(286)} />
 
       {/* ── The grid ── */}
       {EMMA.top100Words.map(([w, isStop], i) => {
@@ -93,7 +93,7 @@ export const WhyScene: React.FC = () => {
               alignItems: "center",
               justifyContent: "center",
               fontFamily: SANS,
-              fontSize: 20,
+              fontSize: 22,
               fontWeight: 500,
               color: kept > 0 ? `color-mix(in srgb, ${DATA_INK} ${(100 * kept).toFixed(0)}%, ${CHIP_INK})` : CHIP_INK,
             }}
@@ -102,11 +102,11 @@ export const WhyScene: React.FC = () => {
           </div>
         );
       })}
-      <Tag x={GX} y={gridBottom + 18} at={fillAt} size={21} color={INK} weight={500}>
+      <Tag x={GX} y={gridBottom + 18} at={fillAt} size={22} color={INK} weight={500}>
         These 100 are <span style={TABULAR}>{pct(EMMA.top100Share)}</span> of the book
         <span style={{ opacity: ease(frame, seventyAt, 12), color: POINT_INK }}>
           {" "}
-          · <span style={TABULAR}>{EMMA.top100Stop}</span> are on <Mark at={listAt}>NLTK&apos;s stopword list</Mark>
+          · <span style={TABULAR}>{EMMA.top100Stop}</span> are on <Mark at={listAt}>NLTK’s stopword list</Mark>
         </span>
       </Tag>
 

@@ -4,7 +4,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
+import { ACCENT, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -229,7 +229,7 @@ export const OltpScene: React.FC = () => {
             position: "absolute",
             right: 1920 - WH.right + 18,
             top: gridTop - 7 - WH.pad + 12,
-            ...note(21, INK_SOFT),
+            ...note(22, INK_SOFT),
             whiteSpace: "nowrap",
             opacity: ease(frame, transformAt - 2, 12),
           }}
@@ -253,7 +253,7 @@ export const OltpScene: React.FC = () => {
         <Box x={ROW_X} y={y(760)} w={300} h={h(60)} at={heavyAt + 2} title="Heavy analytics query" tone="bad" size={22} />
         <Flow points={[[ROW_X + 150, y(760) - 8], [ROW_X + 150, gridBottom + 10]]} at={heavyAt + 6} color={ACCENT} width={5} head={16} />
         <Note at={competesAt} x={ROW_X + 330} y={y(760) + h(14)}>
-          <span style={{ ...note(23, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Competes with the app<span style={{ opacity: ease(frame, badlyAt, 10) }}>, and runs badly</span>
           </span>
         </Note>

@@ -29,16 +29,16 @@ import {
   Verdict,
 } from "./parts";
 
-const SIZE = 21;
-const LIST_X = 610;
-const R_X = 1352;
+const SIZE = 24;
+const LIST_X = 590;
+const R_X = 1372;
 const STEP_ROW = 64;
 
 /** The assistant's function, every line unchanged, as the diffs print it. */
 const PLAIN = WHOLE.cause.map((l) => (l.startsWith("+") ? null : ` ${l.slice(1)}`)).filter((l): l is string => l !== null);
 
 /** A value that changes as the code does: each version replaces the last. */
-const Swap: React.FC<{ versions: readonly { at: number; text: string; ink: string; ok?: boolean }[]; size?: number }> = ({ versions, size = 22 }) => {
+const Swap: React.FC<{ versions: readonly { at: number; text: string; ink: string; ok?: boolean }[]; size?: number }> = ({ versions, size = 24 }) => {
   const frame = useCurrentFrame();
   return (
     <span style={{ position: "relative", display: "inline-block", height: size * 1.3, minWidth: 300 }}>
@@ -143,9 +143,10 @@ export const DebugScene: React.FC = () => {
 
   const top = y(330);
   const listW = diffWidth([...WHOLE.trace, ...WHOLE.symptom, ...WHOLE.cause], SIZE);
-  const listBottom = top + diffHeight(9, SIZE);
-  const B = listBottom + 48;
-  const R_LABEL = label(21, INK_SOFT);
+  /** What goes under the listing: nine lines, or the symptom patch's ten. */
+  const B = top + diffHeight(WHOLE.cause.length, SIZE) + 40;
+  const B_SYMPTOM = top + diffHeight(WHOLE.symptom.length, SIZE) + 34;
+  const R_LABEL = label(22, INK_SOFT);
 
   // The code on screen, by version: the assistant's, traced, the symptom
   // patch, and the cause fixed. Each fades in where the last one was.
@@ -201,14 +202,14 @@ export const DebugScene: React.FC = () => {
         </Note>
         <Note at={wrongAt - 4} x={120} y={y(390)} out={introOut}>
           <span style={{ ...note(30, INK), whiteSpace: "nowrap" }}>
-            and told it&apos;s{" "}
+            and told it’s{" "}
             <Mark at={wrongAt + 2} color={MARK_BAD}>
-              <span style={{ color: ACCENT_INK }}>wrong</span>
+              wrong
             </Mark>
             <FadeIn at={slowAt - 2}>
               , or{" "}
               <Mark at={slowAt + 2} color={MARK_BAD}>
-                <span style={{ color: ACCENT_INK }}>slow</span>
+                slow
               </Mark>
             </FadeIn>
           </span>
@@ -243,7 +244,7 @@ export const DebugScene: React.FC = () => {
         </div>
 
         {/* ── Our eight lines, and every version of them ── */}
-        <FileTab x={LIST_X} top={top - 44} at={oursAt} name="intervals.py" />
+        <FileTab x={LIST_X} top={top - 46} at={oursAt} name="intervals.py" />
         <DiffListing lines={PLAIN} x={LIST_X} top={top} width={listW} size={SIZE} at={oursAt} out={plainOut} marks={[
           { line: compareLine, text: "merged[-1][1]", at: lastAt + 4 },
           { line: loopLine, text: "in intervals", at: orderAt + 4 },
@@ -301,11 +302,11 @@ export const DebugScene: React.FC = () => {
           <span style={{ ...R_LABEL, whiteSpace: "nowrap" }}>The bug report</span>
         </Note>
         <Note at={mergingAt} x={R_X} y={top + 30}>
-          <Py text={DEBUG.report.arg} size={22} />
+          <Py text={DEBUG.report.arg} />
         </Note>
-        <Note at={eightSixAt - 6} x={R_X} y={top + 70}>
-          <span style={{ display: "flex", gap: 14, alignItems: "center", fontSize: 22, whiteSpace: "nowrap" }}>
-            <span style={note(22, INK_SOFT)}>Returns</span>
+        <Note at={eightSixAt - 6} x={R_X} y={top + 74}>
+          <span style={{ display: "flex", gap: 14, alignItems: "center", fontSize: 24, whiteSpace: "nowrap" }}>
+            <span style={note(24, INK_SOFT)}>Returns</span>
             <Swap
               versions={[
                 { at: eightSixAt - 6, text: DEBUG.report.repr ?? "", ink: ACCENT_INK },
@@ -315,15 +316,15 @@ export const DebugScene: React.FC = () => {
             />
           </span>
         </Note>
-        <Note at={threeFourAt - 6} x={R_X} y={top + 144}>
+        <Note at={threeFourAt - 6} x={R_X} y={top + 158}>
           <span style={{ ...R_LABEL, whiteSpace: "nowrap" }}>The reproduction</span>
         </Note>
-        <Note at={threeFourAt} x={R_X} y={top + 180}>
-          <Py text={DEBUG.repro.arg} size={22} />
+        <Note at={threeFourAt} x={R_X} y={top + 194}>
+          <Py text={DEBUG.repro.arg} />
         </Note>
-        <Note at={threeTwoAt - 4} x={R_X} y={top + 220}>
-          <span style={{ display: "flex", gap: 14, alignItems: "center", fontSize: 22, whiteSpace: "nowrap" }}>
-            <span style={note(22, INK_SOFT)}>Returns</span>
+        <Note at={threeTwoAt - 4} x={R_X} y={top + 238}>
+          <span style={{ display: "flex", gap: 14, alignItems: "center", fontSize: 24, whiteSpace: "nowrap" }}>
+            <span style={note(24, INK_SOFT)}>Returns</span>
             <Swap
               versions={[
                 { at: threeTwoAt - 4, text: DEBUG.repro.repr ?? "", ink: ACCENT_INK },
@@ -345,12 +346,17 @@ export const DebugScene: React.FC = () => {
         </Note>
 
         {/* ── Step 2: the smallest failing input, as a test ── */}
-        <DiffListing lines={LISTINGS.reproTest} diff={false} x={LIST_X} top={B} width={diffWidth(LISTINGS.reproTest, 20, false)} size={20} at={asTestAt} out={step3 - 6} />
-        <Note at={enoughAt} x={LIST_X} y={B + diffHeight(2, 20) + 22} out={step3 - 6}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
-            With ends 0 to 4, no single interval fails; {DEBUG.search.twoIntervals} of {DEBUG.search.inputsOfTwo} pairs do
-          </span>
-        </Note>
+        <DiffListing
+          lines={LISTINGS.reproTest}
+          diff={false}
+          x={LIST_X}
+          top={B}
+          width={diffWidth(LISTINGS.reproTest, SIZE, false)}
+          size={SIZE}
+          at={asTestAt}
+          out={step3 - 6}
+          marks={[{ line: 1, text: DEBUG.repro.arg, at: enoughAt + 4 }]}
+        />
 
         {/* ── Step 3: print the state, find where it first goes wrong ── */}
         <Console
@@ -358,7 +364,7 @@ export const DebugScene: React.FC = () => {
           x={LIST_X}
           top={B}
           width={330}
-          size={22}
+          size={24}
           at={firstAt - 6}
           lineAt={[firstAt - 4, secondAt - 4]}
           marks={[
@@ -367,7 +373,7 @@ export const DebugScene: React.FC = () => {
           ]}
           out={hypoAt - 6}
         />
-        <Note at={startsAt} x={LIST_X + 370} y={B + 46} out={hypoAt - 6}>
+        <Note at={startsAt} x={LIST_X + 370} y={B + 48} out={hypoAt - 6}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             <Py text="[1, 2]" size={24} ink={ACCENT_INK} /> starts before <Py text="[3, 4]" size={24} />, the interval it was compared with
           </span>
@@ -380,17 +386,17 @@ export const DebugScene: React.FC = () => {
           </span>
         </Note>
         <Note at={beforeAt} x={LIST_X} y={B + 60} out={aiAt - 6}>
-          <span style={{ display: "flex", gap: 16, alignItems: "center", whiteSpace: "nowrap", fontSize: 22 }}>
-            <Code line={`merge_intervals(sorted(${DEBUG.repro.arg}))`} size={22} />
-            <span style={note(22, INK_SOFT)}>returns</span>
-            <Py text={DEBUG.hypothesis.repr ?? ""} size={22} ink={OK_INK} />
+          <span style={{ display: "flex", gap: 16, alignItems: "center", whiteSpace: "nowrap", fontSize: 24 }}>
+            <Code line={`merge_intervals(sorted(${DEBUG.repro.arg}))`} size={24} />
+            <span style={note(24, INK_SOFT)}>returns</span>
+            <Py text={DEBUG.hypothesis.repr ?? ""} ink={OK_INK} />
             <Verdict ok at={passesAt} size={24} />
           </span>
         </Note>
 
         {/* ── Step 4: the symptom patched, then the cause ── */}
-        <Note at={emptyAt + 6} x={LIST_X} y={B} out={causeAt - 4}>
-          <span style={{ whiteSpace: "nowrap", ...note(26, ACCENT_INK) }}>
+        <Note at={emptyAt + 6} x={LIST_X} y={B_SYMPTOM} out={causeAt - 4}>
+          <span style={{ whiteSpace: "nowrap", ...note(26, INK) }}>
             Three intervals in, <Py text={DEBUG.symptomReport.repr ?? ""} size={26} ink={ACCENT_INK} /> out,{" "}
             <FadeIn at={noErrorAt}>
               <Mark at={noErrorAt + 4} color={MARK_BAD}>
@@ -399,13 +405,13 @@ export const DebugScene: React.FC = () => {
             </FadeIn>
           </span>
         </Note>
-        <Note at={rerunAt} x={LIST_X} y={B} out={hereAt}>
-          <span style={{ display: "flex", gap: 16, alignItems: "center", whiteSpace: "nowrap", fontSize: 22 }}>
-            <span style={note(22, INK_SOFT)}>Rerun</span>
+        <Note at={rerunAt} x={LIST_X} y={B} out={step5 - 6}>
+          <span style={{ display: "flex", gap: 20, alignItems: "center", whiteSpace: "nowrap", fontSize: 24 }}>
+            <span style={note(24, INK_SOFT)}>Rerun</span>
             {DEBUG.causeTests.tests.map((t, i) => (
-              <span key={t.name} style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 21 }}>
+              <span key={t.name} style={{ display: "flex", gap: 10, alignItems: "center", fontSize: 24 }}>
                 <Verdict ok={t.ok} at={allAt + 2 + i * 4} size={24} />
-                <Code line={t.name} size={21} />
+                <Code line={t.name} size={24} />
               </span>
             ))}
           </span>
@@ -413,17 +419,17 @@ export const DebugScene: React.FC = () => {
 
         {/* ── Step 5: say why ── */}
         {[
-          { at: step5 + 4, q: "What was wrong?", a: "the loop relied on sorted input that nothing guaranteed", aAt: hereAt },
-          { at: whyAt, q: "Why is the fix right?", a: "the sort guarantees the order the loop needs", aAt: guaranteesAt },
+          { at: step5 + 4, q: "What was wrong?", a: "The loop relied on sorted input that nothing guaranteed", aAt: hereAt },
+          { at: whyAt, q: "Why is the fix right?", a: "The sort guarantees the order the loop needs", aAt: guaranteesAt },
           { at: elseAt, q: "What else might share the flaw?", a: "", aAt: elseAt },
         ].map((r, i) => (
-          <Note key={i} at={r.at} x={LIST_X} y={B + 56 + i * 56} out={testsAt - 6}>
+          <Note key={i} at={r.at} x={LIST_X} y={B + i * 56} out={testsAt - 6}>
             <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
               <span style={{ fontWeight: 500 }}>{i === 2 ? <Mark at={pastAt + 2}>{r.q}</Mark> : r.q}</span>
               {r.a ? (
                 <FadeIn at={r.aAt}>
                   {" "}
-                  <span style={{ color: OK_INK }}>{r.a}</span>
+                  <span style={{ color: INK_SOFT }}>{r.a}</span>
                 </FadeIn>
               ) : null}
             </span>
@@ -432,18 +438,18 @@ export const DebugScene: React.FC = () => {
 
         {/* ── With an assistant ── */}
         <Note at={aiAt} x={LIST_X} y={B - 4} out={step4 - 6}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Ask an assistant</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Ask an assistant</span>
         </Note>
         {[
           { at: doesAt, text: "What does this function do?" },
           { at: couldAt, text: "What could make it return an interval that ends before it starts?" },
         ].map((b, i) => (
-          <Note key={i} at={b.at} x={LIST_X} y={B + 36 + i * 58} out={step4 - 6}>
+          <Note key={i} at={b.at} x={LIST_X} y={B + 34 + i * 52} out={step4 - 6}>
             <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>&ldquo;{b.text}&rdquo;</span>
           </Note>
         ))}
-        <Note at={noSubAt + 4} x={LIST_X} y={B + 162} out={step4 - 6}>
-          <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>
+        <Note at={noSubAt + 4} x={LIST_X} y={B + 150} out={step4 - 6}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
             No substitute for <Mark at={noSubAt + 10}>step 2, reproducing it</Mark>
             <FadeIn at={guessAt}>: its answer is a hypothesis,</FadeIn>
             <FadeIn at={provesAt}> a failing test proves it</FadeIn>
@@ -453,19 +459,20 @@ export const DebugScene: React.FC = () => {
         {/* ── What else shares the flaw: the tests ── */}
         <TestGrid
           x={LIST_X}
-          top={B - 10}
-          rowH={40}
-          width={830}
+          top={B - 14}
+          rowH={46}
+          width={850}
           headAt={testsAt}
+          out={moreAt - 6}
           cols={[
-            { title: "Before the fix", x: LIST_X + 600 },
-            { title: "After", x: LIST_X + 760 },
+            { title: "Before the fix", x: LIST_X + 640 },
+            { title: "After", x: LIST_X + 790 },
           ]}
           rows={DEBUG.keptBefore.tests.map((t, i) => {
             const isRepro = t.name === "test_reproduction";
             const at = isRepro ? keepAt : testsAt + 4 + i * 4;
             return {
-              name: <Code line={t.name} size={20} />,
+              name: <Code line={t.name} size={24} />,
               at,
               cells: [
                 { ok: t.ok, at: isRepro ? keepAt + 6 : bothAt + i * 4 },
@@ -475,18 +482,18 @@ export const DebugScene: React.FC = () => {
             };
           })}
         />
-        <Note at={neitherAt + 4} x={LIST_X + 860} y={B + 54}>
-          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>Neither tested the order</span>
+        <Note at={neitherAt + 4} x={LIST_X + 890} y={B - 14 + 46 * 2 - 16} out={moreAt - 6}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Neither tested the order</span>
         </Note>
-        <Note at={keepAt + 14} x={LIST_X + 860} y={B + 114}>
-          <span style={{ ...note(23, ACCENT_INK), whiteSpace: "nowrap" }}>
-            got <Py text={DEBUG.keptBefore.tests[2].got} size={23} ink={ACCENT_INK} />
+        <Note at={keepAt + 14} x={LIST_X + 890} y={B - 14 + 46 * 3.5 - 16} out={moreAt - 6}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+            Got <Py text={DEBUG.keptBefore.tests[2].got} ink={ACCENT_INK} />
           </span>
         </Note>
 
         {/* ── And the lines beside the sort ── */}
-        <Note at={oneBugAt} x={LIST_X} y={B + 176}>
-          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+        <Note at={oneBugAt} x={LIST_X} y={B}>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
             The report found one bug;{" "}
             <FadeIn at={twoMoreAt}>
               <span style={{ color: ACCENT_INK }}>two more sit beside the sort</span>

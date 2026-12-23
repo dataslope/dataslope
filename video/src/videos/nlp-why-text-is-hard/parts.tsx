@@ -5,6 +5,7 @@ import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, headline, HIGHLIGHT, INK, INK_SOFT, label, PAPER, TABULAR } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { Ink, outlineInk } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
@@ -132,7 +133,7 @@ export const Mark: React.FC<{ at: number; out?: number; dur?: number; color?: st
           opacity: p > 0 ? 1 - o : 0,
         }}
       />
-      <span style={{ position: "relative" }}>{children}</span>
+      <span style={{ position: "relative", color: onTint("currentColor", p * (1 - o)) }}>{children}</span>
     </span>
   );
 };
@@ -349,7 +350,7 @@ export const Chip: React.FC<{
   const mix = (a: string, c: string, t: number) => (t <= 0 ? a : t >= 1 ? c : `color-mix(in srgb, ${c} ${Math.round(t * 100)}%, ${a})`);
   const red = Math.max(b, f, s);
   const fill = mix(mix(base.fill, GOOD_FILL, g), BAD_FILL, red);
-  const ink = mix(mix(base.ink, outlineInk("green"), g), outlineInk("red"), red);
+  const ink = onTint(mix(mix(base.ink, outlineInk("green"), g), outlineInk("red"), red), h * (1 - ho));
   const chars = badChars
     ? (() => {
         const bc = ease(frame, badChars.at, 10);
@@ -394,11 +395,12 @@ export const Chip: React.FC<{
         <span
           style={{
             position: "absolute",
-            left: 4,
-            top: 4,
-            bottom: 4,
-            width: `calc((100% - 8px) * ${h})`,
-            background: MARK,
+            left: -2,
+            top: -2,
+            bottom: -2,
+            width: `calc((100% + 4px) * ${h})`,
+            // On white, so the yellow never mixes with the chip's own blue.
+            background: `linear-gradient(${MARK}, ${MARK}), ${PAPER}`,
             borderRadius: 4,
             opacity: 1 - ho,
           }}

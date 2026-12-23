@@ -33,21 +33,41 @@ import {
   type Scale,
   scales,
   Svg,
+  WARM_INK,
   X0,
 } from "./parts";
 
 const SCREE = { left: X0 + 20, width: 620, top: 380, height: 400 };
-const PROJ = { left: 900, width: 860, top: 340, height: 480 };
+const PROJ = { left: 900, width: 760, top: 340, height: 480 };
 const PX: [number, number] = [-3.3, 3.8];
 const PY: [number, number] = [-3.1, 3.1];
 const SPECIES = ["setosa", "versicolor", "virginica"];
 const CURVE_BOX = { left: 240, width: 860, top: 360, height: 430 };
 const COL = 1220;
 
+/** The ellipse around a set of projected flowers, in data units. */
+const ringOf = (keep: (i: number) => boolean) => {
+  const xs = PCA.x.filter((_, i) => keep(i));
+  const ys = PCA.y.filter((_, i) => keep(i));
+  const mid = (v: readonly number[]) => (Math.min(...v) + Math.max(...v)) / 2;
+  const half = (v: readonly number[]) => (Math.max(...v) - Math.min(...v)) / 2;
+  return { cx: mid(xs), cy: mid(ys), rx: half(xs), ry: half(ys) };
+};
+const xsOf = (species: number) => PCA.x.filter((_, i) => PCA.species[i] === species);
+/** Setosa on its own, and the band where versicolor and virginica mix. */
+const alone = ringOf((i) => PCA.species[i] === 0);
+const mixed = ringOf(
+  (i) =>
+    PCA.species[i] > 0 &&
+    PCA.x[i] >= Math.min(...xsOf(2)) &&
+    PCA.x[i] <= Math.max(...xsOf(1)),
+);
+
 /**
  * Questions 9 and 10. The page's scaled iris: its four components' shares of
  * the variance as bars, the first two adding to 96%, and the flowers
- * projected onto those two, the species separating once their inks come in.
+ * projected onto those two: once their inks come in, one species stands apart
+ * and the other two overlap where the second ring is.
  * Under the projection, what component 1 is made of (its loadings). Then the
  * curse: first how much of a cube lies near its surface as the dimensions
  * grow, then the nearest neighbor's distance over the farthest one's, from
@@ -69,10 +89,12 @@ export const PcaScene: React.FC = () => {
   const irisAt = n.word("pca", "the four iris measurements");
   const oneAt = n.word("pca", "one component holds");
   const twoAt = n.word("pca", "two hold ninety-six");
-  const fourAt = n.word("pca", "Four columns become two");
-  const separateAt = n.word("pca", "the species still separate");
-  const centeredAt = n.word("pca", "It needs centered data");
-  const straightAt = n.word("pca", "straight-line structure");
+  const fourAt = n.word("pca-two", "Four columns become two");
+  const separateAt = n.word("pca-two", "one species still");
+  const standsAt = n.word("pca-two", "stands apart");
+  const overlapAt = n.word("pca-two", "the other two overlap");
+  const centeredAt = n.word("pca-needs", "It needs centered data");
+  const straightAt = n.word("pca-needs", "straight-line structure");
   const q10At = n.word("curse", "Question ten");
   const q10TextAt = n.word("curse", "What is the curse of dimensionality");
   const growAt = n.word("curse", "As dimensions grow");
@@ -203,8 +225,8 @@ export const PcaScene: React.FC = () => {
           />
           <Svg opacity={1 - ease(frame, out9, 10)}>
             <line
-              x1={pb.left + 20}
-              x2={pb.left + 20 + (pb.width - 40) * ease(frame, mostAt, 18)}
+              x1={pb.left}
+              x2={pb.left + pb.width * ease(frame, mostAt, 18)}
               y1={oy}
               y2={oy}
               stroke={INK}
@@ -213,45 +235,63 @@ export const PcaScene: React.FC = () => {
             <line
               x1={ox}
               x2={ox}
-              y1={pb.top + pb.height - 20}
-              y2={
-                pb.top +
-                pb.height -
-                20 -
-                (pb.height - 40) * ease(frame, rightAt, 18)
-              }
+              y1={pb.top + pb.height}
+              y2={pb.top + pb.height - pb.height * ease(frame, rightAt, 18)}
               stroke={INK}
               strokeWidth={2.2}
             />
+            {/* The one that stands apart, and where the other two mix. */}
+            {[
+              { ring: alone, from: standsAt, color: BLUE_INK },
+              { ring: mixed, from: overlapAt, color: WARM_INK },
+            ].map(({ ring, from: ringAt, color }) => (
+              <ellipse
+                key={color}
+                cx={at(px, ring.cx)}
+                cy={at(py, ring.cy)}
+                rx={at(px, ring.rx) - at(px, 0) + 14}
+                ry={at(py, 0) - at(py, ring.ry) + 14}
+                fill="none"
+                stroke={color}
+                strokeWidth={3}
+                strokeDasharray="9 7"
+                opacity={ease(frame, ringAt, 10)}
+              />
+            ))}
           </Svg>
           <Note
             at={mostAt + 6}
-            x={pb.left + pb.width - 20}
-            y={oy + h(8)}
-            align="right"
+            x={pb.left + pb.width + 12}
+            y={oy - 27}
             from="right"
+            out={out9}
+          >
+            <div
+              style={{
+                ...label(22, INK),
+                fontWeight: 500,
+                whiteSpace: "nowrap",
+                lineHeight: 1.35,
+              }}
+            >
+              component 1:
+              <br />
+              most variance
+            </div>
+          </Note>
+          <Note
+            at={rightAt + 6}
+            x={ox - 160}
+            y={pb.top - 34}
+            width={320}
+            style={{ textAlign: "center" }}
             out={out9}
           >
             <span
               style={{
-                ...label(20, INK),
+                ...label(22, INK),
                 fontWeight: 500,
                 whiteSpace: "nowrap",
-                background: PAPER,
-                padding: "0 4px",
-              }}
-            >
-              component 1: most variance
-            </span>
-          </Note>
-          <Note at={rightAt + 6} x={ox + 12} y={pb.top + h(10)} out={out9}>
-            <span
-              style={{
-                ...label(20, INK),
-                fontWeight: 500,
-                whiteSpace: "nowrap",
-                background: PAPER,
-                padding: "0 4px",
               }}
             >
               component 2: at right angles
@@ -259,13 +299,14 @@ export const PcaScene: React.FC = () => {
           </Note>
           <Note
             at={separateAt}
-            x={pb.left + 16}
-            y={pb.top + pb.height - h(40)}
+            x={pb.left + pb.width - 14}
+            y={pb.top + pb.height - h(38)}
+            align="right"
             out={out9}
           >
             <span
               style={{
-                ...label(20, INK),
+                ...label(22, INK),
                 whiteSpace: "nowrap",
                 display: "flex",
                 gap: 18,
@@ -295,7 +336,7 @@ export const PcaScene: React.FC = () => {
             y={pb.top + pb.height + h(14)}
             out={out9}
           >
-            <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>
+            <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
               <span style={{ color: INK, fontWeight: 500 }}>Component 1</span>{" "}
               ={" "}
               {loadings.map((l, i) => (
@@ -370,7 +411,7 @@ export const PcaScene: React.FC = () => {
                     top: at(barY, 0) + 8,
                     opacity:
                       ease(frame, irisAt, 10) * (1 - ease(frame, out9, 10)),
-                    ...label(19, INK_SOFT),
+                    ...label(22, INK_SOFT),
                     ...TABULAR,
                   }}
                 >
@@ -466,7 +507,7 @@ export const PcaScene: React.FC = () => {
             y={at(ly, 1) + h(22)}
             out={shellOut}
           >
-            <span style={{ ...label(21, BLUE_INK), whiteSpace: "nowrap" }}>
+            <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
               By 20 dimensions, <span style={TABULAR}>{pct(shell20, 0)}</span> of
               it: the middle is empty
             </span>
@@ -481,13 +522,13 @@ export const PcaScene: React.FC = () => {
             yTicks={[0, 0.5, 1]}
             yFormat={(v) => String(v)}
             xTitle="dimensions"
-            yTitle="nearest neighbor's distance ÷ farthest's"
+            yTitle="nearest neighbor’s distance ÷ farthest’s"
             at={shellOut - 4}
           />
           <Note at={shellOut + 10} x={cb.left + 20} y={cb.top + h(4)}>
             <span
               style={{
-                ...label(20, INK_SOFT),
+                ...label(22, INK_SOFT),
                 whiteSpace: "nowrap",
                 ...TABULAR,
               }}
@@ -583,7 +624,7 @@ export const PcaScene: React.FC = () => {
             </span>
           </Note>
           <Note at={sufferAt} x={COL} y={y(430)}>
-            <span style={{ ...note(24, ACCENT_INK), whiteSpace: "nowrap" }}>
+            <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
               KNN and k-means suffer first
             </span>
           </Note>

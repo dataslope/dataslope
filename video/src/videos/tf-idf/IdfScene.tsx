@@ -2,12 +2,12 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, body, HAIRLINE, headline, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { BAR, BLUE_INK, body, HAIRLINE, headline, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { CAT, DF, IDF, N, num, THE, VOCAB } from "./data";
 import { MathRun } from "../../editorial/math";
-import { DocPips, dfText, Frac, V } from "./parts";
+import { dfText, DocPips, Frac, THE_COLOR, THE_INK, V } from "./parts";
 
 /** Rows of Fig. 3, in layout units. */
 const FORMULA_Y = 262;
@@ -86,7 +86,7 @@ export const IdfScene: React.FC = () => {
       parts: [
         { p: ease(frame, overAt - 2, 12), el: <Ln top={N} bottom={DF[THE]} /> },
         { p: ease(frame, isOneAt, 12), el: <Eq>ln {N / DF[THE]}</Eq> },
-        { p: ease(frame, zeroAt - 2, 12), el: <Eq color={ACCENT_INK}>{num(IDF[THE])}</Eq> },
+        { p: ease(frame, zeroAt - 2, 12), el: <Eq color={THE_INK}>{num(IDF[THE])}</Eq> },
       ],
     },
     {
@@ -106,7 +106,7 @@ export const IdfScene: React.FC = () => {
   return (
     <AbsoluteFill>
       <div style={{ position: "absolute", left: 116, top: y(104), display: "flex", gap: "0.26em", ...headline(56) }}>
-        <Ink at={start - 14} dur={20} style={{ position: "relative", whiteSpace: "nowrap" }}>
+        <Ink at={start - 2} dur={18} style={{ position: "relative", whiteSpace: "nowrap" }}>
           A word in every document
         </Ink>
         <Ink
@@ -117,7 +117,7 @@ export const IdfScene: React.FC = () => {
           weighs nothing.
         </Ink>
       </div>
-      <FigLabel n="3" title="Inverse document frequency, as the lesson defines it" at={start - 8} x={120} y={y(196)} />
+      <FigLabel n="3" title="Inverse document frequency" at={start - 8} x={120} y={y(196)} />
 
       {/* The formula, and what each symbol stands for. */}
       <Ink
@@ -144,7 +144,7 @@ export const IdfScene: React.FC = () => {
         </MathRun>
       </Ink>
       {[
-        { at: divideAt + 2, sym: <V>N</V>, text: `the number of documents, here ${N}` },
+        { at: divideAt + 2, sym: <V>N</V>, text: `The number of documents, here ${N}` },
         {
           at: howManyAt - 2,
           sym: (
@@ -152,9 +152,9 @@ export const IdfScene: React.FC = () => {
               df(<V>w</V>)
             </>
           ),
-          text: "how many of them contain the word",
+          text: "How many of them contain the word",
         },
-        { at: lnAt - 2, sym: <>ln</>, text: "the natural log, with no smoothing" },
+        { at: lnAt - 2, sym: <>ln</>, text: "The natural log, with no smoothing" },
       ].map((d, k) => (
         <Note key={k} at={d.at} x={760} y={y(FORMULA_Y + 6) + k * 50}>
           <span style={{ display: "flex", alignItems: "baseline", gap: 18, whiteSpace: "nowrap" }}>
@@ -180,7 +180,7 @@ export const IdfScene: React.FC = () => {
         />
       </svg>
       <Note at={theFrom} x={BAR_X0} y={axisHead} style={{ transform: "translateX(-50%)" }}>
-        <span style={label(20, INK_SOFT)}>idf</span>
+        <span style={label(22, INK_SOFT)}>idf</span>
       </Note>
 
       {rows.map((r) => {
@@ -194,7 +194,7 @@ export const IdfScene: React.FC = () => {
             <Note at={r.at + 2} x={290} y={mid - 42}>
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 <DocPips word={r.j} p={r.pips} />
-                <span style={{ ...note(20, INK_SOFT), opacity: Math.min(1, r.pips * 2), whiteSpace: "nowrap" }}>
+                <span style={{ ...note(22, INK_SOFT), opacity: Math.min(1, r.pips * 2), whiteSpace: "nowrap" }}>
                   {dfText(r.j)}
                 </span>
               </div>
@@ -235,11 +235,11 @@ export const IdfScene: React.FC = () => {
           cx={BAR_X0}
           cy={y(ROW_Y.the) + h(ROW_H) / 2}
           r={8 * ease(frame, zeroAt, 10)}
-          fill={ACCENT}
+          fill={THE_COLOR}
         />
       </svg>
       <Note at={zeroAt + 4} x={BAR_X0 + 22} y={y(ROW_Y.the) + h(ROW_H) / 2 - 28}>
-        <span style={{ ...headline(46), color: ACCENT_INK }}>{num(IDF[THE])}</span>
+        <span style={{ ...headline(46), color: THE_INK }}>{num(IDF[THE])}</span>
       </Note>
       <Note at={valueAt + 10} x={BAR_X0 + IDF[CAT] * PER_UNIT + 20} y={y(ROW_Y.cat) + h(ROW_H) / 2 - 28}>
         <span style={{ ...headline(46), color: BLUE_INK }}>{num(IDF[CAT])}</span>

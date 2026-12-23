@@ -2,13 +2,13 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { body, INK, INK_SOFT, label, note, TABULAR } from "../../editorial/style";
+import { BAR, BLUE_INK, body, INK, INK_SOFT, label, note, TABULAR } from "../../editorial/style";
 import { FigLabel, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MONO } from "../../theme/fonts";
 import { ENCODING, RS, SPACED, STRAWBERRY, VOCAB_ROWS } from "./data";
-import { ChipFace, Drift, FIG_Y, FOCUS, FOCUS_INK, Headline, Kicker, lerp, Mark, pulse, Spot, X0 } from "./parts";
+import { ChipFace, Drift, FIG_Y, Headline, Kicker, lerp, Mark, pulse, Spot, X0 } from "./parts";
 
 /** Fig. 4, the vocabulary: id and piece, one row each. */
 const VOC = { x: X0, idW: 150, y0: 400, step: 61 };
@@ -88,10 +88,10 @@ export const StrawScene: React.FC = () => {
 
       <Drift from={tokenFrom} to={end} amount={0.012} origin="45% 55%">
         {/* Fig. 4: a few rows of the vocabulary. */}
-        <FigLabel n="4" title={`Six entries of GPT-4o's ${ENCODING}`} at={chunkAt - 4} x={X0} y={y(FIG_Y)} />
+        <FigLabel n="4" title={`Six entries of GPT-4o’s ${ENCODING}`} at={chunkAt - 4} x={X0} y={y(FIG_Y)} />
         <div style={{ position: "absolute", left: VOC.x, top: rowY(0) - 44, display: "flex", opacity: ease(frame, vocabAt - 4, 12) }}>
-          <span style={{ ...label(21, INK_SOFT), width: VOC.idW }}>Id</span>
-          <span style={label(21, INK_SOFT)}>Token</span>
+          <span style={{ ...label(22, INK_SOFT), width: VOC.idW }}>Id</span>
+          <span style={label(22, INK_SOFT)}>Token</span>
         </div>
         {VOCAB_ROWS.map((r, i) => {
           const p = ease(frame, vocabAt + i * 4, 12);
@@ -108,7 +108,7 @@ export const StrawScene: React.FC = () => {
                   fontFamily: MONO,
                   fontSize: 26,
                   fontWeight: 500,
-                  color: g > 0.3 ? FOCUS_INK : INK,
+                  color: g > 0.3 ? BLUE_INK : INK,
                   opacity: idP,
                   ...TABULAR,
                 }}
@@ -130,7 +130,7 @@ export const StrawScene: React.FC = () => {
           );
         })}
         <Note at={wholeAt} x={VOC.x} y={rowY(VOCAB_ROWS.length) + 4}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
             <span style={{ fontFamily: MONO, fontWeight: 500 }}>·</span> marks a leading space
           </span>
         </Note>
@@ -186,7 +186,7 @@ export const StrawScene: React.FC = () => {
 
         {/* With its leading space, as it sits in a sentence: one token. */}
         <Note at={spaceAt - 2} x={WORD.x} y={y(SPACED_Y) - 44}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>With the space it has inside a sentence</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>With the space it has inside a sentence</span>
         </Note>
         <div
           style={{
@@ -207,7 +207,7 @@ export const StrawScene: React.FC = () => {
         </div>
         {/* The dot is the space: said, and labelled under it. */}
         <Note at={spaceAt + 8} x={WORD.x + 6} y={y(SPACED_Y) + 54}>
-          <span style={{ ...note(22, FOCUS_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
             <span style={{ fontFamily: MONO, fontWeight: 500 }}>·</span> is the space
           </span>
         </Note>
@@ -237,16 +237,16 @@ export const StrawScene: React.FC = () => {
                   fontFamily: MONO,
                   fontSize: 38,
                   fontWeight: 500,
-                  color: r > 0.5 ? FOCUS_INK : INK,
-                  borderBottom: isR ? `3px solid color-mix(in srgb, ${FOCUS} ${Math.round(r * 100)}%, transparent)` : "3px solid transparent",
+                  color: r > 0.5 ? BLUE_INK : INK,
+                  borderBottom: isR ? `3px solid color-mix(in srgb, ${BAR} ${Math.round(r * 100)}%, transparent)` : "3px solid transparent",
                 }}
               >
                 {c}
               </span>
             );
           })}
-          <span style={{ ...note(34, FOCUS_INK), marginLeft: 22, fontWeight: 500, opacity: ease(frame, rsAt + 18, 10) }}>
-            <span style={TABULAR}>{RS}</span> R&apos;s
+          <span style={{ ...note(34, BLUE_INK), marginLeft: 22, fontWeight: 500, opacity: ease(frame, rsAt + 18, 10) }}>
+            <span style={TABULAR}>{RS}</span> R’s
           </span>
         </div>
         <Note at={neverAt + 2} x={WORD.x} y={y(LETTERS_Y) + h(60)}>

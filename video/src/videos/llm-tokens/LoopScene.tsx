@@ -140,7 +140,7 @@ export const LoopScene: React.FC = () => {
                   position: "absolute",
                   left: CTX_X - 50,
                   top: rowY(i) + 10,
-                  ...label(21, INK_SOFT),
+                  ...label(22, INK_SOFT),
                   opacity: rowP,
                   transform: `scale(${1 + 0.35 * pulse(frame, nextTokenAt - 12 + i * 5, 16)})`,
                 }}
@@ -192,7 +192,7 @@ export const LoopScene: React.FC = () => {
                     opacity: ease(frame, pickAt + 4, 10),
                   }}
                 >
-                  the token that means done
+                  The token that means done
                 </div>
               ) : null}
             </React.Fragment>
@@ -205,7 +205,7 @@ export const LoopScene: React.FC = () => {
           at={whatAt - 6}
         />
         <Note at={whatAt} x={CTX_X} y={rowY(LOOP.length - 1) + h(62) + 10}>
-          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>tokens, but what is one?</span>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>Tokens, but what is one?</span>
         </Note>
       </Drift>
 
@@ -288,8 +288,8 @@ export const LoopScene: React.FC = () => {
         </div>
       </Note>
       {[
-        { at: factAt, text: "a well known fact", x: LX + 10 },
-        { at: citationAt, text: "an invented citation", x: LX + 300 },
+        { at: factAt, text: "A well known fact", x: LX + 10 },
+        { at: citationAt, text: "An invented citation", x: LX + 300 },
       ].map((o, k) => (
         <React.Fragment key={k}>
           <Leader

@@ -5,6 +5,7 @@ import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BLUE_INK, headline, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { type BadgeTone, badgeStyle, Ink } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
@@ -68,7 +69,7 @@ export const Tok: React.FC<{ i: number; size?: number; weight?: number; style?: 
 
 /** Code set inside running text, at the text's own size. */
 export const Mono: React.FC<{ children: React.ReactNode; color?: string; weight?: number }> = ({ children, color, weight = 500 }) => (
-  <span style={{ fontFamily: MONO, fontSize: "0.92em", fontWeight: weight, color, fontVariantLigatures: "none" }}>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontWeight: weight, color, fontVariantLigatures: "none" }}>
     {children}
   </span>
 );
@@ -143,7 +144,7 @@ export const Marked: React.FC<{ at: number; out?: number; color?: string; childr
           opacity: p > 0 ? 1 - o : 0,
         }}
       />
-      <span style={{ position: "relative" }}>{children}</span>
+      <span style={{ position: "relative", color: onTint("currentColor", p * (1 - o)) }}>{children}</span>
     </span>
   );
 };
@@ -267,12 +268,12 @@ export const Spot: React.FC<{
 export const Tag: React.FC<{ tone: BadgeTone; children: React.ReactNode; size?: number; style?: React.CSSProperties }> = ({
   tone,
   children,
-  size = 21,
+  size = 22,
   style,
 }) => <span style={{ ...note(size), ...badgeStyle(tone, size), ...style }}>{children}</span>;
 
 /** Soft ink for the notes that say a figure's numbers are the lesson's
  *  illustration rather than a measurement. */
 export const Illustrative: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <span style={note(20, INK_SOFT)}>{children}</span>
+  <span style={note(22, INK_SOFT)}>{children}</span>
 );

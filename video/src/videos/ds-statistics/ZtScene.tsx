@@ -8,7 +8,7 @@ import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ZT } from "./data";
-import { at, Axes, Curve, Drift, Mark, noteText, OK_INK, type Scale, Svg, WARM, WARM_INK, X0 } from "./parts";
+import { at, Axes, Curve, Drift, Mark, noteText, type Scale, Svg, WARM, WARM_INK, X0 } from "./parts";
 
 const XS: Scale = { lo: -4.5, hi: 4.5, a: X0, b: 1180 };
 const BASE = 820;
@@ -93,7 +93,7 @@ export const ZtScene: React.FC = () => {
           xTicks={[-4, -2, 0, 2, 4]}
           xFormat={(v) => (v < 0 ? `−${-v}` : String(v))}
           at={zAt - 4}
-          size={19}
+          size={22}
         />
         <Curve points={pts(ZT.normalPdf)} at={zAt} dur={24} color={INK} width={3} />
         <Curve points={pts(ZT.t5Pdf)} at={tAt + 2} dur={24} color={BAR} width={3.4} />
@@ -129,8 +129,8 @@ export const ZtScene: React.FC = () => {
           </div>
         </Note>
         <Note at={tAt} x={SIDE_X} y={y(530)}>
-          <div style={{ ...noteText(26, BLUE_INK), lineHeight: 1.35 }}>
-            <b>t-test</b>: the variance is estimated
+          <div style={{ ...noteText(26, INK), lineHeight: 1.35 }}>
+            <b style={{ color: BLUE_INK }}>t-test</b>: the variance is estimated
             <br />
             from a small sample
           </div>
@@ -139,7 +139,7 @@ export const ZtScene: React.FC = () => {
           <span style={{ ...noteText(24, INK) }}>The 95% cutoffs, two-sided</span>
         </Note>
         <Note at={softwareAt} x={SIDE_X} y={y(770)}>
-          <span style={{ ...noteText(26, OK_INK) }}>
+          <span style={{ ...noteText(26, INK) }}>
             Software uses t, <Mark at={becomesAt + 2}>t becomes z</Mark> as n grows
           </span>
         </Note>

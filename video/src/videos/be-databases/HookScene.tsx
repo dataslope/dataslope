@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { BAR, BLUE_INK, HIGHLIGHT, INK, INK_SOFT, PAPER, TABULAR, label, note } from "../../editorial/style";
+import { BAR, HIGHLIGHT, INK, INK_SOFT, PAPER, TABULAR, label, note } from "../../editorial/style";
 import { Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -72,11 +72,11 @@ export const HookScene: React.FC = () => {
   const sqX = (i: number) => (i < DEEP ? X0 + i * (SQ + SQ_GAP) : X0 + DEEP * (SQ + SQ_GAP) + 22 + (i - DEEP) * (SMALL + 8));
   const squaresEnd = sqX(DEEP + QUICK - 1) + SMALL;
 
-  const chips: { name: string; rows: number; at: number }[] = [
+  const chips: { name: string; what?: string; rows: number; at: number }[] = [
     { name: "accounts", rows: 2, at: smallAt },
     { name: "items", rows: 1, at: smallAt + 4 },
     { name: "customers", rows: 24, at: smallAt + 8 },
-    { name: "orders", rows: 24, at: smallAt + 12 },
+    { name: "orders", what: "a small copy", rows: 24, at: smallAt + 12 },
   ];
 
   return (
@@ -105,7 +105,7 @@ export const HookScene: React.FC = () => {
         <Flow points={[[API.x + API.w + 8, readY], [DB.x - 12, readY]]} at={readsAt} color={BAR} width={3} />
         <Note at={fastAt - 4} x={API.x + API.w + 40} y={readY - h(44)}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
-            read: <b style={{ color: BLUE_INK }}>fast</b>
+            read: <b style={{ color: INK }}>fast</b>
           </span>
         </Note>
         <Flow points={[[API.x + API.w + 8, writeY], [DB.x - 12, writeY]]} at={writesAt} color={INK} width={3} />
@@ -115,7 +115,7 @@ export const HookScene: React.FC = () => {
           </span>
         </Note>
         {/* A second request, writing at the same moment as the first. */}
-        <Node x={API.x} y={otherTop} w={API.w} h={otherH} at={anotherAt - 4} tone="look" title="another request" size={21} bare />
+        <Node x={API.x} y={otherTop} w={API.w} h={otherH} at={anotherAt - 4} tone="look" title="another request" size={22} bare />
         <Flow
           points={[
             [API.x + API.w + 8, otherY],
@@ -177,7 +177,8 @@ export const HookScene: React.FC = () => {
           {chips.map((c, i) => (
             <span key={c.name} style={{ ...note(22, INK), opacity: ease(frame, c.at, 10) }}>
               {i > 0 ? <span style={{ color: INK_SOFT, marginRight: "0.5em" }}>·</span> : null}
-              <b>{c.name}</b> <span style={{ ...TABULAR, color: BLUE_INK, fontWeight: 500 }}>{c.rows}</span>
+              <b>{c.name}</b>
+              {c.what ? <span style={{ color: INK_SOFT }}>, {c.what}:</span> : null} <span style={{ ...TABULAR, color: INK, fontWeight: 500 }}>{c.rows}</span>
             </span>
           ))}
         </div>
@@ -203,11 +204,11 @@ export const HookScene: React.FC = () => {
                 borderRadius: 4,
                 boxSizing: "border-box",
                 border: `2px solid ${BAR}`,
-                background: `color-mix(in srgb, ${BAR} ${12 + 78 * tone}%, ${PAPER})`,
+                background: `color-mix(in srgb, ${BAR} ${12 + 88 * tone}%, ${PAPER})`,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                ...label(deep ? 21 : 19, tone > 0.5 ? PAPER : BLUE_INK),
+                ...label(deep ? 22 : 20, tone > 0.5 ? PAPER : INK),
                 fontWeight: 500,
                 ...TABULAR,
                 opacity: p,
@@ -222,16 +223,16 @@ export const HookScene: React.FC = () => {
         <div
           style={{
             position: "absolute",
-            left: sqX(0) + SQ - 14,
-            top: sqTop - 16,
-            ...label(19, INK),
+            left: sqX(0) + SQ / 2,
+            top: sqTop - 32,
+            ...label(22, INK),
             fontWeight: 500,
             background: HIGHLIGHT,
             borderRadius: 999,
             padding: "0 7px",
             lineHeight: 1.3,
             opacity: ease(frame, plusAt, 10),
-            transform: `scale(${0.7 + 0.3 * ease(frame, plusAt, 10)})`,
+            transform: `translateX(-50%) scale(${0.7 + 0.3 * ease(frame, plusAt, 10)})`,
           }}
         >
           +1

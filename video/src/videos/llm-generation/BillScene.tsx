@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
+import { BAR, BLUE_INK, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -95,7 +95,7 @@ export const BillScene: React.FC = () => {
       </Note>
       <Ink at={total119At - 2} dur={14} style={{ left: B0, top: payY + bh + 18, width: B1 - B0 + 2, textAlign: "right" }}>
         <span style={{ ...note(32, INK), whiteSpace: "nowrap" }}>
-          <span style={{ color: ACCENT_INK, fontWeight: 500, ...TABULAR }}>{TOTAL}</span> tokens at the output rate
+          <span style={{ color: INK, fontWeight: 500, ...TABULAR }}>{TOTAL}</span> tokens at the output rate
         </span>
       </Ink>
 
@@ -107,7 +107,7 @@ export const BillScene: React.FC = () => {
           const x = DIAL[0] + ((DIAL[1] - DIAL[0]) * k) / (LEVELS.length - 1);
           return <line key={k} x1={x} x2={x} y1={y(DIAL_Y) - 9} y2={y(DIAL_Y) + 9} stroke={INK} strokeWidth={1.4} />;
         })}
-        <circle cx={kx} cy={y(DIAL_Y)} r={15} fill={ACCENT} stroke={PAPER} strokeWidth={3} />
+        <circle cx={kx} cy={y(DIAL_Y)} r={15} fill={BAR} stroke={PAPER} strokeWidth={3} />
       </Svg>
       {LEVELS.map((l, k) => (
         <div
@@ -126,10 +126,10 @@ export const BillScene: React.FC = () => {
         </div>
       ))}
       <Note at={passesAt - 2} x={DIAL[0] - 30} y={y(DIAL_Y) - 22} align="right">
-        <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>the lowest that passes your tests</span>
+        <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>The lowest that passes your tests</span>
       </Note>
       <Note at={purposeAt - 2} x={DIAL[0]} y={y(DIAL_Y) + 54} from="up" style={{ transform: "translateX(-50%)" }}>
-        <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>set on purpose</span>
+        <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Set on purpose</span>
       </Note>
       </Drift>
     </AbsoluteFill>

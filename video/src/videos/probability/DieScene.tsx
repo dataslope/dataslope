@@ -114,7 +114,7 @@ export const DieScene: React.FC = () => {
           return (
             <g key={v}>
               <rect x={fxv(v) - PMF.barW / 2} y={base - bh} width={PMF.barW} height={bh} fill={DATA} opacity={0.78} />
-              {/* The mode, the likeliest roll, ringed in gold: the red is the
+              {/* The mode, the likeliest roll, ringed in gold: the orange is the
                   expected value's, and the two are not the same thing. */}
               {v === DIE.mode ? (
                 <rect x={fxv(v) - PMF.barW / 2 - 4} y={base - bh - 4} width={PMF.barW + 8} height={bh + 4} fill="none" stroke={GOLD_DEEP} strokeWidth={4} opacity={ease(frame, likeliestAt - 4, 10)} />
@@ -172,7 +172,7 @@ export const DieScene: React.FC = () => {
               top: y(VAR.top) + h(VAR.h) + 6,
               transform: "translateX(-50%)",
               opacity: ease(frame, termAt(i) + 4, 8),
-              ...note(21, INK_SOFT),
+              ...note(22, INK_SOFT),
               fontWeight: 500,
             }}
           >
@@ -219,7 +219,7 @@ export const DieScene: React.FC = () => {
       <Pulse x={fxv(DIE.mode)} y={base - h(PMF.unit * 0.25)} at={thatsSixAt - 4} r={40} color={GOLD_DEEP} />
       <Note at={likeliestAt} x={fxv(DIE.mode) - PMF.barW / 2 - 18} y={base - h(PMF.unit * 0.25) - 15} align="right">
         <span style={{ ...note(22, GOLD_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-          the likeliest roll<span style={{ opacity: ease(frame, thatsSixAt - 4, 10) }}>: six</span>
+          The likeliest roll<span style={{ opacity: ease(frame, thatsSixAt - 4, 10) }}>: six</span>
         </span>
       </Note>
       <Note at={balancesAt + 8} x={eX} y={base + h(60) + 26} from="up">
@@ -254,7 +254,7 @@ export const DieScene: React.FC = () => {
         <span style={note(26, INK)}>
           <Count at={rollAt - 2} dur={30} to={DIE.draws} format={num} style={{ fontWeight: 500 }} /> rolls:{" "}
           <span style={{ opacity: ease(frame, comesAt - 2, 10) }}>
-            mean{" "}
+            Mean{" "}
             <b>
               <Sweep at={meanSaidAt - 2}>{fmt(DIE.simMean, 3)}</Sweep>
             </b>
@@ -273,10 +273,10 @@ export const DieScene: React.FC = () => {
         </span>
       </Ink>
       <Note at={squaredAt - 6} x={RIGHT} y={y(VAR.top) - 34}>
-        <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>each face&apos;s chance × its squared distance from 4.5</span>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Each face’s chance × its squared distance from 4.5</span>
       </Note>
       <Ink at={threeAt - 4} dur={16} style={{ left: RIGHT, top: y(VAR.top) + h(VAR.h) + 46, whiteSpace: "nowrap" }}>
-        <span style={note(21, INK_SOFT)}>
+        <span style={note(22, INK_SOFT)}>
           {DIE.varTerms.map((t, i) => (
             <span key={i}>
               {i ? " + " : null}
@@ -297,7 +297,7 @@ export const DieScene: React.FC = () => {
       </Ink>
       {/* The axis label, once the faces are in. */}
       <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, opacity: ease(frame, expectedAt + 10, 12) * (1 - beam) }}>
-        <text x={PMF.x0 + PMF.pitch * 6} y={base + h(28) + 60} textAnchor="end" style={{ fontFamily: SANS, fontSize: 20, fontWeight: 500, fill: INK_SOFT }}>
+        <text x={PMF.x0 + PMF.pitch * 6} y={base + h(28) + 60} textAnchor="end" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
           face
         </text>
       </svg>

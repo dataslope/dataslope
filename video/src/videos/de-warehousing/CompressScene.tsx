@@ -79,7 +79,7 @@ export const CompressScene: React.FC = () => {
     bytes: number,
     at: number,
     kind: React.ReactNode,
-    opts: { csv?: boolean; tint: string; sizeAt?: number; ink?: string; after?: React.ReactNode; afterAt?: number },
+    opts: { csv?: boolean; tint: string; sizeAt?: number; after?: React.ReactNode; afterAt?: number },
   ) => (
     <>
       <FileBar x={BAR_X} y={top} width={w(bytes)} height={h(BAR_H)} at={at} pattern={opts.csv ? TINTS : undefined} fill={opts.tint} />
@@ -88,7 +88,7 @@ export const CompressScene: React.FC = () => {
           position: "absolute",
           left: BAR_X + w(bytes) + 16,
           top: top + (h(BAR_H) - 30) / 2,
-          ...note(23, opts.ink ?? INK),
+          ...note(23, INK),
           whiteSpace: "nowrap",
           opacity: ease(frame, at + 6, 10),
         }}
@@ -106,15 +106,17 @@ export const CompressScene: React.FC = () => {
   const name = (top: number, at: number, col: string, sub: React.ReactNode) => (
     <div style={{ position: "absolute", left: X0, top: top - 4, width: BAR_X - X0 - 20, opacity: ease(frame, at, 12) }}>
       <div style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK }}>{col}</div>
-      <div style={{ ...note(20, INK_SOFT), marginTop: 2 }}>{sub}</div>
+      <div style={{ ...note(22, INK_SOFT), marginTop: 2 }}>{sub}</div>
     </div>
   );
 
-  const R = y(340);
-  const A = y(486);
-  const D = y(596);
-  const C = y(794);
-  const ROW_Y = y(684);
+  const R = y(332);
+  const A = y(474);
+  const D = y(580);
+  const C = y(768);
+  const ROW_Y = y(666);
+  /** The three columns step back once the narration turns to the whole file. */
+  const colsDim = 1 - 0.6 * ease(frame, codecAt, 14);
   const sample = TABLE.sample;
   const regionCol = sample.cols.indexOf("region");
   const firstSeen = TABLE.regions;
@@ -140,6 +142,7 @@ export const CompressScene: React.FC = () => {
           </span>
         </Note>
 
+        <div style={{ position: "absolute", inset: 0, opacity: colsDim }}>
         {/* ── region: four values ── */}
         {name(R, regionAt, "region", <><Num>{count(region.distinct)}</Num> distinct values</>)}
         {bar(R, region.csv, regionAt + 4, "as CSV text", { csv: true, tint: TINTS[2], sizeAt: textAt })}
@@ -148,37 +151,36 @@ export const CompressScene: React.FC = () => {
         {bar(R + 2 * h(STEP), SORTED_REGION.region, sortedRegionAt + 4, "or, sorted by region instead", {
           tint: COLUMN_TINT.region,
           sizeAt: bytesAt,
-          ink: OK_INK,
           after: " · only one column can lead the sort",
           afterAt: bytesAt + 14,
         })}
 
         {/* The dictionary: each value once, then a short code per row. */}
         <div style={{ position: "absolute", left: 1400, top: R - 6, opacity: ease(frame, dictAt, 12) }}>
-          <div style={{ ...label(20, INK_SOFT), marginBottom: 8 }}>Dictionary</div>
+          <div style={{ ...label(22, INK_SOFT), marginBottom: 8 }}>Dictionary</div>
           {firstSeen.map((v, i) => (
-            <div key={i} style={{ display: "flex", gap: 12, alignItems: "center", height: 30, fontFamily: MONO, fontSize: 21, color: INK }}>
+            <div key={i} style={{ display: "flex", gap: 12, alignItems: "center", height: 34, fontFamily: MONO, fontSize: 24, color: INK }}>
               <span style={{ width: 26, textAlign: "right", color: INK_SOFT }}>{i}</span>
               <span>{v}</span>
             </div>
           ))}
         </div>
         <div style={{ position: "absolute", left: 1600, top: R - 6, opacity: ease(frame, bitsAt - 4, 12) }}>
-          <div style={{ ...label(20, INK_SOFT), marginBottom: 8, whiteSpace: "nowrap" }}>First rows</div>
+          <div style={{ ...label(22, INK_SOFT), marginBottom: 8, whiteSpace: "nowrap" }}>First rows</div>
           {sample.rows.map((r, i) => (
-            <div key={i} style={{ display: "flex", gap: 12, alignItems: "center", height: 30, fontFamily: MONO, fontSize: 21, color: INK, whiteSpace: "nowrap" }}>
+            <div key={i} style={{ display: "flex", gap: 12, alignItems: "center", height: 34, fontFamily: MONO, fontSize: 24, color: INK, whiteSpace: "nowrap" }}>
               <span style={{ display: "inline-block", minWidth: 28, padding: "0 6px", borderRadius: 4, background: COLUMN_TINT.region, textAlign: "center" }}>
                 {firstSeen.indexOf(r[regionCol])}
               </span>
-              <span style={{ color: INK_SOFT, fontSize: 19 }}>{r[regionCol]}</span>
+              <span style={{ color: INK_SOFT }}>{r[regionCol]}</span>
             </div>
           ))}
         </div>
 
         {/* ── amount: random to the cent ── */}
         {name(A, amountAt, "amount", <><Num>{count(amount.distinct)}</Num> distinct values</>)}
-        <div style={{ position: "absolute", left: X0, top: A + h(50), ...note(20, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, centAt + 6, 12) }}>
-          too many for a dictionary
+        <div style={{ position: "absolute", left: X0, top: A + h(50), ...note(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, centAt + 6, 12) }}>
+          Too many for a dictionary
         </div>
         {bar(A, amount.csv, amountAt + 4, "as CSV text", { csv: true, tint: TINTS[5], sizeAt: fromAt })}
         {bar(A + h(STEP), amount.parquet, toAt - 6, "in Parquet", { tint: COLUMN_TINT.amount, sizeAt: toAt })}
@@ -186,30 +188,34 @@ export const CompressScene: React.FC = () => {
         {/* ── sale_date: in date order ── */}
         {name(D, sortAt, "sale_date", <><Num>{count(date.distinct)}</Num> days, in date order</>)}
         {bar(D, date.csv, datesAt + 2, "as CSV text", { csv: true, tint: TINTS[1] })}
-        {bar(D + h(STEP), date.parquet, threeKbAt - 4, "in Parquet, in long runs of one date", { tint: COLUMN_TINT.sale_date, sizeAt: threeKbAt, ink: OK_INK })}
+        {bar(D + h(STEP), date.parquet, threeKbAt - 4, "in Parquet, in long runs of one date", { tint: COLUMN_TINT.sale_date, sizeAt: threeKbAt })}
 
         {/* ── Why a row file loses, and what fewer bytes buy ── */}
         <div style={{ position: "absolute", left: X0, top: ROW_Y, ...note(23, INK), whiteSpace: "nowrap", opacity: ease(frame, rleAt + 20, 12) }}>
-          Parquet&apos;s encodings: dictionary, run-length, delta, bit-packing.
+          Parquet’s encodings: dictionary, run-length, delta, bit-packing.
           <span style={{ opacity: ease(frame, rowAt, 10) }}> A row file interleaves every field, which defeats them.</span>
         </div>
-        <div style={{ position: "absolute", left: X0, top: ROW_Y + h(34), ...note(23, OK_INK), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, fasterAt - 4, 12) }}>
-          Fewer bytes to read: faster scans, not just cheaper storage.
+        <div style={{ position: "absolute", left: X0, top: ROW_Y + h(34), ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, fasterAt - 4, 12) }}>
+          Fewer bytes to read: <span style={{ color: OK_INK }}>faster scans</span>, not just cheaper storage.
+        </div>
+
         </div>
 
         {/* ── The whole file, by codec ── */}
         <div style={{ position: "absolute", left: X0, top: C - 6, width: BAR_X - X0 - 20, opacity: ease(frame, codecAt, 12) }}>
           <div style={{ ...label(23, INK) }}>The whole file</div>
-          <div style={{ ...note(20, INK_SOFT), marginTop: 2 }}>by codec</div>
+          <div style={{ ...note(22, INK_SOFT), marginTop: 2 }}>By codec</div>
         </div>
         {/* The section's hairline, where it was, with 30px of room under it
             to the first bar's words. */}
         <div style={{ position: "absolute", left: BAR_X - 10, top: C - h(32), width: 1340, height: 1, background: HAIRLINE, opacity: ease(frame, codecAt, 12) }} />
-        {bar(C, FILES.zstd, zstdAt - 4, <><QCode>zstd</QCode> (Zstandard)</>, { tint: COLUMN_TINT.units, sizeAt: zstdAt })}
+        {bar(C, FILES.zstd, zstdAt - 4, <><QCode>zstd</QCode> (Zstandard)</>, {
+          tint: COLUMN_TINT.units,
+          sizeAt: zstdAt,
+          after: ", slower to decompress",
+          afterAt: slowerAt,
+        })}
         {bar(C + h(STEP), FILES.parquet, snappyAt - 4, <><QCode>snappy</QCode>, the default</>, { tint: COLUMN_TINT.category, sizeAt: snappyAt })}
-        <Note at={slowerAt} x={BAR_X + w(FILES.zstd) + 380} y={C + (h(BAR_H) - 30) / 2}>
-          <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>but slower to decompress</span>
-        </Note>
         <Note at={slowLinkAt} x={X0} y={C + h(STEP) * 2 + h(14)}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
             Over a slow link, the smaller file wins

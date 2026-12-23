@@ -27,7 +27,7 @@ import { QMono } from "./mono";
 
 const TOP = 320;
 const LIST_X = 600;
-const SIZE = 21;
+const SIZE = 24;
 /** The three things OVER can say, at the page's right: where the boxes'
  *  text stood, each clause 8px over what it says and 110 from the next, so
  *  the space between them is clearly larger than inside one. */
@@ -155,7 +155,7 @@ export const WindowScene: React.FC = () => {
           lines={W.lines}
           x={LIST_X}
           top={y(TOP)}
-          width={700}
+          width={760}
           size={SIZE}
           at={keepsAt - 2}
           out={out1}
@@ -195,9 +195,9 @@ export const WindowScene: React.FC = () => {
               <div
                 style={{
                   fontFamily: MONO,
-                  fontSize: 22,
+                  fontSize: 24,
                   fontWeight: 500,
-                  color: BLUE_INK,
+                  color: INK,
                   fontVariantLigatures: "none",
                   whiteSpace: "nowrap",
                   marginLeft: c.hot.length ? "-0.14em" : 0,
@@ -221,7 +221,7 @@ export const WindowScene: React.FC = () => {
           lines={R.lines}
           x={LIST_X}
           top={y(TOP)}
-          width={700}
+          width={760}
           size={SIZE}
           at={splitsAt - 6}
           marks={[

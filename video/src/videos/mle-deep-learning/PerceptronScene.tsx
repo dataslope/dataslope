@@ -234,7 +234,7 @@ export const PerceptronScene: React.FC = () => {
         <Line at={withoutAt} x={IN_X - IN_R} y={y(720)} size={26} color={INK}>
           Without a non-linearity, stacked layers are one layer
         </Line>
-        <Line at={withOneAt + 4} x={IN_X - IN_R} y={y(720) + h(50)} size={26} color={OK_INK}>
+        <Line at={withOneAt + 4} x={IN_X - IN_R} y={y(720) + h(50)} size={26} color={INK}>
           <Mark at={whichAt}>Non-linear between layers</Mark>: almost any function
         </Line>
 
@@ -244,10 +244,10 @@ export const PerceptronScene: React.FC = () => {
             <rect x={px(-SQ_PAD)} y={top} width={SQ} height={SQ} fill="none" stroke={INK_SOFT} strokeWidth={1} opacity={0.5} />
             {[0, 1].map((v) => (
               <React.Fragment key={v}>
-                <text x={px(v)} y={top + SQ + 30} textAnchor="middle" style={{ ...label(21, INK_SOFT), fill: INK_SOFT }}>
+                <text x={px(v)} y={top + SQ + 30} textAnchor="middle" style={{ ...label(22, INK_SOFT), fill: INK_SOFT }}>
                   {v}
                 </text>
-                <text x={px(-SQ_PAD) - 14} y={py(v) + 7} textAnchor="end" style={{ ...label(21, INK_SOFT), fill: INK_SOFT }}>
+                <text x={px(-SQ_PAD) - 14} y={py(v) + 7} textAnchor="end" style={{ ...label(22, INK_SOFT), fill: INK_SOFT }}>
                   {v}
                 </text>
               </React.Fragment>
@@ -295,8 +295,8 @@ export const PerceptronScene: React.FC = () => {
         <Line at={bestAt} out={addAt} x={px(-SQ_PAD)} y={top + SQ + h(100)} size={24} color={INK}>
           Best of <Num>{int(XOR.linesSearched)}</Num> lines tried: <Num>{Math.round(XOR.bestLine * 4)}</Num> of 4
         </Line>
-        <Line at={againAt + 4} out={withOneAt} x={px(-SQ_PAD)} y={top + SQ + h(56)} size={24} color={ACCENT_INK}>
-          One line again: <Num>3</Num> of 4
+        <Line at={againAt + 4} out={withOneAt} x={px(-SQ_PAD)} y={top + SQ + h(56)} size={24} color={INK}>
+          One line again: <span style={{ color: ACCENT_INK }}><Num>3</Num> of 4</span>
         </Line>
 
         {/* Each point's output: 0, 1, 1, 0 with the ReLU, 2, 1, 1, 0 without,
@@ -329,8 +329,8 @@ export const PerceptronScene: React.FC = () => {
             </React.Fragment>
           );
         })}
-        <Line at={anyAt} x={px(-SQ_PAD)} y={top + SQ + h(56)} size={24} color={OK_INK}>
-          With the ReLU: <Num>4</Num> of 4
+        <Line at={anyAt} x={px(-SQ_PAD)} y={top + SQ + h(56)} size={24} color={INK}>
+          With the ReLU: <span style={{ color: OK_INK }}><Num>4</Num> of 4</span>
         </Line>
       </Drift>
     </AbsoluteFill>

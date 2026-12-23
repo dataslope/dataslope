@@ -143,7 +143,7 @@ export const IdfScene: React.FC = () => {
         </Ink>
         <Ink at={weightAt + 12} style={{ left: BAR_X, top: top + R.formula, whiteSpace: "nowrap" }}>
           <span style={{ ...note(22, INK_SOFT) }}>
-            her weight, about{" "}
+            Her weight, about{" "}
             <MathRun>
               log<sub style={{ fontSize: "0.7em" }}>2</sub>({IDF.N} ÷ {ex.docs}) + 1 =
             </MathRun>{" "}
@@ -278,7 +278,7 @@ export const IdfScene: React.FC = () => {
       </div>
       <div style={{ position: "absolute", left: RX, top: CLOSE_Y, display: "flex", gap: "0.3em", ...headline(36, true), whiteSpace: "nowrap" }}>
         <Ink at={inverseAt - 2} style={{ position: "relative", color: INK }}>
-          <Mark at={inverseAt + 4}>inverse document frequency</Mark>,
+          <Mark at={inverseAt + 4}>Inverse document frequency</Mark>,
         </Ink>
         <Ink at={tfidfAt - 2} style={{ position: "relative", color: DATA_INK }}>
           the IDF in TF-IDF
@@ -286,7 +286,7 @@ export const IdfScene: React.FC = () => {
       </div>
       <Ink at={searchEnginesAt} style={{ left: RX, top: CLOSE2_Y, whiteSpace: "nowrap" }}>
         <div style={{ ...label(23, INK_SOFT) }}>
-          still weighting search results, <Mark at={todayAt}>half a century on</Mark>
+          Still weighting search results, <Mark at={todayAt}>half a century on</Mark>
         </div>
       </Ink>
     </AbsoluteFill>

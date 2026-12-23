@@ -2,13 +2,13 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, PAPER, TABULAR, label, note } from "../../editorial/style";
+import { ACCENT_INK, BAR, INK, INK_SOFT, PAPER, TABULAR, label, note } from "../../editorial/style";
 import { badgeStyle, Note } from "../../editorial/ui";
 import { SANS } from "../../theme/fonts";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { STREAM } from "./data";
-import { Cell, Drift, Headline, Kicker, Legend, OK_INK, Spot, X0 } from "./parts";
+import { Cell, Drift, Headline, Kicker, Legend, Spot, X0 } from "./parts";
 
 /** The belt of events, in the layout's coordinates. */
 const BELT_Y = 300;
@@ -100,7 +100,7 @@ export const HookScene: React.FC = () => {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              ...label(21, BLUE_INK),
+              ...label(22, INK),
               fontWeight: 500,
               opacity: c.o,
             }}
@@ -163,7 +163,7 @@ export const HookScene: React.FC = () => {
         </Note>
         <Note at={twelveAt - 2} x={X0} y={planTop + h(60)}>
           <span style={{ ...note(27, INK), whiteSpace: "nowrap" }}>
-            <b style={{ color: BLUE_INK, ...TABULAR }}>12</b> worked through, most on one small example stream
+            <b style={TABULAR}>12</b> worked through, most on one small example stream
           </span>
         </Note>
         {STREAM.map((c, i) => (
@@ -174,7 +174,7 @@ export const HookScene: React.FC = () => {
             w={42}
             h={42}
             user={c.user}
-            size={19}
+            size={22}
             opacity={ease(frame, clicksFourAt + i * 1.5, 8)}
           >
             {c.t}
@@ -183,7 +183,7 @@ export const HookScene: React.FC = () => {
         <Legend x={X0 + 12 * 50 + 24} y={planTop + h(112) + 10} at={clicksFourAt + 14} note="· 12 clicks, each at its second" />
         <Note at={quickAt - 2} x={X0} y={planTop + h(178)}>
           <span style={{ ...note(27, INK), whiteSpace: "nowrap" }}>
-            then <b style={{ color: OK_INK, ...TABULAR }}>3</b> quick ones
+            Then <b style={TABULAR}>3</b> quick ones
           </span>
         </Note>
       </Drift>

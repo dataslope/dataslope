@@ -18,9 +18,9 @@ const COL_X = 1140;
 const SUB: React.CSSProperties = { fontSize: "0.8em", verticalAlign: "-0.25em", lineHeight: 0 };
 const BAR_W = 560;
 const VAR_MAX = 9;
-/** The shared Axes' title face (its `tickText(19)`, set bold), drawn here so
+/** The shared Axes' title face (its `tickText(20)`, set bold), drawn here so
  *  the titles can name X and Y in the formula's mono and switch to Y_adj. */
-const AXIS_TITLE: React.CSSProperties = { fontFamily: SANS, fontSize: 19, fontWeight: 500, fill: INK_SOFT };
+const AXIS_TITLE: React.CSSProperties = { fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT };
 /** The axis variables, in the math face: italic, as in the formula. */
 const AXIS_LETTER: React.CSSProperties = { ...MATH_STYLE, fontStyle: "italic", fill: INK };
 
@@ -132,18 +132,18 @@ export const CupedScene: React.FC = () => {
             <tspan data-math="" style={AXIS_LETTER}>
               X
             </tspan>
-            : each user before the test
+            : a user’s metric before the test
           </text>
           <text x={BOX.left - 14} y={y(BOX.top) - 26} textAnchor="start" style={AXIS_TITLE} opacity={1 - adjTitle}>
             <tspan data-math="" style={AXIS_LETTER}>
               Y
             </tspan>
-            : the same user during it
+            : the same metric during it
           </text>
           <text x={BOX.left - 14} y={y(BOX.top) - 26} textAnchor="start" style={AXIS_TITLE} opacity={adjTitle}>
             <tspan data-math="" style={AXIS_LETTER}>
               Y
-              <tspan dy={5} style={{ fontStyle: "normal", fontSize: 19 }}>
+              <tspan dy={5} style={{ fontStyle: "normal", fontSize: 22 }}>
                 adj
               </tspan>
             </tspan>
@@ -169,7 +169,7 @@ export const CupedScene: React.FC = () => {
           <line x1={BOX.left} x2={BOX.right} y1={at(ys, CUPED.meanY)} y2={at(ys, CUPED.meanY)} stroke={OK} strokeWidth={2.4} strokeDasharray="8 6" />
         </Svg>
         <Note at={predictsAt + 4} x={at(xs, -1)} y={at(ys, 15)} dim={thetaAt + 6}>
-          <span style={{ ...label(21, INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>
             slope{" "}
             <MathRun>
               <I>θ</I> = {CUPED.theta}
@@ -179,7 +179,7 @@ export const CupedScene: React.FC = () => {
 
         {/* The adjustment, then what it buys. */}
         <Note at={subtractAt} x={COL_X} y={y(380)}>
-          <span style={{ ...label(20, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Subtract what the pre-period predicts</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Subtract what the pre-period predicts</span>
           <div style={{ fontSize: 26, color: INK, marginTop: 10, whiteSpace: "nowrap" }}>
             <MathRun>
               <I>Y</I>
@@ -191,7 +191,7 @@ export const CupedScene: React.FC = () => {
           </div>
         </Note>
         <Note at={pageAt} x={COL_X} y={y(500)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>{CUPED.n} users</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>{CUPED.n} users</span>
         </Note>
         {bars.map((b, i) => {
           const p = ease(frame, b.at - 4, 14);
@@ -211,14 +211,14 @@ export const CupedScene: React.FC = () => {
         })}
         <Note at={averageAt} x={COL_X} y={y(740)}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap", ...TABULAR }}>
-            Average {CUPED.meanY.toFixed(2)} → {CUPED.meanAdj.toFixed(2)}, <b style={{ color: OK_INK }}>unchanged</b>
+            Average {CUPED.meanY.toFixed(2)} → {CUPED.meanAdj.toFixed(2)}, <b>unchanged</b>
           </span>
         </Note>
         <Note at={noiseAt} x={COL_X} y={y(786)}>
-          <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Only the noise shrinks:</span>
+          <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Only the noise shrinks:</span>
         </Note>
         <Note at={halfAt - 2} x={COL_X} y={y(826)}>
-          <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>same power, under half the users</span>
+          <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>same power, under half the users</span>
         </Note>
         <Note at={shareAt - 2} x={COL_X} y={y(880)}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>

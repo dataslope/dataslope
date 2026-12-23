@@ -4,6 +4,7 @@ import { ease } from "../../components/motion";
 import { OK, QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, PAPER, TABULAR, label, note } from "../../editorial/style";
+import { cellInk, cellInked, type CellBand, RIGHT_BAND, WRONG_BAND } from "../../editorial/tint";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -32,7 +33,7 @@ const STRIP_X = 400;
 const CELL = 86;
 const GAP = 8;
 const CAL = { left: 1580, top: 92, width: 190 };
-const SIZE = 19;
+const SIZE = 24;
 
 /** "May 1" for the first day, the day number after it. */
 const dayLabel = (iso: string, i: number) => (i === 0 ? `May ${Number(iso.slice(8))}` : String(Number(iso.slice(8))));
@@ -125,7 +126,7 @@ export const SpineScene: React.FC = () => {
   const typeQ = SPINE.typeQuery;
   const qTop = y(470);
   const typeTable = typeQ;
-  const tg = geoOf(typeTable, X0, qTop + listingHeight(typeQ.lines.length, SIZE) + h(22), h, { rowH: 44, bodySize: 21, headSize: 20 });
+  const tg = geoOf(typeTable, X0, qTop + listingHeight(typeQ.lines.length, SIZE) + h(22), h, { rowH: 48 });
   const mini = 16;
   const MC = 62;
   const mx = (i: number) => X0 + i * (MC + 8);
@@ -180,7 +181,7 @@ export const SpineScene: React.FC = () => {
                     boxSizing: "border-box",
                     borderRadius: 8,
                     border: `2.5px solid ${edge}`,
-                    background: bad > 0 ? `color-mix(in srgb, ${ACCENT} ${Math.round(bad * 14)}%, ${PAPER})` : PAPER,
+                    background: bad > 0 ? `color-mix(in srgb, ${WRONG_BAND} ${Math.round(bad * 100)}%, ${PAPER})` : PAPER,
                     opacity: p,
                     transform: `scale(${0.85 + 0.15 * p})`,
                   }}
@@ -190,7 +191,7 @@ export const SpineScene: React.FC = () => {
                     key={j}
                     style={{
                       position: "absolute",
-                      left: mid(i) - (perDay[i] * 22 - 8) / 2 + j * 22 - 7,
+                      left: mid(i) - (perDay[i] * 22 - 8) / 2 + j * 22,
                       top: stripTop + stripH / 2 - 7,
                       width: 14,
                       height: 14,
@@ -201,19 +202,23 @@ export const SpineScene: React.FC = () => {
                     }}
                   />
                 ))}
-                <div style={{ position: "absolute", left: cx(i) - 10, top: stripTop + stripH + h(10), width: CELL + 20, textAlign: "center", ...label(20, INK_SOFT), ...TABULAR, opacity: p }}>
+                <div style={{ position: "absolute", left: cx(i) - 10, top: stripTop + stripH + h(10), width: CELL + 20, textAlign: "center", ...label(22, INK_SOFT), ...TABULAR, opacity: p }}>
                   {dayLabel(d, i)}
                 </div>
               </React.Fragment>
             );
           })}
+          {/* May 1 has three logins and two users. */}
+          <Note at={groupedAt + 4} x={mid(0) - 74} y={stripTop + stripH + h(36)}>
+            <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>one user, twice</span>
+          </Note>
           <Note at={noneAt + 4} x={X0} y={stripTop + stripH / 2 + h(18)} out={zeroAt}>
-            <span style={{ ...note(21, ACCENT_INK), whiteSpace: "nowrap", ...TABULAR }}>{SPINE.emptyDays.length} with none</span>
+            <span style={{ ...note(22, INK), whiteSpace: "nowrap", ...TABULAR }}>{SPINE.emptyDays.length} with none</span>
           </Note>
 
           {/* ── Grouped by day: ten rows, a chart drawn across the gaps ── */}
           <Note at={groupedAt} x={X0} y={(ch0 + ch1) / 2 - h(30)}>
-            <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>Grouped by day</span>
+            <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>Users per day</span>
           </Note>
           <Note at={tenAt} x={X0} y={(ch0 + ch1) / 2 + h(4)}>
             <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>
@@ -256,12 +261,14 @@ export const SpineScene: React.FC = () => {
               ))}
           </svg>
           <Note at={missingAt} x={STRIP_X} y={ch1 + h(10)} out={joinAt}>
-            <span style={{ ...note(22, ACCENT_INK), whiteSpace: "nowrap" }}>The empty days are missing, not zero</span>
+            <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
+              The empty days are <span style={{ color: ACCENT_INK }}>missing, not zero</span>
+            </span>
           </Note>
 
           {/* ── On the spine: the two counts ── */}
           <Note at={zeroAt - 6} x={X0} y={rowA - h(14)}>
-            <div style={{ fontFamily: MONO, fontSize: 20, fontWeight: 500, color: INK, lineHeight: 1.25, whiteSpace: "pre", fontVariantLigatures: "none" }}>
+            <div style={{ fontFamily: MONO, fontSize: SIZE, fontWeight: 500, color: INK, lineHeight: 1.25, whiteSpace: "pre", fontVariantLigatures: "none" }}>
               {"COUNT(DISTINCT\n  l.user_id)"}
             </div>
           </Note>
@@ -269,7 +276,7 @@ export const SpineScene: React.FC = () => {
             <Value key={i} x={mid(i)} y={rowA} at={zeroAt - 4 + i} text={r[sc]} tone={empty.has(r[0]) ? "ok" : "plain"} pulseAt={empty.has(r[0]) ? itsZeroAt : undefined} />
           ))}
           <Note at={starAt - 4} x={X0} y={rowB - h(2)}>
-            <span style={{ fontFamily: MONO, fontSize: 20, fontWeight: 500, color: INK, whiteSpace: "pre", fontVariantLigatures: "none" }}>COUNT(*)</span>
+            <span style={{ fontFamily: MONO, fontSize: SIZE, fontWeight: 500, color: INK, whiteSpace: "pre", fontVariantLigatures: "none" }}>COUNT(*)</span>
           </Note>
           {SPINE.countStar.rows.map((r, i) => (
             <Value key={i} x={mid(i)} y={rowB} at={starAt + i} text={r[cs]} tone={empty.has(r[0]) ? "bad" : "plain"} pulseAt={empty.has(r[0]) ? oneAt : undefined} />
@@ -334,7 +341,7 @@ export const SpineScene: React.FC = () => {
                     opacity: p,
                   }}
                 />
-                <div style={{ position: "absolute", left: mx(i) - 10, top: miniTop + miniH + h(8), width: MC + 20, textAlign: "center", ...label(19, last ? ACCENT_INK : INK_SOFT), ...TABULAR, opacity: p }}>
+                <div style={{ position: "absolute", left: mx(i) - 10, top: miniTop + miniH + h(8), width: MC + 20, textAlign: "center", ...label(22, last ? ACCENT_INK : INK_SOFT), ...TABULAR, opacity: p }}>
                   {i === 0 ? "May 1" : i + 1}
                 </div>
               </React.Fragment>
@@ -347,7 +354,9 @@ export const SpineScene: React.FC = () => {
             </span>
           </Note>
           <Note at={vanishAt} x={mx(mini - 1) + MC + 40} y={miniTop + h(4)}>
-            <span style={{ ...note(22, ACCENT_INK), whiteSpace: "nowrap" }}>An empty last day: outside <QMono>MIN</QMono> to <QMono>MAX</QMono></span>
+            <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
+              <span style={{ color: ACCENT_INK }}>An empty last day:</span> outside <QMono>MIN</QMono> to <QMono>MAX</QMono>
+            </span>
           </Note>
           <Bracket x0={mx(0)} x1={mx(mini - 1) + MC} y={miniTop + miniH + h(44)} at={reportAt + 4} color={OK} />
           <Note at={reportAt + 10} x={mx(0)} y={miniTop + miniH + h(56)}>
@@ -364,8 +373,10 @@ const Value: React.FC<{ x: number; y: number; at: number; text: string; tone: "o
   const frame = useCurrentFrame();
   const p = ease(frame, at, 8);
   if (p <= 0) return null;
-  const color = tone === "ok" ? OK_INK : tone === "bad" ? ACCENT_INK : INK;
   const lit = pulseAt === undefined ? 0 : ease(frame, pulseAt, 10);
+  const band = tone === "bad" ? WRONG_BAND : RIGHT_BAND;
+  const bands: CellBand[] = pulseAt === undefined ? [] : [{ at: pulseAt, color: band }];
+  const color = cellInk(frame, tone === "ok" ? OK_INK : tone === "bad" ? ACCENT_INK : INK, bands);
   return (
     <div
       style={{
@@ -382,7 +393,7 @@ const Value: React.FC<{ x: number; y: number; at: number; text: string; tone: "o
         fontVariantLigatures: "none",
       }}
     >
-      <span style={{ background: lit > 0 ? (tone === "bad" ? `color-mix(in srgb, ${ACCENT} ${Math.round(lit * 22)}%, transparent)` : `color-mix(in srgb, ${OK} ${Math.round(lit * 22)}%, transparent)`) : undefined, padding: "1px 10px", borderRadius: 4 }}>
+      <span style={{ background: lit > 0 ? `color-mix(in srgb, ${band} ${Math.round(lit * 100)}%, transparent)` : undefined, padding: "1px 10px", borderRadius: 4, ...cellInked(bands) }}>
         {text}
       </span>
     </div>

@@ -5,6 +5,7 @@ import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, headline, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { Ink, outlineInk } from "../../editorial/ui";
 import { colors } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
@@ -191,7 +192,7 @@ export const Mark: React.FC<{ at: number; out?: number; dur?: number; color?: st
           opacity: p > 0 ? 1 - o : 0,
         }}
       />
-      <span style={{ position: "relative" }}>{children}</span>
+      <span style={{ position: "relative", color: onTint("currentColor", p * (1 - o)) }}>{children}</span>
     </span>
   );
 };
@@ -210,7 +211,7 @@ export const Fade: React.FC<{ at: number; dur?: number; children: React.ReactNod
 
 /** Code set inside running text, at the text's own size. */
 export const Mono: React.FC<{ children: React.ReactNode; color?: string; weight?: number }> = ({ children, color, weight = 500 }) => (
-  <span style={{ fontFamily: MONO, fontSize: "0.9em", fontWeight: weight, color, fontVariantLigatures: "none" }}>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.9em)", fontWeight: weight, color, fontVariantLigatures: "none" }}>
     {children}
   </span>
 );
@@ -235,7 +236,7 @@ export const Call: React.FC<{ at: number; x: number; y: number; children: React.
         top: y + 2,
         opacity: p * (1 - o),
         fontFamily: MONO,
-        fontSize: 21,
+        fontSize: 24,
         fontWeight: 500,
         color: INK_SOFT,
         whiteSpace: "nowrap",
@@ -280,12 +281,12 @@ export const LabelEnd: React.FC<{
         whiteSpace: "nowrap",
       }}
     >
-      <span style={{ opacity: p, fontFamily: MONO, fontSize: 21, fontWeight: 500, color: INK_SOFT, fontVariantLigatures: "none" }}>
+      <span style={{ opacity: p, fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK_SOFT, fontVariantLigatures: "none" }}>
         {call}
       </span>
-      {/* The count at 22px beside the 21px call: one line, one size. */}
+      {/* The count at the call's 24px: one line, one size. */}
       {count ? (
-        <span style={{ ...note(22, countColor), fontWeight: 500, opacity: c, transform: `translateY(${(1 - c) * 6}px)`, display: "inline-block" }}>
+        <span style={{ ...note(24, countColor), fontWeight: 500, opacity: c, transform: `translateY(${(1 - c) * 6}px)`, display: "inline-block" }}>
           {count}
         </span>
       ) : null}
@@ -437,7 +438,7 @@ export const Chip: React.FC<{
         fontSize: size,
         fontWeight: 500,
         lineHeight: 1,
-        color: g > 0 ? `color-mix(in srgb, ${INK_SOFT} ${(g * 100).toFixed(0)}%, ${textInk})` : textInk,
+        color: g > 0 ? `color-mix(in srgb, ${INK_SOFT} ${(g * 100).toFixed(0)}%, ${textInk})` : onTint(textInk, mark),
         whiteSpace: "pre",
         fontVariantLigatures: "none",
       }}
@@ -500,7 +501,7 @@ export const Tag: React.FC<{
   out?: number;
   size?: number;
   children: React.ReactNode;
-}> = ({ at, x, y, color = ACCENT_INK, align = "left", out, size = 21, children }) => {
+}> = ({ at, x, y, color = ACCENT_INK, align = "left", out, size = 22, children }) => {
   const frame = useCurrentFrame();
   const p = ease(frame, at, 12);
   const o = out === undefined ? 0 : ease(frame, out, 10);

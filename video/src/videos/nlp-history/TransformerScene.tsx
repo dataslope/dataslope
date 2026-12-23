@@ -16,7 +16,7 @@ const PW = 740;
 const END_X = 800;
 /** Each neighbor's place around its bank: [right, down] in px. */
 const NEAR = [
-  [-150, -34],
+  [-150, -48],
   [96, 44],
 ] as const;
 
@@ -128,7 +128,7 @@ export const TransformerScene: React.FC = () => {
               <Mono>bank</Mono>
             </Tag>
             {b.near.map((w, k) => (
-              <Tag key={w} x={apart[i][0] + NEAR[k][0] + 14} y={apart[i][1] + NEAR[k][1] - 16} at={stopAt + 10 + k * 5} size={22}>
+              <Tag key={w} x={apart[i][0] + NEAR[k][0] + 14} y={apart[i][1] + NEAR[k][1] - 16} at={stopAt + 10 + k * 5} size={24}>
                 <Mono>{w}</Mono>
               </Tag>
             ))}

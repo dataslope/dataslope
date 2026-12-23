@@ -83,7 +83,7 @@ export const SayScene: React.FC = () => {
       <Drift from={from} to={closeAt + 20} scale={0.018}>
         <div style={{ position: "absolute", left: 92, top: y(150), display: "flex", gap: "0.3em", ...headline(66) }}>
           <Ink at={from - 4} dur={20} out={out} style={{ position: "relative", whiteSpace: "nowrap" }}>
-            Would you ship the assistant's script?
+            Would you ship the assistant’s script?
           </Ink>
           <Ink at={noAt - 2} out={out} style={{ position: "relative", color: ACCENT_INK, whiteSpace: "nowrap" }}>
             No.
@@ -94,20 +94,20 @@ export const SayScene: React.FC = () => {
           [holdsAt, "It holds as long as no save"],
           [outlastsAt - 6, <Mark key="m" at={outlastsAt}>outlasts the hour</Mark>],
         ])}
-        <Ink at={thisAt} out={out} style={{ left: FIG_X, top: rowY[0], ...note(29, OK_INK), whiteSpace: "nowrap" }}>
-          Ship the merge, an hour back,
+        <Ink at={thisAt} out={out} style={{ left: FIG_X, top: rowY[0], ...note(29, INK), whiteSpace: "nowrap" }}>
+          <span style={{ color: OK_INK }}>Ship the merge</span>, an hour back,
           <br />
           with the check after it
         </Ink>
         {row(1, mindAt, "What would change it", [
           [mindAt + 8, "A save that could outlast it,"],
           [minutesAt - 24, "or numbers needed within minutes:"],
-          [logAt, <span key="l" style={{ color: BLUE_INK }}>read the database's change log</span>],
+          [logAt, "read the database’s change log"],
         ])}
         {row(2, badAt, "On a bad night", [
           [checkAt, "The check says so before 7:00"],
           [startAt, "Start a few days back, run it again"],
-          [safeAt, <span key="s" style={{ color: OK_INK }}>The merge makes that safe</span>],
+          [safeAt, "The merge makes that safe"],
         ])}
         <div style={{ opacity: 1 - ease(frame, out, 10) }}>
           <ColumnRule x={FIG_X - 50} top={y(300)} height={y(890) - y(300)} at={thisAt} />
@@ -161,7 +161,7 @@ export const SayScene: React.FC = () => {
           change?
         </Ink>
         <Ink at={yoursAt} style={{ left: X0, top: y(700), ...body(40), color: BLUE_INK, whiteSpace: "nowrap" }}>
-          That's yours to ask.
+          That’s yours to ask.
         </Ink>
       </Drift>
     </AbsoluteFill>

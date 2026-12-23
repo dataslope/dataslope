@@ -165,15 +165,15 @@ export const CompScene: React.FC = () => {
           Why favor composition over inheritance?
         </QuestionCard>
         <Line x={X0} y={y(270)} at={tiesAt} size={26}>
-          Inheritance ties a subclass to its parent&apos;s implementation
+          Inheritance ties a subclass to its parent’s implementation
           <span style={{ opacity: ease(frame, breakUpAt, 10) }}>, so a change upstream can break it.</span>
         </Line>
         <Line x={X0} y={y(316)} at={fragileAt - 2} size={26} out={aOut}>
-          That&apos;s the <Mark at={fragileAt + 4} color={MARK_BAD}>fragile base class</Mark> problem.
+          That’s the <Mark at={fragileAt + 4} color={MARK_BAD}>fragile base class</Mark> problem.
         </Line>
 
         {/* Part A, left: the loyalty cart extends the cart. */}
-        <Line x={X0} y={cartTop - 44} at={extendsAt} size={21} color={INK_SOFT} weight={500} out={aOut}>
+        <Line x={X0} y={cartTop - 44} at={extendsAt} size={22} color={INK_SOFT} weight={500} out={aOut}>
           Inheritance: the loyalty cart extends the cart
         </Line>
         <Box x={CART.x} y={cartTop} w={CART.w} h={CART.h} at={tiesAt} out={aOut} align="left" lit={pulse(frame, breakUpAt, 24)}>
@@ -190,7 +190,7 @@ export const CompScene: React.FC = () => {
         <Flow points={[[ADD_ALL.x + ADD_ALL.w + 6, chipMid], [ADD.x - 8, chipMid]]} at={oneAtATimeAt - 4} dur={8} width={2.2} head={12} out={speedsAt + 4} />
         <Flow points={[[ADD.x + ADD.w + 6, chipMid], [ITEMS.x - 8, chipMid]]} at={oneAtATimeAt - 2} dur={8} width={2.2} head={12} out={aOut} />
         <Box x={ITEMS.x} y={chipTop} w={ITEMS.w} h={CHIP_H} at={countsAt + 4} tone="data" out={aOut} align="left">
-          <span style={{ ...note(21, BAR), display: "flex", alignItems: "center", gap: 10, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(22, BAR), display: "flex", alignItems: "center", gap: 10, whiteSpace: "nowrap" }}>
             {[0, 1, 2].map((i) => (
               <span key={i} style={{ width: 22, height: 22, borderRadius: 5, background: i < inCart ? ITEM_FILL[i] : "transparent", border: `2px solid ${i < inCart ? ITEM_FILL[i] : ds("blue", 200)}` }} />
             ))}
@@ -228,7 +228,7 @@ export const CompScene: React.FC = () => {
             opacity: 1 - ease(frame, aOut, 8),
           }}
         />
-        <Line x={CHILD.x + 146} y={(cartTop + CART.h + childTop) / 2 - 16} at={tiesAt + 8} size={21} color={INK_SOFT} weight={500} out={aOut}>
+        <Line x={CHILD.x + 146} y={(cartTop + CART.h + childTop) / 2 - 16} at={tiesAt + 8} size={22} color={INK_SOFT} weight={500} out={aOut}>
           extends
         </Line>
         <Box
@@ -238,19 +238,19 @@ export const CompScene: React.FC = () => {
           h={y(CHILD.top + CHILD.h) - childTop}
           at={tiesAt + 10}
           title={frame < extendsAt + 6 ? "Subclass" : "Loyalty cart"}
-          sub={frame < extendsAt + 6 ? "tied to the parent's code" : "counts in add"}
+          sub={frame < extendsAt + 6 ? "tied to the parent’s code" : "counts in add"}
           lit={pulse(frame, extendsAt + 6, 20)}
           out={aOut}
           tones={[[zeroAt, "bad"]]}
         />
-        <Line x={COUNTER_X} y={childTop - 2} at={countsAt + 2} size={20} color={INK_SOFT} weight={500} out={aOut}>
+        <Line x={COUNTER_X} y={childTop - 2} at={countsAt + 2} size={22} color={INK_SOFT} weight={500} out={aOut}>
           counted
         </Line>
         <Value x={COUNTER_X} y={childTop + 30} at={countsAt + 2} tone={counterTone} out={aOut} lit={pulse(frame, zeroAt + 4, 22) + pulse(frame, threeAt, 22)}>
           {counted}
         </Value>
-        <Pill x={CHILD.x} y={y(CHILD.top + CHILD.h) + 12} at={nobodyAt} tone="plain" size={21} out={aOut}>
-          loyalty code not edited
+        <Pill x={CHILD.x} y={y(CHILD.top + CHILD.h) + 12} at={nobodyAt} tone="plain" size={22} out={aOut}>
+          Loyalty code not edited
         </Pill>
 
         <ArtSpot id="shopping-cart" at={cartAt} out={holdsAt - 12} left={1330} top={y(470)} h={190} />
@@ -258,7 +258,7 @@ export const CompScene: React.FC = () => {
         <VRule x={(CART.x + CART.w + RIGHT_X) / 2} top={cartTop - 44} bottom={y(CHILD.top + CHILD.h)} at={holdsAt} out={aOut} />
 
         {/* Part A, right: a counter that holds a cart. */}
-        <Line x={RIGHT_X} y={cartTop - 44} at={holdsAt} size={21} color={OK_INK} weight={500} out={aOut}>
+        <Line x={RIGHT_X} y={cartTop - 44} at={holdsAt} size={22} color={INK} weight={500} out={aOut}>
           Composition: the counter has a cart
         </Line>
         <Box x={RIGHT_X} y={cartTop} w={COUNTER_BOX.w} h={COUNTER_BOX.h} at={holdsAt + 2} tone="ok" title="Loyalty counter" sub={<span style={{ opacity: ease(frame, ownAt, 10) }}>counts in its own methods</span>} out={aOut} />
@@ -269,7 +269,7 @@ export const CompScene: React.FC = () => {
             fill={OK}
           />
         </Svg>
-        <Line x={RIGHT_X + 146} y={(cartTop + COUNTER_BOX.h + y(HELD.top)) / 2 - 14} at={holdsAt + 10} size={21} color={OK_INK} weight={500} out={aOut}>
+        <Line x={RIGHT_X + 146} y={(cartTop + COUNTER_BOX.h + y(HELD.top)) / 2 - 14} at={holdsAt + 10} size={22} color={OK_INK} weight={500} out={aOut}>
           has a
         </Line>
         <Box x={RIGHT_X} y={y(HELD.top)} w={COUNTER_BOX.w} h={HELD.h} at={holdsAt + 12} title="Shopping cart" sub={<span style={{ opacity: ease(frame, promisesAt, 10) }}>only what it promises</span>} out={aOut} />
@@ -278,7 +278,7 @@ export const CompScene: React.FC = () => {
           { at: afterAt, x: RIGHT_X + COUNTER_BOX.w + 200, label: "after", v: LOYALTY.composesAfter[1] },
         ].map((c) => (
           <React.Fragment key={c.label}>
-            <Line x={c.x} y={cartTop - 2} at={c.at} size={20} color={INK_SOFT} weight={500} out={aOut}>
+            <Line x={c.x} y={cartTop - 2} at={c.at} size={22} color={INK_SOFT} weight={500} out={aOut}>
               {c.label}
             </Line>
             <Value x={c.x} y={cartTop + 30} at={c.at} tone={c.label === "after" ? "ok" : "data"} out={aOut}>
@@ -292,13 +292,13 @@ export const CompScene: React.FC = () => {
           A subclass per pair
         </Line>
         {timings.map((t, j) => (
-          <Line key={t} x={cellX(j) + CELL.w / 2} y={y(GRID_TOP - 48)} at={timingsAt + j * 4} size={20} color={INK_SOFT} weight={500} align="center" width={CELL.w}>
+          <Line key={t} x={cellX(j) + CELL.w / 2} y={y(GRID_TOP - 48)} at={timingsAt + j * 4} size={22} color={INK_SOFT} weight={500} align="center" width={CELL.w}>
             {cap(t)}
           </Line>
         ))}
         {channels.map((c, i) => (
           <React.Fragment key={c}>
-            <Line x={X0} y={rowY(i) + 12} at={i < 3 ? channelsAt + i * 5 : fourthAt} size={21} weight={500}>
+            <Line x={X0} y={rowY(i) + 12} at={i < 3 ? channelsAt + i * 5 : fourthAt} size={22} weight={500}>
               {cap(c)}
             </Line>
             {timings.map((t, j) => (
@@ -310,7 +310,7 @@ export const CompScene: React.FC = () => {
                 h={CELL.h}
                 at={(i < 3 ? nineAt : fourthAt + 6) + (i % 3) * 4 + j * 2}
                 title="subclass"
-                size={20}
+                size={22}
                 tone={i < 3 ? "plain" : "bad"}
               />
             ))}
@@ -321,13 +321,13 @@ export const CompScene: React.FC = () => {
         </Line>
 
         <Line x={PARTS_X[0]} y={y(GRID_TOP - 96)} at={partsAt} size={22} weight={500}>
-          <span style={{ color: OK_INK }}>Composition:</span> one part per choice
+          <span style={{ color: INK }}>Composition:</span> one part per choice
         </Line>
         {channels.map((c, i) => (
-          <Box key={c} x={PARTS_X[0]} y={rowY(i)} w={PART_W[0]} h={CELL.h} at={i < 3 ? partsAt + 4 + i * 3 : sevenAt - 4} title={c} size={21} tone={i < 3 ? "plain" : "ok"} />
+          <Box key={c} x={PARTS_X[0]} y={rowY(i)} w={PART_W[0]} h={CELL.h} at={i < 3 ? partsAt + 4 + i * 3 : sevenAt - 4} title={c} size={22} tone={i < 3 ? "plain" : "ok"} />
         ))}
         {timings.map((t, j) => (
-          <Box key={t} x={PARTS_X[1]} y={rowY(j)} w={PART_W[1]} h={CELL.h} at={partsAt + 14 + j * 3} title={t} size={21} lit={j === digest ? pulse(frame, digestAt, 24) : 0} />
+          <Box key={t} x={PARTS_X[1]} y={rowY(j)} w={PART_W[1]} h={CELL.h} at={partsAt + 14 + j * 3} title={t} size={22} lit={j === digest ? pulse(frame, digestAt, 24) : 0} />
         ))}
         <Line x={PARTS_X[0]} y={rowY(4) + 10} at={sixAt} size={26} weight={500}>
           <span style={{ color: parts > NOTIFIERS.composition[0] ? OK_INK : INK, fontVariantNumeric: "tabular-nums" }}>{parts}</span> parts
@@ -337,11 +337,11 @@ export const CompScene: React.FC = () => {
         <VRule x={(PARTS_X[1] + PART_W[1] + 1520) / 2} top={rowY(0) - 4} bottom={rowY(2) + 66} at={customerAt} />
 
         {/* One customer's notifier swaps its timing part. */}
-        <Line x={1520} y={rowY(0) - 4} at={customerAt} size={20} color={INK_SOFT} weight={500}>
+        <Line x={1520} y={rowY(0) - 4} at={customerAt} size={22} color={INK_SOFT} weight={500}>
           One customer
         </Line>
-        <Box x={1520} y={rowY(0) + 28} w={110} h={CELL.h} at={customerAt + 2} title="text" size={21} />
-        <Box x={1520} y={rowY(1) + 28} w={220} h={CELL.h} at={customerAt + 6} tone="ok" size={21}>
+        <Box x={1520} y={rowY(0) + 28} w={110} h={CELL.h} at={customerAt + 2} title="text" size={22} />
+        <Box x={1520} y={rowY(1) + 28} w={220} h={CELL.h} at={customerAt + 6} tone="ok" size={22}>
           <span style={{ position: "relative", display: "block", width: 190, height: 30, overflow: "hidden" }}>
             {[
               { text: "now", k: 1 - swap },
@@ -353,7 +353,7 @@ export const CompScene: React.FC = () => {
                   position: "absolute",
                   inset: 0,
                   textAlign: "center",
-                  ...label(21, OK_INK),
+                  ...label(22, INK),
                   fontWeight: 500,
                   whiteSpace: "nowrap",
                   opacity: s.k,
@@ -365,8 +365,8 @@ export const CompScene: React.FC = () => {
             ))}
           </span>
         </Box>
-        <Line x={1520} y={rowY(2) + 34} at={runtimeAt} size={21} color={OK_INK} weight={500}>
-          swapped at runtime
+        <Line x={1520} y={rowY(2) + 34} at={runtimeAt} size={22} color={INK} weight={500}>
+          Swapped at runtime
         </Line>
         <Line x={X0} y={rowY(5) + 10} at={keepAt} size={26}>
           Keep inheritance for <Mark at={genuineAt}>a genuine subtype</Mark>.

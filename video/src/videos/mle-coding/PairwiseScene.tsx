@@ -150,7 +150,7 @@ export const PairwiseScene: React.FC = () => {
         {/* ── The catch: a row's distance to itself ── */}
         <Line at={thousandAt} x={X0} y={gridTop - h(48)} size={24}>
           <Num>{int(PAIRWISE.rows)}</Num> random rows
-          <Fade at={selfAt}>: each one&apos;s squared distance to itself</Fade>
+          <Fade at={selfAt}>: each one’s squared distance to itself</Fade>
           <Fade at={zeroAt}>
             <span style={{ color: INK_SOFT }}>, which should be 0</span>
           </Fade>
@@ -164,16 +164,16 @@ export const PairwiseScene: React.FC = () => {
             return <rect key={i} x={X0 + (i % COLS) * PITCH} y={gridTop + Math.floor(i / COLS) * h(PITCH)} width={PITCH - 3} height={h(PITCH) - 3} rx={2} fill={fill} opacity={shown} />;
           })}
         </svg>
-        <div style={{ position: "absolute", left: X0 + COLS * PITCH + 50, top: gridTop - h(6), display: "flex", flexDirection: "column", gap: h(14), fontSize: 24 }}>
+        <div style={{ position: "absolute", left: X0 + COLS * PITCH + 50, top: gridTop - h(6), display: "flex", flexDirection: "column", gap: h(12), fontSize: 24 }}>
           <span style={{ ...note(24, ACCENT_INK), fontWeight: 600, whiteSpace: "nowrap", opacity: negOn }}>
             <Num>{PAIRWISE.selfNegative}</Num> came out negative
           </span>
-          <span style={{ ...note(23, ACCENT_INK), whiteSpace: "nowrap", opacity: ease(frame, rootAt, 10) }}>nan after the square root</span>
-          <span style={{ ...note(23, INK), whiteSpace: "nowrap", opacity: ease(frame, clipAt, 10) }}>
+          <span style={{ ...note(23, INK), whiteSpace: "nowrap", opacity: ease(frame, rootAt, 10) }}>nan after the square root</span>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap", opacity: ease(frame, clipAt, 10) }}>
             Clip first: <Mono>np.maximum(d2, 0)</Mono>
           </span>
-          <span style={{ ...note(24, OK_INK), fontWeight: 600, whiteSpace: "nowrap", opacity: ease(frame, clipAt + 22, 10) }}>
-            Then the root: <Num>{PAIRWISE.nanAfterClip}</Num> nan
+          <span style={{ ...note(24, INK), fontWeight: 600, whiteSpace: "nowrap", opacity: ease(frame, clipAt + 22, 10) }}>
+            Then the root: <span style={{ color: OK_INK }}><Num>{PAIRWISE.nanAfterClip}</Num> nan</span>
           </span>
         </div>
       </Drift>

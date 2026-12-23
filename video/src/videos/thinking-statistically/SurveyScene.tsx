@@ -243,11 +243,11 @@ export const SurveyScene: React.FC = () => {
       </Svg>
       <Note at={happenedAt + 2} x={nowX} y={runY + 38} from="up">
         <span style={{ ...label(22, INK), whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)", ...halo }}>
-          now
+          Now
         </span>
       </Note>
       <Note at={happenedAt + 8} x={nowX + RUN_PITCH * 1.5} y={runY + 38}>
-        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", ...halo }}>still to happen</span>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", ...halo }}>Still to happen</span>
       </Note>
     </AbsoluteFill>
   );

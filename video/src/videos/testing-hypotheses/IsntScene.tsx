@@ -74,7 +74,7 @@ export const IsntScene: React.FC = () => {
       <Sfx name="el-whoosh" at={swapAt - 2} level={-33} />
       <Sfx name="el-scratch" at={effectAt + 2} level={-31} />
 
-      <Head a="What a p-value" b="isn't." at={isntFrom - 4} bAt={notAt - 4} />
+      <Head a="What a p-value" b="isn’t." at={isntFrom - 4} bAt={notAt - 4} />
 
       <div style={{ position: "absolute", inset: 0, opacity: dim }}>
         {/* ── Not the chance the null is true ── */}
@@ -99,7 +99,7 @@ export const IsntScene: React.FC = () => {
             line in two sizes and two faces. */}
         <Ink at={dataAt - 4} dur={16} style={{ left: LEFT, top: y(530), whiteSpace: "nowrap" }}>
           <Cond a="data" b={<H0 bare />} color={DATA_INK} />
-          <div style={{ ...label(22, DATA_INK), marginTop: GLOSS_DY, opacity: ease(frame, givenAt, 12) }}>the p-value</div>
+          <div style={{ ...label(22, DATA_INK), marginTop: GLOSS_DY, opacity: ease(frame, givenAt, 12) }}>The p-value</div>
         </Ink>
         <Ink
           at={nullGivenAt - 4}
@@ -107,11 +107,11 @@ export const IsntScene: React.FC = () => {
           style={{ left: LEFT, top: y(530) + COND_STEP, whiteSpace: "nowrap", transform: `translateX(${Math.sin(shake * Math.PI * 3) * 6}px)` }}
         >
           <Cond a={<H0 bare />} b="data" color={INK} />
-          <div style={{ ...label(22, INK_SOFT), marginTop: GLOSS_DY, opacity: ease(frame, givenDataAt, 12) }}>not the p-value</div>
+          <div style={{ ...label(22, INK_SOFT), marginTop: GLOSS_DY, opacity: ease(frame, givenDataAt, 12) }}>Not the p-value</div>
         </Ink>
         <Ink at={fallacyAt - 4} dur={18} style={{ left: LEFT, top: y(530) + 2 * COND_STEP, whiteSpace: "nowrap" }}>
           <span style={{ ...body(32, true), color: INK_SOFT }}>
-            Swapping them: <Mark at={fallacyEndAt}>the prosecutor&apos;s fallacy</Mark>
+            Swapping them: <Mark at={fallacyEndAt}>the prosecutor’s fallacy</Mark>
           </span>
         </Ink>
 
@@ -148,13 +148,13 @@ export const IsntScene: React.FC = () => {
               </span>
             </Note>
             <Note at={givenAt + 4} x={TABLE_X + 780} y={y(NW.base) + 14} align="right">
-              <Label size={21} color={DATA_INK} weight={520}>
-                data at least this extreme
+              <Label size={22} color={DATA_INK} weight={520}>
+                Data at least this extreme
               </Label>
             </Note>
             <Note at={nullGivenAt + 4} x={TABLE_X} y={y(NW.base) + 62}>
               <Label size={22} color={INK}>
-                It assumes <H0 />, so it can&apos;t say how likely <H0 /> is.
+                It assumes <H0 />, so it can’t say how likely <H0 /> is.
               </Label>
             </Note>
           </div>

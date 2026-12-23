@@ -7,7 +7,7 @@ import { ACCENT, ACCENT_INK, INK, INK_SOFT, label, note } from "../../editorial/
 import { Badge, type BadgeTone, badgeStyle, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { BAD, DATA, DATA_LIGHT, Drift, Mark, MARK_BAD, OK_INK, X0 } from "./parts";
+import { BAD, DATA, DATA_LIGHT, Drift, Mark, MARK_BAD, X0 } from "./parts";
 
 const COL = [X0, 1000];
 const ROW = [330, 610];
@@ -17,7 +17,7 @@ const PANEL_W = 800;
 const Title: React.FC<{ n: number; x: number; y: number; at: number; children: React.ReactNode }> = ({ n, x, y, at, children }) => (
   <Note at={at} x={x} y={y}>
     <span style={{ ...note(29, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-      <span style={{ ...note(29, ACCENT_INK), fontWeight: 500, marginRight: 14 }}>{n}</span>
+      <span style={{ ...note(29, INK_SOFT), fontWeight: 500, marginRight: 14 }}>{n}</span>
       {children}
     </span>
   </Note>
@@ -45,15 +45,15 @@ const Tag: React.FC<{ x: number; y: number; w: number; at: number; tone: BadgeTo
   return (
     <div
       style={{
-        ...label(19),
-        ...badgeStyle(tone, 19),
+        ...label(22),
+        ...badgeStyle(tone, 22),
         // A little more air top and bottom than the house badge (the owner,
         // 2026-11-11).
-        padding: `${PAD_Y(19)}px ${Math.round(19 * 0.55)}px`,
+        padding: `${PAD_Y(22)}px ${Math.round(22 * 0.55)}px`,
         position: "absolute",
         left: x,
         // Its own padding, centred where the 46px box's middle was.
-        top: y + Math.round((46 - (19 * 1.15 + 2 * PAD_Y(19))) / 2),
+        top: y + Math.round((46 - (22 * 1.15 + 2 * PAD_Y(22))) / 2),
         width: w * (0.5 + 0.5 * p),
         boxSizing: "border-box",
         textAlign: "center",
@@ -151,7 +151,7 @@ export const AbScene: React.FC = () => {
           </Tag>
         ))}
         <Note at={bothAt} x={COL[0] + 110} y={y(ROW[0]) + 160}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Nobody sees both arms</span>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Nobody sees both arms</span>
         </Note>
 
         {/* 2. More variance. */}
@@ -204,13 +204,13 @@ export const AbScene: React.FC = () => {
           })}
         </svg>
         <Note at={pinAt + 4} x={TL.x0} y={TL.y - 82}>
-          <span style={{ ...label(19, INK_SOFT), whiteSpace: "nowrap" }}>the test, start to finish, one model name</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>The test, start to finish, one model name</span>
         </Note>
         <Note at={updateAt + 6} x={mid + 12} y={TL.y - 54} from="right">
-          <span style={{ ...label(19, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>updated under the same name</span>
+          <span style={{ ...label(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>updated under the same name</span>
         </Note>
         <Note at={halfAt} x={TL.x0} y={TL.y + 50}>
-          <span style={{ ...note(22, ACCENT_INK), whiteSpace: "nowrap" }}>The treatment changes halfway through</span>
+          <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>The treatment changes halfway through</span>
         </Note>
         <Note at={logAt + 6} x={TL.x0} y={TL.y + 86}>
           <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>

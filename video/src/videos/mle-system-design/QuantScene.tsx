@@ -116,17 +116,17 @@ export const QuantScene: React.FC = () => {
         />
 
         {/* ── The header ── */}
-        <Line at={fewerAt} x={X0} y={y(ROW.top) - h(54)} size={21} color={INK_SOFT}>
-          One weight&apos;s bits
+        <Line at={fewerAt} x={X0} y={y(ROW.top) - h(54)} size={22} color={INK_SOFT}>
+          One weight’s bits
         </Line>
-        <Line at={kbAt} x={SIZE_X} y={y(ROW.top) - h(54)} size={21} color={INK_SOFT} align="right" width={160}>
-          size
+        <Line at={kbAt} x={SIZE_X} y={y(ROW.top) - h(54)} size={22} color={INK_SOFT} align="right" width={160}>
+          Size
         </Line>
-        <Line at={accAt} x={ACC.x0} y={y(ROW.top) - h(54)} size={21} color={INK_SOFT}>
-          right, of <Num>{QUANT.test}</Num> held-out digits
+        <Line at={accAt} x={ACC.x0} y={y(ROW.top) - h(54)} size={22} color={INK_SOFT}>
+          Right, of <Num>{QUANT.test}</Num> held-out digits
         </Line>
-        <Line at={noneAt} x={CHANGED_X + 60} y={y(ROW.top) - h(54)} size={21} color={INK_SOFT}>
-          answers changed
+        <Line at={noneAt} x={CHANGED_X + 60} y={y(ROW.top) - h(54)} size={22} color={INK_SOFT}>
+          Answers changed
         </Line>
 
         {/* ── The rows: each a weight's bits, the size, the accuracy ── */}
@@ -152,7 +152,7 @@ export const QuantScene: React.FC = () => {
                   }}
                 />
               ))}
-              <div style={{ position: "absolute", left: NAME_X, top: rowTop(i) + 1, ...label(22, quiet ? INK_SOFT : INK), fontWeight: 500, whiteSpace: "nowrap", opacity: p }}>
+              <div style={{ position: "absolute", left: NAME_X, top: rowTop(i), ...label(24, quiet ? INK_SOFT : INK), fontWeight: 500, whiteSpace: "nowrap", opacity: p }}>
                 {NAMES[r.bits]}
               </div>
               <div
@@ -161,8 +161,8 @@ export const QuantScene: React.FC = () => {
                   left: SIZE_X - 160,
                   width: 160,
                   textAlign: "right",
-                  top: rowTop(i) + 1,
-                  ...label(22, quiet ? INK_SOFT : BLUE_INK),
+                  top: rowTop(i),
+                  ...label(24, quiet ? INK_SOFT : BLUE_INK),
                   fontWeight: 500,
                   whiteSpace: "nowrap",
                   opacity: ease(frame, sizeAt[i], 10),
@@ -176,8 +176,8 @@ export const QuantScene: React.FC = () => {
                   left: bad ? accX(r.accuracy) - 18 - 100 : accX(r.accuracy) + 18,
                   width: bad ? 100 : undefined,
                   textAlign: bad ? "right" : "left",
-                  top: rowTop(i) + 1,
-                  ...label(22, bad ? ACCENT_INK : quiet ? INK_SOFT : BLUE_INK),
+                  top: rowTop(i),
+                  ...label(24, bad ? ACCENT_INK : quiet ? INK_SOFT : BLUE_INK),
                   fontWeight: 500,
                   whiteSpace: "nowrap",
                   opacity: ease(frame, accAtRow[i] + 6, 10),
@@ -219,18 +219,18 @@ export const QuantScene: React.FC = () => {
           <line x1={ACC.x0} x2={ACC.x1} y1={rowMid(4) + h(36)} y2={rowMid(4) + h(36)} stroke={HAIRLINE} strokeWidth={1} opacity={ease(frame, accAt, 12)} />
         </Svg>
         {[0, 0.5, 1].map((v) => (
-          <Line key={v} at={accAt} x={accX(v)} y={rowMid(4) + h(44)} size={19} color={INK_SOFT} align="center" width={80}>
+          <Line key={v} at={accAt} x={accX(v)} y={rowMid(4) + h(44)} size={22} color={INK_SOFT} align="center" width={80}>
             <Num>{v * 100}</Num>%
           </Line>
         ))}
         {/* Answers changed: none at 8 bits, two at 4. */}
-        <Ink at={noneAt} dur={12} style={{ left: CHANGED_X + 60, top: rowTop(1) + 1, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(22, OK_INK), fontWeight: 500 }}>
+        <Ink at={noneAt} dur={12} style={{ left: CHANGED_X + 60, top: rowTop(1), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, OK_INK), fontWeight: 500 }}>
             <Num>0</Num>
           </span>
         </Ink>
-        <Ink at={changedAt} dur={12} style={{ left: CHANGED_X + 60, top: rowTop(2) + 1, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(22, INK), fontWeight: 500 }}>
+        <Ink at={changedAt} dur={12} style={{ left: CHANGED_X + 60, top: rowTop(2), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), fontWeight: 500 }}>
             <Mark at={changedAt + 2}>
               <Num>{four.changed}</Num>: <Num>{four.fixed}</Num> fixed, <Num>{four.broke}</Num> broken
             </Mark>
@@ -259,7 +259,7 @@ export const QuantScene: React.FC = () => {
           {QUANT.gallery.map((g, i) => (
             <Digit key={i} image={g.image} px={7} x={X0 + i * 76} y={y(760) + h(46)} at={netAt + 4 + i * 3} />
           ))}
-          <Line at={netAt + 20} x={X0} y={y(760) + h(46) + 70} size={20} color={INK_SOFT}>
+          <Line at={netAt + 20} x={X0} y={y(760) + h(46) + 70} size={22} color={INK_SOFT}>
             Held-out digits, as it reads them: <Num>8</Num> by <Num>8</Num> pixels
           </Line>
         </Fade>
@@ -271,20 +271,20 @@ export const QuantScene: React.FC = () => {
           return (
             <React.Fragment key={c.index}>
               <Digit image={c.image} px={8} x={x} y={y(760)} at={changedAt + i * 4} />
-              <Line at={changedAt + 4 + i * 4} x={x + 86} y={y(760) - 4} size={21}>
+              <Line at={changedAt + 4 + i * 4} x={x + 86} y={y(760) - 4} size={22}>
                 Truly a <Num>{c.label}</Num>
               </Line>
-              <Line at={changedAt + 8 + i * 4} x={x + 86} y={y(760) + 28} size={21} color={INK_SOFT}>
+              <Line at={changedAt + 8 + i * 4} x={x + 86} y={y(760) + 28} size={22} color={INK_SOFT}>
                 <Num>32</Num> bits: <Num>{c.pred32}</Num> · <Num>4</Num> bits: <Num>{c.pred4}</Num>
               </Line>
-              <Line at={at} x={x + 86} y={y(760) + 60} size={21} color={fixed ? OK_INK : ACCENT_INK}>
+              <Line at={at} x={x + 86} y={y(760) + 60} size={22} color={fixed ? OK_INK : ACCENT_INK}>
                 {fixed ? "Fixed" : "Broken"}
               </Line>
             </React.Fragment>
           );
         })}
-        <Line at={didntAt} x={X0} y={y(760) + 112} size={21} color={INK_SOFT}>
-          Accuracy didn&apos;t move: <Num>{accText(four.accuracy)}</Num> either way
+        <Line at={didntAt} x={X0} y={y(760) + 112} size={22} color={INK_SOFT}>
+          Accuracy didn’t move: <Num>{accText(four.accuracy)}</Num> either way
         </Line>
 
         {/* ── Two ways to quantize ── */}
@@ -293,20 +293,20 @@ export const QuantScene: React.FC = () => {
             post-training
           </Tag>
         </Ink>
-        <Line at={simpleAt} x={1060} y={y(760) + h(50)} size={21} color={INK_SOFT}>
+        <Line at={simpleAt} x={1060} y={y(760) + h(50)} size={22} color={INK_SOFT}>
           Round a finished model:
         </Line>
-        <Line at={simpleAt + 6} x={1060} y={y(760) + h(50) + 30} size={21} color={INK_SOFT}>
+        <Line at={simpleAt + 6} x={1060} y={y(760) + h(50) + 30} size={22} color={INK_SOFT}>
           simple, often enough
         </Line>
         <ColumnRule x={1430} top={y(760)} height={h(50) + 60} at={qatAt} />
         <Ink at={qatAt} dur={12} style={{ left: 1470, top: y(760), whiteSpace: "nowrap" }}>
           <Tag size={22}>quantization-aware</Tag>
         </Ink>
-        <Line at={qatAt + 8} x={1470} y={y(760) + h(50)} size={21} color={INK_SOFT}>
+        <Line at={qatAt + 8} x={1470} y={y(760) + h(50)} size={22} color={INK_SOFT}>
           Rounds during training,
         </Line>
-        <Line at={tolerateAt} x={1470} y={y(760) + h(50) + 30} size={21} color={INK_SOFT}>
+        <Line at={tolerateAt} x={1470} y={y(760) + h(50) + 30} size={22} color={INK_SOFT}>
           so the weights tolerate it
         </Line>
         <Line at={compareAt} x={1060} y={y(760) + h(50) + 90} size={22}>

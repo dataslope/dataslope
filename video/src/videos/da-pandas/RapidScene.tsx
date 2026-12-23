@@ -3,8 +3,9 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { RapidFire, type RapidItem } from "../../editorial/interview";
 import { type Layout, useLayout } from "../../editorial/layout";
-import { BAR, INK, INK_SOFT, label, note } from "../../editorial/style";
-import { NextLine, Note, Num } from "../../editorial/ui";
+import { BAR, INK, INK_SOFT, TABULAR, label, note } from "../../editorial/style";
+import { Ink, NextLine, Note, Num } from "../../editorial/ui";
+import { MONO } from "../../theme/fonts";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { RAPID } from "./data";
@@ -31,7 +32,7 @@ const R_X = 720;
 const TOP = 310;
 const LIST_TOP = 300;
 const ROW = 46;
-const SIZE = 22;
+const SIZE = 24;
 
 type Ctx = { w: (beat: string, phrase: string) => number; y: Layout["y"]; h: Layout["h"]; T: number };
 
@@ -51,7 +52,7 @@ const Categorical: React.FC<{ c: Ctx }> = ({ c }) => {
   const codeAt = c.w("r-cat", "a small code for every row");
   const { convert, before, after } = RAPID.categorical;
   const listH = listingHeight(convert.length, SIZE);
-  const labelTop = c.T + listH + consoleHeight(1) + c.h(74);
+  const labelTop = c.T + listH + consoleHeight(1, SIZE) + c.h(74);
   const barTop = labelTop + c.h(52);
   const full = 720;
   const bars = [
@@ -61,7 +62,7 @@ const Categorical: React.FC<{ c: Ctx }> = ({ c }) => {
   return (
     <>
       <Listing lines={convert} x={R_X} top={c.T} width={760} size={SIZE} at={at - 4} />
-      <Console lines={["['East', 'North', 'South', 'West']"]} x={R_X} top={c.T + listH + c.h(12)} width={520} at={onceAt - 2} />
+      <Console size={SIZE} lines={["['East', 'North', 'South', 'West']"]} x={R_X} top={c.T + listH + c.h(12)} width={560} at={onceAt - 2} />
       <Note at={codeAt - 6} x={R_X} y={labelTop}>
         <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Memory for 300 regions</span>
       </Note>
@@ -70,7 +71,7 @@ const Categorical: React.FC<{ c: Ctx }> = ({ c }) => {
         const top = barTop + i * c.h(70);
         return (
           <React.Fragment key={b.text}>
-            <div style={{ position: "absolute", left: R_X, top, width: 200, ...label(21, INK), opacity: ease(frame, b.at - 4, 8) }}>{b.text}</div>
+            <div style={{ position: "absolute", left: R_X, top, width: 200, ...label(22, INK), opacity: ease(frame, b.at - 4, 8) }}>{b.text}</div>
             <div
               style={{
                 position: "absolute",
@@ -96,7 +97,7 @@ const Sorting: React.FC<{ c: Ctx }> = ({ c }) => {
   const rankAt = c.w("r-rank", "Rank numbers");
   const tiesAt = c.w("r-rank", "ties share a rank");
   const skipsAt = c.w("r-rank", "min skips a number");
-  const denseAt = c.w("r-rank", "dense doesn't");
+  const denseAt = c.w("r-rank", "dense doesn’t");
   const lineH = listingHeight(1, SIZE);
   const step = lineH + c.h(12);
   const tablesTop = c.T + 3 * step + c.h(30);
@@ -163,15 +164,15 @@ const Dates: React.FC<{ c: Ctx }> = ({ c }) => {
   const dtAt = c.w("r-dates", "the DT accessor");
   const yearAt = c.w("r-dates", "the year");
   const monthAt = c.w("r-dates", "the month");
-  const dayAt = c.w("r-dates", "the day's name");
+  const dayAt = c.w("r-dates", "the day’s name");
   const lineH = listingHeight(1, SIZE);
-  const partsH = listingHeight(RAPID.parts.lines.length, 20);
+  const partsH = listingHeight(RAPID.parts.lines.length, SIZE);
   const pg = geo(c, RAPID.parts, R_X, c.T + lineH + c.h(10) + partsH + c.h(30), 44);
   const colAt = [at, at, at, yearAt, monthAt, dayAt];
   return (
     <>
       <Listing lines={RAPID.parsed.slice(0, 1)} x={R_X} top={c.T} width={760} size={SIZE} at={at - 4} />
-      <Listing lines={RAPID.parts.lines} x={R_X} top={c.T + lineH + c.h(10)} width={760} size={20} at={dtAt - 4} />
+      <Listing lines={RAPID.parts.lines} x={R_X} top={c.T + lineH + c.h(10)} width={760} size={SIZE} at={dtAt - 4} />
       <DataTable
         g={pg}
         cols={colsOf(RAPID.parts, Object.fromEntries(RAPID.parts.cols.map((name, j) => [name, { at: colAt[j] + 2 }])))}
@@ -189,12 +190,18 @@ const Resample: React.FC<{ c: Ctx }> = ({ c }) => {
   const janAt = c.w("r-resample", "January sums");
   const lineH = listingHeight(1, SIZE);
   const mg = geo(c, RAPID.monthly, R_X, c.T + lineH + c.h(30));
+  // January's amounts, from question 21's frame: what the sum adds up.
+  const january = RAPID.parts.rows.filter((r) => r[RAPID.parts.cols.indexOf("month")] === "1").map((r) => Number(r[RAPID.parts.cols.indexOf("amount")]));
+  if (january.reduce((a, b) => a + b, 0) !== Number(RAPID.monthly.rows[0][1])) throw new Error("January's amounts do not add up to its sum");
   return (
     <>
-      <Listing lines={RAPID.monthly.lines} x={R_X} top={c.T} width={760} size={SIZE} at={at - 4} />
+      <Listing lines={RAPID.monthly.lines} x={R_X} top={c.T} width={800} size={SIZE} at={at - 4} />
       <DataTable g={mg} cols={colsOf(RAPID.monthly)} at={at + 4} rows={rowsAt(RAPID.monthly.rows, at + 8, 4)} marks={[{ row: 0, col: 1, at: janAt + 4 }]} />
-      <Note at={at + 10} x={mg.right + 30} y={mg.rowTop(0) + c.h(6)}>
-        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Each label is a month&apos;s end</span>
+      <Note at={janAt + 4} x={mg.right + 30} y={mg.rowMid(0) - 18}>
+        <span style={{ ...note(26, INK), whiteSpace: "nowrap", ...TABULAR }}>= {january.join(" + ")}</span>
+      </Note>
+      <Note at={at + 10} x={R_X} y={mg.rowTop(RAPID.monthly.rows.length) + c.h(24)}>
+        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Each label is a month’s end</span>
       </Note>
     </>
   );
@@ -208,10 +215,10 @@ const Chain: React.FC<{ c: Ctx }> = ({ c }) => {
   const noTempAt = c.w("r-chain", "No temporary variables");
   const lines = RAPID.chain.lines;
   const stepLine = [".query", ".assign", ".groupby", ".sum", ".rename"].map((m) => lines.findIndex((l) => l.trim().startsWith(m)));
-  const rg = geo(c, RAPID.chain, R_X + 700, c.T + c.h(40));
+  const rg = geo(c, RAPID.chain, R_X + 750, c.T);
   return (
     <>
-      <Listing lines={lines} x={R_X} top={c.T} width={640} size={20} at={at - 4} marks={stepLine.map((line, i) => ({ line, at: steps[i] }))} />
+      <Listing lines={lines} x={R_X} top={c.T} width={710} size={SIZE} at={at - 4} marks={stepLine.map((line, i) => ({ line, at: steps[i] }))} />
       <DataTable g={rg} cols={colsOf(RAPID.chain)} at={noTempAt - 6} rows={rowsAt(RAPID.chain.rows, noTempAt - 2, 3)} />
     </>
   );
@@ -226,10 +233,13 @@ const Duplicates: React.FC<{ c: Ctx }> = ({ c }) => {
   const dropAt = c.w("r-drop", "Drop duplicates");
   const firstAt = c.w("r-drop", "keeps the first");
   const D = RAPID.duplicates;
-  const fg = geo(c, D.frame, R_X, c.T);
-  const listX = R_X + 470;
   const lineH = listingHeight(1, SIZE);
-  const cg = geo(c, D.clean, listX, c.T + lineH + c.h(12) + consoleHeight(1) + c.h(20) + lineH + c.h(30));
+  const dropTop = c.T + lineH + c.h(12);
+  // The two calls over the two frames: as it was, and with the repeats gone.
+  const tablesTop = dropTop + lineH + c.h(34);
+  const fg = geo(c, D.frame, R_X, tablesTop);
+  const cg = geo(c, D.clean, R_X + 470, tablesTop);
+  const countX = R_X + 700;
   const repeats = D.frame.rows.flatMap((r, i) => (D.frame.rows.slice(0, i).some((s) => s[1] === r[1]) ? [i] : []));
   return (
     <>
@@ -241,23 +251,23 @@ const Duplicates: React.FC<{ c: Ctx }> = ({ c }) => {
         marks={D.frame.rows.map((_, row) => ({ row, col: 1, at: emailAt + row * 2, out: twoAt }))}
         bands={repeats.map((row, k) => ({ row, at: twoAt + k * 4, color: MARK_BAD }))}
       />
-      <Listing lines={D.countLines} x={listX} top={c.T} width={620} size={SIZE} at={at} />
-      <Console lines={[String(D.count)]} x={listX} top={c.T + lineH + c.h(12)} width={100} at={twoAt - 2} />
-      <Note at={twoAt + 8} x={listX + 124} y={c.T + lineH + c.h(12) + c.h(8)}>
-        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
+      <Listing lines={D.countLines} x={R_X} top={c.T} width={680} size={SIZE} at={at} />
+      <Console size={SIZE} lines={[String(D.count)]} x={countX} top={c.T + (lineH - consoleHeight(1, SIZE)) / 2} width={90} at={twoAt - 2} />
+      <Note at={twoAt + 8} x={R_X} y={fg.rowTop(D.frame.rows.length) + c.h(20)}>
+        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
           On every column instead: <Num>{D.countAll}</Num>
         </span>
       </Note>
       <Listing
         lines={D.clean.lines}
-        x={listX}
-        top={c.T + lineH + c.h(12) + consoleHeight(1) + c.h(20)}
-        width={640}
-        size={20}
+        x={R_X}
+        top={dropTop}
+        width={790}
+        size={SIZE}
         at={dropAt - 4}
       />
       <DataTable g={cg} cols={colsOf(D.clean)} at={firstAt - 4} rows={rowsAt(D.clean.rows, firstAt)} />
-      <Note at={firstAt + 12} x={listX} y={cg.rowTop(D.clean.rows.length) + c.h(20)}>
+      <Note at={firstAt + 12} x={cg.x} y={cg.rowTop(D.clean.rows.length) + c.h(20)}>
         <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
           <QMono>keep=&quot;last&quot;</QMono> keeps the last instead
         </span>
@@ -274,9 +284,9 @@ const Rename: React.FC<{ c: Ctx }> = ({ c }) => {
   const listH = listingHeight(RAPID.rename.lines.length, SIZE);
   return (
     <>
-      <Console lines={[RAPID.rename.before]} x={R_X} top={c.T} width={420} at={at - 6} />
-      <Listing lines={RAPID.rename.lines} x={R_X} top={c.T + consoleHeight(1) + c.h(24)} width={1000} size={SIZE} at={at} />
-      <Console lines={[RAPID.rename.after]} x={R_X} top={c.T + consoleHeight(1) + c.h(36) + listH} width={460} at={newAt - 2} marks={[{ line: 0, at: newAt + 6, color: MARK_OK }]} />
+      <Console size={SIZE} lines={[RAPID.rename.before]} x={R_X} top={c.T} width={420} at={at - 6} />
+      <Listing lines={RAPID.rename.lines} x={R_X} top={c.T + consoleHeight(1, SIZE) + c.h(24)} width={1030} size={SIZE} at={at} />
+      <Console size={SIZE} lines={[RAPID.rename.after]} x={R_X} top={c.T + consoleHeight(1, SIZE) + c.h(36) + listH} width={460} at={newAt - 2} marks={[{ line: 0, at: newAt + 6, color: MARK_OK }]} />
     </>
   );
 };
@@ -287,10 +297,23 @@ const Dtypes: React.FC<{ c: Ctx }> = ({ c }) => {
   const at = c.w("r-dtypes", "Select D types");
   const numberAt = c.w("r-dtypes", "Number gives");
   const lineH = listingHeight(1, SIZE);
+  const D = RAPID.dtypes;
+  // Wide enough for the types printed under it.
+  const fg = geoOf(D.frame, R_X, c.T, c.h, { headH: 46, rowH: 50, bodySize: 24, extra: [["", ...D.types]] });
+  const numbers = D.frame.cols.flatMap((name, j) => (D.value.includes(`'${name}'`) ? [j] : []));
+  const typesTop = fg.rowTop(D.frame.rows.length) + c.h(10);
+  const listTop = typesTop + c.h(66);
   return (
     <>
-      <Listing lines={RAPID.dtypes.lines} x={R_X} top={c.T} width={820} size={SIZE} at={at - 4} />
-      <Console lines={[RAPID.dtypes.value]} x={R_X} top={c.T + lineH + c.h(12)} width={300} at={numberAt - 2} marks={[{ line: 0, at: numberAt + 6 }]} />
+      <DataTable g={fg} cols={colsOf(D.frame)} at={at - 6} rows={rowsAt(D.frame.rows, at - 2)} marks={numbers.flatMap((col) => D.frame.rows.map((_, row) => ({ row, col, at: numberAt + 6 })))} />
+      {/* Each column's type, under it: two of the three are numbers. */}
+      {D.types.map((type, k) => (
+        <Ink key={k} at={at + 6 + k * 3} dur={10} style={{ left: fg.xs[k + 1] + fg.pad, top: typesTop, width: fg.widths[k + 1] - 2 * fg.pad, whiteSpace: "nowrap", display: "flex", justifyContent: k === 0 ? "flex-start" : "flex-end" }}>
+          <span style={{ fontFamily: MONO, fontSize: 22, color: INK_SOFT }}>{type}</span>
+        </Ink>
+      ))}
+      <Listing lines={D.lines} x={R_X} top={listTop} width={820} size={SIZE} at={at + 8} />
+      <Console size={SIZE} lines={[D.value]} x={R_X} top={listTop + lineH + c.h(12)} width={350} at={numberAt - 2} marks={[{ line: 0, at: numberAt + 6 }]} />
     </>
   );
 };
@@ -348,21 +371,21 @@ const Csv: React.FC<{ c: Ctx }> = ({ c }) => {
   // Left: the file written with its index, what it holds, and what reading
   // it back gives. Right: the same write without the index.
   const fileTop = c.T + lineH + c.h(12);
-  const readTop = fileTop + consoleHeight(firstOut.length) + c.h(30);
+  const readTop = fileTop + consoleHeight(firstOut.length, SIZE) + c.h(30);
   const rg = geo(c, readBack, R_X, readTop + lineH + c.h(16));
   const rightX = R_X + 540;
   const unnamed = readBack.cols.findIndex((col) => col.startsWith("Unnamed"));
   const file = withIndex.lines[0].match(/"([^"]+)"/)![1];
   return (
     <>
-      <Listing lines={withIndex.lines} x={R_X} top={c.T} width={420} size={SIZE} at={at - 4} />
-      <Console lines={firstOut} x={R_X} top={fileTop} width={300} at={toAt} marks={[{ line: 0, at: unnamedAt - 4, color: MARK_BAD }]} />
+      <Listing lines={withIndex.lines} x={R_X} top={c.T} width={440} size={SIZE} at={at - 4} />
+      <Console size={SIZE} lines={firstOut} x={R_X} top={fileTop} width={300} at={toAt} marks={[{ line: 0, at: unnamedAt - 4, color: MARK_BAD }]} />
       <Note at={toAt + 6} x={R_X + 320} y={fileTop + c.h(10)}>
         <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
           In <QMono>{file}</QMono>
         </span>
       </Note>
-      <Listing lines={readBack.lines} x={R_X} top={readTop} width={420} size={SIZE} at={toAt + 8} />
+      <Listing lines={readBack.lines} x={R_X} top={readTop} width={440} size={SIZE} at={toAt + 8} />
       <DataTable
         g={rg}
         cols={colsOf(readBack, { [readBack.cols[unnamed]]: { at: unnamedAt - 6 } })}
@@ -370,9 +393,9 @@ const Csv: React.FC<{ c: Ctx }> = ({ c }) => {
         rows={rowsAt(readBack.rows, unnamedAt - 8)}
         marks={readBack.rows.map((_, i) => ({ row: i, col: unnamed, at: unnamedAt + 2, color: MARK_BAD }))}
       />
-      <Listing lines={withoutIndex.lines} x={rightX} top={c.T} width={540} size={SIZE} at={indexAt - 2} marks={[{ line: 0, at: indexAt + 8, color: MARK_OK }]} />
-      <Console lines={secondOut} x={rightX} top={fileTop} width={300} at={indexAt + 6} />
-      <Note at={excelAt - 2} x={rightX} y={fileTop + consoleHeight(secondOut.length) + c.h(30)}>
+      <Listing lines={withoutIndex.lines} x={rightX} top={c.T} width={560} size={SIZE} at={indexAt - 2} marks={[{ line: 0, at: indexAt + 8, color: MARK_OK }]} />
+      <Console size={SIZE} lines={secondOut} x={rightX} top={fileTop} width={300} at={indexAt + 6} />
+      <Note at={excelAt - 2} x={rightX} y={fileTop + consoleHeight(secondOut.length, SIZE) + c.h(30)}>
         <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
           Excel: <QMono>read_excel</QMono>, <QMono>to_excel</QMono>
         </span>
@@ -407,7 +430,7 @@ const Shape: React.FC<{ c: Ctx }> = ({ c }) => {
   const allAt = c.w("r-info", "all three");
   const S = RAPID.shape;
   const lineH = listingHeight(1, SIZE);
-  const outH = consoleHeight(1);
+  const outH = consoleHeight(1, SIZE);
   const rowTop = (k: number) => c.T + k * (lineH + c.h(8));
   // An unnamed Series prints no header, so this one has none either; its
   // first row is level with the line that printed it.
@@ -416,11 +439,11 @@ const Shape: React.FC<{ c: Ctx }> = ({ c }) => {
   return (
     <>
       <Listing lines={S.shapeLines} x={R_X} top={rowTop(0)} width={300} size={SIZE} at={shapeAt - 4} />
-      <Console lines={[S.shape]} x={R_X + 320} top={rowTop(0) + (lineH - outH) / 2} width={160} at={shapeAt + 6} />
+      <Console size={SIZE} lines={[S.shape]} x={R_X + 320} top={rowTop(0) + (lineH - outH) / 2} width={160} at={shapeAt + 6} />
       <Listing lines={S.dtypesLines} x={R_X} top={rowTop(1)} width={300} size={SIZE} at={typesAt - 4} />
       <DataTable g={dg} cols={colsOf(S.dtypes)} at={typesAt + 2} rows={rowsAt(S.dtypes.rows, typesAt + 6, 3)} />
-      <Listing lines={S.memoryLines} x={R_X} top={rowTop(3)} width={560} size={SIZE} at={bytesAt - 4} />
-      <Console lines={[`${S.memory}`]} x={R_X} top={rowTop(3) + lineH + c.h(10)} width={120} at={bytesAt + 8} />
+      <Listing lines={S.memoryLines} x={R_X} top={rowTop(3)} width={580} size={SIZE} at={bytesAt - 4} />
+      <Console size={SIZE} lines={[`${S.memory}`]} x={R_X} top={rowTop(3) + lineH + c.h(10)} width={130} at={bytesAt + 8} />
       <Listing lines={S.infoLines} x={R_X} top={infoTop} width={300} size={SIZE} at={infoAt - 4} />
       <Note at={allAt} x={R_X + 320} y={infoTop + c.h(14)}>
         <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>All three in one printout, with non-null counts</span>
@@ -472,7 +495,7 @@ export const RapidScene: React.FC = () => {
 
       <Drift from={from} to={n.beat("next").to + 40} scale={0.015}>
         <Kicker at={from}>Questions 18 to 30</Kicker>
-        <Headline lead="Thirteen calls to recognize" turn="in code you didn't write." at={thirteenAt - 6} turnAt={codeAt - 4} size={64} />
+        <Headline lead="Thirteen calls to recognize" turn="in code you didn’t write." at={thirteenAt - 6} turnAt={codeAt - 4} size={64} />
         <Spot id="da-sql-stopwatch" video="da-sql" at={from + 6} left={1640} top={y(112)} width={130} height={140} />
 
         {/* The last answer stays up through the bridge, so its body sits outside the list. */}

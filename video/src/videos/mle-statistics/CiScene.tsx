@@ -190,9 +190,9 @@ export const CiScene: React.FC = () => {
             </div>
           </Ink>
           <Line at={eachAt} x={R_X0} y={y(750)} size={26}>
-            Each one either does or doesn&apos;t
+            Each one either does or doesn’t
           </Line>
-          <Line at={belongsAt - 2} x={R_X0} y={y(800)} size={30} color={OK_INK} weight={600}>
+          <Line at={belongsAt - 2} x={R_X0} y={y(800)} size={30} weight={600}>
             The <Num>95%</Num> belongs to the procedure
           </Line>
         </div>
@@ -286,11 +286,11 @@ export const CiScene: React.FC = () => {
         <Line at={acrossAt} x={R_X0} y={y(470)} size={22} color={INK_SOFT}>
           For a slice that scores <Num>40 / 40</Num>
         </Line>
-        <Line at={seventyAt} x={R_X0} y={y(760)} size={28} color={BAD_INK} weight={600}>
-          Textbook interval: covers <Num>{Math.round(SLICE.wald * 100)}%</Num>
+        <Line at={seventyAt} x={R_X0} y={y(760)} size={28} weight={600}>
+          Textbook interval: covers <span style={{ color: BAD_INK }}><Num>{Math.round(SLICE.wald * 100)}%</Num></span>
         </Line>
-        <Line at={ninetySevenAt} x={R_X0} y={y(812)} size={28} color={OK_INK} weight={600}>
-          Wilson: covers <Num>{Math.round(SLICE.wilson * 100)}%</Num>
+        <Line at={ninetySevenAt} x={R_X0} y={y(812)} size={28} weight={600}>
+          Wilson: covers <span style={{ color: OK_INK }}><Num>{Math.round(SLICE.wilson * 100)}%</Num></span>
         </Line>
       </Drift>
     </AbsoluteFill>

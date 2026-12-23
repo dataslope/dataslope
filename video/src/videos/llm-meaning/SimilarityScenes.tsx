@@ -3,7 +3,8 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { arrowHead, type Pt } from "../../components/arrow";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { body, halo, INK, INK_SOFT, label, note, PAPER, SERIF_ITALIC, TABULAR } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, body, halo, INK, INK_SOFT, label, note, PAPER, SERIF_ITALIC, TABULAR } from "../../editorial/style";
+import { KEY_BAND, onTint } from "../../editorial/tint";
 import { FigLabel, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -55,7 +56,7 @@ const Vector: React.FC<{
       ) : null}
       <line x1={o[0]} y1={o[1]} x2={end[0]} y2={end[1]} stroke={color} strokeWidth={width} strokeLinecap="round" strokeDasharray={dash} />
       {p > 0.3 ? (
-        <path d={arrowHead([o, end], 20, 12, { filled: true })} fill={color} stroke={color} strokeWidth={1.5} strokeLinejoin="round" />
+        <path d={arrowHead([o, end], 20, 12)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" />
       ) : null}
     </Svg>
   );
@@ -150,15 +151,15 @@ export const CosineScene: React.FC = () => {
       </Svg>
       {/* "The angle": both arrows run on as faint rays, the same line. */}
       <Svg opacity={rays * 0.9}>
-        <line x1={O[0]} y1={O[1]} x2={O[0] + 5.6 * U} y2={O[1] - 5.6 * U} stroke={POINT} strokeWidth={1.6} strokeDasharray="4 7" />
+        <line x1={O[0]} y1={O[1]} x2={O[0] + 5.6 * U} y2={O[1] - 5.6 * U} stroke={INK} strokeWidth={1.6} strokeDasharray="4 7" />
       </Svg>
       <Vector o={O} tip={long} at={rulerAt - 4} glow={lenGlow} />
       <Vector o={O} tip={short} at={rulerAt + 2} color={DATA} width={6} glow={lenGlow} />
       <div style={{ position: "absolute", left: short[0] - 30, top: short[1] - 40, transform: "translateX(-100%)", opacity: ease(frame, rulerAt + 8, 10), ...halo }}>
-        <Tag size={21}>short: 1, 1</Tag>
+        <Tag size={22}>Short: 1, 1</Tag>
       </div>
-      <div style={{ position: "absolute", left: long[0] + 20, top: long[1] - 10, opacity: ease(frame, rulerAt + 4, 10), ...halo }}>
-        <Tag size={21}>long: 5, 5</Tag>
+      <div style={{ position: "absolute", left: long[0] + 34, top: long[1] - 22, opacity: ease(frame, rulerAt + 4, 10), ...halo }}>
+        <Tag size={22}>Long: 5, 5</Tag>
       </div>
       {/* The ruler: tip to tip, set off the shared line like a dimension line. */}
       <Svg opacity={1 - rulerFade}>
@@ -193,8 +194,8 @@ export const CosineScene: React.FC = () => {
         {COSINE.euclid.toFixed(3)} apart
       </div>
       <div style={{ position: "absolute", left: O[0] + 1.6 * U - 150, top: O[1] - 2.6 * U - 30, opacity: ease(frame, angleAt + 6, 10) * (1 - ease(frame, rightAt - 4, 10)), ...halo }}>
-        <Tag size={22} color={POINT_INK}>
-          angle: 0°
+        <Tag size={22} color={INK}>
+          Angle: 0°
         </Tag>
       </div>
       {/* At a right angle, and pointing the opposite way. */}
@@ -205,15 +206,15 @@ export const CosineScene: React.FC = () => {
           const a: Pt = [O[0] + s / Math.SQRT2, O[1] - s / Math.SQRT2];
           const b: Pt = [O[0] + s / Math.SQRT2, O[1] + s / Math.SQRT2];
           const c: Pt = [O[0] + s * Math.SQRT2, O[1]];
-          return <path d={`M${a[0]},${a[1]} L${c[0]},${c[1]} L${b[0]},${b[1]}`} fill="none" stroke={POINT} strokeWidth={2.2} />;
+          return <path d={`M${a[0]},${a[1]} L${c[0]},${c[1]} L${b[0]},${b[1]}`} fill="none" stroke={INK} strokeWidth={2.2} />;
         })()}
       </Svg>
       <div style={{ position: "absolute", left: other[0] + 22, top: other[1] - 6, opacity: ease(frame, rightAt + 4, 10), ...halo }}>
-        <Tag size={21}>other: 1, −1</Tag>
+        <Tag size={22}>Other: 1, −1</Tag>
       </div>
       <Vector o={O} tip={opposite} at={oppositeAt - 2} color={INK_SOFT} width={4} dash="9 7" />
       <div style={{ position: "absolute", left: opposite[0] - 20, top: opposite[1] + 8, transform: "translateX(-100%)", opacity: ease(frame, oppositeAt + 6, 10), ...halo }}>
-        <Tag size={21}>opposite: −1, −1</Tag>
+        <Tag size={22}>Opposite: −1, −1</Tag>
       </div>
 
       {/* The right-hand column: why length misleads, then the two readings. */}
@@ -231,7 +232,7 @@ export const CosineScene: React.FC = () => {
         </span>
       </Note>
       <Note at={matchAt - 2} x={1390} y={y(600) + 10}>
-        <span style={{ ...note(26, POINT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>a perfect match</span>
+        <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>A perfect match</span>
       </Note>
 
       {/* ── Fig. 7: the cosine scale ── */}
@@ -336,15 +337,15 @@ export const SearchScene: React.FC = () => {
 
       <FigLabel n="8" title="Five documents, scored on four themes" at={searchAt} x={X0} y={y(FIG_Y)} />
       <Fade at={standingAt - 2} style={{ left: 1600, top: y(FIG_Y) + 2, transform: "translateX(-100%)" }}>
-        <Tag size={21}>Hand-scored stand-ins for real embeddings</Tag>
+        <Tag size={22}>Hand-scored stand-ins for real embeddings</Tag>
       </Fade>
       <Fade at={themesAt - 4} style={{ left: 0, top: y(366), width: 1920 }}>
         {SEARCH.axes.map((ax, i) => (
-          <span key={ax} style={{ position: "absolute", left: THEME_X[i], transform: "translateX(-50%)", ...label(21, INK_SOFT), opacity: ease(frame, themesAt - 4 + i * 4, 10) }}>
+          <span key={ax} style={{ position: "absolute", left: THEME_X[i], transform: "translateX(-50%)", ...label(22, INK_SOFT), opacity: ease(frame, themesAt - 4 + i * 4, 10) }}>
             {ax[0].toUpperCase() + ax.slice(1)}
           </span>
         ))}
-        <span style={{ position: "absolute", left: SCORE_X, transform: "translateX(-50%)", ...label(21, POINT_INK), opacity: ease(frame, topAt - 4, 10) }}>
+        <span style={{ position: "absolute", left: SCORE_X, transform: "translateX(-50%)", ...label(22, INK_SOFT), opacity: ease(frame, topAt - 4, 10) }}>
           Cosine
         </span>
       </Fade>
@@ -371,7 +372,7 @@ export const SearchScene: React.FC = () => {
                   top: 4,
                   width: 1600 - X0 + 28,
                   height: DOC_ROW - 8,
-                  background: `color-mix(in srgb, ${POINT} ${Math.round(hi * 10)}%, transparent)`,
+                  background: `color-mix(in srgb, ${KEY_BAND} ${Math.round(Math.min(1, hi) * 100)}%, transparent)`,
                   borderRadius: 8,
                 }}
               />
@@ -406,7 +407,7 @@ export const SearchScene: React.FC = () => {
                 fontFamily: MONO,
                 fontWeight: 500,
                 fontSize: 27,
-                color: isTop ? POINT_INK : INK,
+                color: isTop ? onTint(POINT_INK, Math.min(1, hi)) : INK,
                 opacity: ease(frame, topAt - 2 + rank(d.text) * 3, 10),
                 ...TABULAR,
               }}
@@ -419,7 +420,7 @@ export const SearchScene: React.FC = () => {
 
       {/* The question, as the lesson's query vector. */}
       <Fade at={askAt - 4} style={{ left: 0, top: QY, width: 1920 }}>
-        <span style={{ position: "absolute", left: X0, top: -40, ...label(21, INK_SOFT) }}>Query</span>
+        <span style={{ position: "absolute", left: X0, top: -40, ...label(22, INK_SOFT) }}>Query</span>
         <span style={{ position: "absolute", left: DOC_X, top: 4, ...body(32), fontStyle: SERIF_ITALIC, color: INK, whiteSpace: "nowrap" }}>
           How did the company perform <Mark at={financiallyAt}>financially?</Mark>
         </span>
@@ -458,7 +459,7 @@ export const SearchScene: React.FC = () => {
         />
       </Svg>
       <Note at={wordAt - 4} x={1640} y={top0 + 10}>
-        <div style={{ ...note(24, POINT_INK), fontWeight: 500, width: 220, whiteSpace: "normal" }}>No word in common with the query</div>
+        <div style={{ ...note(24, INK), fontWeight: 500, width: 220, whiteSpace: "normal" }}>No word in common with the query</div>
       </Note>
     </AbsoluteFill>
   );
@@ -500,7 +501,7 @@ const Box: React.FC<{ x: number; y: number; w: number; at: number; title: string
   accent = false,
 }) => (
   <Fade at={at} style={{ left: x, top: y, width: w }}>
-    {/* A node of the pipeline: a fill, no outline (gray, or red for the pass). */}
+    {/* A node of the pipeline: a fill, no outline (gray, or blue for the pass). */}
     <div
       style={{
         borderRadius: 8,
@@ -508,7 +509,7 @@ const Box: React.FC<{ x: number; y: number; w: number; at: number; title: string
         background: accent ? `color-mix(in srgb, ${POINT} 14%, ${PAPER})` : tintOf(INK),
       }}
     >
-      <div style={{ ...label(25, accent ? POINT_INK : INK) }}>{title}</div>
+      <div style={{ ...label(25, INK) }}>{title}</div>
       {/* More room under each title (the owner, 2026-11-13); was 10. */}
       {children ? <div style={{ marginTop: 20 }}>{children}</div> : null}
     </div>
@@ -557,7 +558,7 @@ export const BlindScene: React.FC = () => {
 
       <Kicker at={from - 10}>Similarity</Kicker>
       <Headline lead="Where it breaks." at={from} out={closeAt - 8} />
-      <Headline lead="Close isn't true," turn="or always useful." at={closeAt - 2} turnAt={usefulAt - 4} />
+      <Headline lead="Close isn’t true," turn="or always useful." at={closeAt - 2} turnAt={usefulAt - 4} />
 
       {/* The two figures step back as the narration turns to the next problem. */}
       <div style={{ position: "absolute", inset: 0, opacity: 1 - 0.55 * ease(frame, vectorAt - 2, 16) }}>
@@ -569,7 +570,7 @@ export const BlindScene: React.FC = () => {
       {/* The second lands from below as the line right under the first, flush with it. */}
       <Fade at={notAt - 8} style={{ left: 0, top: 0 }}>
         <Sentence style={{ left: lerp(X0 + 40, X0, land), top: lerp(cardsTop + SENTENCE_DY + 190, cardsTop + SENTENCE_DY + LANDED, land) }}>
-          The drug is <span style={{ color: POINT_INK, fontWeight: 500, textDecoration: `underline 3px ${POINT}`, textUnderlineOffset: 6 }}>not</span>{" "}
+          The drug is <span style={{ color: ACCENT_INK, fontWeight: 500, textDecoration: `underline 3px ${ACCENT}`, textUnderlineOffset: 6 }}>not</span>{" "}
           effective.
         </Sentence>
       </Fade>
@@ -601,7 +602,7 @@ export const BlindScene: React.FC = () => {
       </Svg>
       <div style={{ position: "absolute", left: 0, top: TY, width: 1920, display: "flex", justifyContent: "center", alignItems: "center", gap: 16 }}>
         <span style={{ fontFamily: MONO, fontSize: 30, fontWeight: 500, color: INK_SOFT, opacity: around * 0.85, whiteSpace: "pre" }}>
-          The trophy didn&apos;t fit in the suitcase because
+          The trophy didn’t fit in the suitcase because
         </span>
         <span style={{ opacity: ease(frame, nothingAt - 4, 12), transform: `scale(${1 + 0.08 * pulse(frame, nothingAt, 26)})` }}>
           <TokenChip text="it" size={34} border={POINT} color={POINT_INK} />

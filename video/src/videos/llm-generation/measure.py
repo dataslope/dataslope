@@ -254,13 +254,20 @@ billed_input = DOC * TURNS
 # "Why long context was hard to build": from 8,000 to 1,000,000 tokens.
 SHORT, LONG = 8_000, 1_000_000
 length_ratio = LONG / SHORT
-work_ratio = length_ratio**2
+
+
+def scores(n):
+    """How many attention scores `n` tokens take: each scores itself and every token before it."""
+    return n * (n + 1) / 2
+
+
+work_ratio = round(scores(LONG) / scores(SHORT))  # within 2 of length_ratio squared
 lengths = np.logspace(np.log10(SHORT), np.log10(LONG), 61)
 attention_curve = [
-    {"n": round(float(n)), "linear": sig(n / SHORT, 5), "quadratic": sig((n / SHORT) ** 2, 5)} for n in lengths
+    {"n": round(float(n)), "linear": sig(n / SHORT, 5), "quadratic": sig(scores(n) / scores(SHORT), 5)} for n in lengths
 ]
 attention_marks = [
-    {"n": n, "linear": n / SHORT, "quadratic": (n / SHORT) ** 2} for n in [8_000, 32_000, 128_000, 1_000_000]
+    {"n": n, "linear": n / SHORT, "quadratic": round(scores(n) / scores(SHORT), 1)} for n in [8_000, 32_000, 128_000, 1_000_000]
 ]
 
 # ── 4. Reasoning models ──────────────────────────────────────────────────────

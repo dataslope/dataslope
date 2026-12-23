@@ -14,7 +14,7 @@ import { type Col, colsOf, DataTable, Drift, ErrorBox, geoOf, Listing, MARK, MAR
 const TOP = 340;
 const CLEAN_X = 800;
 const LIST_Y = 610;
-const LIST_X = 120;
+const LIST_X = X0;
 const DEF_X = 1260;
 
 /** One defense, numbered in the right answer's green: a tinted disc, no
@@ -83,17 +83,17 @@ export const SourceScene: React.FC = () => {
 
   const top = y(TOP);
   const raw = SRC.raw;
-  const rg = geoOf(raw, X0, top, h, { bodySize: 23 });
+  const rg = geoOf(raw, X0, top, h, { bodySize: 24 });
   const rawCols: Col[] = colsOf(raw).map((c) => (c.name === "coupon" ? { ...c, at: addsAt + 4 } : c));
-  const cg = geoOf(SRC.clean, CLEAN_X, top, h, { bodySize: 23 });
+  const cg = geoOf(SRC.clean, CLEAN_X, top, h, { bodySize: 24 });
   const listTop = y(LIST_Y);
   const star = SRC.starSql.split("\n");
   const named = SRC.namedSql.split("\n");
   const { kind, message } = splitError(SRC.starError);
   // The error box fits the line it prints: JetBrains Mono's 0.6em advance at
-  // the box's 22px, "<kind>: <message>", plus its 20px padding either side and
+  // the box's 24px, "<kind>: <message>", plus its 20px padding either side and
   // its 4px rule, with a few px to spare.
-  const errW = Math.ceil((kind.length + 2 + message.length) * 22 * 0.6) + 52;
+  const errW = Math.ceil((kind.length + 2 + message.length) * 24 * 0.6) + 52;
 
   return (
     <AbsoluteFill>
@@ -113,7 +113,7 @@ export const SourceScene: React.FC = () => {
 
         {/* The source, which gains a column. */}
         <TableName g={rg} at={hereAt}>
-          <span style={{ fontFamily: MONO }}>orders_raw</span>, the source
+          <span style={{ fontFamily: MONO, fontSize: 22 }}>orders_raw</span>, the source
         </TableName>
         <DataTable
           g={rg}
@@ -125,28 +125,28 @@ export const SourceScene: React.FC = () => {
 
         {/* The fixed downstream table: its three columns, then the rows that load. */}
         <TableName g={cg} at={fixedAt}>
-          <span style={{ fontFamily: MONO }}>orders_clean</span>, fixed at three columns
+          <span style={{ fontFamily: MONO, fontSize: 22 }}>orders_clean</span>, fixed at three columns
         </TableName>
         <DataTable g={cg} cols={colsOf(SRC.clean)} at={fixedAt} rows={SRC.clean.rows.map((cells, i) => ({ cells, at: nameAt + 16 + i * 4 }))} />
 
         {/* SELECT *, then the columns named. */}
-        <Listing lines={star} x={LIST_X} top={listTop} width={600} size={23} at={jobAt} out={nameAt - 2} />
-        <ErrorBox x={LIST_X} top={listTop + h(118)} width={errW} at={stopsAt} kind={kind} message={message} markAt={countAt} out={nameAt - 2} />
-        <Listing lines={named} x={LIST_X} top={listTop} width={600} size={23} at={nameAt} marks={[{ line: 1, at: nameAt + 6, color: MARK_OK }]} />
+        <Listing lines={star} x={LIST_X} top={listTop} width={600} size={24} at={jobAt} out={nameAt - 2} />
+        <ErrorBox x={LIST_X} top={listTop + h(118)} width={errW} at={stopsAt} kind={kind} message={message} size={24} markAt={countAt} out={nameAt - 2} />
+        <Listing lines={named} x={LIST_X} top={listTop} width={600} size={24} at={nameAt} marks={[{ line: 1, at: nameAt + 6, color: MARK_OK }]} />
         <Note at={ignoredAt} x={LIST_X + 640} y={listTop + h(40)}>
-          <span style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            Loads; <span style={{ fontFamily: MONO }}>coupon</span> is ignored
+          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            <span style={{ color: OK_INK }}>Loads</span>; <span style={{ fontFamily: MONO }}>coupon</span> is ignored
           </span>
         </Note>
 
         {/* The defenses. */}
         <Note at={nameAt} x={DEF_X} y={top - 40}>
-          <span style={{ ...label(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>What keeps downstream whole</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>What keeps downstream whole</span>
         </Note>
         <Defense at={nameAt + 4} n={1} y={top + h(4)}>
           Name the columns;
           <br />
-          never <span style={{ fontFamily: MONO, fontSize: 22 }}>SELECT *</span>
+          never <span style={{ fontFamily: MONO }}>SELECT *</span>
         </Defense>
         <Defense at={landAt} n={2} y={top + h(110)}>
           Land raw data schema-on-read
@@ -154,7 +154,7 @@ export const SourceScene: React.FC = () => {
           <span style={{ color: INK_SOFT, opacity: ease(frame, neverAt, 10) }}>so ingestion never breaks</span>
           <br />
           <span style={{ color: INK_SOFT, opacity: ease(frame, storesAt, 10) }}>
-            stored as is
+            Stored as is
             <span style={{ opacity: ease(frame, appliesAt, 10) }}>, typed on read</span>
             <span style={{ opacity: ease(frame, bronzeAt, 10) }}>
               : <b style={{ color: INK }}>bronze</b>
@@ -169,7 +169,7 @@ export const SourceScene: React.FC = () => {
         <Defense at={validateAt} n={4} y={top + h(352)}>
           Validate at ingestion
           <br />
-          <span style={{ opacity: ease(frame, haltAt, 10) }}>alert and halt on a breaking change</span>
+          <span style={{ opacity: ease(frame, haltAt, 10) }}>Alert and halt on a breaking change</span>
         </Defense>
       </Drift>
     </AbsoluteFill>

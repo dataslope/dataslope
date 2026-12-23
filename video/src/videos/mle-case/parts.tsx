@@ -1,11 +1,12 @@
 import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
-import { arrowHead, lineLength, roundedPolyline, type Pt } from "../../components/arrow";
+import { arrowHead, roundedPolyline, type Pt } from "../../components/arrow";
 import { Illustration } from "../../components/Illustration";
 import { bob, drift, ease, pop } from "../../components/motion";
 import { OK, OK_INK } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER, svgText, TABULAR } from "../../editorial/style";
+import { type LineBand, onTint, underBands, RIGHT_BAND, WRONG_BAND } from "../../editorial/tint";
 import { Ink } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
@@ -36,8 +37,8 @@ export const TOP = 244;
 // ── Colors: brand tokens only ───────────────────────────────────────────────
 
 export const MARK = HIGHLIGHT;
-export const MARK_BAD = `color-mix(in srgb, ${ACCENT} 24%, transparent)`;
-export const MARK_OK = `color-mix(in srgb, ${OK} 26%, transparent)`;
+export const MARK_BAD = WRONG_BAND;
+export const MARK_OK = RIGHT_BAND;
 
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const clamp01 = (t: number) => Math.max(0, Math.min(1, t));
@@ -108,10 +109,10 @@ export const Headline: React.FC<{ lead: string; turn?: string; at: number; turnA
 
 // ── Words ────────────────────────────────────────────────────────────────────
 
-/** Code inside a line of type, at 0.92em of the line and never under 19px
+/** Code inside a line of type, at 0.92em of the line and never under 22px
  *  (de-python/mono.tsx). */
 export const Mono: React.FC<{ children: React.ReactNode; color?: string; weight?: number }> = ({ children, color, weight }) => (
-  <span style={{ fontFamily: MONO, fontSize: "max(19px, 0.92em)", fontStyle: "normal", fontWeight: weight ?? 500, color, fontVariantLigatures: "none", wordSpacing: "-0.3em" }}>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontStyle: "normal", fontWeight: weight ?? 500, color, fontVariantLigatures: "none", wordSpacing: "-0.3em" }}>
     {children}
   </span>
 );
@@ -145,7 +146,7 @@ export const Mark: React.FC<{ at: number; out?: number; dur?: number; color?: st
           opacity: p > 0 ? 1 - o : 0,
         }}
       />
-      <span style={{ position: "relative" }}>{children}</span>
+      <span style={{ position: "relative", color: onTint("currentColor", p * (1 - o)) }}>{children}</span>
     </span>
   );
 };
@@ -223,23 +224,27 @@ const tokenize = (line: string): Token[] => {
 
 // ── The script, always in one place ─────────────────────────────────────────
 
-const tokens = (line: string) => tokenize(line).map((t, i) => (
-  <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
-    {t.text}
-  </span>
-));
+/** One line of Python, colored; the words under one of `bands` turn black as
+ *  the band comes in. */
+export const Code: React.FC<{ line: string; size?: number; bands?: readonly LineBand[]; style?: React.CSSProperties }> = ({ line, size, bands = [], style }) => {
+  const frame = useCurrentFrame();
+  return (
+    <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none", ...style }}>
+      {underBands(frame, line, tokenize(line), bands).map((t, i) => (
+        <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
+          {t.text}
+        </span>
+      ))}
+    </span>
+  );
+};
 
-/** One line of Python, colored. */
-export const Code: React.FC<{ line: string; size?: number; style?: React.CSSProperties }> = ({ line, size, style }) => (
-  <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none", ...style }}>{tokens(line)}</span>
-);
-
-const SIZE = 22;
+const SIZE = 25;
 const EM = 0.6 * SIZE;
 const LINE_H = 40;
 const PAD_Y = 15;
 const PAD_X = 18;
-/** The script's box: 17 lines of at most 58 characters. */
+/** The script's box: 17 lines of at most 51 characters. */
 export const SCRIPT_W = 802;
 export const SCRIPT_H = 17 * LINE_H + 2 * PAD_Y;
 /** The middle of line `i` below the script's top. */
@@ -254,19 +259,19 @@ export const lineOf = (src: string, text: string): number => {
 
 /** A line whose text changes on `at`: what both versions share stays put, the
  *  rest crosses over. */
-const Changing: React.FC<{ from: string; to: string; q: number }> = ({ from, to, q }) => {
+const Changing: React.FC<{ from: string; to: string; q: number; bands: readonly LineBand[] }> = ({ from, to, q, bands }) => {
   let k = 0;
   while (k < Math.min(from.length, to.length) && from[k] === to[k]) k++;
   const cutAt = k * EM;
   const layer = (line: string, opacity: number) =>
     opacity <= 0 ? null : (
       <span style={{ position: "absolute", left: 0, top: 0, opacity, clipPath: `inset(-10px -10px -10px ${cutAt}px)` }}>
-        <Code line={line} size={SIZE} />
+        <Code line={line} size={SIZE} bands={bands} />
       </span>
     );
   return (
     <span style={{ position: "relative", display: "inline-block" }}>
-      <Code line={to.slice(0, k)} size={SIZE} />
+      <Code line={to} size={SIZE} bands={bands} style={{ display: "inline-block", clipPath: `inset(-10px ${(to.length - k) * EM}px -10px -10px)` }} />
       {layer(from, clamp01(1 - q * 2))}
       {layer(to, clamp01(q * 2 - 1))}
     </span>
@@ -350,6 +355,7 @@ export const Script: React.FC<{
         let prev = 0;
         for (let j = 1; j < k; j++) if (srcs[j][i] !== srcs[prev][i]) prev = j;
         const q = k === 0 ? 1 : clamp01((frame - versions[k].at) / 14);
+        const bands = marks.filter((m) => m.line === i);
         const d = dim.reduce((v, r) => Math.max(v, i >= r.lines[0] && i <= r.lines[1] ? ease(frame, r.at, 14) * (r.out === undefined ? 1 : 1 - ease(frame, r.out, 14)) : 0), 0);
         return (
           <Ink
@@ -358,7 +364,7 @@ export const Script: React.FC<{
             dur={14}
             style={{ left: PAD_X, top: PAD_Y + i * LINE_H + shift(i), height: LINE_H, display: "flex", alignItems: "center", opacity: 1 - d * 0.62 }}
           >
-            {q < 1 ? <Changing from={srcs[prev][i]} to={srcs[k][i]} q={q} /> : <Code line={srcs[k][i]} size={SIZE} />}
+            {q < 1 ? <Changing from={srcs[prev][i]} to={srcs[k][i]} q={q} bands={bands} /> : <Code line={srcs[k][i]} size={SIZE} bands={bands} />}
           </Ink>
         );
       })}
@@ -510,19 +516,19 @@ export const Axes: React.FC<{
         {yTicks.map((v) => (
           <React.Fragment key={v}>
             <line x1={x0} x2={lerp(x0, x1, p)} y1={plotY(plot, v)} y2={plotY(plot, v)} stroke={v === 0 ? INK : ds("gray", 200)} strokeWidth={v === 0 ? 2 : 1.5} />
-            <text x={x0 - 16} y={plotY(plot, v) + 7} textAnchor="end" opacity={p} style={{ ...svgNote(20, INK_SOFT), ...TABULAR }}>
+            <text x={x0 - 16} y={plotY(plot, v) + 7} textAnchor="end" opacity={p} style={{ ...svgNote(22, INK_SOFT), ...TABULAR }}>
               {v.toFixed(digits)}
             </text>
           </React.Fragment>
         ))}
         {xTicks.map((t) => (
-          <text key={t.v} x={plotX(plot, t.v)} y={y1 + 32} textAnchor="middle" opacity={p * (t.opacity ?? 1)} style={svgNote(20, INK_SOFT)}>
+          <text key={t.v} x={plotX(plot, t.v)} y={y1 + 33} textAnchor="middle" opacity={p * (t.opacity ?? 1)} style={svgNote(22, INK_SOFT)}>
             {t.v}
           </text>
         ))}
       </Svg>
       <div style={{ position: "absolute", left: x0 - 60, top: y0 - 52, whiteSpace: "nowrap", opacity: p, ...note(24, INK), fontWeight: 600 }}>{yTitle}</div>
-      <div style={{ position: "absolute", left: x0, width: x1 - x0, top: y1 + 46, textAlign: "center", whiteSpace: "nowrap", opacity: p, ...label(21, INK_SOFT) }}>{xTitle}</div>
+      <div style={{ position: "absolute", left: x0, width: x1 - x0, top: y1 + 46, textAlign: "center", whiteSpace: "nowrap", opacity: p, ...label(24, INK_SOFT) }}>{xTitle}</div>
     </div>
   );
 };
@@ -711,16 +717,14 @@ export const Arrow: React.FC<{
           d: `M${points[0][0]},${points[0][1]} L${points[1][0]},${points[1][1]}`,
           samples: Array.from({ length: 41 }, (_, i) => [points[0][0] + ((points[1][0] - points[0][0]) * i) / 40, points[0][1] + ((points[1][1] - points[0][1]) * i) / 40] as Pt),
         };
-  const len = lineLength(samples);
-  const reach = Math.max(0, (len - head + 1) / len);
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: (1 - o) * (1 - d) }}>
       {dash ? (
         <path d={path} fill="none" stroke={color} strokeWidth={width} strokeDasharray={dash} strokeLinecap="round" style={{ clipPath: `inset(0 ${(1 - p) * 100}% 0 0)` }} />
       ) : (
-        <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p * reach} 1`} />
+        <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p} 1`} />
       )}
-      <path d={arrowHead(samples, head, head * 0.48, { filled: true })} fill={color} opacity={ease(frame, at + dur - 4, 5)} />
+      <path d={arrowHead(samples, head, head * 0.48)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, at + dur - 4, 5)} />
     </svg>
   );
 };

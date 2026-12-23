@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { during, ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, BAR, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
 import { Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -18,7 +18,7 @@ const CELL_GAP = 14;
 const CELL_TOP = 440;
 const CELL_PITCH = 98;
 const CELL_H = 84;
-const R_X = 760;
+const R_X = 796;
 const ROW0 = 410;
 const ROW_PITCH = 92;
 /** Each row of four cores is one executor: its bracket and name, right of the grid. */
@@ -111,7 +111,7 @@ export const PartitionScene: React.FC = () => {
         {/* One partition, one task, one core. */}
         <Note at={unitAt - 2} x={G_X} y={y(300)}>
           <span style={{ display: "block", whiteSpace: "nowrap", ...note(25, INK) }}>
-            A <b style={{ color: BLUE_INK }}>partition</b>: the unit of parallelism
+            A <b>partition</b>: the unit of parallelism
           </span>
           <span style={{ display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap", ...note(25, INK), marginTop: 6 }}>
             <span style={{ opacity: ease(frame, taskAt, 10) }}>
@@ -168,13 +168,13 @@ export const PartitionScene: React.FC = () => {
         </Svg>
         {[0, 1, 2, 3].map((r) => (
           <Note key={r} at={execAt + 4 + r * 3} x={EXEC_X + 12} y={rowMid(r) - 13}>
-            <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>executor {r + 1}</span>
+            <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>executor {r + 1}</span>
           </Note>
         ))}
         <Machine x={DRIVER_X} top={driverTop} width={DRIVER_W} height={h(DRIVER_H)} at={driverAt - 2} out={fewAt - 6} />
         <Note at={driverAt} x={DRIVER_X + 16} y={driverTop + h(10)} out={fewAt - 6}>
           <span style={{ display: "block", ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>driver</span>
-          <span style={{ display: "block", ...label(20, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, driverAt + 8, 10) }}>plans the job</span>
+          <span style={{ display: "block", ...label(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, driverAt + 8, 10) }}>plans the job</span>
         </Note>
         {[0, 1, 2, 3].map((r) => (
           <Curve key={r} from={[DRIVER_X - 4, driverTop + h(DRIVER_H) / 2]} to={[EXEC_X + 136, rowMid(r)]} at={handsAt + r * 2} dur={12} width={1.6} head={9} out={fewAt - 6} />
@@ -201,7 +201,7 @@ export const PartitionScene: React.FC = () => {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    ...label(20, INK),
+                    ...label(22, INK),
                   }}
                 >
                   {p > 0.6 ? mb(FEW.mb) : null}
@@ -214,7 +214,7 @@ export const PartitionScene: React.FC = () => {
             {Array.from({ length: PARTS.cores - FEW.partitions }, (_, k) => {
               const c = k + FEW.partitions;
               return (
-                <div key={c} style={{ position: "absolute", left: cellX(c), top: cellTop(c) + cellH / 2 - 13, width: CELL_W, textAlign: "center", ...label(20, INK_SOFT) }}>
+                <div key={c} style={{ position: "absolute", left: cellX(c), top: cellTop(c) + cellH / 2 - 13, width: CELL_W, textAlign: "center", ...label(22, INK_SOFT) }}>
                   idle
                 </div>
               );
@@ -271,8 +271,9 @@ export const PartitionScene: React.FC = () => {
         <Note at={fewAt - 2} x={R_X} y={caseRow(0)}>
           <span style={{ ...note(29, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             <Num>{FEW.partitions}</Num> partitions of <Num>{mb(FEW.mb)}</Num>
+            <span style={{ color: ACCENT_INK, opacity: ease(frame, idleAt, 10) }}> ✕</span>
           </span>
-          <span style={{ display: "block", ...note(23, ACCENT_INK), whiteSpace: "nowrap", marginTop: 4 }}>
+          <span style={{ display: "block", ...note(23, INK), whiteSpace: "nowrap", marginTop: 4 }}>
             <span style={{ opacity: ease(frame, idleAt, 10) }}>
               <Num>{FEW.idle}</Num> cores idle
             </span>
@@ -282,13 +283,14 @@ export const PartitionScene: React.FC = () => {
         <Note at={manyAt - 2} x={R_X} y={caseRow(1)}>
           <span style={{ ...note(29, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             <Num>{count(MANY.partitions)}</Num> of <Num>{mb(MANY.mb)}</Num>
+            <span style={{ color: ACCENT_INK, opacity: ease(frame, schedAt, 10) }}> ✕</span>
           </span>
-          <span style={{ display: "block", ...note(23, ACCENT_INK), whiteSpace: "nowrap", marginTop: 4, opacity: ease(frame, schedAt, 10) }}>
+          <span style={{ display: "block", ...note(23, INK), whiteSpace: "nowrap", marginTop: 4, opacity: ease(frame, schedAt, 10) }}>
             Scheduling costs more than the work
           </span>
         </Note>
         <Note at={fewHundredAt - 2} x={R_X} y={caseRow(2)}>
-          <span style={{ ...note(23, OK_INK), whiteSpace: "nowrap", fontWeight: 500 }}>
+          <span style={{ ...note(23, INK), whiteSpace: "nowrap", fontWeight: 500 }}>
             Target: a few hundred MB a partition
             <span style={{ opacity: ease(frame, twoFourAt, 10) }}>, 2 to 4 × the cores</span>
           </span>
@@ -300,10 +302,10 @@ export const PartitionScene: React.FC = () => {
 
         {/* Changing the count. */}
         <Repartition x={R_X} top={y(702)} at={repAt} labelAt={repAt} h={h} />
-        <Coalesce x={R_X + 520} top={y(702)} at={coalAt} labelAt={noShuffleAt} writeAt={writeAt} h={h} />
-        <Note at={oneAt - 2} x={R_X + 520} y={y(880)}>
-          <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            <span style={{ fontFamily: MONO, fontSize: 21, fontWeight: 500 }}>coalesce(1)</span>
+        <Coalesce x={R_X + 460} top={y(702)} at={coalAt} labelAt={noShuffleAt} writeAt={writeAt} h={h} />
+        <Note at={oneAt - 2} x={R_X + 460} y={y(880)}>
+          <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            <span style={{ fontFamily: MONO, fontSize: 22, fontWeight: 500 }}>coalesce(1)</span>
             <span style={{ opacity: ease(frame, singleAt - 2, 10) }}>: the steps before it run as one task</span>
           </span>
         </Note>
@@ -366,7 +368,7 @@ const Coalesce: React.FC<{ x: number; top: number; at: number; labelAt: number; 
       <Note at={at - 2} x={x} y={top}>
         <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
           <b>coalesce</b>
-          <span style={{ opacity: ease(frame, labelAt, 10), color: OK_INK }}>: merges, no full shuffle</span>
+          <span style={{ opacity: ease(frame, labelAt, 10) }}>: merges, <span style={{ color: OK_INK }}>no full shuffle</span></span>
         </span>
       </Note>
       <Svg>

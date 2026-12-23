@@ -21,7 +21,7 @@ export const pathOf = (pts: readonly (readonly [number, number])[]) =>
 
 const TEXT: React.CSSProperties = {
   fontFamily: SANS,
-  fontSize: 20,
+  fontSize: 22,
   fontWeight: 500,
   fill: INK_SOFT,
   fontVariantNumeric: "tabular-nums",
@@ -137,7 +137,7 @@ export const Dot: React.FC<{ color: string; size?: number }> = ({ color, size = 
 
 /** Inter for a sentence of notes: `note()` sets tabular figures, which in
  *  Inter also widen the hyphen, so "scikit-learn" came out spaced. */
-export const prose = (size = 20, color: string = INK_SOFT): React.CSSProperties => ({
+export const prose = (size = 22, color: string = INK_SOFT): React.CSSProperties => ({
   ...note(size, color),
   fontVariantNumeric: "lining-nums",
 });

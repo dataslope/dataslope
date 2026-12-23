@@ -26,7 +26,7 @@ import { Mono } from "./mono";
 const TOP = 340;
 const LIST_X = 900;
 const LIST_W = 900;
-const SIZE = 22;
+const SIZE = 24;
 
 /**
  * Question 2, boolean filtering, on the page's frame: one comparison as a
@@ -72,7 +72,7 @@ export const FilterScene: React.FC = () => {
   const lineH = listingHeight(1, SIZE);
   const resultTop = y(TOP) + lineH + h(30);
   const rg = geoOf(FILTER.result, LIST_X, resultTop + lineH + h(50), h);
-  const andTop = y(TOP) + lineH + h(150);
+  const andTop = y(TOP) + lineH + h(158);
   const fixTop = y(TOP) + h(420);
   const ops = [
     ["&", "and"],
@@ -138,13 +138,14 @@ export const FilterScene: React.FC = () => {
           marks={[{ line: 0, at: firstAt, color: MARK_BAD }]}
         />
         <Note at={firstAt + 4} x={LIST_X} y={y(TOP) + lineH + h(10)}>
-          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
             <Mono>100 &amp; df[&quot;region&quot;]</Mono> runs first
           </span>
         </Note>
         <ErrorBox
+          size={SIZE}
           x={LIST_X}
-          top={y(TOP) + lineH + h(52)}
+          top={y(TOP) + lineH + h(54)}
           width={LIST_W}
           at={typeAt - 2}
           kind={FILTER.noParens.kind}
@@ -160,6 +161,7 @@ export const FilterScene: React.FC = () => {
           marks={[{ line: 0, at: andAt + 6, color: MARK_BAD }]}
         />
         <ErrorBox
+          size={SIZE}
           x={LIST_X}
           top={andTop + lineH + h(12)}
           width={LIST_W}

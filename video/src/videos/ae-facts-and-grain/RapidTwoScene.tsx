@@ -13,7 +13,7 @@ import { RAPID, SNOW } from "./data";
 import { Box, Caption, colsOf, DataTable, Drift, Flow, geoOf, Headline, Kicker, KeyArrow, MARK_OK, money, Mono, OK_INK, SERIES, Spot, Strike, TableName, Verdict } from "./parts";
 import { LIST_W, LIST_X, Q, R_X, ROW, RULE_X, type Ctx } from "./rapid";
 
-const ROWS = { headH: 40, rowH: 40, bodySize: 22, headSize: 20 } as const;
+const ROWS = { headH: 40, rowH: 42, bodySize: 24, headSize: 22 } as const;
 /** Page one's geometry, headline included, so the page turn changes only
  *  the rows. */
 const LIST_TOP = 300;
@@ -25,9 +25,9 @@ const Confirmed: React.FC<{ c: Ctx }> = ({ c }) => {
   const frame = useCurrentFrame();
   const askConfirmedAt = c.w("r-confirmed", "a confirmed versus");
   const askConformedAt = c.w("r-confirmed", "a conformed dimension");
-  const vocabAt = c.w("r-confirmed", "It's a vocabulary check");
+  const vocabAt = c.w("r-confirmed", "It’s a vocabulary check");
   const termAt = c.w("r-confirmed", "conformed is the term");
-  const notAt = c.w("r-confirmed", "confirmed isn't one");
+  const notAt = c.w("r-confirmed", "confirmed isn’t one");
   const top = c.top + c.h(60);
   // Both words arrive in ink as the question names them; the answer then
   // ticks one green and strikes the other red.
@@ -76,7 +76,7 @@ const Drill: React.FC<{ c: Ctx }> = ({ c }) => {
   const returns = useEntityLayout({ x: Rx, y: top, width: W, name: "fact_returns", columns: [] });
   const rollY = sales.bottom + c.h(80);
   const BOX_H = 56;
-  const joinW = 380;
+  const joinW = 420;
   const joinX = (L + Rx + W) / 2 - joinW / 2;
   const joinY = rollY + BOX_H + c.h(90);
   const mid = (x: number) => x + W / 2;
@@ -104,7 +104,7 @@ const Drill: React.FC<{ c: Ctx }> = ({ c }) => {
       </Box>
       <Flow points={into(mid(L))} at={joinAt} dur={18} />
       <Flow points={into(mid(Rx))} at={joinAt + 4} dur={18} />
-      <Box x={joinX} y={joinY} w={joinW} h={BOX_H} at={keyAt} tone="ok" mono size={21}>
+      <Box x={joinX} y={joinY} w={joinW} h={BOX_H} at={keyAt} tone="ok" mono size={24}>
         FULL OUTER JOIN ON date_sk
       </Box>
       <Note at={askAt} x={L} y={top - c.h(44)}>
@@ -113,7 +113,9 @@ const Drill: React.FC<{ c: Ctx }> = ({ c }) => {
         </span>
       </Note>
       <Note at={multAt} x={L} y={joinY + BOX_H + c.h(40)}>
-        <span style={{ ...note(24, ACCENT_INK), whiteSpace: "nowrap" }}>Joined row to row first, the facts would multiply</span>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+          Joined row to row first, the facts would <b style={{ color: ACCENT_INK }}>multiply</b>
+        </span>
       </Note>
     </>
   );
@@ -124,12 +126,12 @@ const Drill: React.FC<{ c: Ctx }> = ({ c }) => {
 const Agg: React.FC<{ c: Ctx }> = ({ c }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const askAt = c.w("r-agg", "a fact's grain");
+  const askAt = c.w("r-agg", "a fact’s grain");
   const grainAt = c.w("r-agg", "The grain is the finest detail");
   const orderAt = c.w("r-agg", "one row per order");
   const aggAt = c.w("r-agg", "Aggregation is how far a mart rolls it up");
   const intoAt = c.w("r-agg", "twenty-four orders into six categories");
-  const martAt = c.w("r-agg", "That mart's own grain");
+  const martAt = c.w("r-agg", "That mart’s own grain");
   const keepsAt = c.w("r-agg", "the fact keeps every order");
   const joinBackAt = c.w("r-agg-why", "Join the mart back to the orders");
   const onceAt = c.w("r-agg-why", "counted once per order");
@@ -189,12 +191,15 @@ const Agg: React.FC<{ c: Ctx }> = ({ c }) => {
       </Note>
       {/* Why it matters: the page's double-counting at the wrong level. */}
       <Note at={joinBackAt} x={R_X} y={mg.rowTop(M.rows.length) + c.h(74)}>
-        <span style={{ ...note(23, ACCENT_INK), whiteSpace: "nowrap" }}>
-          Joined back to the orders<span style={{ opacity: ease(frame, onceAt, 10) }}>: each total counted once per order</span>
+        <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
+          Joined back to the orders
+          <span style={{ opacity: ease(frame, onceAt, 10) }}>
+            : each total <b style={{ color: ACCENT_INK }}>counted once per order</b>
+          </span>
         </span>
       </Note>
       <Note at={keepsAt} x={R_X} y={top + gridRows * (SQ + GAP) + c.h(64)}>
-        <span style={{ ...note(23, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The fact keeps every order</span>
+        <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>The fact keeps every order</span>
       </Note>
     </>
   );
@@ -208,22 +213,22 @@ const Bank: React.FC<{ c: Ctx }> = ({ c }) => {
   const manyAt = c.w("r-bank", "a many-to-many relationship");
   const custAt = c.w("r-bank", "between customers and accounts");
   const bridgeAt = c.w("r-bank", "A bridge between customers and the balance fact");
-  const shareAt = c.w("r-bank", "with each owner's share");
+  const shareAt = c.w("r-bank", "with each owner’s share");
   const unAt = c.w("r-bank", "Unweighted, a joint account counts twice");
   const wAt = c.w("r-bank", "Weighted, the customers add back");
-  const totalAt = c.w("r-bank", "the bank's total");
+  const totalAt = c.w("r-bank", "the bank’s total");
   const Bal = RAPID.bankBalances;
   const Br = RAPID.bankBridge;
   const top = c.top + c.h(110);
-  const balG = geoOf(Bal, R_X, top, c.h, ROWS);
-  const brG = geoOf(Br, balG.right + 60, top, c.h, { headH: 40, rowH: 40, bodySize: 21, headSize: 19 });
+  const balG = geoOf(Bal, R_X, top, c.h, { ...ROWS, pad: 14 });
+  const brG = geoOf(Br, balG.right + 44, top, c.h, { ...ROWS, pad: 14 });
   const acc = Br.cols.indexOf("account_sk");
   const counts = Br.rows.reduce<Record<string, number>>((m, r) => ({ ...m, [r[acc]]: (m[r[acc]] ?? 0) + 1 }), {});
   const joint = Object.keys(counts).find((k) => counts[k] > 1)!;
   const jointRows = Br.rows.map((r, i) => (r[acc] === joint ? i : -1)).filter((i) => i >= 0);
   const pct = Br.cols.indexOf("ownership_pct");
   const vTop = brG.rowTop(Br.rows.length) + c.h(50);
-  const per = (t: typeof RAPID.bankWeighted) => t.rows.map((r) => `${r[0]} ${money(r[1])}`).join(" + ");
+  const per = (t: typeof RAPID.bankWeighted) => t.rows.map((r) => `${r[0]} (${RAPID.bankKeys[r[0]]}) ${money(r[1])}`).join(" + ");
   return (
     <>
       <Note at={manyAt} x={R_X} y={c.top}>
@@ -267,7 +272,7 @@ const Bank: React.FC<{ c: Ctx }> = ({ c }) => {
       />
       <Verdict at={wAt} x={R_X} y={vTop + c.h(104)} label={<>Weighted, {per(RAPID.bankWeighted)} =</>} value={money(RAPID.bankWeightedTotal)} tone="ok" size={24} />
       <Note at={totalAt} x={R_X} y={vTop + c.h(152)}>
-        <span style={{ ...note(23, OK_INK), whiteSpace: "nowrap" }}>The bank&apos;s own total, again</span>
+        <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>The bank’s own total, again</span>
       </Note>
     </>
   );
@@ -294,9 +299,9 @@ const Third: React.FC<{ c: Ctx }> = ({ c }) => {
   const joinsAt = c.w("r-3nf", "to save joins");
   const pipeAt = c.w("r-3nf", "because one pipeline writes them");
   const top = c.top + c.h(60);
-  const product = useEntityLayout({ x: R_X, y: top, width: 300, name: "product", columns: PRODUCT_3NF });
-  const category = useEntityLayout({ x: R_X, y: product.bottom + c.h(80), width: 300, name: "category", columns: CATEGORY_3NF });
-  const folded = useEntityLayout({ x: R_X + 460, y: top + c.h(90), width: 320, name: "dim_product", columns: PRODUCT_FOLDED });
+  const product = useEntityLayout({ x: R_X, y: top, width: 300, text: 24, name: "product", columns: PRODUCT_3NF });
+  const category = useEntityLayout({ x: R_X, y: product.bottom + c.h(80), width: 300, text: 24, name: "category", columns: CATEGORY_3NF });
+  const folded = useEntityLayout({ x: R_X + 460, y: top + c.h(90), width: 320, text: 24, name: "dim_product", columns: PRODUCT_FOLDED });
   return (
     <>
       <Caption at={askAt} x={R_X} y={top - c.h(42)}>
@@ -327,8 +332,8 @@ const Third: React.FC<{ c: Ctx }> = ({ c }) => {
 
 const Kimball: React.FC<{ c: Ctx }> = ({ c }) => {
   const frame = useCurrentFrame();
-  const askKAt = c.w("r-kimball", "How does Kimball's approach");
-  const askIAt = c.w("r-kimball", "differ from Inmon's");
+  const askKAt = c.w("r-kimball", "How does Kimball’s approach");
+  const askIAt = c.w("r-kimball", "differ from Inmon’s");
   const kAt = c.w("r-kimball", "Kimball is bottom-up");
   const starAt = c.w("r-kimball", "a star per business process");
   const conformedAt = c.w("r-kimball", "joined by conformed dimensions");
@@ -336,7 +341,7 @@ const Kimball: React.FC<{ c: Ctx }> = ({ c }) => {
   const iAt = c.w("r-kimball", "Inmon is top-down");
   const ewAt = c.w("r-kimball", "a normalized enterprise warehouse first");
   const martsAt = c.w("r-kimball", "then marts cut from it");
-  const consistentAt = c.w("r-kimball", "It's more consistent");
+  const consistentAt = c.w("r-kimball", "It’s more consistent");
   const slowAt = c.w("r-kimball", "slower to start");
   const COL = 390;
   const GAP = 60;
@@ -418,7 +423,7 @@ export const RapidTwoScene: React.FC = () => {
   const items: RapidItem[] = [
     { n: 17, label: <Q>What is the difference between a confirmed vs. a conformed dimension?</Q>, beat: "r-confirmed", body: <Confirmed c={c} /> },
     { n: 18, label: <Q>What does &ldquo;drilling across&rdquo; mean in dimensional modeling?</Q>, beat: "r-drill", body: <Drill c={c} /> },
-    { n: 19, label: <Q>What is the difference between a fact&apos;s grain and its level of aggregation?</Q>, beat: "r-agg", body: <Agg c={c} /> },
+    { n: 19, label: <Q>What is the difference between a fact’s grain and its level of aggregation?</Q>, beat: "r-agg", body: <Agg c={c} /> },
     {
       n: 20,
       label: <Q>How would you model a many-to-many relationship between customers and accounts in a bank data warehouse?</Q>,
@@ -431,7 +436,7 @@ export const RapidTwoScene: React.FC = () => {
       beat: "r-3nf",
       body: <Third c={c} />,
     },
-    { n: 22, label: <Q>How does Kimball&apos;s approach differ from Inmon&apos;s?</Q>, beat: "r-kimball", body: <Kimball c={c} /> },
+    { n: 22, label: <Q>How does Kimball’s approach differ from Inmon’s?</Q>, beat: "r-kimball", body: <Kimball c={c} /> },
   ].map(({ beat, ...item }) => ({ ...item, at: n.beat(beat).from }));
 
   return (

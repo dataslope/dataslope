@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard, Tick } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BLUE_INK, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -15,7 +15,7 @@ const PITCH = 66;
  *  of the list's longest line (to about 932px) for a hairline between them
  *  with clear space on both sides. */
 const INSTEAD_X = 1040;
-const INSTEAD_W = 760;
+const INSTEAD_W = 640;
 const INSTEAD_RULE_X = 986;
 const COL_W = 540;
 /** The hairlines in question 6's two gaps, each centred between the longest
@@ -62,9 +62,8 @@ const Item: React.FC<{ x: number; y: number; at: number; mark: React.ReactNode; 
 /**
  * Questions 5 and 6. What never goes into an AI tool, each kind crossed out
  * as it is named, and what to share instead: the schema and a few made-up
- * rows (the video's own example, after the page's customers table of names,
- * emails and addresses). Then the take-home walkthrough: what it was used
- * for, what it wasn't (kept by the candidate, so neither ticked nor crossed),
+ * rows (the video's own example, after the page's customers table). Then the
+ * take-home walkthrough: what it was used for, what it wasn't (kept by the candidate, so neither ticked nor crossed),
  * and how it was checked, in two of question 2's checks.
  */
 export const PrivacyScene: React.FC = () => {
@@ -112,13 +111,13 @@ export const PrivacyScene: React.FC = () => {
   const top = y(TOP);
   const pitch = h(PITCH);
   const schema = [
-    "customers(customer_id, name, email, address)",
-    "(1, 'Test User', 'test@example.com', '1 Example St')",
-    "(2, 'Sample Two', 'two@example.com', '2 Example St')",
+    "customers(customer_id, name, email)",
+    "(1, 'Test User', 'test@example.com')",
+    "(2, 'Sample Two', 'two@example.com')",
   ];
   const cols = [
     { x: X0, at: used[0] - 6, head: "Used it for", items: [{ at: used[0], text: "Boilerplate SQL" }, { at: used[1], text: "A regular expression" }, { at: used[2], text: "Chart code" }], ok: true },
-    { x: X0 + COL_W + 50, at: didntAt - 2, head: "Didn't use it for", items: [{ at: defsAt, text: "The metric definitions" }, { at: conclusionsAt, text: "The conclusions" }], ok: false },
+    { x: X0 + COL_W + 50, at: didntAt - 2, head: "Didn’t use it for", items: [{ at: defsAt, text: "The metric definitions" }, { at: conclusionsAt, text: "The conclusions" }], ok: false },
     { x: X0 + 2 * (COL_W + 50), at: checkedAt - 2, head: "How you checked it", items: [{ at: reconciledAt, text: "Reconciled the total" }, { at: tracedAt, text: "Traced three rows by hand" }], ok: true },
   ];
 
@@ -141,7 +140,7 @@ export const PrivacyScene: React.FC = () => {
 
         {/* ── Question 5: never, and instead ── */}
         <Note at={Math.min(approvedAt, asked5) - 6} x={X0} y={top - h(54)} out={out5}>
-          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Anything your company hasn&apos;t approved for that tool:</span>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Anything your company hasn’t approved for that tool:</span>
         </Note>
         {never.map((v, i) => (
           <Item key={v.text} x={X0} y={top + i * pitch} at={v.at} out={out5} mark={<Cross at={v.at + 4} />}>
@@ -152,14 +151,16 @@ export const PrivacyScene: React.FC = () => {
         {/* From the two headings to the list's last line. */}
         <ColumnRule x={INSTEAD_RULE_X} top={top - h(54)} height={h(54) + 3 * pitch + 36} at={rowsAt0 - 2} out={out5} />
         <Note at={rowsAt0 - 2} x={INSTEAD_X} y={top - h(54)} out={out5}>
-          <span style={{ ...label(22, OK_INK), whiteSpace: "nowrap" }}>Instead: the schema, and a few made-up rows</span>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Instead: the schema, and a few made-up rows</span>
         </Note>
-        <TextPanel lines={schema} x={INSTEAD_X} top={top} width={INSTEAD_W} size={20} mono at={schemaAt - 4} lineAt={[schemaAt, madeUpAt, madeUpAt + 6]} out={out5} />
-        <Note at={madeUpAt + 8} x={INSTEAD_X} y={top + h(160)} out={out5}>
+        <TextPanel lines={schema} x={INSTEAD_X} top={top} width={INSTEAD_W} size={24} mono at={schemaAt - 4} lineAt={[schemaAt, madeUpAt, madeUpAt + 6]} out={out5} />
+        <Note at={madeUpAt + 8} x={INSTEAD_X} y={top + h(158)} out={out5}>
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Made up: no real customer in it</span>
         </Note>
         <Note at={breachAt - 2} x={X0} y={top + 4 * pitch + h(40)} out={out5}>
-          <span style={{ ...note(28, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>One careless paste can be a reportable data breach</span>
+          <span style={{ ...note(28, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            One careless paste can be <span style={{ color: ACCENT_INK }}>a reportable data breach</span>
+          </span>
         </Note>
 
         {/* ── Question 6: what for, what not, how checked ── */}
@@ -173,9 +174,9 @@ export const PrivacyScene: React.FC = () => {
         ))}
         {cols.map((c) => (
           <React.Fragment key={c.head}>
-            {/* Every header in the same blue: keeping the definitions and the
-                conclusions is the right practice, so nothing here is red. */}
-            <div style={{ position: "absolute", left: c.x, top, ...label(22, BLUE_INK), opacity: ease(frame, c.at, 12), whiteSpace: "nowrap" }}>{c.head}</div>
+            {/* Every header alike: keeping the definitions and the conclusions
+                is the right practice, so nothing here is red. */}
+            <div style={{ position: "absolute", left: c.x, top, ...label(22, INK_SOFT), opacity: ease(frame, c.at, 12), whiteSpace: "nowrap" }}>{c.head}</div>
             {c.items.map((it, k) => (
               <Item key={it.text} x={c.x} y={top + h(46) + k * pitch} at={it.at} mark={c.ok ? <Tick at={it.at + 4} size={24} /> : <Dash at={it.at + 4} />}>
                 {it.text}
@@ -195,7 +196,7 @@ export const PrivacyScene: React.FC = () => {
             opacity: ease(frame, hidingAt - 2, 12),
           }}
         >
-          <div style={{ ...note(28, ACCENT_INK), fontWeight: 500, lineHeight: "36px", whiteSpace: "nowrap" }}>Hid it, then couldn&apos;t explain a line</div>
+          <div style={{ ...note(28, ACCENT_INK), fontWeight: 500, lineHeight: "36px", whiteSpace: "nowrap" }}>Hid it, then couldn’t explain a line</div>
           <FlexRule at={openlyAt - 2} />
           <div style={{ ...note(28, OK_INK), fontWeight: 500, lineHeight: "36px", whiteSpace: "nowrap", opacity: ease(frame, openlyAt - 2, 12) }}>
             Used it openly, and checked it

@@ -97,7 +97,7 @@ export const AxisScene: React.FC = () => {
           The top bar {T.croppedRatio} times as tall
         </Verdict>
         <Note at={lengthAt} x={RIGHT.x0} y={base + h(96)} out={out6}>
-          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>A bar&apos;s length is its value: bars start at zero</span>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>A bar’s length is its value: bars start at zero</span>
         </Note>
 
         {/* ── Question 7: a year of scores on an axis from 92, each drawn as its rule is said ── */}

@@ -16,6 +16,7 @@ import {
   label,
   note,
 } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -117,9 +118,9 @@ export const WaldScene: React.FC = () => {
           {WALD.returned} come back.
         </Ink>
       </div>
-      <FigLabel n={fig(1)} title="The worked example in Wald's 1943 memos" at={start} x={120} y={y(196)} />
+      <FigLabel n={fig(1)} title="The worked example in Wald’s 1943 memos" at={start} x={120} y={y(196)} />
       <Note at={enginesAt} x={1800} y={y(196) + 2} align="right" from="right">
-        <span style={{ ...note(21, INK_SOFT), display: "inline-flex", alignItems: "center", gap: 10 }}>
+        <span style={{ ...note(22, INK_SOFT), display: "inline-flex", alignItems: "center", gap: 10 }}>
           <Swatch kind="area" /> share of the plane
           <span style={{ width: 14 }} />
           <Swatch kind="holes" /> share of the holes on planes that came back
@@ -134,12 +135,12 @@ export const WaldScene: React.FC = () => {
         width={PLANE_W * (0.94 + 0.06 * pop(frame, start, fps, 16))}
         opacity={ease(frame, start, 14)}
         lit={focus}
-        outline={(key) => (key === "engines" && guard > 0 ? { color: ACCENT, width: 2.2 + guard * 2.8 } : null)}
+        outline={(key) => (key === "engines" && guard > 0 ? { color: BAR, width: 2.2 + guard * 2.8 } : null)}
       />
       {/* Kept under the plane, clear of the column the conclusion inks into. */}
       <Note at={exampleAt} x={150} y={y(852)}>
-        <div style={note(20, INK_SOFT)}>Wald's illustrative data: each part's area,</div>
-        <div style={note(20, INK_SOFT)}>
+        <div style={note(22, INK_SOFT)}>Wald’s illustrative data: each part’s area,</div>
+        <div style={note(22, INK_SOFT)}>
           and {WALD.totalHits} hits on the {WALD.returned} planes that returned
         </div>
       </Note>
@@ -200,19 +201,19 @@ export const WaldScene: React.FC = () => {
               ) : null}
             </svg>
             <Note at={i === 0 ? quarterAt : areaAt + 6} x={VALUE_X} y={c - GAP - THICK / 2 - 13}>
-              <span style={note(20, INK_SOFT)}>{pct(p.areaShare)}</span>
+              <span style={note(22, INK_SOFT)}>{pct(p.areaShare)}</span>
             </Note>
             <Note at={hitsAt + 10} x={VALUE_X} y={c + GAP + THICK / 2 - 13}>
-              <span style={{ ...note(20, BLUE_INK), fontWeight: 500 }}>{pct(p.hitShare)}</span>
+              <span style={{ ...note(22, onTint(BLUE_INK, band)), fontWeight: 500 }}>{pct(p.hitShare)}</span>
             </Note>
             {/* A chance, not a share: "39 in 100", as it is said, so the
                 column does not read as a third set of shares. The number
                 and its "in 100" stack, one size to a line. */}
             <Note at={estAt} x={EST_X} y={c - 31} align="right" from="right">
-              <div style={{ ...note(spoken ? 34 : 30, spoken ? ACCENT_INK : INK_SOFT), fontWeight: 500, lineHeight: 1, whiteSpace: "nowrap" }}>
+              <div style={{ ...note(spoken ? 34 : 30, onTint(spoken ? INK : INK_SOFT, band)), fontWeight: 500, lineHeight: 1, whiteSpace: "nowrap" }}>
                 {Math.round(p.downedByOneHit * 100)}
               </div>
-              <div style={{ ...note(20, INK_SOFT), lineHeight: 1.2, marginTop: 4, whiteSpace: "nowrap" }}>in 100</div>
+              <div style={{ ...note(22, INK_SOFT), lineHeight: 1.2, marginTop: 4, whiteSpace: "nowrap" }}>in 100</div>
             </Note>
           </React.Fragment>
         );
@@ -234,7 +235,7 @@ export const WaldScene: React.FC = () => {
         ) : null}
       </svg>
       <Note at={missingAt + 8} x={BX0} y={y(ROW_Y(0)) + GAP + THICK + 10}>
-        <span style={{ ...note(21, ACCENT_INK), fontWeight: 500 }}>
+        <span style={{ ...note(22, onTint(ACCENT_INK, focus("engines"))), fontWeight: 500 }}>
           Missing
           <span
             style={{
@@ -242,7 +243,7 @@ export const WaldScene: React.FC = () => {
               opacity: ease(frame, neverAt, 12),
             }}
           >
-            : on the {WALD.lost} planes that never came back
+            : on {WALD.lost} planes that never came back
           </span>
         </span>
       </Note>
@@ -260,8 +261,8 @@ export const WaldScene: React.FC = () => {
         />
       </svg>
       <Note at={numbersAt} x={EST_X} y={y(262)} align="right" from="right">
-        <div style={label(20, ACCENT_INK)}>Wald's estimate:</div>
-        <div style={label(20, INK_SOFT)}>chance one hit downs it</div>
+        <div style={label(22, INK)}>Wald’s estimate:</div>
+        <div style={label(22, INK_SOFT)}>chance one hit downs it</div>
       </Note>
 
       {/* ── What the holes mean ── */}
@@ -279,7 +280,7 @@ export const WaldScene: React.FC = () => {
           <span style={{ ...body(30, true), color: INK }}>The holes mark hits a plane can survive.</span>
         </Ink>
         <Ink at={protectAt - 4} dur={16} style={{ position: "relative", whiteSpace: "nowrap" }}>
-          <span style={{ ...headline(42, true), color: INK }}>Protect where they aren't.</span>
+          <span style={{ ...headline(42, true), color: INK }}>Protect where they aren’t.</span>
         </Ink>
       </div>
     </AbsoluteFill>

@@ -6,7 +6,7 @@ import { INK, INK_SOFT, label, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { Clear, Drift, Headline, Kicker, madeUp, Mark, OK_INK, Reply, Spot, Tag, X0 } from "./parts";
+import { Clear, Drift, Headline, Kicker, madeUp, Mark, Reply, Spot, Tag, X0 } from "./parts";
 
 const CARD_W = 540;
 const CARD_GAP = 40;
@@ -78,7 +78,7 @@ export const HookScene: React.FC = () => {
             <span style={{ ...note(30, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Can I return a jacket after 45 days?</span>
           </Note>
           <Note at={twiceAt + 2} x={X0 + 640} y={y(312)}>
-            <span style={label(21, INK_SOFT)}>the same model, asked twice</span>
+            <span style={label(22, INK_SOFT)}>The same model, asked twice</span>
           </Note>
           <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: arrow }}>
             {[0, 1].map((k) => {
@@ -107,11 +107,11 @@ export const HookScene: React.FC = () => {
             <span style={{ ...note(26, INK_SOFT), whiteSpace: "nowrap" }}>Both sound sure of themselves</span>
           </Note>
           <Note at={policyAt} x={X0 + CARD_W + CARD_GAP} y={y(CARD_Y + 150)}>
-            <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The refund policy: 30 days</span>
+            <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>The refund policy: 30 days</span>
           </Note>
           <Note at={decideAt} x={X0} y={y(700)}>
             <span style={{ ...note(32, INK), whiteSpace: "nowrap" }}>
-              Which version ships? <span style={{ opacity: ease(frame, measureAt - 2, 10) }}>That&apos;s </span>
+              Which version ships? <span style={{ opacity: ease(frame, measureAt - 2, 10) }}>That’s </span>
               <span style={{ opacity: ease(frame, measureAt - 2, 10) }}>
                 <Mark at={measureAt + 4}>a measurement problem.</Mark>
               </span>
@@ -133,7 +133,7 @@ export const HookScene: React.FC = () => {
           </Tag>
         ))}
         <Note at={newAt} x={X0} y={y(ROW_NEW - 44)}>
-          <span style={{ ...label(22, INK), fontWeight: 500 }}>What&apos;s new</span>
+          <span style={{ ...label(22, INK), fontWeight: 500 }}>What’s new</span>
         </Note>
         {fresh.map((c, i) => (
           <Tag key={c.text} x={X0 + [0, 290, 708][i]} y={y(ROW_NEW)} at={c.at - 2} size={28}>

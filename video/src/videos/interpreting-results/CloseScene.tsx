@@ -2,15 +2,18 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { body, HIGHLIGHT, INK, INK_SOFT, label } from "../../editorial/style";
+import { body, HIGHLIGHT, INK, INK_SOFT, label, BAR } from "../../editorial/style";
 import { badgeStyle, Ink, NextLine } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { Arrow, Bracket, Drift, Headline, lerp, Marker, STAT, STAT_INK, Svg } from "./parts";
+import { Arrow, Bracket, Drift, Headline, lerp, Marker, Svg } from "./parts";
 
-const TRAPS = ["Simpson's paradox", "Cherry-picking", "The sharpshooter's target"];
-/** The three traps as gray house badges, the bracket under the row of them. */
-const TAG_X = [160, 640, 1100];
+const TRAPS = ["Cherry-picking", "The sharpshooter’s target"];
+/** The two traps as gray house badges, on the first two steps' left edges, the
+ *  bracket under the pair of them. Simpson's paradox isn't one of them: a
+ *  lurking variable makes it, and fresh data would show it again. */
+const TAG_X = [160, 560];
+const TAG_END = 948;
 const TAG_Y = 360;
 const STEPS = ["Decide", "Look", "Confirm"];
 const STEP_X = [160, 560, 960];
@@ -21,7 +24,7 @@ const STEP_W = [220, 200, 250];
 const STEP_MID = 30;
 
 /**
- * The close: the traps that share one flaw, the order that cures it, and the
+ * The close: the two traps that share one flaw, the order that cures it, and the
  * bridge to Unit 9, exploring and then confirming.
  */
 export const CloseScene: React.FC = () => {
@@ -30,11 +33,13 @@ export const CloseScene: React.FC = () => {
   const { y } = useLayout();
 
   // ── Cues ──
-  const trapsAt = n.word("close", "traps");
+  const twoAt = n.word("close", "Two");
   const flawAt = n.word("close", "one flaw");
-  const shapedAt = n.word("close", "shaped");
-  const dataAt = n.word("close", "data");
-  const advanceAt = n.word("close", "in advance");
+  const trapAt = [n.word("close", "cherry-picking"), n.word("close", "the sharpshooter")];
+  const analysisAt = n.word("shaped", "The analysis");
+  const shapedAt = n.word("shaped", "shaped");
+  const dataAt = n.word("shaped", "data");
+  const advanceAt = n.word("shaped", "in advance");
   const cureAt = n.word("next", "cure");
   const decideAt = n.word("next", "decide");
   const testAt = n.word("next", "test");
@@ -43,7 +48,7 @@ export const CloseScene: React.FC = () => {
   const findAt = n.word("confirm", "what you find");
   const freshAt = n.word("confirm", "fresh data");
 
-  const tagAt = (i: number) => trapsAt - 4 + i * 5;
+  const tagAt = (i: number) => trapAt[i] - 4;
   const stepAt = [decideAt - 4, lookAt - 6, confirmAt - 4];
   // The highlight moves from deciding to confirming as "confirm" is said.
   const toConfirm = ease(frame, confirmAt - 2, 20);
@@ -59,6 +64,14 @@ export const CloseScene: React.FC = () => {
       <Sfx name="el-pencil" at={lookAt - 10} level={-35} />
       <Sfx name="el-pop" at={confirmAt - 4} level={-30} />
 
+      <Headline
+        top={y(150)}
+        out={shapedAt - 16}
+        parts={[
+          { text: "Two of the traps,", at: twoAt - 4 },
+          { text: "one flaw.", at: flawAt - 4, italic: true },
+        ]}
+      />
       <Headline
         top={y(150)}
         parts={[
@@ -82,10 +95,10 @@ export const CloseScene: React.FC = () => {
           </div>
         </Ink>
       ))}
-      <Bracket x0={TAG_X[0]} x1={TAG_X[2] + 420} y={y(TAG_Y) + 96} at={flawAt - 4} up tick={14} color={STAT} width={2.6} />
+      <Bracket x0={TAG_X[0]} x1={TAG_END} y={y(TAG_Y) + 96} at={analysisAt - 4} up tick={14} color={INK} width={2.6} />
       <Ink at={dataAt - 6} dur={14} style={{ left: TAG_X[0], top: y(TAG_Y) + 118, whiteSpace: "nowrap" }}>
-        <span style={label(26, STAT_INK)}>
-          One flaw: the data chose the analysis, <Marker at={advanceAt - 4}>not the plan</Marker>
+        <span style={label(26, INK)}>
+          The data chose the analysis, <Marker at={advanceAt - 4}>not the plan</Marker>
         </span>
       </Ink>
 
@@ -129,7 +142,7 @@ export const CloseScene: React.FC = () => {
       <Arrow from={[STEP_X[0] + STEP_W[0], y(STEP_Y) + STEP_MID]} to={[STEP_X[1], y(STEP_Y) + STEP_MID]} at={testAt - 2} dur={10} />
       <Arrow from={[STEP_X[1] + STEP_W[1], y(STEP_Y) + STEP_MID]} to={[STEP_X[2], y(STEP_Y) + STEP_MID]} at={confirmAt - 8} dur={10} />
       <Ink at={testAt - 2} dur={12} style={{ left: STEP_X[0], top: y(STEP_Y) + 90, whiteSpace: "nowrap" }}>
-        <span style={{ ...body(28, true), color: INK_SOFT }}>what you&apos;ll test, before you look</span>
+        <span style={{ ...body(28, true), color: INK_SOFT }}>what you’ll test, before you look</span>
       </Ink>
       <Ink at={findAt - 2} dur={12} style={{ left: STEP_X[2], top: y(STEP_Y) + 90, whiteSpace: "nowrap" }}>
         <span style={{ ...body(28, true), color: INK_SOFT }}>
@@ -143,7 +156,7 @@ export const CloseScene: React.FC = () => {
         const m = ease(frame, confirmAt - 2, 26);
         return (
           <Svg>
-            <rect x={lerp(STEP_X[0], STEP_X[2], m)} y={y(STEP_Y) + 72} width={lerp(STEP_W[0], STEP_W[2], m) * a} height={6} rx={3} fill={STAT} />
+            <rect x={lerp(STEP_X[0], STEP_X[2], m)} y={y(STEP_Y) + 72} width={lerp(STEP_W[0], STEP_W[2], m) * a} height={6} rx={3} fill={BAR} />
           </Svg>
         );
       })()}

@@ -3,12 +3,13 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { I, MathRun } from "../../editorial/math";
-import { body, fmt, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { body, fmt, HIGHLIGHT, INK, INK_SOFT, label, note, ACCENT, ACCENT_INK } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
+import { KEY_BAND } from "../../editorial/tint";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { num, pct, TEST } from "./data";
-import { Arrow, Big, DATA, DATA_INK, Headline, Held, lerp, SOFT, STAT, STAT_INK, Strike, Svg, Sweep } from "./parts";
+import { Arrow, Big, DATA, DATA_INK, Headline, Held, lerp, SOFT, Strike, Svg, Sweep } from "./parts";
 
 /** The two-bar comparison: the share of positives who are sick, once and
  *  twice tested. Both bars are the whole of their positives. */
@@ -134,7 +135,7 @@ export const BayesScene: React.FC = () => {
               </Big>
             </Held>
             <span style={{ opacity: ease(frame, areSickEnd + 4, 12) }}>
-              <Big size={92} color={STAT_INK} italic>
+              <Big size={92} color={INK} italic>
                 {pct(TEST.treePpv)}
               </Big>
             </span>
@@ -142,7 +143,7 @@ export const BayesScene: React.FC = () => {
         </Ink>
 
         {/* Bayes' rule takes you from one to the other. */}
-        <Arrow from={[200, y(490)]} to={[1080, y(490)]} at={oneAt - 4} dur={18} color={STAT} width={3.4} />
+        <Arrow from={[200, y(490)]} to={[1080, y(490)]} at={oneAt - 4} dur={18} color={INK} width={3.4} />
         {/* ── Bayes' rule, and the base rate. "One" is the test's own rate,
              what the arrow starts from; "the other" is the one you want. ── */}
         <Ink at={bayesAt - 4} dur={18} style={{ left: 160, top: y(540), whiteSpace: "nowrap" }}>
@@ -157,7 +158,7 @@ export const BayesScene: React.FC = () => {
             </Sweep>{" "}
             ×{" "}
             <span style={{ position: "relative", display: "inline-block" }}>
-              <Sweep at={baseAt - 2} color={`color-mix(in srgb, ${DATA} 35%, transparent)`}>
+              <Sweep at={baseAt - 2} color={KEY_BAND}>
                 <I>P</I>(sick)
               </Sweep>
               {/* The base rate, named right above the term it is. */}
@@ -183,7 +184,7 @@ export const BayesScene: React.FC = () => {
           <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
             <MathRun>
               = {TEST.sensitivity} × {TEST.baseRate} ÷ {fmt(TEST.pPos, 5)} ={" "}
-              <b style={{ color: STAT_INK }}>
+              <b style={{ color: INK }}>
                 <Sweep at={testedAt - 2}>{fmt(TEST.ppv, 3)}</Sweep>
               </b>
             </MathRun>
@@ -203,7 +204,7 @@ export const BayesScene: React.FC = () => {
         <FigLabel n="5" title={`Who takes the test, of ${num(TEST.population)}`} at={healthyAt - 6} x={160} y={y(712)} />
         {(
           [
-            ["Don't have it", TEST.healthy, healthyW, SOFT, INK_SOFT],
+            ["Don’t have it", TEST.healthy, healthyW, SOFT, INK_SOFT],
             ["Have it", TEST.sick, sickW, DATA, DATA_INK],
           ] as const
         ).map(([name, count, w, color, ink], i) => {
@@ -229,14 +230,14 @@ export const BayesScene: React.FC = () => {
         {/* Right of the rule, clear of its widest line. */}
         <Ink at={falseAt - 4} dur={14} style={{ left: 1240, top: y(540), whiteSpace: "nowrap" }}>
           <span style={{ ...note(24, INK) }}>
-            1% of {num(TEST.healthy)} is <b style={{ color: STAT_INK }}>{num(TEST.fp)}</b> false alarms,
+            1% of {num(TEST.healthy)} is <b style={{ color: ACCENT_INK }}>{num(TEST.fp)}</b> false alarms,
           </span>
           <div style={{ ...note(24, INK), marginTop: 8, opacity: ease(frame, realAt - 4, 10) }}>
             against <b style={{ color: DATA_INK }}>{TEST.tp}</b> real cases
           </div>
         </Ink>
         <Ink at={swampAt - 4} dur={14} style={{ left: 1240, top: y(612), whiteSpace: "nowrap" }}>
-          <Big size={72} color={STAT_INK} italic>
+          <Big size={72} color={INK} italic>
             {Math.round(TEST.fp / TEST.tp)} to 1
           </Big>
         </Ink>
@@ -264,7 +265,7 @@ export const BayesScene: React.FC = () => {
             </Ink>
             <Svg opacity={1 - barsBack}>
               <rect x={SHARE.x0} y={top} width={blueW} height={h(SHARE.h)} fill={DATA} />
-              <rect x={SHARE.x0 + blueW} y={top} width={redW} height={h(SHARE.h)} fill={STAT} opacity={0.8} />
+              <rect x={SHARE.x0 + blueW} y={top} width={redW} height={h(SHARE.h)} fill={ACCENT} opacity={0.8} />
               {i === 1 && stayFlash > 0 ? <rect x={SHARE.x0} y={top} width={blueW} height={h(SHARE.h)} fill={HIGHLIGHT} opacity={stayFlash} /> : null}
             </Svg>
             <div
@@ -282,7 +283,7 @@ export const BayesScene: React.FC = () => {
               <span style={{ ...note(24, DATA_INK), fontWeight: 500 }}>
                 {i === 0 ? num(TEST.tp) : num(TEST.retestTp)} sick
               </span>
-              <span style={{ ...note(24, STAT_INK), fontWeight: 500, opacity: i === 0 ? 1 : ease(frame, tenAt + 4, 12) }}>
+              <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, opacity: i === 0 ? 1 : ease(frame, tenAt + 4, 12) }}>
                 {i === 0 ? num(TEST.fp) : num(TEST.retestFp)} false alarms
               </span>
             </div>

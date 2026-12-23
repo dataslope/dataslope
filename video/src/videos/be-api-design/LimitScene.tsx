@@ -23,9 +23,8 @@ const JITTER = 0.35;
 const SPREAD = [0.08, 0.31, 0.52, 0.17, 0.71, 0.9];
 
 /**
- * Question 9, from the client's side. The server's half named and handed to
- * Part 2 (the token bucket). Then an example 429, its headers lit as each is
- * named; a client watching what's remaining and slowing down; the waits
+ * Question 9, from the client's side. The server's half in one sentence, a
+ * token bucket. Then an example 429, its headers lit as each is named; a client watching what's remaining and slowing down; the waits
  * after a refusal, Retry-After then doubling, each with its jitter, and a
  * crowd coming back spread out; and what may be repeated when the outcome is
  * unknown.
@@ -41,7 +40,6 @@ export const LimitScene: React.FC = () => {
   const capsAt = n.word("limit", "The server caps requests");
   const bucketAt = n.word("limit", "a token bucket");
   const burstsAt = n.word("limit", "allows short bursts");
-  const partAt = n.word("limit", "Part two, on scaling");
   const halfAt = n.word("limit-contract", "The client's half is a contract");
   const headersAt = n.word("limit-contract", "Headers carry the rest");
   const overAt = n.word("limit-contract", "Over the limit");
@@ -66,7 +64,7 @@ export const LimitScene: React.FC = () => {
   const postAt = n.word("limit-safe", "or a POST with an idempotency key");
   const end = n.beat("limit-safe").to;
 
-  // ── The server's half, for Part 2 ──
+  // ── The server's half, in one sentence ──
   const serverGone = halfAt - 8;
   const bucket = artBox("bucket", 170);
   const sTop = y(400);
@@ -74,7 +72,7 @@ export const LimitScene: React.FC = () => {
   // ── The example 429 ──
   const cardTop = y(380);
   const headerAt = [limitH, remH, resetH, retryH];
-  const says = ["the ceiling for this window", "what's left of it", "when the window resets", "seconds to wait"];
+  const says = ["the ceiling for this window", "what’s left of it", "when the window resets", "seconds to wait"];
   const lines = [
     { t: LIMIT_EXAMPLE.status, at: c429At },
     ...LIMIT_EXAMPLE.headers.map(([k, v], i) => ({ t: `${k}: ${v}`, at: headersAt + 4 + i * 4, mark: { at: headerAt[i] + 2, out: headerAt[i + 1] ?? watchesAt } })),
@@ -133,33 +131,30 @@ export const LimitScene: React.FC = () => {
           How do you rate-limit an API, and how should clients learn their limits?
         </QuestionCard>
 
-        {/* The server's half: Part 2's subject. */}
+        {/* The server's half: a token bucket, in one sentence. */}
         <Spot id="bucket" at={bucketAt} out={serverGone} left={X0 + 80} top={sTop} {...bucket} />
-        <Note at={capsAt} x={X0 + 380} y={sTop + h(16)} out={serverGone}>
+        <Note at={capsAt} x={X0 + 380} y={sTop + h(40)} out={serverGone}>
           <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>
             The server caps requests <b>per client, per window</b>
           </span>
         </Note>
-        <Note at={bucketAt} x={X0 + 380} y={sTop + h(70)} out={serverGone}>
+        <Note at={bucketAt} x={X0 + 380} y={sTop + h(94)} out={serverGone}>
           <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>
             commonly a <b style={{ color: BLUE_INK }}>token bucket</b>
             <span style={{ opacity: ease(frame, burstsAt, 10) }}>, which allows short bursts</span>
           </span>
         </Note>
-        <Note at={partAt} x={X0 + 380} y={sTop + h(130)} out={serverGone}>
-          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Part 2, on scaling: how the server counts</span>
-        </Note>
 
         {/* The contract: an example 429 and its headers. */}
         <Note at={halfAt} x={X0} y={cardTop - h(44)}>
           <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            The client's half: a contract <span style={{ color: INK_SOFT, fontWeight: 500 }}>· an example response</span>
+            The client’s half: a contract <span style={{ color: INK_SOFT, fontWeight: 500 }}>· an example response</span>
           </span>
         </Note>
         <Msg x={X0} y={cardTop} w={500} at={overAt} tone="bad" size={CARD_SIZE} lines={lines} />
         {says.map((s, i) => (
           <Note key={s} at={headerAt[i] + 4} x={X0 + 530} y={lineMid(i + 1) - 14}>
-            <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>{s}</span>
+            <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>{s}</span>
           </Note>
         ))}
 
@@ -180,7 +175,7 @@ export const LimitScene: React.FC = () => {
           })}
         </svg>
         <Note at={slowsAt} x={reqX[FAST] - 10} y={gTop + h(86)}>
-          <span style={{ ...note(21, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>slows down before the 429</span>
+          <span style={{ ...note(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>slows down before the 429</span>
         </Note>
 
         {/* After a refusal: Retry-After, then doubling, each with jitter. */}
@@ -202,8 +197,8 @@ export const LimitScene: React.FC = () => {
               <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: ease(frame, at - 2, 6) }}>
                 <line x1={x} y1={top - 8} x2={x} y2={top + 34} stroke={ACCENT} strokeWidth={2.6} />
               </svg>
-              <Note at={at - 2} x={i === 0 ? x - 2 : x - 18} y={top - h(34)}>
-                <span style={{ fontFamily: MONO, fontSize: 19, fontWeight: 500, color: ACCENT_INK }}>429</span>
+              <Note at={at - 2} x={i === 0 ? x - 2 : x - 20} y={top - h(38)}>
+                <span style={{ fontFamily: MONO, fontSize: 22, fontWeight: 500, color: ACCENT_INK }}>429</span>
               </Note>
               <div style={{ position: "absolute", left: x + 4, top, width: Math.max(0, len - 4) * grow, height: 26, background: BAR, borderRadius: 4 }} />
               <div
@@ -218,7 +213,7 @@ export const LimitScene: React.FC = () => {
                 }}
               />
               <Note at={at + 6} x={x + 4} y={top + h(38)}>
-                <span style={{ ...note(21, i === 0 ? INK : BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+                <span style={{ ...note(22, i === 0 ? INK : BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
                   <Num>{w}</Num> s
                 </span>
               </Note>
@@ -255,9 +250,9 @@ export const LimitScene: React.FC = () => {
         {chips.map((c, i) => {
           const x = [X0 + 200, X0 + 360, X0 + 520, X0 + 950][i];
           return (
-            <div key={c.t} style={{ position: "absolute", left: x, top: safeTop + h(46), display: "flex", alignItems: "center", gap: 10, fontSize: 23, opacity: ease(frame, c.at, 10) }}>
+            <div key={c.t} style={{ position: "absolute", left: x, top: safeTop + h(46), display: "flex", alignItems: "center", gap: 10, fontSize: CARD_SIZE, opacity: ease(frame, c.at, 10) }}>
               {c.ok ? <Tick at={c.at + 2} size={24} /> : <Cross at={c.at + 2} size={22} />}
-              <span style={{ fontFamily: MONO, fontSize: 23, fontWeight: 500, color: c.ok ? METHOD_INK : ACCENT_INK, whiteSpace: "nowrap" }}>
+              <span style={{ fontFamily: MONO, fontSize: CARD_SIZE, fontWeight: 500, color: c.ok ? METHOD_INK : ACCENT_INK, whiteSpace: "nowrap" }}>
                 {c.t.startsWith("POST +") ? (
                   <>
                     POST<span style={{ color: OK_INK }}> + Idempotency-Key</span>

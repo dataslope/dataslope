@@ -26,13 +26,14 @@ import {
 import { QMono } from "./mono";
 
 const TOP = 330;
-const SIZE = 21;
-const RESULT_X = 1000;
-const TOPN_LIST_X = 590;
-const TOPN_RESULT_X = 1270;
-const TOPN_LIST_W = 650;
-/** QUALIFY's notes, 70px clear of its listing. */
-const QUALIFY_NOTE_X = TOPN_LIST_X + TOPN_LIST_W + 70;
+const SIZE = 24;
+const RESULT_X = 1040;
+/** Questions 4 and 5: the products on the left, the listing beside them and
+ *  its result under it, so the code keeps its size. They start higher than
+ *  question 3, since the listing and the result share one column. */
+const TOPN_TOP = 296;
+const TOPN_X = 640;
+const TOPN_LIST_W = 790;
 
 /**
  * Questions 3, 4 and 5. The page's 24 scores, ranks 7 to 14, where three
@@ -84,7 +85,7 @@ export const RankScene: React.FC = () => {
 
   // ── Question 3 ──
   const T = RANK.ties;
-  const tg = geoOf(T, RESULT_X, y(TOP) + h(40), h, { rowH: 48 });
+  const tg = geoOf(T, RESULT_X, y(TOP) + h(40), h, { rowH: 48, pad: 28 });
   const col = (name: string) => T.cols.indexOf(name);
   const scoreRows = (score: string) => T.rows.flatMap((r, i) => (r[col("score")] === score ? [i] : []));
   const eights = scoreRows("88");
@@ -93,14 +94,20 @@ export const RankScene: React.FC = () => {
 
   // ── Questions 4 and 5 ──
   const P = RANK.products;
-  const pg = geoOf(P, X0, y(TOP), h, { rowH: 48 });
+  const pg = geoOf(P, X0, y(TOPN_TOP), h, { rowH: 44, pad: 24 });
   const tied = P.rows.flatMap((r, i) => (r[2] === "310" ? [i] : []));
   const left = tied.find((i) => !RANK.rowNumber.rows.some((r) => r[1] === P.rows[i][1]));
   const rn = RANK.rowNumber;
   const rk = RANK.rank;
   const q = RANK.qualify;
-  const rng = geoOf(rn, TOPN_RESULT_X, y(TOP), h, { rowH: 48, extra: rk.rows });
-  const rkg = geoOf(rk, TOPN_RESULT_X, y(TOP), h, { rowH: 48 });
+  const resultTop = y(TOPN_TOP) + listingHeight(rn.lines.length, SIZE) + h(22);
+  const rng = geoOf(rn, TOPN_X, resultTop, h, { headH: 40, rowH: 40, extra: rk.rows });
+  const rkg = geoOf(rk, TOPN_X, resultTop, h, { headH: 40, rowH: 40 });
+  /** What a result shows, beside it. */
+  const besideX = rng.right + 44;
+  const besideY = (i: number) => rng.rowTop(0) + 6 + i * h(42);
+  /** What QUALIFY means, under its listing. */
+  const qualifyY = (i: number) => y(TOPN_TOP) + listingHeight(q.lines.length, SIZE) + h(30) + i * h(46);
   const keptTied = rk.rows.flatMap((r, i) => (r[2] === "310" ? [i] : []));
   const out4 = q5At - 4;
 
@@ -127,7 +134,7 @@ export const RankScene: React.FC = () => {
         </QuestionCard>
 
         {/* ── Question 3: the page's ranking, where it ties ── */}
-        <Listing lines={RANK.lines} x={X0} top={y(TOP)} width={700} size={SIZE} at={asked - 6} out={out3} />
+        <Listing lines={RANK.lines} x={X0} top={y(TOP)} width={760} size={SIZE} at={asked - 6} out={out3} />
         <Note at={asked} x={RESULT_X} y={y(TOP)} out={out3}>
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>
             Ranks 7 to 14 of {RANK.rows}
@@ -151,17 +158,17 @@ export const RankScene: React.FC = () => {
           ]}
         />
         <Note at={arbitraryAt} x={X0} y={y(TOP) + listingHeight(RANK.lines.length, SIZE) + h(30)} out={out3}>
-          <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
             <QMono>ROW_NUMBER</QMono>: unique, ties broken arbitrarily
           </span>
         </Note>
         <Note at={elevenAt - 4} x={X0} y={y(TOP) + listingHeight(RANK.lines.length, SIZE) + h(76)} out={out3}>
-          <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
             <QMono>RANK</QMono>: ties share, then it <span style={{ fontWeight: 500 }}>skips</span> (8, 8, 8, 11)
           </span>
         </Note>
         <Note at={nineAt - 4} x={X0} y={y(TOP) + listingHeight(RANK.lines.length, SIZE) + h(122)} out={out3}>
-          <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
             <QMono>DENSE_RANK</QMono>: ties share, <span style={{ fontWeight: 500 }}>no gap</span> (8, 8, 8, 9)
           </span>
         </Note>
@@ -182,10 +189,10 @@ export const RankScene: React.FC = () => {
         />
         <Listing
           lines={rn.lines}
-          x={TOPN_LIST_X}
-          top={y(TOP)}
+          x={TOPN_X}
+          top={y(TOPN_TOP)}
           width={TOPN_LIST_W}
-          size={19}
+          size={SIZE}
           at={numberAt - 4}
           out={useRankAt - 2}
           marks={[
@@ -196,10 +203,10 @@ export const RankScene: React.FC = () => {
         <DataTable g={rng} cols={colsOf(rn)} at={exactlyAt - 4} out={useRankAt - 2} rows={rowsAt(rn.rows, exactlyAt)} />
         <Listing
           lines={rk.lines}
-          x={TOPN_LIST_X}
-          top={y(TOP)}
+          x={TOPN_X}
+          top={y(TOPN_TOP)}
           width={TOPN_LIST_W}
-          size={19}
+          size={SIZE}
           at={useRankAt - 2}
           out={out4}
           marks={[{ line: 2, at: useRankAt + 8 }]}
@@ -212,8 +219,8 @@ export const RankScene: React.FC = () => {
           rows={rowsAt(rk.rows, useRankAt + 6)}
           bands={keptTied.map((row) => ({ row, at: fiveAt - 4, color: MARK_OK }))}
         />
-        <Note at={fiveAt} x={TOPN_RESULT_X} y={rkg.rowTop(rk.rows.length) + h(20)} out={out4}>
-          <span style={{ ...note(25, INK), whiteSpace: "nowrap", ...TABULAR }}>
+        <Note at={fiveAt} x={besideX} y={rkg.rowTop(keptTied[0]) + 6} out={out4}>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap", ...TABULAR }}>
             {rk.rows.length} rows: both tied books
           </span>
         </Note>
@@ -223,36 +230,36 @@ export const RankScene: React.FC = () => {
             listing, what it means, and the way around it. */}
         <Listing
           lines={q.lines}
-          x={TOPN_LIST_X}
-          top={y(TOP)}
+          x={TOPN_X}
+          top={y(TOPN_TOP)}
           width={TOPN_LIST_W}
-          size={19}
+          size={SIZE}
           at={filtersAt - 4}
           marks={[{ line: 4, at: noWrapAt - 4, color: MARK_OK }]}
         />
-        <Note at={noWrapAt} x={TOPN_LIST_X} y={y(TOP) + listingHeight(q.lines.length, 19) + h(24)}>
-          <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
+        <Note at={noWrapAt} x={TOPN_X} y={qualifyY(0)}>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
             <Mark at={bridgeAt}>
               Like <QMono>HAVING</QMono>, for a window function
             </Mark>
           </span>
         </Note>
-        {/* In the column the results had: Postgres, which ran every other
-            listing here, is one of the engines without it. */}
-        <Note at={missingAt - 2} x={QUALIFY_NOTE_X} y={y(TOP) + h(4)}>
-          <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>Not every database has it</span>
+        {/* Postgres, which ran every other listing here, is one of the
+            engines without it. */}
+        <Note at={missingAt - 2} x={TOPN_X} y={qualifyY(1)}>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>Not every database has it</span>
         </Note>
-        <Note at={wrapQueryAt - 2} x={QUALIFY_NOTE_X} y={y(TOP) + h(48)}>
-          <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>Without it, wrap the query (question 4)</span>
+        <Note at={wrapQueryAt - 2} x={TOPN_X} y={qualifyY(2)}>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>Without it, wrap the query (question 4)</span>
         </Note>
-        <Note at={tieAt + 4} x={X0} y={pg.rowTop(P.rows.length) + h(20)} out={useRankAt}>
-          <span style={{ ...note(24, INK), whiteSpace: "nowrap", ...TABULAR }}>Emma and Ulysses: 310 each</span>
+        <Note at={tieAt + 4} x={besideX} y={besideY(0)} out={useRankAt - 2}>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap", ...TABULAR }}>Emma and Ulysses: 310 each</span>
         </Note>
-        <Note at={onlyAt + 6} x={X0} y={pg.rowTop(P.rows.length) + h(56)} out={useRankAt}>
-          <span style={{ ...note(24, ACCENT_INK), whiteSpace: "nowrap" }}>Only one makes it</span>
+        <Note at={onlyAt + 6} x={besideX} y={besideY(1)} out={useRankAt - 2}>
+          <span style={{ ...note(26, ACCENT_INK), whiteSpace: "nowrap" }}>Only one makes it</span>
         </Note>
-        <Note at={arbitraryOneAt + 2} x={X0} y={pg.rowTop(P.rows.length) + h(92)} out={useRankAt}>
-          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+        <Note at={arbitraryOneAt + 2} x={besideX} y={besideY(2)} out={useRankAt - 2}>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
             Which one is arbitrary, unless <QMono>ORDER BY</QMono> breaks the tie
           </span>
         </Note>

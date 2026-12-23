@@ -35,7 +35,7 @@ export const RetestScene: React.FC = () => {
   const cleared = COUNT.fp - COUNT.retestFp;
   const marks = [
     { at: stripAt + 10, p: PREVALENCE, color: INK_SOFT, ink: INK_SOFT, text: "Before any test", below: true },
-    { at: stripAt + 18, p: PPV, color: COLOR.falseAlarm, ink: COLOR_INK.falseAlarm, text: "One positive", below: false },
+    { at: stripAt + 18, p: PPV, color: INK, ink: INK, text: "One positive", below: false },
     { at: ninetyOneAt, p: PPV2, color: COLOR.hasIt, ink: COLOR_INK.hasIt, text: "Two positives", below: false },
   ];
   const climb = ease(frame, ninetyOneAt - 12, 20);
@@ -93,7 +93,7 @@ export const RetestScene: React.FC = () => {
         <div style={{ ...label(24, COLOR_INK.hasIt), whiteSpace: "nowrap" }}>
           {num(COUNT.retestTp)} positive again
         </div>
-        <div style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap", marginTop: 4 }}>
+        <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", marginTop: 4 }}>
           {pct(SENSITIVITY)} of {num(COUNT.tp)}, rounded
         </div>
       </Note>
@@ -103,7 +103,7 @@ export const RetestScene: React.FC = () => {
         <div style={{ ...label(24, COLOR_INK.falseAlarm), whiteSpace: "nowrap", marginTop: 6 }}>
           {num(COUNT.retestFp)} still positive
         </div>
-        <div style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap", marginTop: 4 }}>
+        <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", marginTop: 4 }}>
           {pct(1 - SPECIFICITY)} of {num(COUNT.fp)}
         </div>
       </Note>
@@ -115,7 +115,7 @@ export const RetestScene: React.FC = () => {
         {num(COUNT.retestTp)} in {num(COUNT.retestTp + COUNT.retestFp)}
       </Ink>
       <Ink at={elevenAt + 12} dur={16} style={{ left: 1000, top: y(590), whiteSpace: "nowrap" }}>
-        <span style={{ ...headline(64, true), color: COLOR_INK.hasIt }}>about {pct(PPV2)}</span>
+        <span style={{ ...headline(64, true), color: COLOR_INK.hasIt }}>About {pct(PPV2)}</span>
       </Ink>
 
       {/* Fig. 6: what each positive does to the chance. */}
@@ -146,7 +146,7 @@ export const RetestScene: React.FC = () => {
         })}
       </svg>
       <Note at={stripAt + 10} x={SCALE.x1 + 14} y={line - 14}>
-        <span style={note(20, INK_SOFT)}>100%</span>
+        <span style={note(22, INK_SOFT)}>100%</span>
       </Note>
       {marks.map((m) => (
         <Note

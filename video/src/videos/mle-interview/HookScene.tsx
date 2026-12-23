@@ -37,8 +37,8 @@ const PURSE_H = 136;
  * red panda (this video's hero, and the track's thumbnail animal) beside
  * them from the first frame. The classic prompt stays in full ink: it is
  * still asked, so it is never struck or faded. On "still asks" the
- * highlighter lights it, and on "added" the two new ones: the two kinds of
- * question the ten parts cover.
+ * highlighter lights what it asks for, and on "added" what the two new ones
+ * do: the two kinds of question the ten parts cover.
  */
 export const HookScene: React.FC = () => {
   const n = useNarration();
@@ -74,35 +74,25 @@ export const HookScene: React.FC = () => {
         <Ink at={classicLabelAt} dur={14} style={{ left: LEFT_X, top: y(LABEL_1), whiteSpace: "nowrap", ...label(24, INK_SOFT) }}>
           The classic ML system design prompt
         </Ink>
-        {/* Each prompt pulls left by the highlighter's bleed, so its first
-            letter stays on the labels' edge. */}
         <Ink at={classicAt} dur={20} style={{ left: LEFT_X, top: y(PROMPT_1), ...prompt }}>
-          <span style={{ display: "inline-block", marginLeft: "-0.14em" }}>
-            <Mark at={stillAt}>Design a fraud detection system.</Mark>
-          </span>
+          Design a <Mark at={stillAt}>fraud detection</Mark> system.
         </Ink>
 
         <Ink at={tooAt} dur={14} style={{ left: LEFT_X, top: y(LABEL_2), whiteSpace: "nowrap", ...label(24, INK_SOFT) }}>
           Expect these too
         </Ink>
         <Ink at={assistantAt} dur={20} style={{ left: LEFT_X, top: y(PROMPT_2), ...prompt }}>
-          <span style={{ display: "inline-block", marginLeft: "-0.14em" }}>
-            <Mark at={addedAt}>Design an assistant over our documents.</Mark>
-          </span>
+          Design <Mark at={addedAt}>an assistant</Mark> over our documents.
         </Ink>
         <Ink at={featureAt} dur={20} style={{ left: LEFT_X, top: y(PROMPT_3), ...prompt }}>
-          <span style={{ display: "inline-block", marginLeft: "-0.14em" }}>
-            <Mark at={addedAt + 4}>This LLM feature is too slow</Mark>
-          </span>
+          This <Mark at={addedAt + 4}>LLM feature</Mark> is too slow
         </Ink>
-        <div style={{ position: "absolute", left: LEFT_X, top: y(PROMPT_3B), display: "flex", ...prompt }}>
+        <div style={{ position: "absolute", left: LEFT_X, top: y(PROMPT_3B), display: "flex", gap: "0.26em", ...prompt }}>
           <Ink at={expensiveAt - 6} dur={18} style={{ position: "relative", color: INK }}>
-            <span style={{ display: "inline-block", marginLeft: "-0.14em" }}>
-              <Mark at={addedAt + 8}>and too expensive.</Mark>
-            </span>
+            and too expensive.
           </Ink>
           <Ink at={fixAt} dur={14} style={{ position: "relative", color: INK }}>
-            <Mark at={addedAt + 12}>Fix it.</Mark>
+            Fix it.
           </Ink>
         </div>
 

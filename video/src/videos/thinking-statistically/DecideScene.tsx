@@ -7,7 +7,7 @@ import { Ink, NextLine } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { FLAVORS, PLANS, ZIPS } from "./data";
-import { Mark, STAT_INK } from "./parts";
+import { Mark } from "./parts";
 
 const COLS = [160, 640, 1180];
 const HEAD_Y = 292;
@@ -108,13 +108,13 @@ export const DecideScene: React.FC = () => {
           The type decides
         </Ink>
         <Ink at={allowedAt - 6} dur={18} style={{ position: "relative", ...headline(80, true), color: INK, whiteSpace: "nowrap" }}>
-          what&apos;s allowed.
+          what’s allowed.
         </Ink>
       </div>
 
       {/* ── Summaries ── */}
       {["The column holds", "Its honest summary", "For example"].map((t, i) => (
-        <div key={t} style={{ position: "absolute", left: COLS[i], top: y(HEAD_Y), opacity: heads * close, ...label(21, INK_SOFT) }}>
+        <div key={t} style={{ position: "absolute", left: COLS[i], top: y(HEAD_Y), opacity: heads * close, ...label(22, INK_SOFT) }}>
           {t}
         </div>
       ))}
@@ -147,7 +147,7 @@ export const DecideScene: React.FC = () => {
                   <Mark at={averageAt - 2} out={notAlwaysAt}>
                     {r.summary}
                   </Mark>
-                  <span style={{ color: STAT_INK, opacity: ease(frame, notAlwaysAt - 2, 10) }}>?</span>
+                  <span style={{ color: INK, opacity: ease(frame, notAlwaysAt - 2, 10) }}>?</span>
                 </>
               ) : (
                 r.summary
@@ -155,7 +155,7 @@ export const DecideScene: React.FC = () => {
             </span>
           </Ink>
           <Ink at={r.exAt} dur={14} style={{ left: COLS[2], top: rowY(i) + 14, whiteSpace: "nowrap" }}>
-            <span style={{ ...note(28, STAT_INK), fontWeight: 500 }}>{r.example}</span>
+            <span style={{ ...note(28, INK), fontWeight: 500 }}>{r.example}</span>
             {i === 2 ? (
               // "Not always": the typical price, well below the mean.
               <span style={{ ...note(28, INK), fontWeight: 500, opacity: ease(frame, notAlwaysAt - 2, 12) }}>
@@ -180,7 +180,7 @@ export const DecideScene: React.FC = () => {
       {/* ── Tests ── */}
       <div style={{ position: "absolute", inset: 0, opacity: (1 - focus) * close }}>
         <Ink at={testAt - 4} dur={14} style={{ left: COLS[0], top: y(TEST_Y), whiteSpace: "nowrap" }}>
-          <span style={label(21, INK_SOFT)}>And later, the test</span>
+          <span style={label(22, INK_SOFT)}>And later, the test</span>
         </Ink>
         {TESTS.map((t, i) => (
           <div

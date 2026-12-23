@@ -7,7 +7,7 @@ import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { SCORES, tierName, TIERS } from "./data";
-import { A, A_INK, Arrow, B_INK, Drift, Headline, Kicker, Marked, pulse, Svg, TRAP, TRAP_INK, X0 } from "./parts";
+import { A, A_INK, Arrow, B_INK, Drift, Headline, Kicker, Marked, pulse, Svg, X0 } from "./parts";
 
 /** Fig. 1: the four tiers, a bar per input price. */
 const ROW_Y = [404, 500, 596, 692];
@@ -108,20 +108,20 @@ export const RouteScene: React.FC = () => {
                   height={GATE_W}
                   rx={5}
                   fill="none"
-                  stroke={TRAP}
+                  stroke={INK}
                   strokeWidth={2.4}
                   strokeDasharray="5 5"
                   transform={`rotate(${pulse(frame, whatAt - 2 + i * 3, 16) * 6} ${GATE_X + GATE_W / 2} ${ry})`}
                 />
               </Svg>
               <Ink at={whatAt - 2 + i * 3} dur={10} style={{ left: GATE_X + 9, top: ry - 19, whiteSpace: "nowrap" }}>
-                <span style={{ ...label(28, TRAP_INK), fontWeight: 500 }}>?</span>
+                <span style={{ ...label(28, INK), fontWeight: 500 }}>?</span>
               </Ink>
             </React.Fragment>
           );
         })}
         <Ink at={passesAt - 2} dur={12} style={{ left: GATE_X - 22, top: y(ROW_Y[0]) - 66, whiteSpace: "nowrap" }}>
-          <span style={{ ...label(22, TRAP_INK) }}>passes?</span>
+          <span style={{ ...label(22, INK) }}>Passes?</span>
         </Ink>
         {/* "Somebody has to write the test": the column becomes one blank test. */}
         <Svg opacity={gateBox}>
@@ -132,15 +132,15 @@ export const RouteScene: React.FC = () => {
             height={(y(ROW_Y[3]) - y(ROW_Y[0])) * gateBox + 68}
             rx={8}
             fill="none"
-            stroke={TRAP}
+            stroke={INK}
             strokeWidth={2}
           />
         </Svg>
         <Ink at={testAt - 2} dur={14} style={{ left: GATE_X - 30, top: y(ROW_Y[3]) + 46, whiteSpace: "nowrap" }}>
-          <span style={{ ...label(22, TRAP_INK) }}>the test</span>
+          <span style={{ ...label(22, INK) }}>The test</span>
         </Ink>
         <Ink at={hookFrom + 22} dur={14} style={{ left: X0, top: y(ROW_Y[3]) + 46, whiteSpace: "nowrap" }}>
-          <span style={note(21, INK_SOFT)}>Example prices, USD</span>
+          <span style={note(22, INK_SOFT)}>Example prices, USD</span>
         </Ink>
 
         {/* ── Fig. 2: the launch table ── */}
@@ -179,10 +179,10 @@ export const RouteScene: React.FC = () => {
           );
         })}
         <Ink at={scoresAt + 10} dur={14} style={{ left: TABLE_X, top: y(LINE_Y[2]) + 56, whiteSpace: "nowrap" }}>
-          <span style={note(21, INK_SOFT)}>Percent of questions right</span>
+          <span style={note(22, INK_SOFT)}>Percent of questions right</span>
         </Ink>
         {/* "...that looks like one": the table offered as the test. */}
-        <Arrow from={[TABLE_X - 24, y(548)]} to={[GATE_X + GATE_W + 34, y(548)]} at={looksAt - 4} dur={14} color={TRAP} />
+        <Arrow from={[TABLE_X - 24, y(548)]} to={[GATE_X + GATE_W + 34, y(548)]} at={looksAt - 4} dur={14} color={INK} />
       </Drift>
     </AbsoluteFill>
   );

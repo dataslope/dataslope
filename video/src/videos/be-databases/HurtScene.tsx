@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
-import { OK, OK_INK, QuestionCard } from "../../editorial/interview";
+import { OK, QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
 import { Note, Num } from "../../editorial/ui";
@@ -9,10 +9,13 @@ import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ds } from "../../theme/brand";
 import { HURT, OPENING, thousands } from "./data";
-import { Bar, ColumnRule, Drift, Listing, listingHeight, Node, PlanBox, SmallMono, X0 } from "./parts";
+import { Bar, ColumnRule, Drift, Listing, listingHeight, Node, PlanBox, planHeight, SmallMono, X0 } from "./parts";
 
-const HELPS_Y = 300;
-const L_TOP = 392;
+const HELPS_Y = 276;
+const L_TOP = 340;
+const SIZE = 24;
+/** The rule, under both columns. */
+const RULE_Y = 850;
 const R_X = 1000;
 const BAR_W = 520;
 const CELLS = 20;
@@ -61,8 +64,8 @@ export const HurtScene: React.FC = () => {
 
   const lTop = y(L_TOP);
   const cellsTop = lTop + h(38);
-  const listTop = cellsTop + h(70);
-  const planTop = listTop + listingHeight(HURT.activeQuery.length, 21) + h(22);
+  const listTop = cellsTop + h(56);
+  const planTop = listTop + listingHeight(HURT.activeQuery.length, SIZE) + h(18);
   const indexTotal = HURT.indexesBytes;
   const reds = [ds("red", 500), ds("red", 400), ds("red", 300)];
   const maxSpace = Math.max(HURT.table.bytes, indexTotal);
@@ -96,7 +99,7 @@ export const HurtScene: React.FC = () => {
             { at: joinsAt, text: "joins" },
             { at: sortsAt, text: "sorts on the column" },
           ].map((p, i) => (
-            <span key={p.text} style={{ ...note(23, OK_INK), fontWeight: 500, opacity: ease(frame, p.at, 10) }}>
+            <span key={p.text} style={{ ...note(23, INK), fontWeight: 500, opacity: ease(frame, p.at, 10) }}>
               {i > 0 ? <span style={{ color: INK_SOFT, fontWeight: 500, marginRight: "0.5em" }}>·</span> : null}
               {p.text}
             </span>
@@ -105,7 +108,7 @@ export const HurtScene: React.FC = () => {
 
         {/* ── Left: most rows match, and the index sits unused ── */}
         <Note at={nothingAt} x={X0} y={lTop}>
-          <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             <SmallMono>is_active</SmallMono>: true for <b>{thousands(HURT.active)}</b> of <Num>{thousands(OPENING.users)}</Num> users
           </span>
         </Note>
@@ -130,7 +133,7 @@ export const HurtScene: React.FC = () => {
             />
           );
         })}
-        <Listing lines={HURT.activeQuery} x={X0} top={listTop} width={400} size={21} at={indexAt - 6} />
+        <Listing lines={HURT.activeQuery} x={X0} top={listTop} width={400} size={SIZE} at={indexAt - 6} />
         <Node
           x={X0 + 440}
           y={listTop + h(8)}
@@ -141,10 +144,10 @@ export const HurtScene: React.FC = () => {
           bare
           title={<SmallMono>users_active_idx</SmallMono>}
           sub={<span style={{ opacity: ease(frame, scansAt + 6, 10) }}>exists, unused</span>}
-          size={22}
+          size={26}
         />
-        <PlanBox lines={HURT.activePlan} x={X0} top={planTop} width={780} size={20} at={scansAt - 6} marks={[{ line: "Seq Scan", text: "Seq Scan", at: scansAt + 2 }]} />
-        <Note at={passAt} x={X0} y={planTop + h(150)}>
+        <PlanBox lines={HURT.activePlan} x={X0} top={planTop} width={780} size={SIZE} at={scansAt - 6} marks={[{ line: "Seq Scan", text: "Seq Scan", at: scansAt + 2 }]} />
+        <Note at={passAt} x={X0} y={planTop + planHeight(HURT.activePlan.length, SIZE) + h(20)}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             One pass over the table beats <b>half a million</b> jumps from the index.
           </span>
@@ -179,7 +182,7 @@ export const HurtScene: React.FC = () => {
           ink={ACCENT_INK}
         />
         <Note at={eachAt} x={R_X} y={lTop + h(196)}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>One record per change written to disk; an insert changes every index</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>One record per change written to disk; an insert changes every index</span>
         </Note>
 
         <Note at={spaceAt} x={R_X} y={lTop + h(250)}>
@@ -222,16 +225,16 @@ export const HurtScene: React.FC = () => {
         />
 
         {/* ── The rule ── */}
-        <Note at={ruleAt - 2} x={X0} y={y(866)}>
+        <Note at={ruleAt - 2} x={X0} y={y(RULE_Y)}>
           <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>
-            <b style={{ color: OK_INK }}>Index the columns you filter and join on,</b> not every column.
+            <b>Index the columns you filter and join on,</b> not every column.
           </span>
         </Note>
         <div
           style={{
             position: "absolute",
             left: X0,
-            top: y(866) - h(14),
+            top: y(RULE_Y) - h(14),
             width: 900,
             height: 2,
             background: OK,

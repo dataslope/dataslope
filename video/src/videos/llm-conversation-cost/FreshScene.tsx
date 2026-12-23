@@ -151,7 +151,7 @@ export const FreshScene: React.FC = () => {
         width={400}
         style={{ textAlign: "center" }}
       >
-        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>the middle, recalled less well</span>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>The middle, recalled less well</span>
       </Note>
 
       {/* Eight chats of five turns, each starting over. */}

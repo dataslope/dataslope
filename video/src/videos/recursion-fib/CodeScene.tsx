@@ -36,7 +36,7 @@ export const CodeScene: React.FC = () => {
   // The page opens just ahead of the first word, so a longer lead-in moves it too.
   const open = Math.max(0, n.beat("hook").from - 13);
   const fibAt = n.word("hook", "Fibonacci");
-  const definitionAt = n.word("hook", "definition");
+  const sumAt = n.word("hook", "the sum of");
   const correctAt = n.word("calls", "correct");
   const butAt = n.word("calls", "But");
   const fortyAt = n.word("calls", "fib of forty");
@@ -91,7 +91,7 @@ export const CodeScene: React.FC = () => {
       ) : null}
 
       <Fig n="1" at={open + 6} x={LIST_X} y={y(342)}>
-        The lesson&apos;s <Mono>fib</Mono>, straight from the definition
+        <Mono>fib</Mono>, straight from the definition
       </Fig>
       <Listing
         lines={NAIVE_LINES}
@@ -101,10 +101,10 @@ export const CodeScene: React.FC = () => {
         size={SIZE}
         at={open + 4}
         lineAt={[open + 8, open + 12, open + 15, open + 18, open + 21]}
-        marks={[{ line: 3, at: definitionAt - 2, from: 9, chars: 23 }]}
+        marks={[{ line: 3, at: sumAt - 2, from: 9, chars: 23 }]}
       />
-      <Note at={definitionAt + 6} x={LIST_X} y={listingBottom + 22} from="up">
-        <span style={note(21, INK_SOFT)}>
+      <Note at={sumAt + 6} x={LIST_X} y={listingBottom + 22} from="up">
+        <span style={note(24, INK_SOFT)}>
           Every call with <Mono>n</Mono> above 1 makes two more calls.
         </span>
       </Note>
@@ -140,7 +140,7 @@ export const CodeScene: React.FC = () => {
         </Ink>
       </div>
       <Note at={callsAt + 8} x={SIDE_X} y={listingBottom + 22} from="up" width={660}>
-        <span style={note(21, INK_SOFT)}>
+        <span style={note(24, INK_SOFT)}>
           Counted by a copy of <Mono>fib</Mono> that adds one to a counter on every call.
         </span>
       </Note>

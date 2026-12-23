@@ -2,18 +2,21 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { ACCENT, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MONO } from "../../theme/fonts";
 import { COUNTS_AFTER, REFUSED, ruleTag } from "./data";
-import { Badge, Chip, Code, Drift, ErrorBox, Headline, lerp, LISTING_PAPER, PROGRAM_ICON, pulse, SpanBracket, Spot, Strike, X0 } from "./parts";
+import { Badge, Chip, Code, Drift, ErrorBox, Headline, lerp, LISTING_PAPER, Mark, PROGRAM_ICON, pulse, SpanBracket, Spot, X0 } from "./parts";
 
-const BLOCK_Y = 312;
-const BLOCK_STEP = 180;
-const BOX_W = 1270;
-const RIGHT_X = 1470;
+const BLOCK_Y = 292;
+const BLOCK_STEP = 195;
+const BOX_W = 1300;
+const RIGHT_X = 1500;
+const SIZE = 24;
+/** Where a statement starts in its box: clear of the red cross it gets. */
+const SQL_PAD = 54;
 /** The building every program comes in through, small, centred over the programs under it. */
 const BUILDING_W = 200;
 const BUILDING_H = 113;
@@ -25,6 +28,16 @@ const CHIP_W = 320;
 /** The bracket that shows how far a rule reaches. */
 const REACH_X = RIGHT_X - 30;
 const PROGRAMS = ["Web App", "Admin Dashboard", "Import Job", "Reporting Script"] as const;
+
+/** The red cross at the head of a refused statement, clear of what it says. */
+const Cross: React.FC<{ at: number }> = ({ at }) => {
+  const p = ease(useCurrentFrame(), at, 10);
+  return (
+    <svg width={20} height={20} style={{ position: "absolute", left: 18, top: 17, opacity: p, transform: `scale(${0.6 + 0.4 * p})` }}>
+      <path d="M3,3 L17,17 M17,3 L3,17" stroke={ACCENT} strokeWidth={3.4} strokeLinecap="round" fill="none" />
+    </svg>
+  );
+};
 
 /**
  * Bad data starts small: three rows of the video's own, one for each rule
@@ -45,7 +58,7 @@ export const GateScene: React.FC = () => {
   const kinds = [
     { label: "A customer entered twice", at: n.word("gate", "customer", { nth: 1 }) },
     { label: "A quantity of zero", at: n.word("gate", "quantity") },
-    { label: "An order for a customer who isn't there", at: n.word("gate", "order") },
+    { label: "An order for a customer who isn’t there", at: n.word("gate", "order") },
   ];
   const eachAt = n.word("refused", "each");
   const bouncesAt = n.word("refused", "bounces");
@@ -55,8 +68,8 @@ export const GateScene: React.FC = () => {
   const schemaAt = n.word("building", "schema");
   const appAt = n.word("building", "app's");
   const doorAt = n.word("building", "door");
-  const wholeAt = n.word("building", "whole");
-  const end = n.beat("orbiter").from;
+  const wholeAt = n.word("whole", "whole");
+  const end = n.beat("name").from;
 
   const blockY = (i: number) => y(BLOCK_Y + i * BLOCK_STEP);
   // One refusal at a time, from "each one bounces", so each can be read.
@@ -88,7 +101,7 @@ export const GateScene: React.FC = () => {
           return (
             <React.Fragment key={r.sql}>
               <Ink at={kinds[i].at - 4} dur={14} style={{ left: X0, top: blockY(i), whiteSpace: "nowrap" }}>
-                <span style={{ ...label(22, INK), fontWeight: 500 }}>{kinds[i].label}</span>
+                <span style={{ ...label(SIZE, INK), fontWeight: 500 }}>{kinds[i].label}</span>
               </Ink>
               {/* The rule it broke, in the diagram's own marks, as Postgres names it. */}
               <Note at={nameAt[i] - 2} x={X0 + BOX_W} y={blockY(i) - 2} align="right">
@@ -103,16 +116,15 @@ export const GateScene: React.FC = () => {
                     transformOrigin: "100% 50%",
                   }}
                 >
-                  <span style={note(21, INK_SOFT)}>breaks</span>
-                  <Badge size={21}>{tag.badge}</Badge>
-                  <span style={{ fontFamily: MONO, fontSize: 21, color: INK }}>{tag.text}</span>
+                  <span style={note(SIZE, INK_SOFT)}>breaks</span>
+                  <Badge size={SIZE}>{tag.badge}</Badge>
+                  <span style={{ fontFamily: MONO, fontSize: SIZE, color: INK }}>{tag.text}</span>
                 </span>
               </Note>
               <Ink at={kinds[i].at} dur={16} style={{ left: X0, top: blockY(i) + 38, width: BOX_W }}>
-                <div style={{ background: LISTING_PAPER, borderTop: `2px solid ${INK}`, padding: "6px 20px", whiteSpace: "nowrap", fontSize: 22 }}>
-                  <Strike at={errAt(i) + 4} tilt={-0.3}>
-                    <Code line={r.sql} size={22} />
-                  </Strike>
+                <div style={{ position: "relative", background: LISTING_PAPER, borderTop: `2px solid ${INK}`, padding: `6px 20px 6px ${SQL_PAD}px`, whiteSpace: "nowrap", fontSize: SIZE }}>
+                  <Code line={r.sql} size={SIZE} />
+                  <Cross at={errAt(i) + 4} />
                 </div>
               </Ink>
               <ErrorBox
@@ -121,7 +133,6 @@ export const GateScene: React.FC = () => {
                 width={BOX_W}
                 at={errAt(i)}
                 message={r.message}
-                detail={r.detail}
                 constraint={r.constraint}
                 nameAt={nameAt[i]}
               />
@@ -129,11 +140,11 @@ export const GateScene: React.FC = () => {
           );
         })}
         {/* What the tables hold afterwards: what they held before. */}
-        <Note at={brokeAt + 6} x={X0} y={blockY(2) + 212}>
-          <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
-            <span style={{ ...label(21, INK_SOFT), marginRight: 14 }}>Afterwards</span>
+        <Note at={brokeAt + 6} x={X0} y={blockY(2) + 208}>
+          <span style={{ ...note(SIZE, INK), whiteSpace: "nowrap" }}>
+            <span style={{ ...label(SIZE, INK_SOFT), marginRight: 14 }}>Afterwards</span>
             {COUNTS_AFTER.customers} customers, {COUNTS_AFTER.orders} orders and {COUNTS_AFTER.order_items} order lines, as before.{" "}
-            <span style={{ color: ACCENT_INK }}>Not one bad row got in.</span>
+            <span style={{ fontWeight: 600 }}>Not one bad row got in.</span>
           </span>
         </Note>
       </Drift>
@@ -163,6 +174,18 @@ export const GateScene: React.FC = () => {
           {p}
         </Chip>
       ))}
+      {/* What "the schema" is, over the building it guards. */}
+      <Note at={schemaAt - 2} x={RIGHT_X} y={blockY(0)}>
+        <div style={{ ...note(SIZE, INK), whiteSpace: "nowrap", lineHeight: 1.35 }}>
+          <div>
+            <Mark at={schemaAt} out={appAt}>
+              Schema:
+            </Mark>{" "}
+            the design,
+          </div>
+          <div>as the database keeps it</div>
+        </div>
+      </Note>
       <SpanBracket x={REACH_X} y0={chipY(0) - 4} y1={chipY(0) + CHIP_H + 4} at={doorAt - 4} color={INK_SOFT} dashed opacity={reachOne > 0 ? 1 : 0} />
       <SpanBracket
         x={REACH_X}

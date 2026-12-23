@@ -285,11 +285,11 @@ export const BiasScene: React.FC = () => {
           </Svg>
           {[0.5, 1.5].map((v) => (
             <Say key={v} at={pointAt + 8} x={at(dx, v)} y={axisY + h(16)} width={80} align="center">
-              <span style={{ ...label(21, INK_SOFT), ...TABULAR }}>{v}</span>
+              <span style={{ ...label(22, INK_SOFT), ...TABULAR }}>{v}</span>
             </Say>
           ))}
           <Say at={pointAt + 10} x={targetX} y={axisY + h(16)} width={200} align="center">
-            <span style={{ ...label(21, INK), whiteSpace: "nowrap" }}>
+            <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>
               <span style={TABULAR}>1</span>: the curve
             </span>
           </Say>
@@ -324,7 +324,7 @@ export const BiasScene: React.FC = () => {
             <line x1={targetX} x2={targetX} y1={rowY.stump - h(52)} y2={rowY.stump - h(40)} stroke={LIT_LINE} strokeWidth={3.4} opacity={ease(frame, offAt + 12, 6)} />
           </Svg>
           <Say at={biasAt - 2} x={(stumpMean + targetX) / 2} y={rowY.stump - h(96)} width={200} align="center">
-            <span style={line(24, LIT_INK)}>bias</span>
+            <span style={line(24, LIT_INK)}>Bias</span>
           </Say>
           {/* Variance: the deep trees' spread, one standard deviation each side. */}
           <Svg opacity={ease(frame, scatterAt, 12)}>
@@ -338,7 +338,7 @@ export const BiasScene: React.FC = () => {
             />
           </Svg>
           <Say at={varAt - 2} x={deepHi + 14} y={rowY.deep - h(68)}>
-            <span style={line(24, LIT_INK)}>variance</span>
+            <span style={line(24, LIT_INK)}>Variance</span>
           </Say>
         </Fade>
 
@@ -348,24 +348,24 @@ export const BiasScene: React.FC = () => {
             <span style={line(24, INK_SOFT)}>Averaged along the curve, by the tree’s depth</span>
           </Say>
           <Say at={sumAt + 6} x={SUM.left} y={y(SUM.top) - h(66)}>
-            <div style={{ display: "flex", gap: 26, fontSize: 21 }}>
-              <Key color={INK} size={21}>
+            <div style={{ display: "flex", gap: 26, fontSize: 22 }}>
+              <Key color={INK} size={22}>
                 sum
               </Key>
-              <Key color={BIAS_C} size={21}>
+              <Key color={BIAS_C} size={22}>
                 <M>bias²</M>
               </Key>
-              <Key color={VAR_C} dash size={21}>
+              <Key color={VAR_C} dash size={22}>
                 variance
               </Key>
-              <Key color={NOISE_C} band size={21}>
+              <Key color={NOISE_C} band size={22}>
                 noise
               </Key>
-              <span style={{ opacity: ease(frame, fourteenAt + 10, 12), display: "inline-flex", alignItems: "center", gap: 10, fontSize: 21 }}>
+              <span style={{ opacity: ease(frame, fourteenAt + 10, 12), display: "inline-flex", alignItems: "center", gap: 10, fontSize: 22 }}>
                 <svg width={14} height={14}>
                   <circle cx={7} cy={7} r={5} fill={PAPER} stroke={INK} strokeWidth={2} />
                 </svg>
-                <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>error measured directly</span>
+                <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>error measured directly</span>
               </span>
             </div>
           </Say>
@@ -396,11 +396,11 @@ export const BiasScene: React.FC = () => {
           </Svg>
           <Say at={fourteenAt - 2} x={at(ex, best.depth) - 14} y={at(ey, best.sum) + h(26)}>
             <span style={line(24, OK_INK)}>
-              depth 3: <span style={TABULAR}>{fmt(best.sum)}</span>
+              Depth 3: <span style={TABULAR}>{fmt(best.sum)}</span>
             </span>
           </Say>
           <Say at={allVarAt - 2} x={SUM.right - 230} y={at(ey, rows[11].variance) - h(46)}>
-            <span style={line(23, VAR_INK)}>mostly variance</span>
+            <span style={line(23, VAR_INK)}>Mostly variance</span>
           </Say>
 
           {/* Depth 1's error, stacked, as said. */}
@@ -434,7 +434,7 @@ export const BiasScene: React.FC = () => {
               );
             })}
             <div style={{ position: "absolute", left: BAR_X - 10, top: y(SUM.bottom), width: BAR_W + 20, height: 2, background: INK, opacity: ease(frame, twoOhAt - 4, 10) }} />
-            <Say at={twoOhAt} x={BAR_X} y={y(SUM.bottom) - barScale(d1.sum) - h(52)} width={BAR_W} align="center">
+            <Say at={twoOhAt} x={BAR_X + BAR_W / 2} y={y(SUM.bottom) - barScale(d1.sum) - h(52)} width={BAR_W} align="center">
               <span style={{ ...line(30, INK), ...TABULAR }}>{fmt(d1.sum)}</span>
             </Say>
           </Fade>
@@ -471,7 +471,7 @@ export const BiasScene: React.FC = () => {
                         <span style={{ ...line(26, b.ink), ...TABULAR }}>{fmt(b.v)}</span>
                       </Say>
                       <Say at={b.at} x={b.bx + 42} y={PB + h(12)} width={120} align="center">
-                        <span style={{ ...label(21, INK_SOFT), ...TABULAR }}>{b.name}</span>
+                        <span style={{ ...label(22, INK_SOFT), ...TABULAR }}>{b.name}</span>
                       </Say>
                     </React.Fragment>
                   );
@@ -498,10 +498,10 @@ export const BiasScene: React.FC = () => {
         <Curve points={PREVIEW.train} x={{ lo: 0, hi: 1, a: 200, b: 900 }} y={{ lo: 0, hi: 1, a: y(840), b: y(600) }} at={readAt + 10} dur={20} color={BAR} width={3.4} />
         <Curve points={PREVIEW.val} x={{ lo: 0, hi: 1, a: 200, b: 900 }} y={{ lo: 0, hi: 1, a: y(840), b: y(600) }} at={readAt + 16} dur={20} color={INK} width={3.4} />
         <Say at={readAt + 22} x={920} y={y(840) - (y(840) - y(600)) * PREVIEW.train[PREVIEW.train.length - 1][1] - 30}>
-          <span style={line(23, BLUE_INK)}>training</span>
+          <span style={line(23, BLUE_INK)}>Training</span>
         </Say>
         <Say at={readAt + 28} x={920} y={y(840) - (y(840) - y(600)) * PREVIEW.val[PREVIEW.val.length - 1][1] + 4}>
-          <span style={line(23, INK)}>validation</span>
+          <span style={line(23, INK)}>Validation</span>
         </Say>
       </Drift>
     </AbsoluteFill>

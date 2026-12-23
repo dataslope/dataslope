@@ -28,7 +28,7 @@ const TOP = 340;
 const NORTH_X = 690;
 const LIST_X = 1240;
 const LIST_W = 560;
-const SIZE = 22;
+const SIZE = 24;
 /** The slices' listings, short enough to leave room for their row counts. */
 const SLICE_W = 260;
 
@@ -87,7 +87,7 @@ export const LocScene: React.FC = () => {
   const endLabel = locRows[locRows.length - 1];
 
   const lineH = listingHeight(1, SIZE);
-  const outH = consoleHeight(1);
+  const outH = consoleHeight(1, SIZE);
   const secondY = y(TOP) + lineH + outH + h(60);
   const seriesTop = y(TOP) + lineH + h(14) + lineH + h(44);
   const sg = geoOf(LOC.northIloc, LIST_X, seriesTop, h);
@@ -103,7 +103,7 @@ export const LocScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={1} at={qAt - 4} textAt={textAt - 4}>
-          What&apos;s the difference between <QMono>loc</QMono> and <QMono>iloc</QMono>?
+          What’s the difference between <QMono>loc</QMono> and <QMono>iloc</QMono>?
         </QuestionCard>
 
         {/* ── The page's frame: labels, and the positions iloc counts ── */}
@@ -135,9 +135,9 @@ export const LocScene: React.FC = () => {
 
         {/* ── On a fresh frame they agree ── */}
         <Listing lines={LOC.loc.lines} x={LIST_X} top={y(TOP)} width={LIST_W} size={SIZE} at={lockThreeAt - 4} out={sliceAt - 2} />
-        <Console lines={[LOC.loc.value]} x={LIST_X} top={y(TOP) + lineH + h(10)} width={160} at={fiftyAt - 6} out={sliceAt - 2} />
+        <Console size={SIZE} lines={[LOC.loc.value]} x={LIST_X} top={y(TOP) + lineH + h(10)} width={160} at={fiftyAt - 6} out={sliceAt - 2} />
         <Listing lines={LOC.iloc.lines} x={LIST_X} top={secondY} width={LIST_W} size={SIZE} at={eyeThreeAt - 4} out={sliceAt - 2} />
-        <Console lines={[LOC.iloc.value]} x={LIST_X} top={secondY + lineH + h(10)} width={160} at={fiftyAt - 2} out={sliceAt - 2} />
+        <Console size={SIZE} lines={[LOC.iloc.value]} x={LIST_X} top={secondY + lineH + h(10)} width={160} at={fiftyAt - 2} out={sliceAt - 2} />
 
         {/* ── A slice: loc keeps its end label, iloc stops before its end ── */}
         <Listing lines={LOC.locSlice.lines} x={LIST_X} top={y(TOP)} width={SLICE_W} size={SIZE} at={locSliceAt - 4} out={northAt - 2} />
@@ -184,6 +184,7 @@ export const LocScene: React.FC = () => {
         />
         <Listing lines={LOC.northLoc.lines} x={LIST_X} top={errTop} width={LIST_W} size={SIZE} at={lockZeroAt - 4} />
         <ErrorBox
+          size={SIZE}
           x={LIST_X}
           top={errTop + lineH + h(12)}
           width={LIST_W}
@@ -193,7 +194,7 @@ export const LocScene: React.FC = () => {
         />
         <Note at={lockZeroAt + 4} x={NORTH_X} y={ng.rowTop(north.rows.length) + h(22)}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-            No row is labelled 0
+            No row is labeled 0
           </span>
         </Note>
       </Drift>

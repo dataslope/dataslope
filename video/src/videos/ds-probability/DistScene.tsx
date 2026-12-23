@@ -190,13 +190,13 @@ export const DistScene: React.FC = () => {
           <span style={{ ...label(23, INK), ...TABULAR, whiteSpace: "nowrap" }}>
             {pct(within[0])} <Late at={s95At}>· {pct(within[1])}</Late> <Late at={s997At}>· {pct(within[2], 1)}</Late>
           </span>
-          <div style={{ ...note(20, INK_SOFT), marginTop: 4 }}>within one, two and three standard deviations</div>
+          <div style={{ ...note(22, INK_SOFT), marginTop: 4 }}>within one, two and three standard deviations</div>
         </Note>
         <Note at={waitAt} x={panelX(4)} y={capY} width={PANEL.w}>
           <span style={{ ...note(23, INK) }}>The wait between Poisson events</span>
         </Note>
         <Note at={bernAt + 10} x={panelX(0)} y={y(PANEL.top) + h(PANEL.height) + 4} width={PANEL.w}>
-          <span style={{ ...label(21, INK_SOFT), display: "flex", justifyContent: "space-around" }}>
+          <span style={{ ...label(22, INK_SOFT), display: "flex", justifyContent: "space-around" }}>
             <span>no</span>
             <span>yes</span>
           </span>

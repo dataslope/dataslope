@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, INK_SOFT, TABULAR, label, note } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, INK, INK_SOFT, TABULAR, label, note } from "../../editorial/style";
 import { badgeStyle, Note, Num } from "../../editorial/ui";
 import { SANS } from "../../theme/fonts";
 import { useNarration } from "../../narration/NarrationContext";
@@ -53,9 +53,9 @@ export const AntiScene: React.FC = () => {
       title: "Expensive work at parse time",
       detail: (
         <>
-          an API call in the DAG file, re-run on every parse
+          An API call in the DAG file, re-run on every parse
           <span style={{ opacity: ease(frame, everyAt, 10) }}>
-            : <Num>{count(PARSE.perDay)}</Num> times a day at Airflow&apos;s default
+            : <Num>{count(PARSE.perDay)}</Num> a day at Airflow’s default
           </span>
         </>
       ),
@@ -64,15 +64,15 @@ export const AntiScene: React.FC = () => {
     },
     {
       title: "Monolithic tasks",
-      detail: "one failure redoes everything",
+      detail: "One failure redoes everything",
       at: n.word("anti-mono", "Monolithic tasks"),
       detailAt: n.word("anti-mono", "one failure redoes everything"),
     },
     {
-      title: "Tasks that aren't idempotent",
+      title: "Tasks that aren’t idempotent",
       detail: (
         <>
-          <span style={{ opacity: ease(frame, sameAt, 10) }}>not the same end state however often they run, so </span>
+          <span style={{ opacity: ease(frame, sameAt, 10) }}>Not the same end state however often they run, so </span>
           <span style={{ opacity: ease(frame, corruptAt, 10) }}>a rerun corrupts state</span>
         </>
       ),
@@ -81,7 +81,7 @@ export const AntiScene: React.FC = () => {
     },
     {
       title: "Large data through XComs",
-      detail: "XComs: Airflow's store for small messages between tasks",
+      detail: "XComs: Airflow’s store for small messages between tasks",
       at: n.word("anti-xcom", "large data passed through XComs"),
       detailAt: n.word("anti-xcom", "Airflow's store for small messages"),
     },
@@ -196,8 +196,8 @@ export const AntiScene: React.FC = () => {
                 {i + 1}
               </span>
               <div>
-                <div style={{ ...note(27, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>{r.title}</div>
-                <div style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, r.detailAt, 10) }}>{r.detail}</div>
+                <div style={{ ...note(27, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{r.title}</div>
+                <div style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, r.detailAt, 10) }}>{r.detail}</div>
               </div>
             </div>
           </Note>
@@ -205,26 +205,26 @@ export const AntiScene: React.FC = () => {
 
         {/* The fix for the fourth, as the page writes it. */}
         <Note at={rows[3].at + 4} x={X0} y={listTop - h(40)}>
-          <span style={{ ...label(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>A million rows into the XCom store</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}><span style={{ color: ACCENT_INK }}>A million rows</span> into the XCom store</span>
         </Note>
         <PyListing
           lines={BAD}
           x={X0}
           top={listTop}
           width={700}
-          size={21}
+          size={24}
           at={rows[3].at + 4}
           marks={[{ line: lineOf(BAD, "return fetch_million_rows"), at: rows[3].detailAt, color: MARK_BAD }]}
         />
         <Note at={writeAt} x={920} y={listTop - h(40)}>
-          <span style={{ ...label(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The data to storage, the path through XCom</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>The data to storage, only <span style={{ color: OK_INK }}>the path</span> through XCom</span>
         </Note>
         <PyListing
           lines={GOOD}
           x={920}
           top={listTop}
           width={880}
-          size={21}
+          size={24}
           at={writeAt - 2}
           marks={[
             { line: lineOf(GOOD, "write_parquet"), at: writeAt + 8, color: MARK },

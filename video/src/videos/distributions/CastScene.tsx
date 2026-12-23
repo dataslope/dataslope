@@ -228,10 +228,10 @@ export const CastScene: React.FC = () => {
           ) : null}
         </Svg>
         <Centered x={soloMeanX} y={soloBox.top - h(30) - 34} opacity={soloMarks}>
-          <span style={{ ...note(23, INK), fontWeight: 500 }}>a mean</span>
+          <span style={{ ...note(23, INK), fontWeight: 500 }}>A mean</span>
         </Centered>
         <Centered x={soloMeanX} y={soloBox.top + soloBox.h + h(52)} opacity={soloMarks * ease(frame, varianceAt - 4, 12)}>
-          <span style={{ ...note(23, INK), fontWeight: 500 }}>a variance: how widely it spreads</span>
+          <span style={{ ...note(23, INK), fontWeight: 500 }}>A variance: how widely it spreads</span>
         </Centered>
 
         {/* The row: counts, then measurements. */}
@@ -285,29 +285,29 @@ export const CastScene: React.FC = () => {
             {BERNOULLI.sample.map((s, i) => {
               const a = ease(frame, visitorAt + i * 1.6, 8);
               if (a <= 0) return null;
-              const red = s === 1 ? ease(frame, signsAt - 2 + i, 8) : 0;
+              const hit = s === 1 ? ease(frame, signsAt - 2 + i, 8) : 0;
               return (
                 <circle
                   key={i}
                   cx={182 + i * 40}
                   cy={y(DOTS_Y)}
                   r={12 * a}
-                  fill={red > 0 ? `color-mix(in srgb, ${ASK} ${red * 100}%, ${PAPER})` : PAPER}
-                  stroke={red > 0.5 ? ASK : INK_SOFT}
+                  fill={hit > 0 ? `color-mix(in srgb, ${ASK} ${hit * 100}%, ${PAPER})` : PAPER}
+                  stroke={hit > 0.5 ? ASK : INK_SOFT}
                   strokeWidth={2.2}
                 />
               );
             })}
           </Svg>
           <Note at={signsAt + 6} x={160} y={y(DOTS_Y + 24)} out={rarerAt - 2}>
-            <span style={note(20, INK_SOFT)}>ten simulated visitors: the red ones signed up</span>
+            <span style={note(22, INK_SOFT)}>Ten simulated visitors: the orange ones signed up</span>
           </Note>
           <Svg opacity={1 - ease(frame, bernoulliOut, 12)}>
             {[NO_X, YES_X].map((x, i) => {
               const g = ease(frame, chanceAt - 2 + i * 6, 16);
               if (g <= 0) return null;
               const v = bP[i] * bUnit * g;
-              const red = i === 1 ? ease(frame, threeAt - 4, 10) : 0;
+              const hit = i === 1 ? ease(frame, threeAt - 4, 10) : 0;
               return (
                 <rect
                   key={x}
@@ -315,7 +315,7 @@ export const CastScene: React.FC = () => {
                   y={bBase - v}
                   width={BAR_W}
                   height={v}
-                  fill={red > 0 ? `color-mix(in srgb, ${ASK} ${red * 100}%, ${DIST})` : DIST}
+                  fill={hit > 0 ? `color-mix(in srgb, ${ASK} ${hit * 100}%, ${DIST})` : DIST}
                   rx={2}
                 />
               );
@@ -372,13 +372,13 @@ export const CastScene: React.FC = () => {
           <span style={{ ...askNote(23), whiteSpace: "nowrap" }}>A crowd from one TV ad</span>
         </Note>
         <Note at={alikeAt} x={160} y={y(390 + 4 * 66 + 46)}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>all behaving alike</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>All behaving alike</span>
         </Note>
 
         {/* ── Fig. 2: two hundred visitors ── */}
         <FigLabel n="2" title={`Yeses among ${BINOMIAL.n} visitors, each with a chance of ${BINOMIAL.p}`} at={hundredAt - 4} x={740} y={y(300)} />
         <Note at={inHundredAt} x={1740} y={y(346)} align="right">
-          <span style={{ ...code(21, INK_SOFT) }}>
+          <span style={{ ...code(24, INK_SOFT) }}>
             binom({BINOMIAL.n}, {BINOMIAL.p})
           </span>
         </Note>
@@ -427,7 +427,7 @@ export const CastScene: React.FC = () => {
           <line x1={X.x0} x2={X.x0 + 44} y1={base + h(70)} y2={base + h(70)} stroke={ASK} strokeWidth={2.6} strokeDasharray="8 6" />
         </Svg>
         <Note at={widerAt} x={X.x0 + 58} y={base + h(70) - 15}>
-          <span style={{ ...askNote(22), whiteSpace: "nowrap" }}>if visitors clump: the same average, far wider swings</span>
+          <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>If visitors clump: the same average, far wider swings</span>
         </Note>
       </Drift>
     </AbsoluteFill>

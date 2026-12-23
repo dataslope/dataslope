@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, BAR, HAIRLINE, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { ColumnRule, Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -31,6 +31,9 @@ const TICK_W = 11;
 const TICK_H = 30;
 const RESULT_X = TICK_X + 60 * TICK_PITCH + 26;
 const LEVER_Y = 874;
+/** The bill as an area, in the lower half until the model takes it: a bar a
+ *  size, its height the rate and its width the minutes a query runs. */
+const BILL = { x: [120, 700], bottom: 800, minute: 42, rate: 78, minutes: 10 };
 /** The wait before a suspend: billed like the busy minutes, drawn lighter. */
 const WAIT = ds("green", 300);
 /** The two minutes of the hour the dashboard keeps the cluster busy. */
@@ -39,7 +42,8 @@ const BUSY = [14, 44];
 /**
  * Question 9. The two ways compute is billed, in two columns: by time, every
  * second it runs (and, under it, what a size up does to that rate: doubles
- * it, so the bill holds only if the query runs twice as fast), and by query,
+ * it, so the bill holds only if the query runs twice as fast: two bars whose
+ * area is the bill, the second twice as high, then half as long), and by query,
  * the bytes it scans or the compute it uses. Then the video's own model:
  * an hour as sixty minute ticks, two of them busy. Billed by time and left
  * running, all sixty count, in red; suspended when idle, the two, in green,
@@ -79,6 +83,16 @@ export const ComputeScene: React.FC = () => {
   const scannedAt = n.word("compute-lever", "less data scanned");
   const timeAt = n.word("compute-lever", "less compute time");
   const end = n.beat("compute-lever").to;
+
+  // The two bars of the bill: size L, twice the rate, for as long as M until
+  // the voice gets to "twice as fast".
+  const faster = ease(frame, fastAt + 20, 24);
+  const billOut = modelAt - 4;
+  const billBase = y(BILL.bottom);
+  const bills = [
+    { name: "Size M", rate: 1, minutes: BILL.minutes, at: pickAt },
+    { name: "Size L, twice the rate", rate: 2, minutes: BILL.minutes * (1 - 0.5 * faster), at: sizeAt },
+  ];
 
   const m = COMPUTE_MODEL;
   const rowTop = (i: number) => y(ROW_Y) + i * h(ROW_STEP);
@@ -120,8 +134,8 @@ export const ComputeScene: React.FC = () => {
       },
       result: (
         <span style={{ color: OK_INK }}>
-          about <Num>{m.busyMinutes}</Num> min
-          <span style={{ opacity: ease(frame, waitAt, 10) }}>, plus each wait</span>
+          About <Num>{m.busyMinutes}</Num> min
+          <span style={{ color: INK, opacity: ease(frame, waitAt, 10) }}>, plus each wait</span>
         </span>
       ),
       resultAt: twoAt,
@@ -130,7 +144,7 @@ export const ComputeScene: React.FC = () => {
       label: "Billed by bytes, on demand",
       at: bytesAt,
       tick: () => null,
-      result: <span style={{ color: OK_INK }}>only the scan</span>,
+      result: "Only the scan",
       resultAt: scanAt,
     },
   ];
@@ -198,6 +212,37 @@ export const ComputeScene: React.FC = () => {
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>the same bill only at twice the speed</span>
         </Note>
 
+        {/* The bill as an area: twice the rate for half the time. */}
+        {bills.map((b, i) => {
+          const p = ease(frame, b.at, 16);
+          const o = 1 - ease(frame, billOut, 10);
+          if (p <= 0 || o <= 0) return null;
+          const top = billBase - b.rate * h(BILL.rate);
+          return (
+            <div key={b.name} style={{ position: "absolute", inset: 0, opacity: o }}>
+              <div style={{ position: "absolute", left: BILL.x[i], top: top - 44, ...label(24, INK), whiteSpace: "nowrap", opacity: p }}>{b.name}</div>
+              <div
+                style={{
+                  position: "absolute",
+                  left: BILL.x[i],
+                  top,
+                  width: b.minutes * BILL.minute * p,
+                  height: billBase - top,
+                  borderRadius: 3,
+                  background: `color-mix(in srgb, ${ds("green", 300)} ${Math.round(100 * faster)}%, ${ds("gray", 300)})`,
+                }}
+              />
+              <div style={{ position: "absolute", left: BILL.x[i], top: billBase + 14, ...note(22, INK_SOFT), whiteSpace: "nowrap", opacity: p }}>
+                <Num>{Math.round(b.minutes)}</Num> minutes for the query
+              </div>
+            </div>
+          );
+        })}
+        <div style={{ position: "absolute", left: X0, top: billBase, width: BILL.x[1] + BILL.minutes * BILL.minute - X0, height: 1, background: HAIRLINE, opacity: ease(frame, pickAt, 12) * (1 - ease(frame, billOut, 10)) }} />
+        <Note at={fastAt + 40} x={BILL.x[1] + (BILL.minutes / 2) * BILL.minute + 40} y={billBase - h(BILL.rate) - 16} out={billOut}>
+          <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The same area, the same bill</span>
+        </Note>
+
         {/* ── A model: one hour, two busy minutes ── */}
         <Note at={modelAt} x={X0} y={y(BADGE_Y)}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: "0.6em", fontSize: 23 }}>
@@ -248,7 +293,7 @@ export const ComputeScene: React.FC = () => {
           );
         })}
         <Note at={idleAt} x={TICK_X} y={rowTop(3) + tickH + h(12)}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>Idle minutes cost nothing</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Idle minutes cost nothing</span>
         </Note>
 
         {/* ── The lever ── */}

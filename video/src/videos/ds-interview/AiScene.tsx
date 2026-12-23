@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, INK, TABULAR, note } from "../../editorial/style";
+import { INK, TABULAR, note } from "../../editorial/style";
 import { Badge, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -12,13 +12,13 @@ import { WRONG } from "./data";
 import { Drift, Headline, Kicker, Mark, OK_INK, X0 } from "./parts";
 
 const LIST_Y = 300;
-const SIZE = 20;
+const SIZE = 24;
 /** The query's listing holds its longest line; the model's starts past it and
  *  ends at the page's right margin. */
 const QUERY_W = 806;
 const MODEL_X = X0 + QUERY_W + 74;
 const MODEL_W = 1780 - MODEL_X;
-const ROUNDS_Y = 690;
+const ROUNDS_Y = 716;
 
 /** What a listing reports, and, from `wrongAt`, what it should have: the
  *  first number struck, the right one beside it, and why under both. */
@@ -40,7 +40,7 @@ const Verdict: React.FC<{
         <Strike at={wrongAt}>{says}</Strike>
         <span style={{ color: OK_INK, marginLeft: 22, opacity: ease(frame, wrongAt + 8, 10) }}>{really}</span>
       </div>
-      <div style={{ ...note(25, ACCENT_INK), marginTop: 10, whiteSpace: "nowrap", opacity: ease(frame, wrongAt + 14, 12) }}>{why}</div>
+      <div style={{ ...note(25, INK), marginTop: 10, whiteSpace: "nowrap", opacity: ease(frame, wrongAt + 14, 12) }}>{why}</div>
     </Note>
   );
 };
@@ -93,7 +93,7 @@ export const AiScene: React.FC = () => {
           width={QUERY_W}
           size={SIZE}
           at={queryAt - 4}
-          marks={[{ line: 2, at: wrongAt + 14, color: MARK_BAD }]}
+          marks={[{ line: WRONG.query.lines.length - 1, at: wrongAt + 14, color: MARK_BAD }]}
         />
         <Verdict
           x={X0}
@@ -113,7 +113,7 @@ export const AiScene: React.FC = () => {
           width={MODEL_W}
           size={SIZE}
           at={modelAt - 4}
-          marks={[{ line: 2, at: wrongAt + 18, color: MARK_BAD }]}
+          marks={[{ line: WRONG.model.lines.length - 1, at: wrongAt + 18, color: MARK_BAD }]}
         />
         <Verdict
           x={MODEL_X}
@@ -148,7 +148,7 @@ export const AiScene: React.FC = () => {
           </div>
         </Note>
         <Note at={gradeAt - 2} x={X0} y={roundsY + h(66)}>
-          <span style={line}>If it&apos;s allowed, you&apos;re graded on how you check its work</span>
+          <span style={line}>If it’s allowed, you’re graded on how you check its work</span>
         </Note>
         <Note at={askAt - 2} x={X0} y={roundsY + h(118)}>
           <span style={line}>

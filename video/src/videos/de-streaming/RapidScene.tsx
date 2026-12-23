@@ -25,11 +25,11 @@ const Compaction: React.FC<{ c: Ctx }> = ({ c }) => {
   const olderAt = c.w("r-compact", "clears out older ones");
   const ageAt = c.w("r-compact", "instead of expiring by age");
   const snapAt = c.w("r-compact", "a snapshot of current state");
-  const profileAt = c.w("r-compact", "each user's latest profile");
+  const profileAt = c.w("r-compact", "each user’s latest profile");
   const rebuildAt = c.w("r-compact", "to rebuild state from");
   const noLimitAt = c.w("r-compact-age", "no age limit");
   const addOneAt = c.w("r-compact-age", "a topic can add one");
-  const snapshotAt = c.w("r-compact-age", "a state snapshot usually doesn't");
+  const snapshotAt = c.w("r-compact-age", "a state snapshot usually doesn’t");
   const STEP = 124;
   const W = 110;
   const logY = c.y(400);
@@ -38,7 +38,7 @@ const Compaction: React.FC<{ c: Ctx }> = ({ c }) => {
   return (
     <>
       <Note at={startAt} x={R_X} y={c.y(330)}>
-        <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Profile updates, keyed by user: the log, oldest first</span>
+        <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Profile updates, keyed by user: the log, oldest first</span>
       </Note>
       {COMPACTION.log.map((r) => {
         const p = ease(frame, startAt + 2 + r.offset * 2, 8);
@@ -46,10 +46,10 @@ const Compaction: React.FC<{ c: Ctx }> = ({ c }) => {
         const keep = r.kept ? ease(frame, latestAt + 2, 10) : 0;
         return (
           <React.Fragment key={r.offset}>
-            <div style={{ position: "absolute", left: cx(r.offset), width: W, top: logY - c.h(34), textAlign: "center", ...label(20, INK_SOFT), fontWeight: 500, ...TABULAR, opacity: p }}>
+            <div style={{ position: "absolute", left: cx(r.offset), width: W, top: logY - c.h(34), textAlign: "center", ...label(22, INK_SOFT), fontWeight: 500, ...TABULAR, opacity: p }}>
               {r.offset}
             </div>
-            <Cell x={cx(r.offset)} y={logY} w={W} h={c.h(50)} user={r.user} size={21} opacity={p * (1 - 0.6 * old)} ring={keep > 0 ? OK : undefined} ringP={keep}>
+            <Cell x={cx(r.offset)} y={logY} w={W} h={c.h(50)} user={r.user} size={22} opacity={p * (1 - 0.6 * old)} ring={keep > 0 ? OK : undefined} ringP={keep}>
               <span style={{ fontVariantNumeric: "normal" }}>
                 {old > 0.5 ? <Strike at={olderAt + 4 + r.offset * 2}>{`${r.user} v${r.version}`}</Strike> : `${r.user} v${r.version}`}
               </span>
@@ -58,22 +58,25 @@ const Compaction: React.FC<{ c: Ctx }> = ({ c }) => {
         );
       })}
       <Note at={ageAt} x={R_X} y={logY + c.h(66)}>
-        <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>By key, not by age</span>
+        <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>By key, not by age</span>
       </Note>
       {COMPACTION.log
         .filter((r) => r.kept)
         .map((r) => (
-          <Cell key={r.offset} x={cx(r.offset)} y={keptY} w={W} h={c.h(50)} user={r.user} size={21} opacity={ease(frame, snapAt + r.offset, 10)}>
+          <Cell key={r.offset} x={cx(r.offset)} y={keptY} w={W} h={c.h(50)} user={r.user} size={22} opacity={ease(frame, snapAt + r.offset, 10)}>
             <span style={{ fontVariantNumeric: "normal" }}>{`${r.user} v${r.version}`}</span>
           </Cell>
         ))}
       <Note at={snapAt} x={R_X} y={keptY + c.h(4)}>
-        <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-          Compacted: <Num>{COMPACTION.kept}</Num> of <Num>{COMPACTION.log.length}</Num>
+        <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          Compacted:{" "}
+          <span style={{ color: OK_INK }}>
+            <Num>{COMPACTION.kept}</Num> of <Num>{COMPACTION.log.length}</Num>
+          </span>
         </span>
       </Note>
       <Note at={profileAt} x={R_X} y={keptY + c.h(40)}>
-        <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>each user's latest profile</span>
+        <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Each user’s latest profile</span>
       </Note>
       <ElbowArrow
         points={[
@@ -85,11 +88,11 @@ const Compaction: React.FC<{ c: Ctx }> = ({ c }) => {
         dur={10}
         head={12}
       />
-      <Box x={cx(4)} y={c.y(712)} w={2 * STEP + W} h={c.h(58)} at={rebuildAt + 6} size={21}>
+      <Box x={cx(4)} y={c.y(712)} w={2 * STEP + W} h={c.h(58)} at={rebuildAt + 6} size={22}>
         a state store, rebuilt from it
       </Box>
       <Note at={noLimitAt} x={R_X} y={c.y(820)}>
-        <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
+        <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
           compact: no age limit
           <span style={{ opacity: ease(frame, addOneAt, 10) }}> · compact + delete: both</span>
           <span style={{ opacity: ease(frame, snapshotAt, 10) }}> · a state snapshot: compact only</span>
@@ -111,10 +114,10 @@ const MATCH: [number, number][] = [
 const Join: React.FC<{ c: Ctx }> = ({ c }) => {
   const frame = useCurrentFrame();
   const batchAt = c.w("r-join", "A batch join can wait");
-  const cantAt = c.w("r-join", "a stream join can't");
+  const cantAt = c.w("r-join", "a stream join can’t");
   const neverAt = c.w("r-join", "neither side ends");
   const s2sAt = c.w("r-join", "Stream to stream");
-  const bufAt = c.w("r-join", "buffers each side's recent events");
+  const bufAt = c.w("r-join", "buffers each side’s recent events");
   const matchAt = c.w("r-join", "matches across them");
   const expireAt = c.w("r-join", "expire old state");
   const tableAt = c.w("r-join", "Stream to table");
@@ -132,23 +135,23 @@ const Join: React.FC<{ c: Ctx }> = ({ c }) => {
         <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Batch join: both tables are complete, so it waits for every row</span>
       </Note>
       <Note at={cantAt} x={R_X} y={c.y(372)}>
-        <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-          Stream join: can't wait<span style={{ opacity: ease(frame, neverAt, 10) }}>; neither side ever ends</span>
+        <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          Stream join: <span style={{ color: ACCENT_INK }}>can’t wait</span><span style={{ opacity: ease(frame, neverAt, 10) }}>; neither side ever ends</span>
         </span>
       </Note>
       <Note at={s2sAt} x={R_X} y={cy - c.h(30) - c.h(34)}>
-        <span style={{ ...label(21, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Stream to stream</span>
+        <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Stream to stream</span>
       </Note>
       <Note at={tableAt} x={R_X} y={c.y(690) - c.h(36)}>
-        <span style={{ ...label(21, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Stream to table</span>
+        <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Stream to table</span>
       </Note>
       {[
-        { name: "clicks", y: cy, ts: CLICKS },
-        { name: "purchases", y: by, ts: BUYS },
+        { name: "Clicks", y: cy, ts: CLICKS },
+        { name: "Purchases", y: by, ts: BUYS },
       ].map((s) => (
         <React.Fragment key={s.name}>
           <Note at={s2sAt} x={R_X} y={s.y - c.h(15)}>
-            <span style={{ ...label(21, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{s.name}</span>
+            <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{s.name}</span>
           </Note>
           <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
             <line x1={tx(0)} x2={tx(0) + (tx(12) - tx(0)) * ease(frame, s2sAt, 14)} y1={s.y} y2={s.y} stroke={INK} strokeWidth={1.6} />
@@ -172,7 +175,7 @@ const Join: React.FC<{ c: Ctx }> = ({ c }) => {
         }}
       />
       <Note at={bufAt + 6} x={tx(winFrom) + 8} y={cy - c.h(30) - c.h(34)}>
-        <span style={{ ...label(20, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>buffered: the last few seconds of each side</span>
+        <span style={{ ...label(22, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Buffered: the last few seconds of each side</span>
       </Note>
       <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
         {MATCH.map(([ci, bi], k) => {
@@ -181,10 +184,10 @@ const Join: React.FC<{ c: Ctx }> = ({ c }) => {
         })}
       </svg>
       <Note at={expireAt} x={tx(0)} y={by + c.h(36)}>
-        <span style={{ ...label(20, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>older: expired by the watermark</span>
+        <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Older: expired by the watermark</span>
       </Note>
       {/* Stream to table: an event enriched from a table kept current. */}
-      <Cell x={R_X} y={c.y(690)} w={170} h={c.h(52)} user="ava" size={21} opacity={ease(frame, tableAt, 10)}>
+      <Cell x={R_X} y={c.y(690)} w={170} h={c.h(52)} user="ava" size={22} opacity={ease(frame, tableAt, 10)}>
         <span style={{ fontVariantNumeric: "normal" }}>click · ava</span>
       </Cell>
       <ElbowArrow
@@ -197,13 +200,13 @@ const Join: React.FC<{ c: Ctx }> = ({ c }) => {
         dur={8}
         head={12}
       />
-      <Box x={R_X + 280} y={c.y(660)} w={300} h={c.h(112)} at={looksAt + 2} size={20}>
+      <Box x={R_X + 280} y={c.y(660)} w={300} h={c.h(112)} at={looksAt + 2} size={22}>
         <span>users, kept current</span>
-        <span style={{ ...label(20, USER_INK.ava), marginTop: 4 }}>ava: plan pro</span>
-        <span style={{ ...label(20, USER_INK.ben) }}>ben: plan free</span>
+        <span style={{ ...label(22, USER_INK.ava), marginTop: 4 }}>ava: plan pro</span>
+        <span style={{ ...label(22, USER_INK.ben) }}>ben: plan free</span>
       </Box>
       <Note at={compactAt} x={R_X + 280} y={c.y(660) + c.h(124)}>
-        <span style={{ ...label(20, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>often a compacted topic</span>
+        <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Often a compacted topic</span>
       </Note>
       <ElbowArrow
         points={[
@@ -215,7 +218,7 @@ const Join: React.FC<{ c: Ctx }> = ({ c }) => {
         dur={8}
         head={12}
       />
-      <Cell x={R_X + 690} y={c.y(690)} w={250} h={c.h(52)} user="ava" size={21} opacity={ease(frame, looksAt + 14, 10)}>
+      <Cell x={R_X + 690} y={c.y(690)} w={250} h={c.h(52)} user="ava" size={22} opacity={ease(frame, looksAt + 14, 10)}>
         <span style={{ fontVariantNumeric: "normal" }}>click · ava · pro</span>
       </Cell>
     </>
@@ -323,16 +326,18 @@ const DeadLetter: React.FC<{ c: Ctx }> = ({ c }) => {
         {null}
       </Box>
       <Note at={startAt + 6} x={dlq.x + 110} y={dlq.y + c.h(16)}>
-        <span style={{ ...label(21, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>dead-letter queue</span>
+        <span style={{ ...label(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>dead-letter queue</span>
       </Note>
       {kinds.map((k, i) => (
         <Note key={k.text} at={k.at - 2} x={R_X} y={c.y(530) + i * c.h(40)}>
-          <span style={{ ...note(23, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>· {k.text}</span>
+          <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            <span style={{ color: ACCENT_INK }}>·</span> {k.text}
+          </span>
         </Note>
       ))}
       <Note at={flowAt} x={lane.x} y={lane.y - c.h(76)}>
-        <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-          The main stream keeps flowing<span style={{ ...label(22, INK_SOFT), opacity: ease(frame, stallAt, 10) }}>, never stalled by one poison message</span>
+        <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          The main stream <span style={{ color: OK_INK }}>keeps flowing</span><span style={{ ...label(22, INK_SOFT), opacity: ease(frame, stallAt, 10) }}>, never stalled by one poison message</span>
         </span>
       </Note>
       <ElbowArrow
@@ -347,8 +352,8 @@ const DeadLetter: React.FC<{ c: Ctx }> = ({ c }) => {
         head={12}
       />
       <Note at={waitAt} x={dlq.x} y={dlq.y + dlq.h + c.h(18)}>
-        <span style={{ ...label(21, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-          inspect, fix<span style={{ opacity: ease(frame, replayAt, 10) }}>, replay</span>
+        <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          Inspect, fix<span style={{ opacity: ease(frame, replayAt, 10) }}>, replay</span>
         </span>
       </Note>
       <Note at={batchAt} x={R_X} y={c.y(720)}>
@@ -357,7 +362,7 @@ const DeadLetter: React.FC<{ c: Ctx }> = ({ c }) => {
         </span>
       </Note>
       <Note at={vanishAt - 6} x={R_X} y={c.y(764)}>
-        <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>A few don't stop everything, and none vanish</span>
+        <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>A few don’t stop everything, and none vanish</span>
       </Note>
     </>
   );

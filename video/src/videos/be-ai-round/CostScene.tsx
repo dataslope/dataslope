@@ -3,7 +3,7 @@ import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { OK_INK, QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { BAR, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
+import { BAR, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
 import { Ink, Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -287,7 +287,7 @@ export const CostScene: React.FC = () => {
           {/* The example's inputs, each on its word in the formula, marked
               as the example gives its value. */}
           <Note at={exampleAt - 4} x={X0} y={y(LIST_Y)}>
-            <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>An example</span>
+            <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>An example</span>
           </Note>
           {inputs.map((r, i) => (
             <Ink key={r.name} at={r.at - 2} dur={12} style={{ left: X0, top: y(LIST_Y + 44 + i * ROW_H) }}>
@@ -300,12 +300,12 @@ export const CostScene: React.FC = () => {
             </Ink>
           ))}
           <Ink at={illusAt} dur={12} style={{ left: X0 + 330, top: y(LIST_Y + 44 + 3 * ROW_H) - 14 }}>
-            <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>Illustrative prices</span>
+            <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Illustrative prices</span>
           </Ink>
 
           {/* The arithmetic the block does, and what it prints. */}
           <Note at={inputAt - 4} x={RIGHT_X} y={y(LIST_Y)}>
-            <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>What it comes to</span>
+            <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>What it comes to</span>
           </Note>
           {sums.map((r, i) => (
             <Ink key={r.name} at={r.at - 2} dur={12} style={{ left: RIGHT_X, top: y(LIST_Y + 44 + i * SUM_H) }}>
@@ -337,14 +337,14 @@ export const CostScene: React.FC = () => {
               return (
                 <React.Fragment key={l.text}>
                   {i > 0 ? <span style={{ ...note(23, INK_SOFT), opacity: p }}>·</span> : null}
-                  <span style={{ ...note(23, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap", opacity: p }}>{l.text}</span>
+                  <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap", opacity: p }}>{l.text}</span>
                 </React.Fragment>
               );
             })}
           </div>
         ))}
         <Note at={afterAt} x={NEXT_X} y={y(BAR_B.v) - 40}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>After that</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>After that</span>
         </Note>
         {nexts.map((l, i) => (
           <Ink key={l.text} at={l.at} dur={12} style={{ left: NEXT_X, top: y(BAR_B.v) + h(-2 + i * 40) }}>
@@ -403,9 +403,9 @@ export const CostScene: React.FC = () => {
         </Note>
 
         <Ink at={checkAt} dur={14} style={{ left: X0, top: y(862) }}>
-          <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
             Illustrative prices: <Num>{COST.priceIn.toFixed(2)}</Num> and <Num>{COST.priceOut.toFixed(2)}</Num> USD per million input and output tokens. Check your
-            provider&apos;s.
+            provider’s.
           </span>
         </Ink>
       </Drift>

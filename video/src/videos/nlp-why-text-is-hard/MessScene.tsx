@@ -6,7 +6,7 @@ import { body, HAIRLINE, INK, INK_SOFT, label } from "../../editorial/style";
 import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { BAD_INK, FIG_Y, Headline, Kicker, Mark, TOKEN_INK, X0 } from "./parts";
+import { FIG_Y, Headline, Kicker, Mark, TOKEN_INK, X0 } from "./parts";
 
 const ROW_Y = [334, 438, 542, 646, 750];
 const EX_X = 480;
@@ -17,8 +17,8 @@ const TAG_X = 1800;
 const Gloss: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <span style={{ ...body(42, true), color: INK_SOFT }}>{children}</span>
 );
-/** A period, a comma or an apostrophe that carries the trouble, in red. */
-const Red: React.FC<{ children: React.ReactNode }> = ({ children }) => <span style={{ color: BAD_INK, fontWeight: 500 }}>{children}</span>;
+/** A period, a comma or an apostrophe that carries the trouble, in blue. */
+const Look: React.FC<{ children: React.ReactNode }> = ({ children }) => <span style={{ color: TOKEN_INK, fontWeight: 500 }}>{children}</span>;
 
 /**
  * Part 1, the plainer mess: the lesson's five kinds, one row each, each
@@ -63,7 +63,7 @@ export const MessScene: React.FC = () => {
     n.word("roots", "n-grams") - 4,
   ];
   const tagAt = (i: number) => TAG_AT[i];
-  const TAGS = ["tokenize", "tokenize", "lowercase", "stem or lemmatize", "n-grams"];
+  const TAGS = ["Tokenize", "Tokenize", "Lowercase", "Stem or lemmatize", "N-grams"];
   // Where "reasons" and "roots" name each kind again.
   const NAME_AGAIN = [
     n.word("reasons", "Contractions"),
@@ -129,7 +129,7 @@ export const MessScene: React.FC = () => {
       <div style={{ position: "absolute", ...ex(0), display: "flex", alignItems: "baseline", gap: 18, ...body(42), color: INK }}>
         <Ink at={dontAt - 4} dur={12} style={{ position: "relative" }}>
           <span>
-            don<Red>'</Red>t
+            don<Look>'</Look>t
           </span>
         </Ink>
         <Ink at={doAt - 4} dur={10} style={{ position: "relative" }}>
@@ -150,17 +150,17 @@ export const MessScene: React.FC = () => {
       <div style={{ position: "absolute", ...ex(1), display: "flex", alignItems: "baseline", gap: 64, ...body(42), color: INK }}>
         <Ink at={endsAt - 2} dur={12} style={{ position: "relative" }}>
           <span>
-            the end<Red>.</Red>
+            the end<Look>.</Look>
           </span>
         </Ink>
         <Ink at={doctorAt - 2} dur={12} style={{ position: "relative" }}>
           <span>
-            Dr<Red>.</Red>
+            Dr<Look>.</Look>
           </span>
         </Ink>
         <Ink at={decimalAt - 2} dur={12} style={{ position: "relative" }}>
           <span>
-            2<Red>.</Red>5
+            2<Look>.</Look>5
           </span>
         </Ink>
       </div>
@@ -169,7 +169,7 @@ export const MessScene: React.FC = () => {
       <div style={{ position: "absolute", ...ex(2), display: "flex", alignItems: "baseline", gap: 44, ...body(42), color: INK }}>
         <Ink at={capitalAt - 2} dur={14} style={{ position: "relative" }}>
           <span>
-            <Red>T</Red>he cat
+            <Look>T</Look>he cat
           </span>
         </Ink>
         <Ink at={sentenceAt - 2} dur={14} style={{ position: "relative" }}>

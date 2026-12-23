@@ -68,7 +68,7 @@ const Line: React.FC<{
 // ── 12. Generative or discriminative ────────────────────────────────────────
 const Gen: React.FC<{ c: Ctx }> = ({ c }) => {
   const frame = useCurrentFrame();
-  const bayesAt = c.w("r-gen", "then classifies with Bayes' theorem");
+  const bayesAt = c.w("r-gen", "then classifies with Bayes’ theorem");
   const fewAt = c.w("r-gen", "copes better with few labels");
   return (
     <>
@@ -92,7 +92,7 @@ const Gen: React.FC<{ c: Ctx }> = ({ c }) => {
         color={INK_SOFT}
         size={23}
       >
-        e.g. logistic regression
+        Like logistic regression
       </Line>
       <Line
         at={c.w("r-gen", "A generative model")}
@@ -108,7 +108,7 @@ const Gen: React.FC<{ c: Ctx }> = ({ c }) => {
       >
         Learns <M>P(input | class)</M>
         <span style={{ opacity: ease(frame, bayesAt, 10) }}>
-          , then Bayes&apos; theorem
+          , then Bayes’ theorem
         </span>
       </Line>
       <Line
@@ -117,12 +117,12 @@ const Gen: React.FC<{ c: Ctx }> = ({ c }) => {
         color={INK_SOFT}
         size={23}
       >
-        e.g. naive Bayes
+        Like naive Bayes
       </Line>
       <Line
         at={c.w("r-gen", "It can generate data")}
         top={c.y(660)}
-        color={OK_INK}
+        color={INK}
       >
         Can generate data
         <span style={{ opacity: ease(frame, fewAt, 10) }}>
@@ -172,7 +172,7 @@ const Scale13: React.FC<{ c: Ctx }> = ({ c }) => {
       >
         KNN, k-means, support vector machines, linear models
       </Line>
-      <Line at={wineAt} top={c.y(470)} size={21} color={INK_SOFT}>
+      <Line at={wineAt} top={c.y(470)} size={22} color={INK_SOFT}>
         Wine data, five-fold cross-validation
       </Line>
       {bars.map((b, i) => {
@@ -233,7 +233,7 @@ const Scale13: React.FC<{ c: Ctx }> = ({ c }) => {
 const Encode: React.FC<{ c: Ctx }> = ({ c }) => {
   const frame = useCurrentFrame();
   const oneHotAt = c.w("r-encode", "One-hot encoding");
-  const colW = 160;
+  const colW = 190;
   return (
     <>
       <Line at={oneHotAt} top={c.y(352)} size={25} weight={500}>
@@ -248,7 +248,7 @@ const Encode: React.FC<{ c: Ctx }> = ({ c }) => {
           style={{
             position: "absolute",
             left: R_X,
-            top: c.y(404) + i * c.h(36),
+            top: c.y(400) + i * c.h(42),
             display: "flex",
             opacity: ease(frame, oneHotAt + 4 + i * 3, 10),
             borderBottom: i === 0 ? `1.5px solid ${HAIRLINE}` : undefined,
@@ -258,9 +258,10 @@ const Encode: React.FC<{ c: Ctx }> = ({ c }) => {
             <div
               key={j}
               style={{
-                width: j ? colW : 110,
+                width: j ? colW : 120,
                 fontFamily: MONO,
-                fontSize: i === 0 ? 19 : 20,
+                fontSize: i === 0 ? 22 : 24,
+                lineHeight: `${c.h(38)}px`,
                 fontWeight: i === 0 || cell === "1" ? 500 : 500,
                 color: cell === "1" ? BLUE_INK : i === 0 ? INK : INK_SOFT,
                 fontVariantLigatures: "none",
@@ -271,19 +272,19 @@ const Encode: React.FC<{ c: Ctx }> = ({ c }) => {
           ))}
         </div>
       ))}
-      <Line at={c.w("r-encode", "Ordinal encoding")} top={c.y(610)}>
+      <Line at={c.w("r-encode", "Ordinal encoding")} top={c.y(640)}>
         Ordinal: small, medium, large → 0, 1, 2
       </Line>
-      <Line at={c.w("r-encode", "Target encoding")} top={c.y(656)}>
+      <Line at={c.w("r-encode", "Target encoding")} top={c.y(690)}>
         Target: each category → its mean outcome
       </Line>
       <Line
         at={c.w("r-encode", "which leaks")}
-        top={c.y(696)}
-        color={ACCENT_INK}
+        top={c.y(730)}
+        color={INK}
         size={23}
       >
-        leaks, unless computed inside cross-validation
+        <span style={{ color: ACCENT_INK }}>Leaks</span>, unless computed inside cross-validation
       </Line>
     </>
   );
@@ -327,15 +328,15 @@ const Select: React.FC<{ c: Ctx }> = ({ c }) => {
         <Note
           key={name}
           at={keepsAt + 4 + i * 3}
-          x={R_X + 20 + (i % 2) * 330}
-          y={c.y(590) + Math.floor(i / 2) * c.h(40)}
+          x={R_X + (i % 2) * 330}
+          y={c.y(590) + Math.floor(i / 2) * c.h(44)}
         >
           <span
             style={{
               fontFamily: MONO,
-              fontSize: 21,
+              fontSize: 24,
               fontWeight: 500,
-              color: BLUE_INK,
+              color: INK,
               whiteSpace: "nowrap",
               fontVariantLigatures: "none",
             }}
@@ -484,7 +485,7 @@ export const RapidScene: React.FC = () => {
           />
         </Svg>
         <Note at={nextFrom} x={gx} y={gy - h(70)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
             Every model here, built from parts you can point to
           </span>
         </Note>

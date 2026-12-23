@@ -40,7 +40,7 @@ import {
 
 // ═══ Scene 1: the question, and the three vectors every token makes ════════
 
-const S = "The trophy didn't fit in the suitcase because it was too big.";
+const S = "The trophy didn’t fit in the suitcase because it was too big.";
 const SIZE = 30;
 /** JetBrains Mono advances 0.6 em per character, so a word's place in the
  *  sentence is its character index times this, in any page face. */
@@ -104,7 +104,7 @@ export const QuestionScene: React.FC = () => {
   const everyAt = n.word("ask", "every token");
   const trophyAt = n.word("ask", "trophy");
   const winAt = n.word("ask", "win");
-  const computeAt = n.word("ask", "compute");
+  const computeAt = n.word("by-hand", "compute");
   const everyTokenAt = n.word("three", "Every token");
   const embeddingAt = n.word("three", "embedding");
   const vectorsAt = n.word("three", "vectors");
@@ -158,7 +158,7 @@ export const QuestionScene: React.FC = () => {
       <Headline
         lead={
           <>
-            What does <span style={{ fontFamily: MONO, fontWeight: 500, fontSize: "0.92em" }}>it</span> mean?
+            What does <span style={{ fontFamily: MONO, fontWeight: 500, fontSize: "max(22px, 0.92em)" }}>it</span> mean?
           </>
         }
         at={from}
@@ -176,7 +176,7 @@ export const QuestionScene: React.FC = () => {
         ))}
       </div>
 
-      {/* ── Fig. 1: the lesson's sentence ── */}
+      {/* ── Fig. 1: the sentence ── */}
       <FigLabel n="1" title="One sentence" at={from} x={X0} y={y(FIG_Y)} />
       <Fade at={from} style={{ left: X0, top: R }}>
         <Sentence
@@ -229,13 +229,13 @@ export const QuestionScene: React.FC = () => {
         width={2.4 + 2.4 * pulse(frame, itselfAt - 2, 30)}
       />
       <Fade at={everyAt + 6} style={{ left: itX + 22, top: R - 74 }}>
-        <Tag size={21}>a weight for each</Tag>
+        <Tag size={22}>A weight for each</Tag>
       </Fade>
       <Fade at={itselfAt - 2} style={{ left: itX + 28, top: R + 56 }}>
-        <Tag size={21}>itself</Tag>
+        <Tag size={22}>Itself</Tag>
       </Fade>
       <Fade at={winAt} style={{ left: (trX + itX) / 2 - 110, top: R - 134 }}>
-        <span style={{ ...label(22, POINT_INK), whiteSpace: "nowrap" }}>the biggest weight?</span>
+        <span style={{ ...label(22, POINT_INK), whiteSpace: "nowrap" }}>The biggest weight?</span>
       </Fade>
       <Spot id="llm-meaning-trophy" at={trophyAt - 4} left={1440} top={y(390)} width={340} height={334} />
 
@@ -259,7 +259,7 @@ export const QuestionScene: React.FC = () => {
         ))}
       </Svg>
       <Fade at={embeddingAt + 2} style={{ left: STRIP_X, top: stripY + 54 }}>
-        <Tag size={21}>its embedding</Tag>
+        <Tag size={22}>Its embedding</Tag>
       </Fade>
       {QKV.map((c, i) => (
         <Arrow
@@ -306,7 +306,7 @@ export const QuestionScene: React.FC = () => {
         </React.Fragment>
       ))}
       <Fade at={twoAt + 24} style={{ left: VX, top: rowY(3) - 8 }}>
-        <Tag size={21}>
+        <Tag size={24}>
           Example numbers for <Mono>it</Mono>, two in each
         </Tag>
       </Fade>

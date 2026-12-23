@@ -172,10 +172,10 @@ export const GrowthScene: React.FC = () => {
       })}
 
       <Note at={billionAt} x={LEFT} y={rowTop(ROWS.length) + h(26)} from="up" width={RIGHT - LEFT}>
-        <div style={note(21, INK_SOFT)}>
+        <div style={note(22, INK_SOFT)}>
           Calls counted by a copy of <Mono>fib</Mono> that adds one to a counter on every call.
         </div>
-        <div style={{ ...note(21, INK_SOFT), marginTop: 6 }}>
+        <div style={{ ...note(22, INK_SOFT), marginTop: 6 }}>
           Times: {MACHINE.compiler} with -O2 on one core of a shared cloud machine ({MACHINE.cpu}), the best of{" "}
           {MACHINE.rounds} timing rounds, or {MACHINE.roundsSlow} for n&nbsp;=&nbsp;{ROWS[last].n}.
         </div>

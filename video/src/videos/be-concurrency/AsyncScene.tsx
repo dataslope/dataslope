@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
+import { ACCENT, BAR, BLUE_INK, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
 import { Note, Num } from "../../editorial/ui";
 import { ds } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
@@ -151,10 +151,10 @@ export const AsyncScene: React.FC = () => {
         </svg>
         <Note at={loopAt} x={cx - 110} y={cy - 32} width={220} style={{ textAlign: "center" }}>
           <div style={{ ...label(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>event loop</div>
-          <div style={{ ...label(20, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap", marginTop: 2 }}>one thread</div>
+          <div style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap", marginTop: 2 }}>one thread</div>
         </Note>
         <Note at={loopAt + 10} x={cx - 60} y={cy - RING.r - 92} width={120} style={{ textAlign: "center" }} out={thousandsAt - 4}>
-          <span style={{ ...label(20, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>running</span>
+          <span style={{ ...label(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>running</span>
         </Note>
         {NAMES.map((name, k) => {
           const d = disc(k);
@@ -182,7 +182,7 @@ export const AsyncScene: React.FC = () => {
                 transform: `scale(${0.6 + 0.4 * p})`,
               }}
             >
-              <span style={{ fontFamily: MONO, fontSize: 22, fontWeight: 500, color: run ? PAPER : BLUE_INK }}>{name}</span>
+              <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: run ? PAPER : BLUE_INK }}>{name}</span>
             </div>
           );
         })}
@@ -205,21 +205,21 @@ export const AsyncScene: React.FC = () => {
               opacity: hog,
             }}
           >
-            <span style={{ ...label(20, PAPER), fontWeight: 500 }}>CPU</span>
+            <span style={{ ...label(22, PAPER), fontWeight: 500 }}>CPU</span>
           </div>
         ) : null}
         <Note at={handsAt} x={PARK.x - 40} y={PARK.y + DISC + 10} out={wakeAt + 6}>
-          <span style={{ ...label(20, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>awaiting the network</span>
+          <span style={{ ...label(22, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>awaiting the network</span>
         </Note>
         {/* Under the loop: the OS says which sockets are ready, and a goes back on. */}
         <Note at={osAt} x={PARK.x - 40} y={PARK.y - DISC - 52} out={fetchesAt - 6}>
-          <span style={{ ...label(21, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            the loop asks the OS<span style={{ opacity: ease(frame, readyAt, 10) }}>: which sockets are ready?</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            The loop asks the OS<span style={{ opacity: ease(frame, readyAt, 10) }}>: which sockets are ready?</span>
           </span>
         </Note>
         <Flow points={[[homeTail.x, homeTail.y], [homeTip.x, homeTip.y]]} at={wakeAt - 4} color={OK} width={2.8} head={13} out={wakeAt + 16} />
         <Note at={wakeAt} x={PARK.x + DISC + 12} y={PARK.y - 14} out={wakeAt + 30}>
-          <span style={{ ...label(20, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>ready: woken</span>
+          <span style={{ ...label(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>ready: woken</span>
         </Note>
         </div>
         <Note at={noPreAt} x={X0} y={y(800)}>
@@ -228,12 +228,12 @@ export const AsyncScene: React.FC = () => {
           </span>
         </Note>
         <Note at={neverAt + 6} x={X0} y={y(842)} out={hogEnd}>
-          <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             A loop that never awaits<span style={{ opacity: ease(frame, starvesAt, 10) }} >: every other one starves</span>
           </span>
         </Note>
         <Note at={thousandsAt + 6} x={X0} y={y(842)}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Where it shines: thousands of sockets, one thread</span>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Where it shines: thousands of sockets, one thread</span>
         </Note>
 
         {/* The page's two fetches. */}
@@ -249,10 +249,10 @@ export const AsyncScene: React.FC = () => {
               <span style={{ fontFamily: MONO, fontSize: 26, fontWeight: 500, color: BLUE_INK }}>{f.name}</span>
             </Note>
             <WaitBar axis={AXIS} y={y(f.row)} h={h(ROW_H)} start={0} stop={f.wait} at={f.at} color={BAR}>
-              <span style={{ ...label(21, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>await, {ms(f.wait / 1000)}</span>
+              <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>await, {ms(f.wait / 1000)}</span>
             </WaitBar>
             <Note at={f.name === firstDone ? bFirstAt : twentyAt - 6} x={msX(AXIS, f.wait) + 14} y={y(f.row) + h(ROW_H) / 2 - 15}>
-              <span style={{ ...label(21, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+              <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
                 ✓ {f.name} done{f.name === firstDone ? ", first" : ""}
               </span>
             </Note>
@@ -267,8 +267,8 @@ export const AsyncScene: React.FC = () => {
           <line x1={msX(AXIS, 0)} x2={msX(AXIS, 0) + (msX(AXIS, total) - msX(AXIS, 0)) * ease(frame, overlapAt, 18)} y1={y(626) + 8} y2={y(626) + 8} stroke={OK} strokeWidth={2.4} />
         </svg>
         <Note at={twentyAt - 2} x={AXIS.x} y={y(652)}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            The pair takes about <Num>{total}</Num> ms, not <Num>{sum}</Num>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            The pair takes about <span style={{ color: OK_INK }}><Num>{total}</Num> ms</span>, not <Num>{sum}</Num>
           </span>
         </Note>
         <Note at={gatheredAt} x={AXIS.x} y={y(712)}>
@@ -277,7 +277,7 @@ export const AsyncScene: React.FC = () => {
           </span>
         </Note>
         <Note at={orderAt + 4} x={AXIS.x} y={y(756)}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>in the order asked, whichever finished first</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>In the order asked, whichever finished first</span>
         </Note>
       </Drift>
     </AbsoluteFill>

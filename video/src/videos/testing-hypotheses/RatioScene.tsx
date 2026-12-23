@@ -164,7 +164,7 @@ export const RatioScene: React.FC = () => {
       <Note at={gapAt + 2} x={(mx(a) + mx(b)) / 2} y={peakY - 74} from="up">
         <span style={{ display: "inline-block", transform: "translateX(-50%)" }}>
           <Label size={22} color={STAT_INK}>
-            signal
+            Signal
           </Label>
         </span>
       </Note>
@@ -172,11 +172,11 @@ export const RatioScene: React.FC = () => {
           width is the standard error, not the spread of the raw values. */}
       <Bracket x0={mx(b) - sd * UNIT} x1={mx(b) + sd * UNIT} y={widthY} at={seAt - 4} color={INK} width={2.4} />
       <Note at={seAt} x={mx(b) + sd * UNIT + 14} y={widthY - 16}>
-        <Label size={22}>noise</Label>
+        <Label size={22}>Noise</Label>
       </Note>
       <Note at={noiseAt} x={CX + 420} y={y(M_BASE) + 12} align="right">
-        <Label size={21} color={INK_SOFT} weight={520}>
-          Each mound: where a group&apos;s average could land
+        <Label size={22} color={INK_SOFT} weight={520}>
+          Each mound: where a group’s average could land
         </Label>
       </Note>
 

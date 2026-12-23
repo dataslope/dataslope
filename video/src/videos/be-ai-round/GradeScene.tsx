@@ -113,11 +113,11 @@ export const GradeScene: React.FC = () => {
     { text: "You break the work into small, well-specified requests", at: n.word("grade-signals", "You break the work") },
     { text: "You read every line it writes", at: n.word("grade-signals", "You read every line") },
     { text: "You run it, test it and probe the edges", at: n.word("grade-signals", "You run it") },
-    { text: "When it's wrong, you say so", at: n.word("grade-signals", "And when it's wrong") },
+    { text: "When it’s wrong, you say so", at: n.word("grade-signals", "And when it's wrong") },
   ];
   const redAt = n.word("grade-red", "The red flags");
   const flags = [
-    { text: "Accepting code you can't explain", at: n.word("grade-red", "accepting code you can't explain") },
+    { text: "Accepting code you can’t explain", at: n.word("grade-red", "accepting code you can't explain") },
     { text: "Letting the assistant choose the design", at: n.word("grade-red", "letting the assistant choose the design") },
     { text: "Long silences while it generates", at: n.word("grade-red", "long silences") },
     { text: "Prompting for things faster to type", at: n.word("grade-red", "prompting for things") },
@@ -175,7 +175,7 @@ export const GradeScene: React.FC = () => {
             </div>
           </Ink>
           <Note at={canvaAt + 10} x={X0} y={y(452)}>
-            <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Canva&apos;s write-up of its first AI-assisted interviews, June 2025</span>
+            <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Canva’s write-up of its first AI-assisted interviews, June 2025</span>
           </Note>
           <Note at={struggledAt} x={X0} y={y(548)}>
             <span style={line(28, INK)}>
@@ -224,13 +224,13 @@ export const GradeScene: React.FC = () => {
             whole solution you can't explain. */}
         <Note at={guideAt} x={X0} y={pastY - h(56)}>
           <span style={{ ...label(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            One prep guide&apos;s advice <span style={{ color: INK_SOFT, fontWeight: 500 }}>(interviewing.io)</span>
+            One prep guide’s advice <span style={{ color: INK_SOFT, fontWeight: 500 }}>(interviewing.io)</span>
           </span>
         </Note>
         <Blocks x={X0} y={pastY} at={partAt} built={3} fill={`color-mix(in srgb, ${OK} 34%, ${PAPER})`} />
         <Note at={partAt + 12} x={X0} y={pastY + BLOCK * 0.78 + h(18)}>
           <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
-            Part of it, by hand: <b style={{ color: OK_INK }}>explained</b>
+            Part of it, by hand: <b>explained</b>
           </span>
         </Note>
         <Blocks x={RED_X} y={pastY} at={presentAt} built={6} fill={`color-mix(in srgb, ${INK_SOFT} 26%, ${PAPER})`} />
@@ -250,7 +250,7 @@ export const GradeScene: React.FC = () => {
         />
         <Note at={cantAt} x={RED_X} y={pastY + BLOCK * 0.78 + h(18)}>
           <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
-            A whole solution: <b style={{ color: ACCENT_INK }}>can&apos;t explain</b>
+            A whole solution: <b>can’t explain</b>
           </span>
         </Note>
       </Drift>

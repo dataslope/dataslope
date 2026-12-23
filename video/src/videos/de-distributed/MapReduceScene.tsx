@@ -175,7 +175,7 @@ export const MapReduceScene: React.FC = () => {
             width={PAIR_W + 24}
             height={h(boxHeight(g.values.length))}
             at={sendAt - 4 + gi * 3}
-            name={<span style={{ color: DEPT_INK[g.dept] }}>owns {g.dept}</span>}
+            name={<span style={{ color: DEPT_INK[g.dept] }}>Owns {g.dept}</span>}
             dash
           />
         ))}
@@ -193,6 +193,8 @@ export const MapReduceScene: React.FC = () => {
           const engMark = r.dept === "Eng" ? ease(frame, engAt, 10) * (1 - ease(frame, reduceAt, 10)) : 0;
           return (
             <React.Fragment key={r.index}>
+              {/* What the map wrote stays, faint, on the machine that wrote it. */}
+              {go > 0 ? <PairCard dept={r.dept} value={r.salary} width={PAIR_W} height={cardH} pose={{ x: a[0], top: a[1], opacity: 0.45 * go }} /> : null}
               {engMark > 0 && go >= 1 ? (
                 <div
                   style={{
@@ -212,7 +214,7 @@ export const MapReduceScene: React.FC = () => {
         })}
         {/* What the pair is made of, under the first one. */}
         <Note at={deptAt} x={PAIR_X} y={y(slotTop(0, 0)) - h(30)} out={sendAt}>
-          <span style={{ ...label(19, INK_SOFT), whiteSpace: "nowrap" }}>key · value</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>key · value</span>
         </Note>
 
         {/* Reduce: a bracket on each group, and its sum. */}
@@ -258,7 +260,7 @@ export const MapReduceScene: React.FC = () => {
         </Note>
         <Note at={groupbyAt - 2} x={SUM_X} y={y(842)}>
           <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
-            A <span style={{ fontFamily: MONO, fontSize: 21, fontWeight: 500 }}>groupby</span>, across machines
+            A <span style={{ fontFamily: MONO, fontSize: 22, fontWeight: 500 }}>groupby</span>, across machines
           </span>
         </Note>
 
@@ -269,8 +271,8 @@ export const MapReduceScene: React.FC = () => {
           </span>
         </Note>
         <Note at={costAt + 4} x={770} y={y(842)}>
-          <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            The cost<span style={{ opacity: ease(frame, networkAt, 10) }}>: data across the network</span>
+          <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            The cost<span style={{ opacity: ease(frame, networkAt, 10) }}>: data <span style={{ color: ACCENT_INK }}>across the network</span></span>
           </span>
         </Note>
       </Drift>

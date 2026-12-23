@@ -413,9 +413,10 @@ export const script: NarrationScript = {
     },
     {
       id: "welch",
-      text: "Those outliers swell the noise, and Welch's t-test sees nothing. p is point seven two.",
-      pauseAfter: 0.35,
+      text: "Those outliers swell the noise, and Welch's t-test, the usual one for two groups, sees nothing.",
+      pauseAfter: 0.25,
     },
+    { id: "welch-p", text: "p is point seven two.", pauseAfter: 0.35 },
     {
       id: "mwu",
       text: "Mann-Whitney ranks the values instead, and finds the shift. p is point zero three three.",

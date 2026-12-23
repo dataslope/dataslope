@@ -129,12 +129,14 @@ export const PromptScene: React.FC = () => {
       name: "Pipelines & orchestration",
       at: n.word("probe-pipe", "Pipelines and orchestration"),
       until: n.beat("probe-store").from,
-      parts: ["de-pipelines", "de-streaming", "de-orchestration"],
+      parts: ["de-python", "de-pipelines", "de-streaming", "de-orchestration"],
       chips: [
         { at: n.word("probe-pipe", "batch or streaming"), text: "batch or streaming", line: 0 },
         { at: n.word("probe-pipe", "idempotency"), text: "idempotency", line: 0 },
         { at: n.word("probe-pipe", "backfills"), text: "backfills", line: 0 },
         { at: n.word("probe-pipe", "scheduling in Airflow or Dagster"), text: "scheduling: Airflow, Dagster", line: 1 },
+        // On the page only: what most of it is written in (Part 5's topic).
+        { at: n.word("probe-pipe", "Airflow or Dagster", { edge: "end" }) - 4, text: "Python", line: 1 },
       ],
     },
     {
@@ -193,7 +195,7 @@ export const PromptScene: React.FC = () => {
             width: 80,
             top: bandY(0) - 40,
             textAlign: "center",
-            ...label(20, INK_SOFT),
+            ...label(22, INK_SOFT),
             opacity: ease(frame, downAt - 2, 12),
           }}
         >
@@ -216,7 +218,7 @@ export const PromptScene: React.FC = () => {
             width: 80,
             top: bandY(3) + h(BAND_H) + 14,
             textAlign: "center",
-            ...label(20, INK_SOFT),
+            ...label(22, INK_SOFT),
             opacity: ease(frame, filesAt, 12),
           }}
         >
@@ -285,7 +287,7 @@ export const PromptScene: React.FC = () => {
                       6px under the name). */}
                   <div
                     style={{
-                      ...label(21, INK),
+                      ...label(22, INK),
                       lineHeight: "26px",
                       height: 26 * partsIn(i),
                       marginTop: 12 * partsIn(i),
@@ -347,10 +349,10 @@ export const PromptScene: React.FC = () => {
           <div style={{ ...body(32, true), color: INK, whiteSpace: "nowrap", opacity: ease(frame, designAt - 2, 12) }}>Design a pipeline for X</div>
           {/* In ink and with the same air above as the layers' parts (the
               owner, 2026-11-13). */}
-          <div style={{ ...label(21, INK), marginTop: 12, opacity: ease(frame, elevenAt - 2, 12) }}>
+          <div style={{ ...label(22, INK), marginTop: 12, opacity: ease(frame, elevenAt - 2, 12) }}>
             <PartsLabel parts={[partOf("de-pipelines-for-ai")]} /> walks through one:
           </div>
-          <div style={{ ...label(21, INK), marginTop: 6, opacity: ease(frame, feedsAt - 2, 12) }}>
+          <div style={{ ...label(22, INK), marginTop: 6, opacity: ease(frame, feedsAt - 2, 12) }}>
             a pipeline that feeds
             <br />
             an AI assistant

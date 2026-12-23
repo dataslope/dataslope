@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { BLUE_INK, HAIRLINE, INK, INK_SOFT, headline, label, note } from "../../editorial/style";
+import { HAIRLINE, INK, INK_SOFT, headline, label, note } from "../../editorial/style";
 import { Ink, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -33,12 +33,11 @@ const CAPY_H = 471;
 /** One of the four probes everyone gets: a row of plain text, its name on
  *  the left and the part that answers it right-aligned, over a hairline
  *  that draws in under it as its name is said. */
-const Row: React.FC<{ i: number; at: number; name: string; part: React.ReactNode; partColor?: string }> = ({
+const Row: React.FC<{ i: number; at: number; name: string; part: React.ReactNode }> = ({
   i,
   at,
   name,
   part,
-  partColor = BLUE_INK,
 }) => {
   const frame = useCurrentFrame();
   const { y, h } = useLayout();
@@ -62,7 +61,7 @@ const Row: React.FC<{ i: number; at: number; name: string; part: React.ReactNode
         }}
       >
         <span style={{ ...note(30, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{name}</span>
-        <span style={{ ...label(22, partColor), whiteSpace: "nowrap", opacity: ease(frame, at + 10, 12) }}>{part}</span>
+        <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, at + 10, 12) }}>{part}</span>
       </div>
       <div
         style={{
@@ -181,8 +180,7 @@ export const HookScene: React.FC = () => {
                 "Not in this series"
               )
             }
-            partColor={i < 3 ? BLUE_INK : INK_SOFT}
-          />
+                      />
         ))}
         {/* What the four share: live coding. */}
         <div
@@ -216,7 +214,7 @@ export const HookScene: React.FC = () => {
               <span style={{ ...note(30, INK), fontWeight: 500, whiteSpace: "nowrap", marginLeft: "-0.14em" }}>
                 <Mark at={addAt + 2}>Backend roles add</Mark>
               </span>
-              <span style={{ ...label(22, BLUE_INK), whiteSpace: "nowrap", opacity: ease(frame, addAt + 12, 12) }}>
+              <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, addAt + 12, 12) }}>
                 Parts <Num>{partOf("be-system-design")}</Num> to <Num>{partOf("be-concurrency")}</Num>
               </span>
             </div>

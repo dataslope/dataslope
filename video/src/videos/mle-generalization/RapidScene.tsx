@@ -97,23 +97,23 @@ const Early: React.FC = () => {
       </Svg>
       <Say at={patienceAt + 4} x={stopX + 14} y={bestY - h(70)}>
         <span style={line(23, red > 0.5 ? ACCENT_INK : LIT_INK)}>
-          patience <span style={TABULAR}>{s.patience}</span>
+          Patience <span style={TABULAR}>{s.patience}</span>
         </span>
       </Say>
       <Say at={setAt} x={R_X + 40} y={y(840)} out={shortAt - 6}>
         <span style={line(26, INK)}>Stop after that many epochs with no new best; restore the best</span>
       </Say>
       <Say at={plateauAt - 2} x={R_X + 40} y={y(840)}>
-        <span style={line(26, ACCENT_INK)}>
-          Patience <span style={TABULAR}>{s.patience}</span>: stops at epoch <span style={TABULAR}>{s.stop}</span>, keeps <span style={TABULAR}>{s.best}</span>
-          <span style={{ opacity: ease(frame, bestAt - 2, 10), color: OK_INK }}>
-            ; the best is <span style={TABULAR}>{EARLY.globalBest}</span>
+        <span style={line(26, INK)}>
+          Patience <span style={TABULAR}>{s.patience}</span>: <span style={{ color: ACCENT_INK }}>stops at epoch <span style={TABULAR}>{s.stop}</span></span>, keeps <span style={TABULAR}>{s.best}</span>
+          <span style={{ opacity: ease(frame, bestAt - 2, 10) }}>
+            ; the best is <span style={{ color: OK_INK, ...TABULAR }}>{EARLY.globalBest}</span>
           </span>
         </span>
       </Say>
       <Say at={bestAt + 4} x={gX} y={gY - h(64)} width={280} align="center">
         <span style={line(23, OK_INK)}>
-          epoch <span style={TABULAR}>{EARLY.globalBest}</span>
+          Epoch <span style={TABULAR}>{EARLY.globalBest}</span>
         </span>
       </Say>
     </>
@@ -209,7 +209,7 @@ const Metrics: React.FC = () => {
         <Say at={shareAt - 4} x={R_X + 40} y={y(740)}>
           <span style={line(30, INK, 400)}>
             A share of variance explained
-            <span style={{ opacity: ease(frame, shareAt + 12, 10), color: ACCENT_INK }}>: only in sample, for least squares</span>
+            <span style={{ opacity: ease(frame, shareAt + 12, 10) }}>: only in sample, for least squares</span>
           </span>
         </Say>
       </Fade>

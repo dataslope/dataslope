@@ -9,7 +9,7 @@ import { Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { pct, RESERVOIR } from "./data";
-import { ACCENT_INK, ART, artBox, BAR, BLUE_FILL, BLUE_INK, Cell, Drift, Fade, HIGHLIGHT, INK, INK_SOFT, int, Line, Mark, OK_INK, PAPER, seeded, Spot, VRule, X0 } from "./parts";
+import { ACCENT_INK, ART, artBox, BAR, BLUE_FILL, Cell, Drift, Fade, HIGHLIGHT, INK, INK_SOFT, int, Line, Mark, OK_INK, PAPER, seeded, Spot, VRule, X0 } from "./parts";
 
 const STREAM_W = 1220;
 const BLOCK = 22;
@@ -172,14 +172,14 @@ export const ReservoirScene: React.FC = () => {
           });
         })}
         <Line at={keepsAt} x={slotX(0)} y={slotY + slotH + h(14)} size={22} color={INK_SOFT}>
-          the reservoir, <MathRun><I>k</I> = {k}</MathRun>
+          The reservoir, <MathRun><I>k</I> = {k}</MathRun>
           <Fade at={passAt}>: one pass</Fade>
           <Fade at={memAt}>, memory for <MathRun><I>k</I></MathRun></Fade>
         </Line>
         {current >= 0 ? (
           <div style={{ position: "absolute", left: slotX(k) + 40, top: slotY + slotH / 2 - 16, fontSize: 24, whiteSpace: "nowrap", opacity: ease(frame, evFrom - 4, 8) }}>
             <span style={{ ...note(24, INK) }}>
-              item <Num>{EVENTS[current].i}</Num>: keep with{" "}
+              Item <Num>{EVENTS[current].i}</Num>: keep with{" "}
               <Mark at={probAt}>
                 <MathRun>
                   <I>k</I> / <I>i</I> = {k} / {EVENTS[current].i}
@@ -208,7 +208,7 @@ export const ReservoirScene: React.FC = () => {
               2026-11-26): j gets in with k / j and takes one of k slots, so
               item i survives it with 1 - 1 / j. */}
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", marginTop: -h(8), opacity: ease(frame, oneOverAt + 10, 10) }}>
-            it gets in with <MathRun><I>k</I> / <I>j</I></MathRun>, then takes that slot with <MathRun>1 / <I>k</I></MathRun>
+            It gets in with <MathRun><I>k</I> / <I>j</I></MathRun>, then takes that slot with <MathRun>1 / <I>k</I></MathRun>
           </span>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap", opacity: ease(frame, multAt - 4, 10) }}>
             So item <MathRun><I>i</I></MathRun> survives each one: <MathRun>(<I>j</I> − 1) / <I>j</I></MathRun>
@@ -243,20 +243,20 @@ export const ReservoirScene: React.FC = () => {
           const g = ease(frame, simAt + 6 + i * 2, 16);
           return <div key={i} style={{ position: "absolute", left: R_X + i * barPitch, top: barBase - (barBase - barTop(v)) * g, width: barW, height: (barBase - barTop(v)) * g, background: BAR, borderRadius: 3 }} />;
         })}
-        <div style={{ position: "absolute", left: R_X, top: barBase + h(10), ...label(20, INK_SOFT), opacity: ease(frame, simAt + 10, 10) }}>start of the stream</div>
-        <div style={{ position: "absolute", left: R_X + 10 * barPitch - barPitch + barW - 200, width: 200, textAlign: "right", top: barBase + h(10), ...label(20, INK_SOFT), opacity: ease(frame, simAt + 10, 10) }}>end</div>
-        <Line at={tenthAt} x={R_X + 10 * barPitch + 20} y={barTop(0.1) - 16} size={22} color={BLUE_INK}>
-          each tenth:
+        <div style={{ position: "absolute", left: R_X, top: barBase + h(10), ...label(22, INK_SOFT), opacity: ease(frame, simAt + 10, 10) }}>Start of the stream</div>
+        <div style={{ position: "absolute", left: R_X + 10 * barPitch - barPitch + barW - 200, width: 200, textAlign: "right", top: barBase + h(10), ...label(22, INK_SOFT), opacity: ease(frame, simAt + 10, 10) }}>End</div>
+        <Line at={tenthAt} x={R_X + 10 * barPitch + 20} y={barTop(0.1) - 16} size={22}>
+          Each tenth:
         </Line>
-        <Line at={tenthAt + 4} x={R_X + 10 * barPitch + 20} y={barTop(0.1) + h(22)} size={22} color={BLUE_INK}>
+        <Line at={tenthAt + 4} x={R_X + 10 * barPitch + 20} y={barTop(0.1) + h(22)} size={22}>
           {pct(RESERVOIR.tenthsRange[0])} to {pct(RESERVOIR.tenthsRange[1])}
         </Line>
 
         {/* ── The shortcuts ── */}
-        <Line at={firstKAt} x={R_X} y={y(806)} size={23} color={ACCENT_INK}>
-          First {k} lines: all from the start of the day
+        <Line at={firstKAt} x={R_X} y={y(806)} size={23}>
+          First {k} lines: all from <span style={{ color: ACCENT_INK }}>the start of the day</span>
         </Line>
-        <Line at={coinAt} x={R_X} y={y(806) + h(42)} size={23} color={ACCENT_INK}>
+        <Line at={coinAt} x={R_X} y={y(806) + h(42)} size={23}>
           {/* coinSizes is the 5th to 95th percentile, not the range (review 2026-11-26). */}
           Each line kept with <MathRun><I>p</I></MathRun> = 1%, in 9 runs of 10: {RESERVOIR.coinSizes.p5} to {RESERVOIR.coinSizes.p95} lines
           <Fade at={notTenAt}>, not {k}</Fade>

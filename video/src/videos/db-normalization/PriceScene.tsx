@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BLUE_INK, headline, INK, INK_SOFT, label, note, TABULAR } from "../../editorial/style";
+import { headline, INK, INK_SOFT, label, note, TABULAR } from "../../editorial/style";
 import { Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -61,7 +61,7 @@ export const PriceScene: React.FC = () => {
 
       <Drift from={from} to={end + 40} amount={0.012} origin="35% 50%">
         <Fig n="11" at={copiesAt - 4} y={y(FIG_Y)}>
-          Northwind, Microsoft&apos;s demo store: catalog price now against price charged
+          Northwind, Microsoft’s demo store: catalog price now against price charged
         </Fig>
         <DbTable
           g={g}
@@ -90,26 +90,26 @@ export const PriceScene: React.FC = () => {
         <Tick x={RIGHT + 210} y={y(BODY_Y) + 34} at={rightAt} size={40} />
         <Note at={roseAt} x={RIGHT} y={y(BODY_Y) + 150}>
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
-            {lower.toLocaleString("en-US")} of them below today&apos;s price
+            {lower.toLocaleString("en-US")} of them below today’s price
           </span>
         </Note>
         <Note at={paidAt - 2} x={RIGHT} y={y(BODY_Y) + 190}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>each one, what the customer paid</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Each one, what the customer paid</span>
         </Note>
 
         {/* Two questions with different answers. */}
         <Note at={nameAt - 2} x={g.xs[1] + 16} y={bottom + 20} from="up">
-          <span style={{ ...label(22, BLUE_INK), whiteSpace: "nowrap" }}>What does it cost now?</span>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>What does it cost now?</span>
         </Note>
         <Note at={nameAt + 8} x={g.xs[2] + 16} y={bottom + 60} from="up">
-          <span style={{ ...label(22, ACCENT_INK), whiteSpace: "nowrap" }}>What did they pay that day?</span>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>What did they pay that day?</span>
         </Note>
         <Note at={syncAt - 2} x={RIGHT} y={y(BODY_Y) + 290}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>A copy: keep it in sync.</span>
         </Note>
         <Note at={historyAt - 2} x={RIGHT} y={y(BODY_Y) + 334}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
-            History: <span style={{ color: ACCENT_INK, fontWeight: 500 }}>never fix it.</span>
+            History: <span style={{ fontWeight: 600 }}>never fix it.</span>
           </span>
         </Note>
       </Drift>

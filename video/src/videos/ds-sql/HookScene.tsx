@@ -12,7 +12,7 @@ import { Drift, Headline, Kicker, pulse, Spot, X0 } from "./parts";
 const GRID_TOP = 360;
 const CELL = 128;
 const CELL_H = 74;
-const CHIPS_Y = 712;
+const CHIPS_Y = 768;
 const CHIP = 50;
 const CHIP_GAP = 10;
 /** Questions worked through on real queries; the rest at speed. */
@@ -129,7 +129,7 @@ export const HookScene: React.FC = () => {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                ...label(21, worked && tone > 0.5 && first === 0 ? PAPER : INK),
+                ...label(22, worked && tone > 0.5 && first === 0 ? PAPER : INK),
                 fontWeight: 500,
                 ...TABULAR,
                 opacity: p * (1 - fade),

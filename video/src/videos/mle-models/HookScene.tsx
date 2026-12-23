@@ -73,7 +73,7 @@ export const HookScene: React.FC = () => {
         <VRule x={COL_R - 70} top={colTop} bottom={y(770)} at={knnAt - 2} out={clear} />
 
         <Line at={knnAt - 2} x={COL_R} y={colTop} size={28} out={clear}>
-          Nearest neighbours
+          Nearest neighbors
         </Line>
         <RowsBlock
           x={COL_R}

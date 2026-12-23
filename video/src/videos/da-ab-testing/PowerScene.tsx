@@ -4,6 +4,7 @@ import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BLUE_INK, INK, INK_SOFT, TABULAR, fmt, label, note } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { Note, Num } from "../../editorial/ui";
 import { ds } from "../../theme/brand";
 import { SANS } from "../../theme/fonts";
@@ -15,8 +16,9 @@ import { A_COLOR, at, B_COLOR, B_INK, curvePath, Drift, Mark, OK, OK_INK, Phi, p
 const TOP = 330;
 /** Question 10's bars: users per arm for each lift. */
 const BARS = { x0: X0 + 260, max: 620, y: 640, pitch: 92 };
-/** Questions 11 and 12: the null and the alternative, and power against n. */
-const CURVES = { x0: 140, x1: 1000, base: 790, height: 330 };
+/** Questions 11 and 12: the null and the alternative, across the page until
+ *  power against n comes back beside them at question 12. */
+const CURVES = { x0: 140, x1: 1000, wide: 1700, base: 790, height: 330 };
 const POWER = { x0: 1170, x1: 1760, base: 790, top: 430 };
 
 /** To the nearest ten, as the narration says it: the formula's last digit
@@ -26,8 +28,8 @@ const count = (v: number) => (Math.round(v / 10) * 10).toLocaleString("en-US");
 /**
  * Questions 10, 11 and 12. The course's sample sizes, about 3,840 users per arm
  * to catch 10% rising to 12% and about 14,750 to catch 11%, drawn to scale beside
- * power against users for three lifts, which is up from "smaller effects
- * become detectable" through question 12; then the two curves every power
+ * power against users for three lifts, which comes in as power is named, goes
+ * for question 11 and is back at "Power rises with more users"; then the two curves every power
  * calculation is about: what a test sees with no effect and with one placed
  * for 80% power, alpha the null's two tails past ±1.96, beta the
  * alternative's share short of the line, power the rest; and the line moved
@@ -47,8 +49,8 @@ export const PowerScene: React.FC = () => {
   const answerAt = n.beat("power-mde").from;
   const shrinkAt = n.word("power-mde", "Bigger samples shrink");
   const mdeAt = n.word("power-mde", "the minimum detectable effect");
-  const detectAt = n.word("power-mde", "smaller effects become detectable");
   const pickAt = n.word("power-mde", "Pick it before launch");
+  const powerAt = n.word("power-is", "Power is");
   const followsAt = n.word("power-mde", "the sample size follows");
   const worthAt = n.word("power-worth", "worth the cost of shipping");
   const twelveAt = n.word("power-n", "rising to twelve");
@@ -68,6 +70,7 @@ export const PowerScene: React.FC = () => {
   const minusAt = n.word("power-def", "one minus beta");
   const eightyAt = n.word("power-def", "Eighty percent");
   const risesAt = n.word("power-def", "Power rises");
+  const biggerAt = n.word("power-def", "bigger effects");
   const moveAt = n.word("power-def", "Moving the line");
   const onlyAt = n.word("power-def", "Only more data");
   const end = n.beat("peek-in").to;
@@ -82,7 +85,9 @@ export const PowerScene: React.FC = () => {
   const unit = BARS.max / SAMPLE.eleven;
 
   // ── Questions 11 and 12: the line moves, then comes back ──
-  const zs: Scale = { lo: -3.5, hi: ERRORS.shift + 3.5, a: CURVES.x0, b: CURVES.x1 };
+  // The bells give the right of the page back as the power curves return.
+  const narrow = ease(frame, risesAt - 20, 20);
+  const zs: Scale = { lo: -3.5, hi: ERRORS.shift + 3.5, a: CURVES.x0, b: CURVES.wide + (CURVES.x1 - CURVES.wide) * narrow };
   const base = y(CURVES.base);
   const height = h(CURVES.height);
   const wobble = ease(frame, moveAt, 22) - ease(frame, moveAt + 30, 22) - 0.8 * (ease(frame, moveAt + 60, 22) - ease(frame, moveAt + 90, 22));
@@ -94,17 +99,6 @@ export const PowerScene: React.FC = () => {
   const alphaP = ease(frame, alphaAt - 4, 12);
   const betaP = ease(frame, betaAt - 4, 12);
   const powerP = ease(frame, minusAt - 2, 12);
-
-  // Power against users per arm, three lifts from 10%.
-  const lx: Scale = { lo: 2, hi: Math.log10(60000), a: POWER.x0, b: POWER.x1 };
-  const pys: Scale = { lo: 0, hi: 1, a: y(POWER.base), b: y(POWER.top) };
-  const inks = [ds("blue", 300), A_COLOR, ds("blue", 800)];
-  // Type in each curve's own blue, except the palest, which is too light to read.
-  const labelInks = [INK_SOFT, BLUE_INK, ds("blue", 800)];
-  const powerPanelP = ease(frame, detectAt - 4, 14);
-  const curvesAt = detectAt + 6;
-  const pathOf = (rows: readonly (readonly [number, number])[]) =>
-    rows.map(([nn, p], i) => `${i ? "L" : "M"}${at(lx, Math.log10(nn)).toFixed(1)},${at(pys, p).toFixed(1)}`).join(" ");
 
   return (
     <AbsoluteFill>
@@ -156,7 +150,7 @@ export const PowerScene: React.FC = () => {
           </span>
         </Note>
         <Note at={twelveAt - 6} x={X0} y={y(BARS.y) - h(64)} out={out10}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Users needed in each arm, to the nearest ten: 80% power, 5% significance</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Users needed in each arm, to the nearest ten: 80% power, 5% significance</span>
         </Note>
         {sizes.map((s, i) => {
           const p = ease(frame, s.at, 20);
@@ -211,22 +205,22 @@ export const PowerScene: React.FC = () => {
           <line x1={CURVES.x0} x2={CURVES.x1} y1={base} y2={base} stroke={INK} strokeWidth={1.4} />
           <line x1={at(zs, crit)} x2={at(zs, crit)} y1={base - height - 14} y2={base} stroke={INK} strokeWidth={2} strokeDasharray="6 5" />
           <line x1={at(zs, -crit)} x2={at(zs, -crit)} y1={base - height - 14} y2={base} stroke={INK} strokeWidth={2} strokeDasharray="6 5" />
-          <text x={at(zs, 0)} y={base + 28} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 19, fontWeight: 500, fill: INK_SOFT }}>
+          <text x={at(zs, 0)} y={base + 28} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
             no effect
           </text>
-          <text x={at(zs, ERRORS.shift)} y={base + 28} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 19, fontWeight: 500, fill: B_INK }}>
+          <text x={at(zs, ERRORS.shift)} y={base + 28} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: B_INK }}>
             a real effect
           </text>
-          <text x={at(zs, crit)} y={base - height - 24} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 20, fontWeight: 500, fill: INK_SOFT }}>
+          <text x={at(zs, crit)} y={base - height - 24} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
             declare a winner past here
           </text>
-          <text x={at(zs, -crit)} y={base - height - 24} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 20, fontWeight: 500, fill: INK_SOFT }}>
+          <text x={at(zs, -crit)} y={base - height - 24} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
             or a loser past here
           </text>
         </Svg>
         <Note at={falsePosAt - 2} x={X0} y={y(TOP)} out={q12At - 4}>
-          <span style={{ ...note(26, ACCENT_INK), whiteSpace: "nowrap" }}>
-            <b>Type I</b>: a false positive, a winner with no effect
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
+            <b style={{ color: ACCENT_INK }}>Type I</b>: a false positive, a winner with no effect
             <span style={{ opacity: ease(frame, alphaAt - 2, 10) }}>
               {" "}
               (α = <Num>{Math.round(ERRORS.alpha * 100)}%</Num>
@@ -235,28 +229,28 @@ export const PowerScene: React.FC = () => {
           </span>
         </Note>
         <Note at={falseNegAt - 2} x={X0} y={y(TOP + 48)} out={q12At - 4}>
-          <span style={{ ...note(26, WARM_INK), whiteSpace: "nowrap" }}>
-            <b>Type II</b>: a false negative, a real effect missed
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
+            <b style={{ color: WARM_INK }}>Type II</b>: a false negative, a real effect missed
             <span style={{ opacity: ease(frame, betaAt - 2, 10), ...TABULAR }}> (β = {Math.round(ERRORS.beta * 100)}%)</span>
           </span>
         </Note>
         {/* Alpha is both of the null's tails: half of it labelled at each. */}
-        <Note at={alphaAt + 4} x={at(zs, crit) + 30} y={base - h(70)}>
-          <span style={{ ...label(20, ACCENT_INK), whiteSpace: "nowrap" }}>
+        <Note at={alphaAt + 4} x={at(zs, crit) + 30} y={base - h(72)}>
+          <span style={{ ...label(24, onTint(ACCENT_INK, powerP)), whiteSpace: "nowrap" }}>
             <Num>{fmt(alphaNow * 50, 1)}%</Num>
           </span>
         </Note>
-        <Note at={alphaAt + 4} x={at(zs, -crit) - 30} y={base - h(70)} align="right">
-          <span style={{ ...label(20, ACCENT_INK), whiteSpace: "nowrap" }}>
+        <Note at={alphaAt + 4} x={at(zs, -crit) - 30} y={base - h(72)} align="right">
+          <span style={{ ...label(24, ACCENT_INK), whiteSpace: "nowrap" }}>
             <Num>{fmt(alphaNow * 50, 1)}%</Num>
           </span>
         </Note>
-        <Note at={betaAt + 4} x={at(zs, crit) - 14} y={base - h(34)} align="right">
-          <span style={{ ...label(20, WARM_INK), whiteSpace: "nowrap", ...TABULAR }}>β {fmt(betaNow * 100, 1)}%</span>
+        <Note at={betaAt + 4} x={at(zs, crit) - 14} y={base - h(36)} align="right">
+          <span style={{ ...label(24, INK), whiteSpace: "nowrap", ...TABULAR }}>β {fmt(betaNow * 100, 1)}%</span>
         </Note>
         <Note at={minusAt - 2} x={X0} y={y(TOP)}>
-          <span style={{ ...note(27, OK_INK), whiteSpace: "nowrap", ...TABULAR }}>
-            <b>Power</b> = 1 − β: the chance of catching a real effect
+          <span style={{ ...note(27, INK), whiteSpace: "nowrap", ...TABULAR }}>
+            <b style={{ color: OK_INK }}>Power</b> = 1 − β: the chance of catching a real effect
             <span style={{ opacity: ease(frame, eightyAt - 2, 10) }}>, usually {Math.round(ERRORS.power * 100)}%</span>
           </span>
         </Note>
@@ -268,43 +262,68 @@ export const PowerScene: React.FC = () => {
         </Note>
 
         {/* Power against users per arm, for three lifts. */}
-        <Svg opacity={powerPanelP}>
-          <line x1={POWER.x0} x2={POWER.x1} y1={y(POWER.base)} y2={y(POWER.base)} stroke={INK} strokeWidth={1.4} />
-          <line x1={POWER.x0} x2={POWER.x1} y1={at(pys, ERRORS.power)} y2={at(pys, ERRORS.power)} stroke={OK} strokeWidth={1.6} strokeDasharray="6 6" />
-          {/* The power ticks at the right end, clear of question 10's notes on the left. */}
-          <text x={POWER.x1 + 12} y={at(pys, ERRORS.power) + 7} textAnchor="start" style={{ fontFamily: SANS, fontSize: 20, fontWeight: 500, fill: OK_INK }}>
-            80%
-          </text>
-          {[0, 1].map((t) => (
-            <text key={t} x={POWER.x1 + 12} y={at(pys, t) + 7} textAnchor="start" style={{ fontFamily: SANS, fontSize: 20, fontWeight: 500, fill: INK_SOFT }}>
-              {t * 100}%
-            </text>
-          ))}
-          {[100, 1000, 10000].map((t) => (
-            <text key={t} x={at(lx, Math.log10(t))} y={y(POWER.base) + 28} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 20, fontWeight: 500, fill: INK_SOFT }}>
-              {t.toLocaleString("en-US")}
-            </text>
-          ))}
-          <text x={POWER.x1} y={y(POWER.base) + 58} textAnchor="end" style={{ fontFamily: SANS, fontSize: 20, fontWeight: 500, fill: INK_SOFT }}>
-            users per arm (log scale)
-          </text>
-          {/* At the right end, so question 10's notes on the left never run into it. */}
-          <text x={POWER.x1} y={y(POWER.top) - 24} textAnchor="end" style={{ fontFamily: SANS, fontSize: 20, fontWeight: 500, fill: INK_SOFT }}>
-            power to catch a lift from {Math.round(SAMPLE.from * 100)}%
-          </text>
-          {SAMPLE.curves.map((c, i) => (
-            <path key={c.to} d={pathOf(c.rows)} fill="none" stroke={inks[i]} strokeWidth={3 + 2 * pulse(frame, risesAt + i * 6, 20)} pathLength={1} strokeDasharray={`${ease(frame, curvesAt + i * 6, 24)} 1`} />
-          ))}
-        </Svg>
-        {SAMPLE.curves.map((c, i) => {
-          const mid = c.rows.find(([, p]) => p >= 0.5) ?? c.rows[0];
-          return (
-            <Note key={c.to} at={curvesAt + 10 + i * 6} x={at(lx, Math.log10(mid[0])) - 12} width={140} y={at(pys, 0.5) - h(14)} align="right">
-              <span style={{ ...label(20, labelInks[i]), whiteSpace: "nowrap", ...TABULAR }}>→ {Math.round(c.to * 100)}%</span>
-            </Note>
-          );
-        })}
+        <PowerPanel at={powerAt - 4} out={out10} />
+        <PowerPanel at={risesAt - 2} swellAt={biggerAt} />
       </Drift>
     </AbsoluteFill>
+  );
+};
+
+/** Power against users per arm for three lifts: up at `at`, gone at `out`,
+ *  each curve swelling in turn from `swellAt`. */
+const PowerPanel: React.FC<{ at: number; out?: number; swellAt?: number }> = ({ at: from, out, swellAt }) => {
+  const frame = useCurrentFrame();
+  const { y, h } = useLayout();
+  if (frame < from || (out !== undefined && frame > out + 12)) return null;
+  const lx: Scale = { lo: 2, hi: Math.log10(60000), a: POWER.x0, b: POWER.x1 };
+  const pys: Scale = { lo: 0, hi: 1, a: y(POWER.base), b: y(POWER.top) };
+  const inks = [ds("blue", 300), A_COLOR, ds("blue", 800)];
+  // Type in each curve's own blue, except the palest, which is too light to read.
+  const labelInks = [INK_SOFT, BLUE_INK, ds("blue", 800)];
+  const pathOf = (rows: readonly (readonly [number, number])[]) =>
+    rows.map(([nn, p], i) => `${i ? "L" : "M"}${at(lx, Math.log10(nn)).toFixed(1)},${at(pys, p).toFixed(1)}`).join(" ");
+  const curvesAt = from + 6;
+  return (
+    <>
+    <Svg opacity={ease(frame, from, 14) * (1 - (out === undefined ? 0 : ease(frame, out, 10)))}>
+      <line x1={POWER.x0} x2={POWER.x1} y1={y(POWER.base)} y2={y(POWER.base)} stroke={INK} strokeWidth={1.4} />
+      <line x1={POWER.x0} x2={POWER.x1} y1={at(pys, ERRORS.power)} y2={at(pys, ERRORS.power)} stroke={OK} strokeWidth={1.6} strokeDasharray="6 6" />
+      {/* The power ticks at the right end, clear of question 10's notes on the left. */}
+      <text x={POWER.x1 + 12} y={at(pys, ERRORS.power) + 7} textAnchor="start" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: OK_INK }}>
+        80%
+      </text>
+      {[0, 1].map((t) => (
+        <text key={t} x={POWER.x1 + 12} y={at(pys, t) + 7} textAnchor="start" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
+          {t * 100}%
+        </text>
+      ))}
+      {[100, 1000, 10000].map((t) => (
+        <text key={t} x={at(lx, Math.log10(t))} y={y(POWER.base) + 28} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
+          {t.toLocaleString("en-US")}
+        </text>
+      ))}
+      <text x={POWER.x1} y={y(POWER.base) + 58} textAnchor="end" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
+        users per arm (log scale)
+      </text>
+      {/* At the right end, so question 10's notes on the left never run into it. */}
+      <text x={POWER.x1} y={y(POWER.top) - 56} textAnchor="end" style={{ fontFamily: SANS, fontSize: 24, fontWeight: 500, fill: INK }}>
+        Power: the chance of catching a real effect
+      </text>
+      <text x={POWER.x1} y={y(POWER.top) - 26} textAnchor="end" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
+        here, a lift from {Math.round(SAMPLE.from * 100)}%
+      </text>
+      {SAMPLE.curves.map((c, i) => (
+        <path key={c.to} d={pathOf(c.rows)} fill="none" stroke={inks[i]} strokeWidth={3 + 2 * (swellAt === undefined ? 0 : pulse(frame, swellAt + i * 6, 20))} pathLength={1} strokeDasharray={`${ease(frame, curvesAt + i * 6, 24)} 1`} />
+      ))}
+    </Svg>
+    {SAMPLE.curves.map((c, i) => {
+      const mid = c.rows.find(([, p]) => p >= 0.5) ?? c.rows[0];
+      return (
+        <Note key={c.to} at={curvesAt + 10 + i * 6} out={out} x={at(lx, Math.log10(mid[0])) - 12} width={140} y={at(pys, 0.5) - h(14)} align="right">
+          <span style={{ ...label(22, labelInks[i]), whiteSpace: "nowrap", ...TABULAR }}>→ {Math.round(c.to * 100)}%</span>
+        </Note>
+      );
+    })}
+    </>
   );
 };

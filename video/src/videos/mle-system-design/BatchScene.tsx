@@ -8,7 +8,7 @@ import { ACCENT_INK, BAR, BLUE_INK, HAIRLINE, INK, INK_SOFT, label, note } from 
 import { Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { Drift, Flow, Line, Mark, MiniMap, Node, OK, OK_INK, pulse, Q_SIZE, Q_W, Spot, Tag, X0 } from "./parts";
+import { Drift, Flow, Line, Mark, MiniMap, Node, OK, pulse, Q_SIZE, Q_W, Spot, Tag, X0 } from "./parts";
 
 const JOB = { x: X0, w: 240, h: 84 };
 const TABLE = { x: 470, w: 340 };
@@ -65,7 +65,7 @@ export const BatchScene: React.FC = () => {
   const end = n.beat("q2-in").to;
 
   const jobMid = y(418);
-  const rowY = (i: number) => y(406) + i * h(34);
+  const rowY = (i: number) => y(406) + i * h(39);
   const svcMid = y(708);
 
   return (
@@ -102,15 +102,15 @@ export const BatchScene: React.FC = () => {
         </Line>
         <Node x={JOB.x} y={jobMid - JOB.h / 2} w={JOB.w} h={JOB.h} at={scheduleAt} icon={Moon} title="Nightly Job" sub="runs at 02:00" lit={overnightAt} litOut={overnightAt + 40} />
         <Flow points={[[JOB.x + JOB.w + 3, jobMid], [TABLE.x - 10, jobMid]]} at={storesAt} color={BAR} />
-        <Ink at={storesAt + 2} dur={12} style={{ left: TABLE.x + 10, top: y(368), whiteSpace: "nowrap", display: "flex", gap: 0, fontSize: 20 }}>
-          <span style={{ ...label(20, INK_SOFT), width: 80 }}>user</span>
-          <span style={{ ...label(20, INK_SOFT) }}>top picks</span>
+        <Ink at={storesAt + 2} dur={12} style={{ left: TABLE.x + 10, top: y(368), whiteSpace: "nowrap", display: "flex", gap: 0, fontSize: 22 }}>
+          <span style={{ ...label(22, INK_SOFT), width: 80 }}>user</span>
+          <span style={{ ...label(22, INK_SOFT) }}>top picks</span>
         </Ink>
         <div
           style={{
             position: "absolute",
             left: TABLE.x,
-            top: y(368) + 32,
+            top: y(368) + 34,
             width: TABLE.w,
             height: 1,
             background: HAIRLINE,
@@ -118,13 +118,13 @@ export const BatchScene: React.FC = () => {
           }}
         />
         {ROWS.map(([user, picks], i) => (
-          <Ink key={user} at={usersAt + i * 5} dur={12} style={{ left: TABLE.x + 10, top: rowY(i), whiteSpace: "nowrap", display: "flex", fontSize: 21 }}>
-            <span style={{ ...note(21, INK), width: 80 }}>{user}</span>
-            <span style={{ ...note(21, BLUE_INK) }}>{picks}</span>
+          <Ink key={user} at={usersAt + i * 5} dur={12} style={{ left: TABLE.x + 10, top: rowY(i), whiteSpace: "nowrap", display: "flex", fontSize: 24 }}>
+            <span style={{ ...note(24, INK), width: 80 }}>{user}</span>
+            <span style={{ ...note(24, BLUE_INK) }}>{picks}</span>
           </Ink>
         ))}
         {/* The 18:00 request reads ana's row. */}
-        <Flow points={[[NOTE_X - 12, rowY(0) + 14], [TABLE.x + TABLE.w + 8, rowY(0) + 14]]} at={staleAt} color={BAR} />
+        <Flow points={[[NOTE_X - 12, rowY(0) + 15], [TABLE.x + TABLE.w + 8, rowY(0) + 15]]} at={staleAt} color={BAR} />
         <Ink at={staleAt} dur={12} style={{ left: NOTE_X, top: rowY(0) - 2, whiteSpace: "nowrap" }}>
           <span style={{ ...label(22, INK), fontWeight: 500, display: "inline-flex", alignItems: "center", gap: 8, fontSize: 22 }}>
             <Clock size={22} color={INK} strokeWidth={2} />
@@ -139,17 +139,17 @@ export const BatchScene: React.FC = () => {
           </span>
         </Ink>
         <Ink at={lookupAt} dur={12} style={{ left: NOTE_X, top: rowY(0) + h(80), whiteSpace: "nowrap" }}>
-          <span style={{ ...note(22, BLUE_INK), fontWeight: 500 }}>Lookup: fast</span>
+          <span style={{ ...note(22, INK), fontWeight: 500 }}>Lookup: fast</span>
         </Ink>
         {/* What a fast lookup buys: the heavy model runs offline. */}
-        <Line at={heavyAt} x={NOTE_X} y={rowY(0) + h(118)} size={21} color={INK_SOFT}>
+        <Line at={heavyAt} x={NOTE_X} y={rowY(0) + h(118)} size={22} color={INK_SOFT}>
           So it suits a heavy model
         </Line>
-        <Line at={cheapAt} x={X0} y={y(516)} size={21} color={INK_SOFT}>
+        <Line at={cheapAt} x={X0} y={y(516)} size={22} color={INK_SOFT}>
           Cheap and simple
         </Line>
-        <Line at={requestTimeAt} x={X0} y={y(552)} size={21}>
-          Can&apos;t use anything known only at request time
+        <Line at={requestTimeAt} x={X0} y={y(552)} size={22}>
+          Can’t use anything known only at request time
         </Line>
 
         {/* A search nobody has typed yet: nothing to precompute. */}
@@ -172,9 +172,9 @@ export const BatchScene: React.FC = () => {
           </div>
         </Ink>
         <Line at={typedAt} x={1330} y={y(372) + 78} size={22} color={ACCENT_INK}>
-          Can&apos;t precompute
+          Can’t precompute
         </Line>
-        <Line at={typedAt + 8} x={1330} y={y(372) + 78 + h(36)} size={21} color={INK_SOFT}>
+        <Line at={typedAt + 8} x={1330} y={y(372) + 78 + h(36)} size={22} color={INK_SOFT}>
           a search nobody has typed yet
         </Line>
 
@@ -193,16 +193,16 @@ export const BatchScene: React.FC = () => {
           Must compute inside the budget
         </Line>
         <Spot id="cart" at={cartAt} x={1460} y={y(628)} w={170} />
-        <Ink at={ownAt} dur={12} style={{ left: SERVICE.x, top: svcMid + SERVICE.h / 2 + h(30), whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 12, fontSize: 21 }}>
-          <span style={{ ...note(21, INK_SOFT) }}>Yours to own:</span>
+        <Ink at={ownAt} dur={12} style={{ left: SERVICE.x, top: svcMid + SERVICE.h / 2 + h(30), whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 12, fontSize: 22 }}>
+          <span style={{ ...note(22, INK_SOFT) }}>Yours to own:</span>
           <span style={{ opacity: ease(frame, budgetAt, 10) }}>
-            <Tag size={21}>latency budget</Tag>
+            <Tag size={22}>latency budget</Tag>
           </span>
           <span style={{ opacity: ease(frame, scalingAt, 10) }}>
-            <Tag size={21}>scaling</Tag>
+            <Tag size={22}>scaling</Tag>
           </span>
           <span style={{ opacity: ease(frame, uptimeAt, 10) }}>
-            <Tag size={21}>uptime</Tag>
+            <Tag size={22}>uptime</Tag>
           </span>
         </Ink>
 
@@ -211,7 +211,7 @@ export const BatchScene: React.FC = () => {
           Choose by freshness and latency
         </Line>
         <Ink at={mixAt} dur={14} style={{ left: X0, top: y(852) + h(46), whiteSpace: "nowrap" }}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, display: "inline-flex", alignItems: "center", gap: 12, fontSize: 24 }}>
+          <span style={{ ...note(24, INK), fontWeight: 500, display: "inline-flex", alignItems: "center", gap: 12, fontSize: 24 }}>
             <Tick at={mixAt + 6} size={26} color={OK} />
             Hybrid: features cached in batch, light scoring online
           </span>

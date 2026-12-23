@@ -186,7 +186,7 @@ export const ExpectScene: React.FC = () => {
               from="up"
               style={{ textAlign: "center" }}
             >
-              <span style={{ ...label(21, INK), ...TABULAR }}>{fmt(s)}</span>
+              <span style={{ ...label(22, INK), ...TABULAR }}>{fmt(s)}</span>
             </Note>
           </React.Fragment>
         ))}
@@ -242,8 +242,8 @@ export const ExpectScene: React.FC = () => {
             </MathRun>
           </Ink>
           <Note at={evenWhenAt} x={X0 + 640} y={y(334)}>
-            <span style={{ ...note(28, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-              <Mark at={dependAt}>even when the parts depend on each other</Mark>
+            <span style={{ ...note(28, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+              <Mark at={dependAt}>Even when the parts depend on each other</Mark>
             </span>
           </Note>
           {/* Each person is an indicator: the count of matches is their sum. */}
@@ -266,7 +266,7 @@ export const ExpectScene: React.FC = () => {
                     <ellipse cx={x} cy={(top + bottom) / 2} rx={RING.rx} ry={(bottom - top) / 2} fill="none" stroke={OK} strokeWidth={4} opacity={ring} />
                   ) : null}
                   {/* Clear of the match's ring, which reaches foot + 11. */}
-                  <text x={x} y={foot + 40} textAnchor="middle" style={{ ...label(20, INK_SOFT), fontWeight: 500, fill: INK_SOFT }}>
+                  <text x={x} y={foot + 40} textAnchor="middle" style={{ ...label(22, INK_SOFT), fontWeight: 500, fill: INK_SOFT }}>
                     {i + 1}
                   </text>
                 </g>
@@ -318,7 +318,7 @@ export const ExpectScene: React.FC = () => {
                     strokeWidth={6}
                     strokeLinejoin="round"
                     paintOrder="stroke"
-                    style={{ ...label(21, INK), fontWeight: 500, fill: INK, ...TABULAR }}
+                    style={{ ...label(22, INK), fontWeight: 500, fill: INK, ...TABULAR }}
                   >
                     {hat + 1}
                   </text>
@@ -334,7 +334,7 @@ export const ExpectScene: React.FC = () => {
             </Note>
           ))}
           <Note at={oneAt} x={X0} y={y(HATS_ROW.y + 152)}>
-            <MathRun style={{ ...math(40, OK_INK) }}>
+            <MathRun style={{ ...math(40, INK) }}>
               <Mark at={nowAt + 2}>10 × 1/10 = 1 match, on average</Mark>
             </MathRun>
           </Note>
@@ -365,13 +365,13 @@ export const ExpectScene: React.FC = () => {
                 <Note at={shufflesAt + 10 + k * 2} x={HIST.x0 + k * HIST.pitch - 20} width={HIST.w + 40} y={y(HIST.base) - h(s * HIST.unit) - 32} from="up" style={{ textAlign: "center" }}>
                   {/* The average's line stands at 0.997, through bar 1's label; the
                       paper behind the label carries the line under it. */}
-                  <span style={{ ...label(20, INK), ...TABULAR, background: PAPER, padding: "0 4px" }}>{pct(s)}</span>
+                  <span style={{ ...label(22, INK), ...TABULAR, background: PAPER, padding: "4px 6px" }}>{pct(s)}</span>
                 </Note>
               ) : null}
             </React.Fragment>
           ))}
           <Note at={shufflesAt + 2} x={HIST.x0 - 16} y={y(HIST.base) + 46}>
-            <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>matches in a shuffle</span>
+            <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>matches in a shuffle</span>
           </Note>
           <Note at={shufflesAt + 18} x={HIST.x0 + HATS.mean * HIST.pitch + HIST.w / 2 + 14} y={y(HIST.base) - h(0.47 * HIST.unit) - 4}>
             <span style={{ ...label(23, OK_INK), ...TABULAR, whiteSpace: "nowrap" }}>average {HATS.mean}</span>

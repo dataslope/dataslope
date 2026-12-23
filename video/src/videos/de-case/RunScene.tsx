@@ -98,7 +98,7 @@ export const RunScene: React.FC = () => {
             ] as const
           ).map(([text, at]) => (
             <Ink key={text} at={at} out={cutAt} style={{ position: "relative" }}>
-              <Badge tone="red" size={28} style={{ fontFamily: SANS }}>
+              <Badge tone="yellow" size={28} style={{ fontFamily: SANS }}>
                 {text}
               </Badge>
             </Ink>
@@ -150,8 +150,8 @@ export const RunScene: React.FC = () => {
             { row: 0, col: 2, at: stillAt + 6, color: MARK_BAD },
           ]}
         />
-        <Ink at={halfAt - 4} style={{ left: WH_X + 20, top: whG.rowTop(2) + 20, ...note(36, ACCENT_INK), whiteSpace: "nowrap" }}>
-          <span style={TABULAR}>{whole(DOUBLED)}</span> orders are in there twice
+        <Ink at={halfAt - 4} style={{ left: WH_X + 20, top: whG.rowTop(2) + 20, ...note(36, INK), whiteSpace: "nowrap" }}>
+          <span style={TABULAR}>{whole(DOUBLED)}</span> orders are in there <span style={{ color: ACCENT_INK }}>twice</span>
         </Ink>
 
         <TableName g={goneAppG} at={goneAt}>
@@ -174,7 +174,7 @@ export const RunScene: React.FC = () => {
             { row: 0, col: 2, at: heardAt - 14, color: MARK_BAD },
           ]}
         />
-        <Ink at={heardAt} style={{ left: WH_X + 20, top: goneWhG.rowTop(1) + 18, ...note(24, ACCENT_INK), whiteSpace: "nowrap", width: RIGHT - WH_X }}>
+        <Ink at={heardAt} style={{ left: WH_X + 20, top: goneWhG.rowTop(1) + 18, ...note(24, INK), whiteSpace: "nowrap", width: RIGHT - WH_X }}>
           Still paid, as far as the warehouse knows
         </Ink>
       </Drift>

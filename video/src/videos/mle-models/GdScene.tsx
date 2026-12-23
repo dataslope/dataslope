@@ -91,7 +91,7 @@ export const GdScene: React.FC = () => {
           </MathRun>
         </div>
         <Target px={[at(sx, ols[0]), at(sy, ols[1])]} at={gradAt + 6} ring={false} />
-        <Line at={gradAt + 8} x={at(sx, ols[0]) - 70} y={at(sy, ols[1]) + 26} size={21} color={INK_SOFT}>
+        <Line at={gradAt + 8} x={at(sx, ols[0]) - 70} y={at(sy, ols[1]) + 26} size={22} color={INK_SOFT}>
           Lowest loss
         </Line>
 

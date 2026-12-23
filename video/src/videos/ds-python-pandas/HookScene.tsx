@@ -23,12 +23,11 @@ import {
   Spot,
   Strike,
   TableName,
-  useRedUnderMarks,
   X0,
 } from "./parts";
 
 const TOP = 330;
-const SIZE = 22;
+const SIZE = 24;
 const MERGED_X = 780;
 
 /**
@@ -68,7 +67,6 @@ export const HookScene: React.FC = () => {
   const extra = M.rows.flatMap((r, i) => (i > 0 && M.rows[i - 1][order] === r[order] ? [i] : []));
   const amount = M.cols.indexOf("amount");
   const badMarks = extra.map((row) => ({ row, col: amount, at: nowAt + 8, color: MARK_BAD }));
-  const redInk = useRedUnderMarks(M.rows, badMarks, BLUE_INK);
   const [nBefore, sumBefore] = FANOUT.before;
   const [nAfter, sumAfter] = FANOUT.after;
 
@@ -87,7 +85,7 @@ export const HookScene: React.FC = () => {
       <Drift from={from} to={end + 40}>
         <Kicker at={from}>Data scientist interview questions</Kicker>
         <Headline lead="Four orders in," turn="six out." at={fourAt - 4} turnAt={sixAt - 2} out={runsAt - 6} />
-        <Headline lead="It runs," turn="and it's wrong." at={runsAt} turnAt={runsAt + 12} />
+        <Headline lead="It runs," turn="and it’s wrong." at={runsAt} turnAt={runsAt + 12} />
 
         {/* ── The merge that runs ── */}
         <Listing lines={M.lines} x={X0} top={y(TOP)} width={1260} size={SIZE} at={mergeAt - 4} out={out} />
@@ -117,7 +115,6 @@ export const HookScene: React.FC = () => {
           rows={M.rows.map((cells, i) => ({ cells, at: sixAt + i * 3 }))}
           bands={extra.map((row) => ({ row, at: nowAt + 4, color: MARK_BAD }))}
           marks={badMarks}
-          swaps={redInk}
         />
         <Note at={revAt} x={X0} y={og.rowTop(FANOUT.orders.rows.length) + h(18)} out={out}>
           <span style={{ ...note(26, INK), whiteSpace: "nowrap", ...TABULAR }}>
@@ -148,9 +145,12 @@ export const HookScene: React.FC = () => {
           </span>
         </Note>
         <Note at={loopAt - 2} x={X0} y={pg.rowTop(PLAN.rows.length) + h(110)}>
-          <Strike at={loopAt + 8}>
-            <Code line={loopLine} size={24} />
-          </Strike>
+          {/* The strike sits at a share of the em, so it takes the code's size. */}
+          <div style={{ fontSize: 24 }}>
+            <Strike at={loopAt + 8}>
+              <Code line={loopLine} size={24} />
+            </Strike>
+          </div>
         </Note>
 
         <Spot id="ds-python-pandas-badger" at={fourteenAt + 8} left={1100} top={y(320)} width={640} height={500} />

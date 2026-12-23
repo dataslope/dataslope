@@ -37,7 +37,7 @@ const Dbt: React.FC<{ c: Ctx }> = ({ c }) => {
   const dependsAt = c.w("r-dbt", "what each model depends on");
   const orderAt = c.w("r-dbt", "builds them in order");
   const testsAt = c.w("r-dbt", "with tests and docs alongside");
-  const tAt = c.w("r-dbt", "It's the T in ELT");
+  const tAt = c.w("r-dbt", "It’s the T in ELT");
   const top = c.y(380);
   const refs = ["stg_orders", "dim_customer", "dim_date"];
   const gTop = c.y(660);
@@ -47,7 +47,7 @@ const Dbt: React.FC<{ c: Ctx }> = ({ c }) => {
   return (
     <>
       <Note at={toolAt} x={R_X} y={top - 42}>
-        <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+        <span style={{ ...label(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
           <span style={{ fontFamily: MONO, fontWeight: 500 }}>models/marts/fct_orders.sql</span>
           <span style={{ color: INK_SOFT, opacity: ease(frame, savesAt, 10) }}> → saved as a table or a view</span>
         </span>
@@ -56,27 +56,27 @@ const Dbt: React.FC<{ c: Ctx }> = ({ c }) => {
         lines={MODEL}
         x={R_X}
         top={top}
-        width={900}
-        size={21}
+        width={1000}
+        size={24}
         at={runsAt}
         marks={refs.map((r, i) => ({ line: lineOf(MODEL, `ref('${r}')`), at: refAt + 4 + i * 5 }))}
       />
       {refs.map((r, i) => (
         <React.Fragment key={r}>
-          <Node x={nodeX(i)} y={gTop} w={250} h={c.h(58)} at={dependsAt + i * 4} title={<span style={{ fontFamily: MONO, fontSize: 21 }}>{r}</span>} />
+          <Node x={nodeX(i)} y={gTop} w={250} h={c.h(58)} at={dependsAt + i * 4} title={<span style={{ fontFamily: MONO, fontSize: 24 }}>{r}</span>} />
           <Flow points={[[nodeX(i) + 125, gTop + c.h(58) + 6], [nodeX(i) + 125, fTop - c.h(30)], [fct.x + fct.w / 2 + (i - 1) * 60, fTop - c.h(30)], [fct.x + fct.w / 2 + (i - 1) * 60, fTop - 8]]} at={orderAt + i * 4} color={BAR} width={2.2} head={12} />
         </React.Fragment>
       ))}
-      <Node x={fct.x} y={fTop} w={fct.w} h={c.h(62)} at={orderAt + 14} tone="ok" title={<span style={{ fontFamily: MONO, fontSize: 22 }}>fct_orders</span>} />
-      <Pill x={fct.x + fct.w + 30} y={fTop + 4} at={testsAt} tone="plain" size={20}>
+      <Node x={fct.x} y={fTop} w={fct.w} h={c.h(62)} at={orderAt + 14} tone="ok" title={<span style={{ fontFamily: MONO, fontSize: 24 }}>fct_orders</span>} />
+      <Pill x={fct.x + fct.w + 30} y={fTop + 4} at={testsAt} tone="plain" size={22}>
         tests
       </Pill>
-      <Pill x={fct.x + fct.w + 130} y={fTop + 4} at={testsAt + 6} tone="plain" size={20}>
+      <Pill x={fct.x + fct.w + 130} y={fTop + 4} at={testsAt + 6} tone="plain" size={22}>
         docs
       </Pill>
       <Note at={tAt} x={fct.x + fct.w + 260} y={fTop + 2}>
         <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-          The T in EL<span style={{ color: OK_INK, background: HIGHLIGHT, padding: "0 4px", borderRadius: 4 }}>T</span>
+          The T in EL<span style={{ color: INK, background: HIGHLIGHT, padding: "0 4px", borderRadius: 4 }}>T</span>
         </span>
       </Note>
     </>
@@ -114,7 +114,7 @@ const FanOut: React.FC<{ c: Ctx }> = ({ c }) => {
   const from = [dim.x + dim.w + 6, dim.y + dim.h / 2] as const;
   return (
     <>
-      <Node x={dim.x} y={dim.y} w={dim.w} h={dim.h} at={oneAt} title={<span style={{ fontFamily: MONO, fontSize: 22 }}>dim_customer</span>} sub={<span style={{ opacity: ease(frame, correctAt, 10) }}>one row corrected</span>} />
+      <Node x={dim.x} y={dim.y} w={dim.w} h={dim.h} at={oneAt} title={<span style={{ fontFamily: MONO, fontSize: 24 }}>dim_customer</span>} sub={<span style={{ opacity: ease(frame, correctAt, 10) }}>one row corrected</span>} />
       <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
         {/* A fan into every row of aggregates built on it... */}
         {Array.from({ length: GRID.rows }, (_, r) => {
@@ -169,20 +169,20 @@ const FanOut: React.FC<{ c: Ctx }> = ({ c }) => {
         ) : null}
       </svg>
       <Note at={manyAt + 6} x={gx} y={gy - c.h(46)}>
-        <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Thousands of aggregates built on it</span>
+        <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Thousands of aggregates built on it</span>
       </Note>
       <Note at={staleAt} x={gx} y={gy + GRID.rows * (GRID.size + GRID.gap) + c.h(10)} out={onlyAt}>
         <span style={{ ...note(25, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>All of them stale</span>
       </Note>
       <Note at={onlyAt + 6} x={gx} y={gy + GRID.rows * (GRID.size + GRID.gap) + c.h(10)}>
-        <span style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Recompute only the affected ones</span>
+        <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Recompute <span style={{ color: OK_INK }}>only the affected ones</span></span>
       </Note>
       <Note at={graphAt + 4} x={R_X} y={c.y(720)}>
         <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>The dependency graph finds the smallest scope</span>
       </Note>
       <Note at={cdcAt} x={R_X} y={c.y(770)}>
         <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-          <b style={{ color: OK_INK }}>CDC</b>: only the changed row travels
+          <b>CDC</b>: only the changed row travels
         </span>
       </Note>
       {/* The other meaning, from data modeling. */}
@@ -208,9 +208,9 @@ const Lineage: React.FC<{ c: Ctx }> = ({ c }) => {
   const whyAt = c.w("r-lineage", "why a metric changed");
   const breaksAt = c.w("r-lineage", "what breaks if you drop a column");
   const personalAt = c.w("r-lineage", "where personal data went");
-  const W = 196;
+  const W = 220;
   const H = c.h(62);
-  const colX = (i: number) => R_X + i * 262;
+  const colX = (i: number) => R_X + i * 268;
   const rowY = (j: number) => c.y(420) + j * c.h(120);
   // Two sources through raw tables into one model and a dashboard.
   const N = {
@@ -275,7 +275,7 @@ const Lineage: React.FC<{ c: Ctx }> = ({ c }) => {
         const red = fwd.has(k) && k !== "rawCust" ? fwdP : 0;
         return (
           <React.Fragment key={k}>
-            <Node x={node.x} y={node.y} w={W} h={H} at={at(k)} tone={red > 0.5 ? "bad" : k === "ordersDb" || k === "crm" || k === "dash" ? "plain" : "data"} title={<span style={{ fontFamily: k === "ordersDb" || k === "crm" || k === "dash" ? undefined : MONO, fontSize: 20 }}>{node.t}</span>} lit={back.has(k) ? backP * 0.6 : 0} />
+            <Node x={node.x} y={node.y} w={W} h={H} at={at(k)} tone={red > 0.5 ? "bad" : k === "ordersDb" || k === "crm" || k === "dash" ? "plain" : "data"} title={<span style={{ fontFamily: k === "ordersDb" || k === "crm" || k === "dash" ? undefined : MONO, fontSize: 24 }}>{node.t}</span>} lit={back.has(k) ? backP * 0.6 : 0} />
             {pers.has(k) && persP > 0 ? (
               <div style={{ position: "absolute", left: node.x + W - 34, top: node.y - 14, width: 26, height: 26, borderRadius: 13, background: PERSONAL, border: `3px solid ${PAPER}`, opacity: persP }} />
             ) : null}
@@ -289,7 +289,7 @@ const Lineage: React.FC<{ c: Ctx }> = ({ c }) => {
       </Note>
       <Note at={breaksAt} x={R_X} y={c.y(750)}>
         <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-          <b style={{ color: ACCENT_INK }}>Drop a column:</b> what breaks downstream
+          <b>Drop a column:</b> what <span style={{ color: ACCENT_INK }}>breaks downstream</span>
         </span>
       </Note>
       <Note at={personalAt} x={R_X} y={c.y(800)}>

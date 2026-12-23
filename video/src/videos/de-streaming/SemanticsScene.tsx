@@ -91,14 +91,14 @@ export const SemanticsScene: React.FC = () => {
   };
 
   const ROWS = [
-    { name: "At-most-once", rule: "commit, then process", at: commitFirstAt - 2 },
-    { name: "At-least-once", rule: "process, then commit", at: procFirstAt - 2 },
-    { name: "Exactly-once", rule: "one effect per message", at: exactAt - 2 },
+    { name: "At-most-once", rule: "Commit, then process", at: commitFirstAt - 2 },
+    { name: "At-least-once", rule: "Process, then commit", at: procFirstAt - 2 },
+    { name: "Exactly-once", rule: "One effect per message", at: exactAt - 2 },
   ];
 
   const strips = [
-    { name: "at-most-once", y: y(800), seg: (b: number, c: number) => [c, b + DELIVERY.batch], at: losesAt, text: `${DELIVERY.lost} lost` },
-    { name: "at-least-once", y: y(856), seg: (b: number, c: number) => [b, c], at: twiceSimAt - 6, text: `${DELIVERY.duplicates} processed twice` },
+    { name: "At-most-once", y: y(800), seg: (b: number, c: number) => [c, b + DELIVERY.batch], at: losesAt, text: `${DELIVERY.lost} lost` },
+    { name: "At-least-once", y: y(856), seg: (b: number, c: number) => [b, c], at: twiceSimAt - 6, text: `${DELIVERY.duplicates} processed twice` },
   ];
   const sx = (m: number) => STRIP.x + (m / DELIVERY.messages) * STRIP.w;
 
@@ -122,7 +122,7 @@ export const SemanticsScene: React.FC = () => {
         {ROWS.map((r, i) => (
           <Note key={r.name} at={r.at} x={X0} y={cellsTop(i) - h(6)}>
             <div style={{ ...note(28, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{r.name}</div>
-            <div style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap", marginTop: 2 }}>{r.rule}</div>
+            <div style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap", marginTop: 2 }}>{r.rule}</div>
           </Note>
         ))}
 
@@ -140,8 +140,8 @@ export const SemanticsScene: React.FC = () => {
           }}
         />
         <Note at={batchAt + 2} x={cx(5)} y={rowTop(0) - h(40)}>
-          <span style={{ ...label(21, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            one batch: offsets <Num>5</Num> to <Num>9</Num>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            Batch: offsets <Num>5</Num> to <Num>9</Num>
           </span>
         </Note>
 
@@ -183,7 +183,7 @@ export const SemanticsScene: React.FC = () => {
                     width: CELL_W,
                     top: cellsTop(r) - h(32),
                     textAlign: "center",
-                    ...label(20, INK),
+                    ...label(22, INK),
                     fontWeight: 500,
                     whiteSpace: "nowrap",
                     opacity: p,
@@ -205,7 +205,7 @@ export const SemanticsScene: React.FC = () => {
           <line x1={after(9)} x2={after(9)} y1={cellsTop(1) - 8} y2={cellsTop(1) + CELL_H + 8} stroke={BAR} strokeWidth={3} strokeDasharray="5 5" />
         </svg>
         <Note at={figAt + 14} x={after(4) - 60} y={cellsTop(2) + CELL_H + h(14)} out={twiceAt + 30}>
-          <span style={{ ...label(20, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             <Bar color={BAR} />
             commit
           </span>
@@ -216,7 +216,7 @@ export const SemanticsScene: React.FC = () => {
           <line x1={crashX} x2={crashX} y1={rowTop(0) + h(4)} y2={cellsTop(2) + CELL_H + h(4)} stroke={ACCENT} strokeWidth={3} strokeDasharray="7 6" />
         </svg>
         <Note at={crashAt + 2} x={crashX + 10} y={rowTop(0) - h(40)}>
-          <span style={{ ...label(21, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>✕ crash after 7</span>
+          <span style={{ ...label(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>✕ Crash after 7</span>
         </Note>
 
         {/* Verdicts. */}
@@ -232,18 +232,18 @@ export const SemanticsScene: React.FC = () => {
           </span>
         </Note>
         <Note at={deletedAt} x={VERDICT_X} y={cellsTop(1) + h(36)}>
-          <span style={{ ...label(20, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Can't save a message retention deleted before it was read</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Can’t save a message retention deleted before it was read</span>
         </Note>
         <Note at={effectAt} x={VERDICT_X} y={cellsTop(2) - h(4)}>
-          <span style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>One effect each on the result</span>
+          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}><span style={{ color: OK_INK }}>One effect each</span> on the result</span>
         </Note>
         <Note at={nothingAt} x={VERDICT_X} y={cellsTop(2) + h(36)}>
-          <span style={{ ...label(20, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>May run twice; the second run changes nothing</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>May run twice; the second run changes nothing</span>
         </Note>
 
         {/* The model: a thousand messages, twenty batches, three crashes. */}
         <Note at={modelAt} x={X0} y={y(752)}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
             Model: <Num>{count(DELIVERY.messages)}</Num> messages
             <span style={{ opacity: ease(frame, commitEveryAt, 10) }}>
               , a commit every <Num>{DELIVERY.batch}</Num>
@@ -256,7 +256,7 @@ export const SemanticsScene: React.FC = () => {
         {strips.map((st, si) => (
           <React.Fragment key={st.name}>
             <Note at={modelAt + 4 + si * 4} x={X0} y={st.y - h(2)}>
-              <span style={{ ...label(21, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{st.name}</span>
+              <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{st.name}</span>
             </Note>
             <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
               <rect

@@ -4,8 +4,8 @@ import { Illustration } from "../../components/Illustration";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
-import { Note, Num } from "../../editorial/ui";
+import { ACCENT, ACCENT_INK, BAR, HAIRLINE, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
+import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { DEADLOCK, ILLUSTRATIONS, VIDEO } from "./data";
@@ -206,9 +206,9 @@ export const DeadScene: React.FC = () => {
           How do you prevent deadlocks in practice?
         </QuestionCard>
 
-        <Note at={setAt} x={X0} y={y(290)}>
+        <Note at={setAt} x={X0} y={y(290)} out={q6At - 4}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-            Threads, each <b style={{ color: ACCENT_INK, opacity: ease(frame, foreverAt, 10) }}>waiting forever</b> for what another holds
+            Threads, each <b style={{ opacity: ease(frame, foreverAt, 10) }}>waiting forever</b> for what another holds
           </span>
         </Note>
 
@@ -224,12 +224,12 @@ export const DeadScene: React.FC = () => {
         <Flow points={[[t1c, t1.y + t1.h + 4], [t1c, bMid], [b.x - 8, bMid]]} at={timeoutAt + 4} color={ACCENT} dash="9 7" width={3} out={releasesAt + 10} />
         <Flow points={[[t2c, t2.y - 4], [t2c, aMid], [a.x + a.w + 8, aMid]]} at={triesAt} color={INK_SOFT} dash="9 7" width={3} out={coarseAt - 4} />
         <Note at={timeoutAt + 6} x={t2c + 64} y={t2.y + t2.h / 2 - 15} out={coarseAt - 4}>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35em", fontSize: 20, transform: `scale(${1 + 0.18 * pulse(frame, givesUpAt, 20)})` }}>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35em", fontSize: 22, transform: `scale(${1 + 0.18 * pulse(frame, givesUpAt, 20)})` }}>
             <svg width={18} height={26} viewBox="0 0 18 26" style={{ display: "block" }}>
               <path d="M2,2 H16 L9,13 L16,24 H2 L9,13 Z" fill="none" stroke={frame >= givesUpAt ? ACCENT : INK_SOFT} strokeWidth={2.2} strokeLinejoin="round" />
               <path d={`M9,13 L${9 - 5 * ease(frame, timeoutAt + 6, 40)},24 H${9 + 5 * ease(frame, timeoutAt + 6, 40)} Z`} fill={frame >= givesUpAt ? ACCENT : INK_SOFT} />
             </svg>
-            <span style={{ ...label(20, frame >= givesUpAt ? ACCENT_INK : INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>timeout</span>
+            <span style={{ ...label(22, frame >= givesUpAt ? ACCENT_INK : INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>timeout</span>
           </span>
         </Note>
 
@@ -269,7 +269,7 @@ export const DeadScene: React.FC = () => {
           ))}
         </div>
         <Note at={shareAt + 4} x={midX - 100} y={midY - QUEUE.h / 2 - 36} width={200} style={{ textAlign: "center" }}>
-          <span style={{ ...label(20, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>a queue</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>a queue</span>
         </Note>
         {[0, 1].map((k) => {
           const c = carry(k);
@@ -306,7 +306,7 @@ export const DeadScene: React.FC = () => {
           <ThreadName key={i} t={i} x={t.x + t.w / 2} y={t.y + t.h / 2 - 15} at={setAt + 6 + i * 4} size={23} center />
         ))}
         <Note at={wantsBAt} x={X0} y={y(686)} out={shareAt}>
-          <span style={{ ...label(20, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: "0.5em", fontSize: 20 }}>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: "0.5em", fontSize: 22 }}>
             <svg width={36} height={10}>
               <line x1={0} y1={5} x2={36} y2={5} stroke={INK_SOFT} strokeWidth={4} />
             </svg>
@@ -323,20 +323,13 @@ export const DeadScene: React.FC = () => {
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>{cap(STUCK.trace.map(named).join(", then "))}:</span>
         </Note>
         <Note at={eachAt} x={X0} y={y(766)} out={getsAt - 2}>
-          <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>each waits on the other, for good</span>
-        </Note>
-        <Note at={eachAt + 16} x={X0} y={y(806)} out={getsAt - 2}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
-            <Num>{DEADLOCK.opposite.deadlock}</Num> of the <Num>{DEADLOCK.opposite.schedules}</Num> possible schedules end this way
-          </span>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Each waits on the other, <span style={{ color: ACCENT_INK }}>for good</span></span>
         </Note>
         <Note at={nothingAt} x={X0} y={y(726)} out={timeoutAt - 4}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Both take A first: the loser waits holding nothing</span>
         </Note>
         <Note at={noSchedAt} x={X0} y={y(766)} out={timeoutAt - 4}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            <Num>{DEADLOCK.sameOrder.deadlock}</Num> of <Num>{DEADLOCK.sameOrder.schedules}</Num> schedules deadlock
-          </span>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}><span style={{ color: OK_INK }}>No deadlock</span>, whichever goes first</span>
         </Note>
 
         <Note at={releasesAt} x={X0} y={y(726)} out={coarseAt - 4}>
@@ -377,7 +370,7 @@ export const DeadScene: React.FC = () => {
         {/* Found one anyway: the thread dump of the stuck schedule. */}
         <Note at={detectAt} x={X0} y={y(672)}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-            Found one anyway? <b style={{ color: BLUE_INK, opacity: ease(frame, dumpAt, 10) }}>A thread dump</b>
+            Found one anyway? <b style={{ opacity: ease(frame, dumpAt, 10) }}>A thread dump</b>
             <span style={{ opacity: ease(frame, whomAt, 10) }}> shows who waits on whom:</span>
           </span>
         </Note>
@@ -385,17 +378,17 @@ export const DeadScene: React.FC = () => {
           <Note key={t} at={whomAt + 4 + i * 6} x={X0} y={y(712 + i * 36)}>
             <span style={{ ...note(22, THREAD[i].ink), fontWeight: 500, whiteSpace: "nowrap" }}>
               {dumpLine(t)}
-              {i === 1 ? <span style={{ color: ACCENT_INK, opacity: ease(frame, whomAt + 20, 10) }}>: a cycle</span> : null}
+              {i === 1 ? <span style={{ color: INK, opacity: ease(frame, whomAt + 20, 10) }}>: a cycle</span> : null}
             </span>
           </Note>
         ))}
         <Note at={whomAt + 30} x={X0} y={y(786)}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>(databases find their own and abort one transaction)</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>(databases find their own and abort one transaction)</span>
         </Note>
         {/* Retrying in lockstep. */}
         <Note at={catchAt} x={X0} y={y(828)}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-            Retried in lockstep: <b style={{ color: ACCENT_INK, opacity: ease(frame, liveAt, 10) }}>livelock (question 13)</b>
+            Retried in lockstep: <b style={{ opacity: ease(frame, liveAt, 10) }}>livelock (question 13)</b>
           </span>
         </Note>
         <div style={{ position: "absolute", left: 700 - 26 * sway, top: y(828) + 4, width: 24, height: 24, borderRadius: 12, background: THREAD[0].fill, opacity: ease(frame, lockstepAt, 10) }} />
@@ -404,7 +397,7 @@ export const DeadScene: React.FC = () => {
         {/* Coffman's four, as a chain. */}
         <Note at={coffAt} x={LINK_CX - linkW(linkH) / 2} y={y(290)}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-            Coffman&apos;s four conditions<span style={{ opacity: ease(frame, coffAt + 20, 10) }}>: all have to hold</span>
+            Coffman’s four conditions<span style={{ opacity: ease(frame, coffAt + 20, 10) }}>: all have to hold</span>
           </span>
         </Note>
         {CONDITIONS.map((c, i) => {
@@ -413,11 +406,11 @@ export const DeadScene: React.FC = () => {
             <React.Fragment key={c.name}>
               <Link cx={LINK_CX} cy={cy} height={linkH} at={condAt[i] - 2} open={broken[i]} />
               <Note at={condAt[i]} x={ROW_X} y={rowY(i)}>
-                <div style={{ ...note(25, broken[i] > 0.5 ? OK_INK : INK), fontWeight: 500, whiteSpace: "nowrap" }}>{c.name}</div>
-                <div style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap", marginTop: 4 }}>{c.gloss}</div>
+                <div style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{c.name}</div>
+                <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", marginTop: 4 }}>{c.gloss}</div>
               </Note>
               <Note at={fixAt[i]} x={FIX_X} y={rowY(i) + h(14)}>
-                <span style={{ ...note(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+                <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
                   {c.fix}
                   {c.more ? <span style={{ opacity: ease(frame, allAt, 10) }}>{c.more}</span> : null}
                 </span>
@@ -427,16 +420,16 @@ export const DeadScene: React.FC = () => {
         })}
         <VRule x={FIX_X - 32} top={rowY(0)} height={rowY(3) + h(70) - rowY(0)} at={globalAt} />
         <Note at={breakAt} x={ROW_X} y={rowY(4) + h(6)}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Break any one, and it can&apos;t happen</span>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Break any one, and it can’t happen</span>
         </Note>
         <Note at={queueAt} x={FIX_X} y={rowY(0) + h(48)}>
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>no other thread needs the lock</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>No other thread needs the lock</span>
         </Note>
         <Note at={orderAt + 4} x={FIX_X} y={rowY(3) + h(48)}>
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>the usual target</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>The usual target</span>
         </Note>
         <Note at={releasesAt} x={FIX_X} y={rowY(2) + h(48)}>
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>gives up, lets go of the first</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Gives up, lets go of the first</span>
         </Note>
       </Drift>
     </AbsoluteFill>

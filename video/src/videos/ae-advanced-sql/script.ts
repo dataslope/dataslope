@@ -117,10 +117,10 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     running-total listing, the total climbing beside the rows to 411.
  *     running-move: the frame clause swapped for ROWS BETWEEN 6 PRECEDING
  *     AND CURRENT ROW, n_rows beside it, the first six (1 to 6) in red.
- *   frame: QuestionCard 7; the page's chart (charts/window-frame-rows-range:
- *     fourteen rows, ROWS frames stopping at the current row, the RANGE frame
- *     running on through its peers) as the definition, then DA Part 4's four
- *     payments, two on January 2. frame-rows: 100, 350, 425 climbing one
+ *   frame: QuestionCard 7; DA Part 4's four payments, two on January 2, as
+ *     a strip of cells (the ROWS frame stopping at the current row, the
+ *     RANGE frame running on through its peers), then as a table.
+ *     frame-rows: 100, 350, 425 climbing one
  *     row at a time (blue). frame-range: both January 2 rows read 425
  *     (yellow). frame-default: the frame clause deleted, the result
  *     unchanged from RANGE, both 425s now red: "the total including the

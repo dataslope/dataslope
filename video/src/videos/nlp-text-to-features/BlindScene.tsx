@@ -100,7 +100,7 @@ export const BlindScene: React.FC = () => {
           dur={14}
           style={{ left: px[0], top: y(SENT_Y + i * 50), display: "flex", alignItems: "baseline", gap: SENT_GAP, whiteSpace: "nowrap" }}
         >
-          <span style={{ ...label(21, INK_SOFT), width: 22 }}>{"AB"[i]}</span>
+          <span style={{ ...label(22, INK_SOFT), width: 22 }}>{"AB"[i]}</span>
           <span style={{ ...body(34), color: INK }}>{s}</span>
         </Ink>
       ))}
@@ -111,7 +111,7 @@ export const BlindScene: React.FC = () => {
       ))}
       {ORDER.rows.map((row, i) => (
         <React.Fragment key={i}>
-          <Ink at={manAt + 8 + i * 4} dur={10} style={{ left: px[0], top: y(MINI.rowY + i * MINI.step) + h(MINI.h) / 2 - 15, ...label(21, INK_SOFT) }}>
+          <Ink at={manAt + 8 + i * 4} dur={10} style={{ left: px[0], top: y(MINI.rowY + i * MINI.step) + h(MINI.h) / 2 - 15, ...label(22, INK_SOFT) }}>
             {"AB"[i]}
           </Ink>
           {row.map((c, j) => (
@@ -199,7 +199,7 @@ export const BlindScene: React.FC = () => {
           dur={14}
           style={{ left: px[2], top: y(SENT_Y + i * 50), display: "flex", alignItems: "baseline", gap: SENT_GAP, whiteSpace: "nowrap" }}
         >
-          <span style={{ ...label(21, INK_SOFT), width: 22 }}>{"CD"[i]}</span>
+          <span style={{ ...label(22, INK_SOFT), width: 22 }}>{"CD"[i]}</span>
           <span style={{ ...body(34), color: INK }}>{t}</span>
         </Ink>
       ))}
@@ -215,7 +215,7 @@ export const BlindScene: React.FC = () => {
       ))}
       {MEANING.rows.map((row, i) => (
         <React.Fragment key={i}>
-          <Ink at={excellentAt + 8 + i * 4} dur={10} style={{ left: px[2], top: y(MINI.rowY + i * MINI.step) + h(MINI.h) / 2 - 15, ...label(21, INK_SOFT) }}>
+          <Ink at={excellentAt + 8 + i * 4} dur={10} style={{ left: px[2], top: y(MINI.rowY + i * MINI.step) + h(MINI.h) / 2 - 15, ...label(22, INK_SOFT) }}>
             {"CD"[i]}
           </Ink>
           {row.map((c, j) => {
@@ -256,7 +256,7 @@ export const BlindScene: React.FC = () => {
         <Chip text="the" size={30} at={commonAt - 2} mark={biggestAt - 2} />
         <span style={{ ...note(26, INK) }}>
           <Reveal at={biggestAt - 4}>{`${THE_COUNTS.join(" or ")} in every row, the biggest count,`}</Reveal>{" "}
-          <Reveal at={leastAt - 2} style={{ color: LOST_INK }}>
+          <Reveal at={leastAt - 2}>
             and the least telling.
           </Reveal>
         </span>

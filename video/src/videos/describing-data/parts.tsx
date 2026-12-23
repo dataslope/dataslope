@@ -4,7 +4,8 @@ import { arrowHead } from "../../components/arrow";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, fmt, HIGHLIGHT, INK, INK_SOFT, label, PAPER } from "../../editorial/style";
+import { ACCENT_INK, BAR, fmt, HIGHLIGHT, INK, INK_SOFT, label, PAPER } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { Ink } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { ILLUSTRATIONS, VIDEO } from "./data";
@@ -13,13 +14,14 @@ import { ILLUSTRATIONS, VIDEO } from "./data";
  * The unit's color roles, as Unit 1 and the Central Limit Theorem video set
  * them: raw data (each salary, order or delivery) in the kit's data blue or
  * in ink dots; the mean, the statistic the narration keeps pointing at, in
- * the red accent; the median and other robust markers in ink; a truth or a
+ * orange; the median and other robust markers in ink; a truth or a
  * reference in dashed ink. A second group, where one is needed, in teal.
+ * Red is only for what is wrong: here, the variance divided by n.
  */
 export const DOT = `color-mix(in srgb, ${INK} 62%, transparent)`;
 export const RAW = `color-mix(in srgb, ${INK_SOFT} 34%, ${PAPER})`;
-export const STAT = ACCENT;
-export const STAT_INK = ACCENT_INK;
+export const STAT = ds("orange", 500);
+export const STAT_INK = inkOf.orange;
 export const DATA = BAR;
 export const SECOND = ds("teal", 500);
 export const SECOND_INK = inkOf.teal;
@@ -138,7 +140,7 @@ export const Mark: React.FC<{ at: number; out?: number; color?: string; children
           borderRadius: 3,
         }}
       />
-      <span style={{ position: "relative" }}>{children}</span>
+      <span style={{ position: "relative", color: onTint("currentColor", p * (1 - o)) }}>{children}</span>
     </span>
   );
 };

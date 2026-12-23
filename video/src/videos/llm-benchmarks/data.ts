@@ -122,6 +122,15 @@ export const CLOSE_RATES = {
   trueB: Math.round(m.sizesClose.trueB * 100),
   rates: Object.entries(m.sizesClose.rates).map(([n, r]) => ({ n: Number(n), pct: Number(pct(r)) })),
 };
+/** Two models a real ten points apart, thirty examples each: how often their
+ *  scores finish within two answers of each other (exact binomials). */
+export const THIRTY = {
+  ...m.thirty,
+  trueA: Math.round(m.thirty.trueA * 100),
+  trueB: Math.round(m.thirty.trueB * 100),
+  /** "about four times in ten". */
+  inTen: Math.round(m.thirty.share * 10),
+};
 export const rateAt = (n: number) => {
   const r = SIZES.rates.find((x) => x.n === n);
   if (!r) throw new Error(`no rate at n=${n}`);

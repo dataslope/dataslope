@@ -22,14 +22,14 @@ const DISK_NOTE = 46;
 const NOTE_X = 1560;
 /** How far above the Spark lane the iteration loop runs, and the cache() chip on it. */
 const LOOP_RISE = 58;
-const CHIP_W = 120;
+const CHIP_W = 132;
 
 /**
  * Question 2. The same four steps in two lanes, with what each really writes.
  * Hadoop MapReduce: a map's output goes to local disk for the shuffle, and a
  * reduce's output to HDFS, replicated, which the next map reads back. Spark:
  * the same shuffle to local disk, but a reduce hands the next map its data in
- * memory. Then a cache() chip, where the iteration loop over Spark's lane
+ * memory, unless the memory runs out, and then it writes to disk too. Then a cache() chip, where the iteration loop over Spark's lane
  * comes back to on every pass.
  */
 export const HadoopScene: React.FC = () => {
@@ -45,7 +45,8 @@ export const HadoopScene: React.FC = () => {
   const everyAt = n.word("hadoop-disk", "the next step read it back");
   const sparkAt = n.word("hadoop-spark", "Spark, the engine");
   const memAt = n.word("hadoop-spark", "passes data from step to step in memory");
-  const shuffleAt = n.word("hadoop-spark", "Only a shuffle still writes to local disk");
+  const shuffleAt = n.word("hadoop-spark", "A shuffle still writes to local disk");
+  const spillAt = n.word("hadoop-spark", "a step that runs out of memory");
   const cacheAt = n.word("hadoop-cache", "Cache a dataset");
   const iterAt = n.word("hadoop-cache", "iterative work");
   const passAt = n.word("hadoop-cache", "on every pass");
@@ -68,6 +69,7 @@ export const HadoopScene: React.FC = () => {
       ))}
       <Sfx name="el-whoosh" at={memAt} level={-36} />
       <Sfx name="el-tap" at={shuffleAt + 4} level={-37} />
+      <Sfx name="el-tap" at={spillAt + 4} level={-37} />
       <Sfx name="el-pop" at={cacheAt} level={-36} />
       <Sfx name="el-pencil" at={iterAt} level={-37} />
 
@@ -104,7 +106,7 @@ export const HadoopScene: React.FC = () => {
                 <Arrow from={[dx + DISK_W + 4, hMid]} to={[nextX - 6, hMid]} at={dAt + 4} dur={8} color={ink} width={1.8} head={10} />
               ) : null}
               <Note at={dAt + 2} x={gap(i) - 100} y={hMid + h(DISK_NOTE)} width={200} style={{ textAlign: "center" }}>
-                <span style={{ ...label(20, isHdfs(i) ? (hot ? ACCENT_INK : INK_SOFT) : INK_SOFT), fontWeight: isHdfs(i) ? 500 : 500, whiteSpace: "nowrap" }}>
+                <span style={{ ...label(22, isHdfs(i) ? (hot ? ACCENT_INK : INK_SOFT) : INK_SOFT), fontWeight: isHdfs(i) ? 500 : 500, whiteSpace: "nowrap" }}>
                   {isHdfs(i) ? (last ? "HDFS" : "HDFS, replicated") : "local disk"}
                 </span>
               </Note>
@@ -112,7 +114,7 @@ export const HadoopScene: React.FC = () => {
           );
         })}
         <Note at={everyAt + 4} x={NOTE_X} y={hMid - h(44)}>
-          <span style={{ ...note(23, ACCENT_INK), fontWeight: 500, display: "block", lineHeight: 1.3, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(23, INK), fontWeight: 500, display: "block", lineHeight: 1.3, whiteSpace: "nowrap" }}>
             Every reduce:
             <br />
             HDFS, read back
@@ -143,7 +145,7 @@ export const HadoopScene: React.FC = () => {
                   <Disk x={dx} top={sMid - DISK_H / 2} at={shuffleAt + 6 + i * 3} />
                   <Arrow from={[dx + DISK_W + 4, sMid]} to={[BOX_X[i + 1] - 6, sMid]} at={shuffleAt + 10 + i * 3} dur={8} color={INK_SOFT} width={1.8} head={10} />
                   <Note at={shuffleAt + 8 + i * 3} x={gap(i) - 100} y={sMid + h(DISK_NOTE)} width={200} style={{ textAlign: "center" }}>
-                    <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>local disk</span>
+                    <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>local disk</span>
                   </Note>
                 </>
               )}
@@ -151,13 +153,23 @@ export const HadoopScene: React.FC = () => {
           );
         })}
         <Note at={memAt + 6} x={gap(1) - 70} y={sMid - h(42)} width={140} style={{ textAlign: "center" }}>
-          <span style={{ ...label(20, BLUE_INK), fontWeight: 500 }}>memory</span>
+          <span style={{ ...label(22, BLUE_INK), fontWeight: 500 }}>memory</span>
         </Note>
-        <Note at={memAt + 8} x={NOTE_X} y={sMid - h(28)}>
-          <span style={{ ...note(23, OK_INK), fontWeight: 500, display: "block", lineHeight: 1.3, whiteSpace: "nowrap" }}>
+        {/* A step that outgrows its memory writes to local disk too. */}
+        <Disk x={gap(1) - DISK_W / 2} top={sMid + h(16)} at={spillAt + 2} />
+        <Note at={spillAt + 4} x={gap(1) - 110} y={sMid + h(16) + DISK_H + h(8)} width={220} style={{ textAlign: "center" }}>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>if memory runs out</span>
+        </Note>
+        <Note at={memAt + 8} x={NOTE_X} y={sMid - h(44)}>
+          <span style={{ ...note(23, INK), fontWeight: 500, display: "block", lineHeight: 1.3, whiteSpace: "nowrap" }}>
             Memory between steps,
             <br />
-            <span style={{ opacity: ease(frame, shuffleAt, 10) }}>disk only at a shuffle</span>
+            <span style={{ opacity: ease(frame, shuffleAt, 10) }}>disk at a shuffle</span>
+            <span style={{ opacity: ease(frame, spillAt, 10) }}>
+              , or
+              <br />
+              when memory runs out
+            </span>
           </span>
         </Note>
 
@@ -181,7 +193,7 @@ export const HadoopScene: React.FC = () => {
         <Arrow from={[BOX_X[0] + BOX_W / 2, loopY + h(20)]} to={[BOX_X[0] + BOX_W / 2, y(S_TOP) - 6]} at={cacheAt + 4} dur={8} color={OK} width={2.4} head={10} />
         <Note at={iterAt + 10} x={(BOX_X[1] + BOX_X[2] + BOX_W) / 2 - 260} y={loopY - 38} width={520} style={{ textAlign: "center" }}>
           <span style={{ ...label(22, OK_INK), fontWeight: 500, background: PAPER, padding: "0 10px", whiteSpace: "nowrap" }}>
-            iterate<span style={{ opacity: ease(frame, passAt - 2, 10) }}>: every pass reads the cache</span>
+            Iterate<span style={{ opacity: ease(frame, passAt - 2, 10) }}>: every pass reads the cache</span>
           </span>
         </Note>
       </Drift>

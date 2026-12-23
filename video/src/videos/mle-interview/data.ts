@@ -76,12 +76,12 @@ export const ROUNDS = ["Coding", "ML concepts", "ML system design"] as const;
  *  bullet also names pandas, which no part asks about, so it is left out.
  *  Then the other subjects with a part of their own ("rounds-more"). */
 export const PROBES: readonly { name: string; topics: string; parts: number[] }[] = [
-  { name: "ML fundamentals", topics: "supervised vs unsupervised, over/underfitting, regularization, metrics, leakage", parts: [1, 2] },
-  { name: "Coding", topics: "data structures and algorithms, NumPy", parts: [3] },
-  { name: "ML system design", topics: "training and serving pipelines, feature stores, batch vs online inference, monitoring and drift", parts: [7, 8] },
-  { name: "MLOps", topics: "reproducibility, versioning data and models, CI/CD, latency and cost", parts: [7, 8] },
+  { name: "ML fundamentals", topics: "Supervised vs unsupervised, over/underfitting, regularization, metrics, leakage", parts: [1, 2] },
+  { name: "Coding", topics: "Data structures and algorithms, NumPy", parts: [3] },
+  { name: "ML system design", topics: "Training and serving pipelines, feature stores, batch vs online inference, monitoring and drift", parts: [7, 8] },
+  { name: "MLOps", topics: "Reproducibility, versioning data and models, CI/CD, latency and cost", parts: [7, 8] },
 ];
-export const ALSO_COVERED = { name: "Also covered", topics: "statistics, deep learning, NLP and LLMs", parts: [4, 5, 6] } as const;
+export const ALSO_COVERED = { name: "Also covered", topics: "Statistics, deep learning, NLP and LLMs", parts: [4, 5, 6] } as const;
 
 /** What the LLM page says is still asked ("llm": "Classical ML did not
  *  leave: expect bias and variance, leakage, metrics, and a coding round"),

@@ -6,25 +6,13 @@ import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { Axis, Bars, sx, type XScale } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
-import {
-  ACCENT,
-  ACCENT_INK,
-  body,
-  fmt,
-  HAIRLINE,
-  halo,
-  headline,
-  HIGHLIGHT,
-  INK,
-  INK_SOFT,
-  label,
-  note,
-  TABULAR,
-} from "../../editorial/style";
+import { body, fmt, HAIRLINE, halo, headline, HIGHLIGHT, INK, INK_SOFT, label, note, TABULAR } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { BIGGER, ILLUSTRATIONS, MORE, peak, type LeverRow, VIDEO } from "./data";
 import { blend, Bracket, money } from "./parts";
 import { useFigNumber } from "../sampling/merged";
+import { EST, EST_INK } from "../sampling/emphasis";
 
 const BASE = 600;
 const HEIGHT = 220;
@@ -164,7 +152,7 @@ const Panel: React.FC<{ spec: PanelSpec; hold: number; axisAt: number }> = ({ sp
         scale={scale}
         base={y(BASE)}
         unit={h(1)}
-        color={ACCENT}
+        color={EST}
         gap={1.5}
         grow={() => grow}
       />
@@ -177,14 +165,14 @@ const Panel: React.FC<{ spec: PanelSpec; hold: number; axisAt: number }> = ({ sp
         width={2.6}
       />
       <Note at={times[0] + 8} x={sx(scale, center + sd) + 14} y={bracketY - 15}>
-        <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>± ${fmt(rows[i].sd)}</span>
+        <span style={{ ...note(24, EST_INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>± ${fmt(rows[i].sd)}</span>
       </Note>
 
       {/* The printout, a row per state. */}
       <Ink at={times[0]} dur={12} style={{ left: scale.x0, top: y(TABLE_TOP), width: tableW }}>
         <div style={{ position: "relative", height: 30, whiteSpace: "nowrap" }}>
-          <span style={{ ...label(20, INK_SOFT), position: "absolute", left: 0 }}>{spec.head}</span>
-          <span style={{ ...label(20, INK_SOFT), position: "absolute", left: colB - scale.x0 }}>Spread of the averages</span>
+          <span style={{ ...label(22, INK_SOFT), position: "absolute", left: 0 }}>{spec.head}</span>
+          <span style={{ ...label(22, INK_SOFT), position: "absolute", left: colB - scale.x0 }}>Spread of the averages</span>
         </div>
         <div style={{ height: 1.5, background: INK }} />
       </Ink>
@@ -227,7 +215,7 @@ const Panel: React.FC<{ spec: PanelSpec; hold: number; axisAt: number }> = ({ sp
                 top: y(top) + 2,
                 opacity: rowIn,
                 ...headline(36),
-                color: ACCENT_INK,
+                color: onTint(EST_INK, mark),
                 ...TABULAR,
               }}
             >

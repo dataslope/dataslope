@@ -97,12 +97,12 @@ export const MeasureScene: React.FC = () => {
         {/* The rubric: a good reply, line by line, pass or fail, as a ruled
             list of plain text under its label. */}
         <Note at={goodAt - 2} x={CARD.x} y={y(CARD.top + 40)}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500 }}>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>
             <span style={{ opacity: 1 - ease(frame, rubricAt, 12) }}>A good reply is</span>
           </span>
         </Note>
         <Note at={rubricAt} x={CARD.x} y={y(CARD.top + 40)}>
-          <span style={{ ...label(21, ACCENT_INK), fontWeight: 500 }}>The rubric</span>
+          <span style={{ ...label(22, INK), fontWeight: 500 }}>The rubric</span>
         </Note>
         {lines.map((l, i) => (
           <React.Fragment key={l.text}>
@@ -150,7 +150,9 @@ export const MeasureScene: React.FC = () => {
           <span style={{ ...label(24, INK_SOFT), whiteSpace: "nowrap" }}>to see how much humans agree</span>
         </Note>
         <Note at={noiseAt - 4} x={STEPS_X + 58} y={y(STEPS_TOP) + h(3 * STEP_ROW + 48)}>
-          <span style={{ ...label(24, ACCENT_INK), whiteSpace: "nowrap" }}>A pass rate with no interval invites people to ship noise</span>
+          <span style={{ ...label(24, INK), whiteSpace: "nowrap" }}>
+            A pass rate with no interval invites people to <span style={{ color: ACCENT_INK }}>ship noise</span>
+          </span>
         </Note>
       </Drift>
     </AbsoluteFill>

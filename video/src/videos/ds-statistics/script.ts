@@ -64,9 +64,11 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   - "chi", the course's device and churn (seed 5, as Stats-7): 103 mobile
  *     churners against 86.7 expected; chi-square 11.88, p = 0.0026, on
  *     (3 − 1)(2 − 1) = 2 degrees of freedom.
- *   - "anova", the page's three groups: F = 37.9; the course's pairwise block
- *     (seed 0, as Stats-7): ten t-tests on five identical groups fire in
- *     32.4% of 800 trials, "a third of the time".
+ *   - "anova", the page's three groups: F = 37.9; "anova-ten", the course's
+ *     pairwise question at 40,000 trials (seed 0): ten t-tests on five
+ *     identical groups fire in 28.6% of them, "more than a quarter of the time".
+ *     The pairs share groups, so it is less than the 1 − 0.95¹⁰ = 40% of ten
+ *     independent tests.
  *   - "effect", the course's challenge (seed 2024, as Stats-8
  *     InterpretingResults): 300,000 per group, B ahead by 0.142 ("a seventh
  *     of a point"), p = 0.00026, d = 0.0094.
@@ -162,7 +164,11 @@ export const script: NarrationScript = {
       id: "mle",
       quick: ["MLE"],
       scene: true,
-      text: "Question six. What is maximum likelihood estimation, or MLE? Choose the parameter that makes the data you saw most probable. Twelve clicks in forty views: across every possible click rate, the likelihood peaks at point three, the share you saw. Ten times the data keeps the peak and narrows the curve. Its width is the precision.",
+      text: "Question six. What is maximum likelihood estimation, or MLE? Choose the parameter that makes the data you saw most probable. Twelve clicks in forty views: across every possible click rate, the likelihood peaks at point three, the share you saw. Ten times the data keeps the peak and narrows the curve.",
+    },
+    {
+      id: "mle-width",
+      text: "The narrower the curve, the more precise the estimate.",
       pauseAfter: 0.6,
     },
     {
@@ -265,7 +271,11 @@ export const script: NarrationScript = {
     },
     {
       id: "anova-pairs",
-      text: "And it beats testing every pair. Ten t-tests on five identical groups flag something about a third of the time.",
+      text: "And it beats testing every pair.",
+    },
+    {
+      id: "anova-ten",
+      text: "Ten t-tests on five identical groups flag something more than a quarter of the time.",
       pauseAfter: 0.7,
     },
 

@@ -42,10 +42,10 @@ export const script: NarrationScript = {
     },
     { id: "sample", text: "Take twelve points from a smooth curve, with some noise added.", pauseAfter: 0.3 },
     { id: "line", text: "A straight line is too stiff to follow the bend.", pauseAfter: 0.2 },
-    { id: "cubic", text: "Degree three follows it well.", pauseAfter: 0.3 },
+    { id: "cubic", text: "Let the curve bend. A polynomial of degree three follows it well.", pauseAfter: 0.3 },
     {
       id: "eleven",
-      text: "Degree eleven threads all twelve points, so its training error is zero. But between them it wobbles, and past the ends it flies off.",
+      text: "The higher the degree, the more it can bend. Degree eleven threads all twelve points, so its training error is zero. But between them it wobbles, and past the ends it flies off.",
       pauseAfter: 0.6,
     },
     {

@@ -70,7 +70,7 @@
           ]
         },
         "page": {
-          "sql": "SELECT\n  SUM(amount) FILTER (\n    WHERE order_ts\n      BETWEEN '2026-01-01' AND '2026-01-31'\n  ) AS assistant_total,\n  SUM(amount) FILTER (\n    WHERE order_ts >= '2026-01-01'\n      AND order_ts < '2026-02-01'\n  ) AS half_open_total\nFROM orders\nWHERE status = 'completed';",
+          "sql": "SELECT\n  SUM(amount) FILTER (\n    WHERE order_ts BETWEEN '2026-01-01' AND '2026-01-31'\n  ) AS assistant_total,\n  SUM(amount) FILTER (\n    WHERE order_ts >= '2026-01-01'\n      AND order_ts < '2026-02-01'\n  ) AS half_open_total\nFROM orders\nWHERE status = 'completed';",
           "ok": true,
           "columns": [
             "assistant_total",

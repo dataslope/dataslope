@@ -141,17 +141,17 @@ export const CacheScene: React.FC = () => {
         </Ink>
       </div>
       <Note at={valueOfAt + 14} x={LEFT} y={y(JAVAP)}>
-        <span style={note(20, INK_SOFT)}>
+        <span style={note(24, INK_SOFT)}>
           javap shows one <Mono>Integer.valueOf</Mono> call for each of the {VALUE_OF_CALLS} boxings in Fig. 3.
         </span>
       </Note>
 
       {/* Heads, and the line between stack and heap. */}
       <Ink at={insideAt - 6} dur={14} style={{ left: CELL_X - 16, top: y(HEADS) }}>
-        <span style={label(21, INK_SOFT)}>Stack frame</span>
+        <span style={label(22, INK_SOFT)}>Stack frame</span>
       </Ink>
       <Ink at={cachedAt - 8} dur={14} style={{ left: HEAP_X, top: y(HEADS) }}>
-        <span style={label(21, INK_SOFT)}>Heap</span>
+        <span style={label(22, INK_SOFT)}>Heap</span>
       </Ink>
       <div
         style={{
@@ -180,8 +180,8 @@ export const CacheScene: React.FC = () => {
 
       {/* The cache. */}
       <Ink at={cachedAt - 4} dur={16} style={{ left: STRIP_X, top: y(CACHE_LABEL), whiteSpace: "nowrap" }}>
-        <span style={label(21, INK)}>Integer cache</span>
-        <span style={{ ...note(21, INK_SOFT), marginLeft: "0.7em" }}>
+        <span style={label(22, INK)}>Integer cache</span>
+        <span style={{ ...note(22, INK_SOFT), marginLeft: "0.7em" }}>
           one object for each of {CACHE.count} values
           <InkSlot at={lowAt}>
             , from {CACHE.low} to {CACHE.high}
@@ -274,7 +274,7 @@ export const CacheScene: React.FC = () => {
       </Note>
 
       <Note at={highAt + 24} x={LEFT} y={y(FOOT)}>
-        <span style={note(20, INK_SOFT)}>
+        <span style={note(24, INK_SOFT)}>
           The default range on OpenJDK {JAVA_MAJOR}. Run with <Mono>{CACHE_RAISED.flag}</Mono> and it reaches{" "}
           {CACHE_RAISED.high}, so <Mono>x == y</Mono> in Fig. 3 prints <Mono>{String(CACHE_RAISED.xEqualsY)}</Mono>.
         </span>

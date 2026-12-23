@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { arrowHead, cubicPath, lineLength, sampleCubic, type Cubic } from "../../components/arrow";
+import { arrowHead, cubicPath, sampleCubic, type Cubic } from "../../components/arrow";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
@@ -223,15 +223,10 @@ export const KvScene: React.FC = () => {
               if (p <= 0) return null;
               const line = [...sampleCubic(c), ...Array.from({ length: 11 }, (_, k) => [ex, yy - STRAIGHT + (STRAIGHT * (k + 1)) / 11] as const)];
               const d = `${cubicPath(c)} L${ex},${yy}`;
-              // The stroke stops a head-length short of the tip, so it meets
-              // the head on every arc (a fixed 96% left the long arcs 20 to
-              // 45 px short of theirs).
-              const len = lineLength(line);
-              const reach = (len - HEAD + 1) / len;
               return (
                 <g key={i} opacity={1 - 0.45 * ease(frame, recompAt, 12)}>
-                  <path d={d} fill="none" stroke={INK} strokeWidth={2} pathLength={1} strokeDasharray={`${p * reach} 1`} />
-                  <path d={arrowHead(line, HEAD, 6.4, { filled: true })} fill={INK} opacity={ease(frame, attendsAt + 12 + (PAST.length - 1 - i) * 3, 5)} />
+                  <path d={d} fill="none" stroke={INK} strokeWidth={2} pathLength={1} strokeDasharray={`${p} 1`} />
+                  <path d={arrowHead(line, HEAD, 6.4)} fill="none" stroke={INK} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, attendsAt + 12 + (PAST.length - 1 - i) * 3, 5)} />
                 </g>
               );
             })}
@@ -277,13 +272,13 @@ export const KvScene: React.FC = () => {
               </div>
             );
           })}
-          <Line at={recompAt + 4} x={X0} y={kvTop + kvH + h(44)} size={28} color={ACCENT_INK} out={cachedAt}>
-            Recompute them every step: <Mark at={wasteAt} color={MARK_BAD}>quadratic waste</Mark>
+          <Line at={recompAt + 4} x={X0} y={kvTop + kvH + h(44)} size={28} color={INK} out={cachedAt}>
+            Recompute them every step: <span style={{ color: ACCENT_INK }}><Mark at={wasteAt} color={MARK_BAD}>quadratic waste</Mark></span>
           </Line>
           <Line at={cachedAt + 4} x={slotX(PAST.length) + 6} y={kvTop + 8} size={28} color={OK_INK}>
             KV cache
           </Line>
-          <Line at={cachedAt + 10} x={X0} y={kvTop + kvH + h(44)} size={28} color={OK_INK}>
+          <Line at={cachedAt + 10} x={X0} y={kvTop + kvH + h(44)} size={28} color={INK}>
             Computed once, then read at every step
           </Line>
         </Clear>
@@ -446,8 +441,8 @@ export const KvScene: React.FC = () => {
           <MarkAt amount={Math.max(ease(frame, goesAt, 12) * (1 - ease(frame, gqaAt, 12)), ease(frame, capsAt, 12))}>Memory caps concurrency</MarkAt>
         </Line>
         <Enter at={gqaAt}>
-          <Line at={gqaAt} x={barX} y={y(806)} size={30} color={OK_INK}>
-            <Num>{KV.kvHeads}</Num> KV heads (grouped-query): <b style={{ fontWeight: 600 }}><Num>{KV.fit8k}</Num></b>
+          <Line at={gqaAt} x={barX} y={y(806)} size={30} color={INK}>
+            <Num>{KV.kvHeads}</Num> KV heads (grouped-query): <b style={{ fontWeight: 600, color: OK_INK }}><Num>{KV.fit8k}</Num></b>
           </Line>
           <VRule x={barX + 640} top={y(802)} bottom={y(854)} at={t23At} />
           <Line at={t23At} x={barX + 700} y={y(806)} size={30} color={INK}>
@@ -513,7 +508,7 @@ export const KvScene: React.FC = () => {
             K, V
           </div>
           <Line at={shareAt + 10} x={1630} width={400} align="center" y={y(420) + 66} size={22} color={INK_SOFT}>
-            shared by <Num>{KV.gqaFactor}</Num> query heads
+            Shared by <Num>{KV.gqaFactor}</Num> query heads
           </Line>
         </Enter>
       </Drift>

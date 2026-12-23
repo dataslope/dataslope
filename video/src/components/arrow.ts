@@ -119,14 +119,6 @@ export function headWings(tip: Pt, dir: Pt, len: number, half: number) {
   return `M${wing(1)} L${tip[0]},${tip[1]} L${wing(-1)}`;
 }
 
-/** A filled head: a triangle with its point at `tip` and its base `len`
- *  back along `dir`, `half` out to each side. */
-export function headTriangle(tip: Pt, dir: Pt, len: number, half: number) {
-  const [ux, uy] = dir;
-  const [bx, by] = [tip[0] - ux * len, tip[1] - uy * len];
-  return `M${tip[0]},${tip[1]} L${bx - uy * half},${by + ux * half} L${bx + uy * half},${by - ux * half} Z`;
-}
-
 const angleOf = (from: Pt, to: Pt) => Math.atan2(to[1] - from[1], to[0] - from[0]);
 
 /** How many degrees a line turns under a head of length `len`: between its
@@ -150,11 +142,13 @@ const reported = new Set<string>();
 const round = ([x, y]: Pt) => `${Math.round(x)},${Math.round(y)}`;
 
 /**
- * The head for the end of `line`: open wings, or a filled triangle. Every
- * arrow builds its head with this. As it renders, it reports how far its line
+ * The head for the end of `line`: two open wings, never a filled triangle (one
+ * arrowhead for every video: the owner, 2026-12-23). Draw the line all the way
+ * to the tip, and stroke the head at the line's own width. Every arrow builds
+ * its head with this. As it renders, it reports how far its line
  * turns under it, once per arrow, which `npm run check:frames` collects.
  */
-export function arrowHead(line: readonly Pt[], len: number, half: number, { filled = false } = {}) {
+export function arrowHead(line: readonly Pt[], len: number, half: number) {
   const tip = line[line.length - 1];
   const dir = headDirection(line, len);
   if (typeof window !== "undefined") {
@@ -167,7 +161,7 @@ export function arrowHead(line: readonly Pt[], len: number, half: number, { fill
       else console.debug(report);
     }
   }
-  const d = filled ? headTriangle(tip, dir, len, half) : headWings(tip, dir, len, half);
+  const d = headWings(tip, dir, len, half);
   if (typeof window !== "undefined") arrowEnds.set(d, line);
   return d;
 }

@@ -8,7 +8,7 @@ import { FigLabel, Ink, Leader, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { jitter, TREND } from "./data";
-import { Arrow, Bracket, lerp, Mark, pulse, Spot, STAT, STAT_INK, Strike, Svg } from "./parts";
+import { Arrow, Bracket, lerp, Mark, pulse, Spot, Strike, Svg } from "./parts";
 
 const X: XScale = { lo: 1, hi: 24, x0: 230, x1: 1690 };
 /** The value axis: 75 sits on the baseline, 8 px per point. */
@@ -169,7 +169,7 @@ export const TrendScene: React.FC = () => {
             right: 1920 - (X.x0 - 22),
             top: py(v) - 13,
             opacity: ease(frame, trendFrom + 4, 14),
-            ...note(20, INK_SOFT),
+            ...note(22, INK_SOFT),
             ...TABULAR,
           }}
         >
@@ -266,7 +266,7 @@ export const TrendScene: React.FC = () => {
           at={fellAt - 6}
           dur={18}
           dim={dimStory}
-          color={STAT}
+          color={INK}
           width={3.2}
         />
       ) : null}
@@ -284,8 +284,8 @@ export const TrendScene: React.FC = () => {
 
       {/* "Something must have happened... right?": the question the story asks, at the top of the fall. */}
       <Note at={somethingAt - 2} x={bandX0 - 12} y={pts[first][1] - 108} align="right" dim={nothingAt + 6} out={neverAt + 4}>
-        <span style={{ ...body(30, true), color: STAT_INK, whiteSpace: "nowrap", ...halo }}>
-          <Strike at={nothingAt} color={INK}>What happened here?</Strike>
+        <span style={{ ...body(30, true), color: INK, whiteSpace: "nowrap", ...halo }}>
+          <Strike at={nothingAt}>What happened here?</Strike>
         </span>
       </Note>
       <Leader
@@ -295,7 +295,7 @@ export const TrendScene: React.FC = () => {
         ]}
         at={somethingAt + 4}
         dur={12}
-        color={STAT_INK}
+        color={INK}
         dim={nothingAt + 6}
         out={neverAt + 4}
       />
@@ -304,20 +304,20 @@ export const TrendScene: React.FC = () => {
       <Bracket x0={X.x0} x1={X.x1} y={y(BASE) + 50} at={sliceAt - 4} up color={INK_SOFT} tick={10} width={2} />
       <Note at={sliceAt + 4} x={(X.x0 + X.x1) / 2} y={y(BASE) + 58} from="up">
         <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
-          the {TREND.months.length} months you saw
+          The {TREND.months.length} months you saw
         </span>
       </Note>
       {/* "Of something much bigger": the level runs on, and says so. */}
       <Note at={biggerAt + 10} x={X.x1 + 18} y={py(TREND.level) - 70}>
         <div style={{ ...note(22, INK), whiteSpace: "nowrap", ...halo }}>
-          the process
+          The process
           <br />
           keeps going
         </div>
       </Note>
 
       <Note at={twelveAt - 4} x={bandX1 - 18} y={py(TOP_VALUE) + 22} align="right" dim={dimStory} out={neverAt + 2}>
-        <span style={{ ...note(23, STAT_INK), fontWeight: 500, ...halo }}>
+        <span style={{ ...note(23, INK), fontWeight: 500 }}>
           The last six months: down {fmt(Math.abs(TREND.change), 1)}
         </span>
       </Note>
@@ -329,7 +329,7 @@ export const TrendScene: React.FC = () => {
       <Note at={hundredAt} x={440} y={py(TREND.level) - 40}>
         <span style={{ ...note(22, INK), ...halo, whiteSpace: "nowrap" }}>
           <Mark at={flatHundredAt - 2} out={wobblesAt}>
-            the process: a flat {TREND.level}
+            The process: a flat {TREND.level}
           </Mark>
         </span>
       </Note>

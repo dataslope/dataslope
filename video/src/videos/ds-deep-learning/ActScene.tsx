@@ -3,13 +3,13 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, note } from "../../editorial/style";
+import { ACCENT, BAR, BLUE_INK, INK, INK_SOFT, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ACT } from "./data";
-import { Axes, Cells, CELL_MARK, CELL_OK, Curve, Drift, ElbowArrow, Mark, MARK_OK, OK, OK_INK, type Scale, Svg, Tagline } from "./parts";
+import { Axes, Cells, CELL_MARK, Curve, Drift, ElbowArrow, Mark, MARK_OK, OK, OK_INK, type Scale, Svg, Tagline } from "./parts";
 
 const BOX = { left: 170, right: 850, top: 350, bottom: 820 };
 const TANH = ds("purple", 500);
@@ -116,7 +116,7 @@ export const ActScene: React.FC = () => {
           <rect x={xs.a} y={ys.b} width={(xs.b - xs.a) / 2} height={ys.a - ys.b} fill={`color-mix(in srgb, ${ACCENT} 8%, transparent)`} />
         </Svg>
         <Note at={stuckAt + 2} x={BOX.left + 24} y={y(BOX.top) + h(18)}>
-          <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Stuck here, a ReLU unit stops learning
             <br />
             <span style={{ opacity: ease(frame, dyingAt - 2, 10) }}>the dying ReLU problem</span>
@@ -134,17 +134,17 @@ export const ActScene: React.FC = () => {
             </div>
           </Note>
         ))}
-        <Tagline x={LEG_X + 60} y={y(LEG_Y) + h(38)} at={gradAt} size={20}>
+        <Tagline x={LEG_X + 60} y={y(LEG_Y) + h(38)} at={gradAt} size={22}>
           Flat ends: slope, and so gradient, near 0
         </Tagline>
-        <Tagline x={LEG_X + 60} y={y(LEG_Y) + 2 * h(LEG_ROW) + h(38)} at={zeroesAt + 2} size={20}>
+        <Tagline x={LEG_X + 60} y={y(LEG_Y) + 2 * h(LEG_ROW) + h(38)} at={zeroesAt + 2} size={22}>
           Passes positives, zeroes the rest
         </Tagline>
-        <Tagline x={LEG_X + 60} y={y(LEG_Y) + 1 * h(LEG_ROW) + h(38)} at={centeredAt} size={20}>
+        <Tagline x={LEG_X + 60} y={y(LEG_Y) + 1 * h(LEG_ROW) + h(38)} at={centeredAt} size={22}>
           The same shape, centered: the next layer gets inputs around 0
         </Tagline>
-        <Tagline x={LEG_X + 60} y={y(LEG_Y) + 3 * h(LEG_ROW) + h(38)} at={geluAt - 2} size={20}>
-          or GELU: a smooth curve through 0
+        <Tagline x={LEG_X + 60} y={y(LEG_Y) + 3 * h(LEG_ROW) + h(38)} at={geluAt - 2} size={22}>
+          Or GELU: a smooth curve through 0
         </Tagline>
 
         {/* ── Softmax: three scores into probabilities ── */}
@@ -160,13 +160,13 @@ export const ActScene: React.FC = () => {
           w={110}
           h={h(56)}
           at={becomeAt - 2}
-          color={OK_INK}
-          look={(_, c) => ({ tint: { color: c === 0 ? CELL_MARK : CELL_OK, at: becomeAt + 4 + c * 3 } })}
+          color={INK}
+          look={(_, c) => ({ tint: { color: CELL_MARK, at: becomeAt + 4 + c * 3 } })}
         />
-        <Tagline x={LEG_X + 3 * 96 + 112 + 165} y={y(SOFT_Y) + h(68)} width={330} align="center" at={becomeAt + 10} size={20}>
+        <Tagline x={LEG_X + 3 * 96 + 112 + 165} y={y(SOFT_Y) + h(68)} width={330} align="center" at={becomeAt + 10} size={22}>
           sum: 100%
         </Tagline>
-        <Tagline x={LEG_X + 144} y={y(SOFT_Y) + h(68)} width={288} align="center" at={scoresAt} size={20}>
+        <Tagline x={LEG_X + 144} y={y(SOFT_Y) + h(68)} width={288} align="center" at={scoresAt} size={22}>
           scores
         </Tagline>
       </Drift>

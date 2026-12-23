@@ -3,12 +3,12 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { Axis, normalPdf, sx, type XScale } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
-import { body, halo, headline, HAIRLINE, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
+import { body, halo, headline, HAIRLINE, INK, INK_SOFT, label, note, PAPER, TABULAR, ACCENT, ACCENT_INK } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { COVERAGE, jitter } from "./data";
-import { DATA, EST, EST_INK, Headline, lerp, pulse, Spot, Svg } from "./parts";
+import { DATA, Headline, lerp, pulse, Spot, Svg } from "./parts";
 
 /** The population, and the strip its first sample falls onto. */
 const XP: XScale = { lo: 55, hi: 145, x0: 160, x1: 1240 };
@@ -155,7 +155,7 @@ export const CoverageScene: React.FC = () => {
       {/* ── Fig. 4: a hundred intervals ── */}
       <FigLabel n="4" title={`A 95% interval from each sample of ${COVERAGE.n}`} at={buildAt - 6} x={160} y={y(500)} />
       <Note at={buildAt} x={XI.x1} y={y(500) + 2} align="right" from="right">
-        <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
           Zoomed in: {XI.lo} to {XI.hi}
         </span>
       </Note>
@@ -187,7 +187,7 @@ export const CoverageScene: React.FC = () => {
                 strokeWidth={(mine ? lerp(1.4, 4, yoursOn) : i === 0 ? lerp(3.4, 1.4, ease(frame, fastFrom, 12)) : 1.4) * lit}
                 opacity={0.55 + 0.45 * (mine ? yoursOn : i === 0 ? 1 - ease(frame, fastFrom, 12) : 0)}
               />
-              {tint > 0 ? <line x1={a} x2={b} y1={rowY(i)} y2={rowY(i)} stroke={EST} strokeWidth={2.6 * lit} opacity={tint} /> : null}
+              {tint > 0 ? <line x1={a} x2={b} y1={rowY(i)} y2={rowY(i)} stroke={ACCENT} strokeWidth={2.6 * lit} opacity={tint} /> : null}
             </g>
           );
         })}
@@ -199,7 +199,7 @@ export const CoverageScene: React.FC = () => {
           const end = iv.covers ? 0 : iv.hi < COVERAGE.mu ? sx(XI, iv.hi) + 14 : sx(XI, iv.lo) - 14;
           const cy = rowY(i);
           return (
-            <g key={i} stroke={EST} strokeWidth={2.4} opacity={t} strokeLinecap="round">
+            <g key={i} stroke={ACCENT} strokeWidth={2.4} opacity={t} strokeLinecap="round">
               <line x1={end - 5} x2={end + 5} y1={cy - 5} y2={cy + 5} />
               <line x1={end - 5} x2={end + 5} y1={cy + 5} y2={cy - 5} />
             </g>
@@ -218,11 +218,11 @@ export const CoverageScene: React.FC = () => {
         />
       </Svg>
       <Note at={hundredAt} x={truthX + 12} y={y(POP_BASE - POP_H * 0.45)} out={seeAt - 4}>
-        <span style={{ ...note(22, INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>true mean</span>
+        <span style={{ ...note(22, INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>True mean</span>
       </Note>
       <Note at={yourAt} x={sx(XI, COVERAGE.intervals[YOURS].hi) + 16} y={rowY(YOURS) - 15}>
         <span style={{ ...note(22, INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>
-          yours
+          Yours
           <span style={{ fontWeight: 500, color: INK_SOFT, opacity: ease(frame, seeAt, 12) }}>: in, or out?</span>
         </span>
       </Note>
@@ -234,7 +234,7 @@ export const CoverageScene: React.FC = () => {
 
       {/* ── Right column: the tally ── */}
       <div style={{ position: "absolute", left: COL, top: y(250), opacity: ease(frame, buildAt - 4, 12) }}>
-        <div style={label(21, INK_SOFT)}>Intervals drawn</div>
+        <div style={label(22, INK_SOFT)}>Intervals drawn</div>
         <div style={{ ...headline(88), ...TABULAR, marginTop: 4 }}>{drawn}</div>
       </div>
       <Ink at={ninetyFourAt - 4} dur={14} style={{ left: COL, top: y(400), width: 420 }}>
@@ -248,8 +248,8 @@ export const CoverageScene: React.FC = () => {
       </Ink>
       <Ink at={sixAt - 4} dur={14} style={{ left: COL, top: y(496), width: 420 }}>
         <div style={{ display: "flex", alignItems: "baseline", gap: "0.3em", fontSize: 32 }}>
-          <span style={{ ...headline(33), color: EST_INK, ...TABULAR }}>{COVERAGE.misses}</span>
-          <span style={{ ...body(32, true), color: EST_INK }}>miss it</span>
+          <span style={{ ...headline(33), color: ACCENT_INK, ...TABULAR }}>{COVERAGE.misses}</span>
+          <span style={{ ...body(32, true), color: ACCENT_INK }}>miss it</span>
         </div>
       </Ink>
       <Note at={unluckyAt - 2} x={COL} y={y(580)}>
@@ -262,9 +262,9 @@ export const CoverageScene: React.FC = () => {
       <Ink at={sentenceAt - 4} dur={18} style={{ left: COL, top: y(700), width: 430 }}>
         <span style={{ ...body(32, true), color: INK }}>
           “A 95% chance it’s in{" "}
-          <span style={{ color: EST_INK, opacity: ease(frame, everyoneAt - 2, 10) }}>this</span> one”?
+          <span style={{ opacity: ease(frame, everyoneAt - 2, 10) }}>this</span> one”?
         </span>
-        <div style={{ height: 3, marginTop: 4, background: EST, width: `${100 * ease(frame, wrongEndAt - 2, 18)}%`, borderRadius: 2, opacity: ease(frame, wrongAt - 2, 4) }} />
+        <div style={{ height: 3, marginTop: 4, background: ACCENT, width: `${100 * ease(frame, wrongEndAt - 2, 18)}%`, borderRadius: 2, opacity: ease(frame, wrongAt - 2, 4) }} />
       </Ink>
       {/* Keep the stack from going still while "truth" lands. */}
       <Svg opacity={pulse(frame, truthAt - 2, 22) * (1 - hidden)}>

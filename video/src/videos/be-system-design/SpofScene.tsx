@@ -7,48 +7,63 @@ import { ACCENT, ACCENT_INK, BAR, INK, INK_SOFT, label } from "../../editorial/s
 import { Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { at, COL_A, COL_B, diagramBoxes, SIDE_A, SIDE_B, sideRoute } from "./diagram";
-import { Arrow, between, Box, Cross, Drift, lerp, Line, OK, OK_INK, Ring, X0 } from "./parts";
+import { KEY } from "./data";
+import { at, diagramBoxes, overRoute, sideRoute, ZONES } from "./diagram";
+import { Arrow, between, Box, Cross, Drift, lerp, Line, OK, Ring, X0 } from "./parts";
 
 const RX = 1490;
-const LEFT_W = 350;
+const LEFT_W = 290;
 
 /**
- * Question 4. Question three's diagram again, and its three single points of
- * failure ringed as they are named: one load balancer, one store, one cache.
- * Losing the cache sends every read to the store. Then each is removed with
- * redundancy (system-design.mdx): the balancer moves into a pair with a
- * standby, the store and the cache each gain a replica, and everything sorts
- * into two availability zones, one column each. The goal: no single
- * machine's death causes an outage.
+ * Question 4. Question three's diagram again, and its four single points of
+ * failure ringed as they are named: one load balancer, one store, one cache,
+ * one counter. Losing the cache sends every read to the store. Then each is
+ * answered (system-design.mdx): the balancer moves into a pair with a
+ * standby, the store and the cache each gain a replica, and the counter stays
+ * one machine, since a server with a block of IDs in hand works for hours
+ * without it (data.ts, KEY.blockHours). Everything sorts into two
+ * availability zones. The goal: no single machine's death causes an outage.
  */
 export const SpofScene: React.FC = () => {
   const frame = useCurrentFrame();
   const n = useNarration();
   const { y } = useLayout();
-  // The app servers carry no ID range here, so they keep the narrower box
-  // the two zones were laid out around (Question three widens them).
+  // The app servers carry no ID range here, so they take a narrower box than
+  // Question three's and leave the counter room between them.
+  const { a: COL_A, b: COL_B, sideA: SIDE_A, sideB: SIDE_B } = ZONES;
   const D = diagramBoxes(y);
-  const B = { ...D, app1: { ...D.app1, w: 250 }, app2: { ...D.app2, w: 250 } };
+  const B = {
+    ...D,
+    lb: { ...D.lb, w: 220 },
+    app1: { ...D.app1, cx: COL_A, w: 200 },
+    app2: { ...D.app2, cx: COL_B, w: 200 },
+    store: { ...D.store, w: 220 },
+    // A little under the servers' centre line: the balancer's line to zone B
+    // passes over it.
+    counter: { cx: 960, cy: D.app1.cy + 14, w: 130, h: 62 },
+  };
 
   const from = n.beat("q4").from;
   const qAt = n.word("q4", "Question four");
   const textAt = n.word("q4", "What is a single point of failure");
   const anyAt = n.word("q4", "It's any component");
-  const threeAt = n.word("q4", "This diagram has three");
-  const lbAt = n.word("q4", "one load balancer");
-  const storeAt = n.word("q4", "one store");
-  const cacheAt = n.word("q4", "and one cache");
-  const loseAt = n.word("q4", "Lose the cache");
-  const everyAt = n.word("q4", "every read lands on the store at once");
+  const fourAt = n.word("q4-count", "This diagram has four");
+  const lbAt = n.word("q4-count", "one load balancer");
+  const storeAt = n.word("q4-count", "one store");
+  const cacheAt = n.word("q4-count", "one cache");
+  const counterAt = n.word("q4-count", "and one counter");
+  const loseAt = n.word("q4-lose", "Lose the cache");
+  const everyAt = n.word("q4-lose", "every read lands on the store at once");
   const redundAt = n.word("q4-fix", "Remove each with redundancy");
   const pairAt = n.word("q4-fix", "active-passive pair");
   const standbyAt = n.word("q4-fix", "a standby takes over");
   const replAt = n.word("q4-fix", "Replicate the store");
   const failoverAt = n.word("q4-fix", "with failover to a replica");
   const cacheReplAt = n.word("q4-fix", "give the cache replicas too");
-  const zonesAt = n.word("q4-fix", "spread it all across availability zones");
-  const dcAt = n.word("q4-fix", "separate data centers in one region");
+  const blockAt = n.word("q4-counter", "with a block in hand");
+  const hoursAt = n.word("q4-counter", "for hours without it");
+  const zonesAt = n.word("q4-zones", "spread it all across availability zones");
+  const dcAt = n.word("q4-zones", "separate data centers in one region");
   const goalAt = n.word("q4-goal", "The goal");
   const noneAt = n.word("q4-goal", "no single machine's death causes an outage");
   const end = n.beat("q4-goal").to;
@@ -67,13 +82,16 @@ export const SpofScene: React.FC = () => {
   const flood = ease(frame, everyAt, 10) * (1 - ease(frame, redundAt, 12));
   const storeLine = flood > 0 ? `color-mix(in srgb, ${ACCENT} ${Math.round(flood * 100)}%, ${INK})` : INK;
   const ringsOut = zonesAt;
+  // An arrow stops outside the ring of the box it reaches.
+  const clear = (ringAt: number) => lerp(8, 24, ease(frame, ringAt, 14) * (1 - ease(frame, ringsOut, 10)));
+  const [lbGap, storeGap, cacheGap, counterGap] = [lbAt, storeAt, cacheAt, counterAt].map(clear);
 
-  // The zones: one column each.
+  // The zones: one column each, the counter with the first.
   const zoneTop = B.lb.cy - B.lb.h / 2 - 30;
   const zoneBot = B.store.cy + B.store.h / 2 + 30;
   const zones = [
-    { x0: SIDE_A - 40, x1: COL_A + 125 + 40, name: "zone A" },
-    { x0: COL_B - 125 - 40, x1: SIDE_B + 40, name: "zone B" },
+    { x0: SIDE_A - 26, x1: 1080, name: "zone A" },
+    { x0: 1112, x1: SIDE_B + 26, name: "zone B" },
   ];
   const zoneP = ease(frame, zonesAt, 18);
 
@@ -81,6 +99,7 @@ export const SpofScene: React.FC = () => {
     { at: pairAt, text: "An active-passive pair" },
     { at: failoverAt, text: "A replica, with failover" },
     { at: cacheReplAt, text: "Cache replicas" },
+    { at: blockAt, text: "Blocks of IDs in hand" },
     { at: zonesAt, text: "Two availability zones" },
   ];
 
@@ -89,6 +108,7 @@ export const SpofScene: React.FC = () => {
       <Sfx name="el-pencil" at={lbAt} level={-35} />
       <Sfx name="el-pencil" at={storeAt} level={-35} />
       <Sfx name="el-pencil" at={cacheAt} level={-35} />
+      <Sfx name="el-pencil" at={counterAt} level={-35} />
       <Sfx name="el-scratch" at={loseAt + 4} level={-34} />
       <Sfx name="el-sprinkle" at={everyAt} level={-33} />
       <Sfx name="el-whoosh" at={pairAt} level={-37} />
@@ -97,6 +117,7 @@ export const SpofScene: React.FC = () => {
       <Sfx name="el-pop" at={failoverAt} level={-34} />
       <Sfx name="el-whoosh" at={cacheReplAt} level={-37} />
       <Sfx name="el-pop" at={cacheReplAt + 10} level={-34} />
+      <Sfx name="el-tap" at={hoursAt} level={-34} />
       <Sfx name="el-pencil" at={zonesAt} level={-35} />
       <Sfx name="el-chime" at={noneAt} level={-35} />
 
@@ -119,12 +140,27 @@ export const SpofScene: React.FC = () => {
 
         {/* The diagram. */}
         <Box r={B.client} at={d0} title="Client" tone="quiet" />
-        <Arrow points={between(B.client, lb)} at={d0 + 4} dur={10} />
+        <Arrow points={between(B.client, lb, 8, lbGap)} at={d0 + 4} dur={10} />
         <Box r={lb} at={d0 + 4} title="Load balancer" sub={frame >= pairAt + 8 ? <span style={{ opacity: ease(frame, pairAt + 8, 10) }}>active</span> : undefined} />
         <Box r={B.app1} at={d0 + 6} title="App server" />
         <Box r={B.app2} at={d0 + 8} title="App server" />
-        <Arrow points={between(lb, B.app1)} at={d0 + 8} />
-        <Arrow points={between(lb, B.app2)} at={d0 + 10} />
+        <Arrow points={between(lb, B.app1, lbGap, 8)} at={d0 + 8} />
+        <Arrow points={between(lb, B.app2, lbGap, 8)} at={d0 + 10} />
+        {/* The counter hands each server its blocks. */}
+        <Box r={B.counter} at={d0 + 10} title="Counter" tone="plain" />
+        {[B.app1, B.app2].map((app, i) => {
+          const s = i ? 1 : -1;
+          return (
+            <Arrow
+              key={i}
+              points={[[B.counter.cx + s * (B.counter.w / 2 + counterGap), B.counter.cy], [app.cx - s * (app.w / 2 + 8), B.counter.cy]]}
+              at={d0 + 14 + i * 2}
+              dur={10}
+              dash="6 5"
+              color={INK_SOFT}
+            />
+          );
+        })}
         <Box
           r={cache}
           at={d0 + 10}
@@ -137,34 +173,40 @@ export const SpofScene: React.FC = () => {
         />
         <Box r={store} at={d0 + 12} title="Key-value store" tone="data" tones={[{ at: everyAt, tone: "bad" }, { at: redundAt, tone: "data" }]} />
         <div style={{ position: "absolute", inset: 0, opacity: 1 - 0.85 * lost }}>
-          <Arrow points={between(B.app1, cache)} at={d0 + 14} />
-          <Arrow points={between(B.app2, cache)} at={d0 + 16} out={cacheReplAt} />
+          <Arrow points={between(B.app1, cache, 8, cacheGap)} at={d0 + 14} />
+          <Arrow points={between(B.app2, cache, 8, cacheGap)} at={d0 + 16} out={cacheReplAt} />
         </div>
-        <Arrow points={sideRoute(B.app1, store, SIDE_A)} at={d0 + 14} dur={16} color={storeLine} width={2.4 + 1.6 * flood} />
-        <Arrow points={sideRoute(B.app2, store, SIDE_B)} at={d0 + 16} dur={16} color={storeLine} width={2.4 + 1.6 * flood} out={replAt} />
+        <Arrow points={sideRoute(B.app1, store, SIDE_A, 8, storeGap)} at={d0 + 14} dur={16} color={storeLine} width={2.4 + 1.6 * flood} />
+        <Arrow points={sideRoute(B.app2, store, SIDE_B, 8, storeGap)} at={d0 + 16} dur={16} color={storeLine} width={2.4 + 1.6 * flood} out={replAt} />
         {lost > 0 ? (
           <div style={{ position: "absolute", left: cache.cx + cache.w / 2 + 22, top: cache.cy - 14, opacity: lost }}>
             <Cross at={loseAt + 4} size={28} />
           </div>
         ) : null}
 
-        {/* Three single points of failure, then each answered. */}
+        {/* Four single points of failure, then each answered. */}
         <Ring r={lb} at={lbAt} tones={[{ at: standbyAt, color: OK }]} out={ringsOut} />
         <Ring r={store} at={storeAt} tones={[{ at: failoverAt + 6, color: OK }]} out={ringsOut} />
         <Ring r={cache} at={cacheAt} tones={[{ at: cacheReplAt + 14, color: OK }]} out={ringsOut} />
+        <Ring r={B.counter} at={counterAt} tones={[{ at: hoursAt, color: OK }]} out={ringsOut} />
 
         {/* The redundancy. */}
         <Box r={lbB} at={standbyAt} title="Load balancer" sub="standby" tone="quiet" dashed />
         <Arrow points={between(B.client, lbB)} at={standbyAt + 6} dash="7 6" color={INK_SOFT} />
         <Box r={storeB} at={failoverAt} title="Key-value store" sub="replica" tone="data" />
-        <Arrow points={between(store, storeB)} at={failoverAt + 6} color={BAR} />
-        <Line x={(COL_A + COL_B) / 2} y={B.store.cy - 54} at={failoverAt + 10} size={21} weight={500} color={INK_SOFT} align="center" width={200}>
-          failover
+        <Arrow points={between(store, storeB, storeGap, 8)} at={failoverAt + 6} color={BAR} />
+        <Line x={(COL_A + B.store.w / 2 + zones[0].x1) / 2} y={B.store.cy + 12} at={failoverAt + 10} size={22} weight={500} color={INK_SOFT} align="center" width={280}>
+          copies, then takes over
         </Line>
-        <Arrow points={sideRoute(B.app2, storeB, SIDE_B)} at={failoverAt + 8} dur={16} />
+        {/* Zone B's server still reads and writes the one live store. */}
+        <Arrow points={overRoute(B.app2, store, SIDE_B, B.cache.cy + B.cache.h / 2, 60, 8, storeGap)} at={failoverAt + 8} dur={18} />
         <Box r={cacheB} at={cacheReplAt + 10} title="Cache" sub="replica" tone="data" />
-        <Arrow points={between(cache, cacheB)} at={cacheReplAt + 16} color={BAR} />
+        <Arrow points={between(cache, cacheB, cacheGap, 8)} at={cacheReplAt + 16} color={BAR} />
         <Arrow points={between(B.app2, cacheB)} at={cacheReplAt + 16} />
+        <Line x={B.counter.cx} y={B.counter.cy + B.counter.h / 2 + 14} at={hoursAt} size={22} weight={500} align="center" width={200} style={{ lineHeight: 1.25 }}>
+          a block lasts
+          <br />≈ <Num>{Math.round(KEY.blockHours)}</Num> hours
+        </Line>
 
         {/* What a single point of failure is. */}
         <Line x={X0} y={y(300)} at={anyAt} size={26} weight={500}>
@@ -173,10 +215,10 @@ export const SpofScene: React.FC = () => {
         <Line x={X0} y={y(300) + 56} at={anyAt + 6} size={24} color={INK_SOFT} width={LEFT_W}>
           Any component whose failure takes the system down
         </Line>
-        <Line x={X0} y={y(300) + 160} at={threeAt} size={26} weight={500} color={ACCENT_INK}>
-          <Num>3</Num> in this diagram
+        <Line x={X0} y={y(300) + 188} at={fourAt} size={26} weight={500} color={INK}>
+          <span style={{ color: ACCENT_INK }}><Num>4</Num></span> in this diagram
         </Line>
-        <Line x={X0} y={y(716)} at={everyAt} size={24} weight={500} color={ACCENT_INK} width={340} out={redundAt}>
+        <Line x={X0} y={y(716)} at={everyAt} size={24} weight={500} color={INK} width={340} out={redundAt}>
           Every read lands on the store at once
         </Line>
 
@@ -190,13 +232,13 @@ export const SpofScene: React.FC = () => {
             <span style={{ ...label(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{f.text}</span>
           </div>
         ))}
-        <Line x={RX} y={y(300) + 112 + 4 * 54 + 4} at={dcAt} size={21} color={INK_SOFT} width={330}>
+        <Line x={RX} y={y(300) + 112 + fixes.length * 54} at={dcAt} size={22} color={INK_SOFT} width={330}>
           Separate data centers in one region
         </Line>
-        <Line x={RX} y={y(700)} at={noneAt} size={28} weight={500} color={OK_INK} width={330}>
-          No single machine&apos;s death causes an outage.
+        <Line x={RX} y={y(768)} at={noneAt} size={28} weight={500} color={INK} width={330}>
+          No single machine’s death causes an outage.
         </Line>
-        <Line x={RX} y={y(700) - 44} at={goalAt} size={24} weight={500} color={INK_SOFT}>
+        <Line x={RX} y={y(768) - 44} at={goalAt} size={24} weight={500} color={INK_SOFT}>
           The goal
         </Line>
       </Drift>

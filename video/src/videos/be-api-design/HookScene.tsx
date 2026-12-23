@@ -99,10 +99,10 @@ export const HookScene: React.FC = () => {
           </React.Fragment>
         ))}
         <Note at={asksAt} x={GAPS[0].from + 26} y={top + BOX_H + h(16)}>
-          <span style={{ ...label(21, INK), whiteSpace: "nowrap" }}>asks →</span>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>asks →</span>
         </Note>
         <Note at={answersAt} x={GAPS[0].from + 26} y={top + BOX_H + h(52)}>
-          <span style={{ ...label(21, BLUE_INK), whiteSpace: "nowrap" }}>← answers</span>
+          <span style={{ ...label(22, BLUE_INK), whiteSpace: "nowrap" }}>← answers</span>
         </Note>
         {/* Both sides agree on how: a bracket under the whole row, below the
             asks and answers labels, from the client to the last service. */}
@@ -132,7 +132,7 @@ export const HookScene: React.FC = () => {
           <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>The example: a blog</span>
         </Note>
         {[
-          { name: "articles", sub: "the blog's posts", at: articlesAt, x: X0 },
+          { name: "articles", sub: "the blog’s posts", at: articlesAt, x: X0 },
           { name: "comments", sub: "on each article", at: commentsAt, x: X0 + 330 },
         ].map((r) => (
           <Note key={r.name} at={r.at} x={r.x} y={blogTop + h(50)}>
@@ -140,10 +140,14 @@ export const HookScene: React.FC = () => {
             <div style={{ ...note(22, INK_SOFT), marginTop: 4, whiteSpace: "nowrap" }}>{r.sub}</div>
           </Note>
         ))}
-        <Flow points={[[X0 + 190, blogTop + h(50) + 22], [X0 + 300, blogTop + h(50) + 22]]} at={commentsAt - 2} color={BAR} />
+        {/* A relation between the two, so a plain line: the arrows above are APIs. */}
+        <Flow points={[[X0 + 152, blogTop + h(50) + 24], [X0 + 312, blogTop + h(50) + 24]]} at={commentsAt - 2} color={BAR} cut={1} />
+        <Note at={commentsAt + 4} x={X0 + 152} y={blogTop + h(50) - 6} width={160} style={{ textAlign: "center" }}>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>has many</span>
+        </Note>
 
         {/* The round: sixteen questions, ten big and six small. */}
-        <div style={{ position: "absolute", left: X0, top: planTop, display: "flex", alignItems: "center", gap: 10, fontSize: 21 }}>
+        <div style={{ position: "absolute", left: X0, top: planTop, display: "flex", alignItems: "center", gap: 10, fontSize: 22 }}>
           {Array.from({ length: 16 }, (_, i) => {
             const big = i < 10;
             const at = big ? tenAt + i * 2 : sixAt + (i - 10) * 2;
@@ -163,7 +167,7 @@ export const HookScene: React.FC = () => {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    ...label(big ? 21 : 19, BLUE_INK),
+                    ...label(22, INK),
                     fontWeight: 500,
                     opacity: p,
                     transform: `scale(${0.6 + 0.4 * p})`,

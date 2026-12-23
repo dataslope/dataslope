@@ -13,7 +13,7 @@ import { JUDGE } from "./data";
 import { BAD, Clear, DATA_LIGHT, Drift, Frac, Grid100, Mark, MARK_BAD, math, X0 } from "./parts";
 
 const GRID = { x: X0, top: 370, cell: 36, gap: 6 };
-const R_X = 660;
+const R_X = 700;
 const STAR = ds("yellow", 600);
 /** The judge and the reply from its own model family: one hue with no
  *  meaning in the series, so neither reads as the trap or the answer. */
@@ -75,7 +75,7 @@ const Mini: React.FC<{ x: number; y: number; w: number; h?: number; color?: stri
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        ...label(18, color === FAMILY ? outlineInk("purple") : INK),
+        ...label(22, color === FAMILY ? outlineInk("purple") : INK),
         fontWeight: 500,
       }}
     >
@@ -162,7 +162,7 @@ export const JudgeScene: React.FC = () => {
 
         {/* A hundred items, judge against expert. */}
         <Note at={instrumentAt} x={GRID.x} y={y(GRID.top - 50)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>100 replies, graded by the judge and by an expert</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>100 replies, graded by the judge and by an expert</span>
         </Note>
         <Grid100
           x={GRID.x}
@@ -174,7 +174,7 @@ export const JudgeScene: React.FC = () => {
           slash={(i) => (EXPERT_ONLY.has(i) ? red : 0)}
         />
         <Note at={agreeAt + 6} x={GRID.x} y={y(GRID.top) + gridW + h(18)}>
-          <div style={{ display: "grid", gridTemplateColumns: "auto auto", columnGap: 26, rowGap: 8, ...label(19, INK), whiteSpace: "nowrap" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "auto auto", columnGap: 20, rowGap: 8, ...label(22, INK), whiteSpace: "nowrap" }}>
             <span>
               <Swatch color={DATA_LIGHT} />
               both pass
@@ -194,7 +194,7 @@ export const JudgeScene: React.FC = () => {
           </div>
         </Note>
         <Note at={agreeAt + 14} x={GRID.x} y={y(GRID.top) + gridW + h(96)}>
-          <span style={{ ...label(19, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
             Judge and expert each pass{" "}
             <b style={{ color: INK, ...TABULAR }}>
               {JUDGE.cells.passPass} + {JUDGE.cells.passFail} = {JUDGE.judgePasses}
@@ -230,7 +230,7 @@ export const JudgeScene: React.FC = () => {
           <Note at={kappaAt} x={R_X} y={y(GRID.top + 190)}>
             <div style={{ display: "flex", alignItems: "center", gap: 18, ...math(40, INK) }}>
               <span>
-                Cohen&apos;s <I>κ</I>
+                Cohen’s <I>κ</I>
               </span>
               <span>=</span>
               <Frac top={<span>{JUDGE.po.toFixed(2)} − {JUDGE.pe.toFixed(2)}</span>} bottom={<span>1 − {JUDGE.pe.toFixed(2)}</span>} />
@@ -246,7 +246,7 @@ export const JudgeScene: React.FC = () => {
             </div>
           </Note>
           <Note at={moderateAt} x={R_X + 760} y={y(GRID.top + 216)}>
-            <span style={{ ...note(28, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Moderate</span>
+            <span style={{ ...note(28, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Moderate</span>
           </Note>
           <Note at={alwaysAt - 6} x={R_X} y={y(GRID.top + 330)}>
             <span style={{ ...note(28, INK), ...TABULAR, whiteSpace: "nowrap" }}>
@@ -315,12 +315,12 @@ export const JudgeScene: React.FC = () => {
         </Note>
         <Note at={beatAt} x={R_X} y={y(GRID.top + 370)}>
           <span style={{ ...note(30, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            <Mark at={beatAt + 6}>Don&apos;t expect a judge to beat the humans it imitates</Mark>
+            <Mark at={beatAt + 6}>Don’t expect a judge to beat the humans it imitates</Mark>
           </span>
         </Note>
         <Note at={offlineAt} x={R_X} y={y(GRID.top + 450)}>
           <span style={{ ...note(26, INK_SOFT), whiteSpace: "nowrap" }}>
-            Offline scores decide what&apos;s worth trying{" "}
+            Offline scores decide what’s worth trying{" "}
             <span style={{ opacity: ease(frame, usersAt - 2, 10), color: BLUE_INK, fontWeight: 500 }}>on real users</span>
           </span>
         </Note>

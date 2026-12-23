@@ -13,15 +13,15 @@ import { SANS } from "../../theme/fonts";
 import { BRIDGE, type Table } from "./data";
 import { Caption, colsOf, DataTable, Drift, geoOf, KEY, KeyArrow, Listing, MARK, MARK_OK, money, Mono, OK_INK, Spot, TableName, Verdict, X0 } from "./parts";
 
-const ERD_Y = 330;
+const ERD_Y = 290;
 const FACT_W = 330;
 const BRIDGE_X = 720;
 const BRIDGE_W = 400;
 const PROMO_X = 1330;
 const PROMO_W = 360;
-const LOW_Y = 590;
-const ROWS = { headH: 42, rowH: 46, bodySize: 22, headSize: 20 } as const;
-const TOTALS_X = 900;
+const LOW_Y = 552;
+const ROWS = { headH: 42, rowH: 46, bodySize: 24, headSize: 22 } as const;
+const TOTALS_X = 1060;
 
 const FACT_ONE: EntityColumn[] = [{ name: "order_sk", key: "PK" }, { name: "order_id" }, { name: "amount" }, { name: "promotion_sk", key: "FK" }];
 const FACT: EntityColumn[] = [{ name: "order_sk", key: "PK" }, { name: "order_id" }, { name: "amount" }];
@@ -67,11 +67,11 @@ export const BridgeScene: React.FC = () => {
   const end = n.beat("bridge-touched").to;
 
   // ── The ERD ──
-  const bridge = useEntityLayout({ x: BRIDGE_X, y: y(ERD_Y), width: BRIDGE_W, name: "bridge_order_promotion", columns: BRIDGE_COLS });
-  const factOne = useEntityLayout({ x: X0, y: y(ERD_Y), width: FACT_W, name: "fact_orders", columns: FACT_ONE });
-  const fact = useEntityLayout({ x: X0, y: y(ERD_Y), width: FACT_W, name: "fact_orders", columns: FACT });
+  const bridge = useEntityLayout({ x: BRIDGE_X, y: y(ERD_Y), width: BRIDGE_W, text: 24, name: "bridge_order_promotion", columns: BRIDGE_COLS });
+  const factOne = useEntityLayout({ x: X0, y: y(ERD_Y), width: FACT_W, text: 24, name: "fact_orders", columns: FACT_ONE });
+  const fact = useEntityLayout({ x: X0, y: y(ERD_Y), width: FACT_W, text: 24, name: "fact_orders", columns: FACT });
   // The promotion key's row level with the bridge's, so that relation runs straight.
-  const promo = useEntityLayout({ x: PROMO_X, y: bridge.rows[1].mid - bridge.rows[0].mid + bridge.top, width: PROMO_W, name: "dim_promotion", columns: PROMO });
+  const promo = useEntityLayout({ x: PROMO_X, y: bridge.rows[1].mid - bridge.rows[0].mid + bridge.top, width: PROMO_W, text: 24, name: "dim_promotion", columns: PROMO });
   const oneKey: Pt[] = (() => {
     const a = factOne.anchor("right", "promotion_sk");
     const b = promo.anchor("left", "promotion_sk");
@@ -93,13 +93,13 @@ export const BridgeScene: React.FC = () => {
   const names = BRIDGE.read.rows.filter((r) => r[0] === orderId).map((r) => r[1]);
   const fan = BRIDGE.fanout.lines;
   const weighted = BRIDGE.weighted.lines;
-  const listTop = y(760);
+  const listTop = y(722);
   const lowOut = stillAt - 2;
 
   // ── Per promotion: touched against allocated ──
   const P = BRIDGE.byPromotion;
   const perPromo: Table = { cols: P.cols, rows: P.rows.map((r) => [r[0], money(r[1]), money(r[2])]) };
-  const pg = geoOf(perPromo, X0, y(LOW_Y) + h(14), h, { headH: 38, rowH: 40, bodySize: 22, headSize: 20 });
+  const pg = geoOf(perPromo, X0, y(LOW_Y) + h(14), h, { headH: 42, rowH: 43, bodySize: 24, headSize: 22 });
   const touchedCol = P.cols.indexOf("touched");
   const allocCol = P.cols.indexOf("allocated");
   const touchedSum = P.rows.reduce((t, r) => t + Number(r[touchedCol]), 0);
@@ -192,12 +192,11 @@ export const BridgeScene: React.FC = () => {
         <Caption at={multAt + 10} x={X0} y={listTop - h(38)} out={lowOut}>
           Weighted first, then summed
         </Caption>
-        <Listing lines={fan} x={X0} top={listTop} size={19} at={joinAt} out={multAt + 2} marks={[{ line: "SUM(f.amount)", text: "SUM(f.amount)", at: onceAt }]} />
+        <Listing lines={fan} x={X0} top={listTop} at={joinAt} out={multAt + 2} marks={[{ line: "SUM(f.amount)", text: "SUM(f.amount)", at: onceAt }]} />
         <Listing
           lines={weighted}
           x={X0}
           top={listTop}
-          size={19}
           at={multAt + 2}
           out={lowOut}
           marks={[{ line: "weight_factor", text: "f.amount * b.weight_factor", at: multAt + 8, color: MARK_OK }]}
@@ -205,7 +204,7 @@ export const BridgeScene: React.FC = () => {
         <Verdict at={twelveAt} x={TOTALS_X} y={listTop + h(4)} label={`${orders} orders, in the fact`} value={money(BRIDGE.total)} size={25} />
         <Verdict at={reportAt} x={TOTALS_X} y={listTop + h(50)} label="Joined and summed" value={money(BRIDGE.fanout.rows[0][0])} tone="bad" size={25} />
         <Note at={looksAt} x={TOTALS_X} y={listTop + h(98)} out={multAt - 4}>
-          <span style={{ ...note(22, ACCENT_INK), whiteSpace: "nowrap" }}>No error, no warning</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>No error, no warning</span>
         </Note>
         <Verdict at={shareAt} x={TOTALS_X} y={listTop + h(96)} label="Weighted first" value={money(BRIDGE.weighted.rows[0][0])} tone="ok" size={25} />
 
@@ -214,7 +213,7 @@ export const BridgeScene: React.FC = () => {
           Per promotion
         </TableName>
         <Note at={neverAt} x={pg.xs[touchedCol] + 10} y={pg.top - h(38)}>
-          <span style={{ ...note(21, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>never add these</span>
+          <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Never add these</span>
         </Note>
         <DataTable
           g={pg}

@@ -172,14 +172,14 @@ export const LogicScene: React.FC = () => {
 
       {/* Row titles. */}
       <Ink at={comparisonAt - 8} dur={14} style={{ left: LEFT, ...cellRow(ROW1) }}>
-        <span style={label(22, INK_SOFT)}>Comparison</span>
+        <span style={label(24, INK_SOFT)}>Comparison</span>
       </Ink>
       <Ink at={wordAt[0] - 8} dur={14} style={{ left: LEFT, ...cellRow(ROW2) }}>
-        <span style={label(22, INK_SOFT)}>What it returns</span>
+        <span style={label(24, INK_SOFT)}>What it returns</span>
       </Ink>
       <Ink at={whereAt - 6} dur={14} style={{ left: LEFT, ...cellRow(ROW3) }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          <span style={label(22, INK_SOFT)}>
+          <span style={label(24, INK_SOFT)}>
             Under <Mono color={INK}>WHERE</Mono>
           </span>
         </div>
@@ -210,7 +210,7 @@ export const LogicScene: React.FC = () => {
         return (
           <React.Fragment key={c.expr}>
             <Ink at={exprAt[i]} dur={14} style={{ left: colLeft(i), ...cellRow(ROW1) }}>
-              <Code line={c.expr} size={EXPR} />
+              <Code line={c.expr} size={EXPR} bands={i === 2 ? [{ at: twoAt - 4 }] : []} />
             </Ink>
             <Ink at={wordAt[i] - 2} dur={14} style={{ left: colLeft(i), ...cellRow(ROW2) }}>
               <TruthWord value={c.value} size={50} weight={500} />
@@ -233,7 +233,7 @@ export const LogicScene: React.FC = () => {
         );
       })}
       <Note at={isUnknownAt} x={colLeft(2)} y={y(NOTE_Y)} from="up" width={COL_W}>
-        <span style={note(20, INK_SOFT)}>
+        <span style={note(24, INK_SOFT)}>
           Postgres returns{" "}
           <Mono color={UNKNOWN_INK} weight={500}>
             NULL

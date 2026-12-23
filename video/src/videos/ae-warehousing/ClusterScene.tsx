@@ -14,9 +14,9 @@ const AX0 = 420;
 const AX1 = 1480;
 const MONTHS_Y = 356;
 const SORTED_Y = 392;
-const SORTED_STEP = 19;
+const SORTED_STEP = 21;
 const SORTED_BAR = 14;
-const SHUFFLED_Y = 590;
+const SHUFFLED_Y = 606;
 const SHUFFLED_STEP = 14;
 const SHUFFLED_BAR = 10;
 const RESULT_X = 1530;
@@ -99,7 +99,7 @@ export const ClusterScene: React.FC = () => {
               fill={hit && r > 0 ? `color-mix(in srgb, ${readColor} ${Math.round(100 * r)}%, ${COLUMN_TINT.sale_date})` : COLUMN_TINT.sale_date}
             />
             {labels && hit ? (
-              <text x={x1 + 12} y={yy + h(bar) - 1} style={svgText(label(19, INK))} opacity={ease(frame, readAt + 6, 10)}>
+              <text x={x1 + 12} y={yy + h(bar) - 1} style={svgText(label(22, INK))} opacity={ease(frame, readAt + 6, 10)}>
                 {short(g.lo)} to {short(g.hi)}
               </text>
             ) : null}
@@ -153,7 +153,7 @@ export const ClusterScene: React.FC = () => {
           {MONTH_NAMES.map((m, i) => (
             <g key={m} opacity={ease(frame, recordsAt + i * 1.5, 10)}>
               <line x1={xOf(monthStart(i))} x2={xOf(monthStart(i))} y1={y(MONTHS_Y) + 4} y2={y(MONTHS_Y) + 28} stroke={INK} strokeOpacity={0.35} />
-              <text x={xOf(monthStart(i)) + 6} y={y(MONTHS_Y) + 22} style={svgText(label(19, i === 2 && frame >= marchAt ? INK : INK_SOFT))}>
+              <text x={xOf(monthStart(i)) + 6} y={y(MONTHS_Y) + 22} style={svgText(label(22, i === 2 && frame >= marchAt ? INK : INK_SOFT))}>
                 {m}
               </text>
             </g>
@@ -163,7 +163,7 @@ export const ClusterScene: React.FC = () => {
         {/* ── In date order ── */}
         <div style={{ position: "absolute", left: X0, top: y(SORTED_Y) - 4, width: AX0 - X0 - 20, opacity: ease(frame, orderAt - 2, 12) * (1 - 0.55 * ease(frame, dim, 14)) }}>
           <div style={{ ...label(23, INK) }}>In date order</div>
-          <div style={{ ...note(20, INK_SOFT), marginTop: 6 }}>
+          <div style={{ ...note(22, INK_SOFT), marginTop: 6 }}>
             <Num>{CLUSTER.groups.length}</Num> blocks, six weeks each
           </div>
         </div>
@@ -180,7 +180,7 @@ export const ClusterScene: React.FC = () => {
         {/* ── Shuffled ── */}
         <div style={{ position: "absolute", left: X0, top: y(SHUFFLED_Y) - 4, width: AX0 - X0 - 20, opacity: ease(frame, shuffledAt, 12) * (1 - 0.55 * ease(frame, dim, 14)) }}>
           <div style={{ ...label(23, INK) }}>Shuffled</div>
-          <div style={{ ...note(20, INK_SOFT), marginTop: 6, opacity: ease(frame, spansAt, 10) }}>every block spans the year</div>
+          <div style={{ ...note(22, INK_SOFT), marginTop: 6, opacity: ease(frame, spansAt, 10) }}><Num>{CLUSTER.shuffledGroups.length}</Num> blocks, a year each</div>
         </div>
         {panel(SHUFFLED_Y, SHUFFLED_STEP, SHUFFLED_BAR, CLUSTER.shuffledGroups, shuffledAt + 4, spansAt + 10, ACCENT, false)}
         <div style={{ position: "absolute", left: RESULT_X, top: y(SHUFFLED_Y), opacity: ease(frame, spansAt + 14, 12) * (1 - 0.55 * ease(frame, dim, 14)) }}>
@@ -189,7 +189,7 @@ export const ClusterScene: React.FC = () => {
           </div>
           <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", marginTop: 4, opacity: ease(frame, fiveAt - 4, 10) }}>
             <Num>{mb(CLUSTER.shuffledRead, 2)}</Num>
-            <span style={{ color: ACCENT_INK, fontWeight: 500 }}>
+            <span style={{ color: INK, fontWeight: 500 }}>
               , <Num>{Math.round(CLUSTER.ratio)}</Num> times the bytes
             </span>
           </div>
@@ -216,7 +216,7 @@ export const ClusterScene: React.FC = () => {
         <div style={{ position: "absolute", left: X0, top: y(RULE_Y), display: "flex", alignItems: "center", gap: 12, ...note(25, INK), whiteSpace: "nowrap", opacity: ease(frame, ruleAt - 2, 12) }}>
           <Tick at={dateAt + 2} size={25} color={OK} />
           <span>
-            Where you choose both: <b style={{ color: OK_INK, opacity: ease(frame, dateAt - 2, 10) }}>partition by date</b>
+            Where you choose both: <b style={{ opacity: ease(frame, dateAt - 2, 10) }}>partition by date</b>
             <span style={{ opacity: ease(frame, keysAt, 10) }}>, cluster by the high-cardinality keys your filters use</span>
           </span>
         </div>

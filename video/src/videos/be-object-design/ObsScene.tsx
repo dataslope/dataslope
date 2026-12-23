@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, BAR, BLUE_INK, INK_SOFT } from "../../editorial/style";
+import { ACCENT, BAR, INK, INK_SOFT } from "../../editorial/style";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { OBSERVER } from "./data";
@@ -127,23 +127,23 @@ export const ObsScene: React.FC = () => {
           subSize={22}
           sub={
             frame >= failsAt ? (
-              <span style={{ color: ACCENT_INK, fontWeight: 500 }}>{FAILED_ORDER} failed</span>
+              <span style={{ color: INK, fontWeight: 500 }}>{FAILED_ORDER} failed</span>
             ) : (
-              <span style={{ color: BLUE_INK, fontWeight: 500 }}>{frame < placedAt ? "the subject" : `${frame >= second ? "1043" : "1042"} placed`}</span>
+              <span style={{ color: INK, fontWeight: 500 }}>{frame < placedAt ? "the subject" : `${frame >= second ? "1043" : "1042"} placed`}</span>
             )
           }
           lit={pulse(frame, placedAt + 4, 20) + pulse(frame, second, 20) + pulse(frame, failsAt, 20)}
           dim={costDim}
           undim={simpleAt}
         />
-        <Line x={ORDER.x} y={orderTop - 44} at={second} size={21} color={BLUE_INK} weight={500} out={costDim}>
-          the next order
+        <Line x={ORDER.x} y={orderTop - 44} at={second} size={22} color={INK} weight={500} out={costDim}>
+          The next order
         </Line>
         <Line x={ORDER.x} y={orderTop + ORDER.h + 22} at={typesAt} size={22} color={INK_SOFT} weight={500} dim={costDim} out={simpleAt}>
-          knows only: notify each one
+          Knows only: notify each one
         </Line>
         <Line x={ORDER.x} y={orderTop + ORDER.h + 22} at={insideAt} size={22} color={INK_SOFT} weight={500}>
-          calls each one, in turn
+          Calls each one, in turn
         </Line>
         <Pill x={ORDER.x} y={orderTop + ORDER.h + 70} at={withoutAt} tone="ok" size={22} dim={costDim} out={simpleAt}>
           ✓ not edited
@@ -189,7 +189,8 @@ export const ObsScene: React.FC = () => {
                 title={NAMES[who]}
                 size={26}
                 tone={i === 3 ? "ok" : "plain"}
-                tones={i === failIdx ? [[breaksAt, "bad"]] : []}
+                tones={i === failIdx ? [[breaksAt, "bad"]] : i === 3 ? [[neverAt, "plain"]] : []}
+                dim={i === 3 ? neverAt : undefined}
                 lit={lit + (i === failIdx ? pulse(frame, breaksAt, 20) : 0)}
               />
               <Svg opacity={1 - ease(frame, costDim, 10)}>
@@ -206,7 +207,7 @@ export const ObsScene: React.FC = () => {
               ) : null}
               {result ? (
                 <div style={{ opacity: setBack }}>
-                  <Line x={RES_X} y={lisMid(i) - 17} at={i < 3 ? resultAt(i) : second + 16 + 4 * i} size={27} weight={500} color={BLUE_INK} out={i === failIdx ? breaksAt : undefined}>
+                  <Line x={RES_X} y={lisMid(i) - 17} at={i < 3 ? resultAt(i) : second + 16 + 4 * i} size={27} weight={500} color={INK} out={i === failIdx ? breaksAt : undefined}>
                     {HEARD_BEFORE_FAILING.has(who) || i === failIdx ? result : <Strike at={neverAt + 4}>{result}</Strike>}
                   </Line>
                 </div>
@@ -217,7 +218,7 @@ export const ObsScene: React.FC = () => {
                 </Line>
               ) : null}
               {i === 3 ? (
-                <Line x={RES_X + 240} y={lisMid(i) - 17} at={neverAt + 8} size={27} weight={500} color={ACCENT_INK}>
+                <Line x={RES_X + 240} y={lisMid(i) - 17} at={neverAt + 8} size={27} weight={500} color={INK}>
                   never heard
                 </Line>
               ) : null}
@@ -252,8 +253,8 @@ export const ObsScene: React.FC = () => {
             {i > 0 ? <Flow points={[[X0 + i * 200 - 44, pathTop + 30], [X0 + i * 200 - 8, pathTop + 30]]} at={readingAt + i * 5 - 2} dur={6} width={2.2} head={11} dim={simpleAt} /> : null}
           </React.Fragment>
         ))}
-        <Line x={X0 + 600} y={pathTop + 14} at={afterAt} size={25} weight={500} color={ACCENT_INK} dim={simpleAt}>
-          and then? Go and find who subscribed.
+        <Line x={X0 + 600} y={pathTop + 14} at={afterAt} size={25} weight={500} color={INK} dim={simpleAt}>
+          And then? Go and find who subscribed.
         </Line>
 
         {/* The fix the backend version reaches for. */}

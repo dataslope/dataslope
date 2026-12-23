@@ -66,7 +66,7 @@ export const WhereScene: React.FC = () => {
   const trueAt = n.word("why", "condition is true");
   const leftAt = n.word("inner", "LEFT JOIN");
   const exactlyAt = n.word("inner", "exactly");
-  const innerAt = n.word("inner", "inner join");
+  const innerAt = n.word("inner", "plain join");
 
   const top = y(STAGE.top);
   const lines = SQL_LINES.where;
@@ -95,7 +95,7 @@ export const WhereScene: React.FC = () => {
         <Ink
           at={goneAt - 2}
           dur={18}
-          style={{ position: "relative", ...headline(56, true), color: LOST_INK, whiteSpace: "nowrap" }}
+          style={{ position: "relative", ...headline(56, true), color: INK, whiteSpace: "nowrap" }}
         >
           and two customers vanish.
         </Ink>

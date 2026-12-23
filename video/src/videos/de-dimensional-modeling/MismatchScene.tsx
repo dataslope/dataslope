@@ -204,7 +204,7 @@ export const MismatchScene: React.FC = () => {
           marks={FIXED.rows.map((_, i) => ({ row: i, col: fBudget, at: againAt + i * 4, color: MARK_OK }))}
         />
         <Note at={thenAt + 4} x={RES_X} y={fg.rowTop(FIXED.rows.length) + h(22)}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
             <Mono>WITH daily_sales AS (… GROUP BY sale_date, region)</Mono>
           </span>
         </Note>

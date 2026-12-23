@@ -2,13 +2,13 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { body, headline, INK, INK_SOFT, label, note, TABULAR } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, body, headline, INK, INK_SOFT, label, note, TABULAR } from "../../editorial/style";
 import { FigLabel, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MONO } from "../../theme/fonts";
 import { CSV_PIECES, ENCODING, FAMILIES, FORMATS, JSON_PIECES, num, PRICE, SAMPLES } from "./data";
-import { Drift, FIG_Y, FOCUS, FOCUS_INK, Headline, Out, TOKEN, TokenRun, X0 } from "./parts";
+import { Drift, FIG_Y, Headline, Out, TOKEN, TokenRun, X0 } from "./parts";
 
 /** Fig. 12 and Fig. 14, on the left: rows of bars. */
 const LBAR = { labelW: 300, barX: X0 + 300, row0: 410, step: 84 };
@@ -43,7 +43,7 @@ const BarRow: React.FC<{
           height: 36,
           width: width * p,
           borderRadius: 3,
-          background: focus > 0 ? `color-mix(in srgb, ${FOCUS} ${Math.round(focus * 100)}%, ${TOKEN})` : TOKEN,
+          background: focus > 0 ? `color-mix(in srgb, ${ACCENT} ${Math.round(focus * 100)}%, ${TOKEN})` : TOKEN,
         }}
       />
       <div
@@ -51,7 +51,7 @@ const BarRow: React.FC<{
           position: "absolute",
           left: LBAR.barX + width + 14,
           top: top + 4,
-          ...note(30, focus > 0.5 ? FOCUS_INK : INK),
+          ...note(30, focus > 0.5 ? ACCENT_INK : INK),
           fontWeight: 500,
           opacity: ease(frame, at + 8, 8),
           ...TABULAR,
@@ -151,14 +151,14 @@ export const FormatScene: React.FC = () => {
             <React.Fragment key={r.name}>
               <BarRow top={sampleY(i)} at={r.at - 2} width={r.s.charsPerToken * perChar} value={r.s.charsPerToken.toFixed(1)}>
                 <div style={{ ...label(24, INK), whiteSpace: "nowrap" }}>{r.name}</div>
-                <div style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap", marginTop: 4, opacity: ease(frame, r.said, 12), ...TABULAR }}>
+                <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", marginTop: 4, opacity: ease(frame, r.said, 12), ...TABULAR }}>
                   {num(r.s.chars)} characters, {num(r.s.tokens)} tokens
                 </div>
               </BarRow>
               <div style={{ position: "absolute", left: X0, top: sampleY(i) + h(72), opacity: ease(frame, r.at, 10) }}>
                 <TokenRun
                   pieces={r.s.unit}
-                  size={22}
+                  size={24}
                   width={860}
                   rowGap={8}
                   faint={0}
@@ -191,7 +191,7 @@ export const FormatScene: React.FC = () => {
             <div style={{ position: "absolute", left: X0, top: y(TEXT_Y) + 46, opacity: ease(frame, recordsAt, 8) }}>
               <TokenRun
                 pieces={JSON_PIECES}
-                size={20}
+                size={22}
                 width={420}
                 rowGap={2}
                 lineHeight={1.3}
@@ -203,7 +203,7 @@ export const FormatScene: React.FC = () => {
             <div style={{ position: "absolute", left: X0 + CSV_DX, top: y(TEXT_Y) + 46, opacity: ease(frame, thirtyThreeAt - 10, 8) }}>
               <TokenRun
                 pieces={CSV_PIECES}
-                size={20}
+                size={22}
                 width={360}
                 rowGap={2}
                 lineHeight={1.3}
@@ -213,7 +213,7 @@ export const FormatScene: React.FC = () => {
               />
             </div>
             <Note at={keyAt} x={X0 + CSV_DX} y={y(TEXT_Y) + 46 + h(140)}>
-              <div style={{ ...note(22, FOCUS_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+              <div style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
                 JSON: the {FORMATS.keys.length} keys on all {FORMATS.jsonKeyNames / FORMATS.keys.length} records
               </div>
               <div style={{ ...note(22, INK_SOFT), marginTop: 8, whiteSpace: "nowrap" }}>CSV: once, in a header</div>
@@ -235,10 +235,10 @@ export const FormatScene: React.FC = () => {
                 value={String(f.json)}
                 focus={rare ? ease(frame, hundredAt - 2, 10) : 0}
               >
-                <div style={{ fontFamily: MONO, fontSize: 22, fontWeight: 500, color: INK, whiteSpace: "nowrap" }}>{f.encoding}</div>
+                <div style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK, whiteSpace: "nowrap" }}>{f.encoding}</div>
                 <div
                   style={{
-                    ...note(20, rare && frame > gptAt ? FOCUS_INK : INK_SOFT),
+                    ...note(22, rare && frame > gptAt ? ACCENT_INK : INK_SOFT),
                     whiteSpace: "nowrap",
                     marginTop: 2,
                   }}
@@ -251,9 +251,9 @@ export const FormatScene: React.FC = () => {
           <Note at={anthropicAt - 2} x={X0} y={rowY(FAMILIES.length) + h(10)}>
             <div style={{ ...body(28), color: INK, whiteSpace: "nowrap" }}>After Anthropic changed its tokenizer,</div>
             <div style={{ ...body(28), color: INK, whiteSpace: "nowrap", opacity: ease(frame, percentAt - 2, 12) }}>
-              about <span style={{ color: FOCUS_INK }}>30% more tokens</span> for the same text
+              about <span style={{ color: ACCENT_INK }}>30% more tokens</span> for the same text
             </div>
-            <div style={{ ...note(20, INK_SOFT), marginTop: 8, whiteSpace: "nowrap" }}>Source: Anthropic, Pricing, October 2026</div>
+            <div style={{ ...note(22, INK_SOFT), marginTop: 8, whiteSpace: "nowrap" }}>Source: Anthropic, Pricing, October 2026</div>
           </Note>
         </div>
 
@@ -271,7 +271,7 @@ export const FormatScene: React.FC = () => {
                   <span style={{ ...headline(72), color: INK_SOFT, opacity: ease(frame, c.at - 4, 10), marginTop: 2 }}>{i === 1 ? "×" : "="}</span>
                 ) : null}
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "center", opacity: ease(frame, c.at - 2, 10) }}>
-                  <span style={{ ...headline(76), color: i === 2 ? FOCUS_INK : INK, ...TABULAR }}>{c.v}</span>
+                  <span style={{ ...headline(76), color: INK, ...TABULAR }}>{c.v}</span>
                   <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap", marginTop: 10 }}>{c.u}</span>
                 </div>
               </React.Fragment>
@@ -280,7 +280,7 @@ export const FormatScene: React.FC = () => {
           {/* The close: what the sum asks for. */}
           <Note at={countAt - 4} x={X0} y={y(EQ_Y) + h(230)}>
             <div style={{ ...body(36), color: INK, whiteSpace: "nowrap" }}>Count the tokens first,</div>
-            <div style={{ ...body(36, true), color: FOCUS_INK, whiteSpace: "nowrap", marginTop: 6, opacity: ease(frame, compareAt - 4, 12) }}>
+            <div style={{ ...body(36, true), color: INK, whiteSpace: "nowrap", marginTop: 6, opacity: ease(frame, compareAt - 4, 12) }}>
               then compare the prices.
             </div>
           </Note>

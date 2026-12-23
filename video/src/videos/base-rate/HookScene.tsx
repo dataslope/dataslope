@@ -94,7 +94,7 @@ export const HookScene: React.FC = () => {
       </Ink>
 
       <Ink at={answerAt - 4} dur={16} style={{ left: 760, top: y(530) }}>
-        <div style={label(24, ACCENT_INK)}>The chance you have it</div>
+        <div style={label(24, INK)}>The chance you have it</div>
       </Ink>
       <Ink
         at={answerAt}

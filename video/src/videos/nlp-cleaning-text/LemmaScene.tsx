@@ -26,7 +26,7 @@ const ANSWER_RULE_Y = 545;
  *  box follows the art's own proportions (1536x840 after trimming). */
 const BOOK = { left: 1080, dy: 40, w: 560, h: Math.round((560 * 840) / 1536) };
 
-const head: React.CSSProperties = { fontFamily: MONO, fontSize: 21, fontWeight: 500, color: INK_SOFT, whiteSpace: "nowrap" };
+const head: React.CSSProperties = { fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK_SOFT, whiteSpace: "nowrap" };
 
 /** One of Fig. 16's two answers: a heading and a line under it, as plain
  *  text. */
@@ -85,7 +85,7 @@ export const LemmaScene: React.FC = () => {
   const defAt = LEMMAS.map((_, i) => nounAt + 2 + i * 3);
   const wasRow: MarkSpan[] = [{ at: wasAt, out: soAt }];
   /** The pos labels share one column, past the widest lemma, far enough
-   *  from it (more than a word's space at the chips' 32px) that the 22px
+   *  from it (more than a word's space at the chips' 32px) that the 24px
    *  labels read as a column of their own, not as part of the chip's line. */
   const posX = COL[2] + Math.max(...LEMMAS.map((l) => chipWidth(l.withPos, SIZE))) + 28;
 
@@ -108,7 +108,7 @@ export const LemmaScene: React.FC = () => {
       {/* Fig. 15: the lemmatizer with no part of speech, then with one. */}
       <FigLabel n="15" title="WordNet lemmas, with and without a part of speech" at={from} x={X0} y={y(FIG_Y)} />
       <Ink at={from + 6} dur={12} style={{ left: COL[0], top: y(HEAD_Y), whiteSpace: "nowrap" }}>
-        <span style={label(21, INK_SOFT)}>Word</span>
+        <span style={label(22, INK_SOFT)}>Word</span>
       </Ink>
       <Ink at={lemmatizerAt} dur={12} style={{ left: COL[1], top: y(HEAD_Y) }}>
         <span style={head}>lemmatize(w)</span>
@@ -136,12 +136,12 @@ export const LemmaScene: React.FC = () => {
               marks={l.word === "was" ? [{ at: beAt, out: soAt }] : []}
             />
             {l.word === "was" ? (
-              <Tag at={wrong} x={COL[1] + chipWidth(l.default, SIZE) + 27} y={top + chipH / 2 - 13} size={20}>
-                plural noun
+              <Tag at={wrong} x={COL[1] + chipWidth(l.default, SIZE) + 27} y={top + chipH / 2 - 13} size={22}>
+                Plural noun
               </Tag>
             ) : null}
             <Ink at={posAt} dur={10} style={{ left: posX, top: top + chipH / 2 - 14 }}>
-              <span style={{ ...head, fontSize: 22 }}>pos=&quot;{l.pos}&quot;</span>
+              <span style={{ ...head }}>pos=&quot;{l.pos}&quot;</span>
             </Ink>
           </React.Fragment>
         );

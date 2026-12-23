@@ -2,12 +2,12 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { fmt, halo, HAIRLINE, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
+import { fmt, HAIRLINE, halo, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { CONFOUND, HELD, type Line } from "./data";
-import { Arrow, BAND_COLOR, BAND_INK, DOT, Drift, Headline, lerp, Marker, partial, Ring, Spot, STAT, STAT_INK, Svg } from "./parts";
+import { Arrow, BAND_COLOR, BAND_INK, DOT, Drift, Headline, lerp, Marker, partial, Ring, Spot, Svg } from "./parts";
 
 const X = { lo: 0, hi: 280, x0: 230, x1: 1150 };
 const Y = { lo: 100, hi: 150 };
@@ -15,7 +15,7 @@ const TOP = 330;
 const BOTTOM = 840;
 /** The causal sketch's nodes: no fill, a near-black outline, NODE_H tall. */
 const NODE_H = 46;
-const BAND_NAME = ["age around 30", "around 45", "around 60", "around 75"];
+const BAND_NAME = ["Age around 30", "around 45", "around 60", "around 75"];
 /** The causal sketch: three boxes. */
 const AGE = [1560, 420] as const;
 const EXERCISE = [1395, 690] as const;
@@ -169,24 +169,24 @@ export const ConfoundScene: React.FC = () => {
         {[0, 60, 120, 180, 240].map((v) => (
           <div
             key={v}
-            style={{ position: "absolute", left: px(v), top: bottom + 14, transform: "translateX(-50%)", opacity: ease(frame, exerciseAt, 12), ...note(20, INK_SOFT) }}
+            style={{ position: "absolute", left: px(v), top: bottom + 14, transform: "translateX(-50%)", opacity: ease(frame, exerciseAt, 12), ...note(22, INK_SOFT) }}
           >
             {v}
           </div>
         ))}
         <Note at={exerciseAt + 2} x={X.x1} y={bottom + 46} align="right">
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>exercise, minutes a week</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>exercise, minutes a week</span>
         </Note>
         {[110, 120, 130, 140, 150].map((v) => (
           <div
             key={v}
-            style={{ position: "absolute", right: 1920 - X.x0 + 12, top: py(v) - 13, opacity: ease(frame, pressureAt, 12), ...note(20, INK_SOFT), ...TABULAR }}
+            style={{ position: "absolute", right: 1920 - X.x0 + 12, top: py(v) - 13, opacity: ease(frame, pressureAt, 12), ...note(22, INK_SOFT), ...TABULAR }}
           >
             {v}
           </div>
         ))}
         <Note at={pressureAt + 2} x={X.x0 + 12} y={top - 34}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>blood pressure, mmHg</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>blood pressure, mmHg</span>
         </Note>
 
         {/* ── The people, then their age bands ── */}
@@ -205,7 +205,7 @@ export const ConfoundScene: React.FC = () => {
           {pooled > 0 ? (
             <line
               {...seg(CONFOUND.pooled, pooled)}
-              stroke={STAT}
+              stroke={INK}
               strokeWidth={4.5 + 4 * Math.sin(Math.PI * ease(frame, weekAt - 4, 16))}
               strokeDasharray="12 7"
               strokeLinecap="round"
@@ -226,7 +226,7 @@ export const ConfoundScene: React.FC = () => {
               <path
                 d={`M${px(x0)},${py(y0)} L${px(x1)},${py(y0)} L${px(x1)},${py(y1)}`}
                 fill="none"
-                stroke={STAT_INK}
+                stroke={INK}
                 strokeWidth={3.4}
                 pathLength={1}
                 strokeDasharray={`${t} 1`}
@@ -252,18 +252,18 @@ export const ConfoundScene: React.FC = () => {
           ) : null}
         </Svg>
         <Note at={nineAt - 2} x={px(CONFOUND.pooled.x1) - 10} y={py(CONFOUND.pooled.intercept + CONFOUND.pooled.slope * CONFOUND.pooled.x1) - 80} align="right" dim={fallsAt}>
-          <span style={{ ...note(23, STAT_INK), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>
-            everyone: +{fmt(CONFOUND.pooledPerHour, 1)} mmHg <Marker at={hourAt - 2}>per weekly hour</Marker>
+          <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>
+            Everyone: +{fmt(CONFOUND.pooledPerHour, 1)} mmHg <Marker at={hourAt - 2}>per weekly hour</Marker>
           </span>
         </Note>
         <Note at={hourAt + 6} x={px(70)} y={py(CONFOUND.pooled.intercept + CONFOUND.pooled.slope * 40) + 8} from="up" out={colorAt}>
-          <span style={{ ...note(20, STAT_INK), fontWeight: 500, whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)", ...halo }}>
-            one hour
+          <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)", ...halo }}>
+            One hour
           </span>
         </Note>
         {CONFOUND.fits.map((f, k) => (
           <Note key={k} at={bandAt + k * 4} x={px(f.x1) + 10} y={py(f.intercept + f.slope * f.x1) - 4}>
-            <span style={{ ...note(20, BAND_INK[k]), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>{BAND_NAME[k]}</span>
+            <span style={{ ...note(22, BAND_INK[k]), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>{BAND_NAME[k]}</span>
           </Note>
         ))}
         <Note at={regressionAt + 6} x={X.x0 + 30} y={top + 24}>
@@ -273,7 +273,7 @@ export const ConfoundScene: React.FC = () => {
           </span>
         </Note>
         <Note at={higherAt - 2} x={X.x1 - 10} y={bottom - 56} align="right">
-          <span style={{ ...note(21, INK), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>older bands: more exercise, higher pressure</span>
+          <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>Older bands: more exercise, higher pressure</span>
         </Note>
       </Drift>
       </div>
@@ -294,8 +294,8 @@ export const ConfoundScene: React.FC = () => {
       {box("Blood pressure", PRESSURE[0], lowY, drivesAt - 4)}
       <Ring x={AGE[0]} y={ageY} at={cureAt - 2} r0={40} r1={110} />
       <Note at={confounderAt - 2} x={AGE[0]} y={ageY - 76} from="up">
-        <span style={{ ...label(22, STAT_INK), whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
-          <Marker at={confounderAt}>the confounder</Marker>
+        <span style={{ ...label(22, INK), whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
+          <Marker at={confounderAt}>The confounder</Marker>
         </span>
       </Note>
       {/* A coin decides who exercises, and age's arrow into exercise is cut. */}
@@ -308,7 +308,7 @@ export const ConfoundScene: React.FC = () => {
               y1={(ageY + lowY) / 2 - 16 * s * cut}
               x2={(AGE[0] + EXERCISE[0]) / 2 - 2 + 16 * cut}
               y2={(ageY + lowY) / 2 + 16 * s * cut}
-              stroke={STAT}
+              stroke={INK}
               strokeWidth={5}
               strokeLinecap="round"
             />
@@ -316,14 +316,14 @@ export const ConfoundScene: React.FC = () => {
         </Svg>
       ) : null}
       <Spot id="interpreting-results-coin" at={coinAt - 6} out={cantRunAt - 2} left={1230} top={y(760)} width={180} height={200} />
-      <Arrow from={[1390, y(790)]} to={[EXERCISE[0], lowY + NODE_H / 2]} at={coinAt + 4} dur={12} out={cantRunAt - 2} color={STAT} />
+      <Arrow from={[1390, y(790)]} to={[EXERCISE[0], lowY + NODE_H / 2]} at={coinAt + 4} dur={12} out={cantRunAt - 2} color={INK} />
       <Note at={randomAt - 2} out={cantRunAt - 2} x={1440} y={y(800)}>
         <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-          randomize who <Marker at={cantAt - 4}>exercises</Marker>
+          Randomize who <Marker at={cantAt - 4}>exercises</Marker>
         </span>
       </Note>
       <Note at={cantAt} out={cantRunAt - 2} x={1440} y={y(842)}>
-        <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>and age can&apos;t decide it</span>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>and age can’t decide it</span>
       </Note>
       {/* No experiment: hold age fixed instead, and what that can't do. */}
       <Note at={regressionAt} x={AGE[0]} y={y(790)}>

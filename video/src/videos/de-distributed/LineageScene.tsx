@@ -189,7 +189,7 @@ export const LineageScene: React.FC = () => {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  ...label(19, (isLost && lost > 0.5) || wideLost ? ACCENT_INK : INK_SOFT),
+                  ...label(22, (isLost && lost > 0.5) || wideLost || isReplay || wideParent > 0 ? INK : INK_SOFT),
                   whiteSpace: "nowrap",
                 }}
               >
@@ -200,10 +200,10 @@ export const LineageScene: React.FC = () => {
         )}
 
         {/* What RDD stands for, and what lineage keeps. */}
-        <Note at={rddAt - 2} x={RDD_X} y={y(370)}>
+        <Note at={rddAt - 2} x={RDD_X} y={y(370)} out={q14At - 6}>
           <span style={{ ...note(30, INK), fontWeight: 500, whiteSpace: "nowrap" }}>RDD</span>
         </Note>
-        <Note at={expandAt - 2} x={RDD_X} y={y(414)}>
+        <Note at={expandAt - 2} x={RDD_X} y={y(414)} out={q14At - 6}>
           <span style={{ ...note(24, INK), display: "block", lineHeight: 1.3, whiteSpace: "nowrap" }}>
             <span style={{ background: HIGHLIGHT, padding: "0 4px", borderRadius: 4 }}>resilient</span>
             <br />
@@ -223,17 +223,17 @@ export const LineageScene: React.FC = () => {
           <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, display: "block", lineHeight: 1.3, whiteSpace: "nowrap" }}>
             An executor dies
             <br />
-            <span style={{ opacity: ease(frame, aloneAt, 10), color: INK }}>replay that partition alone</span>
+            <span style={{ opacity: ease(frame, aloneAt, 10), color: INK }}>Replay that partition alone</span>
           </span>
         </Note>
         <Note at={restartAt - 2} x={RDD_X} y={y(574)} out={q14At - 6}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>not the whole job</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Not the whole job</span>
         </Note>
         <Note at={pastAt - 2} x={RDD_X} y={y(622)} out={q14At - 6}>
           <span style={{ ...note(22, INK), display: "block", lineHeight: 1.3, whiteSpace: "nowrap" }}>
             Past a shuffle:
             <br />
-            <span style={{ opacity: ease(frame, parentAt, 10) }}>needs every parent&apos;s output</span>
+            <span style={{ opacity: ease(frame, parentAt, 10) }}>needs every parent’s output</span>
           </span>
         </Note>
         {/* A checkpoint under filter: the chain before it is no longer needed.
@@ -246,22 +246,22 @@ export const LineageScene: React.FC = () => {
 
         {/* ── Caching ── */}
         <Note at={keepsAt + 4} x={COLS[1].x} y={y(ROWS[2]) + bh + h(16)}>
-          <span style={{ ...note(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            <span style={{ fontFamily: MONO, fontSize: 21 }}>.cache()</span>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            <span style={{ fontFamily: MONO, fontSize: 24 }}>.cache()</span>
             <span style={{ opacity: ease(frame, reusesAt, 10) }}>: the next action starts here</span>
           </span>
         </Note>
         <Note at={replayingAt} x={COLS[0].x} y={y(ROWS[2]) + bh + h(16)} out={twoAt}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>no replay</span>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>No replay</span>
         </Note>
         <Note at={persistAt - 2} x={COLS[1].x} y={y(ROWS[2]) + bh + h(62)}>
-          <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
-            <span style={{ fontFamily: MONO, fontSize: 21, fontWeight: 500 }}>cache()</span>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+            <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500 }}>cache()</span>
             {" is "}
-            <span style={{ fontFamily: MONO, fontSize: 21, fontWeight: 500, opacity: ease(frame, diskAt - 2, 10) }}>persist(MEMORY_AND_DISK)</span>
+            <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, opacity: ease(frame, diskAt - 2, 10) }}>persist(MEMORY_AND_DISK)</span>
             <span style={{ opacity: ease(frame, pickAt, 10), color: INK_SOFT }}>
-              ; or pick a level: <span style={{ fontFamily: MONO, fontSize: 21, fontWeight: 500, color: INK }}>MEMORY_ONLY</span>,{" "}
-              <span style={{ fontFamily: MONO, fontSize: 21, fontWeight: 500, color: INK }}>DISK_ONLY</span>
+              ; or pick <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK }}>MEMORY_ONLY</span>,{" "}
+              <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK }}>DISK_ONLY</span>
             </span>
           </span>
         </Note>
@@ -277,22 +277,22 @@ export const LineageScene: React.FC = () => {
         />
         <CacheRow label="With one" top={y(ACT_Y[1])} at={onceAt - 6} countAt={onceAt} reads={1} cached color={OK_INK} h={h} />
         <Note at={paysAt - 2} x={RDD_X} y={y(680)}>
-          <span style={{ ...note(23, OK_INK), fontWeight: 500, display: "block", lineHeight: 1.3, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), fontWeight: 500, display: "block", lineHeight: 1.3, whiteSpace: "nowrap" }}>
             Pays: several actions
             <br />
             <span style={{ opacity: ease(frame, iterAt, 10) }}>an iterative algorithm</span>
           </span>
         </Note>
         <Note at={onceUsedAt - 2} x={RDD_X} y={y(756)}>
-          <span style={{ ...note(23, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Used once: wasted memory</span>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Used once: wasted memory</span>
         </Note>
         <Note at={onceUsedAt + 10} x={RDD_X} y={y(792)}>
-          <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
-            <span style={{ fontFamily: MONO, fontSize: 21, fontWeight: 500 }}>unpersist()</span> when done
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+            <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500 }}>unpersist()</span> when done
           </span>
         </Note>
         <Note at={lazyAt - 2} x={RDD_X} y={y(834)}>
-          <span style={{ ...note(23, INK), display: "block", lineHeight: 1.3, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), display: "block", lineHeight: 1.3, whiteSpace: "nowrap" }}>
             Lazy too:
             <span style={{ opacity: ease(frame, firstAt, 10) }}> fills on the</span>
             <br />
@@ -335,7 +335,7 @@ const CacheRow: React.FC<{
         borderRadius: 5,
         background: `color-mix(in srgb, ${c} 14%, ${PAPER})`,
         border: `1.5px solid color-mix(in srgb, ${c} 60%, ${PAPER})`,
-        ...label(19, INK),
+        ...label(22, INK),
         whiteSpace: "nowrap",
       }}
     >
@@ -348,7 +348,7 @@ const CacheRow: React.FC<{
   };
   return (
     <div style={{ position: "absolute", inset: 0, opacity: p }}>
-      <div style={{ position: "absolute", left: 150, top: top + h(4), ...label(21, INK), whiteSpace: "nowrap" }}>{name}</div>
+      <div style={{ position: "absolute", left: 150, top: top + h(4), ...label(22, INK), whiteSpace: "nowrap" }}>{name}</div>
       {cached ? (
         <>
           {step("read", 380, BAR)}

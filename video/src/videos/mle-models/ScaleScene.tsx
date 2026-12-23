@@ -107,11 +107,11 @@ export const ScaleScene: React.FC = () => {
           <Frame box={left} at={ageAt - 4} />
           <Svg opacity={ease(frame, incomeAt - 4, 12)}>
             {[50000, 100000, 150000].map((v) => (
-              <text key={v} x={at(inc, v)} y={top + ph + 30} textAnchor="middle" style={svgText(label(20, INK_SOFT))}>
+              <text key={v} x={at(inc, v)} y={top + ph + 30} textAnchor="middle" style={svgText(label(22, INK_SOFT))}>
                 {int(v)}
               </text>
             ))}
-            <text x={left.left + PW} y={top + ph + 60} textAnchor="end" style={svgText(label(20, INK_SOFT))}>
+            <text x={left.left + PW} y={top + ph + 60} textAnchor="end" style={svgText(label(22, INK_SOFT))}>
               Income, dollars
             </text>
           </Svg>
@@ -123,7 +123,7 @@ export const ScaleScene: React.FC = () => {
           <Line at={ageAt} x={left.left + 24} y={top + h(24)} size={24}>
             Age, 20 to 70 years, at the same scale:
           </Line>
-          <Line at={incomeAt + 10} x={left.left + 24} y={top + h(66)} size={24} color={ACCENT_INK}>
+          <Line at={incomeAt + 10} x={left.left + 24} y={top + h(66)} size={24}>
             {ageSpan.toFixed(1)} px tall
           </Line>
 
@@ -141,8 +141,8 @@ export const ScaleScene: React.FC = () => {
           </Line>
 
           {/* ── kNN on each ── */}
-          <Line at={rawAt + 4} x={X0} y={top + ph + h(80)} size={28} color={ACCENT_INK}>
-            kNN: {pct(KNN.raw, 1)}
+          <Line at={rawAt + 4} x={X0} y={top + ph + h(80)} size={28}>
+            kNN: <span style={{ color: ACCENT_INK }}>{pct(KNN.raw, 1)}</span>
             <span style={{ color: INK_SOFT, opacity: ease(frame, aloneAt - 2, 10) }}>, the same as income alone</span>
           </Line>
           <Line at={spanAt - 2} x={X0} y={top + ph + h(130)} size={24}>
@@ -150,15 +150,15 @@ export const ScaleScene: React.FC = () => {
               The whole span of ages = 50 dollars of distance
             </Mark>
           </Line>
-          <Line at={stdKnnAt + 6} x={right.left} y={top + ph + h(80)} size={28} color={OK_INK}>
-            kNN: {pct(KNN.scaled, 1)}
+          <Line at={stdKnnAt + 6} x={right.left} y={top + ph + h(80)} size={28}>
+            kNN: <span style={{ color: OK_INK }}>{pct(KNN.scaled, 1)}</span>
           </Line>
         </Fade>
 
         {/* ── Gradient descent on the page's rows ── */}
         <Fade at={gdFrom - 4}>
           <Line at={multAt - 2} x={X0} y={y(310)} size={28}>
-            Gradient descent on question 1&apos;s rows, one column × 100
+            Gradient descent on question 1’s rows, one column × 100
             <span style={{ color: INK_SOFT, opacity: ease(frame, centsAt, 10) }}>: dollars to cents</span>
           </Line>
           <HBar x={X0} y={y(380)} w={1300} max={SCALE.times100.steps} value={SCALE.asIs.steps} at={eightAt} label="As it is" valueText={`${SCALE.asIs.steps} steps to settle`} />
@@ -188,7 +188,7 @@ export const ScaleScene: React.FC = () => {
           <Line at={treesAt - 2} x={X0} y={y(692)} size={28} color={INK_SOFT}>
             Trees: no
           </Line>
-          <Line at={fitAt - 2} x={X0} y={y(780)} size={30} color={OK_INK}>
+          <Line at={fitAt - 2} x={X0} y={y(780)} size={30}>
             <Mark at={fitAt + 4} color={MARK_OK}>
               Fit the scaler on training data only
             </Mark>

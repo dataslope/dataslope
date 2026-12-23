@@ -2,12 +2,12 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { body, headline, INK, INK_SOFT, note, TABULAR } from "../../editorial/style";
+import { BLUE_INK, body, headline, INK, INK_SOFT, note, TABULAR } from "../../editorial/style";
 import { FigLabel } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ENCODING, num, OPENING, STRAWBERRY } from "./data";
-import { ChipFace, Drift, FIG_Y, FOCUS, FOCUS_INK, Headline, pulse, TokenRun, X0 } from "./parts";
+import { ChipFace, Drift, FIG_Y, FOCUS, Headline, pulse, TokenRun, X0 } from "./parts";
 
 const RULE_Y = 372;
 const PARA_Y = 548;
@@ -21,7 +21,7 @@ const Cell: React.FC<{ at: number; value: string; unit: string; glow?: number }>
   const p = ease(frame, at, 12);
   return (
     <div style={{ display: "flex", alignItems: "baseline", gap: 12, opacity: p, transform: `translateY(${(1 - p) * 8}px)` }}>
-      <span style={{ ...headline(44), color: glow > 0.3 ? FOCUS_INK : INK, ...TABULAR }}>{value}</span>
+      <span style={{ ...headline(44), color: glow > 0.3 ? BLUE_INK : INK, ...TABULAR }}>{value}</span>
       <span style={{ ...body(42), color: INK_SOFT, whiteSpace: "nowrap" }}>{unit}</span>
     </div>
   );
@@ -116,11 +116,11 @@ export const RateScene: React.FC = () => {
             <b style={{ ...TABULAR, fontWeight: 600 }}>{OPENING.chars}</b> characters
           </span>
           <span style={{ opacity: inked > 0 ? 1 : 0, whiteSpace: "nowrap" }}>
-            <b style={{ ...TABULAR, fontWeight: 600, color: inked === pieces.length ? FOCUS_INK : INK }}>{inked}</b> tokens
+            <b style={{ ...TABULAR, fontWeight: 600, color: INK }}>{inked}</b> tokens
           </span>
           <span style={{ ...note(24, INK_SOFT), opacity: ease(frame, tokensAt + 6, 12), whiteSpace: "nowrap" }}>
             {OPENING.charsPerToken} characters a token:{" "}
-            <span style={{ color: FOCUS_INK }}>more than four, so fewer tokens than the rule predicts</span>
+            <span style={{ color: INK }}>more than four, so fewer tokens than the rule predicts</span>
           </span>
         </div>
 
@@ -157,7 +157,7 @@ export const RateScene: React.FC = () => {
           <span style={{ ...body(30), color: INK, marginLeft: 34, whiteSpace: "nowrap", opacity: ease(frame, nobodyAt - 2, 12) }}>
             Nobody chose these cuts.
           </span>
-          <span style={{ ...body(30), color: FOCUS_INK, marginLeft: 14, whiteSpace: "nowrap", opacity: ease(frame, learnedAt - 2, 12) }}>
+          <span style={{ ...body(30), color: INK, marginLeft: 14, whiteSpace: "nowrap", opacity: ease(frame, learnedAt - 2, 12) }}>
             They were learned.
           </span>
         </div>

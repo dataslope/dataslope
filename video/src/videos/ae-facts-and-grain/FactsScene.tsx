@@ -104,14 +104,14 @@ export const FactsScene: React.FC = () => {
   const dimAt = n.word("facts-test", "it belongs on a dimension");
   const end = n.beat("facts-test").to;
 
-  const fact = useEntityLayout({ x: FACT_X, y: y(TOP), width: FACT_W, name: "fact_orders", columns: FACT });
+  const fact = useEntityLayout({ x: FACT_X, y: y(TOP), width: FACT_W, text: 24, name: "fact_orders", columns: FACT });
   // Each dimension's key row level with the fact's foreign key, so both
   // relations run straight.
-  const date = useEntityLayout({ x: DATE_X, y: fact.rows[1].mid - fact.rows[0].mid + fact.top, width: DIM_W, name: "dim_date", columns: DATE });
-  const prod = useEntityLayout({ x: PROD_X, y: fact.rows[2].mid - fact.rows[0].mid + fact.top, width: DIM_W, name: "dim_product", columns: PRODUCT });
+  const date = useEntityLayout({ x: DATE_X, y: fact.rows[1].mid - fact.rows[0].mid + fact.top, width: DIM_W, text: 24, name: "dim_date", columns: DATE });
+  const prod = useEntityLayout({ x: PROD_X, y: fact.rows[2].mid - fact.rows[0].mid + fact.top, width: DIM_W, text: 24, name: "dim_product", columns: PRODUCT });
 
   const F = STAR.facts;
-  const g = geoOf(F, FACT_X + FACT_W / 2 - 330, y(700), h, { headH: 44, rowH: 46, bodySize: 23, headSize: 20 });
+  const g = geoOf(F, FACT_X + FACT_W / 2 - 330, y(655), h, { headH: 44, rowH: 44, bodySize: 24, headSize: 22 });
   const col = (c: string) => F.cols.indexOf(c);
   const rowsOut = askAt - 6;
   const [orders] = STAR.counts.rows[0];
@@ -140,7 +140,7 @@ export const FactsScene: React.FC = () => {
 
         {/* ── The star: the fact, then each dimension and its relation ── */}
         <Note at={grainAt} x={fact.left} y={fact.top - h(44)}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
             Grain: <span style={{ color: INK }}>one row per order</span>
           </span>
         </Note>
@@ -164,11 +164,11 @@ export const FactsScene: React.FC = () => {
 
         {/* What each kind answers, under it. */}
         <Note at={howAt} x={fact.left} y={labelsY} out={rowsOut + 40}>
-          <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>how much</span>
+          <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>How much</span>
         </Note>
         {[date, prod].map((e, i) => (
           <Note key={i} at={byAt + i * 4} x={e.left} y={labelsY} out={rowsOut + 40}>
-            <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>by what</span>
+            <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>By what</span>
           </Note>
         ))}
 

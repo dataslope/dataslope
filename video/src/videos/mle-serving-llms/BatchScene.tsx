@@ -184,7 +184,7 @@ export const BatchScene: React.FC = () => {
               return (
                 <g key={i} opacity={1 - 0.6 * ease(frame, staticAt, 14)}>
                   <line x1={x1} y1={sy} x2={x1 + (x2 - x1) * p} y2={sy + (ey - sy) * p} stroke={DATA} strokeWidth={2} />
-                  {p > 0.95 ? <path d={arrowHead(pts, 10, 5.2, { filled: true })} fill={DATA} /> : null}
+                  {p > 0.95 ? <path d={arrowHead(pts, 10, 5.2)} fill="none" stroke={DATA} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /> : null}
                 </g>
               );
             })}
@@ -237,15 +237,15 @@ export const BatchScene: React.FC = () => {
                 </g>
               ))}
           </Svg>
-          <Box x={X0} y={rowY(sTop, 3.5) + BAR_H / 2 - 34} w={166} h={68} at={readAt} title="Weights" sub="one read" size={24} subSize={20} />
+          <Box x={X0} y={rowY(sTop, 3.5) + BAR_H / 2 - 34} w={166} h={68} at={readAt} title="Weights" sub="one read" size={24} subSize={22} />
           <Line at={staticAt} x={BX} y={sTop - h(42)} size={24} color={INK}>
             Static batching
           </Line>
           <div style={{ position: "absolute", left: BX + 120, top: rowY(sTop, 6) + BAR_H / 2 - 15, opacity: ease(frame, idleAt + 4, 12), ...label(22, IDLE_INK), fontWeight: 500, background: PAPER, padding: "0 8px", borderRadius: 4 }}>
-            idle
+            Idle
           </div>
           <Line at={longestAt + 8} x={lineX - 14} width={420} align="right" y={sTop - h(42)} size={24} color={INK_SOFT}>
-            the next group waits for the longest
+            The next group waits for the longest
           </Line>
           <div style={{ position: "absolute", left: 1770, top: sTop - h(42), transform: "translateX(-100%)", whiteSpace: "nowrap", opacity: ease(frame, s37At, 12), ...note(24, INK), fontWeight: 600 }}>
             <Num>{pct(BATCHING.staticBusy)}</Num> busy
@@ -280,7 +280,7 @@ export const BatchScene: React.FC = () => {
         {/* ── Part B: the cache's memory ── */}
         <Enter at={clearA + 6}>
           <Line at={memAt + 4} x={X0} y={bufTop - h(46)} size={24} color={INK}>
-            One request&apos;s cache
+            One request’s cache
             <span style={{ opacity: ease(frame, reserveAt - 4, 12) }}>
               , reserved up front: <Num>{commas(PAGING.reservedTokens)}</Num> tokens
             </span>
@@ -320,14 +320,14 @@ export const BatchScene: React.FC = () => {
               </Mark>
             </Line>
           </Clear>
-          <Line at={lessAt + 24} x={X0 + usedW + 30} y={bufTop + bufH + h(14)} size={24} color={OK_INK}>
+          <Line at={lessAt + 24} x={X0 + usedW + 30} y={bufTop + bufH + h(14)} size={24} color={INK}>
             Room for three more requests
           </Line>
 
           {/* The same answer in blocks of 16, handed out as it grows. */}
           <Line at={pagedAt} x={X0} y={gridTop - h(46)} size={24} color={INK}>
             PagedAttention: blocks of <Num>{PAGING.blockTokens}</Num> tokens
-            <span style={{ color: INK_SOFT, opacity: ease(frame, osAt, 12) }}>, like an operating system&apos;s pages</span>
+            <span style={{ color: INK_SOFT, opacity: ease(frame, osAt, 12) }}>, like an operating system’s pages</span>
           </Line>
           <Svg>
             {Array.from({ length: blocks }, (_, k) => {
@@ -378,13 +378,13 @@ export const BatchScene: React.FC = () => {
             ))}
           </Svg>
           <div style={{ position: "absolute", left: fork.x + 3 * PITCH - 4, top: fork.mid - BLOCK / 2 - h(40), transform: "translateX(-100%)", whiteSpace: "nowrap", opacity: ease(frame, prefixAt + 6, 12), ...label(22, INK), fontWeight: 500 }}>
-            <Mark at={shareAt + 6}>shared prompt prefix</Mark>
+            <Mark at={shareAt + 6}>Shared prompt prefix</Mark>
           </div>
           <Line at={prefixAt + 14} x={fork.x + 3 * PITCH + 52 + 6 * PITCH + 10} y={fork.a - 14} size={22} color={INK_SOFT}>
-            request A
+            Request A
           </Line>
           <Line at={shareAt + 12} x={fork.x + 3 * PITCH + 52 + 4 * PITCH + 10} y={fork.b - 14} size={22} color={INK_SOFT}>
-            request B
+            Request B
           </Line>
 
           {/* The paper, and the latency it held. */}
@@ -422,15 +422,15 @@ export const BatchScene: React.FC = () => {
                 pathLength={1}
                 strokeDasharray={`${ease(frame, slowerAt, 24)} 1`}
               />
-              <text x={sketch.x + sketch.w / 2} y={sketch.y0 + 30} textAnchor="middle" style={svgText(label(21, INK_SOFT))}>
+              <text x={sketch.x + sketch.w / 2} y={sketch.y0 + 30} textAnchor="middle" style={svgText(label(22, INK_SOFT))}>
                 batch size
               </text>
             </g>
-            <text x={sketch.x + sketch.w + 12} y={sketch.y0 - sketch.hh * 0.92 + 7} style={{ ...svgText(label(21, ds("blue", 500))), opacity: ease(frame, biggerAt + 18, 10) }}>
-              throughput
+            <text x={sketch.x + sketch.w + 12} y={sketch.y0 - sketch.hh * 0.92 + 7} style={{ ...svgText(label(22, ds("blue", 500))), opacity: ease(frame, biggerAt + 18, 10) }}>
+              Throughput
             </text>
-            <text x={sketch.x + sketch.w + 12} y={sketch.y0 - sketch.hh * 0.55 + 7} style={{ ...svgText(label(21, INK)), opacity: ease(frame, slowerAt + 18, 10) }}>
-              time per token
+            <text x={sketch.x + sketch.w + 12} y={sketch.y0 - sketch.hh * 0.55 + 7} style={{ ...svgText(label(22, INK)), opacity: ease(frame, slowerAt + 18, 10) }}>
+              Time per token
             </text>
           </Svg>
         </Enter>

@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, INK, INK_SOFT, TABULAR, halo, label, note, svgText } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, INK, INK_SOFT, TABULAR, label, note, svgText } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { I, MathRun } from "../../editorial/math";
 import { useNarration } from "../../narration/NarrationContext";
@@ -19,6 +19,8 @@ const PANEL_W = 700;
 const BASE = 620;
 const PEAK = 230;
 const Z = 4;
+/** Question 8: the interval plot, and the column its results are read from. */
+const NI = { left: 130, right: 1170, col: 1230 };
 
 const density = (z: number) => Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI);
 /** A difference in points, signed and to two places. */
@@ -51,7 +53,7 @@ const NullPanel: React.FC<{ left: number; two: boolean; at: number; tailAt: numb
       {(two ? [crit, -crit] : [crit]).map((c) => (
         <g key={c} opacity={t}>
           <line x1={xs(c)} x2={xs(c)} y1={y(BASE)} y2={y(BASE) - h(PEAK) * 0.7} stroke={INK} strokeWidth={2} strokeDasharray="5 6" />
-          <text x={xs(c)} y={y(BASE) + 30} textAnchor="middle" style={svgText({ ...label(20, INK), fontWeight: 500, fontVariantNumeric: "tabular-nums" })}>
+          <text x={xs(c)} y={y(BASE) + 30} textAnchor="middle" style={svgText({ ...label(22, INK), fontWeight: 500, fontVariantNumeric: "tabular-nums" })}>
             {c > 0 ? c : `−${-c}`}
           </text>
         </g>
@@ -107,7 +109,7 @@ export const SidesScene: React.FC = () => {
   const q7Out = q8At - 2;
 
   // ── Question 8's interval plot ──
-  const xs: Scale = { lo: -1.5, hi: 1.5, a: 330, b: 1530 };
+  const xs: Scale = { lo: -1.5, hi: 1.5, a: NI.left, b: NI.right };
   const ys: Scale = { lo: 0, hi: 1, a: y(760), b: y(380) };
   const intervals = [
     { iv: NONINF.big, drawAt: bigRunsAt, top: 490, color: OK, ink: OK_INK, verdict: "clear of the margin", verdictAt: clearOfAt },
@@ -126,7 +128,7 @@ export const SidesScene: React.FC = () => {
 
       <Drift from={from} to={nextAt}>
         <QuestionCard n={7} at={qAt - 4} textAt={textAt - 4} out={q7Out} size={56}>
-          What&apos;s the difference between a one-sided and a two-sided test?
+          What’s the difference between a one-sided and a two-sided test?
         </QuestionCard>
         <QuestionCard n={8} at={q8At} textAt={q8TextAt - 2} size={56}>
           What is a non-inferiority test?
@@ -156,22 +158,22 @@ export const SidesScene: React.FC = () => {
           ].map((r) => (
             <React.Fragment key={r.left}>
               <Note at={r.powerAt} x={r.left} y={y(686)}>
-                <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>Power {pct(r.power)}</span>
+                <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>Power {pct(r.power)}</span>
               </Note>
               <Note at={r.ok ? regressionAt : neverAt - 2} x={r.left} y={y(734)}>
-                <span style={{ ...note(26, r.ok ? INK : ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>
-                  A regression the same size: caught {pct(r.caught)}
+                <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>
+                  A regression the same size: caught <span style={{ color: r.ok ? INK : ACCENT_INK }}>{pct(r.caught)}</span>
                 </span>
               </Note>
             </React.Fragment>
           ))}
           <Note at={usuallyAt - 2} x={PANELS[0].left} y={y(800)}>
-            <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Features can hurt: product tests are usually two-sided</span>
+            <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Features can hurt: product tests are usually two-sided</span>
           </Note>
         </Fade>
 
         {/* ── Question 8: an interval against a margin ── */}
-        <Note at={checkoutAt} x={330} y={y(300)}>
+        <Note at={checkoutAt} x={NI.left} y={y(300)}>
           <span style={{ ...note(27, INK), whiteSpace: "nowrap" }}>
             A cheaper checkout may cost{" "}
             <b>
@@ -180,7 +182,7 @@ export const SidesScene: React.FC = () => {
             of conversion
           </span>
         </Note>
-        <Note at={nullAt - 2} x={330} y={y(348)}>
+        <Note at={nullAt - 2} x={NI.left} y={y(348)}>
           <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
             <MathRun>
               <I>H</I>
@@ -190,7 +192,7 @@ export const SidesScene: React.FC = () => {
             <span style={{ opacity: ease(frame, rejectAt - 2, 10) }}>
               {" · "}rejected when the{" "}
               <Mark at={lowerEndAt} out={bigRunsAt - 4}>
-                95% interval&apos;s lower end
+                95% interval’s lower end
               </Mark>{" "}
               clears it
             </span>
@@ -211,8 +213,8 @@ export const SidesScene: React.FC = () => {
           <rect x={xs.a} y={y(400)} width={at(xs, -NONINF.margin) - xs.a} height={y(760) - y(400)} fill={ACCENT} opacity={0.08} />
           <line x1={at(xs, -NONINF.margin)} x2={at(xs, -NONINF.margin)} y1={y(400)} y2={y(760)} stroke={ACCENT} strokeWidth={2.6} strokeDasharray="7 6" />
         </Svg>
-        <Note at={halfAt + 4} x={at(xs, -NONINF.margin) - 12} y={y(404)} width={290} align="right">
-          <span style={{ ...label(21, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>margin −{NONINF.margin}: worse than this</span>
+        <Note at={halfAt + 4} x={at(xs, -NONINF.margin) - 12} y={y(404)} width={320} align="right">
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>margin −{NONINF.margin}: worse than this</span>
         </Note>
         {intervals.map((r) => {
           const s = ease(frame, r.drawAt - 2, 18);
@@ -228,18 +230,20 @@ export const SidesScene: React.FC = () => {
                 <line x1={hi} x2={hi} y1={y(r.top) - h(14)} y2={y(r.top) + h(14)} stroke={r.color} strokeWidth={3} />
                 <circle cx={mid} cy={y(r.top)} r={9} fill={r.color} />
               </Svg>
-              <Note at={r.drawAt + 4} x={at(xs, r.iv.lo)} y={y(r.top) + h(24)}>
-                {/* A paper halo round the glyphs, not a paper box: the box
-                    showed as a white card over the tinted margin region. */}
-                <span style={{ ...note(24, INK), whiteSpace: "nowrap", ...halo, ...TABULAR }}>
-                  {r.iv.n.toLocaleString("en-US")} per arm: {signed(r.iv.lo)} to {signed(r.iv.hi)}
-                  <b style={{ color: r.ink, opacity: ease(frame, r.verdictAt - 2, 10) }}>, {r.verdict}</b>
-                </span>
+              {/* Beside the plot, level with its interval: across the plot the
+                  margin and the zero line would run through the numbers. */}
+              <Note at={r.drawAt + 4} x={NI.col} y={y(r.top) - 38}>
+                <div style={{ ...note(26, INK), whiteSpace: "nowrap", lineHeight: 1.45, ...TABULAR }}>
+                  <div>
+                    {r.iv.n.toLocaleString("en-US")} per arm: <b>{signed(r.iv.lo)} to {signed(r.iv.hi)}</b>
+                  </div>
+                  <b style={{ color: r.ink, opacity: ease(frame, r.verdictAt - 2, 10) }}>{r.verdict}</b>
+                </div>
               </Note>
             </React.Fragment>
           );
         })}
-        <Note at={notWorseAt - 2} x={330} y={y(820)}>
+        <Note at={notWorseAt - 2} x={NI.left} y={y(820)}>
           <span style={{ ...note(32, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             <Mark at={liveAt - 6}>Not significant ≠ not worse</Mark>
           </span>

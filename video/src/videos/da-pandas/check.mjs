@@ -386,6 +386,7 @@ results.figures.rename = figure(`df = pd.DataFrame({"cust_id": [1, 2, 3], "amt":
 results.figures.dtypes = figure(
   `df = pd.DataFrame({"region": ["North", "South"], "amount": [100, 200], "score": [0.8, 0.9]})`,
   {
+    frame: "df",
     numeric: 'df.select_dtypes(include="number").columns.tolist()',
   },
 );

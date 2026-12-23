@@ -7,16 +7,16 @@ import { BAR, BLUE_INK, INK, INK_SOFT, label, note } from "../../editorial/style
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { Band, Drift, Flow, OK_INK, pulse, X0 } from "./parts";
+import { Band, Drift, Flow, pulse, X0 } from "./parts";
 
 const ROOT = { cx: 960, y: 330, w: 600, h: 78 };
 const SPLIT = 470;
 const LEAF_Y = 586;
 const LEAF_W = 420;
 const LEAVES = [
-  { x: X0, title: "async", when: "Waiting, on many connections", why: "One thread, the lowest overhead", branch: 0 },
+  { x: X0, title: "Async", when: "Waiting, on many connections", why: "One thread, the lowest overhead", branch: 0 },
   { x: 580, title: "Threads, in a pool", when: "Waiting, through blocking libraries", why: "They release the GIL while they wait", branch: 0 },
-  { x: 1240, title: "multiprocessing", when: "Burning CPU", why: "Sidesteps the GIL: true parallelism", branch: 1 },
+  { x: 1240, title: "Multiprocessing", when: "Burning CPU", why: "Sidesteps the GIL: true parallelism", branch: 1 },
 ];
 const BRANCHES = [
   { cx: (X0 + LEAF_W / 2 + 580 + LEAF_W / 2) / 2, text: "waiting on I/O" },
@@ -124,7 +124,7 @@ export const ChooseScene: React.FC = () => {
                 head={13}
               />
               <Note at={whenAt[i] + 6} x={l.x} y={leafY + h(6)} width={LEAF_W} from="up" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
-                <span style={{ ...label(30, OK_INK), fontWeight: 500, whiteSpace: "nowrap", opacity: named }}>
+                <span style={{ ...label(30, INK), fontWeight: 500, whiteSpace: "nowrap", opacity: named }}>
                   {i === 1 ? (
                     <>
                       Threads, <Band at={capAt}>in a pool</Band>
@@ -133,8 +133,8 @@ export const ChooseScene: React.FC = () => {
                     l.title
                   )}
                 </span>
-                <span style={{ ...note(21, INK), whiteSpace: "nowrap" }}>{l.when}</span>
-                <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, whyAt[i], 10) }}>{l.why}</span>
+                <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>{l.when}</span>
+                <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, whyAt[i], 10) }}>{l.why}</span>
               </Note>
             </React.Fragment>
           );
@@ -145,14 +145,14 @@ export const ChooseScene: React.FC = () => {
           <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Real services mix them:</span>
         </Note>
         <Note at={serverAt} x={480} y={mixY + h(32) - 16} width={300} from="up" style={{ textAlign: "center" }}>
-          <span style={{ ...label(25, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>async server</span>
+          <span style={{ ...label(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>async server</span>
         </Note>
         <Flow points={[[792, mixY + h(32)], [1092, mixY + h(32)]]} at={heavyAt} color={BAR} width={2.8} />
         <Note at={heavyAt + 4} x={820} y={mixY - h(30)}>
-          <span style={{ ...label(21, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>heavy computation</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>heavy computation</span>
         </Note>
         <Note at={poolAt} x={1104} y={mixY + h(32) - 16} width={300} from="up" style={{ textAlign: "center" }}>
-          <span style={{ ...label(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>process pool</span>
+          <span style={{ ...label(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>process pool</span>
         </Note>
       </Drift>
     </AbsoluteFill>

@@ -28,7 +28,7 @@ const Requests: React.FC<{ top: number; at: number; mixed: boolean; label: strin
   if (p <= 0) return null;
   return (
     <div style={{ position: "absolute", left: X0, top, display: "flex", alignItems: "center", gap: 14, opacity: p }}>
-      <span style={{ width: 150, ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>{text}</span>
+      <span style={{ width: 150, ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>{text}</span>
       {/* The painted person, the Probability video's blue figure made dark
           and near-gray for this page (the owner, 2026-11-11): sharp's
           modulate({ saturation: 0.06, brightness: 0.42 }) over
@@ -36,7 +36,7 @@ const Requests: React.FC<{ top: number; at: number; mixed: boolean; label: strin
       <div style={{ width: 52, display: "flex", justifyContent: "center" }}>
         <Illustration video={VIDEO} id="ds-experiment-design-person" style={{ width: 32, height: 59 }} />
       </div>
-      <span style={{ ...label(20, INK_SOFT), margin: "0 4px" }}>→</span>
+      <span style={{ ...label(22, INK_SOFT), margin: "0 4px" }}>→</span>
       {Array.from({ length: 5 }, (_, i) => {
         const b = mixed ? i % 2 === 1 : true;
         const q = ease(frame, at + 4 + i * 3, 8);
@@ -51,7 +51,7 @@ const Requests: React.FC<{ top: number; at: number; mixed: boolean; label: strin
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              ...label(21, PAPER),
+              ...label(22, PAPER),
               fontWeight: 500,
               opacity: q,
               transform: `scale(${0.6 + 0.4 * q})`,
@@ -163,7 +163,7 @@ export const UnitScene: React.FC = () => {
           <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>both versions</span>
         </Note>
         <Note at={diluteAt} x={X0} y={y(620)}>
-          <span style={{ ...note(26, ACCENT_INK), whiteSpace: "nowrap" }}>The measured difference is diluted</span>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>The measured difference is diluted</span>
         </Note>
 
         {/* The analysis: orders nested in users. */}
@@ -195,7 +195,7 @@ export const UnitScene: React.FC = () => {
           })}
         </Svg>
         <Note at={thousandAt + 6} x={RIGHT_X} y={y(468)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>
             1,000 users · about 5 orders each · <span style={{ opacity: ease(frame, aaAt - 2, 10) }}>A/A: both groups get the same version</span>
           </span>
         </Note>
@@ -243,13 +243,13 @@ export const UnitScene: React.FC = () => {
           );
         })}
         <Note at={promiseAt + 2} x={xOf(0.05) - 100} y={y(774)} width={200} style={{ textAlign: "center" }}>
-          <span style={{ ...label(21, INK), fontWeight: 500, whiteSpace: "nowrap" }}>5% promised</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>5% promised</span>
         </Note>
         <Note at={orderAt} x={RIGHT_X} y={y(830)}>
-          <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>{UNIT.sims.toLocaleString("en-US")} simulated A/A tests</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>{UNIT.sims.toLocaleString("en-US")} simulated A/A tests</span>
         </Note>
         <Note at={clusterAt} x={RIGHT_X} y={y(872)}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>or keep every order, with clustered standard errors</span>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Or keep every order, with clustered standard errors</span>
         </Note>
       </Drift>
     </AbsoluteFill>

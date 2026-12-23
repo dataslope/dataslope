@@ -179,6 +179,10 @@ export const script: NarrationScript = {
       text: "In one test, five hundred seventy-nine of six thousand convert in A, and seven hundred two in B.",
     },
     {
+      id: "pvalue-wobble",
+      text: "A standard error is a gap's usual wobble from run to run, and this gap is three point six four of them.",
+    },
+    {
       id: "pvalue-gap",
       text: "If the change did nothing, a gap of three point six four standard errors or more would turn up about three times in ten thousand. That's far below the usual cutoff of point oh five, so we treat the lift as real.",
       pauseAfter: 0.7,
@@ -246,6 +250,10 @@ export const script: NarrationScript = {
       id: "power-mde",
       quick: ["MDE"],
       text: "Bigger samples shrink the standard error, so smaller effects become detectable. The MDE, the minimum detectable effect, is the smallest lift you want to be able to catch. Pick it before launch, along with power and significance, and the sample size follows.",
+    },
+    {
+      id: "power-is",
+      text: "Power is the chance of catching a real effect.",
     },
     {
       id: "power-worth",

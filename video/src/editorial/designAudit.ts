@@ -11,7 +11,8 @@ import { arrowEnds } from "../components/arrow";
  *   And does its line run through any words on the way?
  * - `[type]` The size of every run of text, in pixels on the 1080p page,
  *   whatever transforms it sits under.
- * - `[contrast]` A run of text against the fill behind it.
+ * - `[type]` also gives its contrast with the fill behind it, and says `tint`
+ *   where colored text sits on a colored tint that is not a badge's own.
  */
 type Box = { l: number; t: number; r: number; b: number; el: Element; name: string; text: boolean; fill: string | null };
 type P = readonly [number, number];
@@ -48,6 +49,7 @@ const over = (top: readonly [number, number, number, number], under: RGB): RGB =
   top[1] * top[3] + under[1] * (1 - top[3]),
   top[2] * top[3] + under[2] * (1 - top[3]),
 ];
+const chroma = (c: RGB) => Math.max(...c) - Math.min(...c);
 const luminance = (c: RGB) => {
   const [r, g, b] = c.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -199,7 +201,8 @@ export function designReports(): string[] {
     }
     const c = ratio(over(ink, under), under);
     const family = /mono/i.test(st.fontFamily) ? "mono" : /inter/i.test(st.fontFamily) ? "sans" : "serif";
-    const key = `[type] ${size} ${family} ${c.toFixed(1)} ${b.name}`;
+    const tint = luminance(under) > 0.5 && chroma(under) > 24 && chroma(over(ink, under)) > 90 && !st.getPropertyValue("--ed-badge");
+    const key = `[type] ${size} ${family} ${c.toFixed(1)} ${tint ? "tint " : ""}${b.name}`;
     if (!seen.has(key)) out.push(key);
     seen.add(key);
   });

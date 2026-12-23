@@ -106,7 +106,7 @@ export const SplitScene: React.FC = () => {
       <Headline top={y(150)} first="Plan and churn" second="are dependent." firstAt={jumpsAt - 2} secondAt={dependentAt - 4} out={indepWordAt - 8} />
       <Headline top={y(150)} first="Independent flips" second="multiply." firstAt={indepWordAt - 2} secondAt={multiplyAt - 4} out={testInFrom - 6} />
       <Headline top={y(150)} first="Now read it" second="the other way round." firstAt={testInFrom - 2} secondAt={roundAt + 4} />
-      <FigLabel n="3" title="Each plan's users, split where they churned" at={splitFrom} x={BARS.x[0]} y={y(268)} />
+      <FigLabel n="3" title="Each plan’s users, split where they churned" at={splitFrom} x={BARS.x[0]} y={y(268)} />
 
       {/* ── The bars ── */}
       <div style={{ position: "absolute", inset: 0, opacity: 1 - multiDim * 0.7 }}>
@@ -179,7 +179,7 @@ export const SplitScene: React.FC = () => {
           <Ink at={barAt - 2 + i * 6} dur={12} style={{ left: x, top: base + 16, whiteSpace: "nowrap" }}>
             {/* The plan's name, and its users on a line of their own. */}
             <div style={{ ...headline(40), color: INK }}>{i === 0 ? "Paid" : "Free"}</div>
-            <div style={{ ...note(21, INK_SOFT), marginTop: 2 }}>{num(TABLE.rowTotals[i])} users</div>
+            <div style={{ ...note(22, INK_SOFT), marginTop: 2 }}>{num(TABLE.rowTotals[i])} users</div>
           </Ink>
           {/* The split's label rides above the split, outside its bar. */}
           <div
@@ -204,7 +204,7 @@ export const SplitScene: React.FC = () => {
           left: BARS.x[1] + 16,
           top: top + 12,
           opacity: ease(frame, splitAt + 8, 10),
-          ...note(21, "var(--ds-white)"),
+          ...note(22, "var(--ds-white)"),
           fontWeight: 500,
           whiteSpace: "nowrap",
         }}
@@ -212,8 +212,8 @@ export const SplitScene: React.FC = () => {
         churned
       </div>
       <Note at={fifteenAt} x={(BARS.x[0] + BARS.w + BARS.x[1]) / 2} y={top + H * TABLE.pAll + 10} from="up">
-        <span style={{ ...note(21, INK), fontWeight: 500, whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)", textAlign: "center" }}>
-          everyone
+        <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)", textAlign: "center" }}>
+          All
           <br />
           {pct(TABLE.pAll)}
         </span>
@@ -254,7 +254,7 @@ export const SplitScene: React.FC = () => {
         </Sweep>
       </Ink>
       <Note at={actAt} x={RIGHT} y={y(450)}>
-        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Here it isn&apos;t: the gap is information.</span>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Here it isn’t: the gap is information.</span>
       </Note>
       </div>
 
@@ -282,10 +282,10 @@ export const SplitScene: React.FC = () => {
       </div>
       <Ink at={oneInAt - 4} dur={16} style={{ left: RIGHT, top: y(668), whiteSpace: "nowrap" }}>
         {/* 0.5 to the tenth is 0.000977, so "about". One line, one size:
-            the answer is the line's own Inter, in the accent and bold. */}
+            the answer is the line's own Inter, in weight and under the highlighter. */}
         <span style={{ ...note(30, INK) }}>
           ≈ {STREAK.ten.toFixed(4).replace(/0+$/, "")}, about{" "}
-          <span style={{ color: STAT_INK, fontWeight: 500 }}>
+          <span style={{ fontWeight: 500 }}>
             <Sweep at={oneInAt}>1 in 1,000</Sweep>
           </span>
         </span>

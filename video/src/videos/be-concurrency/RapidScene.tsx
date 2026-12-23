@@ -23,7 +23,7 @@ type Ctx = { w: (beat: string, phrase: string) => number; y: Layout["y"]; h: Lay
 const Lead: React.FC<{ at: number; c: Ctx; term: string; children: React.ReactNode }> = ({ at, c, term, children }) => (
   <Note at={at} x={R_X} y={c.y(336)}>
     <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
-      <b style={{ color: BLUE_INK }}>{term}</b>: {children}
+      <b>{term}</b>: {children}
     </span>
   </Note>
 );
@@ -36,7 +36,7 @@ const Locks: React.FC<{ c: Ctx }> = ({ c }) => {
   const semAt = c.w("r-lock", "A semaphore allows up to some number");
   const fiveAt = c.w("r-lock", "say five downloads at once");
   const reAt = c.w("r-lock", "a reentrant lock can be taken again");
-  const recAt = c.w("r-lock", "recursive code doesn't deadlock on itself");
+  const recAt = c.w("r-lock", "recursive code doesn’t deadlock on itself");
   const { limit, downloads, peak } = SEMAPHORE;
   // Twelve downloads through five slots. Each slot starts a little after the
   // one before, so each frees on its own and the next download waiting takes
@@ -58,11 +58,11 @@ const Locks: React.FC<{ c: Ctx }> = ({ c }) => {
     <>
       <Note at={mutexAt} x={R_X} y={c.y(336)}>
         <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
-          <b style={{ color: BLUE_INK }}>Mutex</b>: exactly one holder
+          <b>Mutex</b>: exactly one holder
         </span>
       </Note>
       <Note at={mutexAt + 4} x={R_X} y={c.y(392)}>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 14, fontSize: 21 }}>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 14, fontSize: 22 }}>
           <LockGlyph size={30} color={INK} />
           <span style={{ ...label(22, THREAD[0].ink), fontWeight: 500 }}>thread 1 holds it</span>
           <span style={{ ...label(22, INK_SOFT), fontWeight: 500, marginLeft: 18 }}>·</span>
@@ -72,7 +72,7 @@ const Locks: React.FC<{ c: Ctx }> = ({ c }) => {
 
       <Note at={semAt} x={R_X} y={c.y(480)}>
         <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
-          <b style={{ color: BLUE_INK }}>Semaphore</b>: up to some number<span style={{ opacity: ease(frame, fiveAt, 10) }}>, say five downloads at once</span>
+          <b>Semaphore</b>: up to some number<span style={{ opacity: ease(frame, fiveAt, 10) }}>, say five downloads at once</span>
         </span>
       </Note>
       {Array.from({ length: limit }, (_, s) => {
@@ -83,19 +83,19 @@ const Locks: React.FC<{ c: Ctx }> = ({ c }) => {
         );
       })}
       <Note at={fiveAt + 10} x={R_X + limit * 84 + 20} y={slotY + slotH / 2 - 15}>
-        <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
+        <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
           waiting: <Num>{waitingN}</Num>, done: <Num>{doneN}</Num>
         </span>
       </Note>
       <Note at={fiveAt + 24} x={R_X} y={slotY + slotH + c.h(14)}>
-        <span style={{ ...note(21, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+        <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
           Run for real: never more than <Num>{peak}</Num> of the <Num>{downloads}</Num> in flight
         </span>
       </Note>
 
       <Note at={reAt} x={R_X} y={c.y(668)}>
         <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
-          <b style={{ color: BLUE_INK }}>Reentrant lock</b>: its holder can take it again
+          <b>Reentrant lock</b>: its holder can take it again
         </span>
       </Note>
       <ThreadName t={0} x={R_X} y={c.y(750) - 15} at={reAt + 4} />
@@ -103,9 +103,9 @@ const Locks: React.FC<{ c: Ctx }> = ({ c }) => {
       <Note at={reAt + 10} x={R_X + 244} y={c.y(736)}>
         <LockGlyph size={34} color={INK} />
       </Note>
-      <Flow points={[[R_X + 300, c.y(758)], [R_X + 340, c.y(758)], [R_X + 340, c.y(720)], [R_X + 296, c.y(720)]]} at={reAt + 16} color={THREAD[0].fill} width={2.6} head={12} />
+      <Flow points={[[R_X + 300, c.y(758)], [R_X + 340, c.y(758)], [R_X + 340, c.y(706)], [R_X + 261, c.y(706)], [R_X + 261, c.y(736) - 2]]} at={reAt + 16} color={THREAD[0].fill} width={2.6} head={12} />
       <Note at={recAt} x={R_X + 380} y={c.y(734)}>
-        <span style={{ ...note(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>again, from a recursive call: no self-deadlock</span>
+        <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Again, from a recursive call: no self-deadlock</span>
       </Note>
     </>
   );
@@ -118,7 +118,7 @@ const Atomic: React.FC<{ c: Ctx }> = ({ c }) => {
   const opAt = c.w("r-atomic", "An atomic operation");
   const indivAt = c.w("r-atomic", "one indivisible step");
   const halfAt = c.w("r-atomic", "no other thread can see it half done");
-  const notAt = c.w("r-atomic", "Adding one to the counter isn't atomic");
+  const notAt = c.w("r-atomic", "Adding one to the counter isn’t atomic");
   const casAt = c.w("r-cas", "An atomic add instruction makes it so");
   const cmpAt = c.w("r-cas", "compare-and-swap");
   const onlyAt = c.w("r-cas", "write only if the value is unchanged");
@@ -143,7 +143,7 @@ const Atomic: React.FC<{ c: Ctx }> = ({ c }) => {
         <Band at={indivAt}>one indivisible step</Band>
       </Lead>
       <Note at={halfAt} x={R_X} y={c.y(392)}>
-        <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>no other thread can see it half done</span>
+        <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>No other thread can see it half done</span>
       </Note>
       <Note at={notAt} x={R_X} y={rowY + chipH / 2 - 16}>
         <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK }}>counter += 1</span>
@@ -174,24 +174,24 @@ const Atomic: React.FC<{ c: Ctx }> = ({ c }) => {
               opacity: p,
             }}
           >
-            <span style={{ ...label(22, fuse > 0.5 ? OK_INK : ACCENT_INK), fontWeight: 500 }}>{step}</span>
+            <span style={{ ...label(22, INK), fontWeight: 500 }}>{step}</span>
           </div>
         );
       })}
       <Note at={notAt + 14} x={R_X + 250} y={rowY + chipH + c.h(14)} out={casAt + 4}>
-        <span style={{ ...note(23, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Three steps, so another thread can land between them</span>
+        <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Three steps, so another thread can land between them</span>
       </Note>
       <Note at={casAt + 10} x={R_X + 250} y={rowY + chipH + c.h(14)}>
-        <span style={{ ...note(23, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>An atomic add: one instruction</span>
+        <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>An atomic add: one instruction</span>
       </Note>
       <Note at={cmpAt} x={R_X} y={casY + casH / 2 - 15}>
-        <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>or compare-and-swap:</span>
+        <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Or compare-and-swap:</span>
       </Note>
       {CAS.map((k) => (
         <Note key={k.text} at={k.at} x={k.x} y={casY} width={k.w} from="up">
           {/* Tint only, no border: the owner, 2026-11-13. */}
           <div style={{ height: casH, boxSizing: "border-box", borderRadius: 5, background: tint(BAR, 12), display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <span style={{ ...label(21, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>{k.text}</span>
+            <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{k.text}</span>
           </div>
         </Note>
       ))}
@@ -210,12 +210,12 @@ const Atomic: React.FC<{ c: Ctx }> = ({ c }) => {
         dash="7 5"
       />
       <Note at={retryAt + 6} x={CAS[2].x + CAS[2].w / 2 + 16} y={loopY - 15}>
-        <span style={{ ...label(20, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>changed? retry</span>
+        <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>changed? retry</span>
       </Note>
       <Note at={lockAt} x={R_X} y={loopY + c.h(30)}>
-        <span style={{ ...note(23, OK_INK), fontWeight: 500, whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: "0.4em" }}>
+        <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: "0.4em" }}>
           <LockGlyph size={24} color={OK} />
-          <span>or a lock held around all three</span>
+          <span>Or a lock held around all three</span>
         </span>
       </Note>
     </>
@@ -269,15 +269,15 @@ const Safe: React.FC<{ c: Ctx }> = ({ c }) => {
         </span>
       </Node>
       <Note at={queueAt + 4} x={qX} y={dY + c.h(44)}>
-        <span style={{ ...label(20, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>a thread-safe queue</span>
+        <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>a thread-safe queue</span>
       </Note>
       <Flow points={[[qX + 232, dY], [ownerX - 14, dY]]} at={queueAt + 10} color={BAR} width={2.6} head={13} />
       <Note at={oneAt + 4} x={ownerX} y={dY - 15} width={226} from="up" style={{ textAlign: "center" }}>
-        <span style={{ ...label(23, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>one owner thread</span>
+        <span style={{ ...label(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>one owner thread</span>
       </Note>
       <Flow points={[[ownerX + 240, dY], [stateX - 14, dY]]} at={oneAt + 10} color={OK} width={2.6} head={13} />
       <Note at={oneAt + 10} x={stateX} y={dY - 15} width={120} from="up" style={{ textAlign: "center" }}>
-        <span style={{ ...label(23, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>the state</span>
+        <span style={{ ...label(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>the state</span>
       </Note>
       <Note at={shareAt} x={R_X} y={c.y(780)}>
         <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
@@ -344,20 +344,20 @@ const Live: React.FC<{ c: Ctx }> = ({ c }) => {
             opacity: ease(frame, runningAt + 2 + f.t * 4, 10),
           }}
         >
-          <span style={{ ...label(20, PAPER), fontWeight: 500 }}>T{f.t + 1}</span>
+          <span style={{ ...label(22, PAPER), fontWeight: 500 }}>T{f.t + 1}</span>
         </div>
       ))}
       {/* The CPU, looking busy. */}
       <Note at={busyAt} x={1600} y={top - c.h(36)}>
-        <span style={{ ...label(21, INK_SOFT), fontWeight: 500 }}>CPU</span>
+        <span style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>CPU</span>
       </Note>
       <div style={{ position: "absolute", left: 1600, top, width: 64, height: bottom - top, borderRadius: 5, border: `2px solid ${HAIRLINE}`, boxSizing: "border-box", opacity: ease(frame, busyAt, 10) }} />
       <div style={{ position: "absolute", left: 1604, top: bottom - 4 - (bottom - top - 8) * busy * (0.9 + 0.1 * Math.sin(frame / 3)), width: 56, height: (bottom - top - 8) * busy * (0.9 + 0.1 * Math.sin(frame / 3)), borderRadius: 5, background: ACCENT, opacity: busy }} />
       <Note at={harderAt} x={R_X} y={c.y(660)}>
-        <span style={{ ...note(23, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The CPU looks busy, so it&apos;s harder to spot than a deadlock</span>
+        <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>The CPU looks busy, so it’s harder to spot than a deadlock</span>
       </Note>
       <Note at={backoffAt} x={R_X} y={c.y(708)}>
-        <span style={{ ...note(23, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Randomized backoff: one waits, the other gets past</span>
+        <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Randomized backoff: one waits, the other gets past</span>
       </Note>
     </>
   );
@@ -402,7 +402,7 @@ const Starve: React.FC<{ c: Ctx }> = ({ c }) => {
         opacity,
       }}
     >
-      <span style={{ ...label(21, green > 0.5 ? OK_INK : high ? THREAD[2].ink : INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>{text}</span>
+      <span style={{ ...label(22, green > 0.5 || high ? INK : INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>{text}</span>
     </div>
   );
   return (
@@ -439,17 +439,17 @@ const Starve: React.FC<{ c: Ctx }> = ({ c }) => {
         return <Token key={k} x={lerp(R_X, LOCK_X - 150, p)} y={rowY} text="high" high opacity={(1 - gone) * (1 - fair)} />;
       })}
       <Note at={lowAt} x={R_X} y={rowY + c.h(82)} out={fairAt}>
-        <span style={{ ...note(23, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-          The low-priority thread, passed over <Num>{passes}</Num> times
+        <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          The low-priority thread, <span style={{ color: ACCENT_INK }}>passed over <Num>{passes}</Num> times</span>
         </span>
       </Note>
       <Note at={fairAt + 6} x={R_X} y={c.y(640)}>
-        <span style={{ ...note(23, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+        <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
           A fair lock serves in arrival order <span style={{ color: INK_SOFT, fontWeight: 400 }}>(the numbers)</span>
         </span>
       </Note>
       <Note at={notByAt} x={R_X} y={c.y(688)}>
-        <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>and don&apos;t hand shared resources out by priority</span>
+        <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>And don’t hand shared resources out by priority</span>
       </Note>
     </>
   );
@@ -485,7 +485,7 @@ const Pool: React.FC<{ c: Ctx }> = ({ c }) => {
         a fixed set of reusable workers
       </Lead>
       <Note at={queueAt} x={R_X} y={qY - c.h(40)}>
-        <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>a queue of tasks</span>
+        <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>a queue of tasks</span>
       </Note>
       {Array.from({ length: TASKS }, (_, k) => {
         const p = ease(frame, arriveAt(k), 10);
@@ -516,7 +516,7 @@ const Pool: React.FC<{ c: Ctx }> = ({ c }) => {
               opacity: p * (1 - done),
             }}
           >
-            <span style={{ ...label(21, BLUE_INK), fontWeight: 500 }}>
+            <span style={{ ...label(22, INK), fontWeight: 500 }}>
               <Num>{k + 1}</Num>
             </span>
           </div>
@@ -526,13 +526,13 @@ const Pool: React.FC<{ c: Ctx }> = ({ c }) => {
         <Node key={i} x={wX + i * 112} y={qY - c.h(8)} w={104} h={chip + c.h(16)} at={fixedAt + 4 + i * 3} tone="plain" fill="transparent" line={HAIRLINE} stroke={1.5} dashed />
       ))}
       <Note at={fixedAt + 8} x={wX} y={qY + chip + c.h(18)}>
-        <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
+        <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
           <Num>{workers}</Num> workers, reused
           <span style={{ opacity: ease(frame, boundAt, 10) }}>: at most <Num>{workers}</Num> run at once</span>
         </span>
       </Note>
       <Note at={skipAt} x={R_X} y={qY + chip + c.h(18)}>
-        <span style={{ ...label(21, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>No new thread per task</span>
+        <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>No new thread per task</span>
       </Note>
     </>
   );
@@ -567,7 +567,7 @@ const Ticket: React.FC<{ x: number; y: number; w: number; at: number; children: 
 const Future: React.FC<{ c: Ctx }> = ({ c }) => {
   const frame = useCurrentFrame();
   const ticketAt = c.w("r-future", "a future is a claim ticket");
-  const notReadyAt = c.w("r-future", "isn't ready yet");
+  const notReadyAt = c.w("r-future", "isn’t ready yet");
   const startAt = c.w("r-future", "Start the work");
   const onceAt = c.w("r-future", "take the ticket at once");
   const laterAt = c.w("r-future", "collect the value later");
@@ -583,7 +583,7 @@ const Future: React.FC<{ c: Ctx }> = ({ c }) => {
   // The ticket, centred in the band between the running work and the axis.
   const tW = 320;
   const tTop = (c.y(456) + c.h(40) + axisY) / 2 - ticketH(tW) / 2;
-  const state: React.CSSProperties = { ...label(22, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap", position: "absolute" };
+  const state: React.CSSProperties = { ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap", position: "absolute" };
   return (
     <>
       <Lead at={ticketAt} c={c} term="Future">
@@ -591,10 +591,10 @@ const Future: React.FC<{ c: Ctx }> = ({ c }) => {
       </Lead>
       <Flow points={[[t0, axisY], [tEnd, axisY]]} at={startAt} color={INK_SOFT} width={2} head={13} />
       <Note at={startAt + 6} x={tEnd + 8} y={axisY - 15}>
-        <span style={{ ...label(21, INK_SOFT), fontWeight: 500 }}>time</span>
+        <span style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>time</span>
       </Note>
       <Note at={startAt} x={t0} y={c.y(456) + c.h(20) - 15}>
-        <span style={{ ...label(21, INK), fontWeight: 500, whiteSpace: "nowrap" }}>start the work</span>
+        <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>start the work</span>
       </Note>
       {/* The work runs on, somewhere else. */}
       <div
@@ -615,19 +615,19 @@ const Future: React.FC<{ c: Ctx }> = ({ c }) => {
           opacity: work > 0 ? 1 : 0,
         }}
       >
-        <span style={{ ...label(20, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>{ready > 0.5 ? "the work, done" : "the work, running"}</span>
+        <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{ready > 0.5 ? "the work, done" : "the work, running"}</span>
       </div>
       {/* The ticket: handed over at once, redeemed later. */}
       <Ticket x={tX} y={tTop} w={tW} at={onceAt}>
         {/* One goes before the other comes, so the two never overprint. */}
         <span style={{ ...state, opacity: Math.max(0, 1 - 2 * ready) }}>future: pending</span>
-        <span style={{ ...state, color: OK_INK, opacity: Math.max(0, 2 * ready - 1) }}>future: the value</span>
+        <span style={{ ...state, opacity: Math.max(0, 2 * ready - 1) }}>future: the value</span>
       </Ticket>
       <Note at={onceAt + 4} x={t0} y={axisY + c.h(18)}>
-        <span style={{ ...label(21, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>the ticket, at once</span>
+        <span style={{ ...label(22, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>the ticket, at once</span>
       </Note>
       <Note at={laterAt + 6} x={1380} y={axisY + c.h(18)}>
-        <span style={{ ...label(21, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>the value, later</span>
+        <span style={{ ...label(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>the value, later</span>
       </Note>
       <Note at={blockAt} x={R_X} y={c.y(808)}>
         <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>Collect it by blocking or by awaiting it</span>
@@ -635,11 +635,11 @@ const Future: React.FC<{ c: Ctx }> = ({ c }) => {
       {/* The promise: the work's end, which fills the value in. */}
       <Note at={promiseAt} x={R_X} y={c.y(404)}>
         <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
-          <b style={{ color: BLUE_INK }}>Promise</b>: the same idea, <Band at={fillsAt}>from the side that fills in the value</Band>
+          <b>Promise</b>: the same idea, <Band at={fillsAt}>from the side that fills in the value</Band>
         </span>
       </Note>
       <Note at={fillsAt + 12} x={R_X} y={c.y(850)}>
-        <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>(in JavaScript, one Promise object is both)</span>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>(in JavaScript, one Promise object is both)</span>
       </Note>
     </>
   );
@@ -660,8 +660,8 @@ export const RapidScene: React.FC = () => {
   const moreAt = n.word("rapid-in", "Seven more");
   const eachAt = n.word("rapid-in", "a sentence or two each");
   const end = n.beat("next").from - 4;
-  const allAt = n.word("next", "All of this was about code running");
-  const sameAt = n.word("next", "at the same time");
+  const allAt = n.word("next", "All of this was about work");
+  const overlapsAt = n.word("next", "overlaps in time");
   const hardAt = n.word("next-change", "Just as hard is code");
   const changeAt = n.word("next-change", "keep changing without breaking");
   const nextAt = n.word("next-change", "Next:");
@@ -696,12 +696,12 @@ export const RapidScene: React.FC = () => {
         <Spot id="hummingbird" at={allAt + 4} left={1120} top={y(350)} width={640} height={h(420)} />
         <Note at={allAt} x={X0} y={listBottom + h(40)}>
           <span style={{ ...note(27, INK), whiteSpace: "nowrap" }}>
-            All of this was code running <b style={{ color: BLUE_INK, opacity: ease(frame, sameAt, 10) }}>at the same time</b>.
+            All of this was work that <b style={{ opacity: ease(frame, overlapsAt, 10) }}>overlaps in time</b>.
           </span>
         </Note>
         <Note at={hardAt} x={X0} y={listBottom + h(88)}>
           <span style={{ ...note(27, INK), whiteSpace: "nowrap" }}>
-            Just as hard: code that has to <b style={{ color: BLUE_INK, opacity: ease(frame, changeAt, 10) }}>keep changing without breaking</b>.
+            Just as hard: code that has to <b style={{ opacity: ease(frame, changeAt, 10) }}>keep changing without breaking</b>.
           </span>
         </Note>
         <NextLine at={nextAt} x={X0} y={listBottom + h(150)} width={900}>

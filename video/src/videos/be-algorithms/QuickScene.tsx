@@ -15,6 +15,8 @@ import { M } from "../../editorial/math";
 const W = 720;
 const LX = 140;
 const RXP = 1040;
+/** Left edge of the recursion limit's note and its error, under the stair. */
+const ERR_X = 490;
 /** Vertical scale, the same in both: one level of splits a row. */
 const STAIR_H = 360;
 /** The random run's band, enlarged this many times in the small detail below
@@ -131,16 +133,16 @@ export const QuickScene: React.FC = () => {
         <Line at={halfAt + 10} x={600} y={y(666)} size={22} color={INK_SOFT}>
           <M>n(n − 1)/2</M>, about <M>n²/2</M>
         </Line>
-        <Line at={limitAt} x={520} y={y(712)} size={22} weight={500}>
-          Recursive: past Python&apos;s limit of <Num>{int(QUICKSORT.recursionLimit)}</Num>
+        <Line at={limitAt} x={ERR_X} y={y(712)} size={22} weight={500}>
+          Recursive: past Python’s limit of <Num>{int(QUICKSORT.recursionLimit)}</Num>
         </Line>
         <div
           style={{
             position: "absolute",
-            left: 520,
+            left: ERR_X,
             top: y(752),
             fontFamily: MONO,
-            fontSize: 20,
+            fontSize: 24,
             fontWeight: 500,
             lineHeight: 1.4,
             color: ACCENT_INK,
@@ -183,7 +185,7 @@ export const QuickScene: React.FC = () => {
         <Line at={elevenAt} x={RXP + 260} y={bandBottom + 16} size={24} weight={500} color={OK_INK}>
           <Num>{int(QUICKSORT.randomPivotSorted.compares)}</Num> comparisons
         </Line>
-        <Line at={twentyAt + 10} x={RXP} y={insetTop - 38} size={21} color={INK_SOFT} weight={500}>
+        <Line at={twentyAt + 10} x={RXP} y={insetTop - 38} size={22} color={INK_SOFT} weight={500}>
           Detail, zoomed <Num>{ZOOM}</Num>× to show the splits
         </Line>
 
@@ -191,7 +193,7 @@ export const QuickScene: React.FC = () => {
         <Line at={commonAt} x={RXP} y={insetBottom + 50} size={24}>
           Sorted input is common: rows by ID, events by time.
         </Line>
-        <Line at={randomizeAt} x={RXP} y={insetBottom + 92} size={24} weight={500} color={OK_INK}>
+        <Line at={randomizeAt} x={RXP} y={insetBottom + 92} size={24} weight={500} color={INK}>
           Randomize the pivot.
         </Line>
         <Line at={edgeAt} x={RXP} y={insetBottom + 150} size={24}>
@@ -200,8 +202,8 @@ export const QuickScene: React.FC = () => {
         <Line at={edgeAt + 10} x={RXP} y={insetBottom + 192} size={24} color={INK_SOFT}>
           where merge sort needs a buffer as big as the input
         </Line>
-        <Line at={stableAt} x={RXP} y={insetBottom + 250} size={24} color={ACCENT_INK}>
-          But it isn&apos;t stable
+        <Line at={stableAt} x={RXP} y={insetBottom + 250} size={24} color={INK}>
+          But it isn’t stable
           <span style={{ opacity: ease(frame, heapsortAt, 10), color: INK }}>; introsort falls back to heapsort</span>
         </Line>
       </Drift>

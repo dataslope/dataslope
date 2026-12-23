@@ -158,7 +158,7 @@ export const SayScene: React.FC = () => {
         <Say x={X0} y={y(262)} at={readAt + 2} out={outLlm} style={line(34)}>
           Support tickets
         </Say>
-        <Say x={RIGHT} y={y(262) + 8} at={readAt + 10} out={outLlm} right style={madeUp(20)}>
+        <Say x={RIGHT} y={y(262) + 8} at={readAt + 10} out={outLlm} right style={madeUp(22)}>
           Simulated data
         </Say>
         {TICKETS.map((t, i) => (

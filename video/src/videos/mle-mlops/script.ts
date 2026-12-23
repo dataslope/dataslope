@@ -107,8 +107,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     on versioned data, evaluation gate, register and promote, staged
  *     rollout (shadow, canary, full), monitor, with the drift arrow back to
  *     train; each box inks in as named.
- *   q4-gate: three trigger arrows arrive at "train" ("code", "data",
- *     "schedule"); the gate box lit yellow, "beat production on a fixed
+ *   q4-gate: three trigger arrows arrive at the pipeline's first box
+ *     ("code", "data", "schedule"); the gate box lit yellow, "beat production on a fixed
  *     holdout"; a red regression arrow stopped at it on "quietly ship".
  *   q4-slice: two bars per model, overall and "one group (1 in 20)", the
  *     incumbent's and the candidate's side by side (results.json gate):

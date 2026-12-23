@@ -118,7 +118,7 @@ export const RecapScene: React.FC = () => {
       <Headline lead="One new vector," turn="five steps." at={from} turnAt={stepAt[0] - 4} />
 
       {/* ── Fig. 11: the five steps, to the pronoun's new vector ── */}
-      <FigLabel n="11" title="The pronoun's new vector, start to finish" at={byHandAt - 4} x={X0} y={y(FIG_Y)} />
+      <FigLabel n="11" title="The pronoun’s new vector, start to finish" at={byHandAt - 4} x={X0} y={y(FIG_Y)} />
       {/* Steps 1 to 4 make one weight; step 5 takes all three. */}
       <Svg opacity={ease(frame, stepAt[3] + 6, 12)}>
         <path
@@ -129,10 +129,10 @@ export const RecapScene: React.FC = () => {
         />
       </Svg>
       <Fade at={stepAt[3] + 8} style={{ left: (boxX(0) + boxX(3) + BOX_W) / 2, top: boxY - 60, transform: "translateX(-50%)" }}>
-        <Tag size={21}>its weight on trophy</Tag>
+        <Tag size={22}>Its weight on trophy</Tag>
       </Fade>
       <Fade at={stepAt[4] + 4} style={{ left: boxX(4) + 4, top: boxY - 60 }}>
-        <Tag size={21}>with all three weights</Tag>
+        <Tag size={22}>With all three weights</Tag>
       </Fade>
       {/* Five columns, no boxes: a numbered step, how it is done, and the
           value it hands on, which an arrow carries to the next step's value. */}
@@ -159,7 +159,7 @@ export const RecapScene: React.FC = () => {
                     style={{
                       // The name's own face (Inter), so the line is one family.
                       ...label(22, INK),
-                      ...badgeStyle(i === 4 ? "red" : "gray", 22),
+                      ...badgeStyle(i === 4 ? "blue" : "gray", 22),
                       width: 34,
                       height: 34,
                       flex: "none",
@@ -272,7 +272,7 @@ export const RecapScene: React.FC = () => {
               top: GY + i * CELL + 12,
               transform: "translateX(-100%)",
               opacity: ease(frame, pairAt, 10),
-              ...label(21, QUERY_INK),
+              ...label(24, QUERY_INK),
               whiteSpace: "nowrap",
             }}
           >
@@ -288,7 +288,7 @@ export const RecapScene: React.FC = () => {
               transform: "translateX(-100%) rotate(-90deg)",
               transformOrigin: "100% 0",
               opacity: ease(frame, pairAt + 2, 10),
-              ...label(21, KEY_INK),
+              ...label(24, KEY_INK),
               whiteSpace: "nowrap",
             }}
           >
@@ -297,19 +297,19 @@ export const RecapScene: React.FC = () => {
         </React.Fragment>
       ))}
       <Fade at={pairAt + 4} style={{ left: GX + 3 * CELL + 40, top: GY + 3 * CELL + 22 }}>
-        <Tag size={20}>rows: queries · columns: keys</Tag>
+        <Tag size={22}>Rows: queries · columns: keys</Tag>
       </Fade>
-      {/* The computed cell is the only red one, in the row and column it names. */}
+      {/* The computed cell is the only ringed one, in the row and column it names. */}
       <Fade at={pairAt + 8} style={{ left: LX, top: GY + 2 * CELL + 10 }}>
-        <span style={{ ...label(22, POINT_INK), whiteSpace: "nowrap" }}>
+        <span style={{ ...label(24, POINT_INK), whiteSpace: "nowrap" }}>
           <Mono>it</Mono> to <Mono>trophy</Mono>, the one we computed: {three(r0.weight)}
         </span>
       </Fade>
       <Fade at={beforeAt - 2} style={{ left: LX, top: GY + 10, ...halo }}>
-        <Tag size={20}>empty: later tokens, not scored</Tag>
+        <Tag size={22}>Empty: later tokens, not scored</Tag>
       </Fade>
       <Fade at={onceAt - 2} style={{ left: LX, top: GY - 64 }}>
-        <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>many heads, at once</span>
+        <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Many heads, at once</span>
       </Fade>
       <Spot id="llm-attention-score-mix" at={realAt - 6} left={1440} top={y(600)} width={260} height={330} />
     </AbsoluteFill>

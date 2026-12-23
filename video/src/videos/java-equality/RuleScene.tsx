@@ -7,14 +7,14 @@ import { ACCENT_INK, headline, INK, label } from "../../editorial/style";
 import { Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { ILLUSTRATIONS, VIDEO } from "./data";
-import { After, Code, Marked, markP } from "./kit";
+import { After, Code, Marked, markP, Mono } from "./kit";
 
 const LEFT = 120;
 const TEXT_X = 520;
 const TEXT_W = 760;
 const CODE = 50;
 
-/** The rule: == for primitives and identity, .equals() for contents. */
+/** The rule: == for plain values and identity, .equals() for contents. */
 export const RuleScene: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -23,7 +23,7 @@ export const RuleScene: React.FC = () => {
 
   const start = n.beat("rule").from;
   const eqAt = n.word("rule", "equals equals");
-  const primitivesAt = n.word("rule", "primitives");
+  const plainAt = n.word("rule", "plain values");
   const objectAt = n.word("rule", "same object");
   const contentsAt = n.word("rule", "compare contents");
   const dotAt = n.word("rule", "dot equals");
@@ -44,9 +44,9 @@ export const RuleScene: React.FC = () => {
       <Ink at={eqAt - 4} dur={16} style={{ ...codeCell, top: y(330) }}>
         <Code line="a == b" size={CODE} />
       </Ink>
-      <Ink at={primitivesAt - 6} dur={22} style={{ left: TEXT_X, top: y(324), width: TEXT_W }}>
+      <Ink at={plainAt - 6} dur={22} style={{ left: TEXT_X, top: y(324), width: TEXT_W }}>
         <div style={{ ...headline(54), color: INK, lineHeight: 1.1 }}>
-          for primitives, or when you mean the <Marked p={markP(frame, objectAt)}>same object</Marked>
+          for plain values like <Mono>int</Mono>, or when you mean the <Marked p={markP(frame, objectAt)}>same object</Marked>
           <After>.</After>
         </div>
       </Ink>

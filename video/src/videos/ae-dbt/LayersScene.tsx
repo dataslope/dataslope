@@ -14,14 +14,12 @@ import { Code, DASH_W, Drift, edgeKey, Graph, type GEdge, type GNode, HRule, Mar
 
 const COL = [X0, 560, 1000];
 const COL_W = 400;
-const INT_W = 268;
 const LIT = ds("yellow", 600);
 
 /**
  * Question 4. The slice regrouped into the three layers, each under its own
- * heading rule: staging (the two staging models), intermediate (empty on the
- * page's slice; the page's ephemeral int_orders_cleaned is drawn there,
- * dashed), marts (the dimension and the fact), and the dashboard they feed.
+ * heading rule: staging (the two staging models), intermediate (the slice has
+ * none, which a line says), marts (the dimension and the fact), and the dashboard they feed.
  * Each column's rule from the page inks in under it as it is said. Then what
  * a change costs: `stg_customers+` lights the three models downstream of it
  * and the dashboard they reach, `fct_orders+` only the fact and the
@@ -68,7 +66,6 @@ export const LayersScene: React.FC = () => {
   const slot: Record<string, Slot> = {
     stg_orders: { x: COL[0], cy: top, w: MODEL_W },
     stg_customers: { x: COL[0], cy: top + 2 * row, w: MODEL_W },
-    int_orders_cleaned: { x: COL[1], cy: top + row, w: INT_W },
     fct_orders: { x: COL[2], cy: top, w: MODEL_W },
     dim_customer: { x: COL[2], cy: top + 2 * row, w: MODEL_W },
     dashboard: { x: 1446, cy: top + row, w: DASH_W },
@@ -106,7 +103,6 @@ export const LayersScene: React.FC = () => {
   const nodes: GNode[] = [
     { id: "stg_orders", slot: slot.stg_orders, at: stagingAt + 2, tones: litCues("stg_orders") },
     { id: "stg_customers", slot: slot.stg_customers, at: stagingAt + 6, tones: litCues("stg_customers") },
-    { id: "int_orders_cleaned", slot: slot.int_orders_cleaned, at: intAt + 4, dashed: true, base: "soft" },
     { id: "fct_orders", slot: slot.fct_orders, at: martsAt + 2, tones: litCues("fct_orders") },
     { id: "dim_customer", slot: slot.dim_customer, at: martsAt + 6, tones: litCues("dim_customer") },
     { id: "dashboard", slot: slot.dashboard, at: readAt, exposure: true, title: "Revenue Dashboard", tones: litCues("dashboard") },
@@ -187,6 +183,9 @@ export const LayersScene: React.FC = () => {
         )}
 
         <Graph nodes={nodes} edges={edges} />
+        <Note at={intAt + 4} x={COL[1]} y={top + row - 15}>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>None in this small project</span>
+        </Note>
 
         {/* Small, testable, written once. */}
         <Note at={smallAt - 4} x={X0} y={dryY}>

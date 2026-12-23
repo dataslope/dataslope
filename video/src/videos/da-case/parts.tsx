@@ -127,7 +127,7 @@ export const GapScale: React.FC<ScaleCues> = ({ axisAt, fastAt, neededAt, flipAt
             width: 80,
             top: y0 + 16,
             textAlign: "center",
-            ...label(20, t === 0 ? INK : INK_SOFT),
+            ...label(22, t === 0 ? INK : INK_SOFT),
             opacity: ease(frame, axisAt + ((gapX(t) - X0) / (SCALE_X1 - X0)) * 16, 8),
           }}
         >
@@ -165,7 +165,7 @@ export const GapScale: React.FC<ScaleCues> = ({ axisAt, fastAt, neededAt, flipAt
               whiteSpace: "nowrap",
             }}
           >
-            <div style={{ ...label(20, ink), lineHeight: "25px" }}>{m.name}</div>
+            <div style={{ ...label(22, ink), lineHeight: "27px" }}>{m.name}</div>
             <div style={{ ...note(34, ink), lineHeight: "38px", ...TABULAR }}>{signed(m.v)}</div>
           </div>
         );
@@ -177,8 +177,8 @@ export const GapScale: React.FC<ScaleCues> = ({ axisAt, fastAt, neededAt, flipAt
 // ── The query ────────────────────────────────────────────────────────────────
 
 const Q_TOP = 286;
-const Q_SIZE = 23;
-const Q_WIDTH = 900;
+const Q_SIZE = 24;
+const Q_WIDTH = 920;
 const lineH = Math.round(Q_SIZE * 1.8);
 const padY = Math.round(Q_SIZE * 0.66);
 const padX = Math.round(Q_SIZE * 0.8);
@@ -253,13 +253,14 @@ export const Query: React.FC<{
         row += isWhere ? open : 1;
         const [before, after] = line.includes(WORDS.to) ? line.split(WORDS.to) : [line, undefined];
         const typed = isWhere ? whereAt! + 6 : (lineAt?.[k] ?? at + 4 + k * 3);
+        const band = isWhere ? ease(frame, typed + 10, 16) : 0;
         return (
           <Ink key={i} at={typed} dur={14} style={{ left: padX, top, height: lineH, display: "flex", alignItems: "center", fontSize: Q_SIZE }}>
             {isWhere ? (
               <span style={{ position: "relative" }}>
-                <span style={{ position: "absolute", inset: "-0.1em -0.24em", background: MARK_OK, clipPath: `inset(0 ${(1 - ease(frame, typed + 10, 16)) * 100}% 0 0)` }} />
+                <span style={{ position: "absolute", inset: "-0.1em -0.24em", background: MARK_OK, clipPath: `inset(0 ${(1 - band) * 100}% 0 0)` }} />
                 <span style={{ position: "relative" }}>
-                  <Code line={line} size={Q_SIZE} />
+                  <Code line={line} size={Q_SIZE} marked={band} />
                 </span>
               </span>
             ) : (
@@ -296,7 +297,7 @@ const SIDES: Record<Stage, readonly [string, string]> = {
 const ResultTable: React.FC<{ r: Comparison; at: number; rowAt: readonly [number, number]; out?: number }> = ({ r, at, rowAt, out }) => {
   const frame = useCurrentFrame();
   const { y } = useLayout();
-  const g = tableGeometry({ x: A_X, top: y(Q_TOP), cols: r.cols.map((name) => ({ name })), rows: r.rows, headH: 50, rowH: 54, headSize: 21, bodySize: 26, pad: 18 });
+  const g = tableGeometry({ x: A_X, top: y(Q_TOP), cols: r.cols.map((name) => ({ name })), rows: r.rows, headH: 50, rowH: 54, headSize: 22, bodySize: 26, pad: 18 });
   const p = ease(frame, at, 14);
   const o = out === undefined ? 0 : ease(frame, out, 8);
   if (p <= 0 || o >= 1) return null;
@@ -539,7 +540,7 @@ export const ZoomAxis: React.FC<{ z: Zoom; y: number; top: number; at: number; n
         {q > 0 ? <line x1={nx} x2={nx} y1={y} y2={lerp(y, top, q)} stroke={OK} strokeWidth={3} strokeDasharray="7 5" /> : null}
       </svg>
       {ticks.map((t) => (
-        <div key={t} style={{ position: "absolute", left: zoomX(z, t) - 40, width: 80, top: y + 14, textAlign: "center", ...label(21, t === NEEDED ? OK_INK : INK_SOFT), opacity: p }}>
+        <div key={t} style={{ position: "absolute", left: zoomX(z, t) - 40, width: 80, top: y + 14, textAlign: "center", ...label(22, t === NEEDED ? OK_INK : INK_SOFT), opacity: p }}>
           {t === 0 ? 0 : signed(t)}
         </div>
       ))}

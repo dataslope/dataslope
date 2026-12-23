@@ -74,7 +74,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     261, 134 and 75 over the three rounds.
  *   - "bf-year", "bf-throttle": a 2025 backfill in Pyodide: 365 daily partitions, four at a
  *     time (the video's own throttle), 92 waves.
- *   - "bf-cost": charts/incremental-vs-full-refresh.mjs: 8,000 rows a day on
+ *   - "bf-model", "bf-rebuild": charts/incremental-vs-full-refresh.mjs: 8,000 rows a day on
  *     200,000; a full rebuild at day 730 reprocesses 6,040,000 rows, 755 times
  *     one day's partition.
  *   - "gate": the video's own 1,000-order batch in Postgres (PGlite): 4.0%
@@ -242,7 +242,16 @@ export const script: NarrationScript = {
     },
     {
       id: "bf-cost",
-      text: "That loop keeps each run small, too. Model a table that takes eight thousand rows a day: by day seven hundred thirty, rebuilding everything reprocesses over six million rows a run, seven hundred fifty-five times one day's partition.",
+      text: "That loop keeps each run small, too.",
+    },
+    {
+      id: "bf-model",
+      text: "Model a table of two hundred thousand rows that takes eight thousand more a day:",
+    },
+    {
+      // The same sentence goes on: these words are the ones the kept take says.
+      id: "bf-rebuild",
+      text: "by day seven hundred thirty, rebuilding everything reprocesses over six million rows a run, seven hundred fifty-five times one day's partition.",
       pauseAfter: 0.8,
     },
 

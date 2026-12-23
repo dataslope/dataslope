@@ -225,7 +225,7 @@ export const script: NarrationScript = {
     {
       id: "restrict",
       text: "Restrict blocks it. Ada Co still has an invoice, so the account stays.",
-      // Each rule gets a breath before the next column is drawn.
+      // Each rule gets a breath before the next takes its place.
       pauseAfter: 0.8,
     },
     {

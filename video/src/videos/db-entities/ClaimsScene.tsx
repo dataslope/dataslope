@@ -2,14 +2,14 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, body, HAIRLINE, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, body, HAIRLINE, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
 import { Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MONO } from "../../theme/fonts";
 import { NAME } from "./data";
 import { ErrorBox, Fig, FIG_GAP, Listing, Mono } from "./kit";
-import { Drift, Headline, Mark, pulse, Spot, STAT_INK, Svg } from "./parts";
+import { Drift, Headline, Mark, pulse, Spot, Svg } from "./parts";
 
 const X = 120;
 const SLOT = 44;
@@ -102,7 +102,7 @@ export const ClaimsScene: React.FC = () => {
         <Note at={claimingAt - 2} x={X + 700} y={y(LISTING_Y + 6)}>
           {/* Within a step of the listing's 28px code, which it reads along. */}
           <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
-            claims <span style={{ color: STAT_INK, fontWeight: 500 }}>no name is longer than {NAME.limit} characters</span>
+            claims <span style={{ fontWeight: 600 }}>no name is longer than {NAME.limit} characters</span>
           </span>
         </Note>
 
@@ -143,7 +143,7 @@ export const ClaimsScene: React.FC = () => {
               top: slotsY + slotH + 10,
               opacity: slotsIn,
               transform: "translateX(-50%)",
-              ...note(20, INK_SOFT),
+              ...note(22, INK_SOFT),
             }}
           >
             {k}
@@ -168,7 +168,7 @@ export const ClaimsScene: React.FC = () => {
                 fontFamily: MONO,
                 fontSize: 30,
                 fontWeight: out ? 500 : 500,
-                color: out ? STAT_INK : INK,
+                color: out ? ACCENT_INK : INK,
                 opacity: p,
                 transform: `translateY(${(1 - p) * -14}px) scale(${1 + (out ? over * 0.25 : 0)})`,
               }}
@@ -184,7 +184,7 @@ export const ClaimsScene: React.FC = () => {
             top: slotsY + slotH / 2 - 22,
             opacity: ease(frame, nameAt[0] - 2, 8),
             whiteSpace: "nowrap",
-            ...note(COUNT_SIZE, landed > NAME.limit ? STAT_INK : INK),
+            ...note(COUNT_SIZE, landed > NAME.limit ? ACCENT_INK : INK),
             fontWeight: 500,
           }}
         >
@@ -208,7 +208,7 @@ export const ClaimsScene: React.FC = () => {
                 <span style={{ ...body(36, true), color: INK }}>{s.items}</span>
               </Ink>
               <Ink at={verdictAt + 8} dur={14} style={{ left: s.x, top: y(830), whiteSpace: "nowrap" }}>
-                <span style={{ ...label(24, i === 0 ? STAT_INK : INK_SOFT) }}>{s.verdict}</span>
+                <span style={{ ...label(24, INK_SOFT) }}>{s.verdict}</span>
               </Ink>
               {/* Two columns side by side: a hairline in the gap, the height of the
                   columns' text, inking in with the column to its right. */}

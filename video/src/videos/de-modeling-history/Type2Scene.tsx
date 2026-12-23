@@ -11,9 +11,9 @@ import { MOVE, TYPE2 } from "./data";
 import { colsOf, DataTable, Drift, geoOf, lineOf, Listing, listingHeight, MARK_KEY, MARK_OK, OK, OK_INK, QMono, TableName, X0 } from "./parts";
 
 const TOP = 340;
-const SIZE = 22;
-const DIM_X = 950;
-const ROWS = { headH: 42, rowH: 48, bodySize: 23, headSize: 20 } as const;
+const SIZE = 24;
+const DIM_X = 960;
+const ROWS = { headH: 42, rowH: 48, bodySize: 24, headSize: 22 } as const;
 
 /**
  * Question 2. Left, the page's two statements, run with the dates the page's
@@ -62,7 +62,9 @@ export const Type2Scene: React.FC = () => {
   const I = TYPE2.insert;
   const closeTop = y(TOP) + h(16);
   const insertTop = closeTop + listingHeight(C.lines.length, SIZE) + h(64);
-  const listW = 780;
+  /** The join's listing; the two statements before it are shorter. */
+  const listW = 816;
+  const stmtW = 740;
   const stmtOut = findsAt - 4;
 
   // ── Right: customer 42's rows ──
@@ -112,11 +114,11 @@ export const Type2Scene: React.FC = () => {
           lines={C.lines}
           x={X0}
           top={closeTop}
-          width={listW}
+          width={stmtW}
           size={SIZE}
           at={twoAt + 4}
           out={stmtOut}
-          title={<span>1. close the current row</span>}
+          title={<span>1. Close the current row</span>}
           marks={[
             { line: lineOf(C.lines, "SET valid_to"), at: endDateAt + 2, out: insertAt },
             { line: lineOf(C.lines, "is_current = false"), at: flagAt + 2, out: insertAt },
@@ -126,11 +128,11 @@ export const Type2Scene: React.FC = () => {
           lines={I.lines}
           x={X0}
           top={insertTop}
-          width={listW}
+          width={stmtW}
           size={SIZE}
           at={insertAt - 2}
           out={stmtOut}
-          title={<span>2. insert the new version</span>}
+          title={<span>2. Insert the new version</span>}
           marks={[{ line: lineOf(I.lines, "(1087"), at: keyAt + 2, out: findsAt, color: MARK_KEY }]}
         />
         {txIn > 0 ? (
@@ -139,7 +141,7 @@ export const Type2Scene: React.FC = () => {
               position: "absolute",
               left: X0 - 18,
               top: txTop,
-              width: listW + 36,
+              width: stmtW + 36,
               height: (txBottom - txTop) * (0.4 + 0.6 * txIn),
               border: `2.5px dashed ${OK}`,
               borderRadius: 10,
@@ -181,12 +183,11 @@ export const Type2Scene: React.FC = () => {
             { row: 0, col: col("valid_to"), at: overlapAt, out: storesAt, color: MARK_OK },
             { row: 1, col: col("valid_from"), at: overlapAt + 4, out: storesAt, color: MARK_OK },
             // Today's row, by its flag.
-            { row: 1, col: col("is_current"), at: isCurrentAt + 2, color: MARK_OK },
           ]}
-          bands={[{ row: 1, at: isCurrentAt + 4, color: `color-mix(in srgb, ${OK_INK} 10%, transparent)` }]}
+          bands={[{ row: 1, at: isCurrentAt + 2, color: MARK_OK }]}
         />
         <Note at={overlapAt + 6} x={X0} y={joinTop + listingHeight(P.lines.length, SIZE) + h(80)} out={storesAt}>
-          <span style={{ ...note(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             {MOVE.bostonTo}, then {MOVE.austinFrom}: no overlap, no gap
           </span>
         </Note>
@@ -265,7 +266,7 @@ export const Type2Scene: React.FC = () => {
         <Note at={todayAt} x={X0} y={joinTop + listingHeight(P.lines.length, SIZE) + h(86)}>
           <span style={{ ...note(25, INK_SOFT), whiteSpace: "nowrap" }}>
             Today&rsquo;s view:{" "}
-            <span style={{ color: OK_INK, opacity: ease(frame, isCurrentAt, 10) }}>
+            <span style={{ color: INK, opacity: ease(frame, isCurrentAt, 10) }}>
               <QMono>WHERE is_current</QMono>
             </span>
           </span>

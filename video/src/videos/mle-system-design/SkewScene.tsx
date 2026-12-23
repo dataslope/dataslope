@@ -10,7 +10,7 @@ import { Sfx } from "../../sound/Sfx";
 import { ds } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
 import { SKEW } from "./data";
-import { commas, Drift, Fade, Flow, Line, Mark, MiniMap, Node, OK, OK_INK, pct, pulse, Q_SIZE, Q_W, Svg, Tag, X0 } from "./parts";
+import { commas, Drift, Fade, Flow, Line, Mark, MiniMap, Node, OK, pct, pulse, Q_SIZE, Q_W, Svg, Tag, X0 } from "./parts";
 
 const DEF = { x: X0, w: 440, h: 88 };
 const FORK = { x: 640, w: 250, h: 62 };
@@ -20,8 +20,8 @@ const DOTS = [1110, 1260, 1410, 1560];
 const NOW_X = 1730;
 /** The two histograms' panels. */
 const PANELS = [
-  { x: RX, title: "training", data: SKEW.histTraining },
-  { x: 1440, title: "serving", data: SKEW.histServing },
+  { x: RX, title: "Training", data: SKEW.histTraining },
+  { x: 1440, title: "Serving", data: SKEW.histServing },
 ] as const;
 const BAR_W = 32;
 const BAR_STEP = 41;
@@ -111,7 +111,7 @@ export const SkewScene: React.FC = () => {
           h={DEF.h}
           at={defAt}
           title="One Feature"
-          sub="the card's transactions in the past hour"
+          sub="the card’s transactions in the past hour"
           lit={pastHourAt}
           litOut={warehouseAt}
         />
@@ -178,13 +178,13 @@ export const SkewScene: React.FC = () => {
           <Line at={simAt} x={X0} y={y(610)} size={22}>
             Simulation
           </Line>
-          <Line at={simAt + 6} x={X0} y={y(610) + h(40)} size={21} color={INK_SOFT}>
+          <Line at={simAt + 6} x={X0} y={y(610) + h(40)} size={22} color={INK_SOFT}>
             <Num>{commas(SKEW.n)}</Num> card transactions, <Num>{Math.round(SKEW.fraudShare * 100)}</Num>% fraud
           </Line>
-          <Line at={simAt + 12} x={X0} y={y(610) + h(76)} size={21} color={INK_SOFT}>
+          <Line at={simAt + 12} x={X0} y={y(610) + h(76)} size={22} color={INK_SOFT}>
             Gradient boosting, trained on <Num>{commas(SKEW.train)}</Num>
           </Line>
-          <Line at={simAt + 18} x={X0} y={y(610) + h(112)} size={21} color={INK_SOFT}>
+          <Line at={simAt + 18} x={X0} y={y(610) + h(112)} size={22} color={INK_SOFT}>
             Scored on the <Num>{commas(SKEW.test)}</Num> held out
           </Line>
         </Fade>
@@ -192,7 +192,7 @@ export const SkewScene: React.FC = () => {
         {/* ── Off by one: the warehouse counts the current transaction ── */}
         <Fade out={offlineAt - 6}>
           <Line at={pastHourAt} x={RX} y={y(300)} size={22}>
-            One card&apos;s transactions in the past hour
+            One card’s transactions in the past hour
           </Line>
           <Svg opacity={ease(frame, pastHourAt, 12)}>
             <line x1={RX} x2={NOW_X + 40} y1={axisY} y2={axisY} stroke={INK_SOFT} strokeWidth={2} />
@@ -231,15 +231,15 @@ export const SkewScene: React.FC = () => {
               );
             })}
           </Svg>
-          <Line at={pastHourAt + 6} x={RX} y={axisY + h(22)} size={20} color={INK_SOFT}>
+          <Line at={pastHourAt + 6} x={RX} y={axisY + h(22)} size={22} color={INK_SOFT}>
             1 h ago
           </Line>
-          <Line at={pastHourAt + 6} x={NOW_X + 40} y={axisY + h(22)} size={20} color={INK_SOFT} align="right" width={120}>
-            now
+          <Line at={pastHourAt + 6} x={NOW_X + 40} y={axisY + h(22)} size={22} color={INK_SOFT} align="right" width={120}>
+            Now
           </Line>
           <Ink at={currentAt} dur={12} style={{ left: NOW_X - 220, top: axisY - h(76), width: 260, textAlign: "right", whiteSpace: "nowrap" }}>
-            <span style={{ ...note(21, INK), fontWeight: 500 }}>
-              {frame < includesAt ? "this one" : <Mark at={includesAt}>counts itself</Mark>}
+            <span style={{ ...note(22, INK), fontWeight: 500 }}>
+              {frame < includesAt ? "This one" : <Mark at={includesAt}>Counts itself</Mark>}
             </span>
           </Ink>
           <Line at={warehouseAt + 6} x={RX} y={y(500) + h(18)} size={22}>
@@ -250,7 +250,7 @@ export const SkewScene: React.FC = () => {
           </Line>
           <Line at={servingAt + 10} x={RX} y={y(596) + h(18)} size={22}>
             Serving path: <b style={{ color: ACCENT_INK }}><Num>{DOTS.length}</Num></b>
-            <span style={{ color: INK_SOFT }}>, counted before it&apos;s written</span>
+            <span style={{ color: INK_SOFT }}>, counted before it’s written</span>
           </Line>
           <Line at={offByOneAt} x={RX} y={y(704)} size={28} color={ACCENT_INK}>
             Off by one
@@ -278,10 +278,10 @@ export const SkewScene: React.FC = () => {
           );
         })}
         <Ink at={errorsAt + 4} dur={12} style={{ left: RX + 110 + barScale * recall.serving + 100, top: y(356) + h(54) - 4, whiteSpace: "nowrap" }}>
-          <Tag size={21}>no errors</Tag>
+          <Tag size={22}>no errors</Tag>
         </Ink>
-        <Line at={cantSeeAt} x={RX + 110 + barScale * recall.offline + 100} y={y(356) + 2} size={21} color={INK_SOFT}>
-          all offline evaluation sees
+        <Line at={cantSeeAt} x={RX + 110 + barScale * recall.offline + 100} y={y(356) + 2} size={22} color={INK_SOFT}>
+          All offline evaluation sees
         </Line>
 
         {/* The past-hour count, held-out rows: training never zero, serving
@@ -295,7 +295,7 @@ export const SkewScene: React.FC = () => {
           if (shown <= 0) return null;
           return (
             <React.Fragment key={panel.title}>
-              <div style={{ position: "absolute", left: panel.x, top: y(522), ...label(21, INK_SOFT), fontWeight: 500, opacity: shown }}>{panel.title}</div>
+              <div style={{ position: "absolute", left: panel.x, top: y(522), ...label(22, INK_SOFT), fontWeight: 500, opacity: shown }}>{panel.title}</div>
               {panel.data.map((v, k) => {
                 const p = ease(frame, at + 4 + k * 2, 14);
                 const hh = (share(v) / maxShare) * histH * p;
@@ -314,7 +314,7 @@ export const SkewScene: React.FC = () => {
                         boxShadow: red ? `0 0 0 ${6 * pulse(frame, sixAt, 26)}px ${HIGHLIGHT}` : undefined,
                       }}
                     />
-                    <div style={{ position: "absolute", left: panel.x + k * BAR_STEP - 6, width: BAR_W + 12, top: histBottom + 8, textAlign: "center", ...label(19, INK_SOFT), opacity: shown }}>
+                    <div style={{ position: "absolute", left: panel.x + k * BAR_STEP - 6, width: BAR_W + 12, top: histBottom + 8, textAlign: "center", ...label(22, INK_SOFT), opacity: shown }}>
                       {k === 8 ? "8+" : <Num>{k}</Num>}
                     </div>
                   </React.Fragment>
@@ -324,11 +324,11 @@ export const SkewScene: React.FC = () => {
           );
         })}
         <ColumnRule x={1400} top={y(522)} height={histBottom + 34 - y(522)} at={trainingZeroAt + 10} />
-        <Line at={neverAt} x={RX} y={histBottom + h(52)} size={21}>
+        <Line at={neverAt} x={RX} y={histBottom + h(52)} size={22}>
           Never zero
         </Line>
-        <Line at={sixAt} x={1440} y={histBottom + h(52)} size={21} color={ACCENT_INK}>
-          Zero <Num>6</Num> times in <Num>10</Num>
+        <Line at={sixAt} x={1440} y={histBottom + h(52)} size={22}>
+          <span style={{ color: ACCENT_INK }}>Zero</span> <Num>6</Num> times in <Num>10</Num>
         </Line>
 
         {/* ── Silent: a clean log, and the fix ── */}
@@ -341,7 +341,7 @@ export const SkewScene: React.FC = () => {
               borderRadius: 8,
               background: ds("gray", 50),
               fontFamily: MONO,
-              fontSize: 20,
+              fontSize: 24,
               lineHeight: 1.6,
               color: INK,
               whiteSpace: "nowrap",
@@ -355,14 +355,14 @@ export const SkewScene: React.FC = () => {
             </div>
           </div>
         </Ink>
-        <Line at={cantSeeAt + 4} x={X0} y={y(600) + h(118)} size={21}>
-          Offline report: <span style={{ color: BLUE_INK }}><Num>{pct(recall.offline)}</Num></span> of fraud caught
+        <Line at={cantSeeAt + 4} x={X0} y={y(600) + h(130)} size={22}>
+          Offline report: <Num>{pct(recall.offline)}</Num> of fraud caught
         </Line>
-        <Line at={compareAt} x={X0} y={y(840)} size={22} color={OK_INK}>
+        <Line at={compareAt} x={X0} y={y(840)} size={22}>
           Compare logged serving features
         </Line>
         <Flow points={[[X0 + 374, y(840) + 15], [X0 + 452, y(840) + 15]]} at={compareAt + 8} color={OK} head={12} both />
-        <Line at={compareAt + 12} x={X0 + 470} y={y(840)} size={22} color={OK_INK}>
+        <Line at={compareAt + 12} x={X0 + 470} y={y(840)} size={22}>
           with training ones
         </Line>
       </Drift>

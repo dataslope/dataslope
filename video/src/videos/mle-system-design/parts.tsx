@@ -1,12 +1,13 @@
 import { File as FileGlyph, Gpu as GpuGlyph, type LucideIcon } from "lucide-react";
 import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
-import { arrowHead, lineLength, roundedPolyline, type Pt } from "../../components/arrow";
+import { arrowHead, roundedPolyline, type Pt } from "../../components/arrow";
 import { Illustration } from "../../components/Illustration";
 import { bob, drift, ease, pop } from "../../components/motion";
 import { OK, OK_INK } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, headline as headlineStyle, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
+import { onTint, RIGHT_BAND, WRONG_BAND } from "../../editorial/tint";
 import { MONO, SANS } from "../../theme/fonts";
 import { Ink, OutlineBadge, type OutlineTone } from "../../editorial/ui";
 import { ds } from "../../theme/brand";
@@ -39,8 +40,8 @@ export const Q_SIZE = 54;
 
 // ── Colors: inkOf (theme/brand.ts) and the editorial palette only ────────────
 
-export const MARK_BAD = `color-mix(in srgb, ${ACCENT} 24%, transparent)`;
-export const MARK_OK = `color-mix(in srgb, ${OK} 22%, transparent)`;
+export const MARK_BAD = WRONG_BAND;
+export const MARK_OK = RIGHT_BAND;
 /** A lit box's outline: the yellow's darker step, which holds an edge. */
 export const LIT_LINE = ds("yellow", 600);
 /** Filled shapes (bit cells, bars, grid squares) a step deeper than a tint,
@@ -172,7 +173,7 @@ export const Mark: React.FC<{ at: number; out?: number; dur?: number; color?: st
           opacity: p > 0 ? 1 - o : 0,
         }}
       />
-      <span style={{ position: "relative" }}>{children}</span>
+      <span style={{ position: "relative", color: onTint("currentColor", p * (1 - o)) }}>{children}</span>
     </span>
   );
 };
@@ -241,7 +242,7 @@ export const Node: React.FC<{
   dashed?: boolean;
   align?: "center" | "left";
   children?: React.ReactNode;
-}> = ({ x, y, w, h, at, title, sub, icon: Icon, tone = "plain", size = 24, subSize = 20, dim, out, lit, litOut, dashed, align = "center", children }) => {
+}> = ({ x, y, w, h, at, title, sub, icon: Icon, tone = "plain", size = 24, subSize = 22, dim, out, lit, litOut, dashed, align = "center", children }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const p = pop(frame, at, fps, 16);
@@ -325,9 +326,6 @@ export const Flow: React.FC<{
   const l = lit === undefined ? 0 : litFor(frame, lit, litOut);
   if (p <= 0 || o >= 1) return null;
   const { d: path, line } = sampled(points);
-  const len = lineLength(line);
-  const reach = head > 0 ? Math.max(0, (len - head + 1) / len) : 1;
-  const start = both && head > 0 ? (head - 1) / len : 0;
   const [sx, sy] = points[0];
   const [tx, ty] = points[points.length - 1];
   const across = Math.abs(tx - sx) >= Math.abs(ty - sy);
@@ -356,11 +354,11 @@ export const Flow: React.FC<{
           strokeLinecap="butt"
           strokeLinejoin="round"
           pathLength={1}
-          strokeDasharray={`0 ${start} ${Math.max(0, p * reach - start)} 1`}
+          strokeDasharray={`${p} 1`}
         />
       )}
-      {head > 0 ? <path d={arrowHead(line, head, head * 0.5, { filled: true })} fill={color} opacity={headO} /> : null}
-      {both && head > 0 ? <path d={arrowHead([...line].reverse(), head, head * 0.5, { filled: true })} fill={color} opacity={headO} /> : null}
+      {head > 0 ? <path d={arrowHead(line, head, head * 0.5)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={headO} /> : null}
+      {both && head > 0 ? <path d={arrowHead([...line].reverse(), head, head * 0.5)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={headO} /> : null}
     </svg>
   );
 };
@@ -480,16 +478,13 @@ const MAP_BOX: Record<MapPart, { x: number; y: number; t: string }> = {
 const MB = { w: 124, h: 40 };
 export const MAP = { x: 1384, w: 440, h: 124 };
 
-/** A small arrow for the map: a straight line and a filled head. */
+/** A small arrow for the map: a straight line and an open head. */
 const MiniArrow: React.FC<{ from: Pt; to: Pt; color?: string }> = ({ from, to, color = INK_SOFT }) => {
   const line: Pt[] = Array.from({ length: 21 }, (_, i) => [from[0] + ((to[0] - from[0]) * i) / 20, from[1] + ((to[1] - from[1]) * i) / 20] as Pt);
-  const len = Math.hypot(to[0] - from[0], to[1] - from[1]);
-  const k = (len - 7) / len;
-  const end: Pt = [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k];
   return (
     <g>
-      <line x1={from[0]} y1={from[1]} x2={end[0]} y2={end[1]} stroke={color} strokeWidth={1.6} />
-      <path d={arrowHead(line, 8, 4.5, { filled: true })} fill={color} />
+      <line x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} stroke={color} strokeWidth={1.6} />
+      <path d={arrowHead(line, 8, 4.5)} fill="none" stroke={color} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
     </g>
   );
 };
@@ -536,7 +531,7 @@ export const MiniMap: React.FC<{
           stroke={`color-mix(in srgb, ${LIT_LINE} ${g * 100}%, ${INK})`}
           strokeWidth={1.8 + g * 1.2}
         />
-        <text x={b.x + MB.w / 2} y={b.y + 27} textAnchor="middle" style={{ ...label(19, INK), fill: INK, fontWeight: 500 }}>
+        <text x={b.x + MB.w / 2} y={b.y + 27} textAnchor="middle" style={{ ...label(22, INK), fill: INK, fontWeight: 500 }}>
           {b.t}
         </text>
       </g>
@@ -556,7 +551,7 @@ export const MiniMap: React.FC<{
           <g opacity={storeIn}>
             <MiniArrow from={[MB.w / 2, 84 - 4]} to={[MB.w / 2, MB.h + 4]} />
             <rect x={0} y={84} width={MB.w} height={MB.h} rx={6} fill="none" stroke={INK} strokeWidth={1.8} />
-            <text x={MB.w / 2} y={84 + 27} textAnchor="middle" style={{ ...label(19, INK), fill: INK, fontWeight: 500 }}>
+            <text x={MB.w / 2} y={84 + 27} textAnchor="middle" style={{ ...label(22, INK), fill: INK, fontWeight: 500 }}>
               store
             </text>
           </g>
@@ -573,7 +568,7 @@ export const MiniMap: React.FC<{
 export const BIG = {
   row: 500,
   features: { x: X0, w: 300 },
-  model: { cx: 640, chipW: 190 },
+  model: { cx: 640, chipW: 204 },
   answer: { x: 860, w: 320 },
   back: 668,
   bh: 88,
@@ -623,7 +618,7 @@ export const BigMap: React.FC<{
           }}
         >
           <FileIcon />
-          <span style={{ fontFamily: MONO, fontSize: 21 }}>model.pkl</span>
+          <span style={{ fontFamily: MONO, fontSize: 24 }}>model.pkl</span>
         </span>
       </Ink>
       <Node
@@ -671,7 +666,7 @@ export const BigMap: React.FC<{
         </span>
       </Ink>
       <Ink at={backAt + 16} dur={14} style={{ left: BIG.model.cx + 44, top: back - 54, whiteSpace: "nowrap" }}>
-        <span style={{ ...note(20, INK_SOFT) }}>to say whether it was right</span>
+        <span style={{ ...note(22, INK_SOFT) }}>to say whether it was right</span>
       </Ink>
     </div>
   );

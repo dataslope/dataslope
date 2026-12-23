@@ -102,7 +102,7 @@ export const ErrorsScene: React.FC = () => {
 
       <Drift from={from} to={nextAt}>
         <QuestionCard n={4} at={qAt - 4} textAt={textAt - 4} out={q5At - 4} size={58}>
-          What&apos;s the difference between a Type I and a Type II error?
+          What’s the difference between a Type I and a Type II error?
         </QuestionCard>
         <QuestionCard n={5} at={q5At} textAt={q5TextAt - 2} size={58}>
           What is statistical power, and what drives it?
@@ -134,13 +134,13 @@ export const ErrorsScene: React.FC = () => {
           ))}
         </Svg>
         <Note at={t1At} x={xs(0) - 110} y={y(BASE) - h(PEAK) - h(44)} width={220} style={{ textAlign: "center" }}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>no effect</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>no effect</span>
         </Note>
         <Note at={t2At} x={xs(ERRORS.shift) - 110} y={y(BASE) - h(PEAK) - h(44)} width={220} style={{ textAlign: "center" }} out={doubleAt}>
-          <span style={{ ...label(21, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>a real effect</span>
+          <span style={{ ...label(22, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>a real effect</span>
         </Note>
         <Note at={fpAt + 4} x={xs(crit) + 10} y={y(BASE) + h(14)}>
-          <span style={{ ...label(20, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             threshold,{" "}
             <MathRun>
               <I>z</I> = <span style={TABULAR}>{crit}</span>
@@ -149,7 +149,7 @@ export const ErrorsScene: React.FC = () => {
         </Note>
         {/* The axis, named a row below the threshold so the two never read as one line. */}
         <Note at={t1At + 12} x={RIGHT} y={y(BASE) + h(48)} align="right">
-          <span style={{ ...label(20, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>where the test statistic lands</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>where the test statistic lands</span>
         </Note>
 
         {/* The two errors, named. */}
@@ -196,17 +196,17 @@ export const ErrorsScene: React.FC = () => {
         {levers.map((l, i) => (
           <Note key={l.text} at={leverAts[i] - 2} x={COL_X} y={y(696) + i * h(44)}>
             <span style={{ ...note(23, INK), whiteSpace: "nowrap", ...TABULAR }}>
-              {l.text} <b style={{ color: OK_INK }}>→ {pct(l.v)}</b>
+              {l.text} <b>→ {pct(l.v)}</b>
             </span>
           </Note>
         ))}
         <Note at={ninetyEightAt} x={xs(ERRORS.shift * Math.SQRT2) - 110} y={y(BASE) - h(PEAK) - h(44)} width={220} style={{ textAlign: "center" }}>
-          <span style={{ ...label(21, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>twice the users</span>
+          <span style={{ ...label(22, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>twice the users</span>
         </Note>
         {/* The shifted curve's own power, inside its green area, where the old 80% no longer applies. */}
         <Note at={ninetyEightAt + 4} x={xs(ERRORS.shift * Math.SQRT2) - 110} y={y(BASE) - h(PEAK) * 0.42} width={220} style={{ textAlign: "center" }}>
           <span style={{ ...note(34, OK_INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>{pct(POWER.levers[0].power)}</span>
-          <div style={{ ...label(20, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>power</div>
+          <div style={{ ...label(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>power</div>
         </Note>
       </Drift>
     </AbsoluteFill>

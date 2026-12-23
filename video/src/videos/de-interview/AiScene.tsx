@@ -128,7 +128,7 @@ export const AiScene: React.FC = () => {
           <div style={{ ...note(30, INK), fontWeight: 500 }}>
             Ingestion for <span style={{ opacity: ease(frame, ragAt - 2, 12) }}>RAG</span>
           </div>
-          <div style={{ ...note(24, INK_SOFT), marginTop: 4, opacity: ease(frame, expandAt - 2, 12) }}>retrieval-augmented generation</div>
+          <div style={{ ...note(24, INK_SOFT), marginTop: 4, opacity: ease(frame, expandAt - 2, 12) }}>Retrieval-augmented generation</div>
           {/* What RAG does, once, for a viewer who has not built one. */}
           <div style={{ ...note(22, INK_SOFT), marginTop: 2, textWrap: "balance", opacity: ease(frame, expandAt + 10, 12) }}>
             A model answers from documents it looks up
@@ -179,7 +179,7 @@ export const AiScene: React.FC = () => {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                ...label(28, BLUE_INK),
+                ...label(28, INK),
                 opacity: p,
                 transform: `scale(${0.9 + 0.1 * p})`,
               }}
@@ -211,7 +211,7 @@ export const AiScene: React.FC = () => {
             opacity: ease(frame, freshAt + 4, 12),
           }}
         >
-          only new and changed documents
+          Only new and changed documents
         </div>
         <div
           style={{

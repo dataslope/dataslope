@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { Entity, Relation, useEntityLayout } from "../../editorial/erd";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { ACCENT, BAR, BLUE_INK, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -28,7 +28,7 @@ import { DepArrow, Drift, Fade, Notation, pulse, Reply, Svg } from "./parts";
 
 const TABLE_Y = 430;
 const RIGHT = 980;
-const LIST_SIZE = 22;
+const LIST_SIZE = 24;
 const TWO_Y = 626;
 const ERD_Y = 400;
 /** Fig. 9's join, in the right half: every order, and the city it now shows. */
@@ -98,6 +98,7 @@ export const ChainScene: React.FC = () => {
     x: X0,
     y: y(ERD_Y),
     width: 340,
+    text: 24,
     name: "customers",
     columns: [
       { name: "id", type: "integer", key: "PK" },
@@ -109,6 +110,7 @@ export const ChainScene: React.FC = () => {
     x: 760,
     y: y(ERD_Y),
     width: 420,
+    text: 24,
     name: "orders",
     columns: [
       { name: "id", type: "integer", key: "PK" },
@@ -129,7 +131,7 @@ export const ChainScene: React.FC = () => {
       <Sfx name="el-whoosh" at={giveAt - 4} level={-34} />
       <Sfx name="el-tap" at={onceAt - 2} level={-28} />
 
-      <Headline kicker="Third normal form" lead="A dependency" turn="with a detour." at={from - 6} turnAt={givesAt - 4} underlineAt={transitiveAt} />
+      <Headline kicker="Third normal form" lead="A dependency" turn="with a detour." at={from - 6} turnAt={givesAt - 4} underlineAt={transitiveAt} bad />
 
       <Drift from={from} to={end + 40} amount={0.012} origin="35% 55%">
         <Fade out={giveAt - 4} slide={40}>
@@ -150,7 +152,7 @@ export const ChainScene: React.FC = () => {
               { row: ada[1], col: K.city, at: missesAt, color: MARK_BAD },
               { row: ada[0], col: K.city, at: missesAt + 6, color: MARK_BAD },
             ]}
-            swaps={[{ row: ada[0], col: K.city, at: oxfordAt + 2, value: NEW_CITY, color: ACCENT_INK }]}
+            swaps={[{ row: ada[0], col: K.city, at: oxfordAt + 2, value: NEW_CITY }]}
           />
           {/* "isn't about an order": the key column swells, then the customer's takes over. */}
           {[
@@ -166,7 +168,7 @@ export const ChainScene: React.FC = () => {
                 width: g.widths[col] - 8,
                 height: bottom - g.top - 8,
                 borderRadius: 4,
-                border: `2px solid ${col === K.order ? BAR : ACCENT}`,
+                border: `2px solid ${col === K.order ? BAR : INK}`,
                 opacity: swell,
               }}
             />
@@ -183,12 +185,12 @@ export const ChainScene: React.FC = () => {
             />
           </Svg>
           <Ink at={orderIdAt - 2} dur={12} style={{ left: g.x + 4, top: g.top - 104, whiteSpace: "nowrap" }}>
-            <span style={label(21, BLUE_INK)}>the key</span>
+            <span style={label(22, BLUE_INK)}>the key</span>
           </Ink>
           {/* What the narration says about the city, in the right column
               until the update's listing takes its place. */}
-          <Note at={customerAt + 6} out={adaAt - 10} x={RIGHT} y={g.top}>
-            <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
+          <Note at={customerAt + 6} out={adaAt - 22} x={RIGHT} y={g.top}>
+            <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
               <Mono>customer_city</Mono> is a fact about the customer
             </span>
           </Note>
@@ -221,7 +223,7 @@ export const ChainScene: React.FC = () => {
             ]}
           />
           <Ink at={transitiveAt - 2} dur={14} style={{ left: RIGHT, top: g.top - 98, whiteSpace: "nowrap" }}>
-            <span style={{ ...label(22, ACCENT_INK) }}>a transitive dependency</span>
+            <span style={{ ...label(22, INK) }}>A transitive dependency</span>
           </Ink>
 
           {/* Ada's move, made on one row. */}
@@ -239,7 +241,7 @@ export const ChainScene: React.FC = () => {
             {CITY_UPDATE.tag}
           </Reply>
           <Ink at={livesAt - 6} dur={12} style={{ left: RIGHT, top: tg.top - 40, whiteSpace: "nowrap" }}>
-            <span style={label(21, INK_SOFT)}>Grouped by customer and city</span>
+            <span style={label(22, INK_SOFT)}>Grouped by customer and city</span>
           </Ink>
           <DbTable
             g={tg}
@@ -280,7 +282,7 @@ export const ChainScene: React.FC = () => {
           </Reply>
           <Note at={onceAt + 18} x={X0 + 470} y={customers.bottom + 106}>
             <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
-              and {oxford.length === 2 ? "both" : `all ${oxford.length}`} of her orders now show {NEW_CITY}
+              {oxford.length === 2 ? "Both" : `All ${oxford.length}`} of her orders now show {NEW_CITY}
             </span>
           </Note>
 

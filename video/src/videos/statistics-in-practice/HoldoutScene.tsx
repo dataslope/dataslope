@@ -10,7 +10,8 @@ import { HOLDOUT, TIPS } from "./data";
 import { Check, Headline, lerp, Marker, Spot, Svg, Wall } from "./parts";
 import { Lead, WALL_BOTTOM, WALL_TOP, WALL_X } from "./WallScene";
 
-/** The 244 bills as a grid, 22 to a row, left of the wall. */
+/** 244 bills as a grid, 22 to a row, left of the wall: first the ones already
+ *  explored, then the next 244. */
 const COLS = 22;
 const PITCH = 30;
 const LEFT_X = 200;
@@ -28,10 +29,11 @@ const CARD_LEFT = { x: LEFT_X - 8, y: 790 };
 const CARD_RIGHT = { x: RIGHT_X - 26, y: 790 };
 
 /**
- * The hold-out slice: split the bills before exploring, 70% to roam in and
- * 30% locked away; carry the question across the wall, not the data; test
- * once on the bills that never shaped the hunch, and take what that says as
- * the answer.
+ * Where fresh data comes from. Not from the 244 bills behind the Friday lead:
+ * every one has been explored, so the question waits, with nothing on its side
+ * of the wall to test it on. The next 244 are split before anyone looks, 70%
+ * to roam in and 30% locked away; a lead found in the 70% crosses the wall
+ * without its data, and is tested once on the bills that never shaped it.
  */
 export const HoldoutScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -39,12 +41,16 @@ export const HoldoutScene: React.FC = () => {
   const { y, h } = useLayout();
 
   // ── Cues ──
-  const splitFrom = n.beat("split").from;
-  const haveAt = n.word("split", "what you have");
+  const seenFrom = n.beat("seen").from;
+  const alreadyAt = n.word("seen", "already seen");
+  const fridayAt = n.word("seen", "Friday");
+  const waitAt = n.word("seen", "wait");
+  const newAt = n.word("seen", "new ones");
+  const nextAt = n.word("split", "Next time");
   const exploreAt = n.word("split", "explore");
-  const seventyAt = n.word("split", "Seventy");
-  const thirtyAt = n.word("split", "thirty");
-  const lockedAt = n.word("split", "locked away");
+  const seventyAt = n.word("seventy", "Seventy");
+  const thirtyAt = n.word("seventy", "thirty");
+  const lockedAt = n.word("seventy", "locked away");
   const leadAt = n.word("carry", "lead");
   const acrossAt = n.word("carry", "across");
   const dataAt = n.word("carry", "data");
@@ -64,6 +70,9 @@ export const HoldoutScene: React.FC = () => {
   const fade = ease(frame, betterAt - 4, 18);
   const carry = ease(frame, acrossAt - 6, 26);
   const cardIn = ease(frame, leadAt - 6, 12);
+  // The explored bills leave as the next ones arrive.
+  const gone = ease(frame, nextAt - 12, 14);
+  const waiting = ease(frame, fridayAt - 6, 14) * (1 - gone);
 
   const leftDot = (i: number) =>
     [LEFT_X + (i % COLS) * PITCH, y(LEFT_Y) + h(Math.floor(i / COLS) * PITCH)] as const;
@@ -78,24 +87,58 @@ export const HoldoutScene: React.FC = () => {
 
   return (
     <AbsoluteFill>
-      {/* ── Sound: the bills, the slice flying over, the lock, the card, the one test ── */}
-      <Sfx name="el-sprinkle" at={haveAt - 4} level={-34} />
+      {/* ── Sound: the old bills, the next ones, the slice flying over, the lock, the card, the one test ── */}
+      <Sfx name="el-sprinkle" at={seenFrom - 2} level={-34} />
+      <Sfx name="el-sprinkle" at={nextAt - 2} level={-34} />
       <Sfx name="el-whoosh" at={thirtyAt - 2} level={-32} />
       <Sfx name="el-pop" at={lockedAt - 4} level={-30} />
       <Sfx name="el-whoosh" at={acrossAt - 6} level={-34} />
       <Sfx name="el-tap" at={onceAt - 4} level={-28} />
       <Sfx name="el-pencil" at={answerAt - 4} level={-35} />
 
-      <Headline lead="Split first," turn="then explore." at={splitFrom - 6} turnAt={exploreAt - 4} out={betterAt - 6} />
+      <Headline lead="Not these bills." turn="You’ve seen them all." at={seenFrom - 4} turnAt={alreadyAt - 4} out={nextAt - 12} />
+      <Headline lead="Split first," turn="then explore." at={nextAt - 2} turnAt={exploreAt - 4} out={betterAt - 6} />
       <Headline lead="Better still," turn="make fresh data." at={betterAt - 2} turnAt={purposeAt - 14} />
-      <Wall x={WALL_X} top={y(WALL_TOP)} bottom={y(WALL_BOTTOM)} at={splitFrom - 60} width={15} />
+      <Wall x={WALL_X} top={y(WALL_TOP)} bottom={y(WALL_BOTTOM)} at={seenFrom - 60} width={15} />
 
       <Spot id="statistics-in-practice-chest" at={lockedAt - 6} left={1440} top={y(372)} width={330} height={300} />
 
-      {/* ── The bills ── */}
+      {/* ── The bills already explored, and Friday's question with nothing to test it on ── */}
+      {gone < 1 ? (
+        <Svg opacity={1 - gone}>
+          {TIPS.billPct.map((_, i) => {
+            const [lx, ly] = leftDot(i);
+            const a = ease(frame, seenFrom - 2 + i * 0.1, 8);
+            return a > 0 ? <circle key={i} cx={lx} cy={ly} r={7 * a} fill={BAR} /> : null;
+          })}
+          <rect
+            x={box.x0}
+            y={box.y0}
+            width={box.x1 - box.x0}
+            height={box.y1 - box.y0}
+            rx={14}
+            fill="none"
+            stroke={INK}
+            strokeWidth={2}
+            strokeDasharray="8 6"
+            opacity={ease(frame, waitAt - 4, 14)}
+          />
+        </Svg>
+      ) : null}
+      <Ink at={alreadyAt - 4} dur={14} out={nextAt - 12} style={{ left: LEFT_X - 8, top: y(LEFT_Y + 12 * PITCH), whiteSpace: "nowrap" }}>
+        <span style={{ ...note(24, INK), fontWeight: 500 }}>{TIPS.rows} bills, every one explored</span>
+      </Ink>
+      <Lead x={CARD_RIGHT.x} y={y(CARD_RIGHT.y)} opacity={waiting} />
+      <Ink at={newAt - 4} dur={14} out={nextAt - 12} style={{ left: box.x0, top: box.y1 + 14, whiteSpace: "nowrap" }}>
+        <span style={{ ...note(24, INK), fontWeight: 500 }}>
+          Waiting for <Marker at={newAt - 2}>new bills</Marker>
+        </span>
+      </Ink>
+
+      {/* ── The next bills ── */}
       <Svg>
         {TIPS.billPct.map((_, i) => {
-          const a = ease(frame, haveAt - 4 + i * 0.1, 8);
+          const a = ease(frame, nextAt - 2 + i * 0.1, 8);
           if (a <= 0) return null;
           const [lx, ly] = leftDot(i);
           const k = HELD_SLOT.get(i);
@@ -143,6 +186,9 @@ export const HoldoutScene: React.FC = () => {
       </Svg>
 
       {/* ── Labels ── */}
+      <Ink at={nextAt + 6} dur={14} out={seventyAt - 6} style={{ left: LEFT_X - 8, top: y(LEFT_Y + 12 * PITCH), whiteSpace: "nowrap" }}>
+        <span style={{ ...note(24, INK), fontWeight: 500 }}>The next {TIPS.rows} bills, not looked at yet</span>
+      </Ink>
       <Ink at={seventyAt - 2} dur={14} out={dataAt - 6} style={{ left: LEFT_X - 8, top: y(LEFT_Y + 12 * PITCH), whiteSpace: "nowrap" }}>
         <span style={{ ...note(24, INK), fontWeight: 500 }}>{HOLDOUT.nExplore} bills to explore</span>
         <span style={{ ...note(22, INK_SOFT), marginLeft: 12 }}>{Math.round((1 - HOLDOUT.share) * 100)}%</span>
@@ -173,7 +219,9 @@ export const HoldoutScene: React.FC = () => {
           x={lerp(CARD_LEFT.x, CARD_RIGHT.x, carry)}
           y={y(lerp(CARD_LEFT.y, CARD_RIGHT.y, carry)) - Math.sin(carry * Math.PI) * 70}
           opacity={cardIn * (1 - 0.6 * fade)}
-        />
+        >
+          The next lead
+        </Lead>
       ) : null}
     </AbsoluteFill>
   );

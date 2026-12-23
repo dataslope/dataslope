@@ -13,6 +13,8 @@ const HEAD_Y = 330;
 const BOX_Y = 436;
 const BOX_W = 210;
 const BOX_H = 66;
+/** What a size up adds to the first cluster's box: to the right and up. */
+const GROW = { w: 44, h: 26 };
 const BOX_XS = [X0, 395, 670];
 const STORE = { x: 300, w: 400, top: 590, h: 130 };
 const RULE_X = 960;
@@ -126,16 +128,21 @@ export const SplitScene: React.FC = () => {
         </Note>
         <Cylinder x={STORE.x} y={storeTop} w={STORE.w} h={storeH} at={sepAt + 6} title="Object storage" tone="data" />
         {titles.map((t, i) => {
-          const cx = BOX_XS[i] + BOX_W / 2;
+          const grown = i === 0 ? scaled : 0;
+          const w = BOX_W + GROW.w * grown;
+          const up = h(GROW.h) * grown;
+          const cx = BOX_XS[i] + w / 2;
           const tx = STORE.x + STORE.w * (0.18 + 0.32 * i);
           return (
             <React.Fragment key={t}>
               <Wire points={[[cx, boxTop + boxH + 4], [tx, storeTop + h(6)]]} at={wireAt[i]} />
               <Box
                 x={BOX_XS[i]}
-                y={boxTop}
-                w={BOX_W}
-                h={boxH}
+                y={boxTop - up}
+                w={w}
+                h={boxH + up}
+                size={23 + 4 * grown}
+                subSize={22 + 2 * grown}
                 at={boxAt[i]}
                 title="Compute"
                 sub={
@@ -148,7 +155,6 @@ export const SplitScene: React.FC = () => {
                   )
                 }
                 tones={[{ at: leaveAt, tone: i === 2 ? "look" : "off" }]}
-                scale={i === 0 ? 1 + 0.12 * scaled : 1}
               />
             </React.Fragment>
           );

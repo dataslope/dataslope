@@ -7,10 +7,10 @@ import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { RETRY } from "./data";
-import { Code, Console, Drift, ErrorBox, FadeIn, lineOf, Listing, listingHeight, Mark, MARK, MARK_BAD, MARK_OK, OK_INK, Title, X0 } from "./parts";
+import { Code, Console, Drift, ErrorBox, FadeIn, lineOf, Listing, listingHeight, Mark, MARK, MARK_OK, Title, X0 } from "./parts";
 
-const TOP = 330;
-const SIZE = 19;
+const TOP = 316;
+const SIZE = 24;
 const RIGHT_X = 1070;
 /** "What not to retry", under the console. */
 const NOT_Y = 520;
@@ -55,7 +55,7 @@ export const RetryScene: React.FC = () => {
   const outLines = RETRY.page.out;
   const consoleTop = y(TOP);
 
-  const jitterTop = y(TOP) + fH + h(26);
+  const jitterTop = y(TOP) + fH + h(20);
   const notTop = y(NOT_Y);
   const jitterLine = RETRY.schedule[lineOf(RETRY.schedule, "rng.uniform")].trim();
 
@@ -77,7 +77,7 @@ export const RetryScene: React.FC = () => {
           lines={F}
           x={X0}
           top={y(TOP)}
-          width={910}
+          width={840}
           size={SIZE}
           at={catchAt - 4}
           marks={[
@@ -91,8 +91,8 @@ export const RetryScene: React.FC = () => {
           lines={outLines}
           x={RIGHT_X}
           top={consoleTop}
-          width={620}
-          size={20}
+          width={704}
+          size={SIZE}
           at={failsAt - 4}
           lineAt={[failsAt + 2, twentyAt, thirdAt]}
           marks={[
@@ -108,42 +108,42 @@ export const RetryScene: React.FC = () => {
             Add jitter<FadeIn at={partAt - 2}>: a random part of each wait</FadeIn>
           </Title>
         </Note>
-        <Note at={partAt} x={X0} y={jitterTop + h(44)}>
-          <Code line={jitterLine} size={22} />
+        <Note at={partAt} x={X0} y={jitterTop + h(40)}>
+          <Code line={jitterLine} size={SIZE} />
         </Note>
-        <Note at={togetherAt - 2} x={X0} y={jitterTop + h(88)}>
-          <span style={{ ...note(24, OK_INK), whiteSpace: "nowrap" }}>Clients that failed together don&apos;t all come back together</span>
+        <Note at={togetherAt - 2} x={X0} y={jitterTop + h(78)}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Clients that failed together don’t all come back together</span>
         </Note>
 
         {/* ── What not to retry ── */}
         <Note at={badAt} x={RIGHT_X} y={notTop + h(36)}>
-          <Code line={RETRY.permanent.lines[0]} size={22} />
+          <Code line={RETRY.permanent.lines[0]} size={SIZE} />
         </Note>
-        <ErrorBox x={RIGHT_X} top={notTop + h(80)} width={720} at={onceAt - 4} kind={RETRY.permanent.kind} message={RETRY.permanent.message} size={21} />
-        <Note at={onceAt + 6} x={RIGHT_X + 340} y={notTop + h(36)}>
+        <ErrorBox x={RIGHT_X} top={notTop + h(80)} width={750} at={onceAt - 4} kind={RETRY.permanent.kind} message={RETRY.permanent.message.replace(": ", ":\n")} size={SIZE} />
+        <Note at={onceAt + 6} x={RIGHT_X + 400} y={notTop + h(36)}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-            <Mark at={onceAt + 10} color={MARK_BAD}>{RETRY.permanentCalls} call</Mark>, no retry
+            <Mark at={onceAt + 10}>{RETRY.permanentCalls} call</Mark>, no retry
           </span>
         </Note>
         {/* Under the permanent error: what is safe to retry, the payment that
             is not, and what makes it safe. */}
-        <Note at={safeAt} x={RIGHT_X} y={notTop + h(146)}>
+        <Note at={safeAt} x={RIGHT_X} y={notTop + h(190)}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-            Retry only what&apos;s safe to repeat:
+            Retry only what’s safe to repeat:
             <br />
             <FadeIn at={chargeAt - 2}>
-              <span style={{ color: ACCENT_INK }}>a retried payment can charge twice</span>
+              a retried payment <span style={{ color: ACCENT_INK }}>can charge twice</span>
             </FadeIn>
           </span>
         </Note>
-        <Note at={keyAt} x={RIGHT_X} y={notTop + h(222)}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+        <Note at={keyAt} x={RIGHT_X} y={notTop + h(268)}>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             <Mark at={keyAt + 6} color={MARK_OK}>Send an idempotency key</Mark>
             <FadeIn at={chargesOnceAt - 2}>, and the server charges once</FadeIn>
           </span>
         </Note>
         <Note at={notAt} x={RIGHT_X} y={notTop}>
-          <Title color={ACCENT_INK}>What not to retry</Title>
+          <Title>What not to retry</Title>
         </Note>
       </Drift>
     </AbsoluteFill>

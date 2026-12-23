@@ -159,9 +159,16 @@ type Ci = {
   selected: Record<string, string[]>;
 };
 const ci = results.figures.ci as unknown as Ci;
+/** The page's slim-CI command, comment line first, with the --defer that
+ *  dbt's own slim-CI command carries: fct_orders reads a model this run does
+ *  not build, and only --defer (which needs --state) sends that ref() to
+ *  production (docs.getdbt.com, "Defer" and "Workflow best practices"). */
+const slimCi = ci.command.replace(/ (--defer )?--state /, " --defer --state ").split("\n");
+if (!/^dbt build --select state:modified\+ --defer --state \S+$/.test(slimCi[slimCi.length - 1])) {
+  throw new Error(`not the slim-CI command: ${slimCi[slimCi.length - 1]}`);
+}
 export const CI = {
-  /** The page's slim-CI command, comment line first. */
-  command: ci.command.split("\n"),
+  command: slimCi,
   nodes: ci.nodes,
   edges: ci.edges,
   models: ci.models,

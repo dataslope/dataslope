@@ -92,7 +92,7 @@ export const script: NarrationScript = {
     {
       id: "rule",
       scene: true,
-      text: "That is why time-series work tests for stationarity before trusting a correlation. This walk fails the test. Its differences pass.",
+      text: "That is why time-series work first asks whether a series is stationary: does it stay around one level, or drift? This walk drifts. Its differences don't.",
     },
   ],
 };

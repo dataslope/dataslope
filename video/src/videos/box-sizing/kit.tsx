@@ -2,6 +2,7 @@ import React, { useId } from "react";
 import { useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { ACCENT_INK, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
+import { underBands } from "../../editorial/tint";
 import { H, Ink, W } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
@@ -83,7 +84,7 @@ const tokenizeLines = (lines: readonly string[]) => {
   });
 };
 
-const Tokens: React.FC<{ tokens: Token[]; size?: number }> = ({ tokens, size }) => (
+const Tokens: React.FC<{ tokens: readonly Token[]; size?: number }> = ({ tokens, size }) => (
   <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
     {tokens.map((t, i) => (
       <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400, fontStyle: t.italic ? "italic" : "normal" }}>
@@ -139,6 +140,11 @@ export const Listing: React.FC<{
   if (p <= 0 || gone >= 1) return null;
   const height = g.padY * 2 + lines.length * g.lineH;
   const tokens = tokenizeLines(lines);
+  /** Each mark with the characters it covers: the whole line unless it says. */
+  const spans = marks.map((m) => {
+    const start = m.from ?? lines[m.line].length - lines[m.line].trimStart().length;
+    return { ...m, start, chars: m.chars ?? lines[m.line].length - start };
+  });
   return (
     <div style={{ position: "absolute", left: x, top, width, height, opacity: (1 - gone) * (1 - faded) }}>
       {/* The paper and its rules draw in first; the code inks onto them. */}
@@ -163,12 +169,11 @@ export const Listing: React.FC<{
           opacity: p,
         }}
       />
-      {marks.map((m, i) => {
+      {spans.map((m, i) => {
         const w = ease(frame, m.at, 12);
         const o = m.out === undefined ? 0 : ease(frame, m.out, 10);
         if (w <= 0 || o >= 1) return null;
-        const from = m.from ?? lines[m.line].length - lines[m.line].trimStart().length;
-        const chars = m.chars ?? lines[m.line].length - from;
+        const { start: from, chars } = m;
         return (
           <div
             key={i}
@@ -200,7 +205,7 @@ export const Listing: React.FC<{
                 alignItems: "center",
                 justifyContent: "flex-end",
                 fontFamily: MONO,
-                fontSize: Math.max(20, size * 0.68),
+                fontSize: Math.max(22, size * 0.68),
                 color: INK_SOFT,
                 opacity: ease(frame, lineAt[i] - 4, 10),
               }}
@@ -219,7 +224,7 @@ export const Listing: React.FC<{
               alignItems: "center",
             }}
           >
-            <Tokens tokens={tokens[i]} size={size} />
+            <Tokens tokens={underBands(frame, line, tokens[i], spans.filter((m) => m.line === i))} size={size} />
           </Ink>
         </React.Fragment>
       ))}
@@ -256,7 +261,7 @@ export const Fig: React.FC<{ n: string; at: number; x: number; y: number; out?: 
 
 /** Code set inside running text or a label, at the text's own size. */
 export const Mono: React.FC<{ children: string; color?: string }> = ({ children, color }) => (
-  <span style={{ fontFamily: MONO, fontSize: "0.94em", fontWeight: 500, color }}>{children}</span>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.94em)", fontWeight: 500, color }}>{children}</span>
 );
 
 // ── Geometry ──
@@ -428,7 +433,7 @@ export const DimLabel: React.FC<{ value: string; unit?: string; color?: string; 
       {value}
       {unit}
     </span>
-    {children ? <span style={note(Math.max(20, size - 2), INK_SOFT)}>{children}</span> : null}
+    {children ? <span style={note(Math.max(22, size - 2), INK_SOFT)}>{children}</span> : null}
   </span>
 );
 

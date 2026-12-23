@@ -144,17 +144,17 @@ export const CdnScene: React.FC = () => {
               which leaves Sydney to the north-east. */}
           <circle cx={ux - 18} cy={uy - 12} r={8 * ease(frame, edgeAt + 4, 10)} fill={OK} stroke={PAPER} strokeWidth={2} />
         </svg>
-        <Line x={MAP_X + ox + 18} y={top + oy - 14} at={originAt + 2} size={21} weight={500} color={BLUE_INK} style={halo}>
+        <Line x={MAP_X + ox + 18} y={top + oy - 14} at={originAt + 2} size={22} weight={500} color={BLUE_INK} style={halo}>
           origin
           <span style={{ opacity: ease(frame, virginiaAt, 10) }}>, Virginia</span>
         </Line>
-        <Line x={MAP_X + ux - 34} y={top + uy + 22} at={sydneyAt + 2} size={21} weight={500} style={halo} align="right">
+        <Line x={MAP_X + ux - 34} y={top + uy + 22} at={sydneyAt + 2} size={22} weight={500} style={halo} align="right">
           user, Sydney
         </Line>
         <Line x={MAP_X + mid[0]} y={top + mid[1] + 18} at={msAt + 4} size={24} weight={500} color={BLUE_INK} style={halo}>
           ≥ <Num>{Math.round(DISTANCE.roundTripMs)}</Num> ms round trip
         </Line>
-        <Line x={MAP_X + ux - 34} y={top + uy - 56} at={underAt} size={21} weight={500} color={OK_INK} style={halo} align="right">
+        <Line x={MAP_X + ux - 34} y={top + uy - 56} at={underAt} size={22} weight={500} color={OK_INK} style={halo} align="right">
           edge
         </Line>
 
@@ -170,10 +170,10 @@ export const CdnScene: React.FC = () => {
         <Line x={RX} y={top + 190} at={lightAt} size={24} weight={500}>
           Light in fiber: about <Num>{DISTANCE.kmPerMs}</Num> km per ms
         </Line>
-        <Line x={RX} y={top + 236} at={msAt} size={24} weight={500} color={BLUE_INK}>
+        <Line x={RX} y={top + 236} at={msAt} size={24} weight={500} color={INK}>
           <Num>{int(kmShown)}</Num> km ÷ <Num>{DISTANCE.kmPerMs}</Num> km/ms × <Num>2</Num> ≈ <Num>{Math.round(DISTANCE.roundTripMs)}</Num> ms
         </Line>
-        <Line x={RX} y={top + 282} at={floorAt} size={21} color={INK_SOFT}>
+        <Line x={RX} y={top + 282} at={floorAt} size={22} color={INK_SOFT}>
           <span style={{ opacity: ease(frame, msAt + 10, 10) }}>A floor set by physics, not a measurement</span>
         </Line>
 
@@ -193,7 +193,7 @@ export const CdnScene: React.FC = () => {
             </React.Fragment>
           );
         })}
-        <Line x={BAR_END} y={rowY(2) + 34} at={hundredAt + 10} size={21} color={INK_SOFT} align="right">
+        <Line x={BAR_END} y={rowY(2) + 34} at={hundredAt + 10} size={22} color={INK_SOFT} align="right">
           All three drawn to one scale
         </Line>
       </Drift>

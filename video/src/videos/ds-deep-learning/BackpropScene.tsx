@@ -3,14 +3,14 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard, Tick } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BLUE_INK, INK, INK_SOFT, PAPER, TABULAR, note } from "../../editorial/style";
+import { BLUE_INK, INK, INK_SOFT, PAPER, TABULAR, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { MONO } from "../../theme/fonts";
 import { I, M, MathRun } from "../../editorial/math";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { BACKPROP } from "./data";
-import { Drift, ElbowArrow, Mark, num, OK_INK, Tagline, X0 } from "./parts";
+import { Drift, ElbowArrow, Mark, num, Tagline, WARM, WARM_INK, X0 } from "./parts";
 
 const ROW = 470;
 const BOX_H = 96;
@@ -132,10 +132,10 @@ export const BackpropScene: React.FC = () => {
         </Note>
 
         {/* ── The forward pass, left to right ── */}
-        <Tagline x={OPS[0].x + OPS[0].w / 2} y={y(ROW) - h(44)} width={OPS[0].w + 160} align="center" at={thisAt - 4} size={21} color={BLUE_INK}>
+        <Tagline x={OPS[0].x + OPS[0].w / 2} y={y(ROW) - h(44)} width={OPS[0].w + 160} align="center" at={thisAt - 4} size={22} color={BLUE_INK}>
           <M>{`w = ${B.w}, x = ${B.x}, b = ${num(B.b, 1)}`}</M>
         </Tagline>
-        <Tagline x={OPS[2].x + OPS[2].w / 2} y={y(ROW) - h(44)} width={OPS[2].w} align="center" at={thisAt} size={21} color={BLUE_INK}>
+        <Tagline x={OPS[2].x + OPS[2].w / 2} y={y(ROW) - h(44)} width={OPS[2].w} align="center" at={thisAt} size={22} color={BLUE_INK}>
           target <M>{`y = ${B.y}`}</M>
         </Tagline>
         {OPS.map((op, i) => (
@@ -156,15 +156,15 @@ export const BackpropScene: React.FC = () => {
         ))}
 
         {/* ── The error, sent back, with a local slope under each step ── */}
-        <ElbowArrow points={[[1420, y(SLOPE_Y) - h(26)], [OPS[0].x + 10, y(SLOPE_Y) - h(26)]]} at={backAt} dur={30} color={ACCENT} width={2.4} head={13} />
-        <Tagline x={1440} y={y(SLOPE_Y) - h(44)} at={backAt + 4} size={21} color={ACCENT_INK}>
-          back from the loss
+        <ElbowArrow points={[[1420, y(SLOPE_Y) - h(26)], [OPS[0].x + 10, y(SLOPE_Y) - h(26)]]} at={backAt} dur={30} color={WARM} width={2.4} head={13} />
+        <Tagline x={1440} y={y(SLOPE_Y) - h(44)} at={backAt + 4} size={22} color={WARM_INK}>
+          Back from the loss
         </Tagline>
-        <Tagline x={1440} y={y(SLOPE_Y)} at={localAt} size={21}>
-          each step&apos;s local slope
+        <Tagline x={1440} y={y(SLOPE_Y)} at={localAt} size={22}>
+          Each step’s local slope
         </Tagline>
         {slopes.map((s) => (
-          <Tagline key={s.x} x={s.x + s.w / 2} y={y(SLOPE_Y)} width={s.w + 80} align="center" at={s.at - 2} size={23} color={ACCENT_INK}>
+          <Tagline key={s.x} x={s.x + s.w / 2} y={y(SLOPE_Y)} width={s.w + 80} align="center" at={s.at - 2} size={23} color={WARM_INK}>
             {s.text}
           </Tagline>
         ))}
@@ -173,15 +173,15 @@ export const BackpropScene: React.FC = () => {
         <Note at={prodAt - 2} x={X0} y={y(PRODUCT_Y)}>
           <MathRun style={{ fontSize: 34, color: INK, ...TABULAR }}>
             ∂loss/∂<I>w</I> = {num(B.dL_da, 3)} × {B.da_dz.toFixed(3)} × {B.dz_dw} ={" "}
-            <Mark at={prodAt + 6}>
-              <span style={{ color: ACCENT_INK }}>{num(B.grad, 3)}</span>
-            </Mark>
+            <span style={{ color: WARM_INK }}>
+              <Mark at={prodAt + 6}>{num(B.grad, 3)}</Mark>
+            </span>
           </MathRun>
         </Note>
         <Note at={handAt - 2} x={1080} y={y(PRODUCT_Y)}>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <Tick at={handAt + 4} size={30} />
-            <span style={{ ...note(30, OK_INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>Nudging{" "}
+            <span style={{ ...note(30, INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>Nudging{" "}
               <MathRun>
                 <I>w</I>
               </MathRun>{" "}

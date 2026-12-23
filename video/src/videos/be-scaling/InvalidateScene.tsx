@@ -135,16 +135,16 @@ export const InvalidateScene: React.FC = () => {
           The TTL, the time to live:
         </Line>
         <Line at={longAt} x={X0} y={y(650)} size={23} out={phaseOut}>
-          <b style={{ color: ACCENT_INK }}>Too long</b>, and users see stale data
+          <b>Too long</b>, and users see stale data
         </Line>
         <Line at={shortAt} x={X0} y={y(700)} size={23} out={phaseOut}>
-          <b style={{ color: ACCENT_INK }}>Too short</b>, and you lose the cache&apos;s benefit
+          <b>Too short</b>, and you lose the cache’s benefit
         </Line>
 
         <VRule x={800} top={y(352)} bottom={y(730)} at={modelsAt} out={chartOut} />
 
         {/* ── The page's model: misses and stale reads against the TTL. ── */}
-        <Line at={modelsAt} x={C.x0 - 60} y={y(352)} size={21} weight={500} color={INK_SOFT} out={chartOut}>
+        <Line at={modelsAt} x={C.x0 - 60} y={y(352)} size={22} weight={500} color={INK_SOFT} out={chartOut}>
           A simple model: a key read once a second, changed every two minutes
         </Line>
         <Svg opacity={chartIn * (1 - ease(frame, chartOut, 10))}>
@@ -156,27 +156,27 @@ export const InvalidateScene: React.FC = () => {
           {[0, 0.25, 0.5].map((v) => (
             <g key={v}>
               <line x1={C.x0} x2={C.x1} y1={ly(v)} y2={ly(v)} stroke={INK_SOFT} strokeWidth={v ? 1 : 1.6} opacity={v ? 0.25 : 1} />
-              <text x={C.x0 - 12} y={ly(v) + 7} textAnchor="end" style={svgText(note(20, INK_SOFT))}>
+              <text x={C.x0 - 12} y={ly(v) + 7} textAnchor="end" style={svgText(note(22, INK_SOFT))}>
                 {Math.round(v * 100)}%
               </text>
             </g>
           ))}
           {[1, 5, 30, 60, 600].map((t) => (
-            <text key={t} x={lx(t)} y={y(C.base) + 30} textAnchor={t === 1 ? "start" : t === 600 ? "end" : "middle"} style={svgText(note(20, INK_SOFT))}>
+            <text key={t} x={lx(t)} y={y(C.base) + 30} textAnchor={t === 1 ? "start" : t === 600 ? "end" : "middle"} style={svgText(note(22, INK_SOFT))}>
               {t >= 60 ? `${t / 60} min` : `${t} s`}
             </text>
           ))}
-          <text x={(C.x0 + C.x1) / 2} y={y(C.base) + 64} textAnchor="middle" style={svgText({ ...label(20, INK_SOFT), fontWeight: 500 })}>
+          <text x={(C.x0 + C.x1) / 2} y={y(C.base) + 64} textAnchor="middle" style={svgText({ ...label(22, INK_SOFT), fontWeight: 500 })}>
             TTL (log scale)
           </text>
           <g clipPath="url(#be-scaling-ttl)">
             <path d={line("miss")} fill="none" stroke={BAR} strokeWidth={3} pathLength={1} strokeDasharray={`${missP} 1`} />
             <path d={line("stale")} fill="none" stroke={ACCENT} strokeWidth={3} pathLength={1} strokeDasharray={`${staleP} 1`} />
           </g>
-          <text x={lx(580)} y={ly(0.07)} textAnchor="end" style={svgText({ ...label(21, BLUE_INK), fontWeight: 500, opacity: missP })}>
+          <text x={lx(580)} y={ly(0.07)} textAnchor="end" style={svgText({ ...label(22, BLUE_INK), fontWeight: 500, opacity: missP })}>
             reads that miss
           </text>
-          <text x={lx(580)} y={ly(0.33)} textAnchor="end" style={svgText({ ...label(21, ACCENT_INK), fontWeight: 500, opacity: staleP })}>
+          <text x={lx(580)} y={ly(0.33)} textAnchor="end" style={svgText({ ...label(22, ACCENT_INK), fontWeight: 500, opacity: staleP })}>
             <tspan x={lx(580)}>reads that</tspan>
             <tspan x={lx(580)} dy={26}>
               are stale
@@ -200,25 +200,25 @@ export const InvalidateScene: React.FC = () => {
         {/* ── The shortener: a link taken down for abuse. ── */}
         <Line at={barelyAt} x={X0} y={y(340)} size={23} weight={500}>
           A short link barely changes: a long TTL,
-          <span style={{ color: ACCENT_INK, opacity: ease(frame, takenAt, 10) }}> until one is taken down for abuse</span>
+          <span style={{ opacity: ease(frame, takenAt, 10) }}> until one is taken down for abuse</span>
         </Line>
-        <Line at={deleteAt} x={X0} y={y(420)} size={21} weight={500} color={OK_INK}>
-          Delete the cached entry after the database commits
+        <Line at={deleteAt} x={X0} y={y(420)} size={22} weight={500}>
+          Delete the cached entry <span style={{ color: OK_INK }}>after the database commits</span>
         </Line>
         <StepRow
           x={X0}
           y={y(454)}
           steps={[
             { text: "Mark it taken down", at: takenAt + 4 },
-            { text: "Commit", at: commitsAt, color: OK_INK },
-            { text: "Delete the cached entry", at: commitsAt + 10, color: OK_INK, lit: [commitsAt + 10, firstAt] },
+            { text: "Commit", at: commitsAt },
+            { text: "Delete the cached entry", at: commitsAt + 10, lit: [commitsAt + 10, firstAt] },
           ]}
         />
-        <Line at={raceAt} x={X0} y={y(506)} size={20} color={INK_SOFT}>
-          even so, a slow read can still race the delete
+        <Line at={raceAt} x={X0} y={y(506)} size={22} color={INK_SOFT}>
+          Even so, a slow read can still race the delete
         </Line>
-        <Line at={firstAt} x={X0} y={y(560)} size={21} weight={500} color={ACCENT_INK}>
-          Delete it first, and a read in between puts the old value back
+        <Line at={firstAt} x={X0} y={y(560)} size={22} weight={500}>
+          <span style={{ color: ACCENT_INK }}>Delete it first</span>, and a read in between puts the old value back
         </Line>
         <StepRow
           x={X0}
@@ -227,7 +227,7 @@ export const InvalidateScene: React.FC = () => {
             { text: "Delete the cached entry", at: firstAt },
             { text: "A read reloads the old value", at: betweenAt, lit: [betweenAt, backAt] },
             { text: "Commit", at: betweenAt + 18 },
-            { text: "The cache holds the old value", at: backAt, color: ACCENT_INK },
+            { text: "The cache holds the old value", at: backAt },
           ]}
         />
         <Spot id="timer" at={backstopAt} x={1560} y={y(366)} w={150} />
@@ -241,7 +241,7 @@ export const InvalidateScene: React.FC = () => {
           <span style={{ ...note(23, INK), display: "inline-flex", alignItems: "center", gap: 16 }}>
             <b style={{ width: 190 }}>Write-through</b>
             <span>
-              <b style={{ color: BLUE_INK }}>Cache</b> and <b style={{ color: BLUE_INK }}>database</b> written together
+              <b>Cache</b> and <b>database</b> written together
               <span style={{ color: INK_SOFT, opacity: ease(frame, costAt, 10) }}>: consistent, at a cost on every write</span>
             </span>
           </span>
@@ -260,7 +260,7 @@ export const InvalidateScene: React.FC = () => {
             </span>
             <span>
               Batched, for speed
-              <span style={{ color: ACCENT_INK, fontWeight: 500, opacity: ease(frame, crashAt, 10) }}>: a crash loses what it hadn&apos;t written</span>
+              <span style={{ fontWeight: 500, opacity: ease(frame, crashAt, 10) }}>: a crash loses what it hadn’t written</span>
             </span>
           </span>
         </Ink>

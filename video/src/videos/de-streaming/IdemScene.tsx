@@ -3,7 +3,7 @@ import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, TABULAR, label, note } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, BAR, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, TABULAR, label, note } from "../../editorial/style";
 import { Note, Num } from "../../editorial/ui";
 import { MONO } from "../../theme/fonts";
 import { useNarration } from "../../narration/NarrationContext";
@@ -82,7 +82,7 @@ export const IdemScene: React.FC = () => {
 
   // Question 7's geometry.
   const K = { x: X0, top: y(330), w: 1170, bottom: y(880) };
-  const prod = { x: X0 + 40, y: y(380), w: 230, h: h(86) };
+  const prod = { x: X0 + 40, y: y(380), w: 270, h: h(86) };
   const topicL = { x: 560, y: y(390), w: 440, h: h(66) };
   const app = { x: 560, y: y(580), w: 250, h: h(86) };
   const outT = { x: 930, y: y(560), w: 300, h: h(56) };
@@ -118,7 +118,7 @@ export const IdemScene: React.FC = () => {
 
         {/* ── Question 6 ─────────────────────────────────────────────── */}
         <Note at={harmlessAt} x={X0} y={y(IN.top) + h(8)} out={q6Out}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Delivered:</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Delivered:</span>
         </Note>
         {DELIVERED.map((off, k) => (
           <Cell
@@ -130,24 +130,24 @@ export const IdemScene: React.FC = () => {
             plain
             size={22}
             opacity={ease(frame, arriveAt(k) - 4, 8) * (1 - ease(frame, q6Out, 10))}
-            ring={k >= 3 && k <= 5 ? MARK_BAD : undefined}
+            ring={k >= 3 && k <= 5 ? ACCENT : undefined}
             ringP={k >= 3 && k <= 5 ? ease(frame, arriveAt(k), 8) : 0}
           >
             {off}
           </Cell>
         ))}
         <Note at={arriveAt(3) + 4} x={IN.x + 3 * IN.step} y={y(IN.top) + IN.h + h(8)} out={q6Out}>
-          <span style={{ ...label(20, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>the replay: 5 to 7 again</span>
+          <span style={{ ...label(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The replay: 5 to 7 again</span>
         </Note>
 
         {/* Two sinks: a blind insert, and an idempotent one. */}
         {[
-          { x: BLIND_X, title: "Blind insert", at: blindAt - 2, ink: ACCENT_INK },
-          { x: IDEM_X, title: "Upsert by key", at: upsertAt - 2, ink: OK_INK },
+          { x: BLIND_X, title: "Blind insert", at: blindAt - 2 },
+          { x: IDEM_X, title: "Upsert by key", at: upsertAt - 2 },
         ].map((t) => (
           <React.Fragment key={t.title}>
             <Note at={t.at} x={t.x} y={y(TABLE.top) - h(36)} out={q6Out}>
-              <span style={{ ...note(26, t.ink), fontWeight: 500, whiteSpace: "nowrap" }}>{t.title}</span>
+              <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{t.title}</span>
             </Note>
             <div
               style={{
@@ -159,12 +159,12 @@ export const IdemScene: React.FC = () => {
                 borderBottom: `1.5px solid ${HAIRLINE}`,
                 display: "flex",
                 alignItems: "center",
-                ...label(20, INK_SOFT),
+                ...label(22, INK_SOFT),
                 fontWeight: 500,
                 opacity: 1 - ease(frame, q6Out, 10),
               }}
             >
-              <span style={{ width: 140, paddingLeft: 10, opacity: ease(frame, t.at + 6, 8) }}>Message id</span>
+              <span style={{ width: 164, paddingLeft: 10, opacity: ease(frame, t.at + 6, 8) }}>Message id</span>
               <span style={{ opacity: ease(frame, t.at + 6, 8) }}>Value</span>
             </div>
           </React.Fragment>
@@ -189,9 +189,9 @@ export const IdemScene: React.FC = () => {
                 opacity: p * (1 - ease(frame, q6Out, 10)),
               }}
             >
-              <span style={{ width: 140, paddingLeft: 10, ...TABULAR, fontWeight: 500 }}>{off}</span>
+              <span style={{ width: 164, paddingLeft: 10, ...TABULAR, fontWeight: 500 }}>{off}</span>
               <span style={{ color: INK_SOFT }}>click</span>
-              {dup ? <span style={{ marginLeft: "auto", paddingRight: 10, ...label(20, ACCENT_INK), fontWeight: 500 }}>duplicate</span> : null}
+              {dup ? <span style={{ marginLeft: "auto", paddingRight: 10, ...label(22, INK), fontWeight: 500 }}>duplicate</span> : null}
             </div>
           );
         })}
@@ -217,36 +217,36 @@ export const IdemScene: React.FC = () => {
                 opacity: p * (1 - ease(frame, q6Out, 10)),
               }}
             >
-              <span style={{ width: 140, paddingLeft: 10, ...TABULAR, fontWeight: 500 }}>{off}</span>
+              <span style={{ width: 164, paddingLeft: 10, ...TABULAR, fontWeight: 500 }}>{off}</span>
               <span style={{ color: INK_SOFT }}>click</span>
             </div>
           );
         })}
         <Note at={overwritesAt + 4} x={IDEM_X} y={rowY(5) + h(4)} out={q6Out}>
-          <span style={{ ...label(21, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>A second copy overwrites its row with the same values</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>A second copy <span style={{ color: OK_INK }}>overwrites its row</span><br />with the same values</span>
         </Note>
 
         {/* Or: remember the ids already seen. */}
         <Note at={storeAt} x={1300} y={y(TABLE.top) - h(36)} out={q6Out}>
-          <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Or: skip ids already seen</span>
+          <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Or: skip ids already seen</span>
         </Note>
-        <Box x={1300} y={y(TABLE.top) + h(10)} w={420} h={h(70)} at={storeAt + 4} out={q6Out} color={OK} size={21}>
-          <span style={{ ...label(20, INK_SOFT), fontWeight: 500 }}>
-            processed ids<span style={{ opacity: ease(frame, sinkAt, 10) }}>, a table in the sink</span>
+        <Box x={1300} y={y(TABLE.top) + h(10)} w={420} h={h(70)} at={storeAt + 4} out={q6Out} color={OK} size={22}>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>
+            Processed ids<span style={{ opacity: ease(frame, sinkAt, 10) }}>, a table in the sink</span>
           </span>
-          <span style={{ fontFamily: MONO, fontSize: 21, fontVariantLigatures: "none", marginTop: 2 }}>5, 6, 7</span>
+          <span style={{ fontFamily: MONO, fontSize: 24, fontVariantLigatures: "none", marginTop: 2 }}>5, 6, 7</span>
         </Box>
         {[5, 6, 7].map((off, i) => (
           <Note key={off} at={skipAt + 2 + i * 4} x={1300} y={y(TABLE.top) + h(100) + i * h(40)} out={q6Out}>
             <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>
-              <span style={TABULAR}>{off}</span> again: <b style={{ color: OK_INK }}>seen, skip</b>
+              <span style={TABULAR}>{off}</span> again: <b>seen, skip</b>
             </span>
           </Note>
         ))}
 
         <Note at={sameTxnAt} x={1300} y={rowY(6) + h(16)} out={q6Out}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
-            Written in <b style={{ color: OK_INK }}>one transaction with the row</b>,
+            Written in <b>one transaction with the row</b>,
             <br />
             <span style={{ opacity: ease(frame, surviveAt, 10) }}>so the ids survive a crash</span>
           </span>
@@ -254,7 +254,7 @@ export const IdemScene: React.FC = () => {
 
         {/* The model's totals. */}
         <Note at={modelAt} x={BLIND_X} y={rowY(8) + h(16)} out={q6Out}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
             Model, <Num>{count(DELIVERY.messages)}</Num> messages:
           </span>
         </Note>
@@ -269,7 +269,7 @@ export const IdemScene: React.FC = () => {
           </span>
         </Note>
         <Note at={effAt} x={1300} y={rowY(8) + h(16)} out={q6Out}>
-          <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Effectively-once,
             <br />
             without a distributed transaction
@@ -281,16 +281,16 @@ export const IdemScene: React.FC = () => {
           {null}
         </Box>
         <Note at={insideAt + 2} x={K.x + 18} y={K.bottom - h(40)}>
-          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>inside Kafka</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Inside Kafka</span>
         </Note>
         <Note at={readersAt} x={K.x + 230} y={K.bottom - h(40)}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
-            consumers downstream<span style={{ opacity: ease(frame, committedAt, 10) }}>: read committed messages only</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
+            Consumers downstream<span style={{ opacity: ease(frame, committedAt, 10) }}>: read committed messages only</span>
           </span>
         </Note>
         <Box x={prod.x} y={prod.y} w={prod.w} h={prod.h} at={producerAt}>
           <span>idempotent producer</span>
-          <span style={{ ...label(20, BLUE_INK), marginTop: 4, opacity: ease(frame, pidAt, 10) }}>producer id 7</span>
+          <span style={{ ...label(22, INK_SOFT), marginTop: 4, opacity: ease(frame, pidAt, 10) }}>producer id 7</span>
         </Box>
         <ElbowArrow
           points={[
@@ -320,7 +320,7 @@ export const IdemScene: React.FC = () => {
               w={84}
               h={46}
               plain
-              size={20}
+              size={22}
               opacity={Math.min(1, p * 3) * (1 - drop)}
               ring={retry ? ACCENT : undefined}
               ringP={retry ? ease(frame, dropsAt, 8) : 0}
@@ -330,18 +330,18 @@ export const IdemScene: React.FC = () => {
           );
         })}
         <Note at={sendAt(2) + 6} x={topicL.x + topicL.w + 16} y={topicL.y + topicL.h / 2 - h(30)}>
-          <span style={{ ...label(20, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>← a retried copy</span>
+          <span style={{ ...label(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>← A retried copy</span>
         </Note>
         <Note at={dropsAt + 6} x={topicL.x + topicL.w + 16} y={topicL.y + topicL.h / 2 + h(2)}>
-          <span style={{ ...label(20, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            <Strike at={dropsAt + 10}>seq 42 again</Strike>: dropped
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            <Strike at={dropsAt + 10}>seq 42 again</Strike>: <span style={{ color: OK_INK }}>dropped</span>
           </span>
         </Note>
 
         {/* Consume, transform, produce, in one transaction. */}
         <Box x={app.x} y={app.y} w={app.w} h={app.h} at={txnAt - 4}>
           <span>your app</span>
-          <span style={{ ...label(20, INK_SOFT), marginTop: 4 }}>consume, transform</span>
+          <span style={{ ...label(22, INK_SOFT), marginTop: 4 }}>consume, transform</span>
         </Box>
         <ElbowArrow
           points={[
@@ -368,15 +368,15 @@ export const IdemScene: React.FC = () => {
           }}
         />
         <Note at={txnAt + 6} x={txn.x + 10} y={txn.y - h(34)}>
-          <span style={{ ...label(21, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>one transaction</span>
+          <span style={{ ...label(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>One transaction</span>
         </Note>
-        <Box x={outT.x} y={outT.y} w={outT.w} h={outT.h} at={outputAt} size={21}>
+        <Box x={outT.x} y={outT.y} w={outT.w} h={outT.h} at={outputAt} size={22}>
           output messages
         </Box>
         <Note at={outputAt + 6} x={outT.x} y={outT.y + outT.h + h(6)}>
-          <span style={{ ...label(20, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>via an idempotent producer too</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Idempotent too</span>
         </Note>
-        <Box x={offs.x} y={offs.y} w={offs.w} h={offs.h} at={offsetsAt} size={21}>
+        <Box x={offs.x} y={offs.y} w={offs.w} h={offs.h} at={offsetsAt} size={22}>
           consumer offsets
         </Box>
         <ElbowArrow
@@ -401,10 +401,10 @@ export const IdemScene: React.FC = () => {
           head={12}
         />
         <Note at={bothAt} x={txn.x + 10} y={txn.y + txn.h + h(12)}>
-          <span style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Both land, or neither</span>
+          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Both land, or neither</span>
         </Note>
         <Note at={loopAt} x={app.x - 18} y={app.y + h(26)} align="right">
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>consume → transform → produce</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Consume → transform → produce</span>
         </Note>
 
         {/* The edge, and what lies past it. */}
@@ -423,9 +423,9 @@ export const IdemScene: React.FC = () => {
         {outside.map((o, i) => {
           const db = i === 2;
           return (
-            <Box key={o.text} x={OUT_X} y={y(430) + i * h(90)} w={OUT_W} h={h(70)} at={o.at} color={ACCENT} size={21}>
+            <Box key={o.text} x={OUT_X} y={y(430) + i * h(90)} w={OUT_W} h={h(70)} at={o.at} color={ACCENT} size={22}>
               <span>{o.text}</span>
-              <span style={{ ...label(20, OK_INK), fontWeight: 500, marginTop: 2, opacity: ease(frame, db ? dbJoinsAt : keyAt, 10) }}>
+              <span style={{ ...label(22, INK_SOFT), fontWeight: 500, marginTop: 2, opacity: ease(frame, db ? dbJoinsAt : keyAt, 10) }}>
                 {db ? "joins: offsets + output, one transaction" : "an idempotency key"}
               </span>
             </Box>
@@ -435,7 +435,7 @@ export const IdemScene: React.FC = () => {
           <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Not in the transaction</span>
         </Note>
         <Note at={joinAt} x={OUT_X} y={y(430) + 3 * h(90) + h(60)}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Each must join it,
             <br />
             or accept idempotent writes

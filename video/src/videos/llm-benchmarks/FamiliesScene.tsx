@@ -132,7 +132,7 @@ export const FamiliesScene: React.FC = () => {
         {/* ── SWE-bench: issue, patch, the project's own tests ── */}
         <CardTitle x={COL_X[2]} top={top} at={cardAt[2]} name="SWE-bench Verified" />
         <SweFlow x={COL_X[2]} y={gy(30)} issueAt={issueAt} patchAt={patchAt} testsAt={testsAt} />
-        <CardText x={COL_X[2]} top={top + h(TEXT_TOP)} lines={[[issueAt, "A real GitHub issue;"], [patchAt, "the patch must pass"], [testsAt, "the project's own tests"]]} />
+        <CardText x={COL_X[2]} top={top + h(TEXT_TOP)} lines={[[issueAt, "A real GitHub issue;"], [patchAt, "the patch must pass"], [testsAt, "the project’s own tests"]]} />
 
         {/* ── ARC-AGI: the rule behind a grid, then a game ── */}
         <CardTitle x={COL_X[3]} top={top} at={cardAt[3]} name="ARC-AGI" />
@@ -188,10 +188,10 @@ const GpqaBar: React.FC<{ x: number; y: number; w: number; at: number; fill: num
       <Svg opacity={t}>
         <rect x={x} y={y} width={w} height={28} rx={4} fill={STEP_FILL} />
         <rect x={x} y={y} width={(w * value * p) / 100} height={28} rx={4} fill={B} />
-        <text x={x} y={y + 58} style={svgText({ ...label(20, INK_SOFT), fontWeight: 500, ...TABULAR })}>
+        <text x={x} y={y + 58} style={svgText({ ...label(22, INK_SOFT), fontWeight: 500, ...TABULAR })}>
           0
         </text>
-        <text x={x + w} y={y + 58} textAnchor="end" style={svgText({ ...label(20, INK_SOFT), fontWeight: 500, ...TABULAR })}>
+        <text x={x + w} y={y + 58} textAnchor="end" style={svgText({ ...label(22, INK_SOFT), fontWeight: 500, ...TABULAR })}>
           100
         </text>
       </Svg>
@@ -227,7 +227,7 @@ const SweFlow: React.FC<{ x: number; y: number; issueAt: number; patchAt: number
           background: passed ? `color-mix(in srgb, ${OK} 22%, ${PAPER})` : STEP_FILL,
           // Green text once it is green (the owner, 2026-11-13: "use a green
           // text color for the project's tests badge").
-          ...(mono ? { fontFamily: MONO, fontSize: 21, color: INK } : { ...label(22, passed ? outlineInk("green") : INK), fontWeight: 500 }),
+          ...(mono ? { fontFamily: MONO, fontSize: 24, lineHeight: "26px", color: INK } : { ...label(22, passed ? outlineInk("green") : INK), fontWeight: 500 }),
         }}
       >
         {text}
@@ -242,7 +242,7 @@ const SweFlow: React.FC<{ x: number; y: number; issueAt: number; patchAt: number
       <Arrow from={[x + 110, y + BOX_H]} to={[x + 110, y + step - 1]} at={patchAt - 6} dur={8} width={2} />
       {box(patchAt, 1, "+ patch", true)}
       <Arrow from={[x + 110, y + step + BOX_H]} to={[x + 110, y + 2 * step - 1]} at={testsAt - 6} dur={8} width={2} />
-      {box(testsAt, 2, "project's tests")}
+      {box(testsAt, 2, "project’s tests")}
       <Svg>
         <Check x={x + 250} y={y + 2 * step + 20} at={testsAt + 6} size={26} />
       </Svg>

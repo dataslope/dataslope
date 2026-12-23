@@ -27,11 +27,13 @@ import {
 } from "./parts";
 
 const TOP = 330;
-const SIZE = 21;
+const SIZE = 24;
+const LIST_W = 760;
 const RESULT_X = 1000;
-const SUB_X = 800;
-const SUB_W = 740;
-const SUB_SIZE = 20;
+/** Question 2's subquery; question 3's shorter listing stands beside it. */
+const SUB_X = 900;
+const SUB_W = 870;
+const Q3_W = 730;
 /** Question 3's side column, where question 2's subquery stood. */
 const Q3_SIDE_X = 900;
 
@@ -107,15 +109,15 @@ export const RankScene: React.FC = () => {
 
   // ── Question 2 ──
   const N = LATEST.numbered;
-  const ng = geoOf(N, X0, y(TOP) - h(10), h, { rowH: 46, bodySize: 22, headSize: 20 });
+  const ng = geoOf(N, X0, y(TOP) - h(10), h, { rowH: 46 });
   const rn = N.cols.indexOf("rn");
   const firsts = N.rows.flatMap((r, i) => (r[rn] === "1" ? [i] : []));
   const S = LATEST.subquery;
-  const subH = listingHeight(S.lines.length, SUB_SIZE);
+  const subH = listingHeight(S.lines.length, SIZE);
   const out2 = q3At - 4;
   // The tie: user 3's events as RANK numbers them, in the numbered table's place.
   const U = LATEST.userThree;
-  const ug = geoOf(U, X0, y(TOP) + h(20), h, { rowH: 48, bodySize: 22, headSize: 20 });
+  const ug = geoOf(U, X0, y(TOP) + h(20), h, { rowH: 48 });
   const urnk = U.cols.indexOf("rnk");
   const ones = U.rows.flatMap((r, i) => (r[urnk] === "1" ? [i] : []));
   const tieNotesY = ug.rowTop(U.rows.length) + h(26);
@@ -140,7 +142,7 @@ export const RankScene: React.FC = () => {
       <Drift from={from} to={end + 40}>
         <>
           <QuestionCard n={1} at={from - 8} textAt={textAt - 4} out={out1} size={60}>
-            What&apos;s the difference between <QMono>RANK</QMono>, <QMono>DENSE_RANK</QMono>, and <QMono>ROW_NUMBER</QMono>?
+            What’s the difference between <QMono>RANK</QMono>, <QMono>DENSE_RANK</QMono>, and <QMono>ROW_NUMBER</QMono>?
           </QuestionCard>
           <QuestionCard n={2} at={q2At} textAt={q2TextAt - 2} out={out2} size={60}>
             How do you keep only the latest row per key?
@@ -150,9 +152,9 @@ export const RankScene: React.FC = () => {
           </QuestionCard>
 
           {/* ── Question 1: the page's ranking, where the 80s tie ── */}
-          <Listing lines={RANK.lines} x={X0} top={y(TOP)} width={700} size={SIZE} at={asked - 6} out={out1} />
+          <Listing lines={RANK.lines} x={X0} top={y(TOP)} width={LIST_W} size={SIZE} at={asked - 6} out={out1} />
           <Note at={playersAt} x={RESULT_X} y={y(TOP)} out={out1}>
-            <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>
+            <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
               <QMono>players</QMono>, rows <Num>11</Num> to <Num>17</Num> of <Num>{RANK.rows}</Num>
             </span>
           </Note>
@@ -170,17 +172,17 @@ export const RankScene: React.FC = () => {
             ]}
           />
           <Note at={arbitraryAt} x={X0} y={notesY} out={out1}>
-            <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
+            <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
               <QMono>ROW_NUMBER</QMono>: unique, ties broken arbitrarily
             </span>
           </Note>
           <Note at={seventeenAt - 4} x={X0} y={notesY + h(46)} out={out1}>
-            <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
+            <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
               <QMono>RANK</QMono>: ties share, then it <b>skips</b> (<Num>{rankTie}</Num>, then <Num>{rankNext}</Num>)
             </span>
           </Note>
           <Note at={elevenAt - 4} x={X0} y={notesY + h(92)} out={out1}>
-            <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
+            <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
               <QMono>DENSE_RANK</QMono>: ties share, <b>no gap</b> (<Num>{denseTie}</Num>, then <Num>{denseNext}</Num>)
             </span>
           </Note>
@@ -193,7 +195,7 @@ export const RankScene: React.FC = () => {
               { at: oneAt, fn: "ROW_NUMBER", use: "exactly one per key" },
             ].map((u) => (
               <Ink key={u.fn} at={u.at - 2} dur={12} out={out1} style={{ position: "relative" }}>
-                <span style={{ ...note(24, INK) }}>
+                <span style={{ ...note(26, INK) }}>
                   <QMono>{u.fn}</QMono> for {u.use}
                 </span>
               </Ink>
@@ -222,7 +224,7 @@ export const RankScene: React.FC = () => {
             x={SUB_X}
             top={y(TOP)}
             width={SUB_W}
-            size={SUB_SIZE}
+            size={SIZE}
             at={numberAt - 2}
             out={goesAt - 2}
             marks={[
@@ -251,18 +253,18 @@ export const RankScene: React.FC = () => {
             marks={ones.map((row, k) => ({ row, col: urnk, at: bothAt + 4 + k * 4, color: MARK_BAD }))}
           />
           <Note at={twiceAt} x={X0} y={tieNotesY} out={tieOut}>
-            <span style={{ ...note(25, ACCENT_INK), whiteSpace: "nowrap" }}>
-              <QMono>RANK</QMono> keeps both: <Num>{LATEST.rankKept}</Num> rows, user 3 twice
+            <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
+              <QMono>RANK</QMono> <span style={{ color: ACCENT_INK }}>keeps both</span>: <Num>{LATEST.rankKept}</Num> rows, user 3 twice
             </span>
           </Note>
           <Note at={exactlyAt} x={X0} y={tieNotesY + h(44)} out={tieOut}>
-            <span style={{ ...note(25, OK_INK), whiteSpace: "nowrap" }}>
-              <QMono>ROW_NUMBER</QMono> keeps one: <Num>{LATEST.rowNumberKept}</Num> rows
+            <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
+              <QMono>ROW_NUMBER</QMono> <span style={{ color: OK_INK }}>keeps one</span>: <Num>{LATEST.rowNumberKept}</Num> rows
             </span>
           </Note>
           <Note at={tiebreakAt - 4} x={X0} y={tieNotesY + h(88)} out={tieOut}>
-            <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>
-              which one is arbitrary, unless <QMono>ORDER BY</QMono> breaks the tie
+            <span style={{ ...note(26, INK_SOFT), whiteSpace: "nowrap" }}>
+              Which one is arbitrary, unless <QMono>ORDER BY</QMono> breaks the tie
             </span>
           </Note>
 
@@ -275,34 +277,34 @@ export const RankScene: React.FC = () => {
             lines={Q.lines}
             x={X0}
             top={y(TOP)}
-            width={630}
+            width={Q3_W}
             size={SIZE}
             at={filtersAt - 4}
             marks={[{ line: lineOf(Q.lines, "QUALIFY"), at: havingAt, color: MARK_OK }]}
           />
           <Note at={havingAt + 4} x={X0} y={qNotesY}>
-            <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
+            <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
               <Mark at={bridgeAt}>
                 Like <QMono>HAVING</QMono>, for a window function
               </Mark>
             </span>
           </Note>
           <Note at={inQueryAt - 2} x={X0} y={qNotesY + h(56)}>
-            <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>No subquery: the filter sits in the query itself</span>
+            <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>No subquery: the filter sits in the query itself</span>
           </Note>
           {/* Where it runs, in the column question 2's subquery leaves, and
               what to do anywhere else. */}
           <Note at={enginesAt - 4} x={Q3_SIDE_X} y={y(TOP) + h(4)}>
-            <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Runs in</span>
+            <span style={{ ...label(23, INK_SOFT), whiteSpace: "nowrap" }}>Runs in</span>
           </Note>
           <Note at={enginesAt - 2} x={Q3_SIDE_X} y={y(TOP) + h(42)}>
-            <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>DuckDB, BigQuery, Snowflake, Databricks</span>
+            <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>DuckDB, BigQuery, Snowflake, Databricks</span>
           </Note>
           <Note at={elseAt - 2} x={Q3_SIDE_X} y={y(TOP) + h(126)}>
-            <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Anywhere else</span>
+            <span style={{ ...label(23, INK_SOFT), whiteSpace: "nowrap" }}>Anywhere else, Postgres included</span>
           </Note>
           <Note at={keepSubAt - 2} x={Q3_SIDE_X} y={y(TOP) + h(164)}>
-            <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>Keep the subquery from question 2</span>
+            <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>Keep the subquery from question 2</span>
           </Note>
         </>
       </Drift>

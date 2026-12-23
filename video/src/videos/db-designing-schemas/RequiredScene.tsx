@@ -128,6 +128,10 @@ export const RequiredScene: React.FC = () => {
           ...TASKS.map((_, i) => ({ row: i, col: 3, at: noPriorityAt + i * 4, color: MARK_BAD })),
           ...TASKS.map((_, i) => ({ row: i, col: 4, at: decisionAt + i * 4 })),
         ]}
+        bands={TASKS.flatMap((_, i) => [
+          { row: i, at: alreadyAt + i * 5, out: noPriorityAt + 10 },
+          { row: i, at: oldRowsAt + i * 5 },
+        ])}
         swaps={TASKS.map((_, i) => ({ row: i, col: 4, at: normalAt + i * 4, value: BACKFILL_VALUE }))}
       />
       {/* "The tasks already there", and later "what the old rows mean": the rows lit across. */}
@@ -141,7 +145,7 @@ export const RequiredScene: React.FC = () => {
       <Ink at={priorityAt - 2} dur={14} out={stepsAt - 4} style={{ left: g.x + g.width + 30, top: g.top + 8, whiteSpace: "nowrap" }}>
         <span style={{ ...body(30, true), color: INK_SOFT }}>Every task needs one</span>
       </Ink>
-      <ErrorBox x={X} top={g.rowTop(TASKS.length) + 40} width={1000} at={refusesAt - 2} out={ghostOut} message={ONE_STEP.message} detail={ONE_STEP.detail} />
+      <ErrorBox x={X} top={g.rowTop(TASKS.length) + 40} width={1090} at={refusesAt - 2} out={ghostOut} message={ONE_STEP.message} detail={ONE_STEP.detail} />
       <Ink at={brokenAt - 4} dur={14} out={ghostOut} style={{ left: X, top: g.rowTop(TASKS.length) + 150, whiteSpace: "nowrap" }}>
         <span style={{ ...body(30, true), color: INK }}>Broken the moment it existed</span>
       </Ink>

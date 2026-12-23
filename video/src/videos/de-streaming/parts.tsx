@@ -50,7 +50,7 @@ export const USER_INK: Record<User, string> = {
   cam: inkOf.purple,
   dee: inkOf.orange,
 };
-/** A user's pale fill, for a cell that carries its offset in the user's ink. */
+/** A user's pale fill, for a cell that carries its offset in black. */
 export const userFill = (u: User, share = 18) => `color-mix(in srgb, ${USER_COLOR[u]} ${share}%, ${PAPER})`;
 
 /** Lanes and boxes that are furniture rather than data. */
@@ -81,7 +81,6 @@ export const Cell: React.FC<{
 }> = ({ x, y, w, h, user, plain = false, opacity = 1, scale = 1, ring, ringP = 1, size = 24, children }) => {
   if (opacity <= 0.001) return null;
   const stroke = user && !plain ? USER_COLOR[user] : INK_SOFT;
-  const ink = user && !plain ? USER_INK[user] : INK;
   return (
     <div
       style={{
@@ -97,7 +96,7 @@ export const Cell: React.FC<{
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        ...label(size, ink),
+        ...label(size, INK),
         fontWeight: 500,
         ...TABULAR,
         opacity,
@@ -142,7 +141,7 @@ export const Lane: React.FC<{
           opacity: 1 - o,
         }}
       />
-      <div style={{ position: "absolute", left: x + 2, top: y - 32, ...label(20, nameInk), fontWeight: 500, whiteSpace: "nowrap", opacity: p * (1 - o) }}>
+      <div style={{ position: "absolute", left: x + 2, top: y - 32, ...label(22, nameInk), fontWeight: 500, whiteSpace: "nowrap", opacity: p * (1 - o) }}>
         {name}
       </div>
     </>
@@ -247,7 +246,7 @@ export const Marker: React.FC<{
             width: 400,
             top: labelAt === "below" ? bottom + 8 : top - 34,
             textAlign: "center",
-            ...label(20, ink),
+            ...label(22, ink),
             fontWeight: 500,
             whiteSpace: "nowrap",
             opacity: ease(frame, at + 6, 10) * (1 - o),
@@ -276,12 +275,12 @@ export const Legend: React.FC<{ x: number; y: number; at: number; out?: number; 
   return (
     <div style={{ position: "absolute", left: x, top: y, display: "flex", alignItems: "center", gap: 18, opacity: p * (1 - o), whiteSpace: "nowrap" }}>
       {users.map((u) => (
-        <span key={u} style={{ display: "inline-flex", alignItems: "center", gap: 7, ...label(20, USER_INK[u]), fontWeight: 500 }}>
+        <span key={u} style={{ display: "inline-flex", alignItems: "center", gap: 7, ...label(22, USER_INK[u]), fontWeight: 500 }}>
           <span style={{ width: 16, height: 16, borderRadius: 4, background: userFill(u, 40), border: `2px solid ${USER_COLOR[u]}` }} />
           {u}
         </span>
       ))}
-      {note ? <span style={{ ...label(20, INK_SOFT), fontWeight: 500 }}>{note}</span> : null}
+      {note ? <span style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>{note}</span> : null}
     </div>
   );
 };

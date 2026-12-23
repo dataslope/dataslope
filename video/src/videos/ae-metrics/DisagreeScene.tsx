@@ -40,10 +40,10 @@ export const DisagreeScene: React.FC = () => {
   const textAt = n.word("disagree", "What causes");
   const handAt = n.word("disagree", "Two hand-written definitions");
   const causes = [
-    { title: "Filters", detail: "refunds, tax, cancelled orders: one counts them", at: n.word("disagree-how", "One counts refunds") },
-    { title: "Date logic", detail: "order date, or ship date", at: n.word("disagree-how", "One goes by order date") },
-    { title: "Grain", detail: "aggregated at different grains", at: n.word("disagree-how", "They aggregate at different grains") },
-    { title: "A fan trap", detail: "one of them hits it", at: n.word("disagree-how", "Or one of them hits a fan trap") },
+    { title: "Filters", detail: "Refunds, tax, cancelled orders: one counts them", at: n.word("disagree-how", "One counts refunds") },
+    { title: "Date logic", detail: "Order date, or ship date", at: n.word("disagree-how", "One goes by order date") },
+    { title: "Grain", detail: "Aggregated at different grains", at: n.word("disagree-how", "They aggregate at different grains") },
+    { title: "A fan trap", detail: "One of them hits it", at: n.word("disagree-how", "Or one of them hits a fan trap") },
   ];
   const trapAt = n.word("disagree-here", "the fan trap");
   const cureAt = n.word("disagree-cure", "one shared definition");
@@ -173,7 +173,7 @@ export const DisagreeScene: React.FC = () => {
           h={boxH}
           at={cureAt}
           title="One shared definition"
-          sub={<span style={{ fontFamily: MONO, fontSize: 21, color: INK }}>SUM(amount) FROM orders</span>}
+          sub={<span style={{ fontFamily: MONO, fontSize: 24, color: INK }}>SUM(amount) FROM orders</span>}
           size={24}
         />
         {[midA, midB].map((x, i) => (
@@ -192,14 +192,14 @@ export const DisagreeScene: React.FC = () => {
           {now > 0 ? (
             <line x1={nowX + 14} y1={lineA(1)} x2={nowX + 14} y2={lineB(1)} stroke={inkOf.yellow} strokeWidth={4} strokeLinecap="round" opacity={now} />
           ) : null}
-          <text x={CHART.x + CHART.w + 14} y={base + 7} textAnchor="start" style={svgText(note(21, INK_SOFT))} opacity={ease(frame, widenAt + 20, 10)}>
+          <text x={CHART.x + CHART.w + 14} y={base + 7} textAnchor="start" style={svgText(note(22, INK_SOFT))} opacity={ease(frame, widenAt + 20, 10)}>
             time
           </text>
           {/* Which line is which: one per hand-written definition. */}
-          <text x={nowX - 8} y={lineA(1) - 18} textAnchor="end" style={svgText(note(21, INK_SOFT))} opacity={ease(frame, driftAt, 12)}>
+          <text x={nowX - 8} y={lineA(1) - 18} textAnchor="end" style={svgText(note(22, INK_SOFT))} opacity={ease(frame, driftAt, 12)}>
             definition A
           </text>
-          <text x={nowX - 8} y={lineB(1) + 32} textAnchor="end" style={svgText(note(21, INK_SOFT))} opacity={ease(frame, driftAt + 4, 12)}>
+          <text x={nowX - 8} y={lineB(1) + 32} textAnchor="end" style={svgText(note(22, INK_SOFT))} opacity={ease(frame, driftAt + 4, 12)}>
             definition B
           </text>
         </Svg>

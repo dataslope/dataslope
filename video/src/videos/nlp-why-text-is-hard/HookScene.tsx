@@ -2,13 +2,13 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { body, INK, INK_SOFT, note } from "../../editorial/style";
+import { BLUE_INK, body, INK, INK_SOFT, note } from "../../editorial/style";
 import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MONO } from "../../theme/fonts";
 import { ART, HOOK } from "./data";
-import { BAD_INK, Chip, chipWidth, Count, Drift, FIG_Y, Headline, Kicker, Mark, pulse, Spot, X0 } from "./parts";
+import { Chip, chipWidth, Count, Drift, FIG_Y, Headline, Kicker, Mark, pulse, Spot, X0 } from "./parts";
 
 /** One character cell of the flat string, in px. */
 const CELL = 26;
@@ -142,9 +142,12 @@ export const HookScene: React.FC = () => {
           <FigLabel n="1" title="One sentence, three questions" at={sentenceAt - 8} x={X0} y={y(FIG_Y)} />
           <Ink at={sentenceAt - 4} dur={22} style={{ left: X0, top: y(SENT_Y), whiteSpace: "nowrap" }}>
             <span style={{ ...body(50), color: INK }}>
-              I <Asked at={qAt[0]} question="One word, or two?">can't</Asked> believe{" "}
-              <Asked at={qAt[1]} question="The end of a sentence?">Dr.</Asked> Smith's startup raised{" "}
-              <Asked at={qAt[2]} question="A word?">$2.5M,</Asked> it's unreal!
+              {/* straight: this is the string Fig. 3 cuts into tokens */}
+              I <Asked at={qAt[0]} question="One word, or two?">{"can't"}</Asked> believe{" "}
+              <Asked at={qAt[1]} question="The end of a sentence?">Dr.</Asked>
+              {/* straight */ " Smith's startup raised "}
+              <Asked at={qAt[2]} question="A word?">$2.5M,</Asked>
+              {/* straight */ " it's unreal!"}
             </span>
           </Ink>
         </div>
@@ -171,7 +174,7 @@ export const HookScene: React.FC = () => {
                 // A black grid with no fill (the owner, 2026-11-13: "use black
                 // borders"); each cell reaches 1px past its pitch either side,
                 // so neighbours share one 2px wall. A questioned
-                // character turns its text red rather than filling red.
+                // character turns its text blue.
                 border: `2px solid ${INK}`,
                 background: "transparent",
                 display: "flex",
@@ -180,7 +183,7 @@ export const HookScene: React.FC = () => {
                 fontFamily: MONO,
                 fontSize: 24,
                 fontWeight: flare > 0.5 ? 500 : 400,
-                color: flare > 0 ? `color-mix(in srgb, ${BAD_INK} ${Math.round(flare * 100)}%, ${INK})` : INK,
+                color: flare > 0 ? `color-mix(in srgb, ${BLUE_INK} ${Math.round(flare * 100)}%, ${INK})` : INK,
                 opacity: p,
                 transform: `translateY(${(1 - p) * 8 - swell * 6}px)`,
               }}
@@ -198,7 +201,7 @@ export const HookScene: React.FC = () => {
             out={structureAt - 10}
             style={{ left: STRIP_X + ci * CELL - 7, top: stripTop + cellH + 2, width: 40, textAlign: "center" }}
           >
-            <span style={{ ...note(28, BAD_INK), fontWeight: 500 }}>?</span>
+            <span style={{ ...note(28, BLUE_INK), fontWeight: 500 }}>?</span>
           </Ink>
         ))}
 

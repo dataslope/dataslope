@@ -22,7 +22,6 @@ import {
   listingWidth,
   LOW,
   MARK_OK,
-  OK_INK,
   Pin,
   QMono,
   Strike,
@@ -32,12 +31,12 @@ import {
   YEARS,
 } from "./parts";
 
-const ROWS = { headH: 42, rowH: 48, bodySize: 23, headSize: 20 } as const;
+const ROWS = { headH: 42, rowH: 48, bodySize: 24, headSize: 22 } as const;
 /** The bars' left edge and the width of the largest. */
 const BAR_X = 270;
 const BAR_W = 640;
 const WAS = ds("blue", 200);
-const SIZE = 22;
+const SIZE = 24;
 
 /**
  * Question 1, on the recurring figure. Type 1 is one row for all time: its
@@ -236,11 +235,11 @@ export const Type1Scene: React.FC = () => {
           <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>2022 revenue by region, every customer overwritten</span>
         </Note>
         <Note at={revAt} x={1100} y={y(LOW - 4)} out={chartOut}>
-          <span style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 21, whiteSpace: "nowrap" }}>
+          <span style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 22, whiteSpace: "nowrap" }}>
             <span style={{ width: 22, height: 14, background: WAS, borderRadius: 2 }} />
-            <span style={{ ...label(21, INK_SOFT) }}>as it was (history kept)</span>
+            <span style={{ ...label(22, INK_SOFT) }}>as it was (history kept)</span>
             <span style={{ width: 22, height: 14, background: BAR, borderRadius: 2, marginLeft: 22 }} />
-            <span style={{ ...label(21, BLUE_INK) }}>as it is (Type 1)</span>
+            <span style={{ ...label(22, BLUE_INK) }}>as it is (Type 1)</span>
           </span>
         </Note>
         {regions.map((r, i) => {
@@ -254,7 +253,7 @@ export const Type1Scene: React.FC = () => {
           const b = type1[r];
           const barH = h(22);
           const val = (v: string | undefined, w: number, top: number, color: string, op: number) => (
-            <div style={{ position: "absolute", left: BAR_X + w + 14, top, height: barH, display: "flex", alignItems: "center", ...label(21, color), opacity: op, whiteSpace: "nowrap" }}>
+            <div style={{ position: "absolute", left: BAR_X + w + 14, top, height: barH, display: "flex", alignItems: "center", ...label(22, color), opacity: op, whiteSpace: "nowrap" }}>
               {v === undefined ? "none" : <Num>{money(v)}</Num>}
             </div>
           );
@@ -295,7 +294,7 @@ export const Type1Scene: React.FC = () => {
         </Note>
         <Note at={mergeAt} x={900} y={y(LOW + 50)} out={perColAt - 4}>
           <span style={{ ...note(27, INK), whiteSpace: "nowrap" }}>
-            A <QMono>MERGE</QMono> on the natural key
+            A <QMono>MERGE</QMono> on the natural key, the customer&rsquo;s ID in the source
           </span>
         </Note>
         <Note at={updAt} x={900} y={y(LOW + 104)} out={perColAt - 4}>
@@ -322,7 +321,7 @@ export const Type1Scene: React.FC = () => {
           ]}
         />
         <TableName g={gm} at={versionsAt}>
-          dim_customer, customer <Num>42</Num>
+          dim_customer, customer <Num>42</Num>: a row per version
         </TableName>
         <Listing
           lines={lines}
@@ -335,7 +334,7 @@ export const Type1Scene: React.FC = () => {
           marks={[{ line: lineOf(lines, "WHERE customer_id"), at: nameAt + 14 }]}
         />
         <Note at={fixedAt} x={X0} y={y(LOW + 96) + listingHeight(lines.length, SIZE) + h(22)}>
-          <span style={{ ...note(25, OK_INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
             <Num>{TYPE1.mixFixed}</Num> rows: the name, on every version
           </span>
         </Note>

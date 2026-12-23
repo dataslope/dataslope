@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
+import { cellInk, cellInked } from "../../editorial/tint";
 import { QuestionCard, Tick } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT_INK, fmt, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, TABULAR } from "../../editorial/style";
@@ -8,7 +9,7 @@ import { ds } from "../../theme/brand";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { FRAUD } from "./data";
-import { Drift, Fade, line, LIT_INK, MARK_BAD, OK, OK_INK, pct, Q_SIZE, RuledList, Say, X0 } from "./parts";
+import { Drift, Fade, line, LIT_INK, MARK_BAD, OK, pct, Q_SIZE, RuledList, Say, X0 } from "./parts";
 
 const CELL = 34;
 const PITCH = 40;
@@ -73,7 +74,7 @@ export const ImbScene: React.FC = () => {
   const COL = [X0 + 20, 860, 1150];
   const rowH = h(76);
   const rows = [
-    // A tinted mark's text takes its hue's ink, never black.
+    // The balanced value's ink under its mark: cellInk().
     { name: "Recall at threshold 0.5", plain: pct(FRAUD.thresholds[0].recall), bal: pct(FRAUD.weighted.at.recall), at: recallAt, balAt: eightyAt, mark: HIGHLIGHT, ink: LIT_INK, note: "" },
     // What the recall cost: flagging fifteen thousand, not three hundred.
     { name: "Precision at threshold 0.5", plain: pct(FRAUD.thresholds[0].precision), bal: pct(FRAUD.weighted.at.precision), at: precisionAt, balAt: fiveAt, mark: MARK_BAD, ink: ACCENT_INK, note: "" },
@@ -154,7 +155,7 @@ export const ImbScene: React.FC = () => {
             <span style={line(32, INK, 400)}>Call every transaction legitimate</span>
           </Say>
           <Say at={ninetyAt - 2} x={640} y={y(440)}>
-            <span style={{ ...line(44, ACCENT_INK), ...TABULAR }}>{pct(FRAUD.allLegitAccuracy, 1)} accurate</span>
+            <span style={{ ...line(44, INK), ...TABULAR }}>{pct(FRAUD.allLegitAccuracy, 1)} accurate</span>
           </Say>
           <Say at={nothingAt - 2} x={640} y={y(520)}>
             <span style={{ ...line(44, ACCENT_INK), ...TABULAR }}>0 frauds caught</span>
@@ -181,6 +182,7 @@ export const ImbScene: React.FC = () => {
         {rows.map((r, i) => {
           const top = T.top + h(60) + i * rowH;
           const mark = ease(frame, r.balAt, 12);
+          const bands = [{ at: r.balAt, color: r.mark }];
           return (
             <React.Fragment key={r.name}>
               {i > 0 ? <div style={{ position: "absolute", left: T.x, top, width: T.w, height: 1, background: `color-mix(in srgb, ${INK} 16%, transparent)`, opacity: ease(frame, r.at - 4, 10) }} /> : null}
@@ -192,7 +194,7 @@ export const ImbScene: React.FC = () => {
                 <span style={{ ...line(32, INK), ...TABULAR }}>{r.plain}</span>
               </Say>
               <Say at={r.balAt - 2} x={COL[2]} y={top + rowH / 2 - 21}>
-                <span style={{ ...line(32, r.ink), ...TABULAR }}>{r.bal}</span>
+                <span style={{ ...line(32, cellInk(frame, r.ink, bands)), ...TABULAR, ...cellInked(bands) }}>{r.bal}</span>
               </Say>
               {r.note && r.noteAt ? (
                 <Say at={r.noteAt - 2} x={COL[2] + 170} y={top + rowH / 2 - 21}>
@@ -208,7 +210,7 @@ export const ImbScene: React.FC = () => {
           <Say key={s.text} at={(s.lead ?? s.at) - 2} x={X0} y={T.top + h(60) + rows.length * rowH + h(42) + i * h(62)}>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 16, fontSize: 28 }}>
               <Tick at={s.at} size={26} color={OK} />
-              <span style={line(28, OK_INK)}>{s.text}</span>
+              <span style={line(28, INK)}>{s.text}</span>
             </span>
           </Say>
         ))}

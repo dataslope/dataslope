@@ -118,7 +118,7 @@ export const HookScene: React.FC = () => {
             top: y(MID_Y) - 52,
             width: 120,
             textAlign: "center",
-            ...label(20, INK_SOFT),
+            ...label(22, INK_SOFT),
             opacity: ease(frame, splitAt + 4, 10),
           }}
         >
@@ -161,7 +161,7 @@ export const HookScene: React.FC = () => {
             top: y(MID_Y) - 16,
             whiteSpace: "nowrap",
             opacity: ease(frame, measureAt + 10, 12),
-            ...label(19, INK_SOFT),
+            ...label(22, INK_SOFT),
           }}
         >
           converted
@@ -215,7 +215,7 @@ export const HookScene: React.FC = () => {
             position: "absolute",
             left: X0,
             top: y(MID_Y) + LANE + 170,
-            ...label(21, INK_SOFT),
+            ...label(22, INK_SOFT),
             whiteSpace: "nowrap",
             opacity: ease(frame, nineteenAt - 2, 12) * (1 - ease(frame, startsAt + 2, 14) * 0.45),
           }}

@@ -59,7 +59,7 @@ const Pdf: React.FC<{ c: Ctx }> = ({ c }) => {
   const frame = useCurrentFrame();
   const mapsAt = c.w("r-pdf", "maps outcomes to numbers");
   const discreteAt = c.w("r-pdf", "A discrete one");
-  const eachAt = c.w("r-pdf", "each value's probability");
+  const eachAt = c.w("r-pdf", "each value’s probability");
   const continuousAt = c.w("r-pdf", "A continuous one");
   const areaAt = c.w("r-pdf", "probability is area");
   const pointAt = c.w("r-pdf", "a single point has probability zero");
@@ -85,7 +85,7 @@ const Pdf: React.FC<{ c: Ctx }> = ({ c }) => {
       </Line>
       <MiniBars values={binom} x0={R_X} x1={1180} base={base} height={c.h(160)} at={discreteAt + 4} />
       <Line at={eachAt} x={R_X} y={base + c.h(20)} size={22} color={INK_SOFT}>
-        Each bar: one value&apos;s probability
+        Each bar: one value’s probability
       </Line>
       <ColumnRule x={1245} top={c.y(400)} height={base + c.h(60) - c.y(400)} at={continuousAt} />
       <Line at={continuousAt} x={dx0} y={c.y(400)} size={24} weight={600}>
@@ -182,13 +182,13 @@ const Dists: React.FC<{ c: Ctx }> = ({ c }) => {
             <Line at={at[i]} x={x0} y={base + c.h(18)} size={24} weight={600}>
               {lit > 0.5 ? <Mark at={at[i] + 2}>{cell.name}</Mark> : cell.name}
             </Line>
-            <Line at={at[i] + 6} x={x0} y={base + c.h(56)} size={21} color={INK_SOFT}>
+            <Line at={at[i] + 6} x={x0} y={base + c.h(56)} size={22} color={INK_SOFT}>
               {cell.use}
             </Line>
           </React.Fragment>
         );
       })}
-      <Line at={meanVarAt} x={cx(2)} y={rowTop(2) + plotH + c.h(92)} size={21} color={INK}>
+      <Line at={meanVarAt} x={cx(2)} y={rowTop(2) + plotH + c.h(92)} size={22} color={INK}>
         Mean = variance
       </Line>
       <Line at={supportsAt} x={cx(2)} y={rowTop(5) + c.h(30)} size={24} weight={600}>
@@ -270,14 +270,14 @@ const Sampling: React.FC<{ c: Ctx }> = ({ c }) => {
             <Line at={at[i]} x={b.x} y={b.y + cellH} size={24} weight={600}>
               {names[i]}
             </Line>
-            <Line at={at[i] + 6} x={b.x} y={b.y + cellH + c.h(38)} size={21} color={INK_SOFT}>
+            <Line at={at[i] + 6} x={b.x} y={b.y + cellH + c.h(38)} size={22} color={INK_SOFT}>
               {notes[i]}
             </Line>
           </React.Fragment>
         );
       })}
-      <Line at={rareAt} x={box(1).x + 180} y={box(1).y + 2 * 46 + 6} size={20} color={ds("purple", 600)}>
-        a rare class
+      <Line at={rareAt} x={box(1).x + 180} y={box(1).y + 2 * 46 + 6} size={22}>
+        A rare class
       </Line>
     </>
   );
@@ -417,20 +417,18 @@ const Arrow: React.FC<{ from: Pt; to: Pt; at: number; dash?: boolean; color?: st
   if (p <= 0) return null;
   const line: Pt[] = Array.from({ length: 41 }, (_, i) => [from[0] + ((to[0] - from[0]) * i) / 40, from[1] + ((to[1] - from[1]) * i) / 40] as Pt);
   const head = 15;
-  const len = Math.hypot(to[0] - from[0], to[1] - from[1]);
-  const reach = (len - head + 1) / len;
-  const end: Pt = [from[0] + (to[0] - from[0]) * reach * p, from[1] + (to[1] - from[1]) * reach * p];
+  const end: Pt = [from[0] + (to[0] - from[0]) * p, from[1] + (to[1] - from[1]) * p];
   return (
     <Svg>
       <line x1={from[0]} y1={from[1]} x2={end[0]} y2={end[1]} stroke={color} strokeWidth={2.6} strokeDasharray={dash ? "8 6" : undefined} />
-      {p > 0.9 ? <path d={arrowHead(line, head, head * 0.53, { filled: true })} fill={color} /> : null}
+      {p > 0.9 ? <path d={arrowHead(line, head, head * 0.53)} fill="none" stroke={color} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" /> : null}
     </Svg>
   );
 };
 
 const Cause: React.FC<{ c: Ctx }> = ({ c }) => {
   const frame = useCurrentFrame();
-  const isntAt = c.w("r-cause", "correlation isn't causation");
+  const isntAt = c.w("r-cause", "correlation isn’t causation");
   const confAt = c.w("r-cause", "a confounder can drive both");
   const hotAt = c.w("r-cause", "hot weather drives");
   const iceAt = c.w("r-cause", "ice cream sales");
@@ -466,7 +464,7 @@ const Cause: React.FC<{ c: Ctx }> = ({ c }) => {
         The confounder
       </Line>
       <Line at={isntAt} x={R_X} y={hot.y + 18} size={24} weight={600}>
-        Correlation isn&apos;t causation
+        Correlation isn’t causation
       </Line>
       {/* The page's other two reasons, beside the one the diagram draws. */}
       <Line at={otherAt} x={R_X} y={hot.y + 18 + c.h(44)} size={22} color={INK_SOFT}>
@@ -479,7 +477,7 @@ const Cause: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line at={decideAt} x={1100} y={c.y(770)} size={24}>
         Deciding what to change needs
       </Line>
-      <Line at={rctAt} x={1100} y={c.y(814)} size={24} color={ds("green", 700)} weight={600}>
+      <Line at={rctAt} x={1100} y={c.y(814)} size={24} weight={600}>
         A randomized experiment, or a causal method
       </Line>
     </>

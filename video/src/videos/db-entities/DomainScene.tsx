@@ -1,13 +1,13 @@
 import React from "react";
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
 import { useLayout } from "../../editorial/layout";
-import { INK_SOFT, note } from "../../editorial/style";
+import { INK, INK_SOFT, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { BANANA, CHECK_SQL, LOOSE, LOOSE_IN, LOOSE_OUT } from "./data";
-import { DbTable, ErrorBox, Fig, FIG_GAP, HEAD_H, Listing, Mono, ROW_H, tableGeometry } from "./kit";
-import { Bracket, Drift, Headline, OK_INK, OK_WASH, STAT_INK } from "./parts";
+import { DbTable, ERROR_SIZE, ErrorBox, Fig, FIG_GAP, HEAD_H, Listing, Mono, ROW_H, tableGeometry } from "./kit";
+import { Bracket, Drift, Headline, OK_INK, OK_WASH } from "./parts";
 
 const S = 1.3;
 /** Where the loose table ends up, beside the CHECK listing. */
@@ -60,9 +60,9 @@ export const DomainScene: React.FC = () => {
   const listTop = y(372);
   // Low enough for Fig. 8's label to sit on its own line under the CHECKs.
   const bananaTop = y(664);
-  const errorTop = y(742);
-  /** The error box's height: its padding and two lines of 21px mono. */
-  const errorBottom = errorTop + 34 + 2 * 21 * 1.5 + 8;
+  const errorTop = y(747);
+  /** The error box's foot: its padding and two lines of its mono. */
+  const errorBottom = errorTop + 34 + 2 * ERROR_SIZE * 1.5;
   // "So narrow it": the table moves aside, then the listing comes in on "Four statuses".
   const glide = interpolate(frame, [narrowAt - 6, narrowAt + 22], [LOOSE_FROM_X - LOOSE_X, 0], {
     extrapolateLeft: "clamp",
@@ -110,7 +110,7 @@ export const DomainScene: React.FC = () => {
           {/* The question holds through the pause, and leaves as the table moves aside. */}
           <Bracket x={looseRight + 14} y0={rowsTop + 6} y1={rowsBottom - 6} at={sameAt - 2} out={narrowAt + 6} />
           <Note at={sameAt + 4} out={narrowAt + 6} x={looseRight + 42} y={(rowsTop + rowsBottom) / 2 - 30}>
-            <span style={{ ...note(23, STAT_INK), whiteSpace: "nowrap" }}>
+            <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
               {LOOSE.distinct} values.
               <br />
               The same state?
@@ -145,14 +145,14 @@ export const DomainScene: React.FC = () => {
 
         {/* ── banana, and the rule it broke ── */}
         <Fig n="8" at={bananaAt - 10} x={RIGHT_X} y={bananaTop - FIG_GAP}>
-          Inserting the status banana, and Postgres&apos;s answer
+          Inserting the status banana, and Postgres’s answer
         </Fig>
         <Listing
           lines={[BANANA.sql]}
           x={RIGHT_X}
           top={bananaTop}
           width={RIGHT_W}
-          size={22}
+          size={24}
           at={bananaAt - 8}
           lineAt={[bananaAt - 4]}
         />
@@ -162,7 +162,6 @@ export const DomainScene: React.FC = () => {
           width={RIGHT_W}
           at={refusedAt - 2}
           message={BANANA.error.message}
-          detail={BANANA.error.detail}
           mark={BANANA.error.constraint ?? undefined}
           markAt={ruleAt}
         />

@@ -4,7 +4,8 @@ import { arrowHead, type Cubic, type Pt, roundedPolyline, sampleCubic } from "..
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, headline, HIGHLIGHT, INK, INK_SOFT, label, PAPER } from "../../editorial/style";
+import { ACCENT_INK, BAR, headline, HIGHLIGHT, INK, INK_SOFT, label, PAPER } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { Ink, outlineInk } from "../../editorial/ui";
 import { ds } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
@@ -34,10 +35,11 @@ export const TOKEN_TINT = `color-mix(in srgb, ${BAR} 16%, ${PAPER})`;
 export const TOKEN_TINT_2 = `color-mix(in srgb, ${BAR} 32%, ${PAPER})`;
 /** A byte: a small gray square, under the tokens. */
 export const BYTE = ds("gray", 300);
-/** What the narration is pointing at. */
-export const FOCUS = ACCENT;
-export const FOCUS_INK = ACCENT_INK;
-export const FOCUS_TINT = `color-mix(in srgb, ${ACCENT} 18%, ${PAPER})`;
+/** What the narration is pointing at: a mark in ink, and a token's ground in
+ *  the highlighter. Red is only for a cost: the text that takes more tokens. */
+export const FOCUS = INK;
+export const FOCUS_INK = INK;
+export const FOCUS_TINT = `color-mix(in srgb, ${ds("yellow", 300)} 70%, ${PAPER})`;
 export const MARK = HIGHLIGHT;
 
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -128,7 +130,7 @@ export const Mark: React.FC<{ at: number; out?: number; dur?: number; color?: st
           opacity: p > 0 ? 1 - o : 0,
         }}
       />
-      <span style={{ position: "relative" }}>{children}</span>
+      <span style={{ position: "relative", color: onTint("currentColor", p * (1 - o)) }}>{children}</span>
     </span>
   );
 };
@@ -306,12 +308,12 @@ export const Spot: React.FC<{
 
 /** Code or a token set inside running text, at the text's own size. */
 export const Mono: React.FC<{ children: React.ReactNode; color?: string; weight?: number }> = ({ children, color, weight = 500 }) => (
-  <span style={{ fontFamily: MONO, fontSize: "0.92em", fontWeight: weight, color, fontVariantLigatures: "none" }}>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontWeight: weight, color, fontVariantLigatures: "none" }}>
     {children}
   </span>
 );
 
-/** The ground a token chip is drawn on: tinted, or red when pointed at. */
+/** The ground a token chip is drawn on: tinted, or yellow when pointed at. */
 export const chipGround = (focus: number, alt = false) =>
   focus > 0
     ? `color-mix(in srgb, ${FOCUS_TINT} ${Math.round(100 * Math.min(1, focus))}%, ${alt ? TOKEN_TINT_2 : TOKEN_TINT})`
@@ -375,7 +377,7 @@ export const TokenRun: React.FC<{
 /**
  * A token: its text in the code face on an outlined chip, a leading space
  * shown as a middle dot, and optionally its id under it. It inks in on `at`
- * (a short rise), `focus` (0..1) turns its edge and text red, and `idAt`
+ * (a short rise), `focus` (0..1) turns its edge and text blue, and `idAt`
  * brings the id in on its own word.
  */
 export const Chip: React.FC<{
@@ -419,7 +421,7 @@ export const Chip: React.FC<{
         <span
           style={{
             fontFamily: MONO,
-            fontSize: Math.max(20, Math.round(size * 0.7)),
+            fontSize: Math.max(22, Math.round(size * 0.75)),
             fontWeight: 500,
             color: focus > 0.5 ? FOCUS_INK : INK_SOFT,
             opacity: idP,
@@ -438,10 +440,11 @@ export const Chip: React.FC<{
 /**
  * Just the chip, for laying out in a flex row. Outlined by default (the owner,
  * 2026-11-13: "black border, black text, and a transparent background"): no
- * fill, a 2px ink edge and ink text, both turning red as `focus` rises. The
+ * fill, a 2px ink edge and ink text, both turning blue as `focus` rises. The
  * border comes out of the padding, so the box is the size the tinted chip was.
  * `tinted` keeps the old pale blue ground for the BPE figure, where the owner
- * asked instead for the text in the ground's hue: blue, or red when focused.
+ * asked instead for the text in the ground's hue: blue, or black on the
+ * highlighter's yellow when focused.
  * `padX` widens the sides, for the lone end marker.
  */
 export const ChipFace: React.FC<{
@@ -455,8 +458,8 @@ export const ChipFace: React.FC<{
 }> = ({ text, size = 30, focus = 0, alt, width, tinted, padX = 0 }) => {
   const f = Math.round(100 * clamp01(focus));
   const ink = tinted
-    ? `color-mix(in srgb, ${outlineInk("red")} ${f}%, ${outlineInk("blue")})`
-    : `color-mix(in srgb, ${outlineInk("red")} ${f}%, ${outlineInk("ink")})`;
+    ? `color-mix(in srgb, ${outlineInk("ink")} ${f}%, ${outlineInk("blue")})`
+    : `color-mix(in srgb, ${outlineInk("blue")} ${f}%, ${outlineInk("ink")})`;
   const edge = tinted ? 0 : 2;
   return (
     <span

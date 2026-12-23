@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { Axis, sx, type XScale } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
-import { body, fmt, HAIRLINE, halo, INK, INK_SOFT, note, PAPER } from "../../editorial/style";
+import { body, fmt, HAIRLINE, halo, INK, INK_SOFT, note, PAPER, ACCENT } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -117,7 +117,7 @@ export const PowerScene: React.FC = () => {
       {/* ── Fig. 12: 2,000 experiments with a real effect ── */}
       <FigLabel n="12" title="2,000 experiments, each one square" at={simFrom} x={GRID_X} y={y(300)} />
       <Ink at={halfAt - 4} dur={14} style={{ left: GRID_X, top: y(300) + 40, whiteSpace: "nowrap" }}>
-        <Label size={21} color={INK_SOFT} weight={520}>
+        <Label size={22} color={INK_SOFT} weight={520}>
           A real effect of {POWER.effect} SD
           <span style={{ opacity: ease(frame, thirtyAt - 2, 10) }}>, {POWER.n} per group</span>
         </Label>
@@ -163,7 +163,7 @@ export const PowerScene: React.FC = () => {
         {/* In the number's own face and near its size, so the two read as one line. */}
         <span style={{ ...note(38, INK), fontWeight: 500, marginLeft: 18, display: "inline-block", transform: `scale(${1 + 0.06 * flipGlow})` }}>
           <span style={{ opacity: ease(frame, findingAt - 2, 10) }}>
-            caught it<span style={{ opacity: ease(frame, flipAt - 4, 12) }}>: a coin flip</span>
+            Caught it<span style={{ opacity: ease(frame, flipAt - 4, 12) }}>: a coin flip</span>
           </span>
         </span>
       </Note>
@@ -184,20 +184,20 @@ export const PowerScene: React.FC = () => {
             <line x1={ox(shift)} x2={ox(shift)} y1={y(ONE.base)} y2={oy(phi(0)) - 8} stroke={DATA} strokeWidth={2.4} />
           </Svg>
           <Note at={plantAt + 6} x={ox(-1.4) - 10} y={oy(phi(1.4)) - 34} align="right">
-            <Label size={21} color={INK_SOFT} weight={520}>
-              control
+            <Label size={22} color={INK_SOFT} weight={520}>
+              Control
             </Label>
           </Note>
           <Note at={plantAt + 10} x={ox(1.4 + shift) + 10} y={oy(phi(1.4)) - 34}>
-            <Label size={21} color={DATA_INK} weight={520}>
-              treatment
+            <Label size={22} color={DATA_INK} weight={520}>
+              Treatment
             </Label>
           </Note>
           <Bracket x0={ox(0)} x1={ox(shift)} y={oy(phi(0)) - 22} at={halfAt - 2} color={STAT} up width={2.6} />
           <Note at={halfAt + 2} x={ox(shift / 2)} y={oy(phi(0)) - 74} from="up">
             <span style={{ display: "inline-block", transform: "translateX(-50%)" }}>
               <Label size={22} color={STAT_INK}>
-                a real gap of {POWER.effect} SD
+                A real gap of {POWER.effect} SD
               </Label>
             </span>
           </Note>
@@ -224,17 +224,17 @@ export const PowerScene: React.FC = () => {
         </Ink>
         <Svg opacity={ease(frame, lowerAt - 6, 12)}>
           <line x1={1180} x2={1700} y1={SEE_BASE} y2={SEE_BASE} stroke={INK} strokeWidth={1.6} />
-          <rect x={1250} y={SEE_BASE - aH} width={150} height={aH} fill={STAT} opacity={0.75} />
-          <rect x={1480} y={SEE_BASE - bH} width={150} height={bH} fill={STAT} opacity={0.45} />
+          <rect x={1250} y={SEE_BASE - aH} width={150} height={aH} fill={ACCENT} opacity={0.75} />
+          <rect x={1480} y={SEE_BASE - bH} width={150} height={bH} fill={ACCENT} opacity={0.45} />
         </Svg>
         <div style={{ position: "absolute", left: 1250, top: SEE_BASE + 14, width: 150, textAlign: "center", opacity: ease(frame, lowerAt - 4, 12) }}>
           <Label size={22}>
-            false alarms, <Greek>α</Greek>
+            False alarms, <Greek>α</Greek>
           </Label>
         </div>
         <div style={{ position: "absolute", left: 1480, top: SEE_BASE + 14, width: 150, textAlign: "center", opacity: ease(frame, lowerAt - 2, 12) }}>
           <Label size={22}>
-            misses, <Greek>β</Greek>
+            Misses, <Greek>β</Greek>
           </Label>
         </div>
         <Arrow from={[1325, SEE_BASE - aH - 70]} to={[1325, SEE_BASE - aH - 16]} at={pushingAt - 4} color={INK} width={2.4} />
@@ -252,12 +252,12 @@ export const PowerScene: React.FC = () => {
         opacity={1 - schematic}
       />
       <Ink at={onlyAt + 8} dur={14} style={{ left: L.x0 - 40, top: y(300) + 40, whiteSpace: "nowrap" }}>
-        <Label size={21} color={INK_SOFT} weight={520}>
+        <Label size={22} color={INK_SOFT} weight={520}>
           <Greek>α</Greek> held at 5% throughout
         </Label>
       </Ink>
       <Note at={onlyAt + 6} x={L.x1} y={y(P_BASE) + 40} align="right">
-        <Label size={21} color={INK_SOFT} weight={520}>
+        <Label size={22} color={INK_SOFT} weight={520}>
           per group
         </Label>
       </Note>
@@ -291,7 +291,7 @@ export const PowerScene: React.FC = () => {
       {[0.25, 0.5, 0.75, 1].map((v) => (
         <div
           key={v}
-          style={{ position: "absolute", right: 1920 - L.x0 + 14, top: py(v) - 13, opacity: (1 - schematic) * ease(frame, onlyAt + 4, 12), ...note(20, INK_SOFT) }}
+          style={{ position: "absolute", right: 1920 - L.x0 + 14, top: py(v) - 13, opacity: (1 - schematic) * ease(frame, onlyAt + 4, 12), ...note(22, INK_SOFT) }}
         >
           {pct(v, 0)}
         </div>
@@ -321,17 +321,17 @@ export const PowerScene: React.FC = () => {
         );
       })}
       <Note at={onlyAt + 38} x={px(POWER.n) + 14} y={py(POWER.power) + 6}>
-        <Label size={21} color={DATA_INK} weight={520} style={halo}>
-          Fig. 12&apos;s run, {POWER.n} per group
+        <Label size={22} color={DATA_INK} weight={520} style={halo}>
+          Fig. 12’s run, {POWER.n} per group
         </Label>
       </Note>
       <Note at={targetAt} x={L.x1} y={py(0.8) + 12} align="right">
-        <Label size={21} color={INK} style={halo}>
-          the usual target, 80%
+        <Label size={22} color={INK} style={halo}>
+          The usual target, 80%
         </Label>
       </Note>
       <Note at={pushingAt - 2} x={1150} y={y(840)} out={onlyAt - 6}>
-        <span style={{ ...body(30, true), color: STAT_INK }}>Push one down, the other goes up.</span>
+        <span style={{ ...body(30, true), color: INK }}>Push one down, the other goes up.</span>
       </Note>
     </AbsoluteFill>
   );

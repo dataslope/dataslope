@@ -7,6 +7,7 @@ import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
+import { cellInk, cellInked, KEY_BAND, onTint, tinted, underLater, WRONG_BAND } from "../../editorial/tint";
 import { Ink } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO, SANS } from "../../theme/fonts";
@@ -30,8 +31,8 @@ export const FIG_Y = 300;
 // ── Colors: brand tokens and the editorial palette only ──────────────────────
 
 export const MARK = HIGHLIGHT;
-export const MARK_BAD = `color-mix(in srgb, ${ACCENT} 26%, transparent)`;
-export const MARK_KEY = `color-mix(in srgb, ${BAR} 18%, transparent)`;
+export const MARK_BAD = WRONG_BAND;
+export const MARK_KEY = KEY_BAND;
 export const KEY = BAR;
 export const KEY_INK = BLUE_INK;
 /** A plain node's fill: neutral gray, opaque, with no outline. */
@@ -126,37 +127,6 @@ export const Mark: React.FC<{ at: number; out?: number; dur?: number; color?: st
         }}
       />
       <span style={{ position: "relative" }}>{children}</span>
-    </span>
-  );
-};
-
-/** A line struck through the words it wraps, drawn left to right on `at`. */
-export const Strike: React.FC<{ at: number; color?: string; tilt?: number; children: React.ReactNode }> = ({
-  at,
-  color = ACCENT,
-  tilt = -2,
-  children,
-}) => {
-  const frame = useCurrentFrame();
-  const p = ease(frame, at, 12);
-  return (
-    <span style={{ position: "relative", display: "inline-block" }}>
-      {children}
-      <span
-        style={{
-          position: "absolute",
-          left: "-0.06em",
-          top: "0.55em",
-          width: `calc((100% + 0.12em) * ${p})`,
-          height: "0.08em",
-          minHeight: 3,
-          background: color,
-          borderRadius: 2,
-          transform: `rotate(${tilt}deg)`,
-          transformOrigin: "0 50%",
-          opacity: p > 0 ? 1 : 0,
-        }}
-      />
     </span>
   );
 };
@@ -261,7 +231,6 @@ export const Spot: React.FC<{
   );
 };
 
-/** A program that writes to the database: a small gray node, fill only. */
 /** The lesson's four programs, each with its lucide icon. */
 export const PROGRAM_ICON: Record<string, LucideIcon> = {
   "Web App": AppWindow,
@@ -379,11 +348,11 @@ export const tokenize = (line: string): Token[] => {
   return out;
 };
 
-/** One line of SQL, colored. */
-export const Code: React.FC<{ line: string; size?: number }> = ({ line, size }) => (
+/** One line of SQL, colored; black as far as a mark covers it (`marked`, 0 to 1). */
+export const Code: React.FC<{ line: string; size?: number; marked?: number }> = ({ line, size, marked = 0 }) => (
   <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
     {tokenize(line).map((t, i) => (
-      <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
+      <span key={i} style={{ color: onTint(t.color, marked), fontWeight: t.weight ?? 400 }}>
         {t.text}
       </span>
     ))}
@@ -473,7 +442,7 @@ export const Listing: React.FC<{
                 alignItems: "center",
                 justifyContent: "flex-end",
                 fontFamily: MONO,
-                fontSize: Math.max(19, Math.round(size * 0.72)),
+                fontSize: Math.max(22, Math.round(size * 0.72)),
                 color: INK_SOFT,
                 opacity: ease(frame, lineAt[i] - 4, 10),
               }}
@@ -486,7 +455,7 @@ export const Listing: React.FC<{
             dur={14}
             style={{ left: textLeft, top: g.padY + i * g.lineH, height: g.lineH, display: "flex", alignItems: "center" }}
           >
-            <Code line={line} size={size} />
+            <Code line={line} size={size} marked={tinted(frame, marks.filter((m) => m.line === i))} />
           </Ink>
         </React.Fragment>
       ))}
@@ -497,7 +466,7 @@ export const Listing: React.FC<{
 // ── The database table, after WhyNormalization's kit ─────────────────────────
 
 export type TCell = string | null;
-export const HEAD_SIZE = 21;
+export const HEAD_SIZE = 22;
 export const BODY_SIZE = 24;
 const PAD = 18;
 /** JetBrains Mono's advance, in em. */
@@ -583,7 +552,7 @@ const CellText: React.FC<{ value: TCell; color: string; marks: readonly CellMark
               inset: "0.02em -0.28em",
               background: mark.color ?? MARK,
               clipPath: `inset(0 ${(1 - w) * 100}% 0 0)`,
-              opacity: 1 - gone,
+              opacity: (1 - gone) * underLater(frame, marks, k),
             }}
           />
         );
@@ -594,7 +563,8 @@ const CellText: React.FC<{ value: TCell; color: string; marks: readonly CellMark
           display: "inline-block",
           padding: "0.12em 0.1em",
           margin: "-0.12em -0.1em",
-          color: swapped ? (swap?.color ?? color) : color,
+          color: cellInk(frame, swapped ? (swap?.color ?? color) : color, marks),
+          ...cellInked(marks),
           opacity: fade,
           ...(swapped ? wipe(ease(frame, swap.at, 14)) : {}),
         }}
@@ -729,11 +699,11 @@ export const ErrorBox: React.FC<{
   width: number;
   at: number;
   message: string;
-  detail: string | null;
+  detail?: string | null;
   constraint?: string | null;
   nameAt?: number;
   size?: number;
-}> = ({ x, top, width, at, message, detail, constraint, nameAt, size = 20 }) => {
+}> = ({ x, top, width, at, message, detail, constraint, nameAt, size = 24 }) => {
   const parts = constraint ? message.split(`"${constraint}"`) : [message];
   return (
     <Ink at={at} dur={16} style={{ left: x, top, width }}>
@@ -781,7 +751,7 @@ export const ErrorBox: React.FC<{
 
 /** Code set inside running text or a label, at the text's own size. */
 export const Mono: React.FC<{ children: React.ReactNode; color?: string; weight?: number }> = ({ children, color, weight }) => (
-  <span style={{ fontFamily: MONO, fontSize: "0.92em", fontWeight: weight ?? 500, color }}>{children}</span>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontWeight: weight ?? 500, color }}>{children}</span>
 );
 
 /** A square bracket on the right of some rows, opening toward them. */
@@ -814,7 +784,7 @@ export const RowBracket: React.FC<{ x: number; y0: number; y1: number; at: numbe
 
 /** A column badge as an entity box sets it (editorial/erd.tsx): bold, in the
  *  key blue. */
-export const Badge: React.FC<{ children: React.ReactNode; size?: number }> = ({ children, size = 20 }) => (
+export const Badge: React.FC<{ children: React.ReactNode; size?: number }> = ({ children, size = 22 }) => (
   <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: size, color: BLUE_INK, whiteSpace: "nowrap" }}>{children}</span>
 );
 
@@ -872,9 +842,9 @@ export const FigKey: React.FC<{ entries: readonly KeyEntry[]; right: number; top
             key={e.text}
             style={{ display: "inline-flex", alignItems: "center", gap: 9, opacity: p, transform: `translateY(${(1 - p) * 6}px)` }}
           >
-            {e.badge ? <Badge size={21}>{e.badge}</Badge> : null}
+            {e.badge ? <Badge size={22}>{e.badge}</Badge> : null}
             {e.end ? <EndGlyph kind={e.end} /> : null}
-            <span style={{ ...note(21, INK_SOFT) }}>{e.text}</span>
+            <span style={{ ...note(22, INK_SOFT) }}>{e.text}</span>
           </span>
         );
       })}

@@ -40,11 +40,12 @@ import {
   X0,
 } from "./parts";
 
-const TOP = 330;
-const LIST_TOP = 300;
-const SIZE = 19;
-const R_X = 760;
-const KEYS = { left: 1590, width: 180 };
+const TOP = 284;
+const SIZE = 24;
+/** The answer's listing, wide enough for the tiebreaker written into it. */
+const LIST_W = 704;
+const R_X = 860;
+const KEYS = { left: 1650, width: 170 };
 
 /**
  * Questions 4 and 5 on the page's customer_updates, 24 rows from 12
@@ -118,7 +119,7 @@ export const LatestScene: React.FC = () => {
 
   // ── The page's block, on the left ──
   const L = LATEST.query;
-  const listTop = y(LIST_TOP);
+  const listTop = y(TOP);
   const orderLine = L.lines.findIndex((l) => l.includes("ORDER BY updated_at DESC"));
   const slotX = listingCharX(X0, L.lines[orderLine].length, SIZE);
   const slotY = listingLineMid(listTop, orderLine, SIZE);
@@ -134,16 +135,18 @@ export const LatestScene: React.FC = () => {
 
   // ── GROUP BY with MAX, and the email it lost ──
   const M = LATEST.groupMax;
-  const mRows = M.rows.map((r) => [...r, ""]);
+  // The first rows and the last: twelve of them say nothing five do not.
+  const mAll = M.rows.map((r) => [...r, ""]);
+  const mRows = [...mAll.slice(0, 5), ["…", "…", ""], ...mAll.slice(-1)];
   const mg = tableGeometry({
     x: R_X,
     top: y(TOP) + listingHeight(M.lines.length, SIZE) + h(20),
     cols: [...M.cols, "email"].map((name) => ({ name })),
     rows: mRows,
-    headH: h(36),
-    rowH: h(28),
-    headSize: 19,
-    bodySize: 19,
+    headH: h(38),
+    rowH: h(40),
+    headSize: 22,
+    bodySize: SIZE,
   });
 
   // ── The tie ──
@@ -164,7 +167,7 @@ export const LatestScene: React.FC = () => {
     { text: "HAVING SUM(amount) > 0", label: "filters aggregated groups", at: havingAt, hot: { at: havingAt, out: qualAt } },
     { text: "QUALIFY rn = 1", label: "filters on the window result", at: qualAt, hot: { at: qualAt } },
   ];
-  const stepsY = y(470);
+  const stepsY = y(380);
   const stepH = h(60);
   const steps = [
     { w: 170, at: step1At, text: <QMono>WHERE</QMono> },
@@ -193,7 +196,7 @@ export const LatestScene: React.FC = () => {
   const stepX = steps.map((_, i) => X0 + steps.slice(0, i).reduce((s, st) => s + st.w + STEP_GAP, 0));
   const PG = QUALIFY.postgres;
   const DK = QUALIFY.duckdb;
-  const qTop = y(614);
+  const qTop = y(502);
   const qRight = 700;
 
   return (
@@ -229,13 +232,13 @@ export const LatestScene: React.FC = () => {
 
         {/* ── 4. The page's block, the answer, on the left ── */}
         <Note at={asked - 2} x={X0} y={listTop - h(38)} out={out4}>
-          <span style={{ ...label(21, INK), whiteSpace: "nowrap" }}>One row per customer, the latest</span>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>One row per customer, the latest</span>
         </Note>
         <Listing
           lines={L.lines}
           x={X0}
           top={listTop}
-          width={560}
+          width={LIST_W}
           size={SIZE}
           at={asked}
           step={2}
@@ -250,8 +253,8 @@ export const LatestScene: React.FC = () => {
           ]}
         />
         {/* The tiebreaker's slot, written onto the ORDER BY. */}
-        <Note at={breakAt + 2} x={slotX} y={slotY - 17} out={out4}>
-          <span style={{ fontFamily: MONO, fontSize: SIZE, fontWeight: 500, color: INK, whiteSpace: "pre", fontVariantLigatures: "none", lineHeight: "34px" }}>
+        <Note at={breakAt + 2} x={slotX} y={slotY - 19} out={out4}>
+          <span style={{ fontFamily: MONO, fontSize: SIZE, fontWeight: 500, color: INK, whiteSpace: "pre", fontVariantLigatures: "none", lineHeight: "38px" }}>
             ,{" "}
             <span style={{ background: ease(frame, seqAt, 10) > 0 ? HIGHLIGHT : undefined, padding: "2px 4px", borderRadius: 3 }}>&lt;tiebreaker&gt;</span>
           </span>
@@ -260,7 +263,7 @@ export const LatestScene: React.FC = () => {
         {/* ── Customer 3, numbered from the newest ── */}
         <Stage from={numberAt - 2} to={cantAt - 4}>
           <TableName g={cg} at={numberAt - 2}>
-            customer 3&rsquo;s rows
+            Customer 3&rsquo;s rows
           </TableName>
           <DataTable
             g={cg}
@@ -275,7 +278,9 @@ export const LatestScene: React.FC = () => {
             </span>
           </Note>
           <Note at={twelveAt} x={R_X} y={countsY + h(48)}>
-            <span style={{ ...note(26, OK_INK), whiteSpace: "nowrap", ...TABULAR }}>{LATEST.kept} rows out, one per customer</span>
+            <span style={{ ...note(26, INK), whiteSpace: "nowrap", ...TABULAR }}>
+              {LATEST.kept} rows out, <span style={{ color: OK_INK }}>one per customer</span>
+            </span>
           </Note>
         </Stage>
 
@@ -294,7 +299,7 @@ export const LatestScene: React.FC = () => {
               transformOrigin: `${R_X}px ${y(TOP) + whH + h(52)}px`,
             }}
           >
-            <ErrorBox x={R_X} top={y(TOP) + whH + h(22)} width={660} at={cantAt + 16} kind={Wh.kind} message={Wh.message} size={21} />
+            <ErrorBox x={R_X} top={y(TOP) + whH + h(22)} width={720} at={cantAt + 16} kind={Wh.kind} message={Wh.message} size={22} />
           </div>
         </Stage>
 
@@ -307,15 +312,17 @@ export const LatestScene: React.FC = () => {
             at={maxAt + 6}
             rows={rowsAt(mRows, maxAt + 10, 1)}
           />
-          <Note at={losesAt + 8} x={mg.right + 30} y={mg.top + h(4)}>
-            <span style={{ ...note(24, ACCENT_INK), whiteSpace: "nowrap" }}>The email that goes with it is gone</span>
+          <Note at={losesAt + 8} x={R_X} y={mg.rowTop(mRows.length) + h(16)}>
+            <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+              The email that goes with it <span style={{ color: ACCENT_INK }}>is gone</span>
+            </span>
           </Note>
         </Stage>
 
         {/* ── The tie ── */}
         <Stage from={tieAt - 4} to={onAt - 4}>
           <TableName g={tg} at={tieAt}>
-            customer 3, with a tie
+            Customer 3, with a tie
           </TableName>
           <DataTable
             g={tg}
@@ -335,8 +342,8 @@ export const LatestScene: React.FC = () => {
           />
           <Spot art="keys" at={sameAt} left={KEYS.left} top={tg.rowMid(pair[0]) - spotH("keys", KEYS.width) / 2 + h(20)} width={KEYS.width} />
           <Note at={thirteenAt} x={R_X} y={tieNotesY}>
-            <span style={{ ...note(25, ACCENT_INK), whiteSpace: "nowrap", ...TABULAR }}>
-              <QMono>RANK</QMono>: {LATEST.tieRankCount} rows come back
+            <span style={{ ...note(25, INK), whiteSpace: "nowrap", ...TABULAR }}>
+              <QMono>RANK</QMono>: <span style={{ color: ACCENT_INK }}>{LATEST.tieRankCount} rows</span> come back
             </span>
           </Note>
           <Note at={rnAt + 4} x={R_X} y={tieNotesY + h(46)}>
@@ -346,7 +353,9 @@ export const LatestScene: React.FC = () => {
             </span>
           </Note>
           <Note at={sameRowAt} x={R_X} y={tieNotesY + h(92)}>
-            <span style={{ ...note(25, OK_INK), whiteSpace: "nowrap" }}>With a tiebreaker, every run keeps the same row</span>
+            <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
+              With a tiebreaker, every run keeps <span style={{ color: OK_INK }}>the same row</span>
+            </span>
           </Note>
         </Stage>
 
@@ -367,7 +376,7 @@ export const LatestScene: React.FC = () => {
             </Chip>
           </div>
           <Note at={cloudNoAt + 4} x={R_X} y={y(TOP) + listingHeight(D.lines.length, SIZE) + h(150)}>
-            <span style={{ ...note(25, ACCENT_INK), whiteSpace: "nowrap" }}>The big cloud warehouses don&rsquo;t</span>
+            <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>The big cloud warehouses don&rsquo;t</span>
           </Note>
         </Stage>
 
@@ -400,7 +409,7 @@ export const LatestScene: React.FC = () => {
 
         {/* ── QUALIFY: refused by Postgres, run in DuckDB ── */}
         <Note at={goesAt} x={X0} y={qTop - h(38)}>
-          <span style={{ ...label(21, INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>
             {ease(frame, duckAt, 8) < 0.5 ? "In Postgres" : "In DuckDB"}
           </span>
         </Note>
@@ -424,13 +433,13 @@ export const LatestScene: React.FC = () => {
           lineAt={DK.lines.map((_, i) => (i < PG.lines.length ? duckAt : duckAt + 8))}
           marks={[{ line: "QUALIFY ROW_NUMBER()", at: duckAt + 2, color: MARK_GREEN }]}
         />
-        <ErrorBox x={qRight + 100} top={qTop} width={560} at={noQualAt + 4} kind={PG.kind} message={PG.message} size={20} out={duckAt + 4} />
+        <ErrorBox x={qRight + 100} top={qTop} width={660} at={noQualAt + 4} kind={PG.kind} message={PG.message} size={22} out={duckAt + 4} />
         <div style={{ position: "absolute", left: qRight + 100, top: qTop + h(6), display: "flex", alignItems: "center", gap: 12, opacity: ease(frame, sameTwelveAt - 2, 10) }}>
           <Tick at={sameTwelveAt} size={26} />
           <span style={{ ...note(25, INK), whiteSpace: "nowrap", ...TABULAR }}>{DK.rows.length} rows: the same twelve as the subquery</span>
         </div>
         <Note at={cloudAt - 4} x={qRight + 100} y={qTop + h(76)}>
-          <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>Has it:</span>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Has it:</span>
         </Note>
         <div style={{ position: "absolute", left: qRight + 100, top: qTop + h(116), display: "flex", gap: 14, fontSize: 24 }}>
           {QUALIFY.engines.map((e, i) => {

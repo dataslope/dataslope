@@ -4,10 +4,11 @@ import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { body, HAIRLINE, INK, INK_SOFT, label, note, TABULAR } from "../../editorial/style";
 import { FigLabel, Ink } from "../../editorial/ui";
+import { WRONG_BAND } from "../../editorial/tint";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { cents, COST, step, tierName, TIERS, usd } from "./data";
-import { A, A_INK, B, Drift, Headline, lerp, Marked, pulse, Svg, TRAP, TRAP_INK, X0 } from "./parts";
+import { A, A_INK, B, Drift, Headline, lerp, Marked, pulse, Svg, X0 } from "./parts";
 
 const ROW_Y = [420, 506, 592, 678];
 const ACC = { x0: 330, x1: 830 };
@@ -106,7 +107,7 @@ export const CostScene: React.FC = () => {
             <React.Fragment key={t.name}>
               <Ink at={accAt(i) - 4} dur={12} style={{ left: X0, top: ry - 17, whiteSpace: "nowrap" }}>
                 <span style={{ ...label(26, INK), fontWeight: 500 }}>
-                  {isCheap ? <Marked at={expensiveAt - 2} color={`color-mix(in srgb, ${TRAP} 30%, transparent)`}>{tierName(t.name)}</Marked> : tierName(t.name)}
+                  {isCheap ? <Marked at={expensiveAt - 2} color={WRONG_BAND}>{tierName(t.name)}</Marked> : tierName(t.name)}
                 </span>
               </Ink>
               <Svg>
@@ -120,7 +121,7 @@ export const CostScene: React.FC = () => {
                   fill={fill}
                   opacity={0.9}
                 />
-                <line x1={X0} x2={BILL.x1 + 120} y1={ry + 38} y2={ry + 38} stroke={HAIRLINE} strokeWidth={0.8} opacity={0.5 * a} />
+                <line x1={X0} x2={BILL.x1 + 262} y1={ry + 38} y2={ry + 38} stroke={HAIRLINE} strokeWidth={0.8} opacity={0.5 * a} />
               </Svg>
               <Ink at={accAt(i) + 8} dur={10} style={{ left: accX(t.accuracy) + 12, top: ry - 16, whiteSpace: "nowrap" }}>
                 <span style={{ ...note(24, ink), fontWeight: 500, ...TABULAR }}>{t.accuracy}%</span>
@@ -173,8 +174,8 @@ export const CostScene: React.FC = () => {
         </Ink>
         <Ink at={minuteAt - 4} dur={16} style={{ left: X0, top: y(840), whiteSpace: "nowrap" }}>
           <span style={{ ...body(32, true), color: INK }}>
-            A minute of someone&apos;s time costs more than that:{" "}
-            <span style={{ color: TRAP_INK, opacity: ease(frame, expensiveAt - 6, 12) }}>the cheap model is the expensive one.</span>
+            A minute of someone’s time costs more than that:{" "}
+            <span style={{ opacity: ease(frame, expensiveAt - 6, 12) }}>the cheap model is the expensive one.</span>
           </span>
         </Ink>
       </Drift>

@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, body, HAIRLINE, headline, label, note } from "../../editorial/style";
+import { BAR, BLUE_INK, body, HAIRLINE, headline, label, note } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -92,7 +92,7 @@ export const IdfScene: React.FC = () => {
       parts: [
         { p: ease(frame, overAt - 2, 12), el: <Ln top={N} bottom={DF[THE]} /> },
         { p: ease(frame, isOneAt, 12), el: <Eq>ln {N / DF[THE]}</Eq> },
-        { p: ease(frame, zeroAt - 2, 12), el: <Eq color={ACCENT_INK}>{num(IDF[THE])}</Eq> },
+        { p: ease(frame, zeroAt - 2, 12), el: <Eq color={INK}>{num(IDF[THE])}</Eq> },
       ],
     },
     {
@@ -137,7 +137,7 @@ export const IdfScene: React.FC = () => {
       {/* Why the log: the lesson's 1 in 10,000. */}
       <Note at={logNoteAt - 2} x={720} y={y(FORMULA_Y + 6) + 150}>
         <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
-          so a word in 1 of {LOG_EXAMPLE.N.toLocaleString("en-US")} documents weighs{" "}
+          So a word in 1 of {LOG_EXAMPLE.N.toLocaleString("en-US")} documents weighs{" "}
           <Mark at={rareAt - 2}>{LOG_EXAMPLE.ln.toFixed(1)}</Mark>, not {LOG_EXAMPLE.ratio.toLocaleString("en-US")}
         </span>
       </Note>
@@ -203,7 +203,7 @@ export const IdfScene: React.FC = () => {
         />
       </svg>
       <Note at={theFrom} x={BAR_X0} y={axisHead} style={{ transform: "translateX(-50%)" }}>
-        <span style={label(20, INK_SOFT)}>idf</span>
+        <span style={label(22, INK_SOFT)}>idf</span>
       </Note>
 
       {rows.map((r) => {
@@ -217,7 +217,7 @@ export const IdfScene: React.FC = () => {
             <Note at={r.at + 2} x={290} y={mid - 42}>
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 <DocPips word={r.j} p={r.pips} />
-                <span style={{ ...note(20, INK_SOFT), opacity: Math.min(1, r.pips * 2), whiteSpace: "nowrap" }}>{dfText(r.j)}</span>
+                <span style={{ ...note(22, INK_SOFT), opacity: Math.min(1, r.pips * 2), whiteSpace: "nowrap" }}>{dfText(r.j)}</span>
               </div>
             </Note>
             <div
@@ -252,10 +252,10 @@ export const IdfScene: React.FC = () => {
           height={h(BAR_H)}
           fill={BAR}
         />
-        <circle cx={BAR_X0} cy={y(ROW_Y.the) + h(ROW_H) / 2} r={8 * ease(frame, zeroAt, 10)} fill={ACCENT} />
+        <circle cx={BAR_X0} cy={y(ROW_Y.the) + h(ROW_H) / 2} r={8 * ease(frame, zeroAt, 10)} fill={BAR} />
       </svg>
       <Note at={zeroAt + 4} x={BAR_X0 + 22} y={y(ROW_Y.the) + h(ROW_H) / 2 - 28}>
-        <span style={{ ...headline(46), color: ACCENT_INK }}>{num(IDF[THE])}</span>
+        <span style={{ ...headline(46), color: INK }}>{num(IDF[THE])}</span>
       </Note>
       <Note at={valueAt + 10} x={BAR_X0 + IDF[CAT] * PER_UNIT + 20} y={y(ROW_Y.cat) + h(ROW_H) / 2 - 28}>
         <span style={{ ...headline(46), color: BLUE_INK }}>{num(IDF[CAT])}</span>

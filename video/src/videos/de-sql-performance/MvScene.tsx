@@ -11,10 +11,11 @@ import { MV, SLOW, thousands } from "./data";
 import { colsOf, DataTable, Drift, geoOf, Listing, listingHeight, MARK_OK, MARK_RED, OK_INK, PlanBox, planHeight, rowsAt, TableName, X0 } from "./parts";
 
 const TOP = 300;
-const SIZE = 21;
-const PLAN = 20;
-const R_X = 1060;
+const SIZE = 24;
+const PLAN = 24;
+const R_X = 1080;
 const BASE_X = 960;
+const REFRESH_W = 620;
 
 /**
  * Question 10, and the close. The view's definition; then, as the narration
@@ -59,8 +60,8 @@ export const MvScene: React.FC = () => {
 
   const createTop = y(TOP);
   const plansTop = createTop + listingHeight(MV.create.length, SIZE) + h(64);
-  const insertTop = plansTop;
-  const viewTop = insertTop + listingHeight(MV.insert.length, SIZE) + h(70);
+  const insertTop = createTop + listingHeight(MV.create.length, SIZE) + h(28);
+  const viewTop = insertTop + listingHeight(MV.insert.length, SIZE) + h(62);
   const vg = geoOf(MV.stale, X0, viewTop, h, { rowH: 48, extra: MV.fresh.rows });
   const ordersCol = MV.stale.cols.indexOf("orders");
   // The two plans hold until the insert is written in their place.
@@ -80,11 +81,11 @@ export const MvScene: React.FC = () => {
           What is a materialized view, and when would you use one?
         </QuestionCard>
 
-        <Listing lines={MV.create} x={X0} top={createTop} width={800} size={SIZE} at={storedAt - 4} marks={[{ line: "MATERIALIZED", at: storedAt + 6 }]} />
+        <Listing lines={MV.create} x={X0} top={createTop} width={930} size={SIZE} at={storedAt - 4} marks={[{ line: "MATERIALIZED", at: storedAt + 6 }]} />
 
         {/* ── Fast: one row of 366, against the million orders ── */}
         <Note at={dailyAt} x={R_X} y={createTop + h(10)} out={staleAt}>
-          <div style={{ ...label(21, INK_SOFT) }}>
+          <div style={{ ...label(22, INK_SOFT) }}>
             daily_revenue, from <Num>{thousands(SLOW.orders)}</Num> orders
           </div>
           <div style={{ ...headline(72), color: BLUE_INK, marginTop: 12, opacity: ease(frame, daysAt, 10) }}>
@@ -92,18 +93,18 @@ export const MvScene: React.FC = () => {
           </div>
         </Note>
         <Note at={dashAt - 2} x={X0} y={plansTop - h(40)} out={plansOut}>
-          <span style={{ ...label(21, INK), whiteSpace: "nowrap" }}>One day, from the view</span>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>One day, from the view</span>
         </Note>
-        <PlanBox lines={MV.dayPlan} x={X0} top={plansTop} width={780} size={PLAN} at={dashAt} out={plansOut} marks={[{ line: "Rows Removed", at: dashAt + 14, color: MARK_OK }]} />
+        <PlanBox lines={MV.dayPlan} x={X0} top={plansTop} width={800} size={PLAN} at={dashAt} out={plansOut} marks={[{ line: "Rows Removed", at: dashAt + 14, color: MARK_OK }]} />
         <Note at={lookupAt} x={X0} y={plansTop + planHeight(MV.dayPlan.length, PLAN) + h(16)} out={plansOut}>
           <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Reads <Num>{thousands(MV.dayRead)}</Num> rows
           </span>
         </Note>
         <Note at={insteadAt - 2} x={BASE_X} y={plansTop - h(40)} out={plansOut}>
-          <span style={{ ...label(21, INK), whiteSpace: "nowrap" }}>The same day, from the orders</span>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>The same day, from the orders</span>
         </Note>
-        <PlanBox lines={MV.basePlan} x={BASE_X} top={plansTop} width={800} size={PLAN} at={insteadAt} out={plansOut} marks={[{ line: "Rows Removed", at: insteadAt + 14, color: MARK_RED }]} />
+        <PlanBox lines={MV.basePlan} x={BASE_X} top={plansTop} width={830} size={PLAN} at={insteadAt} out={plansOut} marks={[{ line: "Rows Removed", at: insteadAt + 14, color: MARK_RED }]} />
         <Note at={millionAt} x={BASE_X} y={plansTop + planHeight(MV.basePlan.length, PLAN) + h(16)} out={plansOut}>
           <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Reads <Num>{thousands(MV.baseRead)}</Num> rows
@@ -111,7 +112,7 @@ export const MvScene: React.FC = () => {
         </Note>
 
         {/* ── Stale until refreshed ── */}
-        <Listing lines={MV.insert} x={X0} top={insertTop} width={800} size={SIZE} at={addAt - 2} />
+        <Listing lines={MV.insert} x={X0} top={insertTop} width={930} size={SIZE} at={addAt - 2} />
         <TableName g={vg} at={stillAt - 4}>
           daily_revenue, New Year&rsquo;s Eve
         </TableName>
@@ -130,18 +131,21 @@ export const MvScene: React.FC = () => {
           ]}
         />
         <Note at={stillAt + 10} x={vg.right + 40} y={vg.rowTop(0) - h(4)} out={refreshAt + 4}>
-          <span style={{ ...note(24, ACCENT_INK), whiteSpace: "nowrap" }}>
-            The orders now hold <Num>{thousands(Number(MV.truth.rows[0][ordersCol]))}</Num>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+            The orders now hold{" "}
+            <span style={{ color: ACCENT_INK }}>
+              <Num>{thousands(Number(MV.truth.rows[0][ordersCol]))}</Num>
+            </span>
           </span>
         </Note>
         <Note at={refreshAt} x={vg.right + 40} y={vg.rowTop(0) - h(10)}>
-          <Listing lines={MV.refresh} x={0} top={0} width={560} size={20} at={refreshAt} />
+          <Listing lines={MV.refresh} x={0} top={0} width={REFRESH_W} size={SIZE} at={refreshAt} />
           {/* Beside the listing, not under it: the bridge's rule runs below. */}
-          <div style={{ position: "absolute", left: 560 + 30, top: 0, ...note(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, rerunAt, 10) }}>
+          <div style={{ position: "absolute", left: REFRESH_W + 28, top: h(4), ...note(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, rerunAt, 10) }}>
             Postgres reruns the whole query;
           </div>
-          <div style={{ position: "absolute", left: 560 + 30, top: h(32), ...note(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, backgroundAt, 10) }}>
-            some warehouses refresh it for you, in the background
+          <div style={{ position: "absolute", left: REFRESH_W + 28, top: h(36), ...note(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, backgroundAt, 10) }}>
+            some warehouses do it for you, in the background
           </div>
         </Note>
 
@@ -162,7 +166,7 @@ export const MvScene: React.FC = () => {
         <div style={{ position: "absolute", left: R_X, top: insertTop + h(20), ...note(24, INK_SOFT), width: 700, opacity: ease(frame, shapesAt, 12) }}>
           An index, a partition, a stored result: each shapes a table around its queries.
         </div>
-        <NextLine at={nextAt} x={X0} y={y(900)} width={1000}>
+        <NextLine at={nextAt} x={R_X} y={insertTop + h(130)} width={700}>
           dimensional modeling
         </NextLine>
       </Drift>

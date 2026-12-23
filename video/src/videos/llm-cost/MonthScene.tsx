@@ -2,27 +2,12 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { headline, INK, INK_SOFT, label, note, TABULAR } from "../../editorial/style";
+import { BAR, headline, INK, INK_SOFT, label, note, TABULAR } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { int, MONTH, NAME, usd } from "./data";
-import {
-  Arrow,
-  COST,
-  Drift,
-  FIG_Y,
-  Hairline,
-  HBar,
-  Headline,
-  Marked,
-  POINT,
-  POINT_INK,
-  pulse,
-  rowGlow,
-  RULE,
-  X0,
-} from "./parts";
+import { Arrow, COST, Drift, FIG_Y, Hairline, HBar, Headline, Marked, pulse, rowGlow, RULE, X0 } from "./parts";
 
 const HEAD_Y = 350;
 const ROW_Y0 = 410;
@@ -99,7 +84,7 @@ export const MonthScene: React.FC = () => {
           ["Per month", BAR_X, "left", isntAt - 4],
         ].map(([t, x, a, at]) => (
           <Note key={t as string} at={at as number} x={x as number} y={y(HEAD_Y)} align={a as "left" | "right"} from="up">
-            <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>{t}</span>
+            <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>{t}</span>
           </Note>
         ))}
         <Hairline x={X0} y={y(HEAD_Y) + 36} w={RIGHT - X0} at={monthAt} color={INK_SOFT} />
@@ -144,11 +129,10 @@ export const MonthScene: React.FC = () => {
                 </span>
               </Note>
               <Note at={codeAt - 2 + i * 3} x={PER_R} y={ry} align="right">
-                {/* The decoy is red only until the real answer is named; then red belongs to that row alone. */}
                 <span
                   style={{
-                    ...note(25, i === dear && frame < summariesAt - 4 ? POINT_INK : INK),
-                    fontWeight: i === dear && frame < summariesAt - 4 ? 500 : 500,
+                    ...note(25, INK),
+                    fontWeight: 500,
                     ...TABULAR,
                     whiteSpace: "nowrap",
                   }}
@@ -163,11 +147,11 @@ export const MonthScene: React.FC = () => {
                 h={h(30)}
                 at={growAt(i)}
                 dur={20}
-                fill={i === dom ? `color-mix(in srgb, ${POINT} ${Math.round(ease(frame, summariesAt - 4, 12) * 100)}%, ${COST})` : COST}
+                fill={i === dom ? `color-mix(in srgb, ${BAR} ${Math.round(ease(frame, summariesAt - 4, 12) * 100)}%, ${COST})` : COST}
                 style={{ transform: `scaleY(${1 + barLit * 0.35})` }}
               />
               <Note at={growAt(i) + 12} x={BAR_X + (r.month / maxMonth) * BAR_MAX + 14} y={ry}>
-                <span style={{ ...note(25, i === dom ? POINT_INK : INK), fontWeight: 500, ...TABULAR, whiteSpace: "nowrap" }}>
+                <span style={{ ...note(25, INK), fontWeight: 500, ...TABULAR, whiteSpace: "nowrap" }}>
                   {i === dom ? <Marked at={eightAt - 2}>{usd(r.month)}</Marked> : usd(r.month)}
                 </span>
               </Note>
@@ -187,7 +171,7 @@ export const MonthScene: React.FC = () => {
           </span>
         </Ink>
         {/* …and the question the levers answer. */}
-        <Arrow from={[BAR_X - 40, y(TOTAL_Y) - 6]} to={[BAR_X - 40, y(TOTAL_Y) + 50]} at={shrinkAt - 2} dur={12} color={POINT_INK} width={3} />
+        <Arrow from={[BAR_X - 40, y(TOTAL_Y) - 6]} to={[BAR_X - 40, y(TOTAL_Y) + 50]} at={shrinkAt - 2} dur={12} color={INK} width={3} />
       </Drift>
     </AbsoluteFill>
   );

@@ -78,8 +78,8 @@ export const CloseScene: React.FC = () => {
     { story: "shannon", at: modelsAt, mark: nextAt, text: "Language models still guess the next word", markText: "the next word" },
   ];
   const warn = [
-    { story: "georgetown", at: demoAt, text: "A demo isn't a system" },
-    { story: "eliza", at: fluentAt, text: "Fluent text isn't understanding" },
+    { story: "georgetown", at: demoAt, text: "A demo isn’t a system" },
+    { story: "eliza", at: fluentAt, text: "Fluent text isn’t understanding" },
   ];
   const swellOf = (id: string) => {
     const s = still.find((l) => l.story === id) ?? warn.find((l) => l.story === id);

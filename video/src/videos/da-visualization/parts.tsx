@@ -2,8 +2,8 @@ import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
-import { OK, OK_INK } from "../../editorial/interview";
-import { ACCENT, ACCENT_INK, BAR, HAIRLINE, INK, INK_SOFT, PAPER, label } from "../../editorial/style";
+import { OK } from "../../editorial/interview";
+import { ACCENT, BAR, HAIRLINE, INK, INK_SOFT, PAPER, label } from "../../editorial/style";
 import { categorical, ds } from "../../theme/brand";
 import { MONO, SANS } from "../../theme/fonts";
 import { ILLUSTRATIONS, VIDEO } from "./data";
@@ -24,7 +24,7 @@ export { at, Bracket, mulberry32, type Scale, VLine } from "../da-statistics-com
  *  a line's sizes may differ by (`check:frames`), where the 0.88em of the
  *  Mono this video used to take from Parts 1 and 2 is not. */
 export const Mono: React.FC<{ children: React.ReactNode; color?: string; weight?: number }> = ({ children, color, weight }) => (
-  <span style={{ fontFamily: MONO, fontSize: "0.92em", fontStyle: "normal", fontWeight: weight ?? 500, color, fontVariantLigatures: "none", wordSpacing: "-0.3em" }}>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontStyle: "normal", fontWeight: weight ?? 500, color, fontVariantLigatures: "none", wordSpacing: "-0.3em" }}>
     {children}
   </span>
 );
@@ -32,7 +32,7 @@ export const Mono: React.FC<{ children: React.ReactNode; color?: string; weight?
 /** Categories, in the brand's non-semantic hues: blue, then the accents. */
 export const CATS = [...categorical, ds("blue", 300), ds("teal", 300), ds("purple", 300), ds("orange", 300)];
 
-const tickText = (size = 19): React.CSSProperties => ({
+const tickText = (size = 22): React.CSSProperties => ({
   fontFamily: SANS,
   fontSize: size,
   fontWeight: 500,
@@ -86,7 +86,7 @@ export const BarSet: React.FC<BarSetProps> = ({
   step = 2,
   color = BAR,
   fill = 0.68,
-  labelSize = 19,
+  labelSize = 22,
   out,
   dim,
   edge = false,
@@ -110,7 +110,7 @@ export const BarSet: React.FC<BarSetProps> = ({
           <g key={i}>
             {h > 0 ? <rect x={x} y={base - h} width={w} height={h} fill={c} stroke={edge ? PAPER : undefined} strokeWidth={edge ? 1.5 : undefined} /> : null}
             {labels ? (
-              <text x={x + w / 2} y={base + 24} textAnchor="middle" style={tickText(labelSize)} opacity={ease(frame, from + 6 + i * step, 8)}>
+              <text x={x + w / 2} y={base + 27} textAnchor="middle" style={tickText(labelSize)} opacity={ease(frame, from + 6 + i * step, 8)}>
                 {labels[i]}
               </text>
             ) : null}
@@ -142,7 +142,7 @@ export const LineSet: React.FC<{
   dim?: number;
   /** Draw the line in bands rather than at band centres (a time axis). */
   edges?: boolean;
-}> = ({ values, x0, x1, base, top, lo, hi, at: from, dur = 20, color = BAR, width = 3.2, dots = true, labels, labelSize = 19, axis = true, out, dim, edges = false }) => {
+}> = ({ values, x0, x1, base, top, lo, hi, at: from, dur = 20, color = BAR, width = 3.2, dots = true, labels, labelSize = 22, axis = true, out, dim, edges = false }) => {
   const frame = useCurrentFrame();
   const o = out === undefined ? 0 : ease(frame, out, 10);
   const d = dim === undefined ? 0 : ease(frame, dim, 12) * 0.6;
@@ -172,7 +172,7 @@ export const LineSet: React.FC<{
       </g>
       {labels
         ? labels.map((l, i) => (
-            <text key={i} x={xAt(i)} y={base + 24} textAnchor="middle" style={tickText(labelSize)} opacity={ease(frame, from + 6, 10)}>
+            <text key={i} x={xAt(i)} y={base + 27} textAnchor="middle" style={tickText(labelSize)} opacity={ease(frame, from + 6, 10)}>
               {l}
             </text>
           ))
@@ -209,7 +209,7 @@ export const YTicks: React.FC<{
         return (
           <g key={t}>
             {grid && x1 !== undefined ? <line x1={x} x2={x1} y1={y} y2={y} stroke={INK_SOFT} strokeWidth={1} strokeDasharray="2 6" opacity={0.5} /> : null}
-            <text x={side === "left" ? x - 10 : x + 10} y={y + 6} textAnchor={side === "left" ? "end" : "start"} style={{ ...tickText(19), fill: color }}>
+            <text x={side === "left" ? x - 10 : x + 10} y={y + 7} textAnchor={side === "left" ? "end" : "start"} style={{ ...tickText(), fill: color }}>
               {format(t)}
             </text>
           </g>
@@ -233,7 +233,7 @@ export const XTicks: React.FC<{
   size?: number;
   /** A pulse (0 to 1) that lifts the numbers, when the narration points at them. */
   lift?: number;
-}> = ({ ticks, x0, x1, lo, hi, y, at: from, out, format = String, size = 19, lift = 0 }) => {
+}> = ({ ticks, x0, x1, lo, hi, y, at: from, out, format = String, size = 22, lift = 0 }) => {
   const frame = useCurrentFrame();
   const p = ease(frame, from, 12);
   const o = out === undefined ? 0 : ease(frame, out, 10);
@@ -244,7 +244,7 @@ export const XTicks: React.FC<{
         const x = x0 + ((t - lo) / (hi - lo)) * (x1 - x0);
         return (
           <g key={t} transform={`translate(${x},${y}) scale(${1 + 0.18 * lift})`}>
-            <line x1={0} x2={0} y1={-24} y2={-17} stroke={INK} strokeWidth={1.4} />
+            <line x1={0} x2={0} y1={-27} y2={-20} stroke={INK} strokeWidth={1.4} />
             <text x={0} y={0} textAnchor="middle" style={{ ...tickText(size), fill: lift > 0.05 ? INK : INK_SOFT }}>
               {format(t)}
             </text>
@@ -266,7 +266,7 @@ export const Pie: React.FC<{
   out?: number;
   labels?: readonly string[];
   labelSize?: number;
-}> = ({ values, cx, cy, r, at: from, colors = CATS, out, labels, labelSize = 19 }) => {
+}> = ({ values, cx, cy, r, at: from, colors = CATS, out, labels, labelSize = 22 }) => {
   const frame = useCurrentFrame();
   const p = ease(frame, from, 22);
   const o = out === undefined ? 0 : ease(frame, out, 10);
@@ -310,7 +310,7 @@ export const Pie: React.FC<{
 /**
  * A version's verdict, in the series' colors: a green tick for the chart
  * that answers the question, a red cross for the one that misleads, with a
- * few words beside it.
+ * few words in black beside it: the mark carries the color.
  */
 export const Verdict: React.FC<{ ok: boolean; x: number; y: number; at: number; out?: number; mark?: number; children?: React.ReactNode }> = ({
   ok,
@@ -335,7 +335,7 @@ export const Verdict: React.FC<{ ok: boolean; x: number; y: number; at: number; 
           <path d="M5 5 L19 19 M19 5 L5 19" fill="none" stroke={color} strokeWidth={3.4} strokeLinecap="round" pathLength={1} strokeDasharray={`${p} 1`} />
         )}
       </svg>
-      {children ? <span style={{ ...label(22, ok ? OK_INK : ACCENT_INK) }}>{children}</span> : null}
+      {children ? <span style={{ ...label(22, INK) }}>{children}</span> : null}
     </div>
   );
 };

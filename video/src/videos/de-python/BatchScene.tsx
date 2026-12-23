@@ -14,7 +14,7 @@ import { Bars, Console, consoleHeight, Drift, lineOf, Listing, listingHeight, MA
 import { Mono } from "./mono";
 
 const TOP = 330;
-const SIZE = 21;
+const SIZE = 24;
 const RIGHT_X = 1000;
 const BLOCK = 54;
 const PITCH = 66;
@@ -136,7 +136,7 @@ export const BatchScene: React.FC = () => {
           </span>
         </Note>
         <Note at={neverAt} x={X0} y={builtinTop + h(44)} out={sinceAt - 4}>
-          <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The same first three, forever</span>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>The same first three, <span style={{ color: ACCENT_INK }}>forever</span></span>
         </Note>
 
         {/* The stream, opening into batches of three. */}
@@ -166,6 +166,7 @@ export const BatchScene: React.FC = () => {
                 // blue to green (the owner, 2026-11-13: "Remove the borders,
                 // and use a light green background with a green text to
                 // match the green background").
+                ["--ed-badge" as string]: 1,
                 background: `color-mix(in srgb, ${GREEN_TINT} ${Math.round(named * 100)}%, color-mix(in srgb, ${BAR} 18%, ${PAPER}))`,
                 opacity: p,
                 display: "flex",
@@ -231,15 +232,16 @@ export const BatchScene: React.FC = () => {
           x={RIGHT_X}
           top={outTop}
           width={300}
+          size={SIZE}
           at={groupAt[0] - 4}
           lineAt={groupAt.map((at) => at + 2)}
         />
 
         {/* ── itertools.batched, since 3.12 ── */}
         <Listing lines={BATCH.builtin.lines} x={X0} top={builtinTop} width={760} size={SIZE} at={sinceAt} marks={[{ line: lineOf(BATCH.builtin.lines, "itertools.batched"), at: exactlyAt, color: MARK }]} />
-        <Console lines={BATCH.builtin.out} x={RIGHT_X + 340} top={outTop} width={300} at={exactlyAt - 2} />
-        <Note at={tuplesAt} x={RIGHT_X + 340} y={outTop + consoleHeight(BATCH.builtin.out.length) + h(14)}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>batched gives tuples</span>
+        <Console lines={BATCH.builtin.out} x={RIGHT_X + 340} top={outTop} width={300} size={SIZE} at={exactlyAt - 2} />
+        <Note at={tuplesAt} x={RIGHT_X + 340} y={outTop + consoleHeight(BATCH.builtin.out.length, SIZE) + h(14)}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}><Mono>batched</Mono> gives tuples</span>
         </Note>
       </Drift>
     </AbsoluteFill>

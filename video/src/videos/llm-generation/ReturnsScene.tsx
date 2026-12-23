@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, body, halo, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
+import { ACCENT_INK, BAR, BLUE_INK, body, HAIRLINE, halo, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -71,7 +71,7 @@ export const ReturnsScene: React.FC = () => {
       </Svg>
       {/* The doubling that buys almost nothing. */}
       <Svg opacity={ease(frame, doublingAt - 2, 14)}>
-        <rect x={px(k8k)} y={ay(ACCURACY[last]) - 24} width={px(last) - px(k8k)} height={48} fill={`color-mix(in srgb, ${ACCENT} 16%, transparent)`} />
+        <rect x={px(k8k)} y={ay(ACCURACY[last]) - 24} width={px(last) - px(k8k)} height={48} fill={`color-mix(in srgb, ${INK_SOFT} 16%, transparent)`} />
       </Svg>
 
       <Svg opacity={ease(frame, start - 4, 12)}>
@@ -81,24 +81,24 @@ export const ReturnsScene: React.FC = () => {
         <line x1={px(0) - 20} x2={px(last) + 20} y1={y(C_BASE)} y2={y(C_BASE)} stroke={INK} strokeWidth={1.6} />
         <path d={path} fill="none" stroke={BAR} strokeWidth={3.2} pathLength={1} strokeDasharray={`${draw} 1`} />
         {pts.map(([x, yy], k) => (
-          <circle key={k} cx={x} cy={yy} r={6} fill={k >= k8k ? ACCENT : BAR} stroke={PAPER} strokeWidth={2} opacity={ease(frame, start + 4 + k * 5, 8)} />
+          <circle key={k} cx={x} cy={yy} r={6} fill={BAR} stroke={PAPER} strokeWidth={2} opacity={ease(frame, start + 4 + k * 5, 8)} />
         ))}
       </Svg>
       {A_TICKS.map((a) => (
-        <div key={a} style={{ position: "absolute", right: 1920 - (px(0) - 20) + 12, top: ay(a) - 13, opacity: ease(frame, start, 12), ...note(20, INK_SOFT) }}>
+        <div key={a} style={{ position: "absolute", right: 1920 - (px(0) - 20) + 12, top: ay(a) - 13, opacity: ease(frame, start, 12), ...note(22, INK_SOFT) }}>
           {Math.round(a * 100)}%
         </div>
       ))}
       {BUDGETS.map((b, k) => (
         <div
           key={b}
-          style={{ position: "absolute", left: px(k) - 50, width: 100, top: y(C_BASE) + 12, textAlign: "center", opacity: ease(frame, start + k * 3, 10), ...note(20, INK_SOFT) }}
+          style={{ position: "absolute", left: px(k) - 50, width: 100, top: y(C_BASE) + 12, textAlign: "center", opacity: ease(frame, start + k * 3, 10), ...note(22, INK_SOFT) }}
         >
           {b === 0 ? "0" : b < 1000 ? b : kTokens(b)}
         </div>
       ))}
       <Ink at={start + 10} dur={12} style={{ left: px(0), top: y(C_BASE) + 46, width: px(last) - px(0), textAlign: "center" }}>
-        <span style={label(20)}>Thinking tokens (each step past 250 doubles)</span>
+        <span style={label(22)}>Thinking tokens (each step past 250 doubles)</span>
       </Ink>
       {/* The accuracy at each end, in the curve's own figures. */}
       <Note at={start + 40} x={px(last)} y={pts[last][1] - 50} align="right">
@@ -106,11 +106,11 @@ export const ReturnsScene: React.FC = () => {
       </Note>
       <Note at={mostAt - 2} x={px(k500) + 16} y={ay((ACCURACY[0] + ACCURACY[k500]) / 2) + 4}>
         <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>
-          most of the gain
+          Most of the gain
         </span>
       </Note>
       <Note at={nothingAt - 2} x={(px(k8k) + px(last)) / 2} y={ay(ACCURACY[last]) + 34} from="up" style={{ transform: "translateX(-50%)" }}>
-        <span style={{ ...note(23, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>almost no gain</span>
+        <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>Almost no gain</span>
       </Note>
       <Note at={start + 50} x={X0} y={y(888)}>
         <Illustrative>Stylized numbers. The flattening shape is what is consistently reported.</Illustrative>
@@ -118,7 +118,9 @@ export const ReturnsScene: React.FC = () => {
 
       {/* Where it helps, where it can't, and where it hurts. */}
       <Ink at={paysAt - 2} dur={14} style={{ left: RIGHT_X, top: y(330) }}>
-        <span style={label(22, GOOD_INK)}>Helps where steps can be checked</span>
+        <span style={label(22, INK)}>
+          <span style={{ color: GOOD_INK }}>Helps</span> where steps can be checked
+        </span>
       </Ink>
       {["Math", "Code", "Planning"].map((t, k) => (
         <Ink key={t} at={itemAt[k] - 2} dur={12} style={{ left: RIGHT_X, top: y(370 + k * 46) }}>
@@ -126,7 +128,7 @@ export const ReturnsScene: React.FC = () => {
         </Ink>
       ))}
       <Ink at={butAt - 2} dur={14} style={{ left: RIGHT_X, top: y(540) }}>
-        <span style={label(22, ACCENT_INK)}>Can&apos;t help</span>
+        <span style={label(22, INK)}>Can’t help</span>
       </Ink>
       <Ink at={neverAt - 8} dur={14} style={{ left: RIGHT_X, top: y(580), width: 420 }}>
         <div style={{ ...body(32), color: INK }}>Recalling a fact it never had</div>

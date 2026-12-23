@@ -250,13 +250,13 @@ export const KmeansScene: React.FC = () => {
           >
             <span
               style={{
-                ...label(21, INK),
+                ...label(22, INK),
                 whiteSpace: "nowrap",
                 background: PAPER,
                 padding: "0 6px",
               }}
             >
-              all three start here
+              All three start here
             </span>
           </Note>
           <Svg opacity={ease(frame, placeAt, 10)}>
@@ -288,14 +288,14 @@ export const KmeansScene: React.FC = () => {
           <Note at={placeAt + 2} x={box.left} y={box.top - h(40)}>
             <span
               style={{
-                ...label(21, INK_SOFT),
+                ...label(22, INK_SOFT),
                 ...TABULAR,
                 whiteSpace: "nowrap",
               }}
             >
               {KMEANS.x.length} points · pass {pass}
               <span
-                style={{ color: OK_INK, fontWeight: 500, opacity: settled }}
+                style={{ color: INK, fontWeight: 500, opacity: settled }}
               >
                 {" "}
                 · settled
@@ -343,7 +343,7 @@ export const KmeansScene: React.FC = () => {
             yFormat={(v) => (v ? `${v / 1000}k` : "0")}
             xTitle="k, the number of clusters"
             at={ssAt}
-            size={19}
+            size={22}
           />
           <Svg opacity={ease(frame, fallsAt - 2, 8)}>
             <defs>
@@ -413,7 +413,7 @@ export const KmeansScene: React.FC = () => {
             x={at(ex, 5.6)}
             y={at(ey, KMEANS.elbow[5].inertia) - h(76)}
           >
-            <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>
+            <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
               then barely moves
             </span>
           </Note>
@@ -424,7 +424,7 @@ export const KmeansScene: React.FC = () => {
             align="right"
             from="right"
           >
-            <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>
+            <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
               Always falls: look for the bend
             </span>
           </Note>
@@ -451,8 +451,8 @@ export const KmeansScene: React.FC = () => {
             align="right"
             from="right"
           >
-            <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>
-              how much nearer a point sits to its own cluster
+            <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
+              How much nearer a point sits to its own cluster
             </span>
           </Note>
           {KMEANS.elbow
@@ -487,7 +487,7 @@ export const KmeansScene: React.FC = () => {
                       textAlign: "center",
                       top: at(silY, 0) + 6,
                       opacity: p,
-                      ...label(19, INK_SOFT),
+                      ...label(22, INK_SOFT),
                       ...TABULAR,
                     }}
                   >

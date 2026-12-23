@@ -107,14 +107,14 @@ export const GrowthScene: React.FC = () => {
           </React.Fragment>
         ))}
         {big(3, 0, fiftyAt, INK, PAGE.parcels)}
-        {big(3, 1, fiftyOneAt, ACCENT_INK, PAGE.release)}
+        {big(3, 1, fiftyOneAt, INK, PAGE.release)}
 
         {/* ── The same numbers, as two lines ── */}
         <Svg>
           {[100, 200, 300, 400].map((q) => (
             <g key={q} opacity={axes}>
               <line x1={cx0} x2={cx0 + (cx1 - cx0) * axes} y1={sy(q)} y2={sy(q)} stroke={HAIRLINE} strokeWidth={1} opacity={0.35} />
-              <text x={cx0 - 14} y={sy(q) + 7} textAnchor="end" style={svgText(label(20, INK_SOFT))}>
+              <text x={cx0 - 14} y={sy(q) + 7} textAnchor="end" style={svgText(label(22, INK_SOFT))}>
                 {q}
               </text>
             </g>
@@ -132,7 +132,7 @@ export const GrowthScene: React.FC = () => {
           <circle cx={sx(50)} cy={sy(PAGE.release)} r={9 * ease(frame, fiftyOneAt - 2, 10)} fill={ACCENT} />
           <line x1={cx0} x2={cx0 + (cx1 - cx0) * axes} y1={base} y2={base} stroke={INK} strokeWidth={1.4} />
           {[0, 100, 200, 300, 400].map((v) => (
-            <text key={v} x={sx(v)} y={base + 32} textAnchor="middle" style={svgText(label(20, INK_SOFT))} opacity={axes}>
+            <text key={v} x={sx(v)} y={base + 32} textAnchor="middle" style={svgText(label(22, INK_SOFT))} opacity={axes}>
               {v}
             </text>
           ))}

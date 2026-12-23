@@ -2,7 +2,7 @@ import React from "react";
 import { useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { ACCENT, BAR, BLUE_INK, HAIRLINE, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { I } from "../../editorial/math";
 import { COUNTS, DF, IDF, MAX_COUNT, MAX_TFIDF, N, num, OWNER, TFIDF, THE, VOCAB } from "./data";
 
@@ -74,8 +74,8 @@ const Value: React.FC<{ text: string; zero: boolean; accent?: boolean; style?: R
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
-      ...note(30, accent ? ACCENT_INK : zero ? INK_SOFT : INK),
-      fontWeight: accent ? 500 : zero ? 450 : 500,
+      ...note(30, accent ? INK : zero ? INK_SOFT : INK),
+      fontWeight: accent ? 600 : zero ? 450 : 500,
       ...style,
     }}
   >
@@ -169,7 +169,7 @@ export const DocTable: React.FC<TableProps> = ({ g, at, morph, frame: frameIn = 
               }}
             >
               <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>Doc {i + 1}</span>
-              {sub ? <span style={{ ...note(20, INK_SOFT), opacity: s, whiteSpace: "nowrap" }}>{sub.text(i)}</span> : null}
+              {sub ? <span style={{ ...note(22, INK_SOFT), opacity: s, whiteSpace: "nowrap" }}>{sub.text(i)}</span> : null}
             </div>
             {row.map((count, j) => {
               const t = clamp01(morph ? morph(i, j) : 0);
@@ -250,7 +250,7 @@ export const DocTable: React.FC<TableProps> = ({ g, at, morph, frame: frameIn = 
             width: g.colW + 8,
             top: y(g.headY) - 12,
             height: (y(bottom) - y(g.headY) + 24) * frameIn,
-            border: `3px solid ${ACCENT}`,
+            border: `3px solid ${INK}`,
             opacity: Math.min(1, frameIn * 3),
           }}
         />
@@ -331,8 +331,8 @@ export const IdfRow: React.FC<{ g: TableGeo; at: number; lit?: readonly number[]
             alignItems: "center",
             justifyContent: "center",
             opacity: ease(frame, at + 2 + j * 0.8, 10),
-            ...note(26, j === THE ? ACCENT_INK : INK_SOFT),
-            fontWeight: j === THE ? 500 : 500,
+            ...note(26, j === THE ? INK : INK_SOFT),
+            fontWeight: j === THE ? 600 : 500,
           }}
         >
           {num(IDF[j])}
@@ -384,7 +384,7 @@ export const DocPips: React.FC<{ word: number; p: number; size?: number }> = ({ 
             display: "inline-flex",
             alignItems: "center",
             justifyContent: "center",
-            ...note(20, has ? INK : INK_SOFT),
+            ...note(22, has ? INK : INK_SOFT),
             fontWeight: 500,
           }}
         >

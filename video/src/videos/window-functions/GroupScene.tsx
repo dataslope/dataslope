@@ -92,14 +92,14 @@ export const GroupScene: React.FC = () => {
     <AbsoluteFill>
       <Headline
         kicker="Window functions in SQL"
-        line1="Each region's total,"
+        line1="Each region’s total,"
         line2="beside every sale."
         at={open + 2}
         mark={{ kind: "strike", at: compareAt - 2 }}
       />
 
       <Fig n="1" at={open + 8} y={y(FIG_Y)} out={groupAt - 8}>
-        Six sales, from the lesson&apos;s table
+        Six sales, in two regions
       </Fig>
       <Fig n="2" at={groupAt - 2} y={y(FIG_Y)}>
         The same rows, <Mono>GROUP BY region</Mono>
@@ -167,7 +167,14 @@ export const GroupScene: React.FC = () => {
         return (
           <React.Fragment key={i}>
             <Ink at={rowAt(i)} dur={12} style={{ ...cellBox(g, REGION, rt, g.rowH), opacity: fade }}>
-              <CellText col="region" value={row[REGION]} />
+              <CellText
+                col="region"
+                value={row[REGION]}
+                under={[
+                  { at: regionsAt - 2, out: daysAt - 4 },
+                  { at: eachAt + (i >= PARTITIONS[1].first ? 6 : 0), out: foldAt - 2 },
+                ]}
+              />
             </Ink>
             <Ink at={rowAt(i)} dur={12} style={{ ...cellBox(g, DAY, rt, g.rowH), opacity: fade * (1 - dayGone) }}>
               <CellText col="day" value={row[DAY]} />

@@ -53,6 +53,20 @@ const lines = (figure: string, id: string) => step(figure, id).sql.split("\n");
 const plan = (figure: string, id: string): string[] =>
   table(figure, id).rows.map((r) => r[0].replace(/cost=\S+ /, "").replace(/ width=\d+/, ""));
 
+/** A plan as COSTS OFF prints it, without the estimated rows: for the pages
+ *  that read only what the query did. */
+const costsOff = (planLines: readonly string[]) => planLines.map((l) => l.replace(/ {2}\(rows=\d+\)/, ""));
+
+/** Lines broken again at each `at` text, where a person would break them to
+ *  fit the page: only the line breaks change, and the indent of what follows. */
+const broken = (all: readonly string[], ...cuts: { at: string; indent: number }[]) =>
+  cuts.reduce<string[]>((ls, c) => {
+    const i = ls.findIndex((l) => l.trimStart().indexOf(c.at) > 0);
+    if (i < 0) throw new Error(`no line to break at ${JSON.stringify(c.at)}`);
+    const k = ls[i].indexOf(c.at);
+    return [...ls.slice(0, i), ls[i].slice(0, k).trimEnd(), " ".repeat(c.indent) + ls[i].slice(k), ...ls.slice(i + 1)];
+  }, [...all]);
+
 /** The statement a plan was made from, as the listing prints it: EXPLAIN
  *  ANALYZE over the query. The run's other options (TIMING, BUFFERS and
  *  SUMMARY OFF, COSTS OFF on some) only drop lines and fields. */
@@ -81,7 +95,7 @@ export const SLOW = {
   firstDay: table("slow", "sizes").rows[0][2],
   lastDay: table("slow", "sizes").rows[0][3],
   query: explained("slow", "plan"),
-  plan: slowPlan,
+  plan: costsOff(slowPlan),
   /** Customer 42's orders, by id: where its rows sit in the table. */
   ids: table("slow", "query").rows.map((r) => Number(r[0])),
   kept: planNumber(slowPlan, "Seq Scan", "actual rows"),
@@ -125,14 +139,14 @@ const indexPlan = plan("index", "plan");
 export const INDEX = {
   create: [table("index", "createShown").rows[0][0]],
   query: explained("index", "plan"),
-  plan: indexPlan,
+  plan: costsOff(indexPlan),
   /** The table's pages, and the ones customer 42's rows sit on. */
   pages: scalar("index", "pages"),
   pages42: table("index", "pages42").rows.map((r) => Number(r[0])),
   heapBlocks: planNumber(indexPlan, "Heap Blocks", "exact"),
   shipped: scalar("index", "shipped"),
   shippedQuery: explained("index", "shippedPlan"),
-  shippedPlan: plan("index", "shippedPlan"),
+  shippedPlan: costsOff(plan("index", "shippedPlan")),
   walNone: planNumber(plan("index", "walNone"), "WAL", "records"),
   walThree: planNumber(plan("index", "walThree"), "WAL", "records"),
 };
@@ -151,10 +165,10 @@ export const COVER = {
   rows: table("cover", "query"),
   include: lines("cover", "include"),
   query: explained("cover", "after"),
-  before: plan("cover", "before"),
+  before: costsOff(plan("cover", "before")),
   /** The table pages the plan without INCLUDE read, to fetch the amounts. */
   heapBlocks: planNumber(plan("cover", "before"), "Heap Blocks", "exact"),
-  after: plan("cover", "after"),
+  after: broken(costsOff(plan("cover", "after")), { at: "on orders", indent: 2 }),
   plain: sizeOf("orders_customer_idx"),
   covering: sizeOf("orders_customer_amount_idx"),
 };
@@ -209,7 +223,7 @@ export const CORR = {
   correlatedPlan: corrPlan,
   loops: planNumber(corrPlan, "Seq Scan on employees e2", "loops"),
   perLoop: planNumber(corrPlan, "Seq Scan on employees e2", "actual rows") + planNumber(corrPlan, "Rows Removed", "Filter"),
-  rewrite: lines("corr", "rewrite"),
+  rewrite: broken(lines("corr", "rewrite"), { at: "AVG(salary)", indent: 9 }, { at: "GROUP BY", indent: 2 }, { at: "ON d.department", indent: 2 }),
   rewritePlan,
   rewriteScans: rewriteScans.length,
   rewriteRows: rewriteScans.map((l) => planNumber([l], "Seq Scan", "actual rows")),
@@ -222,7 +236,7 @@ export const CORR = {
 
 const decPlan = plan("join", "decemberPlan");
 export const JOIN = {
-  december: explained("join", "decemberPlan"),
+  december: broken(explained("join", "decemberPlan"), { at: "SUM(o.amount)", indent: 7 }, { at: "ON c.id", indent: 2 }),
   decemberPlan: decPlan,
   allPlan: plan("join", "allPlan"),
   probe: planNumber(decPlan, "Seq Scan on orders", "actual rows"),

@@ -33,7 +33,7 @@ const ANOMALIES = ["Dirty read", "Non-repeatable", "Phantom"];
 
 const mono = (size: number, color: string = INK) => svgText({ fontFamily: MONO, fontSize: size, fontWeight: 500, color });
 /** "Postgres default", as a yellow badge beside its row. */
-const DEFAULT_BADGE = badgeStyle("yellow", 20);
+const DEFAULT_BADGE = badgeStyle("yellow", 22);
 
 /** One event on a lane: a dot, its statement above, a value under it. */
 const Event: React.FC<{ x: number; y: number; at: number; text: string; color?: string; out?: number }> = ({ x, y, at, text, color = INK, out }) => {
@@ -43,7 +43,7 @@ const Event: React.FC<{ x: number; y: number; at: number; text: string; color?: 
   return (
     <g opacity={p}>
       <circle cx={x} cy={y} r={7} fill={color} />
-      <text x={x} y={y - 18} textAnchor="middle" style={mono(19, color)}>
+      <text x={x} y={y - 18} textAnchor="middle" style={mono(24, color)}>
         {text}
       </text>
     </g>
@@ -56,11 +56,11 @@ const Value: React.FC<{ x: number; y: number; at: number; value: string; tone: B
   const frame = useCurrentFrame();
   const p = ease(frame, at, 10) * (out === undefined ? 1 : 1 - ease(frame, out, 10));
   if (p <= 0) return null;
-  const b = badgeStyle(tone, 20);
+  const b = badgeStyle(tone, 24);
   return (
     <g opacity={p}>
-      <rect x={x - 32} y={y + 17} width={64} height={32} rx={b.borderRadius as number} style={{ fill: String(b.background) }} />
-      <text x={x} y={y + 40} textAnchor="middle" style={{ ...mono(20, String(b.color)), fontWeight: 500 }}>
+      <rect x={x - 38} y={y + 17} width={76} height={38} rx={b.borderRadius as number} style={{ fill: String(b.background) }} />
+      <text x={x} y={y + 44.5} textAnchor="middle" style={{ ...mono(24, String(b.color)), ["--ed-badge" as string]: 1 }}>
         {value}
       </text>
     </g>
@@ -151,7 +151,7 @@ export const IsoScene: React.FC = () => {
               </g>
             );
           })}
-          <text x={T1} y={laneB + 54} textAnchor="end" style={svgText(note(20, INK_SOFT))} opacity={ease(frame, seeAt + 10, 10)}>
+          <text x={T1} y={laneB + 54} textAnchor="end" style={svgText(note(22, INK_SOFT))} opacity={ease(frame, seeAt + 10, 10)}>
             time →
           </text>
           {/* B's change, uncommitted until its commit (dashed in between). */}
@@ -160,7 +160,7 @@ export const IsoScene: React.FC = () => {
           <Event x={commit} y={laneB} at={changesAt + 8} text="COMMIT" color={INK} out={rollAt} />
           <g opacity={rollback}>
             <circle cx={commit} cy={laneB} r={7} fill={ACCENT} />
-            <text x={commit} y={laneB - 18} textAnchor="middle" style={mono(19, ACCENT_INK)}>
+            <text x={commit} y={laneB - 18} textAnchor="middle" style={mono(24, ACCENT_INK)}>
               ROLLBACK?
             </text>
           </g>
@@ -178,20 +178,26 @@ export const IsoScene: React.FC = () => {
 
         {/* What the current level does, on the right. */}
         <Note at={beforeAt} x={R_X} y={laneA - h(30)} out={rcAt}>
-          <div style={{ ...note(24, ACCENT_INK), width: 460 }}>Read uncommitted: A sees 50 before B commits. If B rolls back, A read a value that never existed.</div>
+          <div style={{ ...note(24, INK), width: 460 }}>
+            Read uncommitted: A sees 50 before B commits. If B rolls back, A read <span style={{ color: ACCENT_INK }}>a value that never existed</span>.
+          </div>
         </Note>
         <Note at={nonRepAt} x={R_X} y={laneA - h(30)} out={rrAt}>
-          <div style={{ ...note(24, ACCENT_INK), width: 460 }}>Read committed: the same row, read twice, changed in between.</div>
+          <div style={{ ...note(24, INK), width: 460 }}>
+            Read committed: the same row, read twice, <span style={{ color: ACCENT_INK }}>changed in between</span>.
+          </div>
         </Note>
         <Note at={bothAt + 4} x={R_X} y={laneA - h(30)}>
-          <div style={{ ...note(24, OK_INK), width: 460 }}>Repeatable read: A keeps the snapshot it started with.</div>
+          <div style={{ ...note(24, INK), width: 460 }}>
+            Repeatable read: A <span style={{ color: OK_INK }}>keeps the snapshot</span> it started with.
+          </div>
         </Note>
 
         {/* ── The standard's table ── */}
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
           <g opacity={ease(frame, ruAt - 4, 12)}>
             {ANOMALIES.map((a, j) => (
-              <text key={a} x={colX(j)} y={gridTop} style={svgText(label(21, INK_SOFT))}>
+              <text key={a} x={colX(j)} y={gridTop} style={svgText(label(22, INK_SOFT))}>
                 {a}
               </text>
             ))}
@@ -206,19 +212,19 @@ export const IsoScene: React.FC = () => {
             return (
               <g key={lv.name} opacity={p}>
                 {i > 0 ? <line x1={GRID_X} y1={yy - ROW_H + 18} x2={colX(2) + COL_W} y2={yy - ROW_H + 18} stroke={HAIRLINE} strokeWidth={1} opacity={0.5} /> : null}
-                <text x={GRID_X} y={yy} style={svgText({ ...note(23, INK), fontWeight: 500 })}>
+                <text x={GRID_X} y={yy} style={svgText({ ...note(24, INK), fontWeight: 500 })}>
                   {lv.name}
                 </text>
                 {lv.allows.map((allowed, j) => (
-                  <text key={j} x={colX(j)} y={yy} style={svgText(note(22, allowed ? ACCENT_INK : OK_INK))} opacity={ease(frame, at + 6 + j * 3, 10)}>
+                  <text key={j} x={colX(j)} y={yy} style={svgText(note(24, allowed ? ACCENT_INK : OK_INK))} opacity={ease(frame, at + 6 + j * 3, 10)}>
                     {allowed ? "Allowed" : "Prevented"}
                   </text>
                 ))}
                 {isDefault ? (
                   <g opacity={ease(frame, defaultAt, 10)}>
                     {/* The house's badge, in the highlighter's yellow. */}
-                    <rect x={colX(2) + COL_W} y={yy - 25} width={184} height={32} rx={DEFAULT_BADGE.borderRadius as number} style={{ fill: String(DEFAULT_BADGE.background) }} />
-                    <text x={colX(2) + COL_W + 92} y={yy - 2} textAnchor="middle" style={svgText({ ...label(20, String(DEFAULT_BADGE.color)), fontWeight: 500 })}>
+                    <rect x={colX(2) + COL_W + 14} y={yy - 25} width={184} height={32} rx={DEFAULT_BADGE.borderRadius as number} style={{ fill: String(DEFAULT_BADGE.background) }} />
+                    <text x={colX(2) + COL_W + 106} y={yy - 2} textAnchor="middle" style={{ ...svgText({ ...label(22, String(DEFAULT_BADGE.color)), fontWeight: 500 }), ["--ed-badge" as string]: 1 }}>
                       Postgres default
                     </text>
                   </g>
@@ -246,25 +252,30 @@ export const IsoScene: React.FC = () => {
                 Array.from({ length: 20 }, (_, k) => [R_X, gridTop + 40 + ((gridTop + 14 + 4 * ROW_H - 20 - gridTop - 40) * k) / 19] as const),
                 14,
                 7.5,
-                { filled: true },
               )}
-              fill={BAR}
+              fill="none"
+              stroke={BAR}
+              strokeWidth={3}
+              strokeLinecap="round"
+              strokeLinejoin="round"
             />
           </g>
         </svg>
         <Note at={upAt + 4} x={R_X + 30} y={gridTop + h(60)}>
           <div style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Prevents more,</div>
           <div style={{ ...note(24, INK), whiteSpace: "nowrap", opacity: ease(frame, concurrencyAt, 10) }}>allows less concurrency</div>
-          <div style={{ ...note(24, ACCENT_INK), whiteSpace: "nowrap", marginTop: h(14), opacity: ease(frame, retriedAt, 10) }}>Serializable: a transaction</div>
-          <div style={{ ...note(24, ACCENT_INK), whiteSpace: "nowrap", opacity: ease(frame, retriedAt, 10) }}>can fail; retry it</div>
+          <div style={{ ...note(24, INK), whiteSpace: "nowrap", marginTop: h(14), opacity: ease(frame, retriedAt, 10) }}>Serializable: a transaction</div>
+          <div style={{ ...note(24, INK), whiteSpace: "nowrap", opacity: ease(frame, retriedAt, 10) }}>
+            <span style={{ color: ACCENT_INK }}>can fail</span>; retry it
+          </div>
         </Note>
         <Note at={onlyAt} x={GRID_X} y={gridTop + 14 + 4 * ROW_H + h(18)}>
-          <div style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
+          <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
             The SQL standard&rsquo;s table. Postgres goes further: its read uncommitted acts as read committed, and its repeatable read stops phantoms too.
           </div>
         </Note>
         {/* Broken by hand, so "time." never sits alone on a second line. */}
-        <div style={{ position: "absolute", left: R_X, top: laneB + h(74), ...note(24, OK_INK), whiteSpace: "nowrap", opacity: ease(frame, oneAtATime, 10) }}>
+        <div style={{ position: "absolute", left: R_X, top: laneB + h(74), ...note(24, INK), whiteSpace: "nowrap", opacity: ease(frame, oneAtATime, 10) }}>
           <div>Serializable: as if A and B</div>
           <div>ran one at a time.</div>
         </div>

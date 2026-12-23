@@ -46,6 +46,8 @@ export const KEY = results.key as {
   idBlock: number;
   /** The two app servers' blocks of IDs; the counted IDs are in the first. */
   blocks: { lo: number; hi: number }[];
+  /** How long a block lasts one of the two servers, in hours. */
+  blockHours: number;
 };
 
 /** charts/memory-latency-ladder.mjs's levels, in nanoseconds, and one

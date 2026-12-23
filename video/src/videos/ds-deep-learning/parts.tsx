@@ -3,7 +3,7 @@ import { useCurrentFrame, useVideoConfig } from "remotion";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { HIGHLIGHT, INK, INK_SOFT, PAPER, TABULAR, label } from "../../editorial/style";
-import { outlineInk } from "../../editorial/ui";
+import { cellInk, cellInked, RIGHT_BAND, WRONG_BAND } from "../../editorial/tint";
 import { ds } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
 import { ILLUSTRATIONS, VIDEO } from "./data";
@@ -50,19 +50,8 @@ export const atLog = (s: LogScale, v: number) =>
 
 /** A cell's tint while the narration points at it, and the right answer's. */
 export const CELL_MARK = HIGHLIGHT;
-export const CELL_OK = `color-mix(in srgb, ${ds("green", 500)} 22%, transparent)`;
-export const CELL_BAD = `color-mix(in srgb, ${ds("red", 500)} 18%, transparent)`;
-
-/**
- * A tinted cell's number takes its tint's hue (the owner, 2026-11-13: "change
- * the text color of the badges to have a matching hue with the
- * backgrounds"), so a yellow cell reads in amber ink and a green one in green.
- */
-const TINT_INK: ReadonlyMap<string, string> = new Map([
-  [CELL_MARK, outlineInk("yellow")],
-  [CELL_OK, outlineInk("green")],
-  [CELL_BAD, outlineInk("red")],
-]);
+export const CELL_OK = RIGHT_BAND;
+export const CELL_BAD = WRONG_BAND;
 
 export type CellLook = {
   /** Fill from `at` (a highlight, a verdict). */
@@ -145,12 +134,9 @@ export const Cells: React.FC<{
                 fontSize: size,
                 fontWeight: 500,
                 fontVariantLigatures: "none",
-                color:
-                  ink > 0 && lk?.ink
-                    ? `color-mix(in srgb, ${lk.ink.color} ${ink * 100}%, ${color})`
-                    : tint > 0 && lk?.tint && TINT_INK.has(lk.tint.color)
-                      ? `color-mix(in srgb, ${TINT_INK.get(lk.tint.color)} ${tint * 100}%, ${color})`
-                      : color,
+                // On a tint, the table cells' rule: red on the red, black on the rest.
+                color: cellInk(frame, ink > 0 && lk?.ink ? `color-mix(in srgb, ${lk.ink.color} ${ink * 100}%, ${color})` : color, lk?.tint ? [lk.tint] : []),
+                ...cellInked(lk?.tint ? [lk.tint] : []),
                 ...TABULAR,
                 transform: `translateY(${(1 - q) * 6}px)`,
               }}
@@ -193,7 +179,7 @@ export const Tagline: React.FC<{
   align?: "left" | "center" | "right";
   width?: number;
   children: React.ReactNode;
-}> = ({ x, y, at: from, out, dim, size = 21, color = INK_SOFT, weight = 500, align = "left", width, children }) => {
+}> = ({ x, y, at: from, out, dim, size = 22, color = INK_SOFT, weight = 500, align = "left", width, children }) => {
   const frame = useCurrentFrame();
   const o = ease(frame, from, 12) * (out === undefined ? 1 : 1 - ease(frame, out, 10)) * (dim === undefined ? 1 : 1 - ease(frame, dim, 12) * 0.65);
   if (o <= 0) return null;

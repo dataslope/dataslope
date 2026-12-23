@@ -110,7 +110,7 @@ export const SizesScene: React.FC = () => {
           { t: "Input and output, to scale", x: BAR_X, a: "left" as const, c: INK_SOFT },
         ].map((c, k) => (
           <Note key={c.t} at={modelAt - 2 + k * 2} x={c.x} y={y(HEAD_Y)} align={c.a} from="up">
-            <span style={{ ...label(21, c.c), whiteSpace: "nowrap" }}>{c.t}</span>
+            <span style={{ ...label(22, c.c), whiteSpace: "nowrap" }}>{c.t}</span>
           </Note>
         ))}
         <Hairline x={X0} y={y(HEAD_Y) + 36} w={RIGHT - X0} at={modelAt} color={INK_SOFT} />
@@ -168,7 +168,7 @@ export const SizesScene: React.FC = () => {
         {/* The multiple, on the small model's row, where its bars leave the room. */}
         <Ink at={billAt - 6} dur={16} style={{ left: BAR_X + 60, top: rowY(smallRow) + 6, whiteSpace: "nowrap" }}>
           <span style={{ ...note(28, INK), fontWeight: 500 }}>
-            <span style={{ color: POINT_INK }}>{SPREAD}x</span> from the small model to the large one
+            <span style={{ fontWeight: 600 }}>{SPREAD}x</span> from the small model to the large one
           </span>
         </Ink>
         <Ink at={pickAt - 4} dur={18} style={{ left: X0, top: y(PICK_Y), whiteSpace: "nowrap" }}>
@@ -199,7 +199,7 @@ export const SizesScene: React.FC = () => {
         />
         <Guide x={lineX} y0={y(F6_BAR_Y) - 10} y1={y(F6_BAR_Y) + h(34) + 12} at={pastAt - 2} color={INK} />
         <Note at={pastAt + 2} x={lineX + 10} y={y(F6_BAR_Y) + h(34) + 12} align="right">
-          <span style={{ ...note(22, INK_SOFT), ...TABULAR, whiteSpace: "nowrap" }}>the line, at {int(OVERSIZED.threshold)} tokens</span>
+          <span style={{ ...note(22, INK_SOFT), ...TABULAR, whiteSpace: "nowrap" }}>The line, at {int(OVERSIZED.threshold)} tokens</span>
         </Note>
         <Note at={moreAt - 4} x={F6_X1 + 40} y={y(F6_BAR_Y) - 8}>
           <span style={{ ...note(29, POINT_INK), fontWeight: 500, ...TABULAR, whiteSpace: "nowrap" }}>

@@ -105,12 +105,14 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     of a "dbt build" arrow; a dotted line of arrival times creeping later
  *     toward the warn line (drawn, no data).
  *   ci: QuestionCard 7. A pull request box, an arrow to "dbt build --select
- *     state:modified+" (the page's command). ci-state: the page's DAG
+ *     state:modified+ --defer --state" (the page's command, with the --defer
+ *     its answer depends on). ci-state: the page's DAG
  *     (raw.orders, raw.customers, stg_orders, stg_customers, dim_customer,
  *     fct_orders); a "production manifest" beside it; stg_customers marked
  *     changed, then it and its two descendants lit (yellow), "3 of 4 models";
- *     stg_orders grey. ci-defer: the stg_orders edge into fct_orders labelled
- *     "--defer: read from production". ci-slim: a merge button, blocked (red)
+ *     stg_orders grey. ci-defer: --defer lit in the command, and the
+ *     stg_orders edge into fct_orders labelled "--defer: read from
+ *     production". ci-slim: a merge button, blocked (red)
  *     by a failing test badge.
  *   prod: QuestionCard 8. Two columns, "CI" and "production". prod-sev: the
  *     same DAG built in order, a test on stg_customers failing (error, red):
@@ -185,10 +187,12 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   - "ci": dbt.mdx's lineage figure, parsed by check.mjs: four models; a
  *     change to stg_customers selects stg_customers, dim_customer and
  *     fct_orders (3 of 4), and stg_orders is not selected. The command and
- *     the production manifest are the page's. "ci-defer" is the video's: the
- *     page's command has no --defer, but fct_orders reads stg_orders, which
- *     this run does not build, so its ref() resolves to production's only
- *     with --defer (dbt's slim-CI command, and what dbt Cloud CI jobs do).
+ *     the production manifest are the page's. The --defer in the command
+ *     (data.ts adds it) and "ci-defer" are the video's: the page's command
+ *     has none, but fct_orders reads stg_orders, which this run does not
+ *     build, so its ref() resolves to production's only with --defer (dbt's
+ *     slim-CI command: docs.getdbt.com, "Workflow best practices", as of
+ *     2026-12-23, and what dbt Cloud CI jobs do).
  *   - "prod": the page's answer. "The marts keep yesterday's rows": dbt.mdx's
  *     dbt build ("runs the model, then immediately tests it before moving to
  *     downstream nodes") with the page's "an error should halt downstream

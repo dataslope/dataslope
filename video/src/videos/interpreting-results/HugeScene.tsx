@@ -3,12 +3,12 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { Axis, normalPdf, sx, type XScale } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
-import { fmt, halo, HAIRLINE, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
+import { fmt, HAIRLINE, halo, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
 import { FigLabel, Ink, Leader, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { HUGE } from "./data";
-import { Bracket, Drift, GROUP_COLOR, GROUP_INK, Headline, Kicker, lerp, Marker, MathVar, Ring, STAT_INK, Svg } from "./parts";
+import { Bracket, Drift, GROUP_COLOR, GROUP_INK, Headline, Kicker, lerp, Marker, MathVar, Ring, Svg } from "./parts";
 
 /** The scores: 40 to 160, about four standard deviations either side. */
 const X: XScale = { lo: 40, hi: 160, x0: 160, x1: 1000 };
@@ -92,7 +92,7 @@ export const HugeScene: React.FC = () => {
       <Sfx name="el-tap" at={percentAt - 2} level={-29} />
       <Sfx name="el-pop" at={sizeAt - 4} level={-30} />
 
-      <Kicker at={hookFrom - 10}>Significant isn&apos;t important</Kicker>
+      <Kicker at={hookFrom - 10}>Significant isn’t important</Kicker>
 
       <Headline
         top={y(150)}
@@ -152,14 +152,14 @@ export const HugeScene: React.FC = () => {
         ))}
 
         <Note at={scoreAt - 2} x={X.x1} y={y(BASE) + 40} align="right">
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>score</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>score</span>
         </Note>
 
         {/* One standard deviation, under the left half of the curves. */}
         <Bracket x0={sx(X, 100 - 15)} x1={sx(X, 100)} y={y(BASE) + 52} at={fifteenAt - 4} up width={lerp(2.2, 3.6, spreadBold)} />
         <Note at={fifteenAt} x={(sx(X, 85) + sx(X, 100)) / 2} y={y(BASE) + 62} from="up">
-          <span style={{ ...note(21, INK), whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
-            spread: about 15 points
+          <span style={{ ...note(22, INK), whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
+            Spread: about 15 points
           </span>
         </Note>
 
@@ -193,7 +193,7 @@ export const HugeScene: React.FC = () => {
           color={HAIRLINE}
         />
         <Note at={seventhAt + 2} x={LX.x0 - 6} y={loupeTop + 8}>
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>the two averages, enlarged</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>The two averages, enlarged</span>
         </Note>
         <Bracket x0={sx(LX, mx[0])} x1={sx(LX, mx[1])} y={loupeTop + 70} at={seventhAt + 6} up={false} tick={10} />
         <Note at={seventhAt + 8} x={(sx(LX, mx[0]) + sx(LX, mx[1])) / 2} y={loupeTop + 82} from="up">
@@ -233,12 +233,12 @@ export const HugeScene: React.FC = () => {
       </div>
       <Ring x={RIGHT + 170} y={y(ROW1) + 78} at={passingAt - 2} r0={40} r1={130} />
       <Note at={sigAt - 2} x={RIGHT} y={y(ROW1) + 126}>
-        <span style={{ ...note(26, STAT_INK), fontWeight: 500, whiteSpace: "nowrap", opacity: 1 - pDim }}>
+        <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap", opacity: 1 - pDim }}>
           <Marker at={realAt - 2}>Yes: significant</Marker>
         </span>
       </Note>
       <Note at={dataAt - 2} x={RIGHT} y={y(ROW1) + 172}>
-        <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
           and it shrinks as the sample <Marker at={passesAt - 2}>grows</Marker>
         </span>
       </Note>
@@ -263,12 +263,12 @@ export const HugeScene: React.FC = () => {
         <MathVar>d</MathVar> = {fmt(HUGE.d, 3)}
       </div>
       <Note at={percentAt + 6} x={RIGHT} y={y(ROW2) + 126}>
-        <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
           The gap, {fmt(HUGE.gap, 2)}, over the spread, <Marker at={deviationAt - 2}>{fmt(HUGE.sd, 1)}</Marker>
         </span>
       </Note>
       <Note at={smallAt - 2} x={RIGHT} y={y(ROW2) + 166}>
-        <span style={{ ...note(26, STAT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>No: negligible</span>
+        <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>No: negligible</span>
       </Note>
     </AbsoluteFill>
   );

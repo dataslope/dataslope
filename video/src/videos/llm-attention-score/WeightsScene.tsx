@@ -43,6 +43,8 @@ const Head: React.FC<{ x: number; lines: [React.ReactNode, React.ReactNode]; opa
 
 /** A bar: the data blue as a fill, no outline. */
 const BAR_FILL = `color-mix(in srgb, ${DATA} 26%, ${PAPER})`;
+/** The biggest piece, once it is named. */
+const HOT_FILL = `color-mix(in srgb, ${DATA} 48%, ${PAPER})`;
 
 /** Fig. 6: pixels per unit of a sum's typical size. */
 const SU = 34;
@@ -322,7 +324,7 @@ export const WeightsScene: React.FC = () => {
         );
       })}
       <Fade at={bigAt + 12} out={spreadOut} style={{ left: X0, top: sRow(2) + 4 }}>
-        <Tag size={20}>Each bar: the sum&apos;s typical size, over 1,000 random pairs</Tag>
+        <Tag size={22}>Each bar: the sum’s typical size, over 1,000 random pairs</Tag>
       </Fade>
 
       {/* ── Fig. 7: add them up, then divide by the total ── */}
@@ -341,12 +343,12 @@ export const WeightsScene: React.FC = () => {
                 width: Math.max(0, s.w * p - 4),
                 height: BH,
                 borderRadius: 5,
-                background: hot > 0 ? `color-mix(in srgb, ${POINT} ${Math.round(hot * 30)}%, ${BAR_FILL})` : BAR_FILL,
+                background: hot > 0 ? `color-mix(in srgb, ${HOT_FILL} ${Math.round(hot * 100)}%, ${BAR_FILL})` : BAR_FILL,
               }}
             />
             <div style={{ position: "absolute", left: s.x + 16, top: BY + 13, opacity: ease(frame, addThemAt + 4 + i * 5, 10), display: "flex", gap: 14, alignItems: "baseline", whiteSpace: "nowrap" }}>
               <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK }}>{TOKENS[i]}</span>
-              <span style={{ fontFamily: MONO, fontSize: 26, fontWeight: 500, color: hot > 0.5 ? POINT_INK : INK, ...TABULAR }}>
+              <span style={{ fontFamily: MONO, fontSize: 26, fontWeight: 500, color: INK, ...TABULAR }}>
                 <Swap a={three(rows[i].power)} b={three(rows[i].weight)} swapAt={swapAt + i * 4} />
               </span>
             </div>
@@ -368,7 +370,7 @@ export const WeightsScene: React.FC = () => {
         </span>
       </Fade>
       <div style={{ position: "absolute", left: end + 26, top: BY + 18, opacity: share * (1 - 0.3 * pulse(frame, biggestAt, 30)), ...halo }}>
-        <Tag size={22}>each piece ÷ {three(TROPHY.total)}</Tag>
+        <Tag size={22}>Each piece ÷ {three(TROPHY.total)}</Tag>
       </div>
 
       {/* Without the division: the same softmax on the raw scores. */}
@@ -397,7 +399,7 @@ export const WeightsScene: React.FC = () => {
                 left: g.x + 16,
                 top: GY + 4,
                 fontFamily: MONO,
-                fontSize: 23,
+                fontSize: 24,
                 fontWeight: 500,
                 color: hot > 0.5 ? POINT_INK : INK_SOFT,
                 opacity: ease(frame, withoutAt + 6 + i * 5, 10),
@@ -411,7 +413,7 @@ export const WeightsScene: React.FC = () => {
       })}
       <Fade at={withoutAt + 4} style={{ left: end + 26, top: GY + 6 }}>
         <Tag size={22}>
-          without the <M>÷ √2</M>
+          Without the <M>÷ √2</M>
         </Tag>
       </Fade>
     </AbsoluteFill>

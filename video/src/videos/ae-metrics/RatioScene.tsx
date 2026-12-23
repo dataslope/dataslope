@@ -91,7 +91,7 @@ export const RatioScene: React.FC = () => {
           h={boxH}
           at={keepsAt}
           title="numerator"
-          sub={<span style={{ fontFamily: MONO, fontSize: 21, color: INK }}>SUM(conversions)</span>}
+          sub={<span style={{ fontFamily: MONO, fontSize: 24, color: INK }}>SUM(conversions)</span>}
           tone="plain"
           toneTo="data"
           toneAt={separateAt}
@@ -103,7 +103,7 @@ export const RatioScene: React.FC = () => {
           h={boxH}
           at={keepsAt + 8}
           title="denominator"
-          sub={<span style={{ fontFamily: MONO, fontSize: 21, color: INK }}>SUM(sessions)</span>}
+          sub={<span style={{ fontFamily: MONO, fontSize: 24, color: INK }}>SUM(sessions)</span>}
           tone="plain"
           toneTo="data"
           toneAt={separateAt + 4}
@@ -132,9 +132,9 @@ export const RatioScene: React.FC = () => {
           ÷
         </div>
         <Flow points={[[DIV_X + 40, divY], [RESULT_X - 10, divY]]} at={dividesAt + 6} dur={10} />
-        <Node x={RESULT_X} y={divY - boxH / 2} w={320} h={boxH} at={dividesAt + 10} title="conversion rate" sub="at query time" tone="ok" />
+        <Node x={RESULT_X} y={divY - boxH / 2} w={320} h={boxH} at={dividesAt + 10} title="conversion rate" sub={<span style={{ color: INK_SOFT }}>at query time</span>} tone="ok" />
         <Note at={grainAt} x={RESULT_X + 350} y={divY - h(30)}>
-          <span style={noteLine(22, INK)}>at the grain asked for:</span>
+          <span style={noteLine(22, INK)}>At the grain asked for:</span>
         </Note>
         <Note at={grainAt + 8} x={RESULT_X + 350} y={divY + h(6)}>
           <span style={noteLine(22, INK_SOFT)}>a day, a week, a month</span>
@@ -143,7 +143,7 @@ export const RatioScene: React.FC = () => {
         {/* ── By week: the days summed into both, then one division ── */}
         {days.map((d, i) => (
           <Ink key={d} at={weekAt + i * 2} dur={10} style={{ left: X0, top: daysTop + i * dayRow }}>
-            <span style={{ ...note(21, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap", lineHeight: `${dayRow}px` }}>{d}</span>
+            <span style={{ ...note(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap", lineHeight: `${dayRow}px` }}>{d}</span>
           </Ink>
         ))}
         {/* The whole week gathered by a bracket, both sums leaving its middle. */}
@@ -159,15 +159,19 @@ export const RatioScene: React.FC = () => {
         <Flow points={[[BRACKET_X + 12, daysMid], [X0 + 190, daysMid], [X0 + 190, numTop + boxH / 2], [BOX_X - 12, numTop + boxH / 2]]} at={sumsAt} dur={14} color={BAR} />
         <Flow points={[[BRACKET_X + 12, daysMid], [X0 + 190, daysMid], [X0 + 190, denTop + boxH / 2], [BOX_X - 12, denTop + boxH / 2]]} at={sumsAt + 6} dur={14} color={BAR} />
         <Note at={sumsAt + 4} x={X0 + 206} y={numTop - h(36)}>
-          <span style={noteLine(21, BLUE_INK)}>sum first</span>
+          <span style={noteLine(22, BLUE_INK)}>Sum first</span>
         </Note>
 
         {/* ── Never pre-divided, never averaged ── */}
         <Ink at={nothingAt} dur={12} style={{ left: BOX_X, top: struckTop }}>
-          <span style={{ ...note(23, ACCENT_INK), whiteSpace: "nowrap" }}>never a stored, pre-divided rate</span>
+          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
+            <b style={{ color: ACCENT_INK }}>Never</b> a stored, pre-divided rate
+          </span>
         </Ink>
         <Ink at={avgAt} dur={12} style={{ left: BOX_X + 450, top: struckTop }}>
-          <span style={{ ...note(23, ACCENT_INK), whiteSpace: "nowrap" }}>never an average of daily rates</span>
+          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
+            <b style={{ color: ACCENT_INK }}>Never</b> an average of daily rates
+          </span>
         </Ink>
 
         {/* ── What no layer can rescue ── */}
@@ -180,8 +184,8 @@ export const RatioScene: React.FC = () => {
           w={partW}
           h={boxH}
           at={filtersAt - 4}
-          title="conversions"
-          sub={<span style={{ fontFamily: MONO, fontSize: 21 }}>where channel = &apos;paid&apos;</span>}
+          title={<span style={{ color: INK }}>conversions</span>}
+          sub={<span style={{ fontFamily: MONO, fontSize: 24, color: INK_SOFT }}>where channel = &apos;paid&apos;</span>}
           tone="bad"
         />
         <div
@@ -204,12 +208,12 @@ export const RatioScene: React.FC = () => {
           w={partW}
           h={boxH}
           at={filtersAt}
-          title="sessions"
-          sub="every channel"
+          title={<span style={{ color: INK }}>sessions</span>}
+          sub={<span style={{ color: INK_SOFT }}>every channel</span>}
           tone="bad"
         />
         <Note at={dimensionAt} x={X0 + 2 * partW + 170} y={limitTop + h(56) + boxH / 2 - h(16)}>
-          <span style={noteLine(22, INK_SOFT)}>or a dimension one side lacks</span>
+          <span style={noteLine(22, INK_SOFT)}>Or a dimension one side lacks</span>
         </Note>
       </Drift>
     </AbsoluteFill>

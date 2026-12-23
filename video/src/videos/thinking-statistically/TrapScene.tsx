@@ -2,13 +2,13 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { body, fmt, headline, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { body, fmt, headline, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, label, note, ACCENT_INK } from "../../editorial/style";
 import { FigLabel, Ink, Note, outlineBadgeStyle, outlineInk } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { MONO } from "../../theme/fonts";
 import { Sfx } from "../../sound/Sfx";
 import { ZIPS } from "./data";
-import { Mark, STAT_INK, Strike } from "./parts";
+import { Mark, Strike } from "./parts";
 
 const COL = [160, 520];
 const COL_W = 300;
@@ -18,7 +18,7 @@ const ROW_Y0 = 456;
 const ROW_STEP = 58;
 const MEAN_Y = 712;
 const TEST_X = 1080;
-/** Until the doubling test needs the right of the page, the zip codes and
+/** Until the gap test needs the right of the page, the zip codes and
  *  their mean sit in the middle of it, then slide over to make room. */
 const SHIFT = 520;
 
@@ -30,7 +30,7 @@ const mono = (size: number, color: string = INK, weight = 500): React.CSSPropert
   whiteSpace: "nowrap",
 });
 
-const DTYPE_BADGE = outlineBadgeStyle("ink", 21);
+const DTYPE_BADGE = outlineBadgeStyle("ink", 24);
 
 /** A dtype as pandas prints it, in an outlined badge whose border and text
  *  darken from gray to ink while the narration points at it. The owner,
@@ -39,7 +39,7 @@ const DTYPE_BADGE = outlineBadgeStyle("ink", 21);
 const Dtype: React.FC<{ children: React.ReactNode; lit?: number }> = ({ children, lit = 0 }) => {
   const ink = `color-mix(in srgb, ${outlineInk("ink")} ${Math.round(lit * 100)}%, ${outlineInk("gray")})`;
   return (
-    <span style={{ ...mono(21, INK_SOFT), ...DTYPE_BADGE, border: `2px solid ${ink}`, color: ink }}>
+    <span style={{ ...mono(24, INK_SOFT), ...DTYPE_BADGE, border: `2px solid ${ink}`, color: ink }}>
       {children}
     </span>
   );
@@ -47,7 +47,8 @@ const Dtype: React.FC<{ children: React.ReactNode; lit?: number }> = ({ children
 
 /**
  * Part 3: the lesson's zip codes, stored as int64 and averaged without a
- * word, and the doubling test that tells a label from a quantity.
+ * word, and the gap test that tells a label from a quantity: the gap between
+ * two prices is money, and between two zip codes it is nothing.
  */
 export const TrapScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -66,15 +67,13 @@ export const TrapScene: React.FC = () => {
   const fiftyFiveAt = n.word("pandas", "fifty-five");
   const placeAt = n.word("place", "place");
   const labelsAt = n.word("place", "labels");
-  const slideAt = n.beat("double").from - 12;
-  const testAt = n.word("double", "test");
-  const doublingAt = n.word("double", "doubling");
-  const priceAt = n.word("double", "price");
-  const costsAt = n.word("double", "costs");
-  const twiceAt = n.word("double", "twice");
-  const zipCodeAt = n.word("double", "zip code");
-  const getAt = n.word("double", "get");
-  const nonsenseAt = n.word("double", "nonsense");
+  const slideAt = n.beat("catch").from - 12;
+  const testAt = n.word("catch", "test");
+  const gapAt = n.word("gap", "the gap");
+  const priceAt = n.word("gap", "prices");
+  const moneyAt = n.word("gap", "money");
+  const zipCodeAt = n.word("gap", "zip codes");
+  const nonsenseAt = n.word("gap", "nonsense");
   const typeAt = n.word("dtype", "data type");
   const saysAt = n.word("dtype", "says");
   const storedAt = n.word("dtype", "stored");
@@ -90,13 +89,10 @@ export const TrapScene: React.FC = () => {
     { name: "zip_code", dtype: ZIPS.dtypes.zip_code, values: ZIPS.zips.map(String), at: zipAt - 6, step: 4 },
     { name: "price_usd", dtype: ZIPS.dtypes.price_usd, values: ZIPS.prices.map((v) => fmt(v)), at: priceAt - 8, step: 2 },
   ];
-  // The two values the test doubles, lit in the table as it does.
-  const zipRow = ZIPS.zips.indexOf(ZIPS.zip);
-  const priceRow = ZIPS.prices.indexOf(ZIPS.price);
 
   return (
     <AbsoluteFill>
-      {/* ── Sound: the table, the zip codes' average, struck out, the doublings ── */}
+      {/* ── Sound: the table, the zip codes' average, struck out, the two gaps ── */}
       <Sfx name="el-whoosh" at={zipAt - 8} level={-34} />
       <Sfx name="el-tap" at={fortyAt - 4} level={-27} />
       <Sfx name="el-scratch" at={placeAt - 2} level={-30} />
@@ -110,7 +106,7 @@ export const TrapScene: React.FC = () => {
           Numbers
         </Ink>
         <Ink at={arentAt - 6} dur={18} style={{ position: "relative", ...headline(80, true), color: INK, whiteSpace: "nowrap" }}>
-          that aren&apos;t quantities.
+          that aren’t quantities.
         </Ink>
       </div>
 
@@ -128,12 +124,8 @@ export const TrapScene: React.FC = () => {
             </div>
             <div style={{ position: "absolute", top: y(DTYPE_Y + 46), width: COL_W - 40, height: 2, background: INK }} />
             {c.values.map((v, i) => {
-              const hot =
-                ci === 0 && i === zipRow
-                  ? ease(frame, zipCodeAt - 6, 10)
-                  : ci === 1 && i === priceRow
-                    ? ease(frame, priceAt - 2, 10)
-                    : 0;
+              // The two values of each column the test takes the gap of.
+              const hot = ZIPS.gapRows.includes(i) ? ease(frame, ci === 0 ? zipCodeAt - 6 : priceAt - 2, 10) : 0;
               return (
                 <React.Fragment key={i}>
                   <div
@@ -176,10 +168,10 @@ export const TrapScene: React.FC = () => {
 
       {/* The zip codes' mean. */}
       <Ink at={averagesAt - 4} dur={14} style={{ left: COL[0] + shift, top: y(MEAN_Y), whiteSpace: "nowrap" }}>
-        <span style={mono(22, INK_SOFT)}>.mean()</span>
+        <span style={mono(24, INK_SOFT)}>.mean()</span>
       </Ink>
       <Ink at={fortyAt - 4} dur={16} style={{ left: COL[0] + shift, top: y(MEAN_Y + 40), whiteSpace: "nowrap" }}>
-        <span style={mono(40, STAT_INK, 700)}>
+        <span style={mono(40, ACCENT_INK, 700)}>
           <Strike at={placeAt - 2} top="0.62em">
             {/* The mean as pandas prints it, whole on "Forty-eight" (no count-up
                 through values pandas never printed), then underlined as the
@@ -197,37 +189,39 @@ export const TrapScene: React.FC = () => {
         </span>
       </Note>
 
-      {/* ── The doubling test ── */}
-      <Ink at={testAt - 4} dur={14} style={{ left: TEST_X, top: y(HEAD_Y - 58), whiteSpace: "nowrap" }}>
-        <span style={label(22, INK_SOFT)}>The doubling test</span>
+      {/* ── The gap test ── */}
+      <Ink at={testAt - 4} dur={14} style={{ left: TEST_X, top: y(HEAD_Y - 68), whiteSpace: "nowrap" }}>
+        <span style={label(22, INK_SOFT)}>The gap test</span>
       </Ink>
-      <Ink at={doublingAt - 6} dur={16} style={{ left: TEST_X, top: y(HEAD_Y - 8), whiteSpace: "nowrap" }}>
-        <span style={{ ...body(40, true), color: INK }}>Would doubling it mean anything?</span>
+      <Ink at={gapAt - 6} dur={16} style={{ left: TEST_X, top: y(HEAD_Y - 8), whiteSpace: "nowrap" }}>
+        <span style={{ ...body(36, true), color: INK }}>Does the gap between two values mean anything?</span>
       </Ink>
       <div style={{ position: "absolute", left: TEST_X, top: y(DTYPE_Y + 60), opacity: priceIn }}>
         <div style={mono(32)}>
-          ${fmt(ZIPS.price)} × 2<span style={{ opacity: ease(frame, costsAt - 4, 10) }}> = ${fmt(ZIPS.priceDoubled)}</span>
+          ${fmt(ZIPS.prices[ZIPS.gapRows[0]])} − ${fmt(ZIPS.prices[ZIPS.gapRows[1]])}
+          <span style={{ opacity: ease(frame, priceAt + 8, 10) }}> = ${fmt(ZIPS.priceGap)}</span>
         </div>
-        <div style={{ ...note(25, INK), marginTop: 12, opacity: ease(frame, twiceAt - 4, 10) }}>
-          <b>Yes.</b> Twice the price.
+        <div style={{ ...note(25, INK), marginTop: 12, opacity: ease(frame, moneyAt - 4, 10) }}>
+          <b>Yes.</b> It’s money.
         </div>
       </div>
       <div style={{ position: "absolute", left: TEST_X, top: y(DTYPE_Y + 220), opacity: ease(frame, zipCodeAt - 6, 14) }}>
         <div style={mono(32)}>
-          {ZIPS.zip} × 2<span style={{ opacity: ease(frame, getAt - 4, 10) }}> = {ZIPS.zipDoubled}</span>
+          {ZIPS.zips[ZIPS.gapRows[0]]} − {ZIPS.zips[ZIPS.gapRows[1]]}
+          <span style={{ opacity: ease(frame, zipCodeAt + 8, 10) }}> = {ZIPS.zipGap}</span>
         </div>
-        <div style={{ ...note(25, STAT_INK), marginTop: 12, opacity: ease(frame, nonsenseAt - 4, 10) }}>
-          <b>No.</b> That&apos;s nonsense, so it&apos;s a label.
+        <div style={{ ...note(25, INK), marginTop: 12, opacity: ease(frame, nonsenseAt - 4, 10) }}>
+          <b style={{ color: ACCENT_INK }}>No.</b> That’s nonsense, so it’s a label.
         </div>
       </div>
 
       {/* Storage, not meaning. */}
       <Note at={typeAt - 2} x={TEST_X} y={y(MEAN_Y + 40)} width={680}>
-        <div style={{ ...label(21, INK_SOFT) }}>
+        <div style={{ ...label(22, INK_SOFT) }}>
           <Dtype lit={lit}>{ZIPS.dtypes.zip_code}</Dtype>
         </div>
         <div style={{ ...body(32, true), color: INK, marginTop: 14, lineHeight: 1.3 }}>
-          <span style={{ opacity: ease(frame, saysAt - 4, 10) }}>says how it&apos;s stored.</span>
+          <span style={{ opacity: ease(frame, saysAt - 4, 10) }}>says how it’s stored.</span>
           <span style={{ opacity: ease(frame, meansAt - 4, 10) }}> What it means</span>
           <span style={{ opacity: ease(frame, callAt - 6, 10) }}> is your call.</span>
         </div>

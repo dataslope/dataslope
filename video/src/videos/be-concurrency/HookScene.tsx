@@ -4,6 +4,7 @@ import { ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
 import { Note, Num } from "../../editorial/ui";
+import { WRONG_BAND } from "../../editorial/tint";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { Band, Block, Drift, Headline, Kicker, LockGlyph, OK_INK, SERIES, tint, VRule, X0 } from "./parts";
@@ -57,15 +58,15 @@ const Chip: React.FC<{ at: number; x: number; y: number; w: number; h: number; n
         alignItems: big ? "center" : "baseline",
         justifyContent: big ? "center" : "flex-start",
         gap: big ? 2 : "0.4em",
-        fontSize: 20,
+        fontSize: 22,
         opacity: Math.min(1, p),
         transform: `scale(${0.85 + 0.15 * Math.min(1, p)})`,
       }}
     >
-      <span style={{ ...label(big ? 24 : 20, big ? ACCENT_INK : INK_SOFT), fontWeight: 500 }}>
+      <span style={{ ...label(big ? 24 : 22, big ? INK : INK_SOFT), fontWeight: 500 }}>
         <Num>{n}</Num>
       </span>
-      <span style={{ ...label(big ? 21 : 20, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{name}</span>
+      <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{name}</span>
     </div>
   );
 };
@@ -172,12 +173,12 @@ export const HookScene: React.FC = () => {
             />
           </svg>
           <Note at={thousandAt + 10} x={ONE + 12} y={y(300)}>
-            <span style={{ ...label(21, INK), fontWeight: 500, whiteSpace: "nowrap" }}>1 second</span>
+            <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>1 second</span>
           </Note>
 
           {/* What a request is made of, over the first bar. */}
           <Note at={waitingAt} x={X0} y={lane - h(38)}>
-            <span style={{ ...label(20, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            <span style={{ ...label(22, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
               work, then <span style={{ fontWeight: 500, color: INK_SOFT }}>waiting</span>
               <span style={{ fontWeight: 500, color: INK_SOFT, opacity: ease(frame, dbAt, 10) }}> on a database</span>
               <span style={{ fontWeight: 500, color: INK_SOFT, opacity: ease(frame, serviceAt, 10) }}>, or another service</span>
@@ -210,13 +211,13 @@ export const HookScene: React.FC = () => {
               top: lane - 4,
               width: serialEnd - ONE,
               height: barH + 8,
-              background: `color-mix(in srgb, ${ACCENT} 18%, transparent)`,
+              background: WRONG_BAND,
               borderRadius: 4,
               opacity: overrun,
             }}
           />
           <Note at={serialAt + 2 + (N - 1) * 6} x={serialEnd + 18} y={lane + 2} out={onceAt}>
-            <span style={{ ...label(21, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>past the second</span>
+            <span style={{ ...label(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>past the second</span>
           </Note>
           <Note at={idleAt - 2} x={X0} y={y(420)} out={onceAt - 2}>
             <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
@@ -234,7 +235,7 @@ export const HookScene: React.FC = () => {
             </span>
           </Note>
           <Note at={moveAt(N - 1) + 18} x={X0} y={rowY(N) + h(10)} out={sixteenAt - 4}>
-            <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>At once, all six fit inside the second</span>
+            <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>At once, <span style={{ color: OK_INK }}>all six fit</span> inside the second</span>
           </Note>
 
           {/* What they share. */}
@@ -250,13 +251,13 @@ export const HookScene: React.FC = () => {
             <VRule key={s.id} x={s.x - 20} top={y(392)} height={h(86)} at={s.at} />
           ))}
           <Note at={bugsAt} x={1000} y={y(560)}>
-            <span style={{ ...note(28, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>That&apos;s where the bugs live.</span>
+            <span style={{ ...note(28, INK), fontWeight: 500, whiteSpace: "nowrap" }}>That’s where the bugs live.</span>
           </Note>
         </div>
 
         {/* The round: nine with a figure, seven quickly. */}
         <Note at={nineAt - 2} x={X0} y={y(716)}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Sixteen questions: nine with a figure each</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Sixteen questions: nine with a figure each</span>
         </Note>
         {DEEP.map((name, i) => (
           <React.Fragment key={name}>
@@ -265,16 +266,16 @@ export const HookScene: React.FC = () => {
           </React.Fragment>
         ))}
         <Note at={sevenAt - 2} x={X0} y={y(852)}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>and seven quickly, at the end</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>and seven quickly, at the end</span>
         </Note>
         {/* One line: the seven, a middle dot between each. */}
-        <div style={{ position: "absolute", left: X0, top: y(884), height: h(44), display: "flex", alignItems: "center", gap: "0.7em", fontSize: 20 }}>
+        <div style={{ position: "absolute", left: X0, top: y(884), height: h(44), display: "flex", alignItems: "center", gap: "0.7em", fontSize: 22 }}>
           {QUICK.map((name, i) => {
             const p = ease(frame, sevenAt + 2 + i * 2, 10);
             return (
               <React.Fragment key={name}>
-                {i > 0 ? <span style={{ ...label(20, INK_SOFT), opacity: p }}>·</span> : null}
-                <span style={{ ...label(20, INK), fontWeight: 500, whiteSpace: "nowrap", opacity: p }}>
+                {i > 0 ? <span style={{ ...label(22, INK_SOFT), opacity: p }}>·</span> : null}
+                <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap", opacity: p }}>
                   <span style={{ color: INK_SOFT, fontWeight: 500 }}>
                     <Num>{10 + i}</Num>
                   </span>{" "}

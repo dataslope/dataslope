@@ -3,12 +3,12 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { Entity, Relation, useEntityLayout } from "../../editorial/erd";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, BLUE_INK, headline, INK, INK_SOFT, label, TABULAR } from "../../editorial/style";
+import { BAR, BLUE_INK, headline, INK, INK_SOFT, label, TABULAR } from "../../editorial/style";
 import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { BAD, BAD_SQL, ORDERS_AFTER_BAD } from "./data";
-import { ErrorBox, Headline, Listing, Mark, pulse, Svg, Tag } from "./parts";
+import { ErrorBox, Headline, Listing, listingHeight, Mark, pulse, Svg, Tag } from "./parts";
 
 /**
  * Part 2 closes the course on why this database is strict: who raised it (a
@@ -18,7 +18,7 @@ import { ErrorBox, Headline, Listing, Mark, pulse, Svg, Tag } from "./parts";
 export const RulesScene: React.FC = () => {
   const frame = useCurrentFrame();
   const n = useNarration();
-  const { y, h } = useLayout();
+  const { y } = useLayout();
 
   // ── Cues ──
   const from = n.beat("upbringing").from;
@@ -53,6 +53,7 @@ export const RulesScene: React.FC = () => {
     x: 1070,
     y: y(470),
     width: 290,
+    text: 24,
     name: "customers",
     columns: [
       { name: "id", type: "integer", key: "PK" },
@@ -60,9 +61,10 @@ export const RulesScene: React.FC = () => {
     ],
   });
   const orders = useEntityLayout({
-    x: 1480,
+    x: 1456,
     y: y(430),
-    width: 340,
+    width: 366,
+    text: 24,
     name: "orders",
     columns: [
       { name: "id", type: "integer", key: "PK" },
@@ -76,8 +78,8 @@ export const RulesScene: React.FC = () => {
   const refuse = pulse(frame, rulesAt - 2, 26);
 
   // The bad row and Postgres's refusal, under the list.
-  const ITOP = y(670);
-  const ETOP = ITOP + h(84);
+  const ITOP = y(655);
+  const ETOP = ITOP + listingHeight(1, 24) + 12;
   const settle = ease(frame, doesAt + 4, 40);
 
   return (
@@ -117,7 +119,7 @@ export const RulesScene: React.FC = () => {
                         top: "56%",
                         height: 3,
                         width: `${strike * 100}%`,
-                        background: ACCENT,
+                        background: INK,
                       }}
                     />
                   ) : null}
@@ -137,7 +139,7 @@ export const RulesScene: React.FC = () => {
       <Entity
         layout={orders}
         at={upbringingAt + 2}
-        marks={{ customer_id: { at: rowsAt - 2, tone: "warn", out: knowAt } }}
+        marks={{ customer_id: { at: rowsAt - 2, tone: "key", out: knowAt } }}
       />
       <Relation
         name="customers place orders"
@@ -158,7 +160,6 @@ export const RulesScene: React.FC = () => {
         x={FX}
         top={ITOP}
         width={FW}
-        size={22}
         at={storeAt - 6}
         lineAt={[storeAt - 2]}
         marks={[{ line: 0, at: twentyFiveAt - 2, out: refusesAt }]}
@@ -180,7 +181,7 @@ export const RulesScene: React.FC = () => {
 
       {/* A last stroke under the final words, after the voice ends. */}
       <Svg opacity={1}>
-        <line x1={96} x2={96 + 1100 * settle} y1={y(262)} y2={y(262)} stroke={ACCENT} strokeWidth={3} strokeLinecap="round" opacity={settle > 0 ? 0.8 : 0} />
+        <line x1={96} x2={96 + 1100 * settle} y1={y(262)} y2={y(262)} stroke={BAR} strokeWidth={3} strokeLinecap="round" opacity={settle > 0 ? 0.8 : 0} />
       </Svg>
     </AbsoluteFill>
   );

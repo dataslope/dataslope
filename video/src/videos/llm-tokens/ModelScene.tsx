@@ -8,7 +8,7 @@ import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { Illustration } from "../../components/Illustration";
 import { DIST, ILLUSTRATIONS, num, SHOWN_SUM, VIDEO, VOCAB } from "./data";
-import { Arrow, ChipFace, Drift, FIG_Y, FOCUS_INK, Headline, Kicker, Mark, pulse, Spot, TOKEN, X0 } from "./parts";
+import { Arrow, ChipFace, Drift, FIG_Y, Headline, Kicker, Mark, pulse, Spot, TOKEN, X0 } from "./parts";
 
 /**
  * The model: a pen-and-ink drawing of a printing press (llm-tokens-model; the
@@ -84,12 +84,12 @@ export const ModelScene: React.FC = () => {
       <Drift from={hookFrom} to={end} amount={0.014} origin="40% 55%">
         <FigLabel n="1" title="One step of a language model" at={hookFrom} x={X0} y={y(FIG_Y)} />
         <Note at={hookFrom + 10} x={X0} y={y(FIG_Y) + 44}>
-          <span style={note(21, INK_SOFT)}>Example scores</span>
+          <span style={note(22, INK_SOFT)}>Example scores</span>
         </Note>
 
         {/* What it reads: the lesson's toy loop starts from one word. */}
         <Note at={hookFrom + 4} x={CTX.x} y={y(CTX.y) - 50}>
-          <span style={label(21, INK_SOFT)}>It reads</span>
+          <span style={label(22, INK_SOFT)}>It reads</span>
         </Note>
         <div style={{ position: "absolute", left: CTX.x, top: y(CTX.y), opacity: ease(frame, hookFrom + 4, 12) }}>
           <ChipFace text="the" size={32} />
@@ -128,13 +128,13 @@ export const ModelScene: React.FC = () => {
             opacity: ease(frame, modelAt - 2, 12),
           }}
         >
-          language model
+          Language model
         </div>
         <Arrow from={[MODEL.x + MODEL.w + GAP, lineY]} to={[BARS.x - 6, lineY]} at={probAt - 6} dur={12} />
 
         {/* What it returns: a probability for every token. */}
         <Note at={probAt - 2} x={BARS.x} y={rowY(0) - 50}>
-          <span style={label(21, INK_SOFT)}>It returns a probability for each next token</span>
+          <span style={label(22, INK_SOFT)}>It returns a probability for each next token</span>
         </Note>
         {DIST.map((d, i) => {
           const p = ease(frame, barAt(i), 14);
@@ -175,11 +175,11 @@ export const ModelScene: React.FC = () => {
         {/* The rest of the vocabulary: two hundred thousand in all. */}
         <Note at={thousandAt - 2} x={BARS.x} y={rowY(DIST.length) + 6}>
           <div style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
-            and <span style={{ ...TABULAR, fontWeight: 500, color: FOCUS_INK }}>{num(VOCAB - DIST.length)}</span> more
+            And <span style={{ ...TABULAR, fontWeight: 500, color: INK }}>{num(VOCAB - DIST.length)}</span> more
             tokens, sharing the other {rest.toFixed(2)}
           </div>
-          <div style={{ ...note(21, INK_SOFT), marginTop: 10, whiteSpace: "nowrap" }}>
-            o200k_base, GPT-4o&apos;s tokenizer, has {num(VOCAB)} tokens in all
+          <div style={{ ...note(22, INK_SOFT), marginTop: 10, whiteSpace: "nowrap" }}>
+            o200k_base, GPT-4o’s tokenizer, has {num(VOCAB)} tokens in all
           </div>
         </Note>
       </Drift>

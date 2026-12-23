@@ -114,7 +114,7 @@ export const ExtentScene: React.FC = () => {
           <rect x={maxX + 6} y={y(350)} width={X.x1 - maxX - 6} height={stripY + h(JIT + 10) - y(350)} fill="url(#dist-nodata)" />
         </Svg>
         <Note at={seventeenEnd} x={X.x1 - 10} y={y(356)} align="right">
-          <span style={{ ...label(22, INK_SOFT), opacity: 0.7 + noDataGlow * 0.3 }}>no data out here</span>
+          <span style={{ ...label(22, INK_SOFT), opacity: 0.7 + noDataGlow * 0.3 }}>No data out here</span>
         </Note>
 
         {/* The two tails being asked about. */}
@@ -135,14 +135,14 @@ export const ExtentScene: React.FC = () => {
           {RANGE.values.map((v, i) => {
             const a = ease(frame, valuesAt - 4 + (i / RANGE.n) * 30, 6);
             if (a <= 0) return null;
-            const red = v > RANGE.near ? ease(frame, backAt - 6, 12) : 0;
+            const lit = v > RANGE.near ? ease(frame, backAt - 6, 12) : 0;
             return (
               <circle
                 key={i}
                 cx={sx(X, v)}
                 cy={stripY + h((JITTER[i] - 0.5) * 2 * JIT)}
                 r={4 * a}
-                fill={red > 0 ? `color-mix(in srgb, ${ASK} ${red * 100}%, ${DIST})` : DIST}
+                fill={lit > 0 ? `color-mix(in srgb, ${ASK} ${lit * 100}%, ${DIST})` : DIST}
                 opacity={0.8}
               />
             );
@@ -157,16 +157,16 @@ export const ExtentScene: React.FC = () => {
             {fmt(e.v, 1)}
           </Centered>
         ))}
-        <Centered x={(minX + maxX) / 2} y={stripY + h(JIT + 26)} opacity={ease(frame, runAt + 10, 10)} style={note(21, INK_SOFT)}>
+        <Centered x={(minX + maxX) / 2} y={stripY + h(JIT + 26)} opacity={ease(frame, runAt + 10, 10)} style={note(22, INK_SOFT)}>
           the data
         </Centered>
 
         {/* Above a hundred: an answer the data can check. */}
         <Note at={fourAt - 6} x={nearX + 14} y={base - h(TALL - 30)}>
           <div style={{ ...askNote(26), whiteSpace: "nowrap", ...halo }}>
-            above {RANGE.near}: <Count at={fourAt - 6} dur={14} to={RANGE.sfNear * 100} digits={2} suffix="%" />
+            Above {RANGE.near}: <Count at={fourAt - 6} dur={14} to={RANGE.sfNear * 100} digits={2} suffix="%" />
           </div>
-          <div style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap", marginTop: 4, opacity: ease(frame, backAt - 2, 10), ...halo }}>
+          <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", marginTop: 4, opacity: ease(frame, backAt - 2, 10), ...halo }}>
             {RANGE.dataAboveNear} of the {RANGE.n} values are up there
           </div>
         </Note>
@@ -183,7 +183,7 @@ export const ExtentScene: React.FC = () => {
           dot
         />
         <Note at={twoHundredAt} x={FAR_X} y={y(FAR_Y) - 14}>
-          <span style={{ ...askNote(24), whiteSpace: "nowrap", background: PAPER, padding: "0 6px" }}>above {RANGE.far}:</span>
+          <span style={{ ...askNote(24), whiteSpace: "nowrap", background: PAPER, padding: "0 6px" }}>Above {RANGE.far}:</span>
         </Note>
         <div
           style={{
@@ -201,7 +201,7 @@ export const ExtentScene: React.FC = () => {
         </div>
         <Note at={shapeAt - 4} x={FAR_X} y={y(FAR_Y) + 66}>
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", background: PAPER, padding: "0 6px" }}>
-            all of it from the assumed shape
+            All of it from the assumed shape
           </span>
         </Note>
 

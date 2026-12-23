@@ -2,9 +2,10 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { BLUE_INK, HAIRLINE, INK, INK_SOFT, headline, label, note } from "../../editorial/style";
+import { HAIRLINE, INK, INK_SOFT, headline, label, note } from "../../editorial/style";
 import { MONO } from "../../theme/fonts";
 import { useNarration } from "../../narration/NarrationContext";
+import { inkOf } from "../../theme/brand";
 import { Sfx } from "../../sound/Sfx";
 import { Drift, Headline, Kicker, X0 } from "./parts";
 
@@ -52,7 +53,7 @@ const Column: React.FC<{ i: number; at: number; title: string; children: React.R
           transform: `translateY(${(1 - p) * 18}px)`,
         }}
       >
-        <div style={{ ...label(22, BLUE_INK), marginBottom: 12 }}>{`${i + 1} of 3`}</div>
+        <div style={{ ...label(22, INK_SOFT), marginBottom: 12 }}>{`${i + 1} of 3`}</div>
         <div style={{ ...headline(40), marginBottom: 18 }}>{title}</div>
         {children}
       </div>
@@ -91,10 +92,10 @@ export const LoopScene: React.FC = () => {
         <Column i={0} at={sqlAt} title="A SQL screen">
           <div style={{ fontFamily: MONO, fontSize: 24, color: INK, lineHeight: 1.6, fontVariantLigatures: "none" }}>
             <div>
-              <span style={{ color: BLUE_INK, fontWeight: 500 }}>SELECT</span> region, SUM(amount)
+              <span style={{ color: inkOf.purple, fontWeight: 500 }}>SELECT</span> region, SUM(amount)
             </div>
             <div>
-              <span style={{ color: BLUE_INK, fontWeight: 500 }}>FROM</span> orders …
+              <span style={{ color: inkOf.purple, fontWeight: 500 }}>FROM</span> orders …
             </div>
           </div>
           <div style={{ ...note(24, INK_SOFT), marginTop: 22, opacity: ease(frame, takeAt - 2, 12) }}>Live, or as a take-home</div>

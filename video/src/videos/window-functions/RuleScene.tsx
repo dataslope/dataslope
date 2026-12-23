@@ -91,7 +91,7 @@ export const RuleScene: React.FC = () => {
   return (
     <AbsoluteFill>
       <Ink at={open} dur={14} style={{ left: X0 + 4, top: y(KICKER_Y) }}>
-        <span style={label(21, ACCENT_INK)}>The difference</span>
+        <span style={label(22, ACCENT_INK)}>The difference</span>
       </Ink>
 
       <Blocks rows={GROUPED.rows} cells={GROUPED.columns.length} top={top1 + 8} at={groupAt} computedAt={perAt} />

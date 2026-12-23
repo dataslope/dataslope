@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, headline, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
+import { ACCENT_INK, BAR, headline, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
 import { H, Ink, Note, W } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { BOX, ILLUSTRATIONS, VIDEO } from "./data";
@@ -115,7 +115,7 @@ export const LayersScene: React.FC = () => {
         tx={target.content}
         title="Content"
         color={CONTENT_INK}
-        text="the text or image itself"
+        text="The text or image itself"
       />
       <Callout
         at={at.padding}
@@ -124,7 +124,7 @@ export const LayersScene: React.FC = () => {
         tx={target.padding}
         title="Padding"
         color={PADDING_INK}
-        text="space inside, in the box's own background"
+        text="Space inside, in the box’s own background"
       />
       <Callout
         at={at.border}
@@ -133,7 +133,7 @@ export const LayersScene: React.FC = () => {
         tx={target.border}
         title="Border"
         color={BORDER_INK}
-        text="the line around the padding"
+        text="The line around the padding"
       />
       <Callout
         at={at.margin}
@@ -143,7 +143,7 @@ export const LayersScene: React.FC = () => {
         tx={target.margin}
         title="Margin"
         color={MARGIN_INK}
-        text="clear space that keeps other boxes away"
+        text="Clear space that keeps other boxes away"
         emphasis
       />
     </AbsoluteFill>
@@ -180,9 +180,9 @@ const Callout: React.FC<{
         <div style={{ ...label(26, color), lineHeight: "34px", whiteSpace: "nowrap" }}>{title}</div>
       </Note>
       <Note at={textAt ?? at + 6} x={x} y={y + 24}>
-        <div style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
+        <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
           {emphasis ? (
-            <span style={{ borderBottom: `3px solid ${ACCENT}`, paddingBottom: 2 }}>{text}</span>
+            <span style={{ borderBottom: `3px solid ${BAR}`, paddingBottom: 2 }}>{text}</span>
           ) : (
             text
           )}

@@ -2,16 +2,16 @@ import React from "react";
 import { AbsoluteFill } from "remotion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BLUE_INK, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { BLUE_INK, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { ColumnRule, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { KEYS, type Table } from "./data";
-import { DataTable, Drift, geoWith, KEY, KEY_INK, KeyArrow, MARK, MARK_KEY, Mono, Spot, TableName, X0, type Col } from "./parts";
+import { DataTable, Drift, tableGeometry, KEY, KEY_INK, KeyArrow, MARK, MARK_KEY, Mono, Spot, TableName, X0, type Col } from "./parts";
 
 const DIM_Y = 360;
 const WHY_Y = 740;
-const OPTS = { headH: 50, rowH: 58, bodySize: 23, headSize: 20 } as const;
+const OPTS = { headH: 50, rowH: 58 } as const;
 
 /**
  * Question 4. Customer 42 in the page's SCD Type 2 block: the natural key
@@ -57,7 +57,8 @@ export const SkScene: React.FC = () => {
         ? { name: c, tag: { text: "natural", at: naturalAt + 6, color: INK_SOFT } }
         : { name: c },
   );
-  const dg = geoWith(dimT, dimCols, X0, y(DIM_Y), h, OPTS);
+  const at = { top: y(DIM_Y), headH: h(OPTS.headH), rowH: h(OPTS.rowH), headSize: 22, bodySize: 24, pad: 15 };
+  const dg = tableGeometry({ ...at, x: X0, cols: dimCols, rows: dimT.rows });
   const sk = dimT.cols.indexOf("customer_sk");
   const id = dimT.cols.indexOf("customer_id");
   const region = dimT.cols.indexOf("region");
@@ -68,7 +69,7 @@ export const SkScene: React.FC = () => {
   const factCols: Col[] = [{ name: "order_id" }, { name: "order_date" }, { name: "customer_sk", ink: BLUE_INK }];
   // Beside the dimension, row for row, so each order's arrow runs straight
   // to the version it carries.
-  const fg = geoWith(factT, factCols, dg.right + 120, y(DIM_Y), h, OPTS);
+  const fg = tableGeometry({ ...at, x: dg.right + 108, cols: factCols, rows: factT.rows });
   const target = (i: number) => dimT.rows.findIndex((r) => r[sk] === factT.rows[i][2]);
   if (factT.rows.some((_, i) => target(i) !== i)) throw new Error("each order sits level with the version it carries");
 
@@ -136,7 +137,7 @@ export const SkScene: React.FC = () => {
 
         {/* Why not the natural key: three ways it fails. */}
         <Note at={changeAt - 2} x={X0} y={y(WHY_Y) - h(46)}>
-          <span style={{ ...label(23, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Natural keys</span>
+          <span style={{ ...label(23, INK), fontWeight: 600, whiteSpace: "nowrap" }}>Natural keys</span>
         </Note>
         <div style={{ position: "absolute", left: X0, top: y(WHY_Y), display: "flex", gap: 56, fontSize: 26 }}>
           {reasons.map((r, i) => (
@@ -154,7 +155,7 @@ export const SkScene: React.FC = () => {
         </div>
         <Note at={lookAt} x={X0} y={y(WHY_Y) + h(66)}>
           <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
-            <Mono color={KEY_INK}>customer_id</Mono> stays on the row: each load looks up a new fact&apos;s surrogate by it
+            <Mono color={KEY_INK}>customer_id</Mono> stays on the row: each load looks up a new fact’s surrogate by it
           </span>
         </Note>
       </Drift>

@@ -13,12 +13,12 @@ import { count, FAST, NOTEBOOK, TABLE } from "./data";
 import { CANCEL, CANCEL_INK, Drift, Headline, Kicker, line, Listing, madeUp, Mark, mix, RIGHT, Say, soft, Spot, STAYS, STAYS_INK, Svg, X0 } from "./parts";
 
 const COLS = [
-  { key: "id", name: "customer_id", w: 148 },
-  { key: "tenure_days", name: "tenure_days", w: 148 },
-  { key: "logins_30d", name: "logins_30d", w: 136 },
-  { key: "days_since_login", name: "days_since_login", w: 206 },
-  { key: "tickets_30d", name: "tickets_30d", w: 148 },
-  { key: "cancelled", name: "cancelled", w: 124 },
+  { key: "id", name: "customer_id", w: 163 },
+  { key: "tenure_days", name: "tenure_days", w: 171 },
+  { key: "logins_30d", name: "logins_30d", w: 158 },
+  { key: "days_since_login", name: "days_since_login", w: 237 },
+  { key: "tickets_30d", name: "tickets_30d", w: 171 },
+  { key: "cancelled", name: "cancelled", w: 145 },
 ] as const;
 const TABLE_W = COLS.reduce((s, c) => s + c.w, 0);
 
@@ -29,16 +29,21 @@ const HOUR_W = 1180;
 const WRONG = 67;
 const PAIR_COLS = 20;
 
+/** How far a tree reaches under its root, and how small it is drawn: three
+ *  of them, with the pluses between, fill what the table and the split leave. */
+const TREE_H = 122;
+const TREE_SCALE = 0.74;
+
 /** A small decision tree: a root, two branches, four leaves. */
 const Tree: React.FC<{ x: number; y: number; p: number; lean: number }> = ({ x, y, p, lean }) => {
   const nodes = [
     [0, 0, 11],
-    [-34 - lean, 62, 9],
-    [34 - lean, 62, 9],
-    [-52 - lean, 122, 7],
-    [-18 - lean, 122, 7],
-    [16 - lean, 122, 7],
-    [50 - lean, 122, 7],
+    [-34 - lean, TREE_H / 2, 9],
+    [34 - lean, TREE_H / 2, 9],
+    [-52 - lean, TREE_H, 7],
+    [-18 - lean, TREE_H, 7],
+    [16 - lean, TREE_H, 7],
+    [50 - lean, TREE_H, 7],
   ] as const;
   const links = [
     [0, 1],
@@ -49,7 +54,7 @@ const Tree: React.FC<{ x: number; y: number; p: number; lean: number }> = ({ x, 
     [2, 6],
   ] as const;
   return (
-    <g transform={`translate(${x} ${y})`} opacity={p}>
+    <g transform={`translate(${x} ${y}) scale(${TREE_SCALE})`} opacity={p}>
       {links.map(([a, b], i) => {
         const t = map(p, [0.1 + i * 0.1, 0.5 + i * 0.1], [0, 1]);
         const [ax, ay] = nodes[a];
@@ -103,18 +108,19 @@ export const HookScene: React.FC = () => {
 
   // The table, and the fifth set aside.
   const top = y(478);
-  const rowH = 43;
-  const headH = 44;
+  const rowH = 46;
+  const headH = 46;
   const gone = ease(frame, outB, 10);
-  const barX = X0 + TABLE_W + 64;
-  const barW = 236;
+  const barX = X0 + TABLE_W + 40;
+  const barW = 190;
   const barH = headH + 6 * rowH;
   const gap = 22 * ease(frame, asideAt + 6, 16);
   const bar = ease(frame, asideAt - 6, 14);
   const trainH = barH * (1 - FAST.test / FAST.rows);
   const lit = ease(frame, testAt, 12);
-  const treesX = barX + barW + 112;
-  const treeDx = 140;
+  const treesX = barX + barW + 86;
+  const treeDx = 122;
+  const treesY = top + 76;
 
   // A hundred pairs, one after another; the last lands as "which is which" ends.
   const pairTop = y(486);
@@ -153,11 +159,11 @@ export const HookScene: React.FC = () => {
             const p = first ? ease(frame, allAt, 10) : Math.min(1, Math.max(0, swept - i));
             const cx = X0 + ((i + 0.5) / 60) * HOUR_W;
             return p > 0 ? (
-              <line key={i} x1={cx} x2={cx} y1={hourY} y2={hourY + 40 * p} stroke={first ? CANCEL : mix(i % 5 === 0 ? INK : INK_SOFT, ds("blue", 500), second)} strokeWidth={first ? 7 : 3 + 4 * second} strokeLinecap="round" />
+              <line key={i} x1={cx} x2={cx} y1={hourY} y2={hourY + 40 * p} stroke={first ? INK : mix(i % 5 === 0 ? INK : INK_SOFT, ds("blue", 500), second)} strokeWidth={first ? 7 : 3 + 4 * second} strokeLinecap="round" />
             ) : null;
           })}
         </Svg>
-        <Say x={X0} y={hourY + 58} at={allAt + 4} out={outA} style={{ ...line(26, CANCEL_INK) }}>
+        <Say x={X0} y={hourY + 58} at={allAt + 4} out={outA} style={{ ...line(26, INK) }}>
           The question
         </Say>
         <Say x={X0 + (1.5 / 60) * HOUR_W - 4} y={hourY - 48} at={answerAt} out={outA} style={line(26, STAYS_INK)}>
@@ -186,7 +192,7 @@ export const HookScene: React.FC = () => {
             const left = X0 + COLS.slice(0, k).reduce((s, d) => s + d.w, 0);
             return (
               <React.Fragment key={c.key}>
-                <Say x={left + c.w - 18} y={top + 8} at={loadAt + k * 2} right style={{ ...line(19, INK_SOFT), fontFamily: MONO }}>
+                <Say x={left + c.w - 18} y={top + 8} at={loadAt + k * 2} right style={{ ...line(22, INK_SOFT), fontFamily: MONO }}>
                   {c.name}
                 </Say>
                 {TABLE.map((r, i) => {
@@ -198,7 +204,7 @@ export const HookScene: React.FC = () => {
                       y={top + headH + i * rowH + 7}
                       at={loadAt + 6 + i * 4 + k}
                       right
-                      style={{ ...line(22, bad ? CANCEL_INK : INK), fontFamily: MONO }}
+                      style={{ ...line(24, bad ? CANCEL_INK : INK), fontFamily: MONO }}
                     >
                       {r[c.key]}
                     </Say>
@@ -224,7 +230,7 @@ export const HookScene: React.FC = () => {
           <Say x={X0} y={top + headH + 6 * rowH + 20} at={rowsAt} style={line(25)}>
             <Num>{count(FAST.rows)}</Num> salons, <Num>{FAST.cancelled}</Num> cancelled in June
           </Say>
-          <Say x={X0 + TABLE_W - 18} y={top + headH + 6 * rowH + 25} at={rowsAt + 10} right style={madeUp(20)}>
+          <Say x={X0 + TABLE_W - 18} y={top + headH + 6 * rowH + 25} at={rowsAt + 10} right style={madeUp(22)}>
             Simulated data
           </Say>
 
@@ -250,15 +256,15 @@ export const HookScene: React.FC = () => {
               const p = ease(frame, at, 24);
               return (
                 <g key={i}>
-                  {p > 0 ? <Tree x={treesX + i * treeDx} y={top + 60} p={p} lean={i === 1 ? 6 : i === 2 ? -4 : 0} /> : null}
-                  <text x={treesX + treeDx / 2 + i * treeDx + (i < 2 ? 0 : 24)} y={top + 134} textAnchor="middle" opacity={ease(frame, manyAt + i * 9 - 4, 10)} style={svgText(note(38, INK))}>
+                  {p > 0 ? <Tree x={treesX + i * treeDx} y={treesY} p={p} lean={i === 1 ? 6 : i === 2 ? -4 : 0} /> : null}
+                  <text x={treesX + treeDx / 2 + i * treeDx + (i < 2 ? 0 : 24)} y={treesY + (TREE_H * TREE_SCALE) / 2 + 13} textAnchor="middle" opacity={ease(frame, manyAt + i * 9 - 4, 10)} style={svgText(note(38, INK))}>
                     {i < 2 ? "+" : "+ …"}
                   </text>
                 </g>
               );
             })}
           </Svg>
-          <Say x={treesX - 62} y={top + 226} at={manyAt + 12} style={line(25)}>
+          <Say x={treesX - 44} y={treesY + TREE_H * TREE_SCALE + 44} at={manyAt + 12} style={line(25)}>
             Many small trees, added up
           </Say>
         </div>

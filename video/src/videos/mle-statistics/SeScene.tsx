@@ -199,7 +199,7 @@ export const SeScene: React.FC = () => {
             base={base}
             at={twoKAt - 4}
             ticks={[89, 90, 91, 92, 93].map((v) => ({ v, x: sx(v), text: `${v}%` }))}
-            title="The new model's accuracy, test set to test set"
+            title="The new model’s accuracy, test set to test set"
           />
           {/* One standard error, from 91.0% down, set against the gap. */}
           <Svg opacity={ease(frame, thirdsAt + 4, 10)}>
@@ -241,11 +241,11 @@ export const SeScene: React.FC = () => {
           ))}
         </Svg>
         {[1, 2, 3].map((v) => (
-          <Line key={v} at={swap + 10} x={R_X0 - 14} y={ny(v) - 14} size={20} color={INK_SOFT} align="right" width={60}>
+          <Line key={v} at={swap + 10} x={R_X0 - 14} y={ny(v) - 14} size={22} color={INK_SOFT} align="right" width={60}>
             <Num>{v}</Num>
           </Line>
         ))}
-        <Line at={swap + 10} x={R_X0 + 20} y={y(540) - h(44)} size={20} color={INK_SOFT}>
+        <Line at={swap + 10} x={R_X0 + 20} y={y(540) - h(44)} size={22} color={INK_SOFT}>
           Standard error, in points
         </Line>
         <Curve points={nCurve} at={swap + 10} dur={24} color={DATA} width={3} />

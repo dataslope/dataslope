@@ -8,7 +8,7 @@ import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { BINS } from "./data";
-import { DATA, Drift, lerp, Mark, Pulse, STAT, Svg, Tag } from "./parts";
+import { DATA, Drift, lerp, Mark, Pulse, Svg, Tag } from "./parts";
 
 type Level = "5" | "20" | "80";
 const LEVELS: Level[] = ["5", "20", "80"];
@@ -138,11 +138,11 @@ export const BinScene: React.FC = () => {
             {LEVELS.map((level, i) => (
               <line key={level} x1={lerp(SL.x0, SL.x1, i / 2)} x2={lerp(SL.x0, SL.x1, i / 2)} y1={SL.y - 9} y2={SL.y + 9} stroke={INK_SOFT} strokeWidth={2} />
             ))}
-            <circle cx={hx} cy={SL.y} r={14} fill={STAT} stroke={PAPER} strokeWidth={2.5} />
+            <circle cx={hx} cy={SL.y} r={14} fill={INK} stroke={PAPER} strokeWidth={2.5} />
           </Svg>
-          <Pulse x={hx} y={SL.y} at={fiveAt - 2} color={STAT} r={14} />
+          <Pulse x={hx} y={SL.y} at={fiveAt - 2} color={INK} r={14} />
           {LEVELS.map((level, i) => (
-            <Tag key={level} x={lerp(SL.x0, SL.x1, i / 2)} y={SL.y + 22} opacity={knobIn} color={level === levelName ? INK : INK_SOFT} size={21} bold={level === levelName}>
+            <Tag key={level} x={lerp(SL.x0, SL.x1, i / 2)} y={SL.y + 22} opacity={knobIn} color={level === levelName ? INK : INK_SOFT} size={22} bold={level === levelName}>
               {level} bins
             </Tag>
           ))}
@@ -154,19 +154,19 @@ export const BinScene: React.FC = () => {
         <Drift from={binsFrom} to={lookAt} scale={0.02} origin={[960, y(BIG_BASE)]}>
           <Histogram scale={BIG} base={y(BIG_BASE)} unit={unit} from={prev.level} to={cur.level} t={t} grow={grow} />
           {[2, 7, 12, 17, 22].map((v) => (
-            <Tag key={v} x={sx(BIG, v)} y={y(BIG_BASE) + 12} opacity={ease(frame, histAt, 14)} color={INK_SOFT} size={20}>
+            <Tag key={v} x={sx(BIG, v)} y={y(BIG_BASE) + 12} opacity={ease(frame, histAt, 14)} color={INK_SOFT} size={22}>
               {v}
             </Tag>
           ))}
           <Tag x={sx(BIG, 9)} y={y(BIG_BASE) - h(430)} opacity={ease(frame, blurAt - 2, 10) * (1 - ease(frame, narrowAt - 6, 10))} color={INK_SOFT} size={22}>
-            a few blocks
+            A few blocks
           </Tag>
           {[1.5, 2.5, 3.5].map((b) => (
             <Pulse key={b} x={sx(BIG, 2 + 4 * b)} y={y(BIG_BASE) - density("5", Math.floor(b) * 16) * unit} at={blocksAt - 2 + b * 3} color={INK} r={8} />
           ))}
-          <Pulse x={sx(BIG, 2 + 0.25 * 26.5)} y={y(BIG_BASE) - density("80", 26) * unit} at={wobbleAt - 2} color={STAT} r={6} />
-          <Pulse x={sx(BIG, 2 + 0.25 * 37.5)} y={y(BIG_BASE) - density("80", 37) * unit} at={peakAt} color={STAT} r={6} />
-          <Pulse x={sx(BIG, 2 + 0.25 * 49.5)} y={y(BIG_BASE) - density("80", 49) * unit} at={peakAt + 4} color={STAT} r={6} />
+          <Pulse x={sx(BIG, 2 + 0.25 * 26.5)} y={y(BIG_BASE) - density("80", 26) * unit} at={wobbleAt - 2} color={INK} r={6} />
+          <Pulse x={sx(BIG, 2 + 0.25 * 37.5)} y={y(BIG_BASE) - density("80", 37) * unit} at={peakAt} color={INK} r={6} />
+          <Pulse x={sx(BIG, 2 + 0.25 * 49.5)} y={y(BIG_BASE) - density("80", 49) * unit} at={peakAt + 4} color={INK} r={6} />
         </Drift>
       </div>
 
@@ -187,7 +187,7 @@ export const BinScene: React.FC = () => {
         </Drift>
       ) : null}
       <Ink at={nothingAt - 2} dur={16} style={{ left: 160, top: y(910), whiteSpace: "nowrap" }}>
-        <span style={{ ...label(22, INK_SOFT) }}>The data doesn't say which one is right</span>
+        <span style={{ ...label(22, INK_SOFT) }}>The data doesn’t say which one is right</span>
       </Ink>
     </AbsoluteFill>
   );

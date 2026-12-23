@@ -22,11 +22,9 @@ import {
 import { Mono, QMono } from "./mono";
 
 const TOP = 340;
-const MID_X = 680;
-const RIGHT_X = 1240;
-/** The header face for the three tables abreast in question 6. */
-const HEAD = 19;
-const SIZE = 22;
+const MID_X = 664;
+const RIGHT_X = 1212;
+const SIZE = 24;
 
 /**
  * Questions 6, 7 and 8, on the video's own orders: January and February
@@ -68,16 +66,16 @@ export const MergeScene: React.FC = () => {
   const differAt = n.word("merge-fan", "If the names differ");
   const end = n.beat("missing-in").to;
 
-  const jg = geoOf(MERGE.jan, X0, y(TOP), h, { headSize: HEAD });
-  const fg = geoOf(MERGE.feb, X0, jg.rowTop(2) + h(70), h, { headSize: HEAD });
+  const jg = geoOf(MERGE.jan, X0, y(TOP), h);
+  const fg = geoOf(MERGE.feb, X0, jg.rowTop(2) + h(70), h);
   const lineH = listingHeight(1, SIZE);
-  const stg = geoOf(MERGE.stacked, MID_X, y(TOP) + lineH + h(20), h, { extra: MERGE.clean.rows, headSize: HEAD });
+  const stg = geoOf(MERGE.stacked, MID_X, y(TOP) + lineH + h(20), h, { extra: MERGE.clean.rows });
   const mergeH = listingHeight(MERGE.merged.lines.length, SIZE);
-  const mg = geoOf(MERGE.merged, RIGHT_X, y(TOP) + mergeH + h(20), h, { headSize: HEAD });
+  const mg = geoOf(MERGE.merged, RIGHT_X, y(TOP) + mergeH + h(20), h);
   // The customers the merge looks up, where its result will land.
-  const cg = geoOf(MERGE.customers, RIGHT_X, mg.top, h, { headSize: HEAD });
+  const cg = geoOf(MERGE.customers, RIGHT_X, mg.top, h);
   // Question 7: label 0 of the stacked frame, asked for with loc.
-  const dg = geoOf(MERGE.dupLabel, RIGHT_X, y(TOP) + lineH + h(20), h, { headSize: HEAD });
+  const dg = geoOf(MERGE.dupLabel, RIGHT_X, y(TOP) + lineH + h(20), h);
   const zeros = MERGE.stacked.rows.flatMap((r, i) => (r[0] === "0" ? [i] : []));
   const relabelled = MERGE.stacked.rows.flatMap((r, i) => (r[0] !== MERGE.clean.rows[i][0] ? [i] : []));
 
@@ -85,7 +83,7 @@ export const MergeScene: React.FC = () => {
   const pg = geoOf(MERGE.prices, X0, sg.rowTop(2) + h(70), h);
   // Question 8, top to bottom: the list of keys and the two rows it gives,
   // then one key and the four rows it gives, set back once both are said.
-  const compact = { headSize: HEAD, headH: 44, rowH: 46 };
+  const compact = { headH: 44, rowH: 46 };
   const tg = geoOf(MERGE.twoKeys, MID_X, y(TOP) + lineH + h(16), h, compact);
   const oneTop = tg.rowTop(MERGE.twoKeys.rows.length) + h(24);
   const og = geoOf(MERGE.oneKey, MID_X, oneTop + lineH + h(16), h, compact);
@@ -135,7 +133,7 @@ export const MergeScene: React.FC = () => {
 
         {/* ── concat: stacked; then the index reset ── */}
         <Listing lines={MERGE.stacked.lines} x={MID_X} top={y(TOP)} width={500} size={SIZE} at={concatAt - 2} out={ignoreAt - 2} />
-        <Listing lines={MERGE.clean.lines} x={MID_X} top={y(TOP)} width={720} size={SIZE} at={ignoreAt + 2} out={out1} marks={[{ line: 0, at: ignoreAt + 10, color: MARK_OK }]} />
+        <Listing lines={MERGE.clean.lines} x={MID_X} top={y(TOP)} width={770} size={SIZE} at={ignoreAt + 2} out={out1} marks={[{ line: 0, at: ignoreAt + 10, color: MARK_OK }]} />
         <DataTable
           g={stg}
           cols={colsOf(MERGE.stacked)}
@@ -175,7 +173,7 @@ export const MergeScene: React.FC = () => {
         </Note>
 
         {/* ── merge: a SQL join on key columns ── */}
-        <Listing lines={MERGE.merged.lines} x={RIGHT_X} top={y(TOP)} width={580} size={SIZE} at={mergeAt - 2} out={q7At - 4} />
+        <Listing lines={MERGE.merged.lines} x={RIGHT_X} top={y(TOP)} width={606} size={SIZE} at={mergeAt - 2} out={q7At - 4} />
         <DataTable
           g={mg}
           cols={colsOf(MERGE.merged)}
@@ -215,7 +213,7 @@ export const MergeScene: React.FC = () => {
           lines={MERGE.twoKeys.lines}
           x={MID_X}
           top={y(TOP)}
-          width={800}
+          width={860}
           size={SIZE}
           at={listAt - 4}
           marks={[
@@ -239,7 +237,7 @@ export const MergeScene: React.FC = () => {
           lines={MERGE.oneKey.lines}
           x={MID_X}
           top={oneTop}
-          width={760}
+          width={700}
           size={SIZE}
           at={aloneAt - 4}
           dim={bothAt}

@@ -69,11 +69,11 @@ export const HookScene: React.FC = () => {
         <Line at={hundredAt} x={SQ_X} y={y(286)} size={24} weight={500} out={millionAt}>
           <Num>100</Num> items
         </Line>
-        {/* "the hundred" leads the line, above the corner it is in, with a
+        {/* "The hundred" leads the line, above the corner it is in, with a
             leader down to the ring. */}
         <Line at={millionAt + 10} x={SQ_X - 44} y={y(286)} size={24} weight={500}>
           <span style={{ opacity: ease(frame, millionAt + 28, 10) }}>
-            <Mark at={millionAt + 30}>the hundred</Mark> <span style={{ color: INK_SOFT }}>in</span>
+            <Mark at={millionAt + 30}>The hundred</Mark> <span style={{ color: INK_SOFT }}>in</span>
           </span>{" "}
           <Num>1,000,000</Num> items, a thousand a side
         </Line>
@@ -122,7 +122,7 @@ export const HookScene: React.FC = () => {
         </Line>
         <div style={{ position: "absolute", left: CHIP_X, top: top + 76, display: "flex", gap: 14, fontSize: 26, whiteSpace: "nowrap" }}>
           {STRUCTS.map((st, i) => (
-            <span key={st} style={{ ...note(26, BLUE_INK), fontWeight: 500, opacity: ease(frame, structureAt + 6 + i * 5, 10) }}>
+            <span key={st} style={{ ...note(26, INK), fontWeight: 500, opacity: ease(frame, structureAt + 6 + i * 5, 10) }}>
               {i ? <span style={{ color: INK_SOFT, fontWeight: 500, marginRight: 14 }}>·</span> : null}
               {st}
             </span>

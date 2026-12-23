@@ -78,10 +78,10 @@ export const RapidScene: React.FC = () => {
         {/* The path: assistant, MCP, the interfaces, the warehouse. */}
         <Box x={ASST.x} y={mid - asstH / 2} w={ASST.w} h={asstH} at={throughAt} title="Assistant" size={24} />
         <Ink at={throughAt + 4} dur={12} style={{ left: IFACE.x, top: apiTop - h(44) }}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>What dashboard tools use</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>What dashboard tools use</span>
         </Ink>
-        <Box x={IFACE.x} y={apiTop} w={IFACE.w} h={boxH} at={apiAt} title="Semantic layer API" sub="metric and dimension names" size={24} subSize={20} />
-        <Box x={IFACE.x} y={catTop} w={IFACE.w} h={boxH} at={catalogAt} title="Catalog" sub="metadata, for discovery" size={24} subSize={20} />
+        <Box x={IFACE.x} y={apiTop} w={IFACE.w} h={boxH} at={apiAt} title="Semantic layer API" sub="Metric and dimension names" size={24} subSize={22} />
+        <Box x={IFACE.x} y={catTop} w={IFACE.w} h={boxH} at={catalogAt} title="Catalog" sub="Metadata, for discovery" size={24} subSize={22} />
         <Box x={IFACE.x} y={whTop} w={IFACE.w} h={whH} at={apiAt + 10} title="Warehouse" size={24} />
         <Flow
           points={[
@@ -93,7 +93,7 @@ export const RapidScene: React.FC = () => {
           at={apiAt + 14}
           dur={18}
         />
-        <Box x={MCP.x} y={mcpTop} w={MCP.w} h={boxH} at={mcpAt} title="MCP" sub="Model Context Protocol" size={24} subSize={20} />
+        <Box x={MCP.x} y={mcpTop} w={MCP.w} h={boxH} at={mcpAt} title="MCP" sub="Model Context Protocol" size={24} subSize={22} />
         <Flow points={[[ASST.x + ASST.w + 8, mid], [MCP.x - 8, mid]]} at={mcpAt + 6} />
         <Flow points={[[MCP.x + MCP.w + 8, mid - h(14)], [MCP.x + MCP.w + 24, mid - h(14)], [MCP.x + MCP.w + 24, apiTop + boxH / 2], [IFACE.x - 8, apiTop + boxH / 2]]} at={apiAt + 4} />
         <Flow points={[[MCP.x + MCP.w + 8, mid + h(14)], [MCP.x + MCP.w + 24, mid + h(14)], [MCP.x + MCP.w + 24, catTop + boxH / 2], [IFACE.x - 8, catTop + boxH / 2]]} at={catalogAt + 4} />
@@ -105,11 +105,11 @@ export const RapidScene: React.FC = () => {
           </Chip>
         </Ink>
         <Ink at={permsAt} dur={12} style={{ left: ASST.x, top: mid + asstH / 2 + h(76) }}>
-          <div style={{ ...note(21, INK), whiteSpace: "nowrap" }}>their row and</div>
-          <div style={{ ...note(21, INK), whiteSpace: "nowrap" }}>column permissions</div>
+          <div style={{ ...note(22, INK), whiteSpace: "nowrap" }}>Their row and</div>
+          <div style={{ ...note(22, INK), whiteSpace: "nowrap" }}>column permissions</div>
         </Ink>
         <Ink at={superAt} dur={12} style={{ left: ASST.x, top: mid + asstH / 2 + h(140) }}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>never a superuser</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Never a superuser</span>
         </Ink>
         <div style={{ position: "absolute", left: IFACE.x, top: whTop + whH + h(26), display: "flex", gap: 14, fontSize: 22 }}>
           <Ink at={readOnlyAt + 4} dur={12} style={{ position: "relative" }}>
@@ -130,7 +130,7 @@ export const RapidScene: React.FC = () => {
           </Chip>
         </Ink>
         <Ink at={auditAt} dur={12} style={{ left: MCP.x, top: mcpTop + boxH + h(69) }}>
-          <span style={{ ...note(21, INK), whiteSpace: "nowrap" }}>For audit, and the golden set</span>
+          <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>For audit, and the golden set</span>
         </Ink>
       </Drift>
     </AbsoluteFill>

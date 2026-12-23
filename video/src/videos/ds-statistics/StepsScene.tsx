@@ -187,7 +187,7 @@ export const StepsScene: React.FC = () => {
           })()}
         </Svg>
         <Note at={beforeAt + 6} x={1204} y={stepY(0) + h(28)} out={stepsOut}>
-          <span style={{ ...noteText(26, OK_INK) }}>
+          <span style={{ ...noteText(26, INK) }}>
             <Mark at={beforeAt + 10} color={MARK_OK}>
               Before you see any data
             </Mark>
@@ -206,7 +206,7 @@ export const StepsScene: React.FC = () => {
             {r.tag ? (
               <>
                 <Note at={r.tag.at} x={860} y={r.y}>
-                  <span style={{ ...noteText(28, r.tag.sides === 2 ? OK_INK : INK) }}>
+                  <span style={{ ...noteText(28, INK) }}>
                     {r.tag.sides === 2 ? (
                       <Mark at={saferAt + 4} color={MARK_OK}>
                         {r.tag.text}
@@ -229,7 +229,7 @@ export const StepsScene: React.FC = () => {
           <span style={{ ...noteText(26, INK) }}>Chosen before you look</span>
         </Note>
         <Note at={saferAt + 6} x={X0} y={y(810)}>
-          <span style={{ ...noteText(26, OK_INK) }}>
+          <span style={{ ...noteText(26, INK) }}>
             Two-sided: the safer default, it catches a change{" "}
             <span style={{ opacity: ease(frame, eitherAt - 2, 10) }}>in either direction</span>
           </span>

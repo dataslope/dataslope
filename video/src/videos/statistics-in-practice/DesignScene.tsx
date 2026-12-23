@@ -3,11 +3,11 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BAR, body, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
+import { BAR, body, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
 import { Ink, outlineBadgeStyle, outlineInk } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { Bracket, Headline, Kicker, lerp, Marker, Ring, STAT_INK, Strike, Svg } from "./parts";
+import { Bracket, Headline, Kicker, lerp, Marker, Ring, Strike, Svg } from "./parts";
 
 /** The arc of an A/B test, in the lesson's order. */
 export const STEPS = ["Hypothesis and metric", "Randomize", "Sample size", "Run to plan", "Analyze", "Decide"];
@@ -36,7 +36,7 @@ const MOVER = METRICS.indexOf("Scroll depth");
  *  rate" (42px serif) in the column beside them is centred on the two rows
  *  rather than set on either, and "chosen now" sits 10px under it. Offsets in
  *  px from y(METRIC_Y). */
-const METRIC_BADGE = outlineBadgeStyle("ink", 21);
+const METRIC_BADGE = outlineBadgeStyle("ink", 22);
 /** The mover's border and text, mixed from ink to red by `hot`. */
 const moverInk = (hot: number): React.CSSProperties => {
   const ink = `color-mix(in srgb, ${outlineInk("red")} ${Math.round(hot * 100)}%, ${outlineInk("ink")})`;
@@ -110,7 +110,7 @@ export const DesignScene: React.FC = () => {
         return (
           <React.Fragment key={s}>
             <Ink at={at} dur={12} style={{ left: STEP_X[i], top: y(STEP_Y), whiteSpace: "nowrap", display: "flex", gap: 10 }}>
-              <span style={{ ...label(22, ACCENT_INK), fontWeight: 500 }}>{i + 1}</span>
+              <span style={{ ...label(22, INK), fontWeight: 500 }}>{i + 1}</span>
               <span style={{ ...label(22, INK), fontWeight: 500 }}>
                 {i === 1 ? (
                   <Marker at={experimentInAt - 6} color={HIGHLIGHT}>
@@ -130,7 +130,7 @@ export const DesignScene: React.FC = () => {
       <Ring x={STEP_X[1] + 6} y={y(STEP_Y) + 46} at={experimentInAt - 4} />
       <Bracket x0={STEP_X[0] - 4} x1={STEP_X[3] - 40} y={y(STEP_Y) + 74} at={firstAt - 6} up />
       <Ink at={firstAt - 2} dur={14} style={{ left: STEP_X[0], top: y(STEP_Y) + 84, whiteSpace: "nowrap" }}>
-        <span style={{ ...note(21, INK_SOFT) }}>decided before the first user arrives</span>
+        <span style={{ ...note(22, INK_SOFT) }}>Decided before the first user arrives</span>
       </Ink>
 
       <div style={{ position: "absolute", inset: 0, opacity: lowerDim }}>
@@ -163,7 +163,7 @@ export const DesignScene: React.FC = () => {
                 gap: 20,
               }}
             >
-              <span style={label(21, INK_SOFT)}>{g === "A" ? "A: the old button" : "B: the new one"}</span>
+              <span style={label(22, INK_SOFT)}>{g === "A" ? "A: the old button" : "B: the new one"}</span>
               <span
                 style={{
                   ...label(26, g === "A" ? INK : PAPER),
@@ -198,7 +198,7 @@ export const DesignScene: React.FC = () => {
         </Ink>
         {/* Under the metric it qualifies, 10px down, not on its line. */}
         <Ink at={nowAt - 4} dur={14} style={{ left: 160, top: y(METRIC_Y) + CHOSEN_DY, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(22, STAT_INK), fontWeight: 500 }}>chosen now, before any data</span>
+          <span style={{ ...note(22, INK), fontWeight: 500 }}>Chosen now, before any data</span>
         </Ink>
 
         {/* Ten metrics, and the one that happened to move. */}
@@ -223,7 +223,7 @@ export const DesignScene: React.FC = () => {
                   >
                     <span
                       style={{
-                        ...note(21),
+                        ...note(22),
                         ...METRIC_BADGE,
                         // The one that moved turns from ink to red, border
                         // and text, as it is cheered.
@@ -239,7 +239,7 @@ export const DesignScene: React.FC = () => {
           ))}
         </div>
         <Ink at={movesAt - 2} dur={14} style={{ left: 1010, top: y(CHEER_Y), whiteSpace: "nowrap" }}>
-          <span style={{ ...note(22, STAT_INK), fontWeight: 500 }}>and cheer the one that moved</span>
+          <span style={{ ...note(22, INK), fontWeight: 500 }}>And cheer the one that moved</span>
         </Ink>
       </div>
     </AbsoluteFill>

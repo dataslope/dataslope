@@ -6,7 +6,7 @@ import { Entity, Relation, useEntityLayout, type EntityColumn } from "../../edit
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { INK, INK_SOFT, label, note } from "../../editorial/style";
-import { Note } from "../../editorial/ui";
+import { Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ROLE } from "./data";
@@ -14,9 +14,8 @@ import { Caption, colsOf, DataTable, Drift, geoOf, Listing, listingHeight, listi
 
 const ERD_Y = 330;
 const FACT_W = 360;
-const DATE_X = 740;
-const DATE_W = 300;
-const SIZE = 19;
+const DATE_X = 670;
+const DATE_W = 270;
 
 const FACT: EntityColumn[] = [
   { name: "order_id", key: "PK" },
@@ -39,7 +38,8 @@ const ROLES = [
  * March 1, shipped on the 3rd, delivered on the 7th. One table is one
  * calendar, the same for every role; together the roles answer what no
  * single one can (order to delivery, 6.7 days on average, 9 at most); and
- * each role gets a view of its own for BI tools, its columns renamed for it.
+ * each role gets a view of its own for BI tools, its columns renamed for it,
+ * printed where the query was.
  */
 export const RoleScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -70,11 +70,11 @@ export const RoleScene: React.FC = () => {
   const end = n.beat("role-view").to;
 
   // ── The ERD: three relations into one table, each straight ──
-  const fact = useEntityLayout({ x: X0, y: y(ERD_Y), width: FACT_W, name: "fact_orders", columns: FACT });
+  const fact = useEntityLayout({ x: X0, y: y(ERD_Y), width: FACT_W, text: 24, name: "fact_orders", columns: FACT });
   // dim_date's box spans the three key rows' heights, so each relation runs
   // level from its key into the same table.
   const dateTop = fact.rows[1].mid - 36;
-  const date = useEntityLayout({ x: DATE_X, y: dateTop, width: DATE_W, name: "dim_date", columns: DATE });
+  const date = useEntityLayout({ x: DATE_X, y: dateTop, width: DATE_W, text: 24, name: "dim_date", columns: DATE });
   if (date.bottom < fact.rows[3].mid + 12) throw new Error("dim_date must reach the third key's row");
   const line = (k: string): Pt[] => {
     const mid = fact.anchor("right", k)[1];
@@ -83,19 +83,19 @@ export const RoleScene: React.FC = () => {
 
   // ── The page's query, its three JOINs ──
   const L = ROLE.read.lines;
-  const listX = RIGHT - listingWidth(L, SIZE);
+  const listX = RIGHT - listingWidth(L, 24);
   const listTop = y(ERD_Y - 20);
   const joinLine = (alias: string) => L.find((l) => l.startsWith(`JOIN dim_date ${alias} `))!;
   const V = ROLE.view.lines;
-  const viewTop = listTop + listingHeight(L.length, SIZE) + h(80);
-  const viewX = RIGHT - listingWidth(V, SIZE);
+  const viewX = RIGHT - listingWidth(V, 24);
 
   // ── Order 101's row ──
   const R = { cols: ROLE.read.cols, rows: ROLE.read.rows.slice(0, 1) };
-  const rg = geoOf(R, X0, fact.bottom + h(100), h, { headH: 44, rowH: 50, bodySize: 23, headSize: 20 });
+  const rg = geoOf(R, X0, fact.bottom + h(88), h, { headH: 44, rowH: 48, bodySize: 24, headSize: 22 });
   const D = ROLE.days;
   const avg = D.rows[0][D.cols.indexOf("avg_days")];
   const most = D.rows[0][D.cols.indexOf("most")];
+  const orders = ROLE.read.rows.length;
 
   return (
     <AbsoluteFill>
@@ -146,19 +146,19 @@ export const RoleScene: React.FC = () => {
           </span>
         </Note>
         <Note at={threeAt} x={fact.left} y={fact.top - h(44)}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Three date keys on each order</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Three date keys on each order</span>
         </Note>
 
         {/* ── The query: dim_date three times, under three aliases ── */}
-        <Caption at={joinedAt - 4} x={listX} y={listTop - h(40)}>
+        <Caption at={joinedAt - 4} x={listX} y={listTop - h(40)} out={viewAt - 4}>
           The query
         </Caption>
         <Listing
           lines={L}
           x={listX}
           top={listTop}
-          size={SIZE}
           at={joinedAt - 4}
+          out={viewAt - 4}
           lineAt={L.map((_, i) => joinedAt + i * 2)}
           marks={ROLES.map((r, i) => ({ line: joinLine(r.alias), text: `dim_date ${r.alias}`, at: aliasAt + i * 6 }))}
         />
@@ -179,36 +179,39 @@ export const RoleScene: React.FC = () => {
         <Verdict
           at={tookAt}
           x={X0}
-          y={rg.rowTop(1) + h(68)}
-          label="Order to delivery, on average"
+          y={rg.rowTop(1) + h(64)}
+          label={
+            <>
+              Order to delivery, average over all <Num>{orders}</Num> orders
+            </>
+          }
           value={`${avg} days`}
           tone="ok"
           size={26}
         />
-        <Verdict at={mostAt} x={X0} y={rg.rowTop(1) + h(120)} label="At most" value={`${most} days`} size={26} />
+        <Verdict at={mostAt} x={X0} y={rg.rowTop(1) + h(108)} label="At most" value={`${most} days`} size={26} />
         {/* Stays as the heading of the two numbers it introduces. */}
-        <Note at={togetherAt} x={X0} y={rg.rowTop(1) + h(22)}>
+        <Note at={togetherAt} x={X0} y={rg.rowTop(1) + h(20)}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             Together, they answer <span style={{ color: OK_INK, opacity: ease(frame, noSingleAt, 10) }}>across roles</span>
           </span>
         </Note>
 
         {/* ── A view per role, for BI tools ── */}
-        <Caption at={viewAt} x={viewX} y={viewTop - h(40)}>
+        <Caption at={viewAt} x={viewX} y={listTop - h(40)}>
           One view per role, its columns named for it
         </Caption>
         <Listing
           lines={V}
           x={viewX}
-          top={viewTop}
-          size={SIZE}
+          top={listTop}
           at={viewAt}
           marks={[
             { line: "AS ship_date_sk", text: "date_sk AS ship_date_sk", at: namedAt + 2 },
             { line: "full_date AS ship_date", text: "full_date AS ship_date", at: shipDateAt + 2 },
           ]}
         />
-        <Note at={wrongAt} x={viewX} y={viewTop + listingHeight(V.length, SIZE) + h(24)}>
+        <Note at={wrongAt} x={viewX} y={listTop + listingHeight(V.length, 24) + h(24)}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             <Mono>ship_date</Mono>: nobody filters on the wrong date
           </span>

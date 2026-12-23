@@ -1,9 +1,10 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
-import { OK_INK, QuestionCard } from "../../editorial/interview";
+import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { BAR, BLUE_INK, INK, INK_SOFT, note } from "../../editorial/style";
+import { BLUE_INK, INK, INK_SOFT, note } from "../../editorial/style";
+import { KEY_BAND } from "../../editorial/tint";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -12,6 +13,7 @@ import {
   DataTable,
   Drift,
   Listing,
+  listingHeight,
   ListingTitle,
   listingWidth,
   MARK_GRAY,
@@ -24,11 +26,11 @@ import {
   X0,
 } from "./parts";
 
-const FIG_Y = 340;
-const SIZE = 20;
+const FIG_Y = 320;
+const SIZE = 24;
 const TABLE_X = 1270;
 /** A key's cells, picked out in the data blue. */
-const MARK_KEY = `color-mix(in srgb, ${BAR} 20%, transparent)`;
+const MARK_KEY = KEY_BAND;
 
 /**
  * Question 5. The video's own seven order lines on the right, keyed by the
@@ -74,8 +76,8 @@ export const CompoundScene: React.FC = () => {
     rows: t.rows,
     headH: h(42),
     rowH: h(40),
-    headSize: 20,
-    bodySize: 22,
+    headSize: 22,
+    bodySize: SIZE,
     pad: 20,
   });
   const rowsOf = (id: string) => t.rows.map((r, i) => (r[0] === id ? i : -1)).filter((i) => i >= 0);
@@ -88,15 +90,17 @@ export const CompoundScene: React.FC = () => {
   // ── unique on order_id alone ──
   const only = COMPOUND.orderOnly;
   const onlyW = listingWidth(only.sql, SIZE);
-  const org = resultGeometry(X0 + onlyW + 28, top, only.result.cols, only.result.rows, h, 20);
+  const org = resultGeometry(X0 + onlyW + 28, top, only.result.cols, only.result.rows, h, SIZE);
   const wrongOut = pairAt - 4;
 
   // ── The pair: the page's YAML, and the singular test that groups by both ──
   const pair = COMPOUND.pair;
-  // Clear of the YAML listing above: at least 40px between the two groups.
-  const pairTop = y(600);
-  const pairW = listingWidth(pair.sql, SIZE);
-  const prg = resultGeometry(X0 + pairW + 28, pairTop, pair.result.cols, pair.result.rows, h, 20);
+  // The count on its own line, so the query leaves room for its result.
+  const pairSql = pair.sql.flatMap((l) => (l.startsWith("SELECT") ? [l.slice(0, l.indexOf(" COUNT(")), `  ${l.slice(l.indexOf("COUNT("))}`] : [l]));
+  // Clear of the YAML listing above, with room for the result's badge.
+  const pairTop = top + listingHeight(COMPOUND.yaml.length, SIZE) + h(92);
+  const pairW = listingWidth(pairSql, SIZE);
+  const prg = resultGeometry(X0 + pairW + 28, pairTop, pair.result.cols, pair.result.rows, h, SIZE);
 
   return (
     <AbsoluteFill>
@@ -144,19 +148,19 @@ export const CompoundScene: React.FC = () => {
           ]}
         />
         <Note at={fineAt + 6} x={tg.x - 26} y={firstMid - h(30)} align="right" out={pairAt}>
-          <div style={{ ...note(22, INK), whiteSpace: "nowrap", textAlign: "right" }}>False alarm:</div>
-          <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", textAlign: "right", opacity: ease(frame, threeLinesAt, 10) }}>three lines</div>
+          <div style={{ ...note(24, INK), whiteSpace: "nowrap", textAlign: "right" }}>False alarm:</div>
+          <div style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap", textAlign: "right", opacity: ease(frame, threeLinesAt, 10) }}>three lines</div>
         </Note>
         <Note at={realAt} x={tg.x - 26} y={(tg.rowTop(dupRows[0]) + tg.rowTop(dupRows[dupRows.length - 1] + 1)) / 2 - h(15)} align="right">
-          <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>The real duplicate</span>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>The real duplicate</span>
         </Note>
         <Note at={grainAt} x={tg.x} y={tg.rowTop(t.rows.length) + h(22)}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 600, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), fontWeight: 600, whiteSpace: "nowrap" }}>
             One row per (<SmallMono>order_id</SmallMono>, <SmallMono>line_number</SmallMono>)
           </span>
         </Note>
         <Note at={writtenAt + 4} x={tg.x} y={tg.rowTop(t.rows.length) + h(62)}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>The grain, written down as a test</span>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>The grain, written down as a test</span>
         </Note>
 
         {/* ── unique on order_id alone: the wrong test ── */}
@@ -182,7 +186,7 @@ export const CompoundScene: React.FC = () => {
         <ListingTitle x={X0} top={pairTop} at={singularAt}>
           Or a singular test, grouped by both
         </ListingTitle>
-        <Listing lines={pair.sql} x={X0} top={pairTop} size={SIZE} at={singularAt} marks={[{ line: "GROUP BY", at: singularAt + 14 }]} />
+        <Listing lines={pairSql} x={X0} top={pairTop} size={SIZE} at={singularAt} marks={[{ line: "GROUP BY", at: singularAt + 14 }]} />
         <TestResult
           g={prg}
           cols={pair.result.cols.map((name) => ({ name, numeric: true }))}
@@ -192,7 +196,7 @@ export const CompoundScene: React.FC = () => {
           bands={[{ row: 0, at: realAt, color: MARK_RED }]}
         />
         <Note at={onlyAt + 10} x={prg.x} y={prg.rowTop(1) + h(16)}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>Order 3, line 2, twice</span>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Order 3, line 2, twice</span>
         </Note>
       </Drift>
     </AbsoluteFill>

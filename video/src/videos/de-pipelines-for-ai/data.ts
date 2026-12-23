@@ -31,5 +31,14 @@ export const pct = (x: number, digits = 0) => `${(x * 100).toFixed(digits)}%`;
 /** A count with thousands separators. */
 export const num = (x: number) => x.toLocaleString("en-US");
 
-/** The page's block, as the page prints it (read out of pipelines-for-ai.mdx by check.mjs). */
-export const BLOCK: readonly string[] = results.fresh.block;
+/**
+ * The page's block (read out of pipelines-for-ai.mdx by check.mjs), broken for
+ * the video: each comprehension before its `if`, and the two maps without
+ * their comments, which the table beside the listing says as column heads.
+ */
+export const BLOCK: readonly string[] = results.fresh.block.flatMap((line) => {
+  const map = /^(?:indexed|current) = \{.*?\}/.exec(line);
+  if (map) return [map[0]];
+  const cut = line.indexOf(" if ");
+  return cut < 0 ? [line] : [line.slice(0, cut), " ".repeat(line.indexOf("(") + 1) + line.slice(cut + 1)];
+});

@@ -138,7 +138,7 @@ export const CrowdScene: React.FC = () => {
       </Ink>
 
       <Note at={hundredAt + 12} x={FIELD.x0} y={y(838)} out={pullAt - 4}>
-        <span style={note(20, INK_SOFT)}>Expected counts, rounded to whole people.</span>
+        <span style={note(22, INK_SOFT)}>Expected counts, rounded to whole people.</span>
       </Note>
 
       {/* The tally: the population split by the condition, then by the test. */}
@@ -163,7 +163,7 @@ export const CrowdScene: React.FC = () => {
       </Note>
 
       <Ink at={splitAt + 6} dur={16} out={pullAt - 4} style={{ left: TX, top: y(500) }}>
-        <div style={label(22, INK_SOFT)}>Don&apos;t have it</div>
+        <div style={label(22, INK_SOFT)}>Don’t have it</div>
       </Ink>
       <Ink at={tenAt + 4} dur={16} out={pullAt - 4} style={{ left: TX - 4, top: y(534), ...headline(72) }}>
         {num(COUNT.healthy)}
@@ -200,7 +200,7 @@ export const CrowdScene: React.FC = () => {
         1 in {ONE_IN}
       </Ink>
       <Ink at={nineAt - 2} dur={16} style={{ left: 1000, top: y(590), whiteSpace: "nowrap" }}>
-        <div style={{ ...headline(64, true), color: COLOR_INK.falseAlarm }}>about {pct(PPV)}</div>
+        <div style={{ ...headline(64, true), color: COLOR_INK.hasIt }}>About {pct(PPV)}</div>
         {/* The count under the share, on a line of its own. */}
         <div style={{ ...note(22, INK_SOFT), marginTop: 10 }}>
           {num(COUNT.tp)} of {num(COUNT.positives)}

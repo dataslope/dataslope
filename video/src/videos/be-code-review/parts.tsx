@@ -5,6 +5,7 @@ import { Illustration } from "../../components/Illustration";
 import { bob, during, ease, pop } from "../../components/motion";
 import { OK, OK_INK, Tick } from "../../editorial/interview";
 import { ACCENT, ACCENT_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, PAPER, label, note, svgText } from "../../editorial/style";
+import { onTint, tinted, RIGHT_BAND, WRONG_BAND } from "../../editorial/tint";
 import { Ink } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
@@ -19,7 +20,8 @@ import { ILLUSTRATIONS, VIDEO } from "./data";
  * that none before it did: a **diff**. `DiffListing` is the house listing
  * (gray-50 paper between a rule and a hairline, the same token colors) with a
  * sign gutter, and a green or red tint under each added or removed line, so a
- * listing can become its own diff in place. Around it: a Python value set in
+ * listing can become its own diff in place. The code on a tint is black; the
+ * sign keeps its color in the gutter, clear of the tint. Around it: a Python value set in
  * the listing's colors (`Py`), the kinds-of-bug cards, the debugging round's
  * five steps, the review's checklist, a grid of test results, a number line
  * for intervals, and the spot bound to this video.
@@ -31,9 +33,9 @@ export { OK, OK_INK, Tick };
 
 /** The page's right margin for this video's figures. */
 export const RIGHT = 1800;
-/** A light green and a light red under an added and a removed line. */
-export const TINT_ADD = `color-mix(in srgb, ${OK} 15%, transparent)`;
-export const TINT_DEL = `color-mix(in srgb, ${ACCENT} 12%, transparent)`;
+/** The bands under an added and a removed line. */
+export const TINT_ADD = RIGHT_BAND;
+export const TINT_DEL = WRONG_BAND;
 
 // ── Python, colored as every listing in the series colors it ────────────────
 
@@ -50,6 +52,9 @@ const KEYWORDS = new Set(
 
 type Token = { text: string; color: string; weight?: number };
 
+/** How far a band is in over the code from one character to another. */
+type Banded = number | ((from: number, to: number) => number);
+
 /** A small Python tokenizer: enough for a few printed lines. */
 const tokenize = (line: string): Token[] => {
   const out: Token[] = [];
@@ -65,23 +70,33 @@ const tokenize = (line: string): Token[] => {
   return out;
 };
 
-/** One line of Python, colored. */
-export const Code: React.FC<{ line: string; size?: number; weight?: number }> = ({ line, size, weight }) => (
-  <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
-    {tokenize(line).map((t, i) => (
-      <span key={i} style={{ color: t.color, fontWeight: t.weight ?? weight ?? 400 }}>
-        {t.text}
-      </span>
-    ))}
-  </span>
-);
+/** One line of Python, colored; black where a band covers it (`marked`). */
+export const Code: React.FC<{ line: string; size?: number; weight?: number; marked?: Banded }> = ({ line, size, weight, marked = 0 }) => {
+  const tokens = tokenize(line);
+  const starts = tokens.map((_, i) => tokens.slice(0, i).reduce((n, t) => n + t.text.length, 0));
+  return (
+    <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
+      {tokens.map((t, i) => (
+        <span
+          key={i}
+          style={{
+            color: onTint(t.color, typeof marked === "number" ? marked : marked(starts[i], starts[i] + t.text.length)),
+            fontWeight: t.weight ?? weight ?? 400,
+          }}
+        >
+          {t.text}
+        </span>
+      ))}
+    </span>
+  );
+};
 
 /**
  * A Python value as it prints (`[[8, 6]]`): brackets and commas in the soft
  * ink, the numbers in `ink` when the value is being judged (red wrong, green
  * right), otherwise in the listing's number orange.
  */
-export const Py: React.FC<{ text: string; size?: number; ink?: string; weight?: number }> = ({ text, size = 22, ink, weight = 500 }) => (
+export const Py: React.FC<{ text: string; size?: number; ink?: string; weight?: number }> = ({ text, size = 24, ink, weight = 500 }) => (
   <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none", fontWeight: weight }}>
     {[...text.matchAll(/(\d+)|([^\d]+)/g)].map(([t, num], i) => (
       <span key={i} style={{ color: num ? ink ?? TOKEN_INK.number : INK_SOFT }}>
@@ -132,6 +147,13 @@ export type DiffMark = {
   text?: string;
 };
 
+/** Where a mark's band starts and ends, in characters of its line. */
+const markSpan = (m: DiffMark, code: string): readonly [number, number] => {
+  const from = m.text === undefined ? code.length - code.trimStart().length : code.indexOf(m.text);
+  if (from < 0) throw new Error(`line ${m.line} does not hold ${JSON.stringify(m.text)}`);
+  return [from, m.text === undefined ? code.length : from + m.text.length];
+};
+
 /**
  * A printed Python listing, or a diff of one. Each line carries difflib's
  * sign as its first character (" ", "+" or "-"); `diff={false}` takes plain
@@ -154,7 +176,7 @@ export const DiffListing: React.FC<{
   dim?: number;
   out?: number;
   style?: React.CSSProperties;
-}> = ({ lines, diff = true, x, top, width, size = 20, at, wipe = true, signsAt, lineAt, marks = [], dim, out, style }) => {
+}> = ({ lines, diff = true, x, top, width, size = 24, at, wipe = true, signsAt, lineAt, marks = [], dim, out, style }) => {
   const frame = useCurrentFrame();
   const g = geo(size);
   const p = ease(frame, at, wipe ? 16 : 12);
@@ -164,6 +186,9 @@ export const DiffListing: React.FC<{
   const signs = ease(frame, signsAt ?? at, 12);
   const rows = lines.map((l) => (diff ? { sign: l[0], code: l.slice(1) } : { sign: " ", code: l }));
   const codeX = g.padX + GUTTER * g.ch;
+  /** How far in the added or removed line's own tint is. */
+  const tintOf = (i: number) =>
+    rows[i].sign === "+" || rows[i].sign === "-" ? signs * (wipe ? ease(frame, lineAt?.[i] ?? at + 4 + i * 3, 12) : 1) : 0;
   return (
     <div
       style={{
@@ -192,12 +217,13 @@ export const DiffListing: React.FC<{
             key={`t${i}`}
             style={{
               position: "absolute",
-              left: 0,
+              // Starts after the sign, which keeps its color on the paper.
+              left: codeX - size * 0.35,
               right: 0,
               top: g.padY + i * g.lineH,
               height: g.lineH,
               background: r.sign === "+" ? TINT_ADD : TINT_DEL,
-              opacity: signs * (wipe ? ease(frame, lineAt?.[i] ?? at + 4 + i * 3, 12) : 1),
+              opacity: tintOf(i),
             }}
           />
         ) : null,
@@ -206,11 +232,8 @@ export const DiffListing: React.FC<{
         const w = ease(frame, m.at, 12);
         const mo = m.out === undefined ? 0 : ease(frame, m.out, 10);
         if (w <= 0 || mo >= 1) return null;
-        const code = rows[m.line].code;
-        const indent = code.length - code.trimStart().length;
-        const col = m.text === undefined ? indent : code.indexOf(m.text);
-        if (col < 0) throw new Error(`line ${m.line} does not hold ${JSON.stringify(m.text)}`);
-        const len = m.text === undefined ? code.length - indent : m.text.length;
+        const [col, to] = markSpan(m, rows[m.line].code);
+        const color = m.color ?? HIGHLIGHT;
         return (
           <div
             key={`m${k}`}
@@ -219,8 +242,10 @@ export const DiffListing: React.FC<{
               left: codeX + col * g.ch - size * 0.15,
               top: g.padY + m.line * g.lineH + g.lineH * 0.12,
               height: g.lineH * 0.76,
-              width: (len * g.ch + size * 0.3) * w,
-              background: m.color ?? HIGHLIGHT,
+              width: ((to - col) * g.ch + size * 0.3) * w,
+              // On the listing's paper, so a mark on a tinted line keeps
+              // its own color instead of mixing with the line's.
+              background: `linear-gradient(${color}, ${color}), ${ds("gray", 50)}`,
               borderRadius: 3,
               opacity: 1 - mo,
             }}
@@ -250,8 +275,23 @@ export const DiffListing: React.FC<{
             >
               {r.sign === "-" ? "−" : r.sign}
             </span>
-            <span style={{ position: "absolute", left: codeX, opacity: r.sign === "-" ? 1 - 0.4 * signs : 1 }}>
-              <Code line={r.code} size={size} />
+            <span style={{ position: "absolute", left: codeX }}>
+              <Code
+                line={r.code}
+                size={size}
+                marked={(a, b) =>
+                  Math.max(
+                    tintOf(i),
+                    tinted(
+                      frame,
+                      marks.filter((m) => {
+                        const [s, e] = m.line === i ? markSpan(m, r.code) : [0, 0];
+                        return s < b && e > a;
+                      }),
+                    ),
+                  )
+                }
+              />
             </span>
           </div>
         </Ink>
@@ -272,7 +312,7 @@ export const FileTab: React.FC<{
   name: string;
   children?: React.ReactNode;
   size?: number;
-}> = ({ x, top, at, out, on, name, children, size = 21 }) => {
+}> = ({ x, top, at, out, on, name, children, size = 24 }) => {
   const frame = useCurrentFrame();
   const d = on === undefined ? 0 : (1 - Math.max(0, ...on.map(([a, b]) => during(frame, a, b, 10)))) * 0.6;
   return (
@@ -406,7 +446,7 @@ export const Steps: React.FC<{
               <span style={{ position: "relative", width: 26, height: 26, flex: "none", display: "flex", alignItems: "center" }}>
                 {done > 0 && frame >= next - 2 ? <Tick at={next - 2} size={24} /> : null}
               </span>
-              <span style={{ position: "relative", ...label(23, current > 0.5 ? ACCENT_INK : INK_SOFT), width: 22, flex: "none", textAlign: "right" }}>{i + 1}</span>
+              <span style={{ position: "relative", ...label(23, onTint(INK_SOFT, current)), width: 22, flex: "none", textAlign: "right" }}>{i + 1}</span>
               <span
                 style={{
                   position: "relative",
@@ -438,7 +478,7 @@ export type Check = {
   badAt?: number;
 };
 
-/** The five checks, a box beside each: ticked in green, or flagged in red. */
+/** The five checks, a box beside each: ticked in green, or crossed in red. */
 export const Checklist: React.FC<{ items: readonly Check[]; x: number; top: number; rowH: number; out?: number; dim?: number }> = ({
   items,
   x,
@@ -473,7 +513,7 @@ export const Checklist: React.FC<{ items: readonly Check[]; x: number; top: numb
                 {item.okAt !== undefined && frame >= item.okAt ? <Tick at={item.okAt} size={22} /> : null}
                 {item.badAt !== undefined && frame >= item.badAt ? <Cross at={item.badAt} size={20} /> : null}
               </span>
-              <span style={{ ...note(23, bad > 0.5 ? ACCENT_INK : INK), whiteSpace: "nowrap" }}>{item.label}</span>
+              <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>{item.label}</span>
             </div>
           </Ink>
         );
@@ -508,13 +548,13 @@ export const TestGrid: React.FC<{
   rows: readonly GridRow[];
   out?: number;
   size?: number;
-}> = ({ x, top, rowH, width, headAt, cols, rows, out, size = 20 }) => {
+}> = ({ x, top, rowH, width, headAt, cols, rows, out, size = 24 }) => {
   const frame = useCurrentFrame();
   return (
     <>
       {cols.map((c, j) => (
         <Ink key={`c${j}`} at={c.at ?? headAt} dur={12} out={out} style={{ left: c.x - 150, width: 300, top, height: rowH, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>{c.title}</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>{c.title}</span>
         </Ink>
       ))}
       <div
@@ -621,7 +661,7 @@ export const NumberLine: React.FC<{
       {ticks.map((t) => (
         <g key={t} opacity={ease(frame, at + 6, 10)}>
           <line x1={sx(t)} x2={sx(t)} y1={y - 5} y2={y + 5} stroke={INK_SOFT} strokeWidth={1.6} />
-          <text x={sx(t)} y={y + 30} textAnchor="middle" style={svgText(label(20, INK_SOFT))}>
+          <text x={sx(t)} y={y + 30} textAnchor="middle" style={svgText(label(22, INK_SOFT))}>
             {t}
           </text>
         </g>
@@ -678,7 +718,7 @@ export const Arrow: React.FC<{ from: Pt; to: Pt; at: number; out?: number; color
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: 1 - o }}>
       <path d={`M${from[0]},${from[1]} L${end[0]},${end[1]}`} stroke={color} strokeWidth={2.2} fill="none" />
-      {p > 0.6 ? <path d={arrowHead(line, 14, 7, { filled: true })} fill={color} opacity={ease(frame, at + dur * 0.6, 5)} /> : null}
+      {p > 0.6 ? <path d={arrowHead(line, 14, 7)} fill="none" stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, at + dur * 0.6, 5)} /> : null}
     </svg>
   );
 };

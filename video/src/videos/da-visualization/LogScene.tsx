@@ -10,8 +10,8 @@ import { Sfx } from "../../sound/Sfx";
 import { LOG } from "./data";
 import { CATS, Drift, LineSet, PanelTitle, pulse, Verdict, YTicks } from "./parts";
 
-const LEFT = { x0: 220, x1: 820 };
-const RIGHT = { x0: 1080, x1: 1680 };
+const LEFT = { x0: 220, x1: 780 };
+const RIGHT = { x0: 1080, x1: 1640 };
 const BASE = 760;
 const TOP = 430;
 /** The linear panel's top: just above the larger series' last value. */
@@ -20,11 +20,14 @@ const LIN_HI = 9000;
 const LOG_LO = 1;
 const LOG_HI = 4;
 
-/** A series' label at the end of its line: where it starts, and its growth. */
+/** A series' label at the end of its line, on two lines so it stays clear of
+ *  the next panel's axis: where the series starts, over its growth. */
 const EndLabel: React.FC<{ at: number; x: number; y: number; start: number; growth: number }> = ({ at, x, y, start, growth }) => (
-  <Note at={at} x={x} y={y - 14}>
-    <span style={{ ...label(20, INK), whiteSpace: "nowrap" }}>
-      from <Num>{start.toLocaleString("en-US")}</Num>, <Num>+{growth}%</Num>
+  <Note at={at} x={x} y={y - 29}>
+    <span style={{ ...label(22, INK), lineHeight: "29px", whiteSpace: "nowrap" }}>
+      from <Num>{start.toLocaleString("en-US")}</Num>
+      <br />
+      <Num>+{growth}%</Num> a period
     </span>
   </Note>
 );

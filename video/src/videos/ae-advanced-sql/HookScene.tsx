@@ -79,7 +79,7 @@ export const HookScene: React.FC = () => {
 
         {/* ── A model's body ── */}
         <Note at={openAt + 6} x={X0} y={listTop - h(40)}>
-          <span style={{ fontFamily: MONO, fontSize: 21, fontWeight: 500, color: INK_SOFT, whiteSpace: "nowrap" }}>models/marts/fct_daily_revenue.sql</span>
+          <span style={{ fontFamily: MONO, fontSize: 22, fontWeight: 500, color: INK_SOFT, whiteSpace: "nowrap" }}>models/marts/fct_daily_revenue.sql</span>
         </Note>
         <Listing
           lines={MODEL}
@@ -132,7 +132,7 @@ export const HookScene: React.FC = () => {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                ...label(deep ? 21 : 19, lit > 0.5 ? INK : tone > 0.5 ? PAPER : BLUE_INK),
+                ...label(22, lit > 0.5 ? INK : tone > 0.5 ? PAPER : BLUE_INK),
                 fontWeight: 500,
                 ...TABULAR,
                 opacity: p,

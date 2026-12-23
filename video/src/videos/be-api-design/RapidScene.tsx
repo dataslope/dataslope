@@ -42,7 +42,7 @@ const Naming: React.FC<{ c: Ctx }> = ({ c }) => {
   return (
     <>
       <Note at={draftAt} x={R_X} y={top}>
-        <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>An assistant&apos;s draft</span>
+        <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>An assistant’s draft</span>
       </Note>
       <Note at={postAt} x={R_X} y={top + c.h(40)}>
         <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 28 }}>
@@ -90,7 +90,7 @@ const BLOG: [string, string, string][] = [
   ["GET", "/articles/42/comments", "Sub-collection"],
   ["POST", "/articles/42/comments", "Add a comment"],
 ];
-const TABLE_SIZE = 22;
+const TABLE_SIZE = 24;
 
 const Blog: React.FC<{ c: Ctx }> = ({ c }) => {
   const frame = useCurrentFrame();
@@ -119,8 +119,8 @@ const Blog: React.FC<{ c: Ctx }> = ({ c }) => {
       ))}
       <div style={{ position: "absolute", left: R_X, top: top + 10 + BLOG.length * rowH, width: 900, height: 1, background: HAIRLINE, opacity: ease(frame, commentsAt, 10) }} />
       <Note at={filtersAt} x={R_X} y={top + 30 + BLOG.length * rowH}>
-        <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
-          Filters: <span style={{ fontFamily: MONO, fontWeight: 500 }}>/articles?status=published&amp;sort=-created_at</span>
+        <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
+          Filters: <span style={{ fontFamily: MONO, fontSize: TABLE_SIZE, fontWeight: 500 }}>/articles?status=published&amp;sort=-created_at</span>
         </span>
       </Note>
       <Msg
@@ -164,14 +164,14 @@ const Version: React.FC<{ c: Ctx }> = ({ c }) => {
       </Note>
       <Note at={defaultAt} x={R_X} y={top + c.h(72)}>
         <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
-          <b style={{ color: OK_INK }}>The default</b>
+          <b>The default</b>
           <span style={{ opacity: ease(frame, visibleAt, 10) }}>: more visible and cache-friendly than</span>
         </span>
       </Note>
       <Note at={headerAt} x={R_X} y={top + c.h(112)}>
         <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>
-          a header, <span style={{ fontFamily: MONO, fontSize: 22, color: INK }}>Accept: application/vnd.api.v2+json</span>, or{" "}
-          <span style={{ fontFamily: MONO, fontSize: 22, color: INK }}>?version=2</span>
+          a header, <span style={{ fontFamily: MONO, fontSize: TABLE_SIZE, color: INK }}>Accept: application/vnd.api.v2+json</span>, or{" "}
+          <span style={{ fontFamily: MONO, fontSize: TABLE_SIZE, color: INK }}>?version=2</span>
         </span>
       </Note>
       <Note at={protectAt} x={R_X} y={body - c.h(44)}>
@@ -193,13 +193,13 @@ const Version: React.FC<{ c: Ctx }> = ({ c }) => {
               ) : (
                 <Http line={f.t} size={24} />
               )}
-              {f.strike !== undefined ? <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, opacity: ease(frame, f.strike + 6, 8) }}>Removed: breaks clients</span> : null}
-              {f.swap !== undefined ? <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, opacity: ease(frame, f.swap + 6, 8) }}>Type changed: breaks clients</span> : null}
+              {f.strike !== undefined ? <span style={{ ...note(22, INK), fontWeight: 500, opacity: ease(frame, f.strike + 6, 8) }}>Removed: <span style={{ color: ACCENT_INK }}>breaks clients</span></span> : null}
+              {f.swap !== undefined ? <span style={{ ...note(22, INK), fontWeight: 500, opacity: ease(frame, f.swap + 6, 8) }}>Type changed: <span style={{ color: ACCENT_INK }}>breaks clients</span></span> : null}
             </div>
           ))}
           <div style={{ paddingLeft: 28, whiteSpace: "pre", opacity: ease(frame, addingAt, 10), display: "flex", gap: 16, alignItems: "baseline" }}>
             <span style={{ color: OK_INK }}>&quot;summary&quot;: null</span>
-            <span style={{ ...note(22, OK_INK), fontWeight: 500 }}>Optional, added: still v1</span>
+            <span style={{ ...note(22, INK), fontWeight: 500 }}>Optional, added: <span style={{ color: OK_INK }}>still v1</span></span>
           </div>
           <div style={{ color: INK_SOFT }}>{"}"}</div>
         </div>
@@ -235,13 +235,12 @@ const Errors: React.FC<{ c: Ctx }> = ({ c }) => {
       <Msg
         x={R_X}
         y={top}
-        w={760}
+        w={800}
         at={statusAt}
         tone="bad"
-        size={22}
         lines={ERROR_BODY.map((t, i) => ({ t, at: i === 0 ? statusAt + 2 : bodyAt + i * 3, mark: markOf(t) === undefined ? undefined : { at: markOf(t)! + 2 } }))}
       />
-      <Note at={traceAt} x={R_X} y={top + msgHeight(ERROR_BODY.length, 22) + c.h(30)}>
+      <Note at={traceAt} x={R_X} y={top + msgHeight(ERROR_BODY.length) + c.h(30)}>
         <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 24 }}>
           <Cross at={traceAt + 4} size={24} />
           <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
@@ -271,18 +270,17 @@ const Hateoas: React.FC<{ c: Ctx }> = ({ c }) => {
       <Msg
         x={R_X}
         y={top}
-        w={640}
+        w={670}
         at={meansAt}
         tone="data"
-        size={22}
         lines={HATEOAS_BODY.map((t, i) => ({ t, at: meansAt + 4 + i * 3, mark: linkAt(t) === undefined ? undefined : { at: linkAt(t)! + 4 } }))}
       />
-      <Note at={requiresAt} x={R_X} y={top + msgHeight(HATEOAS_BODY.length, 22) + c.h(30)}>
+      <Note at={requiresAt} x={R_X} y={top + msgHeight(HATEOAS_BODY.length) + c.h(30)}>
         <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
           REST as Fielding defined it: <b>required</b>
         </span>
       </Note>
-      <Note at={skipAt} x={R_X} y={top + msgHeight(HATEOAS_BODY.length, 22) + c.h(72)}>
+      <Note at={skipAt} x={R_X} y={top + msgHeight(HATEOAS_BODY.length) + c.h(72)}>
         <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
           In practice: <b>often skipped</b>; a <span style={{ fontFamily: MONO, fontWeight: 500 }}>next</span> link is common
         </span>
@@ -303,9 +301,12 @@ const Content: React.FC<{ c: Ctx }> = ({ c }) => {
   const gzipAt = c.w("r-content", "ask for gzip");
   const sixthAt = c.w("r-content", "about a sixth of its size");
   const top = c.y(340);
-  const twoH = msgHeight(3, 21);
-  const oneH = msgHeight(1, 20);
-  const respX = R_X + 540;
+  const threeH = msgHeight(3);
+  const oneH = msgHeight(1);
+  const REQ_W = 400;
+  const respX = R_X + REQ_W + 76;
+  const RESP_W = 484;
+  const csvTop = top + threeH + c.h(30);
   const barTop = c.y(620);
   const BAR_W = 760;
   const fullW = BAR_W;
@@ -315,23 +316,21 @@ const Content: React.FC<{ c: Ctx }> = ({ c }) => {
       <Msg
         x={R_X}
         y={top}
-        w={480}
+        w={REQ_W}
         at={oneUrlAt}
-        size={21}
         lines={[
           { t: "GET /articles?limit=20" },
           { t: "Accept: application/json", at: acceptAt, mark: { at: acceptAt + 4 } },
           { t: "Accept-Encoding: gzip", at: gzipAt, mark: { at: gzipAt + 4 } },
         ]}
       />
-      <Flow points={[[R_X + 488, top + twoH / 2], [respX - 8, top + twoH / 2]]} at={typeAt - 6} color={INK_SOFT} width={2.2} head={11} />
+      <Flow points={[[R_X + REQ_W + 8, top + threeH / 2], [respX - 8, top + threeH / 2]]} at={typeAt - 6} color={INK_SOFT} width={2.2} head={11} />
       <Msg
         x={respX}
         y={top}
-        w={420}
+        w={RESP_W}
         at={typeAt}
         tone="data"
-        size={21}
         lines={[
           { t: "200 OK" },
           { t: "Content-Type: application/json", at: typeAt + 4, mark: { at: typeAt + 8 } },
@@ -339,9 +338,9 @@ const Content: React.FC<{ c: Ctx }> = ({ c }) => {
         ]}
       />
       {/* The same URL, asked for another representation. */}
-      <Msg x={R_X} y={top + twoH + c.h(30)} w={480} at={severalAt + 6} size={20} lines={[{ t: "Accept: text/csv" }]} />
-      <Flow points={[[R_X + 488, top + twoH + c.h(30) + oneH / 2], [respX - 8, top + twoH + c.h(30) + oneH / 2]]} at={severalAt + 10} color={INK_SOFT} width={2.2} head={11} />
-      <Msg x={respX} y={top + twoH + c.h(30)} w={420} at={severalAt + 14} tone="data" size={20} lines={[{ t: "Content-Type: text/csv" }]} />
+      <Msg x={R_X} y={csvTop} w={REQ_W} at={severalAt + 6} lines={[{ t: "Accept: text/csv" }]} />
+      <Flow points={[[R_X + REQ_W + 8, csvTop + oneH / 2], [respX - 8, csvTop + oneH / 2]]} at={severalAt + 10} color={INK_SOFT} width={2.2} head={11} />
+      <Msg x={respX} y={csvTop} w={RESP_W} at={severalAt + 14} tone="data" lines={[{ t: "Content-Type: text/csv" }]} />
       <Note at={encodingAt} x={R_X} y={barTop - c.h(48)}>
         <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>This page of 20 articles, as JSON</span>
       </Note>
@@ -380,7 +379,7 @@ export const RapidScene: React.FC = () => {
 
   const items: RapidItem[] = [
     { n: 11, label: "Naming resources", at: n.word("r-naming-draft", "An assistant drafts"), body: <Naming c={c} /> },
-    { n: 12, label: "A blog's resource API", at: n.word("r-blog", "So the blog"), body: <Blog c={c} /> },
+    { n: 12, label: "A blog’s resource API", at: n.word("r-blog", "So the blog"), body: <Blog c={c} /> },
     { n: 13, label: "Versioning", at: n.word("r-version", "Version an API"), body: <Version c={c} /> },
     { n: 14, label: "Errors", at: n.word("r-errors", "Errors get the right status code"), body: <Errors c={c} /> },
     { n: 15, label: "HATEOAS", at: n.word("r-hateoas", "HATEOAS, hypermedia"), body: <Hateoas c={c} /> },

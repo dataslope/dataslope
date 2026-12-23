@@ -66,7 +66,7 @@ export const ShareScene: React.FC = () => {
           Salary over group total
         </Ink>
         <Ink at={shareAt - 2} dur={18} style={{ position: "relative", ...headline(66, true), color: INK, whiteSpace: "nowrap" }}>
-          is each row&apos;s share.
+          is each row’s share.
         </Ink>
       </div>
 
@@ -136,7 +136,7 @@ export const ShareScene: React.FC = () => {
         <div style={{ whiteSpace: "nowrap" }}>
           <div style={{ ...headline(64), color: DEPT_INK[EXAMPLE.dept] }}>{pct(SHARES[ex])}</div>
           <div style={{ ...body(30), marginTop: 10, opacity: ease(frame, engAt - 4, 12) }}>
-            {EXAMPLE.salary} of engineering&apos;s {TOTALS[ex]}
+            {EXAMPLE.salary} of engineering’s {TOTALS[ex]}
           </div>
         </div>
       </Note>

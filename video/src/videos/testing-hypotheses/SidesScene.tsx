@@ -128,12 +128,12 @@ export const SidesScene: React.FC = () => {
           <Arrow from={[sx(X, -0.5), y(BASE) - h(PEAK) - 20]} to={[sx(X, -2.6), y(BASE) - h(PEAK) - 20]} at={lowerAt - 4} color={INK_SOFT} width={2.4 + 1.6 * arrowsGlow} out={oneSidedAt} />
           <Note at={higherAt} x={sx(X, 2.7)} y={y(BASE) - h(PEAK) - 36} out={oneSidedAt}>
             <Label size={22} color={INK_SOFT}>
-              higher
+              Higher
             </Label>
           </Note>
           <Note at={lowerAt} x={sx(X, -2.7)} y={y(BASE) - h(PEAK) - 36} align="right" out={oneSidedAt}>
             <Label size={22} color={INK_SOFT}>
-              lower
+              Lower
             </Label>
           </Note>
 
@@ -177,13 +177,13 @@ export const SidesScene: React.FC = () => {
               top: y(BASE) + 32,
               transform: "translateX(-50%)",
               opacity: ourT * (1 - lowerGone),
-              ...note(21, STAT_INK),
+              ...note(22, STAT_INK),
               fontWeight: 500,
               whiteSpace: "nowrap",
               ...halo,
             }}
           >
-            our <MathVar>t</MathVar>
+            Our <MathVar>t</MathVar>
           </div>
 
           {/* The one-sided reading. */}
@@ -226,7 +226,7 @@ export const SidesScene: React.FC = () => {
         </Ink>
       </div>
       <Ink at={exactlyAt - 8} dur={16} style={{ left: 1180, top: y(300), whiteSpace: "nowrap" }}>
-        <span style={{ ...body(36, true), color: STAT_INK }}>And what is that 3%, exactly?</span>
+        <span style={{ ...body(36, true), color: INK }}>And what is that 3%, exactly?</span>
       </Ink>
     </AbsoluteFill>
   );

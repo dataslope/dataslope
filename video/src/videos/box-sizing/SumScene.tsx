@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, headline, HIGHLIGHT, INK, INK_SOFT, note } from "../../editorial/style";
+import { headline, HIGHLIGHT, INK, INK_SOFT, note } from "../../editorial/style";
 import { Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { BOX, BROWSER, TERMS, TERMS_SUM } from "./data";
@@ -124,7 +124,7 @@ export const SumScene: React.FC = () => {
         padding={ease(frame, padAt - 4, 14)}
         border={ease(frame, borderAt - 4, 14)}
       >
-        <span style={{ ...note(22, CONTENT_INK), fontWeight: 500 }}>content</span>
+        <span style={{ ...note(22, INK), fontWeight: 500 }}>content</span>
       </BoxDrawing>
 
       {/* Padding and border on both sides, then each strip as it is read. */}
@@ -168,8 +168,8 @@ export const SumScene: React.FC = () => {
           the content only
         </DimLabel>
       </Dim>
-      <Dim x0={o.x} x1={o.x + o.w} y={o.y + o.h + 26} at={totalAt - 4} side="below" color={ACCENT_INK}>
-        <DimLabel value={String(BOX.rendered)} color={ACCENT_INK} size={26}>
+      <Dim x0={o.x} x1={o.x + o.w} y={o.y + o.h + 26} at={totalAt - 4} side="below" color={INK}>
+        <DimLabel value={String(BOX.rendered)} color={INK} size={26}>
           the box as drawn
         </DimLabel>
       </Dim>
@@ -185,11 +185,11 @@ export const SumScene: React.FC = () => {
           </React.Fragment>
         ))}
         <Op at={totalAt - 4} text="=" />
-        <Term at={totalAt - 2} value={TERMS_SUM} color={ACCENT_INK} sub="the box" />
+        <Term at={totalAt - 2} value={TERMS_SUM} color={INK} sub="the box" />
       </div>
 
       <Note at={totalAt + 8} x={LIST_X} y={listBottom + 34} from="up">
-        <div style={{ ...note(21, INK_SOFT), width: LIST_W }}>
+        <div style={{ ...note(24, INK_SOFT), width: LIST_W }}>
           Read back in {BROWSER}: <Mono>getBoundingClientRect()</Mono> gives {BOX.rendered}, a child filling the content
           box gives {BOX.content}.
         </div>
@@ -206,7 +206,7 @@ const Term: React.FC<{ at: number; value: number; color: string; sub: string }> 
     style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center" }}
   >
     <span style={{ ...headline(56), color, fontVariantNumeric: "tabular-nums lining-nums" }}>{value}</span>
-    <span style={{ ...note(20, INK_SOFT), marginTop: 10 }}>{sub}</span>
+    <span style={{ ...note(22, INK_SOFT), marginTop: 10 }}>{sub}</span>
   </Ink>
 );
 

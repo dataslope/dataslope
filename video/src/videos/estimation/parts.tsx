@@ -5,21 +5,23 @@ import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, fmt, headline as headlineStyle, INK, INK_SOFT, label, PAPER, TABULAR } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { H, Ink, W } from "../../editorial/ui";
 import { I, MathRun } from "../../editorial/math";
 import { ILLUSTRATIONS, VIDEO } from "./data";
+import { ds, inkOf } from "../../theme/brand";
 
 /**
  * The unit's color roles, as Unit 5 set them: raw data (each user, each wait,
  * each visitor) in the kit's data blue; an estimate computed from it (an
- * average, a rate, a median) in the red accent; an interval in ink, with its
- * estimate in red at its center; the truth (a population's mean) in dashed
- * ink. In the coverage figure the misses take the accent, as in the lesson's
+ * average, a rate, a median) in orange; an interval in ink, with its
+ * estimate in orange at its center; the truth (a population's mean) in dashed
+ * ink. In the coverage figure the misses are red, as in the lesson's
  * own chart.
  */
 export const DATA = BAR;
-export const EST = ACCENT;
-export const EST_INK = ACCENT_INK;
+export const EST = ds("orange", 500);
+export const EST_INK = inkOf.orange;
 /** Data set back from what the narration points at. */
 export const FADED = `color-mix(in srgb, ${INK_SOFT} 30%, ${PAPER})`;
 
@@ -227,7 +229,7 @@ export const Marked: React.FC<{ at: number; color: string; out?: number; childre
           opacity: 1 - o,
         }}
       />
-      <span style={{ position: "relative" }}>{children}</span>
+      <span style={{ position: "relative", color: onTint("currentColor", p * (1 - o)) }}>{children}</span>
     </span>
   );
 };

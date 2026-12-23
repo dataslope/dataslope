@@ -193,7 +193,7 @@ export const ScoringScene: React.FC = () => {
           </svg>
         </Spot>
         <Ink at={rubricAt - 2} dur={12} style={{ left: COL_X[2] + RUBRIC_W + 40, top: y(GLYPH_Y) + RUBRIC_TOP + RUBRIC_H / 2 - 14, whiteSpace: "nowrap" }}>
-          <span style={note(22, INK_SOFT)}>a rubric</span>
+          <span style={note(22, INK_SOFT)}>A rubric</span>
         </Ink>
         {[
           { w: 160, size: 22 },

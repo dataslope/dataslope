@@ -4,7 +4,7 @@ import { arrowHead, cubicPath, sampleCubic, type Cubic, type Pt } from "../../co
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
+import { ACCENT_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -13,7 +13,7 @@ import { SWITCH } from "./data";
 import { Box, DATA, DATA_TINT, Drift, head, Mark, MARK_BAD, MARK_OK, OK, OK_INK, say, X0 } from "./parts";
 
 const T = { x: X0, top: 360, rowH: 52, cols: [150, 120, 100, 140, 160] };
-const BG = { x1: 1010, x2: 1430, w: 380, top: 470, h: 130 };
+const BG = { x1: 1010, x2: 1430, w: 380, top: 470, h: 136 };
 
 /** The alias pill's size: 180 by 48, fully rounded. */
 const PILL = { w: 180, h: 48 };
@@ -116,7 +116,7 @@ export const SwitchScene: React.FC = () => {
     position: "absolute",
     left: colX(j) + 12,
     fontFamily: j === 0 ? note(24).fontFamily : MONO,
-    fontSize: j === 0 ? 25 : 23,
+    fontSize: j === 0 ? 25 : 24,
     fontWeight: j === 0 ? 500 : 500,
     fontVariantLigatures: "none",
     whiteSpace: "nowrap",
@@ -129,7 +129,7 @@ export const SwitchScene: React.FC = () => {
   const target = BG.x1 + BG.w / 2 + (BG.x2 - BG.x1) * swing;
   const fill = ease(frame, backfillAt, 26);
   const bgTop = y(BG.top);
-  const tagStyle: React.CSSProperties = { fontFamily: MONO, fontSize: 20, fontWeight: 500, fontVariantLigatures: "none" };
+  const tagStyle: React.CSSProperties = { fontFamily: MONO, fontSize: 24, fontWeight: 500, fontVariantLigatures: "none" };
 
   return (
     <AbsoluteFill>
@@ -154,11 +154,11 @@ export const SwitchScene: React.FC = () => {
 
         {/* The tiny space, and a second model's kitten searched in it. */}
         <Note at={tinyAt - 2} x={T.x} y={y(T.top) - 34}>
-          <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>A tiny space: five words, three numbers each</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>A tiny space: five words, three numbers each</span>
         </Note>
         {["word", ...SWITCH.axes, "from its kitten"].map((t, j) => (
           <Note key={t} at={(j === 4 ? searchAt : spaceAt) + j * 2} x={colX(j) + 12} y={y(T.top) + 8}>
-            <span style={{ ...label(20, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>{t.charAt(0).toUpperCase() + t.slice(1)}</span>
+            <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>{t.charAt(0).toUpperCase() + t.slice(1)}</span>
           </Note>
         ))}
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: ease(frame, spaceAt, 12) }}>
@@ -187,11 +187,11 @@ export const SwitchScene: React.FC = () => {
               />
               <div style={{ ...cellStyle(0), top: rowTop(i) + 10, color: INK, opacity: p }}>{w.word}</div>
               {w.vec.map((v, j) => (
-                <div key={j} style={{ ...cellStyle(j + 1), top: rowTop(i) + 12, color: BLUE_INK, opacity: p }}>
+                <div key={j} style={{ ...cellStyle(j + 1), top: rowTop(i) + 12, color: INK, opacity: p }}>
                   {v.toFixed(1)}
                 </div>
               ))}
-              <div style={{ ...cellStyle(4), top: rowTop(i) + 12, color: isNear ? ACCENT_INK : INK, fontWeight: isNear ? 500 : 500, opacity: dShow }}>
+              <div style={{ ...cellStyle(4), top: rowTop(i) + 12, color: INK, fontWeight: 500, opacity: dShow }}>
                 {dist[w.word].toFixed(2)}
               </div>
             </React.Fragment>
@@ -199,7 +199,7 @@ export const SwitchScene: React.FC = () => {
         })}
         {/* The second model's kitten. */}
         <Note at={pretendAt} x={T.x} y={qTop}>
-          <span style={{ ...label(20, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
             A second model, same meanings
             <span style={{ opacity: ease(frame, axesAt - 2, 10) }}>, axes in another order: {SWITCH.newAxes.join(", ")}</span>
           </span>
@@ -225,7 +225,7 @@ export const SwitchScene: React.FC = () => {
         <Note at={truckAt + 4} x={T.x} y={qTop + 112}>
           <span style={{ ...note(27, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Nearest: {nearest}
-            <span style={{ ...note(25, INK_SOFT), fontWeight: 500 }}> (the old model&apos;s own kitten lands nearest {SWITCH.nearestSame})</span>
+            <span style={{ ...note(25, INK_SOFT), fontWeight: 500 }}> (the old model’s own kitten lands nearest {SWITCH.nearestSame})</span>
           </span>
         </Note>
 
@@ -255,7 +255,7 @@ export const SwitchScene: React.FC = () => {
         </div>
         <AliasArrow pillX={pillX} pillY={pillY} target={target} bgTop={bgTop} at={bgAt + 6} />
         <Box x={BG.x1} y={bgTop} w={BG.w} h={BG.h} at={bgAt + 4} tone={DATA} fill={DATA_TINT} size={25}>
-          <span style={{ color: BLUE_INK }}>
+          <span>
             index v1
             <br />
             <span style={{ fontWeight: 500, fontSize: 22 }}>old model</span>
@@ -264,7 +264,7 @@ export const SwitchScene: React.FC = () => {
           </span>
         </Box>
         <Box x={BG.x2} y={bgTop} w={BG.w} h={BG.h} at={buildAt + 2} tone={OK} dashed={fill < 1} size={25}>
-          <span style={{ color: OK_INK }}>
+          <span style={{ color: INK }}>
             index v2
             <br />
             <span style={{ fontWeight: 500, fontSize: 22 }}>new model</span>

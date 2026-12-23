@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, body, HAIRLINE, INK, INK_SOFT, label } from "../../editorial/style";
+import { body, HAIRLINE, INK, INK_SOFT, label } from "../../editorial/style";
 import { Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -32,10 +32,10 @@ export const QuestionsScene: React.FC = () => {
   const questionsAt = n.word("what", "questions");
   const softwareAt = n.word("what", "software");
   const inconsistentlyAt = n.word("what", "inconsistently");
-  const writeAt = n.word("sql", "write");
+  const sqlAt = n.word("sql", "SQL");
+  const talkAt = n.word("sql", "talk");
   const downAt = n.word("sql", "down");
-  const isntAt = n.word("sql", "isn't");
-  const designAt = n.word("sql", "design");
+  const designAt = n.word("isnt", "design");
   const end = n.beat("library").from;
 
   const ROWS = [
@@ -66,11 +66,11 @@ export const QuestionsScene: React.FC = () => {
     },
   ];
   const rowY = (i: number) => y(ROW_Y0 + i * ROW_STEP);
-  const toSql = (i: number) => writeAt - 2 + i * 4;
+  const toSql = (i: number) => talkAt - 2 + i * 9;
   // The table's frame arrives with "the hard questions", so the page is not bare while they are promised.
   const heads = ease(frame, questionsAt - 4, 12);
-  // The heading turns with the first answer, not before it.
-  const sqlHead = ease(frame, writeAt - 2, 12);
+  // The heading arrives with the name, the answers in it with what it is.
+  const sqlHead = ease(frame, sqlAt - 2, 12);
 
   return (
     <AbsoluteFill>
@@ -78,27 +78,25 @@ export const QuestionsScene: React.FC = () => {
       {ROWS.map((r) => (
         <Sfx key={r.at} name="el-tap" at={r.at - 4} level={-30} />
       ))}
-      <Sfx name="el-pencil" at={writeAt - 2} level={-34} />
+      <Sfx name="el-pencil" at={talkAt - 2} level={-34} />
 
       <Kicker at={whatFrom - 10}>What design is</Kicker>
-      <Headline lead="Design is answering" turn="the hard questions." at={whatFrom - 6} turnAt={hardAt - 4} size={72} />
+      <Headline lead="Design is answering" turn="the hard questions," at={whatFrom - 6} turnAt={hardAt - 4} size={72} />
       <Ink at={softwareAt - 4} dur={18} style={{ left: 96, top: y(248), whiteSpace: "nowrap" }}>
         <span style={{ ...body(34, true), color: INK_SOFT }}>
           before your software answers them for you,{" "}
-          <Mark at={inconsistentlyAt}>
-            <span style={{ color: ACCENT_INK }}>inconsistently</span>
-          </Mark>
+          <Mark at={inconsistentlyAt}>inconsistently</Mark>
           .
         </span>
       </Ink>
 
       <Drift from={whatFrom} to={end} amount={0.018} origin="40% 60%">
         {/* Column heads, and a rule under them. */}
-        <div style={{ position: "absolute", left: Q_X, top: rowY(0) - 64, opacity: heads, ...label(21, INK_SOFT) }}>The question</div>
-        <div style={{ position: "absolute", left: R_X, top: rowY(0) - 64, opacity: heads, ...label(21, INK_SOFT) }}>
+        <div style={{ position: "absolute", left: Q_X, top: rowY(0) - 64, opacity: heads, ...label(22, INK_SOFT) }}>The question</div>
+        <div style={{ position: "absolute", left: R_X, top: rowY(0) - 64, opacity: heads, ...label(22, INK_SOFT) }}>
           What it decides
         </div>
-        <div style={{ position: "absolute", left: S_X, top: rowY(0) - 64, opacity: sqlHead, ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>
+        <div style={{ position: "absolute", left: S_X, top: rowY(0) - 64, opacity: sqlHead, ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
           How SQL writes it down
         </div>
         <div style={{ position: "absolute", left: X0, top: rowY(0) - 26, width: 1680 * heads, height: 2, background: INK }} />
@@ -109,7 +107,7 @@ export const QuestionsScene: React.FC = () => {
             <React.Fragment key={r.q}>
               {/* The number is set as its question is: same face, same size, told apart by ink and weight. */}
               <Ink at={r.at - 6} dur={14} style={{ left: X0, top: rowY(i) - 4, whiteSpace: "nowrap" }}>
-                <span style={{ ...body(38), color: ACCENT_INK, fontWeight: 500 }}>{i + 1}</span>
+                <span style={{ ...body(38), color: INK_SOFT, fontWeight: 500 }}>{i + 1}</span>
               </Ink>
               <Ink at={r.at - 4} dur={16} style={{ left: Q_X, top: rowY(i) - 4, whiteSpace: "nowrap" }}>
                 <span style={{ ...body(38), color: INK }}>
@@ -126,7 +124,7 @@ export const QuestionsScene: React.FC = () => {
                     position: "absolute",
                     left: S_X,
                     top: rowY(i) + 4,
-                    opacity: sw * (1 - ease(frame, isntAt, 16) * 0.5),
+                    opacity: sw,
                     transform: `translateX(${(1 - sw) * 14}px)`,
                     whiteSpace: "nowrap",
                   }}
@@ -152,7 +150,7 @@ export const QuestionsScene: React.FC = () => {
           <span style={{ ...body(30, true), color: INK_SOFT }}>The answers, written down.</span>
         </Ink>
         <Ink at={designAt} dur={16} style={{ left: Q_X, top: rowY(5) - 2, whiteSpace: "nowrap" }}>
-          <span style={{ ...body(30, true), color: ACCENT_INK }}>The design.</span>
+          <span style={{ ...body(30, true), color: INK }}>The design.</span>
         </Ink>
       </Drift>
     </AbsoluteFill>

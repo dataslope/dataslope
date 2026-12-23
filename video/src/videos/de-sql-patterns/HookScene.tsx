@@ -22,7 +22,7 @@ const CHIP_GAP = 8;
 const WORKED = 11;
 const TOTAL = 22;
 
-/** A question's disc: the house badge's tint and ink, in a hue. */
+/** A question's disc: the house badge, round, in a hue. */
 type Disc = { background: string; color: string };
 const disc = (tone: BadgeTone): Disc => {
   const b = badgeStyle(tone);
@@ -100,7 +100,7 @@ export const HookScene: React.FC = () => {
         <Spot id="de-sql-patterns-koala" at={from + 10} left={1390} top={y(290)} width={440} height={441} />
 
         <Ink at={loginsAt - 2} dur={12} style={{ left: X0, top: g.top - h(44), whiteSpace: "nowrap" }}>
-          <span style={label(21, INK_SOFT)}>
+          <span style={label(24, INK_SOFT)}>
             User 1&rsquo;s logins, from <span style={{ fontFamily: MONO, fontWeight: 500 }}>daily_logins</span>
           </span>
         </Ink>
@@ -177,6 +177,7 @@ export const HookScene: React.FC = () => {
             <div
               key={i}
               style={{
+                ["--ed-badge" as string]: 1,
                 position: "absolute",
                 left: chipX(i),
                 top: y(CHIPS_Y),
@@ -189,7 +190,7 @@ export const HookScene: React.FC = () => {
                 alignItems: "center",
                 justifyContent: "center",
                 fontFamily: SANS,
-                fontSize: 19,
+                fontSize: 22,
                 fontWeight: 500,
                 ...TABULAR,
                 opacity: p * (1 - fade) * (worked ? 1 : 0.55 + 0.45 * tone),
