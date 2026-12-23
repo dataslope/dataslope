@@ -127,7 +127,7 @@ export const KindsScene: React.FC = () => {
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: ease(frame, stripAt + 8, 10) }}>
           <line x1={bx(LAUNCH) - GAP / 2} x2={bx(LAUNCH) - GAP / 2} y1={stripY - boxH / 2 - h(30)} y2={stripY + boxH / 2 + h(44)} stroke={INK} strokeWidth={2} strokeDasharray="4 4" />
         </svg>
-        <Note at={stripAt + 10} x={bx(LAUNCH) + 4} y={stripY - boxH / 2 - h(40)}>
+        <Note at={stripAt + 10} x={bx(LAUNCH) - GAP / 2 + 16} y={stripY - boxH / 2 - h(40)}>
           <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Pipeline starts</span>
         </Note>
 

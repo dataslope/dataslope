@@ -147,7 +147,7 @@ export const CloseScene: React.FC = () => {
           const x = tx(s.year);
           return (
             <React.Fragment key={s.id}>
-              <Stem year={s.year} from={AXIS - 10} to={top + 30} at={at + 2} />
+              <Stem year={s.year} from={AXIS - 10} to={top + 36} at={at + 2} />
               <YearDot year={s.year} y={AXIS} at={at} color={color} swell={swellOf(s.id) + passing(s.year)} />
               <Ink
                 at={at + 4}

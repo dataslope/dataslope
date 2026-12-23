@@ -137,7 +137,7 @@ export const SaturationScene: React.FC = () => {
             Every frontier model, {QUOTED.mmluFrontierAbove} to {QUOTED.mmluCeiling}
           </span>
         </Ink>
-        <Ink at={apartAt - 2} dur={12} style={{ left: X(QUOTED.mmluCeiling) - 30, top: ry(ROWS.mmlu) + 34, whiteSpace: "nowrap" }}>
+        <Ink at={apartAt - 2} dur={12} style={{ left: X(QUOTED.mmluCeiling) - 42, top: ry(ROWS.mmlu) + 34, whiteSpace: "nowrap" }}>
           <span style={{ ...note(22, INK), fontWeight: 500 }}>Ceiling</span>
         </Ink>
         {/* The tell: every frontier model inside the same three points. */}
@@ -189,7 +189,7 @@ export const SaturationScene: React.FC = () => {
             opacity={ease(frame, underAt, 10)}
           />
         </Svg>
-        <Ink at={underAt} dur={12} style={{ left: X(QUOTED.hleLaunch) + 8, top: ry(ROWS.hle) + 22, whiteSpace: "nowrap" }}>
+        <Ink at={underAt} dur={12} style={{ left: X(QUOTED.hleLaunch) + 16, top: ry(ROWS.hle) + 22, whiteSpace: "nowrap" }}>
           <span style={{ ...note(22, INK_SOFT), ...halo }}>
             Launch, January 2025: every model under <span style={TABULAR}>{QUOTED.hleLaunch}</span>
           </span>

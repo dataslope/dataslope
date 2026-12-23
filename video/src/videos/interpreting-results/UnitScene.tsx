@@ -148,10 +148,10 @@ export const UnitScene: React.FC = () => {
           INK,
           "income, one dot per person",
         )}
-        <Note at={countingAt - 2} x={AGG.x0 + 12} y={top + 6}>
+        <Note at={countingAt - 2} x={AGG.x0 + 16} y={top + 6}>
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Average turnout, the share of elections voted in</span>
         </Note>
-        <Note at={insideAt} x={IND.x0 + 12} y={top + 6}>
+        <Note at={insideAt} x={IND.x0 + 16} y={top + 6}>
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Each person&rsquo;s turnout, the same share</span>
         </Note>
 

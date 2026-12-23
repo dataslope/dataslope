@@ -177,7 +177,7 @@ export const AreaScene: React.FC = () => {
 
           {/* The range's ends and its share. */}
           {[a, b].map((v, i) => (
-            <Centered key={v} x={sx(X, v)} y={base + 34} opacity={ease(frame, betweenAt + i * 6, 10)} style={{ ...askNote(22) }}>
+            <Centered key={v} x={sx(X, v)} y={base + 40} opacity={ease(frame, betweenAt + i * 6, 10)} style={{ ...askNote(22) }}>
               {v}
             </Centered>
           ))}

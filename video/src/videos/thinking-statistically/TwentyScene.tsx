@@ -296,19 +296,19 @@ export const TwentyScene: React.FC = () => {
             x1={centerX}
             x2={centerX}
             y1={y(BASE2) + 6}
-            y2={y(BASE2) + 40}
+            y2={y(BASE2) + 46}
             stroke={STAT}
             strokeWidth={4 + centerSwell * 3}
             strokeLinecap="round"
           />
         </Svg>
       ) : null}
-      <Bracket x0={sx(X2, LO)} x1={sx(X2, HI)} y={y(BASE2) + 50} at={spreadAt - 2} up color={STAT} tick={10} width={2.4} />
+      <Bracket x0={sx(X2, LO)} x1={sx(X2, HI)} y={y(BASE2) + 56} at={spreadAt - 2} up color={STAT} tick={10} width={2.4} />
       <div
         style={{
           position: "absolute",
           left: (sx(X2, LO) + sx(X2, HI)) / 2,
-          top: y(BASE2) + 62,
+          top: y(BASE2) + 68,
           transform: "translateX(-50%)",
           whiteSpace: "nowrap",
           ...note(22, STAT_INK),

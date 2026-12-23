@@ -314,7 +314,7 @@ export const PressureScene: React.FC = () => {
             <Num>{count(BACKPRESSURE.atJoin)}</Num> at a minute
           </span>
         </Note>
-        <Note at={takesAt + 4} x={joinX + 16} y={sy.b - h(26)}>
+        <Note at={takesAt + 4} x={joinX + 16} y={sy.b - h(34)}>
           <span style={{ ...label(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             A second consumer takes partition <Num>1</Num>
           </span>

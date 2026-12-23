@@ -1293,15 +1293,18 @@ npm run check:frames  # a frame every half second at --scale=2 (about a minute):
 npm run check:sync -- <video>   # a voiced video: every beat starts where its cue says
 npm run check:mix -- <video>    # a video with sound effects: how far under the voice they sit
 npm run check:motion -- <video> # the picture never holds still for 3 s (renders a half-size preview)
-npm run check:design -- <Id>    # a list to look at: arrow ends, small type, weak contrast
+npm run check:design -- <Id>    # a list to look at: arrow ends, small type, weak contrast, crowded labels
 ```
 
 `check:design` (`src/editorial/designAudit.ts`) measures a frame a second and
 writes no pixels. For every arrow it says what the tip points at and how far
 short of it the tip stops, what the start leaves, and any words the line runs
-through; for text, the sizes under 22px, the
-contrast under 3:1 and any colored text on a tint. It is not a gate. An arrow may well point at a gap in a row or the edge of a chart, so
-look at the frame before changing the scene. `--every 3` samples less often,
+through; for text, the sizes under 22px, the contrast under 3:1, any colored
+text on a tint, and words crowded by a line. Give those room: 9px from a tick
+to its number (the shared `Axis` does), 14 from a label down to the axis it
+stands on, 16 from a label to the line beside it. It is not a gate. An arrow
+may well point at a gap in a row or the edge of a chart, so look at the frame
+before changing the scene. `--every 3` samples less often,
 and `--json <file>` keeps every measurement.
 
 `check:cues` reads every `n.word(beat, phrase)` in the scenes and fails one

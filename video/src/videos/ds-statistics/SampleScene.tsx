@@ -195,7 +195,7 @@ export const SampleScene: React.FC = () => {
         <Note at={statAt + 6} x={x(18)} y={stripY - h(16)} dim={drawAt}>
           <span style={{ ...partLabel(22, INK_SOFT) }}>one sample of 50</span>
         </Note>
-        <Note at={xbarAt} x={x(S.firstMean) + 12} y={stripY + h(24)} dim={drawAt}>
+        <Note at={xbarAt} x={x(S.firstMean) + 16} y={stripY + h(24)} dim={drawAt}>
           <span style={{ ...noteText(24, BLUE_INK) }}>
             <span style={{ ...label(24, INK_SOFT), marginRight: 10 }}>statistic</span>
             <MathRun>

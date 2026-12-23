@@ -171,13 +171,13 @@ export const HeightScene: React.FC = () => {
           <Bracket
             x0={sx(X, UNIFORM.a)}
             x1={sx(X, UNIFORM.b)}
-            y={base + 46}
+            y={base + 52}
             at={widthAt - 6}
             out={squeezeAt - 6}
             color={ASK}
             up
           />
-          <Centered x={sx(X, 5)} y={base + 54} opacity={ease(frame, widthAt - 2, 10) * (1 - ease(frame, squeezeAt - 6, 10))} style={askNote(22)}>
+          <Centered x={sx(X, 5)} y={base + 60} opacity={ease(frame, widthAt - 2, 10) * (1 - ease(frame, squeezeAt - 6, 10))} style={askNote(22)}>
             4 of the 10
           </Centered>
           {/* Held until the squeeze panel takes up the same width × height. */}

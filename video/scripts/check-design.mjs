@@ -14,6 +14,8 @@
  * - Contrast: any text under 3:1 against what is behind it, and any colored
  *   text on a tint. A band already carries the color, so text on it is black
  *   (but for a wrong table cell, whose red text is the owner's pick).
+ * - Room: words crowded by a line: a number under its tick, a label standing
+ *   on an axis, a label beside a line that runs past it.
  *
  * A list to look at, not a gate: an arrow can point at a line, a gap in a row
  * or an edge the audit does not know, so look at the frame before changing
@@ -45,6 +47,11 @@ const DOT = 9;
 const SMALL = 22;
 const SMALL_CODE = 22;
 const LOW = 3;
+/** The least room between words and a line, in pixels. Draw them with more:
+ *  9 under a tick, 14 above an axis, 16 beside a line. */
+const ROOM = { tick: 6, axis: 8, side: 8 };
+/** A line shorter than this beside words is a mark of its own: a cap, a dash. */
+const RUNS_PAST = 60;
 
 const browserExecutable = process.env.REMOTION_BROWSER_EXECUTABLE ?? null;
 const serveUrl = process.env.SERVE_URL ?? (await bundleVideo(path.resolve("src/index.ts")));
@@ -57,6 +64,7 @@ let listed = 0;
 for (const composition of compositions) {
   const arrows = {}; // "from to tip" -> { n, frame, start, tip, over }
   const type = {}; // "size family contrast name" -> { n, frame }
+  const close = {}; // "kind gap words" -> { n, frame, long, at }
   await renderFrames({
     serveUrl,
     composition,
@@ -76,6 +84,13 @@ for (const composition of compositions) {
       if (!at) return;
       const frame = Number(at[1]);
       const line = text.slice(0, at.index);
+      const c = line.match(/^\[close\] (\S+) (\d+)\/(\d+) (\S+) (".*)$/s);
+      if (c) {
+        const key = `${c[1]} ${c[2]} ${c[5]}`;
+        const was = close[key];
+        close[key] = { n: (was?.n ?? 0) + 1, frame: Math.min(was?.frame ?? frame, frame), last: Math.max(was?.last ?? frame, frame), long: Number(c[3]), at: c[4] };
+        return;
+      }
       const a = line.match(/^\[arrow\] (\S+ to \S+) \| start (.*?) \| tip (.*?) \| over (.*)$/s);
       const into = a ? arrows : line.startsWith("[type] ") ? type : null;
       if (!into) return;
@@ -95,7 +110,7 @@ for (const composition of compositions) {
     arrows[same] = { ...a, n, frame: arrows[same].frame };
     delete arrows[key];
   }
-  all[composition.id] = { fps: composition.fps, frames: composition.durationInFrames, arrows, type };
+  all[composition.id] = { fps: composition.fps, frames: composition.durationInFrames, arrows, type, close };
 
   const found = [];
   for (const [ends, a] of Object.entries(arrows)) {
@@ -125,6 +140,12 @@ for (const composition of compositions) {
     if (Number(size) < (family === "mono" ? SMALL_CODE : SMALL)) add(`type ${size}px ${family}`);
     if (/^\S+ \S+ \S+ tint "/.test(key)) add("colored text on a tint");
     else if (Number(contrast) < LOW) add(`contrast ${contrast}`);
+  }
+  for (const [key, c] of Object.entries(close)) {
+    const [kind, gap] = key.split(" ");
+    if (c.n < 2 || !(Number(gap) < ROOM[kind]) || (kind === "side" && c.long < RUNS_PAST)) continue;
+    const label = `${gap}px from ${kind === "tick" ? "its tick" : kind === "axis" ? "the axis under it" : "the line beside it"}`;
+    groups.set(label, [...(groups.get(label) ?? []), `${key.slice(key.indexOf('"'))} @${c.last}`]);
   }
   for (const [label, words] of [...groups].sort(([a], [b]) => a.localeCompare(b, "en", { numeric: true })))
     found.push(`${label}, ${words.length} ${words.length === 1 ? "run" : "runs"}: ${words.slice(0, 3).join(", ")}${words.length > 3 ? ", …" : ""}`);

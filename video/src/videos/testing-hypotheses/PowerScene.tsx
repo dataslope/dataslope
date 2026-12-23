@@ -256,7 +256,7 @@ export const PowerScene: React.FC = () => {
           <Greek>α</Greek> held at 5% throughout
         </Label>
       </Ink>
-      <Note at={onlyAt + 6} x={L.x1} y={y(P_BASE) + 40} align="right">
+      <Note at={onlyAt + 6} x={L.x1} y={y(P_BASE) + 46} align="right">
         <Label size={22} color={INK_SOFT} weight={520}>
           per group
         </Label>

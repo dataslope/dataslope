@@ -170,7 +170,7 @@ export const CronScene: React.FC = () => {
             {k}
           </div>
         ))}
-        <Note at={trAt + 8} x={tx(2) + 10} y={rowY.extract - h(64)}>
+        <Note at={trAt + 8} x={tx(2) + 16} y={rowY.extract - h(64)}>
           <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>02:00: cron fires</span>
         </Note>
         <Note at={longAt + 16} x={tx(2.58) + 14} y={rowY.extract - 14}>

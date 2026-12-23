@@ -219,7 +219,7 @@ export const AbScene: React.FC = () => {
         <Note at={pinAt + 4} x={TL.x0} y={TL.y - 82}>
           <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>The test, start to finish, one model name</span>
         </Note>
-        <Note at={updateAt + 6} x={mid + 12} y={TL.y - 54} from="right">
+        <Note at={updateAt + 6} x={mid + 16} y={TL.y - 54} from="right">
           <span style={{ ...label(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>updated under the same name</span>
         </Note>
         <Note at={halfAt} x={TL.x0} y={TL.y + 50}>

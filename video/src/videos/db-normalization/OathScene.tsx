@@ -30,7 +30,7 @@ const Phrase: React.FC<{ at: number; underlineAt: number; color: string; childre
             position: "absolute",
             left: 0,
             // Below the descenders of "key," and "nothing", not through them.
-            top: "1.2em",
+            top: "1.25em",
             width: `${u * 100}%`,
             height: "0.07em",
             borderRadius: 3,

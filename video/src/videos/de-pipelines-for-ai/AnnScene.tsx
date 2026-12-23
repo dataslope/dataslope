@@ -346,9 +346,9 @@ export const AnnScene: React.FC = () => {
         </Note>
         <Note at={sixteenAt + 2} x={xOf(16) + 18} y={at(ys, sixteen.recall) + 18}>
           <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
-            Compares {pct(sixteen.work)}
+            <span style={{ background: PAPER, paddingRight: 8 }}>Compares {pct(sixteen.work)}</span>
             <br />
-            <span style={{ opacity: ease(frame, ninetySixAt - 2, 10), color: BLUE_INK, fontWeight: 500 }}>Finds {pct(sixteen.recall)}</span>
+            <span style={{ background: PAPER, paddingRight: 8 }}><span style={{ opacity: ease(frame, ninetySixAt - 2, 10), color: BLUE_INK, fontWeight: 500 }}>Finds {pct(sixteen.recall)}</span></span>
           </span>
         </Note>
         <Note at={measureAt - 2} x={CH.x0 - 70} y={y(CH.bottom) + 132}>

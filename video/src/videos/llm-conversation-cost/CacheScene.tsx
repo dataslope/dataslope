@@ -182,7 +182,7 @@ export const CacheScene: React.FC = () => {
 
       {/* Forty turns, with and without: the whole bill, replies and all, which
           is why it falls by less than the input drawn under it. */}
-      <Note at={fortyAt - 4} x={CHART.x0 + 90} y={y(446)}>
+      <Note at={fortyAt - 4} x={CHART.x0 + 90} y={y(446) - 9}>
         <span style={{ ...label(24, INK_SOFT), whiteSpace: "nowrap" }}>
           <span style={TABULAR}>{CACHE.turns}</span> turns, the whole bill with replies
         </span>

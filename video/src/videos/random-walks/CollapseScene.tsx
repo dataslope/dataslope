@@ -89,7 +89,7 @@ export const CollapseScene: React.FC = () => {
         grow={() => k}
       />
       <Axis scale={HIST_X} base={base} ticks={TICKS} format={(v) => (v === 0 ? "0" : dec(v, v % 1 ? 1 : 0))} at={start - 2} size={22} />
-      <Note at={start - 2} x={(HIST_X.x0 + HIST_X.x1) / 2} y={base + 48} style={{ transform: "translateX(-50%)" }}>
+      <Note at={start - 2} x={(HIST_X.x0 + HIST_X.x1) / 2} y={base + 54} style={{ transform: "translateX(-50%)" }}>
         <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
           Correlation of the two series in a pair, <M>r</M>
         </span>

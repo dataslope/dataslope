@@ -228,7 +228,7 @@ export const BiasScene: React.FC = () => {
         <Svg opacity={ease(frame, closeAt, 12)}>
           <line x1={bx(SELECTION.population)} x2={bx(SELECTION.population)} y1={sizes[0].y - 20} y2={exploreY + 16} stroke={INK} strokeWidth={2} strokeDasharray="6 5" />
         </Svg>
-        <Line at={closeAt + 4} x={bx(SELECTION.population) + 12} y={sizes[1].y - 13} size={22} color={INK_SOFT}>
+        <Line at={closeAt + 4} x={bx(SELECTION.population) + 16} y={sizes[1].y - 13} size={22} color={INK_SOFT}>
           The truth
         </Line>
 

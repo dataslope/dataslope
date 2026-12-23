@@ -109,7 +109,7 @@ export const BatchScene: React.FC = () => {
                 {[0, 1].map((f) => (
                   <g key={f}>
                     <line x1={ax(f)} x2={ax(f)} y1={l.ly - 7} y2={l.ly + 7} stroke={INK} strokeWidth={1.6} />
-                    <text x={ax(f)} y={l.ly + 34} textAnchor="middle" style={svgText({ fontFamily: SANS, fontSize: 22, fontWeight: 500, color: INK_SOFT })}>
+                    <text x={ax(f) + (f === 0 ? 14 : -14)} y={l.ly + 34} textAnchor={f === 0 ? "end" : "start"} style={svgText({ fontFamily: SANS, fontSize: 22, fontWeight: 500, color: INK_SOFT })}>
                       {f === 0 ? "10:00" : "11:00"}
                     </text>
                   </g>

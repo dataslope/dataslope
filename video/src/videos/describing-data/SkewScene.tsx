@@ -222,7 +222,7 @@ export const SkewScene: React.FC = () => {
             <line x1={medX} x2={medX} y1={base - (base - markTop) * medGrow} y2={base} stroke={INK} strokeWidth={3.2} strokeLinecap="round" />
           </Svg>
         ) : null}
-        <Tag x={medX - 12} y={markTop - 34} opacity={medLabel} size={23} bold align="right">
+        <Tag x={medX - 16} y={markTop - 34} opacity={medLabel} size={23} bold align="right">
           Median ${fmt(ORDERS.median)}
         </Tag>
         {meanIn > 0 ? (

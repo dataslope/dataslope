@@ -108,7 +108,7 @@ export const UniformScene: React.FC = () => {
           style={{
             position: "absolute",
             left: sx(HX, v),
-            top: y(H_BASE) + 40,
+            top: y(H_BASE) + 46,
             transform: `translateX(-50%) scale(${1 + 0.3 * ends})`,
             opacity: ends > 0.05 ? 1 : 0,
             ...note(24, STAT_INK),
@@ -118,7 +118,7 @@ export const UniformScene: React.FC = () => {
           {v}
         </div>
       ))}
-      <Note at={equallyAt + 4} x={HX.x1} y={hy(NULL_P.runs / 20) - 44} align="right">
+      <Note at={equallyAt + 4} x={HX.x1} y={hy(NULL_P.runs / 20) - 50} align="right">
         <Label size={22} style={halo}>
           Every value equally likely
         </Label>
@@ -208,7 +208,7 @@ export const UniformScene: React.FC = () => {
           </span>
         </span>
       </Note>
-      <Note at={nothingAt} x={TX.x1} y={y(T_BASE) + 44} align="right">
+      <Note at={nothingAt} x={TX.x1} y={y(T_BASE) + 50} align="right">
         <Label size={22} color={INK_SOFT} weight={520}>
           p-value
         </Label>

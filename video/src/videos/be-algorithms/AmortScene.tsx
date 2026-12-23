@@ -112,7 +112,7 @@ export const AmortScene: React.FC = () => {
           {[0, 500_000, 1_000_000].map((v) => (
             <g key={`x${v}`}>
               <line x1={px(v)} x2={px(v)} y1={base} y2={base + 7} stroke={INK} strokeWidth={1.2} />
-              <text x={px(v)} y={base + 30} textAnchor={v === 0 ? "start" : v === X_MAX ? "end" : "middle"} style={tick}>
+              <text x={px(v)} y={base + 32} textAnchor={v === 0 ? "start" : v === X_MAX ? "end" : "middle"} style={tick}>
                 {int(v)}
               </text>
             </g>

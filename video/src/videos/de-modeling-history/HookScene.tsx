@@ -148,12 +148,12 @@ export const HookScene: React.FC = () => {
           </Note>
 
           {/* The move's date, under the dashed line. */}
-          <Note at={monthsAt} x={moveX - 12} y={bandTop - h(64)} align="right">
+          <Note at={monthsAt} x={moveX - 16} y={bandTop - h(64)} align="right">
             <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
               Moved {MOVE.austinFrom}
             </span>
           </Note>
-          <Note at={askAt + 4} x={todayX - 8} y={bandTop - h(64)} align="right" from="right">
+          <Note at={askAt + 4} x={todayX - 16} y={bandTop - h(64)} align="right" from="right">
             <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Today</span>
           </Note>
 

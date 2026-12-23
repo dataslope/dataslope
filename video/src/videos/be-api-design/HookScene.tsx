@@ -142,7 +142,7 @@ export const HookScene: React.FC = () => {
         ))}
         {/* A relation between the two, so a plain line: the arrows above are APIs. */}
         <Flow points={[[X0 + 124, blogTop + h(50) + 24], [X0 + 320, blogTop + h(50) + 24]]} at={commentsAt - 2} color={BAR} cut={1} />
-        <Note at={commentsAt + 4} x={X0 + 124} y={blogTop + h(50) - 6} width={196} style={{ textAlign: "center" }}>
+        <Note at={commentsAt + 4} x={X0 + 124} y={blogTop + h(50) - 13} width={196} style={{ textAlign: "center" }}>
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>has many</span>
         </Note>
 

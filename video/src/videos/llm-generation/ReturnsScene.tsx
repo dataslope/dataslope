@@ -101,7 +101,7 @@ export const ReturnsScene: React.FC = () => {
         <span style={label(22)}>Thinking tokens (each step past 250 doubles)</span>
       </Ink>
       {/* The accuracy at each end, in the curve's own figures. */}
-      <Note at={start + 40} x={px(last)} y={pts[last][1] - 50} align="right">
+      <Note at={start + 40} x={px(last)} y={pts[last][1] - 57} align="right">
         <span style={{ ...note(22, BLUE_INK), fontWeight: 500, ...halo }}>{Math.round(ACCURACY[last] * 100)}%</span>
       </Note>
       <Note at={mostAt - 2} x={px(k500) + 16} y={ay((ACCURACY[0] + ACCURACY[k500]) / 2) + 4}>

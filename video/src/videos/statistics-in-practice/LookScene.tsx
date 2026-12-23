@@ -156,7 +156,7 @@ export const LookScene: React.FC = () => {
             <line key={dx} x1={X.x1 + 3 + dx} x2={X.x1 + 9 + dx} y1={y(AXIS) + 8} y2={y(AXIS) - 8} stroke={INK} strokeWidth={1.6} strokeLinecap="round" />
           ))}
         </Svg>
-        <Note at={tipAt} x={X.x1} y={y(AXIS) + 40} align="right">
+        <Note at={tipAt} x={X.x1} y={y(AXIS) + 46} align="right">
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>tip, as a share of the bill</span>
         </Note>
 
@@ -279,7 +279,7 @@ export const LookScene: React.FC = () => {
         ) : null}
         <Ring x={sx(X2, fri.mean - fri.half)} y={y(ROW_Y[FRI])} at={fromAt - 2} r0={8} r1={34} />
         <Ring x={sx(X2, fri.mean + fri.half)} y={y(ROW_Y[FRI])} at={toAt - 2} r0={8} r1={34} />
-        <Note at={wobblesAt + 4} out={medianAt - 6} x={X2.x0} y={y(AXIS) + 44}>
+        <Note at={wobblesAt + 4} out={medianAt - 6} x={X2.x0} y={y(AXIS) + 50}>
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>How far each average could wobble</span>
         </Note>
         <Svg>

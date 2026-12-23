@@ -466,12 +466,12 @@ export const Type2Scene: React.FC = () => {
             {[0, 12, 24, 36].map((m) => (
               <g key={m}>
                 <line x1={cx(m)} x2={cx(m)} y1={CH.bottom} y2={CH.bottom + 8} stroke={INK_SOFT} strokeWidth={1.4} />
-                <text x={cx(m)} y={CH.bottom + 32} textAnchor="middle" style={svgText({ fontFamily: SANS, fontSize: 22, fontWeight: 500, color: INK_SOFT })}>
+                <text x={cx(m)} y={CH.bottom + 34} textAnchor="middle" style={svgText({ fontFamily: SANS, fontSize: 22, fontWeight: 500, color: INK_SOFT })}>
                   {m}
                 </text>
               </g>
             ))}
-            <text x={CH.x1} y={CH.bottom + 62} textAnchor="end" style={svgText({ fontFamily: SANS, fontSize: 22, fontWeight: 500, color: INK_SOFT })}>
+            <text x={CH.x1} y={CH.bottom + 66} textAnchor="end" style={svgText({ fontFamily: SANS, fontSize: 22, fontWeight: 500, color: INK_SOFT })}>
               months
             </text>
             <line x1={cx(0)} y1={cy(customers)} x2={cx(months * draw)} y2={cy(customers)} stroke={INK_SOFT} strokeWidth={3} />

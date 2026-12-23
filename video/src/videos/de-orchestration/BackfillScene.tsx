@@ -254,7 +254,7 @@ export const BackfillScene: React.FC = () => {
             />
           </g>
         </svg>
-        <Note at={startAt + 4} x={dx(0) + 18} y={ly(REFRESH.seedRows) + h(8)}>
+        <Note at={startAt + 4} x={dx(0) + 18} y={ly(REFRESH.seedRows) - h(2)}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             Already there: <Num>{count(REFRESH.seedRows)}</Num>
           </span>

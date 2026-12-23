@@ -100,7 +100,7 @@ export const QQScene: React.FC = () => {
                 {p.ticks.map((t) => (
                   <g key={t}>
                     <line x1={sx(X, t)} x2={sx(X, t)} y1={bottom} y2={bottom + 6} stroke={INK} strokeWidth={1.2} />
-                    <text x={sx(X, t)} y={bottom + 28} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 22, fill: INK_SOFT }}>
+                    <text x={sx(X, t)} y={bottom + 32} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 22, fill: INK_SOFT }}>
                       {t}
                     </text>
                     <line x1={p.x0 - 6} x2={p.x0} y1={py(t)} y2={py(t)} stroke={INK} strokeWidth={1.2} />

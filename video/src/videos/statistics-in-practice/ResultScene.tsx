@@ -288,7 +288,7 @@ export const ResultScene: React.FC = () => {
           {fmt(pp(EXPERIMENT.ciHigh))}
         </span>
       </Note>
-      <Note at={liftAt + 6} x={sx(LIFT, 0) - 12} y={y(LIFT_ROW - 34)} align="right">
+      <Note at={liftAt + 6} x={sx(LIFT, 0) - 16} y={y(LIFT_ROW - 34)} align="right">
         <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>No difference</span>
       </Note>
 

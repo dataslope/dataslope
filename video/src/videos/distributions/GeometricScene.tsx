@@ -134,10 +134,10 @@ export const GeometricScene: React.FC = () => {
           <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>1 call, the likeliest</span>
         </Note>
         <VRule x={meanX} bottom={base} top={base - h(TALL - 120)} at={averageAt - 2} />
-        <Note at={callsAt - 2} x={meanX + 12} y={base - h(TALL - 110)}>
+        <Note at={callsAt - 2} x={meanX + 16} y={base - h(TALL - 110)}>
           <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Average {GEOMETRIC.mean}</span>
         </Note>
-        <Note at={likeliestAt} x={meanX + 12} y={base - h(TALL - 146)}>
+        <Note at={likeliestAt} x={meanX + 16} y={base - h(TALL - 146)}>
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>but not the likeliest</span>
         </Note>
         <Bracket x0={tailX0} x1={tailX1} y={tailY} at={tenAt - 4} color={ASK} />

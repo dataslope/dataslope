@@ -141,7 +141,7 @@ export const CurseScene: React.FC = () => {
               The rest never got through
             </Label>
           </Note>
-          <Note at={curseFrom + 8} x={X.x1} y={y(BASE) + 40} align="right">
+          <Note at={curseFrom + 8} x={X.x1} y={y(BASE) + 46} align="right">
             <Label size={22} color={INK_SOFT} weight={520}>
               estimated effect (SD)
             </Label>

@@ -110,7 +110,7 @@ export const ResampleScene: React.FC = () => {
   const hollow = ease(frame, notAt - 4, 12);
   const tails = ease(frame, middleAt - 2, 14);
   const center = BOOT.mean;
-  const seY = y(HIST_BASE) + 50;
+  const seY = y(HIST_BASE) + 56;
 
   return (
     <AbsoluteFill>

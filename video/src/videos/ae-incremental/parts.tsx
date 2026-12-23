@@ -510,7 +510,7 @@ export const CostChart: React.FC<{
       {start > 0 ? (
         <g opacity={start}>
           <circle cx={s.dx(0)} cy={s.ly(COST.seedRows)} r={5} fill={ACCENT} />
-          <text x={s.dx(0) + 16} y={s.ly(COST.seedRows) + 24} style={svgText({ ...note(22, ACCENT_INK), fontWeight: 500 })}>
+          <text x={s.dx(0) + 16} y={s.ly(COST.seedRows) + 13} style={svgText({ ...note(22, ACCENT_INK), fontWeight: 500 })}>
             {thousands(COST.seedRows)}
           </text>
         </g>

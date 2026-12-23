@@ -194,7 +194,7 @@ export const AbtestScene: React.FC = () => {
         <Svg opacity={ease(frame, pickAt - 4, 12) * (1 - ease(frame, out6, 10))}>
           <line x1={lineX} x2={lineX} y1={rowY(0) - h(24)} y2={rowY(BALANCE.rows.length - 1) + h(22)} stroke={INK} strokeWidth={1.6} strokeDasharray="5 5" />
           {/* Beside the line's top end, so the line never runs through it. */}
-          <text x={lineX + 10} y={rowY(0) - h(26)} textAnchor="start" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
+          <text x={lineX + 16} y={rowY(0) - h(26)} textAnchor="start" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
             {BALANCE.threshold}
             <tspan opacity={ease(frame, flagAt - 2, 10)}>: past here, not alike</tspan>
           </text>

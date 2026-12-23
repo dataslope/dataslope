@@ -276,7 +276,7 @@ export const SampleScene: React.FC = () => {
         opacity={fig2}
       />
       <TruthLine x={truth2X} bottom={y(FIG2_BASE)} top={y(FIG2_TOP)} at={fig2At + 6} />
-      <Note at={fig2At + 12} x={truth2X + 12} y={y(FIG2_TOP - 10)}>
+      <Note at={fig2At + 12} x={truth2X + 16} y={y(FIG2_TOP - 10)}>
         <span style={{ ...note(22, INK_SOFT), ...halo }}>True {SHOWN.truth}</span>
       </Note>
 

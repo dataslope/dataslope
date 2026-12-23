@@ -101,8 +101,8 @@ export const SidesScene: React.FC = () => {
               <line
                 x1={sx(X, STEPS.t)}
                 x2={sx(X, STEPS.t)}
-                y1={y(BASE) + 30}
-                y2={lerp(y(BASE) + 30, py(phi(STEPS.t)) - 26, ourT)}
+                y1={y(BASE) + 36}
+                y2={lerp(y(BASE) + 36, py(phi(STEPS.t)) - 26, ourT)}
                 stroke={STAT_INK}
                 strokeWidth={3.5}
                 strokeLinecap="round"
@@ -174,7 +174,7 @@ export const SidesScene: React.FC = () => {
             style={{
               position: "absolute",
               left: sx(X, STEPS.t),
-              top: y(BASE) + 32,
+              top: y(BASE) + 38,
               transform: "translateX(-50%)",
               opacity: ourT * (1 - lowerGone),
               ...note(22, STAT_INK),

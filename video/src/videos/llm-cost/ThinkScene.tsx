@@ -148,12 +148,12 @@ export const ThinkScene: React.FC = () => {
           {AXIS_TICKS.map((v) => (
             <g key={v}>
               <line x1={BAR_X + px(v)} x2={BAR_X + px(v)} y1={axisY} y2={axisY + 7} stroke={INK} strokeWidth={1.2} />
-              <text x={BAR_X + px(v)} y={axisY + 30} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
+              <text x={BAR_X + px(v)} y={axisY + 32} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
                 {usd(v)}
               </text>
             </g>
           ))}
-          <text x={BAR_X + BAR_MAX + 18} y={axisY + 30} style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
+          <text x={BAR_X + BAR_MAX + 18} y={axisY + 32} style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
             cost per request
           </text>
         </Svg>

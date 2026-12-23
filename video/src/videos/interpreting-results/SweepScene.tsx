@@ -202,7 +202,7 @@ export const SweepScene: React.FC = () => {
         </Note>
         {/* p = 0.05, on the p panel, in the stretched top band. */}
         <Dashed x0={P.x0} y0={pY(0.05)} x1={P.x1} y1={pY(0.05)} at={growAt} dur={14} color={INK_SOFT} width={1.4} dash="4 4" />
-        <Note at={growAt + 6} x={P.x1} y={pY(0.05) - 30} align="right">
+        <Note at={growAt + 6} x={P.x1} y={pY(0.05) - 36} align="right">
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", ...halo }}>
             <MathVar>p</MathVar> = 0.05
           </span>
@@ -262,7 +262,7 @@ export const SweepScene: React.FC = () => {
             <React.Fragment key={r.n}>
               <Note
                 at={pAt}
-                x={last ? finalP[0] + 6 : i === 3 ? pPts[i][0] - 14 : pPts[i][0] + 14}
+                x={last ? finalP[0] + 16 : i === 3 ? pPts[i][0] - 14 : pPts[i][0] + 14}
                 y={last ? bottom - 78 : i === 3 ? pPts[i][1] - 12 : pPts[i][1] - 34}
                 align={i === 3 ? "right" : "left"}
               >

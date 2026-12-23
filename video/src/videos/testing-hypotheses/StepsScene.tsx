@@ -196,7 +196,7 @@ export const StepsScene: React.FC = () => {
           />
         ) : null}
       </Svg>
-      <Note at={eightAt} x={claimX + 12} y={y(STRIP) - h(70) - 8}>
+      <Note at={eightAt} x={claimX + 16} y={y(STRIP) - h(70) - 8}>
         <div style={{ transform: `scale(${1 + 0.16 * claimGlow})`, transformOrigin: "0 50%" }}>
           <Label size={22} color={INK} style={halo}>
             <Strike at={hardAt}>Claimed: {steps(STEPS.claimed)}</Strike>

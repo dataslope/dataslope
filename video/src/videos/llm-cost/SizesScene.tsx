@@ -197,7 +197,7 @@ export const SizesScene: React.FC = () => {
           fill={`repeating-linear-gradient(135deg, ${ds("blue", 800)} 0 4px, transparent 4px 9px)`}
         />
         <Guide x={lineX} y0={y(F6_BAR_Y) - 10} y1={y(F6_BAR_Y) + h(34) + 12} at={pastAt - 2} color={INK} />
-        <Note at={pastAt + 2} x={lineX + 10} y={y(F6_BAR_Y) + h(34) + 12} align="right">
+        <Note at={pastAt + 2} x={lineX + 16} y={y(F6_BAR_Y) + h(34) + 12} align="right">
           <span style={{ ...note(22, INK_SOFT), ...TABULAR, whiteSpace: "nowrap" }}>The line, at {int(OVERSIZED.threshold)} tokens</span>
         </Note>
         <Note at={moreAt - 4} x={F6_X1 + 40} y={y(F6_BAR_Y) - 8}>

@@ -151,13 +151,13 @@ export const HugeScene: React.FC = () => {
           </Note>
         ))}
 
-        <Note at={scoreAt - 2} x={X.x1} y={y(BASE) + 40} align="right">
+        <Note at={scoreAt - 2} x={X.x1} y={y(BASE) + 46} align="right">
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>score</span>
         </Note>
 
         {/* One standard deviation, under the left half of the curves. */}
-        <Bracket x0={sx(X, 100 - 15)} x1={sx(X, 100)} y={y(BASE) + 52} at={fifteenAt - 4} up width={lerp(2.2, 3.6, spreadBold)} />
-        <Note at={fifteenAt} x={(sx(X, 85) + sx(X, 100)) / 2} y={y(BASE) + 62} from="up">
+        <Bracket x0={sx(X, 100 - 15)} x1={sx(X, 100)} y={y(BASE) + 58} at={fifteenAt - 4} up width={lerp(2.2, 3.6, spreadBold)} />
+        <Note at={fifteenAt} x={(sx(X, 85) + sx(X, 100)) / 2} y={y(BASE) + 68} from="up">
           <span style={{ ...note(22, INK), whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
             Spread: about 15 points
           </span>

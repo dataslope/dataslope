@@ -244,7 +244,7 @@ export const BackpropScene: React.FC = () => {
             <text x={sx.b + 10} y={at(sy, 0) + 7} style={{ ...label(22, INK_SOFT), fill: INK_SOFT }}>
               nudging
             </text>
-            <text x={at(sx, 0) - 10} y={sy.b + 16} textAnchor="end" style={{ ...label(22, INK_SOFT), fill: INK_SOFT }}>
+            <text x={at(sx, 0) - 16} y={sy.b + 16} textAnchor="end" style={{ ...label(22, INK_SOFT), fill: INK_SOFT }}>
               backprop
             </text>
           </g>

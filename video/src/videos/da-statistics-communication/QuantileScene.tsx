@@ -253,10 +253,10 @@ export const QuantileScene: React.FC = () => {
         </Svg>
         {/* The two places it falls between, counted in steps from the first
             amount, at the ends of the line that joins them. */}
-        <Note at={nobodyAt} x={cx(lo) - 12} align="right" y={top - 28} out={out6}>
+        <Note at={nobodyAt} x={cx(lo) - 16} align="right" y={top - 28} out={out6}>
           <span style={{ ...label(22, INK), whiteSpace: "nowrap", ...TABULAR }}>step {lo}</span>
         </Note>
-        <Note at={nobodyAt} x={cx(lo + 1) + 12} y={top - 28} out={out6}>
+        <Note at={nobodyAt} x={cx(lo + 1) + 16} y={top - 28} out={out6}>
           <span style={{ ...label(22, INK), whiteSpace: "nowrap", ...TABULAR }}>step {lo + 1}</span>
         </Note>
         <Note at={p90At - 2} x={p90X - 300} width={600} y={top - h(76)} out={out6} from="up" style={{ textAlign: "center" }}>

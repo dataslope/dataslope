@@ -96,7 +96,7 @@ export const ScaleScene: React.FC = () => {
           <Dot x={X(MMLU.b)} y={my} at={bAt} r={9} color={B} />
           <Dot x={X(MMLU.a)} y={my} at={aAt} r={9} color={A} />
         </Svg>
-        <Ink at={capAt - 2} dur={14} style={{ left: X(MMLU.ceiling) - 6, top: my - 78, whiteSpace: "nowrap" }}>
+        <Ink at={capAt - 2} dur={14} style={{ left: X(MMLU.ceiling) - 16, top: my - 78, whiteSpace: "nowrap" }}>
           <span style={{ ...note(22, INK), fontWeight: 500, display: "inline-block", transform: "translateX(-100%)" }}>
             Wrong answer keys cap it near {MMLU.ceiling}
           </span>
@@ -127,7 +127,7 @@ export const ScaleScene: React.FC = () => {
         <Svg opacity={ease(frame, labelAt - 2, 12)}>
           <line x1={zx(MMLU.ceiling)} x2={zx(MMLU.ceiling)} y1={zy - 110} y2={zy + 16} stroke={INK} strokeWidth={2.6} strokeDasharray="6 5" />
         </Svg>
-        <Ink at={ninetyFiveAt - 2} dur={12} style={{ left: zx(MMLU.ceiling) + 12, top: zy - 116, whiteSpace: "nowrap" }}>
+        <Ink at={ninetyFiveAt - 2} dur={12} style={{ left: zx(MMLU.ceiling) + 16, top: zy - 116, whiteSpace: "nowrap" }}>
           <span style={{ ...note(22, INK), fontWeight: 500 }}>Ceiling</span>
         </Ink>
         <Svg>

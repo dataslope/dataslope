@@ -209,7 +209,7 @@ export const PruneScene: React.FC = () => {
             Unpartitioned: <Num>{m.fullGb}</Num> GB, every query
           </span>
         </Note>
-        <Note at={dayAt + 10} x={px(150) + 30} y={py(m.fullGb * (150 / m.days)) + h(10)}>
+        <Note at={dayAt + 10} x={px(150) + 30} y={py(m.fullGb * (150 / m.days)) + h(2)}>
           <span style={{ ...note(22, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Partitioned by day</span>
         </Note>
         <Leader points={[[SEVEN_X - 10, py(m.typicalGb) - h(52)], [px(m.typicalDays) + 8, py(m.typicalGb) - 3]]} at={sixteenAt} dot={false} />

@@ -101,7 +101,7 @@ export const BnScene: React.FC = () => {
                   {line.ticks.map((t) => (
                     <g key={t}>
                       <line x1={pos(i, t)} x2={pos(i, t)} y1={y(line.y)} y2={y(line.y) + 7} stroke={INK} strokeWidth={1.2} />
-                      <text x={pos(i, t)} y={y(line.y) + 30} textAnchor="middle" style={svgText({ ...label(22, INK_SOFT), fontVariantNumeric: "tabular-nums" })}>
+                      <text x={pos(i, t)} y={y(line.y) + 32} textAnchor="middle" style={svgText({ ...label(22, INK_SOFT), fontVariantNumeric: "tabular-nums" })}>
                         {t < 0 ? `−${-t}` : t}
                       </text>
                     </g>

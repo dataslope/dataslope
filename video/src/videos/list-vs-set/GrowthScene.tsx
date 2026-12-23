@@ -239,7 +239,7 @@ const Grid: React.FC<{
           return (
             <g key={v}>
               <line x1={x} x2={x} y1={base + 1} y2={base + 7} stroke={INK} strokeWidth={1.2} />
-              <text x={x} y={base + 30} textAnchor="middle" style={text}>
+              <text x={x} y={base + 32} textAnchor="middle" style={text}>
                 {xFormat(v)}
               </text>
             </g>

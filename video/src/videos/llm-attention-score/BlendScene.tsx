@@ -304,7 +304,7 @@ export const BlendScene: React.FC = () => {
         const [vx, vy] = V(VALUES[i]);
         // Each value named with its coordinates; trophy's to the right of its
         // dot, in two lines, so it never reads as the x axis's title.
-        const pos = i === 0 ? { left: vx + 22, top: vy - 62 } : i === 1 ? { left: vx + 20, top: vy - 16 } : { left: vx + 16, top: vy + 1 };
+        const pos = i === 0 ? { left: vx + 22, top: vy - 62 } : i === 1 ? { left: vx + 22, top: vy - 24 } : { left: vx + 16, top: vy + 1 };
         const at = pair(VALUES[i]);
         return (
           <div key={t} style={{ position: "absolute", ...pos, opacity: ease(frame, valuesAt + i * 3, 10), ...label(24, VALUE_INK), whiteSpace: "nowrap", ...halo }}>

@@ -684,7 +684,7 @@ export const BlendScene: React.FC = () => {
             style={{
               position: "absolute",
               left: i === 0 ? vx + 18 : right ? vx + 16 : vx + 22,
-              top: i === 0 ? vy - 46 : right ? vy + 14 : vy - 16,
+              top: i === 0 ? vy - 46 : right ? vy + 14 : vy - 23,
               opacity: ease(frame, valuesAt - 2 + i * 3, 10),
               ...label(24, VALUE_INK),
               whiteSpace: "nowrap",

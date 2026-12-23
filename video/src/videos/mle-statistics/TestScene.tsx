@@ -128,7 +128,7 @@ export const TestScene: React.FC = () => {
           <Svg opacity={ease(frame, extremeAt, 10)}>
             <line x1={zx(OBS)} x2={zx(OBS)} y1={base} y2={curveY(OBS) - h(120)} stroke={POINT} strokeWidth={3} />
           </Svg>
-          <Line at={extremeAt} x={zx(OBS) + 12} y={curveY(OBS) - h(120)} size={24}>
+          <Line at={extremeAt} x={zx(OBS) + 16} y={curveY(OBS) - h(120)} size={24}>
             Your data
           </Line>
           <Line at={extremeAt + 8} x={C_X1} y={base + h(16)} size={24} align="right" width={500}>

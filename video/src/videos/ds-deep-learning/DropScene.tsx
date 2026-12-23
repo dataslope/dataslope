@@ -284,7 +284,7 @@ export const DropScene: React.FC = () => {
           <Tagline x={at(xs, 4000) - 210} y={at(ys, OVERFIT.endVal) - h(40)} at={climbedAt} size={22} color={ACCENT_INK}>
             plain: {OVERFIT.endVal.toFixed(2)}
           </Tagline>
-          <Tagline x={at(xs, 4000) - 260} y={at(ys, OVERFIT.decayEndVal) + h(12)} at={holdsAt + 4} size={22} color={OK_INK}>
+          <Tagline x={at(xs, 4000) - 260} y={at(ys, OVERFIT.decayEndVal) + h(24)} at={holdsAt + 4} size={22} color={OK_INK}>
             <Mark at={bnInAt}>weight decay: {OVERFIT.decayEndVal.toFixed(2)}</Mark>
           </Tagline>
         </Fade>

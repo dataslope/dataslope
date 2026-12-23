@@ -284,10 +284,10 @@ export const CvScene: React.FC = () => {
                       borderRadius: 4,
                     }}
                   />
-                  <Note at={s.at - 2} x={s.left + 14} y={barTop + h(22)}>
+                  <Note at={s.at - 2} x={s.left + 20} y={barTop + h(22)}>
                     <span style={{ ...note(28, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{s.name}</span>
                   </Note>
-                  <Note at={s.at + 4} x={s.left + 14} y={barTop + barH + h(18)}>
+                  <Note at={s.at + 4} x={s.left + 20} y={barTop + barH + h(18)}>
                     <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>
                       {s.name === "test" ? (
                         <>

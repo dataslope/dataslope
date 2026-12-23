@@ -237,7 +237,7 @@ export const CltScene: React.FC = () => {
             opacity={runDraw > 0 ? 1 : 0}
           />
         </Svg>
-        <Line at={popMeanAt} x={lx(30)} y={ly(LLN.truth) - h(52)} size={22} color={INK}>
+        <Line at={popMeanAt} x={lx(30)} y={ly(LLN.truth) - h(58)} size={22} color={INK}>
           Population mean <Num>{LLN.truth.toFixed(2)}</Num>
         </Line>
         <Ink at={popMeanAt + 6} dur={14} style={{ left: RUN_X1 + 14, top: ly(LLN.truth) - 20, whiteSpace: "nowrap" }}>

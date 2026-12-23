@@ -262,7 +262,7 @@ export const DesignScene: React.FC = () => {
         <Flow points={[[right("API") + 6, mid("API")], [BOX.Q.x - 8, mid("Q")]]} at={quotaAt - 6} head={13} />
         <Flow points={[[right("Q") + 6, mid("Q")], [BOX.Cache.x - 8, mid("Cache")]]} at={cacheBoxAt - 6} head={13} lit={cacheAt} litOut={qualityAt - 4} />
         <Flow points={[[cacheX, bottom("Cache") + 6], [cacheX, top("LLM") - 8]]} at={missAt} head={13} lit={failAt} litOut={shapeAt - 4} />
-        <Note at={missAt + 4} x={cacheX - 14} y={y(510)} align="right">
+        <Note at={missAt + 4} x={cacheX - 18} y={y(510)} align="right">
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>{missLabel}</span>
         </Note>
         {/* A hit answers from the cache: back to the app server, no provider. */}

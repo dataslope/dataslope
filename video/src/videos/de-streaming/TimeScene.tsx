@@ -197,8 +197,8 @@ export const TimeScene: React.FC = () => {
                     key={t}
                     x1={ex(t)}
                     x2={ex(t)}
-                    y1={a.below ? a.y + 36 : bandTop}
-                    y2={a.below ? bandTop + h(BAND) : a.y - 30}
+                    y1={a.below ? a.y + 40 : bandTop}
+                    y2={a.below ? bandTop + h(BAND) : a.y - 34}
                     stroke={HAIRLINE}
                     strokeWidth={1}
                     strokeDasharray="3 5"

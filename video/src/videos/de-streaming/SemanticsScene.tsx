@@ -216,7 +216,7 @@ export const SemanticsScene: React.FC = () => {
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: ease(frame, crashAt, 10) }}>
           <line x1={crashX} x2={crashX} y1={rowTop(0) + h(4)} y2={cellsTop(2) + CELL_H + h(4)} stroke={ACCENT} strokeWidth={3} strokeDasharray="7 6" />
         </svg>
-        <Note at={crashAt + 2} x={crashX + 10} y={rowTop(0) - h(40)}>
+        <Note at={crashAt + 2} x={crashX + 16} y={rowTop(0) - h(40)}>
           <span style={{ ...label(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>✕ Crash after 7</span>
         </Note>
 

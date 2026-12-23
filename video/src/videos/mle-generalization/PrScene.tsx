@@ -253,7 +253,7 @@ export const PrScene: React.FC = () => {
                     left of the dashed line, clear of the top-1,000 band. */}
                 <Say
                   at={m.pAt}
-                  x={m.t.t > 0.3 ? mx - 12 : mx - 6}
+                  x={m.t.t > 0.3 ? mx - 12 : mx - 14}
                   y={at(cy, m.t.precision) - (m.t.t > 0.3 ? 42 : 40)}
                   width={80}
                   align="right"

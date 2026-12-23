@@ -337,7 +337,7 @@ export const Relation: React.FC<{
   };
   const mid = Math.floor((points.length - 1) / 2);
   const [a, b] = [points[mid], points[mid + 1]];
-  const at2: Pt = labelPos ?? [(a[0] + b[0]) / 2 + 12, (a[1] + b[1]) / 2 - 34];
+  const at2: Pt = labelPos ?? [(a[0] + b[0]) / 2 + 12, (a[1] + b[1]) / 2 - 38];
   const labelIn = label ? ease(frame, labelAt ?? at + dur * 0.6, 12) : 0;
 
   return (

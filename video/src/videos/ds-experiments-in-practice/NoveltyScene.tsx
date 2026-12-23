@@ -126,8 +126,8 @@ export const NoveltyScene: React.FC = () => {
         <Note at={readAt + 2} x={at(x, 1.5)} y={y(PLOT.top) + 4} out={pastAt}>
           <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>read in week one</span>
         </Note>
-        <Note at={pastAt + 4} x={at(x, 0.6) + 10} y={y(PLOT.top) + 4}>
-          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>run past these weeks</span>
+        <Note at={pastAt + 4} x={at(x, 0.6) + 16} y={y(PLOT.top) + 6}>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>run past these</span>
         </Note>
         {/* Level with week one's number, and pointing at it. */}
         <Note at={wrongAt} x={at(x, 2.5) + 12} y={firstY - 18}>

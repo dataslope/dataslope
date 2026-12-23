@@ -170,7 +170,7 @@ export const PermScene: React.FC = () => {
           <Svg opacity={ease(frame, diffAt, 10)}>
             <line x1={nullX(PERM_PAGE.observed)} x2={nullX(PERM_PAGE.observed)} y1={nullBase} y2={nullBase - h(170)} stroke={POINT} strokeWidth={3} />
           </Svg>
-          <Line at={diffAt} x={nullX(PERM_PAGE.observed) + 12} y={nullBase - h(170)} size={24}>
+          <Line at={diffAt} x={nullX(PERM_PAGE.observed) + 16} y={nullBase - h(170)} size={24}>
             Observed <Num>{PERM_PAGE.observed.toFixed(1)}</Num>
           </Line>
           <Line at={twoFourAt} x={R_X0} y={nullBase + h(64)} size={28} weight={600}>
@@ -200,7 +200,7 @@ export const PermScene: React.FC = () => {
         />
         <Baseline x0={X0} x1={L_X1} base={histBase} at={poolAt} ticks={pointTicks(ux)} title="Accuracy difference, points" />
         {gapLine(ux, sixTwoAt - 10, h(250))}
-        <Line at={sixTwoAt - 8} x={ux(PERM_MODELS.gap) + 12} y={histBase - h(250)} size={22}>
+        <Line at={sixTwoAt - 8} x={ux(PERM_MODELS.gap) + 17} y={histBase - h(250)} size={22}>
           The gap
         </Line>
         <Line at={sixTwoAt} x={X0} y={y(790)} size={28} weight={600}>
@@ -277,7 +277,7 @@ export const PermScene: React.FC = () => {
         />
         <Baseline x0={R_X0} x1={R_X1} base={histBase} at={withinAt} ticks={pointTicks(px)} title="Accuracy difference, points" />
         {gapLine(px, ohThreeAt - 10, h(150))}
-        <Line at={ohThreeAt - 8} x={px(PERM_MODELS.gap) + 12} y={histBase - h(150)} size={22}>
+        <Line at={ohThreeAt - 8} x={px(PERM_MODELS.gap) + 17} y={histBase - h(150)} size={22}>
           The same gap
         </Line>
         <Line at={withinAt} x={R_X0} y={y(512)} size={22} color={INK_SOFT}>

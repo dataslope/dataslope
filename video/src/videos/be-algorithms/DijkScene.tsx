@@ -33,7 +33,7 @@ const Glow: React.FC<{ a: P; b: P; at: number; color?: string }> = ({ a, b, at, 
 
 /** Which side of an edge its weight sits on, so no weight lands on another
  *  edge: the normal points left of the direction of travel. */
-const SIDE: Record<string, number> = { AB: 24, AC: -24, BC: 24, BD: 24, CD: -24, CB: 24 };
+const SIDE: Record<string, number> = { AB: 24, AC: -24, BC: 24, BD: 24, CD: -24, CB: 30 };
 
 /**
  * Question 7. The page's graph and weights, distances settling in the order

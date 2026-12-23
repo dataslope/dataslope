@@ -96,7 +96,7 @@ export const EffectScene: React.FC = () => {
           {[100, 100.1, 100.2].map((v) => (
             <g key={v}>
               <line x1={at(ZOOM, v)} x2={at(ZOOM, v)} y1={y(ZOOM_Y)} y2={y(ZOOM_Y) + 7} stroke={INK} strokeWidth={1.2} />
-              <text x={at(ZOOM, v)} y={y(ZOOM_Y) + 30} textAnchor="middle" fill={INK_SOFT} style={{ ...noteText(22, INK_SOFT), ...TABULAR }}>
+              <text x={at(ZOOM, v)} y={y(ZOOM_Y) + 32} textAnchor="middle" fill={INK_SOFT} style={{ ...noteText(22, INK_SOFT), ...TABULAR }}>
                 {fmt(v, 1)}
               </text>
             </g>
