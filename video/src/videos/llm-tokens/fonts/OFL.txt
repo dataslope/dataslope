@@ -1,4 +1,4 @@
-hello-japanese.woff2 (Noto Sans JP):
+hello-korean.woff2 (Noto Sans KR):
 (c) 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
 
 hello-devanagari.woff2 (Noto Sans Devanagari):

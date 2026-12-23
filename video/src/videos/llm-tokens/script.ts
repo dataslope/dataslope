@@ -71,12 +71,12 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     merge_pair a step at a time and checks each merge and the final splits
  *     against what the page prints.
  *   - token-counts-in-practice and tokens: one byte for an English letter and
- *     three for a Japanese or Hindi character are UTF-8's rule (tokens.mdx's
+ *     three for a Korean or Hindi character are UTF-8's rule (tokens.mdx's
  *     chart utf8-bytes-per-script). The four greetings are the video's own,
- *     measured: hello 5 bytes, 1 token; konnichiwa 15 bytes, 1 token; namaste
+ *     measured: hello 5 bytes, 1 token; annyeonghaseyo 15 bytes, 2 tokens; namaste
  *     18 bytes, 4 tokens; azul, the Tamazight greeting, in Tifinagh 12 bytes,
  *     12 tokens, one per byte. Their scripts are never drawn: the video's
- *     fonts have no Japanese, Devanagari or Tifinagh, and a system fallback
+ *     fonts have no Hangul, Devanagari or Tifinagh, and a system fallback
  *     would render differently on every machine, so each row shows its bytes
  *     and its romanization. The prose and code samples are
  *     tokens.mdx's estimate block, counted: 900 characters in 201 tokens
@@ -230,12 +230,12 @@ export const script: NarrationScript = {
     {
       id: "bytes",
       scene: true,
-      text: "Underneath every token there are bytes. An English letter is one byte. A Japanese or Hindi character is three.",
+      text: "Underneath every token there are bytes. An English letter is one byte. A Korean or Hindi character is three.",
       pauseAfter: 0.6,
     },
     {
       id: "hello",
-      text: "This tokenizer starts from bytes, and merges what it saw often. Hello in Japanese is fifteen bytes, and just one token. In Hindi, eighteen bytes make four.",
+      text: "This tokenizer starts from bytes, and merges what it saw often. Hello in Korean is fifteen bytes, and just two tokens. In Hindi, eighteen bytes make four.",
       pauseAfter: 0.6,
     },
     {

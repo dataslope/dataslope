@@ -1,6 +1,6 @@
 {
  "meta": {
-  "python": "3.13.16",
+  "python": "3.13.18",
   "tiktoken": "0.12.0",
   "encoding": "o200k_base"
  },
@@ -1507,14 +1507,15 @@
     ]
    },
    {
-    "language": "Japanese",
-    "word": "こんにちは",
-    "romanized": "konnichiwa",
+    "language": "Korean",
+    "word": "안녕하세요",
+    "romanized": "annyeonghaseyo",
     "chars": 5,
     "bytes": 15,
-    "tokens": 1,
+    "tokens": 2,
     "tokenBytes": [
-     15
+     3,
+     12
     ],
     "bytesPerChar": [
      3

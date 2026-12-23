@@ -1,17 +1,17 @@
 import devanagari from "./fonts/hello-devanagari.woff2";
-import japanese from "./fonts/hello-japanese.woff2";
+import korean from "./fonts/hello-korean.woff2";
 import tifinagh from "./fonts/hello-tifinagh.woff2";
 import { SANS, waitForFonts } from "../../theme/fonts";
 
 // The three greetings the site's faces have no letters for, in Noto Sans.
 // Each file is cut down to its one word (pyftsubset --text, every layout
-// feature kept, which Hindi's joined letters need), so all three are 7 KB.
+// feature kept, which Hindi's joined letters need), so all three are 6 KB.
 // They come from the regular weight in the npm packages
-// @fontsource/noto-sans-jp, -devanagari and -tifinagh, under the SIL Open Font
+// @fontsource/noto-sans-kr, -devanagari and -tifinagh, under the SIL Open Font
 // License: fonts/OFL.txt, which has to stay beside them.
 const HELLO = "Hello Scripts";
 const FACES = [
-  [japanese, "こんにちは", "U+3040-309F"],
+  [korean, "안녕하세요", "U+AC00-D7A3"],
   [devanagari, "नमस्ते", "U+0900-097F"],
   [tifinagh, "ⴰⵣⵓⵍ", "U+2D30-2D7F"],
 ] as const;

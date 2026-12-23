@@ -279,11 +279,11 @@ families = [
 ]
 assert [f["encoding"] for f in families] == [ENC, *OLDER]
 
-# One word, five scripts: characters, UTF-8 bytes, and the bytes each
+# One word, four scripts: characters, UTF-8 bytes, and the bytes each
 # o200k token covers.
 GREETINGS = [
     ("English", "hello", "hello"),
-    ("Japanese", "こんにちは", "konnichiwa"),
+    ("Korean", "안녕하세요", "annyeonghaseyo"),
     ("Hindi", "नमस्ते", "namaste"),
     ("Tifinagh", "ⴰⵣⵓⵍ", "azul"),
 ]
