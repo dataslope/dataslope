@@ -126,8 +126,9 @@ answer is whatever remains.
 
 ## Why long context was hard to build
 
-Recall from the attention chapter that every token attends to every
-other token, so cost scales with the square of the length. Going from
+Recall from the attention chapter that every token attends to itself and
+every token before it, so the work grows roughly with the square of the
+length. Going from
 8,000 to 1,000,000 tokens is a 125-fold increase in length and about
 15,600-fold in naive attention work (125 squared).
 
@@ -227,7 +228,7 @@ advantages.`}
 - Because embeddings grow with sequence length.
   > Embedding size per token is fixed.
 - [o] Because attention cost grows with the square of the sequence length.
-  > All-pairs comparison means a 125-fold length increase implies roughly 15,000 times the naive attention work.
+  > Each token is compared with every token before it, so a 125-fold length increase means about 15,600 times the naive attention work.
 - Because tokenizers cannot handle long inputs.
   > Tokenization scales linearly and is not the bottleneck.
 - Because vocabulary size must grow with context length.

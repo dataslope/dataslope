@@ -72,7 +72,8 @@ print("Try changing true_b to 0.78 and see how the picture changes.")
 
 Change `true_b` to 0.78 and rerun. Small gaps need far more examples,
 which is itself a useful lesson: if two configurations look close on
-thirty examples, they probably are close, and you should pick on cost.
+thirty examples, thirty cannot tell you that they are equal. Add examples
+if a small gap would matter to you, or pick on cost.
 
 ## Building the harness
 
@@ -220,14 +221,14 @@ one.`}
 <MultipleChoice
   markdown={`Two configurations score within two points on thirty examples. What should you do?
 
-- [o] Treat them as equivalent and choose on cost.
-  > If the difference is not detectable at your sample size, it is probably small enough that cost should decide.
+- [o] Let cost decide, since the scores do not.
+  > Thirty examples cannot separate a two-point gap from noise. That does not prove the two are equal, but it leaves no reason in the scores to pay more for one.
 - Choose the one with the higher score.
   > A two-point gap at that sample size is not distinguishable from noise.
 - Switch to a public benchmark to break the tie.
   > Public benchmarks are less relevant to your task, not more.
 - Collect 500 more examples to resolve the difference.
-  > Possible, and rarely worth it given what the answer would change.
+  > Even 500 examples leave a two-point gap within the noise, and an answer that small rarely changes the decision.
 
 An indistinguishable difference is a signal to optimize the other
 axis.`}

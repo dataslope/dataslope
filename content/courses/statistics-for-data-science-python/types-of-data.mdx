@@ -251,8 +251,8 @@ earns its mean.
 If a column's numbers are **identifiers or codes**, `user_id`,
 `zip_code`, `store_number`, `product_sku`, encoded categories like
 `1=vanilla`, then **arithmetic on them is meaningless** no matter what
-the dtype says. A reliable tell: would `value + value` or `value / 2`
-mean anything? For a zip code or a flavor code, no. Cast these to
+the dtype says. A reliable tell: would the gap between two values mean
+anything? For a zip code or a flavor code, no. Cast these to
 `category` (or `str`) so you don't accidentally average a label. The
 computer can't tell a quantity from a code, that judgment is yours.
 </Callout>
@@ -278,16 +278,18 @@ catch this and a data dictionary can.
 
 <Chart slug="code-is-not-a-quantity" />
 
-The habit that catches all four: for every numeric column, ask whether doubling
-it means anything. If it does not, the column is a label with digits in it and
-belongs in the dataframe as a category.
+The habit that catches the labels: for every numeric column, ask whether the gap
+between two values means anything. If it does not, the column is a label with
+digits in it and belongs in the dataframe as a category.
 
 The four fail differently. A postcode is nominal, so 90210 is not more than
 10001, it is a different place, and the mean of a set of them is usually the
 sea. A jersey number is a label with a tradition attached, and 23.4 describes
-nobody. A year is interval, so differences work and the mean is meaningful
-while ratios are not, and "2024 is 1.005 times 2014" is a sentence no one
-should write.
+nobody. In the survey column the 9 means "no answer", so the gap from 5 to 9
+measures nothing, and averaging it in lifts the result by more than a point. A
+year is the one that passes: it is interval, so differences work and the mean is
+meaningful while ratios are not, and "2024 is 1.005 times 2014" is a sentence no
+one should write.
 
 ## pandas dtypes vs. statistical type
 

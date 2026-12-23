@@ -20,9 +20,9 @@
  *     years); the mean is fine; ratios are not, and "2024 is 1.005 times
  *     2014" is a sentence nobody should write.
  *
- * The habit that catches all four: for each numeric column, ask whether
- * *doubling it* means anything. If not, it is a label with digits in it, and
- * belongs in the dataframe as a category, not an int.
+ * The habit that catches the labels: for each numeric column, ask whether
+ * the *gap between two values* means anything. If not, it is a label with
+ * digits in it, and belongs in the dataframe as a category, not an int.
  */
 import { Plot, plot, ACCENT, HALO, MUTED, PRIMARY, mean } from "./_theme.mjs";
 
