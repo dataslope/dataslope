@@ -57,7 +57,10 @@ export const sampleCubic = (c: Cubic, n = 240): Pt[] => Array.from({ length: n +
  * A polyline with its inner corners rounded off by quadratic arcs of up to
  * `radius`: the SVG path, and samples of exactly that path.
  */
-export function roundedPolyline(points: readonly Pt[], radius: number): { d: string; samples: Pt[] } {
+export function roundedPolyline(corners: readonly Pt[], radius: number): { d: string; samples: Pt[] } {
+  // A corner given twice in a row (the middle one of three elbows, already in
+  // line with its target) has no direction to round, so it counts once.
+  const points = corners.filter(([x, y], i) => i === 0 || Math.hypot(x - corners[i - 1][0], y - corners[i - 1][1]) > 0.01);
   const n = points.length;
   let d = `M${points[0][0]},${points[0][1]}`;
   const samples: Pt[] = [points[0]];

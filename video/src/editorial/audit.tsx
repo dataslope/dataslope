@@ -260,6 +260,9 @@ function overlaps(): string[] {
     range.setEnd(node, text.trimEnd().length);
     for (const r of range.getClientRects()) {
       if (r.width < 1 || r.height < 1) continue;
+      // The first frame a tab draws is laid out once far above the page, in a
+      // box with no width, where every line wraps into the next.
+      if (r.bottom < -10 * window.innerHeight) continue;
       // The glyphs, not the line box: a line box is about 1.2em tall and
       // neighbouring lines' boxes may touch.
       const inset = r.height * 0.18;

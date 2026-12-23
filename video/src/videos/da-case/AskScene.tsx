@@ -75,7 +75,7 @@ export const AskScene: React.FC = () => {
         {rows.map((r, i) => (
           <React.Fragment key={r.q}>
             <Note at={r.at - 6} x={X0} y={rowY(i)}>
-              <Badge tone="blue" size={30} style={{ fontFamily: SANS }}>
+              <Badge tone="blue" size={34} style={{ fontFamily: SANS }}>
                 <Num>{i + 1}</Num>
               </Badge>
             </Note>

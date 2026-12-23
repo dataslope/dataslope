@@ -13,7 +13,7 @@ import { colsOf, DataTable, Drift, geoOf, Listing, listingHeight, MARK_OK, MARK_
 const TOP = 300;
 const SIZE = 24;
 const PLAN = 24;
-const R_X = 1080;
+const R_X = 1112;
 const BASE_X = 960;
 const REFRESH_W = 620;
 

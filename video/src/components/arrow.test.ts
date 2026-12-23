@@ -49,6 +49,12 @@ test("the head length is measured along the line, round a corner", () => {
   assert.deepEqual(back, [0, 95]);
 });
 
+test("a corner given twice in a row draws a whole line", () => {
+  const { d, samples } = roundedPolyline([[0, 80], [0, 40], [0, 40], [0, 0]], 16);
+  assert.ok(!/NaN|Infinity/.test(d), d);
+  assert.ok(samples.flat().every(Number.isFinite));
+});
+
 test("a rounded polyline's samples trace its own path", () => {
   const { d, samples } = roundedPolyline([[0, 0], [100, 0], [100, 80]], 22);
   assert.equal(d, "M0,0 L78,0 Q100,0 100,22 L100,80");
