@@ -42,7 +42,7 @@ export const CACHED_SOFT = `color-mix(in srgb, ${ds("teal", 500)} 26%, ${PAPER})
 export const CACHED_INK = inkOf.teal;
 /** Dollars: every bill and total is drawn in ink. */
 export const COST = `color-mix(in srgb, ${INK} 72%, ${PAPER})`;
-/** Whatever the narration is pointing at: the kit's accent. */
+/** Something wrong: a struck-out figure, or the line that breaks the cache. */
 export const POINT = ACCENT;
 export const POINT_INK = ACCENT_INK;
 /** Set back from what is being talked about. */

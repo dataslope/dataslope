@@ -15,7 +15,6 @@ import {
   INPUT,
   INPUT_INK,
   lerp,
-  POINT_INK,
   pulse,
   Spot,
   Svg,
@@ -196,7 +195,7 @@ export const ResendScene: React.FC = () => {
             <Note at={triplesAt - 6 + k * 6} x={ARROW_X + 16} y={(yA + yB) / 2 - 18}>
               <span
                 style={{
-                  ...note(28, POINT_INK),
+                  ...note(28, INPUT_INK),
                   fontWeight: 500,
                   ...TABULAR,
                   whiteSpace: "nowrap",
@@ -205,7 +204,7 @@ export const ResendScene: React.FC = () => {
                   transform: `scale(${1 + (k === 1 ? pulse(frame, worseAt - 2, 22) * 0.18 : 0)})`,
                 }}
               >
-                x{times.toFixed(1)}
+                ×{times.toFixed(1)}
               </span>
             </Note>
           </React.Fragment>

@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BAR, headline, INK, INK_SOFT, label, note, TABULAR } from "../../editorial/style";
+import { BAR, BLUE_INK, headline, INK, INK_SOFT, label, note, TABULAR } from "../../editorial/style";
 import { FigLabel, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -94,7 +94,7 @@ export const CostScene: React.FC = () => {
         {landed > 0 ? (
           <div style={{ position: "absolute", left: X0, top: y(BILL_Y), whiteSpace: "nowrap" }}>
             <div style={{ ...label(22, INK_SOFT), marginBottom: 8 }}>Input tokens billed</div>
-            <span style={{ ...headline(120), color: frame >= fiveMAt - 2 ? ACCENT_INK : INK, ...TABULAR }}>
+            <span style={{ ...headline(120), color: frame >= fiveMAt - 2 ? BLUE_INK : INK, ...TABULAR }}>
               {count(landed * MONEY.document)}
             </span>
           </div>

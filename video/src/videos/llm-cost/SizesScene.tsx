@@ -6,6 +6,7 @@ import { body, INK, INK_SOFT, label, note, TABULAR } from "../../editorial/style
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
+import { ds } from "../../theme/brand";
 import { int, modelOf, NAME, OVERSIZED, PRICES, SPREAD, TIERS, usd } from "./data";
 import {
   Dim,
@@ -19,8 +20,6 @@ import {
   Marked,
   OUTPUT,
   OUTPUT_INK,
-  POINT,
-  POINT_INK,
   pulse,
   RULE,
   Strike,
@@ -195,14 +194,14 @@ export const SizesScene: React.FC = () => {
           h={h(34)}
           at={wholeAt - 6}
           dur={20}
-          fill={`repeating-linear-gradient(135deg, ${POINT} 0 4px, transparent 4px 9px)`}
+          fill={`repeating-linear-gradient(135deg, ${ds("blue", 800)} 0 4px, transparent 4px 9px)`}
         />
         <Guide x={lineX} y0={y(F6_BAR_Y) - 10} y1={y(F6_BAR_Y) + h(34) + 12} at={pastAt - 2} color={INK} />
         <Note at={pastAt + 2} x={lineX + 10} y={y(F6_BAR_Y) + h(34) + 12} align="right">
           <span style={{ ...note(22, INK_SOFT), ...TABULAR, whiteSpace: "nowrap" }}>The line, at {int(OVERSIZED.threshold)} tokens</span>
         </Note>
         <Note at={moreAt - 4} x={F6_X1 + 40} y={y(F6_BAR_Y) - 8}>
-          <span style={{ ...note(29, POINT_INK), fontWeight: 500, ...TABULAR, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(29, INPUT_INK), fontWeight: 500, ...TABULAR, whiteSpace: "nowrap" }}>
             <Marked at={wholeAt - 4}>{usd(OVERSIZED.above)}</Marked>
             <span style={{ color: INK, opacity: ease(frame, wholeAt - 4, 12) }}> to send, all of it at {OVERSIZED.inMult}x</span>
           </span>

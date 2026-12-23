@@ -87,7 +87,12 @@ export const AsyncScene: React.FC = () => {
   // It also holds still while the timeline beside it is read.
   const held = (f: number, s0: number, s1: number) => Math.max(0, Math.min(f, s1) - s0);
   const turnOf = (f: number) => (Math.max(0, f - loopAt) - held(f, fetchesAt, noPreAt) - held(f, hogStart, hogEnd + 14)) / (fps * 9);
-  const turn = turnOf(frame);
+  // It stops with a coroutine exactly on top, the one that takes the CPU, so
+  // the red disc covers it whole instead of half hiding the next one along.
+  const stop = turnOf(hogStart);
+  const settled = Math.round(stop * 4) / 4;
+  const turn = turnOf(frame) + (settled - stop) * ease(frame, hogStart, 14);
+  const hogging = ((Math.round(stop * 4) % 4) + 4) % 4;
   const ringDim = 1 - 0.6 * ease(frame, fetchesAt, 12) * (1 - ease(frame, noPreAt - 4, 12));
   // a steps off to wait on the network, and comes back when the OS says its
   // socket is ready.
@@ -178,7 +183,7 @@ export const AsyncScene: React.FC = () => {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                opacity: p * (1 - 0.6 * starved),
+                opacity: p * (1 - 0.6 * starved) * (k === hogging ? 1 - hog : 1),
                 transform: `scale(${0.6 + 0.4 * p})`,
               }}
             >

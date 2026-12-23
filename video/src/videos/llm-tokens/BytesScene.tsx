@@ -2,10 +2,11 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, body, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
+import { BLUE_INK, body, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
 import { FigLabel } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
+import { ds } from "../../theme/brand";
 import { ENCODING, GREETINGS } from "./data";
 import { BYTE, Drift, FIG_Y, Headline, Kicker, pulse, TOKEN, X0 } from "./parts";
 
@@ -126,7 +127,7 @@ export const BytesScene: React.FC = () => {
                       width: x1 - x0,
                       height: CELL + 12,
                       borderRadius: 5,
-                      background: hot > 0 ? `color-mix(in srgb, ${ACCENT} ${Math.round(hot * 30)}%, ${TOKEN_PAD})` : TOKEN_PAD,
+                      background: hot > 0 ? `color-mix(in srgb, ${ds("blue", 500)} ${Math.round(hot * 30)}%, ${TOKEN_PAD})` : TOKEN_PAD,
                       opacity: q,
                       transform: `scale(${0.94 + 0.06 * q})`,
                     }}
@@ -154,7 +155,7 @@ export const BytesScene: React.FC = () => {
               })}
               <div style={{ position: "absolute", left: COUNT_X, top: top - 2, display: "flex", alignItems: "baseline", gap: 18, whiteSpace: "nowrap" }}>
                 <span style={{ ...note(24, INK_SOFT), opacity: ease(frame, bytesCountAt[i] - 2, 10), ...TABULAR }}>{g.bytes} bytes</span>
-                <span style={{ ...note(26, rare ? ACCENT_INK : INK), fontWeight: 500, opacity: tok, ...TABULAR }}>
+                <span style={{ ...note(26, rare ? BLUE_INK : INK), fontWeight: 500, opacity: tok, ...TABULAR }}>
                   {g.tokens} {g.tokens === 1 ? "token" : "tokens"}
                 </span>
               </div>

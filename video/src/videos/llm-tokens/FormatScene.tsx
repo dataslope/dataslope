@@ -2,10 +2,11 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, body, headline, INK, INK_SOFT, label, note, TABULAR } from "../../editorial/style";
+import { body, headline, INK, INK_SOFT, label, note, TABULAR } from "../../editorial/style";
 import { FigLabel, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
+import { ds, inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
 import { CSV_PIECES, ENCODING, FAMILIES, FORMATS, JSON_PIECES, num, PRICE, SAMPLES } from "./data";
 import { Drift, FIG_Y, Headline, Out, TOKEN, TokenRun, X0 } from "./parts";
@@ -43,7 +44,7 @@ const BarRow: React.FC<{
           height: 36,
           width: width * p,
           borderRadius: 3,
-          background: focus > 0 ? `color-mix(in srgb, ${ACCENT} ${Math.round(focus * 100)}%, ${TOKEN})` : TOKEN,
+          background: focus > 0 ? `color-mix(in srgb, ${ds("orange", 500)} ${Math.round(focus * 100)}%, ${TOKEN})` : TOKEN,
         }}
       />
       <div
@@ -51,7 +52,7 @@ const BarRow: React.FC<{
           position: "absolute",
           left: LBAR.barX + width + 14,
           top: top + 4,
-          ...note(30, focus > 0.5 ? ACCENT_INK : INK),
+          ...note(30, focus > 0.5 ? inkOf.orange : INK),
           fontWeight: 500,
           opacity: ease(frame, at + 8, 8),
           ...TABULAR,
@@ -238,7 +239,7 @@ export const FormatScene: React.FC = () => {
                 <div style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK, whiteSpace: "nowrap" }}>{f.encoding}</div>
                 <div
                   style={{
-                    ...note(22, rare && frame > gptAt ? ACCENT_INK : INK_SOFT),
+                    ...note(22, rare && frame > gptAt ? inkOf.orange : INK_SOFT),
                     whiteSpace: "nowrap",
                     marginTop: 2,
                   }}
@@ -251,7 +252,7 @@ export const FormatScene: React.FC = () => {
           <Note at={anthropicAt - 2} x={X0} y={rowY(FAMILIES.length) + h(10)}>
             <div style={{ ...body(28), color: INK, whiteSpace: "nowrap" }}>After Anthropic changed its tokenizer,</div>
             <div style={{ ...body(28), color: INK, whiteSpace: "nowrap", opacity: ease(frame, percentAt - 2, 12) }}>
-              about <span style={{ color: ACCENT_INK }}>30% more tokens</span> for the same text
+              about <span style={{ color: inkOf.orange }}>30% more tokens</span> for the same text
             </div>
             <div style={{ ...note(22, INK_SOFT), marginTop: 8, whiteSpace: "nowrap" }}>Source: Anthropic, Pricing, October 2026</div>
           </Note>

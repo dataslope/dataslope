@@ -211,7 +211,8 @@ export const StylesScene: React.FC = () => {
           }}
         >
           <div style={{ position: "absolute", left: "50%", top: 0, width: BYTE_W, height: "100%", marginLeft: -BYTE_W / 2, overflow: "hidden" }}>
-            {[0, 1].map((k) => (
+            {/* The next byte is only on the page while it slides in. */}
+            {(slide > 0 ? [0, 1] : [0]).map((k) => (
               <span key={k} style={{ position: "absolute", left: (k - slide) * (BYTE_W + 20), top: 0, fontFamily: MONO, fontSize: Q_SIZE, lineHeight: "30px", color: BLUE_INK, whiteSpace: "pre" }}>
                 {BYTES[(byte + k) % BYTES.length]}
               </span>
