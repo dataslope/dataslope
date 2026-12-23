@@ -166,7 +166,8 @@ const FIG_SIZE = 24;
  *  one size, the number in the accent. */
 export const FigLabel: React.FC<{
   n: string;
-  title: string;
+  /** Words, or words with a part that fades in on its own cue. */
+  title: React.ReactNode;
   at: number;
   x: number;
   y: number;

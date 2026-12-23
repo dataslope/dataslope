@@ -6,7 +6,7 @@ import { label, note, TABULAR } from "../../editorial/style";
 import { FigLabel, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { billFor, DOUBLINGS, RATE, times, usd } from "./data";
+import { billFor, DOUBLINGS, PRICE, times, usd } from "./data";
 import {
   Arrow,
   FIG_Y,
@@ -55,6 +55,8 @@ export const BillsScene: React.FC = () => {
   const from = n.beat("bills").from;
   const rowAt = [n.word("bills", "ten turns"), n.word("more-bills", "Twenty"), n.word("more-bills", "Forty")];
   const valueAt = [n.word("bills", "thirteen cents"), n.word("more-bills", "thirty-seven"), n.word("more-bills", "dollar nineteen")];
+  const inPriceAt = n.word("bills", "two dollars");
+  const outPriceAt = n.word("bills", "output ten");
   const ratiosFrom = n.beat("ratios").from;
   const ratioAt = [n.word("ratios", "two point eight"), n.word("ratios", "three point two"), n.word("eighty", "three and a half")];
   // The scale's two ends, said before the dots are read against them.
@@ -89,7 +91,19 @@ export const BillsScene: React.FC = () => {
       </Headline>
 
       {/* ── Fig. 4: the three bills, split ── */}
-      <FigLabel n="4" title={`Each bill, at example prices: ${RATE}`} at={from - 2} x={X0} y={y(FIG_Y)} />
+      {/* The two prices arrive as they are said. */}
+      <FigLabel
+        n="4"
+        title={
+          <>
+            Each bill, at example prices<span style={{ opacity: ease(frame, inPriceAt - 2, 12) }}>: ${PRICE.in} in</span>
+            <span style={{ opacity: ease(frame, outPriceAt - 2, 12) }}>, ${PRICE.out} out per million tokens</span>
+          </>
+        }
+        at={from - 2}
+        x={X0}
+        y={y(FIG_Y)}
+      />
       <div style={{ position: "absolute", right: 1920 - 1800, top: y(FIG_Y) + 2, display: "flex", gap: 30, alignItems: "center" }}>
         <Key at={rowAt[0] - 4} swatch={LINE}>
           rectangle and replies

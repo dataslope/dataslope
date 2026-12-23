@@ -526,3 +526,27 @@ export const UnderBracket: React.FC<{
   );
 };
 
+/** Words with the yellow highlight drawn behind them from `at`. */
+export const Marked: React.FC<{ at: number; children: React.ReactNode }> = ({ at, children }) => {
+  const p = ease(useCurrentFrame(), at, 14);
+  return (
+    // The highlight reaches 0.1em past the words on each side; the margin
+    // gives that back, so a neighbor keeps a full space.
+    <span style={{ position: "relative", display: "inline-block", margin: "0 0.1em 0 0" }}>
+      <span
+        style={{
+          position: "absolute",
+          left: "-0.1em",
+          right: "-0.1em",
+          top: "0.08em",
+          bottom: "-0.02em",
+          background: HIGHLIGHT,
+          borderRadius: "0.12em",
+          transformOrigin: "left center",
+          transform: `scaleX(${p})`,
+        }}
+      />
+      <span style={{ position: "relative" }}>{children}</span>
+    </span>
+  );
+};

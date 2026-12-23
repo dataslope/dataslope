@@ -296,12 +296,12 @@ export const CnnScene: React.FC = () => {
             {[0, 3, 6, 9].map((e) => (
               <g key={e}>
                 <line x1={LOG_X + (e / 9) * LOG_W} x2={LOG_X + (e / 9) * LOG_W} y1={y(530)} y2={y(530) + 7} stroke={INK} strokeWidth={1.2} />
-                <text x={LOG_X + (e / 9) * LOG_W} y={y(530) + 32} textAnchor="middle" style={{ ...label(22, INK_SOFT), fill: INK_SOFT, ...TABULAR }}>
+                <text x={LOG_X + (e / 9) * LOG_W} y={y(530) + 36} textAnchor="middle" style={{ ...label(22, INK_SOFT), fill: INK_SOFT, ...TABULAR }}>
                   <Pow10 e={e} />
                 </text>
               </g>
             ))}
-            <text x={LOG_X + LOG_W} y={y(530) + 60} textAnchor="end" style={{ ...label(22, INK_SOFT), fill: INK_SOFT }}>
+            <text x={LOG_X + LOG_W} y={y(530) + 66} textAnchor="end" style={{ ...label(22, INK_SOFT), fill: INK_SOFT }}>
               log scale
             </text>
           </Svg>

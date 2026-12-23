@@ -74,7 +74,7 @@ export const SizesScene: React.FC = () => {
   const pastAt = n.word("length", "Past");
   const moreAt = n.word("length", "charge more");
   const wholeAt = n.word("length", "whole request");
-  const nowAt = n.word("estimate-in", "Now");
+  const sheetAt = n.word("estimate-in", "price sheet");
   const workloadAt = n.word("estimate-in", "workload");
 
   const rowY = (i: number) => y(ROW_Y0 + i * ROW_DY);
@@ -98,8 +98,9 @@ export const SizesScene: React.FC = () => {
         Three sizes,
       </Headline>
 
-      {/* The turn: the prices set back slowly while the next question is asked. */}
-      <Dim at={nowAt - 4} to={0.4} dur={Math.max(16, workloadAt - nowAt + 46)}>
+      {/* The turn: the prices set back slowly from "that's the price sheet", while
+          the next question is asked. */}
+      <Dim at={sheetAt - 4} to={0.4} dur={Math.max(16, workloadAt - sheetAt + 46)}>
         {/* ── Fig. 5: the three sizes ── */}
         <FigLabel n="5" title="Example prices, USD per million tokens" at={modelAt - 6} x={X0} y={y(FIG_Y)} />
         {[

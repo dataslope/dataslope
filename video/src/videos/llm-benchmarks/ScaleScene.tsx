@@ -116,7 +116,7 @@ export const ScaleScene: React.FC = () => {
           {[90, 92, 94, 96].map((v) => (
             <g key={v}>
               <line x1={zx(v)} x2={zx(v)} y1={zy + 2} y2={zy + 9} stroke={INK_SOFT} strokeWidth={1.4} />
-              <text x={zx(v)} y={zy + 32} textAnchor="middle" style={svgText({ ...label(22, INK_SOFT), fontWeight: 500, ...TABULAR })}>
+              <text x={zx(v)} y={zy + 37} textAnchor="middle" style={svgText({ ...label(22, INK_SOFT), fontWeight: 500, ...TABULAR })}>
                 {v}
               </text>
             </g>
@@ -157,7 +157,7 @@ export const ScaleScene: React.FC = () => {
           </span>
         </Ink>
         {/* The verdict, under the gap it judges. */}
-        <Ink at={noiseAt - 4} dur={18} style={{ left: (zx(MMLU.b) + zx(MMLU.a)) / 2, top: zy + 50, whiteSpace: "nowrap" }}>
+        <Ink at={noiseAt - 4} dur={18} style={{ left: (zx(MMLU.b) + zx(MMLU.a)) / 2, top: zy + 55, whiteSpace: "nowrap" }}>
           <span style={{ ...body(46, true), color: INK, display: "inline-block", transform: "translateX(-50%)" }}>Noise.</span>
         </Ink>
 

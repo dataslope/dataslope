@@ -52,7 +52,7 @@ const PathFrame: React.FC<{ b: Box; at: number }> = ({ b, at: from }) => {
       {Y_TICKS.map((v) => (
         <React.Fragment key={v}>
           <line x1={b.left - 6} x2={b.left} y1={at(ys, sy(v))} y2={at(ys, sy(v))} stroke={INK_SOFT} strokeWidth={1.4} />
-          <text x={b.left - 12} y={at(ys, sy(v)) + 7} textAnchor="end" fill={INK_SOFT} style={{ ...label(22, INK_SOFT), fontVariantNumeric: "tabular-nums" }}>
+          <text x={b.left - 16} y={at(ys, sy(v)) + 7} textAnchor="end" fill={INK_SOFT} style={{ ...label(22, INK_SOFT), fontVariantNumeric: "tabular-nums" }}>
             {v < 0 ? `\u2212${-v}` : v}
           </text>
         </React.Fragment>

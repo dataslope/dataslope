@@ -159,11 +159,13 @@ export const BpeScene: React.FC = () => {
   const singleAt = n.word("after", "low and newest");
   const fourAt = n.word("after", "still four");
   const widAt = n.word("after", "wid");
+  const listAt = n.word("list", "list");
   const tokenizerAt = n.word("list", "tokenizer");
   const replayedAt = n.word("list", "replayed");
   const orderAt = n.word("list", "order");
   const frequentAt = n.word("rule", "Frequent");
   const rareAt = n.word("rule", "Rare");
+  const staysAt = n.word("rule", "stays");
   const piecesAt = n.word("counts-in", "pieces");
   const end = n.beat("bytes").from;
 
@@ -188,10 +190,10 @@ export const BpeScene: React.FC = () => {
   // Rows named again later: "low and newest", widest's four pieces.
   const rowGlow = (w: string) =>
     (w === "low" || w === "newest" ? pulse(frame, singleAt, 24) + pulse(frame, frequentAt, 24) : 0) +
-    (w === "widest" ? pulse(frame, rareAt, 24) + pulse(frame, piecesAt, 24) : 0);
+    (w === "widest" ? pulse(frame, staysAt, 24) + pulse(frame, piecesAt, 24) : 0);
 
-  // The list rows light in order on "replayed in order".
-  const replay = (i: number) => pulse(frame, replayedAt + i * 3, 14);
+  // The list rows light in order on "that list" and on "replayed in order".
+  const replay = (i: number) => pulse(frame, listAt - 2 + i * 2, 14) + pulse(frame, replayedAt + i * 3, 14);
 
   return (
     <AbsoluteFill>
