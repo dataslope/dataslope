@@ -59,7 +59,7 @@ export const BiasScene: React.FC = () => {
   const cvAt = n.word("overfit", "and cross-validation");
   const oneAt = n.word("reg-in", "Regularization");
   const ownAt = n.word("reg-in", "its own question");
-  const end = n.beat("reg-in").to;
+  const end = n.pageEnd("reg-in");
 
   // ── The fits ──
   const fx: Scale = { lo: 0, hi: 1, a: FIT.left, b: FIT.right };

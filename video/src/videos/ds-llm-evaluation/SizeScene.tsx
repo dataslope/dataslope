@@ -35,6 +35,7 @@ export const SizeScene: React.FC = () => {
   const from = n.beat("size").from;
   const qAt = n.word("size", "Question");
   const textAt = n.word("size", "How large does an eval set");
+  const largeAt = n.word("size", "Large enough that");
   const beatsAt = n.word("size", "beats the sampling error");
   const hundredAt = n.word("size", "With a hundred items");
   const rangeAt = n.word("size", "seventy-two to eighty-eight");
@@ -111,7 +112,7 @@ export const SizeScene: React.FC = () => {
 
         {/* The page's block: the 95% interval on an 80% pass rate. */}
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
-          <g opacity={ease(frame, beatsAt - 6, 14)}>
+          <g opacity={ease(frame, largeAt - 4, 14)}>
             {[0.7, 0.8, 0.9].map((v) => (
               <g key={v}>
                 <line x1={CHART.x0 - 40} x2={CHART.x1} y1={at(ys, v)} y2={at(ys, v)} stroke={INK_SOFT} strokeWidth={1} strokeDasharray="2 6" opacity={0.5} />

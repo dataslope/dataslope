@@ -65,8 +65,10 @@ const keepHyphenated = (children: React.ReactNode) =>
 
 /**
  * "Question 3" over the question itself. The number inks in on `at` (the
- * word "Question"), the question on `textAt` (its first word). A question too
- * long for one line wraps within `width`.
+ * word "Question") and the question right behind it, ahead of its first word
+ * (`textAt`): waiting for that word left the page blank but for its number
+ * while the narrator said it. A question too long for one line wraps within
+ * `width`.
  */
 export const QuestionCard: React.FC<{
   n: number;
@@ -87,7 +89,7 @@ export const QuestionCard: React.FC<{
       </Ink>
       {/* Balanced, so a question that wraps breaks into even lines rather than
           leaving one word on the last; the line count is the same either way. */}
-      <Ink at={textAt ?? at + 8} dur={20} out={out} style={{ left: 92, top: y(150), width, ...headline(size), textWrap: "balance" }}>
+      <Ink at={Math.min(textAt ?? at + 8, at + 8)} dur={20} out={out} style={{ left: 92, top: y(150), width, ...headline(size), textWrap: "balance" }}>
         {keepHyphenated(children)}
       </Ink>
     </>

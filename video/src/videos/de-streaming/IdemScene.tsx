@@ -303,7 +303,9 @@ export const IdemScene: React.FC = () => {
           head={12}
         />
         <Lane x={topicL.x} y={topicL.y} w={topicL.w} h={topicL.h} at={producerAt + 6} name="input topic, on the broker" />
-        {seqs.map((s, k) => {
+        {/* Last first, so each message slides in behind the ones already on
+            the log, and shows its number once it is past them. */}
+        {[...seqs.entries()].reverse().map(([k, s]) => {
           const t0 = sendAt(k);
           const p = ease(frame, t0, 14);
           if (p <= 0) return null;
@@ -325,7 +327,7 @@ export const IdemScene: React.FC = () => {
               ring={retry ? ACCENT : undefined}
               ringP={retry ? ease(frame, dropsAt, 8) : 0}
             >
-              <span style={TABULAR}>seq {s}</span>
+              <span style={{ ...TABULAR, opacity: k === 0 ? 1 : interpolate(p, [0.94, 1], [0, 1], { extrapolateLeft: "clamp" }) }}>seq {s}</span>
             </Cell>
           );
         })}

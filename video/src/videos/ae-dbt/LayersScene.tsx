@@ -57,7 +57,7 @@ export const LayersScene: React.FC = () => {
   const downstreamAt = n.word("layers-rule", "in intermediate models and marts");
   const lessAt = n.word("layers-rule", "where a change rebuilds less");
   const rarelyAt = n.word("layers-rule", "which rarely changes");
-  const end = n.beat("layers-rule").to;
+  const end = n.pageEnd("layers-rule");
 
   const headY = y(270);
   const ruleY = headY + h(44);

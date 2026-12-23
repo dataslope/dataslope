@@ -105,7 +105,7 @@ export const LogitScene: React.FC = () => {
   const insideAt = n.word("linear-ml", "stays inside");
   const mlAt = n.word("linear-ml", "maximum likelihood");
   const nextAt = n.word("tree-in", "Next");
-  const clearAt = n.word("tree-in", "steps");
+  const clearAt = n.pageEnd("tree-in") - 10;
   const end = n.beat("tree-in").to;
 
   // The frame opens from just around 0 to 1 to well past both ends.

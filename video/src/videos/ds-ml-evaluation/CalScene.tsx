@@ -45,7 +45,7 @@ export const CalScene: React.FC = () => {
   const diagramAt = n.word("cal-measure", "a reliability diagram");
   const brierAt = n.word("cal-measure", "the Brier score");
   const squaredAt = n.word("cal-measure", "the mean squared error");
-  const end = n.beat("cal-measure").to;
+  const end = n.pageEnd("cal-measure");
 
   const xs: Scale = { lo: 0, hi: 1, a: PLOT.left, b: PLOT.right };
   const ys: Scale = { lo: 0, hi: 1, a: y(PLOT.bottom), b: y(PLOT.top) };

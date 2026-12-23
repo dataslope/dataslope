@@ -120,7 +120,7 @@ export const RegScene: React.FC = () => {
   const pairAt = n.word("enet-both", "keeps the pair");
   const fiveAt = n.word("enet-both", "lasso in only five");
   const selectsAt = n.word("enet-both", "It selects like lasso");
-  const end = n.beat("cv-in").to;
+  const end = n.pageEnd("cv-in");
 
   const xs = (b: Box): Scale => ({ lo: REG.logAlpha[0], hi: REG.logAlpha[REG.logAlpha.length - 1], a: b.left, b: b.right });
   const ys = (b: Box): Scale => ({ lo: sy(LO), hi: sy(HI), a: y(b.bottom), b: y(b.top) });

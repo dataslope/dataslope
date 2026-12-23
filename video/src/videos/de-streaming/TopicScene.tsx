@@ -263,17 +263,17 @@ export const TopicScene: React.FC = () => {
         </Note>
 
         {/* Offsets named: each lane's slots count from zero. */}
-        <Note at={logAt + 6} x={RIGHT_X} y={y(400)} out={partsOut}>
+        <Note at={logAt + 6} x={RIGHT_X} y={y(339)} out={partsOut}>
           <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
             <b>Topic</b>: a named log that only grows at its end
           </span>
         </Note>
-        <Note at={unitAt} x={RIGHT_X} y={y(452)} out={partsOut}>
+        <Note at={unitAt} x={RIGHT_X} y={y(391)} out={partsOut}>
           <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
             <b>Partition</b>: the unit of parallelism
           </span>
         </Note>
-        <Note at={offsetAt} x={RIGHT_X} y={y(504)} out={partsOut}>
+        <Note at={offsetAt} x={RIGHT_X} y={y(443)} out={partsOut}>
           <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
             <b>Offset</b>: a message’s position in its partition
             <span style={{ opacity: ease(frame, zeroAt - 2, 10) }}>

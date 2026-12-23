@@ -59,7 +59,7 @@ export const IndepScene: React.FC = () => {
   const toZeroAt = n.word("excl-die", "to zero");
   const farAt = n.word("excl-die", "as far from independent");
   const neverAt = n.word("excl-never", "never independent");
-  const clearAt = n.word("expect-in", "random variable");
+  const clearAt = n.pageEnd("expect-in") - 10;
   const end = n.beat("expect-in").to;
 
   const out4 = q5At - 4;

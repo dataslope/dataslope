@@ -48,7 +48,7 @@ export const PrScene: React.FC = () => {
   const missAt = n.word("pr-favor", "Favor recall");
   const alarmAt = n.word("pr-favor", "Favor precision");
   const f1At = n.word("pr-favor", "F one");
-  const end = n.beat("pr-favor").to;
+  const end = n.pageEnd("pr-favor");
 
   const [hi, lo] = [CLS.thresholds.find((t) => t.t === 0.8)!, CLS.thresholds.find((t) => t.t === 0.05)!];
   const xs: Scale = { lo: 0, hi: 1, a: PLOT.left, b: PLOT.right };

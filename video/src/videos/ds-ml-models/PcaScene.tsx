@@ -110,7 +110,7 @@ export const PcaScene: React.FC = () => {
   const regAt = n.word("curse", "and regularization");
   const lastAt = n.word("shap-in", "The last deep dive");
   const whichAt = n.word("shap-in", "which features");
-  const clearAt = n.word("shap-in", "mattered");
+  const clearAt = n.pageEnd("shap-in") - 10;
   const end = n.beat("shap-in").to;
   const out9 = q10At - 4;
 

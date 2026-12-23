@@ -55,7 +55,7 @@ export const SaveScene: React.FC = () => {
   const interactionAt = n.word("save-not", "That measures the interaction");
   const valueAt = n.word("save-not", "not the value");
   const loopAt = n.word("drop-in", "almost every loop");
-  const includesAt = n.word("drop-in", "includes");
+  const clearAt = n.pageEnd("drop-in") - 12;
   const end = n.beat("drop-in").to;
 
   const btn = ease(frame, textAt + 4, 14);
@@ -81,7 +81,7 @@ export const SaveScene: React.FC = () => {
           How would you define success metrics for a “Save for later” button?
         </QuestionCard>
 
-        <Clear at={includesAt}>
+        <Clear at={clearAt}>
           {/* The button, and what it saves. */}
           <div
             style={{

@@ -43,7 +43,7 @@ export const MonitorScene: React.FC = () => {
   const inputsAt = n.word("q6-first", "the inputs and the predictions");
   const firstAt = n.word("q6-first", "move first");
   const driftAt = n.word("q6-first", "That's where drift comes in");
-  const end = n.beat("q6-first").to;
+  const end = n.pageEnd("q6-first");
 
   const head = y(300);
   const row = (i: number) => y(362) + i * h(54);

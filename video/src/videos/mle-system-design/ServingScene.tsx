@@ -79,7 +79,7 @@ export const ServingScene: React.FC = () => {
   const capItAt = n.word("q5-wait", "so cap it");
   const replicasAt = n.word("q5-wait", "add replicas");
   const slowerAt = n.word("q5-wait", "no replica gets slower");
-  const end = n.beat("q5-wait").to;
+  const end = n.pageEnd("q5-wait");
 
   // ── The chart's scales ──
   const xs = (b: number) => CH.x0 + (Math.log2(b) / 7) * (CH.x1 - CH.x0);

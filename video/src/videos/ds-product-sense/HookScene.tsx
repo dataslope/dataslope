@@ -112,6 +112,7 @@ export const HookScene: React.FC = () => {
   const threeAt = n.word("plan-count", "three close the round");
   const beginAt = n.word("north-in", "Begin with the number");
   const steersAt = n.word("north-in", "steers by");
+  const clearAt = n.pageEnd("north-in") - 12;
   const end = n.beat("north-in").to;
 
   // Cumulative signups only climb; the cohort line holds, then slips.
@@ -135,7 +136,7 @@ export const HookScene: React.FC = () => {
         {/* Up until the cut, so the bridge never empties to the kicker. */}
         <Headline lead="Product sense" turn="is that judgment." at={senseAt - 2} turnAt={judgmentAt - 2} size={68} />
 
-        <Clear at={steersAt}>
+        <Clear at={clearAt}>
           <Tile
             x={X0}
             top={y(TILE.top)}

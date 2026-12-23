@@ -136,7 +136,7 @@ export const IsoScene: React.FC = () => {
   const exchangeAt = n.word("anomalies-abort", "In exchange");
   const failureAt = n.word("anomalies-abort", "a serialization failure");
   const retriedAt = n.word("anomalies-abort", "to be retried");
-  const end = n.beat("anomalies-abort").to;
+  const end = n.pageEnd("anomalies-abort");
 
   // ── The grid: high for question 8, low once the lanes need the top ──
   const move = ease(frame, q9At - 2, 24);

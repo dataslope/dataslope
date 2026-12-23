@@ -112,7 +112,7 @@ export const LeadScene: React.FC = () => {
   const fifteenAt = n.word("goodhart", "to fifteen");
   const counterAt = n.word("goodhart", "the counter-metric");
   const handsAt = n.word("save-in", "hands you");
-  const featureAt = n.word("save-in", "a feature");
+  const clearAt = n.pageEnd("save-in") - 12;
   const end = n.beat("save-in").to;
 
   const out3 = q4At - 4;
@@ -219,7 +219,7 @@ export const LeadScene: React.FC = () => {
         </Note>
 
         {/* ── Question 4: Goodhart's law, cleared on the bridge ── */}
-        <Clear at={featureAt}>
+        <Clear at={clearAt}>
           <QuestionCard n={4} at={q4At} textAt={q4TextAt - 2} size={60}>
             What is Goodhart’s law?
           </QuestionCard>

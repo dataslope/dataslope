@@ -71,7 +71,7 @@ export const JoinScene: React.FC = () => {
   const filterAt = n.word("churn", "filter where February's user ID is null");
   const usersAt = n.word("churn", "users one, four and six");
   const existsAt = n.word("churn", "Not exists returns the same three");
-  const end = n.beat("rate-in").to;
+  const end = n.pageEnd("rate-in");
 
   const jan = RETAIN.jan;
   const feb = RETAIN.feb;

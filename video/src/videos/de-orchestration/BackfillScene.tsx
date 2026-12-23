@@ -215,9 +215,9 @@ export const BackfillScene: React.FC = () => {
 
         {/* Why the loop: the cost of one run, a model. */}
         <Note at={loopAt + 8} x={X0} y={y(290)}>
-          <span style={{ ...note(28, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Rows one run processes
-            <span style={{ ...label(24, INK_SOFT), fontWeight: 500, opacity: ease(frame, modelAt, 10) }}>
+            <span style={{ ...label(26, INK_SOFT), fontWeight: 500, opacity: ease(frame, modelAt, 10) }}>
               {" "}
               · a model: <Num>{count(REFRESH.seedRows)}</Num> rows, then <Num>{count(REFRESH.daily)}</Num> a day, on a log scale
             </span>

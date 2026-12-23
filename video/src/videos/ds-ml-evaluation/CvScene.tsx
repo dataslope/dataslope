@@ -83,7 +83,7 @@ export const CvScene: React.FC = () => {
   const flatterAt = n.word("split", "flatter you");
   const onceTestAt = n.word("split", "once, at the end");
   const pictureAt = n.word("learn-in", "a picture tells you");
-  const end = n.beat("learn-in").to;
+  const end = n.pageEnd("learn-in");
 
   const xs: Scale = { lo: LO, hi: HI, a: STRIP.left, b: STRIP.right };
   const base = y(STRIP.base);

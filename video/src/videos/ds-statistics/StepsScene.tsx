@@ -84,7 +84,7 @@ export const StepsScene: React.FC = () => {
   const pickAt = n.word("ctr", "Pick it before you look");
   const saferAt = n.word("ctr", "Two-sided is the safer default");
   const eitherAt = n.word("ctr", "in either direction");
-  const end = n.beat("ctr").to;
+  const end = n.pageEnd("ctr");
 
   const stepsOut = q10At - 4;
   const STEPS = [

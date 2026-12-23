@@ -90,7 +90,7 @@ export const KmeansScene: React.FC = () => {
   const startsAt = n.word("kmeans-starts", "run several starts");
   const wrongAt = n.word("kmeans-starts", "settle in the wrong place");
   const troubleAt = n.word("pca-in", "More features");
-  const clearAt = n.word("pca-in", "their own");
+  const clearAt = n.pageEnd("pca-in") - 10;
   const end = n.beat("pca-in").to;
 
   const box: Box = {
@@ -143,7 +143,7 @@ export const KmeansScene: React.FC = () => {
       <Sfx name="el-pop" at={threeAt} level={-33} />
       <Sfx name="el-pop" at={peaksAt} level={-34} />
 
-      <AbsoluteFill style={{ opacity: 1 - ease(frame, clearAt + 4, 10) }}>
+      <AbsoluteFill style={{ opacity: 1 - ease(frame, clearAt, 10) }}>
         <Drift from={from} to={end + 40}>
           <QuestionCard n={8} at={qAt - 4} textAt={textAt - 4} size={60}>
             What is k-means clustering?

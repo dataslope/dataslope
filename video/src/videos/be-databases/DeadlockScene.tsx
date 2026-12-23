@@ -108,7 +108,7 @@ export const DeadlockScene: React.FC = () => {
   const noCycleAt = n.word("deadlock-order", "no cycle forms");
   const shortAt = n.word("deadlock-order", "Keep transactions short");
   const isoAt = n.word("deadlock-order", "the lowest isolation level");
-  const end = n.beat("deadlock-order").to;
+  const end = n.pageEnd("deadlock-order");
 
   const l1 = y(LANE_1);
   const l2 = y(LANE_2);

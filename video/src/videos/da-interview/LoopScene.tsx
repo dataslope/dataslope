@@ -7,7 +7,7 @@ import { MONO } from "../../theme/fonts";
 import { useNarration } from "../../narration/NarrationContext";
 import { inkOf } from "../../theme/brand";
 import { Sfx } from "../../sound/Sfx";
-import { Drift, Headline, Kicker, X0 } from "./parts";
+import { Drift, Headline, Hero, Kicker, X0 } from "./parts";
 
 /** Three columns of text, side by side, with a hairline centred in each
  *  gap: no cards, the space and the rules do the grouping. */
@@ -64,11 +64,13 @@ const Column: React.FC<{ i: number; at: number; title: string; children: React.R
 /**
  * The loop, from the role page: a SQL screen, a few spreadsheet and
  * statistics questions, and the open "how would you analyze this?", one
- * column of text each, inking in as each is named.
+ * column of text each, inking in as each is named. This video's own hero, the
+ * wombat on its three steps, stands beside the headline.
  */
 export const LoopScene: React.FC = () => {
   const frame = useCurrentFrame();
   const n = useNarration();
+  const { y } = useLayout();
 
   const from = n.beat("loop").from;
   const threeAt = n.word("loop", "three parts");
@@ -88,6 +90,7 @@ export const LoopScene: React.FC = () => {
       <Drift from={from} to={end + 40}>
         <Kicker at={from}>Data analyst interview questions</Kicker>
         <Headline lead="The interview," turn="in three parts." at={from + 4} turnAt={threeAt - 2} size={72} />
+        <Hero video="da-interview" id="da-interview-wombat" at={from + 14} left={1500} top={y(76)} width={312} height={280} />
 
         <Column i={0} at={sqlAt} title="A SQL screen">
           <div style={{ fontFamily: MONO, fontSize: 24, color: INK, lineHeight: 1.6, fontVariantLigatures: "none" }}>

@@ -59,7 +59,7 @@ export const HookScene: React.FC = () => {
   const eightAt = n.word("plan", "Eight are worked through");
   const pageAt = n.word("plan", "the same twelve orders in Postgres");
   const tenAt = n.word("plan", "eleven come quickly");
-  const end = n.beat("plan").to;
+  const end = n.pageEnd("plan");
 
   const testsTop = y(TESTS_Y);
   const tileTop = y(TILE_Y);

@@ -39,7 +39,7 @@ export const NoiseScene: React.FC = () => {
     { text: "Shows up in related metrics too", at: n.word("noise-real", "shows up in related metrics") },
   ];
   const testingAt = n.word("rec-in", "testing a change");
-  const cantAt = n.word("rec-in", "when you can't");
+  const clearAt = n.pageEnd("rec-in") - 12;
   const end = n.beat("rec-in").to;
 
   const days = NOISE.values.length;
@@ -65,7 +65,7 @@ export const NoiseScene: React.FC = () => {
           How do you decide whether a change is signal or noise?
         </QuestionCard>
 
-        <Clear at={cantAt}>
+        <Clear at={clearAt}>
           <Axes
             x={xs}
             y={ys}

@@ -22,6 +22,13 @@ export type Narration = {
   frame: (seconds: number) => number;
   /** A beat's first and last spoken frame. */
   beat: (id: string) => { from: number; to: number };
+  /**
+   * Where the page that says this beat last hands over to the next: the
+   * scenes cut 8 frames before the next beat's first word (every Video.tsx's
+   * LEAD). Fade a page out on this, not on `beat(id).to`, which leaves the
+   * whole pause between two scenes blank.
+   */
+  pageEnd: (id: string) => number;
   /** Frame at which a word or phrase in a beat is spoken. */
   word: (beatId: string, phrase: string, options?: WordCueOptions) => number;
   /** Total length in frames. */
@@ -60,6 +67,11 @@ export const NarrationProvider: React.FC<{
       beat: (id) => {
         const b = findBeat(timeline, id);
         return { from: frame(b.start), to: frame(b.end) };
+      },
+      pageEnd: (id) => {
+        const b = findBeat(timeline, id);
+        const next = timeline.beats[timeline.beats.indexOf(b) + 1];
+        return next ? frame(next.start) - 8 : frame(b.end);
       },
       word: (beatId, phrase, { nth, edge = "start" } = {}) => {
         const b = findBeat(timeline, beatId);

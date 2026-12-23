@@ -105,7 +105,7 @@ export const GdScene: React.FC = () => {
   const sgdAt = n.word("gd-sgd", "Stochastic gradient descent");
   const miniAt = n.word("gd-sgd", "Mini-batches");
   const adamAt = n.word("gd-sgd", "And Adam");
-  const end = n.beat("gd-sgd").to;
+  const end = n.pageEnd("gd-sgd");
   const oneAt = n.word("gd-sgd", "steps on one example");
   // The bowls clear once the variants are named, after the last outcome has
   // had its moment, and the list takes their place.

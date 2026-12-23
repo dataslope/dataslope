@@ -126,7 +126,7 @@ export const ForestScene: React.FC = () => {
   const thisAt = n.word("adaboost", "this point carries");
   const expAt = n.word("adaboost", "an exponential loss");
   const backAt = n.word("knn-in", "Back to the border");
-  const clearAt = n.word("knn-in", "the data");
+  const clearAt = n.pageEnd("knn-in") - 10;
   const end = n.beat("knn-in").to;
   const out5 = q6At - 4;
 
@@ -202,7 +202,7 @@ export const ForestScene: React.FC = () => {
       <Sfx name="el-whoosh" at={countAt + 4} level={-36} />
       <Sfx name="el-chime" at={thisAt} level={-36} />
 
-      <AbsoluteFill style={{ opacity: 1 - ease(frame, clearAt + 6, 10) }}>
+      <AbsoluteFill style={{ opacity: 1 - ease(frame, clearAt, 10) }}>
         <Drift from={from} to={end + 40}>
           <QuestionCard
             n={5}

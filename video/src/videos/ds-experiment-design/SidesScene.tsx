@@ -88,6 +88,7 @@ export const SidesScene: React.FC = () => {
   const usuallyAt = n.word("sides", "usually two-sided");
   const q8At = n.word("noninf", "Question eight");
   const q8TextAt = n.word("noninf", "What is a non-inferiority test");
+  const asksAt = n.word("noninf", "It asks whether");
   const marginAt = n.word("noninf", "a margin set in advance");
   const checkoutAt = n.word("noninf", "Say a cheaper checkout");
   const halfAt = n.word("noninf", "at most half a point");
@@ -204,7 +205,7 @@ export const SidesScene: React.FC = () => {
           xTicks={[-1.5, -1, -0.5, 0, 0.5, 1, 1.5]}
           xFormat={(v) => (v > 0 ? `+${v}` : v < 0 ? `−${-v}` : "0")}
           xTitle="difference, new − old, in points"
-          at={marginAt - 4}
+          at={asksAt - 4}
         />
         <Svg opacity={ease(frame, marginAt, 12)}>
           <line x1={at(xs, 0)} x2={at(xs, 0)} y1={y(400)} y2={y(760)} stroke={INK_SOFT} strokeWidth={1.6} strokeDasharray="3 6" />

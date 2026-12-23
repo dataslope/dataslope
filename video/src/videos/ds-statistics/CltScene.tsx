@@ -61,7 +61,7 @@ export const CltScene: React.FC = () => {
   const twoKAt = n.word("lln", "five point one one");
   const whereAt = n.word("lln", "The LLN says where");
   const shapeAt = n.word("lln", "The CLT says what shape");
-  const clearAt = n.word("estimate-in", "estimating from it") + 4;
+  const clearAt = n.pageEnd("estimate-in") - 10;
   const end = n.beat("estimate-in").to;
 
   const panelOut = q5At - 4;

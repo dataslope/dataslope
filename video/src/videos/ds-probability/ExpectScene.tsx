@@ -76,7 +76,7 @@ export const ExpectScene: React.FC = () => {
   const varAt = n.word("linear-var", "Variance only adds up");
   const uncorrAt = n.word("linear-var", "uncorrelated");
   const nowAt = n.word("dist-in", "Now");
-  const nameAt = n.word("dist-in", "asked to name");
+  const clearAt = n.pageEnd("dist-in") - 12;
   const end = n.beat("dist-in").to;
 
   const out6 = q7At - 4;
@@ -222,7 +222,7 @@ export const ExpectScene: React.FC = () => {
         </Note>
 
         {/* ── Question 7: linearity, and ten hats, cleared on the bridge ── */}
-        <Clear at={nameAt}>
+        <Clear at={clearAt}>
           <QuestionCard n={7} at={q7At} textAt={q7TextAt - 2} size={60}>
             What is linearity of expectation, and why is it so useful?
           </QuestionCard>

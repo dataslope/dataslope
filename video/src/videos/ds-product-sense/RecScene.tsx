@@ -92,7 +92,7 @@ export const RecScene: React.FC = () => {
   const tradesAt = n.word("cant-trade", "Each trades some rigor");
   const runAt = n.word("cant-trade", "something you can actually run");
   const numbersAt = n.word("size-in", "the numbers you build");
-  const spotAt = n.word("size-in", "on the spot");
+  const clearAt = n.pageEnd("size-in") - 12;
   const end = n.beat("size-in").to;
 
   const out8 = q9At - 4;
@@ -256,7 +256,7 @@ export const RecScene: React.FC = () => {
         <QuestionCard n={9} at={q9At} textAt={q9TextAt - 2} size={56}>
           When can’t you run an A/B test, and what do you do instead?
         </QuestionCard>
-        <Clear at={spotAt}>
+        <Clear at={clearAt}>
           {reasons.map((r, i) => (
             <Note key={r.text} at={r.at - 2} x={X0} y={y(340) + i * h(70)}>
               <span style={{ ...note(29, INK), whiteSpace: "nowrap" }}>

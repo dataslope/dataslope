@@ -41,7 +41,7 @@ export const LearnScene: React.FC = () => {
   const varianceAt = n.word("learn-nine", "That's variance");
   const cureAt = n.word("learn-nine", "more data is the cure");
   const scoringAt = n.word("pr-in", "scoring a classifier");
-  const end = n.beat("pr-in").to;
+  const end = n.pageEnd("pr-in");
 
   const xsOf = (b: Box): Scale => ({ lo: 0, hi: 450, a: b.left, b: b.right });
   const ysOf = (b: Box): Scale => ({ lo: 0, hi: Y_TOP, a: y(b.bottom), b: y(b.top) });

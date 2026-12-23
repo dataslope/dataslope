@@ -56,7 +56,7 @@ export const NorthScene: React.FC = () => {
   const climbAt = n.word("guard", "sessions climb");
   const leaveAt = n.word("guard", "people quietly leave");
   const proxiesAt = n.word("lead-in", "two ideas about proxies");
-  const lieAt = n.word("lead-in", "when they lie");
+  const clearAt = n.pageEnd("lead-in") - 12;
   const end = n.beat("lead-in").to;
 
   const out1 = q2At - 4;
@@ -85,7 +85,7 @@ export const NorthScene: React.FC = () => {
           What is a north-star metric, and what makes a good one?
         </QuestionCard>
 
-        <Clear at={lieAt}>
+        <Clear at={clearAt}>
           {/* The north star: a label, the metric large, and what it counts,
               set as one group of plain text; the bridge's pulse lights the
               metric's words. */}

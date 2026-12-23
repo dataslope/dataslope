@@ -130,7 +130,7 @@ export const AucScene: React.FC = () => {
   const movingAt = n.word("imbalance-same", "moving the threshold");
   const recall2At = n.word("imbalance-same", "eighty-seven percent recall");
   const prec2At = n.word("imbalance-same", "eleven percent precision");
-  const end = n.beat("imbalance-same").to;
+  const end = n.pageEnd("imbalance-same");
 
   const unit: Scale = { lo: 0, hi: 1, a: 0, b: 1 };
   const xsOf = (b: Box): Scale => ({ ...unit, a: b.left, b: b.right });

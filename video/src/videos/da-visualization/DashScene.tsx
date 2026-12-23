@@ -132,7 +132,7 @@ export const DashScene: React.FC = () => {
                 height: h(GRID.hgt),
                 boxSizing: "border-box",
                 borderRadius: 8,
-                background: `color-mix(in srgb, ${BAR} ${8 + 70 * share * shade}%, ${PAPER})`,
+                background: `color-mix(in srgb, ${BAR} ${8 + 70 * (lead ? 1 : share * shade)}%, ${PAPER})`,
                 boxShadow: lead && ring > 0 ? `0 0 0 ${5 * ring}px ${HIGHLIGHT}` : undefined,
                 opacity: p,
                 display: "flex",

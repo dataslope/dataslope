@@ -220,8 +220,9 @@ function mixed(): string[] {
     }
     if (!best) continue;
     const { b, gap } = best;
-    // Neighbours on one line: no further apart than a word or two.
-    if (gap > 1.2 * Math.max(a.size, b.size) || a.script || b.script) continue;
+    // Neighbours on one line: no further apart than a word or two of either.
+    // Past that they are two columns, a listing beside a large figure.
+    if (gap > Math.min(1.2 * Math.max(a.size, b.size), 2.5 * Math.min(a.size, b.size)) || a.script || b.script) continue;
     const ratio = Math.max(a.size, b.size) / Math.min(a.size, b.size);
     const faces = a.face !== b.face && !["mono", "math"].includes(a.face) && !["mono", "math"].includes(b.face);
     if (ratio <= MIXED && !faces) continue;

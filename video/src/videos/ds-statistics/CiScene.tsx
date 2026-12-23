@@ -47,7 +47,7 @@ export const CiScene: React.FC = () => {
   const eitherAt = n.word("ci-fixed", "either contains the mean");
   const doesntAt = n.word("ci-fixed", "or it doesn't");
   const testAt = n.word("test-in", "The biggest block");
-  const clearAt = n.word("test-in", "on testing");
+  const clearAt = n.pageEnd("test-in") - 10;
   const end = n.beat("test-in").to;
 
   const base = y(BASE);
