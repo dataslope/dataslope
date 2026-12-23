@@ -108,7 +108,7 @@ export const TestScene: React.FC = () => {
         width={2.4 + 1.6 * (pulse(frame, leavesOutAt - 2, 18) + pulse(frame, includesAt - 2, 18) + pulse(frame, noEffectAt - 2, 18))}
         dash="7 6"
       />
-      <Note at={leavesAt} x={zeroX + 16} y={y(318)}>
+      <Note at={leavesAt} x={zeroX + 28} y={y(318)}>
         <span style={{ ...note(22, INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>
           Zero: no difference
           <span style={{ color: INK_SOFT, fontWeight: 500, opacity: ease(frame, viewsAt + 8, 12) }}>. The test asks: is it inside?</span>

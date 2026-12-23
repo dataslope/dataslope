@@ -167,7 +167,8 @@ export const RatesScene: React.FC = () => {
                 {w > 0 ? <rect x={RX.x0} y={top} width={w} height={BAR_H} fill={i ? DATA : `color-mix(in srgb, ${DATA} 45%, ${PAPER})`} /> : null}
               </Svg>
               <Note at={(i ? fourAt : threeAt) + 4} x={RX.x0 + w + 14} y={top + 4}>
-                <span style={{ ...note(28, DATA_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+                {/* On paper, so the dotted gridlines stop short of the figures. */}
+                <span style={{ ...note(28, DATA_INK), fontWeight: 500, whiteSpace: "nowrap", background: PAPER, padding: "4px 8px", margin: "0 -8px" }}>
                   {fmt(rates[i] * 100, 1)}%
                   {/* The count, near the rate's size: one line, one size. */}
                   <span style={{ ...note(26, INK_SOFT), fontWeight: 500, marginLeft: 12 }}>
