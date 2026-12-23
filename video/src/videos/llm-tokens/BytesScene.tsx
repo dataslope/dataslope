@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { BLUE_INK, body, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
+import { BLUE_INK, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
 import { FigLabel } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -106,7 +106,7 @@ export const BytesScene: React.FC = () => {
                 <div style={{ fontFamily: HELLO_FACE, fontSize: 40, lineHeight: "46px", color: INK, whiteSpace: "nowrap" }}>{g.word}</div>
                 <div style={{ ...label(22, INK), whiteSpace: "nowrap" }}>
                   {g.language}
-                  {i > 0 ? <span style={{ ...body(24, true), color: INK_SOFT }}>, {g.romanized}</span> : null}
+                  {i > 0 ? <span style={note(22, INK_SOFT)}>, {g.romanized}</span> : null}
                 </div>
                 {/* What the gaps between the squares mean: one character each. */}
                 <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", marginTop: 2, opacity: ease(frame, perCharAt[i], 12), ...TABULAR }}>
