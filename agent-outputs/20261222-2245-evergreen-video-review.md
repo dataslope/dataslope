@@ -1,8 +1,10 @@
 # Will the videos last? An evergreen and age-of-AI review
 
 **Reviewed:** all 118 videos, as the ten series they now ship as and the 17
-stand-alone ones, on 2026-12-22. **Nothing was changed.** This is a list of
-findings and proposed lines, not a list of fixes made.
+stand-alone ones, on 2026-12-22. This is a list of findings and proposed lines.
+**Sections 1 to 5 have since been applied:** see
+[what was changed](20261223-0200-evergreen-video-fixes.md). Times below are from
+before those edits.
 
 **Asked:** will the courses stay true (evergreen), and will the interview
 tracks still be worth watching when anyone can ask an assistant? A third
