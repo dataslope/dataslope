@@ -14,7 +14,7 @@ This page describes the videos as they were released on 2026-12-23. These parts 
 - **Words:** terms a newcomer would not know get a short explanation, and the videos no longer carry any mention of "the lesson", "the course" or a unit number.
 - **Pages:** the seven broken ones.
 - **Type:** words are at least 22 px, and code and tables are larger. Code under 22 px went from 51% to none. Superscripts, subscripts and one kind of table badge stay smaller.
-- **Color:** text on a colored band is black, and the bands are lighter. Text below 3:1 contrast went from 4.6% to 1.3%. Red only means wrong. A page colors a few key words, not whole sentences.
+- **Color:** text on a colored band is black, and the bands are lighter. Text below 3:1 contrast went from 4.6% to 1.7%. Red only means wrong. A page colors a few key words, not whole sentences.
 - **Arrows:** one open arrowhead everywhere.
 - **Page turns:** a page stays up until the next one arrives, and a question shows together with its number. Some turns used to be blank for two to three seconds.
 - **Stillness:** no re-recorded video holds the same picture for three seconds or more.
