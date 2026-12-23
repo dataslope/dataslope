@@ -156,7 +156,7 @@ export const WarrantyScene: React.FC = () => {
         <div style={{ position: "absolute", left: RIGHT, top: y(584), whiteSpace: "nowrap", ...body(34, true), color: INK }}>
           <Held at={oneLossAt - 4}>Faced once, and ruinous,</Held>{" "}
           <Held at={spreadAt - 4}>
-            <Sweep at={moreAt - 2}>the spread</Sweep> does.
+            <Sweep at={moreAt - 2} out={insuranceAt - 4}>the spread</Sweep> does.
           </Held>
         </div>
         {/* The spread itself, from the buyer's side: a 15% chance of paying
