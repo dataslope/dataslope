@@ -145,3 +145,9 @@ export const Arrow: React.FC<{
     </svg>
   );
 };
+
+/** One swell of attention as a word is spoken: 0, up to 1, back to 0. */
+export const pulse = (frame: number, at: number, dur = 18) => {
+  const t = (frame - at) / dur;
+  return t <= 0 || t >= 1 ? 0 : Math.sin(t * Math.PI) ** 2;
+};

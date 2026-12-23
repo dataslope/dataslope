@@ -71,6 +71,7 @@ export const BuildScene: React.FC = () => {
   const fortySixAt = n.word("interval", "forty-six");
   const fiftyTwoAt = n.word("interval", "fifty-two");
   const nineSixAt = n.word("why", "one point nine six");
+  const littleAt = n.word("why", "a little more");
   const spreadAt = n.word("why-t", "spread");
   const sameAt = n.word("why-t", "same fifty");
   const widensAt = n.word("why-t", "widens");
@@ -141,7 +142,7 @@ export const BuildScene: React.FC = () => {
       <div style={{ position: "absolute", left: 96, top: y(150), display: "flex", alignItems: "flex-start", gap: 26 }}>
         {term(estimateAt - 4, "estimate", money(USERS.xBar), EST_INK, fortyNineAt - 2, thatsAt - 2, anotherAt + 4)}
         {op(criticalAt - 6, "±")}
-        {term(criticalAt - 4, "critical value", fmt(USERS.tCrit), INK, criticalAt + 2, payAt - 4)}
+        {term(criticalAt - 4, "critical value", <Marked at={littleAt - 2} out={payAt - 4} color={HIGHLIGHT}>{fmt(USERS.tCrit)}</Marked>, INK, criticalAt + 2, payAt - 4)}
         {op(multiplyAt - 4, "×")}
         {term(seWordAt - 4, "standard error", money(USERS.se), INK, dollarFiftyAt - 2, seWobbleAt - 2, twoOhOneAt - 4)}
         {op(intervalWordAt - 6, "=")}

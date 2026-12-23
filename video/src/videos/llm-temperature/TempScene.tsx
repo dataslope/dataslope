@@ -7,7 +7,7 @@ import { body, HAIRLINE, halo, headline, INK, INK_SOFT, label, note, PAPER } fro
 import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { LOGITS, pct, probsAt, signed, TOKENS } from "./data";
-import { FILL, Marked, Mono, TEXT, Tok } from "./kit";
+import { FILL, Marked, Mono, pulse, TEXT, Tok } from "./kit";
 import { onTint } from "../../editorial/tint";
 
 /** The bar chart, in layout y: its baseline and the height of 100%. */
@@ -46,6 +46,7 @@ export const TempScene: React.FC = () => {
   const greedyAt = n.word("greedy", "greedy decoding");
   const aboveAt = n.word("high", "Above one");
   const rockAt = n.word("high", "rock rises");
+  const almostFiveAt = n.word("high", "almost five percent");
 
   // The temperature, eased from stop to stop on the narration's words.
   const stops: { at: number; t: number; dur: number }[] = [
@@ -127,6 +128,7 @@ export const TempScene: React.FC = () => {
                 ...note(24, onTint(TEXT[i], markAt === undefined ? 0 : ease(frame, markAt - 2, 12) * (1 - (markOut === undefined ? 0 : ease(frame, markOut, 10))))),
                 fontWeight: 500,
                 ...halo,
+                transform: i === TOKENS.length - 1 ? `scale(${1 + 0.3 * pulse(frame, almostFiveAt, 26)})` : undefined,
               }}
             >
               {markAt === undefined ? pct(p) : <Marked at={markAt - 2} out={markOut}>{pct(p)}</Marked>}

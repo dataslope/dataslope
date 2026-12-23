@@ -52,13 +52,13 @@ export const IsntScene: React.FC = () => {
   const givenDataAt = n.word("swap", "given", { nth: 2 });
   const norAt = n.word("size", "Nor");
   const effectAt = n.word("size", "effect");
-  const hackFrom = n.beat("hack-in").from;
+  const foolAt = n.word("hack-in", "fool yourself");
   const fallacyEndAt = n.word("swap", "fallacy");
   const swapAt = n.word("swap", "Swap");
   const fallacyAt = n.word("swap", "prosecutor's");
 
   const shake = pulse(frame, swapAt, 18);
-  const dim = 1 - 0.45 * ease(frame, hackFrom - 4, 20);
+  const dim = 1 - 0.45 * ease(frame, foolAt - 4, 20);
   // The null world: drawn on "assuming the null", tails on "the chance of the
   // data".
   const worldIn = ease(frame, assumingAt - 4, 24);

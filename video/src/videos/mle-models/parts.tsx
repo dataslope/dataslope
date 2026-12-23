@@ -369,12 +369,12 @@ export const Axes: React.FC<{
           </g>
         ))}
         {xTitle ? (
-          <text x={x.b} y={base + 60} textAnchor="end" style={{ ...tickText(20), fontVariantNumeric: "normal" }}>
+          <text x={x.b} y={base + 60} textAnchor="end" style={{ ...tickText(22), fontVariantNumeric: "normal" }}>
             {xTitle}
           </text>
         ) : null}
         {yTitle ? (
-          <text x={left - 14} y={y.b - 28} textAnchor="start" style={{ ...tickText(20), fontVariantNumeric: "normal" }}>
+          <text x={left - 14} y={y.b - 28} textAnchor="start" style={{ ...tickText(22), fontVariantNumeric: "normal" }}>
             {yTitle}
           </text>
         ) : null}

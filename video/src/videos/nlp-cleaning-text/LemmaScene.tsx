@@ -14,7 +14,7 @@ const FIG_Y = 300;
 const HEAD_Y = 362;
 const ROW_Y = 414;
 const STEP = 74;
-const COL = [X0, 330, 560];
+const COL = [X0, 330, 606];
 const RIGHT_X = 1010;
 /** Fig. 16's two answers, each a heading over its line, where the text sat
  *  inside the cards they replace; a hairline halfway between them, about

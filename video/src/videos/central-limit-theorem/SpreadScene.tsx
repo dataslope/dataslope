@@ -167,8 +167,8 @@ export const SpreadScene: React.FC = () => {
             style={{
               position: "absolute",
               left: COLS[2] - TABLE_X,
-              top: -10,
-              ...body(28),
+              top: -1.5,
+              ...body(22),
               color: INK,
               whiteSpace: "nowrap",
               opacity: ease(frame, rootAt - 4, 12),

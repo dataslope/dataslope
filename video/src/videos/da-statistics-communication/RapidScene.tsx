@@ -345,7 +345,7 @@ const Population: React.FC<{ c: Ctx }> = ({ c }) => {
       </Note>
       <Line s={s} y={lineY} ticks={[46, 48, 50, 52, 54, 56]} at={manyAt - 6} />
       <Svg opacity={ease(frame, manyAt + 4, 12)}>
-        <text x={s.b} y={lineY + 62} textAnchor="end" style={{ ...tick(20), fontWeight: 500, fontVariantNumeric: "normal" }}>
+        <text x={s.b} y={lineY + 62} textAnchor="end" style={{ ...tick(22), fontWeight: 500, fontVariantNumeric: "normal" }}>
           each dot: one sample’s average order value, $
         </text>
       </Svg>

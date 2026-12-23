@@ -575,6 +575,7 @@ export const TopScene: React.FC = () => {
   const allAt = n.word("top", "hundred and twenty-eight thousand");
   const highestAt = n.word("best", "highest");
   const guessesAt = n.word("best", "guesses");
+  const nextWordAt = n.word("best", "comes next");
 
   const VY = y(500);
   const LX = 1000;
@@ -662,7 +663,7 @@ export const TopScene: React.FC = () => {
       <Note at={highestAt - 2} x={X0} y={VY + 130}>
         <div style={{ ...body(44), color: INK, whiteSpace: "nowrap" }}>The highest are its best guesses</div>
         <div style={{ ...body(44, true), color: INK, whiteSpace: "nowrap", marginTop: 4, opacity: ease(frame, guessesAt + 6, 12) }}>
-          at what comes next.
+          at <Mark at={nextWordAt} dur={20}>what comes next.</Mark>
         </div>
       </Note>
     </AbsoluteFill>

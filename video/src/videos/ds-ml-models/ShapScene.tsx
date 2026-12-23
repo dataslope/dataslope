@@ -514,7 +514,7 @@ export const ShapScene: React.FC = () => {
                   top: top + h(16),
                   opacity: p,
                   ...label(
-                    20,
+                    22,
                     r.color === WARM
                       ? WARM_INK
                       : r.color === C0

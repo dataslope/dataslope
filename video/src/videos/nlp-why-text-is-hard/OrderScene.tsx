@@ -198,7 +198,7 @@ export const OrderScene: React.FC = () => {
         </span>
       </Ink>
       <Ink at={silentAt - 4} dur={14} style={{ left: ROW_RIGHT + 40, top: top(ROW_Y.b2) + 56, whiteSpace: "nowrap" }}>
-        <span style={{ ...note(22, INK_SOFT) }}>Order bugs are silent</span>
+        <span style={{ ...note(22, INK_SOFT) }}>Order bugs are <Mark at={silentAt + 8}>silent</Mark></span>
       </Ink>
 
     </AbsoluteFill>

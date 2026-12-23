@@ -422,10 +422,10 @@ export const Axes: React.FC<{
           {t}
         </text>
       ))}
-      <text x={right + 16} y={geo.base + 7} style={axisText(20, 650)} opacity={coarse}>
+      <text x={right + 16} y={geo.base + 7} style={axisText(22, 650)} opacity={coarse}>
         turn
       </text>
-      <text x={CHART.x0 - 12} y={geo.top - 36} style={axisText(20, 650)}>
+      <text x={CHART.x0 - 12} y={geo.top - 36} style={axisText(22, 650)}>
         {title}
       </text>
     </Svg>

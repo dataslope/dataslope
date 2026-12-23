@@ -32,6 +32,7 @@ export const RulesScene: React.FC = () => {
   const twentyFiveAt = n.word("refuse", "twenty-five");
   const existAt = n.word("refuse", "doesn't exist");
   const refusesAt = n.word("refuse", "refuses");
+  const designAt = n.word("close", "design carefully");
   const takesAt = n.word("close", "takes your rules");
   const seriouslyAt = n.word("close", "seriously");
   const knowAt = n.word("close", "now you know");
@@ -176,7 +177,7 @@ export const RulesScene: React.FC = () => {
         dim={doesAt}
       />
       <Tag x={1070} y={y(700)} at={refusesAt + 14} size={23} color={INK}>
-        Nothing stored: orders still holds {ORDERS_AFTER_BAD} rows.
+        <Mark at={designAt}>Nothing stored</Mark>: orders still holds {ORDERS_AFTER_BAD} rows.
       </Tag>
 
       {/* A last stroke under the final words, after the voice ends. */}

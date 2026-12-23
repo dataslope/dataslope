@@ -46,6 +46,7 @@ export const WarrantyScene: React.FC = () => {
   const surviveAt = n.word("once", "couldn't survive");
   const moreAt = n.word("once", "MORE");
   const insuranceAt = n.word("once", "insurance");
+  const atAllAt = n.word("once", "at all");
   const rows = [
     { name: "Device fails", p: WARRANTY.pFail, pays: WARRANTY.payout, at: failsAt - 4, pAt: fifteenAt - 2 },
     { name: "Device works", p: 1 - WARRANTY.pFail, pays: 0, at: fifteenAt + 4, pAt: fifteenAt + 8 },
@@ -195,7 +196,7 @@ export const WarrantyScene: React.FC = () => {
           <Held at={oneLossAt + 20}>pay ${WARRANTY.price}</Held>
         </div>
         <Note at={insuranceAt - 2} x={RIGHT} y={y(752)}>
-          <span style={{ ...body(28), color: INK_SOFT, whiteSpace: "nowrap" }}>Insurance is paying to avoid the spread.</span>
+          <span style={{ ...body(28), color: INK_SOFT, whiteSpace: "nowrap" }}>Insurance is paying to <Sweep at={atAllAt} dur={20}>avoid the spread</Sweep>.</span>
         </Note>
       </div>
 

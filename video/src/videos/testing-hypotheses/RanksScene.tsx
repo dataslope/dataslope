@@ -245,7 +245,7 @@ export const RanksScene: React.FC = () => {
         </Note>
         <Note at={nothingAt - 4} x={WELCH_X} y={y(AXIS) + 46}>
           <span style={{ ...note(26, INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>
-            Means {fmt(MWU.meanA, 0)} and {fmt(MWU.meanB, 0)}: Welch’s t-test, <MathVar>p</MathVar> = <Mark at={sevenAt - 2}>{fmt(MWU.welchP, 2)}</Mark>
+            Means {fmt(MWU.meanA, 0)} and {fmt(MWU.meanB, 0)}: Welch’s t-test, <Mark at={sevenAt - 2}><MathVar>p</MathVar> = {fmt(MWU.welchP, 2)}</Mark>
           </span>
         </Note>
         {/* Gone with the mean lines it names. */}

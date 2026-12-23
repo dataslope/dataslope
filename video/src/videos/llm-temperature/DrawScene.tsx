@@ -8,7 +8,7 @@ import { onTint } from "../../editorial/tint";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { DRAWS, ROWS, SEED, TOKENS, UNIFORMS } from "./data";
-import { FILL, Legend, TEXT, TINT } from "./kit";
+import { FILL, Legend, pulse, TEXT, TINT } from "./kit";
 
 /** Rows of tiles, in layout y, and the tiles' columns. */
 const ROW_Y = (k: number) => 344 + k * 112;
@@ -39,6 +39,8 @@ export const DrawScene: React.FC = () => {
   const lowAt = n.beat("draw-low").from;
   const highAt = n.beat("draw-high").from;
   const rockAt = n.word("draw-high", "even rock");
+  // In the hottest row, each token swells as it is named.
+  const namedAt = [undefined, n.word("draw-high", "Dog"), n.word("draw-high", "bird"), undefined];
   const rowAt = (k: number) => rowsAt + k * 14;
   const tileAt = (k: number, j: number) => rowAt(k) + j * 1.4;
   const numbersBand = ease(frame, sameAt - 2, 10) * (1 - ease(frame, lowAt - 6, 10));
@@ -125,6 +127,8 @@ export const DrawScene: React.FC = () => {
             {r.draws.map((tok, j) => {
               const s = pop(frame, tileAt(k, j), fps, 16);
               if (s <= 0.001) return null;
+              const named = k === HOT ? namedAt[tok] : undefined;
+              const swell = named === undefined ? 0 : pulse(frame, named, 18);
               return (
                 <div
                   key={j}
@@ -140,7 +144,7 @@ export const DrawScene: React.FC = () => {
                     alignItems: "center",
                     justifyContent: "center",
                     opacity: Math.min(1, s),
-                    transform: `scale(${0.6 + 0.4 * s})`,
+                    transform: `scale(${0.6 + 0.4 * s + 0.14 * swell})`,
                     ...note(22, INK),
                     fontWeight: 500,
                   }}

@@ -124,7 +124,7 @@ export const StopScene: React.FC = () => {
                   <div style={{ height: rowH, display: "flex", alignItems: "center", ...numStyle(22, dimmed > 0.5 ? INK_SOFT : INK) }}>{fmt(c, 0)}</div>
                 </Note>
                 {k === 1 ? (
-                  <TagChip tag="?" family="other" cx={PANELS[k] + WORD_W - w.length * 0.6 * 26 - 40} y={rowY(i) + (rowH - 32) / 2} at={jobAt - 2 + i * 3} size={22} />
+                  <TagChip tag="?" family="other" cx={PANELS[k] + WORD_W - w.length * 0.6 * 26 - 40} y={rowY(i) + (rowH - 32) / 2} at={jobAt - 2 + i * 3} size={24} />
                 ) : null}
               </React.Fragment>
             );

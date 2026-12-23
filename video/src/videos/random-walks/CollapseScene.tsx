@@ -131,7 +131,7 @@ export const CollapseScene: React.FC = () => {
       </Layer>
 
       <Note at={start} x={COL[0]} y={row(0)}>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 10, ...prose(21, INK), whiteSpace: "nowrap" }}>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 10, ...prose(22, INK), whiteSpace: "nowrap" }}>
           Fig. 2’s pair
         </span>
       </Note>
@@ -155,7 +155,7 @@ export const CollapseScene: React.FC = () => {
       </Note>
 
       <Note at={sameAt + 20} x={TABLE_X} y={row(2) + LEGEND_DROP} width={TABLE_W}>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 12, ...prose(20) }}>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 12, ...prose(22) }}>
           <Key color={GHOST} kind="box" />
           the walks, from Fig. 3
           <span style={{ width: 8 }} />

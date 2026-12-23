@@ -6,7 +6,7 @@ import { body, HAIRLINE, INK, INK_SOFT, label } from "../../editorial/style";
 import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { FIG_Y, Headline, Kicker, Mark, TOKEN_INK, X0 } from "./parts";
+import { FIG_Y, Headline, Kicker, Mark, pulse, TOKEN_INK, X0 } from "./parts";
 
 const ROW_Y = [334, 438, 542, 646, 750];
 const EX_X = 480;
@@ -73,6 +73,7 @@ export const MessScene: React.FC = () => {
     n.word("roots", "multi-word units"),
   ];
   const rootAt = n.word("roots", "root");
+  const wordsAt = n.word("reasons", "words and marks");
   const runsAt = n.word("roots", "runs of words");
   const NAMES = [
     { name: "Contractions", at: from - 2 },
@@ -237,8 +238,16 @@ export const MessScene: React.FC = () => {
       {/* The step each one is the reason for. */}
       {TAGS.map((t, i) => (
         <Ink key={i} at={tagAt(i)} dur={14} style={{ right: 1920 - TAG_X, top: row(i) + 2, whiteSpace: "nowrap" }}>
-          <span style={{ ...label(28, TOKEN_INK), fontWeight: 500 }}>
-            <Mark at={doesAt + i * 4}>{t}</Mark>
+          <span
+            style={{
+              ...label(28, TOKEN_INK),
+              fontWeight: 500,
+              display: "inline-block",
+              transformOrigin: "right center",
+              transform: i < 2 ? `scale(${1 + 0.12 * pulse(frame, wordsAt + i * 8, 22)})` : undefined,
+            }}
+          >
+            <Mark at={doesAt + i * 12}>{t}</Mark>
           </span>
         </Ink>
       ))}

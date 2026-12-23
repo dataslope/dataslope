@@ -46,6 +46,7 @@ export const GapScene: React.FC = () => {
   const higherAt = n.word("hook", "higher");
   const halfAt = n.word("hook", "three");
   const betterAt = n.word("better", "better");
+  const everyAt = n.word("same", "Every score");
   const sameAt = n.word("same", "same");
   const bothAt = n.word("same", "both groups");
   const fiftyAt = n.word("same", "fifty");
@@ -96,6 +97,8 @@ export const GapScene: React.FC = () => {
   const zeroBold = ease(frame, zeroAt - 2, 10);
   // A comes out ahead: its average swells as it is named.
   const aSwell = pulse(frame, aheadAt, 20);
+  // "Every score in both groups": the dots swell together.
+  const everySwell = pulse(frame, everyAt, 24);
   // "ask one question": the groups step back, and come forward again as
   // "gaps between groups" names them; the figure goes with the cut.
   const groupsOp = (1 - (ease(frame, askAt, 20) - ease(frame, betweenAt - 4, 16)) * 0.62) * (1 - ease(frame, exitAt, 14));
@@ -110,7 +113,7 @@ export const GapScene: React.FC = () => {
           key={j}
           cx={sx(X, v)}
           cy={y(base) + h((jit[j] - 0.5) * 2 * JIT)}
-          r={6.5 * a}
+          r={6.5 * a * (1 + 0.35 * everySwell)}
           fill={DOT}
           stroke={PAPER}
           strokeWidth={1.2}

@@ -18,7 +18,7 @@ const COL_X = 1140;
 const SUB: React.CSSProperties = { fontSize: "0.8em", verticalAlign: "-0.25em", lineHeight: 0 };
 const BAR_W = 560;
 const VAR_MAX = 9;
-/** The shared Axes' title face (its `tickText(20)`, set bold), drawn here so
+/** The shared Axes' title face (its `tickText(22)`, set bold), drawn here so
  *  the titles can name X and Y in the formula's mono and switch to Y_adj. */
 const AXIS_TITLE: React.CSSProperties = { fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT };
 /** The axis variables, in the math face: italic, as in the formula. */
