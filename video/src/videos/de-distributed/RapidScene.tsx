@@ -234,8 +234,7 @@ const Push: React.FC<{ c: Ctx }> = ({ c }) => {
  * Questions 15 to 17: RDD against DataFrame, why not collect(), and
  * predicate and projection pushdown, each answered on the right of a
  * numbered list. Then the bridge: everything here assumed the data had
- * stopped arriving; streaming is where it doesn't. The honeybee comes back
- * for the close.
+ * finished arriving. The honeybee comes back for the close.
  */
 export const RapidScene: React.FC = () => {
   const n = useNarration();
@@ -247,9 +246,8 @@ export const RapidScene: React.FC = () => {
   const closeAt = n.word("rapid-in", "to close");
   const nextFrom = n.beat("next").from;
   const assumedAt = n.word("next", "assumed the data had finished arriving");
-  const neverAt = n.word("next", "In streaming, it never does");
-  const nextAt = n.word("next", "Next: streaming and messaging");
-  const end = n.beat("next").to;
+  const nextAt = n.word("next-topic", "Next: streaming and messaging");
+  const end = n.beat("next-topic").to;
 
   const items: RapidItem[] = [
     { n: 15, label: "RDD or DataFrame", at: n.beat("r-rdd").from, body: <Rdd c={c} /> },
@@ -289,11 +287,8 @@ export const RapidScene: React.FC = () => {
             the data had <b>finished arriving</b>.
           </span>
         </Note>
-        <Note at={neverAt - 2} x={R_X} y={y(540)}>
-          <span style={{ ...note(30, INK), fontWeight: 500, whiteSpace: "nowrap" }}>In streaming, it never does.</span>
-        </Note>
-        <Spot id="de-distributed-honeybee" at={assumedAt + 4} left={1420} top={y(560)} width={360} height={282} />
-        <NextLine at={nextAt} x={R_X} y={y(760)} width={560}>
+        <Spot id="de-distributed-honeybee" at={assumedAt + 4} left={1420} top={y(430)} width={360} height={282} />
+        <NextLine at={nextAt} x={R_X} y={y(610)} width={560}>
           streaming and messaging
         </NextLine>
       </Drift>

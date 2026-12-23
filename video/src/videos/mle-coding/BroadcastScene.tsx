@@ -52,15 +52,15 @@ export const BroadcastScene: React.FC = () => {
   const matrixAt = n.word("q4", "from a three-by-two matrix");
   const reusedAt = n.word("q4", "that row is reused for every row");
   const trapAt = n.word("q4-trap", "The trap is that it never complains");
-  const predAt = n.word("q4-trap", "Predictions in a column");
-  const labelsAt = n.word("q4-trap", "minus labels in a flat array");
-  const broadcastAt = n.word("q4-trap", "broadcast to a thousand by a thousand");
-  const mseAt = n.word("q4-trap", "The mean squared error comes out");
-  const twoAt = n.word("q4-trap", "two point three");
-  const insteadAt = n.word("q4-trap", "instead of point two four");
-  const nothingAt = n.word("q4-trap", "nothing raises an error");
-  const checkAt = n.word("q4-trap", "Check the shapes before you reduce");
-  const end = n.beat("q4-trap").to;
+  const predAt = n.word("q4-mse", "Predictions in a column");
+  const labelsAt = n.word("q4-mse", "minus labels in a flat array");
+  const broadcastAt = n.word("q4-mse", "broadcast to a thousand by a thousand");
+  const mseAt = n.word("q4-mse", "The mean squared error comes out");
+  const twoAt = n.word("q4-mse", "two point three");
+  const insteadAt = n.word("q4-mse", "instead of point two four");
+  const nothingAt = n.word("q4-mse", "nothing raises an error");
+  const checkAt = n.word("q4-mse", "Check the shapes before you reduce");
+  const end = n.beat("q4-mse").to;
 
   const X = BROADCAST.X;
   const mean = BROADCAST.mean;

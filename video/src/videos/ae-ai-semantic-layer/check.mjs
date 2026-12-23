@@ -1,5 +1,5 @@
 // Runs every statement the ae-ai-semantic-layer video shows on the site's
-// Postgres engine (PGlite, PostgreSQL 18, through
+// Postgres engine (PGlite, PostgreSQL 19, through
 // video/scripts/lib/pg-figure.mjs over the package scripts/lib/sql-engines.mjs
 // loads), the engine the AI & the semantic layer page's block runs in the
 // reader's browser, and writes what came back to results.json, which data.ts
@@ -30,7 +30,6 @@
 //   compiles it with is_incremental() true, and applied the way dbt
 //   applies a batch: appended with no unique_key, merged (or deleted and
 //   re-inserted) with one. Each apply runs in a fresh database.
-// - The close: the track's practice, counted in content/.
 //
 // Then it fails (exit 1) if the page stops saying what the narration quotes
 // from it, or a beat stops saying, in words, a number computed here.
@@ -242,17 +241,6 @@ const daysLate = (Date.parse(newest) - Date.parse(lateDate)) / 86_400_000;
 const countsOf = (k) => rowsOf(loads[k], "counts")[0].map(num);
 const allOrders = firstBuilt + 2;
 
-// ── The close: the track's practice ─────────────────────────────────────────
-const count = (text, re) => (text.match(re) ?? []).length;
-const tag = (name) => new RegExp(`<${name}\\b`, "g");
-const topics = JSON.parse(read("meta.json")).pages.filter((p) => !["index", "multiple-choice-questions"].includes(p));
-const practice = {
-  topicPages: topics.length,
-  conceptCheckPages: topics.filter((p) => count(read(`${p}.mdx`), tag("MultipleChoice")) > 0).length,
-  challengePages: topics.filter((p) => count(read(`${p}.mdx`), tag("ChallengeCard")) + count(read(`${p}.mdx`), tag("SqlChallengeCard")) > 0).length,
-  bank: count(read("multiple-choice-questions.mdx"), tag("MultipleChoice")),
-};
-
 // ── results.json ────────────────────────────────────────────────────────────
 const results = {
   version: t2s.version,
@@ -306,7 +294,6 @@ const results = {
     merge: { rows: countsOf("merge")[0], orders: countsOf("merge")[1], sql: loads.merge.steps.apply.sql },
     deleteInsert: { rows: countsOf("deleteInsert")[0], orders: countsOf("deleteInsert")[1] },
   },
-  practice,
 };
 writeFileSync(new URL("./results.json", import.meta.url), `${JSON.stringify(results, null, 2)}\n`);
 console.log(
@@ -320,7 +307,6 @@ console.log(
     eval: scored.map((c) => [c.id, c.result?.[0]?.[0], c.sameText, c.runs, c.sameResult]),
     withoutTest: luck,
     review: { newest, lateDate, daysLate, strict: results.review.strict, append: results.review.append, merge: results.review.merge, deleteInsert: results.review.deleteInsert },
-    practice,
   }),
 );
 
@@ -401,7 +387,6 @@ const { script } = await import(new URL("./script.ts", import.meta.url).href);
 const ONES = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
 const TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
 const below100 = (n) => (n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? `-${ONES[n % 10]}` : ""));
-const said = (n) => (n < 100 ? below100(n) : `a hundred${n % 100 ? ` and ${below100(n % 100)}` : ""}`);
 /** Money as it is said: 1450 "fourteen hundred fifty", 440 "four hundred
  *  forty". Whole amounts only. */
 const money = (n) => {
@@ -437,10 +422,6 @@ const claims = [
   ["review-look", `${below100(r.append.rows)} rows for ${below100(r.append.orders)} orders`],
   ["review-look", `with the key, ${below100(r.merge.rows)}`],
   ["review-dup", `${money(completed)}, next to the governed ${money(governed)}`],
-  ["close-practice", practice.conceptCheckPages === practice.topicPages ? "every topic page has concept checks" : "(not every page has concept checks)"],
-  ["close-practice", `${below100(practice.challengePages)} have challenges`],
-  ["close-practice", `${said(practice.bank)} multiple-choice questions`],
-  ["close-practice", "that closes the series"],
 ];
 for (const [id, phrase] of claims) if (!text(id).includes(phrase)) problems.push(`script.ts "${id}" no longer says "${phrase}"`);
 // The series ends here: no beat points at a next part.

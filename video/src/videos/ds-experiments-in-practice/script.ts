@@ -6,7 +6,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * of the Data Scientist interview prep videos
  * (agent-outputs/20261022-0445-data-scientist-interview-video-plan.md), after
  * the second half of content/interview/data-scientist/experimentation.mdx. It
- * answers the fourteen questions the plan gives this video: ten worked
+ * answers the fourteen questions the plan gives this part: ten worked
  * through, numbered aloud, then four quick ones (numbered 11 to 14 on screen
  * only).
  *
@@ -26,7 +26,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * The opening, the line into the quick round and the bridge are written
  * fresh, unlike any other video's in either series (the series rule since
  * 2026-10-22). The hook is a readout taken apart: three of its rows are the
- * questions this video answers.
+ * questions this part answers.
  *
  * No series intro yet: the first scene opens at frame 0.
  *
@@ -277,7 +277,7 @@ export const script: NarrationScript = {
     },
     {
       id: "next",
-      text: "Every answer here assumed someone had already chosen what to test and what to count. Making that choice is the product-sense round. Next: product sense and metrics.",
+      text: "Every answer here assumed someone had already chosen what to test and what to count. Next: product sense and metrics.",
     },
   ],
 };

@@ -56,7 +56,7 @@ export const GroupScene: React.FC = () => {
   const eachAt = n.word("group-scale", "one partition each");
   const fourthAt = n.word("group-scale", "Add a fourth");
   const idleAt = n.word("group-scale", "it sits idle");
-  const stopsAt = n.word("group-scale", "Parallelism stops");
+  const stopsAt = n.word("group-limit", "parallelism stops");
   const secondAt = n.word("group-fan", "A second group");
   const everyAt = n.word("group-fan", "every message again");
   const feedsAt = n.word("group-fan", "one stream feeds several pipelines");

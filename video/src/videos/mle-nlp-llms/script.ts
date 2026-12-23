@@ -58,7 +58,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * sequence length against the embedding table, attention's pairs against
  * the rest of a layer, a full fine-tuned copy against an adapter) and how
  * each part fails (an unseen word, a saturated softmax, retrieval that misses
- * by wording). Overlap kept out on purpose: the How LLMs Work videos own
+ * by wording). Why RNNs struggle is Part 5's, so "q7-tf" answers with the
+ * transformer's side and the figure carries the RNN's. Overlap kept out on
+ * purpose: the How LLMs Work videos own
  * strawberry's tokens, the trophy and the suitcase, and the cat and dog
  * temperatures; nlp-history owns king minus man plus woman; Part 9 owns the
  * KV cache and serving; Part 10 owns evaluating RAG and LLM judges, which
@@ -67,7 +69,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * Opening and bridge. It opens on the plan's 5 to 6 bridge (attention
  * replaced recurrence, and language models are built on it) by starting
  * from what a language model reads, without "in the last video"; it closes
- * on 6 to 7: a model in a notebook is not a product.
+ * on Part 7's name, the system around the model.
  *
  * On screen, beat by beat (for the builder; nothing is built yet). Colors keep
  * the series' meanings (interview.tsx): red the trap or the error, green the
@@ -83,19 +85,20 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   plan: nineteen numbered chips, fourteen blue and five grey (quick).
  *   q1: question card; a balance with "vocabulary" on one pan and "sequence
  *     length" on the other.
- *   q1-word: two stacks of pages (the seven other topic pages, then the NLP
- *     page); "3,063 words" under the first; a few of the NLP
- *     page's unseen words fly out (hallucination, autoregressive, few-shot,
+ *   q1-vast, q1-word: two stacks of pages (the track's seven other topic
+ *     pages, said as "seven chapters of technical writing", then the NLP
+ *     page, "chapter eight"); "7 chapters: 3,090 words" under the first; a few of the
+ *     NLP page's unseen words fly out (hallucination, autoregressive, few-shot,
  *     RLHF, LoRA, bank: results.json tokens.unseenExamples) and each turns
  *     into the same red "unknown" chip on "unknown token" (not struck
  *     through: the words are right, the vocabulary can't hold them);
  *     "15% of words never seen" in red.
- *   q1-char: the same page as characters: a bar "13,094 characters" beside
- *     "2,618 tokens", "5x the positions", then a square grid growing to
+ *   q1-char: the same page as characters: a bar "13,161 characters" beside
+ *     "2,630 tokens", "5x the positions", then a square grid growing to
  *     "25x the pairs" (red), the grid a square of positions.
  *   q1-sub: "hallucination" split into two chips, " halluc" and "ination"
- *     (results.json tokens.pieces, o200k_base), green; "1.35 tokens a word
- *     on this page";
+ *     (results.json tokens.pieces, o200k_base), green; "1.4 tokens a word
+ *     on chapter 8";
  *     "o200k_base: 200,019 pieces" as its note.
  *   q1-cost: a tall table of rows, "200,019 rows x 4,096" and "819 million
  *     weights" (yellow); the balance tips back.
@@ -135,11 +138,12 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   q6-kinds: three attention masks as small grids: full (encoder, BERT),
  *     lower triangle (decoder, GPT), and both (encoder-decoder, T5), each lit
  *     as named.
- *   q6-modern (added after main's page review, #746): three numbered gold
- *     discs on the block (the norm boxes, the positional encodings, the
- *     feed-forward box), and the three changes listed under the masks.
- *   q7, q7-a: an RNN row of cells passing one state along, lighting one by one
- *     (slow); beside it, a transformer row where every pair is joined and all
+ *   q6-modern: three numbered gold discs on the block (the norm boxes, the
+ *     positional encodings, the feed-forward box), and the three swapped
+ *     parts listed under the masks.
+ *   q7: an RNN row of cells passing one state along as the question says
+ *     "RNNs", lighting one by one, with its two costs in red ("slow to
+ *     train", "gradients vanish"). q7-tf: under it, a transformer row where every pair is joined and all
  *     light at once (green), "in training" under it on "in training"
  *     (generation still runs one token at a time, Part 9's subject).
  *   q8, q8-a: question card; the pair grid at 1,000 (a million cells) then at 2,000
@@ -179,14 +183,14 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     adapters" is said.
  *   q13, q13-a: question card; the page's flow as outlined boxes: query, embed,
  *     vector search, top passages, prompt, answer, inked in order.
- *   q13-miss: the query "How do I stop an LLM making things up?" over a
- *     ranked list of the track's answers by shared words (results.json
+ *   q13-good, q13-miss: the query "How do I stop an LLM making things up?"
+ *     over a ranked list of the track's answers by shared words (results.json
  *     retrieval.top): "What are embeddings used for beyond input
  *     representation?" first; the
  *     hallucination answer far below at "0.000" in red, with "shares none of
- *     the words" beside it; "word counts stand in for an embedding model
- *     here" as its note. Nothing new for "keyword search": the list is
- *     already four long titles, and the words carry it.
+ *     the words" beside it; "Scored by shared words, not by an embedding
+ *     model" as its note. q13-meaning: "Match meaning: embeddings, plus
+ *     keyword search for exact names" (green).
  *   q14, q14-a: two columns with a vertical hairline: "RAG: knowledge" (facts that
  *     change, private, too many) and "Fine-tuning: behavior" (style,
  *     vocabulary, format); "fine-tune for behavior, retrieve for facts"
@@ -206,10 +210,12 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     examples; a task line with "step by step".
  *   r-random: one distribution of bars sharpening and flattening as the
  *     temperature turns; a top-k cut and a top-p cut drawn on it.
- *   r-eval: the metrics as a row of names, each under its task; then "human"
- *     and "LLM judge" added on "human ratings".
- *   next: a small model box inside a notebook outline; the dolphin;
- *     <NextLine> "Next: ML system design" on "Next".
+ *   r-eval: two columns, "One right answer" over "Exact match" and "No
+ *     single right answer" over "Human ratings" and "LLM judge, checked";
+ *     then "BLEU, ROUGE: shared words, not meaning" (red) and "Part 10:
+ *     evaluating LLM systems".
+ *   next: <NextLine> "Next: ML system design" on "Next"; a small model box,
+ *     then a dashed outline around it, "the system around it"; the dolphin.
  *
  * Every animation in the scenes is cued to a word below, so edit freely: a cue
  * whose word disappears throws in the Studio rather than silently drifting.
@@ -219,17 +225,19 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * a page stops saying what is quoted or the narration stops saying what was
  * measured. No language model runs here, and none is claimed to:
  *   - "q1-word": prose of the track's seven other topic pages (code, math
- *     and components stripped) gives a vocabulary of 3,063 words; the NLP
+ *     and components stripped) gives a vocabulary of 3,090 words; the NLP
  *     page's 1,933 running words include 222 of its 787 distinct ones never
  *     seen, 14.6% of the running words ("fifteen percent"), among them
  *     hallucination. A real word vocabulary is far larger; the point is the
- *     mechanism, and the beat says the vocabulary's size. A word-level model
+ *     mechanism, and the beat says the vocabulary's size. The narration calls the pages
+ *     "chapters of technical writing" so the numbers don't depend on what
+ *     the website holds. A word-level model
  *     maps every word outside its vocabulary to one shared unknown token
  *     (the page's "no way to handle out-of-vocabulary words").
- *   - "q1-char", "q1-sub": the NLP page's prose is 13,094 characters and
- *     2,618 o200k_base tokens, 5.0 characters a token ("five times as many
+ *   - "q1-char", "q1-sub": the NLP page's prose is 13,161 characters and
+ *     2,630 o200k_base tokens, 5.0 characters a token ("five times as many
  *     positions", said "five times as long as subword tokens"), so 25
- *     times the pairs; 1.35 tokens a word on this page ("one point four");
+ *     times the pairs; 1.35 tokens a word on it ("one point four");
  *     o200k_base has 200,019 tokens ("two hundred thousand pieces",
  *     glossed as a production tokenizer; the screen names it), and splits
  *     " hallucination" into " halluc" and "ination". The page's own
@@ -260,7 +268,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     of 512: the projections
  *     are 4 x 512^2 = 1,048,576 weights either way, and a pair costs 512
  *     multiply-adds either way.
- *   - "q6-a", "q6-kinds", "q7-a": the pages. "In training": the page's
+ *   - "q6-a", "q6-kinds", "q7-tf": the pages. "In training": the page's
  *     "Dropping recurrence makes training parallel across all positions";
  *     generation stays one token at a time.
  *   - "q8-a": a thousand tokens are a million pairs, two thousand four million;
@@ -288,8 +296,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     after training, so a merged adapter costs nothing at inference, and a
  *     frozen base can serve many adapters kept apart; standard LoRA
  *     practice, not the page's.
- *   - "q13-a": the page's flow and reasons. "q13-miss": the track's 167
- *     answers (one per question) searched with TF-IDF cosine for "How do I
+ *   - "q13-a": the page's flow and reasons. "q13-miss": the track's
+ *     answers (one per question; results.json retrieval.passages), "a set of
+ *     written interview answers", searched with TF-IDF cosine for "How do I
  *     stop an LLM making things up?" (terms: stop, llm, making, things): the
  *     top answer is "What are embeddings used for beyond input
  *     representation?" (0.119; "When should you not use an LLM?" 0.118); the
@@ -320,11 +329,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   - Added by the 2026-11-26 review, each where an answer stopped before the
  *     follow-up: "q1-bpe" (the page's "byte-pair encoding (BPE), WordPiece,
  *     the unigram model"; how BPE builds its pieces, from single bytes for
- *     o200k_base, is standard and not the page's), "q7-grad" (the page's
- *     "gradients vanish over many steps"; "q7-a" was split at its sentence
- *     break and its second sentence is now "q7-tf"), and "r-random-host"
- *     (the page's #746 paragraph on hosted reasoning models refusing the
- *     sampler settings, the one follow-up the build missed). On screen only:
+ *     o200k_base, is standard and not the page's). On screen only: "gradients
+ *     vanish" beside the RNN (the page's "gradients vanish over many steps"),
  *     skip-gram and CBOW (the page's "skip-gram ... (or CBOW does the
  *     reverse)") and the other parameter-efficient methods ("Adapters and
  *     prefix tuning are similar ideas"). Question 8's chart now draws the
@@ -360,19 +366,23 @@ export const script: NarrationScript = {
       pauseAfter: 0.6,
     },
     {
+      id: "q1-vast",
+      text: "Whole words need a vast vocabulary and still miss new ones.",
+    },
+    {
       id: "q1-word",
-      text: "Whole words need a vast vocabulary and still miss new ones. Build one from this track's seven other pages, three thousand words, and read the NLP page with it: fifteen percent of its words were never seen, hallucination among them, and each becomes the same unknown token.",
+      text: "Build one of three thousand words from seven chapters of technical writing, then read chapter eight, on language models: fifteen percent of its words were never seen, hallucination among them, and each becomes the same unknown token.",
       pauseAfter: 0.7,
     },
     {
       id: "q1-char",
-      text: "Characters never miss, but they make the page five times as long as subword tokens do, and attention's cost grows with the square: twenty-five times.",
+      text: "Characters never miss, but they make that chapter five times as long as subword tokens do, and attention's cost grows with the square: twenty-five times.",
       pauseAfter: 0.7,
     },
     { id: "q1-sub", text: "Subwords split the difference: frequent words stay whole, and rare ones break into known pieces." },
     {
       id: "q1-piece",
-      text: "A production tokenizer with two hundred thousand pieces splits the word hallucination in two, and averages one point four tokens a word on this page.",
+      text: "A production tokenizer with two hundred thousand pieces splits the word hallucination in two, and averages one point four tokens a word on that chapter.",
       pauseAfter: 0.6,
     },
     {
@@ -453,12 +463,10 @@ export const script: NarrationScript = {
     },
     {
       id: "q6-modern",
-      text: "Today's LLMs keep that skeleton, with three changes: the norm before each sub-layer, rotary embeddings for relative position, and a gated activation instead of ReLU.",
+      text: "Later LLMs keep that skeleton and swap parts. Three to know: the norm before each sub-layer, rotary embeddings for relative position, and a gated activation instead of ReLU.",
       pauseAfter: 0.7,
     },
-    { id: "q7", scene: true, text: "Question seven. Why did transformers replace RNNs for most NLP?" },
-    { id: "q7-a", text: "An RNN squeezes everything through one hidden state, one step at a time: slow to train, and forgetful over distance." },
-    { id: "q7-grad", text: "Its gradients shrink with every step back, so distant words barely count." },
+    { id: "q7", scene: true, text: "Question seven. Why did transformers replace RNNs for most NLP?", pauseAfter: 1.4 },
     {
       id: "q7-tf",
       text: "A transformer links any two tokens directly and, in training, processes every position at once, which is what a GPU is built for.",
@@ -539,8 +547,16 @@ export const script: NarrationScript = {
       pauseAfter: 0.6,
     },
     {
+      id: "q13-good",
+      text: "But the answer is only as good as the retrieval.",
+    },
+    {
       id: "q13-miss",
-      text: "But the answer is only as good as the retrieval. Search this track's hundred and sixty-seven answers by shared words for how to stop an LLM making things up: the hallucination answer scores zero, sharing none of those words. Retrieval has to match meaning, which is what embeddings are for, usually alongside keyword search for exact names.",
+      text: "Search a set of written interview answers by shared words for how to stop an LLM making things up: the hallucination answer scores zero, sharing none of those words.",
+    },
+    {
+      id: "q13-meaning",
+      text: "Retrieval has to match meaning, which is what embeddings are for, usually alongside keyword search for exact names.",
       pauseAfter: 0.7,
     },
     { id: "q14", scene: true, text: "Question fourteen. When would you choose RAG over fine-tuning, and vice versa?" },
@@ -575,21 +591,17 @@ export const script: NarrationScript = {
     {
       id: "r-random",
       text: "Randomness: temperature divides the scores before the softmax, so near zero is almost greedy, and higher is more varied. Top-k keeps the k likeliest tokens; top-p, the smallest set whose probabilities add up past p. Keep it low for extraction, higher for brainstorming.",
-    },
-    {
-      id: "r-random-host",
-      text: "A hosted reasoning model may refuse these settings; there, you steer with the prompt, a reasoning-effort setting and structured outputs.",
       pauseAfter: 0.6,
     },
     {
       id: "r-eval",
-      text: "And evaluation depends on the task: perplexity for language modeling, BLEU for translation, ROUGE for summaries, exact match and F1 for extracted answers. Overlap misses meaning, so teams add human ratings and LLM judges, on a held-out set that looks like real use.",
+      text: "And evaluation starts from the task: exact match where there's one right answer, and human ratings or a checked LLM judge where there isn't. Word-overlap scores like BLEU and ROUGE miss meaning. Part ten covers it in full.",
       pauseAfter: 0.9,
     },
     {
       id: "next",
       scene: true,
-      text: "But a model in a notebook isn't a product yet. Next: ML system design, the system around it.",
+      text: "Next: ML system design, the system around the model.",
     },
   ],
 };

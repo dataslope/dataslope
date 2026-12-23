@@ -13,18 +13,14 @@
 //   what-are-constraints   products, the 'Broken price' at -3.00
 //   choosing-data-types    order_items and 'many'; money_demo's 0.1 + 0.2
 //   not-null-and-defaults  accounts, email NOT NULL, status DEFAULT 'active'
-//   unique-constraints     accounts with UNIQUE email; enrollments' pair;
-//                          users and profiles (the one-to-one ERD)
+//   unique-constraints     accounts with UNIQUE email
 //   check-constraints      products with a status CHECK, 'banana'; events'
 //                          'Backwards conference'; NOT NULL beside CHECK
 //   why-normalization      orders_flat and the rushed update, for the bridge
 //
-// Four things are the video's own, each marked below: enrollments' two extra
-// rows (1, 20) and (2, 10), which show the lesson's claim that each value may
-// repeat on its own; the profiles rows, which run the lesson's one-to-one
-// ERD; the price left out of a CHECK-only column, which runs the lesson's
-// "a NULL expression may be unknown rather than false"; and the same insert
-// against NOT NULL as well.
+// Two things are the video's own, each marked below: the price left out of a
+// CHECK-only column, which runs the lesson's "a NULL expression may be unknown
+// rather than false"; and the same insert against NOT NULL as well.
 /* global console, URL */
 import { PGlite } from "@electric-sql/pglite";
 import { writeFileSync } from "node:fs";
@@ -154,48 +150,6 @@ VALUES ('ada@example.com', 'ada');`,
     {
       dup: "INSERT INTO accounts (email, username) VALUES ('ada@example.com', 'ada_2');",
       after: "SELECT id, email, username FROM accounts;",
-    },
-  ),
-
-  // unique-constraints, "Composite UNIQUE". The two extra rows are the
-  // video's own: the same student in another course, another student in the
-  // same course, both accepted.
-  pair: await figure(
-    `
-CREATE TABLE enrollments (
-  student_id INTEGER NOT NULL,
-  course_id  INTEGER NOT NULL,
-  enrolled_on DATE NOT NULL DEFAULT CURRENT_DATE,
-  UNIQUE (student_id, course_id)
-);
-INSERT INTO enrollments (student_id, course_id) VALUES (1, 10);`,
-    {
-      otherCourse: "INSERT INTO enrollments (student_id, course_id) VALUES (1, 20);",
-      otherStudent: "INSERT INTO enrollments (student_id, course_id) VALUES (2, 10);",
-      dup: "INSERT INTO enrollments (student_id, course_id) VALUES (1, 10);",
-      // enrolled_on is today's date, so it is left out of what is shown.
-      after: "SELECT student_id, course_id FROM enrollments ORDER BY student_id, course_id;",
-    },
-  ),
-
-  // unique-constraints, "One-to-one relationships and natural keys": the
-  // lesson's ERD, run (the video's own rows).
-  oneToOne: await figure(
-    `
-CREATE TABLE users (
-  id    SERIAL PRIMARY KEY,
-  email TEXT NOT NULL UNIQUE
-);
-CREATE TABLE profiles (
-  id           SERIAL PRIMARY KEY,
-  user_id      INTEGER NOT NULL UNIQUE REFERENCES users (id),
-  display_name TEXT NOT NULL
-);
-INSERT INTO users (email) VALUES ('ada@example.com');
-INSERT INTO profiles (user_id, display_name) VALUES (1, 'Ada');`,
-    {
-      second: "INSERT INTO profiles (user_id, display_name) VALUES (1, 'Ada again');",
-      after: "SELECT id, user_id, display_name FROM profiles ORDER BY id;",
     },
   ),
 

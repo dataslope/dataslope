@@ -9,7 +9,7 @@ import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MONO } from "../../theme/fonts";
 import { MINI } from "./data";
-import { acme, Arrow, Axis, Band, Box, Drift, Headline, Kicker, OK_INK, QMono, Spot, X0, YEARS, Pill } from "./parts";
+import { acme, Axis, Band, Box, Drift, Headline, Kicker, OK_INK, QMono, Spot, X0, YEARS, Pill } from "./parts";
 
 const R_X = 820;
 const R_X1 = 1780;
@@ -184,8 +184,8 @@ const Mini: React.FC<{ c: Ctx; at: number }> = ({ c, at }) => {
 
 /**
  * The quick round: two questions down the left, each read aloud and
- * answered on the right; then the bridge into dbt, with the crab back: the
- * order the tables are built in, as three outlined boxes, and the Next line.
+ * answered on the right; then the bridge into dbt, the crab back over the
+ * Next line.
  */
 export const RapidScene: React.FC = () => {
   const n = useNarration();
@@ -196,27 +196,13 @@ export const RapidScene: React.FC = () => {
   const twoAt = n.word("rapid-in", "Two quick ones");
   const q8At = n.word("r-t0", "Question eight");
   const q9At = n.word("r-mini", "Question nine");
-  const bridgeAt = n.word("next", "Every table here is updated each day");
-  const snapAt = n.word("next", "the snapshot first");
-  const dimsAt = n.word("next", "then the dimensions");
-  const factsAt = n.word("next", "then the facts that look them up");
-  const dbtAt = n.word("next-dbt", "Running that order is dbt's job");
-  const nextAt = n.word("next-dbt", "Next:");
-  const end = bridgeAt - 4;
+  const nextAt = n.word("next", "Next:");
+  const end = nextAt - 8;
 
   const items: RapidItem[] = [
     { n: 8, label: "SCD Type 0", at: q8At, body: <TypeZero c={c} at={q8At} /> },
     { n: 9, label: "Mini-dimension", at: q9At, body: <Mini c={c} at={q9At} /> },
   ];
-  const steps = [
-    { text: "Snapshot", at: snapAt },
-    { text: "Dimensions", at: dimsAt },
-    { text: "Facts", at: factsAt },
-  ];
-  const boxW = 250;
-  const gap = 105;
-  const boxTop = y(420);
-  const boxH = h(70);
 
   return (
     <AbsoluteFill>
@@ -224,42 +210,18 @@ export const RapidScene: React.FC = () => {
       {items.map((it) => (
         <Sfx key={it.n} name="el-tap" at={it.at} level={-35} />
       ))}
-      {steps.map((s) => (
-        <Sfx key={s.text} name="el-tap" at={s.at + 2} level={-35} />
-      ))}
-      <Sfx name="el-pop" at={nextAt} level={-31} />
+      <Sfx name="el-pop" at={nextAt - 4} level={-31} />
 
-      <Drift from={from} to={n.beat("next-dbt").to + 40}>
+      <Drift from={from} to={n.beat("next").to + 40}>
         <Kicker at={twoAt}>Quick round</Kicker>
         <Headline lead="Two quick ones to finish" at={twoAt + 2} size={64} />
         <RapidFire items={items} x={X0} top={y(LIST_TOP)} rowH={h(ROW)} width={560} at={twoAt + 6} end={end} />
 
-        {/* ── The bridge: the order the tables are built in ── */}
-        <Note at={bridgeAt} x={R_X} y={y(LIST_TOP - 4)}>
-          <span style={{ ...note(30, INK), whiteSpace: "nowrap" }}>Updated every day, in order</span>
-        </Note>
-        {steps.map((s, i) => (
-          <Box key={s.text} x={R_X + i * (boxW + gap)} y={boxTop} w={boxW} h={boxH} at={s.at} size={25}>
-            {s.text}
-          </Box>
-        ))}
-        {steps.slice(1).map((s, i) => (
-          <Arrow
-            key={s.text}
-            points={[
-              [R_X + (i + 1) * boxW + i * gap + 12, boxTop + boxH / 2],
-              [R_X + (i + 1) * (boxW + gap) - 12, boxTop + boxH / 2],
-            ]}
-            at={s.at - 4}
-          />
-        ))}
-        <Note at={dbtAt} x={R_X} y={boxTop + boxH + h(40)}>
-          <span style={{ ...note(28, OK_INK), whiteSpace: "nowrap" }}>Running that order is dbt&rsquo;s job</span>
-        </Note>
-        <NextLine at={nextAt} x={R_X} y={y(680)} width={700}>
-          How dbt builds a project
+        {/* ── The bridge: the crab back on the right, over the next topic ── */}
+        <Spot art="crab" at={nextAt - 4} left={R_X + 60} top={y(LIST_TOP - 10)} width={680} />
+        <NextLine at={nextAt} x={R_X} y={y(772)} width={780}>
+          how dbt builds a project
         </NextLine>
-        <Spot art="crab" at={nextAt} left={X0 + 20} top={y(610)} width={520} />
       </Drift>
     </AbsoluteFill>
   );

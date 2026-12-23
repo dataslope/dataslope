@@ -19,7 +19,7 @@
 //
 //   - The materializations. A view and a table are what the warehouse is
 //     asked to create around a model's SELECT, so they run here, on the site's
-//     Postgres (PGlite, PostgreSQL 18, through video/scripts/lib/pg-figure.mjs,
+//     Postgres (PGlite, PostgreSQL 19, through video/scripts/lib/pg-figure.mjs,
 //     the engine the track's runnable SQL runs on). The model is the
 //     warehousing page's own: its "What is an idempotent rebuild" block builds
 //     dim_customer from customer_events (24 events, 12 customers), read out of
@@ -258,35 +258,12 @@ const quoted = [
 ];
 for (const [name, text] of quoted) check(page(name).includes(text), `${name}.mdx no longer says ${JSON.stringify(text.slice(0, 50))}`);
 
-// Question 20, dbt v2 (added to the page on 2026-11-20): its answer's
-// sentences, compared with line breaks folded to spaces, and the three facts
-// the screen prints, read out of the page so a later edit fails here first.
-const flat = (text) => text.replace(/\s+/g, " ");
-const V2_SECTION = flat(section("dbt", "What is dbt v2, and how does it relate to dbt Core?"));
-const v2Quoted = [
-  'dbt v2 is a rewrite of the engine in Rust, first shipped as the "Fusion engine" and generally available since September 2026.',
-  "The main distribution is now called just **dbt** and ships under dbt's own product license.",
-  "**dbt OSS** is the subset built entirely from Apache 2.0 code.",
-  "**dbt Core** names only the Python 1.x line, which is still supported and ends at 1.13.",
-  "in opt-in `strict` mode it resolves every column and type before anything runs, so a misspelled column is caught at compile time rather than by the warehouse.",
-  "Every deprecation warning a 1.x project prints has to be resolved before it will run, which in practice means test arguments nested under `arguments:`",
-];
-for (const text of v2Quoted) check(V2_SECTION.includes(text), `dbt.mdx's dbt v2 answer no longer says ${JSON.stringify(text.slice(0, 50))}`);
-const dbtV2 = {
-  language: V2_SECTION.match(/a rewrite of the engine in (\w+)/)[1],
-  /** The name it first shipped under: "Fusion", of the "Fusion engine". */
-  engineName: V2_SECTION.match(/first shipped as the "(\w+) engine"/)[1],
-  generallyAvailable: V2_SECTION.match(/generally available since (\w+ \d{4})/)[1],
-  coreLine: V2_SECTION.match(/names only the Python ([\d.x]+) line/)[1],
-  coreEndsAt: V2_SECTION.match(/still supported and ends at ([\d.]+)\./)[1],
-  /** The licence of dbt OSS, the subset of the new distribution the page
-   *  sets against dbt's own product license: "Apache 2.0". */
-  ossLicense: V2_SECTION.match(/\*\*dbt OSS\*\* is the subset built entirely from (Apache [\d.]+) code/)[1],
-  /** The page's first example of a 1.x deprecation v2 refuses: test
-   *  arguments nested under `arguments:`. (It was `tests:` to `data_tests:`
-   *  until 2026-12-04, when the page noted v2 still takes `tests:`.) */
-  argumentsKey: V2_SECTION.match(/means test arguments nested under `(arguments):`/)[1],
-};
+// Question 20, moving to a new major version: the page's own case of why the
+// deprecation warnings come first, compared with line breaks folded.
+check(
+  section("dbt", "What is dbt v2, and how does it relate to dbt Core?").replace(/\s+/g, " ").includes("Every deprecation warning a 1.x project prints has to be resolved before it will run"),
+  "dbt.mdx no longer says a project's deprecation warnings have to be resolved before a major version will run it",
+);
 
 // The page's listings the video puts on screen, read verbatim, so the screen
 // and the page cannot drift apart.
@@ -307,7 +284,6 @@ check(listings.ephemeral.includes("materialized='ephemeral'"), "the page's ephem
 
 const results = {
   graph,
-  dbtV2,
   materializations,
   macro,
   listings,

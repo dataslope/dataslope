@@ -121,7 +121,7 @@ export const IdfScene: React.FC = () => {
       <Headline at={start - 4} second={start + 10} size={62} italic="weighs nothing.">
         A word in every document
       </Headline>
-      <FigLabel n="11" title="Inverse document frequency, as the lesson defines it" at={idfWordAt - 4} x={X0} y={y(FIG_Y)} />
+      <FigLabel n="11" title="Inverse document frequency" at={idfWordAt - 4} x={X0} y={y(FIG_Y)} />
       <Spot id="balance" at={tellingAt} left={1500} top={y(236)} width={260} height={h(260)} />
 
       {/* The name, spelled out as it is said, before the idf half is built. */}

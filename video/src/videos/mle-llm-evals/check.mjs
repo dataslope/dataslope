@@ -17,8 +17,6 @@
 //     0.99 over ten steps and 0.95 over five.
 //   - pass@k and pass^k (question 5): one assumption said aloud, each
 //     attempt succeeding 80% of the time independently, for k = 1 to 8.
-//   - the practice (the close): concept checks and the question bank,
-//     counted on the track's pages.
 //
 // Then it fails (exit 1) if the page stops saying what the narration quotes
 // or a number the narration says stops matching. From the repo root:
@@ -86,19 +84,6 @@ const R = {};
   };
 }
 
-// ── The close: practice on the track's pages, counted ───────────────────────
-{
-  const order = JSON.parse(read("meta.json")).pages.filter((x) => x !== "index" && x !== "multiple-choice-questions");
-  const checks = order.map((x) => (read(`${x}.mdx`).match(/<MultipleChoice\b/g) ?? []).length);
-  const all = JSON.parse(read("meta.json")).pages;
-  check(all.at(-1) === "multiple-choice-questions", "the question bank is no longer the track's last page");
-  R.practice = {
-    topicPages: order.length,
-    pagesWithConceptChecks: checks.filter((n) => n > 0).length,
-    bank: (read("multiple-choice-questions.mdx").match(/<MultipleChoice\b/g) ?? []).length,
-  };
-}
-
 // ── The page still says what the narration quotes ───────────────────────────
 const quotes = [
   "### How do you evaluate an LLM application?",
@@ -127,7 +112,6 @@ const quotes = [
   "Separately for each half, so a failure points at its cause:",
   "**recall@k** (did the right documents make the top k?) and **MRR**\n  (how high did the first relevant one rank?)",
   "**faithfulness** (is every claim supported by the retrieved\n  passages?), answer relevance, and citation accuracy",
-  "models use information at the start and end of a\nlong context better than information in the middle",
   "a few\nwell-ranked passages often beat many loosely relevant ones, and a reranker\nearns its latency",
   "Retrieval recall@5 on your labeled queries is 0.45.",
   "more than half the time the right passage is not in the context",
@@ -136,7 +120,6 @@ const quotes = [
   "Tool calling lets a model request an action instead of answering",
   "a tool name and JSON arguments), the application runs it, and\nthe result goes back into the context for the next step",
   "An **agent** is that\nloop, repeated until the model decides it is done.",
-  "Open protocols standardize\nboth edges of it: the Model Context Protocol (MCP) exposes tools and data\nsources to a model, so one integration serves many clients",
   "a step and cost budget; timeouts and\nretries per tool; idempotent tools, since a step may run twice; permissions\nscoped to the user; and a trace of every step for debugging",
   "Add prompt\ninjection to that list: a tool result or a retrieved document is untrusted\ninput that the model may follow as instructions, so an agent that reads\noutside content should not also hold tools that can do damage unconfirmed",
   "$0.95^{10} \\approx 60\\%$",
@@ -184,8 +167,6 @@ const said = [
   ["q5-numbers", "Pass at four is over ninety-nine percent", 1, at(R.passK.passAtK, 4) > 0.99 ? 1 : 0],
   ["q5-numbers", "Pass hat four is forty-one", 41, pct(at(R.passK.passHatK, 4))],
   ["q5-which", "at eight attempts, seventeen percent", 17, pct(at(R.passK.passHatK, 8))],
-  ["close-practice", "each page's concept checks", 1, R.practice.pagesWithConceptChecks === R.practice.topicPages ? 1 : 0],
-  ["close-practice", "the hundred and ten multiple-choice questions that close the track", 110, R.practice.bank],
 ];
 for (const [id, words, means, value] of said) {
   if (!beat(id).includes(words)) problems.push(`${id}: no longer says "${words}"`);

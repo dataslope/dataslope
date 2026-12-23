@@ -12,12 +12,12 @@ const LEAD = 8;
 const OVERLAP = 6;
 
 /**
- * "The interview, now" (16:9), Part 0 of the Backend / Software Engineer
+ * "The interview" (16:9), Part 0 of the Backend / Software Engineer
  * interview videos, on the editorial page: the two follow-ups every later
  * part trains for, with the capybara beside them, over the five things the
- * rounds probe; how AI split the coding round in two, why take-homes lost
- * their signal and where the time went; and the series itself as a chart of
- * its nine topic videos, ending on the bridge into Part 1.
+ * rounds probe; the two kinds of coding round, and why the live ones
+ * matter; and the series itself as a chart of its nine parts, ending on the
+ * bridge into Part 1.
  *
  * No series intro and no question cards, as in the other interview
  * overviews.

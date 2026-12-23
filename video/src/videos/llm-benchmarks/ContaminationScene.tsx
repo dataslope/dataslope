@@ -44,7 +44,7 @@ export const ContaminationScene: React.FC = () => {
   const workAt = n.word("memory", "do the work");
   const sameAt = n.word("memory", "same high score");
   const sweAt = n.word("swe-drop", "SWE-bench Verified");
-  const februaryAt = n.word("swe-drop", "February");
+  const whenAt = n.word("swe-drop", "twenty twenty-six");
   const reciteAt = n.word("swe-drop", "recite");
   const defenseAt = n.word("defense", "defense");
   const seenAt = n.word("defense", "seen");
@@ -134,12 +134,12 @@ export const ContaminationScene: React.FC = () => {
         </Ink>
 
         {/* The case that proved it. */}
-        <Ink at={sweAt - 4} dur={12} style={{ left: X0, top: y(690), whiteSpace: "nowrap" }}>
+        <Ink at={whenAt - 14} dur={12} style={{ left: X0, top: y(690), whiteSpace: "nowrap" }}>
           <span style={{ ...label(26, INK), fontWeight: 500 }}>
             <Strike at={sweAt + 10}>SWE-bench Verified</Strike>
           </span>
         </Ink>
-        <Ink at={februaryAt - 2} dur={12} style={{ left: X0 + 300, top: y(690) + 3, whiteSpace: "nowrap" }}>
+        <Ink at={whenAt - 2} dur={12} style={{ left: X0 + 300, top: y(690) + 3, whiteSpace: "nowrap" }}>
           <span style={note(23, INK_SOFT)}>OpenAI stopped reporting it, February 2026</span>
         </Ink>
         <Ink at={reciteAt - 2} dur={12} style={{ left: X0, top: y(690) + 40, whiteSpace: "nowrap" }}>

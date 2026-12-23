@@ -42,8 +42,8 @@ export const CltScene: React.FC = () => {
   const shapeAt = n.word("q2", "whatever the population's shape");
   const finiteAt = n.word("q2", "as long as its variance is finite");
   const justifiesAt = n.word("q2", "That justifies");
-  const drawsAt = n.word("q2-sim", "three thousand samples of forty");
-  const skewedAt = n.word("q2-sim", "heavily skewed population");
+  const drawsAt = n.word("q2-draw", "three thousand samples of forty");
+  const skewedAt = n.word("q2-draw", "heavily skewed population");
   const bellAt = n.word("q2-sim", "pile up in a bell");
   const simAt = n.word("q2-sim", "point four seven five");
   const formulaAt = n.word("q2-sim", "the formula's point four seven seven");

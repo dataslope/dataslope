@@ -22,10 +22,10 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   4. Third normal form ("chain" to "denorm-in"), after third-normal-form.mdx:
  *      a customer's city reached through customer_id, the same disease again,
  *      and Kent's "the key, the whole key, and nothing but the key".
- *   5. Denormalization ("summary" to "next"), after denormalization.mdx: a
+ *   5. Denormalization ("summary" to "rule"), after denormalization.mdx: a
  *      derived summary table, how it goes stale, and Northwind's two prices,
- *      which look like a copy and are two facts. It ends on Unit 8's question:
- *      a process for applying the rules, and for changing a live design.
+ *      which look like a copy and are two facts. It ends on the unit in one
+ *      line: normalize first, denormalize on purpose, keep copies in sync.
  *
  * Every animation in the scenes is cued to a word below, so edit freely: a cue
  * whose word disappears throws in the Studio rather than silently drifting.
@@ -257,10 +257,6 @@ export const script: NarrationScript = {
       scene: true,
       text: "So, normalize first, denormalize on purpose, and keep every copy in sync.",
       pauseAfter: 0.7,
-    },
-    {
-      id: "next",
-      text: "Knowing the rules is half of it. The other half is a process for using them, and for changing a design once it's live.",
     },
   ],
 };

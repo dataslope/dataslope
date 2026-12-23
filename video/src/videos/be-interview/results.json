@@ -1,14 +1,4 @@
 {
-  "bank": 110,
-  "topicPages": 8,
-  "conceptCheckPages": 8,
-  "challengePages": 3,
-  "challengePageNames": [
-    "algorithms",
-    "object-oriented-design",
-    "databases"
-  ],
-  "challenges": 6,
   "keptPages": 7,
   "keptQuestions": 127,
   "leftOut": {
@@ -18,51 +8,35 @@
   "pages": [
     {
       "page": "algorithms",
-      "questions": 35,
-      "conceptChecks": 2,
-      "challenges": 3
+      "questions": 35
     },
     {
       "page": "python",
-      "questions": 31,
-      "conceptChecks": 2,
-      "challenges": 0
+      "questions": 31
     },
     {
       "page": "object-oriented-design",
-      "questions": 15,
-      "conceptChecks": 3,
-      "challenges": 1
+      "questions": 15
     },
     {
       "page": "concurrency",
-      "questions": 16,
-      "conceptChecks": 3,
-      "challenges": 0
+      "questions": 16
     },
     {
       "page": "databases",
-      "questions": 16,
-      "conceptChecks": 3,
-      "challenges": 2
+      "questions": 16
     },
     {
       "page": "api-design",
-      "questions": 16,
-      "conceptChecks": 3,
-      "challenges": 0
+      "questions": 16
     },
     {
       "page": "system-design",
-      "questions": 18,
-      "conceptChecks": 3,
-      "challenges": 0
+      "questions": 18
     },
     {
       "page": "ai-assisted-coding",
-      "questions": 11,
-      "conceptChecks": 4,
-      "challenges": 0
+      "questions": 11
     }
   ]
 }

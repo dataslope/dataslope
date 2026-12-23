@@ -49,9 +49,10 @@ const Cell: React.FC<{ x: number; y: number; h: number; word: string; at: number
 };
 
 /**
- * Question 7. Two rows of the same eight words. The RNN passes one hidden
- * state along (a labelled dot, thinning as it goes), lighting one box at a
- * time; its costs in red, "forgetful" with its reason, vanishing gradients. The transformer
+ * Question 7. Two rows of the same eight words. As the question names RNNs,
+ * one passes its hidden state along (a labelled dot, thinning as it goes),
+ * lighting one box at a time, its costs in red beneath it: the narration
+ * leaves that side to the figure, since Part 5 tells it. The transformer
  * joins every pair directly and lights every box at once (green), "in
  * training" marked as it is said, since generation still runs one token at a
  * time.
@@ -64,11 +65,10 @@ export const RnnScene: React.FC = () => {
   const from = n.beat("q7").from;
   const qAt = n.word("q7", "Question seven");
   const textAt = n.word("q7", "Why did transformers replace");
-  const rnnAt = n.word("q7-a", "An RNN squeezes");
-  const hiddenAt = n.word("q7-a", "one hidden state");
-  const slowAt = n.word("q7-a", "slow to train");
-  const forgetAt = n.word("q7-a", "forgetful over distance");
-  const gradAt = n.word("q7-grad", "gradients shrink");
+  const rnnAt = n.word("q7", "RNNs");
+  const hiddenAt = n.word("q7", "for most NLP");
+  const slowAt = hiddenAt + 26;
+  const forgetAt = hiddenAt + 48;
   const transAt = n.word("q7-tf", "A transformer links");
   const directAt = n.word("q7-tf", "any two tokens directly");
   const trainingAt = n.word("q7-tf", "in training");
@@ -140,7 +140,7 @@ export const RnnScene: React.FC = () => {
           One step at a time: slow to train
         </Line>
         <Line at={forgetAt} x={CX} y={r1 + CH + h(62)} size={24} color={ACCENT_INK} weight={600}>
-          Forgetful over distance<span style={{ opacity: ease(frame, gradAt, 12) }}>: gradients vanish</span>
+          Forgetful over distance: gradients vanish
         </Line>
 
         {/* ── The transformer: every pair joined, every box at once ── */}

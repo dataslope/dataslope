@@ -88,7 +88,7 @@ export const PowerScene: React.FC = () => {
   const at80 = pulse(frame, ninetyAt - 2, 26);
   const target = ease(frame, designedAt - 4, 20);
   const zone = ease(frame, studiesAt - 2, 14);
-  // Fig. 13's own run (30 per group, 47.5%), marked on the curve once it is drawn.
+  // Fig. 12's own run (30 per group, 47.5%), marked on the curve once it is drawn.
   const runIn = ease(frame, onlyAt + 34, 12);
 
   // One experiment: the two populations, a real 0.5 SD apart, until the seesaw.
@@ -114,8 +114,8 @@ export const PowerScene: React.FC = () => {
       {/* The figure holds alpha at 5%, so the headline names the seesaw it escapes rather than claiming "both". */}
       <Head a="Only more data" b="escapes the seesaw." at={onlyAt - 4} bAt={onlyAt + 10} />
 
-      {/* ── Fig. 13: 2,000 experiments with a real effect ── */}
-      <FigLabel n="13" title="2,000 experiments, each one square" at={simFrom} x={GRID_X} y={y(300)} />
+      {/* ── Fig. 12: 2,000 experiments with a real effect ── */}
+      <FigLabel n="12" title="2,000 experiments, each one square" at={simFrom} x={GRID_X} y={y(300)} />
       <Ink at={halfAt - 4} dur={14} style={{ left: GRID_X, top: y(300) + 40, whiteSpace: "nowrap" }}>
         <Label size={21} color={INK_SOFT} weight={520}>
           A real effect of {POWER.effect} SD
@@ -241,8 +241,8 @@ export const PowerScene: React.FC = () => {
         <Arrow from={[1555, SEE_BASE - bH - 16]} to={[1555, SEE_BASE - bH - 70]} at={upAt - 6} color={INK} width={2.4} />
       </div>
 
-      {/* ── Fig. 14: power against the sample size ── */}
-      <FigLabel n="14" title={`Power to catch the same ${POWER_BY_N.effect} effect`} at={onlyAt + 2} x={L.x0 - 40} y={y(300)} />
+      {/* ── Fig. 13: power against the sample size ── */}
+      <FigLabel n="13" title={`Power to catch the same ${POWER_BY_N.effect} effect`} at={onlyAt + 2} x={L.x0 - 40} y={y(300)} />
       <Axis
         scale={L}
         base={y(P_BASE)}
@@ -322,7 +322,7 @@ export const PowerScene: React.FC = () => {
       })}
       <Note at={onlyAt + 38} x={px(POWER.n) + 14} y={py(POWER.power) + 6}>
         <Label size={21} color={DATA_INK} weight={520} style={halo}>
-          Fig. 13&apos;s run, {POWER.n} per group
+          Fig. 12&apos;s run, {POWER.n} per group
         </Label>
       </Note>
       <Note at={targetAt} x={L.x1} y={py(0.8) + 12} align="right">

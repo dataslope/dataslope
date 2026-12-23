@@ -58,8 +58,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * Opening and bridge. It opens on the plan's bridge from Part 7 (once the
  * model is live, the world it learned from keeps changing) in its own words,
  * a model that decays with its code frozen, never "in the last video", so
- * it plays on its own. It closes on the plan's bridge into Part 9: large
- * language models bring a serving problem of their own.
+ * it plays on its own. It closes on Part 9's name alone: that generation is
+ * slow and memory-hungry is how Part 9 opens.
  *
  * Overlap. No Data Scientist or Backend video asks these questions; the
  * Data Scientist experiment videos test product changes, not models, and
@@ -571,7 +571,7 @@ export const script: NarrationScript = {
     },
     {
       id: "next",
-      text: "Large language models bring a serving problem of their own: generation is slow and memory-hungry. Next: serving LLMs.",
+      text: "Next: serving LLMs.",
     },
   ],
 };

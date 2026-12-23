@@ -8,14 +8,16 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * content/interview/data-engineer/orchestration-and-reliability.mdx. It answers
  * the fourteen questions the plan gives this video: eleven worked through,
  * numbered aloud, then three quick ones (numbered 12 to 14 on screen only).
- * Questions are the page's own wording; "(Pipelines)" marks one moved here
+ * Questions are the page's own wording but for 2 and 11, which ask for the
+ * idea behind one tool's name for it; "(Pipelines)" marks one moved here
  * from content/interview/data-engineer/pipelines.mdx, whose answer this one
  * also covers.
  *
  *   1. What does an orchestrator give you over cron? ("cron"; with Pipelines'
  *      "What does an orchestrator (Airflow/Dagster) give you over cron?")
- *   2. How does Dagster model pipelines differently from Airflow? ("dagster";
- *      moved from Pipelines)
+ *   2. Task-centric against asset-centric orchestration ("dagster"): the
+ *      concept behind Pipelines' "How does Dagster model pipelines
+ *      differently from Airflow?"
  *   3. What is a DAG, and what are common anti-patterns? ("anti"; with
  *      Pipelines' "What is a DAG in Airflow…", whose parse-time item is the
  *      same one)
@@ -32,9 +34,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   9. What is an SLA in a pipeline, and how do you enforce it? ("sla"; with
  *      Pipelines' SLA question)
  *   10. What is data freshness, and how do you monitor it? ("fresh")
- *   11. What is a sensor, and why prefer reschedule mode? ("sensor"; with
- *      Pipelines' "What is a task vs a sensor in Airflow?", whose
- *      task-against-sensor line it opens on)
+ *   11. How a pipeline waits without tying up a worker ("sensor"): the page's
+ *      "What is a sensor, and why prefer reschedule mode?", with Airflow's
+ *      names for the three ways on screen
  *   Quick ("rapid-in"): 12. How do you manage dependencies between separate
  *   pipelines? 13. What should you monitor and alert on in data pipelines?
  *   14. How do you make a pipeline observable and debuggable?
@@ -50,7 +52,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *
  * The opening takes Part 9's bridge (keeping it all running on time) with a
  * night when every job succeeded and nothing was ready, which Question ten
- * comes back to. The bridge leads into Part 11, pipelines for AI.
+ * comes back to. The close leads into Part 11, whose opening says that some
+ * pipelines don't end in a dashboard.
  *
  * Every animation in the scenes is cued to a word below, so edit freely: a cue
  * whose word disappears throws in the Studio rather than silently drifting.
@@ -127,12 +130,17 @@ export const script: NarrationScript = {
     {
       id: "dagster",
       scene: true,
-      text: "Question two. How does Dagster model pipelines differently from Airflow? Airflow is task-centric: you write the steps to run, and wire them in order. Dagster is asset-centric: you declare the data each function produces, a table or a file, and Dagster works out the graph from what each one reads.",
+      text: "Question two. What is the difference between task-centric and asset-centric orchestration? Task-centric means you write the steps to run, and wire them in order. Asset-centric means you declare the data each function produces, a table or a file, and the orchestrator works out the graph from what each one reads.",
       pauseAfter: 0.6,
     },
     {
       id: "dagster-why",
-      text: "So lineage and freshness come built in: every asset knows what produced it, and when. It also has stronger typing and testing primitives.",
+      text: "So lineage and freshness come built in: every asset knows what produced it, and when.",
+      pauseAfter: 0.5,
+    },
+    {
+      id: "dagster-both",
+      text: "Airflow grew up task-centric, Dagster asset-centric, and each can do some of the other.",
       pauseAfter: 0.8,
     },
 
@@ -145,7 +153,7 @@ export const script: NarrationScript = {
     },
     {
       id: "anti-parse",
-      text: "Expensive work at parse time, like an API call in the DAG file: the scheduler re-parses every file about every thirty seconds, so the call runs all day and slows every parse.",
+      text: "Expensive work at parse time, like an API call in the DAG file: the orchestrator re-reads that file over and over, so the call runs all day and slows every parse.",
     },
     {
       id: "anti-mono",
@@ -202,9 +210,9 @@ export const script: NarrationScript = {
     },
     {
       id: "kinds-safe",
-      text: "All three are safe only on idempotent tasks, which end the same however often they run. Part six shows how.",
-      pauseAfter: 0.8,
+      text: "All three are safe only on idempotent tasks.",
     },
+    { id: "kinds-part", text: "Part six shows how.", pauseAfter: 0.8 },
 
     // ── 6. Backfills ──────────────────────────────────────────────────────
     {
@@ -242,7 +250,7 @@ export const script: NarrationScript = {
     {
       id: "quality",
       scene: true,
-      text: "Question seven. What are data-quality checks, and where do they belong in a DAG? They test the data before it moves on: row counts, null rates, uniqueness, keys that resolve, value ranges, the schema, and freshness. dbt tests, Great Expectations and Soda all run them.",
+      text: "Question seven. What are data-quality checks, and where do they belong in a DAG? They test the data before it moves on: row counts, null rates, uniqueness, keys that resolve, value ranges, the schema, and freshness.",
       pauseAfter: 0.6,
     },
     {
@@ -325,13 +333,18 @@ export const script: NarrationScript = {
     {
       id: "sensor",
       scene: true,
-      text: "Question eleven. What is a sensor, and why prefer reschedule mode? A task performs an action. A sensor is a task that polls a condition, like whether a file has landed, and blocks until it's true or it times out.",
+      text: "Question eleven. How should a pipeline wait for something without tying up a worker?",
+      pauseAfter: 0.5,
+    },
+    {
+      id: "sensor-def",
+      text: "A sensor is a task that polls a condition, like whether a file has landed, and blocks until it's true or it times out.",
       pauseAfter: 0.5,
     },
     {
       id: "sensor-poke",
-      text: "In the default poke mode, a sensor holds a worker slot the whole time it waits.",
-      pauseAfter: 0.5,
+      text: "If it polls in place, it holds a worker slot the whole time it waits.",
+      pauseAfter: 0.4,
     },
     {
       id: "sensor-pool",
@@ -339,8 +352,18 @@ export const script: NarrationScript = {
       pauseAfter: 0.6,
     },
     {
-      id: "sensor-res",
-      text: "Reschedule mode releases the slot between checks. This one looks every five minutes and gives up after two hours. Use it, or a deferrable sensor, for anything that waits more than briefly.",
+      id: "sensor-release",
+      text: "Better to release the slot between checks.",
+      pauseAfter: 0.4,
+    },
+    {
+      id: "sensor-every",
+      text: "This one looks every five minutes and gives up after two hours.",
+      pauseAfter: 0.5,
+    },
+    {
+      id: "sensor-watch",
+      text: "Or let one process watch for every sensor at once, and none of them holds a slot.",
       pauseAfter: 0.8,
     },
 
@@ -366,7 +389,9 @@ export const script: NarrationScript = {
     },
     {
       id: "next",
-      text: "All of these pipelines feed tables and dashboards. The newest ones feed AI systems. Next: pipelines for AI.",
+      text: "All of these pipelines feed tables and dashboards.",
+      pauseAfter: 0.6,
     },
+    { id: "next-topic", text: "Next: pipelines for AI." },
   ],
 };

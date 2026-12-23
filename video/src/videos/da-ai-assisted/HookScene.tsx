@@ -34,8 +34,8 @@ export const HookScene: React.FC = () => {
   const requestAt = n.word("hook", "a plain request");
   const rightAt = n.word("hook-test", "whether it's right");
   const nineAt = n.word("plan", "Nine questions");
-  const sixAt = n.word("plan", "Six get a full answer");
-  const threeAt = n.word("plan", "The last three are short");
+  const sixAt = n.word("plan-split", "Six get a full answer");
+  const threeAt = n.word("plan-split", "The last three are short");
   const firstAt = n.word("changed-in", "First");
   const end = n.beat("changed-in").to;
 

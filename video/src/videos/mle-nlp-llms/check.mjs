@@ -14,7 +14,7 @@
 //     characters and in o200k_base tokens (tiktoken's encoding file is
 //     fetched from OpenAI's public bucket and handed to Pyodide, which has
 //     no network of its own);
-//   - retrieval: the track's 167 answers searched by shared words (TF-IDF
+//   - retrieval: the track's answers searched by shared words (TF-IDF
 //     cosine, scikit-learn), standing in for the retrieval half of RAG;
 //   - attention's scaling: a seeded simulation of queries and keys of 64
 //     random numbers;
@@ -119,7 +119,7 @@ R["illustrative"] = {
     "topK": 3, "topP": 0.9, "topPCount": int(np.searchsorted(np.cumsum(p1), 0.9) + 1),
 }
 
-# ── 13. Retrieval by shared words over the track's 167 answers ──
+# ── 13. Retrieval by shared words over the track's answers ──
 docs = []
 for name, md in pages.items():
     if name == "index":
@@ -242,7 +242,7 @@ const quotes = [
   ["nlp-and-llms.mdx", "### How do you control an LLM's output randomness?"],
   ["nlp-and-llms.mdx", "### How do you evaluate an LLM or NLP model?"],
   // The follow-ups main's page review (#746) added, said in q6-modern, q9-rag and r-prompt-kinds.
-  ["nlp-and-llms.mdx", "kept that skeleton and changed three details, which is a common follow-up"],
+  ["nlp-and-llms.mdx", "kept that skeleton"],
   ["nlp-and-llms.mdx", "Normalization moved in front of each sub-layer"],
   ["nlp-and-llms.mdx", "so attention sees relative distance instead of an absolute index"],
   ["nlp-and-llms.mdx", "a gated activation such as SwiGLU replaced ReLU"],
@@ -250,14 +250,12 @@ const quotes = [
   ["nlp-and-llms.mdx", "Every token in the prompt is paid for on every request"],
   ["nlp-and-llms.mdx", "answer quality tends to fall as the context fills with loosely relevant text"],
   ["nlp-and-llms.mdx", "A model that already reasons before it answers does this internally, so asking again mostly adds tokens and latency"],
-  // The 2026-11-26 review's additions: q1-bpe, q7-grad and r-random-host, and
-  // the notes for skip-gram and CBOW and for the other PEFT methods.
+  // Said in q1-bpe, then on screen only: the skip-gram and CBOW note, the
+  // RNN's vanishing gradients and the other PEFT methods.
   ["nlp-and-llms.mdx", "byte-pair encoding (BPE), WordPiece, the unigram model"],
   ["nlp-and-llms.mdx", "or CBOW does the reverse"],
   ["nlp-and-llms.mdx", "(gradients vanish over many steps)"],
   ["nlp-and-llms.mdx", "Adapters and prefix tuning are similar ideas"],
-  ["nlp-and-llms.mdx", "A hosted model may fix them: reasoning models in particular often reject a request that sets them"],
-  ["nlp-and-llms.mdx", "there you steer with the prompt, a reasoning-effort setting, and structured outputs"],
 ];
 for (const [file, phrase] of quotes) if (!page(file).includes(phrase.replace(/\s+/g, " "))) problems.push(`${file} no longer says: ${phrase}`);
 
@@ -270,7 +268,7 @@ const beat = (id) => {
 };
 const T = R.tokens;
 const says = [
-  ["q1-word", "seven other pages", T.vocabPages.length === 7],
+  ["q1-word", "seven chapters", T.vocabPages.length === 7],
   ["q1-word", "three thousand", Math.round(T.vocabWords / 1000) === 3],
   ["q1-word", "fifteen percent", Math.round(T.unseenRunningShare * 100) === 15],
   ["q1-word", "hallucination", T.unseenExamples.includes("hallucination")],
@@ -297,7 +295,6 @@ const says = [
   ["q12-ship", "six and a half billion", Math.round(R.lora.model / 1e8) === 64],
   ["q12-ship", "eight-megabyte", Math.round(R.lora.adapterMB) === 8],
   ["q12-ship", "thirteen-gigabyte", Math.round(R.lora.copyGB) === 13],
-  ["q13-miss", "hundred and sixty-seven", R.retrieval.passages === 167],
   ["q13-miss", "scores zero", R.retrieval.target.score === 0 && R.retrieval.target.shared.length === 0],
 ];
 for (const [id, words, ok] of says) {

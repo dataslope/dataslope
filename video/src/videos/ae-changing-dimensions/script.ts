@@ -32,8 +32,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * house", on the page's own customer 42, Acme Corp, East until June 2023 and
  * West after: one order placed in the East, and which region owns it now.
  * Written fresh: the Data Engineer video opens on its own page's customer 42,
- * a different move. Bridge: the plan's 2 to 3, "those models have to be built
- * in order, every day: that is dbt".
+ * a different move. Bridge: the next topic alone; Part 3 opens on models that
+ * have to be built in order, every day.
  *
  * On screen, beat by beat (QuestionCard for each deep dive, RapidFire for the
  * round; every table and listing is the da-sql kit; red the trap, green the
@@ -95,17 +95,18 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     becoming valid_from and valid_to, and the current version's null
  *     becoming 9999-12-31, as "t2-rows" argued.
  *   - "late" to "late-watch": the three staged orders (201, 202, 203) and the
- *     dimension's current rows (customers 42 and 99, and the unknown member,
- *     -1); 42's East version is in the table too, so every lookup says
+ *     dimension's current rows (customers 42 and 99); 42's East version is in the table too, so every lookup says
  *     is_current, never the customer ID alone (review 2026-11-26);
  *     "late-drop": the inner-join load, 203 missing, "700.00 of 1,110.00" in
- *     red. "late-fix": the left-join load listing, 203 on -1 with
- *     customer_id 77 kept, 1,110.00 in green; the region report with an
- *     "Unknown 410.00" row. "late-correct": customer 77 lands (1025, South),
- *     the correction UPDATE, "1 row", the report now "South 410.00"; then
- *     "or hold the facts back" as a second path in grey. "late-watch": a
- *     count, "rows on -1", as a small line chart rising, labelled "broken
- *     feed" (drawn, no values).
+ *     red. "late-fix": the rule, in green. "late-place": the placeholder
+ *     INSERT, its row (1025, 77, Unknown) growing into the dimension, 203
+ *     loaded on that key, 1,110.00 in green, and the region report with an
+ *     "Unknown 410.00" row. "late-arrive": the UPDATE fills the row in, the
+ *     report says "South 410.00", and the fact table stands as it was.
+ *     "late-shared": the shared unknown row, -1, as two lines on the right,
+ *     with the fact's customer_id marked. "late-watch": the rows still
+ *     waiting as a small line chart rising, labelled "broken feed" (drawn,
+ *     no values).
  *   - "late-fact" to "late-fact-snap": order 5001 drawn arriving on a
  *     timeline at "now", its order date back in 2022. Two lookups side by
  *     side: is_current gives 1002, West (red); the version valid on
@@ -125,13 +126,11 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     a signup channel column beside a versioned region; the
  *     mini-dimension, 5 age bands by 4 income tiers, "20 rows", and the fact
  *     carrying both keys.
- *   - "next" and "next-dbt": the order the tables are updated in, snapshot,
- *     dimensions, facts, as three outlined boxes joined left to right;
- *     NextLine. "Updated", never "rebuilt": the snapshot answer says it
- *     can't be rebuilt from the source (review 2026-11-20).
+ *   - "next": both rows ticked, the hermit crab back on the right over
+ *     NextLine.
  *
- * Facts. Every table, listing and number ran in Postgres (PGlite 0.5.16,
- * PostgreSQL 18.6, the engine of the page's <SqlCodeBlock dialect="postgres">
+ * Facts. Every table, listing and number ran in Postgres (PGlite 0.6.3,
+ * PostgreSQL 19.0, the engine of the page's <SqlCodeBlock dialect="postgres">
  * blocks), by check.mjs into results.json, which data.ts reads; check.mjs
  * stops if a number below stops coming back:
  *   - The page's SCD Type 2 block, its initSql verbatim: customer 42, Acme
@@ -175,11 +174,13 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     numbers.
  *   - "late": de-modeling-history's three staged orders, re-run on this
  *     page's rows for 42 and 99 and compared with that video's results.json:
- *     the inner join loads 700.00 of 1,110.00. The page's fix: an unknown
- *     member (-1) and a correction job; all 1,110.00 load, and once customer
- *     77 lands (key 1025, the next after the page's 1024; its name and
- *     region, South, the video's own) the UPDATE re-keys 1 row and none is
- *     left on -1. "Never drop the fact" and "hold the facts" are the page's.
+ *     the inner join loads 700.00 of 1,110.00. The lead answer is the page's
+ *     inferred member, as in that video: a placeholder row for 77 (key 1025,
+ *     the next after the page's 1024), all 1,110.00 load, and an UPDATE fills
+ *     the row in when 77 lands (its name and region, South, are the video's
+ *     own); the facts come back unchanged. The page's shared unknown member
+ *     (-1) is the fallback: run too, it leaves 1 row to re-key, found by the
+ *     customer's own ID. "Never drop the fact" is the page's.
  *   - "late-fact": order 5001 looked up two ways on the page's table: by
  *     is_current, 1002 West; valid on 2022-05-10, 1001 East. The snapshot
  *     line is the page's; "late-fact-load" follows from the page's "loaded
@@ -346,12 +347,21 @@ export const script: NarrationScript = {
     },
     {
       id: "late-fix",
-      text: "Never drop the fact; the sale happened. Load it against an unknown member, key minus one, and keep the customer's own ID on the row.",
+      text: "Never drop the fact; the sale happened.",
+    },
+    {
+      id: "late-place",
+      text: "Give seventy-seven a placeholder row in the dimension, with its own surrogate key and its region unknown, and load the order against that key.",
       pauseAfter: 0.6,
     },
     {
-      id: "late-correct",
-      text: "When seventy-seven arrives, a correction job re-keys those rows, and the four hundred ten dollars moves from unknown to the South. The other way is to hold the facts back until the customer lands: totals arrive later, but never short.",
+      id: "late-arrive",
+      text: "When the real customer arrives, update the placeholder in place. The four hundred ten dollars moves from unknown to the South, and the fact table is never touched.",
+      pauseAfter: 0.6,
+    },
+    {
+      id: "late-shared",
+      text: "One shared unknown row, key minus one, is simpler to set up. But every order on it has to be re-keyed later, so keep the customer's own ID on each one.",
       pauseAfter: 0.6,
     },
     {
@@ -420,12 +430,7 @@ export const script: NarrationScript = {
     },
     {
       id: "next",
-      text: "Every table here is updated each day, in order: the snapshot first, then the dimensions, then the facts that look them up.",
-      pauseAfter: 0.6,
-    },
-    {
-      id: "next-dbt",
-      text: "Running that order is dbt's job. Next: how dbt builds a project.",
+      text: "Next: how dbt builds a project.",
     },
   ],
 };

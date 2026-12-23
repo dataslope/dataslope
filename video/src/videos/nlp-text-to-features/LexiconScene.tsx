@@ -86,7 +86,7 @@ export const LexiconScene: React.FC = () => {
 
       {/* ── Fig. 14: the lexicon. It is the whole page until the reviews arrive, then steps aside. ── */}
       <div style={{ position: "absolute", inset: 0, transform: `translateX(${560 * (1 - aside)}px) scale(${1 + 0.22 * (1 - aside)})`, transformOrigin: `${X0}px ${y(FIG_Y)}px` }}>
-      <FigLabel n="14" title="The lesson’s lexicon" at={listsAt - 4} x={X0} y={y(FIG_Y)} />
+      <FigLabel n="14" title="A lexicon: two word lists" at={listsAt - 4} x={X0} y={y(FIG_Y)} />
       {lists.map((l, c) => (
         <React.Fragment key={l.title}>
           <Ink at={l.at - 4} dur={12} style={{ left: LEX_X[c], top: y(LEX_HEAD_Y), display: "flex", gap: 12, alignItems: "baseline", whiteSpace: "nowrap" }}>
@@ -106,7 +106,7 @@ export const LexiconScene: React.FC = () => {
       </div>
 
       {/* ── Fig. 15: the naive counter ── */}
-      <FigLabel n="15" title="The naive counter, on the lesson’s three reviews" at={rowAt[0] - 8} x={FIG15_X} y={y(FIG_Y)} />
+      <FigLabel n="15" title="The naive counter, on three reviews" at={rowAt[0] - 8} x={FIG15_X} y={y(FIG_Y)} />
       <Note at={rowAt[0] - 4} x={SUM_X} y={y(LEX_HEAD_Y)}>
         <span style={label(21, INK_SOFT)}>Sum</span>
       </Note>

@@ -161,6 +161,7 @@ const Dod: React.FC<{ c: Ctx }> = ({ c }) => {
   const at = c.w("r-dod", "For a day-over-day change");
   const lagAt = c.w("r-dod", "lag puts yesterday's amount");
   const subAt = c.w("r-dod", "you subtract");
+  const gapAt = c.w("r-dod-gap", "Fill in any missing days");
   const D = head(RAPID.dod, 4);
   const g = geo(c, D, R_X, under(c, RAPID.dod.lines.length));
   const ch = D.cols.indexOf("dod_change");
@@ -174,6 +175,11 @@ const Dod: React.FC<{ c: Ctx }> = ({ c }) => {
         rows={rowsAt(D.rows, at + 6)}
         marks={D.rows.map((_, row) => ({ row, col: ch, at: subAt + 2 + row * 3, color: MARK_OK }))}
       />
+      <Note at={gapAt} x={R_X} y={g.rowTop(D.rows.length) + c.h(18)}>
+        <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
+          <QMono>LAG</QMono> reads the row before, so give every day a row first
+        </span>
+      </Note>
     </>
   );
 };
@@ -242,7 +248,7 @@ const Running: React.FC<{ c: Ctx }> = ({ c }) => {
         </span>
       </Note>
       <TableName g={tg} at={tieAt - 4}>
-        The video&rsquo;s own tie: two rows on one day
+        A tie: two rows on one day
       </TableName>
       <DataTable
         g={tg}
@@ -320,13 +326,6 @@ const Pivot: React.FC<{ c: Ctx }> = ({ c }) => {
         ]}
       />
       <DataTable g={g} cols={colsOf(P, { mobile: { ink: BLUE_INK }, desktop: { ink: BLUE_INK } })} at={desktopAt + 4} rows={rowsAt(P.rows, regionAt)} />
-      <Note at={desktopAt + 6} x={g.right + 24} y={g.rowTop(0)}>
-        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
-          The video&rsquo;s own
-          <br />
-          traffic table
-        </span>
-      </Note>
     </>
   );
 };
@@ -364,7 +363,7 @@ const Count: React.FC<{ c: Ctx }> = ({ c }) => {
       </Note>
       <Note at={eightAt} x={g.right + 24} y={g.rowTop(0)}>
         <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
-          The video&rsquo;s own
+          From a log of
           <br />8 page views
         </span>
       </Note>
@@ -385,7 +384,7 @@ export const RapidScene: React.FC = () => {
   const from = n.beat("rapid-in").from;
   const nineAt = n.word("rapid-in", "The remaining nine");
   const backAt = n.word("rapid-in", "back to back");
-  const nextAt = n.word("next", "Next");
+  const nextAt = n.word("next-part", "Next");
   const end = n.beat("next").from;
 
   const items: RapidItem[] = [
@@ -407,9 +406,9 @@ export const RapidScene: React.FC = () => {
       {items.map((item) => (
         <Sfx key={item.n} name="el-tap" at={item.at} level={-34} />
       ))}
-      <Sfx name="el-chime" at={end} level={-34} />
+      <Sfx name="el-chime" at={nextAt} level={-34} />
 
-      <Drift from={from} to={n.beat("next").to + 40} scale={0.015}>
+      <Drift from={from} to={n.beat("next-part").to + 40} scale={0.015}>
         <Kicker at={from}>Questions 7 to 15</Kicker>
         <Headline lead="Nine everyday patterns," turn="back to back." at={nineAt - 4} turnAt={backAt} size={64} />
         <Spot id="da-sql-stopwatch" video="da-sql" at={from + 6} left={1640} top={y(112)} width={130} height={140} />

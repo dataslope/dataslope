@@ -37,9 +37,9 @@ const RIGHT = 1800;
 const TOTAL_Y = 802;
 
 /**
- * A month of four workloads, estimating-cost's own: code review on Opus looks
- * like the big line, document summaries on Sonnet are, because volume and
- * tokens multiply. The total, and the question the next part answers.
+ * A month of four workloads, estimating-cost's own: code review on the large
+ * model looks like the big line, document summaries on the mid-size one are,
+ * because volume and tokens multiply. The total, and the question the next part answers.
  */
 export const MonthScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -89,7 +89,7 @@ export const MonthScene: React.FC = () => {
       </Headline>
 
       <Drift from={monthFrom} to={end} amount={0.012} origin="50% 60%">
-        <FigLabel n="10" title="A monthly estimate" at={monthAt - 6} x={X0} y={y(FIG_Y)} />
+        <FigLabel n="10" title="A monthly estimate, at the example prices" at={monthAt - 6} x={X0} y={y(FIG_Y)} />
         {[
           ["Workload", X0, "left", monthAt],
           ["Model", MODEL_X, "left", modelAt - 4],

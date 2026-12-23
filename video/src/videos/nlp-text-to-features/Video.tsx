@@ -13,6 +13,7 @@ import { LexiconScene } from "./LexiconScene";
 import { LimitsScene } from "./LimitsScene";
 import { MenuScene } from "./MenuScene";
 import { MorphScene } from "./MorphScene";
+import { ScoreScene } from "./ScoreScene";
 import { TasksScene } from "./TasksScene";
 import { TwoPipelinesScene } from "./TwoPipelinesScene";
 
@@ -30,8 +31,8 @@ const OVERLAP = 6;
  *   2. Bag of words: BagScene, BinaryScene, BlindScene.
  *   3. TF-IDF, adapted from the TfIdf video: CountsScene, IdfScene,
  *      MorphScene, DefaultScene.
- *   4. Rule-based sentiment: LexiconScene, FlagScene, LimitsScene (and the
- *      bridge to Unit 5).
+ *   4. Rule-based sentiment: LexiconScene, FlagScene, LimitsScene, and how
+ *      to score it against anything bigger: ScoreScene.
  *
  * Every scene boundary is a narration cue, so new audio re-times the cuts
  * along with every animation inside them.
@@ -78,8 +79,11 @@ const Scenes: React.FC = () => {
       <Scene from={cut("flag")} to={until(cut("limits"))} fade={6}>
         <FlagScene />
       </Scene>
-      <Scene from={cut("limits")} to={durationInFrames + OVERLAP} fade={6}>
+      <Scene from={cut("limits")} to={until(cut("measure"))} fade={6}>
         <LimitsScene />
+      </Scene>
+      <Scene from={cut("measure")} to={durationInFrames + OVERLAP} fade={6}>
+        <ScoreScene />
       </Scene>
     </>
   );

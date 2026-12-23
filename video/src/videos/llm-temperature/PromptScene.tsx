@@ -179,7 +179,7 @@ export const PromptScene: React.FC = () => {
 
       <Note at={softAt + 8} x={120} y={y(800)}>
         <span style={note(20, INK_SOFT)}>
-          Illustrative scores: the lesson&apos;s own four-token example, not a real model&apos;s output.
+          Illustrative scores for four tokens, not a real model&apos;s output.
         </span>
       </Note>
     </AbsoluteFill>

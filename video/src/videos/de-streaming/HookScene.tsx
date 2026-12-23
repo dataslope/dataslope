@@ -45,8 +45,7 @@ export const HookScene: React.FC = () => {
   const tests = TESTS.map((t) => ({ ...t, at: n.word("hook", t.cue) }));
   const lateAt = n.word("hook", "late and out of order");
   const fifteenAt = n.word("plan", "Fifteen questions");
-  const twelveAt = n.word("plan", "twelve worked through");
-  const ownAt = n.word("plan", "the video's own");
+  const twelveAt = n.word("plan", "Twelve are worked through");
   const clicksFourAt = n.word("plan", "twelve clicks from four users");
   const quickAt = n.word("plan", "three quick ones");
   const end = n.beat("plan").to;
@@ -164,8 +163,7 @@ export const HookScene: React.FC = () => {
         </Note>
         <Note at={twelveAt - 2} x={X0} y={planTop + h(60)}>
           <span style={{ ...note(27, INK), whiteSpace: "nowrap" }}>
-            <b style={{ color: BLUE_INK, ...TABULAR }}>12</b> worked through, most on one small stream
-            <span style={{ ...label(25, INK_SOFT), fontWeight: 500, opacity: ease(frame, ownAt, 10) }}> · the video's own</span>
+            <b style={{ color: BLUE_INK, ...TABULAR }}>12</b> worked through, most on one small example stream
           </span>
         </Note>
         {STREAM.map((c, i) => (

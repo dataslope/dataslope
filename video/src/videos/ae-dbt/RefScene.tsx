@@ -59,10 +59,10 @@ export const RefScene: React.FC = () => {
   const twoAt = n.word("dag-order", "two sources");
   const fourAt = n.word("dag-order", "four models and");
   const fiveAt = n.word("dag-order", "five edges");
-  const bothAt = n.word("dag-order", "Both staging models");
-  const dimAt = n.word("dag-order", "The customer dimension waits");
-  const factWaitsAt = n.word("dag-order", "the orders fact for both branches");
-  const stepsAt = n.word("dag-order", "four models in three steps");
+  const bothAt = n.word("dag-steps", "Both staging models");
+  const dimAt = n.word("dag-steps", "The customer dimension waits");
+  const factWaitsAt = n.word("dag-steps", "the orders fact for both branches");
+  const stepsAt = n.word("dag-steps", "four models in three steps");
   const acyclicAt = n.word("dag-acyclic", "Acyclic is what makes an order possible");
   const eachOtherAt = n.word("dag-acyclic", "If two models referenced each other");
   const neitherAt = n.word("dag-acyclic", "neither could go first");

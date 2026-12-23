@@ -9,17 +9,19 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *
  *   1. Text is unstructured, ambiguous and messy ("hook" to "do-in"): the
  *      lesson's opening sentence and its questions, the flat string a
- *      computer gets, what NLP is for; lexical, structural and referential
- *      ambiguity on the lesson's own examples; the five kinds of mess; and
- *      split() against word_tokenize() on the lesson's sentence.
+ *      computer gets, what NLP is for; why learn these tools when a large
+ *      language model could do most of it ("why");
+ *      lexical, structural and referential ambiguity on the lesson's own
+ *      examples; and the five kinds of mess. Splitting on spaces against a
+ *      tokenizer is Unit 2's opening, so it is only named here.
  *   2. What an NLP system does ("layers" to "pipe-in"): structure added in
  *      layers, processing that is not understanding, and rules against
  *      learning, briefly.
- *   3. The pipeline ("pipeline" to "next"): the lesson's sentence through
+ *   3. The pipeline ("pipeline" to "silent"): the lesson's sentence through
  *      its five steps, preprocessing against analysis (the lesson's names for
  *      the two halves; "cleaning" is left to step 3), and the lesson's proof that
- *      order matters. It ends on Unit 2's first question: where one word
- *      ends.
+ *      order matters. It ends there: Unit 2 opens on its own question, where
+ *      one word ends.
  *
  * Every animation in the scenes is cued to a word below, so edit freely: a cue
  * whose word disappears throws in the Studio rather than silently drifting.
@@ -36,7 +38,18 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     Dr. kept whole, the dollar sign alone. That beat also introduces NLTK
  *     at its first use.
  *   - "turn unstructured text into structure a program can compute with" and
- *     the definition of NLP are what-is-nlp's.
+ *     the definition of NLP are what-is-nlp's; "back into text again" is the
+ *     other half of the field, writing and translating.
+ *   - Why learn the older tools: the reasons given are ones that do not
+ *     depend on a product or a year (cost at volume, speed, the same answer
+ *     every time, a rule you can read, a baseline). Fig. 4 draws them, not
+ *     measures them: its token row is word_tokenize's own cut of "can't",
+ *     and its rule is the one that makes it (the Treebank tokenizer splits
+ *     before n't). The two bars stand for no scores.
+ *   - "A program that only counts words has no idea" which "it" the trophy
+ *     sentence means. Trained language models do resolve such sentences
+ *     (Kocijan et al., "The Defeat of the Winograd Schema Challenge", 2022),
+ *     so the line says which kind of program.
  *   - The three ambiguities ("bank", "I saw the man with the telescope", the
  *     trophy and the case) and the five kinds of mess (contractions,
  *     punctuation, casing, morphology, multi-word units) are the lesson's
@@ -52,9 +65,6 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     plus n-grams for multi-word units, the
  *     course's ngrams.mdx and pos-tagging.mdx ("New York" as a unit whose
  *     meaning lives in the combination).
- *   - "I can't believe it's not butter, Mr. Jones!": split() gives eight
- *     pieces, word_tokenize() twelve tokens (ca, n't; the comma and the
- *     exclamation mark on their own; Mr. kept whole), as the page prints.
  *   - The layers are what-is-nlp's diagram (characters, tokens, normalized
  *     tokens, tagged tokens, patterns and counts), every layer on the same
  *     three words (the counts box counts those three); "count, match and
@@ -100,9 +110,10 @@ export const script: NarrationScript = {
       text: "Nothing in it says where a word starts, where a sentence ends, or what any of it means.",
       pauseAfter: 0.9,
     },
+    { id: "nlp", text: "Natural language processing, NLP for short, closes that gap." },
     {
-      id: "nlp",
-      text: "Natural language processing, NLP for short, closes that gap. It turns unstructured text into structure a program can compute with.",
+      id: "nlp-turns",
+      text: "It turns text into structure a program can compute with, and sometimes back into text again.",
       pauseAfter: 1.0,
     },
     {
@@ -110,7 +121,14 @@ export const script: NarrationScript = {
       text: "NLTK, the Python toolkit this course uses, says sixteen: can't becomes two, Doctor keeps its period, and the dollar sign stands alone.",
       pauseAfter: 0.9,
     },
-    { id: "ambig-in", text: "Part of what makes that hard is ambiguity." },
+
+    {
+      id: "why",
+      scene: true,
+      text: "You could hand most of this to a large language model. So why learn the older tools? They're fast, and cheap enough for millions of documents. They give the same answer every time, and you can see how they got it. And they set the score a bigger model has to beat.",
+      pauseAfter: 0.9,
+    },
+    { id: "ambig-in", text: "Whichever you use, text is hard. And part of what makes it hard is ambiguity." },
 
     {
       id: "ambiguity",
@@ -133,7 +151,9 @@ export const script: NarrationScript = {
       text: "And a word can point two ways. The trophy didn't fit in the case because it was too big. What was too big?",
       pauseAfter: 0.8,
     },
-    { id: "answer", text: "You know it's the trophy. A computer has no idea. That's referential ambiguity.", pauseAfter: 0.9 },
+    { id: "answer", text: "You know it's the trophy." },
+    { id: "answer-count", text: "A program that only counts words has no idea.", pauseAfter: 0.5 },
+    { id: "answer-name", text: "That's referential ambiguity.", pauseAfter: 0.9 },
     { id: "mess-in", text: "Real text is also messy in plainer ways." },
 
     { id: "contractions", scene: true, text: "Contractions hide words. Don't is do, and not.", pauseAfter: 0.6 },
@@ -141,29 +161,17 @@ export const script: NarrationScript = {
     { id: "casing", text: "A capital letter at the start of a sentence doesn't make a new word.", pauseAfter: 0.6 },
     { id: "forms", text: "Run, runs, running and ran are four spellings of one idea.", pauseAfter: 0.6 },
     { id: "units", text: "And New York is one place, written as two words.", pauseAfter: 0.8 },
-    { id: "reasons", text: "Contractions and punctuation are why we tokenize, and casing is why we lowercase.", pauseAfter: 0.6 },
+    {
+      id: "reasons",
+      text: "Contractions and punctuation are why we tokenize: we cut the text into words and marks, called tokens. Casing is why we lowercase.",
+      pauseAfter: 0.6,
+    },
     {
       id: "roots",
       text: "Word forms are why we stem or lemmatize, reducing each to a root. And multi-word units are why we count runs of words, called n-grams.",
       pauseAfter: 0.9,
     },
-    { id: "split-in", text: "So why not just split on the spaces?" },
-
-    { id: "split", scene: true, text: "Here's the lesson's sentence. I can't believe it's not butter, Mister Jones!", pauseAfter: 0.6 },
-    { id: "pieces", text: "Python's split cuts at every space, and gives eight pieces.", pauseAfter: 0.7 },
-    {
-      id: "glued",
-      text: "But can't stays whole, hiding its not. And butter keeps its comma, so it would count as a different word from plain butter.",
-      pauseAfter: 0.9,
-    },
-    { id: "tokens", text: "NLTK's word tokenizer gives twelve tokens instead: words and punctuation, each on its own.", pauseAfter: 0.7 },
-    {
-      id: "fixed",
-      text: "It cuts can't in two, so the negation shows, peels off the punctuation, and keeps Mister with its period.",
-      pauseAfter: 0.8,
-    },
-    { id: "real", text: "Breaking text into words is a real problem, not a one-liner.", pauseAfter: 1.0 },
-    { id: "do-in", text: "So what does an NLP system actually do?" },
+    { id: "do-in", text: "So what does a classic NLP system actually do?" },
 
     // ── Part 2. What an NLP system does ───────────────────────────────────
     { id: "layers", scene: true, text: "It adds structure in layers. Characters become tokens.", pauseAfter: 0.8 },
@@ -184,7 +192,12 @@ export const script: NarrationScript = {
       pauseAfter: 1.0,
     },
     { id: "readable", text: "Rules need no training data, and you can read exactly why they did what they did.", pauseAfter: 0.8 },
-    { id: "learning", text: "Or it can be learned from labeled examples. That's powerful, but opaque.", pauseAfter: 0.8 },
+    {
+      id: "learning",
+      text: "Or it can be learned, from labeled examples, or from a huge amount of plain text, the way large language models are.",
+      pauseAfter: 0.5,
+    },
+    { id: "opaque", text: "That's powerful, but opaque.", pauseAfter: 0.8 },
     { id: "course", text: "This course sticks to rules and counts, where the intuition lives.", pauseAfter: 0.8 },
     { id: "pipe-in", text: "And rules like these run in a pipeline." },
 
@@ -217,7 +230,7 @@ export const script: NarrationScript = {
     {
       id: "order",
       scene: true,
-      text: "Here's the lesson's tiny test: the word the, written three ways, followed by end is near.",
+      text: "Here's a tiny test: the word the, written three ways, followed by end is near.",
       pauseAfter: 0.7,
     },
     { id: "order-a", text: "Lowercase first, then remove stopwords, and every the is gone. End, near.", pauseAfter: 0.9 },
@@ -226,10 +239,6 @@ export const script: NarrationScript = {
       text: "Remove stopwords first, and all three slip through. The stopword list is all lowercase, and none of the three is.",
       pauseAfter: 0.9,
     },
-    { id: "silent", text: "Nothing crashed. You just got a list that looks fine, and is wrong. Order bugs are silent.", pauseAfter: 0.8 },
-    {
-      id: "next",
-      text: "Every one of these steps works on tokens. So the first step of the pipeline is deciding where one word ends.",
-    },
+    { id: "silent", text: "Nothing crashed. You just got a list that looks fine, and is wrong. Order bugs are silent." },
   ],
 };

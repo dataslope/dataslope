@@ -21,7 +21,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *      figure carries both.
  *   3. "Compare sigmoid, tanh, and ReLU." ("q3"), with ml-fundamentals'
  *      "Name common activation functions and their trade-offs." (its softmax
- *      line is "q3-fix"'s last sentence).
+ *      line is "q3-softmax").
  *   4. "Explain backpropagation and the chain rule." ("q4").
  *   5. "What causes vanishing and exploding gradients, and how do you fix
  *      them?" ("q5"), with ml-fundamentals' "What is the vanishing gradient
@@ -105,15 +105,16 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   q3: question card; three small curves side by side (sigmoid, tanh,
  *     ReLU), each with its derivative under it (results.json
  *     activations.curves), separated by vertical hairlines.
- *   q3-sat: the flat tails of sigmoid and tanh shaded yellow; the page's
- *     block's five sigmoid slopes as a row, 0.105 0.235 0.25 0.235 0.105,
- *     with 0.25 lit on "a quarter"; on tanh's derivative, a dot at 0 ("1")
+ *   q3-range, q3-sat: the flat tails of sigmoid and tanh shaded yellow; the
+ *     page's block's five sigmoid slopes as a row, 0.105 0.235 0.25 0.235
+ *     0.105, "Sigmoid's slope at five inputs" over them, with 0.25 lit on "a
+ *     quarter"; on tanh's derivative, a dot at 0 ("1")
  *     and one at 2 ("0.071"), lit on "point oh seven".
  *   q3-relu: the ReLU derivative's step lit (0 then 1); a unit icon whose
  *     input stays left of zero goes grey and gets a red "dead" badge.
  *   q3-fix: leaky ReLU and GELU curves faded in over ReLU's, each labelled;
- *     "GELU: transformers" beside it; "Softmax: the multi-class output" as a
- *     line under the three.
+ *     "GELU, or a gated relative: transformers" beside it. q3-softmax:
+ *     "Softmax: the multi-class output" as a line under the three.
  *   q4, q4-a: question card; a three-layer stack, the forward pass inked upward
  *     (blue), each layer's activations kept as a small stacked slab beside
  *     it; then the backward pass inked downward (yellow) on "multiplying".
@@ -195,9 +196,10 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     a 2x2 pooling grid on "Pooling".
  *   q11, q11-a: question card; on "Count weights", two numbers set as bars
  *     on a log axis, "dense to
- *     1,000 units: 150,529,000" and "first convolution: 448" (green).
- *   q11-cost: the page's listing as four outlined boxes with their counts
- *     (448, 4,640, 330, total 5,418); then "first layer: each weight used at 50,176
+ *     1,000 units: 150,529,000" and "sixteen 3 x 3 filters: 448" (green).
+ *   q11-net: the page's listing, "A small CNN that starts with them", as four
+ *     outlined boxes with their counts (448, 4,640, 330, total 5,418).
+ *   q11-cost: "first layer: each weight used at 50,176
  *     positions" and "21.7 million multiply-adds" (yellow).
  *   q11-bias: "Nearby pixels belong together" as the takeaway line.
  *   rapid-in: RapidFire rows 12 and 13.
@@ -205,7 +207,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     on "freeze"; the lock comes off its top layers on "fine-tune"; then one
  *     backbone with three heads on "many heads".
  *   r-softmax: logits, softmax, probabilities, loss as a row; "prediction
- *     minus target" under it; then a second softmax box inserted (red) and
+ *     minus target" under it. r-twice: a second softmax box inserted (red) and
  *     the best probability bar capped at 23%, "loss never below 1.46" in red.
  *   q14, q14-a: question card; a row of RNN cells unrolled over steps, the same
  *     weights badge on each, the hidden state passed along.
@@ -245,9 +247,10 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   - "q3-sat": the page's own block, run as written: sigmoid' at -2, -0.5,
  *     0, 0.5 and 2 is 0.105, 0.235, 0.25, 0.235, 0.105 (the page's "peaks at
  *     only 0.25"); tanh' is 1 at 0 and 0.071 at 2. "q3-relu", "q3-fix": the
- *     page and ml-fundamentals (softmax at the multi-class output). "GELU is
- *     the usual choice in transformers" is standard knowledge, not the
- *     page's.
+ *     page and ml-fundamentals (softmax at the multi-class output). GELU
+ *     (BERT, GPT-2) or a gated unit built on a smooth curve (SwiGLU in
+ *     LLaMA) in transformers is standard knowledge; Part 6's "q6-modern"
+ *     names the gated one, so the two agree.
  *   - "q4-cost": a 64-128-128-10 ReLU network for the digits has 26,122
  *     parameters ("twenty-six thousand"); nudging each one takes 26,123
  *     forward passes per gradient. A forward pass is 25,856 multiply-adds; the
@@ -307,7 +310,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     (Sobel's), padding 1. "q10-props": shifted two pixels right, its map
  *     equals the original's shifted two, away from the edge the shift
  *     pushed pixels out of (asserted).
- *   - "q11", "q11-cost": the page's 224 x 224 x 3 image is 150,528 inputs; a
+ *   - "q11", "q11-net", "q11-cost": the page's 224 x 224 x 3 image is 150,528 inputs; a
  *     dense layer to 1,000 units (the video's assumption, said aloud) has
  *     150,529,000 weights and biases ("a hundred and fifty million"). The
  *     page's listing: 448, 4,640 and 330, 5,418 in all; its
@@ -379,8 +382,12 @@ export const script: NarrationScript = {
     // ── 3. Activations ───────────────────────────────────────────────────
     { id: "q3", scene: true, text: "Question three. Compare sigmoid, tanh, and ReLU." },
     {
+      id: "q3-range",
+      text: "Sigmoid maps to zero to one, tanh to minus one to one, centered on zero.",
+    },
+    {
       id: "q3-sat",
-      text: "Sigmoid maps to zero to one, tanh to minus one to one, centered on zero. Both flatten at the ends, passing almost no gradient: the page's code finds sigmoid's slope peaks at a quarter, and tanh's, peaking at one, is point oh seven by an input of two.",
+      text: "Both flatten at the ends, passing almost no gradient: sigmoid's slope peaks at a quarter, and tanh's, peaking at one, is point oh seven by an input of two.",
       pauseAfter: 0.6,
     },
     {
@@ -390,7 +397,11 @@ export const script: NarrationScript = {
     },
     {
       id: "q3-fix",
-      text: "Leaky ReLU keeps a small slope below zero; ELU and GELU bend smoothly, and GELU is the usual choice in transformers. Softmax belongs at a multi-class output.",
+      text: "Leaky ReLU keeps a small slope below zero; ELU and GELU bend smoothly, and transformers use GELU or a gated relative of it.",
+    },
+    {
+      id: "q3-softmax",
+      text: "Softmax belongs at a multi-class output.",
       pauseAfter: 0.7,
     },
     { id: "backprop-in", text: "Next, how the weights learn." },
@@ -546,12 +557,16 @@ export const script: NarrationScript = {
     { id: "q11", text: "Question eleven. Why are CNNs well suited to images compared to a fully-connected net?" },
     {
       id: "q11-a",
-      text: "Count weights. For a color image two hundred and twenty-four pixels square, a dense layer to a thousand units needs a hundred and fifty million; the page's first convolution, four hundred and forty-eight.",
+      text: "Count weights. For a color image two hundred and twenty-four pixels square, a dense layer to a thousand units needs a hundred and fifty million; sixteen three-by-three filters, four hundred and forty-eight.",
       pauseAfter: 0.7,
     },
     {
+      id: "q11-net",
+      text: "A small CNN that starts with them has five thousand four hundred and eighteen in all.",
+    },
+    {
       id: "q11-cost",
-      text: "The page's whole network has five thousand four hundred and eighteen. But its first layer reuses each weight at fifty thousand positions: twenty-two million multiply-adds, cheap to store, not to compute.",
+      text: "But its first layer reuses each weight at fifty thousand positions: twenty-two million multiply-adds, cheap to store, not to compute.",
       pauseAfter: 0.7,
     },
     {
@@ -568,7 +583,11 @@ export const script: NarrationScript = {
     },
     {
       id: "r-softmax",
-      text: "Why pair softmax with cross-entropy? Their combined gradient is prediction minus target, large exactly when the model is confidently wrong. Libraries fuse them on raw logits, so don't apply softmax first: applied twice over ten classes, the right class tops out at twenty-three percent, and the loss can't drop below one point four six.",
+      text: "Why pair softmax with cross-entropy? Their combined gradient is prediction minus target, large exactly when the model is confidently wrong.",
+    },
+    {
+      id: "r-twice",
+      text: "Libraries fuse them on raw logits, so check that an assistant's code doesn't apply softmax first. Applied twice over ten classes, the right class tops out at twenty-three percent, and the loss can't drop below one point four six.",
       pauseAfter: 0.8,
     },
     { id: "rnn-in", text: "Last, sequences." },

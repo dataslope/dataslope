@@ -51,9 +51,9 @@ export const PermScene: React.FC = () => {
   const buildsAt = n.word("q8", "It builds the null distribution");
   const shufflingAt = n.word("q8", "shuffling the group labels");
   const interAt = n.word("q8", "interchangeable if there's no effect");
-  const diffAt = n.word("q8", "five point nine");
-  const tenKAt = n.word("q8", "ten thousand shuffles");
-  const twoFourAt = n.word("q8", "two point four percent");
+  const diffAt = n.word("q8-groups", "five point nine");
+  const tenKAt = n.word("q8-groups", "ten thousand shuffles");
+  const twoFourAt = n.word("q8-groups", "two point four percent");
   const modelsAt = n.word("q8-models", "Now the two models");
   const poolAt = n.word("q8-models", "Pool their four thousand");
   const sixTwoAt = n.word("q8-models", "point six two");

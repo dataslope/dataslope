@@ -34,7 +34,8 @@ export const ActScene: React.FC = () => {
 
   const from = n.beat("act").from;
   const qAt = n.word("act", "Question three");
-  const textAt = n.word("act", "Compare the common activation functions");
+  const textAt = n.word("act", "Half the units in a layer");
+  const whichAt = n.word("act", "Which activation does that");
   const sigAt = n.word("act-sig", "Sigmoid squashes");
   const flatAt = n.word("act-sig", "goes flat at both ends");
   const gradAt = n.word("act-sig", "the gradient, is nearly zero");
@@ -42,7 +43,7 @@ export const ActScene: React.FC = () => {
   const centeredAt = n.word("act-tanh", "centered on zero");
   const reluAt = n.word("act-relu", "ReLU, the rectified linear unit");
   const zeroesAt = n.word("act-relu", "zeroes the rest");
-  const defaultAt = n.word("act-relu", "the default for hidden layers");
+  const defaultAt = n.word("act-relu-why", "the usual first choice");
   const stuckAt = n.word("act-dying", "A unit whose inputs stay negative");
   const dyingAt = n.word("act-dying", "the dying ReLU problem");
   const leakyAt = n.word("act-dying", "Leaky ReLU fixes it");
@@ -77,11 +78,11 @@ export const ActScene: React.FC = () => {
       at: reluAt,
       color: OK,
       dash: undefined,
-      // The default is marked on the words as it is named: a green
+      // The first choice is marked on the words as it is named: a green
       // highlight, not a box around the row.
       text: (
         <>
-          ReLU: max(0, z), <Mark at={defaultAt} color={MARK_OK}>the hidden-layer default</Mark>
+          ReLU: max(0, z), <Mark at={defaultAt} color={MARK_OK}>the usual first choice</Mark>
         </>
       ),
       ink: OK_INK,
@@ -100,10 +101,10 @@ export const ActScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={3} at={qAt - 4} textAt={textAt - 4} size={60}>
-          Compare the common activation functions.
+          Half the units in a layer output zero for every input. Which activation does that, and what are the alternatives?
         </QuestionCard>
 
-        <Axes x={xs} y={ys} xTicks={[-4, -2, 0, 2, 4]} yTicks={[-1, 0, 1, 2, 3]} xTitle="input z" yTitle="output" at={sigAt - 6} />
+        <Axes x={xs} y={ys} xTicks={[-4, -2, 0, 2, 4]} yTicks={[-1, 0, 1, 2, 3]} xTitle="input z" yTitle="output" at={whichAt} />
         <Curve points={tails[0]} x={xs} y={ys} at={flatAt} dur={10} color={FLAT} width={12} clip={clip} />
         <Curve points={tails[1]} x={xs} y={ys} at={flatAt + 4} dur={10} color={FLAT} width={12} clip={clip} />
         <Curve points={sig} x={xs} y={ys} at={sigAt} dur={26} color={BAR} width={3.6} clip={clip} />

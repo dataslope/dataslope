@@ -3,11 +3,11 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { RapidFire, type RapidItem } from "../../editorial/interview";
 import { type Layout, useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BLUE_INK, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { ACCENT_INK, BLUE_INK, INK, INK_SOFT, svgText, TABULAR, label, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { BANK } from "./data";
+import { pct, SIZE } from "./data";
 import { BAD, Clear, DATA, Drift, Headline, Kicker, Mark, MARK_BAD, OK_INK, Spot, Strike, Tag, X0 } from "./parts";
 
 /** Where the answers go: right of the list. */
@@ -130,9 +130,8 @@ const Contamination: React.FC<{ c: Ctx }> = ({ c }) => {
 
 /**
  * The quick round, questions 8 and 9, then the close of the whole series:
- * the question every round came back to, and the practice the track holds
- * (concept checks on every page, code to run on most, and the 110-question
- * bank), with the parrot back on the page.
+ * the question every round came back to, asked of question 3's interval (80%
+ * of 100 replies pass, 72% to 88%), with the parrot back on the page.
  */
 export const RapidScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -147,13 +146,15 @@ export const RapidScene: React.FC = () => {
   const roundAt = n.word("close", "Every round on this track");
   const sureAt = n.word("close", "how sure are you");
   const knowAt = n.word("close", "how would you know");
-  const practice = [
-    { text: "concept checks on every page", at: n.word("close-practice", "concept checks to try") },
-    { text: "code you can run on most", at: n.word("close-practice", "most have code you can run") },
-    { text: `${BANK} multiple-choice questions`, at: n.word("close-practice", "a hundred and ten multiple-choice questions") },
-  ];
-  const workAt = n.word("close-practice", "the rounds that still need work");
-  const end = n.beat("close-practice").to;
+  const end = n.beat("close").to;
+
+  // The estimate and its interval from question 3, on a scale of pass rates.
+  const { p: rate, at100 } = SIZE;
+  const ax = (v: number) => X0 + 20 + ((v - 0.6) / 0.4) * 900;
+  const axisY = y(620);
+  const grow = ease(frame, sureAt, 20);
+  const lo = ax(rate - (rate - at100.lo) * grow);
+  const hi = ax(rate + (at100.hi - rate) * grow);
 
   const items: RapidItem[] = [
     { n: 8, label: "A thumbs-up rate", beat: "r-thumbs", body: <Thumbs c={c} /> },
@@ -167,10 +168,7 @@ export const RapidScene: React.FC = () => {
         <Sfx key={item.n} name="el-tap" at={item.at} level={-34} />
       ))}
       <Sfx name="el-pencil" at={sureAt} level={-36} />
-      {practice.map((p) => (
-        <Sfx key={p.text} name="el-tap" at={p.at} level={-36} />
-      ))}
-      <Sfx name="el-chime" at={workAt + 4} level={-34} />
+      <Sfx name="el-chime" at={knowAt + 4} level={-34} />
 
       <Drift from={from} to={end + 40} scale={0.015}>
         {/* The close belongs to no question: it ends the series under the kicker it opened on. */}
@@ -185,34 +183,32 @@ export const RapidScene: React.FC = () => {
           <RapidFire items={items} x={X0} top={y(LIST_TOP) + h(40)} rowH={h(ROW)} width={620} at={lookAt} end={closeFrom} />
         </Clear>
 
-        {/* The close: what every round came back to, and the practice. */}
+        {/* The close: what every round came back to, over the interval
+            question 3 drew: the estimate, how sure it is, and how it is known. */}
         <Note at={roundAt} x={X0} y={y(330)}>
           <span style={{ ...note(30, INK_SOFT), whiteSpace: "nowrap" }}>Every round on this track came back to one question</span>
         </Note>
-        <Note at={practice[0].at - 6} x={X0} y={y(450)}>
-          <span style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>To practice</span>
+        <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: ease(frame, roundAt + 4, 14) }}>
+          <line x1={ax(0.6)} x2={ax(1)} y1={axisY + h(70)} y2={axisY + h(70)} stroke={INK} strokeWidth={1.6} />
+          {[0.6, 0.7, 0.8, 0.9, 1].map((v) => (
+            <text key={v} x={ax(v)} y={axisY + h(108)} textAnchor="middle" style={svgText({ ...label(22, INK_SOFT), ...TABULAR })}>
+              {pct(v)}
+            </text>
+          ))}
+          <line x1={lo} x2={hi} y1={axisY} y2={axisY} stroke={DATA} strokeWidth={8} strokeLinecap="round" opacity={grow} />
+          {[lo, hi].map((x, i) => (
+            <line key={i} x1={x} x2={x} y1={axisY - 18} y2={axisY + 18} stroke={DATA} strokeWidth={4} opacity={grow} />
+          ))}
+          <circle cx={ax(rate)} cy={axisY} r={12} fill={INK} />
+        </svg>
+        <Note at={sureAt + 10} x={X0} y={axisY - h(96)}>
+          <span style={{ ...note(30, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>
+            {pct(rate)} pass: somewhere from {pct(at100.lo)} to {pct(at100.hi)}
+          </span>
         </Note>
-        {/* The bank turns to a green house badge on its cue, where it was
-            washed in the highlighter (the owner, 2026-11-13: "use a light
-            green background and green text for the '110 multiple-choice
-            questions' badge"). */}
-        {practice.map((p, i) => (
-          <Tag
-            key={p.text}
-            x={X0}
-            y={y(500) + i * h(74)}
-            at={p.at - 2}
-            size={28}
-            tone="blue"
-            turn={i === 2 ? "green" : undefined}
-            turnAt={i === 2 ? workAt : undefined}
-          >
-            {p.text}
-          </Tag>
-        ))}
-        <Note at={workAt - 2} x={X0} y={y(740)}>
-          <span style={{ ...note(28, INK), whiteSpace: "nowrap", opacity: 0.4 + 0.6 * ease(frame, workAt, 12) }}>
-            so you can find the rounds that still need work
+        <Note at={knowAt + 6} x={X0} y={axisY + h(150)}>
+          <span style={{ ...note(30, INK), whiteSpace: "nowrap" }}>
+            <Mark at={knowAt + 10}>A 95% interval, from 100 graded replies</Mark>
           </span>
         </Note>
         <Spot id="ds-llm-evaluation-parrot" at={roundAt + 6} left={1260} top={y(360)} width={520} height={480} />

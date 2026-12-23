@@ -45,10 +45,10 @@ export const PrScene: React.FC = () => {
   const rightAt = n.word("pr", "the share that was right");
   const recAt = n.word("pr", "Recall: of everything");
   const caughtAt = n.word("pr", "the share you caught");
-  const f1At = n.word("pr-page", "F one is their harmonic mean");
-  const bothAt = n.word("pr-page", "high only when both are");
-  const eightAt = n.word("pr-page", "the page's eight examples");
-  const allAt = n.word("pr-page", "all three come to");
+  const f1At = n.word("pr-f1", "F one is their harmonic mean");
+  const bothAt = n.word("pr-f1", "high only when both are");
+  const eightAt = n.word("pr-eight", "In eight examples");
+  const allAt = n.word("pr-eight", "all three scores come to");
   const tradeAt = n.word("pr-thresh", "they trade off");
   const simAt = n.word("pr-thresh", "Simulate a fraud model");
   const fiveAt = n.word("pr-thresh", "At a threshold of point five");

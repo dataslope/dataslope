@@ -72,9 +72,9 @@ export const PctScene: React.FC = () => {
   const from = n.beat("pct").from;
   const qAt = n.word("pct", "Question");
   const textAt = n.word("pct", "How do you compute a median");
-  const twelveAt = n.word("pct", "Here are twelve request times");
-  const meanAt = n.word("pct", "Their average is");
-  const slowerAt = n.word("pct", "slower than ten of the twelve");
+  const twelveAt = n.word("pct", "Here are twelve made-up request times");
+  const meanAt = n.word("pct-mean", "Their average is");
+  const slowerAt = n.word("pct-mean", "slower than ten of the twelve");
   const contAt = n.word("pct-median", "Percentile cont interpolates");
   const medAt = n.word("pct-median", "the median is one sixty-five");
   const halfwayAt = n.word("pct-median", "halfway between");
@@ -148,7 +148,7 @@ export const PctScene: React.FC = () => {
           })}
         </svg>
         <div style={{ position: "absolute", left: AX_X0 - 10, top: sy + h(70), ...label(19, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, twelveAt + 4, 12) }}>
-          12 request times, made up for this video (log scale)
+          12 made-up request times (log scale)
         </div>
         <Marker at={meanAt + 2} out={whyAt} ms={PCT.mean} y={sy} color={ACCENT_INK}>
           mean {PCT.mean}

@@ -7,7 +7,7 @@ import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { SANS } from "../../theme/fonts";
-import { int, NAME, PRICES, THINKING, usd } from "./data";
+import { int, modelOf, PRICES, THINKING, usd } from "./data";
 import {
   Drift,
   FIG_Y,
@@ -34,7 +34,7 @@ const BAR_H = 36;
 const AXIS_TICKS = [0, 0.05, 0.1, 0.15, 0.2];
 
 /**
- * Thinking tokens are output tokens: the same Sonnet request, the same
+ * Thinking tokens are output tokens: the same mid-size request, the same
  * 400-token answer, priced at five thinking budgets. Each bar is the bill in
  * dollars, input, answer and thinking end to end; the answer's slice never
  * moves.
@@ -62,7 +62,7 @@ export const ThinkScene: React.FC = () => {
   const end = n.beat("month").from;
 
   const rows = THINKING.rows;
-  const p = PRICES.sonnet;
+  const p = PRICES.mid;
   const inCost = (THINKING.in / 1e6) * p.in;
   const ansCost = (THINKING.visible / 1e6) * p.out;
   const thinkCost = (k: number) => (k / 1e6) * p.out;
@@ -92,7 +92,7 @@ export const ThinkScene: React.FC = () => {
       </Headline>
 
       <Drift from={thinkFrom} to={end} amount={0.012} origin="30% 60%">
-        <FigLabel n="9" title={`Cost of one request on ${NAME.sonnet}`} at={thinkingAt - 4} x={X0} y={y(FIG_Y)} />
+        <FigLabel n="9" title={`Cost of one request, ${modelOf("mid")}`} at={thinkingAt - 4} x={X0} y={y(FIG_Y)} />
         {/* The legend, at the right end of the label line. */}
         {[
           { name: `${int(THINKING.in)} in: ${usd(inCost, 3)}`, fill: INPUT, at: surpriseAt - 2 },

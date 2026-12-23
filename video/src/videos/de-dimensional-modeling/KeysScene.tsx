@@ -25,7 +25,7 @@ const pick = (t: Result, cols: readonly string[]): Result => ({
 
 /**
  * Question 8, after Unit 4 (db-keys: a natural key is a value the thing
- * already has, a surrogate a number the database makes up), carried into
+ * already has, a surrogate one the database makes up), carried into
  * the warehouse: what goes wrong with a natural key, what a surrogate
  * promises, and the page's own Type 2 dimension, where customer 42 is two
  * rows, keys 1001 and 1087, and each order points at the version true when
@@ -48,17 +48,18 @@ export const KeysScene: React.FC = () => {
   const changeAt = n.word("keys", "Those change");
   const reusedAt = n.word("keys", "get reused");
   const longAt = n.word("keys", "long strings that slow every join");
-  const surrogateAt = n.word("surrogate", "A surrogate key is a number");
-  const nothingAt = n.word("surrogate", "It means nothing");
-  const upstreamAt = n.word("surrogate", "nothing upstream can change it");
-  const smallAt = n.word("surrogate", "it's small");
+  const surrogateAt = n.word("surrogate", "A surrogate key is a key");
+  const hashAt = n.word("surrogate", "a number or a hash");
+  const nothingAt = n.word("surrogate-why", "It means nothing");
+  const upstreamAt = n.word("surrogate-why", "nothing upstream can change it");
+  const smallAt = n.word("surrogate-why", "it's small");
   const twoRowsAt = n.word("versions", "one customer have two rows");
   const fortyTwoAt = n.word("versions", "Customer forty-two");
   const movedAt = n.word("versions", "from Boston to Austin");
-  const k1At = n.word("versions", "ten oh one");
-  const k2At = n.word("versions", "ten eighty-seven");
-  const pointsAt = n.word("versions", "each order points");
-  const trueAt = n.word("versions", "true when it was placed");
+  const k1At = n.word("versions-keys", "ten oh one");
+  const k2At = n.word("versions-keys", "ten eighty-seven");
+  const pointsAt = n.word("versions-keys", "each order points");
+  const trueAt = n.word("versions-keys", "true when it was placed");
   const stayAt = n.word("lookup", "The natural key stays as a column");
   const lookAt = n.word("lookup", "each load can look up");
   const newOrderAt = n.word("lookup", "a new order gets");
@@ -137,7 +138,7 @@ export const KeysScene: React.FC = () => {
           ))}
 
           {/* ── Surrogate keys ── */}
-          <PanelHead at={surrogateAt - 2} x={R_X} y={y(262)} width={800} sub="a number the warehouse makes up" subAt={surrogateAt + 8}>
+          <PanelHead at={surrogateAt - 2} x={R_X} y={y(262)} width={800} sub={<>a key the warehouse makes<span style={{ opacity: ease(frame, hashAt - 2, 10) }}>: a number or a hash</span></>} subAt={surrogateAt + 8}>
             Surrogate key
           </PanelHead>
           <Note at={nothingAt} x={R_X} y={y(372)}>
@@ -148,7 +149,7 @@ export const KeysScene: React.FC = () => {
           </Note>
           <Note at={smallAt} x={R_X} y={y(424)}>
             <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
-              Small: an integer, <Mono>1001</Mono>
+              Small: an integer, as here (<Mono>1001</Mono>), or a fixed-length hash
             </span>
           </Note>
         </div>

@@ -18,8 +18,8 @@ looks right is cheap to produce and expensive to ship.
 
 ### How has the Data Analyst interview changed with AI?
 
-The live SQL screen is still the center of the loop, and it is usually
-AI-off, so fluency still matters. Around it, expect:
+The live SQL screen is still the center of the loop, and you may not get an
+assistant there, so fluency counts. Around it, expect:
 
 - **Verification questions**: "an assistant gave you this query; is it
   right?", or a take-home where you are asked how you checked the AI's work.
@@ -112,9 +112,9 @@ summarize or explain results, because it produces fluent, plausible text
 whether or not the evidence is there.
 
 The defense is a rule: **every number and every claim in the report traces to
-a query or a cell you can point to.** Let the model draft prose around numbers
-you computed, never compute the numbers itself, and strip causal language you
-have not tested. If an automated summary goes out on a schedule, have it quote
+a query or a cell you can point to.** Let the model draft the prose. If it
+hands you a number, ask for the query behind it and run that yourself, and
+strip causal language you have not tested. If an automated summary goes out on a schedule, have it quote
 values from the query results rather than generating them.
 
 ### How do you prompt an assistant to write good SQL?

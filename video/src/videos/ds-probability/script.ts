@@ -400,7 +400,7 @@ export const script: NarrationScript = {
     },
     {
       id: "next",
-      text: "A model's output is a probability too. The next round asks whether it holds up on data the model hasn't seen, and how you'd score it. Next: machine learning, training and evaluating.",
+      text: "A model's output is a probability too. Next: machine learning, training and evaluating.",
     },
   ],
 };

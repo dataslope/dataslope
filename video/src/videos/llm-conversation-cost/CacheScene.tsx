@@ -6,7 +6,7 @@ import { halo, headline, label, note, TABULAR } from "../../editorial/style";
 import { FigLabel, Note, outlineInk } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { CACHE, int, LAST, NAME, pct, PRICE, TURNS, usd } from "./data";
+import { CACHE, int, LAST, pct, PRICE, TURNS, usd } from "./data";
 import {
   Arrow,
   Axes,
@@ -112,7 +112,7 @@ export const CacheScene: React.FC = () => {
       </Headline>
 
       {/* ── Fig. 6: the same forty turns, their cents scale on "in cents" ── */}
-      <FigLabel n="6" title={`Input each turn pays for, on ${NAME}`} at={from - 2} x={X0} y={y(FIG_Y)} />
+      <FigLabel n="6" title={`Input each turn pays for, at $${PRICE.in} per million tokens`} at={from - 2} x={X0} y={y(FIG_Y)} />
       <div style={{ position: "absolute", right: 1920 - 1800, top: y(FIG_Y) + 2, display: "flex", gap: 30, alignItems: "center" }}>
         {/* What was sent before becomes what is read from the cache, in one slot. */}
         <span style={{ display: "inline-grid", justifyItems: "end" }}>

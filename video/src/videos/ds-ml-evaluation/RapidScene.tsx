@@ -21,7 +21,7 @@ type Ctx = { w: (beat: string, phrase: string) => number; y: Layout["y"]; h: Lay
 
 // ── 13. RMSE, MAE and R-squared ─────────────────────────────────────────────
 
-/** The page's five misses as a share of the total, added as they are and squared first. */
+/** The five misses as a share of the total, added as they are and squared first. */
 const Metrics: React.FC<{ c: Ctx }> = ({ c }) => {
   const frame = useCurrentFrame();
   const rmseAt = c.w("r-metrics", "RMSE");
@@ -45,7 +45,7 @@ const Metrics: React.FC<{ c: Ctx }> = ({ c }) => {
   return (
     <>
       <Note at={rmseAt - 4} x={R_X + 40} y={c.y(330)}>
-        <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>The page&apos;s five predictions: each miss&apos;s share of the total</span>
+        <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Five predictions: each miss&apos;s share of the total</span>
       </Note>
       {rows.map((r, i) => {
         const total = r.vals.reduce((a, b) => a + b, 0);
@@ -262,7 +262,7 @@ export const RapidScene: React.FC = () => {
   const from = n.beat("rapid-in").from;
   const threeAt = n.word("rapid-in", "three you can answer");
   const breathAt = n.word("rapid-in", "in a breath");
-  const nextAt = n.word("next", "Next", { nth: 2 });
+  const nextAt = n.word("next", "Next:");
   const end = n.beat("next").from;
 
   const items: RapidItem[] = [

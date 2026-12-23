@@ -266,7 +266,7 @@ export const ScoreScene: React.FC = () => {
 
       <Note at={softAt + 8} x={1240} y={drawY - 4} width={560}>
         <span style={note(20, INK_SOFT)}>
-          Illustrative scores: the lesson&apos;s own four-token example, not a real model&apos;s output.
+          Illustrative scores, not a real model&apos;s output.
         </span>
       </Note>
     </AbsoluteFill>

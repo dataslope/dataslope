@@ -313,7 +313,6 @@ export const RapidScene: React.FC = () => {
   const assumedAt = n.word("next", "Every answer here assumed");
   const testAt = n.word("next", "what to test");
   const countAt = n.word("next", "what to count");
-  const roundAt = n.word("next", "the product-sense round");
   const nextAt = n.word("next", "Next:");
 
   const items: RapidItem[] = [
@@ -347,10 +346,7 @@ export const RapidScene: React.FC = () => {
             </span>
           </span>
         </Note>
-        <Note at={roundAt} x={X0} y={y(LIST_TOP) + 4 * h(ROW) + h(90)}>
-          <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>That choice is the product-sense round.</span>
-        </Note>
-        <NextLine at={nextAt} x={X0} y={y(760)} width={900}>
+        <NextLine at={nextAt} x={X0} y={y(720)} width={900}>
           product sense and metrics
         </NextLine>
       </Drift>

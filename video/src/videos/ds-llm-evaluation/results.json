@@ -90,8 +90,6 @@
     "afterJoin": 6700,
     "lost": 0.33,
     "segments": 20,
-    "alpha": 0.05,
-    "anyFalse": 0.6415
-  },
-  "bank": 110
+    "alpha": 0.05
+  }
 }

@@ -25,7 +25,6 @@ import {
   OK,
   OK_INK,
   PanelHead,
-  QMono,
   Spot,
   X0,
 } from "./parts";
@@ -301,9 +300,9 @@ const DateDim: React.FC<{ c: Ctx }> = ({ c }) => {
   const rulesAt = c.w("r-date", "Fiscal quarters and holidays are business rules");
   const onceAt = c.w("r-date", "Store them once, in a table");
   const filtersAt = c.w("r-date", "just filters and groups");
-  const pageAt = c.w("r-date", "On the page's orders");
-  const oneJoinAt = c.w("r-date", "one join and no date math");
-  const holidaysAt = c.w("r-date", "without holidays");
+  const pageAt = c.w("r-date-here", "Here, revenue by fiscal quarter");
+  const oneJoinAt = c.w("r-date-here", "one join and no date math");
+  const holidaysAt = c.w("r-date-here", "without holidays");
   const lines = linesOf(BY_QUARTER);
   const SIZE = 22;
   const top = c.y(372);
@@ -312,7 +311,7 @@ const DateDim: React.FC<{ c: Ctx }> = ({ c }) => {
     <>
       <Note at={whyAt} x={R_X} y={c.y(330) - 4}>
         <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>
-          The page&apos;s <Mono>dim_date</Mono>: <span style={{ opacity: ease(frame, rulesAt, 10) }}>fiscal quarters and {HOLIDAYS} holidays, stored once</span>
+          <Mono>dim_date</Mono>: <span style={{ opacity: ease(frame, rulesAt, 10) }}>fiscal quarters and {HOLIDAYS} holidays, stored once</span>
         </span>
       </Note>
       <Listing
@@ -360,15 +359,15 @@ const DateDim: React.FC<{ c: Ctx }> = ({ c }) => {
 
 const Metric: React.FC<{ c: Ctx }> = ({ c }) => {
   const frame = useCurrentFrame();
-  const measureAt = c.w("r-metric", "A measure is a raw column");
-  const revenueAt = c.w("r-metric", "like revenue");
-  const metricAt = c.w("r-metric", "A metric is a business definition");
-  const aovAt = c.w("r-metric", "like average order value");
-  const overAt = c.w("r-metric", "revenue over orders");
+  const measureAt = c.w("r-metric", "A measure is a raw number");
+  const revenueAt = c.w("r-metric", "like total revenue");
+  const metricAt = c.w("r-metric-def", "A metric is a business definition");
+  const aovAt = c.w("r-metric-def", "like average order value");
+  const overAt = c.w("r-metric-def", "revenue over orders");
   const onceAt = c.w("r-metric-once", "Define each metric once");
   const withAt = c.w("r-metric-teams", "a hundred eighty-six dollars with holidays");
   const withoutAt = c.w("r-metric-teams", "a hundred sixty-three without");
-  const teamsAt = c.w("r-metric-teams", "two teams could each report one");
+  const teamsAt = c.w("r-metric-teams", "Two teams could each report one");
   const col = (t: typeof AOV_ALL, k: string) => t.rows[0][t.cols.indexOf(k)];
   const teams = [
     { who: "all orders", t: AOV_ALL, at: withAt },
@@ -376,12 +375,12 @@ const Metric: React.FC<{ c: Ctx }> = ({ c }) => {
   ];
   return (
     <>
-      <PanelHead at={measureAt} x={R_X} y={c.y(346)} width={900} sub={<>a raw column on a fact table</>} subAt={measureAt + 6}>
+      <PanelHead at={measureAt} x={R_X} y={c.y(346)} width={900} sub={<>a raw number from one table</>} subAt={measureAt + 6}>
         Measure
       </PanelHead>
       <Note at={revenueAt} x={R_X} y={c.y(438)}>
         <span style={{ fontFamily: "inherit", ...note(26, INK), whiteSpace: "nowrap" }}>
-          <Mono>fact_orders.amount</Mono> <span style={{ color: INK_SOFT }}>· revenue</span>
+          <Mono>SUM(fact_orders.amount)</Mono> <span style={{ color: INK_SOFT }}>· total revenue</span>
         </span>
       </Note>
       <PanelHead at={metricAt} x={R_X} y={c.y(510)} width={900} sub={<>a business definition, built from measures</>} subAt={metricAt + 6}>
@@ -440,9 +439,7 @@ export const RapidScene: React.FC = () => {
   const end = nextFrom - 4;
   const apartAt = n.word("next", "Apart from question eight");
   const everyAt = n.word("next", "every answer here");
-  const moveAt = n.word("next-history", "customers move");
-  const renamedAt = n.word("next-history", "products get renamed");
-  const historyAt = n.word("next-history", "keep history");
+
   const nextAt = n.word("next-history", "Next:");
 
   const items: RapidItem[] = [
@@ -450,7 +447,7 @@ export const RapidScene: React.FC = () => {
     { n: 12, label: "Wide or narrow tables", at: n.word("r-wide", "A wide table"), body: <Wide c={c} /> },
     { n: 13, label: "Bus matrix or data mart", at: n.word("r-bus", "A bus matrix"), body: <Bus c={c} /> },
     { n: 14, label: "A date dimension", at: n.word("r-date", "Why a date dimension"), body: <DateDim c={c} /> },
-    { n: 15, label: "Measure or metric", at: n.word("r-metric", "A measure is a raw column"), body: <Metric c={c} /> },
+    { n: 15, label: "Measure or metric", at: n.word("r-metric", "A measure is a raw number"), body: <Metric c={c} /> },
   ];
   const listBottom = y(LIST_TOP) + items.length * h(ROW);
 
@@ -476,16 +473,7 @@ export const RapidScene: React.FC = () => {
             <span style={{ opacity: ease(frame, everyAt - 2, 10) }}> every answer treated a dimension as fixed.</span>
           </span>
         </Note>
-        <Note at={moveAt} x={X0} y={listBottom + h(82)}>
-          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
-            Customers move <QMono>Boston → Austin</QMono>
-            <span style={{ opacity: ease(frame, renamedAt, 10) }}>, products get renamed.</span>
-          </span>
-        </Note>
-        <Note at={historyAt} x={X0} y={listBottom + h(128)}>
-          <span style={{ ...note(26, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The model has to keep history.</span>
-        </Note>
-        <NextLine at={nextAt} x={X0} y={listBottom + h(184)} width={900}>
+        <NextLine at={nextAt} x={X0} y={listBottom + h(104)} width={900}>
           modeling history
         </NextLine>
         <Spot id={HERO.id} at={apartAt + 4} left={1180} top={y(330)} width={560} height={Math.round((560 * HERO.h) / HERO.w)} />

@@ -46,12 +46,12 @@ export const CvScene: React.FC = () => {
   const trainAt = n.word("cv", "train on all but one");
   const rotateAt = n.word("cv", "rotate until");
   const onceAt = n.word("cv", "held out once");
-  const scoreAt = n.word("cv-run", "The page's five folds");
+  const scoreAt = n.word("cv-run", "the five folds");
   const fromAt = n.word("cv-run", "from seventy-five");
   const toAt = n.word("cv-run", "to eighty-seven and a half");
   const anyAt = n.word("cv-run", "any one could have been");
-  const meanAt = n.word("cv-run", "Their mean");
-  const steadyAt = n.word("cv-run", "is steadier");
+  const meanAt = n.word("cv-mean", "Their mean");
+  const steadyAt = n.word("cv-mean", "is steadier");
   const scarceAt = n.word("cv-when", "too scarce");
   const compareAt = n.word("cv-when", "compare models reliably");
   const daysAt = n.word("cv-when", "takes days");
@@ -178,7 +178,7 @@ export const CvScene: React.FC = () => {
             );
           })}
           <Say at={scoreAt} x={SCORE_X} y={gridTop - h(56)}>
-            <span style={line(24, INK_SOFT)}>the page’s scores</span>
+            <span style={line(24, INK_SOFT)}>accuracy</span>
           </Say>
           <Say at={anyAt - 2} x={X0} y={gridTop + K * rowP + h(10)}>
             <span style={line(26, INK_SOFT)}>Any one could have been your only validation set</span>

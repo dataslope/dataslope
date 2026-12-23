@@ -30,12 +30,12 @@ export const HookScene: React.FC = () => {
   const { y, h } = useLayout();
 
   const from = n.beat("hook").from;
-  const loopAt = n.word("hook", "spreadsheet round");
+  const sheetAt = n.word("hook", "Spreadsheet questions");
   const menusAt = n.word("hook", "rarely about menus");
-  const formulaAt = n.word("hook", "what a formula does");
-  const copyAt = n.word("hook", "copy it");
-  const sortAt = n.word("hook", "sort it");
-  const wrongAt = n.word("hook", "the wrong column");
+  const formulaAt = n.word("hook-formula", "what a formula does");
+  const copyAt = n.word("hook-formula", "copy it");
+  const sortAt = n.word("hook-formula", "sort it");
+  const wrongAt = n.word("hook-formula", "the wrong column");
   const eighteenAt = n.word("plan", "Eighteen questions");
   const tenAt = n.word("plan", "the first ten");
   const productAt = n.word("plan", "a product list");
@@ -52,7 +52,7 @@ export const HookScene: React.FC = () => {
 
   return (
     <AbsoluteFill>
-      <Sfx name="el-sprinkle" at={loopAt} level={-34} />
+      <Sfx name="el-sprinkle" at={sheetAt + 6} level={-34} />
       <Sfx name="el-tap" at={copyAt} level={-34} />
       <Sfx name="el-tap" at={sortAt} level={-34} />
       <Sfx name="el-scratch" at={wrongAt + 4} level={-32} />
@@ -69,7 +69,7 @@ export const HookScene: React.FC = () => {
           g={g}
           values={orders}
           at={from + 2}
-          cellAt={(r) => loopAt - 10 + (r - 1) * 3}
+          cellAt={(r) => sheetAt + (r - 1) * 3}
           bold={(r) => r === 1}
           size={20}
           fills={[1, 2, 3].map((c, k) => ({ r: 1, c, at: toolAt + k * 3, color: MARK }))}

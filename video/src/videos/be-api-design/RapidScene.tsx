@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
-import { RapidFire, type RapidItem } from "../../editorial/interview";
+import { RapidFire, type RapidItem, Tick } from "../../editorial/interview";
 import { type Layout, useLayout } from "../../editorial/layout";
 import { ACCENT_INK, BAR, BLUE_INK, HAIRLINE, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { NextLine, Note, Num } from "../../editorial/ui";
@@ -19,46 +19,62 @@ type Ctx = { w: (beat: string, phrase: string) => number; y: Layout["y"]; h: Lay
 
 // ── 11. Naming ──────────────────────────────────────────────────────────────
 
+/** An assistant's draft endpoint first, with a verb in its path; then the
+ *  naming rules, which strike the verb and put the noun beside it. */
 const Naming: React.FC<{ c: Ctx }> = ({ c }) => {
+  const draftAt = c.w("r-naming-draft", "An assistant drafts");
+  const postAt = c.w("r-naming-draft", "POST to slash create article");
   const pluralAt = c.w("r-naming", "plural nouns for collections");
   const membersAt = c.w("r-naming", "IDs for members");
   const beneathAt = c.w("r-naming", "its comments beneath it");
   const noVerbsAt = c.w("r-naming", "No verbs in paths");
+  const methodAt = c.w("r-naming", "the method is the verb");
   const actionAt = c.w("r-naming", "An action like publish");
   const patchAt = c.w("r-naming", "patch the status to published");
   const top = c.y(340);
+  const pathTop = top + c.h(168);
   const paths = [
     { p: "/articles", what: "A collection", at: pluralAt },
     { p: "/articles/42", what: "A member", at: membersAt },
     { p: "/articles/42/comments", what: "Its comments", at: beneathAt },
   ];
+  const mono = { fontFamily: MONO, fontSize: 28, fontWeight: 500, whiteSpace: "nowrap" } as const;
   return (
     <>
+      <Note at={draftAt} x={R_X} y={top}>
+        <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>An assistant&apos;s draft</span>
+      </Note>
+      <Note at={postAt} x={R_X} y={top + c.h(40)}>
+        <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 28 }}>
+          <span style={{ ...mono, color: INK }}>
+            <span style={{ color: METHOD_INK }}>POST</span> <Strike at={noVerbsAt + 4}>/createArticle</Strike>
+          </span>
+          <Cross at={noVerbsAt + 8} size={24} />
+        </div>
+      </Note>
+      <Note at={methodAt} x={R_X + 440} y={top + c.h(40)}>
+        <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 28 }}>
+          <span style={{ ...mono, color: OK_INK }}>POST /articles</span>
+          <Tick at={methodAt + 6} size={26} />
+        </div>
+      </Note>
+      <Note at={noVerbsAt + 4} x={R_X} y={top + c.h(86)}>
+        <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>No verbs in paths: the method is the verb</span>
+      </Note>
       {paths.map((p, i) => (
         <React.Fragment key={p.p}>
-          <Note at={p.at} x={R_X} y={top + i * c.h(50)}>
-            <span style={{ fontFamily: MONO, fontSize: 28, fontWeight: 500, color: INK, whiteSpace: "nowrap" }}>{p.p}</span>
+          <Note at={p.at} x={R_X} y={pathTop + i * c.h(50)}>
+            <span style={{ ...mono, color: INK }}>{p.p}</span>
           </Note>
-          <Note at={p.at + 6} x={R_X + 440} y={top + i * c.h(50) + 3}>
+          <Note at={p.at + 6} x={R_X + 440} y={pathTop + i * c.h(50) + 3}>
             <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>{p.what}</span>
           </Note>
         </React.Fragment>
       ))}
-      <Note at={noVerbsAt} x={R_X} y={top + c.h(166)}>
-        <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 28 }}>
-          <Cross at={noVerbsAt + 6} size={24} />
-          <span style={{ fontFamily: MONO, fontSize: 28, fontWeight: 500, color: ACCENT_INK, whiteSpace: "nowrap" }}>
-            <Strike at={noVerbsAt + 8}>/publishArticle/42</Strike>
-          </span>
-        </div>
-      </Note>
-      <Note at={noVerbsAt + 12} x={R_X + 38} y={top + c.h(210)}>
-        <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>No verbs in paths: the method is the verb</span>
-      </Note>
-      <Note at={actionAt} x={R_X} y={top + c.h(266)}>
+      <Note at={actionAt} x={R_X} y={pathTop + c.h(176)}>
         <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>An action becomes a state change</span>
       </Note>
-      <Msg x={R_X} y={top + c.h(310)} w={460} at={patchAt} tone="ok" lines={[{ t: "PATCH /articles/42" }, { t: '{"status": "published"}' }]} />
+      <Msg x={R_X} y={pathTop + c.h(220)} w={460} at={patchAt} tone="ok" lines={[{ t: "PATCH /articles/42" }, { t: '{"status": "published"}' }]} />
     </>
   );
 };
@@ -348,8 +364,8 @@ const Content: React.FC<{ c: Ctx }> = ({ c }) => {
 
 /**
  * The quick round: six questions down the left, each answer on the right
- * while it is read, then the bridge into databases with the puffin back on
- * the page.
+ * while it is read, then the puffin back on the page and the next part's
+ * name.
  */
 export const RapidScene: React.FC = () => {
   const n = useNarration();
@@ -360,12 +376,10 @@ export const RapidScene: React.FC = () => {
   const moreAt = n.word("rapid-in", "Six more");
   const eachAt = n.word("rapid-in", "a sentence or two each");
   const end = n.beat("next").from - 4;
-  const behindAt = n.word("next", "Behind every one of these endpoints");
-  const liveAt = n.word("next", "the data has to live somewhere");
   const nextAt = n.word("next", "Next:");
 
   const items: RapidItem[] = [
-    { n: 11, label: "Naming resources", at: n.word("r-naming", "Name resources"), body: <Naming c={c} /> },
+    { n: 11, label: "Naming resources", at: n.word("r-naming-draft", "An assistant drafts"), body: <Naming c={c} /> },
     { n: 12, label: "A blog's resource API", at: n.word("r-blog", "So the blog"), body: <Blog c={c} /> },
     { n: 13, label: "Versioning", at: n.word("r-version", "Version an API"), body: <Version c={c} /> },
     { n: 14, label: "Errors", at: n.word("r-errors", "Errors get the right status code"), body: <Errors c={c} /> },
@@ -380,7 +394,7 @@ export const RapidScene: React.FC = () => {
       {items.map((it) => (
         <Sfx key={it.n} name="el-tap" at={it.at} level={-32} />
       ))}
-      <Sfx name="el-pop" at={behindAt + 4} level={-30} />
+      <Sfx name="el-pop" at={end + 4} level={-30} />
       <Sfx name="el-pencil" at={nextAt} level={-34} />
 
       <Drift from={from} to={n.beat("next").to + 40}>
@@ -388,17 +402,9 @@ export const RapidScene: React.FC = () => {
         <Headline lead="Six more." turn="A sentence or two each." at={moreAt} turnAt={eachAt - 2} size={64} />
         <RapidFire items={items} x={X0} top={y(LIST_TOP)} rowH={h(ROW)} width={560} at={moreAt + 6} end={end} />
 
-        {/* The bridge: every endpoint has data behind it. */}
-        <Spot id="puffin" at={behindAt + 4} left={1430} top={y(360)} {...puffin} />
-        <Note at={behindAt} x={R_X} y={y(430)}>
-          <span style={{ ...note(30, INK), whiteSpace: "nowrap" }}>Behind every endpoint,</span>
-        </Note>
-        <Note at={liveAt} x={R_X} y={y(430) + h(46)}>
-          <span style={{ ...note(30, INK), whiteSpace: "nowrap" }}>
-            the data has to <b style={{ color: BLUE_INK }}>live somewhere</b>.
-          </span>
-        </Note>
-        <NextLine at={nextAt} x={R_X} y={y(640)} width={500}>
+        {/* The close. */}
+        <Spot id="puffin" at={end + 4} left={R_X} top={y(330)} {...puffin} />
+        <NextLine at={nextAt} x={R_X} y={y(700)} width={900}>
           databases
         </NextLine>
 

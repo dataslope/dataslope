@@ -9,8 +9,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   1. Embeddings ("hook" to "order-in"), after embeddings.mdx: an id is a
  *      label, so each one is swapped for a vector looked up in a learned
  *      table; nearby means related; the dimensions have no names; and the
- *      vectors alone cannot see order. It opens on Unit 1's last idea, that
- *      nothing in token 19772 says "berry" is like "cherry".
+ *      vectors alone cannot see order. It opens on berry's id, which
+ *      says nothing about its being like cherry.
  *   2. Similarity ("ruler" to "sim-in"), after similarity.mdx: why a ruler
  *      is the wrong tool, cosine similarity, the lesson's working semantic
  *      search, and where it breaks.
@@ -21,11 +21,11 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *      softmax); heads and layers; and the cost that grows with the square
  *      of the length. How a score is computed is also its own deep dive, so
  *      the unit names each step once and shows one worked line.
- *   4. The shape of a transformer ("path" to "next"), after
+ *   4. The shape of a transformer ("path" to "best"), after
  *      the-shape-of-a-transformer.mdx: the full path of a prompt, where the
  *      parameters are, width and depth, mixture of experts, and the score for
- *      every token at the top. It ends on Unit 3's first question: something
- *      still has to pick one.
+ *      every token at the top, the highest of them its best guesses at what
+ *      comes next.
  *
  * Every animation in the scenes is cued to a word below, so edit freely: a cue
  * whose word disappears throws in the Studio rather than silently drifting.
@@ -98,8 +98,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     671 billion parameters and 37 billion per token are the lesson's
  *     figures, cited there to the DeepSeek-V3 Technical Report
  *     (arXiv:2412.19437). The closing figure's four scores (cat 3.2, dog
- *     2.1, bird 1.5, rock -0.4) are sampling.mdx's example logits, the next
- *     unit's, labelled as an example; the vocabulary is the same model's
+ *     2.1, bird 1.5, rock -0.4) are sampling.mdx's example logits, labelled
+ *     as an example; the vocabulary is the same model's
  *     128,000 ("a hundred and twenty-eight thousand").
  *
  * Written for Drew's voice, casual and curious: short spoken sentences, no
@@ -133,13 +133,13 @@ export const script: NarrationScript = {
     },
     {
       id: "vector",
-      // Re-voiced slowly in the fix pass: it and "embedding" define the unit's two core terms.
+      // Slowly: it and "embedding" define the unit's two core terms.
       text: "[slowly] So the model swaps each ID for a vector: a list of a few thousand numbers.",
       pauseAfter: 0.8,
     },
     {
       id: "embedding",
-      // Re-voiced slowly in the follow-up pass, like "vector": the unit's second core term.
+      // Slowly, like "vector": the unit's second core term.
       text: "[slowly] That list is the token's embedding: its row in a table learned in training.",
       pauseAfter: 1.0,
     },
@@ -149,7 +149,7 @@ export const script: NarrationScript = {
       text: "And lists of numbers have geometry. They can sit close together, or far apart.",
       pauseAfter: 0.5,
     },
-    { id: "toy", text: "Here's the lesson's tiny version, with three numbers per word." },
+    { id: "toy", text: "Here's a tiny version, with three numbers per word." },
     {
       id: "nearest",
       text: "Measure from cat. Kitten's nearest, then dog. Wolf's further out, and truck's way over there.",
@@ -291,7 +291,7 @@ export const script: NarrationScript = {
     { id: "price", text: "There's a price.", pauseAfter: 0.6 },
     {
       id: "square",
-      // Re-voiced in the decoder fix: a token never scores a later one.
+      // A decoder: a token never scores a later one.
       text: "Each token scores itself and every token before it, never a later one.",
       pauseAfter: 0.7,
     },
@@ -315,7 +315,8 @@ export const script: NarrationScript = {
       pauseAfter: 0.6,
     },
     { id: "residual", text: "Around each half, the input's added back in, so nothing gets lost.", pauseAfter: 0.6 },
-    { id: "repeat", text: "And the block repeats. Thirty-two times, in the lesson's mid-sized model.", pauseAfter: 0.8 },
+    { id: "repeat", text: "And the block repeats." },
+    { id: "layers", text: "In this mid-sized example, thirty-two times.", pauseAfter: 0.8 },
     {
       id: "params",
       scene: true,
@@ -359,6 +360,6 @@ export const script: NarrationScript = {
       text: "And at the very top, the last token's vector becomes one score for every token in the vocabulary. A hundred and twenty-eight thousand scores.",
       pauseAfter: 0.7,
     },
-    { id: "next", text: "Something still has to pick one." },
+    { id: "best", text: "The highest are its best guesses at what comes next." },
   ],
 };

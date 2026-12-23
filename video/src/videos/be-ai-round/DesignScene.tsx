@@ -88,7 +88,6 @@ export const DesignScene: React.FC = () => {
   const retryAt = n.word("design-fail", "retries with exponential backoff");
   const codesAt = n.word("design-fail", "four twenty-nines");
   const breakerAt = n.word("design-fail", "a circuit breaker");
-  const stopsAt = n.word("design-breaker", "stops calling a provider");
   const fallbackAt = n.word("design-fail", "a fallback");
   const validateAt = n.word("design-shape", "validate every response");
   const trustAt = n.word("design-shape", "Never trust the shape");
@@ -315,7 +314,7 @@ export const DesignScene: React.FC = () => {
         <Note at={codesAt} x={LABEL_X} y={y(514)}>
           <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>on 429s and server errors</span>
         </Note>
-        <Note at={stopsAt - 2} x={LABEL_X} y={y(576)}>
+        <Note at={breakerAt + 14} x={LABEL_X} y={y(576)}>
           <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>stops calling a failing provider</span>
         </Note>
         <Note at={fallbackAt + 8} x={LABEL_X} y={y(640)}>
@@ -362,7 +361,7 @@ export const DesignScene: React.FC = () => {
           color={INK_SOFT}
         />
         <Note at={evalAt + 30} x={X0} y={y(860)}>
-          <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>The page&apos;s flowchart, with what each concern adds</span>
+          <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>The design, with what each concern adds</span>
         </Note>
       </Drift>
     </AbsoluteFill>

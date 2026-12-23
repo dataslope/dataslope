@@ -33,7 +33,7 @@ export const GdScene: React.FC = () => {
   const stepAt = n.word("gd", "step each weight the other way");
   const rateAt = n.word("gd", "scaled by the learning rate");
   const repeatAt = n.word("gd", "and repeat");
-  const rowsAt = n.word("gd-run", "a hundred noisy rows");
+  const rowsAt = n.word("gd-rows", "a hundred noisy rows");
   const zeroAt = n.word("gd-run", "From zero");
   const stepsAt = n.word("gd-run", "five hundred steps");
   const reachAt = n.word("gd-run", "reach point nine nine");

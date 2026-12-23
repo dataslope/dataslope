@@ -21,8 +21,9 @@ the "imitation game", now called the **Turing test**,[^turing] asking
 whether a machine could hold a text conversation indistinguishable from
 a human's. It reframed the
 vague question "can machines think?" into something concrete and language-shaped:
-can a program *use language* convincingly? Every chatbot, assistant, and
-sentiment model since has been chasing some slice of that goal. It is worth
+can a program *use language* convincingly? In a study published in 2026, judges
+picked one chatbot over the real person 73% of the time,[^jones-bergen] though
+sounding fluent is not the same as understanding. It is worth
 remembering that the *ambition* of NLP predates almost all of its methods by
 decades.
 
@@ -243,10 +244,10 @@ over the rank, a near-straight line on a log-log plot. You are watching a
 statistical regularity of human language, one nobody designed, fall out of a
 word count.
 
-## 2013, word2vec and meaning as geometry
+## 2013 and 2017, meaning as geometry
 
-The last story points beyond this course. In 2013, **Tomáš Mikolov** and
-colleagues at Google released **word2vec**, which learns to place each word at a
+The last story points beyond this course, and it has two steps. In 2013,
+**Tomáš Mikolov** and colleagues at Google released **word2vec**, which learns to place each word at a
 point in a numeric space so that words used in similar contexts land near each
 other. The headline result was that the geometry captured *analogies*: the vector
 arithmetic "king − man + woman" lands close to "queen". This is the conceptual
@@ -254,6 +255,12 @@ answer to the bag-of-words limitation you met, that "great" and "excellent" were
 unrelated columns. Embeddings make them neighbors. It is the bridge from the
 classic, count-based world of this course to the learned, dense-vector world of
 modern NLP.
+
+One limit was left: every word still got a single point, whatever the sentence
+around it. In 2017 a team at Google published the **transformer**, which reads
+each word in light of the words around it, so a river *bank* and a savings
+*bank* stop sharing one point.[^transformer] Large language models are built on
+it.
 
 <Figure
   slug="nlp-discussions-turing-test-cutout"
@@ -308,6 +315,11 @@ take them next.
     October 1950. Turing spends most of the paper answering objections
     rather than describing the test, which takes up barely two pages.
 
+[^jones-bergen]:
+    C. R. Jones and B. K. Bergen, "Large language models pass a standard
+    three-party Turing test", *PNAS* (2026).
+    [doi:10.1073/pnas.2524472123](https://doi.org/10.1073/pnas.2524472123)
+
 [^alpac]:
     Automatic Language Processing Advisory Committee,
     *Language and Machines: Computers in Translation and Linguistics*
@@ -336,3 +348,7 @@ take them next.
     1972. Eleven pages, and an IDF term still sits inside BM25, the
     default ranking function of search libraries such as Lucene,
     Elasticsearch and Solr.
+
+[^transformer]:
+    A. Vaswani et al., "Attention Is All You Need" (2017).
+    [arXiv:1706.03762](https://arxiv.org/abs/1706.03762)

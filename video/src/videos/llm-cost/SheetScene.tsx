@@ -43,8 +43,8 @@ const BAR_H = 30;
 /**
  * The five numbers on every price sheet, the lesson's table verbatim, each
  * row arriving as it is named, with a bar against input beside it: output
- * five times as long, a cache hit a sliver, batch half. Then every price
- * falls together while the ratios stay put.
+ * five times as long, a cache hit a sliver, batch half. Then the prices move,
+ * down and up, taking every bar with them, while the ratios barely shift.
  */
 export const SheetScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -63,14 +63,19 @@ export const SheetScene: React.FC = () => {
     n.word("rows", "Writing"),
     n.word("rows", "batch"),
   ];
-  const fallingAt = n.word("ratios", "falling");
+  const pricesAt = n.word("ratios", "prices");
   const ratiosAt = n.word("ratios", "ratios");
-  const moveAt = n.word("ratios", "move");
+  const slowlyAt = n.word("ratios", "slowly");
   const end = n.beat("why").from;
 
-  // Every price falls together: the bars shrink, the ratios between them stay.
-  const fall = 1 - 0.45 * ease(frame, fallingAt - 4, 30);
-  const unit = UNIT * fall;
+  // The prices change: every bar is drawn against input's, so they shrink,
+  // recover a little and shrink again together. Output's multiple and the
+  // cache's fraction shift too, by much less, once the ratios are named.
+  const level = 1 - 0.4 * ease(frame, pricesAt - 4, 22) + 0.22 * ease(frame, pricesAt + 20, 18) - 0.14 * ease(frame, pricesAt + 40, 18);
+  const unit = UNIT * level;
+  const shift = ease(frame, ratiosAt + 4, Math.max(30, slowlyAt - ratiosAt));
+  const outputTimes = 5 + 0.6 * shift;
+  const cacheShare = CACHE_FRACTION.small * (1 - 0.3 * shift);
   const rowY = (i: number) => y(ROW_Y0 + i * ROW_DY);
   const barY = (i: number) => rowY(i) + 4;
   const bh = h(BAR_H);
@@ -79,21 +84,21 @@ export const SheetScene: React.FC = () => {
 
   return (
     <AbsoluteFill>
-      {/* ── Sound: the header, each row's bar, the fall ── */}
+      {/* ── Sound: the header, each row's bar, the prices moving ── */}
       <Sfx name="el-pencil" at={fiveAt - 2} level={-35} />
       {rowAt.map((at, i) => (
         <Sfx key={i} name="el-tap" at={at + 2} level={-27} />
       ))}
-      <Sfx name="el-whoosh" at={fallingAt - 4} level={-34} />
+      <Sfx name="el-whoosh" at={pricesAt - 4} level={-34} />
 
-      <Headline at={sheetFrom - 6} second={proportionsAt - 4} italic="always in proportion.">
+      <Headline at={sheetFrom - 6} second={proportionsAt - 4} italic="in similar proportions.">
         Five prices,
       </Headline>
       {/* The tags from the opening, still hanging: already settled at the cut. */}
       <Spot id="tags" at={sheetFrom - 60} left={TAGS.left} top={y(TAGS.top)} width={TAGS.width} height={TAGS.height} />
 
       <Drift from={sheetFrom} to={end} amount={0.014} origin="40% 60%">
-        <FigLabel n="2" title="The five prices on every sheet, per million tokens" at={sameAt - 6} x={X0} y={y(FIG_Y)} />
+        <FigLabel n="2" title="Five prices, per million tokens" at={sameAt - 6} x={X0} y={y(FIG_Y)} />
 
         {/* Header and rules. */}
         {[
@@ -146,9 +151,9 @@ export const SheetScene: React.FC = () => {
         {/* Input */}
         <HBar x={BAR_X} y={barY(0)} w={unit} h={bh} at={rowAt[0] + 2} fill={INPUT} />
         {/* Output: five times, and sometimes more (the faint run past it). */}
-        <HBar x={BAR_X} y={barY(1)} w={unit * 5} h={bh} at={rowAt[1] + 2} dur={20} fill={OUTPUT} />
+        <HBar x={BAR_X} y={barY(1)} w={unit * outputTimes} h={bh} at={rowAt[1] + 2} dur={20} fill={OUTPUT} />
         <HBar
-          x={BAR_X + unit * 5}
+          x={BAR_X + unit * outputTimes}
           y={barY(1)}
           w={unit * 0.9}
           h={bh}
@@ -159,7 +164,7 @@ export const SheetScene: React.FC = () => {
         />
         {/* Cached input: the usual tenth, against input's outline. */}
         <Outline x={BAR_X} y={barY(2)} w={unit} h={bh} at={rowAt[2]} />
-        <HBar x={BAR_X} y={barY(2)} w={Math.max(3, unit * CACHE_FRACTION.haiku)} h={bh} at={rowAt[2] + 6} fill={CACHED} radius={1} />
+        <HBar x={BAR_X} y={barY(2)} w={Math.max(3, unit * cacheShare)} h={bh} at={rowAt[2] + 6} fill={CACHED} radius={1} />
         {/* Cache write: input's length, and a little more. */}
         <HBar x={BAR_X} y={barY(3)} w={unit} h={bh} at={rowAt[3] + 2} fill={CACHED_SOFT} />
         <Note at={rowAt[3] + 10} x={BAR_X + unit + 8} y={barY(3) + bh / 2 - 19}>
@@ -169,10 +174,10 @@ export const SheetScene: React.FC = () => {
         <Outline x={BAR_X} y={barY(4)} w={unit} h={bh} at={rowAt[4]} />
         <HBar x={BAR_X} y={barY(4)} w={unit * 0.5} h={bh} at={rowAt[4] + 6} fill={INPUT} />
 
-        <Note at={fallingAt + 4} x={BAR_X} y={barY(4) + h(ROW_DY) - 6}>
+        <Note at={pricesAt + 4} x={BAR_X} y={barY(4) + h(ROW_DY) - 6}>
           <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
-            Lower prices,{" "}
-            <span style={{ opacity: ease(frame, moveAt - 6, 12), color: INK, fontWeight: 500 }}>same ratios.</span>
+            Prices change often.{" "}
+            <span style={{ opacity: ease(frame, slowlyAt - 10, 12), color: INK, fontWeight: 500 }}>Ratios, slowly.</span>
           </span>
         </Note>
       </Drift>

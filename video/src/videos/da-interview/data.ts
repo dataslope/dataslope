@@ -1,37 +1,38 @@
-// The series this overview introduces: the eight topic videos in the track's
+// The parts this overview introduces: the eight topic parts in the track's
 // order, each with the watercolor hero its own folder holds and the number of
-// questions it answers (the plan's table,
-// agent-outputs/20261021-2314-data-analyst-interview-video-plan.md). The
-// practice counts are the track's own pages, counted by check.mjs into
-// results.json. Pure.
+// questions it answers, counted from the parts by check.mjs into
+// results.json. The two queries of the "is it right?" figure are Part 8's.
+// Pure.
 
+import { BOUNDARY } from "../da-ai-assisted/data";
 import results from "./results.json" with { type: "json" };
-
-export const VIDEO = "da-interview";
 
 export type Part = { n: number; title: string; questions: number; video: string; hero: string };
 
-export const PARTS: readonly Part[] = [
-  { n: 1, title: "SQL", questions: 24, video: "da-sql", hero: "da-sql-desk" },
-  { n: 2, title: "Pandas", questions: 30, video: "da-pandas", hero: "da-pandas-panda" },
-  { n: 3, title: "Statistics & communication", questions: 14, video: "da-statistics-communication", hero: "da-statistics-communication-elephant" },
-  { n: 4, title: "Advanced SQL", questions: 20, video: "da-advanced-sql", hero: "da-advanced-sql-penguin" },
-  { n: 5, title: "Excel & spreadsheets", questions: 18, video: "da-spreadsheets", hero: "da-spreadsheets-marmot" },
-  { n: 6, title: "Data visualization", questions: 22, video: "da-visualization", hero: "da-visualization-duck" },
-  { n: 7, title: "A/B testing & metrics", questions: 19, video: "da-ab-testing", hero: "da-ab-testing-fox" },
-  { n: 8, title: "AI-assisted analysis", questions: 9, video: "da-ai-assisted", hero: "da-ai-assisted-owl" },
+const HEROES: readonly { title: string; video: string; hero: string }[] = [
+  { title: "SQL", video: "da-sql", hero: "da-sql-desk" },
+  { title: "Pandas", video: "da-pandas", hero: "da-pandas-panda" },
+  { title: "Statistics & communication", video: "da-statistics-communication", hero: "da-statistics-communication-elephant" },
+  { title: "Advanced SQL", video: "da-advanced-sql", hero: "da-advanced-sql-penguin" },
+  { title: "Excel & spreadsheets", video: "da-spreadsheets", hero: "da-spreadsheets-marmot" },
+  { title: "Data visualization", video: "da-visualization", hero: "da-visualization-duck" },
+  { title: "A/B testing & metrics", video: "da-ab-testing", hero: "da-ab-testing-fox" },
+  { title: "AI-assisted analysis", video: "da-ai-assisted", hero: "da-ai-assisted-owl" },
 ];
 
-/** The track's questions, each answered once: the sum of the parts. A
- *  question two pages share is answered in the video of the page it belongs
- *  to (the plan's "Each question is answered once"), so a card's count is
- *  not its page's. */
-export const QUESTIONS = PARTS.reduce((a, p) => a + p.questions, 0);
+export const PARTS: readonly Part[] = HEROES.map((p, i) => {
+  const counted = results.parts[i];
+  if (counted?.part !== p.video) throw new Error(`results.json has ${counted?.part} where Part ${i + 1} is ${p.video}`);
+  return { n: i + 1, questions: counted.questions, ...p };
+});
 
-/** multiple-choice-questions.mdx, counted: 110 MultipleChoice blocks. */
-export const BANK: number = results.bank;
+/** The track's questions, each answered once: the sum of the parts. */
+export const QUESTIONS: number = results.questions;
 
-/** The topic pages, and those with runnable challenges (ChallengeCard or
- *  SqlChallengeCard): 4 of the 8. Every one of the 8 has concept checks. */
-export const TOPIC_PAGES: number = results.topicPages;
-export const CHALLENGE_PAGES: number = results.challengePages;
+/** One January total, asked two ways: the assistant's BETWEEN, which stops as
+ *  the 31st begins, and the half-open range that keeps the whole day. Only
+ *  the last line differs. */
+export const PAIR = {
+  wrong: { lines: BOUNDARY.assistant.lines, total: BOUNDARY.assistant.rows[0][0] },
+  right: { lines: BOUNDARY.halfOpen.lines, total: BOUNDARY.halfOpen.rows[0][0] },
+};

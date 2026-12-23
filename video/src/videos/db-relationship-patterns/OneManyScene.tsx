@@ -9,7 +9,7 @@ import { Drift, FIG_ABOVE, Head, KEY_INK, Kicker, Pulse, Spot, Tag } from "./par
 
 /**
  * Part 1 opens: one customer, many orders, as the lesson's own ER diagram
- * draws them, built as it is named, then its two ends read aloud.
+ * draws them, built as it is named, each end labelled as the line lands.
  */
 export const OneManyScene: React.FC = () => {
   const n = useNarration();
@@ -20,10 +20,8 @@ export const OneManyScene: React.FC = () => {
   const customerAt = n.word("many", "customer", { nth: 1 });
   const ordersAt = n.word("many", "lots of orders");
   const belongsAt = n.word("many", "belongs");
-  const barsAt = n.word("ends", "Two bars");
-  const exactlyAt = n.word("ends", "exactly one");
-  const footAt = n.word("ends", "crow's foot");
-  const zeroAt = n.word("ends", "zero or many");
+  const exactlyAt = n.word("many", "just one");
+  const zeroAt = belongsAt + 18;
   const whichAt = n.word("where-in", "which table");
   const holdsAt = n.word("where-in", "holds");
 
@@ -56,7 +54,7 @@ export const OneManyScene: React.FC = () => {
 
   return (
     <AbsoluteFill>
-      {/* ── Sound: each box, the line, each end read ── */}
+      {/* ── Sound: each box, the line, its two ends ── */}
       <Sfx name="el-tap" at={customerAt - 2} level={-29} />
       <Sfx name="el-tap" at={ordersAt} level={-29} />
       <Sfx name="el-pencil" at={belongsAt} level={-33} />
@@ -84,12 +82,12 @@ export const OneManyScene: React.FC = () => {
           labelAt={belongsAt + 10}
         />
 
-        {/* The two ends, read aloud. */}
-        <Pulse x={c[0] + 18} y={c[1]} at={barsAt} r={12} color={KEY_INK} />
+        {/* The two ends, in words. */}
+        <Pulse x={c[0] + 18} y={c[1]} at={exactlyAt} r={12} color={KEY_INK} />
         <Tag at={exactlyAt - 2} x={c[0] + 14} y={c[1] + 22} color={KEY_INK} size={22}>
           exactly one
         </Tag>
-        <Pulse x={o[0] - 22} y={o[1]} at={footAt} r={14} color={KEY_INK} />
+        <Pulse x={o[0] - 22} y={o[1]} at={zeroAt} r={14} color={KEY_INK} />
         <Tag at={zeroAt - 2} x={o[0] - 14} y={o[1] + 22} color={KEY_INK} size={22} align="right">
           zero or many
         </Tag>

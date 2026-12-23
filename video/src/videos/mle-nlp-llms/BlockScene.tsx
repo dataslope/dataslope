@@ -79,7 +79,7 @@ export const BlockScene: React.FC = () => {
   const edAt = n.word("q6-kinds", "Encoder-decoder models");
   const t5At = n.word("q6-kinds", "like T5");
   const seqAt = n.word("q6-kinds", "turn one sequence into another");
-  const modernAt = n.word("q6-modern", "Today's LLMs keep that skeleton");
+  const modernAt = n.word("q6-modern", "Later LLMs keep that skeleton");
   const preAt = n.word("q6-modern", "the norm before each sub-layer");
   const rotaryAt = n.word("q6-modern", "rotary embeddings");
   const gatedAt = n.word("q6-modern", "a gated activation");
@@ -247,9 +247,9 @@ export const BlockScene: React.FC = () => {
           decoder
         </Line>
 
-        {/* Today's LLMs: the same skeleton, three changes, each numbered on the block. */}
+        {/* Later LLMs: the same skeleton, three parts swapped, each numbered on the block. */}
         <Line at={modernAt} x={COLS[0]} y={y(732)} size={24} weight={600}>
-          Today&apos;s LLMs keep the skeleton, with three changes
+          Later LLMs keep the skeleton and swap parts
         </Line>
         {[
           { k: 1, t: "Norm before each sub-layer", at: preAt },

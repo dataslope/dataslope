@@ -45,39 +45,53 @@ const MiniBars: React.FC<{ t: number; x: number; top: number; height: number; at
   );
 };
 
-/** Rule: turn it down for one right answer, up for variety. */
+/** Rule, choose: low plays it safe, high brings variety; and some models let
+ *  you set it while others choose it for you. */
 export const RuleScene: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const n = useNarration();
   const { y, h } = useLayout();
   const start = n.beat("rule").from;
-  const downAt = n.word("rule", "down");
-  const likeAt = n.word("rule", "like extraction");
-  const upAt = n.word("rule", "Turn it up");
+  const lowAt = n.word("rule", "low");
+  const rightAt = n.word("rule", "one right answer");
+  const highAt = n.word("rule", "high");
   const varietyAt = n.word("rule", "variety");
+  const letAt = n.word("choose", "let you");
+  const othersAt = n.word("choose", "others");
+  const eitherAt = n.word("choose", "Either way");
   const thermo = pop(frame, start + 4, fps, 16);
 
   return (
     <AbsoluteFill>
       <Ink at={start - 2} dur={14} style={{ left: 120, top: y(150) }}>
-        <span style={label(22, ACCENT_INK)}>Choosing a temperature</span>
+        <span style={label(22, ACCENT_INK)}>Low or high</span>
       </Ink>
 
-      <MiniBars t={0.2} x={128} top={y(250)} height={h(120)} at={downAt - 6} />
-      <Ink at={downAt - 4} dur={20} style={{ left: 340, top: y(250), width: 960 }}>
-        <div style={{ ...headline(64), lineHeight: 1.08 }}>Turn it down for one right answer.</div>
+      <MiniBars t={0.2} x={128} top={y(250)} height={h(120)} at={lowAt - 6} />
+      <Ink at={lowAt - 4} dur={20} style={{ left: 340, top: y(250), width: 960 }}>
+        <div style={{ ...headline(64), lineHeight: 1.08 }}>Low plays it safe.</div>
       </Ink>
-      <Ink at={likeAt - 2} dur={18} style={{ left: 340, top: y(342), width: 960 }}>
-        <div style={{ ...body(32) }}>Extraction, analysis and code.</div>
+      <Ink at={rightAt - 2} dur={18} style={{ left: 340, top: y(342), width: 960 }}>
+        <div style={{ ...body(32) }}>One right answer: extraction, analysis, code.</div>
       </Ink>
 
-      <MiniBars t={1.5} x={128} top={y(500)} height={h(120)} at={upAt - 6} />
-      <Ink at={upAt - 4} dur={20} style={{ left: 340, top: y(500), width: 960 }}>
-        <div style={{ ...headline(64, true), color: INK, lineHeight: 1.08 }}>Turn it up for variety.</div>
+      <MiniBars t={1.5} x={128} top={y(500)} height={h(120)} at={highAt - 6} />
+      <Ink at={highAt - 4} dur={20} style={{ left: 340, top: y(500), width: 960 }}>
+        <div style={{ ...headline(64, true), color: INK, lineHeight: 1.08 }}>High brings variety.</div>
       </Ink>
       <Ink at={varietyAt + 4} dur={18} style={{ left: 340, top: y(592), width: 960 }}>
-        <div style={{ ...body(32) }}>Brainstorming and drafting.</div>
+        <div style={{ ...body(32) }}>Many good answers: brainstorming, drafting.</div>
+      </Ink>
+
+      {/* Who sets it, and that it is there either way. */}
+      <Ink at={letAt - 6} dur={18} style={{ left: 120, top: y(752), whiteSpace: "nowrap" }}>
+        <div style={{ ...body(36), color: INK }}>
+          Some models let you set it. <span style={{ opacity: ease(frame, othersAt - 2, 12) }}>Others choose it for you.</span>
+        </div>
+      </Ink>
+      <Ink at={eitherAt - 2} dur={18} style={{ left: 120, top: y(808), whiteSpace: "nowrap" }}>
+        <div style={{ ...body(36, true), color: ACCENT_INK }}>Either way, it’s behind every word.</div>
       </Ink>
 
       {ILLUSTRATIONS ? (

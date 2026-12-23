@@ -33,12 +33,12 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * goes to the quick round because Part 5 argues it again, with dropout and L2,
  * as a neural network's regularizer.
  *
- * Opening and bridge. It opens on the plan's 0 → 1 idea (language models did
- * not retire classical ML, and every ML round first tests whether a model
- * works on unseen data), shown rather than said first: a model of pure noise
- * that cross-validates at 85%. Question six comes back to it and finds the
- * leak. It never says "in the last video". It closes on the plan's 1 → 2
- * bridge into the models themselves.
+ * Opening and bridge. It opens on the plan's 0 → 1 idea (every ML round first
+ * tests whether a model works on unseen data), shown rather than said: a
+ * model of pure noise that cross-validates at 85%. Question six comes back to it and finds the
+ * leak. It never says "in the last video", and since Part 0 closes on what
+ * an ML round tests first, the opening doesn't say it again. It closes on the
+ * plan's 1 → 2 bridge into the models themselves.
  *
  * Overlap with the Data Scientist series (ds-ml-evaluation answers several of
  * the same questions): none of its worked examples is reused. It used a sine
@@ -59,10 +59,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   hook: a block of tiny cells, "200 rows × 10,000 columns" in blue, with a
  *     label column of 0s and 1s and the coin spot beside it; "Cross-validated
  *     accuracy" over a large "85%" in ink. hook-why: a dashed line "50%: a
- *     coin flip" under it, and the 85% turns red on "Nothing". hook-round:
- *     "Does it work on data it hasn't seen?" as the headline, the flamingo
- *     beside it.
- *   plan: three ruled groups with their numbers, each lit as named: "Why
+ *     coin flip" under it, and the 85% turns red on "Nothing".
+ *   plan: "Does it work on data it hasn't seen?" as the headline, the flamingo
+ *     beside it; three ruled groups with their numbers, each lit as named: "Why
  *     models fail on new data" (1 to 4), "Measuring it honestly" (5 to 7),
  *     "Which number to report" (8 to 10); "Quick: 11, 12" in grey.
  *   bias: question card. bias-def: one equation in words, built term by term:
@@ -97,7 +96,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     near 7, the level bracketed yellow, "bias".
  *   under-fix: the remedies; then the line's error as two bars, 6.9 → 4.6
  *     (green), labelled "+ x1·x2, + x3²".
- *   reg: question card. reg-run: the page's block, twenty coefficients as two
+ *   reg: question card. reg-data, reg-run: the page's block, twenty coefficients as two
  *     rows of bars: ridge (twenty bars, the five informative tall in blue, the
  *     fifteen useless as slivers under 0.25, grey) and lasso (the same five
  *     blue, fifteen "0" marks). reg-why: two small penalty curves, |w| and w²,
@@ -120,18 +119,19 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     (blue, near 50%); a dashed "50%: a coin flip".
  *   split-prod: "Reported: 64%" (red) and "In production: 50%"; then a
  *     timeline, past → future, cut into train, validation, test in that order.
- *   leak: question card. leak-hook: the opening's block: twenty columns lit
+ *   leak: question card. leak-code, leak-hook: the opening's block: twenty columns lit
  *     yellow down every row, including the fold held out (those cells red),
  *     "85%" red. leak-fold: the selection redrawn inside one fold's training
  *     rows only (green), "54%", beside "54.5%: always guess the commoner
  *     label".
- *   leak-forms: a small row, "Scaler fitted on all rows: 80% / 80%" (ink).
+ *   leak-scaler: a small row, "On other data, a scaler fitted on every row:
+ *     80% either way" (ink). leak-forms: what leaks hard, in red.
  *   leak-fix: the fixes as a list: "One pipeline, fitted on the training
  *     split", "Audit for proxies of the label" with a refund flag in a fraud
  *     model, and a total computed from later data (both red, the leaks).
  *   cv: question card; five outlined fold boxes rotating, the held-out one
  *     yellow. cv-run: each fold's score appears as it is held out, 75, 77.5,
- *     87.5, 77.5, 80; then "79.5% ± 4.3", the page's printed line in mono
+ *     87.5, 77.5, 80. cv-mean: "79.5% ± 4.3", the page's printed line in mono
  *     (cv.printed), set as the block's output.
  *   cv-when: two short lines, "Scarce data, model comparison" (green) and
  *     "A training run that takes days: one hold-out" (green too: both are
@@ -145,7 +145,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   pr: question card; the page's confusion matrix, TP 3, FN 1, FP 1, TN 3,
  *     with precision (the TP over the predicted-positive column) and recall
  *     (the TP over the actually-positive row) traced as named.
- *   pr-page: "F1 = harmonic mean", then "Precision 0.75 · Recall 0.75 · F1
+ *   pr-f1, pr-eight: "F1 = harmonic mean", then "Precision 0.75 · Recall 0.75 · F1
  *     0.75".
  *   pr-thresh: the fraud model's precision and recall against the threshold
  *     (fraud.sweep), two lines crossing; markers at 0.5 (84% / 24%) and at
@@ -195,15 +195,15 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * scikit-learn 1.8.0, NumPy 2.4.6), the runtime the page's blocks run in, into
  * results.json, which data.ts reads, and fails if a page stops saying what is
  * quoted or the narration stops saying what was measured. Seeded throughout:
- *   - hook, leak-hook, the video's own simulation: 200 rows of 10,000 random
+ *   - hook, leak-code, leak-hook, the video's own simulation: 200 rows of 10,000 random
  *     columns, labels drawn at random (109 ones). Picking the 20 columns most
  *     related to the label on all 200 rows, then cross-validating (stratified
  *     five-fold, ten repeats) scores 85.3% ("eighty-five"); the same pick
  *     made inside each fold scores 54.0%, about the 54.5% that always
  *     guessing the commoner label gets. Over twenty other draws (plain
  *     five-fold), leaky 76.5% to 88%, honest 45% to 60.5% (leak.draws).
- *   - leak-forms: the page's own example, a scaler fitted on every row, on the
- *     page's own data and five folds: 80.0% leaked and 80.0% in a pipeline.
+ *   - leak-scaler: the page's own example, a scaler fitted on every row, on the
+ *     page's own 200 rows and five folds: 80.0% leaked and 80.0% in a pipeline.
  *     The refund flag and the total from later data are the video's own
  *     examples of the page's "a feature that's a proxy for the label".
  *   - bias: the page's definitions and the statistics page's formula (noise
@@ -240,7 +240,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     users, eight rows each, the label the user's own coin flip; a forest
  *     scores 97.1% with shuffled folds and 50.4% grouped by user. "k folds
  *     cost k runs" is arithmetic.
- *   - pr, pr-page: the page's definitions and block (TP 3, FP 1, FN 1, TN 3;
+ *   - pr, pr-f1, pr-eight: the page's definitions and block (TP 3, FP 1, FN 1, TN 3;
  *     all three 0.75). pr-thresh to imb, the video's own simulation:
  *     200,000 transactions (make_classification, 20 features, 1% positive,
  *     no label noise), logistic regression trained on half, scored on the
@@ -299,12 +299,7 @@ export const script: NarrationScript = {
     {
       id: "hook-why",
       text: "Nothing in it can predict anything. Question six finds where the eighty-five came from.",
-      pauseAfter: 0.6,
-    },
-    {
-      id: "hook-round",
-      text: "Language models didn't retire classical machine learning, and the first thing an ML round still tests is whether a model works on data it hasn't seen.",
-      pauseAfter: 0.6,
+      pauseAfter: 0.8,
     },
     {
       id: "plan",
@@ -395,9 +390,10 @@ export const script: NarrationScript = {
       text: "Question four. L one versus L two regularization? Both add a penalty on the weights to the loss. They differ in what happens to a small weight.",
       pauseAfter: 0.5,
     },
+    { id: "reg-data", text: "Fit both on twenty features, five of them informative." },
     {
       id: "reg-run",
-      text: "The page's run has twenty features, five of them informative. Ridge, the L two penalty, keeps all twenty: the useless ones shrink below a quarter, but none reaches zero. Lasso, the L one penalty, keeps exactly the five.",
+      text: "Ridge, the L two penalty, keeps all twenty: the useless ones shrink below a quarter, but none reaches zero. Lasso, the L one penalty, keeps exactly the five.",
       pauseAfter: 0.7,
     },
     {
@@ -450,9 +446,10 @@ export const script: NarrationScript = {
       text: "Question six. What is data leakage, and how do you prevent it? It's information the model won't have at prediction time getting into training, so offline scores rise, and production ones collapse.",
       pauseAfter: 0.5,
     },
+    { id: "leak-code", text: "Here's the model that scored eighty-five percent, in code an assistant could easily hand you." },
     {
       id: "leak-hook",
-      text: "Here's the eighty-five from the opening. Before cross-validating, it picked the twenty columns most related to the label using every row, including the ones each fold then held out.",
+      text: "Before cross-validating, it picked the twenty columns most related to the label using every row, including the ones each fold then held out.",
     },
     {
       id: "leak-fold",
@@ -460,8 +457,12 @@ export const script: NarrationScript = {
       pauseAfter: 0.8,
     },
     {
+      id: "leak-scaler",
+      text: "Fitting a scaler on every row is a leak too, though often a mild one: on another two hundred rows, eighty percent either way.",
+    },
+    {
       id: "leak-forms",
-      text: "The page's example, a scaler fitted on every row, changes nothing on its own data: eighty percent either way. What leaks hard is anything that saw the label.",
+      text: "What leaks hard is anything that saw the label.",
       pauseAfter: 0.6,
     },
     {
@@ -479,7 +480,11 @@ export const script: NarrationScript = {
     },
     {
       id: "cv-run",
-      text: "The page's five folds score from seventy-five to eighty-seven and a half percent, and any one could have been your only validation set. Their mean, seventy-nine and a half, give or take four, is steadier.",
+      text: "In this run, the five folds score from seventy-five to eighty-seven and a half percent, and any one could have been your only validation set.",
+    },
+    {
+      id: "cv-mean",
+      text: "Their mean, seventy-nine and a half, give or take four, is steadier.",
       pauseAfter: 0.7,
     },
     {
@@ -509,9 +514,10 @@ export const script: NarrationScript = {
       text: "Question eight. What are precision, recall, and F one score? Precision: of everything flagged, the share that was right. Recall: of everything that was there, the share you caught.",
       pauseAfter: 0.5,
     },
+    { id: "pr-f1", text: "F one is their harmonic mean, high only when both are." },
     {
-      id: "pr-page",
-      text: "F one is their harmonic mean, high only when both are. In the page's eight examples, three caught, one missed and one false alarm: all three come to point seven five.",
+      id: "pr-eight",
+      text: "In eight examples, with three caught, one missed and one false alarm, all three scores come to point seven five.",
       pauseAfter: 0.6,
     },
     {

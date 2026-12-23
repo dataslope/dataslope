@@ -41,8 +41,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * The opening takes up Part 3's bridge (dimensions change, and the model has
  * to keep history) on the page's own customer 42, written fresh: one order,
  * one move, and the question of which city the order belongs to now. The
- * close bridges into Part 5: every table here is filled by a load job, and a
- * load job is code.
+ * close bridges into Part 5: every table here is filled by a load job.
  *
  * Every animation in the scenes is cued to a word below, so edit freely: a cue
  * whose word disappears throws in the Studio rather than silently drifting.
@@ -407,7 +406,11 @@ export const script: NarrationScript = {
     },
     {
       id: "r-uuid",
-      text: "And a surrogate key from a sequence is a small integer, handed out in order: compact and quick to join. The other choice is a UUID, a universally unique identifier: sixteen bytes any system can make without a shared counter, which matters when many sources insert at once.",
+      text: "And a surrogate key from a sequence is a small integer, handed out in order: compact and quick to join.",
+    },
+    {
+      id: "r-uuid-other",
+      text: "Another choice is a UUID, a universally unique identifier: sixteen bytes any system can make without a shared counter, which matters when many sources insert at once.",
       pauseAfter: 0.6,
     },
     {
@@ -422,7 +425,8 @@ export const script: NarrationScript = {
     },
     {
       id: "next",
-      text: "Every table here is filled by a load job: close a version, insert a placeholder, split a weight. Loading the model takes code. Next: Python for data engineering.",
+      text: "Every table here is filled by a load job: close a version, insert a placeholder, split a weight.",
     },
+    { id: "next-topic", text: "Next: Python for data engineering." },
   ],
 };

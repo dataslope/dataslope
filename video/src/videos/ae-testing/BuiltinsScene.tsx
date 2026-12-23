@@ -202,7 +202,7 @@ export const BuiltinsScene: React.FC = () => {
 
         {/* ── The page's YAML, each test named as it is read ── */}
         <ListingTitle x={X0} top={yamlTop} at={yamlAt} out={compilesAt - 4}>
-          <SmallMono>models/schema.yml</SmallMono>, on the page
+          <SmallMono>models/schema.yml</SmallMono>
         </ListingTitle>
         <Listing
           lines={yaml}

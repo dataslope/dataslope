@@ -15,14 +15,12 @@ const RIGHT_X = 1000;
 const ROW_Y = 474;
 
 /**
- * Question 2. The same three steps drawn both ways, as the page puts them:
- * Airflow's tasks (what to run), wired by hand with load(transform(extract())),
- * the call the Pipelines page shows; Dagster's assets (what data exists),
- * whose edges are worked out from what each one reads. Then what the asset
- * model makes first-class: lineage and freshness, and stronger typing and
- * testing primitives, each with an example. Dagster's own name for what is
- * drawn, software-defined assets, is the subtitle; and a margin note answers
- * the usual pushback, that Airflow can schedule on data too.
+ * Question 2. The same three steps drawn both ways: tasks (what to run),
+ * wired by hand with load(transform(extract())), the call the Pipelines page
+ * shows, and assets (what data exists), whose edges are worked out from what
+ * each one reads. Then what the asset model makes first-class, lineage and
+ * freshness; and last which orchestrator started on which side, since both
+ * now reach across.
  */
 export const DagsterScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -31,11 +29,11 @@ export const DagsterScene: React.FC = () => {
 
   const from = n.beat("dagster").from;
   const qAt = n.word("dagster", "Question two");
-  const textAt = n.word("dagster", "How does Dagster model");
-  const airAt = n.word("dagster", "Airflow is task-centric");
+  const textAt = n.word("dagster", "What is the difference");
+  const taskAt = n.word("dagster", "Task-centric means");
   const stepsAt = n.word("dagster", "you write the steps to run");
   const wireAt = n.word("dagster", "wire them in order");
-  const dagAt = n.word("dagster", "Dagster is asset-centric");
+  const assetAt = n.word("dagster", "Asset-centric means");
   const declareAt = n.word("dagster", "you declare the data each function produces");
   const fileAt = n.word("dagster", "a table or a file");
   const readsAt = n.word("dagster", "from what each one reads");
@@ -43,9 +41,10 @@ export const DagsterScene: React.FC = () => {
   const freshAt = n.word("dagster-why", "freshness come built in");
   const knowsAt = n.word("dagster-why", "every asset knows what produced it");
   const whenAt = n.word("dagster-why", "and when");
-  const typingAt = n.word("dagster-why", "stronger typing");
-  const testingAt = n.word("dagster-why", "testing primitives");
-  const end = n.beat("dagster-why").to;
+  const airAt = n.word("dagster-both", "Airflow grew up task-centric");
+  const dagAt = n.word("dagster-both", "Dagster asset-centric");
+  const otherAt = n.word("dagster-both", "each can do some of the other");
+  const end = n.beat("dagster-both").to;
 
   const cy = y(ROW_Y);
   const taskH = h(58);
@@ -73,16 +72,14 @@ export const DagsterScene: React.FC = () => {
 
       <Drift from={from} to={end + 30}>
         <QuestionCard n={2} at={qAt - 4} textAt={textAt - 4} size={56}>
-          How does Dagster model pipelines differently from Airflow?
+          What is the difference between task-centric and asset-centric orchestration?
         </QuestionCard>
 
-        {/* Airflow: tasks, wired by hand. */}
-        <Note at={airAt} x={LEFT} y={y(286)}>
-          <span style={{ ...note(30, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            Airflow <span style={{ color: INK_SOFT, fontWeight: 500 }}>· task-centric</span>
-          </span>
+        {/* Tasks, wired by hand. */}
+        <Note at={taskAt} x={LEFT} y={y(286)}>
+          <span style={{ ...note(30, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Task-centric</span>
         </Note>
-        <Note at={airAt + 8} x={LEFT} y={y(334)}>
+        <Note at={taskAt + 8} x={LEFT} y={y(334)}>
           <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>what to run, and when</span>
         </Note>
         {TASKS.map((t, i) => (
@@ -111,18 +108,16 @@ export const DagsterScene: React.FC = () => {
         </Note>
 
         {/* The two models side by side: a hairline in the gap, from the heads
-            to the last line, inking in with Dagster on its right. */}
-        <VRule x={934} top={y(286)} height={y(846) + 28 - y(286)} at={dagAt} />
+            to the last line, inking in with the assets on its right. */}
+        <VRule x={934} top={y(286)} height={y(800) + 32 - y(286)} at={assetAt} />
 
-        {/* Dagster: assets, the graph worked out from what each reads. */}
-        <Note at={dagAt} x={RIGHT_X} y={y(286)}>
-          <span style={{ ...note(30, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            Dagster <span style={{ color: INK_SOFT, fontWeight: 500 }}>· asset-centric</span>
-          </span>
+        {/* Assets, the graph worked out from what each reads. */}
+        <Note at={assetAt} x={RIGHT_X} y={y(286)}>
+          <span style={{ ...note(30, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Asset-centric</span>
         </Note>
-        <Note at={dagAt + 8} x={RIGHT_X} y={y(334)}>
+        <Note at={assetAt + 8} x={RIGHT_X} y={y(334)}>
           <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
-            <b style={{ color: INK }}>software-defined assets</b>: what data exists, and how it was made
+            what data exists, and how it was made
           </span>
         </Note>
         {ASSETS.map((a, i) => (
@@ -226,25 +221,19 @@ export const DagsterScene: React.FC = () => {
             Every asset knows what produced it<span style={{ opacity: ease(frame, whenAt, 10) }}>, and when</span>
           </span>
         </Note>
-        <Pill x={RIGHT_X} y={y(790)} at={typingAt} tone="blue" size={22}>
-          stronger typing
-        </Pill>
-        <Pill x={RIGHT_X + 236} y={y(790)} at={testingAt - 4} tone="blue" size={22}>
-          testing primitives
-        </Pill>
-        <Note at={typingAt + 8} x={RIGHT_X} y={y(846)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>
-            Outputs type-checked at run time
-            <span style={{ opacity: ease(frame, testingAt + 6, 10) }}> · assets unit-tested with mock resources</span>
+
+        {/* Where each tool started, and that both reach across. */}
+        <Note at={airAt} x={LEFT} y={y(800)}>
+          <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
+            <b>Airflow</b> grew up here
+            <span style={{ color: INK_SOFT, opacity: ease(frame, otherAt, 10) }}>, and can run on assets too</span>
           </span>
         </Note>
-
-        {/* The usual pushback. */}
-        <Note at={whenAt + 6} x={LEFT} y={y(700)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Airflow can also run a DAG when a dataset updates</span>
-        </Note>
-        <Note at={whenAt + 12} x={LEFT} y={y(736)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>(Airflow 3 calls them assets), but its unit is still the task</span>
+        <Note at={dagAt} x={RIGHT_X} y={y(800)}>
+          <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
+            <b>Dagster</b> grew up here
+            <span style={{ color: INK_SOFT, opacity: ease(frame, otherAt + 6, 10) }}>, and can run plain steps too</span>
+          </span>
         </Note>
       </Drift>
     </AbsoluteFill>

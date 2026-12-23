@@ -63,7 +63,10 @@ export const CONTAMINATION = m.contamination;
 
 // ── Part 3. Your own evaluation ──────────────────────────────────────────────
 
-/** The four tiers and their October 2026 prices, USD per million tokens. */
+/** The four tiers' names on screen. */
+const TIER_NAME: Record<string, string> = { small: "Small", mid: "Mid-size", large: "Large", flagship: "Flagship" };
+export const tierName = (key: string) => TIER_NAME[key];
+/** The four tiers and the lesson's example prices, USD per million tokens. */
 export const TIERS = m.cost.rows.map((r) => ({
   name: r.name,
   inPrice: r.in,
@@ -76,9 +79,9 @@ export const COST = { inTokens: m.cost.inTokens, outTokens: m.cost.outTokens, vo
 
 /**
  * Each step up the tiers, priced per error it avoids (measure.py's own
- * arithmetic on the lesson's table): Haiku to Sonnet removes 30,000 errors a
- * month for $1,567.50, about 5 cents each; Sonnet to Opus 10,000 for $1,650,
- * 16.5 cents; Opus to Fable none. `perError` is null where nothing is avoided.
+ * arithmetic on the lesson's table): small to mid-size removes 30,000 errors a
+ * month for $1,567.50, about 5 cents each; mid-size to large 10,000 for
+ * $1,650, 16.5 cents; large to flagship none. `perError` is null where nothing is avoided.
  */
 export const STEPS = m.cost.steps.map((st) => ({
   from: st.from,

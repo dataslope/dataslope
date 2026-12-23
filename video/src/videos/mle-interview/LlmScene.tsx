@@ -49,24 +49,6 @@ const StillRow: React.FC<{ top: number; name: string; at: number; out: number; p
   );
 };
 
-/** A line of topics led by a phrase that introduces them ("a smaller model
- *  or a rule does better: ..."): the lead inks on its own cue, then each
- *  topic as it is said, joined by commas as Topics joins them. */
-const Led: React.FC<{ lead: Topic; items: readonly Topic[]; size?: number }> = ({ lead, items, size = 24 }) => {
-  const frame = useCurrentFrame();
-  return (
-    <div style={{ ...note(size, INK), fontWeight: 400, whiteSpace: "nowrap" }}>
-      <span style={{ opacity: ease(frame, lead.at - 2, 10) }}>{lead.text} </span>
-      {items.map((t, k) => (
-        <span key={t.text} style={{ opacity: ease(frame, t.at - 2, 10) }}>
-          {k ? <span style={{ color: INK_SOFT }}>, </span> : null}
-          {t.text}
-        </span>
-      ))}
-    </div>
-  );
-};
-
 /** One addition: its numeral in a tinted disc and its name, inked on `inAt`
  *  (all four arrive together, on "four things"); the name lit yellow while
  *  it is read, the parts that answer it at the right end as it is, and its
@@ -79,9 +61,8 @@ const Item: React.FC<{
   at: number;
   litOut: number;
   topics: Topic[];
-  lead?: Topic;
   parts: readonly number[];
-}> = ({ i, top, name, inAt, at, litOut, topics, lead, parts }) => (
+}> = ({ i, top, name, inAt, at, litOut, topics, parts }) => (
   <>
     <Settle at={inAt} top={top} width={RIGHT_X - LEFT_X}>
       <div style={{ display: "flex", alignItems: "center" }}>
@@ -96,11 +77,9 @@ const Item: React.FC<{
         <PartTag parts={parts} at={at + 14} />
       </div>
     </Settle>
-    {topics.length ? (
-      <Settle at={lead?.at ?? topics[0].at} top={top + TOPICS_DY} left={TEXT_X}>
-        {lead ? <Led lead={lead} items={topics} /> : <Topics items={topics} />}
-      </Settle>
-    ) : null}
+    <Settle at={topics[0].at} top={top + TOPICS_DY} left={TEXT_X}>
+      <Topics items={topics} />
+    </Settle>
   </>
 );
 
@@ -157,18 +136,8 @@ export const LlmScene: React.FC = () => {
       { text: "trusting or distrusting an automated judge", at: n.word("llm-eval", "trusting or distrusting") },
       { text: "tying offline scores to online outcomes", at: n.word("llm-eval", "tying offline scores") },
     ],
-    // The cases from the LLM page's "When should you not use an LLM?".
-    [
-      { text: "tabular prediction", at: n.word("llm-not-when", "tabular prediction") },
-      { text: "a strict latency or cost budget", at: n.word("llm-not-when", "a strict latency or cost budget") },
-      { text: "a task a regular expression solves", at: n.word("llm-not-when", "a task a regular expression solves") },
-    ],
-  ];
-  const leads: (Topic | undefined)[] = [
-    undefined,
-    undefined,
-    undefined,
-    { text: "a smaller model or a rule does better:", at: n.word("llm-not-when", "Often a smaller model or a rule") },
+    // The LLM page's answer in one line; Part 10 gives the cases.
+    [{ text: "when a smaller model or a rule does the job better", at: n.word("llm-not", "at all") }],
   ];
   // The four names take the slots the still-asked rows leave, on "four
   // things", so the page is not bare while they are announced.
@@ -215,7 +184,6 @@ export const LlmScene: React.FC = () => {
             at={nameAt[i]}
             litOut={litOut[i]}
             topics={topics[i]}
-            lead={leads[i]}
             parts={a.parts}
           />
         ))}

@@ -43,8 +43,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *
  * Opening and bridge. It opens on the plan's bridge from Part 6 (a model in
  * a notebook is not a product) in its own words, never "in the last video",
- * so it plays on its own. It closes on the plan's bridge into Part 8: once
- * the model is live, the world it learned from keeps changing.
+ * so it plays on its own. It closes on Part 8's name alone: that the world
+ * keeps changing once a model is live is how Part 8 opens.
  *
  * Overlap. No Data Scientist or Backend video asks these questions. Part 9
  * (mle-serving-llms) answers the LLM page's quantization and continuous
@@ -567,7 +567,7 @@ export const script: NarrationScript = {
     },
     {
       id: "next",
-      text: "Once it's live, the world it learned from keeps changing. Next: shipping and monitoring models.",
+      text: "Next: shipping and monitoring models.",
     },
   ],
 };

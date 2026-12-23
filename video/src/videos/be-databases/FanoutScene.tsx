@@ -68,7 +68,7 @@ const Chip: React.FC<{ x: number; y: number; amount: number; tone: "data" | "bad
 
 /**
  * Question 6. Left: the page's 24 orders as chips, their amounts summing to
- * 2,661.50. Joined to order_items, each order repeats once per item: the
+ * 2,661.50. An assistant joins them to order_items, and each order repeats once per item: the
  * same 24 positions on the right, each now a stack of its copies, 48 rows,
  * and the sum 5,451.75 in red; Sara's two orders, three items each, are
  * picked out (304.00 becoming 912.00). The fix counts the items per order
@@ -85,14 +85,14 @@ export const FanoutScene: React.FC = () => {
   const qAt = n.word("fanout", "Question six");
   const textAt = n.word("fanout", "Why can a join inflate a sum");
   const oneManyAt = n.word("fanout", "Joining to a one-to-many table");
-  const ordersAt = n.word("fanout-run", "the page's twenty-four orders");
+  const ordersAt = n.word("fanout-run", "twenty-four orders");
   const itemsAt = n.word("fanout-run", "to their line items");
-  const eachAt = n.word("fanout-run", "each order repeats once per item");
+  const eachAt = n.word("fanout-run", "Each order repeats once per item");
   const rowsAt = n.word("fanout-run", "forty-eight rows");
   const doublesAt = n.word("fanout-run", "the revenue more than doubles");
-  const saraAt = n.word("fanout-run", "Sara's three hundred four dollars");
-  const nineAt = n.word("fanout-run", "nine hundred twelve");
-  const bothAt = n.word("fanout-run", "both her orders have three items");
+  const saraAt = n.word("fanout-sara", "Sara's three hundred four dollars");
+  const nineAt = n.word("fanout-sara", "nine hundred twelve");
+  const bothAt = n.word("fanout-sara", "both her orders have three items");
   const fixAt = n.word("fanout-fix", "Fix it by aggregating the many side");
   const countAt = n.word("fanout-fix", "count the items per order");
   const thenAt = n.word("fanout-fix", "then join");
@@ -156,7 +156,7 @@ export const FanoutScene: React.FC = () => {
         </Note>
         <Note at={rowsAt - 4} x={R_X} y={top - h(48)}>
           <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>
-            Joined:{" "}
+            {fold > 0.5 ? "Joined" : "The assistant's join"}:{" "}
             <span style={{ color: fold > 0.5 ? OK_INK : ACCENT_INK }}>
               <Num>{fold > 0.5 ? FANOUT.orders : FANOUT.joinedRows}</Num> rows
             </span>

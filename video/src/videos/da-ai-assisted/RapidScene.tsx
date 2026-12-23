@@ -7,7 +7,6 @@ import { ACCENT_INK, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, TABULAR, body
 import { Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { BANK } from "./data";
 import { Drift, Headline, Kicker, Mark, OK_INK, Spot, TextPanel, X0 } from "./parts";
 
 /** Where the answers go: right of the list. */
@@ -198,8 +197,8 @@ const Llm: React.FC<{ c: Ctx }> = ({ c }) => {
 
 /**
  * The quick round, questions 7 to 9, in this part's own words ("Three short
- * ones"), then the series' takeaway and last line: the track's question
- * bank, counted by check.mjs, where a "Next:" would otherwise go.
+ * ones"), then the track's takeaway and last line, where a "Next:" would
+ * otherwise go.
  */
 export const RapidScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -214,7 +213,6 @@ export const RapidScene: React.FC = () => {
   const rowAt = n.word("close-two", "what one row means");
   const rightAt = n.word("close-two", "how you know the number is right");
   const trackAt = n.word("close", "the whole data analyst track");
-  const bankAt = n.word("close", "the question bank");
   // The list stands ticked when the takeaway begins.
   const end = n.beat("close-two").from;
 
@@ -225,7 +223,7 @@ export const RapidScene: React.FC = () => {
   ].map(({ beat, ...item }) => ({ ...item, at: n.beat(beat).from }));
   const lastAt = n.beat("r-llm").from;
   const closeY = y(830);
-  // The series' takeaway, two lines above the hairline.
+  // The takeaway, two lines above the hairline.
   const twoY = closeY - h(112);
 
   return (
@@ -255,7 +253,7 @@ export const RapidScene: React.FC = () => {
           <Llm c={c} />
         </Fade>
 
-        {/* ── The close: the takeaway of the nine parts, then the question bank ── */}
+        {/* ── The close: the track's takeaway, then its last line ── */}
         <Ink at={whoeverAt - 2} dur={18} style={{ left: R_X, top: twoY, ...body(34), color: INK, whiteSpace: "nowrap" }}>
           Whoever wrote the query, the interview asks the same two things:
         </Ink>
@@ -263,11 +261,8 @@ export const RapidScene: React.FC = () => {
           <Mark at={rowAt + 2}>what one row means</Mark>, and <Mark at={rightAt + 2}>how you know the number is right</Mark>.
         </Ink>
         <div style={{ position: "absolute", left: R_X, top: closeY, width: 1000, height: 1, background: HAIRLINE, opacity: ease(frame, trackAt - 4, 12) }} />
-        <Ink at={trackAt} dur={18} style={{ left: R_X, top: closeY + 20, ...body(30, true), color: INK_SOFT, whiteSpace: "nowrap" }}>
+        <Ink at={trackAt} dur={18} style={{ left: R_X, top: closeY + 28, ...body(34, true), color: INK, whiteSpace: "nowrap" }}>
           That&apos;s the whole Data Analyst track.
-        </Ink>
-        <Ink at={bankAt - 2} dur={18} style={{ left: R_X, top: closeY + h(64), ...body(34, true), color: INK, whiteSpace: "nowrap" }}>
-          Practice: the question bank, {BANK} more, each answer explained.
         </Ink>
       </Drift>
     </AbsoluteFill>

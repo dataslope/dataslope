@@ -33,10 +33,10 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * the card keeps the page's spelling. OLTP and OLAP are expanded once, in
  * Question 7, the first place they are said.
  *
- * Opening: Part 2's bridge, "a fast query starts with tables shaped for it",
- * and the hero, a starfish with a block at its center and one on each arm,
- * which is a star schema. Bridge: dimensions change, and the model has to keep
- * history. Next: modeling history.
+ * Opening: "a fast query starts with tables shaped for it", which picks up
+ * Part 2's last line, and the hero, a starfish with a block at its center and
+ * one on each arm, which is a star schema. Bridge: every answer but one
+ * treated a dimension as fixed. Next: modeling history.
  *
  * Reused, per the series rule:
  *   - Question 5 is why-normalization's shop (WhyNormalization, and Unit 7's
@@ -47,8 +47,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     results.json, and its "the key, the whole key, and nothing but the key"
  *     scene, copied into NfScene and re-cued.
  *   - Question 8 follows db-keys (Unit 4: a natural key is a value the thing
- *     already has, a surrogate key a number the database makes up), carried
- *     into the warehouse with the page's own Type 2 dimension.
+ *     already has, a surrogate key one the database makes up), carried into
+ *     the warehouse, where it is a number or a hash (the Analytics Engineer
+ *     series' Part 1 compares the two), with the page's own Type 2 dimension.
  *   - Every schema is drawn with the ERD kit (editorial/erd.tsx); every table
  *     and listing is da-sql's kit, as ds-sql takes it.
  *
@@ -285,12 +286,20 @@ export const script: NarrationScript = {
     },
     {
       id: "surrogate",
-      text: "A surrogate key is a number the warehouse makes up. It means nothing, so nothing upstream can change it, and it's small.",
+      text: "A surrogate key is a key the warehouse makes, a number or a hash.",
+    },
+    {
+      id: "surrogate-why",
+      text: "It means nothing, so nothing upstream can change it, and it's small.",
       pauseAfter: 0.8,
     },
     {
       id: "versions",
-      text: "It also lets one customer have two rows. Customer forty-two moved from Boston to Austin. The page's dimension keeps both, as keys ten oh one and ten eighty-seven, and each order points at the version that was true when it was placed.",
+      text: "It also lets one customer have two rows. Customer forty-two moved from Boston to Austin.",
+    },
+    {
+      id: "versions-keys",
+      text: "The dimension keeps both, as keys ten oh one and ten eighty-seven, and each order points at the version that was true when it was placed.",
       pauseAfter: 0.6,
     },
     {
@@ -382,13 +391,21 @@ export const script: NarrationScript = {
     },
     {
       id: "r-date",
-      text: "Why a date dimension, rather than date functions? Fiscal quarters and holidays are business rules. Store them once, in a table, and every query just filters and groups. On the page's orders, revenue by fiscal quarter without holidays is one join and no date math.",
+      text: "Why a date dimension, rather than date functions? Fiscal quarters and holidays are business rules. Store them once, in a table, and every query just filters and groups.",
+    },
+    {
+      id: "r-date-here",
+      text: "Here, revenue by fiscal quarter without holidays is one join and no date math.",
       // Review finding 13: time to read the holidays note before item 15.
       pauseAfter: 1.2,
     },
     {
       id: "r-metric",
-      text: "A measure is a raw column on a fact table, like revenue. A metric is a business definition built from measures, like average order value: revenue over orders.",
+      text: "A measure is a raw number from one table, like total revenue.",
+    },
+    {
+      id: "r-metric-def",
+      text: "A metric is a business definition built from measures, like average order value: revenue over orders.",
       pauseAfter: 0.55,
     },
     {
@@ -399,19 +416,19 @@ export const script: NarrationScript = {
     },
     {
       id: "r-metric-teams",
-      text: "On the page's orders, it's a hundred eighty-six dollars with holidays and a hundred sixty-three without, and two teams could each report one.",
+      text: "On one set of orders, average order value is a hundred eighty-six dollars with holidays and a hundred sixty-three without. Two teams could each report one.",
       pauseAfter: 1.2,
     },
     {
       // Review finding 5: Question 8 already kept two rows for customer 42.
-      // Voiced alone; the rest of the bridge is cut from the take.
+      // Voiced alone.
       id: "next",
       text: "Apart from question eight, every answer here treated a dimension as fixed.",
       pauseAfter: 0.55,
     },
     {
       id: "next-history",
-      text: "But customers move and products get renamed, so the model has to keep history. Next: modeling history.",
+      text: "Next: modeling history.",
     },
   ],
 };

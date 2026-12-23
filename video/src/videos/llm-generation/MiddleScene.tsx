@@ -34,7 +34,7 @@ const smooth = (pts: readonly (readonly [number, number])[]) => {
 };
 
 /**
- * Middle, permission: what a full window costs in attention, the lesson's
+ * Middle, sag, lost, permission: what a full window costs in attention, the lesson's
  * stylized "lost in the middle" recall (labelled so), and its rule.
  */
 export const MiddleScene: React.FC = () => {
@@ -43,10 +43,10 @@ export const MiddleScene: React.FC = () => {
   const { y } = useLayout();
   const start = n.beat("middle").from;
   const readAt = n.word("middle", "read it all");
-  const startAt = n.word("middle", "the start");
-  const endAt = n.word("middle", "the end");
-  const sagsAt = n.word("middle", "middle sags");
-  const lostAt = n.word("middle", "lost in the middle");
+  const startAt = n.word("sag", "the start");
+  const endAt = n.word("sag", "the end");
+  const sagsAt = n.word("sag", "middle can sag");
+  const lostAt = n.word("lost", "lost in the middle");
   const biggerAt = n.word("permission", "bigger window");
   const notAt = n.word("permission", "not a recommendation");
   const chaptersAt = n.word("permission", "three chapters");
@@ -133,9 +133,7 @@ export const MiddleScene: React.FC = () => {
         <Ink at={lostAt - 2} dur={18} style={{ left: xAt(worst.at) - 220, width: 440, top: yAt(0.87), textAlign: "center" }}>
           <span style={{ ...headline(46, true), color: INK }}>Lost in the middle</span>
         </Ink>
-        {/* The lesson's rule: what matters goes where recall is strong. 14px
-            more room under the axis labels than before (the owner, 2026-11-13:
-            "add more top spacing to both green badges"). */}
+        {/* What matters goes where recall is strong. */}
         <Note at={firstLastAt - 2} x={CX0 - 40} y={y(C_BASE) + 54}>
           <Tag tone="green" size={22}>
             key facts here
@@ -150,7 +148,7 @@ export const MiddleScene: React.FC = () => {
           <div style={{ ...note(23, INK), fontWeight: 500 }}>The three chapters that matter, not the whole manual.</div>
         </Note>
         <Note at={start + 30} x={1490} y={y(470)} width={340}>
-          <Illustrative>Stylized heights, from the lesson. The U shape is the finding that replicates.</Illustrative>
+          <Illustrative>Stylized heights. The U shape is the finding that replicates.</Illustrative>
         </Note>
       </Drift>
     </AbsoluteFill>

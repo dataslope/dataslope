@@ -53,8 +53,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *
  * Opening and bridge, per the plan's "How the videos join up": it opens on
  * 4 → 5 ("the SQL inside the models: windows, deduplication, spines") without
- * naming Part 4, so it stands alone, and closes on 5 → 6 ("where that SQL
- * runs, and what it costs to scan"): "Next: warehouses and what they cost."
+ * naming Part 4, so it stands alone, and closes on the next topic alone:
+ * "Next: warehouses and what they cost."
  *
  * On screen, beat by beat (what phase 2 builds; the series' colors: red the
  * trap, green the right answer, yellow what the narration points at, blue
@@ -87,7 +87,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     marked "1: group", "2: window". mix-trap: the outer SUM struck out,
  *     and Postgres's error under it in red: "column "sales.amount" must
  *     appear in the GROUP BY clause or be used in an aggregate function".
- *   latest: QuestionCard 4. latest-how: the page's customer_updates, 24
+ *   latest: QuestionCard 4. latest-how, latest-rows: the page's customer_updates, 24
  *     rows, customer 3's three rows numbered 1, 2, 3 by recency, row 1 kept
  *     (green); the page's listing; "24 rows in, 12 out". latest-where: the
  *     same window moved into WHERE, Postgres's error in red: "window
@@ -105,8 +105,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   qualify: QuestionCard 5; the page's second SyntaxBreakdown (WHERE
  *     status = 'paid' "filters raw rows", HAVING SUM(amount) > 0 "filters
  *     aggregated groups", QUALIFY rn = 1 "filters on the window result"),
- *     then the logical order as a row of four steps, WHERE, GROUP BY and
- *     HAVING, windows, QUALIFY, inked left to right on qualify-order.
+ *     then the logical order as a row of five steps, WHERE, GROUP BY and
+ *     HAVING, windows, QUALIFY, then DISTINCT, ORDER BY and LIMIT, inked left
+ *     to right on qualify-order.
  *     qualify-run: the page's QUALIFY snippet; Postgres's "syntax error at
  *     or near "ROW_NUMBER"" in red, small, then the same snippet labelled
  *     DuckDB with its twelve rows, identical to the subquery's (green).
@@ -158,8 +159,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   ratio: QuestionCard 12; the video's own two days: 1 order for 200.00,
  *     10,000 orders for 500,000.00, each day's order value (200.00, 50.00);
  *     their average, 125.00 (red). ratio-sum: SUM(revenue) /
- *     NULLIF(SUM(orders), 0): 50.01 (green). ratio-store: a model's two
- *     columns, revenue and orders, kept; the ratio column faded out.
+ *     NULLIF(SUM(orders), 0): 50.01 (green).
  *   rapid-in: the RapidFire list, 13 to 19.
  *     r-zero: the video's own three days; gross_revenue / order_count, and
  *     Postgres's "ERROR: division by zero" (red); with NULLIF, 150.00, null,
@@ -182,9 +182,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     r-unpivot: the four-row pivot turned back into eight rows by the
  *     page's CROSS JOIN LATERAL (VALUES ...).
  *   next: the RapidFire list complete; NextLine "Next: warehouses and what
- *     they cost". ("small", "These tables held a few dozen rows at most": the
- *     largest table on screen holds 24 rows; the million IDs behind DuckDB's
- *     estimate are a count, not a table shown.)
+ *     they cost".
  *
  * Facts. Every statement ran, by check.mjs into results.json, which data.ts
  * reads: in Postgres (PGlite 0.5.16, PostgreSQL 18.6, the engine the page's
@@ -211,8 +209,10 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   - "qualify": the page's QUALIFY snippet, refused by Postgres ("syntax
  *     error at or near "ROW_NUMBER""), and run as written (with an ORDER BY
  *     added to print in key order) in DuckDB on the page's table: the same
- *     twelve rows as the subquery, in DuckDB and in Postgres. The logical
- *     order and the engines that support it (Snowflake, BigQuery, Databricks,
+ *     twelve rows as the subquery, in DuckDB and in Postgres. That DISTINCT,
+ *     ORDER BY and LIMIT come after it is how the engines document it
+ *     (Snowflake's QUALIFY page lists the order of a query's clauses). The
+ *     rest of the order and the engines that support it (Snowflake, BigQuery, Databricks,
  *     DuckDB) are the page's.
  *   - "running": the page's daily block as written: 10, 30, 35, ... 411 on
  *     January 24. ROWS BETWEEN 6 PRECEDING: the first six rows hold 1 to 6
@@ -366,7 +366,11 @@ export const script: NarrationScript = {
     },
     {
       id: "latest-how",
-      text: "Number each customer's rows from the newest with row number, and keep row one. The page's table holds twenty-four updates from twelve customers, and twelve rows come out.",
+      text: "Number each customer's rows from the newest with row number, and keep row one.",
+    },
+    {
+      id: "latest-rows",
+      text: "This table holds twenty-four updates from twelve customers, and twelve rows come out.",
       pauseAfter: 0.6,
     },
     {
@@ -400,8 +404,12 @@ export const script: NarrationScript = {
       pauseAfter: 0.5,
     },
     {
+      id: "qualify-where",
+      text: "Where filters raw rows. Having filters groups.",
+    },
+    {
       id: "qualify-order",
-      text: "Where filters raw rows. Having filters groups. Qualify filters on a window function's result, so it runs last: where, then group by and having, then the windows, then qualify.",
+      text: "Qualify filters on a window function's result, so it runs after both: where, then group by and having, then the windows, then qualify. Distinct, order by and limit come after that.",
       pauseAfter: 0.7,
     },
     {
@@ -411,7 +419,7 @@ export const script: NarrationScript = {
     },
     {
       id: "qualify-who",
-      text: "The cloud data platforms Snowflake, BigQuery and Databricks support it too. On Postgres, keep the subquery.",
+      text: "Many cloud warehouses support it too. Where yours doesn't, keep the subquery.",
       pauseAfter: 0.8,
     },
     { id: "frame-in", text: "Back to the frame, the part of over that decides what a total includes." },
@@ -425,7 +433,11 @@ export const script: NarrationScript = {
     },
     {
       id: "running-sum",
-      text: "Sum over, ordered by day, with rows between unbounded preceding and the current row: everything from the start up to here. On the page's twenty-four days, it climbs from ten to four hundred eleven.",
+      text: "Sum over, ordered by day, with rows between unbounded preceding and the current row: everything from the start up to here.",
+    },
+    {
+      id: "running-climb",
+      text: "Over these twenty-four days, it climbs from ten to four hundred eleven.",
       pauseAfter: 0.7,
     },
     {
@@ -496,7 +508,15 @@ export const script: NarrationScript = {
     },
     {
       id: "spine-gap",
-      text: "It's one row per calendar day, whatever the data holds. The page's logins run from May first to fifteenth, and five of those days have none. Grouped by day, they give ten rows: the empty days aren't zero, they're missing, and a chart draws straight across them.",
+      text: "It's one row per calendar day, whatever the data holds.",
+    },
+    {
+      id: "spine-logins",
+      text: "These logins run from May first to fifteenth, and five of those days have none.",
+    },
+    {
+      id: "spine-missing",
+      text: "Grouped by day, they give ten rows: the empty days aren't zero, they're missing, and a chart draws straight across them.",
       pauseAfter: 0.7,
     },
     {
@@ -521,7 +541,11 @@ export const script: NarrationScript = {
     },
     {
       id: "series-bounds",
-      text: "The page takes the bounds from the data's first and last login. For a report, take them from the report's range, or empty days at either end still vanish.",
+      text: "This spine takes its bounds from the data's first and last login.",
+    },
+    {
+      id: "series-report",
+      text: "For a report, take them from the report's range, or empty days at either end still vanish.",
       pauseAfter: 0.8,
     },
 
@@ -568,11 +592,6 @@ export const script: NarrationScript = {
     {
       id: "ratio-sum",
       text: "Sum the revenue, sum the orders, then divide: just over fifty dollars, which is what the average order really was.",
-      pauseAfter: 0.7,
-    },
-    {
-      id: "ratio-store",
-      text: "So a model keeps the numerator and the denominator, and divides at whatever grain the report asks for.",
       pauseAfter: 0.8,
     },
 
@@ -623,10 +642,6 @@ export const script: NarrationScript = {
       text: "Question nineteen. How do you unpivot columns into rows? Union all one select per column, or in Postgres, one lateral values list: four regions with two quarter columns become eight rows. Sources often arrive wide, and models want them long.",
       pauseAfter: 1.0,
     },
-    { id: "small", text: "These tables held a few dozen rows at most." },
-    {
-      id: "next",
-      text: "In a warehouse, the same SQL scans real tables, and someone pays for the scan. Next: warehouses and what they cost.",
-    },
+    { id: "next", text: "Next: warehouses and what they cost." },
   ],
 };

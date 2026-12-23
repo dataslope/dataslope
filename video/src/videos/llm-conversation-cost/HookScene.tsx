@@ -6,7 +6,7 @@ import { headline, label, note, TABULAR } from "../../editorial/style";
 import { FigLabel, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { billFor, DOUBLINGS, NAME, times, usd } from "./data";
+import { billFor, DOUBLINGS, RATE, times, usd } from "./data";
 import { Bracket, COST, FIG_Y, HBar, Headline, INK, INK_SOFT, LINE_EDGE, PAPER, POINT, POINT_INK, Spot, X0 } from "./kit";
 
 const TILE_X = 330;
@@ -20,7 +20,7 @@ const ROW_H = 56;
 const ROWS = [20, 40] as const;
 
 /**
- * The puzzle: two chats on Sonnet, one twice as long as the other. The chat
+ * The puzzle: two chats at one example price, one twice as long as the other. The chat
  * doubles; its bill more than triples, past where a doubled bill would end.
  */
 export const HookScene: React.FC = () => {
@@ -58,7 +58,7 @@ export const HookScene: React.FC = () => {
       </Headline>
       <Spot id="receipt" at={from + 2} left={1460} top={y(40)} width={330} height={220} />
 
-      <FigLabel n="1" title={`Two chats, priced on ${NAME}`} at={from - 2} x={X0} y={y(FIG_Y)} />
+      <FigLabel n="1" title={`Two chats, at example prices: ${RATE}`} at={from - 2} x={X0} y={y(FIG_Y)} />
 
       {/* Column heads. */}
       <Note at={chatAt - 6} x={TILE_X} y={y(400)}>

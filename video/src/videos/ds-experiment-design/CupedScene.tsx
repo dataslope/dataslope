@@ -57,12 +57,12 @@ export const CupedScene: React.FC = () => {
   const predictsAt = n.word("cuped", "predicts a lot");
   const subtractAt = n.word("cuped", "So subtract the part");
   const thetaAt = n.word("cuped", "theta times");
-  const pageAt = n.word("cuped-var", "On the page's five hundred users");
+  const pageAt = n.word("cuped-var", "On these five hundred users");
   const fromAt = n.word("cuped-var", "eight point oh nine");
   const toAt = n.word("cuped-var", "three point five two");
-  const averageAt = n.word("cuped-var", "The average stays");
-  const noiseAt = n.word("cuped-var", "Only the noise shrinks");
-  const halfAt = n.word("cuped-var", "less than half the users");
+  const averageAt = n.word("cuped-same", "The average stays");
+  const noiseAt = n.word("cuped-same", "Only the noise shrinks");
+  const halfAt = n.word("cuped-same", "less than half the users");
   const shareAt = n.word("cuped-r", "the squared correlation");
   const seventyFiveAt = n.word("cuped-r", "point seven five squared");
   const end = n.beat("cuped-r").to;
@@ -191,7 +191,7 @@ export const CupedScene: React.FC = () => {
           </div>
         </Note>
         <Note at={pageAt} x={COL_X} y={y(500)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>The page&apos;s {CUPED.n} users</span>
+          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>{CUPED.n} users</span>
         </Note>
         {bars.map((b, i) => {
           const p = ease(frame, b.at - 4, 14);

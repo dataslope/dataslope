@@ -13,7 +13,7 @@ const X0 = 120;
 const SIZE = 26;
 const CHIP = 24;
 const GRAMS_X = 660;
-/** Fig. 14's two tables. */
+/** Fig. 13's two tables. */
 const T1 = 120;
 const T2 = 860;
 const WORD_W = 270;
@@ -57,10 +57,10 @@ export const OrderScene: React.FC = () => {
   const fiveAt = n.word("bigger-in", "would five");
   const ml1At = n.word("phrases", "machine learning", { nth: 1 });
   const overAt = n.word("cast", "Over");
-  // Fig. 13 steps back as the counting starts over a whole book.
+  // Fig. 12 steps back as the counting starts over a whole book.
   const back13 = 1 - 0.55 * ease(frame, overAt - 2, 16);
 
-  // ── Fig. 13 ──
+  // ── Fig. 12 ──
   const rowB = y(336);
   const rowA = y(420);
   const bTiles = flow(ORDER.b, X0, rowB, 640, SIZE, 10, 0);
@@ -70,7 +70,7 @@ export const OrderScene: React.FC = () => {
   const notGood = aGrams.findIndex((g) => g.text === "not good");
   const inB = new Set(ORDER.b);
 
-  // ── Fig. 14 ──
+  // ── Fig. 13 ──
   const rowY = (i: number) => y(ROWS_Y) + i * h(ROW_STEP);
   const rowH = h(40);
   const ml = PHRASES.top3;
@@ -97,7 +97,7 @@ export const OrderScene: React.FC = () => {
       </Headline>
 
       <div style={{ position: "absolute", inset: 0, opacity: back13 }}>
-      <FigLabel n="13" title="Single words against bigrams" at={bAt - 6} x={X0} y={y(276)} />
+      <FigLabel n="12" title="Single words against bigrams" at={bAt - 6} x={X0} y={y(276)} />
       {bTiles.map((t, i) => (
         <Tile key={`b${i}`} text={t.text} x={t.x} y={t.y} size={SIZE} at={bAt - 4 + i * 3} dim={setsAt + 6} undim={bigramsAt - 6} />
       ))}
@@ -160,8 +160,8 @@ export const OrderScene: React.FC = () => {
 
       </div>
 
-      {/* Fig. 14: counted pairs. */}
-      <FigLabel n="14" title="The most common bigrams" at={findsAt - 4} x={T1} y={y(568)} />
+      {/* Fig. 13: counted pairs. */}
+      <FigLabel n="13" title="The most common bigrams" at={findsAt - 4} x={T1} y={y(568)} />
       <Ink at={linesAt - 2} dur={12} style={{ left: T1, top: y(568) + 46, whiteSpace: "nowrap" }}>
         <span style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>Three lines about machine learning</span>
       </Ink>

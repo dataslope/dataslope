@@ -19,7 +19,6 @@ export const PAIR = results.pair;
 export const JUDGE = results.judge;
 export const PREV = results.prev;
 export const NOTEBOOK = results.notebook;
-export const BANK = results.bank;
 
 /** A share as a percent, the way the narration says it. */
 export const pct = (x: number, digits = 0) => `${(x * 100).toFixed(digits)}%`;

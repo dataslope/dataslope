@@ -27,7 +27,7 @@ const OVERLAP = 6;
  *   2. Normalization: CaseScene, PunctScene.
  *   3. Stopwords: StopScene, TrapScene.
  *   4. Stems and lemmas: StemScene, LemmaScene, and CloseScene (what every
- *      step threw away, and the bridge to Unit 3).
+ *      step threw away).
  *
  * Every scene boundary is a narration cue, so new audio re-times the cuts
  * along with every animation inside them.

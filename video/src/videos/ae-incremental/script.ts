@@ -38,8 +38,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *
  * Opening: the cost Part 3's bridge names (rebuilding a large table every
  * night), on the model table the dbt page draws, written fresh so the video
- * stands alone. Close: the plan's bridge into Part 5, the SQL inside the
- * models.
+ * stands alone. Close: the video's own conclusion, that every fix was a query,
+ * and the next topic.
  *
  * On screen, scene by scene (what phase 2 builds; red the trap, green the
  * right answer, yellow what the narration points at, blue data). Code is on
@@ -61,7 +61,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   - "filter": QuestionCard 2; dbt.mdx's model (its config and its
  *     is_incremental() guard) on the left, and beside it the SQL it compiles
  *     to, the warehousing page's block, with "{{ source(...) }} -> raw_events"
- *     and "{{ this }} -> fct_events" as two small notes. "filter-run": two
+ *     and "{{ this }} -> fct_events" as two small notes. "filter-run" and
+ *     "filter-load": two
  *     tables of event ids as strips of cells: raw_events 1 to 24, fct_events 1
  *     to 14; the watermark, a yellow rule at 2024-01-14; cells 15 to 24 slide
  *     across: "10 rows". The rule moves to 2024-01-24.
@@ -74,9 +75,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     three new ones cross (green), "27 of 27". "filter-width": the band
  *     stretches wider (more grey re-reads) and a cell further back stays
  *     outside it, red. "filter-seq": a second line, "or: a change sequence
- *     that only grows". "filter-micro" (added in phase 2, when dbt.mdx's
- *     answer gained it): the microbatch strategy in a line, and its config
- *     keys, the step past the question.
+ *     that only grows". "filter-micro": the microbatch strategy in a line, and
+ *     its config keys, the step past the question.
  *   - "this": QuestionCard 3, under the same strips; `{{ this }}` in the
  *     listing ringed, an arrow to fct_events; the watermark at the table's
  *     own maximum. "this-ref" (added in review): "not ref(...): a model
@@ -96,7 +96,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     "unique" on event_id, the test's query returning the one duplicate.
  *   - "idem": QuestionCard 5. "idem-blind": the page's customer_events (24
  *     events) into dim_customer by INSERT, run twice: "12" then "24" (red).
- *     "idem-rebuild": the page's block (BEGIN, DROP, CREATE ... AS SELECT,
+ *     "idem-rebuild" to "idem-twice": the page's block (BEGIN, DROP, CREATE ... AS SELECT,
  *     COMMIT) with its transaction highlighted; run twice, two 12-row
  *     results side by side with one fingerprint: "identical". "idem-fail":
  *     a run whose CREATE fails after its DROP, Postgres's error, ROLLBACK;
@@ -128,7 +128,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     the incremental model's two-year total: refreshes 87%, daily runs 13%.
  *     "refresh-rule": the takeaway line, "incremental: an optimization over a
  *     correct full rebuild".
- *   - "next": NextLine "Next: Advanced SQL".
+ *   - "next", "next-sql": the three fixes in a line, then NextLine "Next:
+ *     advanced SQL".
  *
  * Facts. dbt does not run here: the model and its config are shown as
  * dbt.mdx writes them, and what runs is the SQL they stand for, which the
@@ -294,7 +295,11 @@ export const script: NarrationScript = {
     },
     {
       id: "filter-run",
-      text: "On the page's tables, the model holds events through January fourteenth, and the source has twenty-four. The filter loads the ten after the watermark.",
+      text: "Here, the model holds events through January fourteenth, and the source has twenty-four.",
+    },
+    {
+      id: "filter-load",
+      text: "The filter loads the ten after the watermark.",
       pauseAfter: 0.8,
     },
     {
@@ -329,7 +334,7 @@ export const script: NarrationScript = {
     },
     {
       id: "filter-micro",
-      text: "Since dbt one point nine, the microbatch strategy takes the filter out of your hands: set an event time and a batch size, and dbt builds one idempotent batch per day, re-processes lookback batches for late rows, and backfills any date range.",
+      text: "dbt's microbatch strategy takes the filter out of your hands: set an event time and a batch size, and dbt builds one idempotent batch per day, re-processes lookback batches for late rows, and backfills any date range.",
       pauseAfter: 0.8,
     },
     {
@@ -382,12 +387,17 @@ export const script: NarrationScript = {
     },
     {
       id: "idem-blind",
-      text: "Load the page's customer dimension with a blind insert, and a retry doubles it: twelve customers become twenty-four rows.",
+      text: "Load a customer dimension with a blind insert, and a retry doubles it: twelve customers become twenty-four rows.",
       pauseAfter: 1.6,
     },
     {
       id: "idem-rebuild",
-      text: "Rebuild it from the source instead. Postgres has no create or replace table, so the page drops and recreates it inside one transaction. Run it twice, and the twelve rows are identical.",
+      text: "Rebuild it from the source instead.",
+    },
+    { id: "idem-swap", text: "In Postgres, drop it and recreate it inside one transaction." },
+    {
+      id: "idem-twice",
+      text: "Run it twice, and the twelve rows are identical.",
       pauseAfter: 0.7,
     },
     {
@@ -476,7 +486,9 @@ export const script: NarrationScript = {
     // ── Bridge ────────────────────────────────────────────────────────────
     {
       id: "next",
-      text: "Every fix here came down to a query: a filter, a deduplication, a merge on a key. Next: advanced SQL, the queries inside the models.",
+      text: "Every fix here came down to a query: a filter, a deduplication, a merge on a key.",
+      pauseAfter: 0.6,
     },
+    { id: "next-sql", text: "Next: advanced SQL." },
   ],
 };

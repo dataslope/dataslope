@@ -16,7 +16,7 @@ const RIGHT_X = 1000;
 /** Made-up chunks, each with who may read it. */
 const CHUNKS = [
   { title: "Refund policy, section 2", readers: "everyone" },
-  { title: "Salary bands for 2026", readers: "hr" },
+  { title: "Salary bands, by level", readers: "hr" },
   { title: "Ticket #3310, the thread", readers: "support" },
   { title: "Incident review, May", readers: "eng, support" },
   { title: "Board deck, third quarter", readers: "exec" },
@@ -148,7 +148,7 @@ export const AccessScene: React.FC = () => {
           </span>
         </Note>
         <Note at={permAt + 30} x={CARD.x} y={cardY(CHUNKS.length) + 100}>
-          <span style={madeUp(19)}>Chunks and user made up for this video</span>
+          <span style={madeUp(19)}>Made-up chunks and a made-up user</span>
         </Note>
 
         {/* Redact before embedding. */}

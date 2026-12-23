@@ -4,16 +4,16 @@ import { ease } from "../../components/motion";
 import { QuestionCard, Tick } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BLUE_INK, INK, INK_SOFT, PAPER, TABULAR, note } from "../../editorial/style";
-import { badgeStyle, Note } from "../../editorial/ui";
+import { Note } from "../../editorial/ui";
 import { MONO } from "../../theme/fonts";
 import { I, M, MathRun } from "../../editorial/math";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { BACKPROP, PAGE_CHECK } from "./data";
-import { Cells, CELL_MARK, CELL_OK, Drift, ElbowArrow, Mark, num, OK_INK, Svg, Tagline, X0 } from "./parts";
+import { BACKPROP } from "./data";
+import { Drift, ElbowArrow, Mark, num, OK_INK, Tagline, X0 } from "./parts";
 
-const ROW = 432;
-const BOX_H = 80;
+const ROW = 470;
+const BOX_H = 96;
 /** The chain, left to right: an operation, the value it hands on, with
  *  arrows of 60 px between them (they were 20 px stubs that read as glyphs). */
 const OPS = [
@@ -27,20 +27,16 @@ const VALS = [
   { x: 1380, name: "loss" },
 ];
 const ARROW = 60;
-const SLOPE_Y = 548;
-const PRODUCT_Y = 650;
-const PAGE_Y = 742;
-/** The red house badge whose tint picks out the middle slope. */
-const SLOPE_BADGE = badgeStyle("red", 22);
+const SLOPE_Y = 630;
+const PRODUCT_Y = 780;
 
 /** A step of the computation: a rounded box with its operation in it. */
-const Op: React.FC<{ x: number; w: number; top: number; height: number; at: number; lit?: number; children: React.ReactNode }> = ({
+const Op: React.FC<{ x: number; w: number; top: number; height: number; at: number; children: React.ReactNode }> = ({
   x,
   w,
   top,
   height,
   at: from,
-  lit = 0,
   children,
 }) => {
   const frame = useCurrentFrame();
@@ -57,7 +53,7 @@ const Op: React.FC<{ x: number; w: number; top: number; height: number; at: numb
         boxSizing: "border-box",
         border: `2.4px solid ${INK}`,
         borderRadius: 10,
-        background: lit > 0 ? `color-mix(in srgb, ${CELL_MARK} ${lit * 100}%, ${PAPER})` : PAPER,
+        background: PAPER,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -79,8 +75,7 @@ const Op: React.FC<{ x: number; w: number; top: number; height: number; at: numb
  * Question 4 on one sigmoid neuron (x 1.5, w 0.8, b -0.2, target 1): the
  * forward values left to right, then the error sent back right to left, a
  * local slope under each step, -0.538, 0.197 and 1.5, multiplied into the
- * weight's gradient, -0.159, which nudging the weight by hand confirms. Then
- * the middle slope as the page's own check computes it at -2, 0 and 2.
+ * weight's gradient, -0.159, which nudging the weight by hand confirms.
  */
 export const BackpropScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -101,11 +96,7 @@ export const BackpropScene: React.FC = () => {
   const s3At = n.word("backprop-chain", "one point five");
   const prodAt = n.word("backprop-chain", "Their product");
   const handAt = n.word("backprop-chain", "nudging the weight by hand");
-  const middleAt = n.word("backprop-page", "The middle slope");
-  const pageAt = n.word("backprop-page", "the page's code checks it");
-  const valsAt = n.word("backprop-page", "point one oh five, point two five");
-  const aliveAt = n.word("backprop-page", "by formula and by nudging alike");
-  const end = n.beat("backprop-page").to;
+  const end = n.beat("backprop-chain").to;
 
   const B = BACKPROP;
   const fwd = [num(B.z, 1), B.a.toFixed(3), B.loss.toFixed(3)];
@@ -115,7 +106,6 @@ export const BackpropScene: React.FC = () => {
     { x: OPS[2].x, w: OPS[2].w, text: <M>{`∂loss/∂a = ${num(B.dL_da, 3)}`}</M>, at: s1At },
   ];
   const mid = y(ROW) + h(BOX_H) / 2;
-  const midLit = ease(frame, middleAt, 10);
 
   return (
     <AbsoluteFill>
@@ -125,7 +115,6 @@ export const BackpropScene: React.FC = () => {
       <Sfx name="el-tap" at={s2At} level={-36} />
       <Sfx name="el-tap" at={s3At} level={-36} />
       <Sfx name="el-pop" at={prodAt + 4} level={-32} />
-      <Sfx name="el-pop" at={valsAt} level={-34} />
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={4} at={qAt - 4} textAt={textAt - 4} size={60}>
@@ -151,7 +140,7 @@ export const BackpropScene: React.FC = () => {
         </Tagline>
         {OPS.map((op, i) => (
           <React.Fragment key={op.x}>
-            <Op x={op.x} w={op.w} top={y(ROW)} height={h(BOX_H)} at={chainAt + i * 4} lit={i === 1 ? midLit : 0}>
+            <Op x={op.x} w={op.w} top={y(ROW)} height={h(BOX_H)} at={chainAt + i * 4}>
               {op.text}
             </Op>
             <ElbowArrow points={[[op.x + op.w + 8, mid], [op.x + op.w + 8 + ARROW, mid]]} at={chainAt + 2 + i * 4} color={INK_SOFT} width={2} head={11} />
@@ -174,10 +163,6 @@ export const BackpropScene: React.FC = () => {
         <Tagline x={1440} y={y(SLOPE_Y)} at={localAt} size={21}>
           each step&apos;s local slope
         </Tagline>
-        {/* The middle slope, picked out as a red house badge (its tint, no ring), under its text. */}
-        <Svg opacity={midLit}>
-          <rect x={OPS[1].x - 40} y={y(SLOPE_Y) - 6} width={OPS[1].w + 80} height={h(40)} rx={8} style={{ fill: String(SLOPE_BADGE.background) }} />
-        </Svg>
         {slopes.map((s) => (
           <Tagline key={s.x} x={s.x + s.w / 2} y={y(SLOPE_Y)} width={s.w + 80} align="center" at={s.at - 2} size={23} color={ACCENT_INK}>
             {s.text}
@@ -186,57 +171,23 @@ export const BackpropScene: React.FC = () => {
 
         {/* ── Multiplied: the weight's gradient, and the same by hand ── */}
         <Note at={prodAt - 2} x={X0} y={y(PRODUCT_Y)}>
-          <MathRun style={{ fontSize: 30, color: INK, ...TABULAR }}>
+          <MathRun style={{ fontSize: 34, color: INK, ...TABULAR }}>
             ∂loss/∂<I>w</I> = {num(B.dL_da, 3)} × {B.da_dz.toFixed(3)} × {B.dz_dw} ={" "}
             <Mark at={prodAt + 6}>
               <span style={{ color: ACCENT_INK }}>{num(B.grad, 3)}</span>
             </Mark>
           </MathRun>
         </Note>
-        <Note at={handAt - 2} x={1000} y={y(PRODUCT_Y)}>
+        <Note at={handAt - 2} x={1080} y={y(PRODUCT_Y)}>
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <Tick at={handAt + 4} size={26} />
-            <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>Nudging{" "}
+            <Tick at={handAt + 4} size={30} />
+            <span style={{ ...note(30, OK_INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>Nudging{" "}
               <MathRun>
                 <I>w</I>
               </MathRun>{" "}
               by hand: {num(B.finiteDiff, 3)}</span>
           </div>
         </Note>
-
-        {/* ── The page's own check of the middle slope ── */}
-        <Tagline x={X0} y={y(PAGE_Y)} at={pageAt - 4} size={22} color={INK}>
-          The page&apos;s check:{" "}
-          <MathRun>
-            <I>σ</I>′(<I>z</I>) = <I>σ</I>(<I>z</I>)(1 − <I>σ</I>(<I>z</I>))
-          </MathRun>
-        </Tagline>
-        {[
-          <MathRun key="z">
-            <I>z</I>
-          </MathRun>,
-          "formula",
-          "nudged",
-        ].map((name, r) => (
-          <Tagline key={r} x={X0} y={y(PAGE_Y) + h(44) + r * h(42)} at={pageAt + r * 3} size={21}>
-            {name}
-          </Tagline>
-        ))}
-        <Cells
-          values={[PAGE_CHECK.z.map((v) => num(v, 0)), PAGE_CHECK.analytic.map((v) => v.toFixed(5)), PAGE_CHECK.numeric.map((v) => v.toFixed(5))]}
-          x={X0 + 140}
-          y={y(PAGE_Y) + h(38)}
-          w={150}
-          h={h(42)}
-          at={pageAt}
-          size={22}
-          bracket={false}
-          look={(r, c) =>
-            r === 0
-              ? { ink: { color: BLUE_INK, at: pageAt } }
-              : { tint: { color: c === 1 ? CELL_MARK : CELL_OK, at: (r === 1 ? valsAt : aliveAt) + c * 3 } }
-          }
-        />
       </Drift>
     </AbsoluteFill>
   );

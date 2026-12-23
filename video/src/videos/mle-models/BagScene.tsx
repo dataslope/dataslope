@@ -167,7 +167,7 @@ export const BagScene: React.FC = () => {
             Floors set by <Mark at={corrdAt + 4}>how correlated the errors are</Mark>
           </Line>
           <Line at={floorAt + 20} x={chart.left + chart.width + 18} y={chart.top + chart.height - h(30)} size={21} color={INK_SOFT}>
-            The page&apos;s formula, not a fit
+            A formula, not a fit
           </Line>
         </Fade>
       </Drift>

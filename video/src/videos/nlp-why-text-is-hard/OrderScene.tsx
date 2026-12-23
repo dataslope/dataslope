@@ -3,19 +3,18 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { body, HAIRLINE, INK, INK_SOFT, label, note } from "../../editorial/style";
-import { FigLabel, Ink, NextLine } from "../../editorial/ui";
+import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MONO } from "../../theme/fonts";
 import { ORDER, STOPWORDS } from "./data";
-import { BAD_INK, Chip, chipHeight, chipWidth, FIG_Y, GOOD_INK, Headline, Kicker, Mark, X0 } from "./parts";
+import { BAD_INK, Chip, chipWidth, FIG_Y, GOOD_INK, Headline, Kicker, Mark, X0 } from "./parts";
 
 const SIZE = 30;
 const GAP = 14;
 const COL_X0 = 520;
 const IN_Y = 326;
 const ROW_Y = { a1: 440, a2: 518, b1: 630, b2: 708 };
-const NEXT_Y = 806;
 /** NLTK's stopword list, as three lines of text at the top right: its name,
  *  the words that matter here, and the fact the narration turns on. No box:
  *  the 250px or so between it and the input's last token keeps it apart. */
@@ -24,10 +23,6 @@ const LIST_X = 1312;
 const COL_W = ORDER.tokens.map((t) => chipWidth(t, SIZE));
 const COL_XS = COL_W.map((_, c) => COL_X0 + COL_W.slice(0, c).reduce((a, b) => a + b + GAP, 0));
 const ROW_RIGHT = COL_XS[COL_XS.length - 1] + COL_W[COL_W.length - 1];
-/** The gaps between the input's tokens, where the closing cursor stops. */
-const GAPS = COL_XS.slice(0, -1).map((x, c) => x + COL_W[c] + GAP / 2);
-/** Frames the cursor rests in each gap. */
-const HOP = 14;
 /** Words measure.py confirmed are on NLTK's list (and that "The" and "THE"
  *  are not). */
 const LISTED = Object.entries(STOPWORDS.has)
@@ -72,11 +67,11 @@ const ChipLine: React.FC<{
 );
 
 /** A row's name at the left: the lane's letter, then the step. */
-const RowName: React.FC<{ lane?: string; text: string; at: number; top: number; markAt?: number }> = ({ lane, text, at, top, markAt }) => (
+const RowName: React.FC<{ lane?: string; text: string; at: number; top: number }> = ({ lane, text, at, top }) => (
   <Ink at={at} dur={14} style={{ left: X0, top: top + 10, whiteSpace: "nowrap" }}>
     <span style={{ ...label(24, INK), fontWeight: 500 }}>
       {lane ? <span style={{ fontWeight: 500, marginRight: 10 }}>{lane}</span> : <span style={{ display: "inline-block", width: 27 }} />}
-      {markAt === undefined ? text : <Mark at={markAt}>{text}</Mark>}
+      {text}
     </span>
   </Ink>
 );
@@ -85,8 +80,7 @@ const RowName: React.FC<{ lane?: string; text: string; at: number; top: number; 
  * Part 3, order matters: the lesson's "The The THE end is near", lowercased
  * then filtered against NLTK's (all lowercase) stopword list, and filtered
  * then lowercased. The first order leaves end, near; the second lets all
- * three the's through, without an error. The video ends on the bridge to
- * Unit 2: every step works on tokens.
+ * three the's through, without an error. The video ends there.
  */
 export const OrderScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -111,10 +105,6 @@ export const OrderScene: React.FC = () => {
   const wrongAt = n.word("silent", "wrong");
   const silentAt = n.word("silent", "silent");
   const fineAt = n.word("silent", "looks fine");
-  const stepsAt = n.word("next", "these steps");
-  const tokensAt = n.word("next", "tokens");
-  const endsAt = n.word("next", "word ends");
-  const decidingAt = n.word("next", "deciding");
 
   const top = (v: number) => y(v);
   const theCols = ORDER.tokens.map((t, c) => (t.toLowerCase() === "the" ? c : -1)).filter((c) => c >= 0);
@@ -132,11 +122,10 @@ export const OrderScene: React.FC = () => {
       <Sfx name="el-whoosh" at={bRemoveAt} level={-35} />
       <Sfx name="el-tap" at={slipAt} level={-30} />
       <Sfx name="el-pop" at={aRemoveAt - 4} level={-32} />
-      <Sfx name="el-pencil" at={decidingAt - 6} level={-34} />
 
       <Kicker at={from - 10}>Order matters</Kicker>
       <Headline lead="Same steps," turn="different order." at={from - 6} turnAt={bRemoveAt - 6} />
-      <FigLabel n="11" title="The lesson's tiny test, in two orders" at={from + 2} x={X0} y={y(FIG_Y)} />
+      <FigLabel n="11" title="A tiny test, in two orders" at={from + 2} x={X0} y={y(FIG_Y)} />
 
       {/* ── The input ── */}
       <RowName text="Tokens" at={testAt - 4} top={top(IN_Y)} />
@@ -148,8 +137,6 @@ export const OrderScene: React.FC = () => {
           y={top(IN_Y)}
           at={(theCols.includes(c) ? threeAt - 6 + theCols.indexOf(c) * 4 : endIsAt - 2 + (c - 3) * 3)}
           size={SIZE}
-          hl={tokensAt - 2 + c * 2}
-          hlOut={tokensAt + 40}
         />
       ))}
       <div
@@ -175,7 +162,7 @@ export const OrderScene: React.FC = () => {
             transform: `translateY(${(1 - list) * 10}px)`,
           }}
         >
-          <div style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>NLTK's stopwords, {STOPWORDS.count} of them</div>
+          <div style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>NLTK's stopwords, about {STOPWORDS.about} of them</div>
           <div style={{ fontFamily: MONO, fontSize: 24, color: INK, marginTop: 10, whiteSpace: "nowrap" }}>{LISTED.join(", ")}, …</div>
           <div style={{ ...note(22, INK), marginTop: 10, whiteSpace: "nowrap" }}>
             <Mark at={lowercaseAt - 2}>all lowercase</Mark>
@@ -184,18 +171,18 @@ export const OrderScene: React.FC = () => {
       ) : null}
 
       {/* ── Order A: lowercase, then filter ── */}
-      <RowName lane="A" text="Lowercase" at={aLowerAt - 4} top={top(ROW_Y.a1)} markAt={stepsAt} />
+      <RowName lane="A" text="Lowercase" at={aLowerAt - 4} top={top(ROW_Y.a1)} />
       <ChipLine row={ORDER.a.lowered} top={top(ROW_Y.a1)} at={aLowerAt} strikeAt={(c) => (isStop(c) ? goneAt - 8 + c * 2 : undefined)} />
-      <RowName text="then filter" at={aRemoveAt - 4} top={top(ROW_Y.a2)} markAt={stepsAt + 4} />
+      <RowName text="then filter" at={aRemoveAt - 4} top={top(ROW_Y.a2)} />
       <ChipLine row={ORDER.a.filtered} top={top(ROW_Y.a2)} at={goneAt + 2} good={endNearAt} />
       <Ink at={endNearAt + 2} dur={14} style={{ left: ROW_RIGHT + 40, top: top(ROW_Y.a2) + 8, whiteSpace: "nowrap" }}>
         <span style={{ ...body(30, true), color: GOOD_INK }}>Every the is gone</span>
       </Ink>
 
       {/* ── Order B: filter, then lowercase ── */}
-      <RowName lane="B" text="Filter" at={bRemoveAt - 4} top={top(ROW_Y.b1)} markAt={stepsAt + 8} />
+      <RowName lane="B" text="Filter" at={bRemoveAt - 4} top={top(ROW_Y.b1)} />
       <ChipLine row={ORDER.b.filtered} top={top(ROW_Y.b1)} at={bRemoveAt + 2} bad={(c) => (theCols.includes(c) ? slipAt + theCols.indexOf(c) * 3 : undefined)} />
-      <RowName text="then lowercase" at={listAt - 4} top={top(ROW_Y.b2)} markAt={stepsAt + 12} />
+      <RowName text="then lowercase" at={listAt - 4} top={top(ROW_Y.b2)} />
       <ChipLine
         row={ORDER.b.lowered}
         top={top(ROW_Y.b2)}
@@ -214,25 +201,6 @@ export const OrderScene: React.FC = () => {
         <span style={{ ...note(22, INK_SOFT) }}>Order bugs are silent</span>
       </Ink>
 
-      {/* "Where one word ends": a cursor hops from gap to gap along the
-          tokens, to the end of the video. */}
-      {frame >= endsAt ? (
-        <div
-          style={{
-            position: "absolute",
-            left: GAPS[Math.floor((frame - endsAt) / HOP) % GAPS.length] - 1.5,
-            top: top(IN_Y) - 6,
-            width: 3,
-            height: chipHeight(SIZE) + 12,
-            background: INK,
-            borderRadius: 2,
-            opacity: ease(frame, endsAt, 6),
-          }}
-        />
-      ) : null}
-      <NextLine at={decidingAt - 4} x={X0} y={top(NEXT_Y)} width={1680}>
-        cutting text into tokens
-      </NextLine>
     </AbsoluteFill>
   );
 };

@@ -18,8 +18,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *      statistical-fallacies.mdx, "Base-rate neglect".
  *   4. Monty Hall ("doors" to "games"), after conditional-probability.mdx.
  *   5. Expectation and variance, and expected value for decisions ("rv" to
- *      "next"), after random-variables.mdx. It ends on Unit 4's question, the
- *      named distributions.
+ *      "once"), after random-variables.mdx.
  *
  * Every animation in the scenes is cued to a word below, so edit freely: a cue
  * whose word disappears throws in the Studio rather than silently drifting.
@@ -75,7 +74,7 @@ export const script: NarrationScript = {
   // The series intro plays first; its lead-in lives in editorial/intro.ts.
   minPause: COURSE_MIN_PAUSE,
   // Room after the last word for the three named shapes to be read.
-  tail: 4,
+  tail: 2.6,
   // A little more than the default 1.6 s before each scene, so each finished
   // figure holds a moment longer before the cut.
   sceneGap: 2.2,
@@ -346,11 +345,6 @@ export const script: NarrationScript = {
     {
       id: "once",
       text: "But an average is for a gamble you face many times. For one loss you couldn't survive, the spread matters MORE... which is why people buy insurance at all.",
-      pauseAfter: 1.2,
-    },
-    {
-      id: "next",
-      text: "An expected value and a variance sum up one random variable. And many random variables share a handful of familiar shapes... the named distributions.",
     },
   ],
 };

@@ -41,9 +41,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   Counted: 19 + 7 = 26 headings, all answered; none left out.
  *
  * Opening: the plan's bridge from Part 6 (a cheap model that is wrong costs
- * more), written fresh on the page's own duplicated orders. Close: the
- * plan's bridge into Part 8 (every test passes and two dashboards still
- * disagree).
+ * more), written fresh on the page's own duplicated orders. Close: the next
+ * topic alone, since Part 8 opens on every test passing while two dashboards
+ * disagree.
  *
  * On screen, beat by beat (what phase 2 builds; the interview kit's colors:
  * red the trap, green the right answer, yellow what the narration points at,
@@ -60,8 +60,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     "agrees", three small dashboard tiles all reading 3,569.50.
  *   hook-job: the table recedes; four words in a row, "tests", "contracts",
  *     "freshness", "checks on every change", hairlines between.
- *   plan: ten numbered squares and nine smaller ones; under them, in the
- *     soft ink, "19 questions · 7 more on the dbt page, answered with them".
+ *   plan: ten numbered squares and nine smaller ones.
  *   asserts: QuestionCard 1, dbt.mdx's "How do dbt tests work?" as its second
  *     line. An assumption ("order_id is unique") turning into a query box.
  *     asserts-zero: the query's result empty, "0 rows: pass" (green); then
@@ -102,7 +101,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     axis from 01:00 to 14:00, the newest row at 01:00, warn and error zones;
  *     checks at 04:00 (3 h, pass, green), 09:00 (8 h, warn, yellow), 14:00 (13
  *     h, error, red). fresh-valid: the four tests on the same rows, four
- *     empty results, "0 rows: pass" each, in neutral ink. fresh-two: "dbt source freshness" ahead
+ *     empty results, "0 rows: pass" each, in neutral ink. fresh-two: "Freshness check" ahead
  *     of a "dbt build" arrow; a dotted line of arrival times creeping later
  *     toward the warn line (drawn, no data).
  *   ci: QuestionCard 7. A pull request box, an arrow to "dbt build --select
@@ -270,7 +269,7 @@ export const script: NarrationScript = {
     },
     {
       id: "surface-run",
-      text: "On the page's twenty-four rows, it returns three: orders two, eleven and nineteen, twice each.",
+      text: "On these twenty-four rows, it returns three: orders two, eleven and nineteen, twice each.",
       pauseAfter: 0.8,
     },
     {
@@ -360,7 +359,11 @@ export const script: NarrationScript = {
     },
     {
       id: "fresh-two",
-      text: "So dbt source freshness runs before the models build. It has two thresholds because a feed slipping later each day is the usual signal, and the warning catches the slip before the outage.",
+      text: "So the freshness check runs before the models build.",
+    },
+    {
+      id: "fresh-thresholds",
+      text: "It has two thresholds because a feed slipping later each day is the usual signal, and the warning catches the slip before the outage.",
       pauseAfter: 0.8,
     },
 
@@ -416,7 +419,7 @@ export const script: NarrationScript = {
     },
     {
       id: "observe-watch",
-      text: "Observability watches volume, freshness, schema and distribution against what's normal, and flags the surprise. Tools like Monte Carlo or Elementary add that layer.",
+      text: "Observability watches volume, freshness, schema and distribution against what's normal, and flags the surprise.",
       pauseAfter: 0.6,
     },
     {
@@ -502,7 +505,7 @@ export const script: NarrationScript = {
     },
     {
       id: "next",
-      text: "Tests check each model against what you expected of it. They can all pass while two dashboards disagree about revenue. Next: metrics and the semantic layer.",
+      text: "Next: metrics and the semantic layer.",
     },
   ],
 };

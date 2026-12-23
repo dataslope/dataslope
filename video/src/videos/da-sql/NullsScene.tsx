@@ -49,7 +49,7 @@ export const NullsScene: React.FC = () => {
   const discAt = n.word("nulls-count", "Count of discount");
   const fourAt = n.word("nulls-count", "only the four");
   const fasterAt = n.word("nulls-faster", "no faster");
-  const distinctAt = n.word("nulls-faster", "count distinct");
+  const distinctAt = n.word("nulls-distinct", "count distinct");
   const end = n.beat("anti-in").to;
 
   const tg = tableGeometry({
@@ -187,7 +187,7 @@ export const NullsScene: React.FC = () => {
         />
         <Note at={fasterAt - 4} x={RIGHT_X} y={countsEnd + h(30)}>
           <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
-            <Mono>COUNT(1)</Mono> is no faster, and slower on Postgres before 19.
+            <Mono>COUNT(1)</Mono> is no faster than <Mono>COUNT(*)</Mono>.
           </span>
         </Note>
         <Note at={distinctAt - 2} x={RIGHT_X} y={countsEnd + h(78)}>

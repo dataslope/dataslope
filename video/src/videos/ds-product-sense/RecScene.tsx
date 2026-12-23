@@ -66,26 +66,27 @@ export const RecScene: React.FC = () => {
   ];
   const switchAt = n.word("cant-instead", "randomize whole regions");
   const slotsAt = n.word("cant-instead", "switch the change on and off");
-  const baselineAt = n.word("cant-instead", "compare against a baseline");
-  // Each alternative with what it does, said as it is named.
+  const baselineAt = n.word("cant-baseline", "compare against a baseline");
+  // Each alternative with what it does, up as it is named. The first is
+  // Part 7's own question, so here its gloss is on screen only.
   const methods = [
     {
       text: "difference-in-differences",
-      at: n.word("cant-instead", "Difference-in-differences"),
+      at: n.word("cant-baseline", "difference-in-differences"),
       gloss: "Treated regions' change − untreated regions'",
-      glossAt: n.word("cant-instead", "how much the treated regions moved"),
+      glossAt: n.word("cant-baseline", "difference-in-differences") + 10,
     },
     {
       text: "a synthetic control",
-      at: n.word("cant-instead", "A synthetic control"),
+      at: n.word("cant-others", "A synthetic control"),
       gloss: "Untreated regions weighted into a stand-in",
-      glossAt: n.word("cant-instead", "weights untreated regions"),
+      glossAt: n.word("cant-others", "weights untreated regions"),
     },
     {
       text: "an interrupted time series",
-      at: n.word("cant-instead", "An interrupted time series"),
+      at: n.word("cant-others", "An interrupted time series"),
       gloss: "A break in the trend at the change",
-      glossAt: n.word("cant-instead", "looks for a break in the trend"),
+      glossAt: n.word("cant-others", "looks for a break in the trend"),
     },
   ];
   const tradesAt = n.word("cant-trade", "Each trades some rigor");

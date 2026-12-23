@@ -33,10 +33,10 @@ export const BreakerScene: React.FC = () => {
 
   const from = n.beat("q4-retry").from;
   const halfAt = n.word("q4-retry", "The other half");
-  const retriesAt = n.word("q4-retry", "Retries add load at the worst moment");
-  const simAt = n.word("q4-retry", "in the page's simulation");
-  const threeAt = n.word("q4-retry", "three hundred requests a second");
-  const hundredAt = n.word("q4-retry", "failing at a hundred");
+  const retriesAt = n.word("q4-retry-sim", "Retries add load at the worst moment");
+  const simAt = n.word("q4-retry-sim", "in this simulation");
+  const threeAt = n.word("q4-retry-sim", "three hundred requests a second");
+  const hundredAt = n.word("q4-retry-sim", "failing at a hundred");
   const breakerAt = n.word("q4-states", "A circuit breaker stops that");
   const tripAt = n.word("q4-states", "When errors pass half");
   const opensAt = n.word("q4-states", "it opens", { nth: 1 });
@@ -94,7 +94,7 @@ export const BreakerScene: React.FC = () => {
     }
     return pts.join(" ");
   };
-  const chartIn = ease(frame, retriesAt - 10, 14);
+  const chartIn = ease(frame, halfAt + 44, 14);
   const green = ease(frame, aloneAt, 14);
   const errInk = green > 0 ? `color-mix(in srgb, ${OK} ${Math.round(green * 100)}%, ${BAR})` : BAR;
   const bandAt = [opensAt, probeAt, againAt, passesAt];
@@ -126,7 +126,7 @@ export const BreakerScene: React.FC = () => {
         </div>
         <div style={{ position: "absolute", left: TX0, top: reqTop - h(48), ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap", opacity: chartIn }}>
           Requests per second reaching it
-          <span style={{ color: INK_SOFT, fontWeight: 500, opacity: ease(frame, simAt, 10) }}> · the page&apos;s simulation</span>
+          <span style={{ color: INK_SOFT, fontWeight: 500, opacity: ease(frame, simAt, 10) }}> · a simulation</span>
         </div>
 
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: chartIn }}>

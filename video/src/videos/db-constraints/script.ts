@@ -18,15 +18,15 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *      not-null-and-defaults: NULL is no value; must every row know this?;
  *      a default fills an omitted value, NOT NULL refuses a missing one.
  *   4. No repeats ("unique" to "check-in"), after unique-constraints: one
- *      email, one account; UNIQUE beside the primary key; a pair; UNIQUE on
- *      a foreign key makes one to one.
+ *      email, one account; UNIQUE beside the primary key. The pair and the
+ *      one-to-one key are Unit 5's (relationship-patterns).
  *   5. Rules about values ("check" to "layers"), after check-constraints and
  *      choosing-data-types' "Types work with constraints": a true or false
  *      test per row; 'banana'; two columns compared; NULL slips past a
  *      CHECK, so a required price takes a type, a CHECK and NOT NULL.
  *   6. The bridge ("limits" to "next"): why-normalization's flat table, where
- *      every write passes every rule and Ada ends up with two emails.
- *      "Next: normalization."
+ *      every write passes every rule and one fact, stored twice, ends up
+ *      disagreeing with itself. "Next: normalization."
  *
  * Every animation in the scenes is cued to a word below, so edit freely: a cue
  * whose word disappears throws in the Studio rather than silently drifting.
@@ -44,10 +44,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     omitting email is refused, null value in column "email", failing row
  *     (2, null, active).
  *   - unique-constraints: 'ada@example.com' again (as 'ada_2') is refused,
- *     "accounts_email_key"; (1, 10) again is refused,
- *     "enrollments_student_id_course_id_key", while the video's own (1, 20)
- *     and (2, 10) are accepted; a second profile for user 1 is refused,
- *     "profiles_user_id_key" (the lesson's one-to-one ERD, run).
+ *     "accounts_email_key".
  *   - check-constraints: 'banana' is refused, "products_status_check";
  *     'Backwards conference' (2026-06-10 to 2026-06-08) is refused,
  *     "events_check"; with a CHECK alone, NULL >= 0 is null (unknown) and a
@@ -167,17 +164,6 @@ export const script: NarrationScript = {
       text: "The primary key already keeps rows distinct. Unique guards everything else that can't repeat.",
       pauseAfter: 0.4,
     },
-    { id: "pair-in", text: "It even works on pairs." },
-    {
-      id: "pair",
-      scene: true,
-      text: "A student takes many courses, and a course has many students. So both IDs repeat... but each pair only once.",
-      pauseAfter: 0.35,
-    },
-    // The refusal holds before the figure clears for the one-to-one ERD.
-    { id: "again", text: "Enroll student one in course ten a second time, and it bounces.", pauseAfter: 1.5 },
-    { id: "oneone", text: "Put unique on a foreign key, and each user gets at most one profile." },
-    { id: "second", text: "A second profile for user one bounces. That's one to one.", pauseAfter: 0.8 },
     { id: "check-in", text: "That covers missing and repeated. What about values that are just wrong?" },
 
     // ── Part 5. Rules about values ────────────────────────────────────────
@@ -207,12 +193,6 @@ export const script: NarrationScript = {
 
     // ── Part 6. The bridge ────────────────────────────────────────────────
     { id: "limits", scene: true, text: "But some mistakes pass every rule.", pauseAfter: 0.3 },
-    {
-      id: "twice",
-      text: "Copy a customer's email onto every one of her orders, then update just one.",
-      pauseAfter: 0.35,
-    },
-    { id: "valid", text: "Every value is valid... and the table now gives Ada TWO emails.", pauseAfter: 0.7 },
     {
       id: "next",
       text: "Constraints stop bad values, not bad structure. One fact stored twice can still disagree with itself.",

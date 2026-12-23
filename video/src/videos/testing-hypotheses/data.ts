@@ -53,9 +53,6 @@ export const SIDES = m.sides;
 /** 100,000 runs of 100 fair flips; counts[k] is how many gave k heads. */
 export const COIN = { ...m.coin, counts: m.coin.counts as readonly number[] };
 
-/** A fixed 0.1 effect at five sample sizes, with the p-value as printed. */
-export const TINY = m.tiny;
-
 // ── Part 3 ──────────────────────────────────────────────────────────────────
 
 /** 5,000 p-values from a world with no effect, in twenty bins of 0.05. */
@@ -79,9 +76,6 @@ export const POWER = {
 };
 
 export const POWER_BY_N = m.powerByN;
-
-/** Users per arm for 80% power from a 10% baseline, keyed by the target rate. */
-export const AB = m.ab;
 
 /** 6,000 estimates of a 0.3 effect at 15 per group, all and significant. */
 export const CURSE = m.curse;

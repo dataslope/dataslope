@@ -48,18 +48,19 @@ export const CopyScene: React.FC = () => {
 
   const from = n.beat("copy").from;
   const qAt = n.word("copy", "Question");
-  const textAt = n.word("copy", "What is the setting with copy warning");
-  const asked = n.beat("copy").to;
-  const chainAt = n.word("copy-chain", "It warns about chained assignment");
+  const textAt = n.word("copy", "You set a value");
+  const rowsAt = n.word("copy", "some filtered rows");
+  const chainAt = n.word("copy-chain", "It's chained assignment");
   const selectAt = n.word("copy-chain", "select the North rows");
   const setAt = n.word("copy-chain", "then set their amount");
-  const secondAt = n.word("copy-chain", "The second step writes to the selection");
-  const copyMayAt = n.word("copy-chain", "which may be a copy");
-  const origAt = n.word("copy-chain", "the original may not change");
+  const secondAt = n.word("copy-second", "The second step writes to the selection");
+  const copyMayAt = n.word("copy-second", "which may be a copy");
+  const origAt = n.word("copy-second", "the original may not change");
   const threeAt = n.word("copy-three", "In pandas three");
   const neverAt = n.word("copy-three", "it never changes");
-  const nowAt = n.word("copy-error", "the warning is now called chained assignment error");
-  const olderAt = n.word("copy-error", "Older versions said setting with copy");
+  const nowAt = n.word("copy-error", "chained assignment error");
+  // The warning's old name, for anyone who searches for it: on screen only.
+  const olderAt = nowAt + 24;
   const fixAt = n.word("copy-fix", "Write in one step");
   const locAt = n.word("copy-fix", "with lock, the mask and the column");
   const zeroAt = n.word("copy-fix", "both North amounts become zero");
@@ -108,7 +109,7 @@ export const CopyScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={8} at={qAt - 4} textAt={textAt - 4} size={60}>
-          What is the SettingWithCopyWarning, and how do you avoid it?
+          You set a value on some filtered rows, and the frame didn&apos;t change. Why?
         </QuestionCard>
 
         {/* ── The chained line, in two steps ── */}
@@ -139,14 +140,14 @@ export const CopyScene: React.FC = () => {
         </Note>
 
         {/* ── df, and the selection the set lands on ── */}
-        <TableName g={g} at={asked - 6}>
+        <TableName g={g} at={rowsAt - 6}>
           df
         </TableName>
         <DataTable
           g={g}
           cols={colsOf(F, { amount: { ink: BLUE_INK } })}
-          at={asked - 6}
-          rows={F.rows.map((cells, i) => ({ cells, at: asked - 2 + i * 2 }))}
+          at={rowsAt - 6}
+          rows={F.rows.map((cells, i) => ({ cells, at: rowsAt - 2 + i * 2 }))}
           bands={north.map((row) => ({ row, at: selectAt + 2, out: secondAt, color: MARK }))}
           marks={[...badMarks, ...north.map((row) => ({ row, col: amount, at: zeroAt + 6, color: MARK_OK }))]}
           swaps={
@@ -170,7 +171,7 @@ export const CopyScene: React.FC = () => {
         {/* ── pandas 3 ── */}
         <Note at={threeAt} x={RIGHT_X} y={y(FRAME_Y) - h(4)} out={outChain}>
           <Badge tone="blue" size={22} style={CODE_BADGE}>
-            pandas {COPY.version}
+            pandas {COPY.version.split(".")[0]}
           </Badge>
           <span style={{ ...note(24, INK_SOFT), marginLeft: 14, whiteSpace: "nowrap" }}>copy-on-write: every selection acts as a copy</span>
         </Note>

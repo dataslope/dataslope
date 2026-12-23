@@ -5,7 +5,7 @@ import { headline, INK, INK_SOFT, label, note, TABULAR } from "../../editorial/s
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { int, NAME, REQUEST, usd } from "./data";
+import { int, modelOf, NAME, REQUEST, type Tier, usd } from "./data";
 import {
   Bracket,
   COST,
@@ -30,14 +30,14 @@ const TOKENS_Y = 350;
 const PX_PER_TOKEN = 0.3;
 const HEAD_Y = 432;
 const ROW_Y0 = 486;
-const ROW_DY = 90;
+const ROW_DY = 100;
 const PER_R = 760;
 const BAR_X = 830;
 const BAR_MAX = 770;
 
 /**
- * Part 2 opens on one support-bot request priced on the four tiers: next to
- * nothing per request, and a hundredfold apart once there are a hundred
+ * Part 2 opens on one support-bot request priced on the three sizes: next to
+ * nothing per request, and forty times apart once there are a hundred
  * thousand of them.
  */
 export const RequestScene: React.FC = () => {
@@ -50,17 +50,18 @@ export const RequestScene: React.FC = () => {
   const supportAt = n.word("request", "support-bot");
   const inAt = n.word("request", "twelve hundred");
   const outAt = n.word("request", "three hundred");
-  const sonnetAt = n.word("nothing", "Sonnet");
-  const halfAt = n.word("nothing", "half a cent");
+  const midAt = n.word("half-cent", "mid-size");
+  const halfAt = n.word("half-cent", "half a cent");
   const nothingAt = n.word("nothing", "nothing");
-  const hundredAt = n.word("volume", "hundred thousand");
-  const haikuAt = n.word("volume", "Twenty-seven dollars");
-  const fableAt = n.word("volume", "twenty-seven hundred");
+  const hundredAt = n.word("serve", "hundred thousand");
+  const fiveHundredAt = n.word("volume", "five hundred");
+  const twentySevenAt = n.word("volume", "twenty-seven");
+  const thousandAt = n.word("volume", "a thousand");
   const apartAt = n.word("apart", "apart");
   const sameTaskAt = n.word("apart", "Same task");
   const sameTokensAt = n.word("apart", "same tokens");
   const tokPulse = pulse(frame, sameTokensAt - 2, 22);
-  const timesAt = n.word("apart", "hundred times");
+  const timesAt = n.word("apart", "forty times");
 
   const tiers = REQUEST.tiers;
   const maxV = Math.max(...tiers.map((t) => t.perVolume));
@@ -68,9 +69,7 @@ export const RequestScene: React.FC = () => {
   const barW = (v: number) => Math.max(3, (v / maxV) * BAR_MAX);
   const rowY = (i: number) => y(ROW_Y0 + i * ROW_DY);
   const growAt = (i: number) => hundredAt + 2 + i * 5;
-  const valueAt: Record<string, number> = { haiku: haikuAt, fable: fableAt };
-  const haikuRow = tiers.findIndex((t) => t.perVolume === minV);
-  const fableRow = tiers.findIndex((t) => t.perVolume === maxV);
+  const valueAt: Record<Tier, number> = { small: twentySevenAt, mid: fiveHundredAt, large: thousandAt };
 
   return (
     <AbsoluteFill>
@@ -79,8 +78,9 @@ export const RequestScene: React.FC = () => {
       <Sfx name="el-tap" at={inAt - 2} level={-28} />
       <Sfx name="el-tap" at={outAt - 2} level={-29} />
       <Sfx name="el-whoosh" at={hundredAt} level={-34} />
-      <Sfx name="el-tap" at={haikuAt - 2} level={-28} />
-      <Sfx name="el-tap" at={fableAt - 2} level={-27} />
+      <Sfx name="el-tap" at={fiveHundredAt - 2} level={-28} />
+      <Sfx name="el-tap" at={twentySevenAt - 2} level={-28} />
+      <Sfx name="el-tap" at={thousandAt - 2} level={-27} />
       <Sfx name="el-pencil" at={timesAt - 4} level={-35} />
 
       <Kicker at={requestFrom - 10}>Estimating</Kicker>
@@ -88,7 +88,7 @@ export const RequestScene: React.FC = () => {
         One request,
       </Headline>
 
-      <FigLabel n="7" title="One support-bot request, on four tiers" at={supportAt - 6} x={X0} y={y(FIG_Y)} />
+      <FigLabel n="7" title="One support-bot request, at the example prices" at={supportAt - 6} x={X0} y={y(FIG_Y)} />
 
       {/* The request itself. */}
       <HBar
@@ -121,7 +121,7 @@ export const RequestScene: React.FC = () => {
       {/* The table. */}
       {[
         ["Model", X0, "left", supportAt],
-        ["Per request", PER_R, "right", sonnetAt - 6],
+        ["Per request", PER_R, "right", midAt - 6],
         [`Per ${int(REQUEST.volume)} requests`, BAR_X, "left", hundredAt - 6],
       ].map(([t, x, a, at]) => (
         <Note key={t as string} at={at as number} x={x as number} y={y(HEAD_Y)} align={a as "left" | "right"} from="up">
@@ -132,12 +132,12 @@ export const RequestScene: React.FC = () => {
 
       {tiers.map((t, i) => {
         const ry = rowY(i);
-        const isSonnet = t.model === "sonnet";
-        const lit = pulse(frame, (valueAt[t.model] ?? -100) - 2, 26);
+        const isMid = t.model === "mid";
+        const lit = pulse(frame, valueAt[t.model] - 2, 26);
         return (
           <React.Fragment key={t.model}>
             <Note at={supportAt + 4 + i * 4} x={X0} y={ry}>
-              {/* The same task on every tier: the names swell in turn as it is said. */}
+              {/* The same task on every size: the names swell in turn as it is said. */}
               <span
                 style={{
                   ...note(28, INK),
@@ -152,9 +152,9 @@ export const RequestScene: React.FC = () => {
                 </Marked>
               </span>
             </Note>
-            <Note at={sonnetAt - 4 + i * 3} x={PER_R} y={ry} align="right">
+            <Note at={isMid ? midAt - 4 : midAt + 4 + i * 3} x={PER_R} y={ry} align="right">
               <span style={{ ...note(28, INK), ...TABULAR, whiteSpace: "nowrap" }}>
-                {isSonnet ? <Marked at={halfAt - 2}>{usd(t.per, 6)}</Marked> : usd(t.per, 6)}
+                {isMid ? <Marked at={halfAt - 2}>{usd(t.per, 6)}</Marked> : usd(t.per, 6)}
               </span>
             </Note>
             <HBar
@@ -167,7 +167,7 @@ export const RequestScene: React.FC = () => {
               fill={COST}
               style={{ transform: `scaleY(${1 + lit * 0.3})` }}
             />
-            <Note at={valueAt[t.model] !== undefined ? valueAt[t.model] - 4 : growAt(i) + 14} x={BAR_X + barW(t.perVolume) + 16} y={ry}>
+            <Note at={valueAt[t.model] - 4} x={BAR_X + barW(t.perVolume) + 16} y={ry}>
               <span style={{ ...note(28, INK), fontWeight: 500, ...TABULAR, whiteSpace: "nowrap" }}>{usd(t.perVolume)}</span>
             </Note>
             <Hairline x={X0} y={ry + h(ROW_DY) - 22} w={1800 - X0} at={supportAt + 6 + i * 4} color={RULE} />
@@ -178,7 +178,7 @@ export const RequestScene: React.FC = () => {
         <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>basically nothing</span>
       </Note>
 
-      {/* A hundred times apart: Haiku's bar against Fable's. */}
+      {/* Forty times apart: the small model's bar against the large one's. */}
       <Bracket
         x0={BAR_X}
         x1={BAR_X + barW(maxV)}
@@ -192,7 +192,7 @@ export const RequestScene: React.FC = () => {
             one size and one face. */}
         <span style={{ display: "block", ...headline(54), color: POINT_INK }}>{Math.round(maxV / minV)}x</span>
         <span style={{ display: "block", marginTop: 8, ...note(25, INK) }}>
-          {NAME[tiers[haikuRow].model]} to {NAME[tiers[fableRow].model]}
+          from the {modelOf("small")} to the {modelOf("large")}
         </span>
       </Ink>
     </AbsoluteFill>

@@ -71,7 +71,7 @@ export const IdfScene: React.FC = () => {
   const tfidfAt = n.word("idf", "TF-IDF");
   const searchEnginesAt = n.word("idf", "search engines");
   const todayAt = n.word("idf", "today");
-  const lastAt = n.word("sparck-out", "last story");
+  const lastAt = n.word("sparck-out", "next story");
   const decadesAt = n.word("sparck-out", "four decades");
 
   // ── The collection: 200 documents, 20 by 10 ──
@@ -188,7 +188,7 @@ export const IdfScene: React.FC = () => {
         turnAt={fixAt + 12}
         out={lastAt - 8}
       />
-      <Headline at={lastAt - 4} lead="The last story:" turn="four decades on." turnAt={decadesAt - 4} />
+      <Headline at={lastAt - 4} lead="The next story:" turn="four decades on." turnAt={decadesAt - 4} />
 
       {/* ── Fig. 10, her example collection ── */}
       <FigLabel n="10" title="Her example: a collection of 200 documents" at={from + 2} x={96} y={y(290)} />

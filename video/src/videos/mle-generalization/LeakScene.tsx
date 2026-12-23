@@ -23,8 +23,8 @@ const HELD = [11, 14] as const;
  * columns picked on every row, lit down every row including the fold held
  * out (those cells red), 85%. The pick redone inside the fold's training rows
  * (green): 54%, about what always guessing the commoner label gets. The
- * page's own example, a scaler, which moves nothing; and the fixes, with two
- * features that saw the label.
+ * mild case, a scaler, which moves nothing; and the fixes, with two features
+ * that saw the label.
  */
 export const LeakScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -38,7 +38,7 @@ export const LeakScene: React.FC = () => {
   const infoAt = n.word("leak", "It's information");
   const riseAt = n.word("leak", "offline scores rise");
   const collapseAt = n.word("leak", "production ones collapse");
-  const hereAt = n.word("leak-hook", "Here's the eighty-five");
+  const hereAt = n.word("leak-code", "Here's the model");
   const pickedAt = n.word("leak-hook", "it picked the twenty columns");
   const everyAt = n.word("leak-hook", "using every row");
   const heldAt = n.word("leak-hook", "each fold then held out");
@@ -46,8 +46,8 @@ export const LeakScene: React.FC = () => {
   const trainRowsAt = n.word("leak-fold", "on its training rows");
   const fiftyFourAt = n.word("leak-fold", "fifty-four");
   const guessAt = n.word("leak-fold", "always guessing");
-  const scalerAt = n.word("leak-forms", "a scaler fitted on every row");
-  const eightyAt = n.word("leak-forms", "eighty percent either way");
+  const scalerAt = n.word("leak-scaler", "Fitting a scaler on every row");
+  const eightyAt = n.word("leak-scaler", "eighty percent either way");
   const hardAt = n.word("leak-forms", "What leaks hard");
   const fitAt = n.word("leak-fix", "fit every transform");
   const auditAt = n.word("leak-fix", "audit features for proxies");
@@ -100,7 +100,7 @@ export const LeakScene: React.FC = () => {
         {/* ── The opening's block, and what the pick saw ── */}
         <Fade from={hereAt - 4} out={blockOut}>
           <Say at={hereAt - 2} x={BX} y={BTOP - h(48)}>
-            <span style={line(24, INK_SOFT)}>The opening’s random data</span>
+            <span style={line(24, INK_SOFT)}>Random columns, coin-flip labels</span>
           </Say>
           <Say at={hereAt} x={BX + GRID.cols * (GRID.cw + GRID.gap) + 22 + 20} y={BTOP - h(44)} width={120} align="center">
             <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>label</span>
@@ -149,7 +149,7 @@ export const LeakScene: React.FC = () => {
         </Say>
         <Say at={scalerAt - 2} x={RX} y={y(792)}>
           <span style={line(24, INK)}>
-            The page’s scaler, fitted on every row:{" "}
+            On other data, a scaler fitted on every row:{" "}
             <span style={{ opacity: ease(frame, eightyAt - 2, 10) }}>
               <span style={TABULAR}>{pct(LEAK.scalerLeaky)}</span> either way
             </span>

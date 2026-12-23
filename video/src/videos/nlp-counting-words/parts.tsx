@@ -285,15 +285,6 @@ export const flow = (words: readonly string[], x: number, y: number, maxX: numbe
   return out;
 };
 
-/** Tiles in one row with fixed column widths (for words that line up across
- *  rows): each column as wide as the widest of its words. */
-export const columns = (rows: readonly (readonly string[])[], x: number, size: number, gap: number) => {
-  const n = rows[0].length;
-  const widths = Array.from({ length: n }, (_, j) => Math.max(...rows.map((r) => tileW(r[j], size))));
-  const xs = widths.map((_, j) => x + widths.slice(0, j).reduce((a, b) => a + b + gap, 0));
-  return { widths, xs, right: xs[n - 1] + widths[n - 1] };
-};
-
 export type TileMark = { at: number; out?: number; color?: string };
 
 /**

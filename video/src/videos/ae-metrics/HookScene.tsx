@@ -7,7 +7,7 @@ import { Badge, ColumnRule, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MONO, SANS } from "../../theme/fonts";
-import { DASHBOARDS, FAN, money, POSTGRES } from "./data";
+import { DASHBOARDS, FAN, money } from "./data";
 import { Drift, Headline, Kicker, Listing, noteLine, pulse, SERIES, Spot, spotH, Tile, X0 } from "./parts";
 
 /** The four tests the opening shows, by the check that ran each one. */
@@ -57,7 +57,7 @@ export const HookScene: React.FC = () => {
   const joinsAt = n.word("hook-meaning", "the joins that quietly change it");
   const eighteenAt = n.word("plan", "Nineteen questions");
   const eightAt = n.word("plan", "Eight are worked through");
-  const pageAt = n.word("plan", "the page's own orders in Postgres");
+  const pageAt = n.word("plan", "the same twelve orders in Postgres");
   const tenAt = n.word("plan", "eleven come quickly");
   const end = n.beat("plan").to;
 
@@ -188,7 +188,7 @@ export const HookScene: React.FC = () => {
           </span>
         </Note>
         <Note at={pageAt} x={squaresEnd + 34} y={sqTop + h(44)}>
-          <span style={noteLine(21, INK_SOFT)}>Most on the page&rsquo;s own orders, in {POSTGRES.replace(/ \(.*\)$/, "")}</span>
+          <span style={noteLine(21, INK_SOFT)}>Most on the same twelve orders, in Postgres</span>
         </Note>
       </Drift>
     </AbsoluteFill>

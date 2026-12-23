@@ -70,9 +70,8 @@ export const SvmScene: React.FC = () => {
   const manyAt = n.word("svm-cost", "many rows become support vectors");
   const fiveAt = n.word("svm-cost", "five thousand three hundred of twenty thousand");
   const checksAt = n.word("svm-cost", "every prediction checks them all");
-  const doublingAt = n.word("svm-cost", "Doubling the rows");
-  const tripledAt = n.word("svm-cost", "more than tripled the fit time");
-  const measuredAt = n.word("svm-cost", "measured once");
+  const doublingAt = n.word("svm-time", "doubling the rows");
+  const tripledAt = n.word("svm-time", "more than tripled the fit time");
   const end = n.beat("scale-in").to;
 
   const top = y(400);
@@ -212,8 +211,8 @@ export const SvmScene: React.FC = () => {
               <FitBar x={1000} y={y(400) + i * h(100)} w={560} frac={SVM.fitSeconds[f.k] / fitMax} at={doublingAt + i * 8} name={`${int(f.rows)} rows`} ratio={f.ratio} ratioAt={tripledAt} />
             </div>
           ))}
-          <Line at={measuredAt - 2} x={1000} y={y(720)} size={22} color={INK_SOFT}>
-            Measured once, in the browser&apos;s Python
+          <Line at={tripledAt + 6} x={1000} y={y(720)} size={22} color={INK_SOFT}>
+            Timed once, scikit-learn on Pyodide
           </Line>
         </Fade>
       </Drift>

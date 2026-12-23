@@ -2,15 +2,14 @@ import type { NarrationScript } from "../../narration/types";
 import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
 
 /**
- * Narration for "The interview, now" (16:9), Part 0 of the Analytics
+ * Narration for "The interview" (16:9), Part 0 of the Analytics
  * Engineer interview prep videos
  * (agent-outputs/20261120-1200-analytics-engineer-interview-video-plan.md,
- * "0, The interview, now"), after content/interview/analytics-engineer/
+ * "0, The interview"), after content/interview/analytics-engineer/
  * index.mdx and ai-and-the-semantic-layer.mdx's "How has the Analytics
  * Engineer interview changed with AI?", which it answers ("ai" to
- * "ai-more"): what the role owns, what interviewers probe, how AI changed
- * the interview, the map of the series and the practice, then the bridge
- * into Part 1.
+ * "ai-more"): what the role owns, what interviewers probe, what AI adds to
+ * the interview and the map of the series, then the bridge into Part 1.
  *
  * An overview: no question cards. Its own opening, unlike the Backend
  * capybara's two follow-ups or the Data Engineer meerkat's prompt: the
@@ -46,8 +45,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     "Still the core", then a hairline and "Added on top". "ai-why": an
  *     assistant (the speech-bubble spot, ae-interview-assistant) drawn
  *     above the stack of models from the hook, a down arrow from it into
- *     "metric definitions", the phrase "an analytics engineer's work"
- *     inking in beside them. The four topics
+ *     "metric definitions"; "ai-work": the phrase "an analytics engineer's
+ *     work" inking in beside them. The four topics
  *     then come in as a numbered list, one per beat ("ai-sql" to
  *     "ai-review"), each short ("Text-to-SQL or a semantic layer", "AI-ready
  *     modeling", "Evaluating an assistant", "Reviewing AI-written models"),
@@ -55,23 +54,20 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     raw tables"; "docs, tests, access rules for a language model";
  *     "verified answers, and ones to decline"; "grain, incremental logic,
  *     duplicate metrics"). "ai-ask":
- *     the line "Ask the recruiter, round by round" under the list.
+ *     the line "Rules on using an assistant differ. Ask the recruiter, round
+ *     by round." under the list.
  *     "ai-more": a bracket gathers the four and labels them "Part 9"
  *     (partOf("ae-ai-semantic-layer")).
  *   - "series" to "next": "Decisions, and how they fail" as the headline
  *     (with "Code only as evidence" under it); then the nine topic videos as
- *     a bar chart of the questions each answers (TOPIC_PARTS, questionsOf),
- *     each bar topped by its own small hero, in series order, rising as
- *     "series-list" names them; the total, 147, under the axis, and on the
- *     right "+1 here", for the question this overview answers (148 in all,
- *     the pages' headings, results.json). The practice line beneath:
- *     "Concept checks on every page", then the three challenge pages by name
- *     (CHALLENGE_LABELS), then "110 in the bank". <NextLine> on "Next", with
- *     Part 1's bar lit on "grain".
+ *     a bar chart of the numbered questions in each (TOPIC_PARTS), each bar
+ *     topped by its own small hero, in series order, rising as "series-list"
+ *     names them, with "Questions in each part" under the axis. <NextLine>
+ *     on "Next", with Part 1's bar lit on "facts, dimensions and grain".
  *
- * Facts, all from the pages or counted (check.mjs into results.json, which
- * data.ts reads; check.mjs fails if a page stops saying what the narration
- * quotes, or the narration stops saying what was counted):
+ * Facts, all from the pages (check.mjs fails if a page stops saying what the
+ * narration rests on) or counted in the parts' own scripts (check.mjs into
+ * results.json, which data.ts reads):
  *   - "hook", "hook-more": index.mdx's intro, "sits between data
  *     engineering and analytics: you own the transformation layer, turning
  *     raw warehouse tables into clean, tested, documented models (usually
@@ -89,28 +85,19 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     comparing result sets with verified answers, including questions it
  *     should decline"; AI-written models "reviewed for grain, incremental
  *     logic, and duplicate metrics"). "ai-ask": the index's "some coding
- *     rounds allow an assistant. Ask the recruiter about each round."
+ *     rounds allow an assistant. Ask the recruiter about each round.", said
+ *     as the rule under it: what is allowed differs from round to round.
  *     "ai-more": the index's "AI & the semantic layer covers these questions
  *     in depth", which is Part 9 (check.mjs reads the number from PARTS).
  *   - "series": the plan's "modeling decisions and their failure modes",
  *     with code on screen "short, and as evidence".
- *   - "series-parts", "series-list": nine videos after this one, 147
- *     questions, each answered once: the plan's table, held in data.ts
- *     (PARTS, by page), with the two questions the pages added on 2026-11-20
- *     (dbt v2 in Part 3, where else a semantic layer can live in Part 8). The
- *     seven topic pages ask 148 (check.mjs counts their `###` headings, and
- *     fails if any page's count stops matching the parts that answer it);
- *     this overview answers one. A near-identical pair on two pages (the
- *     materializations, the incremental filter, the full refresh, freshness,
- *     the four generic tests, and so on) is answered together in one part,
- *     and both headings count to it. The parts are named by the plan's
- *     titles, shortened where said.
- *   - "practice": counted by check.mjs: concept checks on all 7 topic pages,
- *     runnable challenges on 3 (dimensional modeling, advanced SQL, data
- *     warehousing; 4 SqlChallengeCards in all), and a bank of 110
- *     multiple-choice questions.
- *   - "next": the plan's bridge, 0 to 1: every round starts from the model,
- *     and every model from its grain.
+ *   - "series-parts", "series-list": nine parts after this overview, named by
+ *     the plan's titles, shortened where said. The number on each bar is the
+ *     count of numbered questions its script asks ("Question one." to the
+ *     last), counted by check.mjs, which also fails if a script skips a
+ *     number.
+ *   - "next": the first topic alone. Part 1 opens on why the grain comes
+ *     first, so the bridge does not say it.
  *
  * Written for Drew's ear: dbt and SQL as people write them (dbt is read
  * letter by letter, SQL "sequel" by the lexicon); CI is said in full and
@@ -161,9 +148,9 @@ export const script: NarrationScript = {
     },
     {
       id: "ai-why",
-      text: "What's new is a reader. Companies put ask-your-data assistants in front of their warehouses, and an assistant is only as reliable as the metric definitions underneath it. Those are an analytics engineer's work.",
-      pauseAfter: 0.7,
+      text: "What AI adds is a reader: an assistant that answers questions from the warehouse, and is only as reliable as the metric definitions underneath it.",
     },
+    { id: "ai-work", text: "Those are an analytics engineer's work.", pauseAfter: 0.7 },
     { id: "ai-four", text: "So expect four more topics." },
     {
       id: "ai-sql",
@@ -182,7 +169,7 @@ export const script: NarrationScript = {
       text: "And reviewing a dbt model an assistant wrote, for its grain, its incremental logic and duplicate metrics.",
       pauseAfter: 0.6,
     },
-    { id: "ai-ask", text: "Some coding rounds allow an assistant, so ask the recruiter about each round." },
+    { id: "ai-ask", text: "Rules on using an assistant differ from round to round, so ask the recruiter about each one." },
     { id: "ai-more", text: "Part nine covers all four in depth.", pauseAfter: 0.8 },
     {
       id: "series",
@@ -192,23 +179,13 @@ export const script: NarrationScript = {
     },
     {
       id: "series-parts",
-      text: "After this one, nine videos answer the track's other hundred and forty-seven questions, each once:",
+      text: "After this overview come nine parts:",
     },
     {
-      // Split from "series-parts" at its colon, so the list is still cut
-      // from the take and only the count was voiced again.
       id: "series-list",
       text: "facts and grain, dimensions that change, how dbt builds a project, incremental models, advanced SQL, warehouses and what they cost, testing, metrics, and the assistants that read them.",
-      pauseAfter: 0.6,
-    },
-    {
-      id: "practice",
-      text: "Every topic page has concept checks, three of them add challenges that run in the browser, and a bank of a hundred and ten multiple-choice questions covers the whole track.",
       pauseAfter: 0.8,
     },
-    {
-      id: "next",
-      text: "Every round starts from a model, and every model from its grain. Next: facts, dimensions and grain.",
-    },
+    { id: "next", text: "Next: facts, dimensions and grain." },
   ],
 };

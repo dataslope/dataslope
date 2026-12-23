@@ -1,7 +1,7 @@
 {
  "generatedBy": "src/videos/llm-benchmarks/measure.py",
- "python": "3.13.16",
- "numpy": "2.4.6",
+ "python": "3.13.18",
+ "numpy": "2.5.3",
  "score": [
   {
    "name": "MMLU",
@@ -266,7 +266,7 @@
   "volume": 1000000,
   "rows": [
    {
-    "name": "haiku",
+    "name": "small",
     "accuracy": 0.91,
     "in": 0.1,
     "out": 0.5,
@@ -277,7 +277,7 @@
     "errors": 90000
    },
    {
-    "name": "sonnet",
+    "name": "mid",
     "accuracy": 0.94,
     "in": 2.0,
     "out": 10.0,
@@ -288,7 +288,7 @@
     "errors": 60000
    },
    {
-    "name": "opus",
+    "name": "large",
     "accuracy": 0.95,
     "in": 4.0,
     "out": 20.0,
@@ -299,7 +299,7 @@
     "errors": 50000
    },
    {
-    "name": "fable",
+    "name": "flagship",
     "accuracy": 0.95,
     "in": 10.0,
     "out": 50.0,
@@ -312,8 +312,8 @@
   ],
   "steps": [
    {
-    "from": "haiku",
-    "to": "sonnet",
+    "from": "small",
+    "to": "mid",
     "points": 3,
     "times": 20.0,
     "errorsAvoided": 30000,
@@ -321,8 +321,8 @@
     "perErrorAvoided": 0.05225
    },
    {
-    "from": "sonnet",
-    "to": "opus",
+    "from": "mid",
+    "to": "large",
     "points": 1,
     "times": 2.0,
     "errorsAvoided": 10000,
@@ -330,8 +330,8 @@
     "perErrorAvoided": 0.165
    },
    {
-    "from": "opus",
-    "to": "fable",
+    "from": "large",
+    "to": "flagship",
     "points": 0,
     "times": 2.5,
     "errorsAvoided": 0,

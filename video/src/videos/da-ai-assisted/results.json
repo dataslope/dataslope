@@ -320,6 +320,5 @@
       },
       "version": "PostgreSQL 18.3 (PGlite 0.5.8)"
     }
-  },
-  "bank": 110
+  }
 }

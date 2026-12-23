@@ -14,7 +14,7 @@ import { Drift, madeUp, Mark, MARK_OK, OK_INK, X0 } from "./parts";
 const NB = { x: X0, top: 360, w: 720, cellH: 76, gap: 16 };
 const LIST_X = 960;
 const LIST_TOP = 330;
-const LIST_ROW = 82;
+const LIST_ROW = 92;
 
 /** One notebook cell: its code, and the row count it leaves behind. */
 const Cell: React.FC<{ y: number; at: number; code: string; rows?: string; rowsAt?: number; bad?: number }> = ({
@@ -59,10 +59,10 @@ const Cell: React.FC<{ y: number; at: number; code: string; rows?: string; rowsA
 
 /**
  * Question 7. An assistant's notebook, three cells with their row counts: the
- * join leaves 6,700 of 10,000 rows, a third gone without a word (made up for
- * this video). Down the right, the checks in the order they are read, each
- * ticked, the twenty uncorrected tests carrying their 64%, and the last one,
- * reproducing the headline number another way, in green.
+ * join leaves 6,700 of 10,000 rows, a third gone without a word (made-up
+ * numbers). Down the right, the checks in the order they are read, each
+ * ticked, two wrong tests under theirs, and the last one, reproducing the
+ * headline number another way, in green.
  */
 export const CheckScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -81,12 +81,10 @@ export const CheckScene: React.FC = () => {
     { text: "Silent data loss: count rows at every step", at: lossAt },
     { text: "Leakage: a scaler fit before the split", at: n.word("check-list", "Then leakage") },
     { text: "The wrong test", at: n.word("check-test", "The wrong test") },
-    { text: "Columns or functions that don't exist", at: n.word("check-rest", "Columns or functions") },
     { text: "Causal claims it can't support", at: n.word("check-rest", "causal claims") },
   ];
-  const skewAt = n.word("check-test", "a t-test on skewed revenue");
+  const pairedAt = n.word("check-test", "a before and after on the same users");
   const twentyAt = n.word("check-test", "twenty segments tested at five percent each");
-  const sixtyAt = n.word("check-test", "sixty-four percent chance");
   const reproAt = n.word("check-rest", "reproduce the headline number another way");
   const end = n.beat("check-rest").to;
 
@@ -99,7 +97,6 @@ export const CheckScene: React.FC = () => {
       {items.map((it) => (
         <Sfx key={it.text} name="el-tap" at={it.at + 4} level={-34} />
       ))}
-      <Sfx name="el-pop" at={sixtyAt + 2} level={-34} />
       <Sfx name="el-chime" at={reproAt + 6} level={-34} />
 
       <Drift from={from} to={end + 40}>
@@ -130,7 +127,7 @@ export const CheckScene: React.FC = () => {
           </span>
         </Note>
         <Note at={dropsAt + 12} x={NB.x} y={cellY(3) + h(52)}>
-          <span style={madeUp()}>Made up for this video</span>
+          <span style={madeUp()}>Made-up numbers</span>
         </Note>
 
         {/* The checks. */}
@@ -142,17 +139,16 @@ export const CheckScene: React.FC = () => {
             </div>
           </Note>
         ))}
-        <Note at={skewAt} x={LIST_X + 40} y={y(LIST_TOP) + 2 * h(LIST_ROW) + h(38)}>
+        <Note at={pairedAt} x={LIST_X + 40} y={y(LIST_TOP) + 2 * h(LIST_ROW) + h(38)}>
           <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>
-            a t-test on skewed revenue
+            a before and after on the same users, tested as two groups
             <br />
             <span style={{ opacity: ease(frame, twentyAt - 2, 10) }}>
-              {NOTEBOOK.segments} segments at {pct(NOTEBOOK.alpha)} each, no correction:{" "}
-              <b style={{ color: ACCENT_INK, opacity: ease(frame, sixtyAt - 2, 10) }}>{pct(NOTEBOOK.anyFalse)} chance of at least one false alarm</b>
+              {NOTEBOOK.segments} segments tested at {pct(NOTEBOOK.alpha)} each, with no correction
             </span>
           </span>
         </Note>
-        <Note at={reproAt - 2} x={LIST_X} y={y(LIST_TOP) + 5 * h(LIST_ROW) + h(60)}>
+        <Note at={reproAt - 2} x={LIST_X} y={y(LIST_TOP) + 4 * h(LIST_ROW) + h(76)}>
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
             <Tick at={reproAt + 6} size={30} />
             <span style={{ ...note(30, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>

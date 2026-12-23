@@ -117,7 +117,3 @@ export const WARRANTY = m.warranty;
 export const pct = (x: number, digits = 0) => `${(x * 100).toFixed(digits)}%`;
 /** "1,098" */
 export const num = (x: number) => Math.round(x).toLocaleString("en-US");
-
-/** The lesson's frozen binomial, n = 10 and p = 0.3: one of the shapes the
- *  closing scene sketches. */
-export const BINOM = m.binom.pmf as readonly number[];

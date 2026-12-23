@@ -241,11 +241,6 @@ export const HookScene: React.FC = () => {
             <b>9</b> quickly, at the end
           </span>
         </Note>
-        <Note at={nineteenAt + 8} x={RX} y={sqTop + SQ + h(62)}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
-            <Num>19</Num> questions · <Num>7</Num> more on the dbt page, answered with them
-          </span>
-        </Note>
       </Drift>
     </AbsoluteFill>
   );

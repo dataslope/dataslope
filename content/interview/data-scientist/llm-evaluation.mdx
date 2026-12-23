@@ -170,12 +170,12 @@ places assistants tend to slip:
   third of the rows. Compare row counts at each step.
 - **Leakage**: a scaler or encoder fit on the full dataset before the split,
   or a feature computed from the future.
-- **Test choice**: a t-test on heavily skewed revenue, or twenty segment
-  comparisons with no correction for multiple testing.
-- **Invented fields or functions**: a column that does not exist, or a library
-  call with the wrong arguments.
+- **Test choice**: a before and after on the same users tested as two separate
+  groups, or twenty segment comparisons with no correction for multiple testing.
 - **The narrative**: causal language ("the redesign drove growth") that the
   analysis cannot support.
+- **Invented fields or functions**: a column that does not exist, or a library
+  call with the wrong arguments. These at least tend to fail loudly.
 
 Then reproduce the headline number by an independent route, such as a second
 query, a different tool, or a total someone else already trusts.

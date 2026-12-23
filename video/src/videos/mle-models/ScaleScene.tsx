@@ -39,10 +39,10 @@ export const ScaleScene: React.FC = () => {
   const fiftyAt = n.word("scale-knn", "no more than fifty dollars");
   const stdKnnAt = n.word("scale-knn", "Standardized, eighty-nine");
   const gdFrom = n.beat("scale-gd").from;
-  const multAt = n.word("scale-gd", "Multiply one of the page's columns by a hundred");
+  const multAt = n.word("scale-gd", "multiply one column by a hundred");
   const centsAt = n.word("scale-gd", "as if dollars became cents");
-  const eightAt = n.word("scale-gd", "from eight steps");
-  const eightyAt = n.word("scale-gd", "to nearly eighty thousand");
+  const eightAt = n.word("scale-gd", "eight steps");
+  const eightyAt = n.word("scale-gd", "nearly eighty thousand");
   const needAt = n.word("scale-prod", "Distance models, regularized models and gradient training need it");
   const treesAt = n.word("scale-prod", "trees don't");
   const fitAt = n.word("scale-prod", "fit the scaler on training data only");
@@ -158,7 +158,7 @@ export const ScaleScene: React.FC = () => {
         {/* ── Gradient descent on the page's rows ── */}
         <Fade at={gdFrom - 4}>
           <Line at={multAt - 2} x={X0} y={y(310)} size={28}>
-            Gradient descent on the page&apos;s rows, one column × 100
+            Gradient descent on question 1&apos;s rows, one column × 100
             <span style={{ color: INK_SOFT, opacity: ease(frame, centsAt, 10) }}>: dollars to cents</span>
           </Line>
           <HBar x={X0} y={y(380)} w={1300} max={SCALE.times100.steps} value={SCALE.asIs.steps} at={eightAt} label="As it is" valueText={`${SCALE.asIs.steps} steps to settle`} />

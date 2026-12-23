@@ -3,11 +3,11 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { body, INK, INK_SOFT, note, PAPER, TABULAR } from "../../editorial/style";
-import { badgeStyle, FigLabel, Ink, NextLine, Note } from "../../editorial/ui";
+import { badgeStyle, FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ds } from "../../theme/brand";
-import { CACHE_LEVER, int, NAME, OUTPUT_WORTH, PRICES, ROUTE, THINKING, usd } from "./data";
+import { CACHE_LEVER, int, modelOf, NAME, OUTPUT_WORTH, PRICES, ROUTE, THINKING, type Tier, usd } from "./data";
 import {
   Arrow,
   CACHED,
@@ -46,7 +46,7 @@ const F9_MAX = 460;
  * ordinal. The first two carry their numbers beside the list (routing the
  * lesson's classification workload, and caching the 40-turn chat); the rest
  * are said as the list builds. "Passes" is marked where it is said twice,
- * and the bridge to Unit 5 picks it up.
+ * and the close asks for the test it needs.
  */
 /** A lever's number on a tinted disc, no ring: the house badge as a disc,
  *  its numeral in the list's serif at 29px, within 12% of the 32px line. */
@@ -79,8 +79,8 @@ export const LeversScene: React.FC = () => {
   const cheapestAt = n.word("route", "cheapest model");
   const fiftyAt = n.word("route-cost", "Fifty thousand");
   const fourThousandAt = n.word("route-cost", "four thousand");
-  const hundredOneAt = n.word("route-cost", "a hundred and one");
-  const haikuAt = n.word("route-cost", "Haiku");
+  const hundredAt = n.word("route-cost", "about a hundred");
+  const smallAt = n.word("route-cost", "small one");
   const secondAt = n.word("cache", "Second");
   const neverAt = n.word("cache", "never changes");
   const stableAt = n.word("cache", "stable prefix");
@@ -110,9 +110,9 @@ export const LeversScene: React.FC = () => {
   const retrievalAt = n.word("retrieval", "retrieval problem");
   const topAt = n.word("retrieval", "top");
   const passesFrom = n.beat("passes").from;
-  const whatAt = n.word("next", "Passes what");
-  const testAt = n.word("next", "test");
-  const nextAt = n.word("next", "next");
+  const cheapAt = n.word("test", "cheap model");
+  const goodAt = n.word("test", "good enough");
+  const testAt = n.word("test", "a way to test");
 
   const ordinalAt = [firstAt, secondAt, thirdAt, fourthAt, fifthAt, thenAt];
   const levers: React.ReactNode[] = [
@@ -135,29 +135,29 @@ export const LeversScene: React.FC = () => {
   const active = ordinalAt.reduce((acc, at, i) => (frame >= at - 4 ? i : acc), -1);
   const figsOut = thirdAt - 6;
 
-  // Fig. 12: the routing workload on each tier.
+  // Fig. 12: the routing workload on each size.
   const maxRoute = Math.max(...ROUTE.tiers.map((t) => t.month));
-  const opusRow = ROUTE.tiers.findIndex((t) => t.model === "opus");
-  const haikuRow = ROUTE.tiers.findIndex((t) => t.model === "haiku");
+  const largeRow = ROUTE.tiers.findIndex((t) => t.model === "large");
+  const smallRow = ROUTE.tiers.findIndex((t) => t.model === "small");
   const f12Y = (i: number) => y(F12_ROW_Y0 + i * F12_DY);
-  const markAt: Record<string, number> = { opus: fourThousandAt - 2, haiku: hundredOneAt - 2 };
+  const markAt: Partial<Record<Tier, number>> = { large: fourThousandAt - 2, small: hundredAt - 2 };
 
   return (
     <AbsoluteFill>
-      {/* ── Sound: each lever, the routing bars, the cache bars, the bridge ── */}
+      {/* ── Sound: each lever, the routing bars, the cache bars, the close ── */}
       <Sfx name="el-pop" at={sixAt - 6} level={-31} />
       {ordinalAt.map((at, i) => (
         <Sfx key={i} name="el-tap" at={at - 4} level={-28} />
       ))}
       <Sfx name="el-whoosh" at={fiftyAt - 2} level={-35} />
-      <Sfx name="el-pencil" at={haikuAt - 4} level={-35} />
+      <Sfx name="el-pencil" at={smallAt - 4} level={-35} />
       <Sfx name="el-tap" at={twentySixAt - 2} level={-29} />
       <Sfx name="el-pop" at={thirdAt - 4} level={-32} />
       <Sfx name="el-pop" at={documentAt - 6} level={-32} />
       <Sfx name="el-whoosh" at={threeAt + 6} level={-35} />
       <Sfx name="el-pencil" at={topAt - 4} level={-35} />
       <Sfx name="el-pencil" at={passesAt - 4} level={-35} />
-      <Sfx name="el-pencil" at={nextAt - 8} level={-36} />
+      <Sfx name="el-pencil" at={testAt - 6} level={-36} />
 
       <Kicker at={leversFrom - 10}>Controlling it</Kicker>
       <Headline at={leversFrom - 6} second={orderAt - 4} italic="biggest first.">
@@ -238,16 +238,15 @@ export const LeversScene: React.FC = () => {
 
       {/* ── Fig. 9 again, for lever 4: the thinking budget turned down ── */}
       <div style={{ position: "absolute", inset: 0, opacity: 1 - ease(frame, unlessAt - 8, 10) }}>
-        <FigLabel n="9" title={`Cost of one request on ${NAME.sonnet}`} at={effortWordAt - 4} x={RX} y={y(FIG_Y)} />
+        <FigLabel n="9" title={`Cost of one request, ${modelOf("mid")}`} at={effortWordAt - 4} x={RX} y={y(FIG_Y)} />
         {[
           { row: THINKING.rows[THINKING.rows.length - 1], at: budgetAt - 4, y: 400, dim: lowestAt + 6 },
           { row: THINKING.rows[0], at: lowestAt - 2, y: 540, dim: undefined },
         ].map(({ row, at, y: ly, dim }) => {
           const ry = y(ly);
-          const sonnet = PRICES.sonnet;
-          const inC = (THINKING.in / 1e6) * sonnet.in;
-          const ansC = (THINKING.visible / 1e6) * sonnet.out;
-          const thinkC = (row.thinking / 1e6) * sonnet.out;
+          const inC = (THINKING.in / 1e6) * PRICES.mid.in;
+          const ansC = (THINKING.visible / 1e6) * PRICES.mid.out;
+          const thinkC = (row.thinking / 1e6) * PRICES.mid.out;
           const maxC = THINKING.rows[THINKING.rows.length - 1].cost;
           const px = (v: number) => (v / maxC) * F9_MAX;
           const fade = dim === undefined ? 1 : 1 - ease(frame, dim, 14) * 0.6;
@@ -287,24 +286,24 @@ export const LeversScene: React.FC = () => {
               </Note>
               <HBar x={F12_BAR_X} y={ry + 4} w={w} h={h(24)} at={at} dur={18} fill={COST} />
               <Note at={at + 10} x={F12_BAR_X + w + 12} y={ry}>
-                <span style={{ ...note(23, markAt[t.model] ? POINT_INK : INK), fontWeight: markAt[t.model] ? 500 : 500, ...TABULAR, whiteSpace: "nowrap" }}>
-                  {markAt[t.model] ? <Marked at={markAt[t.model]}>{usd(t.month)}</Marked> : usd(t.month)}
+                <span style={{ ...note(23, markAt[t.model] ? POINT_INK : INK), fontWeight: 500, ...TABULAR, whiteSpace: "nowrap" }}>
+                  {markAt[t.model] !== undefined ? <Marked at={markAt[t.model]!}>{usd(t.month)}</Marked> : usd(t.month)}
                 </span>
               </Note>
             </React.Fragment>
           );
         })}
         <Arrow
-          from={[RX - 22, f12Y(opusRow) + 16]}
-          to={[RX - 22, f12Y(haikuRow) + 20]}
-          at={haikuAt - 4}
+          from={[RX - 22, f12Y(largeRow) + 16]}
+          to={[RX - 22, f12Y(smallRow) + 12]}
+          at={smallAt - 4}
           dur={14}
           color={POINT_INK}
           width={2.6}
         />
-        <Note at={haikuAt + 6} x={RX} y={f12Y(ROUTE.tiers.length) - 4}>
+        <Note at={smallAt + 6} x={RX} y={f12Y(ROUTE.tiers.length) - 4}>
           <span style={{ ...note(25, POINT_INK), fontWeight: 500, ...TABULAR, whiteSpace: "nowrap" }}>
-            Routed to {NAME.haiku}: {usd(ROUTE.saving)} a month saved
+            On the {modelOf("small")}: {usd(ROUTE.saving)} a month saved
           </span>
         </Note>
 
@@ -317,7 +316,7 @@ export const LeversScene: React.FC = () => {
         </Note>
 
         {/* ── Fig. 13: the 40-turn chat, cached ── */}
-        <FigLabel n="13" title={`The ${CACHE_LEVER.turns}-turn chat, ${NAME.sonnet}`} at={fortyAt - 6} x={RX} y={y(F13_Y)} />
+        <FigLabel n="13" title={`The ${CACHE_LEVER.turns}-turn chat, ${modelOf("mid")}`} at={fortyAt - 6} x={RX} y={y(F13_Y)} />
         {[
           { name: "no cache", value: CACHE_LEVER.plain, fill: COST, ink: INK, at: dollarAt - 4 },
           { name: "cached", value: CACHE_LEVER.cached, fill: CACHED, ink: CACHED_INK, at: twentySixAt - 4 },
@@ -356,15 +355,15 @@ export const LeversScene: React.FC = () => {
         <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>stable content first</span>
       </Note>
 
-      {/* "Passes what?" */}
-      <Note at={whatAt - 2} x={TEXT_X} y={listY(6) - 6}>
-        <span style={{ ...body(30, true), color: POINT_INK }}>
-          Passes what? <span style={{ opacity: ease(frame, testAt - 4, 12) }}>A test.</span>
+      {/* The close: a cheap answer has to be good enough, and only a test says so. */}
+      <Ink at={cheapAt - 4} dur={18} style={{ left: X0, top: listY(6) + 14, whiteSpace: "nowrap" }}>
+        <span style={{ ...body(36), color: INK }}>
+          Cheap only pays if the answers are <Marked at={goodAt - 2}>good enough.</Marked>
         </span>
-      </Note>
-      <NextLine at={nextAt - 4} x={X0} y={y(LIST_Y0 + 6 * LIST_DY + 52)} width={980}>
-        measuring whether a model is good enough
-      </NextLine>
+      </Ink>
+      <Ink at={testAt - 4} dur={16} style={{ left: X0, top: listY(6) + 68, whiteSpace: "nowrap" }}>
+        <span style={{ ...body(36, true), color: POINT_INK }}>So test them.</span>
+      </Ink>
     </AbsoluteFill>
   );
 };

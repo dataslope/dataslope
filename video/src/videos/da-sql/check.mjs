@@ -252,8 +252,8 @@ results.figures.rollup = await figure(
   {
     rollup:
       "SELECT region, category, SUM(amount) AS revenue\nFROM orders\nGROUP BY ROLLUP (region, category)\nORDER BY region NULLS LAST, category NULLS LAST;",
-    // Postgres has no GROUP BY ALL: the video shows the listing and says
-    // which engines have it, and data.ts checks that this one refused it.
+    // Not every database has GROUP BY ALL (this one refuses it): the video
+    // shows the listing alone and says to check yours.
     groupByAll: "SELECT region, SUM(amount) AS revenue\nFROM orders\nGROUP BY ALL\nORDER BY revenue DESC;",
   },
 );

@@ -197,7 +197,7 @@ export const SizeScene: React.FC = () => {
         </Note>
         <Note at={itemsAt} x={TABLE.x} y={y(TABLE.top - 50)}>
           <span style={madeUp()}>
-            {num(PAIR.n)} items, made up for this video:{" "}
+            {num(PAIR.n)} made-up items:{" "}
             <span style={{ opacity: ease(frame, bAt, 10) }}>B {pct(PAIR.bRate)}</span>
             <span style={{ opacity: ease(frame, aAt, 10) }}>, A {pct(PAIR.aRate)}</span>
           </span>

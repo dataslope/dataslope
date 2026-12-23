@@ -459,11 +459,7 @@
     "rate": 1000000,
     "minutes": 4000,
     "hours": 66.7,
-    "days": 2.78,
-    "priceLow": 0.02,
-    "priceHigh": 0.2,
-    "costLow": 80,
-    "costHigh": 800
+    "days": 2.78
   },
   "chunk": {
     "proseChars": 900,
@@ -474,10 +470,5 @@
     "overlapLow": 0.1,
     "overlapHigh": 0.2,
     "chars400": 1791
-  },
-  "practice": {
-    "bank": 110,
-    "topics": 9,
-    "withChecks": 9
   }
 }

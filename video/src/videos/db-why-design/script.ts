@@ -13,11 +13,10 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   2. What design is ("what" to "buys-in"): the hard questions design
  *      answers, SQL as how the answers are written down, and the library's
  *      title against copy.
- *   3. What design buys ("ask" to "next"): the notebook question as a short
+ *   3. What design buys ("ask" to "unit"): the notebook question as a short
  *      join, the free-text order that makes it a project, three bad rows the
  *      schema refuses, the rule in the schema guarding the whole building,
- *      and a type as a rule (the Mars Climate Orbiter). It ends on Unit 2's
- *      first question: the things the data is about.
+ *      and a type as a rule (the Mars Climate Orbiter).
  *
  * Every animation in the scenes is cued to a word below, so edit freely: a cue
  * whose word disappears throws in the Studio rather than silently drifting.
@@ -187,6 +186,5 @@ export const script: NarrationScript = {
       text: "Read as newton-seconds, every value came out about four and a half times too small. A column named for its unit would have said which.",
       pauseAfter: 0.8,
     },
-    { id: "next", text: "So where does a good design start? By naming the things your data is about." },
   ],
 };

@@ -275,7 +275,6 @@ export const RapidScene: React.FC = () => {
   const coreAt = n.word("rapid-in", "That covers the core");
   const leftAt = n.word("rapid-in", "three either-or questions");
   const nextAt = n.word("next", "Next: probability");
-  const restsAt = n.word("next", "rests on probability");
   const end = n.beat("next").from;
 
   const items: RapidItem[] = [
@@ -298,13 +297,10 @@ export const RapidScene: React.FC = () => {
 
         <RapidFire items={items} x={X0} top={y(LIST_TOP) + h(40)} rowH={h(ROW)} width={600} at={leftAt} end={end} />
 
-        <Spot id="ds-statistics-hedgehog" at={restsAt} left={1180} top={y(360)} width={560} height={400} />
+        <Spot id="ds-statistics-hedgehog" at={nextAt} left={1180} top={y(360)} width={560} height={400} />
         <NextLine at={nextAt} x={R_X} y={y(820)} width={940}>
           probability
         </NextLine>
-        <Note at={restsAt} x={R_X} y={y(760)}>
-          <span style={{ ...noteText(24, INK_SOFT) }}>Every test here rests on probability</span>
-        </Note>
       </Drift>
     </AbsoluteFill>
   );

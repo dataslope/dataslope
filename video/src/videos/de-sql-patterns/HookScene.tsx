@@ -101,7 +101,7 @@ export const HookScene: React.FC = () => {
 
         <Ink at={loginsAt - 2} dur={12} style={{ left: X0, top: g.top - h(44), whiteSpace: "nowrap" }}>
           <span style={label(21, INK_SOFT)}>
-            User 1&rsquo;s logins, from the page&rsquo;s <span style={{ fontFamily: MONO, fontWeight: 500 }}>daily_logins</span>
+            User 1&rsquo;s logins, from <span style={{ fontFamily: MONO, fontWeight: 500 }}>daily_logins</span>
           </span>
         </Ink>
         <DayStrip

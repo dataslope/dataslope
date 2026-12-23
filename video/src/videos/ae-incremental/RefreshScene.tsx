@@ -127,7 +127,7 @@ export const RefreshScene: React.FC = () => {
   const filterAt = n.word("next", "a filter");
   const dedupAt = n.word("next", "a deduplication");
   const mergeAt = n.word("next", "a merge on a key");
-  const nextAt = n.word("next", "Next: advanced SQL");
+  const nextAt = n.word("next-sql", "Next: advanced SQL");
 
   const row = (k: keyof typeof ROW_C) => y(ROW_C[k]);
   const phase1Out = costAt - 6;
@@ -174,7 +174,7 @@ export const RefreshScene: React.FC = () => {
       <Sfx name="el-tap" at={shareAt} level={-32} />
       <Sfx name="el-pencil" at={nextAt - 4} level={-36} />
 
-      <Drift from={from} to={n.beat("next").to + 60}>
+      <Drift from={from} to={n.beat("next-sql").to + 60}>
         <QuestionCard n={7} at={qAt - 4} textAt={textAt - 4} size={52}>
           What is the difference between <span style={{ whiteSpace: "nowrap" }}><SmallMono>dbt run --full-refresh</SmallMono></span> and a normal incremental run?
         </QuestionCard>
@@ -379,7 +379,7 @@ export const RefreshScene: React.FC = () => {
           </div>
         </Note>
         <NextLine at={nextAt} x={X0} y={row("next")} width={860}>
-          Advanced SQL
+          advanced SQL
         </NextLine>
       </Drift>
     </AbsoluteFill>

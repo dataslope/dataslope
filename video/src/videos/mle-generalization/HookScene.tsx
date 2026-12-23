@@ -158,8 +158,8 @@ export const DataBlock: React.FC<{
  * The opening: a block of random numbers and a coin-flip label, and the
  * eighty-five percent it cross-validates at, set against a coin flip's fifty
  * and turned red when the narration says nothing in it can predict. Then the
- * question every ML round still starts on, the flamingo beside it, and the
- * round's three movements.
+ * question behind all twelve, the flamingo beside it, over the round's three
+ * movements.
  */
 export const HookScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -173,8 +173,6 @@ export const HookScene: React.FC = () => {
   const eightyAt = n.word("hook", "eighty-five percent");
   const nothingAt = n.word("hook-why", "Nothing in it");
   const sixAt = n.word("hook-why", "Question six");
-  const langAt = n.word("hook-round", "Language models");
-  const firstAt = n.word("hook-round", "the first thing");
   const twelveAt = n.word("plan", "Twelve questions");
   const tenAt = n.word("plan", "Ten are worked through");
   const failAt = n.word("plan", "why models fail");
@@ -196,7 +194,7 @@ export const HookScene: React.FC = () => {
   const marker = ease(frame, eightyAt - 4, 20);
   const half = ease(frame, nothingAt + 6, 16);
   const scoreColor = `color-mix(in srgb, ${ACCENT_INK} ${red * 100}%, ${INK})`;
-  const goneA = langAt - 6;
+  const goneA = twelveAt - 6;
 
   return (
     <AbsoluteFill>
@@ -204,8 +202,7 @@ export const HookScene: React.FC = () => {
       <Sfx name="el-tap" at={coinAt + 2} level={-30} />
       <Sfx name="el-tap" at={eightyAt + 2} level={-28} />
       <Sfx name="el-pencil" at={nothingAt + 6} level={-36} />
-      <Sfx name="el-pop" at={langAt} level={-30} />
-      <Sfx name="el-whoosh" at={twelveAt} level={-36} />
+      <Sfx name="el-pop" at={twelveAt} level={-30} />
 
       <Drift from={from} to={end + 40} scale={0.018}>
         <Kicker at={from + 2}>Machine learning engineer interview questions</Kicker>
@@ -266,12 +263,9 @@ export const HookScene: React.FC = () => {
           </span>
         </Say>
 
-        {/* ── B: the question every round starts on, and the round ── */}
-        <Spot id="mle-generalization-flamingo" at={langAt} x={1400} y={y(268)} w={300} />
-        <Say at={langAt + 2} x={X0} y={y(270)} out={twelveAt - 8}>
-          <span style={line(30, INK, 400)}>Language models didn’t retire classical machine learning</span>
-        </Say>
-        <Say at={firstAt - 4} x={92} y={y(150)}>
+        {/* ── B: the question the part answers, and its three movements ── */}
+        <Spot id="mle-generalization-flamingo" at={twelveAt} x={1400} y={y(268)} w={300} />
+        <Say at={twelveAt - 4} x={92} y={y(150)}>
           <span style={{ ...headline(66), whiteSpace: "nowrap" }}>Does it work on data it hasn’t seen?</span>
         </Say>
         <Say at={twelveAt - 2} x={X0} y={y(270)}>

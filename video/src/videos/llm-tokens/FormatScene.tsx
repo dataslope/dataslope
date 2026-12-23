@@ -67,7 +67,7 @@ const BarRow: React.FC<{
  * What the text is changes the count: the lesson's prose and code samples,
  * measured; its three records as JSON and as CSV, every token a cell; the
  * same JSON on four tokenizers, with Anthropic's thirty percent; and the
- * price check that follows from it.
+ * price check that follows from it, which closes the video.
  */
 export const FormatScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -77,10 +77,10 @@ export const FormatScene: React.FC = () => {
   // ── Cues ──
   const formatsFrom = n.beat("formats").from;
   const textAt = n.word("formats", "text");
-  const proseAt = n.word("formats", "prose");
-  const halfAt = n.word("formats", "four and a half");
-  const pythonAt = n.word("formats", "Python");
-  const underAt = n.word("formats", "under");
+  const proseAt = n.word("samples", "prose");
+  const halfAt = n.word("samples", "four and a half");
+  const pythonAt = n.word("samples", "Python");
+  const underAt = n.word("samples", "under");
   const recordsAt = n.word("json", "records");
   const eightyAt = n.word("json", "eighty-nine");
   const thirtyThreeAt = n.word("json", "thirty-three");
@@ -88,14 +88,16 @@ export const FormatScene: React.FC = () => {
   const familyAt = n.word("models", "model family");
   const gptAt = n.word("models", "GPT-3's");
   const hundredAt = n.word("models", "a hundred and twenty");
-  const anthropicAt = n.word("models", "Anthropic");
-  const percentAt = n.word("models", "thirty percent");
+  const anthropicAt = n.word("changed", "Anthropic");
+  const percentAt = n.word("changed", "thirty percent");
   const modelsFrom = n.beat("models").from;
   const priceFrom = n.beat("price").from;
   const cheaperAt = n.word("price", "cheaper");
   const moreAt = n.word("price", "thirty percent more");
   const fourAt = n.word("price", "four percent");
-  const end = n.beat("chat").from;
+  const countAt = n.word("end", "count the tokens");
+  const compareAt = n.word("end", "compare");
+  const end = n.durationInFrames;
 
   const rowY = (i: number) => y(LBAR.row0) + i * h(LBAR.step);
   const sampleY = (i: number) => y(LBAR.row0) + i * h(170);
@@ -141,7 +143,7 @@ export const FormatScene: React.FC = () => {
         {/* Fig. 12: characters per token, the lesson's two samples, counted;
             under each bar, its first repeat as the tokenizer cuts it. */}
         <Out at={modelsFrom - 6}>
-          <FigLabel n="12" title="Characters a token, the lesson's samples" at={formatsFrom} x={X0} y={y(FIG_Y)} />
+          <FigLabel n="12" title="Characters a token, in two samples" at={formatsFrom} x={X0} y={y(FIG_Y)} />
           {[
             { s: prose, at: proseAt, name: "English prose", said: halfAt },
             { s: code, at: pythonAt, name: "Python code", said: underAt },
@@ -247,11 +249,11 @@ export const FormatScene: React.FC = () => {
             );
           })}
           <Note at={anthropicAt - 2} x={X0} y={rowY(FAMILIES.length) + h(10)}>
-            <div style={{ ...body(28), color: INK, whiteSpace: "nowrap" }}>Anthropic: its tokenizer since Claude Opus 4.7 makes</div>
+            <div style={{ ...body(28), color: INK, whiteSpace: "nowrap" }}>After Anthropic changed its tokenizer,</div>
             <div style={{ ...body(28), color: INK, whiteSpace: "nowrap", opacity: ease(frame, percentAt - 2, 12) }}>
               about <span style={{ color: FOCUS_INK }}>30% more tokens</span> for the same text
             </div>
-            <div style={{ ...note(20, INK_SOFT), marginTop: 8, whiteSpace: "nowrap" }}>Anthropic, Pricing, October 2026, as the lesson cites it</div>
+            <div style={{ ...note(20, INK_SOFT), marginTop: 8, whiteSpace: "nowrap" }}>Source: Anthropic, Pricing, October 2026</div>
           </Note>
         </div>
 
@@ -275,6 +277,13 @@ export const FormatScene: React.FC = () => {
               </React.Fragment>
             ))}
           </div>
+          {/* The close: what the sum asks for. */}
+          <Note at={countAt - 4} x={X0} y={y(EQ_Y) + h(230)}>
+            <div style={{ ...body(36), color: INK, whiteSpace: "nowrap" }}>Count the tokens first,</div>
+            <div style={{ ...body(36, true), color: FOCUS_INK, whiteSpace: "nowrap", marginTop: 6, opacity: ease(frame, compareAt - 4, 12) }}>
+              then compare the prices.
+            </div>
+          </Note>
         </div>
       </Drift>
     </AbsoluteFill>

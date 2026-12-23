@@ -107,7 +107,22 @@ export const ESTIMATE = R.estimate;
 export const BUDGETS: readonly number[] = R.budgets;
 export const ACCURACY: readonly number[] = R.accuracy;
 export const GAINS: readonly (number | null)[] = R.gains;
-export const FIRST_500_SHARE: number = R.first500Share;
+
+// ── From model to assistant ─────────────────────────────────────────────────
+
+/** One request, and what GPT-3 (its first lines) and InstructGPT wrote after
+ *  it, quoted from OpenAI, "Aligning language models to follow instructions"
+ *  (27 January 2022). */
+export const MOON = {
+  prompt: "Explain the moon landing to a 6 year old in a few sentences.",
+  raw: [
+    "Explain the theory of gravity to a 6 year old.",
+    "Explain the theory of relativity to a 6 year old in a few sentences.",
+    "Explain the big bang theory to a 6 year old.",
+  ],
+  assistant:
+    "People went to the moon, and they took pictures of what they saw, and sent them back to the earth so we could all see them.",
+} as const;
 
 // ── Formatting ──────────────────────────────────────────────────────────────
 

@@ -21,7 +21,7 @@ const colX = (i: number) => X0 + i * (COL_W + COL_GAP);
 
 /** One part of the loop, inking in on its cue, and the hairline to its left
  *  (none before the first) inking in with it. Counted "1 of 3", never "Part
- *  1": "Part N" is the series' videos, on the last scene. */
+ *  1": "Part N" is a part of the track, on the last scene. */
 const Column: React.FC<{ i: number; at: number; title: string; children: React.ReactNode }> = ({ i, at, title, children }) => {
   const frame = useCurrentFrame();
   const { y } = useLayout();

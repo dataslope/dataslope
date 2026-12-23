@@ -65,7 +65,7 @@ export const BinaryScene: React.FC = () => {
       <Headline at={start - 4} second={whetherAt - 4} italic="or just whether?">
         How often,
       </Headline>
-      <FigLabel n="8" title="Counts against presence, from the lesson" at={start - 2} x={X0} y={y(FIG_Y)} />
+      <FigLabel n="8" title="Counts against presence" at={start - 2} x={X0} y={y(FIG_Y)} />
 
       <Ink at={spamAt - 4} dur={14} style={{ left: X0, top: y(SPAM_Y) + 12, ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
         The spam
@@ -85,7 +85,7 @@ export const BinaryScene: React.FC = () => {
       </Note>
 
       <Note at={whetherAt + 4} x={X0} y={y(HEAD_ROW_Y) + 4}>
-        <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>The lesson’s vocabulary</span>
+        <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>The vocabulary</span>
       </Note>
       {SPAM.vocab.map((w, j) => (
         <Ink

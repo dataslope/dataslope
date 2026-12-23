@@ -87,8 +87,9 @@ export const SwitchScene: React.FC = () => {
   const from = n.beat("switch").from;
   const qAt = n.word("switch", "Question");
   const textAt = n.word("switch", "What changes when you switch");
-  const allAt = n.word("switch", "Everything gets re-embedded");
-  const spaceAt = n.word("switch", "Each model has its own space");
+  const allAt = n.word("switch-all", "Everything gets re-embedded");
+  const unlessAt = n.word("switch-all", "unless both models");
+  const spaceAt = n.word("switch-all", "Usually each has its own");
   const tinyAt = n.word("switch-demo", "a tiny space of five words");
   const pretendAt = n.word("switch-demo", "Pretend a second model");
   const axesAt = n.word("switch-demo", "its axes in another order");
@@ -147,13 +148,13 @@ export const SwitchScene: React.FC = () => {
         <Note at={allAt} x={X0} y={y(240)}>
           <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>
             <Mark at={allAt + 4}>Everything gets re-embedded</Mark>
-            <span style={{ opacity: ease(frame, spaceAt - 2, 10), color: INK_SOFT }}>: each model has its own space</span>
+            <span style={{ opacity: ease(frame, unlessAt - 2, 10), color: INK_SOFT }}>, unless both models are documented to share a space</span>
           </span>
         </Note>
 
         {/* The tiny space, and a second model's kitten searched in it. */}
         <Note at={tinyAt - 2} x={T.x} y={y(T.top) - 34}>
-          <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>A tiny space from the How LLMs Work course: five words, three numbers each</span>
+          <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>A tiny space: five words, three numbers each</span>
         </Note>
         {["word", ...SWITCH.axes, "from its kitten"].map((t, j) => (
           <Note key={t} at={(j === 4 ? searchAt : spaceAt) + j * 2} x={colX(j) + 12} y={y(T.top) + 8}>

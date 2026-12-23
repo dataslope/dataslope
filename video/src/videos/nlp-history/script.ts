@@ -8,16 +8,19 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *
  * Order. The lesson tells its stories by theme (the goal, the hype, then the
  * techniques). The video tells them in the order they happened, oldest first,
- * because its opening claim is about age: Unit 4 ended on "many of these
- * ideas are much older than they look", so the video opens by putting three
- * of the course's own ideas on a timeline (Fig. 1) and then walks that line.
+ * because its opening claim is about age: it puts three of the course's own
+ * ideas on a timeline (Fig. 1), says they are older than they look, and then
+ * walks that line.
  * Told in order, the stories also fall into a shape the lesson's callouts
  * point at: counting (Zipf, Shannon), then the goal and the hype around it
  * (Turing, Georgetown–IBM, ELIZA), then counting again (Spärck Jones,
- * word2vec), and the close brings Fig. 1 back with all seven on it.
+ * word2vec, and the transformer that large language models are built on),
+ * and the close brings Fig. 1 back with all eight on it.
  *
  *   Opening ("hook" to "order"): three course ideas by birth year.
- *   1. Zipf, 1930s ("zipf" to "zipf-out"), with the lesson's Emma count.
+ *   1. Zipf, 1930s ("zipf" to "zipf-out"), over the lesson's Emma count.
+ *      What the counts add up to (a hundred words are 60% of the book) is
+ *      told in Unit 3 and its deep dive, so it is not told again here.
  *   2. Shannon, 1948 ("shannon" to "shannon-out"), his book-at-random
  *      sampling and the lesson's next-word counts.
  *   3. Turing, 1950 ("turing" to "turing-out").
@@ -26,6 +29,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   5. ELIZA, 1966 ("eliza" to "eliza-out"), with the lesson's rules.
  *   6. Spärck Jones and IDF, 1972 ("sparck" to "sparck-out").
  *   7. word2vec, 2013 ("w2v" to "great").
+ *   8. The transformer, 2017 ("transformer"). Not in the lesson; its source
+ *      is below.
  *   Close ("close" to "end"): the lesson's "each advance kept the layer
  *   beneath it" and its two warnings. The course's last video: no NextLine.
  *
@@ -35,21 +40,15 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * Facts from a run (measure.py, NLTK 3.9.4 and NumPy 2.4.6, into
  * measurements.json, which data.ts reads):
  *   - Emma, the lesson's Zipf block verbatim: 161,600 alphabetic words, 7,079
- *     different, 2,739 of them once ("nearly four in ten"); the top hundred
- *     are 60.0% of the book ("sixty percent"); the top two are "to" 5,239 and
- *     "the" 5,201 ("almost tie"). Log count against log rank over ranks 1 to
+ *     different; the top two are "to" 5,239 and "the" 5,201. Log count against log rank over ranks 1 to
  *     1,000 has slope -1.14: on log scales, close to the straight line of
  *     one over the rank. "The second word turns up about half as often as
  *     the first, the tenth a tenth as often" is the law's prediction, and the
  *     ghost cell beside "the" is half of 5,239, 2,620 (measure.py's
  *     secondByLaw). The page's own output (block-outputs.json 420e59ef)
  *     prints the same eight rows. Rank times count runs 5,239 to 19,752 and
- *     the top two nearly tie, so the video says the top is rough and gives
- *     the law on the whole vocabulary, as the lesson's prose now does too
- *     (it once read the table as "in the same ballpark", the top word
- *     "roughly twice the second"). The two shares (60% of the book, 39%
- *     of the different words) are drawn on linear bars as well, because the
- *     log rank axis gives the top hundred half its width.
+ *     the top two nearly tie, so a line under the table says the top words
+ *     are rough and the law is drawn on the whole vocabulary.
  *   - Next-word counts, the lesson's block verbatim: after "the", cat 3 and
  *     dog 2, guess cat (block-outputs.json 3ed0a4c2).
  *   - ELIZA, the lesson's block verbatim: "I need a break" gives "Why do you
@@ -90,6 +89,11 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     machines think?'", replaces it with the imitation game, and asks for
  *     typewritten answers, ideally by "a teleprinter communicating between
  *     the two rooms". "Turing test" is the later name, as the lesson says.
+ *   - "Passed": C. R. Jones and B. K. Bergen, "Large Language Models Pass a
+ *     Standard Three-Party Turing Test", PNAS, May 2026, DOI
+ *     10.1073/pnas.2524472123 (preprint arXiv 2503.23674, March 2025). In
+ *     five-minute chats with a person and a machine at once, judges took
+ *     GPT-4.5, told to play a persona, for the human 73% of the time.
  *   - Georgetown–IBM: demonstrated 7 January 1954 at IBM's New York
  *     headquarters on an IBM 701; "250 words, 6 rules, limited sentences
  *     (just over 60)", front-page headlines; Leon Dostert forecast that
@@ -132,6 +136,11 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     gives "a vector very close to
  *     Queen" (Mikolov, Yih and Zweig, NAACL 2013). Said "word to vec",
  *     "Tomash" for Tomáš; the screen sets both as written.
+ *   - The transformer: Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez,
+ *     Kaiser and Polosukhin, "Attention Is All You Need", arXiv 1706.03762,
+ *     12 June 2017; six of the eight at Google, and the paper says the other
+ *     two did the work while at Google ("a team at Google"). Fig. 13 is a
+ *     sketch: no vectors are measured, and it says so.
  *   - The close is the lesson's own "Why the history matters" callout, with
  *     its two cautions (the Georgetown–IBM callout and the ELIZA section).
  *
@@ -172,16 +181,6 @@ export const script: NarrationScript = {
     {
       id: "law",
       text: "Rank them by how common they are, and the second word turns up about half as often as the first, the tenth a tenth as often. On these log scales, that's a straight line: Zipf's law.",
-      pauseAfter: 0.9,
-    },
-    {
-      id: "emma",
-      text: "Here's the course's count of Jane Austen's Emma. The top is rough: the first two words almost tie.",
-      pauseAfter: 0.7,
-    },
-    {
-      id: "tail",
-      text: "But a hundred words make up sixty percent of the book, and of its seven thousand different words, nearly four in ten appear just once.",
       pauseAfter: 0.9,
     },
     { id: "zipf-out", text: "Next, counts like these became a way to predict." },
@@ -229,12 +228,13 @@ export const script: NarrationScript = {
       text: "A judge trades typed messages with a hidden person and a hidden machine. If the judge can't tell which is which, the machine passes.",
       pauseAfter: 0.7,
     },
+    { id: "name", text: "He called it the imitation game." },
     {
-      id: "name",
-      text: "He called it the imitation game. We call it the Turing test, and every chatbot since has been chasing it.",
-      pauseAfter: 0.8,
+      id: "passed",
+      text: "We call it the Turing test. In a study published in twenty twenty-six, judges picked one chatbot over the real person seventy-three percent of the time.",
+      pauseAfter: 0.9,
     },
-    { id: "turing-out", text: "Four years later, a demo made that goal look close." },
+    { id: "turing-out", text: "But just four years after Turing's paper, a demo already made that goal look close." },
 
     // ── 4. Georgetown–IBM, 1954, and ALPAC, 1966 ──────────────────────────
     {
@@ -309,7 +309,7 @@ export const script: NarrationScript = {
       text: "That's inverse document frequency, the IDF in TF-IDF, and search engines still lean on it today.",
       pauseAfter: 0.8,
     },
-    { id: "sparck-out", text: "The last story jumps ahead four decades." },
+    { id: "sparck-out", text: "The next story jumps ahead four decades." },
 
     // ── 7. word2vec, 2013 ─────────────────────────────────────────────────
     {
@@ -331,6 +331,14 @@ export const script: NarrationScript = {
       id: "great",
       text: "Remember great and excellent, two unrelated columns in a bag of words? Here, they're neighbors.",
       pauseAfter: 0.9,
+    },
+
+    // ── 8. The transformer, 2017 ──────────────────────────────────────────
+    {
+      id: "transformer",
+      scene: true,
+      text: "But every word still got only one point, whatever the sentence around it. In twenty seventeen, a team at Google published the transformer. It reads each word in light of the words around it, so a river bank and a savings bank stop being the same point. Large language models are built on it.",
+      pauseAfter: 1.0,
     },
 
     // ── Close: the layers ─────────────────────────────────────────────────

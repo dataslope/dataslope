@@ -2,13 +2,12 @@ import React from "react";
 import { AbsoluteFill } from "remotion";
 import { RapidFire, type RapidItem } from "../../editorial/interview";
 import { type Layout, useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, TABULAR, note } from "../../editorial/style";
+import { ACCENT_INK, BLUE_INK, INK, INK_SOFT, TABULAR, note } from "../../editorial/style";
 import { NextLine, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { QUICK } from "./data";
 import {
-  Bars,
   colsOf,
   DataTable,
   Drift,
@@ -22,9 +21,9 @@ import {
   MARK_BAD,
   MARK_KEY,
   MARK_OK,
-  OK,
   OK_INK,
   Spot,
+  TableName,
   X0,
 } from "./parts";
 import { Mono } from "./mono";
@@ -191,42 +190,59 @@ const CaseBody: React.FC<{ c: Ctx }> = ({ c }) => {
   );
 };
 
-/** 13. 300 rows of four regions, as strings and as a category. */
-const CatBody: React.FC<{ c: Ctx }> = ({ c }) => (
-  <>
-    <Line at={c.w("r-cat", "stores each distinct string once")} top={c.y(370)}>
-      <Mono color={BLUE_INK}>astype(&quot;category&quot;)</Mono>: each string once, a small code per row
-    </Line>
-    <Line at={c.w("r-cat-bytes", "Three hundred rows of four region names")} top={c.y(430)} color={INK_SOFT}>
-      300 rows, four distinct regions
-    </Line>
-    <Bars
-      x={R_X}
-      top={c.y(500)}
-      width={620}
-      rowH={c.h(70)}
-      nameW={210}
-      bars={[
-        {
-          name: "as strings",
-          value: QUICK.catBefore,
-          text: `${QUICK.catBefore.toLocaleString("en-US")} bytes`,
-          color: BAR,
-          ink: BLUE_INK,
-          at: c.w("r-cat-bytes", "eight thousand nine hundred bytes") - 4,
-        },
-        {
-          name: "as a category",
-          value: QUICK.catAfter,
-          text: `${QUICK.catAfter} bytes`,
-          color: OK,
-          ink: OK_INK,
-          at: c.w("r-cat-bytes", "four hundred eighteen") - 4,
-        },
-      ]}
-    />
-  </>
-);
+/** 13. Four of 300 regions as strings, then what the category keeps of
+ *  them: each distinct string once, and a code per row pointing into those. */
+const CatBody: React.FC<{ c: Ctx }> = ({ c }) => {
+  const at = c.w("r-cat", "The category data type");
+  const onceAt = c.w("r-cat", "each distinct string once");
+  const codeAt = c.w("r-cat", "a small code per row");
+  const top = c.y(500);
+  const S = QUICK.catStrings;
+  const C = QUICK.catCodes;
+  const K = QUICK.catLookup;
+  // One row followed through: its string, its code, and the string the code names.
+  const link = (row: number) => ({ row, col: 1, at: codeAt + 16, color: MARK_KEY });
+  const sg = geoOf(S, R_X, top, c.h, { rowH: 52 });
+  const cg = geoOf(C, sg.right + 90, top, c.h, { rowH: 52 });
+  const kg = geoOf(K, cg.right + 90, top, c.h, { rowH: 52 });
+  return (
+    <>
+      <Line at={at} top={c.y(370)}>
+        <Mono color={BLUE_INK}>astype(&quot;category&quot;)</Mono>:{" "}
+        <FadeIn at={onceAt}>each string once, </FadeIn>
+        <FadeIn at={codeAt}>a small code per row</FadeIn>
+      </Line>
+      <TableName g={sg} at={at + 4}>
+        300 strings
+      </TableName>
+      <DataTable g={sg} cols={colsOf(S)} at={at + 4} rows={S.rows.map((cells, i) => ({ cells, at: at + 8 + i * 2 }))} marks={[link(0)]} />
+      <TableName g={kg} at={onceAt - 2}>
+        each one, once
+      </TableName>
+      <DataTable
+        g={kg}
+        cols={colsOf(K, { "": { ink: BLUE_INK } })}
+        at={onceAt - 2}
+        rows={K.rows.map((cells, i) => ({ cells, at: onceAt + 2 + i * 3 }))}
+        marks={[link(Number(C.rows[0][1]))]}
+      />
+      <TableName g={cg} at={codeAt - 2}>
+        a code per row
+      </TableName>
+      <DataTable
+        g={cg}
+        cols={colsOf(C, { code: { ink: BLUE_INK } })}
+        at={codeAt - 2}
+        rows={C.rows.map((cells, i) => ({ cells, at: codeAt + 2 + i * 3 }))}
+        marks={[link(0)]}
+      />
+      {/* The rows go on past the four shown. */}
+      <Line at={at + 16} top={sg.rowTop(S.rows.length) + c.h(12)} color={INK_SOFT}>
+        and 296 more rows
+      </Line>
+    </>
+  );
+};
 
 /** 14. Parse, reach the parts, resample by week. */
 const DatesBody: React.FC<{ c: Ctx }> = ({ c }) => {
@@ -264,8 +280,8 @@ const DatesBody: React.FC<{ c: Ctx }> = ({ c }) => {
  * Questions 10 to 14, a sentence and a line of code each, beside a numbered
  * list: map, apply and DataFrame.map; the page's chain; np.select with a
  * default, case_when's code started from the default, and the same rule
- * started from the column keeping 50 and 80; 300 regions as
- * strings and as a category; a week's resample. The bridge maps three
+ * started from the column keeping 50 and 80; 300 regions as strings, and as
+ * codes into the four distinct ones; a week's resample. The bridge maps three
  * pandas words onto their SQL twins.
  */
 export const RapidScene: React.FC = () => {

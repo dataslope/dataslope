@@ -368,7 +368,7 @@ const Unit: React.FC<{ c: Ctx }> = ({ c }) => {
   return (
     <>
       <Note at={mockedAt - 4} x={BX} y={top - c.h(40)}>
-        <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Unit test (dbt 1.8 and later)</span>
+        <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Unit test</span>
       </Note>
       {row(top, ["Mocked rows", "The model", "Expected rows"], mockedAt)}
       <Note at={expectedAt + 4} x={BX + 2 * (W + GAP)} y={top + c.h(70)}>
@@ -507,7 +507,7 @@ const Upstream: React.FC<{ c: Ctx }> = ({ c }) => {
 /**
  * The quick round: nine questions down the left, each read as the page asks
  * it, its answer's key fact and figure on the right while it is read. Then
- * the bridge into metrics, with the woodpecker back on the page.
+ * the next topic, with the woodpecker back over it.
  */
 export const RapidScene: React.FC = () => {
   const n = useNarration();
@@ -517,11 +517,8 @@ export const RapidScene: React.FC = () => {
   const from = n.beat("rapid-in").from;
   const nineAt = n.word("rapid-in", "Nine quick ones");
   const finishAt = n.word("rapid-in", "to finish");
-  const end = n.beat("next").from - 4;
-  const expectedAt = n.word("next", "Tests check each model");
-  const passAt = n.word("next", "They can all pass");
-  const disagreeAt = n.word("next", "two dashboards disagree about revenue");
   const nextAt = n.word("next", "Next:");
+  const end = nextAt - 8;
 
   const q = (text: React.ReactNode) => <span style={{ fontSize: 20 }}>{text}</span>;
   const items: RapidItem[] = [
@@ -569,8 +566,7 @@ export const RapidScene: React.FC = () => {
       {items.map((it) => (
         <Sfx key={it.n} name="el-tap" at={it.at} level={-33} />
       ))}
-      <Sfx name="el-pop" at={expectedAt + 4} level={-30} />
-      <Sfx name="el-tap" at={disagreeAt} level={-33} />
+      <Sfx name="el-pop" at={nextAt} level={-30} />
       <Sfx name="el-pencil" at={nextAt} level={-34} />
 
       <Drift from={from} to={n.beat("next").to + 40}>
@@ -579,18 +575,8 @@ export const RapidScene: React.FC = () => {
         <RapidFire items={items} x={X0} top={y(LIST_TOP)} rowH={h(ROW)} width={880} at={nineAt + 6} end={end} />
 
         {/* ── The bridge ── */}
-        <Spot art="woodpecker" at={expectedAt + 4} left={1570} top={y(330)} width={210} />
-        <Note at={expectedAt} x={BX} y={y(380)}>
-          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>Tests check each model</span>
-          <div style={{ ...note(26, INK_SOFT), whiteSpace: "nowrap", marginTop: 6 }}>against what you expected</div>
-        </Note>
-        <Note at={passAt} x={BX} y={y(520)}>
-          <span style={{ ...note(26, INK), fontWeight: 600, whiteSpace: "nowrap" }}>All can pass</span>
-        </Note>
-        <Note at={disagreeAt} x={BX} y={y(520) + h(42)}>
-          <span style={{ ...note(26, ACCENT_INK), fontWeight: 600, whiteSpace: "nowrap" }}>while two dashboards disagree</span>
-        </Note>
-        <NextLine at={nextAt} x={BX} y={y(740)} width={700}>
+        <Spot art="woodpecker" at={nextAt - 4} left={BX + 195} top={y(270)} width={290} />
+        <NextLine at={nextAt} x={BX} y={y(772)} width={700}>
           metrics and the semantic layer
         </NextLine>
       </Drift>

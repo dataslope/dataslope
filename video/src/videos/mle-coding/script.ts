@@ -58,8 +58,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     order: "Python loop", "NumPy per row", "one matrix product"; the loop's
  *     bar drawn first, the matrix product's last and green; on "hundred"
  *     the ratio "×{VECTOR.ratio.loop}" in yellow beside the loop bar; a note
- *     under the axis: "Timed once in Pyodide, the browser's Python; the
- *     ratio is the point", with the stopwatch spot beside it on "Timed".
+ *     under the axis: "Timed once, in Pyodide: the ratio is the point", with
+ *     the stopwatch spot beside it on "Timed".
  *     On "same answers", a small "Max difference < 1e-9" note (maxDiff).
  *   q1-why: two short lanes under the bars: the loop as a row of cells each
  *     passing through an "Interpreter" box one at a time; the product as one
@@ -89,7 +89,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   q4: question card; the page's 3×2 matrix (BROADCAST.X) and the mean row
  *     [3, 4] under it, the row stamped down onto each of the three rows
  *     (dashed, "not copied"), the result standardized (BROADCAST.Z).
- *   q4-trap: shapes as two labelled blocks, "(1000, 1)" and "(1000,)", and
+ *   q4-trap, q4-mse: shapes as two labelled blocks, "(1000, 1)" and "(1000,)", and
  *     their difference growing into a square "(1000, 1000)" in red on "a
  *     thousand by a thousand"; two numbers: "MSE 0.24" (green, the right
  *     one) and "MSE 2.29" (red); "No error raised" under the red one; then
@@ -101,9 +101,10 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   q5-neg: a strip of 1,000 small cells, one per row's distance to itself,
  *     PAIRWISE.selfNegative of them red ("negative → nan after the root");
  *     then "np.maximum(d², 0)" on one line and every cell turns green.
- *   q6: question card; two blocks of memory, "float64: 10.24 GB" and
- *     "float32: 5.12 GB" (FLOATS.bytes64, bytes32), the second half the
- *     first's height.
+ *   q6: question card. q6-gpu: "float32: half the memory and bandwidth", then
+ *     "GPUs go faster still at 16 bits or fewer". q6-size: two blocks of
+ *     memory, "float64: 10.24 GB" and "float32: 5.12 GB" (FLOATS.bytes64,
+ *     bytes32), the second half the first's height.
  *   q6-cost: a counter running up, "+0.1 × 10,000,000", ending at
  *     "1,087,937" in red, against "Should be 1,000,000"; "+9%" in red; then
  *     a number line near a million with ticks a sixteenth apart, "0.1 lands
@@ -206,7 +207,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     float64: 411, so the narration does not name the dtype); clipped at
  *     zero, none, and the distances match the broadcast ones to within 0.1%
  *     of a typical distance.
- *   - q6: halves memory and bandwidth, GPUs, precision lost when
+ *   - q6: halves memory and bandwidth, GPU tensor cores fastest below
+ *     float32 (the page's bfloat16 or float16; NVIDIA lists the H200 at 1,979
+ *     teraFLOPS in BF16 and 3,958 in FP8 against 67 in FP32), precision lost when
  *     accumulating, reductions in float64: the page. Arithmetic: 10 million
  *     × 128 × 4 bytes = 5.12 GB, × 8 = 10.24 GB. Measured: a float32 running
  *     total (cumsum) of 0.1 ten million times ends at 1,087,937, 8.8% high;
@@ -277,7 +280,11 @@ export const script: NarrationScript = {
     },
     {
       id: "q1-time",
-      text: "Score a hundred thousand items, sixty-four numbers each, against the user. Timed once, in the browser's Python, a plain loop is roughly a hundred times slower than one matrix product, with the same answers.",
+      text: "Score a hundred thousand items, sixty-four numbers each, against the user.",
+    },
+    {
+      id: "q1-ratio",
+      text: "Timed once, a plain loop is roughly a hundred times slower than one matrix product, with the same answers.",
       pauseAfter: 0.7,
     },
     {
@@ -343,7 +350,11 @@ export const script: NarrationScript = {
     },
     {
       id: "q4-trap",
-      text: "The trap is that it never complains. Predictions in a column, a thousand by one, minus labels in a flat array of a thousand, broadcast to a thousand by a thousand. The mean squared error comes out two point three instead of point two four, and nothing raises an error. Check the shapes before you reduce.",
+      text: "The trap is that it never complains, so a training loop an assistant wrote can get this wrong and still run.",
+    },
+    {
+      id: "q4-mse",
+      text: "Predictions in a column, a thousand by one, minus labels in a flat array of a thousand, broadcast to a thousand by a thousand. The mean squared error comes out two point three instead of point two four, and nothing raises an error. Check the shapes before you reduce.",
       pauseAfter: 0.8,
     },
 
@@ -369,7 +380,17 @@ export const script: NarrationScript = {
     {
       id: "q6",
       scene: true,
-      text: "Question six. Why do float thirty-two versus float sixty-four matter for ML data? Float thirty-two halves memory and bandwidth, and it's what GPUs run on. Ten million embeddings of a hundred and twenty-eight numbers take about five gigabytes in float thirty-two, and ten in float sixty-four.",
+      text: "Question six. Why do float thirty-two versus float sixty-four matter for ML data?",
+      pauseAfter: 0.4,
+    },
+    {
+      id: "q6-gpu",
+      text: "Float thirty-two halves memory and bandwidth, and GPUs go faster still at sixteen bits or fewer.",
+      pauseAfter: 0.4,
+    },
+    {
+      id: "q6-size",
+      text: "Ten million embeddings of a hundred and twenty-eight numbers take about five gigabytes in float thirty-two, and ten in float sixty-four.",
       pauseAfter: 0.6,
     },
     {

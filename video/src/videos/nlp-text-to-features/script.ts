@@ -19,10 +19,12 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *      standalone video (src/videos/tf-idf/), whose measure.py approach and
  *      table scenes are adapted here: idf, tf, the column that drops to
  *      zero, and the four-way tie the lesson points out.
- *   4. Rule-based sentiment ("lexicon" to "next"), after
+ *   4. Rule-based sentiment ("lexicon" to "learn"), after
  *      rule-based-sentiment.mdx: a lexicon, the naive count and its failure,
  *      the negation flag and its reset, and the limits that motivate
- *      learning. It ends on Unit 5's subject, the field's history.
+ *      learning. It ends on how to choose: precision and recall, and the
+ *      rules, a trained classifier and a large language model scored on the
+ *      same reviews.
  *
  * Every animation in the scenes is cued to a word below, so edit freely: a cue
  * whose word disappears throws in the Studio rather than silently drifting.
@@ -90,10 +92,11 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     The baseline's
  *     virtues ("fast, transparent, needs no labeled data, and gives you a
  *     score to beat") are the lesson's "Why start with rules?" callout.
- *   - The bridge's dates are the history lesson's (interesting-
- *     discussions.mdx): Spärck Jones's IDF paper, Journal of Documentation
- *     28(1), 1972; Shannon's "A Mathematical Theory of Communication", 1948,
- *     whose word approximations count which word follows which.
+ *   - "score" and "learn": precision is the share of what was called
+ *     negative that really was, recall the share of what really was negative
+ *     that was called so. Fig. 19's twelve reviews are the video's own
+ *     example, counted in data.ts (3 of 4, 3 of 5), and Fig. 20's bars are
+ *     an illustration with no numbers on them.
  *
  * Written for Hope's voice, upbeat and clear: short spoken sentences, no
  * symbols or parentheses, numbers as words, contractions, an ellipsis where a
@@ -335,13 +338,14 @@ export const script: NarrationScript = {
       pauseAfter: 0.7,
     },
     {
-      id: "learn",
-      text: "When it falls short, models learn from labeled examples. But they still tokenize, clean and count, just like this unit did.",
-      pauseAfter: 0.7,
+      id: "measure",
+      scene: true,
+      text: "To score a classifier, count two things. Of the reviews it called negative, how many really were? And of the ones that really were negative, how many did it catch? That's precision, and recall.",
+      pauseAfter: 0.9,
     },
     {
-      id: "next",
-      text: "And many of these ideas are much older than they look. IDF dates from nineteen seventy-two, and counting word pairs from nineteen forty-eight.",
+      id: "learn",
+      text: "If the rules fall short, train a classifier on labeled examples, or ask a large language model. Then score them all on the same reviews. If the big model barely wins, keep the small one.",
     },
   ],
 };

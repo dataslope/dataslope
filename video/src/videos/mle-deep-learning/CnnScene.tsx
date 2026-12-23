@@ -110,10 +110,10 @@ export const CnnScene: React.FC = () => {
   const colorAt = n.word("q11-a", "For a color image");
   const denseAt = n.word("q11-a", "a dense layer to a thousand units");
   const hundredAt = n.word("q11-a", "a hundred and fifty million");
-  const convAt = n.word("q11-a", "the page's first convolution");
+  const convAt = n.word("q11-a", "sixteen three-by-three filters");
   const fourAt = n.word("q11-a", "four hundred and forty-eight");
-  const wholeAt = n.word("q11-cost", "The page's whole network");
-  const fiveAt = n.word("q11-cost", "five thousand four hundred and eighteen");
+  const wholeAt = n.word("q11-net", "A small CNN");
+  const fiveAt = n.word("q11-net", "five thousand four hundred and eighteen");
   const reusesAt = n.word("q11-cost", "reuses each weight");
   const twentyTwoAt = n.word("q11-cost", "twenty-two million multiply-adds");
   const cheapAt = n.word("q11-cost", "cheap to store");
@@ -255,7 +255,7 @@ export const CnnScene: React.FC = () => {
           </Line>
           {[
             { name: `A dense layer to ${int(CNN.denseUnits)} units`, v: CNN.dense, at: denseAt, valAt: hundredAt, color: BAR, ink: INK, top: y(350) },
-            { name: "The page's first convolution", v: CNN.conv1, at: convAt, valAt: fourAt, color: OK, ink: OK_INK, top: y(440) },
+            { name: "Sixteen 3 × 3 filters", v: CNN.conv1, at: convAt, valAt: fourAt, color: OK, ink: OK_INK, top: y(440) },
           ].map((b) => {
             const p = ease(frame, b.at, 20);
             return (
@@ -296,7 +296,7 @@ export const CnnScene: React.FC = () => {
 
           {/* The page's listing, as boxes with their counts. */}
           <Line at={wholeAt - 2} x={LOG_X} y={y(610)} size={22} color={INK_SOFT}>
-            {"The page's whole network"}
+            A small CNN that starts with them
           </Line>
           {layers.map((l, i) => (
             <React.Fragment key={l.name}>

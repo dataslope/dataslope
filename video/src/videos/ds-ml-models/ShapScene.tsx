@@ -238,10 +238,8 @@ export const ShapScene: React.FC = () => {
           </span>
         </Note>
         <Note at={asked + 6} x={X0} y={y(TABLE_TOP) + 6 * h(ROW) + h(6)}>
-          <span
-            style={{ ...label(19, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}
-          >
-            <Mark at={madeAt}>Made up for this video</Mark>:{" "}
+          <span style={{ ...label(19, INK_SOFT), whiteSpace: "nowrap" }}>
+            <Mark at={madeAt}>Made-up data</Mark>:{" "}
             {SHAP.n.toLocaleString("en-US")} customers
           </span>
         </Note>

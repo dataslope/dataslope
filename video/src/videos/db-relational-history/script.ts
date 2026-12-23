@@ -14,8 +14,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *      once, and it started with one paper in 1970.
  *   2. From Ingres to PostgreSQL ("ingres" to "close"), after
  *      from-ingres-to-postgresql.mdx: Ingres and its free source,
- *      POSTGRES, Postgres95, the rename, PGlite, and why the engine is
- *      strict. It closes the course, with no NextLine.
+ *      POSTGRES, Postgres95, the rename, and why the engine is strict. It
+ *      closes the course, with no NextLine.
  *
  * Every animation in the scenes is cued to a word below, so edit freely: a cue
  * whose word disappears throws in the Studio rather than silently drifting.
@@ -30,8 +30,6 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   - CLUSTER rewrites orders in a new physical order: all six rows drawn
  *     move (101 from block 0 slot 1 to slot 30, 125 from slot 25 to 22), and
  *     the same query returns the same two rows, in the same order;
- *   - SELECT version() answers "PostgreSQL 18.3 (PGlite 0.5.8) on
- *     wasm32-unknown-emscripten, ...";
  *   - SELECT * FROM orders WHERE customer_id = 1 returns Ada's two orders
  *     (Fig. 6's SQL, beside the same question in POSTQUEL);
  *   - an order for customer 25 is refused: insert or update on table
@@ -236,14 +234,8 @@ export const script: NarrationScript = {
     },
 
     {
-      id: "tab",
-      scene: true,
-      text: "Compile it to WebAssembly, and you get PGlite, Postgres running right in your browser. It's run every query in this course.",
-      pauseAfter: 0.35,
-    },
-    { id: "version", text: "Ask it who it is, and it tells you. Postgres eighteen point three.", pauseAfter: 0.45 },
-    {
       id: "upbringing",
+      scene: true,
       text: "And it kept its upbringing. Raised in a lab and then by volunteers, not a sales team, it says no to rows that break your rules.",
       pauseAfter: 0.8,
     },

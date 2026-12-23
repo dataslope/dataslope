@@ -35,7 +35,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *
  * The opening takes up Part 5's bridge (one script becomes a pipeline that
  * runs every day) without naming it, so it stands alone; the close bridges
- * into Part 7 (the data outgrows one machine).
+ * into Part 7: every example here ran on one machine.
  *
  * No series intro: the first scene opens at frame 0.
  *
@@ -73,7 +73,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   Batch and streaming, ETL and ELT, the write-ahead log, the schema
  *   registry, the medallion layers, Lambda and Kappa, dbt, fan-out and
  *   lineage are drawn as mechanisms from the page's own answers, with no
- *   numbers: none of Kafka, Debezium, a registry or dbt runs here, and none
+ *   numbers: none of Kafka, a registry or dbt runs here, and none
  *   of their output is made up.
  *
  * Written for Drew's ear: SQL is said "sequel" (the series rule); ETL, ELT and
@@ -137,7 +137,11 @@ export const script: NarrationScript = {
     },
     {
       id: "idem-blind",
-      text: "Here the page's events table loads one day at a time. A blind insert loads June first: eight events. The job fails after the write, the scheduler retries, and the insert runs again. June first now has sixteen.",
+      text: "Here an events table loads one day at a time.",
+    },
+    {
+      id: "idem-blind-twice",
+      text: "A blind insert loads June first: eight events. The job fails after the write, the scheduler retries, and the insert runs again. June first now has sixteen.",
       pauseAfter: 0.6,
     },
     {
@@ -192,11 +196,7 @@ export const script: NarrationScript = {
       pauseAfter: 0.6,
     },
     {
-      id: "cdc-debezium",
-      text: "The common tool for it is Debezium.",
-      pauseAfter: 0.6,
-    },
-    {
+
       id: "cdc-when",
       text: "Use it for low-latency replication of transactional data without polling the source table, and whenever deletes must arrive.",
       pauseAfter: 0.7,
@@ -378,8 +378,8 @@ export const script: NarrationScript = {
       pauseAfter: 0.6,
     },
     {
-      id: "next-many",
-      text: "When a day of events outgrows it, the work has to split across many. Next: distributed processing.",
+      id: "next-topic",
+      text: "Next: distributed processing.",
     },
   ],
 };

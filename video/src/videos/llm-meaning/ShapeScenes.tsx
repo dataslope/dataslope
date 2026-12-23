@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { body, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
-import { FigLabel, NextLine, Note } from "../../editorial/ui";
+import { FigLabel, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ds } from "../../theme/brand";
@@ -98,8 +98,8 @@ export const PathScene: React.FC = () => {
   const addedAt = n.word("residual", "added");
   const lostAt = n.word("residual", "lost");
   const repeatsAt = n.word("repeat", "repeats");
-  const thirtyAt = n.word("repeat", "Thirty-two");
-  const modelAt = n.word("repeat", "model");
+  const thirtyAt = n.word("layers", "thirty-two");
+  const modelAt = n.word("layers", "example");
 
   const toks = PROMPT.tokens;
   const ROW = 64;
@@ -273,8 +273,8 @@ export const PathScene: React.FC = () => {
       <Fade at={thirtyAt - 2} style={{ left: X.stack, top: blockBot + 14, display: "flex", alignItems: "baseline", gap: 12 }}>
         <div style={{ fontFamily: MONO, fontWeight: 500, fontSize: 24, color: INK, ...TABULAR }}>×{PARAMS.layers}</div>
         <div style={{ opacity: ease(frame, modelAt - 4, 10) }}>
-          <div style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>in the lesson&apos;s</div>
-          <div style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>mid-sized model</div>
+          <div style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>in this example,</div>
+          <div style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>a mid-sized model</div>
         </div>
       </Fade>
     </AbsoluteFill>
@@ -346,7 +346,7 @@ export const ParamsScene: React.FC = () => {
       <Headline lead="Most of them" turn="in feed-forward." at={fiftyAt - 4} turnAt={fiftyAt + 8} />
 
       {/* ── Fig. 19: the lesson's sums, as one bar ── */}
-      <FigLabel n="18" title="Where the lesson's mid-sized model keeps its parameters" at={from} x={X0} y={y(FIG_Y)} />
+      <FigLabel n="18" title="Where a mid-sized model keeps its parameters" at={from} x={X0} y={y(FIG_Y)} />
       <Fade at={sevenAt - 2} style={{ left: BAR_X1, top: y(FIG_Y) + 2, transform: "translateX(-100%)" }}>
         <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>
           <Mark at={wholeAt}>Total: {PARAMS.total.toFixed(2)} billion</Mark>
@@ -551,7 +551,7 @@ export const ExpertsScene: React.FC = () => {
       </Fade>
 
       {/* ── Fig. 22: DeepSeek-V3's two counts ── */}
-      <FigLabel n="21" title="DeepSeek-V3, as the lesson cites it" at={storesAt - 6} x={BX} y={y(FIG_Y)} />
+      <FigLabel n="21" title="DeepSeek-V3, from its technical report" at={storesAt - 6} x={BX} y={y(FIG_Y)} />
       {(
         [
           ["Stored", ds3.total, sixAt],
@@ -583,7 +583,7 @@ export const ExpertsScene: React.FC = () => {
   );
 };
 
-// ═══ Scene 14: a score for every token, and the bridge ═════════════════════
+// ═══ Scene 14: a score for every token ═════════════════════════════════════
 
 export const TopScene: React.FC = () => {
   const n = useNarration();
@@ -595,17 +595,16 @@ export const TopScene: React.FC = () => {
   const scoreAt = n.word("top", "score");
   const vocabAt = n.word("top", "vocabulary");
   const allAt = n.word("top", "hundred and twenty-eight thousand");
-  const somethingAt = n.word("next", "Something");
-  const pickAt = n.word("next", "pick");
+  const highestAt = n.word("best", "highest");
+  const guessesAt = n.word("best", "guesses");
 
   const VY = y(500);
   const LX = 1000;
   const ZERO = 1290;
   const UNIT = 110;
   const rowTop = (i: number) => y(400) + i * 72;
-  // After "something still has to pick one", a marker hops among the four.
-  // After "something still has to pick one", a marker weighs the two likeliest.
-  const hop = frame >= somethingAt ? Math.floor((frame - somethingAt) / 14) % 2 : -1;
+  // On "the highest", the two likeliest light, one after the other.
+  const lit = (i: number) => (i < 2 && frame >= highestAt + i * 8 ? 1 : 0);
 
   return (
     <AbsoluteFill>
@@ -640,11 +639,11 @@ export const TopScene: React.FC = () => {
         if (p <= 0) return null;
         const top = rowTop(i);
         const w = Math.abs(v) * UNIT * p;
-        const on = hop === i ? 1 : 0;
+        const on = lit(i);
         return (
           <React.Fragment key={t}>
             <Fade at={scoreAt + i * 5} style={{ left: LX, top }}>
-              {/* Outlined: ink, and red on the token the marker is on (the owner, 2026-11-13). */}
+              {/* Outlined: ink, and red on the two likeliest. */}
               <TokenChip text={` ${t}`} size={23} border={on ? POINT : INK} outline />
             </Fade>
             <Svg>
@@ -677,14 +676,17 @@ export const TopScene: React.FC = () => {
         </span>
       </Fade>
       <Fade at={allAt + 8} style={{ left: LX, top: rowTop(LOGITS.tokens.length) + 56 }}>
-        <div style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>Four example scores, from the sampling lesson.</div>
+        <div style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>Four example scores.</div>
         <div style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
-          {thousands(PARAMS.vocab)}: the vocabulary of the lesson&apos;s mid-sized model.
+          {thousands(PARAMS.vocab)}: the vocabulary of the same mid-sized model.
         </div>
       </Fade>
-      <NextLine at={pickAt - 4} x={X0} y={y(880)} width={1680}>
-        choosing the next token
-      </NextLine>
+      <Note at={highestAt - 2} x={X0} y={VY + 130}>
+        <div style={{ ...body(44), color: INK, whiteSpace: "nowrap" }}>The highest are its best guesses</div>
+        <div style={{ ...body(44, true), color: POINT_INK, whiteSpace: "nowrap", marginTop: 4, opacity: ease(frame, guessesAt + 6, 12) }}>
+          at what comes next.
+        </div>
+      </Note>
     </AbsoluteFill>
   );
 };

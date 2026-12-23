@@ -15,7 +15,7 @@
 // Tables are the page's own (content/interview/data-scientist/
 // python-and-pandas.mdx) wherever the page has one. Where DA Part 2 answered
 // the same question, the same frame is used so the two series agree (the
-// share of a region, the chained assignment, the category's bytes). The rest
+// share of a region, the chained assignment, the category's regions). The rest
 // are marked "the video's own" below and in script.ts.
 /* global console, URL */
 import { writeFileSync } from "node:fs";
@@ -136,13 +136,10 @@ results.figures.plan = figure(
 
 // ── 1. Vectorization against a Python loop ─────────────────────────────────
 
-/** The page's vectorization block, then the same product on a million rows
- *  (the video's own size), timed: best of 3 for the loop, best of 30 for the
- *  vectorized line. Measured in WebAssembly, so these are not a laptop's
- *  times; the script says so and speaks no exact ratio, because the
- *  vectorized time alone moves between about 0.9 and 1.8 ms from run to run
- *  (the screen prints the ratio of whatever ran last, rounded, in data.ts).
- *  Between them, the same revenues from .apply with a lambda, a loop too. */
+/** The page's vectorization block, the same product on a million rows (the
+ *  video's own size), and the same revenues from .apply with a lambda, a loop
+ *  too. Nothing is timed: a time in WebAssembly is this machine's alone, so
+ *  the video says and draws the page's own range, 10 to 100 times. */
 results.figures.vector = figure(
   `df = pd.DataFrame({"price": np.arange(1, 6), "qty": np.arange(5, 0, -1)})
 n = 1_000_000
@@ -152,15 +149,7 @@ def _loop(frame):
     revenue = []
     for p, q in zip(frame["price"], frame["qty"]):
         revenue.append(p * q)
-    return revenue
-
-def _best(f, k):
-    ts = []
-    for _ in range(k):
-        t = time.perf_counter()
-        f()
-        ts.append(time.perf_counter() - t)
-    return min(ts)`,
+    return revenue`,
   {
     frame: "df",
     loop: `revenue = []
@@ -176,8 +165,6 @@ df`,
 )
 df`,
     same: '_loop(big) == list(big["price"] * big["qty"])',
-    loopMs: "round(_best(lambda: _loop(big), 3) * 1000, 1)",
-    vecMs: 'round(_best(lambda: big["price"] * big["qty"], 30) * 1000, 2)',
   },
 );
 
@@ -327,8 +314,9 @@ df`,
 ])`,
   bare: `df["amount"].case_when([(df["amount"] >= 500, "Large"), (df["amount"] >= 100, "Medium")])`,
 });
-/** DA Part 2's categorical block (300 regions), so the bytes agree; and an
- *  ordered category, the page's low < medium < high. */
+/** DA Part 2's categorical block (300 regions): its first four rows as
+ *  strings, as codes, and the lookup the codes point into; and an ordered
+ *  category, the page's low < medium < high. */
 results.figures.category = figure(
   `df = pd.DataFrame({
     "region": ["North", "South", "East", "West", "North", "South"] * 50,
@@ -336,8 +324,9 @@ results.figures.category = figure(
 })
 size = pd.Series(["high", "low", "medium", "low"])`,
   {
-    before: 'int(df["region"].memory_usage(deep=True, index=False))',
-    after: 'df["region"] = df["region"].astype("category")\nint(df["region"].memory_usage(deep=True, index=False))',
+    strings: 'df["region"].head(4)',
+    codes: 'df["region"] = df["region"].astype("category")\ndf["region"].cat.codes.rename("code").head(4)',
+    lookup: 'pd.Series(df["region"].cat.categories, name="region")',
     ordered: `size = size.astype(pd.CategoricalDtype(["low", "medium", "high"], ordered=True))
 size > "low"`,
   },

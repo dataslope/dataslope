@@ -5,7 +5,6 @@ import { useNarration } from "../../narration/NarrationContext";
 import { CountScene } from "./CountScene";
 import { DiversityScene } from "./DiversityScene";
 import { FishScene } from "./FishScene";
-import { LemmaScene } from "./LemmaScene";
 import { OrderScene } from "./OrderScene";
 import { PennScene } from "./PennScene";
 import { SparseScene } from "./SparseScene";
@@ -24,9 +23,8 @@ const OVERLAP = 6;
  * lessons' own code run in measure.py (data.ts):
  *
  *   1. Counting words: CountScene, DiversityScene, TailScene, StopScene.
- *   2. Tagging words: FishScene, PennScene, LemmaScene.
- *   3. Counting word pairs: WindowScene, OrderScene, SparseScene (and the
- *      bridge to Unit 4).
+ *   2. Tagging words: FishScene, PennScene.
+ *   3. Counting word pairs: WindowScene, OrderScene, SparseScene.
  *
  * Every scene boundary is a narration cue, so new audio re-times the cuts
  * along with every animation inside them.
@@ -52,11 +50,8 @@ const Scenes: React.FC = () => {
       <Scene from={cut("fish")} to={until(cut("penn"))} fade={6}>
         <FishScene />
       </Scene>
-      <Scene from={cut("penn")} to={until(cut("lemma"))} fade={6}>
+      <Scene from={cut("penn")} to={until(cut("together"))} fade={6}>
         <PennScene />
-      </Scene>
-      <Scene from={cut("lemma")} to={until(cut("together"))} fade={6}>
-        <LemmaScene />
       </Scene>
       <Scene from={cut("together")} to={until(cut("compare"))} fade={6}>
         <WindowScene />

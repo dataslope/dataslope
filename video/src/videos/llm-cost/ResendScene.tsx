@@ -7,7 +7,7 @@ import { FigLabel, Leader, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { SANS } from "../../theme/fonts";
 import { Sfx } from "../../sound/Sfx";
-import { billAt, CONVERSATION, int, NAME, usd } from "./data";
+import { billAt, CONVERSATION, int, modelOf, usd } from "./data";
 import {
   Arrow,
   FIG_Y,
@@ -37,8 +37,8 @@ const BILL_TURNS = [10, 20, 40];
 /**
  * The resend: the model keeps no memory, so every turn sends the whole chat
  * so far, and the input bars climb as a staircase with the new message a
- * thin slice on top. The bill for 10, 20 and 40 turns on Sonnet: doubling
- * the turns roughly triples it.
+ * thin slice on top. The bill for 10, 20 and 40 turns at the mid-size
+ * example price: doubling the turns roughly triples it.
  */
 export const ResendScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -55,7 +55,7 @@ export const ResendScene: React.FC = () => {
   const newAt = n.word("slice", "new message");
   const sliceAt = n.word("slice", "thin slice");
   const paidAt = n.word("slice", "already paid");
-  const billCue = [n.word("turns", "ten turns"), n.word("turns", "Twenty"), n.word("turns", "Forty")];
+  const billCue = [n.word("ten-turns", "ten turns"), n.word("turns", "Twenty"), n.word("turns", "Forty")];
   const sumBillAt = n.word("sum", "bill");
   const everyOneAt = n.word("sum", "every one");
   const replyAt = n.word("sum", "reply");
@@ -87,7 +87,7 @@ export const ResendScene: React.FC = () => {
       </Headline>
       <Spot id="stairs" at={wrongAt - 6} left={1450} top={y(76)} width={350} height={202} />
 
-      <FigLabel n="8" title={`Input sent each turn, ${NAME.sonnet}`} at={conversationsAt - 4} x={X0} y={y(FIG_Y)} />
+      <FigLabel n="8" title={`Input sent each turn, and the bill for the ${modelOf("mid")}`} at={conversationsAt - 4} x={X0} y={y(FIG_Y)} />
 
       {/* Axes. */}
       <Svg opacity={ease(frame, conversationsAt, 14)}>

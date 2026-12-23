@@ -22,7 +22,7 @@ export const NOW = 2026;
 
 export type Story = { id: string; year: number; name: string };
 
-/** The seven stories, oldest first, each dated as script.ts's sources date
+/** The eight stories, oldest first, each dated as script.ts's sources date
  *  it. Zipf's is the year of The Psycho-Biology of Language. */
 export const STORIES: readonly Story[] = [
   { id: "zipf", year: 1935, name: "Zipf" },
@@ -32,6 +32,7 @@ export const STORIES: readonly Story[] = [
   { id: "eliza", year: 1966, name: "ELIZA" },
   { id: "sparck", year: 1972, name: "Spärck Jones" },
   { id: "w2v", year: 2013, name: "word2vec" },
+  { id: "transformer", year: 2017, name: "Transformer" },
 ];
 export const storyYear = (id: string) => STORIES.find((s) => s.id === id)!.year;
 
@@ -42,19 +43,16 @@ export const IDEAS = [
   { story: "sparck", text: "Extra weight for rare words" },
 ] as const;
 
-/** How old an idea is, in whole years, counted to NOW. */
-export const age = (year: number) => NOW - year;
+/** How old an idea is, counted to NOW, as the voice says it: whole decades
+ *  ("over fifty", "over ninety"). */
+export const overDecades = (year: number) => Math.floor((NOW - year) / 10) * 10;
 
 // ── Zipf: the lesson's Emma count ───────────────────────────────────────────
 
 export const ZIPF = {
   top: m.zipf.top as readonly { rank: number; word: string; count: number }[],
-  /** The thirty most common words, for the chart. */
-  bars: m.zipf.bars as readonly { word: string; count: number }[],
   words: m.zipf.words,
   distinct: m.zipf.distinct,
-  hapaxes: m.zipf.hapaxes,
-  top100Share: m.zipf.top100Share,
   /** The ranked curve: [rank, count] at both ends of every run of equal counts. */
   curve: m.zipf.curve as unknown as readonly (readonly [number, number])[],
   /** count = lineC / rank: the 1/rank line placed where it best fits ranks 1 to 1,000. */
@@ -64,8 +62,6 @@ export const ZIPF = {
   /** The tenth word, and where one over the rank puts it (a tenth of the first). */
   tenth: m.zipf.tenth as { rank: number; word: string; count: number },
   tenthByLaw: m.zipf.tenthByLaw,
-  /** The share of different words that appear once. */
-  hapaxShare: m.zipf.hapaxShare,
   /** The first rank whose count is 1: every word from here on appears once. */
   firstHapaxRank: m.zipf.distinct - m.zipf.hapaxes + 1,
 };
@@ -93,6 +89,12 @@ export const BIGRAM = {
   following: m.bigram.following as Record<string, Record<string, number>>,
   guess: m.bigram.guess as Record<string, string>,
 };
+
+// ── Turing ──────────────────────────────────────────────────────────────────
+
+/** Jones and Bergen (script.ts): how often judges took one chatbot for the
+ *  human, and where it was published. */
+export const PASSED = { share: 73, by: "Jones and Bergen, PNAS, 2026" };
 
 // ── Georgetown–IBM, 1954, and ALPAC, 1966 ───────────────────────────────────
 
@@ -143,3 +145,19 @@ export const W2V = {
   plane: m.w2v.plane as Record<"man" | "woman" | "king" | "queen" | "query", [number, number]>,
   excellent: m.w2v.excellent as readonly { word: string; sim: number }[],
 };
+
+// ── The transformer, 2017 ───────────────────────────────────────────────────
+
+/** The paper, as arXiv lists it (1706.03762, v1 12 June 2017). */
+export const TRANSFORMER_PAPER = {
+  date: "June 2017",
+  title: "Attention Is All You Need",
+  authors: "Ashish Vaswani and seven colleagues",
+};
+
+/** Fig. 13's two sentences, each split at the word that settles which bank it
+ *  is, and the neighbors its bank moves toward. A sketch, not measured. */
+export const BANKS = [
+  { before: "We sat on the ", clue: "river", near: ["shore", "stream"] },
+  { before: "I keep money in a ", clue: "savings", near: ["loan", "deposit"] },
+] as const;

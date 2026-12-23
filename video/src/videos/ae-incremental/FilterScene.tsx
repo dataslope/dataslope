@@ -114,11 +114,11 @@ export const FilterScene: React.FC = () => {
   const newerAt = n.word("filter", "only source rows newer");
   const ownAt = n.word("filter", "the model's own table");
 
-  const pageAt = n.word("filter-run", "On the page's tables");
+  const pageAt = n.word("filter-run", "Here");
   const holdsAt = n.word("filter-run", "the model holds events");
   const sourceAt = n.word("filter-run", "the source has twenty-four");
-  const loadsAt = n.word("filter-run", "The filter loads the ten");
-  const afterAt = n.word("filter-run", "after the watermark");
+  const loadsAt = n.word("filter-load", "The filter loads the ten");
+  const afterAt = n.word("filter-load", "after the watermark");
 
   const landAt = n.word("filter-arrive", "Then three more land");
   const fiveAt = n.word("filter-arrive", "Event twenty-five");
@@ -151,7 +151,7 @@ export const FilterScene: React.FC = () => {
   const growsAt = n.word("filter-seq", "only ever grows");
   const behindAt = n.word("filter-seq", "nothing can land behind the watermark");
 
-  const microAt = n.word("filter-micro", "the microbatch strategy");
+  const microAt = n.word("filter-micro", "dbt's microbatch strategy");
   const handsAt = n.word("filter-micro", "takes the filter out of your hands");
   const setAt = n.word("filter-micro", "set an event time");
   const sizeAt = n.word("filter-micro", "a batch size");
@@ -638,7 +638,7 @@ export const FilterScene: React.FC = () => {
 
         <Note at={microAt - 2} x={X0} y={VERDICT} out={thisAt - 6}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-            Since dbt 1.9, microbatch
+            Microbatch
             <span style={{ opacity: ease(frame, handsAt, 10) }}> writes the filter for you</span>
             <span style={{ opacity: ease(frame, batchAt, 10) }}>
               : <Mark at={batchAt + 6}>one idempotent batch per day</Mark>

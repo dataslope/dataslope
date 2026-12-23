@@ -45,8 +45,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * The opening is written fresh: Part 4's bridge (loading the model takes
  * code), then the page's own fifty gigabyte log on an eight gigabyte machine
  * (its first concept check), and what the round checks, in the page's words:
- * memory, and code that is safe to re-run. The bridge out is the plan's:
- * one script becomes a pipeline that runs every day.
+ * memory, and code that is safe to re-run. It closes on the next part's name;
+ * Part 6's opening says how one script becomes a pipeline.
  *
  * Facts. Every snippet on screen ran in Pyodide 314.0.7 (Python 3.14.2) with
  * pandas 3.0.2, the runtime the page's blocks run in, by check.mjs into
@@ -75,10 +75,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     itertools.batched the same as tuples; a million rows in batches of
  *     1,000 is 1,000 batches.
  *   - "retry", the page's block (retry in 0.010s, 0.020s, then ok); a
- *     ValueError raised on its first call; the video's own model of six
- *     clients failing at once, with the page's doubling on a 1 s base: all
- *     retry at 1, 3, 7 and 15 s; with full jitter (random.Random(42)) their
- *     retries spread across 0.03 to 7.38 s.
+ *     ValueError raised on its first call. The jitter line on screen is full
+ *     jitter's, from the video's own schedule(), which check.mjs runs.
  *   - "idem", the page's upsert run twice ({1: 'new', 2: 'new'}); an append
  *     run twice (four rows); a keyed add run twice ({1: 80, 2: 50}).
  *   - "clean", the page's block (Bob's age None, "bad row" dropped); a quoted
@@ -130,7 +128,11 @@ export const script: NarrationScript = {
     },
     {
       id: "gen-yield",
-      text: "A list holds every element at once. A generator yields one at a time, on demand. The page's parser reads a line, splits it, and yields a name and a quantity.",
+      text: "A list holds every element at once. A generator yields one at a time, on demand.",
+    },
+    {
+      id: "gen-parser",
+      text: "This parser reads a line, splits it, and yields a name and a quantity.",
       pauseAfter: 0.6,
     },
     {
@@ -381,13 +383,9 @@ export const script: NarrationScript = {
       pauseAfter: 0.6,
     },
     {
-      id: "retry-herd",
-      text: "Then add jitter. Model six clients failing in one outage: with plain backoff, they all come back together, at one, three, seven and fifteen seconds.",
-    },
-    { id: "retry-herd-name", text: "That's a thundering herd." },
-    {
+      // Part 10 models the retry storm that jitter prevents.
       id: "retry-jitter",
-      text: "Wait a random time up to each delay instead, and their retries spread out.",
+      text: "Then add jitter, a random part of each wait, so clients that failed together don't all come back together.",
       pauseAfter: 0.7,
     },
     {
@@ -419,7 +417,11 @@ export const script: NarrationScript = {
     },
     {
       id: "idem-upsert",
-      text: "Write by key instead. The page's upsert sets each ID's status, and the second run changes nothing.",
+      text: "Write by key instead.",
+    },
+    {
+      id: "idem-upsert-run",
+      text: "This upsert sets each ID's status, and the second run changes nothing.",
       pauseAfter: 0.7,
     },
     {
@@ -498,7 +500,7 @@ export const script: NarrationScript = {
     },
     {
       id: "next",
-      text: "Put these together, run them every night on a schedule, and one script has become a pipeline. Next: pipelines and systems.",
+      text: "Next: pipelines and systems.",
     },
   ],
 };

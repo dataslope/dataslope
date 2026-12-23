@@ -151,7 +151,7 @@ export const LadderScene: React.FC = () => {
           Count the network hops in a request first.
         </Line>
         <Line x={X0} y={axisY + 150} at={hundredAt} size={24} color={INK_SOFT}>
-          Orders of magnitude, from the page&apos;s latency chart
+          Orders of magnitude
         </Line>
       </Drift>
     </AbsoluteFill>

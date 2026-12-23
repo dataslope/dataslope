@@ -35,7 +35,8 @@ export const RulesScene: React.FC = () => {
   const readAt = n.word("readable", "read");
   const learnedAt = n.word("learning", "learned");
   const examplesAt = n.word("learning", "labeled examples");
-  const powerfulAt = n.word("learning", "powerful");
+  const plainAt = n.word("learning", "plain text");
+  const powerfulAt = n.word("opaque", "powerful");
   const courseAt = n.word("course", "This course");
   const countsAt = n.word("course", "rules and counts");
   const pipelineAt = n.word("pipe-in", "pipeline");
@@ -115,10 +116,14 @@ export const RulesScene: React.FC = () => {
 
         {/* A real rule: NLTK's stopword list. */}
         <Ink at={stopAt - 2} dur={16} style={{ left: COL_X[0], top: y(ROW_Y[0]) + 52, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(22, INK_SOFT) }}>like NLTK's stopword list, {STOPWORDS.count} words:</span>
+          <span style={{ ...note(22, INK_SOFT) }}>like NLTK's stopword list, about {STOPWORDS.about} words:</span>
         </Ink>
         <Ink at={stopAt + 4} dur={16} style={{ left: COL_X[0], top: y(ROW_Y[0]) + 84, whiteSpace: "nowrap" }}>
           <span style={{ fontFamily: MONO, fontSize: 21, color: INK }}>{STOPWORDS.first.slice(0, 4).join(", ")}, …</span>
+        </Ink>
+        {/* The other way to learn: from text nobody labeled. */}
+        <Ink at={plainAt - 2} dur={16} style={{ left: COL_X[1], top: y(ROW_Y[0]) + 48, whiteSpace: "nowrap" }}>
+          <span style={{ ...body(34), color: INK }}>or a huge amount of plain text</span>
         </Ink>
         {/* As the narration turns to the pipeline, learning steps back. */}
         <div

@@ -204,8 +204,8 @@ export const GroupsScene: React.FC = () => {
         </Label>
       </Ink>
 
-      {/* ── Fig. 19: the three warehouses ── */}
-      <FigLabel n="19" title="Delivery hours, three warehouses" at={wareAt - 4} x={W.x0} y={y(455)} />
+      {/* ── Fig. 17: the three warehouses ── */}
+      <FigLabel n="17" title="Delivery hours, three warehouses" at={wareAt - 4} x={W.x0} y={y(455)} />
       <Axis scale={W} base={y(AXIS)} ticks={[15, 20, 25, 30, 35, 40]} at={wareAt - 4} />
       <Note at={wareAt} x={W.x1} y={y(AXIS) + 40} align="right">
         <Label size={21} color={INK_SOFT} weight={520}>

@@ -5,11 +5,11 @@ import { useNarration } from "../../narration/NarrationContext";
 import { CacheScene } from "./CacheScene";
 import { HookScene } from "./HookScene";
 import { LeversScene } from "./LeversScene";
-import { MarketScene } from "./MarketScene";
 import { MonthScene } from "./MonthScene";
 import { RequestScene } from "./RequestScene";
 import { ResendScene } from "./ResendScene";
 import { SheetScene } from "./SheetScene";
+import { SizesScene } from "./SizesScene";
 import { ThinkScene } from "./ThinkScene";
 import { WhyScene } from "./WhyScene";
 
@@ -24,9 +24,9 @@ const OVERLAP = 6;
  * code (measure.py, data.ts):
  *
  *   1. The price sheet: HookScene, SheetScene, WhyScene, CacheScene,
- *      MarketScene.
+ *      SizesScene.
  *   2. Estimating: RequestScene, ResendScene, ThinkScene, MonthScene.
- *   3. Controlling it: LeversScene (and the bridge to Unit 5).
+ *   3. Controlling it: LeversScene.
  *
  * Every scene boundary is a narration cue, so new audio re-times the cuts
  * along with every animation inside them.
@@ -46,11 +46,11 @@ const Scenes: React.FC = () => {
       <Scene from={cut("why")} to={until(cut("cached"))} fade={6}>
         <WhyScene />
       </Scene>
-      <Scene from={cut("cached")} to={until(cut("market"))} fade={6}>
+      <Scene from={cut("cached")} to={until(cut("sizes"))} fade={6}>
         <CacheScene />
       </Scene>
-      <Scene from={cut("market")} to={until(cut("request"))} fade={6}>
-        <MarketScene />
+      <Scene from={cut("sizes")} to={until(cut("request"))} fade={6}>
+        <SizesScene />
       </Scene>
       <Scene from={cut("request")} to={until(cut("resend"))} fade={6}>
         <RequestScene />

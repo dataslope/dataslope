@@ -46,6 +46,8 @@ const under = (c: Ctx, lines: number) => c.T + listingHeight(lines, SIZE) + c.h(
 const Lag: React.FC<{ c: Ctx }> = ({ c }) => {
   const at = c.w("r-lag", "Lag reads a value");
   const changeAt = c.w("r-lag", "Day over day change");
+  const rowsNotDaysAt = c.w("r-lag-gap", "rows, not days");
+  const fillAt = c.w("r-lag-gap", "fill in any missing dates");
   const nullAt = c.w("r-lag-null", "The first row gets null");
   const defaultAt = c.w("r-lag-null", "pass lag a default");
   const t = { cols: RAPID.lag.cols, rows: RAPID.lag.rows.slice(0, 4) };
@@ -67,8 +69,11 @@ const Lag: React.FC<{ c: Ctx }> = ({ c }) => {
           { row: 0, col: ch, at: nullAt + 5 },
         ]}
       />
-      <Note at={at + 20} x={R_X} y={g.rowTop(t.rows.length) + c.h(20)}>
-        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>The row before, not the day before</span>
+      <Note at={rowsNotDaysAt - 2} x={R_X} y={g.rowTop(t.rows.length) + c.h(20)}>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>The row before, not the day before</span>
+      </Note>
+      <Note at={fillAt - 2} x={R_X} y={g.rowTop(t.rows.length) + c.h(58)}>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Fill in any missing dates first</span>
       </Note>
       <Note at={nullAt + 4} x={g.right + 24} y={g.rowTop(0)}>
         <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>Nothing before day 1</span>

@@ -148,7 +148,6 @@ export const JudgeScene: React.FC = () => {
   const fixFrom = n.beat("q2-fix").from;
 
   const calAt = n.word("q2-cal", "calibrate it against people");
-  const expertsAt = n.word("q2-cal", "Experts label a sample");
   const chanceAt = n.word("q2-cal", "corrected for chance");
   const kappaAt = n.word("q2-cal", "Cohen's kappa");
   const relyAt = n.word("q2-cal", "before you rely");
@@ -286,9 +285,6 @@ export const JudgeScene: React.FC = () => {
               <I>κ</I>
             </MathRun>
           </Fade>
-        </Line>
-        <Line x={X0} y={calY + 54} at={expertsAt + 4} size={22} color={INK_SOFT}>
-          Worked through on the Data Scientist track
         </Line>
         <Line x={X0} y={barY} at={barAt} size={26}>
           The bar: <Fade at={barAt + 8}>judge–expert agreement</Fade>{" "}

@@ -39,8 +39,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   - "plan": the diff as it arrived, two new files (intervals.py, eight
  *     added lines; test_intervals.py, two tests), and a console under it
  *     reading "2 passed", in green, on "Both pass".
- *   - "bugs" to "bugs-past": a beetle (spot art) beside the question; two
- *     bars, 66% and 45%, with the survey named under them; then seven cards
+ *   - "bugs" to "bugs-past": a beetle (spot art) beside the question, and
+ *     "Code that is almost right." under it; then seven cards
  *     filling a grid, one per kind, each with a few tokens of code or an
  *     icon: `<` against `<=`; "sorted? unique? not null?"; a list's sort
  *     called with pandas' inplace=True and the TypeError it raises, then a
@@ -134,8 +134,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   - "next-cost": Python's sort makes 999 comparisons on 1,000 intervals
  *     already in order (one pass) and 8,658 on the same 1,000 shuffled.
  * From the page, as it words them (check.mjs fails if the page stops saying
- * them): the survey's 66% and 45% (Stack Overflow, 2025 Developer Survey, AI
- * section, the page's footnote); the seven kinds of bug, and the supply-chain
+ * them): the seven kinds of bug, and the supply-chain
  * risk of an invented package; the task as "read, debug and optimize" an
  * existing codebase (the page's wording, which it attributes to a pilot that
  * allows an approved assistant; the narration names no company, since what a
@@ -157,9 +156,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * ASCII); SQL and ASCII are said as words (SQL through the lexicon, ASCII to
  * be added); "O of n squared" and "N plus one" spelled as said, with the N
  * plus one query defined where it is named; numbers as they are said; no
- * sentence opens on "A" before an initialism. No product name runs here:
- * Stack Overflow is named, as the dated source of a dated survey; no claim is
- * made about what a named company does now.
+ * sentence opens on "A" before an initialism. No product or company is
+ * named, and no survey is quoted.
  */
 export const script: NarrationScript = {
   id: "be-code-review",
@@ -186,19 +184,6 @@ export const script: NarrationScript = {
       scene: true,
       text: "Question one. What kinds of bugs do AI assistants characteristically introduce? Code that is almost right.",
       pauseAfter: 0.6,
-    },
-    {
-      id: "bugs-survey",
-      text: "In Stack Overflow's twenty twenty-five developer survey, sixty-six percent of respondents named AI solutions that are almost right, but not quite, as their top frustration.",
-      pauseAfter: 0.35,
-    },
-    {
-      // Split from "bugs-survey" and voiced alone (2026-11-20): it said
-      // "takes longer than expected", a paraphrase; this is the survey's own
-      // option, as the page's footnote now quotes it.
-      id: "bugs-survey-debug",
-      text: "Forty-five percent said debugging AI-generated code is more time-consuming.",
-      pauseAfter: 0.7,
     },
     {
       id: "bugs-edge",

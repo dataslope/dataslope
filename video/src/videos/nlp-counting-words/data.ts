@@ -80,11 +80,6 @@ export const ENGINEER = {
   verbs: m.engineer.verbs,
   adverbs: m.engineer.adverbs,
 };
-export const LEMMA = {
-  tagged: tagged(m.lemma.tagged),
-  naive: m.lemma.naive,
-  aware: m.lemma.aware,
-};
 
 /** The Penn tag's family, by its first letter: the lesson's shortcut. */
 export type Family = "noun" | "verb" | "adj" | "adv" | "other";

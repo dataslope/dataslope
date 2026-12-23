@@ -92,8 +92,8 @@ connection** and **layer normalization**. Since attention ignores order,
 sequence-to-sequence. Dropping recurrence makes training parallel across
 all positions.
 
-The LLMs built since kept that skeleton and changed three details, which is
-a common follow-up. Normalization moved in front of each sub-layer
+The LLMs built since kept that skeleton and swapped parts, a common
+follow-up. Three to know. Normalization moved in front of each sub-layer
 (**pre-norm**, usually RMSNorm), which trains more stably at depth. **Rotary
 position embeddings** rotate the queries and keys by an angle that depends on
 position, so attention sees relative distance instead of an absolute index

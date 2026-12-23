@@ -73,13 +73,7 @@ export const FAMILIES = m.counts.families.map((f) => ({
   json: (FORMATS.json as unknown as Record<string, number>)[f.encoding],
 }));
 export const GREETINGS = m.counts.greetings;
-export const CONVERSATION = m.counts.conversation;
 export const PRICE = m.counts.priceCheck;
-
-// ── The bridge ───────────────────────────────────────────────────────────────
-
-export const BERRY: Piece = m.bridge.berry;
-export const CHERRY: Piece = m.bridge.cherry;
 
 /** "4,000": numbers as the page sets them. */
 export const num = (x: number) => x.toLocaleString("en-US");

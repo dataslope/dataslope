@@ -310,7 +310,6 @@ const Lineage: React.FC<{ c: Ctx }> = ({ c }) => {
  * hero back on the page.
  */
 export const RapidScene: React.FC = () => {
-  const frame = useCurrentFrame();
   const n = useNarration();
   const { y, h } = useLayout();
   const c: Ctx = { w: n.word, y, h };
@@ -321,9 +320,7 @@ export const RapidScene: React.FC = () => {
   const end = n.beat("next").from - 4;
   const assumedAt = n.word("next", "Every example here ran");
   const oneAt = n.word("next", "one machine");
-  const outgrowsAt = n.word("next-many", "When a day of events outgrows it");
-  const splitAt = n.word("next-many", "split across many");
-  const nextAt = n.word("next-many", "Next:");
+  const nextAt = n.word("next-topic", "Next:");
 
   const items: RapidItem[] = [
     { n: 9, label: "dbt", at: n.word("r-dbt", "dbt is a sequel transformation tool"), body: <Dbt c={c} /> },
@@ -341,7 +338,7 @@ export const RapidScene: React.FC = () => {
       <Sfx name="el-pop" at={assumedAt + 4} level={-30} />
       <Sfx name="el-pencil" at={nextAt} level={-34} />
 
-      <Drift from={from} to={n.beat("next-many").to + 40}>
+      <Drift from={from} to={n.beat("next-topic").to + 40}>
         <Kicker at={moreAt}>Quick round</Kicker>
         <Headline lead="Three more." turn="A sentence or two each." at={moreAt} turnAt={eachAt - 2} size={64} />
         <RapidFire items={items} x={X0} top={y(LIST_TOP)} rowH={h(ROW)} width={560} at={moreAt + 6} end={end} />
@@ -353,15 +350,7 @@ export const RapidScene: React.FC = () => {
             Every example here ran on <b style={{ color: BLUE_INK }}>one machine</b>.
           </span>
         </Note>
-        <Note at={outgrowsAt} x={X0} y={listBottom + h(104)}>
-          <span style={{ ...note(27, INK), whiteSpace: "nowrap" }}>
-            A day of events outgrows it
-            <span style={{ opacity: ease(frame, splitAt, 10) }}>
-              : the work splits across <b style={{ color: BLUE_INK }}>many</b>.
-            </span>
-          </span>
-        </Note>
-        <NextLine at={nextAt} x={X0} y={y(800)} width={900}>
+        <NextLine at={nextAt} x={X0} y={listBottom + h(130)} width={900}>
           distributed processing
         </NextLine>
       </Drift>

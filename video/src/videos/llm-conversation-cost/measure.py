@@ -5,7 +5,8 @@ deep dive shows.
         > src/videos/llm-conversation-cost/measurements.json
 
 (run from video/). Nothing here is looked up: the prices are the lessons' own
-October 2026 snapshot, and every bill is computed with the lessons' own code.
+example prices (no provider's), and every bill is computed with the lessons'
+own code.
 
 How. content/courses/how-llms-work/estimating-cost.mdx is read as it is: its
 first two Python <CodeBlock>s ("A single request", which defines PRICES, and
@@ -15,7 +16,7 @@ what each prints must equal, line for line, what the site's own Pyodide
 printed (lib/generated/block-outputs.json), or this script stops. Every bill
 below is then a call to that same `conversation_cost`, with its own defaults
 (read off the function, not retyped): a 2,000-token system prompt, 150-token
-messages and 400-token replies, on Sonnet. This is the same conversation, and
+messages and 400-token replies, on the mid-size model ("mid"). This is the same conversation, and
 the same function, as the unit video's (video/src/videos/llm-cost/measure.py),
 so every quantity both videos show is the same number.
 
@@ -34,15 +35,12 @@ What it computes:
      `conversation_cost` exactly.
   3. The cache: `conversation_cost(..., cached=True)` for the same turns, each
      turn's input cost with and without the cache, and the saving at 40 turns.
-     Sonnet's cache rate as a fraction of its input rate (a twentieth), checked
-     against pricing-structure.mdx, which says so in words.
+     The cache rate as a fraction of the input rate (a twentieth), which
+     pricing-structure.mdx says in words of some models.
   4. Starting fresh: eight 5-turn chats against one 40-turn chat (the lesson's
      own comparison, "a 40-turn conversation can cost more than eight separate
      5-turn ones covering the same ground"), without the cache, and with it:
      the cache the scene before turns on closes most of that gap.
-
-Also: "Claude Sonnet 5.5", the name on screen, is matched to the `sonnet`
-price key by both its prices in pricing-structure.mdx's October 2026 table.
 """
 
 import contextlib
@@ -126,28 +124,19 @@ ec1 = run("estimating-cost", 1)
 conversation_cost = ec1["conversation_cost"]
 assert ec1["PRICES"] == PRICES
 
-MODEL = "sonnet"
+MODEL = "mid"
 defaults = {k: v.default for k, v in inspect.signature(conversation_cost).parameters.items() if v.default is not inspect.Parameter.empty}
 SYSTEM, USER, REPLY = defaults["system"], defaults["user"], defaults["reply"]
 P = PRICES[MODEL]
 
-# The tier's name on screen, matched by both prices in the October table.
-lines = (LESSONS / "pricing-structure.mdx").read_text().splitlines()
-start = next(i for i, ln in enumerate(lines) if ln.startswith("| Model | Input"))
-rates = []
-for ln in lines[start + 2 :]:
-    if not ln.startswith("|"):
-        break
-    m, i, o, _ = [c.strip() for c in ln.strip("|").split("|")]
-    rates.append((m, float(i.lstrip("$")), float(o.lstrip("$"))))
-name = next(m for m, i, o in rates if MODEL in m.lower())
-assert next((i, o) for m, i, o in rates if m == name) == (P["in"], P["out"]), name
+# The same example prices as pricing-structure's table.
+assert f"| Mid-size model | ${P['in']:.2f} | ${P['out']:.2f} |" in (LESSONS / "pricing-structure.mdx").read_text()
 
-# "Claude Opus 5.5 and Sonnet 5.5 ... charge a twentieth of the input price
-# for a cache hit" (pricing-structure, "Why cached input is so cheap").
+# "a twentieth of the input price for a cache hit on some models"
+# (pricing-structure, "Why cached input is so cheap").
 cache_fraction = P["cached"] / P["in"]
 assert close(cache_fraction, 1 / 20)
-assert "Sonnet 5.5 and OpenAI's GPT-6.1 Sol charge a" in (LESSONS / "pricing-structure.mdx").read_text().replace("\n", " ")
+assert "a twentieth of the input price for a cache hit on some models" in (LESSONS / "pricing-structure.mdx").read_text().replace("\n", " ")
 
 # ── 1. The staircase ────────────────────────────────────────────────────────
 
@@ -260,7 +249,6 @@ assert fresh["eightCached"] < fresh["oneCached"] and fresh["savedCached"] < 0.1
 
 out = {
     "model": MODEL,
-    "name": name,
     "price": P,
     "system": SYSTEM,
     "user": USER,

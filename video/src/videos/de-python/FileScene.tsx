@@ -234,7 +234,7 @@ export const FileScene: React.FC = () => {
 
         {/* Chained generators: nothing is read until the last one asks. */}
         <Note at={chainAt - 2} x={RIGHT_X} y={lzTop - h(40)} out={out3}>
-          <Title>The page&apos;s read_lines, with a print where it opens the file</Title>
+          <Title>read_lines, with a print where it opens the file</Title>
         </Note>
         <Listing
           lines={LZ}

@@ -124,11 +124,11 @@ export const ChangedScene: React.FC = () => {
   ];
   const layers = [
     { text: "Evaluating LLM features", at: n.word("changed-layer", "evaluating features built on") },
-    { text: "Experiments where the treatment is itself random", at: n.word("changed-layer", "Experimenting on AI features") },
-    { text: "Checking code and analysis an assistant wrote", at: n.word("changed-layer", "Checking code and analysis") },
-    { text: "Rounds with AI allowed, or banned", at: n.word("changed-layer", "rounds where AI is allowed") },
+    { text: "Experiments where the treatment is itself random", at: n.word("changed-rest", "Experimenting on AI features") },
+    { text: "Checking code and analysis an assistant wrote", at: n.word("changed-rest", "Checking code and analysis") },
+    { text: "Rounds with AI allowed, or banned", at: n.word("changed-rest", "rounds where AI is allowed") },
   ];
-  const askAt = n.word("changed-layer", "Ask the recruiter");
+  const askAt = n.word("changed-rest", "Ask the recruiter");
   const firstAt = n.word("measure-in", "the first of those");
   const nextAt = n.word("measure-in", "Questions five and seven");
   const end = n.beat("measure-in").to;
@@ -187,7 +187,7 @@ export const ChangedScene: React.FC = () => {
           </Layer>
         ))}
         <Note at={layers[0].at - 2} x={X0} y={layerTop(3) - 32}>
-          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Layered on top, mostly at mid and senior levels</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Layered on top</span>
         </Note>
         {where.map((w, i) => (
           <Note key={w.text} at={w.at} x={SIDE} y={layerTop(i) + 16} from="right">

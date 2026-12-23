@@ -111,7 +111,7 @@ export const TrophyScene: React.FC = () => {
       <Headline lead="One word," turn="two meanings." at={from} turnAt={smallAt - 4} out={attentionAt - 8} />
       <Headline lead="Attention:" turn="tokens weigh earlier tokens." at={attentionAt - 4} turnAt={pullsAt} />
 
-      <FigLabel n="11" title="The lesson's two sentences" at={from} x={X0} y={y(FIG_Y)} />
+      <FigLabel n="11" title="Two sentences, one word changed" at={from} x={X0} y={y(FIG_Y)} />
       <Fade at={from} style={{ left: X0, top: R1 }}>
         <Sentence s={S1} marks={[{ word: "big", at: bigAt }, { word: "it", at: itAt, color: `color-mix(in srgb, ${POINT} 26%, transparent)` }]} />
       </Fade>
@@ -247,7 +247,7 @@ export const QkvScene: React.FC = () => {
         </Tag>
       </Note>
       <Fade at={threeAt} style={{ left: VX, top: y(352) }}>
-        <Tag size={20}>The lesson&apos;s numbers for it</Tag>
+        <Tag size={20}>Example numbers for “it”</Tag>
       </Fade>
       {QKV_ROWS.map((r, i) => {
         const top = rowTop(i);
@@ -455,7 +455,7 @@ export const BlendScene: React.FC = () => {
       <Headline lead="A different question," turn="a different blend." at={pointQAt - 4} turnAt={differentAt - 2} />
 
       {/* ── Fig. 13: the lesson's keys, values and query, and the scores they make ── */}
-      <FigLabel n="13" title="The lesson's real vectors, three tokens of two numbers" at={from} x={X0} y={y(FIG_Y)} />
+      <FigLabel n="13" title="Example vectors, three tokens of two numbers" at={from} x={X0} y={y(FIG_Y)} />
       <Fade at={from + 2} style={{ left: X0, top: QY, display: "flex", alignItems: "center", gap: 20 }}>
         <span style={{ ...label(24, QUERY_INK) }}>
           Query, from <Mono>it</Mono>

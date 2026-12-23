@@ -70,8 +70,8 @@ export const LatestScene: React.FC = () => {
   const numberAt = n.word("latest-how", "Number each customer's rows");
   const newestAt = n.word("latest-how", "from the newest");
   const keepAt = n.word("latest-how", "keep row one");
-  const updatesAt = n.word("latest-how", "twenty-four updates");
-  const twelveAt = n.word("latest-how", "twelve rows come out");
+  const updatesAt = n.word("latest-rows", "twenty-four updates");
+  const twelveAt = n.word("latest-rows", "twelve rows come out");
   const wrapAt = n.word("latest-where", "a wrapping query");
   const cantAt = n.word("latest-where", "where can't see a window function");
   const saysAt = n.word("latest-where", "Postgres says so");
@@ -95,19 +95,19 @@ export const LatestScene: React.FC = () => {
   // ── Question 5 ──
   const q5At = n.word("qualify", "Question five");
   const q5TextAt = n.word("qualify", "What does qualify do");
-  const whereAt = n.word("qualify-order", "Where filters raw rows");
-  const havingAt = n.word("qualify-order", "Having filters groups");
+  const whereAt = n.word("qualify-where", "Where filters raw rows");
+  const havingAt = n.word("qualify-where", "Having filters groups");
   const qualAt = n.word("qualify-order", "Qualify filters on");
-  const lastAt = n.word("qualify-order", "it runs last");
   const step1At = n.word("qualify-order", "where, then group by");
   const step2At = n.word("qualify-order", "group by and having");
   const step3At = n.word("qualify-order", "then the windows");
   const step4At = n.word("qualify-order", "then qualify");
+  const step5At = n.word("qualify-order", "Distinct, order by and limit");
   const goesAt = n.word("qualify-run", "the wrapping query goes");
   const noQualAt = n.word("qualify-run", "Postgres has no qualify");
   const duckAt = n.word("qualify-run", "runs in DuckDB");
   const sameTwelveAt = n.word("qualify-run", "the same twelve rows");
-  const cloudAt = n.word("qualify-who", "Snowflake, BigQuery and Databricks");
+  const cloudAt = n.word("qualify-who", "Many cloud warehouses");
   const keepSubAt = n.word("qualify-who", "keep the subquery");
   const frameInAt = n.beat("frame-in").from;
   const end = n.beat("frame-in").to;
@@ -178,9 +178,18 @@ export const LatestScene: React.FC = () => {
       ),
     },
     { w: 190, at: step3At, text: "Windows" },
-    { w: 190, at: step4At, text: <QMono>QUALIFY</QMono>, last: true },
+    { w: 190, at: step4At, text: <QMono>QUALIFY</QMono>, lit: true },
+    {
+      w: 430,
+      at: step5At,
+      text: (
+        <>
+          <QMono>DISTINCT</QMono>, <QMono>ORDER BY</QMono>, <QMono>LIMIT</QMono>
+        </>
+      ),
+    },
   ];
-  const STEP_GAP = 80;
+  const STEP_GAP = 76;
   const stepX = steps.map((_, i) => X0 + steps.slice(0, i).reduce((s, st) => s + st.w + STEP_GAP, 0));
   const PG = QUALIFY.postgres;
   const DK = QUALIFY.duckdb;
@@ -220,7 +229,7 @@ export const LatestScene: React.FC = () => {
 
         {/* ── 4. The page's block, the answer, on the left ── */}
         <Note at={asked - 2} x={X0} y={listTop - h(38)} out={out4}>
-          <span style={{ ...label(21, INK), whiteSpace: "nowrap" }}>The page&rsquo;s block</span>
+          <span style={{ ...label(21, INK), whiteSpace: "nowrap" }}>One row per customer, the latest</span>
         </Note>
         <Listing
           lines={L.lines}
@@ -346,7 +355,7 @@ export const LatestScene: React.FC = () => {
           <Listing lines={D.lines} x={R_X} top={y(TOP)} size={SIZE} at={onAt - 4} marks={[{ line: "DISTINCT ON (customer_id)", at: lineAt1 }]} />
           <div style={{ position: "absolute", left: R_X, top: y(TOP) + listingHeight(D.lines.length, SIZE) + h(34), display: "flex", alignItems: "center", gap: 12, opacity: ease(frame, lineAt1 + 6, 10) }}>
             <Tick at={lineAt1 + 8} size={26} />
-            <span style={{ ...note(25, INK), whiteSpace: "nowrap", ...TABULAR }}>The same {D.rows.length} rows as the page&rsquo;s block</span>
+            <span style={{ ...note(25, INK), whiteSpace: "nowrap", ...TABULAR }}>The same {D.rows.length} rows as the subquery</span>
           </div>
           <div style={{ position: "absolute", left: R_X, top: y(TOP) + listingHeight(D.lines.length, SIZE) + h(92), display: "flex", alignItems: "center", gap: 14, fontSize: 24, whiteSpace: "nowrap", opacity: ease(frame, cloudNoAt - 4, 10) }}>
             <span style={{ ...note(24, INK_SOFT) }}>Has it:</span>
@@ -366,7 +375,7 @@ export const LatestScene: React.FC = () => {
         <SyntaxBreak parts={filters} x={X0} top={y(TOP) - h(10)} at={q5At + 10} dim={goesAt} />
         {steps.map((s, i) => {
           const x = stepX[i];
-          const lit = s.last ? ease(frame, lastAt, 10) * (1 - ease(frame, goesAt, 10)) : 0;
+          const lit = s.lit ? ease(frame, step4At, 10) * (1 - ease(frame, goesAt, 10)) : 0;
           return (
             <React.Fragment key={i}>
               <Box x={x} y={stepsY} w={s.w} h={stepH} at={s.at - 2} ink={lit > 0.5 ? inkOf.yellow : INK} dim={goesAt}>
@@ -392,7 +401,7 @@ export const LatestScene: React.FC = () => {
         {/* ── QUALIFY: refused by Postgres, run in DuckDB ── */}
         <Note at={goesAt} x={X0} y={qTop - h(38)}>
           <span style={{ ...label(21, INK), whiteSpace: "nowrap" }}>
-            {ease(frame, duckAt, 8) < 0.5 ? "In Postgres" : `In ${QUALIFY.duckdbVersion}`}
+            {ease(frame, duckAt, 8) < 0.5 ? "In Postgres" : "In DuckDB"}
           </span>
         </Note>
         <Listing

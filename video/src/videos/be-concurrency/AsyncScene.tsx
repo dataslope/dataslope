@@ -238,7 +238,7 @@ export const AsyncScene: React.FC = () => {
 
         {/* The page's two fetches. */}
         <Note at={fetchesAt} x={AXIS.x} y={y(330)}>
-          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Two fetches, gathered: the page&apos;s block, run</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Two fetches, gathered</span>
         </Note>
         {[
           { name: "a", row: ROW_A, wait: msA, at: aWaitsAt },

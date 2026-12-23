@@ -128,12 +128,12 @@ export const CostScene: React.FC = () => {
   const inOutAt = n.word("cost", "times the tokens in and out");
   const pricesAt = n.word("cost", "times their prices");
   const differAt = n.word("cost", "differ for input and output");
-  const exampleAt = n.word("cost-run", "The page's example");
+  const exampleAt = n.word("cost-run", "Here's an example");
   const reqAt = n.word("cost-run", "a million requests a day");
   const tokensAt = n.word("cost-run", "two thousand input tokens");
-  const illusAt = n.word("cost-run", "Its prices are illustrative");
-  const dollarAt = n.word("cost-run", "a dollar per million");
-  const checkAt = n.word("cost-run", "Check your own provider's");
+  const illusAt = n.word("cost-prices", "Its prices are illustrative");
+  const dollarAt = n.word("cost-prices", "a dollar per million");
+  const checkAt = n.word("cost-prices", "Check your own provider's");
   const inputAt = n.word("cost-result", "Input comes to two thousand dollars");
   const outputAt = n.word("cost-result", "and output to fifteen hundred");
   const totalAt = n.word("cost-result", "That's thirty-five hundred a day");
@@ -287,7 +287,7 @@ export const CostScene: React.FC = () => {
           {/* The example's inputs, each on its word in the formula, marked
               as the example gives its value. */}
           <Note at={exampleAt - 4} x={X0} y={y(LIST_Y)}>
-            <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>The page&apos;s example</span>
+            <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>An example</span>
           </Note>
           {inputs.map((r, i) => (
             <Ink key={r.name} at={r.at - 2} dur={12} style={{ left: X0, top: y(LIST_Y + 44 + i * ROW_H) }}>
@@ -404,7 +404,7 @@ export const CostScene: React.FC = () => {
 
         <Ink at={checkAt} dur={14} style={{ left: X0, top: y(862) }}>
           <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>
-            The page&apos;s illustrative prices: <Num>{COST.priceIn.toFixed(2)}</Num> and <Num>{COST.priceOut.toFixed(2)}</Num> USD per million input and output tokens. Check your
+            Illustrative prices: <Num>{COST.priceIn.toFixed(2)}</Num> and <Num>{COST.priceOut.toFixed(2)}</Num> USD per million input and output tokens. Check your
             provider&apos;s.
           </span>
         </Ink>

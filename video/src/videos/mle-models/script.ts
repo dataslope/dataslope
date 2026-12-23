@@ -49,8 +49,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * themselves: one trained model that is eleven numbers beside one that is its
  * whole training set, the split that decides how a model learns, what it costs
  * to serve and how it fails. It never says "in the last video". It closes on
- * the plan's 2 → 3 bridge: each model is a few lines of NumPy, and the coding
- * round asks you to write them fast and safely.
+ * the next part's name alone: the plan's 2 → 3 bridge, that a model is a few
+ * lines of NumPy, is how Part 3 opens.
  *
  * Overlap. The Data Scientist series' ds-ml-models and ds-ml-evaluation
  * answer several of these questions; none of their worked examples is reused
@@ -83,7 +83,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   gd: question card; a bowl of loss contours over (θ1, θ2), a dot at the
  *     origin, the gradient as an arrow uphill (ink) and the step as an arrow
  *     the other way (yellow), "× learning rate" on the step.
- *   gd-run: the page's run as a path of dots on those contours (gd.lossPage
+ *   gd-rows, gd-run: the page's run as a path of dots on those contours (gd.lossPage
  *     for the loss beside it), "true: 1, 2, −1" and "after 500 steps: 0.99,
  *     1.93, −0.94", the gap to the least-squares answer (1.99, −1.00) left
  *     open, "still moving" in yellow.
@@ -97,7 +97,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     paths end about as far along (0.27, 0.26 and 0.12 from the answer), so
  *     no ending point is lit as better.
  *   lr: question card (both pages' headings read as one question).
- *   lr-band: the loss against steps (log scale) for three rates: 0.01 (the
+ *   lr-small, lr-band: the loss against steps (log scale) for three rates: 0.01 (the
  *     page's, crawling), 0.9 (settled in 9) in green, 2.5 (gd.lossDiverge,
  *     climbing) in red; "limit ≈ 2" as a dashed line on a small rate axis
  *     beneath, the three rates placed on it.
@@ -122,7 +122,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   ce-grad: the two gradients on the score against the score, for a true
  *     label of 1: cross-entropy's p − 1 staying near −1 far on the wrong
  *     side; squared error's, carrying σ'(z), sinking to zero there (red).
- *   ce-run: accuracy against step from the confidently wrong start (14%):
+ *   ce-start, ce-run: accuracy against step from the confidently wrong start (14%):
  *     cross-entropy (green) crossing 85% at step 24, squared error (red) at
  *     step 234 (ce.ceAccuracy, ce.mseAccuracy), the 85% line dashed.
  *   param: question card; the hook's two columns again, "parametric" over the
@@ -144,9 +144,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   svm-kernel: the linear boundary (svm.gridLinear), "54%" in red, beside
  *     the RBF boundary, "89%" in green.
  *   svm-cost: support vectors against rows: 90 of 200, 590 of 2,000, 5,308 of
- *     20,000 (svm.supportVectors) as three bars, the last lit; then the
+ *     20,000 (svm.supportVectors) as three bars, the last lit. svm-time: the
  *     three fit times as bars, the ratios ("× 3.x" from svm.doubling) over
- *     them, "measured once, browser Python" as a note.
+ *     them, "Timed once, scikit-learn on Pyodide" as a note.
  *   scale: question card; the customers' raw axes, age 20 to 70 years and
  *     income 20,000 to 150,000 dollars, drawn to scale: a flat smear.
  *   scale-knn: three bars, raw 74.5% (red), income alone 74.5% (ink),
@@ -168,8 +168,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     (boosting), outlined boxes, each lit as named.
  *   bag-floor: the page's formula as its chart draws it (ensemble.formula):
  *     the variance of an average against models averaged, at correlations
- *     0.6 and 0.3, each flattening onto its floor (dashed), "the page's
- *     formula, not a fit" as a note.
+ *     0.6 and 0.3, each flattening onto its floor (dashed), "A formula, not
+ *     a fit" as a note.
  *   forest: question card; the trees spot; one 8 × 8 digit, eight of its
  *     pixels lit yellow for one split.
  *   forest-run: accuracy against trees averaged, 1 to 300 (ensemble
@@ -334,8 +334,12 @@ export const script: NarrationScript = {
       pauseAfter: 0.6,
     },
     {
+      id: "gd-rows",
+      text: "Take a hundred noisy rows made from three weights, one, two and minus one.",
+    },
+    {
       id: "gd-run",
-      text: "The page's run: a hundred noisy rows made from three weights, one, two and minus one. From zero, five hundred steps at a rate of point oh one reach point nine nine, one point nine three and minus point nine four: close, and still moving.",
+      text: "From zero, five hundred steps at a rate of point oh one reach point nine nine, one point nine three and minus point nine four: close, and still moving.",
       pauseAfter: 0.8,
     },
 
@@ -370,8 +374,12 @@ export const script: NarrationScript = {
       pauseAfter: 0.5,
     },
     {
+      id: "lr-small",
+      text: "Too small and training crawls: a rate of point oh one needs nearly twelve hundred steps to settle.",
+    },
+    {
       id: "lr-band",
-      text: "Too small and training crawls: the page's point oh one needs nearly twelve hundred steps to settle. Too large and each step overshoots, so the loss climbs, here past about two. At point nine, it settles in nine.",
+      text: "Too large and each step overshoots, so the loss climbs, here past about two. At point nine, it settles in nine.",
       pauseAfter: 0.7,
     },
     {
@@ -405,7 +413,7 @@ export const script: NarrationScript = {
     },
     {
       id: "logit-run",
-      text: "On the page's data, it scores seventy-five percent on forty held-out rows, with probabilities like point nine six and point one nine.",
+      text: "Trained on a hundred and sixty rows, it scores seventy-five percent on forty held-out rows, with probabilities like point nine six and point one nine.",
       pauseAfter: 0.6,
     },
     {
@@ -427,8 +435,12 @@ export const script: NarrationScript = {
       pauseAfter: 0.7,
     },
     {
+      id: "ce-start",
+      text: "Start question four's model confidently wrong, right on fourteen percent of rows.",
+    },
+    {
       id: "ce-run",
-      text: "Start the page's model confidently wrong, right on fourteen percent of rows. Cross-entropy reaches eighty-five percent in twenty-four steps. Squared error, at the same rate, takes two hundred and thirty-four.",
+      text: "Cross-entropy reaches eighty-five percent in twenty-four steps. Squared error, at the same rate, takes two hundred and thirty-four.",
       pauseAfter: 0.8,
     },
     { id: "param-in", text: "That model kept eleven numbers. Not every model keeps a summary." },
@@ -473,7 +485,11 @@ export const script: NarrationScript = {
     },
     {
       id: "svm-cost",
-      text: "The follow-up is cost. Where classes overlap, many rows become support vectors, here five thousand three hundred of twenty thousand, and every prediction checks them all. Doubling the rows more than tripled the fit time, measured once in the browser's Python.",
+      text: "The follow-up is cost. Where classes overlap, many rows become support vectors, here five thousand three hundred of twenty thousand, and every prediction checks them all.",
+    },
+    {
+      id: "svm-time",
+      text: "Timed once, doubling the rows more than tripled the fit time.",
       pauseAfter: 0.8,
     },
     { id: "scale-in", text: "Distances, margins and gradients all take a feature's units at face value." },
@@ -492,7 +508,7 @@ export const script: NarrationScript = {
     },
     {
       id: "scale-gd",
-      text: "Multiply one of the page's columns by a hundred, as if dollars became cents, and gradient descent goes from eight steps to nearly eighty thousand.",
+      text: "Gradient descent feels it too: multiply one column by a hundred, as if dollars became cents, and eight steps become nearly eighty thousand.",
       pauseAfter: 0.7,
     },
     {
@@ -510,7 +526,7 @@ export const script: NarrationScript = {
     },
     {
       id: "pca-run",
-      text: "On the page's ten scaled features, two components keep forty-two percent of the variance, and the last two keep none: two of the columns are combinations of others.",
+      text: "On ten scaled features, two components keep forty-two percent of the variance, and the last two keep none: two of the columns are combinations of others.",
       pauseAfter: 0.6,
     },
     {
@@ -598,7 +614,7 @@ export const script: NarrationScript = {
     },
     {
       id: "next",
-      text: "Each of these is a few lines of NumPy, and the coding round asks you to write them, fast and safely. Next: coding for machine learning.",
+      text: "Next: coding for machine learning.",
     },
   ],
 };

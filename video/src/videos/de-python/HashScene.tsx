@@ -299,7 +299,7 @@ export const HashScene: React.FC = () => {
               <span style={{ ...note(30, SET_INK), fontWeight: 500, opacity: ease(frame, nsAt - 2, 10) }}>
                 set <span style={{ fontVariantNumeric: "tabular-nums" }}>{HASH.setNs.toFixed(1)}</span> ns
               </span>
-              <Source>A million numbers, timed in CPython 3.13 for the course video “List or set?”</Source>
+              <Source>A million numbers, timed in CPython 3.13</Source>
             </span>
           </Note>
         </div>

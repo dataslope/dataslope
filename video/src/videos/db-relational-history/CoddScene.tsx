@@ -154,7 +154,7 @@ export const CoddScene: React.FC = () => {
       {/* ── The tables ── */}
       <FigLabel
         n="2"
-        title={`Three of the lesson's ${COUNTS.customers} customers, and their orders`}
+        title={`Three of ${COUNTS.customers} customers, and their orders`}
         at={keepAt - 2}
         x={CX}
         y={y(290)}

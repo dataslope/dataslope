@@ -98,7 +98,7 @@ export const UnknownScene: React.FC = () => {
       <Head lead="One catch:" at={open - 6} turn="a check only refuses false." turnAt={refusesAt - 4} out={requiredAt - 4} />
       <Head lead="A required price gets three rules." at={requiredAt - 2} />
 
-      <FigLabel n="13" title="A missing price, and what stops it" at={open - 4} x={X0} y={y(FIG_Y)} />
+      <FigLabel n="11" title="A missing price, and what stops it" at={open - 4} x={X0} y={y(FIG_Y)} />
       <Entity layout={card} at={open - 2} marks={{ price: { at: outAt, out: testOut } }} />
       <TypeMark layout={card} row="price" at={numericAt - 2} />
       {/* Outlined, syntax colors kept (the owner, 2026-11-13). */}

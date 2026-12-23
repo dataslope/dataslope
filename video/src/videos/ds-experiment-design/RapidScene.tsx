@@ -167,10 +167,10 @@ const AaTest: React.FC<{ c: Ctx }> = ({ c }) => {
   const frame = useCurrentFrame();
   const sameAt = c.w("r-aa", "the same experience");
   const platformAt = c.w("r-aa", "to test the platform itself");
-  const codeAt = c.w("r-aa", "The page's code runs a thousand");
-  const fiveAt = c.w("r-aa", "five percent come out significant");
-  const shouldAt = c.w("r-aa", "as they should");
-  const bugAt = c.w("r-aa", "Far more than that means a bug");
+  const codeAt = c.w("r-aa-run", "Run a thousand of them");
+  const fiveAt = c.w("r-aa-run", "five percent come out significant");
+  const shouldAt = c.w("r-aa-run", "as they should");
+  const bugAt = c.w("r-aa-bug", "Far more than that means a bug");
   return (
     <>
       <Note at={sameAt - 2} x={R_X + 40} y={c.y(330)}>
@@ -182,7 +182,7 @@ const AaTest: React.FC<{ c: Ctx }> = ({ c }) => {
         <span style={{ ...note(26, INK_SOFT), whiteSpace: "nowrap" }}>It tests the platform, not a feature</span>
       </Note>
       <Note at={codeAt - 2} x={R_X + 40} y={c.y(470)}>
-        <span style={{ ...note(25, INK), whiteSpace: "nowrap", ...TABULAR }}>The page&apos;s code: {AA.tests.toLocaleString("en-US")} A/A tests</span>
+        <span style={{ ...note(25, INK), whiteSpace: "nowrap", ...TABULAR }}>{AA.tests.toLocaleString("en-US")} A/A tests</span>
       </Note>
       <Note at={fiveAt} x={R_X + 40} y={c.y(520)}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
@@ -205,8 +205,8 @@ const AaTest: React.FC<{ c: Ctx }> = ({ c }) => {
 
 /**
  * The quick round, questions 12 to 14: the numbered list on the left, ticked
- * as the round goes, each answer on the right. Then the bridge into Part 7:
- * three ways a well-designed test still goes wrong once it is live.
+ * as the round goes, each answer on the right. The last stays up through the
+ * bridge into Part 7.
  */
 export const RapidScene: React.FC = () => {
   const n = useNarration();
@@ -216,14 +216,8 @@ export const RapidScene: React.FC = () => {
   const from = n.beat("rapid-in").from;
   const threeAt = n.word("rapid-in", "Three questions remain");
   const shortAt = n.word("rapid-in", "a short answer");
-  const liveAt = n.word("next", "still go wrong once it's live");
   const nextAt = n.word("next", "Next");
   const end = n.beat("next").from;
-  const troubles = [
-    { text: "The split comes back uneven", at: n.word("next", "the split comes back uneven") },
-    { text: "The effect fades", at: n.word("next", "the effect fades") },
-    { text: "Ten metrics read at once", at: n.word("next", "ten metrics get read at once") },
-  ];
 
   const items: RapidItem[] = [
     { n: 12, label: "Sensitive or robust", beat: "r-sensitive", body: <Sensitive c={c} /> },
@@ -237,9 +231,6 @@ export const RapidScene: React.FC = () => {
       {items.map((item) => (
         <Sfx key={item.n} name="el-tap" at={item.at} level={-34} />
       ))}
-      {troubles.map((t) => (
-        <Sfx key={t.text} name="el-tap" at={t.at} level={-38} />
-      ))}
       <Sfx name="el-chime" at={nextAt} level={-34} />
 
       <Drift from={from} to={n.beat("next").to + 40} scale={0.015}>
@@ -247,21 +238,30 @@ export const RapidScene: React.FC = () => {
         <Headline lead="Three questions remain," turn="each one short." at={threeAt - 4} turnAt={shortAt - 4} size={64} />
         <Spot id="da-sql-stopwatch" video="da-sql" at={from + 6} left={1640} top={y(112)} width={130} height={140} />
 
-        <RapidFire items={items} x={X0} top={y(LIST_TOP) + h(40)} rowH={h(ROW)} width={600} at={shortAt} end={end} />
+        {/* The last answer stays up through the bridge, so its body sits outside the list. */}
+        <RapidFire
+          items={items.map((it) => (it.n === 14 ? { ...it, body: undefined } : it))}
+          x={X0}
+          top={y(LIST_TOP) + h(40)}
+          rowH={h(ROW)}
+          width={600}
+          at={shortAt}
+          end={end}
+        />
+        <Fade from={n.beat("r-aa").from - 6}>
+          <AaTest c={c} />
+        </Fade>
 
-        {/* The bridge: what can still go wrong once the test is live. */}
-        <Note at={liveAt} x={R_X + 40} y={y(340)}>
-          <span style={{ ...note(28, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Once it&apos;s live, it can still go wrong:</span>
-        </Note>
-        {troubles.map((t, i) => (
-          <Note key={t.text} at={t.at - 2} x={R_X + 70} y={y(410) + i * h(60)}>
-            <span style={{ ...note(27, ACCENT_INK), whiteSpace: "nowrap" }}>· {t.text}</span>
-          </Note>
-        ))}
         <NextLine at={nextAt} x={R_X + 40} y={y(720)} width={900}>
           experiments in practice
         </NextLine>
       </Drift>
     </AbsoluteFill>
   );
+};
+
+const Fade: React.FC<{ from: number; children: React.ReactNode }> = ({ from, children }) => {
+  const frame = useCurrentFrame();
+  const o = ease(frame, from, 8);
+  return o > 0 ? <AbsoluteFill style={{ opacity: o }}>{children}</AbsoluteFill> : null;
 };

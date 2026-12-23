@@ -106,7 +106,7 @@ export const DefaultScene: React.FC = () => {
       <FigLabel n="13" title="One corpus, two tf-idf recipes" at={start - 2} x={X0} y={y(FIG_Y)} />
 
       {/* Column heads and formulas. */}
-      <div style={{ position: "absolute", left: COL_A, top: y(HEAD_Y), opacity: a, ...label(21, INK_SOFT) }}>Textbook, as in the lesson</div>
+      <div style={{ position: "absolute", left: COL_A, top: y(HEAD_Y), opacity: a, ...label(21, INK_SOFT) }}>The textbook formula</div>
       <div style={{ position: "absolute", left: COL_B, top: y(HEAD_Y), opacity: b, ...label(21, INK_SOFT) }}>
         <Code>TfidfVectorizer()</Code> default
       </div>

@@ -1,106 +1,48 @@
-// Counts what the mle-interview overview says about the Machine Learning
-// Engineer track, on the track's own pages
-// (content/interview/machine-learning-engineer/), and writes it to
-// results.json, which data.ts reads. No runtime is needed: the counts are of
-// the headings and component tags the pages are built from. From the repo
-// root:
+// Checks what the mle-interview overview says about the ten parts it opens
+// and about the interview, against the parts' own scripts and the track's
+// pages (content/interview/machine-learning-engineer/). From the repo root:
 //
 //   node video/src/videos/mle-interview/check.mjs
 //
-// - the questions: every topic page's `###` headings, in the track's order
-//   (meta.json), 167 in all;
-// - the practice: <MultipleChoice> concept checks and runnable challenges
-//   (<ChallengeCard> or <SqlChallengeCard>) on each topic page, and the bank
-//   in multiple-choice-questions.mdx.
-//
-// Then it fails (exit 1) if:
-// - a page's question count stops matching the parts that answer it (data.ts
-//   PARTS, plus the one question this overview answers);
-// - PARTS stops matching the plan's "Check" line term by term (each page's
-//   questions split across the parts in series order), when the plan is
-//   there to read;
+// It fails (exit 1) if:
+// - a part's own count of its questions, in its opening, stops matching
+//   data.ts PARTS (the bars), or the narration stops saying their total;
 // - a page stops saying what the narration quotes from it;
-// - the narration stops saying, in words, the numbers counted here.
-// It warns (and does not fail) when a sibling video's illustrations.json
-// exists and lacks the hero id PARTS gives it, since the other parts are
-// written alongside this one.
+// - a hero the chart draws has no file.
+// It warns (and does not fail) when a part's illustrations.json lacks the hero
+// id PARTS gives it.
 /* global console, process, URL */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const dir = new URL("../../../../content/interview/machine-learning-engineer/", import.meta.url);
 const read = (file) => readFileSync(new URL(file, dir), "utf8");
-const count = (text, re) => (text.match(re) ?? []).length;
-const tag = (name) => new RegExp(`<${name}\\b`, "g");
-
-const order = JSON.parse(read("meta.json")).pages;
-const bank = count(read("multiple-choice-questions.mdx"), tag("MultipleChoice"));
-const pages = order
-  .filter((p) => p !== "index" && p !== "multiple-choice-questions")
-  .map((page) => {
-    const text = read(`${page}.mdx`);
-    return {
-      page,
-      questions: count(text, /^### /gm),
-      conceptChecks: count(text, tag("MultipleChoice")),
-      challenges: count(text, tag("ChallengeCard")) + count(text, tag("SqlChallengeCard")),
-    };
-  });
-
-const results = {
-  bank,
-  topicPages: pages.length,
-  totalQuestions: pages.reduce((a, p) => a + p.questions, 0),
-  indexQuestions: count(read("index.mdx"), /^### /gm),
-  conceptCheckPages: pages.filter((p) => p.conceptChecks > 0).length,
-  challengePages: pages.filter((p) => p.challenges > 0).length,
-  challengePageNames: pages.filter((p) => p.challenges > 0).map((p) => p.page),
-  challenges: pages.reduce((a, p) => a + p.challenges, 0),
-  pages,
-};
-writeFileSync(new URL("./results.json", import.meta.url), `${JSON.stringify(results, null, 2)}\n`);
-console.log(JSON.stringify({ ...results, pages: undefined }));
 
 // Node strips the types from script.ts and data.ts.
 const { script } = await import(new URL("./script.ts", import.meta.url).href);
-const { PARTS, ANSWERED_HERE, QUESTIONS, ANSWERS, TOGETHER, questionsOf, PROBES, ALSO_ON_TRACK, ADDED, STILL_ASKED, HEROES_IN } = await import(new URL("./data.ts", import.meta.url).href);
+const { PARTS, QUESTIONS, PROBES, ALSO_COVERED, ADDED, STILL_ASKED, HEROES_IN } = await import(new URL("./data.ts", import.meta.url).href);
 const problems = [];
 const warnings = [];
 
-// Every page's questions are answered once, by the parts that take it.
-for (const p of pages) {
-  const byParts = PARTS.reduce((a, x) => a + (x.from[p.page] ?? 0), 0);
-  const here = ANSWERED_HERE.page === p.page ? ANSWERED_HERE.questions : 0;
-  if (byParts + here !== p.questions) problems.push(`${p.page}.mdx asks ${p.questions}; the parts answer ${byParts} + ${here} here`);
-}
-for (const x of PARTS) for (const page of Object.keys(x.from)) if (!pages.some((p) => p.page === page)) problems.push(`Part ${x.n} answers from ${page}, which is not a topic page`);
-if (results.indexQuestions !== 0) problems.push(`index.mdx now asks ${results.indexQuestions} questions of its own`);
-if (QUESTIONS + ANSWERED_HERE.questions !== results.totalQuestions) problems.push(`the parts and this video answer ${QUESTIONS} + 1, the pages ask ${results.totalQuestions}`);
-for (const x of PARTS) if (x.together < 0 || x.together >= questionsOf(x)) problems.push(`Part ${x.n} answers ${x.together} together out of ${questionsOf(x)}`);
-// Every part a label points at exists.
-for (const row of [...PROBES, ALSO_ON_TRACK, ...ADDED, ...STILL_ASKED]) for (const n of row.parts) if (!PARTS.some((x) => x.n === n)) problems.push(`"${row.name}" points at Part ${n}, which is not in PARTS`);
+const ONES = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+const TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+const below100 = (n) => (n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? `-${ONES[n % 10]}` : ""));
+const said = (n) => (n < 100 ? below100(n) : `a hundred${n % 100 ? ` and ${below100(n % 100)}` : ""}`);
 
-// PARTS against the plan's "Check" line, when the plan is there.
-const planUrl = new URL("../../../../agent-outputs/20261120-1400-machine-learning-engineer-interview-video-plan.md", import.meta.url);
-if (existsSync(planUrl)) {
-  const plan = readFileSync(planUrl, "utf8").replace(/\s+/g, " ");
-  const line = plan.match(/Check: (.*?)\. Total (\d+)\./);
-  if (!line) problems.push("the plan has no \"Check:\" line to compare with");
-  else {
-    if (Number(line[2]) !== results.totalQuestions) problems.push(`the plan's total is ${line[2]}, the pages ask ${results.totalQuestions}`);
-    const alias = { statistics: "statistics-and-probability" };
-    for (const term of line[1].split("; ")) {
-      const m = term.match(/^([a-z-]+) ([\d +]+?)(?: = (\d+))?$/);
-      if (!m) {
-        problems.push(`can't read the plan's check term "${term}"`);
-        continue;
-      }
-      const page = alias[m[1]] ?? m[1];
-      const planned = m[2].split(" + ").map(Number);
-      const ours = [ANSWERED_HERE.page === page ? ANSWERED_HERE.questions : 0, ...PARTS.map((x) => x.from[page] ?? 0)].filter((v) => v > 0);
-      if (planned.join() !== ours.join()) problems.push(`the plan splits ${page} as ${planned.join(" + ")}; PARTS splits it ${ours.join(" + ")}`);
-    }
-  }
-} else warnings.push("the plan is not there to read; PARTS was checked against the pages only");
+// Each part counts its own questions before its first one: "Eighteen
+// questions: ...", or, in Part 8, "Twelve questions are worked through here,
+// and five go quickly."
+const UNITS = Object.fromEntries(ONES.map((w, n) => [w, n]).filter(([w]) => w));
+for (const x of PARTS) {
+  const part = await import(new URL(`../${x.video}/script.ts`, import.meta.url).href);
+  const beats = part.script.beats.map((b) => b.text);
+  const opening = beats.slice(0, beats.findIndex((t) => /^Questions? one\b/.test(t))).join(" ");
+  const total = opening.match(/\b([A-Z][a-z]+) questions\b/);
+  const quick = opening.match(/questions are worked through here, and (\w+) go quickly/);
+  const counted = total ? (UNITS[total[1].toLowerCase()] ?? NaN) + (quick ? UNITS[quick[1]] : 0) : NaN;
+  if (counted !== x.questions) problems.push(`Part ${x.n} counts ${counted} questions in its opening; PARTS says ${x.questions}`);
+}
+// Every part a label points at exists.
+for (const row of [...PROBES, ALSO_COVERED, ...ADDED, ...STILL_ASKED]) for (const n of row.parts) if (!PARTS.some((x) => x.n === n)) problems.push(`"${row.name}" points at Part ${n}, which is not in PARTS`);
 
 // The heroes, against what the other parts' writers have declared so far.
 for (const x of PARTS) {
@@ -133,10 +75,8 @@ const quotes = [
   ["llm-systems-and-evals.mdx", "**Inference economics**: why generation is slow, what the GPU memory is\n  spent on, and which lever buys what."],
   ["llm-systems-and-evals.mdx", "**Evaluation design**: building a test set, trusting or distrusting an\n  automated judge, and connecting offline scores to online outcomes."],
   ["llm-systems-and-evals.mdx", "**Judgment about when not to use an LLM**"],
-  // "llm-not-when", and item 4's cases on screen.
-  ["llm-systems-and-evals.mdx", "which is the question that\n  separates candidates who have shipped from those who have only prototyped."],
-  ["llm-systems-and-evals.mdx", "When a smaller model or a rule does the job better on the axes that matter:\ntabular prediction, strict latency or cost budgets"],
-  ["llm-systems-and-evals.mdx", "or a task a regular\nexpression solves"],
+  // Item 4's line on screen.
+  ["llm-systems-and-evals.mdx", "When a smaller model or a rule does the job better on the axes that matter:"],
   // Item 2's topics on screen, in the index's words.
   ["index.mdx", "- **Inference economics**: why generation is slow, where GPU memory goes (the KV cache), and what batching, quantization, and speculative decoding buy."],
   ["index.mdx", "Expect a coding/DSA round, an\nML-concepts round, and an ML system design round"],
@@ -152,23 +92,14 @@ const quotes = [
 for (const [file, phrase] of quotes) if (!read(file).includes(phrase)) problems.push(`${file} no longer says: ${phrase}`);
 
 // The numbers the narration says in words.
-const ONES = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
-const TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
-const below100 = (n) => (n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? `-${ONES[n % 10]}` : ""));
-const said = (n) => (n < 100 ? below100(n) : `a hundred${n % 100 ? ` and ${below100(n % 100)}` : ""}`);
-const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const text = (id) => {
   const b = script.beats.find((x) => x.id === id);
   if (!b) throw new Error(`script.ts has no beat "${id}"`);
   return b.text;
 };
 const claims = [
-  ["series-count", `ask ${said(results.totalQuestions)} questions`],
-  ["series-count", `This video answers ${said(ANSWERED_HERE.questions)}`],
-  ["series-count", `${cap(below100(PARTS.length))} more answer the rest`],
-  ["practice", results.conceptCheckPages === results.topicPages ? "Every topic page has concept checks" : "(not every page has concept checks)"],
-  ["practice", `${below100(results.challenges)} challenges run in the browser`],
-  ["practice", `${said(bank)} multiple-choice questions`],
+  ["series", `${below100(PARTS.length)[0].toUpperCase()}${below100(PARTS.length).slice(1)} parts follow`],
+  ["series-count", `work through ${said(QUESTIONS)} questions`],
   ["rounds", "Expect three rounds"],
   ["rounds", `probe ${below100(PROBES.length)} areas`],
   ["llm", `added is ${below100(ADDED.length)} things`],
@@ -187,4 +118,4 @@ for (const [id, phrase] of claims) if (!text(id).includes(phrase)) problems.push
 for (const w of warnings) console.error(`warning: ${w}`);
 for (const p of problems) console.error(p);
 if (problems.length) process.exit(1);
-console.error(`ok: ${pages.length} topic pages ask ${results.totalQuestions}; this video answers 1 and the ten parts ${QUESTIONS} (${ANSWERS} answers, ${TOGETHER} of the questions answered together with a twin)`);
+console.error(`ok: the ten parts count ${QUESTIONS} questions between them (${PARTS.map((x) => x.questions).join(", ")}), as the narration says`);

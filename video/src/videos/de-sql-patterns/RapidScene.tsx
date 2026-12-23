@@ -147,10 +147,7 @@ const Cte: React.FC<{ c: Ctx }> = ({ c }) => {
       <DataTable g={rg} cols={colsOf(C)} at={sameAt - 2} rows={rowsAt(C.rows, sameAt + 2, 3)} bands={C.rows.map((_, row) => ({ row, at: sameAt + 10 + row * 2, color: MARK_OK }))} />
       <Note at={sameAt + 8} x={R_X + 680} y={rg.rowTop(C.rows.length) + c.h(16)}>
         <div style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
-          The page&apos;s orders, totals over <Num>{RAPID.threshold}</Num>
-        </div>
-        <div style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap", marginTop: 4 }}>
-          ({RAPID.pagePasses === 0 ? "none" : <Num>{RAPID.pagePasses}</Num>} passes the page&apos;s <Num>{RAPID.pageThreshold}</Num>)
+          Users with orders over <Num>{RAPID.threshold}</Num> in total
         </div>
       </Note>
     </>
@@ -317,7 +314,7 @@ const Running: React.FC<{ c: Ctx }> = ({ c }) => {
         marks={R.rows.map((_, row) => ({ row, col: rt, at: framedAt + 4 + row * 3, color: MARK_OK }))}
       />
       <Note at={at + 8} x={rg.x} y={rg.rowTop(R.rows.length) + c.h(10)}>
-        <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>The page&apos;s orders, user 1</span>
+        <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>User 1&apos;s orders</span>
       </Note>
       <TableName g={tg} at={leaveAt - 2}>
         No frame written, two rows on one day
@@ -345,20 +342,17 @@ const Running: React.FC<{ c: Ctx }> = ({ c }) => {
 // ── 17. Pivoting (ds-sql's traffic) ─────────────────────────────────────────
 
 /**
- * The conditional aggregation as ds-sql ran it, then where a PIVOT clause
- * exists: Postgres, which ran it, has none (data.ts checks it refused one),
- * so the clause is named, not run, in the column beside the result.
+ * The conditional aggregation as ds-sql ran it, and what it takes when the
+ * values aren't known in advance.
  */
 const Pivot: React.FC<{ c: Ctx }> = ({ c }) => {
   const at = c.w("r-pivot", "To pivot");
   const caseAt = c.w("r-pivot", "sum a case expression");
   const groupedAt = c.w("r-pivot", "grouped by the row");
-  const clauseAt = c.w("r-pivot-clause", "also have a pivot clause");
-  const notAt = c.w("r-pivot-clause", "Postgres doesn't");
-  const dynamicAt = c.w("r-pivot-dyn", "the case version takes dynamic sequel");
+  const dynamicAt = c.w("r-pivot-dyn", "that takes dynamic sequel");
   const P = RAPID.pivot;
   const g = geo(c, P, R_X, under(c, P.lines.length));
-  const sideX = g.right + 70;
+
   return (
     <>
       <Listing
@@ -375,20 +369,10 @@ const Pivot: React.FC<{ c: Ctx }> = ({ c }) => {
         ]}
       />
       <DataTable g={g} cols={colsOf(P, { mobile: { ink: BLUE_INK }, desktop: { ink: BLUE_INK } })} at={groupedAt - 2} rows={rowsAt(P.rows, groupedAt + 2)} />
-      <Note at={clauseAt - 4} x={sideX} y={g.rowTop(0) - c.h(34)}>
-        <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>
-          A <QMono>PIVOT</QMono> clause
-        </span>
-      </Note>
-      <Note at={clauseAt - 2} x={sideX} y={g.rowTop(0) + c.h(4)}>
-        <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>Snowflake, SQL Server, DuckDB</span>
-      </Note>
-      <Note at={notAt - 2} x={sideX} y={g.rowTop(0) + c.h(50)}>
-        <span style={{ ...note(23, ACCENT_INK), whiteSpace: "nowrap" }}>Not Postgres</span>
-      </Note>
+
       <Note at={dynamicAt - 2} x={R_X} y={g.rowTop(P.rows.length) + c.h(34)}>
         <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
-          Unknown values: the <QMono>CASE</QMono> version needs dynamic SQL
+          Values not known in advance: build the <QMono>CASE</QMono> list with dynamic SQL
         </span>
       </Note>
     </>
@@ -694,7 +678,7 @@ export const RapidScene: React.FC = () => {
   const from = n.beat("rapid-in").from;
   const downAt = n.word("rapid-in", "Eleven down");
   const linersAt = n.word("rapid-in", "one-liners");
-  const nextAt = n.word("next", "Next");
+  const nextAt = n.word("next-topic", "Next");
   const end = n.beat("next").from;
 
   const items: RapidItem[] = [
@@ -720,7 +704,7 @@ export const RapidScene: React.FC = () => {
       ))}
       <Sfx name="el-chime" at={end} level={-34} />
 
-      <Drift from={from} to={n.beat("next").to + 40} scale={0.015}>
+      <Drift from={from} to={n.beat("next-topic").to + 40} scale={0.015}>
         <Kicker at={from - 8}>Questions 12 to 22</Kicker>
         <Headline lead="The other eleven," turn="one-liners." at={downAt - 4} turnAt={linersAt - 2} size={64} />
         <Spot id="da-sql-stopwatch" video="da-sql" at={from + 6} left={1640} top={y(112)} width={130} height={140} />

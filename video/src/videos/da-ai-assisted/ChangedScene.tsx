@@ -40,8 +40,8 @@ const Kind: React.FC<{ x: number; y: number; at: number; title: React.ReactNode;
 
 /**
  * Question 1, the page's own answer: the live SQL screen still at the center
- * of the loop, usually with AI off, and the four kinds of question that now
- * sit around it, each arriving as it is named; then the advice to ask the
+ * of the loop, where there may be no assistant, and the four kinds of question
+ * that sit around it, each arriving as it is named; then the advice to ask the
  * recruiter, round by round.
  */
 export const ChangedScene: React.FC = () => {
@@ -55,8 +55,8 @@ export const ChangedScene: React.FC = () => {
   const coreAt = n.word("changed-core", "The live SQL screen");
   // The heading arrives as the question ends, so it never sits alone.
   const asked = n.beat("changed").to;
-  const offAt = n.word("changed-core", "usually AI off");
-  const fluencyAt = n.word("changed-core", "fluency still matters");
+  const offAt = n.word("changed-core", "not get an assistant");
+  const fluencyAt = n.word("changed-core", "fluency counts");
   const aroundAt = n.word("changed-around", "Around it");
   const ring = [
     { at: n.word("changed-around", "verifying a query"), title: "Verifying a query", sub: "An assistant wrote this; is it right?" },
@@ -104,12 +104,12 @@ export const ChangedScene: React.FC = () => {
         >
           <div style={{ ...note(32, INK), fontWeight: 500, lineHeight: "42px", whiteSpace: "nowrap" }}>The live SQL screen</div>
           <div style={{ ...note(22, INK_SOFT), lineHeight: "29px", marginTop: 6, whiteSpace: "nowrap" }}>
-            Usually <Mark at={offAt + 2}>AI off</Mark>
-            <span style={{ opacity: ease(frame, fluencyAt - 2, 10) }}>, so fluency still matters</span>
+            You may <Mark at={offAt + 2}>not get an assistant</Mark>
+            <span style={{ opacity: ease(frame, fluencyAt - 2, 10) }}>, so fluency counts</span>
           </div>
         </div>
 
-        {/* ── Around it, four new kinds of question, each on its own curve ── */}
+        {/* ── Around it, four kinds of question, each on its own curve ── */}
         <Svg opacity={ease(frame, aroundAt - 2, 12)}>
           {links.map((l) => {
             const p = ease(frame, l.at - 4, 14);

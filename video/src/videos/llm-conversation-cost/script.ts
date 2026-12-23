@@ -9,8 +9,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * conversation"). The unit video states that doubling the turns roughly
  * triples the bill; this one shows why, step by step:
  *
- *   1. The puzzle ("hook", "why"): two chats on Sonnet, one twice as long as
- *      the other, and a bill that grows by more than twice.
+ *   1. The puzzle ("hook", "why"): two chats, one twice as long as the
+ *      other, and a bill that grows by more than twice.
  *   2. The staircase ("memory" to "forty"): the model keeps no memory, so
  *      each turn resends the whole chat. Turn one, turn two read up close,
  *      then the camera pulls back to forty turns of stacked bars: what was
@@ -37,8 +37,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *
  * Facts. Nothing is looked up or typed: measure.py runs estimating-cost's own
  * blocks (checked against the site's printed output), and every number on
- * screen is a call to its `conversation_cost`, with its own defaults, on
- * Sonnet: the same conversation and the same function as the unit video
+ * screen is a call to its `conversation_cost`, with its own defaults, at
+ * the lessons' example price for a mid-size model ($2 in, $10 out per million
+ * tokens, labelled as an example on screen): the same conversation and the same function as the unit video
  * (llm-cost), so every number both videos show is identical. data.ts reads
  * measurements.json.
  *   - "first", "second", "forty": the function's defaults, a 2,000-token
@@ -46,7 +47,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     2,150 tokens; turn two resends those and adds the reply and the next
  *     message, 550 new; turn forty sends 23,600 (the unit's Fig. 8 too).
  *   - "area", "split", "triangle": the bill is the sum of every turn's input
- *     at Sonnet's $2.00 a million plus each 400-token reply at $10.00. It
+ *     at $2.00 a million plus each 400-token reply at $10.00. It
  *     splits, exactly, into the system prompt sent every turn and the
  *     replies (each $0.004 a turn, a straight line) and the chat resent (the
  *     triangle). measure.py asserts the split adds back to the lesson's total.
@@ -55,20 +56,19 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     40, 4.02 from 40 to 80. On screen the four copies are drawn as exact
  *     halves of the triangle; the staircase follows its slope to within one
  *     step.
- *   - "bills", "ratios", "eighty": the page's own table, $0.1325, $0.3750,
+ *   - "bills" to "eighty": the page's own table, $0.1325, $0.3750,
  *     $1.1900 ("thirteen cents", "thirty-seven and a half", "a dollar
  *     nineteen"); x2.83 and x3.17 ("two point eight", "three point two").
- *     Eighty turns is `conversation_cost("sonnet", 80)`, $4.14, x3.48 ("three
+ *     Eighty turns is `conversation_cost("mid", 80)`, $4.14, x3.48 ("three
  *     and a half"): the lesson's function, past the lesson's table.
  *   - "ends": the straight-line part (system prompt and replies) doubles
  *     exactly with the turns; the triangle's part grows about four times.
  *   - "toward": the triangle is 40% of the 10-turn bill, 57% of the 20 and
  *     73% of the 40.
  *   - "cache", "twentieth", "flat": `cached=True`. Everything sent the turn
- *     before, system prompt included, is read back at Sonnet's cached rate,
- *     $0.10 a million, a twentieth of input (pricing-structure says so in
- *     words; measure.py checks both; other tiers run from a tenth to a
- *     fortieth, hence "on Sonnet"); only the new 550 pay in full. Forty
+ *     before, system prompt included, is read back at the example's cached rate,
+ *     $0.10 a million, a twentieth of input ("here": pricing-structure has the
+ *     rate from a tenth to a fortieth); only the new 550 pay in full. Forty
  *     turns, $1.1900 to $0.2563 ("twenty-six cents"), 78% less, the page's
  *     table: the whole bill, replies included. Fig. 6 draws each turn's input
  *     cost in cents, so its bars are Fig. 3's scaled by the price until the
@@ -77,7 +77,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     prefix. A single changed byte anywhere in the prefix invalidates
  *     everything after it"; controlling-cost, "Put stable content first,
  *     volatile content last."
- *   - "nocache": `conversation_cost("sonnet", 5)` eight times, $0.4200,
+ *   - "nocache": `conversation_cost("mid", 5)` eight times, $0.4200,
  *     against the 40-turn $1.1900: the lesson's own "a 40-turn conversation
  *     can cost more than eight separate 5-turn ones covering the same
  *     ground", which is its uncached table.
@@ -139,9 +139,9 @@ export const script: NarrationScript = {
     {
       id: "bills",
       scene: true,
-      text: "On Sonnet, ten turns cost thirteen cents. Twenty, thirty-seven and a half. Forty, a dollar nineteen.",
-      pauseAfter: 0.6,
+      text: "Say input costs two dollars a million tokens, and output ten. Then ten turns cost thirteen cents.",
     },
+    { id: "more-bills", text: "Twenty, thirty-seven and a half. Forty, a dollar nineteen.", pauseAfter: 0.6 },
     { id: "ratios", text: "That's two point eight times, then three point two.", pauseAfter: 0.6 },
     { id: "eighty", text: "Eighty turns would be three and a half.", pauseAfter: 0.8 },
     { id: "ends", text: "A bill that was all rectangle and replies would just double. All triangle, it would quadruple.", pauseAfter: 0.7 },
@@ -155,7 +155,7 @@ export const script: NarrationScript = {
     { id: "cache", scene: true, text: "Prompt caching goes after the repeat. Here are the same forty turns, in cents.", pauseAfter: 0.7 },
     {
       id: "twentieth",
-      text: "You still send it all, but whatever you sent last turn, system prompt included, is read back, on Sonnet, at a twentieth of the price.",
+      text: "You still send it all, but whatever you sent last turn, system prompt included, is read back at a fraction of the price. Here, a twentieth.",
       pauseAfter: 0.8,
     },
     {

@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, body, HAIRLINE, INK, INK_SOFT, label, PAPER } from "../../editorial/style";
-import { FigLabel, Ink, NextLine, Note } from "../../editorial/ui";
+import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { EMMA } from "./data";
@@ -21,8 +21,8 @@ const NOTE_X = 1300;
  * Why a bigger n is not better, measured on Emma: of the n-grams as read,
  * the share whose n-gram appears again somewhere in the book (what a model
  * counting them can reuse), from 98% for single words to 1.5% for runs of
- * five, against the words of order each keeps; sparsity; bigrams, and
- * trigrams given plenty of text, as the sweet spot; and the bridge to Unit 4.
+ * five, against the words of order each keeps; sparsity; and bigrams,
+ * with trigrams given plenty of text, as the sweet spot.
  */
 export const SparseScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -50,15 +50,8 @@ export const SparseScene: React.FC = () => {
   const plentyAt = n.word("sweet", "plenty");
   const orderAt = n.word("sweet", "enough order");
   const commonAt = n.word("sweet", "common enough");
-  const numbersAt = n.word("next", "numbers");
-  const listsAt = n.word("next", "lists");
-  const butAt = n.word("next", "But");
-  const nextAt = n.word("next", "next");
-  const featuresAt = n.word("next", "features");
   const biSaid = n.word("sweet", "bigrams");
   const triSaid = n.word("sweet", "trigrams");
-  // Once the bridge is spoken, the chart steps back behind the next line.
-  const back = 1 - 0.55 * ease(frame, n.beat("next").to + 2, 30);
 
   const base = y(BASE);
   const tall = h(TALL);
@@ -70,22 +63,21 @@ export const SparseScene: React.FC = () => {
 
   return (
     <AbsoluteFill>
-      {/* ── Sound: each bar, the sweet spot, the bridge ── */}
+      {/* ── Sound: each bar, the sweet spot ── */}
       <Sfx name="el-sprinkle" at={ngramAt - 2} level={-34} />
       {shareAts.map((t, i) => (
         <Sfx key={i} name="el-tap" at={t - 4} level={-28} />
       ))}
       <Sfx name="el-pencil" at={sweetAt - 4} level={-34} />
       <Sfx name="el-chime" at={n.beat("sweet").to + 6} level={-33} />
-      <Sfx name="el-pencil" at={featuresAt - 6} level={-35} />
 
       <Kicker at={from - 10}>Counting word pairs</Kicker>
       <Headline at={from - 6} second={notAt - 2} italic="Usually not.">
         Five in a row?
       </Headline>
 
-      <div style={{ position: "absolute", inset: 0, opacity: back }}>
-        <FigLabel n="15" title="How often an n-gram you read in Emma appears again" at={takeAt - 4} x={X0 - 50} y={y(286)} />
+      <div style={{ position: "absolute", inset: 0 }}>
+        <FigLabel n="14" title="How often an n-gram you read in Emma appears again" at={takeAt - 4} x={X0 - 50} y={y(286)} />
         <Svg>
           <line x1={X0 - 40} x2={X0 - 40 + PITCH * 5 * ease(frame, takeAt - 2, 16)} y1={base + 0.5} y2={base + 0.5} stroke={INK} strokeWidth={1.6} />
           <line
@@ -167,8 +159,8 @@ export const SparseScene: React.FC = () => {
           </div>
         </Note>
 
-        {/* What a one-off is worth; set back as the bridge begins. */}
-        <div style={{ position: "absolute", inset: 0, opacity: 1 - 0.5 * ease(frame, butAt - 2, 14) }}>
+        {/* What a one-off is worth, and where that leaves n. */}
+        <div style={{ position: "absolute", inset: 0 }}>
           <Note at={oneAt - 2} x={NOTE_X} y={y(300)} from="right">
             <div style={{ ...body(32), color: INK, whiteSpace: "nowrap" }}>Seen only once,</div>
             <div style={{ ...body(32), color: INK, whiteSpace: "nowrap" }}>it tells you almost nothing:</div>
@@ -190,15 +182,7 @@ export const SparseScene: React.FC = () => {
             </div>
           </Note>
         </div>
-        <Note at={numbersAt - 2} x={NOTE_X} y={y(300) + 370} from="right">
-          <div style={{ ...body(30, true), color: INK, whiteSpace: "nowrap" }}>A model wants numbers,</div>
-          <div style={{ ...body(30, true), color: INK, whiteSpace: "nowrap", opacity: ease(frame, listsAt - 2, 12) }}>not lists of words.</div>
-        </Note>
       </div>
-
-      <NextLine at={nextAt - 8} x={X0 - 50} y={y(870)} width={1680}>
-        turning text into <Marked at={featuresAt - 2}>features</Marked>
-      </NextLine>
     </AbsoluteFill>
   );
 };

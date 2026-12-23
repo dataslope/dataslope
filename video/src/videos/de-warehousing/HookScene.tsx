@@ -35,12 +35,12 @@ export const HookScene: React.FC = () => {
   const { y, h } = useLayout();
 
   const from = n.beat("hook").from;
-  const salesAt = n.word("hook", "a million sales");
-  const csvAt = n.word("hook", "As a CSV file");
-  const csvSizeAt = n.word("hook", "thirty-nine point two megabytes");
-  const pqAt = n.word("hook", "As Parquet");
-  const columnarAt = n.word("hook", "a columnar file format");
-  const pqSizeAt = n.word("hook", "nine point four");
+  const salesAt = n.word("hook-sales", "a million made-up sales");
+  const csvAt = n.word("hook-files", "As a CSV file");
+  const csvSizeAt = n.word("hook-files", "thirty-nine point two megabytes");
+  const pqAt = n.word("hook-files", "As Parquet");
+  const columnarAt = n.word("hook-files", "a columnar file format");
+  const pqSizeAt = n.word("hook-files", "nine point four");
   const askAt = n.word("hook-read", "Ask both");
   const everyAt = n.word("hook-read", "every byte of the CSV");
   const fiveAt = n.word("hook-read", "five megabytes");
@@ -72,7 +72,7 @@ export const HookScene: React.FC = () => {
         <Kicker at={from}>Data engineer interview questions · Warehousing &amp; storage</Kicker>
         <Headline lead="A million sales, written twice." turn="Only how they're stored differs." at={salesAt - 4} turnAt={storedAt} size={60} />
         <div style={{ position: "absolute", left: X0, top: y(238), ...note(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, salesAt + 10, 12) * (1 - ease(frame, dim, 14) * 0.55) }}>
-          <Num>{count(TABLE.rows)}</Num> rows made up for this video, in the page&apos;s six <QCode>sales</QCode> columns
+          <Num>{count(TABLE.rows)}</Num> made-up rows, six columns each
         </div>
         <Spot id="de-warehousing-hamster" at={from + 10} left={1300} top={y(540)} width={520} height={397} />
 
@@ -119,7 +119,7 @@ export const HookScene: React.FC = () => {
             opacity: ease(frame, askAt, 12) * (1 - ease(frame, dim, 14) * 0.55),
           }}
         >
-          The page&apos;s query: revenue and units by <QCode>category</QCode>
+          The query: revenue and units by <QCode>category</QCode>
           <span style={{ ...note(22, INK_SOFT) }}>, run in DuckDB, a columnar engine</span>
         </div>
         <ReadMark x={X0} y={y(ROW1)} width={CSV_W} height={h(BAR_H)} at={everyAt + 4} out={dim} />

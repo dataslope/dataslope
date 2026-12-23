@@ -9,7 +9,7 @@ import { OpenScene } from "./OpenScene";
 import { PostgresScene } from "./PostgresScene";
 import { RaceScene } from "./RaceScene";
 import { SqlScene } from "./SqlScene";
-import { TabScene } from "./TabScene";
+import { RulesScene } from "./RulesScene";
 
 /** Frames a scene is up before its beat's first word. */
 const LEAD = 8;
@@ -24,7 +24,7 @@ const OVERLAP = 6;
  *
  *   1. The relational revolution: OpenScene, BeforeScene, CoddScene,
  *      SqlScene, RaceScene.
- *   2. From Ingres to PostgreSQL: IngresScene, PostgresScene, TabScene.
+ *   2. From Ingres to PostgreSQL: IngresScene, PostgresScene, RulesScene.
  *
  * Every scene boundary is a narration cue, so new audio re-times the cuts
  * along with every animation inside them.
@@ -53,11 +53,11 @@ const Scenes: React.FC = () => {
       <Scene from={cut("ingres")} to={until(cut("postgres"))} fade={6}>
         <IngresScene />
       </Scene>
-      <Scene from={cut("postgres")} to={until(cut("tab"))} fade={6}>
+      <Scene from={cut("postgres")} to={until(cut("upbringing"))} fade={6}>
         <PostgresScene />
       </Scene>
-      <Scene from={cut("tab")} to={durationInFrames + OVERLAP} fade={6}>
-        <TabScene />
+      <Scene from={cut("upbringing")} to={durationInFrames + OVERLAP} fade={6}>
+        <RulesScene />
       </Scene>
     </>
   );

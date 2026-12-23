@@ -46,8 +46,8 @@ const CASED: Record<string, string> = { rlhf: "RLHF", lora: "LoRA" };
 /**
  * Question 1. A balance names the trade (vocabulary against sequence length)
  * and tips with each answer. Three columns: whole words, built from the
- * track's seven other pages and read against the NLP page, where the unseen
- * words all become one red "unknown"; characters, five times the positions
+ * track's seven other pages and read against the NLP page (seven chapters and
+ * chapter eight, as the narration calls them), where the unseen words all become one red "unknown"; characters, five times the positions
  * and twenty-five times the pairs; subwords, "hallucination" cut in two by
  * o200k_base, and where such pieces come from (byte-pair encoding, with the
  * page's other two schemes named). Then the vocabulary's own price, the
@@ -64,11 +64,11 @@ export const TokenScene: React.FC = () => {
   const splitsAt = n.word("q1-a", "splits text");
   const vocabAt = n.word("q1-a", "vocabulary against length");
   const lengthAt = n.word("q1-a", "against length");
-  const wholeAt = n.word("q1-word", "Whole words");
-  const vastAt = n.word("q1-word", "a vast vocabulary");
-  const sevenAt = n.word("q1-word", "seven other pages");
+  const wholeAt = n.word("q1-vast", "Whole words");
+  const vastAt = n.word("q1-vast", "a vast vocabulary");
+  const sevenAt = n.word("q1-word", "seven chapters");
   const threeAt = n.word("q1-word", "three thousand words");
-  const readAt = n.word("q1-word", "read the NLP page");
+  const readAt = n.word("q1-word", "read chapter eight");
   const fifteenAt = n.word("q1-word", "fifteen percent");
   const hallAt = n.word("q1-word", "hallucination among them");
   const unknownAt = n.word("q1-word", "unknown token");
@@ -112,7 +112,7 @@ export const TokenScene: React.FC = () => {
   const pageW = 46;
   const pageH = h(58);
   const stackX = COL.words + 14;
-  const nlpX = COL.words + 236;
+  const nlpX = COL.words + 306;
   const stackTop = body + h(8);
   const rowY = (i: number) => y(608) + i * h(42);
 
@@ -202,11 +202,11 @@ export const TokenScene: React.FC = () => {
           ) : null}
         </Svg>
         <Flow points={[[stackX + 102, stackTop + 15 + pageH / 2], [nlpX - 14, stackTop + 15 + pageH / 2]]} at={readAt} head={11} width={2} />
-        <Line at={threeAt} x={stackX + 40} y={stackTop + pageH + h(46)} size={21} align="center" width={200} color={BLUE_INK}>
-          <Num>{commas(T.vocabWords)}</Num> words
+        <Line at={threeAt} x={COL.words} y={stackTop + pageH + h(46)} size={21} color={BLUE_INK}>
+          <Num>7</Num> chapters: <Num>{commas(T.vocabWords)}</Num> words
         </Line>
         <Line at={readAt + 4} x={nlpX + pageW / 2} y={stackTop + pageH + h(46)} size={21} align="center" width={160} color={INK_SOFT}>
-          NLP page
+          Chapter <Num>8</Num>
         </Line>
         <Line at={fifteenAt} x={COL.words} y={y(560)} size={24} color={ACCENT_INK} weight={600}>
           <Num>{Math.round(T.unseenRunningShare * 100)}%</Num> of its words never seen
@@ -252,7 +252,7 @@ export const TokenScene: React.FC = () => {
           Characters
         </ColHead>
         <Line at={charsAt + 6} x={COL.chars} y={body} size={21} color={INK_SOFT}>
-          The NLP page in <Num>{commas(T.chars)}</Num> characters
+          Chapter <Num>8</Num> in <Num>{commas(T.chars)}</Num> characters
         </Line>
         <Line at={fiveAt - 4} x={COL.chars} y={body + h(76)} size={21} color={INK_SOFT}>
           and in <Num>{commas(T.subwordTokens)}</Num> subword tokens
@@ -344,7 +344,7 @@ export const TokenScene: React.FC = () => {
             {/* One decimal, as it is said ("one point four"). */}
             <Num>{(Math.round(T.tokensPerWord * 10) / 10).toFixed(1)}</Num>
           </span>{" "}
-          tokens a word on this page
+          tokens a word on chapter <Num>8</Num>
         </Line>
         <Line at={prodAt} x={COL.subs} y={y(610)} size={21} color={INK_SOFT}>
           <Code>{T.encoding}</Code>: <Num>{commas(T.vocabSize)}</Num> pieces

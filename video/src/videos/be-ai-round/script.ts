@@ -11,7 +11,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * itself, three about designing a feature that calls a model, and the
  * behavioral question. There is no quick round: at about a minute each, the
  * seven fill the part, and each has its own figure. The series ends here, so
- * there is no "Next:" bridge; the close points to the track's practice.
+ * there is no "Next:" bridge; the close is the series' last word.
  *
  *   1. "In an AI-allowed round, what are interviewers actually grading?"
  *      ("grade").
@@ -22,8 +22,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   6. "What is prompt injection, and how do you defend against it?" ("inj").
  *   7. "How do you use AI tools in your day-to-day work?" ("daily").
  *
- * The opening takes up Part 8's bridge (an assistant writing the code with
- * you) without naming it, so it stands alone.
+ * The opening stands alone: an assistant writes the code, so what is graded
+ * is everything around it. Part 8 leaves that point to it.
  *
  * On screen, beat by beat (phase 2 builds these; every table, listing and
  * number is read from results.json):
@@ -33,8 +33,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   - "plan": seven question cards in three groups (the round, the design,
  *     you), the groups labelled.
  *   - "grade" to "grade-past": a steering wheel (spot art) on "drove"; the
- *     Canva quote as a pull quote with its source, then Google's three skills
- *     as three chips. "grade-signals": five rows that tick green as they are
+ *     Canva quote as a pull quote with its source, then on "grade-skills"
+ *     the three skills on one line. "grade-signals": five rows that tick green as they are
  *     named; "grade-red": four in red. "grade-past": a half-built solution,
  *     labelled "explained", beside a whole one labelled "can't explain",
  *     struck through.
@@ -60,7 +60,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     it as it is named: latency lights the streamed
  *     edge back to the client and adds a queue with a status endpoint;
  *     failure adds a timer, a retry loop and a breaker on the provider edge
- *     ("design-breaker" says what the breaker does);
+ *     (the screen says what it does; Part 1 explains it);
  *     structured output lights the "invalid" loop; cost lights the quota box,
  *     now counting tokens; caching lights the cache; quality adds an eval set
  *     and a log under the provider. "design-jitter" opens its own scene
@@ -70,7 +70,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     that second, its busiest tenth marked 115; "design-herd" sets 115
  *     against the 1,000 (a peak 8.7 times lower, results.json) and names the
  *     thundering herd.
- *   - "cost" to "cost-past": the page's block as its three inputs and the
+ *   - "cost" to "cost-past" ("cost-prices" the two prices): the page's block as its three inputs and the
  *     arithmetic it does (not as code: the series argues decisions, not
  *     syntax), then "cost-cent" its cost per request; a stacked bar of the
  *     day's 3,500
@@ -91,24 +91,25 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     "inj-log": a lockbox and a log of tool calls. "inj-trio", the step past
  *     the list: three circles (private data, untrusted content, sending out)
  *     overlapping on the agent, then one removed.
- *   - "daily" to "daily-caveat": four labelled bins (hand it, keep it,
- *     verify, the time it was wrong) filling as they are read, and
- *     "daily-example" a worked answer in the last two, in green; then METR's
- *     two bars, 19% longer measured and about 20% faster felt, on opposite
- *     sides of zero, and a speedometer (spot art) between them.
- *   - "close", "close-practice": the series' ten heroes in a row, from the
- *     overview's capybara to the lemur; then the track's practice, counted:
- *     concept checks on every topic page, code that runs on most, and the
- *     bank of 110.
+ *   - "daily" to "daily-gap": the vague answer struck; then the workflow in
+ *     two rows, how the work is split (hand over whole, specify closely,
+ *     decide yourself, each with a spot) on "daily-split", and under it how
+ *     it is checked (verify, and the time it was wrong) on "daily-verify",
+ *     with "daily-example" and "daily-caught" a worked answer in green; then
+ *     on "daily-metr" "Measure rather than assume", and on "daily-gap" how
+ *     fast it feels and how fast it is, set far apart with a speedometer,
+ *     over a log of three tasks timed with the assistant and without it. No
+ *     figure is given for either.
+ *   - "close": the series' ten heroes in a row, from the overview's capybara
+ *     to the lemur, over the one test every round comes back to.
  *
  * Facts. check.mjs reads the page's tables and listings out of the page, runs
  * its one block in Pyodide 314.0.7 (Python 3.14), and writes results.json,
  * which data.ts reads; it fails if the page stops saying any fact below in
  * its own words, and if a beat stops saying a number it computes:
  *   - "grade" to "grade-past": the page's answer as it words it (Canva's
- *     write-up, footnote [^canva]; Google's pilot rubric, [^google-pilot],
- *     dated 2026 as the page's table dates the pilot and said in the past
- *     tense, so no sentence claims what a named company does now;
+ *     write-up, footnote [^canva]; the three skills are those of Google's
+ *     pilot rubric, [^google-pilot], said without the company or the year;
  *     the signals and red flags; the advice to solve part by hand, which the
  *     page attributes to "one prep guide", interviewing.io, [^meta]).
  *   - "hour": the page's table. Its minutes add to 50 to 55 of the 60, and
@@ -144,27 +145,27 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     combination, as the page words them; the refund email is the page's own
  *     concept check, and "inj-weak" is that check's three wrong answers and
  *     their explanations.
- *   - "daily": the page's answer; METR's trial ([^metr], July 2025, 16
- *     developers, 246 tasks), with the page's caveat that METR has since said
- *     it reflects early-2025 tools.
- *   - "close-practice": counted by check.mjs over the track's pages: concept
- *     checks on all eight topic pages, code that runs on six of the eight
- *     ("most"), and a bank of 110 multiple-choice questions.
+ *   - "daily": the page's structure (what you hand over, what you don't, how
+ *     you verify, one time it was wrong). "daily-split" divides the work by
+ *     how closely it is specified, the video's own three. "daily-gap" is the
+ *     page's durable lesson from METR's trial ([^metr]), the size of the gap
+ *     between how fast a tool feels and how fast it is; the trial and its
+ *     figures stay on the page.
  *   Past the page, argued, added in the review fixes of 2026-11-11:
- *   "design-path" walks the page's flowchart in words; "design-breaker"
- *   glosses the breaker; "hour-spare" says what the rest of the hour is for;
+ *   "design-path" walks the page's flowchart in words; "hour-spare" says what the rest of the hour is for;
  *   "inj-scope" says what scoping stops (confirmation catches the rest);
- *   "daily-example" is a sample answer in the candidate's voice, not a fact.
+ *   "daily-example" and "daily-caught" are a sample answer in the
+ *   candidate's voice, not a fact (the missing key is Part 3's question 5).
  *   Past the page, argued: "close" restates the page's opening ("whether you
  *   can tell good code from plausible code") as the series' last word.
  *
  * Written for Drew's ear: initialisms as people write them (AI, API, LLM,
- * SQL, HTML, ID), LLM expanded once, in "plan"; OWASP and METR are said as
- * words (for the lexicon), and OWASP is glossed as a security project; HTTP
+ * SQL, HTML, ID), LLM expanded once, in "plan"; OWASP is said as a word (for
+ * the lexicon) and glossed as a security project; HTTP
  * status codes are said as numbers ("four twenty-nines"), server errors in
  * words; numbers as they are said; no sentence opens on "A" before an
- * initialism. Canva, Google and METR are the page's sources and
- * examples, named as such; nothing of theirs runs here.
+ * initialism. Canva is the page's source, named as such; nothing of theirs
+ * runs here.
  */
 export const script: NarrationScript = {
   id: "be-ai-round",
@@ -194,7 +195,12 @@ export const script: NarrationScript = {
     },
     {
       id: "grade-canva",
-      text: "Canva's write-up of its first AI-assisted interviews said the strong candidates didn't just prompt AI and accept whatever it generated. The ones who struggled lacked the judgment to steer the tool, not the ability to code. Google's twenty twenty-six pilot rubric named the same three skills: writing prompts, validating the output, and debugging.",
+      text: "Canva's write-up of its first AI-assisted interviews said the strong candidates didn't just prompt AI and accept whatever it generated. The ones who struggled lacked the judgment to steer the tool, not the ability to code.",
+      pauseAfter: 0.5,
+    },
+    {
+      id: "grade-skills",
+      text: "Three skills decide it: writing prompts, validating the output, and debugging.",
       pauseAfter: 0.6,
     },
     {
@@ -301,11 +307,6 @@ export const script: NarrationScript = {
     {
       id: "design-fail",
       text: "Failure: timeouts, and retries with exponential backoff and jitter on four twenty-nines and server errors. Then a circuit breaker, and a fallback: a smaller model, a cached answer, or a graceful try again.",
-    },
-    {
-      // Added in the review fixes: what the breaker does that retries don't.
-      id: "design-breaker",
-      text: "The breaker stops calling a provider that keeps failing, so retries don't pile onto an outage.",
       pauseAfter: 0.6,
     },
     {
@@ -342,7 +343,11 @@ export const script: NarrationScript = {
     },
     {
       id: "cost-run",
-      text: "The page's example: a million requests a day, each with two thousand input tokens and three hundred output. Its prices are illustrative, a dollar per million input tokens and five dollars per million output. Check your own provider's.",
+      text: "Here's an example: a million requests a day, each with two thousand input tokens and three hundred output.",
+    },
+    {
+      id: "cost-prices",
+      text: "Its prices are illustrative, a dollar per million input tokens and five dollars per million output. Check your own provider's.",
       pauseAfter: 0.6,
     },
     {
@@ -434,24 +439,35 @@ export const script: NarrationScript = {
       text: "A vague answer, like I use Claude Code a lot, scores poorly.",
       pauseAfter: 0.6,
     },
+    { id: "daily-concrete", text: "Give a concrete workflow.", pauseAfter: 0.4 },
     {
-      id: "daily-concrete",
-      text: "Give a concrete workflow. What you hand to the assistant: boilerplate, test scaffolding, unfamiliar APIs, first drafts. What you don't: security-sensitive code, and the core design. How you verify what it writes. And one specific time it was wrong, and how you caught it.",
+      id: "daily-split",
+      text: "What you hand over whole, like a mechanical refactor. What you specify closely, like a new endpoint. And what you decide yourself: the core design, and anything touching security.",
+      pauseAfter: 0.5,
     },
     {
-      // Added in the review fixes: a worked example of the last two parts.
+      id: "daily-verify",
+      text: "How you verify what it writes. And one specific time it was wrong, and how you caught it.",
+      pauseAfter: 0.5,
+    },
+    {
+      // A worked example of the last two parts.
       id: "daily-example",
-      text: "For example: I run the tests and read its diff like a pull request. Once it called our payments client with a parameter that doesn't exist, and the integration test caught it before review.",
-      pauseAfter: 0.6,
+      text: "For example: I run the tests and read its diff like a pull request.",
     },
     {
-      id: "daily-metr",
-      text: "It also helps to show that you measure rather than assume. In METR's twenty twenty-five randomized trial, experienced open-source developers took nineteen percent longer on tasks where AI was allowed, while estimating afterward that it had made them about twenty percent faster.",
+      id: "daily-caught",
+      text: "Once, the tests all passed, but it was retrying a payment with no idempotency key, and I caught it in the diff.",
       pauseAfter: 0.7,
     },
     {
-      id: "daily-caveat",
-      text: "METR has since said that result reflects early twenty twenty-five tools, and its later data points toward a speedup. The lesson that lasts is the size of the gap between how fast a tool feels and how fast it is.",
+      id: "daily-metr",
+      text: "It also helps to show that you measure rather than assume.",
+      pauseAfter: 0.4,
+    },
+    {
+      id: "daily-gap",
+      text: "How fast a tool feels and how fast it is can be far apart, so time a few tasks both ways.",
       pauseAfter: 0.9,
     },
 
@@ -460,11 +476,6 @@ export const script: NarrationScript = {
       id: "close",
       scene: true,
       text: "Every round in this series comes back to the same test: telling a good answer from a plausible one, and saying why. An assistant can produce either. Telling them apart is still your job.",
-      pauseAfter: 0.8,
-    },
-    {
-      id: "close-practice",
-      text: "Every topic page on the track has concept checks, most have code you can run, and a bank of a hundred and ten multiple-choice questions covers the whole track.",
     },
   ],
 };

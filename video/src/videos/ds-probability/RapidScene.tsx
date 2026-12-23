@@ -173,8 +173,6 @@ export const RapidScene: React.FC = () => {
   const puzzleAt = n.word("rapid-in", "That's every puzzle");
   const leftAt = n.word("rapid-in", "Two quick ones left");
   const modelAt = n.word("next", "A model's output");
-  const holdsAt = n.word("next", "holds up on data");
-  const scoreAt = n.word("next", "how you'd score it");
   const nextAt = n.word("next", "Next: machine learning");
   const end = n.beat("next").from;
   const betAt = n.beat("r-bet").from;
@@ -205,18 +203,10 @@ export const RapidScene: React.FC = () => {
 
         {/* ── Into machine learning ── */}
         <Spot id="ds-probability-rabbit" at={modelAt} left={X0 - 10} top={y(560)} width={420} height={300} />
-        <Note at={modelAt + 4} x={R_X} y={y(440)}>
+        <Note at={modelAt + 4} x={R_X} y={y(600)}>
           <span style={{ ...note(30, INK), whiteSpace: "nowrap" }}>A model&rsquo;s output is a probability too.</span>
         </Note>
-        <Note at={holdsAt} x={R_X} y={y(520)}>
-          <span style={{ ...note(30, INK_SOFT), whiteSpace: "nowrap" }}>
-            Does it hold up on data the model hasn&rsquo;t seen?
-          </span>
-        </Note>
-        <Note at={scoreAt} x={R_X} y={y(580)}>
-          <span style={{ ...note(30, INK_SOFT), whiteSpace: "nowrap" }}>How would you score it?</span>
-        </Note>
-        <NextLine at={nextAt} x={R_X} y={y(760)} width={1000}>
+        <NextLine at={nextAt} x={R_X} y={y(700)} width={1000}>
           Machine learning, training and evaluating
         </NextLine>
       </Drift>

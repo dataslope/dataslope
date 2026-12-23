@@ -78,9 +78,6 @@ export const NULLS = {
   withoutNull: Number(scalar("nulls", "withoutNull")),
 };
 
-/** The track's question bank, counted by check.mjs. */
-export const BANK = results.bank as number;
-
 /** The engine and version the figures ran on ("PostgreSQL 18.3 (PGlite
  *  0.5.8)"), for reference: no version goes on screen. */
 export const RUNTIME = FIGURES.boundary.version;

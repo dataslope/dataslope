@@ -21,7 +21,7 @@ const STEP_GAP = 84;
 const COLS_Y = 580;
 const COL_W = 516;
 const COLS_W = 1800 - X0;
-/** The page's pointer, under the columns. */
+/** What Part 11 covers, under the columns. */
 const POINTER_Y = 820;
 
 /** One point: its title, then its lines, the title inking in on `at`. It
@@ -55,15 +55,15 @@ const Gap: React.FC<{ at: number }> = ({ at }) => (
 );
 
 /**
- * What AI has changed, the page's four points. The first is a design prompt,
+ * The four topics AI adds, the page's four points. The first is a design prompt,
  * so it is drawn as one: RAG ingestion's four steps (parse, chunk, embed,
  * index) in a row, outlined as "Ingestion" is said and filled as each is
  * named, and fed from above by only the new and changed documents, which is
  * what keeping it fresh incrementally means. The other three are columns of
  * plain text, a hairline between each two, that fill line by line: vector
  * search's trade-offs, governance for AI data, and AI-written pipeline code,
- * which ends on asking the recruiter about each round. Under them, the page's
- * pointer: Part 11 covers all four.
+ * which ends on asking the recruiter about each round. Under them, where the
+ * series takes them up: Part 11 works through the first three.
  */
 export const AiScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -71,7 +71,7 @@ export const AiScene: React.FC = () => {
   const { y, h } = useLayout();
 
   const from = n.beat("ai").from;
-  const fourAt = n.word("ai", "in four ways");
+  const fourAt = n.word("ai", "four topics");
   // "RAG" reaches the screen only once the narration has said what it
   // stands for: "Ingestion for" first, its expansion under it, then "RAG".
   const ingestAt = n.word("ai-rag", "Ingestion");
@@ -85,7 +85,7 @@ export const AiScene: React.FC = () => {
     { text: "index", at: n.word("ai-rag", "index") },
   ];
   const freshAt = n.word("ai-rag", "keep it fresh incrementally");
-  const moreAt = n.word("ai-more", "Part eleven covers");
+  const moreAt = n.word("ai-more", "Part eleven works");
   const likeAt = n.word("ai-rag", "like any other pipeline");
   const vecAt = n.word("ai-vector", "Vector search trade-offs");
   const govAt = n.word("ai-gov", "Governance for AI data");
@@ -118,8 +118,8 @@ export const AiScene: React.FC = () => {
       ))}
 
       <Drift from={from} to={end + 40}>
-        <Kicker at={from}>What AI has changed</Kicker>
-        <Headline lead="AI has changed this interview" turn="in four ways." at={from + 2} turnAt={fourAt} size={62} />
+        <Kicker at={from}>AI in this interview</Kicker>
+        <Headline lead="AI adds" turn="four topics." at={from + 2} turnAt={fourAt} size={62} />
 
         <div style={{ position: "absolute", left: X0, top: top - 4, width: STEP_X - X0 - 40, opacity: ease(frame, ingestAt - 2, 12) }}>
           <div style={{ ...note(30, INK), fontWeight: 500 }}>
@@ -253,14 +253,14 @@ export const AiScene: React.FC = () => {
           <Gap at={codeAt} />
           <Column at={codeAt} title="AI-written pipeline code">
             <Line at={n.word("ai-code", "needs review for idempotency")}>Reviewed for idempotency, time zones and schema drift</Line>
-            <Line at={n.word("ai-code", "Some coding rounds now allow an assistant")}>Some coding rounds allow an assistant</Line>
-            <div style={{ ...note(24, INK), lineHeight: 1.3, opacity: ease(frame, n.word("ai-code", "ask the recruiter") - 2, 12) }}>
-              <Mark at={n.word("ai-code", "ask the recruiter") + 4}>Ask the recruiter about each one</Mark>
+            <Line at={n.word("ai-rules", "Rules on using an assistant")}>Rules on using an assistant differ by round</Line>
+            <div style={{ ...note(24, INK), lineHeight: 1.3, opacity: ease(frame, n.word("ai-rules", "ask the recruiter") - 2, 12) }}>
+              <Mark at={n.word("ai-rules", "ask the recruiter") + 4}>Ask the recruiter about each one</Mark>
             </div>
           </Column>
         </div>
 
-        {/* The page's pointer: Part 11 works through all four. */}
+        {/* Part 11 works through the first three. */}
         <div
           style={{
             position: "absolute",
@@ -275,7 +275,7 @@ export const AiScene: React.FC = () => {
           <span style={label(26, BLUE_INK)}>
             Part <Num>{partOf("de-pipelines-for-ai")}</Num>
           </span>
-          , {aiPart?.title}, covers all four in depth.
+          , {aiPart?.title}, works through the first three.
         </div>
       </Drift>
     </AbsoluteFill>

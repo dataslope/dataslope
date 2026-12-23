@@ -142,7 +142,7 @@ export const CosineScene: React.FC = () => {
       <Headline lead="Cosine similarity" turn="measures the angle." at={cosineAt - 2} turnAt={cosineAt + 10} />
 
       {/* ── Fig. 6: the lesson's three vectors ── */}
-      <FigLabel n="6" title="The lesson's vectors, from one origin" at={from} x={X0} y={y(FIG_Y)} />
+      <FigLabel n="6" title="Three vectors, from one origin" at={from} x={X0} y={y(FIG_Y)} />
       <Svg opacity={ease(frame, from, 14)}>
         <line x1={O[0] - 2.2 * U} x2={O[0] + 5.6 * U} y1={O[1]} y2={O[1]} stroke={LINE} strokeWidth={1.6} />
         <line x1={O[0]} x2={O[0]} y1={O[1] + 2.2 * U} y2={O[1] - 5.5 * U} stroke={LINE} strokeWidth={1.6} />
@@ -334,7 +334,7 @@ export const SearchScene: React.FC = () => {
       <Headline lead="A working search," turn="in five documents." at={from} turnAt={fiveAt} out={meaningAt - 8} />
       <Headline lead="It runs on meaning," turn="not on text." at={meaningAt - 4} turnAt={textAt - 2} />
 
-      <FigLabel n="8" title="The lesson's documents, scored on four themes" at={searchAt} x={X0} y={y(FIG_Y)} />
+      <FigLabel n="8" title="Five documents, scored on four themes" at={searchAt} x={X0} y={y(FIG_Y)} />
       <Fade at={standingAt - 2} style={{ left: 1600, top: y(FIG_Y) + 2, transform: "translateX(-100%)" }}>
         <Tag size={21}>Hand-scored stand-ins for real embeddings</Tag>
       </Fade>
@@ -562,7 +562,7 @@ export const BlindScene: React.FC = () => {
       {/* The two figures step back as the narration turns to the next problem. */}
       <div style={{ position: "absolute", inset: 0, opacity: 1 - 0.55 * ease(frame, vectorAt - 2, 16) }}>
       {/* ── Fig. 9: two sentences, nearly the same vector ── */}
-      <FigLabel n="9" title="The lesson's negation problem" at={blindAt - 2} x={X0} y={y(FIG_Y)} />
+      <FigLabel n="9" title="The negation problem" at={blindAt - 2} x={X0} y={y(FIG_Y)} />
       <Fade at={drugAt - 4} style={{ left: 0, top: 0 }}>
         <Sentence style={{ left: X0, top: cardsTop + SENTENCE_DY }}>The drug is effective.</Sentence>
       </Fade>

@@ -10,8 +10,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   0. The shapes ("shapes" to "first-in"): opens on Unit 4's bridge, that
  *      with keys every shape a relationship takes can be built, and names
  *      the four.
- *   1. One to many ("many" to "cross-in"), after one-to-many.mdx: reading
- *      the line's ends, the list-in-a-cell that fails, the foreign key on the
+ *   1. One to many ("many" to "cross-in"), after one-to-many.mdx: which
+ *      side holds the link, the list-in-a-cell that fails, the foreign key on the
  *      many side, and the repetition that is the relationship.
  *   2. Many to many ("cross" to "named"), after many-to-many.mdx: links that
  *      cross, the one slot that cannot hold them from either side, and the
@@ -22,11 +22,10 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   4. One to one ("wide" to "self-in"), after one-to-one.mdx: the optional
  *      profile split off, the foreign key on the dependent side, and UNIQUE
  *      as what makes it one to one.
- *   5. Self-reference ("self" to "next"), after
+ *   5. Self-reference ("self" to "accepted"), after
  *      self-referencing-relationships.mdx: the manager who is an employee,
  *      the hierarchy in one column, the self-join, and what the foreign key
- *      does not check. It ends on Unit 6's bridge: keys guard the links,
- *      constraints guard what goes in them.
+ *      does not check: Ada, made her own manager.
  *
  * Every animation in the scenes is cued to a word below, so edit freely: a cue
  * whose word disappears throws in the Studio rather than silently drifting.
@@ -100,11 +99,6 @@ export const script: NarrationScript = {
       id: "many",
       scene: true,
       text: "A customer can place lots of orders, but each order belongs to just one customer.",
-      pauseAfter: 0.35,
-    },
-    {
-      id: "ends",
-      text: "Two bars by customers mean exactly one. A crow's foot and a circle by orders mean zero or many.",
       pauseAfter: 0.35,
     },
     { id: "where-in", text: "So which table holds the link?" },
@@ -245,7 +239,7 @@ export const script: NarrationScript = {
       text: "But a foreign key only checks that the manager exists. So what if Ada manages... Ada?",
       pauseAfter: 0.35,
     },
-    { id: "accepted", text: "Postgres takes it. One row updated.", pauseAfter: 0.7 },
-    { id: "next", text: "Keys guard the links between tables. To guard what goes in them, you need constraints." },
+    { id: "accepted", text: "Postgres takes it. One row updated.", pauseAfter: 0.5 },
+    { id: "rule", text: "Stopping that takes one more kind of rule, a constraint.", pauseAfter: 0.7 },
   ],
 };

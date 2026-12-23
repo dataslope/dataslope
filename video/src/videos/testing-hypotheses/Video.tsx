@@ -2,7 +2,6 @@ import React from "react";
 import { Scene } from "../../components/Scene";
 import { EditorialPage, type EditorialProps } from "../../editorial/Page";
 import { useNarration } from "../../narration/NarrationContext";
-import { AbScene } from "./AbScene";
 import { ChiScene } from "./ChiScene";
 import { CoinScene } from "./CoinScene";
 import { CorrScene } from "./CorrScene";
@@ -35,7 +34,7 @@ const OVERLAP = 6;
  *   1. The logic of a test: OpenScene, NullScene, CourtScene, StepsScene, SidesScene.
  *   2. The p-value: CoinScene, IsntScene.
  *   3. Looking many times: UniformScene, OddsScene.
- *   4. Errors and power: GridScene, PowerScene, AbScene, CurseScene.
+ *   4. Errors and power: GridScene, PowerScene, CurseScene.
  *   5. t-tests: RatioScene, PairsScene.
  *   6. ANOVA and chi-square: GroupsScene, ChiScene.
  *   7. Correlation and nonparametric tests: CorrScene, RanksScene.
@@ -79,11 +78,8 @@ const Scenes: React.FC = () => {
       <Scene from={cut("grid")} to={until(cut("sim"))} fade={6}>
         <GridScene />
       </Scene>
-      <Scene from={cut("sim")} to={until(cut("ab"))} fade={6}>
+      <Scene from={cut("sim")} to={until(cut("curse"))} fade={6}>
         <PowerScene />
-      </Scene>
-      <Scene from={cut("ab")} to={until(cut("curse"))} fade={6}>
-        <AbScene />
       </Scene>
       <Scene from={cut("curse")} to={until(cut("ratio"))} fade={6}>
         <CurseScene />

@@ -220,7 +220,7 @@ export const RecScene: React.FC = () => {
             </span>
           </Ink>
           <Line at={timesAt + 16} x={X0} y={y(732) + h(84) + 76} size={20} color={INK_SOFT}>
-            Round numbers for the page&apos;s millions and hundreds
+            Round numbers, for scale
           </Line>
         </Fade>
 

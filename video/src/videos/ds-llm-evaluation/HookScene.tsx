@@ -48,7 +48,7 @@ export const HookScene: React.FC = () => {
     { text: "it changes from run to run", at: n.word("plan", "it changes from run to run") },
     { text: "another model often grades it", at: n.word("plan", "another model often grades it") },
   ];
-  const nineAt = n.word("plan", "nine questions");
+  const nineAt = n.word("plan-nine", "nine questions");
   const sevenAt = n.word("plan-seven", "Seven get worked through");
   const fourAt = n.word("plan-seven", "four of them with real arithmetic");
   const twoTakeAt = n.word("plan-seven", "two take a sentence each");
@@ -118,7 +118,7 @@ export const HookScene: React.FC = () => {
             </span>
           </Note>
           <Note at={shipsAt + 4} x={X0} y={y(764)}>
-            <span style={madeUp()}>The question and both replies are made up for this video</span>
+            <span style={madeUp()}>The question and both replies are made up</span>
           </Note>
           <Spot id="ds-llm-evaluation-parrot" at={sureAt} left={1340} top={y(300)} width={460} height={420} />
         </Clear>

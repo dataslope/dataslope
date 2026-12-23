@@ -111,7 +111,8 @@ the engine can skip blocks that can't match a filter. Partitioning is coarse
 handles high-cardinality columns. Snowflake micro-partitions every table
 automatically, and its Automatic Clustering reclusters a table once you give it
 a clustering key; BigQuery lets you cluster within partitions. Rule of
-thumb: partition by date, cluster by frequently filtered high-cardinality keys.
+thumb, where you choose both: partition by date, cluster by frequently filtered
+high-cardinality keys.
 
 ### Compare the materializations: view vs table vs incremental.
 
@@ -252,7 +253,8 @@ It is the **compute** that executes queries, sized independently of storage.
 Snowflake bills virtual-warehouse **credits per second** while running (so
 auto-suspend saves money), at a rate set by the warehouse's size: each size up
 doubles the credits per hour, so a larger warehouse costs no more only if it
-finishes in half the time.[^snowflake-sizes] BigQuery bills **bytes scanned** on demand or
+finishes in half the time.[^snowflake-sizes] Its adaptive warehouses drop the
+size setting and bill for the compute each query uses instead.[^snowflake-adaptive] BigQuery bills **bytes scanned** on demand or
 reserved **slots**; Redshift bills provisioned nodes (or serverless RPUs).
 Knowing your billing model tells you which lever, less data scanned vs less
 compute time, actually reduces the bill.
@@ -386,3 +388,5 @@ ORDER BY customer_id;`}
 - [Database Design with PostgreSQL](/courses/database-design-postgresql)
 
 [^snowflake-sizes]: Snowflake, [*Overview of warehouses*](https://docs.snowflake.com/en/user-guide/warehouses-overview): an X-Small warehouse uses 1 credit an hour, a Small 2, a Medium 4, and so on, doubling with each size.
+
+[^snowflake-adaptive]: Snowflake, [*Adaptive Compute*](https://docs.snowflake.com/en/user-guide/warehouses-adaptive): "Adaptive Warehouses use a query-based billing model." They need Enterprise Edition or higher, in selected regions.

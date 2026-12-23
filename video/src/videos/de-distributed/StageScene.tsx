@@ -54,7 +54,7 @@ export const StageScene: React.FC = () => {
   const perAt = n.word("stage-tasks", "one per partition");
   const parallelAt = n.word("stage-tasks", "in parallel");
   const lastAt = n.word("stage-tasks", "ends only when its last task does");
-  const chartAt = n.word("stage-tail", "From the page's fan-out chart");
+  const chartAt = n.word("stage-tail", "If each task has a one percent chance");
   const pAt = n.word("stage-tail", "a one percent chance of being slow");
   const halfAt = n.word("stage-tail", "sixty-nine tasks is slow half the time");
   const twoAt = n.word("stage-tail", "one of two hundred");
@@ -193,7 +193,7 @@ export const StageScene: React.FC = () => {
         {/* The page's fan-out chart. */}
         <Note at={chartAt} x={S1_X} y={y(620)}>
           <span style={{ ...label(23, INK), whiteSpace: "nowrap" }}>
-            From the page&apos;s fan-out chart
+            How often a stage is slow
             <span style={{ opacity: ease(frame, pAt, 10), color: INK_SOFT, fontWeight: 500 }}>: each task slow with a 1% chance</span>
           </span>
         </Note>

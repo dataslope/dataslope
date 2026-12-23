@@ -15,7 +15,7 @@ the most trouble.
 
 > The model produces plausible continuations. A plausible continuation
 > of a question is an answer. Whether an answer is *available* is not
-> something the mechanism can check.
+> something the mechanism can check on its own.
 
 Everything else follows.
 
@@ -25,7 +25,7 @@ Everything else follows.
   caption="The model always produces a next token, whether or not it knows anything."
 />
 
-## Why there is no "I do not know" signal
+## Why "I do not know" is hard to signal
 
 Consider what the model does when asked for a citation supporting a
 claim.
@@ -33,7 +33,7 @@ claim.
 <Figure
   slug="llm-why-models-hallucinate-there-no-i-do-inline-cutout"
   alt="A machine turning out well-formed cards at a steady rate, with no lamp anywhere on it to mark the ones it guessed"
-  caption="The model produces fluent text either way, and nothing inside it marks a fact as absent."
+  caption="The model produces fluent text either way, and its own sense of what it knows is easy to fool."
 />
 
 Its training contains millions of citations. The pattern is
@@ -41,10 +41,12 @@ overwhelmingly clear: author names, a year, a plausible title, a
 journal. Producing something with that shape is exactly what it is good
 at, and the shape is right.
 
-What it does not have is a mechanism that distinguishes "this specific
-paper exists in my parameters" from "I am generating something with the
-right shape". There is no confidence tag attached to a fact. **The
-generation process is identical either way.**
+What it does not have is a *reliable* way to tell "this specific paper
+exists in my parameters" from "I am generating something with the right
+shape". Models do carry some internal signal for what they recognize,
+but it misfires: a familiar-looking name can be enough to set it off,
+with nothing behind it.[^known] **And the text comes out equally fluent
+either way.**
 
 <CodeBlock
   adapter="python"
@@ -52,7 +54,7 @@ generation process is identical either way.**
     {
       filename: "main.py",
       starterCode: `# Two continuations, one grounded and one invented.
-# From the mechanism's point of view they are indistinguishable:
+# Read as text, they are indistinguishable:
 # both are high-probability completions of the prompt.
 
 prompt = "The capital of France is"
@@ -68,7 +70,7 @@ print(f"{prompt2}{invented}")
 print("  -> confidently wrong: the SHAPE was reinforced enormously often,")
 print("     while this particular citation was not in the data at all")
 print()
-print("Same mechanism. Same fluency. No internal flag separates them.")
+print("Same mechanism. Same fluency. Nothing in the text tells them apart.")
 `,
     },
   ]}
@@ -129,7 +131,7 @@ for label, flags in cases.items():
 
 ## Why "just tell me if you don't know" fails
 
-Because it asks the model to report on a property it cannot observe.
+Because it asks the model to report on something it senses only faintly.
 
 <Figure
   slug="llm-why-models-hallucinate-just-tell-me-if-inline-cutout"
@@ -139,9 +141,9 @@ Because it asks the model to report on a property it cannot observe.
 
 The instruction does have a real effect: it shifts the distribution
 toward hedged phrasing, so you get more sentences containing "I am not
-certain". But that shift is stylistic, not diagnostic. The hedges do
-not land preferentially on the wrong answers, because nothing inside
-the process knows which answers are wrong.
+certain". But that shift is mostly stylistic. Some hedges land on right
+answers and some wrong answers get through without one, because the
+model's sense of which answers it knows is unreliable.
 
 ## What actually reduces it
 
@@ -190,8 +192,8 @@ The form was learned thoroughly. The specific content was never there.`}
 <MultipleChoice
   markdown={`Why does "tell me if you are not sure" have limited effect?
 
-- [o] It shifts phrasing toward hedges without those hedges landing on the wrong answers.
-  > Nothing in the process observes which answers are unreliable, so the added caution is distributed by style rather than by correctness.
+- [o] It adds hedges, but they often miss the wrong answers.
+  > The model's sense of which answers it knows is unreliable, so some hedges land on right answers and some wrong answers get through without one.
 - It only works on models with retrieval enabled.
   > Retrieval helps for a different reason, and the instruction's weakness is unrelated to it.
 - It increases hallucination by drawing attention to uncertainty.
@@ -199,7 +201,7 @@ The form was learned thoroughly. The specific content was never there.`}
 - Models are instructed to ignore such requests.
   > No such instruction exists.
 
-You get more hedging, not better-targeted hedging.`}
+You get more hedging, and not much better-aimed hedging.`}
 />
 
 <MultipleChoice
@@ -297,3 +299,10 @@ content.`}
 The form is available and the substance is not, which is the recurring
 shape of every hallucination.`}
 />
+
+[^known]:
+    Anthropic, "Tracing the thoughts of a large language model" (March
+    2025). A "known entity" signal can switch off the model's default of
+    declining to answer when it recognizes a name but knows nothing else
+    about the person.
+    [anthropic.com](https://www.anthropic.com/research/tracing-thoughts-language-model)

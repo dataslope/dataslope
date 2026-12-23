@@ -3,11 +3,11 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { RapidFire, type RapidItem, Tick } from "../../editorial/interview";
 import { type Layout, useLayout } from "../../editorial/layout";
-import { ACCENT_INK, INK, INK_SOFT, note } from "../../editorial/style";
-import { NextLine, Note, Num } from "../../editorial/ui";
+import { ACCENT_INK, BLUE_INK, INK, INK_SOFT } from "../../editorial/style";
+import { NextLine, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { DBT_V2, GRAPH, LISTING, MACRO } from "./data";
+import { GRAPH, LISTING, MACRO } from "./data";
 import {
   Arrow,
   artBox,
@@ -403,12 +403,11 @@ const LATEST = "latest_version: 1";
 
 const Versions: React.FC<{ c: Ctx }> = ({ c }) => {
   const frame = useCurrentFrame();
-  const sinceAt = c.w("r-version", "Since dbt one point five");
-  const yamlAt = c.w("r-version", "declare versions in YAML");
-  const fileAt = c.w("r-version", "each with its own SQL file");
-  const pinAt = c.w("r-version", "Consumers pin one with ref and a version number");
-  const breakAt = c.w("r-version", "a breaking change rolls out");
-  const forcingAt = c.w("r-version", "without forcing everyone across at once");
+  const yamlAt = c.w("r-version-yaml", "Declare its versions in YAML");
+  const fileAt = c.w("r-version-yaml", "each with its own SQL file");
+  const pinAt = c.w("r-version-pin", "Consumers pin one with ref and a version number");
+  const breakAt = c.w("r-version-pin", "a breaking change rolls out");
+  const forcingAt = c.w("r-version-pin", "without forcing everyone across at once");
   // What a ref with no version gets (dbt's documented default, not the
   // page's): the latest version, by default the highest, so every unpinned
   // consumer is on v2 at once unless latest_version is held back.
@@ -439,8 +438,8 @@ const Versions: React.FC<{ c: Ctx }> = ({ c }) => {
   const noneY = pinY + c.h(104);
   return (
     <>
-      <Fact at={sinceAt} c={c}>
-        Versions in YAML, since dbt 1.5
+      <Fact at={yamlAt} c={c}>
+        Versions in YAML, a file each
       </Fact>
       <Graph nodes={nodes} edges={edges} />
       <Line at={pinAt} x={R_X} y={pinY} size={22}>
@@ -510,80 +509,80 @@ const Debug: React.FC<{ c: Ctx }> = ({ c }) => {
   );
 };
 
-// ── 20. dbt v2 ──────────────────────────────────────────────────────────────
+// ── 20. A new major version ─────────────────────────────────────────────────
 
-/** The video's own misspelled column, in a model that refs the page's
- *  staging model. */
-const TYPO = "custmer_id";
-const TYPO_LINE = [`SELECT ${TYPO} FROM {{ ref('stg_customers') }}`];
-
-const V2: React.FC<{ c: Ctx }> = ({ c }) => {
+/** The four steps, one as each is said, and under the third the project
+ *  built twice in CI: by the old version and the new, with the same model
+ *  compared. No version is named, because the steps hold for any. */
+const Upgrade: React.FC<{ c: Ctx }> = ({ c }) => {
+  const notesAt = c.w("r-upgrade", "Read the release's upgrade notes");
+  const clearAt = c.w("r-upgrade", "clear every deprecation warning");
+  const firstAt = c.w("r-upgrade", "on the old version first");
+  const bothAt = c.w("r-upgrade", "run both versions in CI");
+  const compareAt = c.w("r-upgrade", "compare what they build");
+  const eachAt = c.w("r-upgrade", "model by model");
+  const lastAt = c.w("r-upgrade", "Move production last");
   const frame = useCurrentFrame();
-  const rustAt = c.w("r-v2", "It's the engine rewritten in Rust");
-  const gaAt = c.w("r-v2", "generally available since September 2026");
-  const distAt = c.w("r-v2", "the main distribution is now just called dbt");
-  const coreAt = c.w("r-v2", "dbt Core names the Python");
-  const endsAt = c.w("r-v2", "ending at one point thirteen");
-  const parsesAt = c.w("r-v2", "It parses your SQL");
-  const strictAt = c.w("r-v2", "in its opt-in strict mode");
-  const typoAt = c.w("r-v2", "a misspelled column is caught at compile time");
-  const yamlAt = c.w("r-v2", "it validates YAML strictly");
-  const fixedAt = c.w("r-v2", "has to be fixed first");
   const top = c.y(LIST_TOP);
-  const NAME_X = R_X + 150;
-  // Three names under the engine: dbt, dbt OSS and dbt Core, a row each.
-  const ROW_H = c.h(38);
-  const sqlTop = top + c.h(186) + ROW_H;
-  const yamlY = sqlTop + listingHeight(1, SIZE) + c.h(76);
+  const STEP = c.h(58);
+  const figTop = top + 3 * STEP + c.h(8);
+  const W_BUILD = 190;
+  const W_MODEL = 170;
+  const cy = (i: number) => figTop + BOX_H / 2 + i * c.h(82);
+  const lanes = ["Old version", "New version"];
+  const nodes: GNode[] = lanes.flatMap((name, i) => [
+    { id: `version-${i}`, title: name, sans: true, slot: { x: R_X + 40, cy: cy(i), w: W_BUILD }, at: bothAt + i * 8 },
+    { id: `built-${i}`, title: "fct_orders", slot: { x: R_X + 40 + W_BUILD + 80, cy: cy(i), w: W_MODEL }, at: bothAt + 12 + i * 8, tones: [{ at: compareAt, tone: "data" as const }] },
+  ]);
+  const edges: GEdge[] = lanes.map((_, i) => ({ from: `version-${i}`, to: `built-${i}`, at: bothAt + 8 + i * 8 }));
+  const bx = R_X + 40 + W_BUILD + 80 + W_MODEL + 18;
+  const p = ease(frame, compareAt + 4, 14);
+  const steps: { at: number; y: number; text: React.ReactNode }[] = [
+    { at: notesAt, y: top, text: "Read the upgrade notes" },
+    {
+      at: clearAt,
+      y: top + STEP,
+      text: (
+        <>
+          Clear every deprecation warning<span style={{ color: INK_SOFT, opacity: ease(frame, firstAt, 10) }}>, on the old version</span>
+        </>
+      ),
+    },
+    { at: bothAt, y: top + 2 * STEP, text: "Run both versions in CI" },
+    { at: lastAt, y: figTop + c.h(82) + BOX_H + c.h(34), text: "Move production last" },
+  ];
   return (
     <>
-      <Fact at={rustAt} c={c}>
-        The engine, rewritten in {DBT_V2.language}
-      </Fact>
-      <Line at={gaAt} x={R_X} y={top + c.h(42)} color={INK_SOFT}>
-        The <span style={{ color: INK, fontWeight: 600 }}>{DBT_V2.engineName}</span> engine, generally available since {DBT_V2.generallyAvailable}
+      {steps.map((s, i) => (
+        <React.Fragment key={i}>
+          <Line at={s.at} x={R_X} y={s.y} size={24} color={BLUE_INK}>
+            {i + 1}
+          </Line>
+          <Line at={s.at} x={R_X + 40} y={s.y} size={24}>
+            {s.text}
+          </Line>
+        </React.Fragment>
+      ))}
+      <Graph nodes={nodes} edges={edges} />
+      {p > 0 ? (
+        <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+          <path
+            d={`M${bx},${cy(0)} H${bx + 16} V${cy(1)} H${bx}`}
+            fill="none"
+            stroke={INK_SOFT}
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            pathLength={1}
+            strokeDasharray={`${p} 1`}
+          />
+        </svg>
+      ) : null}
+      <Line at={compareAt + 8} x={bx + 34} y={(cy(0) + cy(1)) / 2 - 32}>
+        The same rows?
       </Line>
-      <Line at={distAt} x={R_X} y={top + c.h(92)} size={24}>
-        <Code>dbt</Code>
-      </Line>
-      <Line at={distAt + 4} x={NAME_X} y={top + c.h(92)} size={24}>
-        The main distribution<span style={{ color: INK_SOFT, opacity: ease(frame, distAt + 14, 10) }}>, under dbt&rsquo;s own license</span>
-      </Line>
-      {/* The licence half of the page's "Naming and licensing", on screen
-          only: "r-v2" was voiced on its own, and these rows are up for
-          about 20 s. */}
-      <Line at={distAt + 24} x={R_X} y={top + c.h(92) + ROW_H} size={24}>
-        <Code>dbt OSS</Code>
-      </Line>
-      <Line at={distAt + 28} x={NAME_X} y={top + c.h(92) + ROW_H} size={24}>
-        Its {DBT_V2.ossLicense} subset
-      </Line>
-      <Line at={coreAt} x={R_X} y={top + c.h(130) + ROW_H} size={24}>
-        <Code>dbt Core</Code>
-      </Line>
-      <Line at={coreAt + 4} x={NAME_X} y={top + c.h(130) + ROW_H} size={24}>
-        The Python {DBT_V2.coreLine} line<span style={{ color: INK_SOFT, opacity: ease(frame, endsAt, 10) }}>, ending at {DBT_V2.coreEndsAt}</span>
-      </Line>
-      <Listing
-        lines={TYPO_LINE}
-        x={R_X}
-        top={sqlTop}
-        width={listingWidth(TYPO_LINE, SIZE) + 20}
-        size={SIZE}
-        at={parsesAt}
-        marks={[{ line: TYPO, text: TYPO, at: typoAt + 4, color: MARK_RED }]}
-      />
-      <Line at={typoAt + 10} x={R_X} y={sqlTop + listingHeight(1, SIZE) + c.h(14)} color={OK_INK} weight={600}>
-        <span style={{ color: INK_SOFT, opacity: ease(frame, strictAt, 10) }}>Strict mode: </span>caught at compile time, not by the warehouse
-      </Line>
-      <Line at={yamlAt} x={R_X} y={yamlY} size={24}>
-        Strict YAML: test arguments
-        <span style={{ opacity: ease(frame, fixedAt - 6, 10) }}>
-          {" "}→ under <Code color={OK_INK}>{DBT_V2.argumentsKey}:</Code>
-        </span>
-      </Line>
-      <Line at={fixedAt} x={R_X} y={yamlY + c.h(40)} color={INK_SOFT}>
-        Every {DBT_V2.coreLine} deprecation warning, fixed first
+      <Line at={eachAt} x={bx + 34} y={(cy(0) + cy(1)) / 2 + 2} color={INK_SOFT}>
+        Model by model
       </Line>
     </>
   );
@@ -594,22 +593,17 @@ const V2: React.FC<{ c: Ctx }> = ({ c }) => {
  * is read; each answer's key fact on the right while it is current, with its
  * evidence under it (the page's listings, the macro's two results from
  * Postgres, the exposure lit back along its edges). Then the bridge into
- * incremental models, the weaver bird back on the page.
+ * incremental models, the weaver bird back over the next topic.
  */
 export const RapidScene: React.FC = () => {
-  const frame = useCurrentFrame();
   const n = useNarration();
   const { y, h } = useLayout();
   const c: Ctx = { w: n.word, y, h };
 
   const from = n.beat("rapid-in").from;
   const quickAt = n.word("rapid-in", "Ten quick ones");
-  const end = n.beat("next").from - 4;
-  const tableAt = n.word("next", "A table materialization recomputes everything");
-  const billionAt = n.word("next", "For a billion-row table");
-  const nightAt = n.word("next", "every night");
-  const cutAt = n.word("next", "that's the cost incremental models cut");
   const nextAt = n.word("next", "Next:");
+  const end = nextAt - 8;
 
   const at = (beat: string, q: string) => n.word(beat, q);
   const items: RapidItem[] = [
@@ -640,9 +634,9 @@ export const RapidScene: React.FC = () => {
       at: at("r-debug", "Question nineteen"),
       body: <Debug c={c} />,
     },
-    { n: 20, label: "What is dbt v2, and how does it relate to dbt Core?", at: at("r-v2", "Question twenty"), body: <V2 c={c} /> },
+    { n: 20, label: "How do you move a dbt project to a new major version?", at: at("r-upgrade", "Question twenty"), body: <Upgrade c={c} /> },
   ];
-  const bird = artBox("weaver-bird", 330);
+  const bird = artBox("weaver-bird", 440);
   const listBottom = y(LIST_TOP) + items.length * h(ROW);
 
   return (
@@ -654,7 +648,9 @@ export const RapidScene: React.FC = () => {
       <Sfx name="el-pop" at={at("r-packages", "Shared dbt projects") + 4} level={-31} />
       <Sfx name="el-pop" at={at("r-exposures", "a dashboard")} level={-31} />
       <Sfx name="el-pop" at={at("r-debug", "It checks your connection setup") + 4} level={-31} />
-      <Sfx name="el-pop" at={billionAt} level={-31} />
+      <Sfx name="el-tap" at={at("r-upgrade", "run both versions in CI") + 4} level={-33} />
+      <Sfx name="el-pencil" at={at("r-upgrade", "compare what they build") + 4} level={-35} />
+      <Sfx name="el-pop" at={nextAt - 4} level={-31} />
       <Sfx name="el-pencil" at={nextAt} level={-34} />
 
       <Drift from={from} to={n.beat("next").to + 40}>
@@ -663,26 +659,11 @@ export const RapidScene: React.FC = () => {
         <RapidFire items={items} x={X0} top={y(LIST_TOP)} rowH={h(ROW)} width={780} at={quickAt + 6} end={end} />
         <VRule x={950} top={y(LIST_TOP)} bottom={listBottom} at={items[0].at} />
 
-        {/* The bridge: a table rebuilds everything, every night. */}
-        <Note at={tableAt} x={R_X} y={y(LIST_TOP)}>
-          <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>
-            A <Code>table</Code> recomputes everything, every run
-          </span>
-        </Note>
-        <Note at={billionAt} x={R_X} y={y(LIST_TOP) + h(52)}>
-          <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>
-            A billion rows<span style={{ opacity: ease(frame, nightAt, 10) }}>, every night</span>
-          </span>
-        </Note>
-        <Note at={cutAt} x={R_X} y={y(LIST_TOP) + h(104)}>
-          <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>
-            The cost <Mark at={cutAt + 6}>incremental models</Mark> cut
-          </span>
-        </Note>
-        <NextLine at={nextAt} x={R_X} y={y(LIST_TOP) + h(190)} width={520}>
-          Incremental models
+        {/* The bridge: the bird back on the right, over the next topic. */}
+        <Spot id="weaver-bird" at={nextAt - 4} left={R_X + 170} top={y(LIST_TOP - 10)} {...bird} />
+        <NextLine at={nextAt} x={R_X} y={y(772)} width={760}>
+          incremental models
         </NextLine>
-        <Spot id="weaver-bird" at={billionAt} left={1480} top={y(600)} {...bird} />
       </Drift>
     </AbsoluteFill>
   );

@@ -25,7 +25,7 @@ const SMALL = 30;
 /**
  * The opening: any backend drawn as boxes, every arrow between two of them an
  * API, one side asking and the other answering; the three things the
- * interview tests the design for; the page's blog, its two resources; and the
+ * interview tests the design for; the example, a blog's two resources; and the
  * round, sixteen questions as ten squares and six smaller ones.
  */
 export const HookScene: React.FC = () => {
@@ -127,7 +127,7 @@ export const HookScene: React.FC = () => {
 
         <Spot id="puffin" at={backendAt + 20} left={1450} top={y(232)} {...puffin} />
 
-        {/* The page's example: a blog's two resources. */}
+        {/* The example: a blog's two resources. */}
         <Note at={blogAt} x={X0} y={blogTop}>
           <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>The example: a blog</span>
         </Note>

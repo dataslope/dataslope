@@ -14,13 +14,12 @@ const LINE_W = 640;
  * The bridge into Part 10 on a page of its own (the owner, 2026-11-11: the
  * hamster and the Next line were squeezed in under the lakehouse panels).
  * The lakehouse page ends on "All of it assumes the data lands on time,
- * every day.", holds through a long pause, and this page opens on "Keeping
- * it running on time is the next round."
+ * every day.", holds through a long pause, and this page names the next part.
  */
 export const NextScene: React.FC = () => {
   const n = useNarration();
   const from = n.beat("next-round").from;
-  const nextAt = n.word("next-round", "Next:", { nth: 2 });
+  const nextAt = n.word("next-round", "Next:");
   const end = n.beat("next-round").to;
   return (
     <AbsoluteFill>

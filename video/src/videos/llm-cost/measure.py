@@ -3,7 +3,8 @@
     python3 -I src/videos/llm-cost/measure.py > src/videos/llm-cost/measurements.json
 
 (run from video/). Nothing here is looked up: the prices are the lessons' own
-October 2026 snapshot, and every bill is computed with the lessons' own code.
+example prices (labelled as examples there and on screen, no provider's), and
+every bill is computed with the lessons' own code.
 
 How. The three lessons (content/courses/how-llms-work/pricing-structure.mdx,
 estimating-cost.mdx and controlling-cost.mdx) are read as they are. Every
@@ -15,38 +16,38 @@ script stops. The structured numbers below are then computed by calling the
 functions those same blocks define (`cost`, `conversation_cost`,
 `request_cost`, `monthly`, `month`), with the blocks' own scenarios, so a
 number on screen is the lesson's arithmetic and never a re-implementation of
-it. The two markdown tables in pricing-structure.mdx (the October 2026 rates
-and the length thresholds) are parsed from the MDX text, verbatim.
+it. The two markdown tables in pricing-structure.mdx (the example rates and
+the example length thresholds) are parsed from the MDX text, verbatim.
+
+The lessons price four tiers; the video teaches with three of them, `SIZES`:
+small, mid-size and large.
 
 What it computes, part by part:
 
-  1. The price sheet. The ten-row table: input, output, and the ratio
-     (output / input) computed per row; how many rows sit at exactly 5x and
-     the lowest ratio; the spread from the cheapest input to the dearest. The
-     cache rates of the four tiers estimating-cost prices (fable, opus,
-     sonnet, haiku) as fractions of their input rate. The lesson's
-     50,000-token prefix ("Why cached input is so cheap") at Sonnet's input
-     and cached rates, with `cost`. The threshold table, and the lesson's own
-     concept-check case (a 300,000-token prompt against a 272,000-token
-     threshold) on GPT-6.1 Sol, a GPT-6 family model: its input at the
-     headline rate and at the rate above the line.
-  2. Estimating. One support-bot request (1,200 in, 300 out) on each tier,
-     and per 100,000 requests. The resend: `conversation_cost` on Sonnet with
-     the block's defaults (2,000-token system prompt, 150-token messages,
-     400-token replies), per turn and in total for 1 to 40 turns, plain and
-     cached; and eight separate 5-turn chats against one 40-turn chat (the
-     lesson's own comparison). Thinking: `request_cost` on Sonnet, 2,000 in,
-     400 visible, at the block's five thinking budgets. The month: `monthly`
-     on the block's four workloads.
+  1. The price sheet. The three sizes' example rates, checked against both the
+     table and estimating-cost's PRICES; the spread from the small one's input
+     to the large one's. Each size's cache rate as a fraction of its input
+     rate. The lesson's 50,000-token prefix ("Why cached input is so cheap")
+     at the mid-size model's input and cached rates, with `cost`. The lesson's
+     own concept-check case for a length threshold (a 300,000-token prompt
+     against a 200,000-token threshold, input at 2x), on the mid-size model:
+     its input at the headline rate and at the rate above the line.
+  2. Estimating. One support-bot request (1,200 in, 300 out) on each size,
+     and per 100,000 requests. The resend: `conversation_cost` on the mid-size
+     model with the block's defaults (2,000-token system prompt, 150-token
+     messages, 400-token replies), per turn and in total for 1 to 40 turns,
+     plain and cached; and eight separate 5-turn chats against one 40-turn
+     chat (the lesson's own comparison). Thinking: `request_cost` on the
+     mid-size model, 2,000 in, 400 visible, at the block's five thinking
+     budgets. The month: `monthly` on the block's four workloads.
   3. Controlling. The routing block's classification workload (50,000 a day,
-     600 in, 15 out) on each tier with `month`, and the saving from Opus to
-     Haiku; the cache lever is the same 40-turn chat, cached.
+     600 in, 15 out) on each size with `month`, and the saving from large to
+     small; the cache lever is the same 40-turn chat, cached.
 
-Also: the four tiers' names on screen ("Claude Sonnet 5.5") are matched to
-estimating-cost's price keys ("sonnet") by name and by both prices, so a tier
-can only carry a name whose row in the October table has its rates; and Fig.
-3's two lines (a support question and its answer, the video's own) are cut
-into tokens by tiktoken's o200k_base, the course's tokenizer.
+Also: the sizes' names on screen ("Mid-size") are the example table's own row
+names, matched to estimating-cost's price keys ("mid") by both prices; and
+Fig. 3's two lines (a support question and its answer, the video's own) are
+cut into tokens by tiktoken's o200k_base, the course's tokenizer.
 
 Needs tiktoken 0.12.0 with TIKTOKEN_CACHE_DIR pointing at a cached
 o200k_base.
@@ -140,18 +141,17 @@ def r(x: float, digits: int = 6) -> float:
 
 # ── 1. The price sheet ──────────────────────────────────────────────────────
 
-rates = [
-    {"model": m, "in": dollars(i), "out": dollars(o), "ratioPrinted": ratio, "ratio": r(dollars(o) / dollars(i), 4)}
-    for m, i, o, ratio in table("pricing-structure", "Model | Input")
-]
-assert len(rates) == 10
-fives = sum(1 for row in rates if abs(row["ratio"] - 5) < 1e-9)
-cheapest = min(rates, key=lambda row: row["in"])
-dearest = max(rates, key=lambda row: row["in"])
+SIZES = ["small", "mid", "large"]
+
+sheet_rows = {
+    m: {"in": dollars(i), "out": dollars(o), "ratio": r(dollars(o) / dollars(i), 4)}
+    for m, i, o, _ratio in table("pricing-structure", "Tier | Input")
+}
+assert all(abs(row["ratio"] - 5) < 1e-9 for row in sheet_rows.values())
 
 thresholds = [
-    {"model": m, "threshold": int(t.split()[0].replace(",", "")), "inMult": float(i.rstrip("x")), "outMult": float(o.rstrip("x"))}
-    for m, t, i, o in table("pricing-structure", "Model (October 2026)")
+    {"threshold": int(t.split()[0].replace(",", "")), "inMult": float(i.rstrip("x")), "outMult": float(o.rstrip("x"))}
+    for t, i, o in table("pricing-structure", "Example threshold")
 ]
 
 five = table("pricing-structure", "Number")
@@ -159,30 +159,40 @@ sheet = [{"name": n.strip("*"), "what": w, "relation": rel.replace("**", "")} fo
 
 ps0 = run("pricing-structure", 0)
 
-# estimating-cost block 0: one request, and the four tiers' prices.
+# estimating-cost block 0: one request, and the prices.
 ec0 = run("estimating-cost", 0)
 PRICES, cost = ec0["PRICES"], ec0["cost"]
-cache_fraction = {m: r(p["cached"] / p["in"], 6) for m, p in PRICES.items()}
+cache_fraction = {m: r(PRICES[m]["cached"] / PRICES[m]["in"], 6) for m in SIZES}
+# What the narration says of the three: twice the mid-size price, and a twentieth.
+assert PRICES["large"]["in"] == 2 * PRICES["mid"]["in"] and PRICES["large"]["out"] == 2 * PRICES["mid"]["out"]
+assert abs(PRICES["small"]["in"] - PRICES["mid"]["in"] / 20) < 1e-12 and abs(PRICES["small"]["out"] - PRICES["mid"]["out"] / 20) < 1e-12
+
+# The sizes' names, from the example table's rows, matched by both prices.
+names = {}
+for key in SIZES:
+    names[key] = next(m for m, row in sheet_rows.items() if (row["in"], row["out"]) == (PRICES[key]["in"], PRICES[key]["out"])).removesuffix(" model")
 
 PREFIX = 50_000  # "If you send the same 50,000-token prefix on every turn"
 prefix = {
     "tokens": PREFIX,
-    "sonnetFull": r(cost("sonnet", input_tokens=PREFIX)),
-    "sonnetCached": r(cost("sonnet", cached_tokens=PREFIX)),
+    "full": r(cost("mid", input_tokens=PREFIX)),
+    "cached": r(cost("mid", cached_tokens=PREFIX)),
 }
 
-# The concept check's oversized prompt, on GPT-6.1 Sol (the GPT-6 family's
-# 272,000-token threshold, 2x input above it).
-sol = next(row for row in rates if row["model"] == "GPT-6.1 Sol")
-gpt6 = next(t for t in thresholds if t["model"].startswith("OpenAI GPT-6"))
+# The concept check's oversized prompt: 300,000 tokens to a model with the
+# common 200,000-token threshold, priced on the mid-size model.
 BIG = 300_000
+assert f"a {BIG:,}-token prompt to a model whose price list has a 200,000-token threshold" in (
+    LESSONS / "pricing-structure.mdx"
+).read_text().replace("\n", " ")
+common = next(t for t in thresholds if t["threshold"] == 200_000)
 oversized = {
-    "model": sol["model"],
+    "model": "mid",
     "tokens": BIG,
-    "threshold": gpt6["threshold"],
-    "past": BIG - gpt6["threshold"],
-    "headline": r(BIG / 1e6 * sol["in"]),
-    "above": r(BIG / 1e6 * sol["in"] * gpt6["inMult"]),
+    "threshold": common["threshold"],
+    "inMult": common["inMult"],
+    "headline": r(BIG / 1e6 * PRICES["mid"]["in"]),
+    "above": r(BIG / 1e6 * PRICES["mid"]["in"] * common["inMult"]),
 }
 
 # ── 2. Estimating ───────────────────────────────────────────────────────────
@@ -191,7 +201,7 @@ REQ_IN, REQ_OUT, VOLUME = 1200, 300, 100_000
 request = [
     {"model": m, "per": r(cost(m, input_tokens=REQ_IN, output_tokens=REQ_OUT), 8),
      "perVolume": r(cost(m, input_tokens=REQ_IN, output_tokens=REQ_OUT) * VOLUME, 4)}
-    for m in PRICES
+    for m in SIZES
 ]
 
 ec1 = run("estimating-cost", 1)
@@ -205,33 +215,33 @@ for t in range(1, TURNS + 1):
     per_turn.append({"turn": t, "input": history, "resent": history - USER, "new": USER})
     history += REPLY
 conversation = {
-    "model": "sonnet",
+    "model": "mid",
     "system": SYSTEM,
     "user": USER,
     "reply": REPLY,
     "perTurn": per_turn,
     "totals": [
-        {"turns": t, "plain": r(conversation_cost("sonnet", t)), "cached": r(conversation_cost("sonnet", t, cached=True))}
+        {"turns": t, "plain": r(conversation_cost("mid", t)), "cached": r(conversation_cost("mid", t, cached=True))}
         for t in range(1, TURNS + 1)
     ],
 }
 for row in conversation["totals"]:
     row["saved"] = r(1 - row["cached"] / row["plain"], 4)
 forty = conversation["totals"][39]
-conversation["eightFives"] = r(8 * conversation_cost("sonnet", 5))
+conversation["eightFives"] = r(8 * conversation_cost("mid", 5))
 conversation["twentyOverTen"] = r(conversation["totals"][19]["plain"] / conversation["totals"][9]["plain"], 4)
 conversation["fortyOverTwenty"] = r(forty["plain"] / conversation["totals"][19]["plain"], 4)
 
 ec2 = run("estimating-cost", 2)
 request_cost = ec2["request_cost"]
 IN, VISIBLE = ec2["IN"], ec2["VISIBLE"]
-base = request_cost("sonnet", IN, VISIBLE, 0)
+base = request_cost("mid", IN, VISIBLE, 0)
 thinking = {
-    "model": "sonnet",
+    "model": "mid",
     "in": IN,
     "visible": VISIBLE,
     "rows": [
-        {"thinking": k, "cost": r(request_cost("sonnet", IN, VISIBLE, k), 8), "times": r(request_cost("sonnet", IN, VISIBLE, k) / base, 4)}
+        {"thinking": k, "cost": r(request_cost("mid", IN, VISIBLE, k), 8), "times": r(request_cost("mid", IN, VISIBLE, k) / base, 4)}
         for k in [0, 500, 2000, 8000, 20000]
     ],
 }
@@ -258,18 +268,12 @@ route = {
     "in": CL_IN,
     "out": CL_OUT,
     "perDay": CL_DAY,
-    "tiers": [{"model": m, "month": r(route_month(m, CL_IN, CL_OUT, CL_DAY), 4)} for m in cc0["PRICE"]],
-    "saving": r(cc0["everything_on_opus"] - cc0["routed"], 4),
+    "tiers": [{"model": m, "month": r(route_month(m, CL_IN, CL_OUT, CL_DAY), 4)} for m in SIZES],
+    "saving": r(cc0["everything_on_large"] - cc0["routed"], 4),
 }
 run("controlling-cost", 1)
 
-# ── Names, and Fig. 3's tokens ──────────────────────────────────────────────
-
-names = {}
-for key, p in PRICES.items():
-    row = next(row for row in rates if key in row["model"].lower())
-    assert (row["in"], row["out"]) == (p["in"], p["out"]), (key, row)
-    names[key] = row["model"]
+# ── Fig. 3's tokens ─────────────────────────────────────────────────────────
 
 enc = tiktoken.get_encoding("o200k_base")
 LINES = {"prompt": "Where is my order? It was due on Monday.", "answer": "It shipped today and arrives Thursday."}
@@ -280,17 +284,11 @@ for k, v in LINES.items():
 cache_lever = {"turns": TURNS, "plain": forty["plain"], "cached": forty["cached"], "saved": forty["saved"]}
 
 out = {
-    "rates": rates,
-    "fives": fives,
-    "minRatio": min(row["ratio"] for row in rates),
-    "cheapest": cheapest["model"],
-    "dearest": dearest["model"],
-    "spread": r(dearest["in"] / cheapest["in"], 4),
+    "spread": r(PRICES["large"]["in"] / PRICES["small"]["in"], 4),
     "sheet": sheet,
-    "prices": PRICES,
+    "prices": {m: PRICES[m] for m in SIZES},
     "cacheFraction": cache_fraction,
     "prefix": prefix,
-    "thresholds": thresholds,
     "oversized": oversized,
     "request": {"in": REQ_IN, "out": REQ_OUT, "volume": VOLUME, "tiers": request},
     "conversation": conversation,
@@ -298,7 +296,7 @@ out = {
     "month": month,
     "route": route,
     "cacheLever": cache_lever,
-    "outputWorth": min(row["ratio"] for row in rates),
+    "outputWorth": min(r(PRICES[m]["out"] / PRICES[m]["in"], 4) for m in SIZES),
     "names": names,
     "tokens": tokens,
 }

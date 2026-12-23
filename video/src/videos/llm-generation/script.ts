@@ -8,21 +8,23 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *
  *   1. Sampling ("hook" to "hall-in"), after sampling.mdx: the scores the last
  *      layer hands over (Unit 2 ends there, so the video opens on it), softmax,
- *      temperature, top-p and the nucleus that adapts, and randomness that
- *      compounds over an answer. Kept brisk: the standalone LlmTemperature
+ *      temperature, top-p and the nucleus that adapts, who sets them, and
+ *      randomness that compounds over an answer. Kept brisk: the standalone LlmTemperature
  *      video (Hope) teaches temperature at length on the same example, and its
  *      scenes are adapted here (ScoreScene, TempScene, TopPScene).
  *   2. Why models hallucinate ("plausible" to "ctx-in"), after
  *      why-models-hallucinate.mdx: the one-sentence explanation, the grounded
- *      and the invented continuation, no "I do not know" signal, where the
- *      risk concentrates, why asking it to say so fails, and what reduces it.
- *   3. Context windows ("window" to "reason-in"), after context-windows.mdx:
+ *      and the invented continuation, a sense of what it knows that is easy
+ *      to fool, where the risk concentrates, why asking it to say so fails,
+ *      what reduces it, and the tools apps give it.
+ *   3. Context windows ("window" to "square-num"), after context-windows.mdx:
  *      one budget for everything, a hard edge, what filling it costs in money
  *      and in recall, and the square that made long context hard.
- *   4. Reasoning models ("think" to "next"), after reasoning-models.mdx:
- *      thinking tokens, what training changed, steep diminishing returns,
- *      where it helps, and that every thinking token is billed. It ends on
- *      Unit 4's question, what a token costs.
+ *   4. From model to assistant ("raw" to "reason-in"), then reasoning models
+ *      ("think" to "effort"), after reasoning-models.mdx: the second training
+ *      that makes a text continuer answer, thinking tokens, what training
+ *      changed, steep diminishing returns, where it helps, and that every
+ *      thinking token is billed. It ends on the effort to pick.
  *
  * Every animation in the scenes is cued to a word below, so edit freely: a cue
  * whose word disappears throws in the Studio rather than silently drifting.
@@ -58,16 +60,18 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   - why-models-hallucinate: the one-sentence explanation is the lesson's
  *     blockquote; "The capital of France is Paris" and "A 2019 study on this
  *     by Chen et al. found a 23% improvement" are its first block's two
- *     continuations ("not in the data at all"); "There is no confidence tag
- *     attached to a fact"; its risk score block, run as written: Capital of
+ *     continuations ("not in the data at all"); "some sense of what it knows,
+ *     but that sense is easy to fool" is Anthropic, "Tracing the thoughts of a
+ *     large language model" (27 March 2025), whose "known entity" features
+ *     switch off a default "can't answer" and misfire on a name the model
+ *     recognizes but knows nothing about (the page says there is no such
+ *     signal; the video follows the research); its risk score block, run as written: Capital of
  *     France 0 of 5, Population of a small town 2, Page number of a quotation
- *     3, Name of the study that proved X 4 ("Four"); hedges that are
- *     "stylistic, not diagnostic" and "do not land preferentially on the
- *     wrong answers" ("they land on right and wrong answers alike", the
- *     October fix pass's wording: the first cut said "don't land on the
- *     wrong answers", stronger than the lesson); and the four fixes of
- *     "What actually reduces it" in its order, each with the lesson's own
- *     reason under it on screen, NOT_FOUND being its own example.
+ *     3, Name of the study that proved X 4 ("Four"); hedges that "do not
+ *     land preferentially on the wrong answers" ("some land on right answers,
+ *     and some wrong ones get through"); and the four fixes of "What actually
+ *     reduces it" in its order, NOT_FOUND being its own example. Tools, the
+ *     fifth on screen, are the video's own addition.
  *   - context-windows: the budget block, run as written: 1,500 + 180,000 +
  *     12,000 + 200 = 193,700 of a 200,000 window, leaving 6,300 ("six
  *     thousand three hundred"); the hard edge and the silent trimming are the
@@ -92,13 +96,18 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     output prices for a hundred and nineteen"); both put thinking near
  *     eight times the answer. The second block's stylized curve (accuracy
  *     0.42 with no thinking to 0.79 at 8,000 and 16,000 tokens), labelled
- *     so: the first 500 tokens buy 0.24 of the 0.37 gain, 65% ("nearly two
- *     thirds"), and the last doubling buys nothing ("past eight thousand").
+ *     so, and spoken only as a shape: the first 500 tokens buy 0.24 of the
+ *     0.37 gain ("most of the gain"), and the last doubling "almost nothing".
  *     Where it helps, the "overthinking" failure ("talk it out of a right
  *     answer"), that thinking tokens are billed at the output rate whether
  *     shown or not, the effort level as the control providers expose ("a
  *     reasoning effort setting"), and "the lowest setting that passes your
  *     evaluation" are the lesson's.
+ *   - From model to assistant: the request, GPT-3's continuation (its first
+ *     three lines) and InstructGPT's answer are OpenAI's published example
+ *     ("Aligning language models to follow instructions", 27 January 2022),
+ *     quoted in data.ts; InstructGPT was GPT-3 trained again on written
+ *     demonstrations and then on people's rankings of its answers.
  *
  * Written for Drew's voice, casual and curious: short spoken sentences, no
  * symbols or parentheses, numbers as words, contractions, questions the next
@@ -167,6 +176,7 @@ export const script: NarrationScript = {
       text: "And the cut adapts. When the model's sure, one token covers ninety percent on its own. When it's torn between six, all six stay in.",
       pauseAfter: 0.9,
     },
+    { id: "settings", text: "Some models let you set these, and others choose for you.", pauseAfter: 0.7 },
     {
       id: "runs",
       scene: true,
@@ -188,16 +198,17 @@ export const script: NarrationScript = {
       text: "That explains hallucination. The model writes plausible continuations, and a plausible continuation of a question is an answer.",
       pauseAfter: 0.6,
     },
-    { id: "check", text: "Whether a real answer exists isn't something it can check.", pauseAfter: 0.9 },
+    { id: "check", text: "On its own, it can't check whether a real answer exists.", pauseAfter: 0.9 },
     { id: "paris", text: "The capital of France is... Paris. It's seen that millions of times.", pauseAfter: 0.5 },
     {
       id: "chen",
       text: "A twenty nineteen study on this by... Chen et al. found a twenty-three percent improvement. Just as fluent, and that study was never in its data.",
       pauseAfter: 0.9,
     },
+    { id: "shape", text: "It's read millions of citations, so it nails the shape: names, a year, a journal." },
     {
-      id: "shape",
-      text: "It's read millions of citations, so it nails the shape: names, a year, a journal. But nothing marks a fact as, I actually know this one.",
+      id: "sense",
+      text: "It has some sense of what it knows, but that sense is easy to fool.",
       pauseAfter: 0.9,
     },
     {
@@ -214,7 +225,7 @@ export const script: NarrationScript = {
     { id: "hedge", scene: true, text: "[curious] So why not just say, tell me if you don't know?", pauseAfter: 0.5 },
     {
       id: "hedge-why",
-      text: "You'll get more hedges... but they land on right and wrong answers alike, because nothing inside knows which ones are wrong.",
+      text: "You'll get more hedges... but some land on right answers, and some wrong ones get through, because its sense of what it knows is shaky.",
       pauseAfter: 0.9,
     },
     {
@@ -225,9 +236,12 @@ export const script: NarrationScript = {
     },
     { id: "exit", text: "It's picking a continuation either way, so hand it an easy, honest one.", pauseAfter: 0.7 },
     {
-      id: "ctx-in",
-      text: "Pasting in the source means filling the context window. And the window has limits of its own.",
+      id: "tools",
+      text: "And many apps hand the model tools, like web search or a calculator, so it can look things up instead of guessing.",
+      pauseAfter: 0.7,
     },
+    { id: "ctx-in", text: "Everything you paste and everything it looks up goes into the context window." },
+    { id: "limits", text: "And the window has limits of its own." },
 
     // ── Part 3. Context windows ────────────────────────────────────────────
     {
@@ -253,12 +267,9 @@ export const script: NarrationScript = {
       text: "Filling it isn't free, either. You pay for every input token, every turn. In a million-token window, a five hundred thousand token document resent over ten turns is five million tokens billed, unless a cache steps in.",
       pauseAfter: 0.8,
     },
-    {
-      id: "middle",
-      scene: true,
-      text: "And the model doesn't read it all equally well. Facts at the start and the end come back reliably. The middle sags. It's called lost in the middle.",
-      pauseAfter: 0.8,
-    },
+    { id: "middle", scene: true, text: "And the model doesn't read it all equally well." },
+    { id: "sag", text: "Facts at the start and the end come back most reliably, and the middle can sag." },
+    { id: "lost", text: "It's called lost in the middle.", pauseAfter: 0.8 },
     {
       id: "permission",
       text: "So a bigger window is permission, not a recommendation. Paste the three chapters that matter, and put the key facts first or last.",
@@ -275,9 +286,25 @@ export const script: NarrationScript = {
       text: "From eight thousand tokens to a million is a hundred and twenty-five times the text... and over fifteen thousand times the work.",
       pauseAfter: 0.9,
     },
-    { id: "reason-in", text: "Reasoning models spend tokens on purpose." },
 
-    // ── Part 4. Reasoning models ───────────────────────────────────────────
+    // ── Part 4. From model to assistant, and reasoning models ──────────────
+    {
+      id: "raw",
+      scene: true,
+      text: "So far, this machine only continues text. So how does it become an assistant?",
+      pauseAfter: 0.6,
+    },
+    {
+      id: "ask",
+      text: "Ask a freshly trained one to explain the moon landing to a six-year-old, and it may just write more requests like yours. That's a plausible continuation, too.",
+      pauseAfter: 0.8,
+    },
+    {
+      id: "again",
+      text: "So it's trained again, on examples of good answers, and then on people's ratings, until a helpful reply is the likeliest continuation.",
+      pauseAfter: 0.9,
+    },
+    { id: "reason-in", text: "Reasoning models take that training one step further." },
     {
       id: "think",
       scene: true,
@@ -294,10 +321,10 @@ export const script: NarrationScript = {
     {
       id: "returns",
       scene: true,
-      text: "More thinking helps, up to a point. The first five hundred tokens buy nearly two thirds of the gain.",
-      pauseAfter: 0.7,
+      text: "More thinking helps, up to a point.",
     },
-    { id: "flat", text: "Past eight thousand, doubling the budget buys nothing at all.", pauseAfter: 0.8 },
+    { id: "gain", text: "The first stretch buys most of the gain.", pauseAfter: 0.6 },
+    { id: "flat", text: "And after a while, doubling the budget buys almost nothing.", pauseAfter: 0.8 },
     {
       id: "where",
       text: "It pays off where steps can be checked, like math, code and planning. But no amount of thinking recalls a fact it never had.",
@@ -317,11 +344,6 @@ export const script: NarrationScript = {
     {
       id: "effort",
       text: "Most providers give you a reasoning effort setting. Pick the lowest effort that passes your own tests, on purpose.",
-      pauseAfter: 0.7,
-    },
-    {
-      id: "next",
-      text: "Every token the model reads, writes or thinks ends up on the bill. So what does a token actually cost?",
     },
   ],
 };

@@ -369,7 +369,7 @@ export const useGeo = (z = 1): Geo => {
 const axisText = (size = 21, weight = 500): React.CSSProperties => ({ fontFamily: SANS, fontSize: size, fontWeight: weight, fill: INK_SOFT });
 
 /** Baseline, gridlines and their labels for a geometry. `money` labels the
- *  gridlines in cents of input at Sonnet's price instead of tokens. */
+ *  gridlines in cents of input at the example price instead of tokens. */
 export const Axes: React.FC<{
   geo: Geo;
   at: number;

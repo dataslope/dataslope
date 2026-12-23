@@ -54,11 +54,12 @@ export const MissingScene: React.FC = () => {
   const neverAt = n.word("missing-detect", "Never test with equals");
   const itselfAt = n.word("missing-detect", "isn't equal even to itself");
   const dropAt = n.word("missing-handle", "Then drop the rows or fill them");
-  const meanAt = n.word("missing-handle", "The page fills with the mean");
-  const ninetyAt = n.word("missing-handle", "ninety");
-  const sixtyAt = n.word("missing-handle", "sixty percent empty");
-  const decisionAt = n.word("missing-handle", "a modeling decision");
-  const end = n.beat("missing-handle").to;
+  const meanAt = n.word("missing-fill", "Here they're filled with the mean");
+  const ninetyAt = n.word("missing-fill", "ninety");
+  const spreadAt = n.word("missing-fill", "less spread out than it is");
+  const sixtyAt = n.word("missing-column", "sixty percent empty");
+  const decisionAt = n.word("missing-column", "a modeling decision");
+  const end = n.beat("missing-column").to;
 
   const F = MISSING.frame;
   const g = geoOf(F, X0, y(TOP), h, { rowH: 54, extra: [["", "", "90.0"]] });
@@ -131,6 +132,7 @@ export const MissingScene: React.FC = () => {
         <Note at={ninetyAt} x={ISNA_X} y={y(FILL_Y) + listingHeight(filled.lines.length, SIZE) + h(16)}>
           <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
             The mean of 100 and 80: <span style={{ color: OK_INK, fontWeight: 500 }}>{Number(MISSING.mean).toFixed(1)}</span>
+            <span style={{ color: INK, opacity: ease(frame, spreadAt - 2, 10) }}>, and a smaller spread than the real one</span>
           </span>
         </Note>
 

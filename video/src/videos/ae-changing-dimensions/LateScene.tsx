@@ -10,7 +10,7 @@ import { Sfx } from "../../sound/Sfx";
 import { ds } from "../../theme/brand";
 import { SANS } from "../../theme/fonts";
 import { LATE, money } from "./data";
-import { colsOf, DataTable, Drift, geoOf, lineOf, Listing, listingWidth, MARK_BAD, MARK_KEY, MARK_OK, OK_INK, TableName, X0, Pill } from "./parts";
+import { colsOf, DataTable, Drift, geoOf, lineOf, Listing, listingWidth, MARK_BAD, MARK_KEY, MARK_OK, OK_INK, TableName, X0 } from "./parts";
 
 const ROW1 = 300;
 const ROW2 = 580;
@@ -27,13 +27,15 @@ const withMoney = (t: { cols: string[]; rows: string[][] }, col = "amount") => (
  * Question 5, on de-modeling-history's three staged orders against this
  * page's rows for customers 42 and 99, drawn as the current rows the lookup
  * reads (42's East version is in the table too, so every lookup says
- * is_current): order 203 is for customer 77, who is not in the dimension yet. The inner-join lookup loads two rows (700.00 of
- * 1,110.00, no error). The page's fix: the unknown member, -1, with the
- * customer's own ID kept on the fact, so all 1,110.00 load and the report
- * shows Unknown 410.00; when 77 lands, the correction job re-keys the one
- * row and the 410.00 moves to the South. The other path, holding the facts,
- * in grey; then the count to watch, drawn: a late feed's waiting rows go
- * back to none, a broken feed's keep growing.
+ * is_current): order 203 is for customer 77, who is not in the dimension yet.
+ * The inner-join lookup loads two rows (700.00 of 1,110.00, no error). The
+ * fix, as that video has it: a placeholder row for 77 (key 1025, region
+ * Unknown), inserted before the lookup, so all 1,110.00 load; when 77 lands,
+ * an UPDATE fills that row in, the report's 410.00 moves to the South, and
+ * the fact table stands as it was. Then the fallback, one shared unknown row,
+ * whose facts keep the customer's own ID to be re-keyed by. Last, the count
+ * to watch, drawn: a late feed's waiting rows go back to none, a broken
+ * feed's keep growing.
  */
 export const LateScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -51,14 +53,18 @@ export const LateScene: React.FC = () => {
   const errAt = n.word("late-drop", "and no error");
   const neverAt = n.word("late-fix", "Never drop the fact");
   const happenedAt = n.word("late-fix", "the sale happened");
-  const unknownAt = n.word("late-fix", "Load it against an unknown member");
-  const minusAt = n.word("late-fix", "key minus one");
-  const ownAt = n.word("late-fix", "keep the customer's own ID on the row");
-  const arrivesAt = n.word("late-correct", "When seventy-seven arrives");
-  const rekeyAt = n.word("late-correct", "a correction job re-keys those rows");
-  const southAt = n.word("late-correct", "to the South");
-  const holdAt = n.word("late-correct", "The other way is to hold the facts back");
-  const laterAt = n.word("late-correct", "totals arrive later, but never short");
+  const placeAt = n.word("late-place", "a placeholder row in the dimension");
+  const keyAt = n.word("late-place", "its own surrogate key");
+  const unknownAt = n.word("late-place", "its region unknown");
+  const againstAt = n.word("late-place", "load the order against that key");
+  const arrivesAt = n.word("late-arrive", "When the real customer arrives");
+  const updateAt = n.word("late-arrive", "update the placeholder in place");
+  const movesAt = n.word("late-arrive", "moves from unknown");
+  const southAt = n.word("late-arrive", "to the South");
+  const touchedAt = n.word("late-arrive", "the fact table is never touched");
+  const sharedAt = n.word("late-shared", "One shared unknown row");
+  const rekeyAt = n.word("late-shared", "re-keyed later");
+  const ownAt = n.word("late-shared", "the customer's own ID");
   const countAt = n.word("late-watch", "count the rows still waiting");
   const growingAt = n.word("late-watch", "A count that keeps growing");
   const brokenAt = n.word("late-watch", "a feed is broken, not late");
@@ -69,21 +75,20 @@ export const LateScene: React.FC = () => {
   const top1 = y(ROW1);
   const gs = geoOf(S, X0, top1, h, ROWS);
   const D = LATE.dimAfter;
-  const gd = geoOf(D, gs.right + 80, top1, h, ROWS);
-  const dCustomer = D.cols.indexOf("customer_id");
+  const gd = geoOf(D, gs.right + 80, top1, h, { ...ROWS, extra: LATE.dimMid.rows });
+  const dRegion = D.cols.indexOf("region");
   const sideX = gd.right + 80;
 
   // ── Row 2: the lookup, what it loaded, the report ──
   const top2 = y(ROW2);
   const Lq = LATE.load;
-  const Lu = LATE.loadUnknown;
-  const Lc = LATE.correct;
-  const listW = Math.max(listingWidth(Lq.lines, SIZE), listingWidth(Lu.lines, SIZE), listingWidth(Lc.lines, SIZE));
+  const Lp = LATE.placeholder;
+  const La = LATE.arrive;
+  const listW = Math.max(listingWidth(Lq.lines, SIZE), listingWidth(Lp.lines, SIZE), listingWidth(La.lines, SIZE));
   const Ld = withMoney(LATE.load);
   const tableX = X0 + listW + 60;
   const gl = geoOf(Ld, tableX, top2, h, ROWS);
   const F = withMoney(LATE.facts);
-  const FA = withMoney(LATE.factsAfter);
   const gf = geoOf(F, tableX, top2, h, ROWS);
   const fKey = F.cols.indexOf("customer_sk");
   const fCustomer = F.cols.indexOf("customer_id");
@@ -94,13 +99,12 @@ export const LateScene: React.FC = () => {
   const missing = S.rows.find((r) => !Ld.rows.some((l) => l[0] === r[0])) ?? S.rows[S.rows.length - 1];
   const loaded = LATE.loadSum.rows[0];
   const dropOut = neverAt - 2;
-  const unknownRow = F.rows.findIndex((r) => r[fKey] === "-1");
-  const reportRow = RB.rows.findIndex((r) => r[rRegion] === "Unknown");
-  const minusRow = D.rows.findIndex((r) => r[0] === "-1");
   const newRow = D.rows.length - 1;
+  const factRow = F.rows.findIndex((r) => r[fKey] === D.rows[newRow][0]);
+  const reportRow = RB.rows.findIndex((r) => r[rRegion] === "Unknown");
 
   // ── The count to watch, drawn in the listing's place ──
-  const CH = { x0: X0 + 20, x1: X0 + 400, top: top2 + h(20), bottom: top2 + h(230) };
+  const CH = { x0: X0 + 20, x1: X0 + 320, top: top2 + h(20), bottom: top2 + h(230) };
   const draw = ease(frame, countAt + 4, 40);
   const ramp = ease(frame, growingAt, 36);
   const steps = 6;
@@ -120,10 +124,12 @@ export const LateScene: React.FC = () => {
       <Sfx name="el-pencil" at={lookAt + 2} level={-36} />
       <Sfx name="el-scratch" at={vanishAt + 4} level={-34} />
       <Sfx name="el-chime" at={neverAt + 2} level={-37} />
-      <Sfx name="el-tap" at={minusAt + 2} level={-34} />
-      <Sfx name="el-pop" at={arrivesAt + 4} level={-34} />
-      <Sfx name="el-pencil" at={rekeyAt} level={-36} />
+      <Sfx name="el-pencil" at={placeAt} level={-36} />
+      <Sfx name="el-tap" at={keyAt + 2} level={-34} />
+      <Sfx name="el-pop" at={againstAt + 4} level={-34} />
+      <Sfx name="el-pencil" at={updateAt} level={-36} />
       <Sfx name="el-tap" at={southAt + 2} level={-34} />
+      <Sfx name="el-tap" at={sharedAt + 2} level={-35} />
       <Sfx name="el-pencil" at={countAt + 4} level={-36} />
 
       <Drift from={from} to={end + 30}>
@@ -157,12 +163,13 @@ export const LateScene: React.FC = () => {
           at={beforeAt - 6}
           rows={[
             ...LATE.dim.rows.map((cells, i) => ({ cells, at: beforeAt - 2 + i * 3 })),
-            { cells: D.rows[newRow], at: arrivesAt + 2, grow: true },
+            { cells: LATE.dimMid.rows[newRow], at: placeAt + 6, grow: true },
           ]}
+          swaps={[{ row: newRow, col: dRegion, at: updateAt + 10, value: D.rows[newRow][dRegion] }]}
           marks={[
-            { row: minusRow, col: 0, at: unknownAt + 4, out: arrivesAt, color: MARK_KEY },
-            { row: newRow, col: dCustomer, at: arrivesAt + 8, out: rekeyAt + 10 },
-            { row: newRow, col: 0, at: rekeyAt + 4, color: MARK_KEY },
+            { row: newRow, col: 0, at: keyAt + 4, out: sharedAt, color: MARK_KEY },
+            { row: newRow, col: dRegion, at: unknownAt + 2, out: updateAt + 8 },
+            { row: newRow, col: dRegion, at: updateAt + 12, out: sharedAt, color: MARK_OK },
           ]}
         />
         <Note at={beforeAt + 8} x={sideX} y={top1 + h(4)} out={dropOut}>
@@ -176,9 +183,11 @@ export const LateScene: React.FC = () => {
             <span style={{ opacity: ease(frame, happenedAt, 10) }}>: the sale happened</span>
           </span>
         </Note>
-        <Note at={holdAt} x={sideX} y={top1 + h(74)}>
-          <div style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Or hold the facts back until the customer lands</div>
-          <div style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap", marginTop: 6, opacity: ease(frame, laterAt, 10) }}>Totals arrive later, but never short</div>
+        <Note at={sharedAt} x={sideX} y={top1 + h(74)}>
+          <div style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
+            Simpler: one shared unknown row, <Num>−1</Num>
+          </div>
+          <div style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap", marginTop: 6, opacity: ease(frame, rekeyAt - 4, 10) }}>Every order on it is re-keyed later</div>
         </Note>
 
         {/* ── Row 2: the inner join drops 203 ── */}
@@ -213,80 +222,71 @@ export const LateScene: React.FC = () => {
           </span>
         </Note>
 
-        {/* ── Row 2: the unknown member, then the correction job ── */}
+        {/* ── Row 2: the placeholder, then the row filled in ── */}
         <Listing
-          lines={Lu.lines}
+          lines={Lp.lines}
           x={X0}
           top={top2}
           width={listW}
           size={SIZE}
-          at={unknownAt - 4}
-          out={rekeyAt - 4}
-          title="Every fact loads"
+          at={placeAt - 4}
+          out={arrivesAt - 4}
+          title="Before the key lookup"
           marks={[
-            { line: lineOf(Lu.lines, "COALESCE"), at: minusAt },
-            { line: lineOf(Lu.lines, "o.customer_id"), at: ownAt + 2 },
+            { line: lineOf(Lp.lines, "nextval"), at: keyAt + 2 },
+            { line: lineOf(Lp.lines, "'Unknown'"), at: unknownAt },
           ]}
         />
-        <TableName g={gf} at={unknownAt + 4}>
+        <TableName g={gf} at={againstAt - 4}>
           fact_orders
         </TableName>
         <DataTable
           g={gf}
           cols={colsOf(F)}
-          at={unknownAt + 4}
-          rows={F.rows.map((cells, i) => ({ cells, at: unknownAt + 8 + i * 3 }))}
-          swaps={[{ row: unknownRow, col: fKey, at: rekeyAt + 10, value: FA.rows[unknownRow][fKey] }]}
+          at={againstAt - 4}
+          rows={F.rows.map((cells, i) => ({ cells, at: againstAt + i * 3 }))}
           marks={[
-            { row: unknownRow, col: fKey, at: minusAt + 4, out: rekeyAt + 8, color: MARK_KEY },
-            { row: unknownRow, col: fCustomer, at: ownAt + 4, out: arrivesAt },
-            { row: unknownRow, col: fKey, at: rekeyAt + 12, color: MARK_KEY },
+            { row: factRow, col: fKey, at: againstAt + 14, out: sharedAt, color: MARK_KEY },
+            { row: factRow, col: fCustomer, at: ownAt + 2, out: countAt },
           ]}
         />
-        <Note at={ownAt + 10} x={gf.x} y={gf.rowTop(3) + h(18)} out={rekeyAt}>
+        <Note at={againstAt + 20} x={gf.x} y={gf.rowTop(3) + h(18)} out={touchedAt - 4}>
           <span style={{ ...note(25, OK_INK), whiteSpace: "nowrap" }}>
             All <Num>{money(LATE.factsSum)}</Num> loaded
           </span>
         </Note>
-        <Note at={rekeyAt + 14} x={gf.x} y={gf.rowTop(3) + h(18)}>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 14, fontSize: 24 }}>
-            <Pill size={22}>
-              <Num>{LATE.corrected}</Num> row re-keyed
-            </Pill>
-            <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
-              <Num>{LATE.stillUnknown}</Num> left on −1
-            </span>
-          </span>
+        <Note at={touchedAt} x={gf.x} y={gf.rowTop(3) + h(18)}>
+          <span style={{ ...note(25, OK_INK), whiteSpace: "nowrap" }}>Not a row changed</span>
         </Note>
-        <TableName g={gr} at={ownAt + 8}>
+        <TableName g={gr} at={againstAt + 16}>
           Revenue by region
         </TableName>
         <DataTable
           g={gr}
           cols={colsOf(RB)}
-          at={ownAt + 8}
-          rows={RB.rows.map((cells, i) => ({ cells, at: ownAt + 12 + i * 3 }))}
+          at={againstAt + 16}
+          rows={RB.rows.map((cells, i) => ({ cells, at: againstAt + 20 + i * 3 }))}
           swaps={[{ row: reportRow, col: rRegion, at: southAt, value: RA.rows[reportRow][rRegion] }]}
           marks={[
-            { row: reportRow, col: rRegion, at: ownAt + 20, out: southAt - 2 },
+            { row: reportRow, col: rRegion, at: movesAt, out: southAt - 2 },
             { row: reportRow, col: rRegion, at: southAt + 4, color: MARK_OK },
           ]}
         />
         <Listing
-          lines={Lc.lines}
+          lines={La.lines}
           x={X0}
           top={top2}
           width={listW}
           size={SIZE}
-          at={rekeyAt - 2}
+          at={arrivesAt}
           out={countAt - 2}
-          title="The correction job, once 77 lands"
-          marks={[{ line: lineOf(Lc.lines, "WHERE f.customer_sk = -1"), at: rekeyAt + 8 }]}
+          title="When customer 77 arrives"
+          marks={[{ line: lineOf(La.lines, "region = 'South'"), at: updateAt + 8 }]}
         />
 
         {/* ── The count to watch (drawn, no values) ── */}
         <Note at={countAt} x={X0} y={top2 - h(38)}>
-          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>Rows on −1, day by day</span>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>Rows still waiting, day by day</span>
         </Note>
         {draw > 0 ? (
           <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}>

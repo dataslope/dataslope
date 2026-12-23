@@ -1,7 +1,7 @@
 import results from "./results.json" with { type: "json" };
 
 // Every table, listing and number the video shows, read from results.json:
-// what Postgres (PGlite, PostgreSQL 18, the engine the page's blocks run in)
+// what Postgres (PGlite, PostgreSQL 19, the engine the page's blocks run in)
 // returned when check.mjs ran each statement from a fresh database. The SQL
 // printed on screen is the SQL in that file, split into lines, so a listing
 // cannot drift from what ran. The SCD tables are the page's own; Question
@@ -141,27 +141,26 @@ export const TYPE3 = {
 
 export const LATE = {
   staged: table("late", "staged"),
-  /** The dimension's current rows, which the load looks keys up in: -1
-   *  (Unknown), 1002 (42), 1003 (99); and after customer 77 lands, 1025
-   *  (South) too. 42's East version, 1001, is in the table but not current. */
+  /** The dimension's current rows, which the load looks keys up in: 1002
+   *  (42) and 1003 (99); then with the placeholder for customer 77, 1025,
+   *  its region Unknown; then with that row filled in, South. 42's East
+   *  version, 1001, is in the table but not current. */
   dim: table("late", "dim"),
+  dimMid: table("late", "dimMid"),
   dimAfter: table("late", "dimAfter"),
   /** The inner-join load: 203 is dropped. */
   load: query("late", "load"),
   /** 700.00 loaded of 1,110.00 staged. */
   loadSum: table("late", "loadSum"),
-  /** Every order loads; 203 on the unknown member, -1, with customer 77 kept. */
-  loadUnknown: query("late", "loadUnknown"),
+  /** The placeholder insert, for every staged customer the dimension lacks. */
+  placeholder: query("late", "placeholder"),
+  /** Every order loads; 203 on 1025, customer 77's own key. */
   facts: table("late", "facts"),
   factsSum: value("late", "factsSum"),
   reportBefore: table("late", "reportBefore"),
+  /** Customer 77 lands: the UPDATE that fills its placeholder. */
   arrive: query("late", "arrive"),
-  /** The correction job, and the 1 row it re-keys. */
-  correct: query("late", "correct"),
-  corrected: written("late", "correct"),
-  factsAfter: table("late", "factsAfter"),
   reportAfter: table("late", "reportAfter"),
-  stillUnknown: Number(value("late", "stillUnknown")),
 };
 
 // ── 6. A late-arriving fact: order 5001, looked up two ways ─────────────────

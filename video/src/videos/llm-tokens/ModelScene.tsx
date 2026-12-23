@@ -50,7 +50,7 @@ export const ModelScene: React.FC = () => {
   const thousandAt = n.word("vocab", "two hundred thousand");
   const pickingAt = n.word("pick", "Picking");
   const separateAt = n.word("pick", "separate");
-  const knobAt = n.word("pick", "knob");
+  const settingsAt = n.word("pick", "settings");
   const end = n.beat("loop").from;
 
   const rowY = (i: number) => y(BARS.y0) + i * h(BARS.step);
@@ -84,7 +84,7 @@ export const ModelScene: React.FC = () => {
       <Drift from={hookFrom} to={end} amount={0.014} origin="40% 55%">
         <FigLabel n="1" title="One step of a language model" at={hookFrom} x={X0} y={y(FIG_Y)} />
         <Note at={hookFrom + 10} x={X0} y={y(FIG_Y) + 44}>
-          <span style={note(21, INK_SOFT)}>Scores as the lesson illustrates them</span>
+          <span style={note(21, INK_SOFT)}>Example scores</span>
         </Note>
 
         {/* What it reads: the lesson's toy loop starts from one word. */}
@@ -184,14 +184,14 @@ export const ModelScene: React.FC = () => {
         </Note>
       </Drift>
 
-      {/* Picking one is a step of its own, and a setting. */}
+      {/* Picking one is a step of its own, with its own settings. */}
       <Spot id="llm-tokens-die" at={pickingAt - 4} left={1500} top={y(470)} width={300} height={300} />
       <Note at={separateAt - 2} x={1490} y={y(470) + 330}>
         <div style={{ ...body(30), color: INK, whiteSpace: "nowrap" }}>Picking one:</div>
         <div style={{ ...body(30), color: INK, whiteSpace: "nowrap" }}>a separate step</div>
       </Note>
-      <Note at={knobAt - 2} x={1490} y={y(470) + 420}>
-        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>and a setting you choose</span>
+      <Note at={settingsAt - 6} x={1490} y={y(470) + 420}>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>with settings of its own</span>
       </Note>
     </AbsoluteFill>
   );

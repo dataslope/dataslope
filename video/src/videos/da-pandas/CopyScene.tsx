@@ -20,7 +20,7 @@ import {
   TableName,
   X0,
 } from "./parts";
-import { Mono, QMono } from "./mono";
+import { Mono } from "./mono";
 
 const TOP = 340;
 const MID_X = 640;
@@ -47,7 +47,7 @@ export const CopyScene: React.FC = () => {
 
   const from = n.beat("copy").from;
   const qAt = n.word("copy", "Question");
-  const textAt = n.word("copy", "Why do you");
+  const textAt = n.word("copy", "You set a value");
   const asked = n.beat("copy").to;
   const chainAt = n.word("copy-chain", "chained assignment");
   const filterAt = n.word("copy-chain", "filter the North rows");
@@ -55,15 +55,14 @@ export const CopyScene: React.FC = () => {
   const secondAt = n.word("copy-chain", "The second step");
   const unchangedAt = n.word("copy-error", "doesn't change");
   const errorAt = n.word("copy-error", "chained assignment error");
-  const olderAt = n.word("copy-error", "Older pandas");
   const fixAt = n.word("copy-fix", "The fix");
   const zeroAt = n.word("copy-fix", "both North amounts are zero");
   const q12At = n.word("copy-view", "Question twelve");
   const sharesAt = n.word("copy-view", "shares memory");
   const copyNotAt = n.word("copy-view", "A copy doesn't");
   const actsAt = n.word("copy-subset", "acts as a copy");
-  const subsetAt = n.word("copy-subset", "Set the subset to zero");
-  const parentAt = n.word("copy-subset", "the parent is unchanged");
+  const subsetAt = n.word("copy-parent", "Set the subset to zero");
+  const parentAt = n.word("copy-parent", "the parent is unchanged");
   const sayAt = n.word("copy-when", "say so with copy");
   const versionAt = n.word("copy-when", "in any version of pandas");
   const end = n.beat("vector-in").to;
@@ -107,7 +106,7 @@ export const CopyScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={11} at={qAt - 4} textAt={textAt - 4} out={q12At - 4} size={56}>
-          Why do you get a <QMono>SettingWithCopyWarning</QMono>, and how do you avoid it?
+          You set a value on some filtered rows, and the frame didn&apos;t change. Why?
         </QuestionCard>
         <QuestionCard n={12} at={q12At} textAt={q12At + 10}>
           What&apos;s the difference between a view and a copy?
@@ -169,7 +168,8 @@ export const CopyScene: React.FC = () => {
         <Note at={unchangedAt - 2} x={X0} y={g.rowTop(COPY.frame.rows.length) + h(24)} out={fixAt - 4}>
           <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>df doesn&apos;t change</span>
         </Note>
-        <Note at={olderAt} x={MID_X} y={warnBottom + h(64)} out={fixAt - 4}>
+        {/* Not spoken: the name older code and search results still use. */}
+        <Note at={errorAt + 30} x={MID_X} y={warnBottom + h(64)} out={fixAt - 4}>
           <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
             Older pandas: <Mono>SettingWithCopyWarning</Mono>
           </span>
@@ -202,10 +202,10 @@ export const CopyScene: React.FC = () => {
           <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>A view shares memory with its parent</span>
         </Note>
         <Note at={copyNotAt - 2} x={NOTES_X} y={y(TOP) + h(48)}>
-          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>a copy doesn&apos;t</span>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>A copy doesn&apos;t</span>
         </Note>
         <Note at={actsAt - 4} x={NOTES_X} y={y(TOP) + h(96)}>
-          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>In pandas 3, it acts as a copy</span>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>Since pandas 3, a subset acts as a copy</span>
         </Note>
         {/* The page's subset: separate on purpose, so it says .copy(). */}
         <Listing

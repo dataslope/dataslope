@@ -57,10 +57,12 @@ print("Final:", " ".join(context))
   ]}
 />
 
-Notice what this loop does *not* contain: any plan, any goal, any
-representation of the finished sentence. The sentence appears because
-each local step was reasonable, not because anything decided in
-advance what the sentence would be.
+Notice what this loop does *not* contain: a written plan. No outline
+or draft of the finished sentence is stored anywhere. Inside
+`predict_next`, a real model may be anticipating: researchers have
+caught one picking a rhyme several words before it needed it.[^plan]
+But the only thing that ever comes out is the next token, and each one
+has to be lived with once it is written.
 
 Hold onto that. It explains a great deal of behavior later.
 
@@ -81,7 +83,8 @@ Something like:
 
 A separate step, covered in *Sampling*, picks one. That separation
 matters: the model's job ends at the distribution, and the choice of
-how to draw from it is a knob you control.
+how to draw from it is a separate step with settings of its own, which
+some providers let you change and others choose for you.
 
 <Figure
   slug="llm-what-a-language-model-is-inline-cutout"
@@ -168,19 +171,19 @@ input.`}
 />
 
 <MultipleChoice
-  markdown={`Why does the phrase "the model has no plan" matter?
+  markdown={`Why does it matter that the loop holds no written plan?
 
 - Because it means output is random rather than structured.
-  > Output is highly structured; the structure emerges locally.
-- [o] Because coherence emerges from local choices rather than a stored intention.
-  > Nothing represents the finished text in advance, which explains why a generation can drift or paint itself into a corner.
+  > Output is highly structured, with no outline stored anywhere.
+- [o] Because the model commits to its text one token at a time.
+  > Whatever it anticipates internally, there is no draft to go back and revise, which explains why a generation can drift or paint itself into a corner.
 - Because it means the model cannot follow instructions.
-  > Instruction following works well and is compatible with local generation.
+  > Instruction following works well and is compatible with generating one token at a time.
 - Because it means the model cannot produce long documents.
   > It produces long documents routinely.
 
-The absence of a plan explains both the fluency and several of the
-characteristic failures.`}
+Writing one token at a time, with nothing to revise, explains several of
+the characteristic failures.`}
 />
 
 <MultipleChoice
@@ -261,3 +264,9 @@ your control over randomness lives.`}
 The loop is the real thing. What a frontier model brings is a vastly
 better \`predict_next\`.`}
 />
+
+[^plan]:
+    Anthropic, "Tracing the thoughts of a large language model" (March
+    2025). Asked for a rhyming couplet, the model settled on a rhyme
+    first and wrote the line to reach it.
+    [anthropic.com](https://www.anthropic.com/research/tracing-thoughts-language-model)

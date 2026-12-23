@@ -3,8 +3,8 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, INK, INK_SOFT, PAPER, TABULAR, body, note } from "../../editorial/style";
-import { Ink, Note } from "../../editorial/ui";
+import { ACCENT, ACCENT_INK, HAIRLINE, INK, INK_SOFT, PAPER, body, note } from "../../editorial/style";
+import { Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MONO } from "../../theme/fonts";
@@ -21,7 +21,6 @@ import {
   MARK_BAD,
   OK_INK,
   pulse,
-  Source,
   Spot,
   Tick,
   X0,
@@ -32,13 +31,6 @@ const CARD_H = 230;
 const COL = 430;
 const ROW_GAP = 28;
 const SIZE = 20;
-
-/** The survey's two numbers, as the page words them (its footnote: Stack
- *  Overflow, 2025 Developer Survey, AI section). */
-const SURVEY = [
-  { pct: 66, text: "named AI solutions that are almost right, but not quite, their top frustration" },
-  { pct: 45, text: "said debugging AI-generated code is more time-consuming" },
-];
 
 /** A row of a card: words at the card's own size, set as running text.
  *  `icon` puts a tick or a cross before it. */
@@ -98,7 +90,7 @@ const DiffRow: React.FC<{ at: number; add: boolean; children: React.ReactNode }>
 
 /**
  * Question 1: the bugs assistants characteristically write. Code that is
- * almost right, with the survey's two numbers; then the seven kinds as cards,
+ * almost right; then the seven kinds as cards,
  * each with a few tokens of code (an invented parameter really run, and the
  * TypeError it really raised). Which make a noise: the invented API's card
  * lights, the six quiet ones go gray, and the three that are in our diff
@@ -113,8 +105,6 @@ export const BugsScene: React.FC = () => {
   const qAt = n.word("bugs", "Question one");
   const textAt = n.word("bugs", "What kinds of bugs");
   const almostAt = n.word("bugs", "Code that is almost right");
-  const sixtyAt = n.word("bugs-survey", "sixty-six percent");
-  const fortyAt = n.word("bugs-survey-debug", "Forty-five percent");
   const suspectsAt = n.word("bugs-edge", "The usual suspects");
   const boundAt = n.word("bugs-edge", "Boundaries");
   const offAt = n.word("bugs-edge", "an off-by-one");
@@ -158,9 +148,8 @@ export const BugsScene: React.FC = () => {
   const rule = (i: number) => Math.round(cx(i) - (COL - CARD_W) / 2);
   const ruleH = CARD_H - 44;
 
-  // The survey, gone when the cards arrive.
-  const surveyOut = suspectsAt - 8;
-  const barScale = 12;
+  // The answer in five words, gone when the cards arrive.
+  const almostOut = suspectsAt - 8;
 
   // What happens to the cards at the end: the loud one lights, the quiet six
   // go gray, and the three in our diff lift out above it.
@@ -179,8 +168,6 @@ export const BugsScene: React.FC = () => {
   return (
     <AbsoluteFill>
       <Sfx name="el-pop" at={textAt + 6} level={-30} />
-      <Sfx name="el-pencil" at={sixtyAt} level={-34} />
-      <Sfx name="el-pencil" at={fortyAt} level={-34} />
       {[boundAt, assumeAt, apiAt, swallowAt, secAt, agreeAt, creepAt].map((at, i) => (
         <Sfx key={i} name="el-tap" at={at} level={-34} />
       ))}
@@ -196,43 +183,10 @@ export const BugsScene: React.FC = () => {
         </QuestionCard>
         <Spot id="be-code-review-beetle" at={textAt + 6} left={1590} top={120} width={140} height={150} />
 
-        {/* ── Code that is almost right: the survey ── */}
-        <Ink at={almostAt - 2} dur={18} out={surveyOut} style={{ left: 96, top: y(318), ...body(38, true), color: INK, whiteSpace: "nowrap" }}>
+        {/* ── Code that is almost right ── */}
+        <Ink at={almostAt - 2} dur={18} out={almostOut} style={{ left: 96, top: y(400), ...body(56, true), color: INK, whiteSpace: "nowrap" }}>
           Code that is almost right.
         </Ink>
-        {SURVEY.map((s, i) => {
-          const at = i === 0 ? sixtyAt : fortyAt;
-          const top = y(400 + i * 150);
-          const w = s.pct * barScale * ease(frame, at, 22);
-          return (
-            <React.Fragment key={i}>
-              <Note at={at - 4} x={X0} y={top} out={surveyOut}>
-                <span style={{ ...note(27, INK), whiteSpace: "nowrap" }}>{s.text}</span>
-              </Note>
-              <div
-                style={{
-                  position: "absolute",
-                  left: X0,
-                  top: top + 46,
-                  width: w,
-                  height: 48,
-                  background: BAR,
-                  borderRadius: 3,
-                  opacity: 1 - ease(frame, surveyOut, 10),
-                }}
-              />
-              <Note at={at + 14} x={X0 + w + 22} y={top + 44} out={surveyOut}>
-                <span style={{ ...note(38, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-                  <span style={TABULAR}>{s.pct}</span>%
-                </span>
-              </Note>
-            </React.Fragment>
-          );
-        })}
-        <Note at={fortyAt + 20} x={X0} y={y(720)} out={surveyOut}>
-          <Source>Stack Overflow, 2025 Developer Survey, AI section</Source>
-        </Note>
-
         {/* ── Seven kinds ── */}
         <Card x={cx(0)} y={R1} w={CARD_W} h={CARD_H} at={suspectsAt + 2} title="Boundaries" dim={quietAt} undim={lift - 4}>
           <Line at={ltAt} size={26} color={INK_SOFT}>

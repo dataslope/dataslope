@@ -56,7 +56,7 @@ export const RankScene: React.FC = () => {
   const textAt = n.word("rank", "What's the difference");
   // The table arrives on the question's last words.
   const asked = n.word("rank", "row number") + 4;
-  const playersAt = n.word("rank-ties", "twenty-four players");
+  const playersAt = n.word("rank-players", "twenty-four players");
   const eightyAt = n.word("rank-ties", "tie at eighty");
   const rnAt = n.word("rank-three", "Row number gives each row");
   const arbitraryAt = n.word("rank-three", "broken arbitrarily");
@@ -86,8 +86,8 @@ export const RankScene: React.FC = () => {
   const goesAt = n.word("qualify-goes", "The subquery goes");
   const inQueryAt = n.word("qualify-goes", "sits in the query itself");
   const enginesAt = n.word("qualify-where", "DuckDB, BigQuery");
-  const notAt = n.word("qualify-where", "Postgres and my sequel don't");
-  const keepSubAt = n.word("qualify-where", "keep the subquery");
+  const elseAt = n.word("qualify-else", "Where your engine doesn't");
+  const keepSubAt = n.word("qualify-else", "keep the subquery");
   const bridgeAt = n.beat("order-in").from;
   // The finished page holds through the bridge and fades into the cut.
   const end = n.beat("order-in").to;
@@ -153,7 +153,7 @@ export const RankScene: React.FC = () => {
           <Listing lines={RANK.lines} x={X0} top={y(TOP)} width={700} size={SIZE} at={asked - 6} out={out1} />
           <Note at={playersAt} x={RESULT_X} y={y(TOP)} out={out1}>
             <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>
-              <QMono>players</QMono>, rows <Num>11</Num> to <Num>17</Num> of the page&apos;s <Num>{RANK.rows}</Num>
+              <QMono>players</QMono>, rows <Num>11</Num> to <Num>17</Num> of <Num>{RANK.rows}</Num>
             </span>
           </Note>
           <DataTable
@@ -290,23 +290,19 @@ export const RankScene: React.FC = () => {
           <Note at={inQueryAt - 2} x={X0} y={qNotesY + h(56)}>
             <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>No subquery: the filter sits in the query itself</span>
           </Note>
-          {/* Where it runs, in the column question 2's subquery leaves:
-              Postgres, which ran every other listing here, is one of the
-              engines without it. */}
+          {/* Where it runs, in the column question 2's subquery leaves, and
+              what to do anywhere else. */}
           <Note at={enginesAt - 4} x={Q3_SIDE_X} y={y(TOP) + h(4)}>
             <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Runs in</span>
           </Note>
           <Note at={enginesAt - 2} x={Q3_SIDE_X} y={y(TOP) + h(42)}>
             <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>DuckDB, BigQuery, Snowflake, Databricks</span>
           </Note>
-          <Note at={notAt - 4} x={Q3_SIDE_X} y={y(TOP) + h(126)}>
-            <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Not in</span>
+          <Note at={elseAt - 2} x={Q3_SIDE_X} y={y(TOP) + h(126)}>
+            <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Anywhere else</span>
           </Note>
-          <Note at={notAt - 2} x={Q3_SIDE_X} y={y(TOP) + h(164)}>
-            <span style={{ ...note(25, ACCENT_INK), whiteSpace: "nowrap" }}>Postgres or MySQL</span>
-          </Note>
-          <Note at={keepSubAt - 2} x={Q3_SIDE_X} y={y(TOP) + h(234)}>
-            <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>there, keep the subquery from question 2</span>
+          <Note at={keepSubAt - 2} x={Q3_SIDE_X} y={y(TOP) + h(164)}>
+            <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>Keep the subquery from question 2</span>
           </Note>
         </>
       </Drift>

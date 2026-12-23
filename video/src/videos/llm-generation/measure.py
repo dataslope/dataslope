@@ -199,7 +199,7 @@ continuations = [
     {"prompt": "The capital of France is", "continuation": " Paris", "grounded": True},
     {"prompt": "A 2019 study on this by", "continuation": " Chen et al. found a 23% improvement", "grounded": False},
 ]
-cont_page = page_output("why-models-hallucinate", "No internal flag")
+cont_page = page_output("why-models-hallucinate", "Nothing in the text")
 for c in continuations:
     assert c["prompt"] + c["continuation"] in cont_page
 

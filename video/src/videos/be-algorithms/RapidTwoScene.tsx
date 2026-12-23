@@ -505,7 +505,7 @@ const Window: React.FC<{ c: Ctx }> = ({ c }) => {
         Longest without a repeat, so far: <b style={{ ...TABULAR, color: OK_INK }}>{st.best}</b>
       </Line>
       <Line at={passAt} x={R_X} y={rowY + c.h(156)} size={24} weight={500} color={OK_INK}>
-        One pass. The page prints <Num>{PAGE.window[0]}</Num>
+        One pass. The answer: <Num>{PAGE.window[0]}</Num>
       </Line>
     </>
   );
@@ -600,7 +600,7 @@ const Cycle: React.FC<{ c: Ctx }> = ({ c }) => {
         C → A reaches a node on the path:
       </Line>
       <Line at={backAt + 8} x={rx} y={c.T + c.h(292)} size={24} weight={500} color={ACCENT_INK}>
-        a cycle. The page prints {PAGE.cycle[1]}
+        a cycle
       </Line>
     </>
   );
@@ -652,7 +652,7 @@ const Topo: React.FC<{ c: Ctx }> = ({ c }) => {
         Every edge points forward
       </Line>
       <Line at={buildAt} x={R_X} y={rowY + c.h(112)} size={24}>
-        Build steps, task dependencies: the page prints <span style={{ fontFamily: MONO, fontWeight: 500 }}>{PAGE.topo[0]}</span>
+        An order for build steps or tasks: <span style={{ fontFamily: MONO, fontWeight: 500 }}>{PAGE.topo[0]}</span>
       </Line>
       <Line at={linearAt} x={R_X} y={rowY + c.h(154)} size={24} weight={500}>
         <M>O(V + E)</M>
@@ -752,11 +752,10 @@ const Bits: React.FC<{ c: Ctx }> = ({ c }) => {
  * graphs, each answer drawn on the right while it is read (the page's BST,
  * two-pointer, window, cycle, topological-sort and XOR outputs; the BST
  * heights, the binary search's twenty probes, Kahn's one node of four, and
- * the adjacency arithmetic). Then the close: the pangolin back, and the
- * bridge into the AI-allowed round.
+ * the adjacency arithmetic). Then the close: the pangolin back, and the next
+ * part's name.
  */
 export const RapidTwoScene: React.FC = () => {
-  const frame = useCurrentFrame();
   const n = useNarration();
   const { y, h } = useLayout();
   const c: Ctx = { w: (b, p) => n.word(b, p), y, h, T: y(330) };
@@ -766,8 +765,6 @@ export const RapidTwoScene: React.FC = () => {
   const graphsAt = n.word("rapid2-in", "search and graphs");
   const closeAt = n.word("close", "None of these answers needed a line of code");
   const argumentAt = n.word("close", "The structure and the count were the argument");
-  const assistantAt = n.word("next", "And when an assistant writes the code with you");
-  const gradedAt = n.word("next", "working code isn't what's graded");
   const nextAt = n.word("next", "Next");
   const end = n.beat("close").from - 6;
 
@@ -809,10 +806,6 @@ export const RapidTwoScene: React.FC = () => {
         </Line>
         <Line at={argumentAt} x={R_X} y={y(708)} size={30} weight={500} color={BLUE_INK}>
           The structure and the count were the argument.
-        </Line>
-        <Line at={assistantAt} x={R_X} y={y(766)} size={26} color={INK_SOFT}>
-          With an assistant writing the code
-          <span style={{ opacity: ease(frame, gradedAt, 10) }}>, working code isn&apos;t what&apos;s graded</span>
         </Line>
         <NextLine at={nextAt} x={R_X} y={y(816)} width={900}>
           the AI-allowed round

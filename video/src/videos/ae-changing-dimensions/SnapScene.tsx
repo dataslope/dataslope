@@ -163,6 +163,11 @@ export const SnapScene: React.FC = () => {
             SCD Type 2<span style={{ color: INK_SOFT, opacity: ease(frame, toolAt, 10) }}>, built by dbt on each run</span>
           </span>
         </Note>
+        {/* Two things share the word: this table, and the periodic snapshot
+            that is a kind of fact table. */}
+        <Note at={runAt} x={TX} y={y(342)} out={p1Out}>
+          <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>A history of one table&rsquo;s rows, not a snapshot fact table</span>
+        </Note>
         <TableName g={gs} at={runAt + 4} out={p1Out}>
           snap_customers
         </TableName>

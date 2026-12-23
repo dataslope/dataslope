@@ -30,7 +30,7 @@ content/courses/how-llms-work/:
 - "harness" is evaluating-for-your-task.mdx, "Building the harness": the two
   stand-in models over the lesson's ten tickets.
 - "cost" is evaluating-for-your-task.mdx, "Comparing on cost as well as
-  accuracy": the lesson's four options (October 2026 prices, which agree
+  accuracy": the lesson's four options (its example prices, which agree
   with pricing-structure.mdx's table) at 700 tokens in, 25 out, a million
   requests a month.
 - "quoted" holds the scores the lessons quote in prose and footnotes rather
@@ -239,10 +239,10 @@ def harness_block():
 def cost_block():
     # The lesson's block, verbatim.
     options = {
-        "haiku":  {"accuracy": 0.91, "in": 0.10, "out": 0.50},
-        "sonnet": {"accuracy": 0.94, "in": 2.00, "out": 10.00},
-        "opus":   {"accuracy": 0.95, "in": 4.00, "out": 20.00},
-        "fable":  {"accuracy": 0.95, "in": 10.00, "out": 50.00},
+        "small":    {"accuracy": 0.91, "in": 0.10, "out": 0.50},
+        "mid":      {"accuracy": 0.94, "in": 2.00, "out": 10.00},
+        "large":    {"accuracy": 0.95, "in": 4.00, "out": 20.00},
+        "flagship": {"accuracy": 0.95, "in": 10.00, "out": 50.00},
     }
     IN_TOK, OUT_TOK, VOLUME = 700, 25, 1_000_000
 
@@ -268,8 +268,8 @@ def cost_block():
         })
 
     print()
-    print("Opus buys 1 extra point over sonnet for twice the money,")
-    print("and fable buys nothing over opus on this task at 2.5x the price.")
+    print("The large model buys 1 extra point over mid for twice the money,")
+    print("and the flagship buys nothing over large on this task at 2.5x the price.")
     print("Whether a point is worth it depends on what an error costs you.")
     return {"inTokens": IN_TOK, "outTokens": OUT_TOK, "volume": VOLUME, "rows": rows}
 
@@ -294,9 +294,9 @@ page_says("evaluating-for-your-task", printed)
 # arithmetic on the lesson's table, not a line the page prints. Errors a month
 # are (1 - accuracy) x volume; a step's break-even is its extra bill divided by
 # the errors it removes. Below that price per error, the cheaper tier is the
-# cheaper choice overall; above it, the dearer one. Haiku to Sonnet breaks
-# even at about 5 cents an error, Sonnet to Opus at about 16.5, as the lesson's
-# prose now says.
+# cheaper choice overall; above it, the dearer one. Small to mid breaks even
+# at about 5 cents an error, mid to large at about 16.5, as the lesson's prose
+# says.
 rows = cost["rows"]
 for r in rows:
     r["errors"] = round((1 - r["accuracy"]) * cost["volume"])

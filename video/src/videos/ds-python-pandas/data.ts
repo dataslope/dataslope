@@ -132,8 +132,6 @@ export const PLAN = { lines: code("plan", "size"), ...series("plan", "size") };
 
 // ── 1. Vectorization ────────────────────────────────────────────────────────
 
-const loopMs = Number(scalar("vector", "loopMs"));
-const vecMs = Number(scalar("vector", "vecMs"));
 const revenues = (t: Table) => t.rows.map((r) => r[t.cols.indexOf("revenue")]).join(",");
 
 export const VECTOR = {
@@ -144,21 +142,12 @@ export const VECTOR = {
   apply: { lines: code("vector", "apply"), ...frame("vector", "apply") },
   /** The loop and the vectorized line agree on all million rows. */
   same: scalar("vector", "same") === "True",
-  loopMs,
-  vecMs,
-  /** How many times faster the vectorized line ran, to the nearest 50: the
-   *  two times move from run to run, so a finer figure would be false
-   *  precision. The script says only "hundreds of times". */
-  ratio: Math.round(loopMs / vecMs / 50) * 50,
+  /** How many times faster the page says to expect, said and drawn as a
+   *  range: a measured time belongs to the machine it ran on. */
+  faster: { low: 10, high: 100 },
 };
+if (!VECTOR.same) throw new Error("the loop and the vectorized line disagree on the million rows");
 if (revenues(VECTOR.apply) !== revenues(VECTOR.vectorized)) throw new Error("apply and the vectorized line disagree");
-// The script says "several hundred milliseconds", "about one millisecond"
-// and "hundreds of times faster". A run on a busy machine can measure the
-// loop at well over a second (four were, during the 2026-10-29 fixes), so a
-// result.json that no longer fits those words stops the build here.
-if (VECTOR.loopMs < 200 || VECTOR.loopMs >= 1000) throw new Error(`the script says "several hundred milliseconds"; results.json has ${VECTOR.loopMs}`);
-if (VECTOR.vecMs >= 2) throw new Error(`the script says "about one millisecond"; results.json has ${VECTOR.vecMs}`);
-if (VECTOR.ratio < 200) throw new Error(`the script says "hundreds of times faster"; results.json gives ${VECTOR.ratio}x`);
 
 // ── 2. Split-apply-combine ──────────────────────────────────────────────────
 
@@ -227,8 +216,11 @@ export const QUICK = {
   select: { lines: code("case", "select"), ...frame("case", "select") },
   caseWhen: { lines: code("case", "caseWhen"), ...series("case", "caseWhen") },
   bare: { lines: code("case", "bare"), ...series("case", "bare") },
-  catBefore: Number(scalar("category", "before")),
-  catAfter: Number(scalar("category", "after")),
+  /** Four of the 300 regions as strings, then as a category: a code a row,
+   *  and each distinct string once, in the order the codes count. */
+  catStrings: series("category", "strings"),
+  catCodes: series("category", "codes"),
+  catLookup: series("category", "lookup"),
   weekly: { lines: code("dates", "weekly"), ...series("dates", "weekly") },
 };
 

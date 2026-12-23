@@ -34,8 +34,8 @@ const Approx: React.FC<{ at: number }> = ({ at }) => {
 
 /**
  * The rough conversion rate for English, the lesson's rule of thumb, then
- * the lesson's own opening as o200k_base cuts it: 190 characters, 36
- * tokens. Then the question Part 3 answers: who decided where strawberry is
+ * one paragraph as o200k_base cuts it (tokens.mdx's opening): 190
+ * characters, 36 tokens. Then the question Part 3 answers: who decided where strawberry is
  * cut.
  */
 export const RateScene: React.FC = () => {
@@ -52,7 +52,7 @@ export const RateScene: React.FC = () => {
   const sevenAt = n.word("rate", "seven hundred and fifty");
   const newerAt = n.word("newer", "Newer");
   const packAt = n.word("newer", "more text");
-  const openingAt = n.word("opening", "opening");
+  const openingAt = n.word("opening", "paragraph");
   const charsAt = n.word("opening", "a hundred and ninety");
   const thirtyAt = n.word("opening", "thirty-six");
   const tokensAt = n.word("opening", "tokens");
@@ -96,8 +96,8 @@ export const RateScene: React.FC = () => {
           <Cell at={sevenAt - 2} value={num(750)} unit="words" />
         </div>
 
-        {/* Fig. 7: the lesson's own opening, token by token. */}
-        <FigLabel n="7" title={`The lesson's opening, in ${ENCODING} tokens`} at={newerAt - 4} x={X0} y={y(PARA_Y) - h(64)} />
+        {/* Fig. 7: one paragraph, token by token. */}
+        <FigLabel n="7" title={`One paragraph, in ${ENCODING} tokens`} at={newerAt - 4} x={X0} y={y(PARA_Y) - h(64)} />
         <div style={{ position: "absolute", left: X0, top: y(PARA_Y), opacity: ease(frame, packAt - 4, 14) }}>
           <TokenRun pieces={pieces} size={PARA_SIZE} width={1680} inkAt={pieceAt} />
         </div>

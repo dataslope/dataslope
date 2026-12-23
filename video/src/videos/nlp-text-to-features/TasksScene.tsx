@@ -91,7 +91,7 @@ export const TasksScene: React.FC = () => {
 
       <Drift from={start} to={end} amount={0.012} origin="40% 40%">
         {/* ── Fig. 4: the lesson's table, row by row ── */}
-        <FigLabel n="4" title="Task by task, from the lesson’s table" at={start - 2} x={X0} y={y(FIG_Y)} />
+        <FigLabel n="4" title="Task by task" at={start - 2} x={X0} y={y(FIG_Y)} />
         {COLS.map((col) => (
           <Ink key={col.head} at={start + 2} dur={14} style={{ left: col.x, top: y(HEAD_ROW_Y), ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>
             {col.head}

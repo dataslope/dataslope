@@ -519,7 +519,6 @@ export const RapidScene: React.FC = () => {
   const end = n.beat("next").from - 4;
   const assumedAt = n.word("next", "Every answer here assumed");
   const writingAt = n.word("next", "you were the one writing the code");
-  const didntAt = n.word("next-read", "you didn't write");
   const nextAt = n.word("next-read", "Next:");
 
   const items: RapidItem[] = [
@@ -551,10 +550,7 @@ export const RapidScene: React.FC = () => {
         <Line x={R_X} y={y(680)} at={assumedAt} size={28}>
           Every answer here assumed <span style={{ opacity: ease(frame, writingAt, 10) }}>you wrote the code.</span>
         </Line>
-        <Line x={R_X} y={y(680) + 48} at={didntAt - 6} size={28} color={INK_SOFT}>
-          Most of what you&apos;ll be asked about, you didn&apos;t.
-        </Line>
-        <NextLine at={nextAt} x={R_X} y={y(780)} width={900}>
+        <NextLine at={nextAt} x={R_X} y={y(750)} width={900}>
           reading and reviewing code
         </NextLine>
       </Drift>

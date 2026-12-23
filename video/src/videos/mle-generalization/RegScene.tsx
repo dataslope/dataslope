@@ -40,8 +40,8 @@ export const RegScene: React.FC = () => {
   const textAt = n.word("reg", "L one versus");
   const bothAt = n.word("reg", "Both add a penalty");
   const smallAt = n.word("reg", "what happens to a small weight");
-  const runAt = n.word("reg-run", "The page's run");
-  const fiveAt = n.word("reg-run", "five of them informative");
+  const runAt = n.word("reg-data", "Fit both");
+  const fiveAt = n.word("reg-data", "five of them informative");
   const ridgeAt = n.word("reg-run", "Ridge, the L two penalty");
   const allAt = n.word("reg-run", "keeps all twenty");
   const quarterAt = n.word("reg-run", "below a quarter");
@@ -169,7 +169,7 @@ export const RegScene: React.FC = () => {
         <Fade from={runAt - 4} out={outRun}>
           <Say at={runAt - 2} x={X0} y={y(316)}>
             <span style={line(24, INK_SOFT)}>
-              The page’s run: <span style={TABULAR}>{REG.features}</span> features,{" "}
+              <span style={TABULAR}>{REG.features}</span> features,{" "}
               <span style={{ opacity: ease(frame, fiveAt - 2, 10), color: BLUE_INK }}>
                 <span style={TABULAR}>{REG.informative.length}</span> informative
               </span>

@@ -35,8 +35,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * Opening and close. It opens on Part 9's bridge (fast and cheap is not
  * enough if you cannot tell whether the answers are good) by asking exactly
  * that of the assistant, never "in the last video". The series ends here, so
- * there is no "Next:" line: it closes on the question the track's rounds
- * share, and on the practice.
+ * there is no "Next:" line: it closes on the two questions the track's rounds
+ * share.
  *
  * Overlap. The Data Scientist series' ds-llm-evaluation answers how to
  * measure an LLM feature (rubric, sampled traffic, expert labels, an
@@ -135,15 +135,16 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     hybrid keyword search, a reranker" in green on the Retrieval half;
  *     "55% of the time the passage never arrives" (results.json
  *     recallFollow).
- *   q3-middle: a long context as a bar, the start and end in full blue, the
- *     middle paler blue, "Lost in the middle (Liu et al., TACL 2024)"; "Top 50"
- *     struck in red, "a few well-ranked" in green.
+ *   q3-fifty: a long context as a strip of fifty passages, the right one
+ *     green among forty-nine pale ones; "Top 50" struck in red. q3-crowd: the
+ *     green one fades into the crowd, "You pay for all 50", then five
+ *     well-ranked passages with the right one first; "Answers got worse as
+ *     the context grew (Liu et al., TACL 2024)". q3-reranker: "A reranker
+ *     earns its latency".
  *   q4: question card; the loop drawn as it is said: Model → "tool call:
  *     name + JSON arguments" → Application runs it → result → back into the
  *     context. The wrench spot by the application box.
- *   q4-loop: the loop's arrow lit going round, a counter of steps; "MCP: one
- *     integration, many clients" with one tool box joined to three client
- *     boxes.
+ *   q4-loop: the loop's arrow lit going round, a counter of steps.
  *   q4-design: four chips around the loop, inked on their words: "step and
  *     cost budget", "timeouts and retries", "permissions scoped to the
  *     user", "a trace of every step".
@@ -191,10 +192,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   q6-why: the line "Shipped, not only prototyped" as a line of its own.
  *   close: the pelican returns; the two questions as the headline in the
  *     serif, inked one after the other, "Will it hold up on data it hasn't
- *     seen?" and "How would you know?".
- *   close-practice: "Concept checks on every topic page" and "110
- *     multiple-choice questions" (results.json practice) as two short lines.
- *     No NextLine: the series ends here.
+ *     seen?" and "How would you know?". No NextLine: the series ends here.
  *
  * The five "-in" beats ("q2-in" to "q6-in") are one-line turns spoken over
  * the finished figure, as the README's transitions are; each names what the
@@ -243,8 +241,12 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     agreement with human judges matched the humans' agreement with each
  *     other. The page states the bar too, since 2026-11-28.
  *   - q3: the halves, recall@k, MRR, faithfulness, answer relevance,
- *     citation accuracy, "If retrieval misses, no prompt fixes it", Liu et
- *     al.'s finding and "a reranker earns its latency": the page. The
+ *     citation accuracy, "If retrieval misses, no prompt fixes it", "a few
+ *     well-ranked passages often beat many loosely relevant ones" and "a
+ *     reranker earns its latency": the page. "Many models lose the right
+ *     passage in a crowd": Liu et al. (2024) measured accuracy falling as
+ *     passages were added; how much, and whether position matters, varies by
+ *     model, so the beat says "many models" and nothing about the middle. The
  *     three-query example is the video's own: ranks 1, 3 and none, one
  *     relevant document each, so recall@5 is 2/3 and MRR (1 + 1/3 + 0) / 3
  *     = 0.444 ("point four four"). The follow-up is the fourth concept check
@@ -252,7 +254,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     in the context"; chunking, hybrid keyword search, a reranker). That
  *     faithfulness fails a true but unsupported claim follows from the
  *     page's definition ("supported by the retrieved passages").
- *   - q4: tool calling, the loop, MCP, the five design concerns, "a step may
+ *   - q4: tool calling, the loop, the five design concerns, "a step may
  *     run twice", prompt injection (a tool result or retrieved document is
  *     untrusted input; an agent that reads outside content should not also
  *     hold damaging tools unconfirmed), and 0.95^10 ≈ 60%: the page. Arithmetic on the page's
@@ -280,11 +282,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   - the turns ("q2-in" to "q6-in") claim nothing new: the judge in
  *     question one's layers 2 to 4, what a judge grades, the ticket tool,
  *     outcomes, and question six coming before the rest.
- *   - close-practice: concept checks on all eight topic pages and the bank of
- *     110 multiple-choice questions, the track's last page, counted by
- *     check.mjs.
  *
- * Written for Drew's ear: LLM, CI, MCP, MRR (expanded once: "the mean
+ * Written for Drew's ear: LLM, CI, MRR (expanded once: "the mean
  * reciprocal rank") and SQL as initialisms (SQL said "sequel" and JSON
  * "jay-son" by the lexicon); RAG is said as a word, "rag", and is listed for
  * the lexicon, expanded once ("retrieval-augmented generation"); "A B tests"
@@ -438,8 +437,16 @@ export const script: NarrationScript = {
       pauseAfter: 0.6,
     },
     {
-      id: "q3-middle",
-      text: "And don't just pass the top fifty instead. Models use the start and end of a long context better than the middle, so a few well-ranked passages often beat many loosely relevant ones. That's why a reranker earns its latency.",
+      id: "q3-fifty",
+      text: "And don't just pass the top fifty instead.",
+    },
+    {
+      id: "q3-crowd",
+      text: "Many models lose the right passage in a crowd of loosely relevant ones, and you pay for all of them, so a few well-ranked passages often do better.",
+    },
+    {
+      id: "q3-reranker",
+      text: "That's why a reranker earns its latency.",
       pauseAfter: 0.8,
     },
     { id: "q4-in", text: "Filing the ticket is where the assistant stops answering and starts acting." },
@@ -453,7 +460,7 @@ export const script: NarrationScript = {
     },
     {
       id: "q4-loop",
-      text: "An agent is that loop, repeated until the model decides it's done. The Model Context Protocol, or MCP, is an open standard for exposing tools and data to models, so one integration serves many clients.",
+      text: "An agent is that loop, repeated until the model decides it's done.",
       pauseAfter: 0.7,
     },
     {
@@ -551,11 +558,6 @@ export const script: NarrationScript = {
       id: "close",
       scene: true,
       text: "From bias and variance to agents, every round on this track asks two things: will it hold up on data it hasn't seen, and how would you know?",
-      pauseAfter: 0.8,
-    },
-    {
-      id: "close-practice",
-      text: "To find the rounds that still need work, try each page's concept checks, and the hundred and ten multiple-choice questions that close the track.",
     },
   ],
 };

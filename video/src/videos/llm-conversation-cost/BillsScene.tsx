@@ -6,7 +6,7 @@ import { label, note, TABULAR } from "../../editorial/style";
 import { FigLabel, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { billFor, DOUBLINGS, NAME, times, usd } from "./data";
+import { billFor, DOUBLINGS, RATE, times, usd } from "./data";
 import {
   Arrow,
   FIG_Y,
@@ -39,7 +39,7 @@ const NY = 806;
 const nx = (r: number) => NX0 + ((r - 2) / 2) * (NX1 - NX0);
 
 /**
- * The bills, split the way the area split: 10, 20 and 40 turns on Sonnet, the
+ * The bills, split the way the area split: 10, 20 and 40 turns, the
  * straight-line part (the rectangle, and the replies) doubling each time, the
  * triangle's part quadrupling. Then what each doubling does to the whole
  * bill, on a scale from twice (all rectangle and replies) to four times (all
@@ -53,8 +53,8 @@ export const BillsScene: React.FC = () => {
 
   // ── Cues ──
   const from = n.beat("bills").from;
-  const rowAt = [n.word("bills", "ten turns"), n.word("bills", "Twenty"), n.word("bills", "Forty")];
-  const valueAt = [n.word("bills", "thirteen cents"), n.word("bills", "thirty-seven"), n.word("bills", "dollar nineteen")];
+  const rowAt = [n.word("bills", "ten turns"), n.word("more-bills", "Twenty"), n.word("more-bills", "Forty")];
+  const valueAt = [n.word("bills", "thirteen cents"), n.word("more-bills", "thirty-seven"), n.word("more-bills", "dollar nineteen")];
   const ratiosFrom = n.beat("ratios").from;
   const ratioAt = [n.word("ratios", "two point eight"), n.word("ratios", "three point two"), n.word("eighty", "three and a half")];
   // The scale's two ends, said before the dots are read against them.
@@ -89,7 +89,7 @@ export const BillsScene: React.FC = () => {
       </Headline>
 
       {/* ── Fig. 4: the three bills, split ── */}
-      <FigLabel n="4" title={`Each bill on ${NAME}, split the same way`} at={from - 2} x={X0} y={y(FIG_Y)} />
+      <FigLabel n="4" title={`Each bill, at example prices: ${RATE}`} at={from - 2} x={X0} y={y(FIG_Y)} />
       <div style={{ position: "absolute", right: 1920 - 1800, top: y(FIG_Y) + 2, display: "flex", gap: 30, alignItems: "center" }}>
         <Key at={rowAt[0] - 4} swatch={LINE}>
           rectangle and replies

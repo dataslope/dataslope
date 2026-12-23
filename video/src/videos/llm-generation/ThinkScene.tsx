@@ -144,7 +144,7 @@ export const ThinkScene: React.FC = () => {
       <Headline lead="It writes its working" turn="before it answers." at={start - 4} turnAt={beforeAt - 2} />
       <Spot id="llm-generation-hourglass" at={start - 2} left={1610} top={y(66)} width={210} height={h(240)} />
 
-      <FigLabel n="18" title="A reasoning model's output (the lesson's transcript)" at={writesAt - 8} x={X0} y={y(240)} />
+      <FigLabel n="19" title="A reasoning model's output, an example transcript" at={writesAt - 8} x={X0} y={y(240)} />
       <Ink at={writesAt - 4} dur={16} style={{ left: X0, top, width: BOX_W, height: boxH }}>
         <div style={{ width: "100%", height: "100%", background: ds("gray", 50), borderTop: `2px solid ${INK}` }} />
       </Ink>

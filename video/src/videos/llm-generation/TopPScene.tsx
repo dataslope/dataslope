@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { I, MathRun } from "../../editorial/math";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, BAR, BLUE_INK, body, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -81,7 +81,8 @@ const NucleusBar: React.FC<{ nuc: Nucleus; top: number; height: number; at: numb
  * Top p, the cut, and the nucleus that adapts: the distribution at T = 1.5
  * summed likeliest first until it passes 0.9 (after LlmTemperature's
  * TopPScene), then the lesson's own top-p block, whose confident context
- * keeps one token and whose uncertain one keeps all six.
+ * keeps one token and whose uncertain one keeps all six; and that some models
+ * take these settings and others choose for you.
  */
 export const TopPScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -98,6 +99,8 @@ export const TopPScene: React.FC = () => {
   const oneAt = n.word("adapt", "one token");
   const tornAt = n.word("adapt", "torn");
   const sixAt = n.word("adapt", "all six");
+  const letAt = n.word("settings", "let you");
+  const othersAt = n.word("settings", "others");
 
   const startsA = starts(HOT.probs);
   const startsB = starts(HOT.topP.renormalized);
@@ -264,6 +267,13 @@ export const TopPScene: React.FC = () => {
       </Note>
       <Note at={sixAt} x={N1 + 16} y={tornY + nh / 2 - 15}>
         <span style={{ ...note(22, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>keeps {NUCLEUS.uncertain.kept.length} of 6</span>
+      </Note>
+      {/* Who sets them. */}
+      <Note at={letAt - 6} x={X0} y={y(852)}>
+        <div style={{ ...body(30), color: INK, whiteSpace: "nowrap" }}>
+          Some models let you set temperature and top-p.{" "}
+          <span style={{ opacity: ease(frame, othersAt - 2, 12) }}>Others choose for you.</span>
+        </div>
       </Note>
       </Drift>
     </AbsoluteFill>

@@ -6,7 +6,7 @@ import { fmt, HAIRLINE, INK, INK_SOFT, label, note, TABULAR } from "../../editor
 import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { SCORES, TIERS } from "./data";
+import { SCORES, tierName, TIERS } from "./data";
 import { A, A_INK, Arrow, B_INK, Drift, Headline, Kicker, Marked, pulse, Svg, TRAP, TRAP_INK, X0 } from "./parts";
 
 /** Fig. 1: the four tiers, a bar per input price. */
@@ -23,9 +23,6 @@ const COLS = [TABLE_X, TABLE_X + 290, TABLE_X + 460];
 const TABLE_W = 640;
 const HEAD_Y = 392;
 const LINE_Y = [462, 548, 634];
-
-/** The tiers' names as the lesson's table writes the models. */
-const tierName = (n: string) => n[0].toUpperCase() + n.slice(1);
 
 /**
  * The bridge in from the cost unit: "the cheapest model that passes" needs a
@@ -143,7 +140,7 @@ export const RouteScene: React.FC = () => {
           <span style={{ ...label(22, TRAP_INK) }}>the test</span>
         </Ink>
         <Ink at={hookFrom + 22} dur={14} style={{ left: X0, top: y(ROW_Y[3]) + 46, whiteSpace: "nowrap" }}>
-          <span style={note(21, INK_SOFT)}>USD, October 2026</span>
+          <span style={note(21, INK_SOFT)}>Example prices, USD</span>
         </Ink>
 
         {/* ── Fig. 2: the launch table ── */}

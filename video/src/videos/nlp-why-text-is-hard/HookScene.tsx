@@ -84,8 +84,8 @@ export const HookScene: React.FC = () => {
   const endsAt = n.word("implied", "sentence ends");
   const meansAt = n.word("implied", "means");
   const nlpFrom = n.beat("nlp").from;
-  const turnsAt = n.word("nlp", "turns");
-  const structureAt = n.word("nlp", "structure", { nth: 1 });
+  const turnsAt = n.word("nlp-turns", "turns");
+  const structureAt = n.word("nlp-turns", "structure");
   const sixteenAt = n.word("sixteen", "sixteen");
   // The answer, read off Fig. 3: which tokens each clause is about.
   const answerAt: Record<string, number> = {
@@ -94,8 +94,7 @@ export const HookScene: React.FC = () => {
     "Dr.": n.word("sixteen", "Doctor"),
     $: n.word("sixteen", "dollar sign"),
   };
-  const hardAt = n.word("ambig-in", "hard");
-  const end = n.beat("ambiguity").from;
+  const end = n.beat("why").from;
 
   // ── Geometry (layout units, through y()) ──
   const SENT_Y = 300;
@@ -140,7 +139,7 @@ export const HookScene: React.FC = () => {
         {/* ── Fig. 1: the sentence and its questions. It holds the middle of
             the page alone, then rises to make room for Fig. 2. ── */}
         <div style={{ position: "absolute", inset: 0, transform: `translateY(${rise}px)` }}>
-          <FigLabel n="1" title="The lesson's opening sentence" at={sentenceAt - 8} x={X0} y={y(FIG_Y)} />
+          <FigLabel n="1" title="One sentence, three questions" at={sentenceAt - 8} x={X0} y={y(FIG_Y)} />
           <Ink at={sentenceAt - 4} dur={22} style={{ left: X0, top: y(SENT_Y), whiteSpace: "nowrap" }}>
             <span style={{ ...body(50), color: INK }}>
               I <Asked at={qAt[0]} question="One word, or two?">can't</Asked> believe{" "}
@@ -213,7 +212,7 @@ export const HookScene: React.FC = () => {
           return <Chip key={i} text={t} x={mid - w / 2} y={y(TOK_Y)} at={chipAt(i)} size={CHIP_SIZE} hl={answerAt[t]} />;
         })}
         {/* Under the strip, a faint tick from each token's characters. */}
-        <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: ease(frame, structureAt, 14) * (1 - ease(frame, hardAt, 20)) * 0.5 }}>
+        <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: ease(frame, structureAt, 14) * 0.5 }}>
           {SPANS.map(({ start, end: stop }, i) => (
             <line
               key={i}

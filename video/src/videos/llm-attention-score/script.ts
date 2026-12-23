@@ -112,7 +112,7 @@ export const script: NarrationScript = {
     { id: "value", text: "And a value: what I hand over.", pauseAfter: 0.7 },
     {
       id: "toy",
-      text: "The lesson keeps it small. Three tokens: trophy, suitcase, and the pronoun itself. And two numbers in each vector.",
+      text: "We'll keep it small. Three tokens: trophy, suitcase, and the pronoun itself. And two numbers in each vector.",
       pauseAfter: 0.6,
     },
 

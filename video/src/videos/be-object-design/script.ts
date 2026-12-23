@@ -77,8 +77,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *               from question 3 (Liskov), the stock screen wired to a small
  *               read-only interface instead of a fat one with refunds
  *               (interface segregation), an arrow to the next question
- *               (dependency inversion). "solid-laws": the five letters dim
- *               to a single line, "guidelines, not laws".
+ *               (dependency inversion). "solid-laws", "solid-over": the five
+ *               letters dim to "guidelines, not laws", and under it
+ *               over-engineering, question 8's subject.
  *   dip         The order confirmation box with a socket on its side.
  *               "dip-ex": the envelope icon (email sender) plugs in for
  *               production, a recording fake plugs in for the test; the fake
@@ -321,7 +322,11 @@ export const script: NarrationScript = {
     },
     {
       id: "solid-laws",
-      text: "They're guidelines for low coupling and high cohesion, not laws. Applied everywhere, they produce the over-engineering this video ends on.",
+      text: "They're guidelines for low coupling and high cohesion, not laws.",
+    },
+    {
+      id: "solid-over",
+      text: "Applied everywhere, they produce over-engineering, which is question eight.",
       pauseAfter: 0.8,
     },
 
@@ -491,7 +496,7 @@ export const script: NarrationScript = {
     },
     {
       id: "next-read",
-      text: "Most of the code you'll be asked about, you didn't write. Next: reading and reviewing code.",
+      text: "Next: reading and reviewing code.",
     },
   ],
 };

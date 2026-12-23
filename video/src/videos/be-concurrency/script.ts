@@ -69,14 +69,15 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   gil         A single key labelled GIL passed between threads; only the
  *               holder's bytecode runs. "gil-why": an object with its
  *               reference count, one lock around the interpreter instead of
- *               a lock on each object. "gil-cost": CPU-bound threads take
- *               turns (no speedup); IO-bound threads hand the key over while
+ *               a lock on each object. "gil-cost", "gil-turns", on a build
+ *               with the GIL: CPU-bound threads take turns (no speedup);
+ *               IO-bound threads hand the key over while
  *               they wait. "gil-race": `counter += 1` and under it its four
  *               instructions, from a real compile (the interpreter box stays
  *               on the right, dimmed). "gil-proc": several interpreters, each
  *               with its own key, on separate cores. "gil-free": under the
  *               counter, the free-threaded build (no GIL, supported since
- *               3.14, experimental in 3.13), and this run's build (GIL on).
+ *               3.14).
  *   dead        Two threads, locks A and B; T1 holds A and reaches for B, T2
  *               holds B and reaches for A; the two waits form a cycle (the
  *               schedule from results.json). "dead-four": four links of a
@@ -105,8 +106,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *               (said that way, since question 6's "no preemption" is
  *               Coffman's); one with no await holding the ring, the rest
  *               frozen.
- *   block       The same timeline with a's wait a blocking sleep: a's bar
- *               now holds the thread; b's wait starts only after it; total
+ *   block       "block-run", "block-holds": the same timeline with a's wait
+ *               a blocking sleep (an assistant's edit, in the voice): a's bar
+ *               holds the thread; b's wait starts only after it; total
  *               30 ms against 20; a finishes first. "block-server": a row of
  *               requests frozen behind one call. "block-fix": the call moved
  *               to a pool beside the loop, the loop running again.
@@ -173,7 +175,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     'b done']; with the finishing order recorded, b finishes first; the
  *     pair's wall clock is checked to fall at or above the longer wait (20
  *     ms) and below the sum, so the narration says "about twenty".
- *   - "block-run": the same with a's await replaced by time.sleep: a
+ *   - "block-holds": the same with a's await replaced by time.sleep: a
  *     finishes first, results still a then b, wall clock at least the sum
  *     (30 ms). The delays are the page's; no millisecond is a measurement.
  *   - "block-server": the page's examples of blocking calls (a synchronous
@@ -315,7 +317,11 @@ export const script: NarrationScript = {
     },
     {
       id: "gil-cost",
-      text: "The consequence: threads give no speedup to CPU-bound Python. They just take turns. They still help IO-bound work, because a thread releases the GIL while it waits on the network or the disk.",
+      text: "The consequence, on a build with the GIL: threads give no speedup to CPU-bound Python.",
+    },
+    {
+      id: "gil-turns",
+      text: "They just take turns. They still help IO-bound work, because a thread releases the GIL while it waits on the network or the disk.",
       pauseAfter: 0.7,
     },
     {
@@ -424,7 +430,11 @@ export const script: NarrationScript = {
     },
     {
       id: "block-run",
-      text: "Swap a's await for a blocking sleep. Now a holds the thread for its whole twenty milliseconds, and b can't even start its wait. This time a finishes first, and the pair takes thirty: the waits add up instead of overlapping.",
+      text: "Say an assistant swaps a's await for a blocking sleep.",
+    },
+    {
+      id: "block-holds",
+      text: "Now a holds the thread for its whole twenty milliseconds, and b can't even start its wait. This time a finishes first, and the pair takes thirty: the waits add up instead of overlapping.",
       pauseAfter: 0.7,
     },
     {

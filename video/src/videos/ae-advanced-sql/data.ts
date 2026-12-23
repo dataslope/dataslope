@@ -123,7 +123,6 @@ export const QUALIFY = {
   postgres: refused("own", "latest", "qualify"),
   /** The page's snippet in DuckDB (an ORDER BY added so it prints in key order). */
   duckdb: qualify,
-  duckdbVersion: (own.figures.qualify as Figure).version,
   /** The engines the page names. */
   engines: ["Snowflake", "BigQuery", "Databricks", "DuckDB"],
 };

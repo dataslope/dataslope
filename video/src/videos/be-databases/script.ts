@@ -91,9 +91,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     (green). plan-sarg: "sargable". plan-fixes: the other fixes, an index on
  *     the expression, or ANALYZE when estimates are stale.
  *   fanout: QuestionCard 6. fanout-run: the page's 24 orders (the total
- *     2,661.50), then joined to order_items: 48 rows, each order repeated per
- *     item, the total 5,451.75 in red; Sara's two orders, three items each,
- *     304.00 becoming 912.00. fanout-fix: items counted per order first, one
+ *     2,661.50), then an assistant's join to order_items: 48 rows, each order
+ *     repeated per item, the total 5,451.75 in red. fanout-sara: Sara's two
+ *     orders, three items each, 304.00 becoming 912.00. fanout-fix: items counted per order first, one
  *     row per order, the total back to 2,661.50 (green). fanout-check: row
  *     counts beside each step.
  *   txn: QuestionCard 7; BEGIN, two statements, COMMIT or ROLLBACK as a
@@ -436,7 +436,12 @@ export const script: NarrationScript = {
     },
     {
       id: "fanout-run",
-      text: "Join the page's twenty-four orders to their line items, to count those too, and each order repeats once per item: forty-eight rows, and the revenue more than doubles. Sara's three hundred four dollars becomes nine hundred twelve, since both her orders have three items.",
+      text: "Say an assistant joins twenty-four orders to their line items, to count the items too. Each order repeats once per item: forty-eight rows, and the revenue more than doubles.",
+      pauseAfter: 0.5,
+    },
+    {
+      id: "fanout-sara",
+      text: "Sara's three hundred four dollars becomes nine hundred twelve, since both her orders have three items.",
       pauseAfter: 0.7,
     },
     {

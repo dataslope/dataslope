@@ -7,7 +7,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * content/courses/natural-language-processing-python/:
  *
  *   1. Tokens ("hook" to "case-in"), after tokenization.mdx: split() against
- *      word_tokenize() on the lesson's sentence, what a token is, the period
+ *      word_tokenize() on the lesson's sentence, what a token is, how a large
+ *      language model's tokens relate to it (not in the lesson), the period
  *      that sent_tokenize() (Punkt) reads correctly, and a tweet that the
  *      default tokenizer and TweetTokenizer cut differently. It opens on Unit
  *      1's last idea, deciding where one word ends.
@@ -17,11 +18,11 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   3. Stopwords ("stop" to "stem-in"), after stopwords.mdx: NLTK's English
  *      list, the fox sentence it trims, the negation words it holds, the
  *      review it flips, and the curated list that keeps "not".
- *   4. Stems and lemmas ("forms" to "next"), after
+ *   4. Stems and lemmas ("forms" to "needed"), after
  *      stemming-and-lemmatization.mdx: Porter's suffix rules, the lemmatizer
- *      with and without a part of speech, and which to use when. It closes on
- *      what each step threw away, and ends on Unit 3's first question:
- *      counting the clean words.
+ *      with and without a part of speech, and which to use when. It ends on
+ *      what each step threw away, so it leads equally into the lemmas deep
+ *      dive and Unit 3.
  *
  * Every animation in the scenes is cued to a word below, so edit freely: a cue
  * whose word disappears throws in the Studio rather than silently drifting.
@@ -38,6 +39,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     "n't", "Lee" and "'s", "we" and "'ll", "," and "!" apart, and "Mr."
  *     whole. The token definition is the lesson's first paragraph; its
  *     "a number, a symbol" is left out, because this sentence has neither.
+ *   - A large language model's tokens: "strawberry" is st, raw, berry in
+ *     OpenAI's o200k_base, from the llm-tokens video's own tiktoken run
+ *     (src/videos/llm-tokens/measurements.json).
  *   - tokenization, "Sentence tokenization": split(".") gives 5 pieces
  *     ("Dr", " Lee earned 2", "5 million", " He smiled", " Wasn't that
  *     great?"), sent_tokenize() 3 sentences. The period's three jobs (end, the
@@ -60,7 +64,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     tokenizing, not before" is the lesson's order tip; measure.py runs it on
  *     the same line: sent_tokenize() finds 2 sentences in it as written and 1
  *     once string.punctuation is deleted first.
- *   - stopwords: 198 English stopwords ("under 200"); the fox sentence's 12
+ *   - stopwords: 198 English stopwords in NLTK 3.9.4, said and shown as
+ *     "about two hundred" because the list changes between releases; the fox sentence's 12
  *     tokens lose 5 ("the" three times, "over", "in") and keep 7; "not",
  *     "no", "nor", "but", "don't" and "won't" are on the list and "never" is
  *     not; the review "The movie was not good at all" keeps "movie" and
@@ -128,6 +133,11 @@ export const script: NarrationScript = {
       id: "token-kinds",
       text: "Usually a word, but sometimes a punctuation mark.",
       pauseAfter: 1.0,
+    },
+    {
+      id: "llm-tokens",
+      text: "Large language models use tokens too. Theirs are often smaller, just pieces of a word, but the idea is the same.",
+      pauseAfter: 0.8,
     },
     { id: "sent-in", text: "One level up, the period itself gets tricky." },
 
@@ -227,11 +237,8 @@ export const script: NarrationScript = {
       text: "In almost any English text, the most common words, like the, is and of, tell you the least about its subject.",
       pauseAfter: 0.5,
     },
-    {
-      id: "define",
-      text: "They're called stopwords. NLTK's English list has a hundred and ninety-eight of them.",
-      pauseAfter: 1.0,
-    },
+    { id: "define", text: "They're called stopwords." },
+    { id: "count", text: "NLTK's English list has about two hundred of them.", pauseAfter: 1.0 },
     { id: "fox", text: "Filter a sentence against that list.", pauseAfter: 1.5 },
     {
       id: "removed",
@@ -319,8 +326,6 @@ export const script: NarrationScript = {
     {
       id: "needed",
       text: "Cleaning well means knowing what you threw away, and whether your task needed it.",
-      pauseAfter: 0.8,
     },
-    { id: "next", text: "With the words clean, the next thing to do is count them." },
   ],
 };

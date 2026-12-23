@@ -64,7 +64,7 @@ export const CountsScene: React.FC = () => {
       <Headline at={rawAt - 4} second={leadsAt - 4} italic="“the” leads every row.">
         By raw count,
       </Headline>
-      <FigLabel n="10" title="The TF-IDF lesson’s three documents, counted" at={newAt - 4} x={X0} y={y(FIG_Y)} />
+      <FigLabel n="10" title="Three new documents, counted" at={newAt - 4} x={X0} y={y(FIG_Y)} />
 
       {/* The three documents side by side, from the page's left edge to the
           table's right one, a hairline centred in each gap that inks in with

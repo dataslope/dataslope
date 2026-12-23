@@ -118,14 +118,9 @@ r["prev"] = {
 
 # ── 7. The notebook: 10,000 rows, a join that drops a third (made up) ───────
 r["notebook"] = {"rows": 10_000, "afterJoin": 6_700, "lost": round(1 - 6_700 / 10_000, 3)}
-# Twenty segment comparisons at 5% with no correction: the chance of at
-# least one false alarm when nothing is going on.
+# The wrong test's second example: twenty segments at 5%, uncorrected.
 r["notebook"]["segments"] = 20
 r["notebook"]["alpha"] = 0.05
-r["notebook"]["anyFalse"] = round(1 - 0.95 ** 20, 4)
-
-# ── The close: the track's question bank, counted ───────────────────────────
-r["bank"] = 110
 
 json.dumps(r)
 `);

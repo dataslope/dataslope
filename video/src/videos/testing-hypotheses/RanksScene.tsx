@@ -107,7 +107,7 @@ export const RanksScene: React.FC = () => {
       <Head a="Could the effect be zero?" at={everyAt + 4} />
 
       <div style={{ position: "absolute", inset: 0, opacity: fade }}>
-        <FigLabel n="22" title="Two support queues: minutes to resolve each ticket" at={ranksFrom} x={160} y={y(290)} />
+        <FigLabel n="20" title="Two support queues: minutes to resolve each ticket" at={ranksFrom} x={160} y={y(290)} />
         <Axis scale={XA} base={y(AXIS)} ticks={[0, 20, 40, 60, 80]} at={ranksFrom + 2} opacity={axisFade} />
         <Axis scale={XB} base={y(AXIS)} ticks={[300, 360, 420]} at={ranksFrom + 6} opacity={axisFade} />
         {/* The break between them. */}

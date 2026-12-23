@@ -56,12 +56,12 @@ export const SpineScene: React.FC = () => {
   const textAt = n.word("spine", "What is a date spine");
   const rowAt = n.word("spine-gap", "one row per calendar day");
   const calendarAt = n.word("spine-gap", "calendar day");
-  const loginsAt = n.word("spine-gap", "The page's logins");
-  const noneAt = n.word("spine-gap", "five of those days have none");
-  const groupedAt = n.word("spine-gap", "Grouped by day");
-  const tenAt = n.word("spine-gap", "ten rows");
-  const missingAt = n.word("spine-gap", "they're missing");
-  const acrossAt = n.word("spine-gap", "draws straight across them");
+  const loginsAt = n.word("spine-logins", "These logins");
+  const noneAt = n.word("spine-logins", "five of those days have none");
+  const groupedAt = n.word("spine-missing", "Grouped by day");
+  const tenAt = n.word("spine-missing", "ten rows");
+  const missingAt = n.word("spine-missing", "they're missing");
+  const acrossAt = n.word("spine-missing", "draws straight across them");
   const joinAt = n.word("spine-join", "Left join the logins onto the spine");
   const fifteenAt = n.word("spine-join", "all fifteen days are there");
   const zeroAt = n.word("spine-join", "zero on the empty five");
@@ -79,9 +79,9 @@ export const SpineScene: React.FC = () => {
   const tsAt = n.word("series-how", "returns timestamps with a time zone");
   const castAt = n.word("series-how", "cast each one back to a date");
   const boundsAt = n.word("series-bounds", "first and last login");
-  const reportAt = n.word("series-bounds", "take them from the report's range");
-  const vanishAt = n.word("series-bounds", "empty days at either end still vanish");
-  const end = n.beat("series-bounds").to;
+  const reportAt = n.word("series-report", "take them from the report's range");
+  const vanishAt = n.word("series-report", "empty days at either end still vanish");
+  const end = n.beat("series-report").to;
   const out9 = q10At - 4;
 
   // ── The fifteen days ──

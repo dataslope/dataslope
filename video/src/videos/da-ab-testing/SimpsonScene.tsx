@@ -8,7 +8,7 @@ import { Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { RATIO, STONES } from "./data";
-import { colsOf, DataTable, Drift, geoOf, MARK, MARK_BAD, MARK_OK, OK_INK, rowsAt, TableName, X0 } from "./parts";
+import { colsOf, DataTable, Drift, geoOf, Mark, MARK, MARK_BAD, MARK_OK, OK_INK, rowsAt, TableName, X0 } from "./parts";
 
 const TOP = 350;
 const POOLED_X = 1040;
@@ -22,7 +22,8 @@ const one = (t: { cols: string[]; rows: string[][] }) => {
 /**
  * Questions 14 and 15. The page's kidney-stone counts: A beats B for small
  * stones (93.1% to 86.7%) and for large ones (73.0% to 68.8%), and loses
- * pooled, 78.0% to 82.6%, because 263 of its 350 patients had large stones.
+ * pooled, 78.0% to 82.6%, because 263 of its 350 patients had large stones;
+ * so a randomized test is checked for the same mix in both arms.
  * Then the page's five regions: their averages average 68, while per
  * customer the figure is 51.8, the Islands' 131 counting as much as North's
  * 52 for 40 customers against 4,200; and the fix, revenue and customers
@@ -44,7 +45,8 @@ export const SimpsonScene: React.FC = () => {
   const pctAt = n.word("simpson-stones", "seventy-eight percent against eighty-three");
   const givenAt = n.word("simpson-why", "mostly to large stones");
   const betterAt = n.word("simpson-better", "still the better one");
-  const segmentAt = n.word("simpson-segment", "segment before you conclude");
+  const testAt = n.word("simpson-segment", "In a randomized test");
+  const mixAt = n.word("simpson-segment", "the same mix");
   const q15At = n.word("ratio", "Question fifteen");
   const q15TextAt = n.word("ratio", "How do you avoid");
   const bothAt = n.word("ratio", "the numerator and the denominator together");
@@ -141,8 +143,11 @@ export const SimpsonScene: React.FC = () => {
             {largeA} of A&apos;s {totalA} patients had large stones, the hard cases
           </span>
         </Note>
-        <Note at={segmentAt - 2} x={POOLED_X} y={pg.rowTop(Pd.rows.length) + h(160)} out={out14}>
-          <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Segment before you conclude</span>
+        <Note at={testAt - 2} x={POOLED_X} y={pg.rowTop(Pd.rows.length) + h(160)} out={out14} width={720}>
+          <span style={{ ...note(26, INK), fontWeight: 500 }}>
+            In a randomized test, first check that{" "}
+            <Mark at={mixAt - 2}>both arms have the same mix</Mark>
+          </span>
         </Note>
 
         {/* ── Question 15: two ratios that mislead ── */}

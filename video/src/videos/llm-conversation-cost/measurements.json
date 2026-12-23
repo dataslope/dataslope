@@ -1,6 +1,5 @@
 {
- "model": "sonnet",
- "name": "Claude Sonnet 5.5",
+ "model": "mid",
  "price": {
   "in": 2.0,
   "out": 10.0,

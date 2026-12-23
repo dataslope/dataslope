@@ -1,7 +1,7 @@
 import results from "./results.json" with { type: "json" };
 
 // Every table, listing, count and amount the video shows, read from
-// results.json: what the site's Postgres (PGlite, PostgreSQL 18) returned for
+// results.json: what the site's Postgres (PGlite, PostgreSQL 19) returned for
 // the statements in check.mjs, which wrote it, and the page's own block and
 // YAML, which check.mjs read out of the page. Scenes read these; they never
 // retype a number. Pure (no Remotion, no DOM).
@@ -13,7 +13,7 @@ export const VIDEO = "ae-ai-semantic-layer";
  *  the magnifier are placed; the easel and the hourglass are not). */
 export const ILLUSTRATIONS = true;
 
-/** The Postgres the statements ran on ("PostgreSQL 18.6 (PGlite …)"). */
+/** The Postgres the statements ran on ("PostgreSQL 19.0 (PGlite …)"). */
 export const ENGINE: string = results.version;
 
 /** A cell as Postgres printed it: a numeric at its scale ("1190.00"), an
@@ -128,9 +128,3 @@ export const REVIEW = {
    *  of the statements check.mjs ran): five first, then 6 and the late 7. */
   orders: [...V.raw.matchAll(/\((\d+), DATE '(\d{4}-\d{2}-\d{2})', [\d.]+\)/g)].map((m) => ({ id: Number(m[1]), date: m[2] })),
 } as const;
-
-// ── The close ───────────────────────────────────────────────────────────────
-
-/** The track's practice: concept checks on every topic page (7), runnable
- *  challenges on 3, and the bank of 110. */
-export const PRACTICE = results.practice;

@@ -51,8 +51,6 @@ const run = (figure: string, id: string): Run => ({ sql: lines(figure, id), resu
 /** "4,555.25". */
 export const money = (n: number) => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-export const POSTGRES = FIGURES.fan.version;
-
 // ── Opening, 1, 2, 3 and 6. The page's orders and items ─────────────────────
 
 export const FAN = {

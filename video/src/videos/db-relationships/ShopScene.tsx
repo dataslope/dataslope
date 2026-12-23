@@ -278,7 +278,7 @@ export const ShopScene: React.FC = () => {
 
         {/* ── The lesson's query: one join for each line, then its result ── */}
         <Ink at={queryAt - 2} dur={14} style={{ left: TEXT_X, top: y(QUERY_Y) - 44, whiteSpace: "nowrap" }}>
-          <span style={label(22, INK_SOFT)}>The lesson&apos;s query: one join for each key</span>
+          <span style={label(22, INK_SOFT)}>The query: one join for each key</span>
         </Ink>
         <Listing
           lines={PATH_JOINS}

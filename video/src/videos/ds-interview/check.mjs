@@ -1,43 +1,51 @@
-// Counts the practice the ds-interview overview promises, on the Data Scientist
-// track's own pages (content/interview/data-scientist/), and writes what it
-// found to results.json, which data.ts reads. No runtime is needed: the counts
-// are of the component tags the pages are built from. From the repo root:
+// Counts the questions the ds-interview overview promises, from the eleven
+// parts it introduces, and writes them to results.json, which data.ts reads.
+// No runtime is needed. From the repo root:
 //
 //   node video/src/videos/ds-interview/check.mjs
 //
-// - the bank: the <MultipleChoice> blocks in multiple-choice-questions.mdx;
-// - the topic pages: every other page but the index, each with how many
-//   concept checks (<MultipleChoice>) and how many challenges (<ChallengeCard>
-//   or <SqlChallengeCard>) it carries.
-/* global console, URL */
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+// A part's count is the number of the last question on its closing list (the
+// highest `n:` in its RapidScene.tsx), and has to be the count its own
+// opening says aloud ("nineteen questions follow"), or the sum of the two it
+// says instead ("eleven questions get a figure, and three close the round").
+/* global console, process, URL */
+import { readFileSync, writeFileSync } from "node:fs";
 
-const dir = new URL("../../../../content/interview/data-scientist/", import.meta.url);
-const count = (text, tag) => (text.match(new RegExp(`<${tag}\\b`, "g")) ?? []).length;
-const read = (file) => readFileSync(new URL(file, dir), "utf8");
+const PARTS = [
+  "ds-statistics",
+  "ds-probability",
+  "ds-ml-evaluation",
+  "ds-ml-models",
+  "ds-deep-learning",
+  "ds-experiment-design",
+  "ds-experiments-in-practice",
+  "ds-product-sense",
+  "ds-python-pandas",
+  "ds-sql",
+  "ds-llm-evaluation",
+];
 
-const bank = count(read("multiple-choice-questions.mdx"), "MultipleChoice");
+const WORDS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+const numberIn = (text) => WORDS.indexOf(text.toLowerCase()) + 1;
 
-const pages = readdirSync(dir)
-  .filter((f) => f.endsWith(".mdx") && f !== "index.mdx" && f !== "multiple-choice-questions.mdx")
-  .sort()
-  .map((file) => {
-    const text = read(file);
-    return {
-      page: file.replace(/\.mdx$/, ""),
-      conceptChecks: count(text, "MultipleChoice"),
-      challenges: count(text, "ChallengeCard") + count(text, "SqlChallengeCard"),
-    };
-  });
+const parts = [];
+for (const part of PARTS) {
+  const dir = new URL(`../${part}/`, import.meta.url);
+  const rapid = readFileSync(new URL("RapidScene.tsx", dir), "utf8");
+  const questions = Math.max(...[...rapid.matchAll(/^\s*(?:\{ )?n: (\d+),/gm)].map((m) => Number(m[1])));
+  const { script } = await import(new URL("script.ts", dir));
+  // The opening is the first scene: every beat before the second one marked.
+  const second = script.beats.findIndex((b, i) => i > 0 && b.scene);
+  const opening = script.beats.slice(0, second).map((b) => b.text).join(" ");
+  const said = [...opening.matchAll(new RegExp(`\\b(${WORDS.join("|")})(?: \\w+)? questions\\b`, "gi"))].map((m) => numberIn(m[1]));
+  const split = opening.match(new RegExp(`\\b(${WORDS.join("|")}) questions get a figure, and (${WORDS.join("|")}) close`, "i"));
+  if (!said.includes(questions) && !(split && numberIn(split[1]) + numberIn(split[2]) === questions)) {
+    console.error(`${part}: its list ends at ${questions}, and its opening says ${JSON.stringify(said)}`);
+    process.exitCode = 1;
+  }
+  parts.push({ part, questions });
+}
 
-const results = {
-  bank,
-  topicPages: pages.length,
-  conceptCheckPages: pages.filter((p) => p.conceptChecks > 0).length,
-  challengePages: pages.filter((p) => p.challenges > 0).length,
-  pages,
-};
-
-const out = new URL("./results.json", import.meta.url);
-writeFileSync(out, `${JSON.stringify(results, null, 2)}\n`);
-console.log(JSON.stringify({ ...results, pages: undefined }));
+const results = { questions: parts.reduce((a, p) => a + p.questions, 0), parts };
+writeFileSync(new URL("./results.json", import.meta.url), `${JSON.stringify(results, null, 2)}\n`);
+console.log(JSON.stringify(results));

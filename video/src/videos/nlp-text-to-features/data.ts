@@ -117,3 +117,27 @@ export const num = (x: number, digits = 2) => (x === 0 ? "0" : x.toFixed(digits)
 
 /** "+1", "−1", "0": a polarity as the figures print it. */
 export const signed = (v: number) => (v > 0 ? `+${v}` : v < 0 ? `−${-v}` : "0");
+
+// ── Scoring a classifier ────────────────────────────────────────────────────
+
+/** Twelve reviews, an example made for Fig. 19: which really are negative and
+ *  which the classifier called negative, and the counts read off them. */
+const TRUTH = Array.from({ length: 12 }, (_, i) => i < 5);
+const CALLED = [2, 3, 4, 5] as const;
+const NEGATIVES = TRUTH.flatMap((neg, i) => (neg ? [i] : []));
+export const SCORED = {
+  truth: TRUTH,
+  negatives: NEGATIVES,
+  called: CALLED,
+  both: CALLED.filter((i) => TRUTH[i]) as readonly number[],
+  nTruth: NEGATIVES.length,
+  nCalled: CALLED.length,
+};
+
+/** Fig. 20's three bars, an illustration: only their order and the small gap
+ *  between the last two mean anything, so no number is shown. */
+export const THREE = [
+  { name: "Rules", score: 0.62 },
+  { name: "Trained classifier", score: 0.86 },
+  { name: "Large language model", score: 0.88 },
+] as const;

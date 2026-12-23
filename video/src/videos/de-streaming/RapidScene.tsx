@@ -365,10 +365,10 @@ const DeadLetter: React.FC<{ c: Ctx }> = ({ c }) => {
 
 /**
  * The quick round: three questions down the left, each answer drawn on the
- * right while it is read; then the bridge into Part 9, with the salmon back.
+ * right while it is read. The last stays up under the next part's name, with
+ * the salmon back.
  */
 export const RapidScene: React.FC = () => {
-  const frame = useCurrentFrame();
   const n = useNarration();
   const { y, h } = useLayout();
   const c: Ctx = { w: n.word, y, h };
@@ -376,16 +376,12 @@ export const RapidScene: React.FC = () => {
   const from = n.beat("rapid-in").from;
   const leftAt = n.word("rapid-in", "Three left");
   const breathAt = n.word("rapid-in", "one breath each");
-  const end = n.beat("next").from - 4;
-  const landsAt = n.word("next", "lands somewhere");
-  const storedAt = n.word("next", "how it's stored");
-  const costsAt = n.word("next", "what reading it costs");
   const nextAt = n.word("next", "Next:");
 
   const items: RapidItem[] = [
     { n: 13, label: "Log compaction", at: n.word("r-compact", "Log compaction keeps"), body: <Compaction c={c} /> },
     { n: 14, label: "Stream join or batch join", at: n.word("r-join", "A batch join can wait"), body: <Join c={c} /> },
-    { n: 15, label: "Dead-letter queues", at: n.word("r-dlq", "a dead-letter queue catches"), body: <DeadLetter c={c} /> },
+    { n: 15, label: "Dead-letter queues", at: n.word("r-dlq", "a dead-letter queue catches") },
   ];
 
   return (
@@ -402,20 +398,12 @@ export const RapidScene: React.FC = () => {
       <Drift from={from} to={n.beat("next").to + 40}>
         <Kicker at={leftAt}>Quick round</Kicker>
         <Headline lead="Three left." turn="One breath each." at={leftAt} turnAt={breathAt - 2} size={64} />
-        <RapidFire items={items} x={X0} top={y(LIST_TOP)} rowH={h(ROW)} width={560} at={leftAt + 6} end={end} />
+        <RapidFire items={items} x={X0} top={y(LIST_TOP)} rowH={h(ROW)} width={560} at={leftAt + 6} end={nextAt} />
+        <DeadLetter c={c} />
 
-        {/* The bridge. */}
-        <Spot id="de-streaming-salmon" at={landsAt} left={1420} top={y(330)} width={340} height={424} />
-        <Note at={landsAt} x={X0} y={y(LIST_TOP) + 3 * h(ROW) + h(50)}>
-          <span style={{ ...note(27, INK), whiteSpace: "nowrap" }}>
-            Every stream <b style={{ color: BLUE_INK }}>lands somewhere</b>
-            <span style={{ opacity: ease(frame, storedAt, 10) }}>, and how it's stored</span>
-          </span>
-        </Note>
-        <Note at={costsAt} x={X0} y={y(LIST_TOP) + 3 * h(ROW) + h(100)}>
-          <span style={{ ...note(27, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>decides what reading it costs.</span>
-        </Note>
-        <NextLine at={nextAt} x={X0} y={y(760)} width={900}>
+        {/* The last answer stays up, over the hero and the next part's name. */}
+        <Spot id="de-streaming-salmon" at={nextAt - 4} left={X0 + 170} top={y(560)} width={180} height={224} />
+        <NextLine at={nextAt} x={X0} y={y(810)} width={640}>
           data warehousing and storage
         </NextLine>
       </Drift>

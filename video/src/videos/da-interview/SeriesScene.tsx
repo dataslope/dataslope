@@ -6,7 +6,7 @@ import { BLUE_INK, HAIRLINE, INK, INK_SOFT, TABULAR, label, note } from "../../e
 import { NextLine } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { BANK, CHALLENGE_PAGES, PARTS, QUESTIONS, TOPIC_PAGES } from "./data";
+import { PARTS, QUESTIONS } from "./data";
 import { Drift, Headline, Hero, Kicker, Mark, X0 } from "./parts";
 
 const COLS = 4;
@@ -19,9 +19,9 @@ const ART_GAP = 24;
 const TEXT_W = 216;
 const ITEM_W = ART + ART_GAP + TEXT_W;
 const PITCH_X = (1824 - X0 - ITEM_W) / (COLS - 1);
-const GRID_Y = 300;
+const GRID_Y = 320;
 const ROW_H = 196;
-const ROW_GAP = 26;
+const ROW_GAP = 44;
 /** The text's top in a row, and where its count sits: under a title of two
  *  lines (label 20, gap 6, two title lines of 31, gap 8), so every count in a
  *  row shares a baseline. The hairlines run from the text's top to the
@@ -31,12 +31,10 @@ const COUNT_TOP = 126;
 const TEXT_H = COUNT_TOP + 29 - TEXT_TOP;
 
 /**
- * The series as a grid of its eight topic videos, each its own watercolor
- * hero beside its title and question count, inking in along the track, four
- * to a row with a hairline between them; then the total (each question
- * answered once, so a part's count is not its page's), the practice the
- * pages carry, and the bridge into Part 1, whose title goes under the
- * highlighter while the rest dim.
+ * The track as a grid of its eight topic parts, each its own watercolor hero
+ * beside its title and question count, inking in along the track, four to a
+ * row with a hairline between them; then how a part runs, and the bridge into
+ * Part 1, whose title goes under the highlighter while the rest dim.
  */
 export const SeriesScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -44,22 +42,17 @@ export const SeriesScene: React.FC = () => {
   const { y, h } = useLayout();
 
   const from = n.beat("series").from;
-  const pageAt = n.word("series", "one video per topic page");
+  const partsAt = n.word("series", "Eight parts follow");
   const totalAt = n.word("series", "a hundred and fifty-six questions");
-  const onceAt = n.word("series", "each answered once");
   const worksAt = n.word("series-how", "works through the questions");
-  const practiceAt = n.word("practice", "every page");
-  const checksAt = n.word("practice", "concept checks");
-  const runnableAt = n.word("practice", "runnable challenges");
-  const bankAt = n.word("practice", "a bank");
   const nextAt = n.word("next", "Next");
-  const screenAt = n.word("next", "the series starts there");
+  const sqlAt = n.word("next", "SQL");
   const end = n.beat("next").to;
 
   const itemX = (i: number) => X0 + (i % COLS) * PITCH_X;
   const itemY = (i: number) => y(GRID_Y) + Math.floor(i / COLS) * (h(ROW_H) + h(ROW_GAP));
-  const inAt = (i: number) => pageAt + i * 5;
-  const practiceY = itemY(PARTS.length - 1) + h(ROW_H) + h(40);
+  const inAt = (i: number) => partsAt + i * 5;
+  const howY = itemY(PARTS.length - 1) + h(ROW_H) + h(40);
 
   return (
     <AbsoluteFill>
@@ -70,13 +63,13 @@ export const SeriesScene: React.FC = () => {
       <Sfx name="el-chime" at={nextAt} level={-34} />
 
       <Drift from={from} to={end + 40} scale={0.015}>
-        <Kicker at={from}>The series</Kicker>
-        <Headline lead="Eight videos," turn="one per topic page." at={from + 2} turnAt={pageAt} size={64} />
+        <Kicker at={from}>What the parts cover</Kicker>
+        <Headline lead="Eight parts," turn={`${QUESTIONS} questions.`} at={from + 2} turnAt={totalAt - 2} size={64} />
 
         {PARTS.map((p, i) => {
           const pIn = ease(frame, inAt(i) - 2, 14);
           if (pIn <= 0) return null;
-          const dim = i === 0 ? 0 : ease(frame, screenAt, 16) * 0.5;
+          const dim = i === 0 ? 0 : ease(frame, sqlAt, 16) * 0.5;
           const textX = itemX(i) + ART + ART_GAP;
           return (
             <React.Fragment key={p.n}>
@@ -112,7 +105,7 @@ export const SeriesScene: React.FC = () => {
                       and takes it back, so the title stays under its label. */}
                   <div style={{ ...note(27, INK), fontWeight: 500, marginTop: 6, lineHeight: 1.15, marginLeft: i === 0 ? "-0.14em" : 0 }}>
                     {i === 0 ? (
-                      <Mark at={screenAt - 2} dur={14}>
+                      <Mark at={sqlAt - 2} dur={14}>
                         {p.title}
                       </Mark>
                     ) : (
@@ -134,7 +127,7 @@ export const SeriesScene: React.FC = () => {
                 top={itemY(i) + TEXT_TOP + (TEXT_H - ART) / 2}
                 width={ART}
                 height={ART}
-                dim={i === 0 ? undefined : screenAt}
+                dim={i === 0 ? undefined : sqlAt}
               />
             </React.Fragment>
           );
@@ -143,52 +136,17 @@ export const SeriesScene: React.FC = () => {
         <div
           style={{
             position: "absolute",
-            right: 1920 - (itemX(COLS - 1) + ITEM_W),
-            top: y(GRID_Y) - h(98),
-            ...label(24, INK),
-            ...TABULAR,
-            opacity: ease(frame, totalAt - 2, 12) * (1 - ease(frame, screenAt, 16) * 0.5),
-          }}
-        >
-          {QUESTIONS} questions in all
-        </div>
-        <div
-          style={{
-            position: "absolute",
-            right: 1920 - (itemX(COLS - 1) + ITEM_W),
-            top: y(GRID_Y) - h(62),
-            ...note(22, INK_SOFT),
-            whiteSpace: "nowrap",
-            opacity: ease(frame, onceAt - 2, 12) * (1 - ease(frame, screenAt, 16) * 0.5),
-          }}
-        >
-          each answered once, in the video of the page it belongs to
-        </div>
-        <div
-          style={{
-            position: "absolute",
             left: X0,
-            top: practiceY,
+            top: howY,
             ...note(28, INK),
             whiteSpace: "nowrap",
-            opacity: ease(frame, worksAt - 2, 12) * (1 - ease(frame, practiceAt - 4, 10)),
+            opacity: ease(frame, worksAt - 2, 12),
           }}
         >
-          Each video: the questions that need a figure, then the rest, quickly.
-        </div>
-        <div style={{ position: "absolute", left: X0, top: practiceY, ...note(28, INK), whiteSpace: "nowrap" }}>
-          <span style={{ opacity: ease(frame, practiceAt, 12) }}>Every page: </span>
-          <span style={{ opacity: ease(frame, checksAt - 2, 10) }}>concept checks</span>
-          <span style={{ opacity: ease(frame, runnableAt - 2, 10) }}>
-            {" · "}
-            {CHALLENGE_PAGES} of {TOPIC_PAGES} pages: runnable challenges
-          </span>
-        </div>
-        <div style={{ position: "absolute", left: X0, top: practiceY + h(44), ...note(28, INK), whiteSpace: "nowrap", opacity: ease(frame, bankAt - 2, 10) }}>
-          A bank of <span style={{ fontWeight: 500 }}>{BANK} multiple-choice questions</span>, across the track
+          Each part: the questions that need a figure, then the rest, quickly.
         </div>
 
-        <NextLine at={nextAt} x={X0} y={practiceY + h(114)} width={1000}>
+        <NextLine at={nextAt} x={X0} y={howY + h(76)} width={1000}>
           SQL
         </NextLine>
       </Drift>

@@ -214,8 +214,10 @@ const DataInk: React.FC<{ c: Ctx }> = ({ c }) => {
 
 // ── 20. Tableau, Power BI and Looker ────────────────────────────────────────
 
-/** Each tool's logo over its name: its height, and the space under it. */
+/** Each tool's logo over its name: its height, the row's top, and the space
+ *  under the logo. */
 const LOGO_H = 56;
+const TOOLS_TOP = 360;
 const LOGO_GAP = 20;
 
 const Tools: React.FC<{ c: Ctx }> = ({ c }) => {
@@ -227,12 +229,12 @@ const Tools: React.FC<{ c: Ctx }> = ({ c }) => {
   const framingAt = c.w("r-tools", "framing the question");
   const checkAt = c.w("r-tools", "checking the numbers");
   const cards = [
-    { name: "Tableau", logo: "logo-tableau", at: c.w("r-tools", "Tableau is built for exploring"), text: "Built for exploring" },
-    { name: "Power BI", logo: "logo-power-bi", at: c.w("r-tools", "Power BI fits the Microsoft stack"), text: "Fits the Microsoft stack" },
-    { name: "Looker", logo: "logo-looker", at: c.w("r-tools", "Looker defines metrics as code"), text: "Metrics defined as code" },
+    { name: "Tableau", logo: "logo-tableau", at: at0 },
+    { name: "Power BI", logo: "logo-power-bi", at: c.w("r-tools", "Power BI") },
+    { name: "Looker", logo: "logo-looker", at: c.w("r-tools", "Looker") },
   ];
-  // Three columns of plain text spread across the answer area, a hairline
-  // centred in each gap: each name, and under it what it is for.
+  // Three columns spread across the answer area: each tool's logo over its
+  // name.
   const p0 = ease(frame, at0, 14);
   return (
     <>
@@ -240,8 +242,7 @@ const Tools: React.FC<{ c: Ctx }> = ({ c }) => {
         style={{
           position: "absolute",
           left: R_X + 40,
-          // Raised by the logo row, so the names and what follows stay put.
-          top: c.y(416) - LOGO_H - LOGO_GAP,
+          top: c.y(TOOLS_TOP),
           width: R_END - (R_X + 40),
           display: "flex",
           justifyContent: "space-between",
@@ -249,8 +250,8 @@ const Tools: React.FC<{ c: Ctx }> = ({ c }) => {
           opacity: p0 > 0 ? 1 : 0,
         }}
       >
-        {cards.map((card, k) => {
-          const p = ease(frame, at0 + k * 6, 14);
+        {cards.map((card) => {
+          const p = ease(frame, card.at, 14);
           return (
             <React.Fragment key={card.name}>
               <div style={{ opacity: p, transform: `translateY(${(1 - p) * 12}px)` }}>
@@ -259,24 +260,23 @@ const Tools: React.FC<{ c: Ctx }> = ({ c }) => {
                     Looker's from Simple Icons. */}
                 <Img src={staticFile(`images/da-visualization/${card.logo}.svg`)} style={{ display: "block", height: LOGO_H, width: "auto", marginBottom: LOGO_GAP }} />
                 <div style={{ ...headline(38), color: INK, lineHeight: "44px", whiteSpace: "nowrap" }}>{card.name}</div>
-                <div style={{ ...note(24, INK_SOFT), lineHeight: "31px", marginTop: 12, whiteSpace: "nowrap", opacity: ease(frame, card.at - 2, 12) }}>{card.text}</div>
               </div>
             </React.Fragment>
           );
         })}
       </div>
-      <Note at={biAt - 2} x={R_X + 40} y={c.y(600)}>
+      <Note at={biAt - 2} x={R_X + 40} y={c.y(TOOLS_TOP + 180)}>
         <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
           All three are <b>BI</b> tools<span style={{ opacity: ease(frame, busAt - 2, 10) }}>: business intelligence</span>
         </span>
       </Note>
-      <Note at={transfersAt - 2} x={R_X + 40} y={c.y(670)}>
+      <Note at={transfersAt - 2} x={R_X + 40} y={c.y(TOOLS_TOP + 270)}>
         <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>What transfers between them:</span>
       </Note>
-      <Verdict ok x={R_X + 60} y={c.y(720)} at={framingAt}>
+      <Verdict ok x={R_X + 60} y={c.y(TOOLS_TOP + 322)} at={framingAt}>
         Framing the question
       </Verdict>
-      <Verdict ok x={R_X + 60} y={c.y(764)} at={checkAt}>
+      <Verdict ok x={R_X + 60} y={c.y(TOOLS_TOP + 368)} at={checkAt}>
         Checking the numbers
       </Verdict>
     </>

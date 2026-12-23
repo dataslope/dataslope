@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, body, fmt, HAIRLINE, INK, INK_SOFT, label, note } from "../../editorial/style";
-import { FigLabel, Ink, NextLine, Note } from "../../editorial/ui";
+import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MONO } from "../../theme/fonts";
@@ -28,8 +28,7 @@ const ORBITER_X = 1130;
  * wrote pound-force seconds, another read newton-seconds, and the file
  * between them carried numbers with nothing to say which, so every value was
  * read about 4.45 times too small. The empty unit slot then becomes what the
- * lesson asks of a column: a type, and a name that carries the unit. Then
- * the bridge to Unit 2: naming the things the data is about.
+ * lesson asks of a column: a type, and a name that carries the unit.
  */
 export const OrbiterScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -52,9 +51,6 @@ export const OrbiterScene: React.FC = () => {
   const fourAt = n.word("unit", "four");
   const columnAt = n.word("unit", "column");
   const unitAt = n.word("unit", "unit");
-  const whereAt = n.word("next", "where");
-  const namingAt = n.word("next", "naming");
-  const thingsAt = n.word("next", "things");
   const end = n.durationInFrames;
 
   const fileTop = y(FILE_Y);
@@ -62,7 +58,6 @@ export const OrbiterScene: React.FC = () => {
   const aBottom = y(A_Y) + h(96);
   const bTop = y(B_Y);
   const mid = X0 + CARD_W / 2;
-  const settle = ease(frame, whereAt - 4, 22) * 0.55;
   const unknown = pulse(frame, whichAt, 22);
 
   const card = (top: number, at: number, who: string, unit: string, sym: string, wordAt: number) => (
@@ -99,8 +94,7 @@ export const OrbiterScene: React.FC = () => {
       <Sfx name="el-tap" at={readAt - 4} level={-30} />
       <Sfx name="el-pencil" at={numbersAt - 4} level={-34} />
       <Sfx name="el-tap" at={columnAt - 2} level={-31} />
-      <Sfx name="el-pencil" at={namingAt - 6} level={-34} />
-      <Sfx name="el-chime" at={n.beat("next").to + 8} level={-33} />
+      <Sfx name="el-chime" at={n.beat("unit").to + 8} level={-33} />
 
       <Headline lead="Even a type" turn="is a rule." at={orbFrom - 6} turnAt={ruleAt - 4} size={72} />
 
@@ -108,7 +102,6 @@ export const OrbiterScene: React.FC = () => {
       <Spot
         id="db-why-design-orbiter"
         at={marsAt - 6}
-        dim={whereAt}
         left={ORBITER_X}
         top={fileTop + fileH / 2 - ORBITER_H / 2}
         width={ORBITER_W}
@@ -118,7 +111,7 @@ export const OrbiterScene: React.FC = () => {
       />
 
       <Drift from={orbFrom} to={end} amount={0.018} origin="20% 55%">
-        <div style={{ position: "absolute", inset: 0, opacity: 1 - settle }}>
+        <div style={{ position: "absolute", inset: 0 }}>
           <FigLabel n="7" title="The Mars Climate Orbiter, lost on 23 September 1999" at={yearAt - 4} x={X0} y={y(FIG_Y - 20)} />
           {card(y(A_Y), wroteAt - 6, "One program wrote", "pound-force seconds", "lbf·s", poundAt)}
           <Arrow from={[mid, aBottom]} to={[mid, fileTop]} at={readAt - 8} dur={10} />
@@ -196,12 +189,6 @@ export const OrbiterScene: React.FC = () => {
           </Note>
         </div>
       </Drift>
-
-      <NextLine at={namingAt - 2} x={X0} y={y(820)} width={760}>
-        <Mark at={thingsAt + 4} dur={16}>
-          the things your data is about.
-        </Mark>
-      </NextLine>
     </AbsoluteFill>
   );
 };

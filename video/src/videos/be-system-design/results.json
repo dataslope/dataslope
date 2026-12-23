@@ -862,12 +862,12 @@
       "means": 5000000000
     },
     {
-      "beat": "q4-retry",
+      "beat": "q4-retry-sim",
       "words": "three hundred requests a second",
       "means": 300
     },
     {
-      "beat": "q4-retry",
+      "beat": "q4-retry-sim",
       "words": "a hundred",
       "means": 100
     },

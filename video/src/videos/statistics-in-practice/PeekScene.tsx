@@ -49,9 +49,10 @@ export const PeekScene: React.FC = () => {
   const threeAt = n.word("size", "three thousand");
   const perArmAt = n.word("size", "per arm");
   const peekAt = n.word("peek", "no peeking");
-  const hereAt = n.word("peek", "Here's another test");
-  const identicalAt = n.word("peek", "identical");
-  const nothingAt = n.word("peek", "nothing to find");
+  const unlessAt = n.word("peek", "unless");
+  const hereAt = n.word("identical", "Here's another test");
+  const identicalAt = n.word("identical", "identical");
+  const nothingAt = n.word("identical", "nothing to find");
   const recomputeAt = n.word("wander", "Recompute");
   const ohFiveAt = n.word("wander", "point oh five");
   const twiceAt = n.word("wander", "twice", { edge: "end" });
@@ -78,7 +79,8 @@ export const PeekScene: React.FC = () => {
   const dimBefore = ease(frame, onceAt - 4, 14);
   // The size panel steps back on "no peeking", then leaves for the other test.
   const sizeDim = (1 - 0.55 * ease(frame, peekAt - 6, 14)) * (1 - ease(frame, hereAt - 8, 12));
-  // The size panel holds the middle of the page alone, then rises to make room.
+  // The size panel holds the middle of the page alone, then rises, to just
+  // below the line under the title.
   const rise = ease(frame, peekAt - 10, 24);
   const filled = ease(frame, threeAt - 4, 30);
   const band = ease(frame, identicalAt - 4, 14);
@@ -97,8 +99,13 @@ export const PeekScene: React.FC = () => {
       <Headline lead="How many users?" turn="Decide now." at={sizeFrom - 6} turnAt={perArmAt - 4} out={peekAt - 6} />
       <Headline lead="And no peeking." turn="Look once." at={peekAt - 2} turnAt={onceAt - 6} />
 
+      {/* The exception, named, since a viewer may want to look it up. */}
+      <Ink at={unlessAt - 2} dur={24} style={{ left: 100, top: y(248), whiteSpace: "nowrap" }}>
+        <span style={{ ...note(26, INK_SOFT) }}>Unless it's a sequential test, with a stricter bar at every look</span>
+      </Ink>
+
       {/* ── The sample size, from the smallest lift worth catching ── */}
-      <div style={{ position: "absolute", inset: 0, opacity: sizeDim, transform: `translateY(${(1 - rise) * h(190)}px)` }}>
+      <div style={{ position: "absolute", inset: 0, opacity: sizeDim, transform: `translateY(${lerp(h(190), h(56), rise)}px)` }}>
         <Ink at={sizeFrom + 4} dur={14} style={{ left: 160, top: y(292), whiteSpace: "nowrap" }}>
           <span style={label(21, INK_SOFT)}>To catch</span>
         </Ink>

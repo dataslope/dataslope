@@ -8,6 +8,7 @@ import { ElizaScene } from "./ElizaScene";
 import { GeorgetownScene } from "./GeorgetownScene";
 import { IdfScene } from "./IdfScene";
 import { ShannonScene } from "./ShannonScene";
+import { TransformerScene } from "./TransformerScene";
 import { TuringScene } from "./TuringScene";
 import { VectorScene } from "./VectorScene";
 import { ZipfScene } from "./ZipfScene";
@@ -19,7 +20,7 @@ const OVERLAP = 6;
 
 /**
  * "How the field got here" (16:9), Unit 5 of Natural Language Processing with
- * Python and the course's last video: seven stories in the order they
+ * Python and the course's last video: eight stories in the order they
  * happened, between a timeline that opens the video and returns to close it.
  * Every count, reply, weight and neighbour from measure.py (data.ts), every
  * date and quotation from the sources in script.ts:
@@ -32,6 +33,7 @@ const OVERLAP = 6;
  *   5. ELIZA, 1966: ElizaScene (Fig. 9).
  *   6. Spärck Jones, 1972: IdfScene (Fig. 10).
  *   7. word2vec, 2013: VectorScene (Figs. 11, 12).
+ *   8. The transformer, 2017: TransformerScene (Fig. 13).
  *   Close: CloseScene (Fig. 1 again). The course's last video: no NextLine.
  *
  * Every scene boundary is a narration cue, so new audio re-times the cuts
@@ -64,8 +66,11 @@ const Scenes: React.FC = () => {
       <Scene from={cut("sparck")} to={until(cut("w2v"))} fade={6}>
         <IdfScene />
       </Scene>
-      <Scene from={cut("w2v")} to={until(cut("close"))} fade={6}>
+      <Scene from={cut("w2v")} to={until(cut("transformer"))} fade={6}>
         <VectorScene />
+      </Scene>
+      <Scene from={cut("transformer")} to={until(cut("close"))} fade={6}>
+        <TransformerScene />
       </Scene>
       <Scene from={cut("close")} to={durationInFrames + OVERLAP} fade={6}>
         <CloseScene />

@@ -255,11 +255,10 @@ export const script: NarrationScript = {
       text: "Question six. Count star, count of one, or count of a column? Count star and count of one both count all six rows. Count of discount counts only the four that have one.",
       pauseAfter: 0.8,
     },
+    { id: "nulls-faster", text: "Count of one is no faster than count star." },
     {
-      // Re-voiced (2026-12-04): it said engines treat the two the same, and
-      // Postgres before 19 runs COUNT(1) slower, as the page now says.
-      id: "nulls-faster",
-      text: "Count of one is no faster, and on Postgres before version nineteen, it's a little slower. And count distinct counts the different values, nulls left out.",
+      id: "nulls-distinct",
+      text: "And count distinct counts the different values, nulls left out.",
       pauseAfter: 0.6,
     },
     { id: "anti-in", text: "Nulls also break the most popular answer to the next question." },
@@ -361,7 +360,7 @@ export const script: NarrationScript = {
 
     // ── Rapid fire ────────────────────────────────────────────────────────
     { id: "rapid-in", scene: true, text: "That's the ten." },
-    { id: "rapid-fourteen", text: "Now, fourteen questions, one answer each.", pauseAfter: 0.6 },
+    { id: "rapid-fourteen", text: "Now, fourteen things to know when you check someone else's query.", pauseAfter: 0.6 },
     {
       id: "r-self",
       text: "A self join? A table joined to itself, like each employee and their manager, both from employees.",
@@ -410,6 +409,6 @@ export const script: NarrationScript = {
       text: "And a cross join pairs every row with every row. Two tables of a thousand make a million.",
       pauseAfter: 0.9,
     },
-    { id: "next", text: "Every one of these comes back when the table is a data frame. Next: pandas." },
+    { id: "next", text: "Next: pandas." },
   ],
 };

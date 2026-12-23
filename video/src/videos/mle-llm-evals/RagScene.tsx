@@ -56,7 +56,8 @@ const EMPTY = ds("gray", 200);
  * don't support failing faithfulness. The follow-up on a clean page:
  * recall@5 of 0.45 (red, on the retrieval side), a prompt rewrite struck on
  * the generation side, the fixes in green where they belong; and under both,
- * a long context whose middle is paler than its ends.
+ * fifty passages in one long context, where the right one (green) fades into
+ * the crowd, against five well-ranked ones with the right one first.
  */
 export const RagScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -103,12 +104,13 @@ export const RagScene: React.FC = () => {
     { text: "a reranker", at: n.word("q3-follow", "a reranker") },
   ];
 
-  const fiftyAt = n.word("q3-middle", "the top fifty");
-  const insteadAt = n.word("q3-middle", "instead");
-  const startEndAt = n.word("q3-middle", "the start and end");
-  const middleAt = n.word("q3-middle", "better than the middle");
-  const fewAt = n.word("q3-middle", "a few well-ranked passages");
-  const earnsAt = n.word("q3-middle", "earns its latency");
+  const fiftyAt = n.word("q3-fifty", "the top fifty");
+  const insteadAt = n.word("q3-fifty", "instead");
+  const loseAt = n.word("q3-crowd", "lose the right passage");
+  const crowdAt = n.word("q3-crowd", "in a crowd");
+  const payAt = n.word("q3-crowd", "you pay for all of them");
+  const fewAt = n.word("q3-crowd", "a few well-ranked passages");
+  const earnsAt = n.word("q3-reranker", "earns its latency");
   const actAt = n.word("q4-in", "Filing the ticket");
   const end = n.beat("q4-in").to;
 
@@ -117,12 +119,14 @@ export const RagScene: React.FC = () => {
   const slot = (q: number, r: number) => ({ x: SLOT_X + r * (SLOT_W + SLOT_GAP), y: y(QUERY_Y[q]) - SLOT_H / 2 });
   const clearAt = followAt - 6;
 
-  // The long context: 50 passages, the ends used well and the middle less.
+  // The long context: 50 passages, the right one among them (at RIGHT).
   const CTX_X = X0;
   const CTX_W = 980;
   const CTX_N = 50;
   const ctxY = y(752);
-  const pale = ease(frame, middleAt, 18);
+  const RIGHT = 30;
+  const lost = ease(frame, loseAt, 22);
+  const passageW = CTX_W / CTX_N;
 
   return (
     <AbsoluteFill>
@@ -344,7 +348,7 @@ export const RagScene: React.FC = () => {
           Won&apos;t help: the passage never reached the model
         </Line>
 
-        {/* Under both: a long context, used well at its ends. */}
+        {/* Under both: fifty passages, the right one lost among them. */}
         <Line x={CTX_X} y={ctxY - 62} at={fiftyAt - 2} size={26}>
           <Strike at={insteadAt + 2} color={BAD}>
             Top <Num>50</Num> passages
@@ -355,34 +359,27 @@ export const RagScene: React.FC = () => {
           {Array.from({ length: CTX_N }, (_, i) => {
             const p = ease(frame, fiftyAt + i * 0.4, 8);
             if (p <= 0) return null;
-            const t = i / (CTX_N - 1);
-            const middle = Math.min(1, Math.max(0, 1 - Math.abs(t - 0.5) / 0.32));
-            const lightness = middle * pale;
-            const w = CTX_W / CTX_N;
             return (
               <rect
                 key={i}
-                x={CTX_X + i * w}
+                x={CTX_X + i * passageW}
                 y={ctxY}
-                width={w - 3}
+                width={passageW - 3}
                 height={34 * p}
                 rx={2}
-                fill={lightness > 0 ? `color-mix(in srgb, ${DATA_LIGHT} ${Math.round(lightness * 100)}%, ${DATA})` : DATA}
+                fill={i === RIGHT ? `color-mix(in srgb, ${DATA_LIGHT} ${Math.round(lost * 75)}%, ${OK})` : DATA_LIGHT}
               />
             );
           })}
         </svg>
-        <Line x={CTX_X} y={ctxY + 46} at={startEndAt} size={20} color={INK_SOFT}>
-          start
+        <Line x={CTX_X + (RIGHT + 0.5) * passageW} width={420} align="center" y={ctxY + 44} at={loseAt} size={22} color={BAD_INK}>
+          The right passage<Fade at={crowdAt}>, lost in the crowd</Fade>
         </Line>
-        <Line x={CTX_X + CTX_W / 2} width={300} align="center" y={ctxY + 46} at={middleAt} size={20} color={INK_SOFT}>
-          middle
+        <Line x={CTX_X} y={ctxY + 44} at={payAt} size={22}>
+          You pay for all <Num>{CTX_N}</Num>
         </Line>
-        <Line x={CTX_X + CTX_W - 3} align="right" y={ctxY + 46} at={startEndAt + 6} size={20} color={INK_SOFT}>
-          end
-        </Line>
-        <Line x={CTX_X} y={ctxY + 88} at={middleAt + 8} size={20} color={INK_SOFT}>
-          Lost in the middle ({SOURCES.lostInTheMiddle})
+        <Line x={CTX_X} y={ctxY + 88} at={crowdAt + 8} size={20} color={INK_SOFT}>
+          Answers got worse as the context grew ({SOURCES.lostInTheMiddle})
         </Line>
         <Line x={1240} y={ctxY - 62} at={fewAt} size={26} color={GOOD_INK} weight={600}>
           A few well-ranked
@@ -391,7 +388,7 @@ export const RagScene: React.FC = () => {
           {Array.from({ length: 5 }, (_, i) => {
             const p = ease(frame, fewAt + 4 + i * 2, 8);
             if (p <= 0) return null;
-            return <rect key={i} x={1240 + i * (CTX_W / CTX_N)} y={ctxY} width={CTX_W / CTX_N - 3} height={34 * p} rx={2} fill={DATA} />;
+            return <rect key={i} x={1240 + i * passageW} y={ctxY} width={passageW - 3} height={34 * p} rx={2} fill={i ? DATA : OK} />;
           })}
         </svg>
         {/* The turn: the hook's assistant, small in the corner, its ticket

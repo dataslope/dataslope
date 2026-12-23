@@ -67,8 +67,8 @@ export const IdemScene: React.FC = () => {
   const rerunAt = n.word("idem-append", "rerun it after a failure");
   const fourAt = n.word("idem-append", "four rows record two events");
   const keyAt = n.word("idem-upsert", "Write by key instead");
-  const upsertAt = n.word("idem-upsert", "The page's upsert sets each ID's status");
-  const nothingAt = n.word("idem-upsert", "the second run changes nothing");
+  const upsertAt = n.word("idem-upsert-run", "This upsert sets each ID's status");
+  const nothingAt = n.word("idem-upsert-run", "the second run changes nothing");
   const enoughAt = n.word("idem-add", "Keyed isn't enough on its own");
   const addAt = n.word("idem-add", "Add each payment into its key");
   const doublesAt = n.word("idem-add", "every total doubles");
@@ -123,7 +123,7 @@ export const IdemScene: React.FC = () => {
         <Way
           top={rows + h(ROW)}
           at={keyAt}
-          title="The page's keyed upsert"
+          title="A keyed upsert"
           color={OK_INK}
           line={U[lineOf(U, 'state[e["id"]] =')].trim()}
           out={IDEM.upsert.out}

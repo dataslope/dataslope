@@ -1,26 +1,22 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
-import { normalPdf } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
-import { I, MathRun } from "../../editorial/math";
 import { body, fmt, HAIRLINE, INK, INK_SOFT, label, note } from "../../editorial/style";
-import { Ink, NextLine, Note } from "../../editorial/ui";
+import { Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { inkOf } from "../../theme/brand";
-import { BINOM, num, pct, WARRANTY } from "./data";
-import { Count, DATA, Headline, Held, lerp, Spot, STAT_INK, Svg, Sweep, VBracket } from "./parts";
+import { num, pct, WARRANTY } from "./data";
+import { Count, Headline, Held, Spot, STAT_INK, Sweep, VBracket } from "./parts";
 
 const RIGHT = 1150;
-/** The closing band: three named shapes, small. */
-const SHAPES = { x: [160, 470, 780], w: 250, base: 910, h: 88 } as const;
 const OK_INK = inkOf.green;
 
 /**
  * Part 5's close: the lesson's $80 warranty, its expected payout and the
- * store's expected profit, a million simulated sales, the caveat for a gamble
- * faced once, and the bridge to Unit 4's named distributions.
+ * store's expected profit, a million simulated sales, and the caveat for a
+ * gamble faced once.
  */
 export const WarrantyScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -50,62 +46,22 @@ export const WarrantyScene: React.FC = () => {
   const surviveAt = n.word("once", "couldn't survive");
   const moreAt = n.word("once", "MORE");
   const insuranceAt = n.word("once", "insurance");
-  const nextFrom = n.beat("next").from;
-  const sumAt = n.word("next", "sum up");
-  const shapesAt = n.word("next", "familiar shapes");
-  const namedAt = n.word("next", "named distributions");
-  const evAt = n.word("next", "expected value");
-  const varAt = n.word("next", "variance");
-  const manyRvAt = n.word("next", "many random variables");
-  const lastEnd = n.word("next", "distributions", { edge: "end" });
-
-  // The warranty sets back for the bridge, and further once it has been said.
-  const dim = ease(frame, nextFrom - 4, 18) * 0.5 + ease(frame, lastEnd + 16, 20) * 0.35;
   const rows = [
     { name: "Device fails", p: WARRANTY.pFail, pays: WARRANTY.payout, at: failsAt - 4, pAt: fifteenAt - 2 },
     { name: "Device works", p: 1 - WARRANTY.pFail, pays: 0, at: fifteenAt + 4, pAt: fifteenAt + 8 },
   ];
 
-  // The three shapes: the lesson's binomial, a bell, an exponential decay.
-  const shape = (k: number, at: number) => {
-    const p = ease(frame, at, 18);
-    if (p <= 0) return null;
-    const x0 = SHAPES.x[k];
-    const base = y(SHAPES.base);
-    const H = h(SHAPES.h);
-    const fill = ease(frame, lastEnd + 48 + k * 6, 12);
-    if (k === 0) {
-      const max = Math.max(...BINOM);
-      const bw = SHAPES.w / BINOM.length;
-      return BINOM.map((q, i) => (
-        <rect key={i} x={x0 + i * bw + 2} y={base - (H * q * ease(frame, at + i, 10)) / max} width={bw - 4} height={(H * q * ease(frame, at + i, 10)) / max} fill={DATA} opacity={lerp(0.8, 0.45, fill)} />
-      ));
-    }
-    const pts = Array.from({ length: 81 }, (_, i) => {
-      const t = i / 80;
-      const v = k === 1 ? normalPdf(t, 0.5, 0.14) / normalPdf(0.5, 0.5, 0.14) : Math.exp(-t * 4.5);
-      return [x0 + t * SHAPES.w, base - H * v] as const;
-    }).slice(0, Math.max(2, Math.round(81 * p)));
-    const d = pts.map(([a, b], i) => `${i ? "L" : "M"}${a.toFixed(1)},${b.toFixed(1)}`).join(" ");
-    return (
-      <g>
-        {fill > 0 ? <path d={`${d} L${pts[pts.length - 1][0]},${base} L${x0},${base} Z`} fill={DATA} opacity={fill * 0.3} /> : null}
-        <path d={d} fill="none" stroke={DATA} strokeWidth={3.5} strokeLinecap="round" />
-      </g>
-    );
-  };
-
   return (
     <AbsoluteFill>
-      {/* ── Sound: the payout, the profit, the million, the caveat, the bridge ── */}
+      {/* ── Sound: the payout, the profit, the million, the caveat, the close ── */}
       <Sfx name="el-pop" at={eightyAt - 4} level={-30} />
       <Sfx name="el-tap" at={fortyFiveAt - 4} level={-29} />
       <Sfx name="el-tap" at={keepAt - 2} level={-28} />
       <Sfx name="el-sprinkle" at={millionAt - 2} level={-34} />
       <Sfx name="el-pencil" at={surviveAt - 4} level={-34} />
-      <Sfx name="el-pencil" at={shapesAt - 4} level={-34} />
+      <Sfx name="el-chime" at={n.beat("once").to + 8} level={-32} />
 
-      <div style={{ opacity: 1 - dim }}>
+      <div>
         <Headline top={y(150)} first="An $80 warranty." second="Who comes out ahead?" firstAt={warrantyFrom - 6} secondAt={paysAt - 4} />
         {/* The warranty itself, small, in the middle of the empty right half
             while the outcomes are worked out on the left; it leaves before the
@@ -243,40 +199,6 @@ export const WarrantyScene: React.FC = () => {
         </Note>
       </div>
 
-      {/* ── The bridge: one variable's summary, and the shapes many share ── */}
-      <div style={{ position: "absolute", left: 160, top: y(770), display: "flex", alignItems: "baseline", gap: "0.3em", whiteSpace: "nowrap", ...label(26, INK) }}>
-        <Held at={evAt - 2}><MathRun>E[<I>X</I>]</MathRun></Held>
-        <Held at={varAt - 2}>and <MathRun>Var(<I>X</I>)</MathRun></Held>
-        <Held at={sumAt - 2}>sum up one variable.</Held>
-        <Held at={manyRvAt - 2} style={{ color: INK_SOFT }}>
-          Many share a shape:
-        </Held>
-      </div>
-      {/* Each name as its shape is drawn, while the bridge is still speaking. */}
-      {(["binomial", "normal", "exponential"] as const).map((t, k) => (
-        <Note key={t} at={[manyRvAt + 8, shapesAt + 8, namedAt + 4][k]} x={SHAPES.x[k]} y={y(SHAPES.base) + 10}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>{t}</span>
-        </Note>
-      ))}
-      <Svg>
-        {shape(0, manyRvAt - 2)}
-        {shape(1, shapesAt - 2)}
-        {shape(2, namedAt - 6)}
-        {[0, 1, 2].map((k) => (
-          <line
-            key={k}
-            x1={SHAPES.x[k]}
-            x2={lerp(SHAPES.x[k], SHAPES.x[k] + SHAPES.w, ease(frame, [manyRvAt - 4, shapesAt - 4, namedAt - 8][k], 12))}
-            y1={y(SHAPES.base) + 1}
-            y2={y(SHAPES.base) + 1}
-            stroke={INK}
-            strokeWidth={1.4}
-          />
-        ))}
-      </Svg>
-      <NextLine at={namedAt - 4} x={RIGHT} y={y(846)} width={620}>
-        the shapes randomness takes.
-      </NextLine>
     </AbsoluteFill>
   );
 };

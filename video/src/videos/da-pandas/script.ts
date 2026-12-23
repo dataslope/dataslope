@@ -14,8 +14,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   6. merge, concat and join; 7. stacking and resetting the index; 8.
  *      merging on several keys ("merge").
  *   9. missing data; 10. ffill and bfill ("missing").
- *   11. SettingWithCopyWarning and chained assignment; 12. views and copies
- *      ("copy").
+ *   11. a write to filtered rows that never lands, chained assignment; 12.
+ *      views and copies ("copy").
  *   13. vectorization against apply; 14. apply by row or column; 15. map,
  *      apply and DataFrame.map ("vector").
  *   16. wide to long; 17. pivot against pivot_table ("reshape").
@@ -70,7 +70,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     to 30 and fills the empty South and A with 0; without aggfunc it takes
  *     the mean, 15.0.
  *   - rapid fire, the page's blocks: 300 regions take 8,900 bytes as strings
- *     and 418 as a category; amounts with a tie (the video's own) rank 2, 4,
+ *     and 418 as a category (two bars, no figures: pandas versions differ); amounts with a tie (the video's own) rank 2, 4,
  *     1, 2 by min and 2, 3, 1, 2 dense; North is half of
  *     value_counts(normalize=True); January resamples to 300 (the video's own
  *     dates); two duplicate emails, none on every column; select_dtypes
@@ -275,13 +275,13 @@ export const script: NarrationScript = {
       text: "So backward fill borrows from the future. Fine for a chart. Wrong for anything you'd compute as the day happens.",
       pauseAfter: 0.6,
     },
-    { id: "copy-in", text: "The next one is the warning everybody has seen." },
+    { id: "copy-in", text: "The next one is a write that never lands." },
 
     // ── 11, 12. Chained assignment, views and copies ──────────────────────
     {
       id: "copy",
       scene: true,
-      text: "Question eleven. Why do you get a setting with copy warning, and how do you avoid it?",
+      text: "Question eleven. You set a value on some filtered rows, and the frame didn't change. Why?",
       pauseAfter: 0.6,
     },
     {
@@ -291,11 +291,11 @@ export const script: NarrationScript = {
     },
     {
       id: "copy-three",
-      text: "Pandas three makes that explicit, with copy on write: the filtered rows are their own copy.",
+      text: "Since pandas three, that's explicit: with copy on write, the filtered rows are their own copy.",
     },
     {
       id: "copy-error",
-      text: "The frame doesn't change, and the warning is now chained assignment error. Older pandas said setting with copy, and interviewers still ask about it.",
+      text: "The frame doesn't change, and pandas warns you: chained assignment error.",
       pauseAfter: 0.8,
     },
     {
@@ -310,7 +310,11 @@ export const script: NarrationScript = {
     },
     {
       id: "copy-subset",
-      text: "In pandas three, anything you take from a frame acts as a copy. Set the subset to zero, and the parent is unchanged.",
+      text: "Since pandas three, anything you take from a frame acts as a copy.",
+    },
+    {
+      id: "copy-parent",
+      text: "Set the subset to zero, and the parent is unchanged.",
       pauseAfter: 0.5,
     },
     {
@@ -396,12 +400,16 @@ export const script: NarrationScript = {
     {
       id: "rapid-in",
       scene: true,
-      text: "That's the seventeen traps. Now, thirteen questions, one answer each.",
+      text: "That's the seventeen traps.",
+    },
+    {
+      id: "rapid-thirteen",
+      text: "Now, thirteen calls to recognize in code you didn't write.",
       pauseAfter: 0.6,
     },
     {
       id: "r-cat",
-      text: "A categorical stores each distinct string once, and a small code for every row. Three hundred regions drop from eight thousand nine hundred bytes to four hundred eighteen.",
+      text: "A categorical stores each distinct string once, and a small code for every row.",
     },
     { id: "r-sort", text: "Sort values orders the rows." },
     { id: "r-rank", text: "Rank numbers them, and ties share a rank. After a tie, min skips a number; dense doesn't." },
@@ -435,7 +443,7 @@ export const script: NarrationScript = {
     { id: "r-info", text: "Info gives all three at once.", pauseAfter: 0.9 },
     {
       id: "next",
-      text: "A number from pandas is only half an answer. The other half is what it means. Next: statistics and communication.",
+      text: "Next: statistics and communication.",
     },
   ],
 };

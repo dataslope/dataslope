@@ -107,9 +107,9 @@ export const HookScene: React.FC = () => {
   const senseAt = n.word("plan", "Product sense");
   const judgmentAt = n.word("plan", "is that judgment");
   const codeAt = n.word("plan", "no code in this round");
-  const madeUpAt = n.word("plan", "one made-up recipe app");
-  const elevenAt = n.word("plan", "Eleven questions");
-  const threeAt = n.word("plan", "three close the round");
+  const madeUpAt = n.word("plan-app", "one made-up recipe app");
+  const elevenAt = n.word("plan-count", "Eleven questions");
+  const threeAt = n.word("plan-count", "three close the round");
   const beginAt = n.word("north-in", "Begin with the number");
   const steersAt = n.word("north-in", "steers by");
   const end = n.beat("north-in").to;

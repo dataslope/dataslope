@@ -19,13 +19,13 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *      the deliberate copy of the price charged. case-study-blog.mdx makes
  *      the same moves on a blog (author_id instead of an email, a junction
  *      table with a composite key), so it is told once, here.
- *   3. Changing a live schema ("change" to "next"), after
+ *   3. Changing a live schema ("change" to "rescue"), after
  *      why-schemas-change.mdx (requirements evolve; the kinds of change; why a
  *      live schema is risky to change), evolving-schemas-safely.mdx (add,
  *      backfill, verify, tighten; expand and contract on tasks.owner_id) and
  *      design-and-scale.mdx (one wide table against separate tables joined by
  *      keys; the four design choices it lists; a poor model is hard to
- *      rescue). It ends on Unit 9's question: where all this came from.
+ *      rescue).
  *
  * Every animation in the scenes is cued to a word below, so edit freely: a cue
  * whose word disappears throws in the Studio rather than silently drifting.
@@ -70,10 +70,6 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     reports and queries, tests, people's workflows); the backfill decides
  *     what old rows mean; design-and-scale's four choices and "a poor model
  *     is hard to rescue with operational tricks".
- *   - The bridge's one historical claim, a paper in 1970, is E. F. Codd, "A
- *     Relational Model of Data for Large Shared Data Banks", Communications
- *     of the ACM 13(6), June 1970, pp. 377 to 387 (doi:10.1145/362384.362685),
- *     which the-relational-revolution.mdx also names.
  *
  * Written for Drew's ear: casual and curious, short spoken sentences, no
  * symbols or parentheses, numbers as words, contractions, questions the next
@@ -239,10 +235,6 @@ export const script: NarrationScript = {
       id: "rescue",
       text: "A muddled model is hard to rescue later. A clear one is EASY to improve.",
       pauseAfter: 0.7,
-    },
-    {
-      id: "next",
-      text: "And none of this was obvious, once. It started with one paper, in nineteen seventy.",
     },
   ],
 };

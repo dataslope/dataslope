@@ -8,7 +8,7 @@ import { Ink, Note, Num } from "../../editorial/ui";
 import { ds } from "../../theme/brand";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { BYTECODE, GIL_BUILD, PYTHON } from "./data";
+import { BYTECODE } from "./data";
 import { Band, Drift, KeyGlyph, lineOf, Listing, listingHeight, LockGlyph, MARK_OK, Node, OK, OK_INK, Spot, THREAD, tint, VRule, X0 } from "./parts";
 
 const LANE_X = 250;
@@ -95,9 +95,9 @@ export const GilScene: React.FC = () => {
   const oneLockAt = n.word("gil-why", "one lock around the interpreter");
   const withoutAt = n.word("gil-why", "without a lock on every object");
   const noSpeedAt = n.word("gil-cost", "no speedup to CPU-bound Python");
-  const turnsAt = n.word("gil-cost", "They just take turns");
-  const ioAt = n.word("gil-cost", "They still help IO-bound work");
-  const releasesAt = n.word("gil-cost", "releases the GIL while it waits");
+  const turnsAt = n.word("gil-turns", "They just take turns");
+  const ioAt = n.word("gil-turns", "They still help IO-bound work");
+  const releasesAt = n.word("gil-turns", "releases the GIL while it waits");
   const notSafeAt = n.word("gil-race", "it doesn't make the counter safe");
   const oneInstrAt = n.word("gil-race", "one bytecode instruction at a time");
   const fourAt = n.word("gil-race", "compiles to four");
@@ -180,7 +180,7 @@ export const GilScene: React.FC = () => {
         ))}
         <Note at={noSpeedAt} x={X0} y={y(586)} out={page1Out}>
           <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            CPU-bound: they <Band at={turnsAt}>take turns</Band>, so no speedup
+            CPU-bound, with the GIL: they <Band at={turnsAt}>take turns</Band>, so no speedup
           </span>
         </Note>
         {ioY.map((ly, i) => (
@@ -332,11 +332,6 @@ export const GilScene: React.FC = () => {
         <Note at={thereAt} x={X0} y={FREE_Y + h(44)}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             There, threads run in parallel<span style={{ opacity: ease(frame, mattersAt, 10) }}>, so <b style={{ color: OK_INK }}>the lock matters even more</b></span>
-          </span>
-        </Note>
-        <Note at={noGilAt + 20} x={X0} y={FREE_Y + h(90)}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
-            Free-threaded, opt-in (experimental in 3.13); this video&apos;s Python {PYTHON} is the default build, GIL {GIL_BUILD.enabled ? "on" : "off"}
           </span>
         </Note>
       </Drift>

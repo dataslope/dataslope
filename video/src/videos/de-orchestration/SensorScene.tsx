@@ -22,6 +22,7 @@ const SENSOR = [
   "    timeout=7200,",
   ")",
 ];
+const SENSOR_Y = 330;
 const SLOTS = 4;
 const LANE_X0 = 250;
 const LANE_X1 = 1000;
@@ -29,13 +30,14 @@ const LANE_X1 = 1000;
 const WAIT = `color-mix(in srgb, ${INK_SOFT} 30%, ${PAPER})`;
 
 /**
- * Question 11. A task acts; a sensor polls a condition (has the file landed?)
- * and blocks until it is true or times out. A pool of four worker slots
- * drawn twice: in poke mode the sensors hold every slot while they wait and
- * the real work queues; in reschedule mode each check takes a slot for a
+ * Question 11. A sensor polls a condition (has the file landed?) and blocks
+ * until it is true or times out. A pool of four worker slots drawn twice:
+ * polling in place, the sensors hold every slot while they wait and the real
+ * work queues; releasing the slot between checks, each check takes one for a
  * moment and gives it back, and the work runs between. The page's sensor
- * checks every 300 seconds and gives up after 7,200. A deferrable sensor goes
- * one further: Airflow's triggerer does the waiting, so no slot is held.
+ * checks every 300 seconds and gives up after 7,200. Then one step further:
+ * one process does all the watching, so no slot is held. Airflow's names for
+ * the three (poke, reschedule, deferrable) are small, beside each.
  */
 export const SensorScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -44,23 +46,21 @@ export const SensorScene: React.FC = () => {
 
   const from = n.beat("sensor").from;
   const qAt = n.word("sensor", "Question eleven");
-  const textAt = n.word("sensor", "What is a sensor");
-  const taskAt = n.word("sensor", "A task performs an action");
-  const sensAt = n.word("sensor", "A sensor is a task that polls a condition");
-  const fileAt = n.word("sensor", "whether a file has landed");
-  const blocksAt = n.word("sensor", "blocks until it's true");
-  const timesAt = n.word("sensor", "or it times out");
-  const pokeAt = n.word("sensor-poke", "In the default poke mode");
+  const textAt = n.word("sensor", "How should a pipeline wait");
+  const sensAt = n.word("sensor-def", "A sensor is a task that polls a condition");
+  const fileAt = n.word("sensor-def", "whether a file has landed");
+  const blocksAt = n.word("sensor-def", "blocks until it's true");
+  const timesAt = n.word("sensor-def", "or it times out");
+  const pokeAt = n.word("sensor-poke", "If it polls in place");
   const holdsAt = n.word("sensor-poke", "holds a worker slot the whole time it waits");
   const fillAt = n.word("sensor-pool", "Fill the pool with waiting sensors");
   const nothingAt = n.word("sensor-pool", "nothing else can run");
-  const resAt = n.word("sensor-res", "Reschedule mode releases the slot between checks");
-  const fiveAt = n.word("sensor-res", "looks every five minutes");
-  const twoAt = n.word("sensor-res", "gives up after two hours");
-  const useAt = n.word("sensor-res", "Use it, or a deferrable sensor");
-  const deferAt = n.word("sensor-res", "a deferrable sensor");
-  const brieflyAt = n.word("sensor-res", "more than briefly");
-  const end = n.beat("sensor-res").to;
+  const resAt = n.word("sensor-release", "release the slot between checks");
+  const fiveAt = n.word("sensor-every", "looks every five minutes");
+  const twoAt = n.word("sensor-every", "gives up after two hours");
+  const watchAt = n.word("sensor-watch", "one process watch for every sensor");
+  const noneAt = n.word("sensor-watch", "none of them holds a slot");
+  const end = n.beat("sensor-watch").to;
 
   const laneH = h(30);
   const laneGap = h(8);
@@ -91,33 +91,26 @@ export const SensorScene: React.FC = () => {
 
   return (
     <AbsoluteFill>
-      <Sfx name="el-tap" at={taskAt} level={-37} />
       <Sfx name="el-pop" at={sensAt + 2} level={-36} />
       <Sfx name="el-whoosh" at={holdsAt} level={-37} />
       <Sfx name="el-scratch" at={nothingAt + 2} level={-34} />
       <Sfx name="el-sprinkle" at={resAt + 4} level={-35} />
-      <Sfx name="el-chime" at={useAt} level={-36} />
+      <Sfx name="el-chime" at={watchAt} level={-36} />
 
       <Drift from={from} to={end + 30}>
         <QuestionCard n={11} at={qAt - 4} textAt={textAt - 4} size={56}>
-          What is a sensor, and why prefer reschedule mode?
+          How should a pipeline wait for something without tying up a worker?
         </QuestionCard>
 
-        {/* A task, and a sensor. */}
-        <TaskBox cx={X0 + 120} cy={y(300)} w={240} h={h(50)} at={taskAt} tones={[{ at: taskAt, tone: "data" }]} size={23}>
-          load
-        </TaskBox>
-        <Note at={taskAt + 4} x={X0 + 266} y={y(300) - 16}>
-          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>A task: performs an action</span>
-        </Note>
-        <TaskBox cx={X0 + 120} cy={y(378)} w={240} h={h(50)} at={sensAt} mono size={22}>
+        {/* A sensor. */}
+        <TaskBox cx={X0 + 120} cy={y(SENSOR_Y)} w={240} h={h(50)} at={sensAt} mono size={22}>
           wait_for_export
         </TaskBox>
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
           {frame >= sensAt + 4 && frame < resAt ? (
             <rect
               x={X0 - 8 * ping}
-              y={y(378) - h(25) - 8 * ping}
+              y={y(SENSOR_Y) - h(25) - 8 * ping}
               width={240 + 16 * ping}
               height={h(50) + 16 * ping}
               rx={14}
@@ -128,12 +121,12 @@ export const SensorScene: React.FC = () => {
             />
           ) : null}
         </svg>
-        <Note at={sensAt + 4} x={X0 + 266} y={y(378) - 16}>
+        <Note at={sensAt + 4} x={X0 + 266} y={y(SENSOR_Y) - 16}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-            A sensor: polls <span style={{ opacity: ease(frame, fileAt, 10) }}>&quot;has the file landed?&quot;</span>
+            A sensor polls: <span style={{ opacity: ease(frame, fileAt, 10) }}>&quot;has the file landed?&quot;</span>
           </span>
         </Note>
-        <Note at={blocksAt} x={X0 + 266} y={y(378) + h(24)}>
+        <Note at={blocksAt} x={X0 + 266} y={y(SENSOR_Y) + h(24)}>
           <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>
             blocks until true<span style={{ opacity: ease(frame, timesAt, 10) }}>, or times out</span>
           </span>
@@ -164,7 +157,7 @@ export const SensorScene: React.FC = () => {
         {/* Poke mode: four slots, four sensors waiting in them. */}
         <Note at={pokeAt} x={X0} y={pokeTop - h(46)}>
           <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            Poke mode <span style={{ ...label(23, INK_SOFT) }}>(the default) · a pool of 4 worker slots</span>
+            Polling in place <span style={{ ...label(23, INK_SOFT) }}>· poke mode in Airflow · a pool of 4 worker slots</span>
           </span>
         </Note>
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: ease(frame, pokeAt, 10) }}>
@@ -223,7 +216,7 @@ export const SensorScene: React.FC = () => {
         {/* Reschedule mode: a check takes a slot for a moment and gives it back. */}
         <Note at={resAt} x={X0} y={resTop - h(46)}>
           <span style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            Reschedule mode <span style={{ ...label(23, INK_SOFT) }}>· the slot is free between checks</span>
+            Releasing the slot between checks <span style={{ ...label(23, INK_SOFT) }}>· reschedule mode in Airflow</span>
           </span>
         </Note>
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: ease(frame, resAt, 10) }}>
@@ -256,16 +249,14 @@ export const SensorScene: React.FC = () => {
         <Note at={resAt + 40} x={LANE_X1 + 20} y={laneY(resTop, 1) + 4}>
           <span style={{ ...label(21, INK), whiteSpace: "nowrap" }}>blue: real work, running between</span>
         </Note>
-        <Note at={useAt} x={LANE_X1 + 20} y={laneY(resTop, 2) + 2}>
+        <Note at={watchAt} x={LANE_X1 + 20} y={laneY(resTop, 2) + 2}>
           <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            Reschedule, or a deferrable sensor
+            Or one process watches for every sensor
+            <span style={{ opacity: ease(frame, noneAt, 10) }}>: no slot held</span>
           </span>
         </Note>
-        <Note at={deferAt + 10} x={LANE_X1 + 20} y={laneY(resTop, 3) + 4}>
-          <span style={{ ...label(21, INK), whiteSpace: "nowrap" }}>Deferrable: Airflow&apos;s triggerer waits, no worker slot at all</span>
-        </Note>
-        <Note at={brieflyAt} x={LANE_X1 + 20} y={laneY(resTop, 3) + h(40)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>for anything that waits more than briefly</span>
+        <Note at={noneAt + 6} x={LANE_X1 + 20} y={laneY(resTop, 3) + 4}>
+          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>deferrable sensors in Airflow, watched by its triggerer</span>
         </Note>
       </Drift>
     </AbsoluteFill>

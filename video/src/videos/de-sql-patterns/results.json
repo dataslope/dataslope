@@ -2053,18 +2053,6 @@
             ]
           ]
         },
-        "pageThreshold": {
-          "sql": "SELECT COUNT(*) AS over_1000 FROM (SELECT user_id, SUM(amount) AS total FROM orders GROUP BY user_id) WHERE total > 1000;",
-          "ok": true,
-          "columns": [
-            "over_1000"
-          ],
-          "rows": [
-            [
-              0
-            ]
-          ]
-        },
         "subquery": {
           "sql": "SELECT user_id, total\nFROM (SELECT user_id, SUM(amount) AS total\n      FROM orders GROUP BY user_id) t\nWHERE t.total > 700\nORDER BY user_id;",
           "ok": true,
@@ -2482,17 +2470,6 @@
               null
             ]
           ]
-        }
-      },
-      "version": "PostgreSQL 18.3 (PGlite 0.5.8)"
-    },
-    "pivot": {
-      "setup": "CREATE TABLE traffic AS SELECT * FROM (VALUES\n  ('North', 'mobile', 120), ('North', 'desktop', 80),\n  ('South', 'mobile', 95),  ('South', 'desktop', 140),\n  ('East', 'mobile', 60),   ('East', 'desktop', 70)\n) AS t(region, device, sessions);",
-      "steps": {
-        "pivot": {
-          "sql": "PIVOT traffic ON device USING SUM(sessions) GROUP BY region ORDER BY region;",
-          "ok": false,
-          "error": "ERROR: syntax error at or near \"PIVOT\""
         }
       },
       "version": "PostgreSQL 18.3 (PGlite 0.5.8)"

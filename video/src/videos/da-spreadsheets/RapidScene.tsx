@@ -288,7 +288,7 @@ export const RapidScene: React.FC = () => {
 
   const from = n.beat("rapid-in").from;
   const lastAt = n.word("rapid-in", "The last eight");
-  const cellAt = n.word("rapid-in", "a single cell");
+  const inheritAt = n.word("rapid-in", "a sheet you inherit");
   const tableAt = n.word("next", "A good table");
   const nextAt = n.word("next", "Next");
   const end = n.beat("next").from;
@@ -315,7 +315,7 @@ export const RapidScene: React.FC = () => {
 
       <Drift from={from} to={n.beat("next").to + 40} scale={0.015}>
         <Kicker at={from}>Questions 11 to 18</Kicker>
-        <Headline lead="One cell," turn="one answer." at={lastAt - 6} turnAt={cellAt - 2} size={64} />
+        <Headline lead="The last eight," turn="in a sheet you inherit." at={lastAt - 6} turnAt={inheritAt - 4} size={64} />
 
         {/* The last answer stays up through the bridge, so its body sits outside the list. */}
         <RapidFire
@@ -324,7 +324,7 @@ export const RapidScene: React.FC = () => {
           top={y(LIST_TOP)}
           rowH={h(ROW)}
           width={560}
-          at={cellAt}
+          at={inheritAt}
           end={end}
         />
         <Fade from={dupesAt - 6} dim={tableAt}>

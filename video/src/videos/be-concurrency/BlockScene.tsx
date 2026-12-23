@@ -28,7 +28,7 @@ const REQS = 6;
 const POOL = { x: 1300, y: 676, w: 460, h: 120 };
 
 /**
- * Question 8. The page's two fetches again, with a's await replaced by a
+ * Question 8. Question 7's two fetches again, with a's await replaced by a
  * blocking sleep (data.ts): a holds the one thread for its whole wait, b
  * starts only after it, a finishes first and the pair takes the sum. In a
  * server: every request behind that one call stalls. The fix: an
@@ -44,12 +44,12 @@ export const BlockScene: React.FC = () => {
   const textAt = n.word("block", "Why can't you just call");
   const oneThreadAt = n.word("block", "the loop is one thread");
   const neverAt = n.word("block", "a blocking call never yields");
-  const swapAt = n.word("block-run", "Swap a's await for a blocking sleep");
-  const holdsAt = n.word("block-run", "a holds the thread");
-  const bCantAt = n.word("block-run", "b can't even start its wait");
-  const aFirstAt = n.word("block-run", "This time a finishes first");
-  const thirtyAt = n.word("block-run", "the pair takes thirty");
-  const addUpAt = n.word("block-run", "the waits add up");
+  const swapAt = n.word("block-run", "swaps a's await for a blocking sleep");
+  const holdsAt = n.word("block-holds", "a holds the thread");
+  const bCantAt = n.word("block-holds", "b can't even start its wait");
+  const aFirstAt = n.word("block-holds", "This time a finishes first");
+  const thirtyAt = n.word("block-holds", "the pair takes thirty");
+  const addUpAt = n.word("block-holds", "the waits add up");
   const serverAt = n.word("block-server", "In a server");
   const stallsAt = n.word("block-server", "stalls every request on the loop");
   const httpAt = n.word("block-server", "A synchronous HTTP request");
