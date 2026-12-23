@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { label } from "../../editorial/style";
+import { PAPER, label } from "../../editorial/style";
 import { MONO } from "../../theme/fonts";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -181,7 +181,7 @@ export const BatchScene: React.FC = () => {
           const x = xa + (xb - xa) * reshuffle;
           const lift = Math.sin(Math.PI * reshuffle) * h(24) * (r % 2 ? 1 : -1);
           return (
-            <Cell key={r} x={x} y={e2Top + lift} w={CW} h={cellH} size={26} radius={5} opacity={e2On * ease(frame, sameAt - 4 + a.slot, 8)}>
+            <Cell key={r} x={x} y={e2Top + lift} w={CW} h={cellH} size={26} radius={5} opacity={e2On * ease(frame, sameAt - 4 + a.slot, 8)} style={reshuffle > 0 && reshuffle < 1 ? { background: PAPER } : undefined}>
               {r}
             </Cell>
           );
