@@ -122,15 +122,18 @@ export const BatchScene: React.FC = () => {
           const x = x0 + (x1 - x0) * shuffled;
           const lift = Math.sin(Math.PI * shuffled) * h(26) * (r % 2 ? 1 : -1);
           const shown = ease(frame, shuffleAt - 4 + r, 8);
+          // Solid while they move, so a row passing over another hides it.
+          const moving = shuffled > 0 && shuffled < 1;
+          const solid = moving ? { background: PAPER } : undefined;
           return (
-            <React.Fragment key={r}>
-              <Cell x={x} y={xTop + lift} w={CW} h={cellH} size={26} radius={5} opacity={shown}>
+            <div key={r} data-passing={moving ? "" : undefined}>
+              <Cell x={x} y={xTop + lift} w={CW} h={cellH} size={26} radius={5} opacity={shown} style={solid}>
                 {r}
               </Cell>
-              <Cell x={x} y={yTop + lift} w={CW} h={labelH} size={24} radius={5} tone="soft" opacity={shown} style={{ color: INK_SOFT }}>
+              <Cell x={x} y={yTop + lift} w={CW} h={labelH} size={24} radius={5} tone="soft" opacity={shown} style={{ ...solid, color: INK_SOFT }}>
                 y{r}
               </Cell>
-            </React.Fragment>
+            </div>
           );
         })}
         {E1.map((b, i) => (
@@ -180,10 +183,13 @@ export const BatchScene: React.FC = () => {
           const xb = slotX(b.slot, b.batch, 1);
           const x = xa + (xb - xa) * reshuffle;
           const lift = Math.sin(Math.PI * reshuffle) * h(24) * (r % 2 ? 1 : -1);
+          const moving = reshuffle > 0 && reshuffle < 1;
           return (
-            <Cell key={r} x={x} y={e2Top + lift} w={CW} h={cellH} size={26} radius={5} opacity={e2On * ease(frame, sameAt - 4 + a.slot, 8)} style={reshuffle > 0 && reshuffle < 1 ? { background: PAPER } : undefined}>
-              {r}
-            </Cell>
+            <div key={r} data-passing={moving ? "" : undefined}>
+              <Cell x={x} y={e2Top + lift} w={CW} h={cellH} size={26} radius={5} opacity={e2On * ease(frame, sameAt - 4 + a.slot, 8)} style={moving ? { background: PAPER } : undefined}>
+                {r}
+              </Cell>
+            </div>
           );
         })}
         <Line at={sameAt + 8} x={X0} y={e2Top + cellH + h(24)} size={24} out={passAt}>
