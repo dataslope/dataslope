@@ -78,7 +78,7 @@ export const HookScene: React.FC = () => {
         <Kicker at={from}>Data scientist interview questions</Kicker>
         <Headline lead="A hundred percent," turn="or eighty-four?" at={hundredAt - 4} turnAt={whichAt - 4} size={72} />
 
-        <Spot id="ds-ml-evaluation-beaver" at={from + 4} left={1140} top={y(250)} width={660} height={470} />
+        <Spot id="ds-ml-evaluation-beaver" at={from + 4} left={1352} top={y(264)} width={440} height={314} />
 
         {/* ── One model, two scores ── */}
         {bars.map((b) => (
@@ -117,7 +117,7 @@ export const HookScene: React.FC = () => {
           />
           <line x1={xOf(HOOK.train)} x2={xOf(HOOK.train)} y1={y(TRAIN_Y) + h(BAR_H)} y2={y(TEST_Y)} stroke={ACCENT} strokeWidth={1.6} strokeDasharray="3 5" />
         </Svg>
-        <Note at={gapAt + 4} x={xOf(HOOK.train) - 210} y={y(TEST_Y) + h(BAR_H) + h(14)} width={200} align="right" from="up">
+        <Note at={gapAt + 4} x={xOf(HOOK.train)} y={y(TEST_Y) + h(BAR_H) + h(14)} width={200} align="right" from="up">
           <span style={{ ...note(28, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap", display: "inline-block", transform: `scale(${1 + 0.08 * swell})` }}>
             the gap
           </span>
