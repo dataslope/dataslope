@@ -163,10 +163,12 @@ export const SqlScene: React.FC = () => {
           style={{
             position: "absolute",
             left: ANSWER_X,
-            top: LANE_B - 30,
+            top: LANE_B - 18,
             opacity: question * (1 - ease(frame, lanesOut, 10)),
             transform: `scale(${0.6 + 0.4 * Math.min(1, pop(frame, fastAt - 2, fps, 12))})`,
-            ...headline(54, true),
+            fontFamily: MONO,
+            fontSize: 28,
+            lineHeight: "36px",
             color: INK,
           }}
         >
