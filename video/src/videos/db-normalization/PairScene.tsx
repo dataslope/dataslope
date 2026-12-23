@@ -32,7 +32,7 @@ const MARK_ROW = `color-mix(in srgb, ${BAR} 16%, transparent)`;
 const RIGHT = 980;
 /** The rename's listing, below the two dependencies written out above it. */
 const LIST_DROP = 124;
-const LIST_SIZE = 22;
+const LIST_SIZE = 24;
 const ERD_Y = 400;
 const FIX_Y = 640;
 
@@ -101,6 +101,7 @@ export const PairScene: React.FC = () => {
     x: 640,
     y: y(ERD_Y),
     width: 440,
+    text: 24,
     name: "order_items",
     columns: [
       { name: "order_id", type: "integer", key: "PK, FK" },
@@ -112,6 +113,7 @@ export const PairScene: React.FC = () => {
     x: X0,
     y: y(ERD_Y),
     width: 330,
+    text: 24,
     name: "orders",
     columns: [
       { name: "id", type: "integer", key: "PK" },
@@ -122,6 +124,7 @@ export const PairScene: React.FC = () => {
     x: 1280,
     y: y(ERD_Y),
     width: 330,
+    text: 24,
     name: "products",
     columns: [
       { name: "id", type: "integer", key: "PK" },
@@ -168,7 +171,7 @@ export const PairScene: React.FC = () => {
               ...tenRows.map((row, k) => ({ row, col: I.name, at: notebookAt + k * 5 })),
               ...tenRows.map((row, k) => ({ row, col: I.name, at: copiesAt + k * 6, color: MARK_BAD })),
             ]}
-            swaps={tenRows.map((row, k) => ({ row, col: I.name, at: changesAt + k * 6, value: RENAMED, color: ACCENT_INK }))}
+            swaps={tenRows.map((row, k) => ({ row, col: I.name, at: changesAt + k * 6, value: RENAMED }))}
             bands={[
               // "Order one hundred took two, order one oh one took one": each line as it is read.
               { row: 0, at: order100At - 2, out: order101At - 2, color: MARK_ROW },
@@ -186,19 +189,19 @@ export const PairScene: React.FC = () => {
             />
           </Svg>
           <Ink at={pairAt} dur={12} style={{ left: X0 + 4, top: bracketY - 46, whiteSpace: "nowrap" }}>
-            <span style={label(21, BLUE_INK)}>the key</span>
+            <span style={label(22, BLUE_INK)}>the key</span>
           </Ink>
           {/* Quantity needs the whole pair; the name needs half of it. */}
           <DepArrow from={[bracketMid, bracketY]} to={[center(I.qty), g.top - 6]} level={g.top - 72} at={wholeAt - 2} color={BLUE_INK} />
           <Ink at={quantityAt} dur={12} style={{ left: center(I.qty) + 18, top: g.top - 112, whiteSpace: "nowrap" }}>
-            <span style={label(21, BLUE_INK)}>needs the whole pair</span>
+            <span style={label(22, BLUE_INK)}>needs the whole pair</span>
           </Ink>
           <DepArrow from={[center(I.product), bottom + 8]} to={[center(I.name), bottom + 6]} level={bottom + 62} at={halfAt - 4} color={ACCENT} />
           <Ink at={nameAt} dur={12} style={{ left: center(I.name) + 18, top: bottom + 22, whiteSpace: "nowrap" }}>
-            <span style={label(21, ACCENT_INK)}>needs half</span>
+            <span style={label(22, ACCENT_INK)}>needs half</span>
           </Ink>
           <Ink at={partialAt} dur={14} style={{ left: center(I.product) - 10, top: bottom + 76, whiteSpace: "nowrap" }}>
-            <span style={{ ...note(23, ACCENT_INK), fontWeight: 500 }}>a partial dependency</span>
+            <span style={{ ...note(23, INK), fontWeight: 500 }}>A partial dependency</span>
           </Ink>
 
           {/* The two dependencies, written out as they are said. */}
@@ -236,7 +239,7 @@ export const PairScene: React.FC = () => {
             {RENAME_BAD.tag}
           </Reply>
           <Note at={rowsAt + 6} x={RIGHT + 150} y={g.top + LIST_DROP + listH + 24}>
-            <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>one name, {tenRows.length} rows</span>
+            <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>One name, {tenRows.length} rows</span>
           </Note>
         </Fade>
 
@@ -282,10 +285,10 @@ export const PairScene: React.FC = () => {
             {RENAME_BAD.tag}
           </Reply>
           <Note at={oneRowAt + 14} x={products.x + 150} y={y(FIX_Y) + listH + 82}>
-            <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>before the split</span>
+            <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Before the split</span>
           </Note>
           <Note at={inFrom} x={items.x} y={items.bottom + 24}>
-            <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>keeps only what needs the whole pair</span>
+            <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Keeps only what needs the whole pair</span>
           </Note>
         </Fade>
       </Drift>

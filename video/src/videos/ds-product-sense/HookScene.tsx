@@ -112,6 +112,7 @@ export const HookScene: React.FC = () => {
   const threeAt = n.word("plan-count", "three close the round");
   const beginAt = n.word("north-in", "Begin with the number");
   const steersAt = n.word("north-in", "steers by");
+  const clearAt = n.pageEnd("north-in") - 12;
   const end = n.beat("north-in").to;
 
   // Cumulative signups only climb; the cohort line holds, then slips.
@@ -135,7 +136,7 @@ export const HookScene: React.FC = () => {
         {/* Up until the cut, so the bridge never empties to the kicker. */}
         <Headline lead="Product sense" turn="is that judgment." at={senseAt - 2} turnAt={judgmentAt - 2} size={68} />
 
-        <Clear at={steersAt}>
+        <Clear at={clearAt}>
           <Tile
             x={X0}
             top={y(TILE.top)}
@@ -183,10 +184,10 @@ export const HookScene: React.FC = () => {
             </span>
           </Note>
           <Note at={madeUpAt} x={X0} y={y(TILE.top) - h(44)}>
-            <span style={{ ...madeUp(21), opacity: 1 }}>One made-up recipe app: all its numbers are invented</span>
+            <span style={{ ...madeUp(22), opacity: 1 }}>One made-up recipe app: all its numbers are invented</span>
           </Note>
-          <Note at={codeAt} x={col2 + COL.lineW} align="right" y={y(TILE.top) - h(44) - 5}>
-            <span style={{ ...note(26, INK_SOFT), whiteSpace: "nowrap" }}>No code in this round</span>
+          <Note at={codeAt} x={col2 + COL.lineW} align="right" y={y(TILE.top) - h(44)}>
+            <span style={madeUp(22)}>No code in this round</span>
           </Note>
 
           {/* Fourteen questions: eleven with a figure, three in a sentence. */}

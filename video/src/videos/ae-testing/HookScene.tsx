@@ -2,39 +2,43 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BAR, BLUE_INK, HAIRLINE, INK, INK_SOFT, PAPER, TABULAR, body, label, note } from "../../editorial/style";
+import { ACCENT_INK, BAR, BLUE_INK, HAIRLINE, INK, INK_SOFT, PAPER, TABULAR, label, note } from "../../editorial/style";
 import { Badge, Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { SANS } from "../../theme/fonts";
 import { Sfx } from "../../sound/Sfx";
 import { DUPLICATES, money, UNIQUE } from "./data";
-import { Box, DataTable, Drift, Kicker, MARK_RED, pulse, SERIES, Spot, TableName, tableGeometry, X0 } from "./parts";
+import { Box, DataTable, Drift, Headline, Kicker, MARK_RED, pulse, SERIES, Spot, TableName, tableGeometry, X0 } from "./parts";
 
 const TABLE_TOP = 206;
-const RX = 500;
+/** The table's rows run down two columns, the first of this many, so an order
+ *  and its duplicate stay together. */
+const HALF = 13;
+const RX = 880;
 const BADGES_Y = 196;
-const TILES_LABEL_Y = 300;
-const TILES_Y = 338;
-const TILE = { w: 230, h: 112, gap: 28 };
-const PROBE_Y = 548;
-const WORDS_Y = 592;
-const SQUARES_Y = 712;
+const TILES_LABEL_Y = 330;
+const TILES_Y = 368;
+const TILE = { w: 198, h: 112, gap: 22 };
+const PROBE_Y = 350;
+const WORDS_Y = 400;
+const SQUARES_Y = 570;
 const DEEP = 10;
 const QUICK = 9;
-const SQ = 44;
-const SQ_GAP = 8;
-const SMALL = 32;
-const BIRD = { x: 1520, w: 290 };
+const SQ = 64;
+const SQ_GAP = 10;
+const SMALL = 46;
+const BIRD = { x: 1560, w: 264 };
 
 /**
- * The opening. The testing page's own 24-row fct_orders as a tall table,
+ * The opening. The testing page's own 24-row fct_orders, down two columns,
  * cheap to build and quick to query; then its three duplicated orders lit
  * in pairs, the revenue they add under the amount column (3,569.50 summed,
  * against 3,234.50 counted once per order), and three dashboards that read
- * the table, all agreeing on the wrong number. The table recedes for what
- * interviews probe, four words in a row, and then the promise: nineteen
- * squares, ten worked through and nine quick. The woodpecker, the video's
- * hero, taps on the right.
+ * the table, all agreeing on the wrong number. The page clears for the job,
+ * its title the last line of defense before a dashboard: what interviews
+ * probe, four words in a row, and then the promise, nineteen squares, ten
+ * worked through and nine quick. The woodpecker, the video's hero, taps on
+ * the right.
  */
 export const HookScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -53,7 +57,6 @@ export const HookScene: React.FC = () => {
   const tooHighAt = n.word("hook-quiet", "too high");
   const dashAt = n.word("hook-quiet", "every dashboard");
   const agreesAt = n.word("hook-quiet", "agrees on it");
-  const jobFrom = n.beat("hook-job").from;
   const defenseAt = n.word("hook-job", "the last line of defense");
   const probeAt = n.word("hook-job", "so interviews probe");
   const words = [
@@ -68,31 +71,25 @@ export const HookScene: React.FC = () => {
   const nineAt = n.word("plan", "nine come quickly");
   const end = n.beat("plan").to;
 
-  // ── The page's table, tall ──
-  const g = tableGeometry({
-    x: X0,
-    top: y(TABLE_TOP),
-    cols: [{ name: "order_id" }, { name: "amount" }],
-    rows: UNIQUE.table.rows,
-    headH: h(30),
-    rowH: h(22.6),
-    headSize: 19,
-    bodySize: 19,
-    pad: 24,
-  });
-  const dupRows = UNIQUE.table.rows.map((r, i) => (DUPLICATES.includes(Number(r[0])) ? i : -1)).filter((i) => i >= 0);
-  const pairs = DUPLICATES.map((id) => dupRows.filter((i) => Number(UNIQUE.table.rows[i][0]) === id));
-  const tableBottom = g.rowTop(UNIQUE.table.rows.length);
-  const recede = jobFrom;
+  // ── The page's table, down two columns ──
+  const half = (x: number) =>
+    tableGeometry({ x, top: y(TABLE_TOP), cols: [{ name: "order_id" }, { name: "amount" }], rows: UNIQUE.table.rows, headH: h(38), rowH: h(36), headSize: 22, bodySize: 24, pad: 20 });
+  const left = half(X0);
+  const g = half(left.right + 104);
+  const halves = [
+    { g: left, rows: UNIQUE.table.rows.slice(0, HALF), first: 0 },
+    { g, rows: UNIQUE.table.rows.slice(HALF), first: HALF },
+  ];
+  const tableBottom = g.rowTop(UNIQUE.table.rows.length - HALF);
+  const clearAt = defenseAt - 12;
 
   // ── The dashboards ──
   const tilesTop = y(TILES_Y);
   const tileX = (i: number) => RX + i * (TILE.w + TILE.gap);
-  const tilesDim = probeAt - 4;
 
   // ── Nineteen squares ──
   const sqTop = y(SQUARES_Y);
-  const sqX = (i: number) => (i < DEEP ? RX + i * (SQ + SQ_GAP) : RX + DEEP * (SQ + SQ_GAP) + 22 + (i - DEEP) * (SMALL + SQ_GAP));
+  const sqX = (i: number) => (i < DEEP ? X0 + i * (SQ + SQ_GAP) : X0 + DEEP * (SQ + SQ_GAP) + 34 + (i - DEEP) * (SMALL + SQ_GAP));
   const smallX = sqX(DEEP);
 
   return (
@@ -106,7 +103,7 @@ export const HookScene: React.FC = () => {
       <Sfx name="el-tap" at={nothingAt} level={-34} />
       <Sfx name="el-pencil" at={revenueAt + 4} level={-35} />
       <Sfx name="el-sprinkle" at={dashAt} level={-34} />
-      <Sfx name="el-whoosh" at={recede} level={-37} />
+      <Sfx name="el-whoosh" at={clearAt} level={-37} />
       {words.map((w) => (
         <Sfx key={w.text} name="el-tap" at={w.at} level={-34} />
       ))}
@@ -119,41 +116,47 @@ export const HookScene: React.FC = () => {
         <Spot art="woodpecker" at={from + 10} left={BIRD.x} top={y(TABLE_TOP)} width={BIRD.w} />
 
         {/* ── fct_orders, 24 rows ── */}
-        <TableName g={g} at={tableAt} dim={recede}>
+        <TableName g={left} at={tableAt} out={clearAt}>
           fct_orders
           <span style={{ color: INK_SOFT, opacity: ease(frame, rowsAt, 10) }}>
             {" "}
             · <span style={{ color: BLUE_INK }}><Num>{UNIQUE.rows}</Num> rows</span>
           </span>
         </TableName>
-        <DataTable
-          g={g}
-          cols={[
-            { name: "order_id", numeric: true },
-            { name: "amount", numeric: true },
-          ]}
-          rows={UNIQUE.table.rows.map((cells, i) => ({ cells, at: tableAt + 4 + i * 1.2 }))}
-          at={tableAt}
-          bands={dupRows.map((row, k) => ({ row, at: twiceAt + 4 + Math.floor(k / 2) * 5, color: MARK_RED }))}
-          dim={recede}
-        />
-        {pairs.map((rows, k) => {
-          const mid = (g.rowTop(rows[0]) + g.rowTop(rows[rows.length - 1] + 1)) / 2;
+        {halves.map((part) => (
+          <DataTable
+            key={part.first}
+            g={part.g}
+            cols={[
+              { name: "order_id", numeric: true },
+              { name: "amount", numeric: true },
+            ]}
+            rows={part.rows.map((cells, i) => ({ cells, at: tableAt + 4 + (part.first + i) * 1.2 }))}
+            at={tableAt}
+            bands={part.rows.flatMap((r, row) => {
+              const k = DUPLICATES.indexOf(Number(r[0]));
+              return k < 0 ? [] : [{ row, at: twiceAt + 4 + k * 5, color: MARK_RED }];
+            })}
+            out={clearAt}
+          />
+        ))}
+        {DUPLICATES.map((id, k) => {
+          const part = halves.find((p) => p.rows.some((r) => Number(r[0]) === id));
+          if (!part) return null;
+          const first = part.rows.findIndex((r) => Number(r[0]) === id);
           return (
-            <Note key={k} at={twiceAt + 8 + k * 5} x={g.right + 14} y={mid - 13} dim={recede}>
-              <span style={{ ...note(20, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-                twice
-              </span>
+            <Note key={id} at={twiceAt + 8 + k * 5} x={part.g.right + 14} y={part.g.rowTop(first + 1) - 15} out={clearAt}>
+              <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>twice</span>
             </Note>
           );
         })}
         {/* Under the amount column: every row summed, against one per order. */}
-        <div style={{ position: "absolute", left: g.x - 200, top: tableBottom + h(10), width: g.width + 200, textAlign: "right", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: h(6) }}>
-          <span style={{ ...note(22, ACCENT_INK), fontWeight: 600, ...TABULAR, opacity: ease(frame, revenueAt + 2, 10) }}>{money(UNIQUE.everyRow)}</span>
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, revenueAt + 10, 10) }}>
-            one per order: <Num>{money(UNIQUE.onePerOrder)}</Num>
+        <div style={{ position: "absolute", left: g.x - 200, top: tableBottom + h(12), width: g.width + 200 - g.pad, textAlign: "right", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: h(8), opacity: 1 - ease(frame, clearAt, 10) }}>
+          <span style={{ ...note(24, ACCENT_INK), fontWeight: 600, ...TABULAR, opacity: ease(frame, revenueAt + 2, 10) }}>{money(UNIQUE.everyRow)}</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, revenueAt + 10, 10) }}>
+            One per order: <Num>{money(UNIQUE.onePerOrder)}</Num>
           </span>
-          <span style={{ ...note(22, ACCENT_INK), fontWeight: 600, whiteSpace: "nowrap", opacity: ease(frame, tooHighAt - 2, 10) }}>
+          <span style={{ ...note(24, INK), fontWeight: 600, whiteSpace: "nowrap", opacity: ease(frame, tooHighAt - 2, 10) }}>
             <Num>{money(UNIQUE.tooHigh)}</Num> too high
           </span>
         </div>
@@ -168,7 +171,7 @@ export const HookScene: React.FC = () => {
           ].map((b) => {
             const p = ease(frame, b.at - 2, 10);
             return (
-              <Badge key={b.text} tone={b.tone} size={24} style={{ opacity: p * (1 - 0.45 * ease(frame, tilesDim, 14)), transform: `scale(${(0.85 + 0.15 * p) * (1 + 0.06 * pulse(frame, b.at + 4, 16))})` }}>
+              <Badge key={b.text} tone={b.tone} size={24} style={{ opacity: p * (1 - ease(frame, clearAt, 10)), transform: `scale(${(0.85 + 0.15 * p) * (1 + 0.06 * pulse(frame, b.at + 4, 16))})` }}>
                 {b.text}
               </Badge>
             );
@@ -176,23 +179,21 @@ export const HookScene: React.FC = () => {
         </div>
 
         {/* ── Every dashboard that reads it agrees ── */}
-        <Note at={dashAt - 2} x={RX} y={y(TILES_LABEL_Y)} dim={tilesDim}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Every dashboard that reads it</span>
+        <Note at={dashAt - 2} x={RX} y={y(TILES_LABEL_Y)} out={clearAt}>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Revenue, on every dashboard that reads it</span>
         </Note>
         {["Sales", "Finance", "Executive"].map((name, i) => (
-          <Box key={name} x={tileX(i)} y={tilesTop} w={TILE.w} h={h(TILE.h)} at={dashAt + 2 + i * 5} title={`${name} revenue`} size={21} dim={tilesDim}>
+          <Box key={name} x={tileX(i)} y={tilesTop} w={TILE.w} h={h(TILE.h)} at={dashAt + 2 + i * 5} title={name} size={22} out={clearAt}>
             <span style={{ ...note(30, ACCENT_INK), fontWeight: 600, ...TABULAR, marginTop: h(4), opacity: ease(frame, agreesAt - 4 + i * 4, 10) }}>{money(UNIQUE.everyRow)}</span>
           </Box>
         ))}
 
         {/* ── What interviews probe ── */}
-        <Note at={defenseAt} x={RX} y={y(PROBE_Y) - h(54)} dim={probeAt + 30}>
-          <span style={{ ...body(32), color: INK, whiteSpace: "nowrap" }}>The last line of defense before a dashboard</span>
+        <Headline lead="The last line of defense before a dashboard." at={defenseAt - 4} size={66} />
+        <Note at={probeAt} x={X0} y={y(PROBE_Y)}>
+          <span style={{ ...label(24, INK_SOFT), whiteSpace: "nowrap" }}>What interviews probe</span>
         </Note>
-        <Note at={probeAt} x={RX} y={y(PROBE_Y) + h(6)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>What interviews probe</span>
-        </Note>
-        <WordsRow words={words} x={RX} top={y(WORDS_Y) + h(10)} />
+        <WordsRow words={words} x={X0} top={y(WORDS_Y)} />
 
         {/* ── Nineteen questions: ten worked through, nine quick ── */}
         {Array.from({ length: DEEP + QUICK }, (_, i) => {
@@ -219,7 +220,7 @@ export const HookScene: React.FC = () => {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                ...label(deep ? 20 : 19, tone > 0.5 ? PAPER : BLUE_INK),
+                ...label(deep ? 26 : 22, tone > 0.5 ? PAPER : BLUE_INK),
                 fontWeight: 500,
                 ...TABULAR,
                 opacity: p,
@@ -230,14 +231,14 @@ export const HookScene: React.FC = () => {
             </div>
           );
         })}
-        <Note at={tenAt} x={RX} y={sqTop + SQ + h(16)}>
-          <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
+        <Note at={tenAt} x={X0} y={sqTop + SQ + h(18)}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             <b>10</b> worked through
             <span style={{ color: INK_SOFT, opacity: ease(frame, postgresAt, 10) }}>, most on real rows in Postgres</span>
           </span>
         </Note>
-        <Note at={nineAt} x={smallX} y={sqTop + SQ + h(16)}>
-          <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
+        <Note at={nineAt} x={smallX} y={sqTop + SQ + h(18)}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             <b>9</b> quickly, at the end
           </span>
         </Note>
@@ -250,7 +251,7 @@ export const HookScene: React.FC = () => {
  *  side take one), each word and its hairline inking in on its cue. */
 const WordsRow: React.FC<{ words: readonly { text: string; at: number }[]; x: number; top: number }> = ({ words, x, top }) => {
   const frame = useCurrentFrame();
-  const SIZE = 32;
+  const SIZE = 40;
   return (
     <div style={{ position: "absolute", left: x, top, display: "flex", alignItems: "center", fontSize: SIZE, whiteSpace: "nowrap" }}>
       {words.map((w, i) => {
@@ -258,7 +259,7 @@ const WordsRow: React.FC<{ words: readonly { text: string; at: number }[]; x: nu
         return (
           <React.Fragment key={w.text}>
             {i > 0 ? (
-              <div style={{ width: 1, height: SIZE + 10, margin: "0 32px", display: "flex", alignItems: "flex-start" }}>
+              <div style={{ width: 1, height: SIZE + 10, margin: "0 38px", display: "flex", alignItems: "flex-start" }}>
                 <div style={{ width: 1, height: (SIZE + 10) * ease(frame, w.at - 4, 14), background: HAIRLINE }} />
               </div>
             ) : null}

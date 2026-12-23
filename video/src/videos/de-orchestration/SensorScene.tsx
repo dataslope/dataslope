@@ -23,6 +23,7 @@ const SENSOR = [
   ")",
 ];
 const SENSOR_Y = 330;
+const CODE_X = 1050;
 const SLOTS = 4;
 const LANE_X0 = 250;
 const LANE_X1 = 1000;
@@ -62,9 +63,13 @@ export const SensorScene: React.FC = () => {
   const noneAt = n.word("sensor-watch", "none of them holds a slot");
   const end = n.beat("sensor-watch").to;
 
-  const laneH = h(30);
+  const laneH = h(28);
   const laneGap = h(8);
-  const pokeTop = y(512);
+  const pokeTop = y(522);
+  const CODE_TOP = y(286);
+  /** The top of a note beside a line of the listing. */
+  const lineH = listingHeight(2, 24) - listingHeight(1, 24);
+  const besideLine = (text: string) => CODE_TOP + (listingHeight(1, 24) - lineH) / 2 + lineOf(SENSOR, text) * lineH + 6;
   const resTop = y(736);
   const laneY = (top: number, i: number) => top + i * (laneH + laneGap);
   const W = LANE_X1 - LANE_X0;
@@ -103,7 +108,7 @@ export const SensorScene: React.FC = () => {
         </QuestionCard>
 
         {/* A sensor. */}
-        <TaskBox cx={X0 + 120} cy={y(SENSOR_Y)} w={240} h={h(50)} at={sensAt} mono size={22}>
+        <TaskBox cx={X0 + 120} cy={y(SENSOR_Y)} w={240} h={h(50)} at={sensAt} mono size={24}>
           wait_for_export
         </TaskBox>
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
@@ -123,22 +128,22 @@ export const SensorScene: React.FC = () => {
         </svg>
         <Note at={sensAt + 4} x={X0 + 266} y={y(SENSOR_Y) - 16}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-            A sensor polls: <span style={{ opacity: ease(frame, fileAt, 10) }}>&quot;has the file landed?&quot;</span>
+            A sensor polls: <span style={{ opacity: ease(frame, fileAt, 10) }}>“has the file landed?”</span>
           </span>
         </Note>
         <Note at={blocksAt} x={X0 + 266} y={y(SENSOR_Y) + h(24)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>
-            blocks until true<span style={{ opacity: ease(frame, timesAt, 10) }}>, or times out</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
+            Blocks until true<span style={{ opacity: ease(frame, timesAt, 10) }}>, or times out</span>
           </span>
         </Note>
 
         {/* The page's sensor. */}
         <PyListing
           lines={SENSOR}
-          x={1100}
-          top={y(286)}
-          width={700}
-          size={20}
+          x={CODE_X}
+          top={CODE_TOP}
+          width={750}
+          size={24}
           at={sensAt + 6}
           marks={[
             { line: lineOf(SENSOR, "bucket_name"), at: fileAt, out: pokeAt },
@@ -148,11 +153,15 @@ export const SensorScene: React.FC = () => {
             { line: lineOf(SENSOR, "timeout"), at: twoAt },
           ].map((m) => ({ color: MARK, ...m }))}
         />
-        <Note at={fiveAt + 4} x={1100} y={y(286) + listingHeight(SENSOR.length, 20) + h(18)}>
-          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
-            300 s: a check every 5 minutes<span style={{ opacity: ease(frame, twoAt + 4, 10) }}> · 7,200 s: gives up after 2 hours</span>
-          </span>
-        </Note>
+        {/* What its two numbers mean, each beside its line. */}
+        {[
+          { line: "poke_interval", at: fiveAt + 4, text: "A check every 5 minutes" },
+          { line: "timeout", at: twoAt + 4, text: "Gives up after 2 hours" },
+        ].map((s) => (
+          <Note key={s.line} at={s.at} x={CODE_X + 370} y={besideLine(s.line)}>
+            <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{s.text}</span>
+          </Note>
+        ))}
 
         {/* Poke mode: four slots, four sensors waiting in them. */}
         <Note at={pokeAt} x={X0} y={pokeTop - h(46)}>
@@ -194,7 +203,7 @@ export const SensorScene: React.FC = () => {
               position: "absolute",
               left: LANE_X0 + 14,
               top: laneY(pokeTop, i) + laneH / 2 - 13,
-              ...label(19, INK),
+              ...label(22, INK),
               fontWeight: 500,
               whiteSpace: "nowrap",
               opacity: ease(frame, (i === 0 ? holdsAt : fillAt + (i - 1) * 4) + 10, 10),
@@ -203,7 +212,7 @@ export const SensorScene: React.FC = () => {
             sensor, waiting
           </div>
         ))}
-        <div style={{ position: "absolute", left: X0, top: laneY(pokeTop, 0) + 3, ...label(19, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, fillAt + 10, 10) }}>queued</div>
+        <div style={{ position: "absolute", left: X0, top: laneY(pokeTop, 0) + 3, ...label(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, fillAt + 10, 10) }}>Queued</div>
         {frame >= nothingAt + 2 ? (
           <div style={{ position: "absolute", left: X0 + 100, top: laneY(pokeTop, 1) + laneH * 0.8 - 9 }}>
             <Cross at={nothingAt + 2} size={24} />
@@ -215,7 +224,7 @@ export const SensorScene: React.FC = () => {
 
         {/* Reschedule mode: a check takes a slot for a moment and gives it back. */}
         <Note at={resAt} x={X0} y={resTop - h(46)}>
-          <span style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Releasing the slot between checks <span style={{ ...label(23, INK_SOFT) }}>· reschedule mode in Airflow</span>
           </span>
         </Note>
@@ -244,19 +253,19 @@ export const SensorScene: React.FC = () => {
           ))}
         </svg>
         <Note at={resAt + 30} x={LANE_X1 + 20} y={laneY(resTop, 0) - 2}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>grey: a check, then the slot is given back</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Grey: a check, then the slot is given back</span>
         </Note>
         <Note at={resAt + 40} x={LANE_X1 + 20} y={laneY(resTop, 1) + 4}>
-          <span style={{ ...label(21, INK), whiteSpace: "nowrap" }}>blue: real work, running between</span>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>Blue: real work, running between</span>
         </Note>
         <Note at={watchAt} x={LANE_X1 + 20} y={laneY(resTop, 2) + 2}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Or one process watches for every sensor
-            <span style={{ opacity: ease(frame, noneAt, 10) }}>: no slot held</span>
+            <span style={{ opacity: ease(frame, noneAt, 10) }}>: <span style={{ color: OK_INK }}>no slot held</span></span>
           </span>
         </Note>
         <Note at={noneAt + 6} x={LANE_X1 + 20} y={laneY(resTop, 3) + 4}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>deferrable sensors in Airflow, watched by its triggerer</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Deferrable sensors in Airflow, watched by its triggerer</span>
         </Note>
       </Drift>
     </AbsoluteFill>

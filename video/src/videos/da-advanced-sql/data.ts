@@ -102,6 +102,8 @@ export const FRAME = {
 // ── 9, 10. Running total and moving average ─────────────────────────────────
 
 export const RUNNING = {
+  /** The running total alone, before the average joins it. */
+  total: query("running", "total"),
   both: query("running", "both"),
   centered: query("running", "centered"),
   /** A three-day average by date rather than by row, over the spine's gappy

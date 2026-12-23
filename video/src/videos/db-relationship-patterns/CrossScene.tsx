@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, INK } from "../../editorial/style";
+import { ACCENT, INK } from "../../editorial/style";
 import { FigLabel, type Pt } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { ds } from "../../theme/brand";
@@ -20,7 +20,6 @@ import {
   Kicker,
   Link,
   MARK,
-  MARK_BAD,
   MARK_OK,
   OK_INK,
   Pulse,
@@ -248,8 +247,8 @@ export const CrossScene: React.FC = () => {
         />
       </div>
 
-      <Tag at={forcesAt - 2} x={RIGHT_X} y={fg.rowTop(1) + 62} color={ACCENT_INK} size={24}>
-        <Mark at={beOneAt} color={MARK_BAD}>one column, one value</Mark>
+      <Tag at={forcesAt - 2} x={RIGHT_X} y={fg.rowTop(1) + 62} color={INK} size={24}>
+        <Mark at={beOneAt}>One column, one value</Mark>
       </Tag>
     </AbsoluteFill>
   );

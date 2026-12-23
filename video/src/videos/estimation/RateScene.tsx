@@ -49,7 +49,8 @@ export const RateScene: React.FC = () => {
   const fiveFortyAt = n.word("rate", "five hundred and forty");
   const visitorsAt = n.word("rate", "visitors");
   const convertAt = n.word("rate", "convert");
-  const eighteenAt = n.word("rate", "eighteen");
+  const buyAt = n.word("rate", "buy");
+  const eighteenAt = n.word("rate-pct", "eighteen");
   const seAt = n.word("rate-se", "standard error");
   const itselfAt = n.word("rate-se", "itself");
   const tenthsAt = n.word("rate-se", "seven tenths");
@@ -112,7 +113,7 @@ export const RateScene: React.FC = () => {
       <Note at={convertAt} x={GRID_X} y={y(GRID_Y) + h(ROWS * PITCH) + 14}>
         <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
           <span style={{ display: "inline-block", width: 14, height: 14, background: DATA, marginRight: 10 }} />
-          converted: {RATE.successes}
+          converted<span style={{ opacity: ease(frame, buyAt - 4, 12) }}> (bought)</span>: {RATE.successes}
         </span>
       </Note>
 
@@ -168,7 +169,7 @@ export const RateScene: React.FC = () => {
       </Note>
       {/* One standard error at a time, out to 1.96 of them. */}
       <Note at={stepAt} x={px(RATE.pHat + RATE.se)} y={y(AXIS) - 46} from="up">
-        <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>1 SE</span>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>1 SE</span>
       </Note>
       <Svg opacity={ease(frame, stepAt - 2, 12)}>
         {[-1, 1].map((s) => (
@@ -184,7 +185,7 @@ export const RateScene: React.FC = () => {
         ))}
       </Svg>
       <Note at={nineSixAt} x={(COL + 1760) / 2} y={y(AXIS) + 46} from="up">
-        <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
           {fmt(RATE.z)} standard errors either way
         </span>
       </Note>
@@ -197,7 +198,7 @@ export const RateScene: React.FC = () => {
       </Note>
       <Note at={percentAt - 2} x={(COL + 1760) / 2} y={y(AXIS) + 84} from="up">
         <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
-          a 95% interval for the true rate
+          A 95% interval for the true rate
         </span>
       </Note>
       <Note at={nineteenAt - 2} x={px(RATE.hi) + 14} y={y(BAR_Y) - 16}>

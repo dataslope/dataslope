@@ -1,9 +1,10 @@
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { arrowHead, type Cubic, cubicPath, lineLength, sampleCubic } from "../../components/arrow";
+import { arrowHead, type Cubic, cubicPath, sampleCubic } from "../../components/arrow";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT, label, PAPER } from "../../editorial/style";
+import { cellInk, cellInked, KEY_BAND, onTint, tinted, underLater, WRONG_BAND } from "../../editorial/tint";
 import { Ink, type Pt } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
@@ -40,11 +41,11 @@ export const ROW_H = 62;
 
 /** A cell marked for attention: the page's yellow, or a wash of the accent. */
 export const MARK = HIGHLIGHT;
-export const MARK_BAD = `color-mix(in srgb, ${ACCENT} 26%, transparent)`;
+export const MARK_BAD = WRONG_BAND;
 /** The foreign key and the key it points at share the data blue. */
 export const KEY = BAR;
 export const KEY_INK = BLUE_INK;
-export const MARK_KEY = `color-mix(in srgb, ${BAR} 18%, transparent)`;
+export const MARK_KEY = KEY_BAND;
 
 /** The listing's tinted paper and the SQL token inks. */
 export const LISTING_PAPER = ds("gray", 50);
@@ -106,15 +107,24 @@ export const tokenize = (line: string): Token[] => {
 };
 
 /** One line of SQL, colored. */
-export const Code: React.FC<{ line: string; size?: number }> = ({ line, size }) => (
-  <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
-    {tokenize(line).map((t, i) => (
-      <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
-        {t.text}
-      </span>
-    ))}
-  </span>
-);
+export const Code: React.FC<{
+  line: string;
+  size?: number;
+  /** How far a mark covers the characters from `from` to `to` (0 to 1): they turn black with it. */
+  marked?: (from: number, to: number) => number;
+}> = ({ line, size, marked = () => 0 }) => {
+  const tokens = tokenize(line);
+  const start = (i: number) => tokens.slice(0, i).reduce((sum, t) => sum + t.text.length, 0);
+  return (
+    <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
+      {tokens.map((t, i) => (
+        <span key={i} style={{ color: onTint(t.color, marked(start(i), start(i) + t.text.length)), fontWeight: t.weight ?? 400 }}>
+          {t.text}
+        </span>
+      ))}
+    </span>
+  );
+};
 
 // ── The printed listing ──────────────────────────────────────────────────────
 
@@ -227,7 +237,7 @@ export const Listing: React.FC<{
                 alignItems: "center",
                 justifyContent: "flex-end",
                 fontFamily: MONO,
-                fontSize: Math.max(20, Math.round(size * 0.72)),
+                fontSize: Math.max(22, Math.round(size * 0.72)),
                 color: INK_SOFT,
                 opacity: ease(frame, lineAt[i] - 4, 10),
               }}
@@ -246,7 +256,11 @@ export const Listing: React.FC<{
               alignItems: "center",
             }}
           >
-            <Code line={line} size={size} />
+            <Code
+              line={line}
+              size={size}
+              marked={(a, b) => tinted(frame, marks.filter((m) => m.line === i && a >= (m.from ?? 0) && b <= (m.to ?? line.length)))}
+            />
           </Ink>
         </React.Fragment>
       ))}
@@ -273,7 +287,7 @@ export const Fig: React.FC<{ n: string; at: number; out?: number; x?: number; y:
 
 /** Code set inside running text or a label, at the text's own size. */
 export const Mono: React.FC<{ children: string; color?: string; weight?: number }> = ({ children, color, weight }) => (
-  <span style={{ fontFamily: MONO, fontSize: "0.94em", fontWeight: weight ?? 500, color }}>{children}</span>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.94em)", fontWeight: weight ?? 500, color }}>{children}</span>
 );
 
 // ── The headline ─────────────────────────────────────────────────────────────
@@ -293,7 +307,9 @@ export const Headline: React.FC<{
   underlineAt: number;
   size?: number;
   out?: number;
-}> = ({ kicker, lead, turn, at, turnAt, underlineAt, size = 80, out }) => {
+  /** The turn names something wrong: its underline is red, and blue otherwise. */
+  bad?: boolean;
+}> = ({ kicker, lead, turn, at, turnAt, underlineAt, size = 80, out, bad = false }) => {
   const frame = useCurrentFrame();
   const { y } = useLayout();
   return (
@@ -332,7 +348,7 @@ export const Headline: React.FC<{
               <path
                 d="M4,16 C90,8 220,6 394,13"
                 fill="none"
-                stroke={ACCENT}
+                stroke={bad ? ACCENT : BAR}
                 strokeWidth={5}
                 strokeLinecap="round"
                 pathLength={1}
@@ -453,8 +469,9 @@ const CellText: React.FC<{
   value: Cell;
   color: string;
   marks: readonly CellMark[];
+  bands: readonly RowBand[];
   swap?: CellSwap;
-}> = ({ value, color, marks, swap }) => {
+}> = ({ value, color, marks, bands, swap }) => {
   const frame = useCurrentFrame();
   const swapped = swap !== undefined && frame >= swap.at;
   const text = swapped ? swap.value : shown(value);
@@ -474,7 +491,7 @@ const CellText: React.FC<{
               inset: "0.02em -0.28em",
               background: mark.color ?? MARK,
               clipPath: `inset(0 ${(1 - w) * 100}% 0 0)`,
-              opacity: 1 - gone,
+              opacity: (1 - gone) * underLater(frame, marks, k),
             }}
           />
         );
@@ -486,7 +503,8 @@ const CellText: React.FC<{
           // Room for descenders under the wipe's mask.
           padding: "0.12em 0.1em",
           margin: "-0.12em -0.1em",
-          color: swapped ? (swap?.color ?? color) : color,
+          color: cellInk(frame, swapped ? (swap?.color ?? color) : color, marks, tinted(frame, bands)),
+          ...cellInked(marks),
           opacity: fade,
           ...(swapped ? wipe(ease(frame, swap.at, 14)) : {}),
         }}
@@ -654,8 +672,9 @@ export const DbTable: React.FC<{
                 <div key={j} style={cellBox(j)}>
                   <CellText
                     value={v}
-                    color={v === null ? ACCENT_INK : (colInk[j] ?? INK)}
+                    color={v === null ? INK_SOFT : (colInk[j] ?? INK)}
                     marks={marks.filter((m) => m.row === i && m.col === j)}
+                    bands={bands.filter((b) => b.row === i)}
                     swap={swaps.find((s) => s.row === i && s.col === j)}
                   />
                 </div>
@@ -701,7 +720,7 @@ export const ErrorBox: React.FC<{
         background: `color-mix(in srgb, ${ACCENT} 9%, ${PAPER})`,
         padding: "16px 22px 18px",
         fontFamily: MONO,
-        fontSize: 21,
+        fontSize: 24,
         lineHeight: 1.5,
         whiteSpace: "pre-wrap",
         color: INK,
@@ -797,7 +816,6 @@ export const KeyArrow: React.FC<{ from: Pt; to: Pt; at: number; out?: number; co
   const line = sampleCubic(curve);
   // The head follows the last 13 px of the curve (components/arrow.ts), and
   // the line stops a pixel inside its base, so the filled head covers its end.
-  const reach = (lineLength(line) - head + 1) / lineLength(line);
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: 1 - o }}>
       <circle cx={fx} cy={fy} r={4} fill={color} />
@@ -807,9 +825,9 @@ export const KeyArrow: React.FC<{ from: Pt; to: Pt; at: number; out?: number; co
         stroke={color}
         strokeWidth={2.5}
         pathLength={1}
-        strokeDasharray={`${p * reach} 1`}
+        strokeDasharray={`${p} 1`}
       />
-      <path d={arrowHead(line, head, 7, { filled: true })} fill={color} opacity={ease(frame, at + 12, 5)} />
+      <path d={arrowHead(line, head, 7)} fill="none" stroke={color} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, at + 12, 5)} />
     </svg>
   );
 };

@@ -15,6 +15,7 @@ import {
   Flow,
   linesFrom,
   Listing,
+  listingHeight,
   ListingTitle,
   listingWidth,
   MARK_GREEN,
@@ -29,10 +30,10 @@ import {
   X0,
 } from "./parts";
 
-const SIZE = 19;
+const SIZE = 24;
 const TOP_Y = 330;
 const R_X = 560;
-const LOW_Y = 700;
+const LOW_Y = 640;
 
 /**
  * Question 10. The video's own daily_revenue, one day at 350.00, with
@@ -74,7 +75,7 @@ export const MetricScene: React.FC = () => {
 
   // ── The model's one day ──
   const m = METRIC.model;
-  const mg = tableGeometry({ x: X0, top, cols: m.cols.map((name) => ({ name })), rows: m.rows, headH: h(40), rowH: h(42), headSize: 20, bodySize: 22, pad: 20 });
+  const mg = tableGeometry({ x: X0, top, cols: m.cols.map((name) => ({ name })), rows: m.rows, headH: h(40), rowH: h(42), headSize: 22, bodySize: SIZE, pad: 20 });
 
   // ── not_null and the range, beside what they return ──
   const tests = [
@@ -82,20 +83,19 @@ export const MetricScene: React.FC = () => {
     { name: "a range, 0 to 1,000", t: METRIC.range, at: rangeAt, verdictAt: plausibleAt },
   ];
   const testW = Math.max(...tests.map((tt) => listingWidth(tt.t.sql, SIZE)));
-  const listH = 2 * Math.round(SIZE * 0.66) + 3 * Math.round(SIZE * 1.8);
-  const testTop = (i: number) => top + i * (listH + h(78));
-  const testsOut = joinedAt - 4;
+  const testTop = (i: number) => top + i * (listingHeight(tests[0].t.sql.length, SIZE) + h(78));
+  const testsOut = reconAt - 6;
 
   // ── The reconciliation ──
   const rc = METRIC.reconcile;
   const rcW = listingWidth(rc.sql, SIZE);
-  const rcg = resultGeometry(X0 + rcW + 28, low, rc.result.cols, rc.result.rows, h, 20);
+  const rcg = resultGeometry(X0 + rcW + 28, low, rc.result.cols, rc.result.rows, h, SIZE);
   const reconOut = unitAt - 4;
 
   // ── Why: the join made a row per item ──
   const model = linesFrom(METRIC.modelSql, "SELECT");
   const modelW = listingWidth(model, SIZE);
-  const jx = R_X + modelW + 60;
+  const jx = R_X + modelW + 56;
   const jg = tableGeometry({
     x: jx,
     top,
@@ -103,8 +103,8 @@ export const MetricScene: React.FC = () => {
     rows: METRIC.joined.map((r) => [r.order, r.item, r.amount]),
     headH: h(38),
     rowH: h(38),
-    headSize: 19,
-    bodySize: 20,
+    headSize: 22,
+    bodySize: SIZE,
     pad: 16,
   });
   const firstOrder = METRIC.joined[0].order;
@@ -146,7 +146,7 @@ export const MetricScene: React.FC = () => {
 
         {/* ── Two tests that pass on it ── */}
         {tests.map((tt, i) => {
-          const rg = resultGeometry(R_X + testW + 28, testTop(i), tt.t.result.cols, tt.t.result.rows, h, 20);
+          const rg = resultGeometry(R_X + testW + 28, testTop(i), tt.t.result.cols, tt.t.result.rows, h, SIZE);
           return (
             <React.Fragment key={tt.name}>
               <ListingTitle x={R_X} top={testTop(i)} at={tt.at} out={testsOut}>
@@ -159,7 +159,6 @@ export const MetricScene: React.FC = () => {
                 rows={tt.t.result.rows}
                 at={tt.verdictAt - 4}
                 verdict={[{ at: tt.verdictAt, tone: "neutral", text: "0 rows: pass" }]}
-                verdictSize={20}
                 out={testsOut}
               />
             </React.Fragment>
@@ -185,7 +184,6 @@ export const MetricScene: React.FC = () => {
           rows={rc.result.rows}
           at={returnsAt - 2}
           verdict={[{ at: returnsAt + 2, tone: "bad", text: "1 row: fail" }]}
-          verdictSize={20}
           marks={[
             { row: 0, col: 1, at: againstAt - 6, color: MARK_RED },
             // Finance's figure is the truth the model is checked against.
@@ -210,19 +208,19 @@ export const MetricScene: React.FC = () => {
           at={joinedAt + 10}
           bands={METRIC.joined.map((r, i) => (r.order === firstOrder ? { row: i, at: threeAt + i * 4, color: MARK_RED } : null)).filter((b) => b !== null)}
         />
-        <Note at={threeAt + 8} x={jg.x} y={jg.rowTop(METRIC.joined.length) + h(16)}>
-          <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
+        <Note at={threeAt + 8} x={jg.right} align="right" y={jg.rowTop(METRIC.joined.length) + h(16)}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             <span style={{ ...TABULAR }}>{METRIC.joined.map((r) => money(r.amount)).join(" + ")}</span> ={" "}
-            <b style={{ color: ACCENT_INK }}>{money(METRIC.revenue)}</b>
+            <b style={{ color: `color-mix(in srgb, ${ACCENT_INK} ${100 * (1 - ease(frame, unitAt, 10))}%, ${INK})` }}>{money(METRIC.revenue)}</b>
           </span>
         </Note>
 
         {/* ── The unit test that would have caught it ── */}
         <Note at={unitAt} x={X0} y={low - h(46)}>
-          <span style={{ ...label(21, INK), whiteSpace: "nowrap" }}>A unit test: mocked rows in, an expected row out</span>
+          <span style={{ ...label(24, INK), whiteSpace: "nowrap" }}>A unit test: mocked rows in, an expected row out</span>
         </Note>
         <Ink at={mockedAt} dur={12} style={{ left: X0, top: low + h(8), whiteSpace: "nowrap" }}>
-          <div style={{ ...note(20, INK_SOFT) }}>Given</div>
+          <div style={{ ...note(22, INK_SOFT) }}>Given</div>
           <div style={{ ...note(24, INK), marginTop: h(8) }}>
             Order {uo[0]}, <b>{money(uo[2])}</b>
             <span style={{ opacity: ease(frame, itemsAt, 10) }}>
@@ -233,15 +231,15 @@ export const MetricScene: React.FC = () => {
         </Ink>
         <Flow points={[[X0 + 470, low + h(52)], [X0 + 600, low + h(52)]]} at={itemsAt + 6} />
         <Note at={itemsAt + 8} x={X0 + 474} y={low + h(6)}>
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>the model</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>the model</span>
         </Note>
         <Ink at={outAt} dur={12} style={{ left: X0 + 620, top: low + h(8), whiteSpace: "nowrap" }}>
-          <div style={{ ...note(20, INK_SOFT) }}>Actual</div>
+          <div style={{ ...note(22, INK_SOFT) }}>Actual</div>
           <div style={{ ...note(24, ACCENT_INK), fontWeight: 600, marginTop: h(8), ...TABULAR }}>{money(UNIT_TEST.actual)}</div>
         </Ink>
         <div style={{ position: "absolute", left: X0 + 790, top: low + h(10), width: 1, height: h(66) * ease(frame, itemsAt + 6, 12), background: HAIRLINE }} />
         <Ink at={itemsAt + 8} dur={12} style={{ left: X0 + 830, top: low + h(8), whiteSpace: "nowrap" }}>
-          <div style={{ ...note(20, INK_SOFT) }}>Expected</div>
+          <div style={{ ...note(22, INK_SOFT) }}>Expected</div>
           <div style={{ ...note(24, OK_INK), fontWeight: 600, marginTop: h(8), ...TABULAR }}>{money(UNIT_TEST.expected)}</div>
         </Ink>
         <Ink at={outAt + 10} dur={10} style={{ left: X0 + 1010, top: low + h(40), whiteSpace: "nowrap" }}>

@@ -31,7 +31,7 @@ const STEP = 560;
 /** The three anomalies, in the lesson's own words (its first diagram). */
 const ANOMALIES = [
   { name: "Update anomaly", gist: "One fact changes, many rows must change." },
-  { name: "Insertion anomaly", gist: "Can't record one fact without another." },
+  { name: "Insertion anomaly", gist: "Can’t record one fact without another." },
   { name: "Deletion anomaly", gist: "Removing one fact removes another." },
 ] as const;
 
@@ -80,7 +80,7 @@ export const AnomalyScene: React.FC = () => {
       <Sfx name="el-scratch" at={deletingAt} level={-30} />
       <Sfx name="el-tap" at={tooAt - 2} level={-29} />
 
-      <Headline kicker="Why normalize" lead="One table," turn="three anomalies." at={from - 6} turnAt={siblingsAt - 6} underlineAt={siblingsAt + 4} />
+      <Headline kicker="Why normalize" lead="One table," turn="three anomalies." at={from - 6} turnAt={siblingsAt - 6} underlineAt={siblingsAt + 4} bad />
 
       <Drift from={from} to={end + 40} amount={0.012} origin="30% 50%">
         <Fig n="1" at={from - 6} y={y(FIG_Y)}>
@@ -107,7 +107,7 @@ export const AnomalyScene: React.FC = () => {
               { row: ghost, col: F.id, at: orderAt - 2, color: MARK_BAD },
             ]}
             bands={[{ row: grace, at: graceAt }]}
-            swaps={[{ row: 0, col: F.email, at: from - 30, value: NEW_EMAIL, color: ACCENT_INK }]}
+            swaps={[{ row: 0, col: F.email, at: from - 30, value: NEW_EMAIL }]}
           />
         </div>
         {/* "every row here is an order": its key, the column no row may leave empty. */}
@@ -143,12 +143,12 @@ export const AnomalyScene: React.FC = () => {
           x={RIGHT}
           top={y(BODY_Y)}
           width={560}
-          size={22}
+          size={24}
           at={tooAt - 14}
           lineAt={[tooAt - 10, tooAt - 6, tooAt - 2]}
           marks={[{ line: 2, at: tooAt + 2 }]}
         />
-        <Note at={tooAt + 8} x={RIGHT} y={y(BODY_Y) + listingHeight(LOOKUP.lines.length, 22) + 18}>
+        <Note at={tooAt + 8} x={RIGHT} y={y(BODY_Y) + listingHeight(LOOKUP.lines.length, 24) + 18}>
           <span style={{ ...note(23, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>({LOOKUP.rows} rows)</span>
         </Note>
 
@@ -160,7 +160,7 @@ export const AnomalyScene: React.FC = () => {
             <div style={{ display: "flex", alignItems: "baseline", gap: 14 }}>
               {/* The number in the name's own face and size, set apart by color:
                   a 24px label beside the 36px name read as two sizes on one line. */}
-              <span style={{ ...body(36), color: ACCENT_INK, fontWeight: 500 }}>{k + 1}</span>
+              <span style={{ ...body(36), color: INK_SOFT, fontWeight: 500 }}>{k + 1}</span>
               <span style={{ ...body(36), color: INK }}>{a.name}</span>
             </div>
             <div style={{ ...note(22, INK_SOFT), marginTop: 10 }}>{a.gist}</div>

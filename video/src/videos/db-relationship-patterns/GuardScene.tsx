@@ -1,5 +1,6 @@
 import React from "react";
-import { AbsoluteFill } from "remotion";
+import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT_INK, note } from "../../editorial/style";
 import { FigLabel, Ink } from "../../editorial/ui";
@@ -39,7 +40,7 @@ const RESULT_X = 1010;
 const LIST_Y = 790;
 const LIST_SIZE = 24;
 /** The join itself, in the mono face, over the two tables it reads. */
-const JOIN_SIZE = 21;
+const JOIN_SIZE = 24;
 
 /**
  * The closing scene: the table joined to itself, once as the employee and
@@ -47,6 +48,7 @@ const JOIN_SIZE = 21;
  * foreign key does not check: Ada made her own manager, and accepted.
  */
 export const GuardScene: React.FC = () => {
+  const frame = useCurrentFrame();
   const n = useNarration();
   const { y, h } = useLayout();
 
@@ -55,9 +57,10 @@ export const GuardScene: React.FC = () => {
   const joinAt = n.word("alias", "join", { nth: 1 });
   const asEmployeeAt = n.word("alias", "as employee");
   const asManagerAt = n.word("alias", "as manager");
-  const leftAt = n.word("alias", "left join");
-  const keepsAt = n.word("alias", "keeps Ada");
-  const noManagerAt = n.word("alias", "no manager");
+  const leftAt = n.word("left", "left join");
+  const nothingAt = n.word("left", "match nothing");
+  const keepsAt = n.word("left", "keeps Ada");
+  const noManagerAt = n.word("left", "no manager");
   const checksAt = n.word("guard", "only checks");
   const existsAt = n.word("guard", "exists");
   const whatIfAt = n.word("guard", "what if");
@@ -109,7 +112,7 @@ export const GuardScene: React.FC = () => {
         <Ink at={joinAt + 2} dur={18} style={{ left: E_X, top: joinY, whiteSpace: "nowrap", display: "flex" }}>
           <Code line={`${eSide} `} size={JOIN_SIZE} />
           <Mark at={leftAt}>
-            <Code line="LEFT JOIN" size={JOIN_SIZE} />
+            <Code line="LEFT JOIN" size={JOIN_SIZE} marked={ease(frame, leftAt, 14)} />
           </Mark>
           <Code line={` ${mSide}`} size={JOIN_SIZE} />
         </Ink>
@@ -130,10 +133,10 @@ export const GuardScene: React.FC = () => {
           numeric={[0, MGR]}
           colInk={{ 0: KEY_INK, [MGR]: KEY_INK }}
           marks={[
-            { row: ada, col: MGR, at: keepsAt, color: MARK },
+            { row: ada, col: MGR, at: nothingAt, out: takesAt + 6, color: MARK },
             { row: ada, col: MGR, at: takesAt + 6, color: MARK_BAD },
           ]}
-          swaps={[{ row: ada, col: MGR, at: adaAgainAt, value: SR.adaAfter, color: ACCENT_INK }]}
+          swaps={[{ row: ada, col: MGR, at: adaAgainAt, value: SR.adaAfter }]}
         />
         <Caption at={asManagerAt - 2} x={mg.x} y={top - 48}>
           m, the manager
@@ -165,14 +168,14 @@ export const GuardScene: React.FC = () => {
           rows={SR.joinRows.slice(0, rows.length).map((cells, i) => ({ cells, at: leftAt + 2 + i * 3 }))}
           at={leftAt - 2}
           marks={[
-            { row: ada, col: 2, at: noManagerAt, color: MARK },
+            { row: ada, col: 2, at: noManagerAt, out: updatedAt, color: MARK },
             { row: ada, col: 2, at: updatedAt, color: MARK_BAD },
           ]}
           bands={[{ row: ada, at: keepsAt, out: checksAt, color: MARK }]}
-          swaps={[{ row: ada, col: 2, at: updatedAt, value: SR.joinAfter[0][2] ?? "", color: ACCENT_INK }]}
+          swaps={[{ row: ada, col: 2, at: updatedAt, value: SR.joinAfter[0][2] ?? "" }]}
         />
         <Tag at={keepsAt + 8} x={rg.x} y={rg.rowTop(rows.length) + 18} italic size={22} out={whatIfAt - 4}>
-          An inner join would drop Ada
+          A plain join would drop Ada
         </Tag>
 
         {/* ── What the key does not check ── */}
@@ -188,7 +191,7 @@ export const GuardScene: React.FC = () => {
           marks={[{ line: 0, at: adaAgainAt, color: MARK_BAD }]}
         />
         <Reply x={RESULT_X} y={listTop + 22} at={takesAt} text={SR.updateTag}>
-          no complaint
+          No complaint
         </Reply>
         {/* What would refuse it, under the command tag that didn't. */}
         <Ink at={ruleAt} dur={18} style={{ left: RESULT_X, top: listTop + 84, whiteSpace: "nowrap", ...note(24) }}>

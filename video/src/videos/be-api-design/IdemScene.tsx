@@ -13,6 +13,8 @@ import { artBox, type Col, DataTable, dollars, Drift, Flow, Mark, Msg, Node, OK,
 
 const L_TABLE_X = 330;
 const R_X = 1000;
+/** What the losing request gets, right of the constraint's error. */
+const LOSER_X = 1430;
 const BODY = '{"amount": 5000, "currency": "usd"}';
 /** The key as a card or a cell shows it: its first group, then an ellipsis. */
 const SHORT_KEY = `${IDEM.key.split("-")[0]}-…`;
@@ -80,11 +82,11 @@ export const IdemScene: React.FC = () => {
   const rowH = h(42);
   const plainCols: Col[] = [{ name: "id", numeric: true }, { name: "amount", numeric: true }, { name: "currency" }];
   const plainRows: TableRow[] = IDEM.plainIds.map((id, i) => ({ cells: [String(id), "5000", "usd"], at: i === 0 ? chargedAt + 4 : twiceAt + 4 + (i - 1) * 8 }));
-  const plainG = tableGeometry({ x: L_TABLE_X, top: tableTop, cols: plainCols, rows: plainRows.map((r) => r.cells), headH, rowH, headSize: 21, bodySize: 24 });
+  const plainG = tableGeometry({ x: L_TABLE_X, top: tableTop, cols: plainCols, rows: plainRows.map((r) => r.cells), headH, rowH, headSize: 22, bodySize: 24 });
   const keyedCols: Col[] = [{ name: "id", numeric: true }, { name: "idempotency_key", tag: { text: "UNIQUE", at: constraintAt + 2, color: OK_INK } }, { name: "amount", numeric: true }];
   const [storedId, storedAmount] = IDEM.stored;
   const keyedRows: TableRow[] = [{ cells: [storedId, SHORT_KEY, storedAmount], at: storesAt + 4 }];
-  const keyedG = tableGeometry({ x: R_X, top: tableTop, cols: keyedCols, rows: keyedRows.map((r) => r.cells), headH, rowH, headSize: 21, bodySize: 24 });
+  const keyedG = tableGeometry({ x: R_X, top: tableTop, cols: keyedCols, rows: keyedRows.map((r) => r.cells), headH, rowH, headSize: 22, bodySize: 24 });
   const attemptsTop = keyedG.rowTop(1) + h(26);
   // What each keyed attempt got back: the first inserted payment 1; the
   // retries found the key, inserted nothing, and got payment 1.
@@ -122,15 +124,15 @@ export const IdemScene: React.FC = () => {
         <Flow points={[[CLIENT.x + CLIENT.w + 8, mid - 14], [SERVER.x - 10, mid - 14]]} at={failAt + 2} out={gone} color={INK} head={14} />
         <Flow points={[[SERVER.x - 8, mid + 14], [CLIENT.x + CLIENT.w + 10, mid + 14]]} at={failAt + 12} out={gone} color={BAR} cut={0.45} />
         <Note at={failAt + 20} x={600} y={mid + h(26)} out={gone}>
-          <span style={{ ...label(21, ACCENT_INK), whiteSpace: "nowrap" }}>✕ reply lost</span>
+          <span style={{ ...label(22, ACCENT_INK), whiteSpace: "nowrap" }}>✕ reply lost</span>
         </Note>
         <Note at={timesOutAt} x={CLIENT.x} y={rTop + boxH + h(20)} out={gone}>
-          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>times out</span>
+          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>Times out</span>
         </Note>
         <Note at={arrivedAt} x={SERVER.x} y={rTop + boxH + h(20)} out={gone}>
-          <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>did it arrive?</span>
+          <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>Did it arrive?</span>
         </Note>
-        <Pill x={CLIENT.x} y={rTop + boxH + h(66)} at={retriesAt} out={gone} tone="lit" size={21}>
+        <Pill x={CLIENT.x} y={rTop + boxH + h(66)} at={retriesAt} out={gone} tone="lit" size={22}>
           ↻ retries
         </Pill>
 
@@ -140,15 +142,15 @@ export const IdemScene: React.FC = () => {
             Without a key <span style={{ color: INK_SOFT, fontWeight: 500 }}>· the amount in cents: 5000 is $50.00</span>
           </span>
         </Note>
-        <Msg x={X0} y={msgTop} w={540} at={postAt} lines={[{ t: "POST /payments" }, { t: BODY }]} />
+        <Msg x={X0} y={msgTop} w={560} at={postAt} lines={[{ t: "POST /payments" }, { t: BODY }]} />
         {plainRows.map((r, i) => (
           <Note key={i} at={r.at - 2} x={X0} y={plainG.rowTop(i) + h(8)}>
-            <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>{i === 0 ? "Attempt" : "Retry"}</span>
+            <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>{i === 0 ? "Attempt" : "Retry"}</span>
           </Note>
         ))}
         <DataTable g={plainG} cols={plainCols} rows={plainRows} at={chargedAt} />
         <Note at={lostAt} x={plainG.right + 30} y={plainG.rowTop(0) + h(8)}>
-          <span style={{ ...note(22, ACCENT_INK), whiteSpace: "nowrap" }}>its reply lost</span>
+          <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>Its reply lost</span>
         </Note>
         <Note at={threeAt} x={plainG.right + 30} y={plainG.rowTop(1) + h(4)}>
           <div style={{ ...note(26, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
@@ -159,12 +161,12 @@ export const IdemScene: React.FC = () => {
 
         {/* With a key: one row, and the retries get payment 1 back. */}
         <Note at={fixAt} x={R_X} y={labelTop}>
-          <span style={{ ...label(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>With an idempotency key</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>With an idempotency key</span>
         </Note>
         <Msg
           x={R_X}
           y={msgTop}
-          w={430}
+          w={446}
           at={keyAt}
           tone="ok"
           lines={[{ t: "POST /payments" }, { t: `Idempotency-Key: ${SHORT_KEY}`, at: everyAt, mark: { at: everyAt + 6, out: storesAt } }]}
@@ -175,7 +177,7 @@ export const IdemScene: React.FC = () => {
           <Note key={i} at={i === 0 ? storesAt + 8 : findsAt + (i - 1) * 8} x={R_X} y={attemptsTop + i * h(40)}>
             <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
               <span style={{ color: INK_SOFT }}>{i === 0 ? "Attempt" : "Retry"} →</span>{" "}
-              {i === 0 ? back : <Mark at={originalAt + (i - 1) * 6}><span style={{ color: OK_INK, fontWeight: 500 }}>{back}</span></Mark>}
+              {i === 0 ? back : <Mark at={originalAt + (i - 1) * 6}><span style={{ fontWeight: 500 }}>{back}</span></Mark>}
             </span>
           </Note>
         ))}
@@ -191,12 +193,12 @@ export const IdemScene: React.FC = () => {
         {/* A racing duplicate, refused by the unique constraint. */}
         <Note at={safeAt} x={X0} y={raceTop}>
           <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            What makes it safe: <span style={{ fontFamily: MONO, fontWeight: 500 }}>idempotency_key</span> is <span style={{ color: OK_INK }}>UNIQUE</span>
+            What makes it safe: <span style={{ fontFamily: MONO, fontWeight: 500 }}>idempotency_key</span> is <b>UNIQUE</b>
           </span>
         </Note>
         <Note at={racingAt} x={X0} y={raceTop + h(44)}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
-            Two retries racing, one key: <b style={{ color: OK_INK }}>the database refuses the second</b>
+            Two retries racing, one key: <b>the database refuses the second</b>
           </span>
         </Note>
         <Note at={refusesAt} x={X0} y={raceTop + h(92)}>
@@ -207,7 +209,7 @@ export const IdemScene: React.FC = () => {
               background: LISTING_PAPER,
               padding: "10px 20px 12px",
               fontFamily: MONO,
-              fontSize: 21,
+              fontSize: 24,
               lineHeight: 1.4,
               whiteSpace: "pre",
               color: INK_SOFT,
@@ -220,14 +222,14 @@ export const IdemScene: React.FC = () => {
         </Note>
 
         {/* What the losing request gets back, and a key reused with another body. */}
-        <Note at={catchesAt} x={1290} y={raceTop + h(44)}>
+        <Note at={catchesAt} x={LOSER_X} y={raceTop + h(44)}>
           <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>
-            Caught: <span style={{ color: OK_INK, fontWeight: 500, opacity: ease(frame, storedAt, 10) }}>→ payment {storedId}, as stored</span>
+            Caught: <span style={{ fontWeight: 500, opacity: ease(frame, storedAt, 10) }}>→ payment {storedId}, as stored</span>
           </span>
         </Note>
-        <Note at={reusedAt} x={1290} y={raceTop + h(92) + 4}>
+        <Note at={reusedAt} x={LOSER_X} y={raceTop + h(92) + 4}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
-            Same key, new body: <b style={{ color: ACCENT_INK, opacity: ease(frame, rejectedAt, 10) }}>rejected</b>
+            Same key, new body: <b style={{ opacity: ease(frame, rejectedAt, 10) }}>rejected</b>
           </span>
         </Note>
 

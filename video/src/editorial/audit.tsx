@@ -220,8 +220,9 @@ function mixed(): string[] {
     }
     if (!best) continue;
     const { b, gap } = best;
-    // Neighbours on one line: no further apart than a word or two.
-    if (gap > 1.2 * Math.max(a.size, b.size) || a.script || b.script) continue;
+    // Neighbours on one line: no further apart than a word or two of either.
+    // Past that they are two columns, a listing beside a large figure.
+    if (gap > Math.min(1.2 * Math.max(a.size, b.size), 2.5 * Math.min(a.size, b.size)) || a.script || b.script) continue;
     const ratio = Math.max(a.size, b.size) / Math.min(a.size, b.size);
     const faces = a.face !== b.face && !["mono", "math"].includes(a.face) && !["mono", "math"].includes(b.face);
     if (ratio <= MIXED && !faces) continue;
@@ -260,6 +261,9 @@ function overlaps(): string[] {
     range.setEnd(node, text.trimEnd().length);
     for (const r of range.getClientRects()) {
       if (r.width < 1 || r.height < 1) continue;
+      // The first frame a tab draws is laid out once far above the page, in a
+      // box with no width, where every line wraps into the next.
+      if (r.bottom < -10 * window.innerHeight) continue;
       // The glyphs, not the line box: a line box is about 1.2em tall and
       // neighbouring lines' boxes may touch.
       const inset = r.height * 0.18;

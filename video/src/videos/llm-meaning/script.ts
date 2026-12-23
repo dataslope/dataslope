@@ -297,6 +297,12 @@ export const script: NarrationScript = {
       pauseAfter: 0.7,
     },
     {
+      id: "later",
+      // Where the rule and the trophy sentence meet: "big" comes after "it".
+      text: "So in our sentence, the pronoun never sees the word big, which comes after it. A later token has to put the two together.",
+      pauseAfter: 0.8,
+    },
+    {
       id: "ten",
       text: "Ten tokens make fifty-five scores. Double the text to twenty, and it's two hundred and ten, nearly four times the work.",
       pauseAfter: 0.9,

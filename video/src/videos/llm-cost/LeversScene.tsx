@@ -2,31 +2,13 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { body, INK, INK_SOFT, note, PAPER, TABULAR } from "../../editorial/style";
+import { BAR, body, INK, INK_SOFT, note, PAPER, TABULAR } from "../../editorial/style";
 import { badgeStyle, FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { ds } from "../../theme/brand";
+import { ds, inkOf } from "../../theme/brand";
 import { CACHE_LEVER, int, modelOf, NAME, OUTPUT_WORTH, PRICES, ROUTE, THINKING, type Tier, usd } from "./data";
-import {
-  Arrow,
-  CACHED,
-  CACHED_INK,
-  COST,
-  FIG_Y,
-  HBar,
-  Headline,
-  INPUT,
-  Kicker,
-  Marked,
-  OUTPUT,
-  POINT,
-  POINT_INK,
-  pulse,
-  Spot,
-  THINK_FILL,
-  X0,
-} from "./parts";
+import { Arrow, CACHED, CACHED_INK, COST, FIG_Y, HBar, Headline, INPUT, Kicker, Marked, OUTPUT, pulse, Spot, THINK_FILL, X0 } from "./parts";
 
 const LIST_Y0 = 362;
 const LIST_DY = 72;
@@ -50,10 +32,10 @@ const F9_MAX = 460;
  */
 /** A lever's number on a tinted disc, no ring: the house badge as a disc,
  *  its numeral in the list's serif at 29px, within 12% of the 32px line. */
-const stepDisc = (tone: "red" | "gray"): React.CSSProperties => ({
+const stepDisc = (tone: "blue" | "gray"): React.CSSProperties => ({
   ...badgeStyle(tone, 29),
   ...body(29),
-  color: tone === "red" ? POINT_INK : INK_SOFT,
+  color: tone === "blue" ? inkOf.blue : INK_SOFT,
   fontWeight: 500,
   width: 44,
   height: 44,
@@ -182,7 +164,7 @@ export const LeversScene: React.FC = () => {
                 width: 6,
                 height: 34,
                 borderRadius: 3,
-                background: POINT,
+                background: BAR,
                 // The active lever, and the two that end on "passes" when the word comes back.
                 opacity: Math.max(ease(frame, at - 4, 8) * lit, i === 0 || i === 3 ? pulse(frame, twiceAt - 2, 40) : 0),
               }}
@@ -193,7 +175,7 @@ export const LeversScene: React.FC = () => {
               <span style={stepDisc("gray")}>{i + 1}</span>
             </div>
             <Ink at={at - 6} dur={14} style={{ left: X0, top: ry - 1, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 14 }}>
-              <span style={stepDisc("red")}>{i + 1}</span>
+              <span style={stepDisc("blue")}>{i + 1}</span>
               <span style={{ ...body(32), color: INK }}>{text}</span>
             </Ink>
           </React.Fragment>
@@ -210,9 +192,9 @@ export const LeversScene: React.FC = () => {
         </span>
       </Note>
       {/* Lever 6's exception: a whole document pasted every turn is a retrieval problem. */}
-      <Arrow from={[TEXT_X + 392, listY(5) + 36]} to={[TEXT_X + 392, listY(5) + 4]} at={topAt - 4} dur={10} color={POINT_INK} width={2.6} />
+      <Arrow from={[TEXT_X + 392, listY(5) + 36]} to={[TEXT_X + 392, listY(5) + 4]} at={topAt - 4} dur={10} color={INK} width={2.6} />
       <Note at={topAt - 2} x={TEXT_X + 410} y={listY(5) + 6}>
-        <span style={{ ...note(25, POINT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>retrieval goes to the top</span>
+        <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Retrieval goes to the top</span>
       </Note>
       {/* Fig. 14 makes way at "passes", and the levers come back for the close. */}
       <div style={{ position: "absolute", inset: 0, opacity: 1 - ease(frame, passesFrom + 4, 12) }}>
@@ -229,7 +211,7 @@ export const LeversScene: React.FC = () => {
 
       {/* Lever 5: about half off. */}
       <Note at={halfAt - 4} x={TEXT_X + 460} y={listY(4) + 8}>
-        <span style={{ ...note(25, INK_SOFT), whiteSpace: "nowrap" }}>about half off</span>
+        <span style={{ ...note(25, INK_SOFT), whiteSpace: "nowrap" }}>About half off</span>
       </Note>
 
       {/* ── The art, while no figure needs the right half ── */}
@@ -269,7 +251,7 @@ export const LeversScene: React.FC = () => {
             </div>
           );
         })}
-        <Arrow from={[RX - 22, y(400) + 8]} to={[RX - 22, y(540) + 40]} at={lowestAt - 4} dur={14} color={POINT_INK} width={2.6} />
+        <Arrow from={[RX - 22, y(400) + 8]} to={[RX - 22, y(540) + 40]} at={lowestAt - 4} dur={14} color={INK} width={2.6} />
       </div>
 
       {/* ── Fig. 12: one workload routed ── */}
@@ -286,7 +268,7 @@ export const LeversScene: React.FC = () => {
               </Note>
               <HBar x={F12_BAR_X} y={ry + 4} w={w} h={h(24)} at={at} dur={18} fill={COST} />
               <Note at={at + 10} x={F12_BAR_X + w + 12} y={ry}>
-                <span style={{ ...note(23, markAt[t.model] ? POINT_INK : INK), fontWeight: 500, ...TABULAR, whiteSpace: "nowrap" }}>
+                <span style={{ ...note(23, markAt[t.model] ? INK : INK), fontWeight: 500, ...TABULAR, whiteSpace: "nowrap" }}>
                   {markAt[t.model] !== undefined ? <Marked at={markAt[t.model]!}>{usd(t.month)}</Marked> : usd(t.month)}
                 </span>
               </Note>
@@ -298,11 +280,11 @@ export const LeversScene: React.FC = () => {
           to={[RX - 22, f12Y(smallRow) + 12]}
           at={smallAt - 4}
           dur={14}
-          color={POINT_INK}
+          color={INK}
           width={2.6}
         />
         <Note at={smallAt + 6} x={RX} y={f12Y(ROUTE.tiers.length) - 4}>
-          <span style={{ ...note(25, POINT_INK), fontWeight: 500, ...TABULAR, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(25, INK), fontWeight: 500, ...TABULAR, whiteSpace: "nowrap" }}>
             On the {modelOf("small")}: {usd(ROUTE.saving)} a month saved
           </span>
         </Note>
@@ -352,7 +334,7 @@ export const LeversScene: React.FC = () => {
 
       {/* The stable part first: a reminder, on lever 2, of what that means. */}
       <Note at={neverAt - 2} x={TEXT_X + 380} y={listY(1) + 8} out={figsOut}>
-        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>stable content first</span>
+        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Stable content first</span>
       </Note>
 
       {/* The close: a cheap answer has to be good enough, and only a test says so. */}
@@ -362,7 +344,7 @@ export const LeversScene: React.FC = () => {
         </span>
       </Ink>
       <Ink at={testAt - 4} dur={16} style={{ left: X0, top: listY(6) + 68, whiteSpace: "nowrap" }}>
-        <span style={{ ...body(36, true), color: POINT_INK }}>So test them.</span>
+        <span style={{ ...body(36, true), color: INK }}>So test them.</span>
       </Ink>
     </AbsoluteFill>
   );
@@ -463,7 +445,7 @@ const RetrievalFig: React.FC<{
       })}
       <Note at={documentAt + 6} x={x} y={top + cardH + 14}>
         <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>
-          the whole document
+          The whole document
           <span style={{ color: INK, fontWeight: 500, opacity: ease(frame, everyTurnAt - 4, 12) }}>, sent every turn</span>
         </span>
       </Note>
@@ -504,10 +486,10 @@ const RetrievalFig: React.FC<{
         />
       ))}
       <Note at={threeAt + 10} x={smallX} y={smallTop + smallH + 14}>
-        <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>three paragraphs would do</span>
+        <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>Three paragraphs would do</span>
       </Note>
       <Note at={retrievalAt - 2} x={smallX} y={smallTop - 42}>
-        <span style={{ ...note(24, POINT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>retrieval: send only these</span>
+        <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Retrieval: send only these</span>
       </Note>
     </>
   );

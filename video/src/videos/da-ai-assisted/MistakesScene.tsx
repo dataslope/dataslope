@@ -11,14 +11,13 @@ import { BOUNDARY, RATIOS } from "./data";
 import { colsOf, DataTable, Drift, geoOf, Listing, listingHeight, MARK, MARK_BAD, MARK_OK, Mono, OK_INK, rowsAt, TableName, X0 } from "./parts";
 
 const TOP = 350;
-const LIST_X = 1120;
-const LIST_SIZE = 20;
-const BAD = `color-mix(in srgb, ${ACCENT_INK} 22%, transparent)`;
+const LIST_X = 910;
+const LIST_SIZE = 24;
 /** The averaged-ratio listings, and the results right of them. */
-const RATIO_W = 700;
-const RATIO_SIZE = 19;
+const RATIO_W = 862;
+const RATIO_SIZE = 24;
 /** The list of all five mistakes, right of the ratios. */
-const REST_X = 1160;
+const REST_X = 1300;
 
 /** The line of a listing that holds `text`, so a mark follows the SQL. */
 const lineOf = (lines: readonly string[], text: string, from = 0) => {
@@ -79,15 +78,19 @@ export const MistakesScene: React.FC = () => {
   const outA = ratiosAt - 4;
 
   // ── The date boundary ──
-  const K = BOUNDARY.kept;
-  const kg = geoOf(K, X0, y(TOP), h, { rowH: 42, headH: 42, bodySize: 21, headSize: 19 });
+  // The page's nine orders by the four columns the argument needs; the
+  // cancelled one is grayed out, so its status needs no column.
+  const all = BOUNDARY.kept;
+  const status = all.cols.indexOf("status");
+  const cancelled = all.rows.findIndex((r) => r[status] !== "completed");
+  const shown = ["order_ts", "amount", "assistant", "half_open"].map((name) => all.cols.indexOf(name));
+  const K = { cols: shown.map((j) => all.cols[j]), rows: all.rows.map((r) => shown.map((j) => r[j])) };
+  const kg = geoOf(K, X0, y(TOP), h, { rowH: 40, headH: 42 });
   const col = (name: string) => K.cols.indexOf(name);
-  const status = col("status");
   const ts = col("order_ts");
   const asst = col("assistant");
   const half = col("half_open");
   const lost = K.rows.flatMap((r, i) => (r[asst] === "false" && r[half] === "true" ? [i] : []));
-  const cancelled = K.rows.findIndex((r) => r[status] !== "completed");
   const P = BOUNDARY.page;
   // The assistant's filter, and the FROM and WHERE that make it a query, type
   // in as the first mistake is named; the half-open filter between them
@@ -102,7 +105,7 @@ export const MistakesScene: React.FC = () => {
   const geLine = lineOf(P.lines, ">=");
   const ltLine = lineOf(P.lines, "<", geLine + 1);
   const listH = listingHeight(P.lines.length, LIST_SIZE);
-  const pg = geoOf(P, LIST_X, y(TOP) + listH + h(22), h, { headH: 42, rowH: 46 });
+  const pg = geoOf(P, LIST_X, y(TOP) + listH + h(18), h, { headH: 42, rowH: 44 });
   const notesTop = kg.rowTop(K.rows.length);
   const last = BOUNDARY.lastSecond.rows[0];
   const lastTime = last[0].slice(11);
@@ -115,7 +118,7 @@ export const MistakesScene: React.FC = () => {
   const avgTop = dg.rowTop(D.rows.length) + h(36);
   const avgH = listingHeight(RATIOS.averaged.lines.length, RATIO_SIZE);
   const poolTop = avgTop + avgH + h(58);
-  const resultX = X0 + RATIO_W + 30;
+  const resultX = X0 + RATIO_W + 24;
   const ag = geoOf(RATIOS.averaged, resultX, avgTop + h(8), h, { rowH: 46 });
   const og = geoOf(RATIOS.pooled, resultX, poolTop + h(8), h, { rowH: 46 });
   const allLines = (lines: readonly string[]) => lines.flatMap((l, i) => (l.startsWith("FROM") ? [] : [i]));
@@ -127,7 +130,7 @@ export const MistakesScene: React.FC = () => {
     { at: restFrom - 12, text: "Date boundaries" },
     { at: restFrom - 6, text: "Averaging ratios" },
     { at: fanAt - 2, text: "Fan-out", silent: true },
-    { at: rulesAt - 2, text: "Business rules it couldn't know", silent: true },
+    { at: rulesAt - 2, text: "Business rules it couldn’t know", silent: true },
   ];
   const labelY = restTop + rest.length * pitch + h(4);
   const loudY = labelY + h(64);
@@ -175,7 +178,9 @@ export const MistakesScene: React.FC = () => {
           at={asked - 6}
           out={outA}
           rows={K.rows.map((cells, i) => ({ cells, at: asked - 2 + i * 2, dimAt: i === cancelled ? totalAt - 4 : undefined }))}
-          bands={lost.map((row, k) => ({ row, at: goneAt + k * 4, color: BAD }))}
+          // The rows' band goes as the second column's cells turn green: a cell's
+          // own band over the row's red would blend to a hue that means neither.
+          bands={lost.map((row, k) => ({ row, at: goneAt + k * 4, out: halfOpenAt + 4, color: MARK_BAD }))}
           marks={[
             ...lost.map((row, k) => ({ row, col: asst, at: goneAt + 6 + k * 4, color: MARK_BAD })),
             ...lost.map((row, k) => ({ row, col: half, at: halfOpenAt + 12 + k * 4, color: MARK_OK })),
@@ -183,21 +188,21 @@ export const MistakesScene: React.FC = () => {
             ...lost.map((row, k) => ({ row, col: ts, at: lastDayAt + k * 4, color: MARK })),
           ]}
         />
-        <Note at={midnightAt - 2} x={X0} y={notesTop + h(20)} out={outA}>
+        <Note at={midnightAt - 2} x={X0} y={notesTop + h(12)} out={outA}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-            <Mono>&apos;2026-01-31&apos;</Mono> means <Mono color={ACCENT_INK}>{BOUNDARY.cutoff}</Mono>
+            <Mono>&apos;2026-01-31&apos;</Mono> means <Mono>{BOUNDARY.cutoff}</Mono>
           </span>
         </Note>
-        <Note at={totalAt + 2} x={X0} y={notesTop + h(60)} out={outA}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Order 5 is cancelled: out of both totals</span>
+        <Note at={totalAt + 2} x={X0} y={notesTop + h(43)} out={outA}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>The gray order is cancelled: out of both totals</span>
         </Note>
         {/* Why half-open, not an end one second before midnight (check.mjs's lastSecond). */}
-        <Note at={precisionAt - 2} x={X0} y={notesTop + h(100)} out={outA}>
-          <span style={{ ...note(23, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            Half-open is right at any precision
-            <span style={{ ...note(23, INK), fontWeight: 400, opacity: ease(frame, secondAt - 2, 10) }}>
-              : an end at <Mono>{last[0].slice(11, 19)}</Mono> still drops <Mono color={ACCENT_INK}>{lastTime}</Mono>
-            </span>
+        <Note at={precisionAt - 2} x={X0} y={notesTop + h(74)} out={outA}>
+          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Half-open is right at any precision</span>
+        </Note>
+        <Note at={secondAt - 2} x={X0} y={notesTop + h(105)} out={outA}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+            An end at <Mono>{last[0].slice(11, 19)}</Mono> still drops <Mono>{lastTime}</Mono>
           </span>
         </Note>
 
@@ -205,14 +210,13 @@ export const MistakesScene: React.FC = () => {
           lines={P.lines}
           x={LIST_X}
           top={y(TOP)}
-          width={640}
+          width={850}
           size={LIST_SIZE}
           at={queryAt - 4}
           lineAt={listLineAt}
           out={outA}
           marks={[
-            { line: between - 1, at: betweenAt + 8, color: MARK_BAD },
-            { line: between, at: betweenAt + 10, color: MARK_BAD },
+            { line: between, at: betweenAt + 8, color: MARK_BAD },
             { line: geLine, at: halfOpenAt + 12, color: MARK_OK },
             { line: ltLine, at: halfOpenAt + 14, color: MARK_OK },
           ]}
@@ -228,9 +232,11 @@ export const MistakesScene: React.FC = () => {
             { row: 0, col: 1, at: eightFortyAt, color: MARK_OK },
           ]}
         />
-        <Note at={halfAt - 2} x={LIST_X} y={pg.rowTop(1) + h(18)} out={outA}>
-          <span style={{ ...note(26, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            The assistant misses <Num>{BOUNDARY.missed}%</Num> of January&apos;s revenue
+        <Note at={halfAt - 2} x={pg.right + 28} y={pg.rowMid(0) - pg.rowH / 2 - h(24)} out={outA}>
+          <span style={{ ...note(26, INK), fontWeight: 500, lineHeight: "36px", whiteSpace: "nowrap" }}>
+            The assistant <span style={{ color: ACCENT_INK }}>misses <Num>{BOUNDARY.missed}%</Num></span>
+            <br />
+            of January’s revenue
           </span>
         </Note>
 
@@ -250,7 +256,7 @@ export const MistakesScene: React.FC = () => {
         />
         <DataTable g={ag} cols={colsOf(RATIOS.averaged)} at={averageAt + 4} rows={rowsAt(RATIOS.averaged.rows, twentySixAt - 2)} marks={[{ row: 0, col: 0, at: twentySixAt + 4, color: MARK_BAD }]} />
         <Note at={countsAt - 2} x={X0} y={avgTop + avgH + h(12)}>
-          <span style={{ ...note(23, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             A {small}-session day counts as much as a {large}-session one
           </span>
         </Note>
@@ -273,7 +279,7 @@ export const MistakesScene: React.FC = () => {
                 <Num>{i + 1}</Num>
               </span>
               {r.text}
-              {r.silent ? <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, opacity: ease(frame, noErrorAt - 2, 10) }}> (silent)</span> : null}
+              {r.silent ? <span style={{ ...note(24, INK_SOFT), opacity: ease(frame, noErrorAt - 2, 10) }}> (silent)</span> : null}
             </span>
           </Note>
         ))}
@@ -299,11 +305,14 @@ export const MistakesScene: React.FC = () => {
             <span style={{ ...label(24, INK_SOFT), marginRight: 12 }}>
               <Num>5</Num>
             </span>
-            Invented columns, wrong-dialect functions
+            Invented columns,
           </span>
         </Note>
-        <Note at={loudAt - 2} x={REST_X + 26} y={loudY + h(40)}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>They fail loudly: the harmless kind</span>
+        <Note at={inventedAt + 4} x={REST_X + 26} y={loudY + h(34)}>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>wrong-dialect functions</span>
+        </Note>
+        <Note at={loudAt - 2} x={REST_X + 26} y={loudY + h(76)}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>They fail loudly: the harmless kind</span>
         </Note>
       </Drift>
     </AbsoluteFill>

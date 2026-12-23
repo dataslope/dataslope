@@ -92,7 +92,7 @@ export const UseScene: React.FC = () => {
         <Say x={X0} y={y(226)} at={averageAt} style={soft(26)}>
           Average month, January to June
         </Say>
-        <Say x={RIGHT} y={y(226) + 4} at={averageAt + 6} right style={madeUp(20)}>
+        <Say x={RIGHT} y={y(226) + 4} at={averageAt + 6} right style={madeUp(22)}>
           Simulated data
         </Say>
 

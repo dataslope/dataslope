@@ -3,14 +3,14 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { RapidFire, type RapidItem } from "../../editorial/interview";
 import { type Layout, useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, TABULAR, fmt, label } from "../../editorial/style";
+import { BAR, BLUE_INK, INK, INK_SOFT, TABULAR, fmt, label } from "../../editorial/style";
 import { NextLine, Note } from "../../editorial/ui";
 import { I, MathRun } from "../../editorial/math";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { CORR } from "../da-statistics-communication/data";
 import { BAYES, RANKS } from "./data";
-import { at, Axes, Curve, Drift, Headline, Kicker, Mark, MARK_OK, mulberry32, noteText, OK_INK, type Scale, Spot, Svg, WARM, WARM_INK, X0 } from "./parts";
+import { at, Axes, Curve, Drift, Headline, Kicker, Mark, MARK_OK, mulberry32, noteText, type Scale, Spot, Svg, WARM, WARM_INK, X0 } from "./parts";
 
 /** Where the answers go: right of the list. */
 const R_X = 800;
@@ -54,11 +54,11 @@ const Bayes: React.FC<{ c: Ctx }> = ({ c }) => {
         <span style={{ ...noteText(22, INK_SOFT) }}>p-values and confidence intervals</span>
       </Note>
       <Note at={bayesAt} x={R_X} y={c.y(424)}>
-        <span style={{ ...noteText(25, BLUE_INK) }}>
+        <span style={{ ...noteText(25, INK) }}>
           <b>Bayesian</b>: <Mark at={priorAt + 2}>a prior</Mark>, updated into <Mark at={posteriorAt + 6}>a posterior</Mark>
         </span>
       </Note>
-      <Axes x={s} y={{ lo: 0, hi: 1, a: base, b: base - curveH }} xTicks={[0.1, 0.12, 0.14, 0.16, 0.18]} xFormat={(v) => `${Math.round(v * 100)}%`} xTitle="conversion rate" at={pageAt} size={19} />
+      <Axes x={s} y={{ lo: 0, hi: 1, a: base, b: base - curveH }} xTicks={[0.1, 0.12, 0.14, 0.16, 0.18]} xFormat={(v) => `${Math.round(v * 100)}%`} xTitle="conversion rate" at={pageAt} size={22} />
       <Curve points={pts(BAYES.a)} at={pageAt + 6} dur={20} color={INK_SOFT} width={3} fill={`color-mix(in srgb, ${INK_SOFT} 10%, transparent)`} base={base} />
       <Curve points={pts(BAYES.b)} at={bAt} dur={20} color={BAR} width={3} fill={`color-mix(in srgb, ${BAR} 14%, transparent)`} base={base} />
       <Note at={pageAt + 8} x={at(s, 0.121) - 10} y={base - c.h(258)} align="right">
@@ -72,7 +72,7 @@ const Bayes: React.FC<{ c: Ctx }> = ({ c }) => {
           <span style={{ color: INK_SOFT }}>From flat priors: </span>
           <span style={{ opacity: ease(frame, distAt - 2, 10) }}>a distribution for each rate</span>
           <span style={{ opacity: ease(frame, pctAt - 2, 10) }}>
-            , and <Mark at={pctAt + 2} color={MARK_OK}>a {fmt(BAYES.pBetter * 100, 1)}% chance</Mark> B&apos;s is higher
+            , and <Mark at={pctAt + 2} color={MARK_OK}>a {fmt(BAYES.pBetter * 100, 1)}% chance</Mark> B’s is higher
           </span>
         </span>
       </Note>
@@ -127,7 +127,7 @@ const Ranks: React.FC<{ c: Ctx }> = ({ c }) => {
               const monster = v > 100;
               const show = ease(frame, (monster ? monsterAt : queuesAt) + i * 0.3, 8);
               return show > 0 ? (
-                <circle key={i} cx={px(v)} cy={r.y + (rand() - 0.5) * c.h(26)} r={(monster ? 8 : 6) * show} fill={monster ? ACCENT : r.color} opacity={0.85} />
+                <circle key={i} cx={px(v)} cy={r.y + (rand() - 0.5) * c.h(26)} r={(monster ? 8 : 6) * show} fill={monster ? WARM : r.color} opacity={0.85} />
               ) : null;
             })}
           </g>
@@ -141,22 +141,22 @@ const Ranks: React.FC<{ c: Ctx }> = ({ c }) => {
       </Svg>
       {rows.map((r, k) => (
         <Note key={`m${r.name}`} at={shiftAt + 4 + k * 4} x={px(r.median)} y={r.y - c.h(56)} align={k ? "left" : "right"} from="up">
-          <span style={{ ...noteText(20, r.ink), ...TABULAR }}>median {fmt(r.median, 1)}</span>
+          <span style={{ ...noteText(22, r.ink), ...TABULAR }}>median {fmt(r.median, 1)}</span>
         </Note>
       ))}
       <Note at={queuesAt + 8} x={s.b} y={c.y(690)} align="right">
-        <span style={{ ...label(19, INK_SOFT), fontWeight: 500 }}>minutes to resolve a ticket</span>
+        <span style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>minutes to resolve a ticket</span>
       </Note>
       {rows.map((r) => (
         <Note key={r.name} at={queuesAt} x={R_X + 30} y={r.y - c.h(52)}>
-          <span style={{ ...label(20, INK_SOFT) }}>{r.name}</span>
+          <span style={{ ...label(22, INK_SOFT) }}>{r.name}</span>
         </Note>
       ))}
       <Note at={monsterAt + 4} x={R_END} y={c.y(470)} align="right">
-        <span style={{ ...noteText(22, ACCENT_INK) }}>three monster tickets each</span>
+        <span style={{ ...noteText(22, WARM_INK) }}>Three monster tickets each</span>
       </Note>
       <Note at={tAt - 4} x={R_X} y={c.y(740)}>
-        <span style={{ ...noteText(26, ACCENT_INK) }}>
+        <span style={{ ...noteText(26, INK) }}>
           t-test:{" "}
           <MathRun style={{ ...TABULAR }}>
             <I>p</I> = {fmt(RANKS.t, 2)}
@@ -171,7 +171,7 @@ const Ranks: React.FC<{ c: Ctx }> = ({ c }) => {
         </span>
       </Note>
       <Note at={uAt - 4} x={R_X} y={c.y(850)}>
-        <span style={{ ...noteText(26, OK_INK) }}>
+        <span style={{ ...noteText(26, INK) }}>
           Mann-Whitney:{" "}
           <Mark at={uAt + 4} color={MARK_OK}>
             <MathRun style={{ ...TABULAR }}>
@@ -227,7 +227,7 @@ const Corr: React.FC<{ c: Ctx }> = ({ c }) => {
           <b>Causation</b>: one changing the other
         </span>
       </Note>
-      <Axes x={sx} y={{ lo: 0, hi: 1, a: base, b: base - c.h(300) }} xTicks={[]} xTitle="ice cream sold" yTitle="drownings" at={iceAt} size={19} />
+      <Axes x={sx} y={{ lo: 0, hi: 1, a: base, b: base - c.h(300) }} xTicks={[]} xTitle="ice cream sold" yTitle="drownings" at={iceAt} size={22} />
       <Svg>
         {dots.map((d, i) => {
           const p = ease(frame, iceAt + 4 + i * 0.15, 8);
@@ -247,13 +247,13 @@ const Corr: React.FC<{ c: Ctx }> = ({ c }) => {
           <span style={{ color: WARM_INK }}>Temperature, the confounder,</span>
           <br />
           {/* The answer line in one size: the partial r is told apart by its
-              color and weight. */}
+              weight. */}
           <span style={{ fontSize: 26, opacity: ease(frame, holdAt - 2, 10) }}>held fixed: </span>
-          <span style={{ ...noteText(26, OK_INK), fontWeight: 600, opacity: ease(frame, partialAt - 2, 10), ...TABULAR }}>{fmt(CORR.partial, 2)}</span>
+          <span style={{ ...noteText(26, INK), fontWeight: 600, opacity: ease(frame, partialAt - 2, 10), ...TABULAR }}>{fmt(CORR.partial, 2)}</span>
         </div>
       </Note>
       <Note at={expAt} x={R_X} y={c.y(860)}>
-        <span style={{ ...noteText(24, OK_INK) }}>A cause takes an experiment, or a careful causal design</span>
+        <span style={{ ...noteText(24, INK) }}>A cause takes an experiment, or a careful causal design</span>
       </Note>
     </>
   );

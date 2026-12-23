@@ -9,7 +9,7 @@ import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MONO } from "../../theme/fonts";
 import { COLUMNAR, kb, mb, REGIONS, SAMPLE, TABLE } from "./data";
-import { COLUMN_TINT, Drift, FileBar, OK, OK_INK, READ_OK, ReadMark, X0 } from "./parts";
+import { COLUMN_TINT, Drift, FileBar, OK, OK_INK, READ_OK, ReadMark, SmallMono, X0 } from "./parts";
 
 const ROW_Y = 330;
 const COL_Y = 450;
@@ -138,7 +138,7 @@ export const ColsScene: React.FC = () => {
               top: colY + sh + h(10),
               textAlign: "center",
               fontFamily: MONO,
-              fontSize: 19,
+              fontSize: 22,
               color: READS.includes(name) && frame >= onlyAt && frame < marksOut ? INK : INK_SOFT,
               whiteSpace: "nowrap",
               opacity: ease(frame, colAt + 4 + c * 3, 10),
@@ -176,7 +176,7 @@ export const ColsScene: React.FC = () => {
           <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
             One type, side by side, compresses
             <span style={{ opacity: ease(frame, millionAt, 10) }}>
-              : <SmallCode>region</SmallCode>, <Num>{TABLE.rows.toLocaleString("en-US")}</Num> values, <Num>{COLUMNAR.regionValues}</Num> distinct
+              : <SmallMono>region</SmallMono>, <Num>{TABLE.rows.toLocaleString("en-US")}</Num> values, <Num>{COLUMNAR.regionValues}</Num> distinct
             </span>
           </span>
         </Note>
@@ -218,9 +218,9 @@ export const ColsScene: React.FC = () => {
 
         {/* The dictionary: the four names once, and a code per row. */}
         <div style={{ position: "absolute", left: DICT_X, top: cmpTop(0) - h(46), opacity: ease(frame, encodedAt - 2, 12) }}>
-          <div style={{ ...label(21, INK_SOFT), marginBottom: 8, whiteSpace: "nowrap" }}>Dictionary</div>
+          <div style={{ ...label(22, INK_SOFT), marginBottom: 8, whiteSpace: "nowrap" }}>Dictionary</div>
           {REGIONS.map((v, i) => (
-            <div key={v} style={{ display: "flex", gap: 12, alignItems: "center", height: h(30), fontFamily: MONO, fontSize: 21, color: INK }}>
+            <div key={v} style={{ display: "flex", gap: 12, alignItems: "center", height: h(34), fontFamily: MONO, fontSize: 24, color: INK }}>
               <span style={{ width: 22, textAlign: "right", color: BLUE_INK, fontWeight: 500 }}>{i}</span>
               <span>{v}</span>
             </div>
@@ -233,20 +233,20 @@ export const ColsScene: React.FC = () => {
           style={{
             position: "absolute",
             left: DICT_X,
-            top: cmpTop(0) - h(46) + 37 + REGIONS.length * h(30) + h(16),
+            top: cmpTop(0) - h(46) + 37 + REGIONS.length * h(34) + h(16),
             display: "flex",
             alignItems: "center",
             gap: 8,
             fontFamily: MONO,
-            fontSize: 21,
+            fontSize: 24,
             color: INK,
             whiteSpace: "nowrap",
             opacity: ease(frame, encodedAt + 6, 12),
           }}
         >
-          <span style={{ ...label(21, INK_SOFT), marginRight: 6 }}>Each row, a code:</span>
+          <span style={{ ...label(22, INK_SOFT), marginRight: 6 }}>Each row, a code:</span>
           {rows.map((r, i) => (
-            <span key={i} style={{ display: "inline-block", minWidth: 26, padding: "0 6px", borderRadius: 4, background: COLUMN_TINT.region, textAlign: "center" }}>
+            <span key={i} style={{ display: "inline-block", minWidth: 28, padding: "0 6px", borderRadius: 4, background: COLUMN_TINT.region, textAlign: "center" }}>
               {REGIONS.indexOf(r[regionCol])}
             </span>
           ))}
@@ -257,21 +257,16 @@ export const ColsScene: React.FC = () => {
         <div style={{ position: "absolute", left: X0, top: y(LINES_Y), display: "flex", alignItems: "center", gap: 12, ...note(25, INK), whiteSpace: "nowrap", opacity: ease(frame, wholeAt - 2, 12) }}>
           <Tick at={oneAt + 2} size={25} color={OK} />
           <span>
-            <b style={{ color: OK_INK }}>Row stores:</b> whole rows, one at a time
+            <b>Row stores:</b> whole rows, one at a time
           </span>
         </div>
         <div style={{ position: "absolute", left: X0, top: y(LINES_Y) + h(46), display: "flex", alignItems: "center", gap: 12, ...note(25, INK), whiteSpace: "nowrap", opacity: ease(frame, aggAt - 2, 12) }}>
           <Tick at={aggAt + 6} size={25} color={OK} />
           <span>
-            <b style={{ color: OK_INK }}>Column stores:</b> aggregating billions of rows
+            <b>Column stores:</b> aggregating billions of rows
           </span>
         </div>
       </Drift>
     </AbsoluteFill>
   );
 };
-
-/** A column name inside a line of type. */
-const SmallCode: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <span style={{ fontFamily: MONO, fontSize: "0.92em", fontWeight: 500, fontVariantLigatures: "none" }}>{children}</span>
-);

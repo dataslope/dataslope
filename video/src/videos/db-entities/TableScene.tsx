@@ -7,7 +7,7 @@ import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ADA_ROW, CUSTOMERS, PRICE_COL, PRICE_NAME, PRODUCTS } from "./data";
 import { DbTable, Fig, FIG_GAP, HEAD_H, MARK, Mono, ROW_H, tableGeometry } from "./kit";
-import { BoxPulse, Bracket, Drift, Headline, Mark, pulse, STAT_INK } from "./parts";
+import { BoxPulse, Bracket, Drift, Headline, Mark, pulse } from "./parts";
 
 /** The tables are set larger than a listing's, so two rows read across the room. */
 const S = 1.6;
@@ -107,7 +107,7 @@ export const TableScene: React.FC = () => {
             </span>
           </Note>
           <Note at={doesntAt - 2} x={CUSTOMERS_X} y={cBottom + 26} from="up">
-            <span style={{ ...note(23, STAT_INK), whiteSpace: "nowrap" }}>No {PRICE_NAME} here: a customer has other facts</span>
+            <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>No {PRICE_NAME} here: a customer has other facts</span>
           </Note>
         </div>
 

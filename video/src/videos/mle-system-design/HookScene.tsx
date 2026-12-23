@@ -96,10 +96,10 @@ export const HookScene: React.FC = () => {
           );
         })}
         <Ink at={elevenAt + 10} dur={14} style={{ left: X0, top: chipsTop + 52, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(21, INK_SOFT) }}>Worked through</span>
+          <span style={{ ...note(22, INK_SOFT) }}>Worked through</span>
         </Ink>
         <Ink at={sixAt + 8} dur={14} style={{ left: chipX(11) + 6, top: chipsTop + 52, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(21, INK_SOFT) }}>Quick</span>
+          <span style={{ ...note(22, INK_SOFT) }}>Quick</span>
         </Ink>
       </Drift>
     </AbsoluteFill>

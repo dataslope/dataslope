@@ -14,7 +14,7 @@ export const ILLUSTRATIONS = true;
 
 const R = results;
 
-/** 1. Five encodings, by judgement error relative to position. */
+/** 1. Five encodings, most accurately read first; `sketch` is a bar's length, not a measurement. */
 export const ENCODINGS = R.encodings;
 
 /** 2. Six weekly values, over weeks and over issue types. */

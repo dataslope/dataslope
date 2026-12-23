@@ -1,13 +1,13 @@
 import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
-import { arrowHead, type Cubic, cubicPath, lineLength, roundedPolyline, sampleCubic } from "../../components/arrow";
+import { arrowHead, type Cubic, cubicPath, roundedPolyline, sampleCubic } from "../../components/arrow";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { ACCENT, BAR, HAIRLINE, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
 import { badgeStyle, type BadgeTone, type Pt } from "../../editorial/ui";
 import { ds } from "../../theme/brand";
 import { MONO, SANS } from "../../theme/fonts";
-import { DEPT_COLOR, DEPT_INK, type Dept, ILLUSTRATIONS, type Row, VIDEO } from "./data";
+import { DEPT_COLOR, type Dept, ILLUSTRATIONS, type Row, VIDEO } from "./data";
 
 /**
  * Pieces this video needs beyond the shared editorial kit and the interview
@@ -42,10 +42,10 @@ export {
 /**
  * Code inside a line of type: the interview kit's QMono, but at 0.92em, so
  * it stays within the 12% a line's sizes may differ by (README, "One line,
- * one size, one family"); never under 19px.
+ * one size, one family"); never under 22px.
  */
 export const QMono: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <span style={{ fontFamily: MONO, fontSize: "max(19px, 0.92em)", fontStyle: "normal", fontWeight: 500, fontVariantLigatures: "none", wordSpacing: "-0.3em" }}>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontStyle: "normal", fontWeight: 500, fontVariantLigatures: "none", wordSpacing: "-0.3em" }}>
     {children}
   </span>
 );
@@ -122,21 +122,22 @@ const cardBox = (dept: Dept, pose: Pose, width: number, height: number): React.C
       : undefined,
 });
 
-const deptText = (dept: Dept, weight = 500): React.CSSProperties => ({
+/** Black, on every card: its paper and its bar say which department. */
+const deptText = (weight = 500): React.CSSProperties => ({
   fontFamily: SANS,
   fontSize: 23,
   fontWeight: weight,
-  color: DEPT_INK[dept],
+  color: INK,
 });
 const numText: React.CSSProperties = { ...note(25, INK), fontWeight: 540, lineHeight: 1 };
 
 /** One row of the frame: its index, its department and its salary. */
 export const RowCard: React.FC<{ row: Row; pose: Pose; width: number; height: number }> = ({ row, pose, width, height }) => (
   <div style={cardBox(row.dept, pose, width, height)}>
-    <span style={{ fontFamily: MONO, fontSize: 21, color: INK_SOFT, width: 40, textAlign: "right", paddingRight: 4, boxSizing: "border-box" }}>
+    <span style={{ fontFamily: MONO, fontSize: 24, color: INK_SOFT, width: 40, textAlign: "right", paddingRight: 4, boxSizing: "border-box" }}>
       {row.index}
     </span>
-    <span style={{ ...deptText(row.dept), width: 100, paddingLeft: 14, boxSizing: "border-box" }}>{row.dept}</span>
+    <span style={{ ...deptText(), width: 100, paddingLeft: 14, boxSizing: "border-box" }}>{row.dept}</span>
     <span style={{ ...numText, flex: 1, textAlign: "right", paddingRight: 16 }}>{row.salary}</span>
   </div>
 );
@@ -151,7 +152,7 @@ export const PairCard: React.FC<{ dept: Dept; value: number | string; pose: Pose
   strong,
 }) => (
   <div style={cardBox(dept, pose, width, height)}>
-    <span style={{ ...deptText(dept, strong ? 740 : 620), width: 92, paddingLeft: 14, boxSizing: "border-box" }}>{dept}</span>
+    <span style={{ ...deptText(strong ? 740 : 620), width: 92, paddingLeft: 14, boxSizing: "border-box" }}>{dept}</span>
     <span style={{ ...numText, flex: 1, textAlign: "right", paddingRight: 16, fontWeight: strong ? 500 : 540 }}>{value}</span>
   </div>
 );
@@ -199,7 +200,7 @@ export const Machine: React.FC<{
   dim?: number;
   fill?: string;
   nameSize?: number;
-}> = ({ x, top, width, height, at, name, tone = "plain", toneAt, dash = false, out, dim, fill, nameSize = 20 }) => {
+}> = ({ x, top, width, height, at, name, tone = "plain", toneAt, dash = false, out, dim, fill, nameSize = 22 }) => {
   const frame = useCurrentFrame();
   const p = ease(frame, at, 14);
   const o = out === undefined ? 0 : ease(frame, out, 10);
@@ -307,17 +308,15 @@ export const Curve: React.FC<{
   const bend = Math.max(24, Math.abs(ex - fx) * 0.45) * dir;
   const curve: Cubic = [from, [fx + bend, fy], [ex - bend, ty], [ex, ty]];
   const line = [...sampleCubic(curve), to];
-  const len = lineLength(line);
-  const reach = head ? (len - head + 1) / len : 1;
   const path = `${cubicPath(curve)} L${tx},${ty}`;
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: opacity * (1 - o) * (1 - d) }}>
       {dash ? (
         <path d={path} fill="none" stroke={color} strokeWidth={width} strokeDasharray={dash} style={{ clipPath: `inset(0 ${dir > 0 ? (1 - p) * 100 : 0}% 0 ${dir < 0 ? (1 - p) * 100 : 0}%)` }} />
       ) : (
-        <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" pathLength={1} strokeDasharray={`${p * reach} 1`} />
+        <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" pathLength={1} strokeDasharray={`${p} 1`} />
       )}
-      {head ? <path d={arrowHead(line, head, 6.5, { filled: true })} fill={color} opacity={ease(frame, at + dur - 4, 5)} /> : null}
+      {head ? <path d={arrowHead(line, head, 6.5)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, at + dur - 4, 5)} /> : null}
     </svg>
   );
 };
@@ -340,12 +339,10 @@ export const Arrow: React.FC<{
   const d = dim === undefined ? 0 : ease(frame, dim, 12) * 0.65;
   if (p <= 0 || o >= 1) return null;
   const line: Pt[] = [from, to];
-  const len = lineLength(line);
-  const reach = (len - head + 1) / len;
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: (1 - o) * (1 - d) }}>
-      <path d={`M${from[0]},${from[1]} L${to[0]},${to[1]}`} fill="none" stroke={color} strokeWidth={width} pathLength={1} strokeDasharray={`${p * reach} 1`} />
-      <path d={arrowHead(line, head, 6.5, { filled: true })} fill={color} opacity={ease(frame, at + dur - 4, 5)} />
+      <path d={`M${from[0]},${from[1]} L${to[0]},${to[1]}`} fill="none" stroke={color} strokeWidth={width} pathLength={1} strokeDasharray={`${p} 1`} />
+      <path d={arrowHead(line, head, 6.5)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, at + dur - 4, 5)} />
     </svg>
   );
 };
@@ -403,7 +400,7 @@ export const Disk: React.FC<{ x: number; top: number; at: number; w?: number; ho
 };
 
 /** Short, faint text set inside a block or a box. */
-export const small = (size = 20, color: string = INK_SOFT): React.CSSProperties => ({ ...label(size, color), whiteSpace: "nowrap" });
+export const small = (size = 22, color: string = INK_SOFT): React.CSSProperties => ({ ...label(size, color), whiteSpace: "nowrap" });
 
 /** A hairline rule across a span, drawn left to right on `at`. */
 export const Rule: React.FC<{ x: number; y: number; width: number; at: number; color?: string; out?: number }> = ({ x, y, width, at, color = HAIRLINE, out }) => {
@@ -433,12 +430,10 @@ export const Elbow: React.FC<{
   const d = dim === undefined ? 0 : ease(frame, dim, 12) * 0.65;
   if (p <= 0 || o >= 1) return null;
   const { d: path, samples } = roundedPolyline(points, radius);
-  const len = lineLength(samples);
-  const reach = (len - head + 1) / len;
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: (1 - o) * (1 - d) }}>
-      <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinejoin="round" pathLength={1} strokeDasharray={`${p * reach} 1`} />
-      <path d={arrowHead(samples, head, 6.5, { filled: true })} fill={color} opacity={ease(frame, at + dur - 4, 5)} />
+      <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinejoin="round" pathLength={1} strokeDasharray={`${p} 1`} />
+      <path d={arrowHead(samples, head, 6.5)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, at + dur - 4, 5)} />
     </svg>
   );
 };
@@ -447,7 +442,7 @@ export const Elbow: React.FC<{
  * A small tag: a word or a value as the house badge (`badgeStyle`), a light
  * tint of its hue in that hue's ink, no border. `size` is the line's text
  * size; code is set in the mono face at 0.92 of it, which reads the same
- * size, and never under 19px.
+ * size, and never under 24px.
  */
 export const Chip: React.FC<{ children: React.ReactNode; tone?: BadgeTone; size?: number; mono?: boolean }> = ({
   children,
@@ -458,7 +453,7 @@ export const Chip: React.FC<{ children: React.ReactNode; tone?: BadgeTone; size?
   <span
     style={{
       ...badgeStyle(tone, size),
-      ...(mono ? { fontFamily: MONO, fontSize: Math.max(19, size * 0.92), fontWeight: 500, fontVariantLigatures: "none" } : { fontFamily: SANS }),
+      ...(mono ? { fontFamily: MONO, fontSize: Math.max(24, size * 0.92), fontWeight: 500, fontVariantLigatures: "none" } : { fontFamily: SANS }),
     }}
   >
     {children}

@@ -5,6 +5,7 @@ import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -141,21 +142,21 @@ export const LazyScene: React.FC = () => {
         </Note>
         <Note at={showAt + 6} x={L_X} y={y(L_TOP) + listingHeight(LINES.length, SIZE) + h(24)} out={q4At}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-            <span style={{ fontFamily: MONO, fontSize: 22, fontWeight: 500 }}>show()</span> is an action
+            <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500 }}>show()</span> is an action
             <span style={{ opacity: ease(frame, scheduleAt, 10) }}>: compile, schedule</span>
             <span style={{ opacity: ease(frame, runAt, 10), color: BLUE_INK, fontWeight: 500 }}>, run</span>
           </span>
         </Note>
         <Note at={tooAt - 2} x={L_X} y={y(L_TOP) + listingHeight(LINES.length, SIZE) + h(80)} out={q4At}>
           <span style={{ display: "flex", gap: 10, alignItems: "center", whiteSpace: "nowrap" }}>
-            <span style={{ ...note(23, INK_SOFT) }}>Actions too:</span>
+            <span style={{ ...note(24, INK_SOFT) }}>Actions too:</span>
             {[
               { t: "collect()", at: tooAt },
               { t: "write", at: tooAt + 6 },
               { t: "df.count()", at: wholeDfAt },
             ].map((c) => (
               <span key={c.t} style={{ opacity: ease(frame, c.at - 2, 10) }}>
-                <Chip mono size={23}>
+                <Chip mono size={24}>
                   {c.t}
                 </Chip>
               </span>
@@ -163,8 +164,8 @@ export const LazyScene: React.FC = () => {
           </span>
         </Note>
         <Note at={groupedAt - 2} x={L_X} y={y(L_TOP) + listingHeight(LINES.length, SIZE) + h(136)} out={q4At}>
-          <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            <span style={{ fontFamily: MONO, fontSize: 21, fontWeight: 500 }}>groupBy().count()</span> is still a transformation
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500 }}>groupBy().count()</span> is still a transformation
           </span>
         </Note>
 
@@ -192,7 +193,7 @@ export const LazyScene: React.FC = () => {
             return (
               <g key={a.key}>
                 <path d={`M${x},${y1} L${x},${line[1][1]}`} stroke={INK_SOFT} strokeWidth={1.8} fill="none" />
-                {p >= 1 ? <path d={arrowHead([[x, y1], [x, y2]], 11, 6, { filled: true })} fill={INK_SOFT} /> : null}
+                {p >= 1 ? <path d={arrowHead([[x, y1], [x, y2]], 11, 6)} fill="none" stroke={INK_SOFT} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" /> : null}
               </g>
             );
           })}
@@ -228,13 +229,13 @@ export const LazyScene: React.FC = () => {
               <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
                 {nd.text}
                 {nd.key === "scan" ? (
-                  <span style={{ color: OK_INK, opacity: push }}>, status = active</span>
+                  <span style={{ color: onTint(OK_INK, run), opacity: push }}>, status = active</span>
                 ) : null}
               </span>
               {isShow ? (
-                <span style={{ marginLeft: "auto", ...label(20, BLUE_INK), fontWeight: 500 }}>action</span>
+                <span style={{ marginLeft: "auto", ...label(22, onTint(BLUE_INK, run)), fontWeight: 500 }}>action</span>
               ) : run > 0 ? (
-                <span style={{ marginLeft: "auto", ...label(20, BLUE_INK), opacity: run }}>ran</span>
+                <span style={{ marginLeft: "auto", ...label(22, INK), opacity: run }}>ran</span>
               ) : null}
             </div>
           );
@@ -252,7 +253,7 @@ export const LazyScene: React.FC = () => {
         ) : null}
         <Note at={wholeAt + 4} x={N_X + N_W + 44} y={(slotY(0) + slotY(3) + nodeH) / 2 - h(40)} out={pushAt}>
           <span style={{ ...label(22, INK), display: "block", lineHeight: 1.3 }}>
-            the whole
+            The whole
             <br />
             plan<span style={{ opacity: ease(frame, rewriteAt, 10) }}>, rewritten</span>
           </span>
@@ -265,7 +266,7 @@ export const LazyScene: React.FC = () => {
         {COLUMNS.map((c, i) => (
           <Note key={c} at={pruneAt + i} x={N_X + N_W + 34} y={slotY(0) + i * h(40)}>
             <span style={{ opacity: USED.has(c) ? 1 : 1 - 0.75 * ease(frame, pruneAt + 10, 12) }}>
-              <Chip mono size={21} tone={USED.has(c) ? "green" : "gray"}>
+              <Chip mono size={24} tone={USED.has(c) ? "green" : "gray"}>
                 {c}
               </Chip>
             </span>
@@ -276,7 +277,7 @@ export const LazyScene: React.FC = () => {
         {rewrites.map((r, i) => (
           <Note key={r.text} at={r.at - 2} x={L_X} y={y(L_TOP) + listingHeight(LINES.length, SIZE) + h(40 + i * 46)}>
             <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
-              <b style={{ color: OK_INK }}>{i + 1}</b>
+              <b>{i + 1}</b>
               {"  "}
               {r.text}
               {r.more ? <span style={{ opacity: ease(frame, r.more.at, 10), color: OK_INK }}>{r.more.text}</span> : null}
@@ -285,8 +286,8 @@ export const LazyScene: React.FC = () => {
           </Note>
         ))}
         <Note at={eagerAt - 2} x={L_X} y={y(L_TOP) + listingHeight(LINES.length, SIZE) + h(40 + 4 * 46 + 14)}>
-          <span style={{ ...note(25, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            Run step by step, eagerly<span style={{ opacity: ease(frame, noneAt, 10) }}>: none of this is possible</span>
+          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            Run step by step, eagerly<span style={{ opacity: ease(frame, noneAt, 10) }}>: <span style={{ color: ACCENT_INK }}>none of this is possible</span></span>
           </span>
         </Note>
       </Drift>

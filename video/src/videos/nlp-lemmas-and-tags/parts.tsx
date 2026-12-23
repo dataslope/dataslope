@@ -5,6 +5,7 @@ import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT_INK, BAR, headline, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { Ink, outlineInk } from "../../editorial/ui";
 import { MONO } from "../../theme/fonts";
 import { ILLUSTRATIONS, VIDEO } from "./data";
@@ -107,7 +108,7 @@ export const Mark: React.FC<{ at: number; out?: number; dur?: number; color?: st
           opacity: p > 0 ? 1 - o : 0,
         }}
       />
-      <span style={{ position: "relative" }}>{children}</span>
+      <span style={{ position: "relative", color: onTint("currentColor", p * (1 - o)) }}>{children}</span>
     </span>
   );
 };
@@ -236,7 +237,7 @@ export const Chip: React.FC<{
         fontSize: size,
         fontWeight: 500,
         lineHeight: 1,
-        color: g > 0 ? `color-mix(in srgb, ${INK_SOFT} ${(g * 100).toFixed(0)}%, ${ink})` : ink,
+        color: g > 0 ? `color-mix(in srgb, ${INK_SOFT} ${(g * 100).toFixed(0)}%, ${ink})` : onTint(ink, mark),
         whiteSpace: "pre",
         fontVariantLigatures: "none",
       }}
@@ -256,7 +257,7 @@ export const Tag: React.FC<{
   out?: number;
   size?: number;
   children: React.ReactNode;
-}> = ({ at, x, y, color = ACCENT_INK, align = "left", out, size = 21, children }) => {
+}> = ({ at, x, y, color = ACCENT_INK, align = "left", out, size = 22, children }) => {
   const frame = useCurrentFrame();
   const p = ease(frame, at, 12);
   const o = out === undefined ? 0 : ease(frame, out, 10);

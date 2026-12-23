@@ -159,7 +159,7 @@ export const BalancerScene: React.FC = () => {
                 at={sitsAt + 4 + i * 3}
                 tone={gone > 0.5 ? "bad" : "data"}
                 title={gone > 0.5 ? "server 3 ✕" : `server ${i + 1}`}
-                size={21}
+                size={22}
                 out={phaseOut}
               />
               <Flow
@@ -179,12 +179,12 @@ export const BalancerScene: React.FC = () => {
           );
         })}
         <Line at={overAt} x={X0} y={y(770)} size={22} color={INK_SOFT} out={phaseOut}>
-          so no one server is overwhelmed
+          So no one server is overwhelmed
         </Line>
         <Line at={healthAt} x={X0} y={y(820)} size={22} out={phaseOut}>
           <Mark at={healthAt}>Health checks</Mark> pull a dead server out
         </Line>
-        <Line at={availAt} x={X0} y={y(870)} size={22} color={OK_INK} weight={500} out={phaseOut}>
+        <Line at={availAt} x={X0} y={y(870)} size={22} weight={500} out={phaseOut}>
           A stateless pool stays highly available
         </Line>
 
@@ -203,7 +203,7 @@ export const BalancerScene: React.FC = () => {
               </span>
             </Ink>
             <Ink at={(at as number) + 4} dur={14} out={phaseOut} style={{ left: PANEL_X[i], top: panelTop + 40, whiteSpace: "nowrap" }}>
-              <span style={note(20, INK_SOFT)}>{sub as string}</span>
+              <span style={note(22, INK_SOFT)}>{sub as string}</span>
             </Ink>
           </React.Fragment>
         ))}
@@ -213,7 +213,7 @@ export const BalancerScene: React.FC = () => {
 
         {/* Round-robin: requests 1 to 8, dealt across the four in turn. */}
         {[0, 1, 2, 3].map((c) => (
-          <Node key={c} x={rrCol(c)} y={rrBase} w={60} h={40} at={rrAt} tone="plain" title={String(c + 1)} size={20} out={phaseOut} />
+          <Node key={c} x={rrCol(c)} y={rrBase} w={60} h={40} at={rrAt} tone="plain" title={String(c + 1)} size={22} out={phaseOut} />
         ))}
         {Array.from({ length: 8 }, (_, k) => {
           const at = rrAt + 4 + k * 4;
@@ -239,7 +239,7 @@ export const BalancerScene: React.FC = () => {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                ...label(20, BLUE_INK),
+                ...label(22, INK),
                 fontWeight: 500,
                 opacity: p * (1 - o),
               }}
@@ -256,8 +256,8 @@ export const BalancerScene: React.FC = () => {
           if (p <= 0 || o >= 1) return null;
           const pick = i === lcPick ? lcNew : 0;
           return (
-            <div key={i} style={{ position: "absolute", left: PANEL_X[1], top: lcRow(i), display: "flex", alignItems: "center", gap: 12, opacity: p * (1 - o), fontSize: 20 }}>
-              <span style={{ ...label(20, INK_SOFT), width: 18, textAlign: "right" }}>
+            <div key={i} style={{ position: "absolute", left: PANEL_X[1], top: lcRow(i), display: "flex", alignItems: "center", gap: 12, opacity: p * (1 - o), fontSize: 22 }}>
+              <span style={{ ...label(22, INK_SOFT), width: 18, textAlign: "right" }}>
                 <Num>{i + 1}</Num>
               </span>
               <div style={{ display: "flex", gap: 4 }}>
@@ -271,10 +271,10 @@ export const BalancerScene: React.FC = () => {
             </div>
           );
         })}
-        <Line at={fewestAt + 10} x={PANEL_X[1]} y={lcRow(3) + h(60)} size={20} color={OK_INK} weight={500} out={phaseOut}>
+        <Line at={fewestAt + 10} x={PANEL_X[1]} y={lcRow(3) + h(60)} size={22} color={OK_INK} weight={500} out={phaseOut}>
           New request: server {lcPick + 1}
         </Line>
-        <Line at={slowAt} x={PANEL_X[1]} y={lcRow(3) + h(104)} size={20} color={INK_SOFT} out={phaseOut}>
+        <Line at={slowAt} x={PANEL_X[1]} y={lcRow(3) + h(104)} size={22} color={INK_SOFT} out={phaseOut}>
           Copes with slow requests
         </Line>
 
@@ -292,10 +292,10 @@ export const BalancerScene: React.FC = () => {
             </Ink>
           </React.Fragment>
         ))}
-        <Line at={hotAt} x={PANEL_X[2]} y={y(660)} size={20} color={INK_SOFT} out={phaseOut}>
+        <Line at={hotAt} x={PANEL_X[2]} y={y(660)} size={22} color={INK_SOFT} out={phaseOut}>
           For servers that cache
         </Line>
-        <Line at={hotAt + 4} x={PANEL_X[2]} y={y(660) + 30} size={20} color={INK_SOFT} out={phaseOut}>
+        <Line at={hotAt + 4} x={PANEL_X[2]} y={y(660) + 30} size={22} color={INK_SOFT} out={phaseOut}>
           their own hot links
         </Line>
 
@@ -315,8 +315,8 @@ export const BalancerScene: React.FC = () => {
           Hash ring, {HASHING.pointsPerServer} points a server
         </Line>
         <KeyGrid x={RING_X} top={y(GRID_TOP)} from={HASHING.grid.ring3} to={HASHING.grid.ring4} at={ringAt + 2} sweepAt={twentyAt} dimAt={newAt} />
-        <Line at={newAt} x={RING_X} y={y(GRID_TOP) + 416} size={23} weight={500} color={OK_INK}>
-          {pct(HASHING.shareRing)} moved, all to the new server
+        <Line at={newAt} x={RING_X} y={y(GRID_TOP) + 416} size={23} weight={500}>
+          <span style={{ color: OK_INK }}>{pct(HASHING.shareRing)} moved</span>, all to the new server
         </Line>
 
         <VRule x={585} top={y(392)} bottom={y(GRID_TOP) + 446} at={ringAt} />
@@ -345,18 +345,18 @@ export const BalancerScene: React.FC = () => {
           })}
         </Svg>
         <Ink at={clockAt} dur={14} style={{ left: RING.cx - 130, top: ringCy - 34, width: 260, textAlign: "center", whiteSpace: "nowrap" }}>
-          <span style={{ ...note(21, INK), fontWeight: 500 }}>
+          <span style={{ ...note(22, INK), fontWeight: 500 }}>
             <Mark at={clockAt + 2}>A key goes to the next</Mark>
             <br />
             <Mark at={clockAt + 6}>point clockwise</Mark>
           </span>
         </Ink>
-        <Line at={justAt} x={RING.cx - RING.r - 24} y={y(GRID_TOP) + 416} size={21} weight={500} color={INK_SOFT}>
+        <Line at={justAt} x={RING.cx - RING.r - 24} y={y(GRID_TOP) + 416} size={22} weight={500} color={INK_SOFT}>
           A new point takes only the keys just before it
         </Line>
         {/* Which color is which server, and what a faded square means. */}
         <Ink at={sevAt} dur={12} style={{ left: 1580, top: y(GRID_TOP) + 40 + 4 * 40 + 14, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(21, INK_SOFT), display: "inline-flex", alignItems: "center", gap: 10, fontWeight: 500 }}>
+          <span style={{ ...note(22, INK_SOFT), display: "inline-flex", alignItems: "center", gap: 10, fontWeight: 500 }}>
             <span style={{ width: 20, height: 20, borderRadius: 4, background: SERVER[1], opacity: 0.2 }} />
             faded: did not move
           </span>
@@ -365,7 +365,7 @@ export const BalancerScene: React.FC = () => {
           const at = s < 3 ? simAt + 8 + s * 3 : fourthAt;
           return (
             <Ink key={s} at={at} dur={12} style={{ left: 1580, top: y(GRID_TOP) + 40 + s * 40, whiteSpace: "nowrap" }}>
-              <span style={{ ...note(21, s === 3 ? INK : INK_SOFT), display: "inline-flex", alignItems: "center", gap: 10, fontWeight: s === 3 ? 500 : 500 }}>
+              <span style={{ ...note(22, s === 3 ? INK : INK_SOFT), display: "inline-flex", alignItems: "center", gap: 10, fontWeight: s === 3 ? 500 : 500 }}>
                 <span style={{ width: 20, height: 20, borderRadius: 4, background: SERVER[s] }} />
                 server {s + 1}
                 {s === 3 ? ", added" : ""}

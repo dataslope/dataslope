@@ -31,9 +31,8 @@ import {
 } from "./parts";
 
 const LIST_Y = 340;
-const SIZE = 20;
 const RIGHT_X = 920;
-const ROWS = { headH: 40, rowH: 40, bodySize: 22, headSize: 20 } as const;
+const ROWS = { headH: 41, rowH: 42, bodySize: 24, headSize: 22 } as const;
 
 /** "2.3 MB" from a byte count, as the narration rounds it. */
 const mb = (bytes: number) => `${(bytes / 1e6).toFixed(1)} MB`;
@@ -93,10 +92,10 @@ export const HashScene: React.FC = () => {
   const same = [
     { label: "Development", value: HASH.md5, at: devAt },
     { label: "Production", value: HASH.md5, at: prodAt },
-    { label: "Tomorrow's rebuild", value: after42, at: rebuildAt },
+    { label: "Tomorrow’s rebuild", value: after42, at: rebuildAt },
   ];
-  const sameTop = listTop + listingHeight(hashL.length, SIZE) + h(34);
-  const barsTop = listTop + listingHeight(seqL.length, SIZE) + h(60);
+  const sameTop = listTop + listingHeight(hashL.length, 24) + h(26);
+  const barsTop = listTop + listingHeight(seqL.length, 24) + h(42);
   const { integer, md5 } = HASH.index;
   if (integer / md5 >= 1 / 3) throw new Error("the integer index is not under a third of the hash index");
 
@@ -106,9 +105,9 @@ export const HashScene: React.FC = () => {
   const mg = geoOf(mon, X0, y(LIST_Y), h, ROWS);
   const tg = geoOf(tue, X0, y(566), h, ROWS);
   const fact = HASH.factMonday;
-  const fg = geoOf(fact, RIGHT_X, y(606), h, ROWS);
+  const fg = geoOf(fact, RIGHT_X, y(652), h, ROWS);
   const bad = HASH.misread;
-  const bg = geoOf(bad, RIGHT_X, y(746), h, ROWS);
+  const bg = geoOf(bad, RIGHT_X, y(790), h, ROWS);
   const sk = mon.cols.indexOf("customer_sk");
   const id = mon.cols.indexOf("customer_id");
   const factKey = fact.rows[0][fact.cols.indexOf("customer_sk")];
@@ -149,24 +148,25 @@ export const HashScene: React.FC = () => {
           lines={hashL}
           x={X0}
           top={listTop}
-          size={SIZE}
           at={detAt - 4}
           out={leftOut}
           marks={[{ line: "md5(customer_id::TEXT)", text: "md5(customer_id::TEXT)", at: detAt + 8 }]}
         />
         {same.map((s, i) => (
-          <Note key={s.label} at={s.at} x={X0} y={sameTop + i * h(46)} out={leftOut}>
+          <Note key={s.label} at={s.at} x={X0} y={sameTop + i * h(42)} out={leftOut}>
             <span style={{ display: "flex", alignItems: "baseline", gap: 18, fontSize: 22, whiteSpace: "nowrap" }}>
-              <span style={{ ...note(22, INK_SOFT), width: 210 }}>{s.label}</span>
-              <span style={{ fontFamily: MONO, fontSize: 22, fontWeight: 500, color: BLUE_INK, fontVariantLigatures: "none" }}>{s.value}</span>
+              <span style={{ ...note(23, INK_SOFT), width: 220 }}>{s.label}</span>
+              <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: BLUE_INK, fontVariantLigatures: "none" }}>{s.value}</span>
             </span>
           </Note>
         ))}
-        <Note at={lookupAt - 4} x={X0} y={sameTop + 3 * h(46) + h(16)} out={leftOut}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>A fact computes its key: no lookup</span>
+        <Note at={lookupAt - 4} x={X0} y={sameTop + 3 * h(42) + h(14)} out={leftOut}>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            A fact computes its key: <span style={{ color: OK_INK }}>no lookup</span>
+          </span>
         </Note>
         {/* With versions (Question 4's customer 42), the ID alone repeats. */}
-        <Note at={versionsAt} x={X0} y={sameTop + 3 * h(46) + h(62)} out={leftOut}>
+        <Note at={versionsAt} x={X0} y={sameTop + 3 * h(42) + h(58)} out={leftOut}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             With versions: hash <Mono>customer_id</Mono>
             <span style={{ opacity: ease(frame, startAt, 10) }}>
@@ -185,7 +185,6 @@ export const HashScene: React.FC = () => {
           lines={seqL}
           x={RIGHT_X}
           top={listTop}
-          size={SIZE}
           at={detAt + 4}
           out={suitAt - 4}
           marks={[{ line: "row_number()", text: "row_number() OVER (ORDER BY customer_id)", at: numberAt + 2 }]}
@@ -217,13 +216,13 @@ export const HashScene: React.FC = () => {
         </Note>
 
         {/* ── The trap: renumbered on every rebuild ── */}
-        <Note at={keptAt} x={RIGHT_X} y={listTop + listingHeight(seqL.length, SIZE) + h(22)} out={suitAt - 4}>
+        <Note at={keptAt} x={RIGHT_X} y={listTop + listingHeight(seqL.length, 24) + h(18)} out={suitAt - 4}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             Handed out once, by one counter, <b>and kept</b>
           </span>
         </Note>
         <TableName g={mg} at={numberAt + 4}>
-          Monday&apos;s build
+          Monday’s build
         </TableName>
         <DataTable
           g={mg}
@@ -233,7 +232,7 @@ export const HashScene: React.FC = () => {
           marks={[{ row: acmeMon, col: sk, at: mondayAt + 4, color: MARK_KEY }]}
         />
         <TableName g={tg} at={newAt}>
-          Tuesday&apos;s rebuild, customer {tue.rows[newRow][id]} arrived
+          Tuesday’s rebuild, customer {tue.rows[newRow][id]} arrived
         </TableName>
         <DataTable
           g={tg}
@@ -248,7 +247,7 @@ export const HashScene: React.FC = () => {
           ]}
         />
         <TableName g={fg} at={mondayAt}>
-          Monday&apos;s order, loaded with key {factKey}
+          Monday’s order, loaded with key {factKey}
         </TableName>
         <DataTable
           g={fg}

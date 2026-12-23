@@ -9,12 +9,11 @@ import { Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { RATIO } from "./data";
-import { Bar, Caption, colsOf, DataTable, Drift, geoOf, Listing, listingHeight, MARK, MARK_BAD, MARK_OK, money, Mono, OK_INK, TableName, Verdict, X0 } from "./parts";
+import { Bar, Caption, colsOf, DataTable, Drift, geoOf, Listing, listingHeight, MARK, MARK_BAD, MARK_OK, money, Mono, TableName, Verdict, X0 } from "./parts";
 
 const TABLE_Y = 360;
 const RIGHT_X = 1060;
-const OPTS = { headH: 48, rowH: 56, bodySize: 26, headSize: 21 } as const;
-const LIST_SIZE = 20;
+const OPTS = { headH: 48, rowH: 56, bodySize: 26, headSize: 22 } as const;
 
 /**
  * Question 7. Two orders with margins of 50 and 10 percent (the page's
@@ -55,7 +54,7 @@ export const RatioScene: React.FC = () => {
   const share = Math.round((100 * revenue[big]) / totalRevenue);
   const pct = (v: string) => `${v}%`;
   const L = RATIO.fromParts.lines;
-  const listTop = g.rowTop(T.rows.length) + h(90);
+  const listTop = g.rowTop(T.rows.length) + h(112);
 
   return (
     <AbsoluteFill>
@@ -121,21 +120,20 @@ export const RatioScene: React.FC = () => {
         />
 
         {/* ── The fix: keep the parts, divide after summing ── */}
-        <Caption at={storeAt + 4} x={X0} y={listTop - h(40)} color={OK_INK}>
+        <Caption at={storeAt + 4} x={X0} y={listTop - h(40)}>
           Store the parts, divide after summing
         </Caption>
         <Listing
           lines={L}
           x={X0}
           top={listTop}
-          size={LIST_SIZE}
           at={divideAt - 6}
           marks={[{ line: "SUM(gross_revenue)", text: "(SUM(gross_revenue) - SUM(cost_of_goods_sold))", at: divideAt + 4 }]}
         />
-        <Note at={weighsAt} x={X0} y={listTop + listingHeight(L.length, LIST_SIZE) + h(30)}>
-          <span style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>A ratio of sums weights each order by its revenue.</span>
+        <Note at={weighsAt} x={X0} y={listTop + listingHeight(L.length, 24) + h(30)}>
+          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>A ratio of sums weights each order by its revenue.</span>
         </Note>
-        <Note at={forgotAt} x={X0} y={listTop + listingHeight(L.length, LIST_SIZE) + h(78)}>
+        <Note at={forgotAt} x={X0} y={listTop + listingHeight(L.length, 24) + h(78)}>
           <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
             A stored <Mono>margin_pct</Mono> <span style={{ opacity: ease(frame, forgotAt + 6, 10) }}>has forgotten that weight.</span>
           </span>

@@ -123,7 +123,7 @@ export const CasesScene: React.FC = () => {
           <React.Fragment key={r}>
             <Ink at={at} dur={12} style={{ left: 160, top: ry + 14, whiteSpace: "nowrap" }}>
               <span style={{ ...note(24, INK) }}>Car behind {c.car + 1}</span>
-              <div style={{ ...note(21, INK_SOFT), opacity: ease(frame, stayWins ? oneInAt - 2 : otherAt + 4, 10) }}>1 in 3</div>
+              <div style={{ ...note(22, INK_SOFT), opacity: ease(frame, stayWins ? oneInAt - 2 : otherAt + 4, 10) }}>1 in 3</div>
             </Ink>
             {/* The painted doors: the host's swings open onto its dark room;
                 the car's flashes gold; the one he leaves shut glows gold. */}
@@ -173,7 +173,7 @@ export const CasesScene: React.FC = () => {
                   top: ry + h(MINI.h) + 12,
                   transform: "translateX(-50%)",
                   opacity: ease(frame, d === 0 && !stayWins ? goatAt - 2 : at + 6, 10),
-                  ...note(19, d === c.car ? GOLD_INK : INK_SOFT),
+                  ...note(22, d === c.car ? GOLD_INK : INK_SOFT),
                   fontWeight: d === c.car ? 500 : 500,
                   whiteSpace: "nowrap",
                 }}
@@ -191,9 +191,9 @@ export const CasesScene: React.FC = () => {
       </div>
       <Note at={randomAt} x={160} y={y(868)}>
         <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-          The host&apos;s door <b>depends</b>
+          The host’s door <b>depends</b>
           <span style={{ opacity: ease(frame, dependsAt + 6, 10) }}> on where the car is</span>
-          <span style={{ opacity: ease(frame, infoAt - 4, 10), color: STAT_INK, fontWeight: 500 }}>, so it carries information.</span>
+          <span style={{ opacity: ease(frame, infoAt - 4, 10), color: INK, fontWeight: 500 }}>, so it carries information.</span>
         </span>
       </Note>
 
@@ -204,12 +204,12 @@ export const CasesScene: React.FC = () => {
         {[1, 10, 100, 1000, 10_000, 100_000].map((k) => (
           <g key={k}>
             <line x1={gx(k)} x2={gx(k)} y1={y(CH.base) + 1} y2={y(CH.base) + 7} stroke={INK} strokeWidth={1.2} />
-            <text x={gx(k)} y={y(CH.base) + 30} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 20, fontWeight: 500, fill: INK_SOFT }}>
+            <text x={gx(k)} y={y(CH.base) + 30} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
               {k >= 1000 ? `${k / 1000}k` : k}
             </text>
           </g>
         ))}
-        <text x={CH.x1} y={y(CH.base) + 60} textAnchor="end" style={{ fontFamily: SANS, fontSize: 20, fontWeight: 500, fill: INK_SOFT }}>
+        <text x={CH.x1} y={y(CH.base) + 60} textAnchor="end" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
           games played (log scale)
         </text>
         {[1 / 3, 2 / 3].map((p) => (
@@ -239,18 +239,18 @@ export const CasesScene: React.FC = () => {
       </Svg>
       <Note at={stayAt - 2} x={CH.x1 - 4} y={fy(MONTY.stay) + 12} align="right">
         <span style={{ ...note(24, STAT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-          stay <span style={{ opacity: ease(frame, thirtyAt - 4, 10), ...TABULAR }}>{fmt(liveStay * 100, 1)}%</span>
+          Stay <span style={{ opacity: ease(frame, thirtyAt - 4, 10), ...TABULAR }}>{fmt(liveStay * 100, 1)}%</span>
         </span>
       </Note>
       <Note at={switchAt - 2} x={CH.x1 - 4} y={fy(MONTY.switch) - 46} align="right">
         <span style={{ ...note(24, DATA_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-          switch <span style={{ opacity: ease(frame, sixtyAt - 4, 10), ...TABULAR }}>{fmt((1 - liveStay) * 100, 1)}%</span>
+          Switch <span style={{ opacity: ease(frame, sixtyAt - 4, 10), ...TABULAR }}>{fmt((1 - liveStay) * 100, 1)}%</span>
         </span>
       </Note>
       {/* How many games have been played, counting up as the lines run. */}
       {/* One line, one size: the count stands out by weight and color. */}
       <div style={{ position: "absolute", right: 1920 - CH.x1, top: y(CH.top) - 2, opacity: ease(frame, playAt - 4, 10), whiteSpace: "nowrap", ...note(30, INK_SOFT) }}>
-        games <span style={{ color: INK, fontWeight: 500, ...TABULAR }}>{Math.round(K).toLocaleString("en-US")}</span>
+        Games <span style={{ color: INK, fontWeight: 500, ...TABULAR }}>{Math.round(K).toLocaleString("en-US")}</span>
       </div>
 
       </div>
@@ -280,7 +280,7 @@ export const CasesScene: React.FC = () => {
       <Ink at={labelsAt - 4} dur={12} style={{ left: CH.x0, top: y(826), whiteSpace: "nowrap" }}>
         <span style={label(22, INK_SOFT)}>
           Outcomes so far
-          <span style={{ opacity: ease(frame, numbersAt - 2, 10), color: STAT_INK }}>: no average of these</span>
+          <span style={{ opacity: ease(frame, numbersAt - 2, 10) }}>: no average of these</span>
         </span>
       </Ink>
     </AbsoluteFill>

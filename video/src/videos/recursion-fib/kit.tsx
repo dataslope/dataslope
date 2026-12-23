@@ -14,6 +14,7 @@ import {
   INK_SOFT,
   label,
 } from "../../editorial/style";
+import { type LineBand, underBands } from "../../editorial/tint";
 import { Ink } from "../../editorial/ui";
 
 /**
@@ -66,19 +67,23 @@ export const tokenize = (line: string): Token[] => {
 };
 
 /** One line of code, colored. */
-export const Code: React.FC<{ line: string; size?: number; style?: React.CSSProperties }> = ({
+export const Code: React.FC<{ line: string; size?: number; style?: React.CSSProperties; bands?: readonly LineBand[] }> = ({
   line,
   size,
   style,
-}) => (
-  <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none", ...style }}>
-    {tokenize(line).map((t, i) => (
-      <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
-        {t.text}
-      </span>
-    ))}
-  </span>
-);
+  bands = [],
+}) => {
+  const frame = useCurrentFrame();
+  return (
+    <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none", ...style }}>
+      {underBands(frame, line, tokenize(line), bands).map((t, i) => (
+        <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
+          {t.text}
+        </span>
+      ))}
+    </span>
+  );
+};
 
 /** A highlighter stroke behind part of one listing line, wiped in from the
  *  left. `from` and `chars` are in characters of the line. */
@@ -180,7 +185,7 @@ export const Listing: React.FC<{
                 alignItems: "center",
                 justifyContent: "flex-end",
                 fontFamily: MONO,
-                fontSize: Math.max(20, size * 0.68),
+                fontSize: Math.max(22, size * 0.68),
                 color: INK_SOFT,
                 opacity: ease(frame, lineAt[i] - 4, 10),
               }}
@@ -199,7 +204,7 @@ export const Listing: React.FC<{
               alignItems: "center",
             }}
           >
-            <Code line={line} size={size} />
+            <Code line={line} size={size} bands={marks.filter((m) => m.line === i).map((m) => ({ ...m, start: m.from }))} />
           </Ink>
         </React.Fragment>
       ))}
@@ -236,7 +241,7 @@ export const Fig: React.FC<{ n: string; at: number; x: number; y: number; out?: 
 
 /** Code set inside running text or a label, at the text's own size. */
 export const Mono: React.FC<{ children: string; color?: string }> = ({ children, color }) => (
-  <span style={{ fontFamily: MONO, fontSize: "0.94em", fontWeight: 500, color }}>{children}</span>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.94em)", fontWeight: 500, color }}>{children}</span>
 );
 
 /** A legend key: a small pill, filled and outlined the way the figure draws

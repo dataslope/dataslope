@@ -118,7 +118,7 @@ export const HookScene: React.FC = () => {
       {/* Where a doubled bill would stop, and the part past it. */}
       <HBar x={BILL_X} y={rowY(1)} w={ghostW} h={h(ROW_H)} at={doubleAt - 6} dur={12} fill="transparent" outline={PAPER} dashed />
       <Note at={doubleAt - 2} x={BILL_X + ghostW} y={rowY(1) + h(ROW_H) + 10} align="right">
-        <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>if it just doubled</span>
+        <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>If it just doubled</span>
       </Note>
       <Bracket x0={BILL_X + ghostW + 2} x1={BILL_X + realW} y={rowY(1) - 20} at={doubleAt + 6} color={POINT} tick={10} />
       <Note at={doubleAt + 10} x={(BILL_X + ghostW + BILL_X + realW) / 2 - 8} y={rowY(1) - 62} from="up">

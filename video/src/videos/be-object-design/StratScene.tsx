@@ -7,7 +7,7 @@ import { ACCENT, BLUE_INK, INK, INK_SOFT, note } from "../../editorial/style";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { SHIPPING } from "./data";
-import { ACCENT_INK, ArtSpot, Box, Drift, Flow, Line, Mark, OK_INK, Pill, pulse, Strike, X0 } from "./parts";
+import { ACCENT_INK, ArtSpot, Box, Drift, Flow, lerp, Line, Mark, OK_INK, Pill, pulse, Strike, X0 } from "./parts";
 
 const SHIP = { x: 400, w: 400, top: 420, h: 190 };
 const CARD = { x: 990, w: 370, h: 62 };
@@ -66,7 +66,9 @@ export const StratScene: React.FC = () => {
     { title: "Free above a weight of 10", at: thirdAt + 2, arrow: thirdAt + 6 },
   ];
   const brTop = cardTop(0) - 22;
-  const brBottom = cardTop(2) + CARD.h + 22;
+  // The interface closes round its one rule once the others are gone.
+  const brBottom = lerp(cardTop(2), cardTop(0), ease(frame, fold + 8, 16)) + CARD.h + 22;
+  const oneTop = cardTop(0) + CARD.h + 22 + 48;
 
   return (
     <AbsoluteFill>
@@ -99,14 +101,14 @@ export const StratScene: React.FC = () => {
             a parcel weighing <b style={{ color: BLUE_INK }}>{SHIPPING.weight}</b>
           </span>
           <span style={{ ...note(22, INK_SOFT), fontWeight: 500, opacity: ease(frame, asksAt, 10), whiteSpace: "nowrap" }}>
-            asks its card for the cost
+            asks its strategy for the cost
           </span>
         </Box>
-        <Pill x={SHIP.x} y={shipTop + SHIP.h + 36} at={notEditedAt} tone="ok" size={21}>
+        <Pill x={SHIP.x} y={shipTop + SHIP.h + 36} at={notEditedAt} tone="ok" size={22} out={oneAt}>
           ✓ not edited
         </Pill>
-        <Line x={SHIP.x + 190} y={shipTop + SHIP.h + 42} at={ocAt} size={23} color={OK_INK} weight={500}>
-          open-closed
+        <Line x={SHIP.x + 190} y={shipTop + SHIP.h + 42} at={ocAt} size={23} color={INK} weight={500} out={oneAt}>
+          Open-closed
         </Line>
 
         {/* The cards, inside one interface. */}
@@ -123,7 +125,7 @@ export const StratScene: React.FC = () => {
             opacity: ease(frame, behindAt + 6, 12) * (1 - ease(frame, plainAt + 10, 14) * 0.7),
           }}
         />
-        <Line x={CARD.x - 22} y={brTop - 40} at={behindAt + 6} size={21} weight={500} color={frame >= indirectionAt ? ACCENT_INK : INK_SOFT}>
+        <Line x={CARD.x - 22} y={brTop - 40} at={behindAt + 6} size={22} weight={500} color={INK_SOFT}>
           <Strike at={indirectionAt + 6}>One interface: a cost for a weight</Strike>
         </Line>
         {cards.map((c, i) => (
@@ -171,10 +173,10 @@ export const StratScene: React.FC = () => {
         </Line>
 
         {/* One rule: the interface is extra. */}
-        <Line x={CARD.x - 22} y={y(740)} at={indirectionAt} size={26} weight={500}>
+        <Line x={CARD.x - 22} y={oneTop} at={indirectionAt} size={26} weight={500}>
           One rule: the interface is just <span style={{ color: ACCENT_INK }}>indirection</span>
         </Line>
-        <Line x={CARD.x - 22} y={y(740) + 48} at={plainAt} size={26}>
+        <Line x={CARD.x - 22} y={oneTop + 48} at={plainAt} size={26}>
           <Mark at={plainAt + 6}>A plain function</Mark> does the job
           <span style={{ color: INK_SOFT, opacity: ease(frame, secondAt, 10) }}>, until a second rule</span>
         </Line>

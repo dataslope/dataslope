@@ -5,8 +5,9 @@ import { ease } from "../../components/motion";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
 import { ACCENT, ACCENT_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
+import { type LineBand, underBands, WRONG_BAND } from "../../editorial/tint";
 import { H, Ink, type Pt, W } from "../../editorial/ui";
-import { segments, type Span } from "./data";
+import { plain, segments, type Span } from "./data";
 
 /**
  * Pieces this video needs beyond the shared editorial kit: a code listing set
@@ -66,9 +67,9 @@ export const tokenize = (line: string): Token[] => {
   return out;
 };
 
-const Tokens: React.FC<{ text: string }> = ({ text }) => (
+const Tokens: React.FC<{ tokens: readonly Token[] }> = ({ tokens }) => (
   <>
-    {tokenize(text).map((t, i) => (
+    {tokens.map((t, i) => (
       <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
         {t.text}
       </span>
@@ -80,19 +81,28 @@ const Tokens: React.FC<{ text: string }> = ({ text }) => (
  * One line of code, colored. Spans written «like this» are the ones tsc
  * erases; `erase(k)` is the frame the k-th of them is struck, and the strike
  * is laid on the span itself (`100%` of its own box), so it follows the text.
+ * `bands` are the marks behind the line, counted in its printed characters.
  */
 export const Code: React.FC<{
   line: string;
   size?: number;
   erase?: (k: number) => number | undefined;
+  bands?: readonly LineBand[];
   style?: React.CSSProperties;
-}> = ({ line, size, erase, style }) => {
+}> = ({ line, size, erase, bands = [], style }) => {
   const frame = useCurrentFrame();
   let k = -1;
+  const parts = segments(line);
+  const whole = parts.reduce((n, s) => n + s.text.length, 0);
+  const tokensOf = (i: number, struckAt?: number) => {
+    const from = parts.slice(0, i).reduce((n, s) => n + s.text.length, 0);
+    const over = bands.map((b) => ({ ...b, start: (b.start ?? 0) - from, chars: b.chars ?? whole }));
+    return underBands(frame, parts[i].text, tokenize(parts[i].text), struckAt === undefined ? over : [...over, { at: struckAt }]);
+  };
   return (
     <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none", ...style }}>
-      {segments(line).map((s, i) => {
-        if (!s.erased) return <Tokens key={i} text={s.text} />;
+      {parts.map((s, i) => {
+        if (!s.erased) return <Tokens key={i} tokens={tokensOf(i)} />;
         k += 1;
         const at = erase?.(k);
         const p = at === undefined ? 0 : ease(frame, at, 12);
@@ -105,12 +115,12 @@ export const Code: React.FC<{
                 right: "-0.06em",
                 top: "0.1em",
                 bottom: "0.02em",
-                background: `color-mix(in srgb, ${ACCENT} 16%, transparent)`,
+                background: WRONG_BAND,
                 opacity: p,
               }}
             />
             <span style={{ position: "relative", opacity: 1 - 0.5 * p }}>
-              <Tokens text={s.text} />
+              <Tokens tokens={tokensOf(i, at)} />
             </span>
             <span
               style={{
@@ -187,6 +197,12 @@ export const Listing: React.FC<{
   if (p <= 0 || gone >= 1) return null;
   const height = listingHeight(lines.length, size);
   const left = codeLeft(size);
+  /** Each mark with the characters it covers: the whole line unless it says. */
+  const spans = marks.map((m) => {
+    const text = plain(lines[m.line]);
+    const start = m.col ?? text.length - text.trimStart().length;
+    return { ...m, start, chars: m.chars ?? text.length - start };
+  });
   return (
     <div style={{ position: "absolute", left: x, top, width, height, opacity: 1 - gone }}>
       {/* The paper and its rules draw in first; the code inks onto them. */}
@@ -211,13 +227,11 @@ export const Listing: React.FC<{
           opacity: p,
         }}
       />
-      {marks.map((m, i) => {
+      {spans.map((m, i) => {
         const w = ease(frame, m.at, 12);
         const o = m.out === undefined ? 0 : ease(frame, m.out, 10);
         if (w <= 0 || o >= 1) return null;
-        const text = lines[m.line].replace(/[«»]/g, "");
-        const col = m.col ?? text.length - text.trimStart().length;
-        const chars = m.chars ?? text.length - col;
+        const { start: col, chars } = m;
         return (
           <div
             key={i}
@@ -249,7 +263,7 @@ export const Listing: React.FC<{
                 alignItems: "center",
                 justifyContent: "flex-end",
                 fontFamily: MONO,
-                fontSize: Math.max(19, size * 0.72),
+                fontSize: Math.max(22, size * 0.72),
                 color: INK_SOFT,
                 opacity: ease(frame, lineAt[i] - 4, 10),
               }}
@@ -262,7 +276,12 @@ export const Listing: React.FC<{
             dur={14}
             style={{ left, top: g.padY + i * g.lineH, height: g.lineH, display: "flex", alignItems: "center" }}
           >
-            <Code line={line} size={size} erase={erase ? (k) => erase(i, k) : undefined} />
+            <Code
+              line={line}
+              size={size}
+              erase={erase ? (k) => erase(i, k) : undefined}
+              bands={spans.filter((m) => m.line === i)}
+            />
           </Ink>
         </React.Fragment>
       ))}
@@ -320,7 +339,7 @@ export const Terminal: React.FC<{
   size?: number;
   at: number;
   out?: number;
-}> = ({ rows, x, top, width, size = 22, at, out }) => {
+}> = ({ rows, x, top, width, size = 24, at, out }) => {
   const frame = useCurrentFrame();
   const g = terminalGeometry(size);
   const p = ease(frame, at, 16);
@@ -370,7 +389,7 @@ export const Terminal: React.FC<{
           {r.tag ? (
             <span
               style={{
-                ...note(20, r.tag.color ?? INK_SOFT),
+                ...note(22, r.tag.color ?? INK_SOFT),
                 fontWeight: 500,
                 opacity: ease(frame, r.tag.at, 10),
               }}
@@ -393,7 +412,7 @@ export const FileTab: React.FC<{ at: number; x: number; y: number; name: string;
   children,
 }) => (
   <Ink at={at} dur={14} style={{ left: x, top: y, whiteSpace: "nowrap", display: "flex", alignItems: "baseline", gap: 16 }}>
-    <span style={{ fontFamily: MONO, fontSize: 23, fontWeight: 500, color: INK }}>{name}</span>
+    <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK }}>{name}</span>
     {children ? <span style={note(22, INK_SOFT)}>{children}</span> : null}
   </Ink>
 );
@@ -415,7 +434,7 @@ export const Fig: React.FC<{ n: string; at: number; x: number; y: number; out?: 
 
 /** Code set inside running text or a label, at the text's own size. */
 export const Mono: React.FC<{ children: string; color?: string; weight?: number }> = ({ children, color, weight = 500 }) => (
-  <span style={{ fontFamily: MONO, fontSize: "0.92em", fontWeight: weight, color, fontVariantLigatures: "none" }}>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontWeight: weight, color, fontVariantLigatures: "none" }}>
     {children}
   </span>
 );

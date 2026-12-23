@@ -5,6 +5,7 @@ import { ease } from "../../components/motion";
 import { Entity, Relation, useEntityLayout } from "../../editorial/erd";
 import { useLayout } from "../../editorial/layout";
 import { BLUE_INK, body, INK, INK_SOFT, label, PAPER } from "../../editorial/style";
+import { WRONG_BAND } from "../../editorial/tint";
 import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { SANS } from "../../theme/fonts";
@@ -38,10 +39,10 @@ export const ExpandScene: React.FC = () => {
   const removeAt = n.word("contract", "remove");
 
   // users.id level with tasks.owner_id (one row below tasks' first), so "owns" runs straight.
-  const users = useEntityLayout({ x: 120, y: y(376), width: 300, ...ASSIGN.users });
-  const tasks = useEntityLayout({ x: 720, y: y(330), width: 330, ...ASSIGN.tasks });
-  const tasksAfter = useEntityLayout({ x: 720, y: y(330), width: 330, ...ASSIGN.tasksAfter });
-  const assignees = useEntityLayout({ x: 720, y: y(660), width: 330, ...ASSIGN.assignees });
+  const users = useEntityLayout({ x: 120, y: y(376), width: 300, text: 24, ...ASSIGN.users });
+  const tasks = useEntityLayout({ x: 720, y: y(330), width: 330, text: 24, ...ASSIGN.tasks });
+  const tasksAfter = useEntityLayout({ x: 720, y: y(330), width: 330, text: 24, ...ASSIGN.tasksAfter });
+  const assignees = useEntityLayout({ x: 720, y: y(660), width: 330, text: 24, ...ASSIGN.assignees });
 
   const uId = users.anchor("right", "id");
   const tOwner = tasks.anchor("left", "owner_id");
@@ -120,7 +121,7 @@ export const ExpandScene: React.FC = () => {
         marks={{ owner_id: { at: ownerAt - 2, tone: "key", out: nothingAt - 4 } }}
         out={swapAt}
       />
-      <RowWash e={tasks} rows={[1]} at={nothingAt - 2} out={swapAt} color={`color-mix(in srgb, var(--ds-red-400) 40%, ${PAPER})`} />
+      <RowWash e={tasks} rows={[1]} at={nothingAt - 2} out={swapAt} color={WRONG_BAND} />
       <RowStrike e={tasks} index={1} at={removeAt} out={swapAt} />
       <Relation name="users own tasks" points={owns} from="exactly-one" to="zero-or-many" at={expandFrom + 14} label="owns" out={removeAt + 6} />
 

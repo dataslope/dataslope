@@ -67,31 +67,33 @@ if (missing.length) throw new Error(`the page no longer says: ${missing.map(([k]
  *  down as a requirement. */
 const ASSISTANT_TESTS = `from intervals import merge_intervals
 
-
 def test_merges_overlapping():
-    assert merge_intervals([[1, 3], [2, 6], [8, 10]]) == [[1, 6], [8, 10]]
-
+    assert merge_intervals(
+        [[1, 3], [2, 6], [8, 10]]
+    ) == [[1, 6], [8, 10]]
 
 def test_adjacent_intervals_stay_separate():
-    assert merge_intervals([[1, 2], [2, 3]]) == [[1, 2], [2, 3]]
+    assert merge_intervals(
+        [[1, 2], [2, 3]]
+    ) == [[1, 2], [2, 3]]
 `;
 
 /** The reviewer's: the obvious test kept, the bug-agreeing one replaced by
  *  the three the review asks for. */
 const REVIEW_TESTS = `from intervals import merge_intervals
 
-
 def test_merges_overlapping():
-    assert merge_intervals([[1, 3], [2, 6], [8, 10]]) == [[1, 6], [8, 10]]
-
+    assert merge_intervals(
+        [[1, 3], [2, 6], [8, 10]]
+    ) == [[1, 6], [8, 10]]
 
 def test_unsorted_input():
-    assert merge_intervals([[8, 10], [1, 3], [2, 6]]) == [[1, 6], [8, 10]]
-
+    assert merge_intervals(
+        [[8, 10], [1, 3], [2, 6]]
+    ) == [[1, 6], [8, 10]]
 
 def test_touching_intervals_merge():
     assert merge_intervals([[1, 2], [2, 3]]) == [[1, 3]]
-
 
 def test_contained_interval_is_kept():
     assert merge_intervals([[1, 10], [2, 3]]) == [[1, 10]]
@@ -100,7 +102,6 @@ def test_contained_interval_is_kept():
 /** The debugging round's reproduction, kept as a test (step 2, and the third
  *  test the round leaves behind). */
 const REPRO_TEST = `
-
 def test_reproduction():
     assert merge_intervals([[3, 4], [1, 2]]) == [[1, 2], [3, 4]]
 `;
@@ -132,7 +133,7 @@ FIXED = edit(edit(SORTED, "start < merged", "start <= merged"),
 # Step 3: the same function, printing its state after each interval.
 TRACED = edit(ASSISTANT, "    return merged", '        print([start, end], "->", merged)\n    return merged')
 # Step 4, the wrong way: hide intervals that end before they start.
-SYMPTOM = edit(ASSISTANT, "    return merged", "    return [iv for iv in merged if iv[0] <= iv[1]]")
+SYMPTOM = edit(ASSISTANT, "    return merged", "    return [iv for iv in merged\n            if iv[0] <= iv[1]]")
 
 def write(name, text):
     with open(os.path.join(WORK, name), "w") as f:

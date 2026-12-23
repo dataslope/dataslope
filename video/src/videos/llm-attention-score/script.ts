@@ -103,9 +103,10 @@ export const script: NarrationScript = {
     { id: "hook", scene: true, text: "The trophy didn't fit in the suitcase because it was too big.", pauseAfter: 0.5 },
     {
       id: "ask",
-      text: "Attention gives the pronoun a weight on every token, and trophy should win. Let's compute one, by hand.",
-      pauseAfter: 0.7,
+      text: "Attention gives the pronoun a weight on every token so far, and trophy should win.",
+      pauseAfter: 0.4,
     },
+    { id: "by-hand", text: "Let's compute one, by hand.", pauseAfter: 0.7 },
     { id: "three", text: "Every token turns its embedding into three new vectors." },
     { id: "query", text: "A query: what am I looking for?", pauseAfter: 0.5 },
     { id: "key", text: "A key: what do I offer?", pauseAfter: 0.5 },

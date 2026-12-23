@@ -106,7 +106,7 @@ export const HookScene: React.FC = () => {
         {/* ── The log and the memory, one scale ── */}
         <Note at={logAt - 2} x={X0} y={logTop - h(42)}>
           <span style={{ ...label(23, INK), whiteSpace: "nowrap" }}>
-            the log <span style={{ color: BLUE_INK }}>50 GB</span>
+            The log <span style={{ color: BLUE_INK }}>50 GB</span>
           </span>
         </Note>
         <div
@@ -137,7 +137,7 @@ export const HookScene: React.FC = () => {
         {/* Under its box, so the lines the for loop drops in never cross it. */}
         <Note at={memAt - 2} x={X0} y={memTop + barH + h(10)}>
           <span style={{ ...label(23, INK), whiteSpace: "nowrap" }}>
-            memory <span style={{ color: INK_SOFT }}>8 GB</span>
+            Memory <span style={{ color: INK_SOFT }}>8 GB</span>
           </span>
         </Note>
         {/* readlines(): the whole log, dropped into memory's row */}
@@ -185,7 +185,7 @@ export const HookScene: React.FC = () => {
           }}
         />
         <Note at={fitAt} x={X0 + logW + 24} y={memTop + barH / 2 - h(16)} out={lineAt - 6}>
-          <span style={{ ...note(26, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Can&apos;t fit</span>
+          <span style={{ ...note(26, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Can’t fit</span>
         </Note>
 
         {/* The for loop: one line at a time */}
@@ -218,7 +218,7 @@ export const HookScene: React.FC = () => {
           </>
         ) : null}
         <Note at={holdsAt} x={X0 + memW + 24} y={memTop + barH / 2 - h(16)}>
-          <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Memory holds one line</span>
+          <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Memory holds one line</span>
         </Note>
 
         {/* ── The two reads, in code ── */}
@@ -229,7 +229,7 @@ export const HookScene: React.FC = () => {
                 <Code line={wholeLine} size={30} />
               </Strike>
             </span>
-            <span style={note(24, ACCENT_INK)}>the whole file at once</span>
+            <span style={note(24, ACCENT_INK)}>The whole file at once</span>
           </span>
         </Note>
         <Note at={lineAt} x={X0} y={y(CODE_Y) + h(72)} out={eighteenAt - 6}>
@@ -237,7 +237,7 @@ export const HookScene: React.FC = () => {
             <Mark at={holdsAt} color={MARK_OK}>
               <Code line={loopLine} size={30} />
             </Mark>
-            <span style={note(24, OK_INK)}>a line at a time</span>
+            <span style={note(24, OK_INK)}>A line at a time</span>
           </span>
         </Note>
 
@@ -250,13 +250,13 @@ export const HookScene: React.FC = () => {
         <Note at={listAt - 4} x={X0} y={y(CODE_Y)}>
           <span style={{ display: "flex", alignItems: "baseline", gap: 40, whiteSpace: "nowrap" }}>
             <Code line={listLine} size={30} />
-            <span style={note(24, INK_SOFT)}>a list</span>
+            <span style={note(24, INK_SOFT)}>A list</span>
           </span>
         </Note>
         <Note at={genAt - 4} x={X0} y={y(CODE_Y) + h(72)}>
           <span style={{ display: "flex", alignItems: "baseline", gap: 40, whiteSpace: "nowrap" }}>
             <Code line={genLine} size={30} />
-            <span style={note(24, INK_SOFT)}>a generator</span>
+            <span style={note(24, INK_SOFT)}>A generator</span>
           </span>
         </Note>
 

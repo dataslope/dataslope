@@ -182,7 +182,7 @@ export const NeuronScene: React.FC = () => {
         <Cells values={[[NEURON.a.toFixed(3)]]} x={OUT_X} y={y(NY) - h(CELL_H) / 2} w={120} h={h(CELL_H)} at={aAt - 2} out={leaveAt + 4} size={30} color={OK_INK} />
         <Cells values={[[String(NEURON.z)]]} x={OUT_X} y={y(NY) - h(CELL_H) / 2} w={120} h={h(CELL_H)} at={leaveAt + 14} out={q1Out} size={30} color={INK} />
         <Note at={regAt - 2} x={ACT_X - 20} y={y(NY) + h(70)} out={q1Out}>
-          <span style={{ ...note(26, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Without it: just linear regression</span>
+          <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Without it: just linear regression</span>
         </Note>
 
         {/* ── Question 2: two layers, then one matrix, then a non-linearity ── */}
@@ -265,8 +265,8 @@ export const NeuronScene: React.FC = () => {
           look={(r) => (C.hidden[r] < 0 ? { tint: { color: CELL_MARK, at: zeroAt + 4 } } : undefined)}
         />
         {/* The zeroing is the fix, not a fault: pointed at in yellow, not red. */}
-        <Tagline x={724 + W / 2} y={y(ROWS.c) + cellsH + h(10)} width={240} align="center" at={zeroAt + 4} size={20} color={INK}>
-          zero the negatives
+        <Tagline x={724 + W / 2} y={y(ROWS.c) + cellsH + h(10)} width={240} align="center" at={zeroAt + 4} size={22} color={INK}>
+          Zero the negatives
         </Tagline>
         <ElbowArrow points={[[814, midOf(ROWS.c)], [868, midOf(ROWS.c)]]} at={zeroAt + 6} color={INK_SOFT} width={2} head={11} />
         <Cells values={col(C.relu)} x={884} y={y(ROWS.c)} w={W} h={H} at={zeroAt + 8} format={sn} />
@@ -290,7 +290,7 @@ export const NeuronScene: React.FC = () => {
         </Note>
         <Note at={curvedAt - 2} x={1400} y={midOf(ROWS.c) + h(22)}>
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
-            curved boundaries,{" "}
+            Curved boundaries,{" "}
             <span style={{ opacity: ease(frame, anyAt - 2, 10) }}>almost any function</span>
           </span>
         </Note>

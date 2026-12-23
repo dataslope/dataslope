@@ -71,7 +71,7 @@ export const WhereScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={1} at={qAt - 4} textAt={textAt - 4}>
-          What&apos;s the difference between <QMono>WHERE</QMono> and <QMono>HAVING</QMono>?
+          What’s the difference between <QMono>WHERE</QMono> and <QMono>HAVING</QMono>?
         </QuestionCard>
 
         {/* ── The two definitions ── */}
@@ -128,7 +128,7 @@ export const WhereScene: React.FC = () => {
         />
         <Note at={whyAt - 6} x={X0} y={y(LIST_Y) + listH + 112} out={moveAt - 2}>
           <span style={{ ...note(27, INK), whiteSpace: "nowrap" }}>
-            The sum doesn&apos;t exist yet when <Mono>WHERE</Mono> runs.
+            The sum doesn’t exist yet when <Mono>WHERE</Mono> runs.
           </span>
         </Note>
 

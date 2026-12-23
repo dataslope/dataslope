@@ -11,7 +11,7 @@ import { type PairCounts, REG, signed } from "./data";
 import { at, type Box, Curve, Drift, Fade, Mark, OK, OK_INK, PanelTitle, pulse, type Scale, Svg, WARM, WARM_INK } from "./parts";
 
 const RIDGE: Box = { left: 160, right: 840, top: 440, bottom: 780 };
-const LASSO: Box = { left: 1080, right: 1760, top: 440, bottom: 780 };
+const LASSO: Box = { left: 1120, right: 1800, top: 440, bottom: 780 };
 const LO = -30;
 /** Headroom over the largest coefficient (31.6), so "keeps 7 of 10" sits
  *  clear of the paths along the top. */
@@ -52,15 +52,15 @@ const PathFrame: React.FC<{ b: Box; at: number }> = ({ b, at: from }) => {
       {Y_TICKS.map((v) => (
         <React.Fragment key={v}>
           <line x1={b.left - 6} x2={b.left} y1={at(ys, sy(v))} y2={at(ys, sy(v))} stroke={INK_SOFT} strokeWidth={1.4} />
-          <text x={b.left - 12} y={at(ys, sy(v)) + 7} textAnchor="end" fill={INK_SOFT} style={{ ...label(19, INK_SOFT), fontVariantNumeric: "tabular-nums" }}>
+          <text x={b.left - 12} y={at(ys, sy(v)) + 7} textAnchor="end" fill={INK_SOFT} style={{ ...label(22, INK_SOFT), fontVariantNumeric: "tabular-nums" }}>
             {v < 0 ? `\u2212${-v}` : v}
           </text>
         </React.Fragment>
       ))}
-      <text x={b.left} y={y(b.top) - 14} textAnchor="start" fill={INK_SOFT} style={{ ...label(19, INK_SOFT), fontWeight: 500 }}>
+      <text x={b.left} y={y(b.top) - 14} textAnchor="start" fill={INK_SOFT} style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>
         coefficient, scale stretched near 0
       </text>
-      <text x={b.right} y={y(b.bottom) + 34} textAnchor="end" fill={INK_SOFT} style={{ ...label(19, INK_SOFT), fontWeight: 500 }}>
+      <text x={b.right} y={y(b.bottom) + 34} textAnchor="end" fill={INK_SOFT} style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>
         stronger penalty →
       </text>
     </Svg>
@@ -120,7 +120,7 @@ export const RegScene: React.FC = () => {
   const pairAt = n.word("enet-both", "keeps the pair");
   const fiveAt = n.word("enet-both", "lasso in only five");
   const selectsAt = n.word("enet-both", "It selects like lasso");
-  const end = n.beat("cv-in").to;
+  const end = n.pageEnd("cv-in");
 
   const xs = (b: Box): Scale => ({ lo: REG.logAlpha[0], hi: REG.logAlpha[REG.logAlpha.length - 1], a: b.left, b: b.right });
   const ys = (b: Box): Scale => ({ lo: sy(LO), hi: sy(HI), a: y(b.bottom), b: y(b.top) });
@@ -152,7 +152,7 @@ export const RegScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={3} at={qAt - 4} textAt={textAt - 4} out={q4At - 4} size={58}>
-          What&apos;s the difference between L1 and L2 regularization?
+          What’s the difference between L1 and L2 regularization?
         </QuestionCard>
         <QuestionCard n={4} at={q4At} textAt={q4TextAt - 2} out={end - 6} size={58}>
           What is elastic net?
@@ -198,7 +198,7 @@ export const RegScene: React.FC = () => {
           </Svg>
           <Note at={sevenAt + 4} x={pickX(RIDGE) + 16} y={y(RIDGE.top) - h(4)}>
             <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-              keeps <span style={TABULAR}>{REG.ridgeKept}</span> of <span style={TABULAR}>10</span>
+              Keeps <span style={TABULAR}>{REG.ridgeKept}</span> of <span style={TABULAR}>10</span>
             </span>
           </Note>
           <Note at={keepAllAt} x={RIDGE.left} y={y(RIDGE.bottom) + h(52)}>
@@ -241,7 +241,7 @@ export const RegScene: React.FC = () => {
                   cy={cy(LASSO, 0)}
                   r={7 * p * (1 + 0.6 * pulse(frame, ringAt(j), 14))}
                   fill="none"
-                  stroke={lit && frame >= cholAt ? WARM : ACCENT}
+                  stroke={lit && frame >= cholAt ? WARM : INK}
                   strokeWidth={2.6}
                   opacity={p * fade}
                 />
@@ -251,7 +251,7 @@ export const RegScene: React.FC = () => {
             <g opacity={pickP * (1 - ease(frame, cholAt, 14) * 0.7)}>
               {REG.features.map((f, j) => {
                 const v = REG.lasso[PICK_I][j];
-                return <circle key={f} cx={pickX(LASSO)} cy={cy(LASSO, v)} r={6 * pickP} fill={v === 0 ? ACCENT : BAR} stroke={PAPER} strokeWidth={2} />;
+                return <circle key={f} cx={pickX(LASSO)} cy={cy(LASSO, v)} r={6 * pickP} fill={v === 0 ? INK : BAR} stroke={PAPER} strokeWidth={2} />;
               })}
             </g>
             {/* The pair at the marked strength: s1 still in, s2 at zero. */}
@@ -267,18 +267,18 @@ export const RegScene: React.FC = () => {
           </Svg>
           <Note at={sevenAt - 2} x={pickX(LASSO) + 16} y={y(LASSO.top) - h(4)}>
             <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-              keeps{" "}
+              Keeps{" "}
               <Mark at={sevenAt}>
                 <span style={TABULAR}>{REG.lassoKept}</span> of <span style={TABULAR}>10</span>
               </Mark>
             </span>
           </Note>
           <Note at={selectAt - 2} x={LASSO.left} y={y(LASSO.bottom) + h(52)} out={cholAt}>
-            <span style={{ ...note(27, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Feature selection</span>
+            <span style={{ ...note(27, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Feature selection</span>
           </Note>
           <Note at={cholAt + 2} x={LASSO.left} y={y(LASSO.bottom) + h(52)}>
-            <span style={{ ...note(24, WARM_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-              s1 and s2, two cholesterol measures
+            <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+              <span style={{ color: WARM_INK }}>s1 and s2</span>, two cholesterol measures
               <span style={{ opacity: ease(frame, corrAt - 2, 10) }}>
                 : correlation <span style={TABULAR}>{fmt(REG.s1s2, 1)}</span>
               </span>
@@ -291,18 +291,18 @@ export const RegScene: React.FC = () => {
           <Table at={keepsOneAt + 4} enetAt={enetAt} ageAt={ageAt} swell={swell} left={RIDGE.left} top={tableTop} rowH={h(60)} />
           <Note at={ageAt + 6} x={RIDGE.left} y={tableTop + h(162)}>
             <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-              <b>age</b> at exactly 0 under both: <span style={{ color: OK_INK, fontWeight: 500 }}>elastic net still selects</span>
+              <b>age</b> at exactly 0 under both: <b>elastic net still selects</b>
             </span>
           </Note>
           <Note at={refitAt - 2} x={RIDGE.left} y={tableTop + h(216)}>
-            <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>
+            <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>
               Refitted on {REG.boot.n} resamples of the patients: how often each keeps both s1 and s2
             </span>
           </Note>
           <Resamples name="lasso" counts={REG.boot.lasso} n={REG.boot.n} at={refitAt + 4} litAt={fiveAt} color={WARM} ink={WARM_INK} left={RIDGE.left} top={tableTop + h(254)} />
           <Resamples name="elastic net" counts={REG.boot.enet} n={REG.boot.n} at={refitAt + 8} litAt={pairAt} color={OK} ink={OK_INK} left={RIDGE.left} top={tableTop + h(292)} />
           <Note at={selectsAt - 2} x={RIDGE.left} y={tableTop + h(348)}>
-            <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Selects like lasso, steadier when features are correlated</span>
+            <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Selects like lasso, steadier when features are correlated</span>
           </Note>
         </Fade>
       </Drift>
@@ -321,7 +321,7 @@ const Table: React.FC<{ at: number; enetAt: number; ageAt: number; swell: number
   rowH,
 }) => {
   const frame = useCurrentFrame();
-  const COL = [left, left + 230, left + 400, left + 570, left + 700];
+  const COL = [left, left + 190, left + 380, left + 570, left + 670];
   const cell = (v: number) => (v === 0 ? "0" : signed(v));
   const ageOf = (dropped: string[]) => (dropped.includes("age") ? 0 : NaN);
   const rows = [
@@ -329,12 +329,13 @@ const Table: React.FC<{ at: number; enetAt: number; ageAt: number; swell: number
     { name: "elastic net", vals: [...REG.enetS1S2, ageOf(REG.enetDropped)], at: enetAt },
   ];
   const head = (text: string, x: number, at: number) => (
-    <div style={{ position: "absolute", left: x, top, ...label(21, INK_SOFT), fontWeight: 500, opacity: ease(frame, at, 10) }}>{text}</div>
+    <div style={{ position: "absolute", left: x, top, ...label(22, INK_SOFT), fontWeight: 500, opacity: ease(frame, at, 10) }}>{text}</div>
   );
   return (
     <>
-      {head("s1", COL[1], from)}
-      {head("s2", COL[2], from)}
+      {head("coefficients", COL[0], from)}
+      {head("cholesterol s1", COL[1], from)}
+      {head("cholesterol s2", COL[2], from)}
       {head("age", COL[3], ageAt - 2)}
       {rows.map((r, i) => {
         const p = ease(frame, r.at, 12);

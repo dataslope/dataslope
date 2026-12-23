@@ -4,7 +4,7 @@ import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { Axis, Bars, sx, type XScale } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, body, fmt, halo, headline, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { ACCENT_INK, body, fmt, halo, headline, HIGHLIGHT, INK, INK_SOFT, label, note, BAR } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -199,7 +199,7 @@ export const SampleScene: React.FC = () => {
       ) : null}
 
       {/* "anyone above seventy-five": the line the easy way favours. */}
-      <TruthLine x={sx(X1, THRESHOLD)} bottom={y(base)} top={y(popTop - 34)} at={aboveAt - 2} color={EASY} width={2.4} />
+      <TruthLine x={sx(X1, THRESHOLD)} bottom={y(base)} top={y(popTop - 34)} at={aboveAt - 2} color={HAPPY} width={2.4} />
 
       {/* The window Fig. 2 enlarges. */}
       <ZoomFan at={fig2At} base={base} />
@@ -215,15 +215,15 @@ export const SampleScene: React.FC = () => {
         grow={(i) => ease(frame, 4 + i * 0.7, 16)}
       />
       <Axis scale={X1} base={y(base)} ticks={[0, 25, 50, 75, 100]} at={4} />
-      {/* "a satisfaction score out of a hundred": the scale drawn over in the
-          accent as it is named, then handed back to the ink. */}
+      {/* "a satisfaction score out of a hundred": the scale drawn over in
+          blue as it is named, then handed back to the ink. */}
       <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, opacity: 1 - ease(frame, averageAt - 16, 16) }}>
         <line
           x1={X1.x0}
           x2={X1.x0 + (X1.x1 - X1.x0) * ease(frame, scoreAt - 2, Math.max(8, outOfAt - scoreAt))}
           y1={y(base)}
           y2={y(base)}
-          stroke={EASY}
+          stroke={BAR}
           strokeWidth={3.5}
           strokeLinecap="round"
           opacity={ease(frame, scoreAt - 2, 4)}
@@ -248,7 +248,7 @@ export const SampleScene: React.FC = () => {
 
       {/* "anyone above seventy-five", then "eleven times as likely". */}
       <Note at={aboveAt - 2} x={sx(X1, THRESHOLD) + 14} y={y(popTop - 76)}>
-        <span style={{ ...label(21, INK), ...halo }}>
+        <span style={{ ...label(22, INK), ...halo }}>
           Above {THRESHOLD}:{" "}
           <span style={{ opacity: ease(frame, elevenAt - 4, 12) }}>picked {LIKELIER} times as often</span>
         </span>
@@ -267,7 +267,7 @@ export const SampleScene: React.FC = () => {
       <SampleDots {...steps.easy} />
 
       {/* ── Fig. 2: the averages ── */}
-      <FigLabel n={fig(2)} title="Each sample's average" at={fig2At} x={160} y={y(612)} />
+      <FigLabel n={fig(2)} title="Each sample’s average" at={fig2At} x={160} y={y(612)} />
       <Axis
         scale={X2}
         base={y(FIG2_BASE)}
@@ -277,7 +277,7 @@ export const SampleScene: React.FC = () => {
       />
       <TruthLine x={truth2X} bottom={y(FIG2_BASE)} top={y(FIG2_TOP)} at={fig2At + 6} />
       <Note at={fig2At + 12} x={truth2X + 12} y={y(FIG2_TOP - 10)}>
-        <span style={{ ...note(20, INK_SOFT), ...halo }}>true {SHOWN.truth}</span>
+        <span style={{ ...note(22, INK_SOFT), ...halo }}>True {SHOWN.truth}</span>
       </Note>
 
       <FallingBlock step={steps.random} slot={randomSlot} color={RANDOM} />
@@ -295,7 +295,7 @@ export const SampleScene: React.FC = () => {
         }}
       >
         <div style={{ ...note(30, RANDOM_INK), fontWeight: 500 }}>{SHOWN.random}</div>
-        <div style={note(20, INK_SOFT)}>at random</div>
+        <div style={note(22, INK_SOFT)}>at random</div>
       </div>
       <Note at={littleAt - 2} x={160} y={y(690)} out={takeAt}>
         <div style={{ ...body(32, true), color: INK }}>
@@ -318,7 +318,7 @@ export const SampleScene: React.FC = () => {
         }}
       >
         <div style={{ ...note(30, EASY_INK), fontWeight: 500 }}>{SHOWN.easy}</div>
-        <div style={note(20, INK_SOFT)}>the easy way</div>
+        <div style={note(22, INK_SOFT)}>the easy way</div>
       </div>
       <Note at={pickedAt} x={160} y={y(690)}>
         <div style={{ ...body(32, true), color: INK }}>

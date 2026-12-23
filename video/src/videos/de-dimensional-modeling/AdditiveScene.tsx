@@ -4,6 +4,7 @@ import { ease, pop } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT_INK, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { badgeStyle, ColumnRule, Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -14,7 +15,7 @@ import { colsOf, DataTable, Drift, geoOf, MARK_BAD, MARK_OK, Mono, OK_INK, Table
 const R_X = 680;
 /** The remedies' column, right of the visitors. */
 const FIX_X = 1360;
-const OPTS = { headH: 46, rowH: 50, bodySize: 24, headSize: 21 } as const;
+const OPTS = { headH: 46, rowH: 50, bodySize: 24, headSize: 22 } as const;
 /** Who visited on each day: the video's own rows, counted in Postgres. */
 const WHO: Record<string, readonly string[]> = { Mon: ["Ada", "Ben", "Cy"], Tue: ["Ben", "Cy", "Di"] };
 
@@ -54,7 +55,7 @@ const Kind: React.FC<{ at: number; litFrom: number; litTo: number; name: string;
           }}
         />
         <span style={{ position: "relative", ...label(25, INK), fontWeight: 500 }}>{name}</span>
-        <span style={{ position: "relative", ...note(23, INK_SOFT), marginLeft: 12 }}>{eg}</span>
+        <span style={{ position: "relative", ...note(24, onTint(INK_SOFT, lit)), marginLeft: 12 }}>{eg}</span>
       </div>
       {under ? <div style={{ marginTop: 12, opacity: q, transform: `translateX(${(1 - q) * -18}px)` }}>{under}</div> : null}
     </div>
@@ -183,7 +184,7 @@ export const AdditiveScene: React.FC = () => {
             name="Additive"
             eg="an amount"
             noteAt={everyAt}
-            note={<span style={{ ...note(22, OK_INK), fontWeight: 500 }}>Sums across every dimension</span>}
+            note={<span style={{ ...note(22, INK), fontWeight: 500 }}>Sums across every dimension</span>}
           />
           <Gap at={kindAt[1]} />
           <Kind at={kindAt[1]} litFrom={semiAt} litTo={nonAt} name="Semi-additive" eg="a balance" />
@@ -197,7 +198,7 @@ export const AdditiveScene: React.FC = () => {
             name="Non-additive"
             eg="a ratio, a distinct count"
             noteAt={ratiosAt}
-            note={<span style={{ ...note(22, INK), fontWeight: 500 }}>Don&apos;t sum at all</span>}
+            note={<span style={{ ...note(22, INK), fontWeight: 500 }}>Don’t sum at all</span>}
           />
         </div>
 
@@ -223,7 +224,7 @@ export const AdditiveScene: React.FC = () => {
           y={y(492)}
           label={
             <>
-              The quarter&apos;s month-ends,{" "}
+              The quarter’s month-ends,{" "}
               {monthEnds.map((v, i) => (
                 <React.Fragment key={v + i}>
                   {i ? " + " : ""}
@@ -285,8 +286,11 @@ export const AdditiveScene: React.FC = () => {
           {everyone.map((p, i) => (
             <Who key={p} name={p} at={fourAt + i * 2} />
           ))}
-          <span style={{ ...note(26, OK_INK), fontWeight: 500, marginLeft: 12 }}>
-            <Num>{VISITS_BOTH}</Num> people,{" "}
+          <span style={{ ...note(26, INK), marginLeft: 12 }}>
+            <span style={{ color: OK_INK }}>
+              <Num>{VISITS_BOTH}</Num>
+            </span>{" "}
+            people,{" "}
             <span style={{ color: ACCENT_INK, fontWeight: 500, opacity: ease(frame, sixAt - 2, 10) }}>
               not <Num>{sumOfDays}</Num>
             </span>
@@ -294,14 +298,14 @@ export const AdditiveScene: React.FC = () => {
         </div>
         {/* One remedy for each kind, beside the visitors they are about. */}
         <Note at={recountAt} x={FIX_X} y={y(732) - h(6)}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Distinct counts: recount
             <br />
             <span style={{ opacity: ease(frame, detailAt, 10) }}>from the detail rows</span>
           </span>
         </Note>
         <Note at={ratioAt} x={FIX_X} y={y(732) + h(102)}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Ratios: store both parts,
             <br />
             <span style={{ opacity: ease(frame, divideAt - 2, 10) }}>divide in the query</span>

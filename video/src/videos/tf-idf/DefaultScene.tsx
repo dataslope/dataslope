@@ -2,13 +2,13 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, body, HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { BAR, body, HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { MONO } from "../../theme/fonts";
 import { CAT, COUNTS, DEFAULT_IDF, DEFAULT_ROWS, DF, IDF, N, num, THE, VOCAB } from "./data";
 import { MathRun } from "../../editorial/math";
-import { Frac, V } from "./parts";
+import { Frac, THE_COLOR, THE_INK, V } from "./parts";
 
 /** The comparison, left; Doc 1's scores under the default, right. Layout units. */
 const WORD_X = 120;
@@ -33,7 +33,7 @@ const TOP_V = Math.max(...DOC1.map((d) => d.v));
 const THE_TOPS = DEFAULT_ROWS.every((row) => row[THE] === Math.max(...row));
 
 const Code: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <span style={{ fontFamily: MONO, fontWeight: 500, fontSize: "0.92em", color: INK }}>{children}</span>
+  <span style={{ fontFamily: MONO, fontWeight: 500, fontSize: "max(22px, 0.92em)", color: INK }}>{children}</span>
 );
 
 /**
@@ -78,8 +78,8 @@ export const DefaultScene: React.FC = () => {
   return (
     <AbsoluteFill>
       <div style={{ position: "absolute", left: 116, top: y(104), display: "flex", gap: "0.26em", ...headline(56) }}>
-        <Ink at={start - 14} dur={20} style={{ position: "relative", whiteSpace: "nowrap" }}>
-          Scikit-learn&apos;s default
+        <Ink at={start - 2} dur={18} style={{ position: "relative", whiteSpace: "nowrap" }}>
+          Scikit-learn’s default
         </Ink>
         <Ink
           at={neverAt - 4}
@@ -92,10 +92,10 @@ export const DefaultScene: React.FC = () => {
       <FigLabel n="5" title="One corpus, two idf formulas" at={start - 8} x={120} y={y(196)} />
 
       {/* Column heads and formulas. */}
-      <div style={{ position: "absolute", left: COL_A, top: y(HEAD_Y), opacity: a, ...label(21, INK_SOFT) }}>
-        Textbook, as in the lesson
+      <div style={{ position: "absolute", left: COL_A, top: y(HEAD_Y), opacity: a, ...label(24, INK_SOFT) }}>
+        Textbook
       </div>
-      <div style={{ position: "absolute", left: COL_B, top: y(HEAD_Y), opacity: b, ...label(21, INK_SOFT) }}>
+      <div style={{ position: "absolute", left: COL_B, top: y(HEAD_Y), opacity: b, ...label(24, INK_SOFT) }}>
         <Code>TfidfVectorizer()</Code> default
       </div>
       <Ink at={start + 4} dur={18} style={{ left: COL_A, top: y(FORMULA_Y), ...headline(42), whiteSpace: "nowrap" }}>
@@ -119,7 +119,7 @@ export const DefaultScene: React.FC = () => {
               </>
             }
           />
-          <span style={{ marginLeft: "0.25em", opacity: plusOne, color: ACCENT_INK }}>+ 1</span>
+          <span style={{ marginLeft: "0.25em", opacity: plusOne, background: HIGHLIGHT, color: INK, padding: "0 0.12em" }}>+ 1</span>
         </MathRun>
       </Ink>
 
@@ -134,7 +134,7 @@ export const DefaultScene: React.FC = () => {
             COL_A,
             row,
             a,
-            <span style={{ ...headline(44), color: j === THE ? ACCENT_INK : INK }}>{num(IDF[j])}</span>,
+            <span style={{ ...headline(44), color: j === THE ? THE_INK : INK }}>{num(IDF[j])}</span>,
           )}
           {cell(
             COL_B,
@@ -155,7 +155,7 @@ export const DefaultScene: React.FC = () => {
         </React.Fragment>
       ))}
       <Note at={textbookAt + 8} x={WORD_X} y={y(ROW_Y[1] + ROW_H + 26)}>
-        <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
           <MathRun>
             <V>N</V>
           </MathRun>{" "}
@@ -165,7 +165,7 @@ export const DefaultScene: React.FC = () => {
 
       {/* Doc 1 under the default. */}
       <Note at={theseAt - 6} x={CHART_X - 20} y={y(HEAD_Y)}>
-        <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>
+        <span style={{ ...label(24, INK_SOFT), whiteSpace: "nowrap" }}>
           Doc 1 through <Code>TfidfVectorizer()</Code>
         </span>
       </Note>
@@ -183,9 +183,9 @@ export const DefaultScene: React.FC = () => {
           return (
             <React.Fragment key={d.w}>
               <rect x={CHART_X + k * STEP} y={y(BASE_Y) - bh} width={BAR_W} height={bh} fill={BAR} />
-              {/* "the" turns to the accent from the baseline up as it is named. */}
+              {/* "the" turns orange from the baseline up as it is named. */}
               {d.j === THE && top > 0 ? (
-                <rect x={CHART_X + k * STEP} y={y(BASE_Y) - bh * top} width={BAR_W} height={bh * top} fill={ACCENT} />
+                <rect x={CHART_X + k * STEP} y={y(BASE_Y) - bh * top} width={BAR_W} height={bh * top} fill={THE_COLOR} />
               ) : null}
             </React.Fragment>
           );
@@ -199,7 +199,7 @@ export const DefaultScene: React.FC = () => {
             y={y(BASE_Y) - h(MAX_H) * (d.v / TOP_V) - 40}
             style={{ transform: "translateX(-50%)" }}
           >
-            <span style={{ ...note(22, d.j === THE && top > 0.5 ? ACCENT_INK : INK), fontWeight: 500 }}>
+            <span style={{ ...note(22, d.j === THE && top > 0.5 ? THE_INK : INK), fontWeight: 500 }}>
               {d.v.toFixed(2)}
             </span>
           </Note>
@@ -215,14 +215,14 @@ export const DefaultScene: React.FC = () => {
       ))}
       {THE_TOPS ? (
         <Note at={topAt} x={CHART_X - 20} y={y(BASE_Y + 76)}>
-          <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            <i>{VOCAB[THE]}</i> still scores highest, in every row
+          <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            Still the highest score in every row: <i style={{ color: THE_INK }}>{VOCAB[THE]}</i>
           </span>
         </Note>
       ) : null}
       <Note at={theseAt + 16} x={CHART_X - 20} y={y(BASE_Y + 120)}>
-        <span style={{ ...note(20, INK_SOFT), display: "block", width: 660 }}>
-          Its defaults: raw counts for tf, then each row scaled to length one.
+        <span style={{ ...note(22, INK_SOFT), display: "block", width: 660 }}>
+          Its defaults: raw counts for tf, rows scaled to length one.
         </span>
       </Note>
     </AbsoluteFill>

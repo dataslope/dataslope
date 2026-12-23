@@ -96,7 +96,7 @@ export const BatchScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={2} at={qAt - 4} textAt={textAt - 4} size={52}>
-          What&apos;s the difference between batch gradient descent, SGD, and mini-batch GD?
+          What’s the difference between batch gradient descent, SGD, and mini-batch GD?
         </QuestionCard>
         <Line at={howAt - 2} x={X0} y={y(300)} size={30}>
           <Mark at={howAt + 4}>How many rows each step averages</Mark>
@@ -159,7 +159,7 @@ export const BatchScene: React.FC = () => {
               <Target px={[at(px, ols[0]), at(py, ols[1])]} at={p.at} ring={false} />
               <StepPath path={p.run.path} x={px} y={py} at={p.at + 8} every={3} color={DATA} r={3.6} clip={box} />
               {p.notes.map((t, k) => (
-                <Line key={t} at={p.noteAt[k] - 2} x={box.left} y={box.top + box.height + h(24) + k * h(38)} size={23} color={p.key === "mini" && k === 0 ? OK_INK : INK}>
+                <Line key={t} at={p.noteAt[k] - 2} x={box.left} y={box.top + box.height + h(24) + k * h(38)} size={23}>
                   {t}
                 </Line>
               ))}

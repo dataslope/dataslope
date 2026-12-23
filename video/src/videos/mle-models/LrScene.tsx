@@ -140,11 +140,11 @@ export const LrScene: React.FC = () => {
             0.01 crawls
             <span style={{ opacity: ease(frame, twelveAt, 10), color: INK_SOFT }}>: {int(GD.settle["0.01"] ?? 0)} steps to settle</span>
           </Line>
-          <Line at={climbsAt} x={R} y={box.top - 6} size={24} color={ACCENT_INK}>
-            2.5 overshoots: the loss climbs
+          <Line at={climbsAt} x={R} y={box.top - 6} size={24}>
+            <span style={{ color: ACCENT_INK }}>2.5 overshoots:</span> the loss climbs
           </Line>
-          <Line at={ninesAt - 2} x={R} y={at(A.y, GD.minLoss) - 40} size={24} color={OK_INK}>
-            0.9 settles in {GD.settle["0.9"]} steps
+          <Line at={ninesAt - 2} x={R} y={at(A.y, GD.minLoss) - 40} size={24}>
+            <span style={{ color: OK_INK }}>0.9 settles</span> in {GD.settle["0.9"]} steps
           </Line>
 
           {/* The rates on an axis of their own, the limit dashed. */}
@@ -153,12 +153,12 @@ export const LrScene: React.FC = () => {
             {[0.01, 0.1, 1].map((v) => (
               <g key={v}>
                 <line x1={at(rate, v)} x2={at(rate, v)} y1={rateY} y2={rateY + 7} stroke={INK} strokeWidth={1.2} />
-                <text x={at(rate, v)} y={rateY + 32} textAnchor="middle" style={svgText(label(20, INK_SOFT))}>
+                <text x={at(rate, v)} y={rateY + 32} textAnchor="middle" style={svgText(label(22, INK_SOFT))}>
                   {v}
                 </text>
               </g>
             ))}
-            <text x={rate.b} y={rateY + 62} textAnchor="end" style={svgText(label(20, INK_SOFT))}>
+            <text x={rate.b} y={rateY + 62} textAnchor="end" style={svgText(label(22, INK_SOFT))}>
               Learning rate
             </text>
           </Svg>
@@ -177,7 +177,7 @@ export const LrScene: React.FC = () => {
                 <I>λ</I>
                 <sub style={{ fontSize: "0.68em" }}>max</sub>
               </MathRun>{" "}
-              the loss&apos;s largest curvature
+              the loss’s largest curvature
             </span>
           </Line>
           {[
@@ -230,9 +230,9 @@ export const LrScene: React.FC = () => {
             Turns up at 2
           </Line>
           <Line at={pickAt - 2} x={R} y={y(610)} size={28}>
-            <Mark at={pickAt + 6}>Pick where it&apos;s still falling steeply</Mark>
+            <Mark at={pickAt + 6}>Pick where it’s still falling steeply</Mark>
           </Line>
-          <Line at={tenthAt - 2} x={R} y={y(664)} size={26} color={OK_INK}>
+          <Line at={tenthAt - 2} x={R} y={y(664)} size={26}>
             About a tenth of the turn: {LR.tenth[0].toFixed(2)} here
           </Line>
         </Fade>
@@ -253,7 +253,7 @@ export const LrScene: React.FC = () => {
             Single-row SGD, 20 passes:
           </Line>
           <Line at={constAt - 6} x={R} y={y(368)} size={24} color={INK_SOFT}>
-            distance left from the best answer
+            Distance left from the best answer
           </Line>
           <HBar x={R} y={y(440)} w={560} max={LR.constant} value={LR.constant} at={constAt} label="Constant rate" valueText={LR.constant.toFixed(2)} color={INK} />
           <HBar x={R} y={y(560)} w={560} max={LR.constant} value={LR.cosine} at={cosineAt} label="Cosine decay" valueText={LR.cosine.toFixed(3)} color={OK} ink={OK_INK} />

@@ -69,9 +69,10 @@ export const UniqueScene: React.FC = () => {
     x: X0,
     y: y(CARD_Y),
     width: 400,
+    text: 24,
     name: "accounts",
     columns: [
-      { name: "id", type: "serial", key: "PK" },
+      { name: "id", type: "integer", key: "PK" },
       { name: "email", type: "text" },
       { name: "username", type: "text" },
     ],
@@ -94,7 +95,7 @@ export const UniqueScene: React.FC = () => {
       <Head lead="One email," at={oneEmailAt - 4} turn="one account." turnAt={oneAccountAt - 4} out={figureOut} />
       <Head lead="Missing and repeated: covered." at={coversAt + 6} turn="Wrong values?" turnAt={valuesAt - 4} />
 
-      <FigLabel n="8" title="A second account with Ada's email" at={open - 4} x={X0} y={y(FIG_Y)} out={figureOut} />
+      <FigLabel n="8" title="A second account with Ada’s email" at={open - 4} x={X0} y={y(FIG_Y)} out={figureOut} />
       <Entity
         layout={card}
         at={open - 2}

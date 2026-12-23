@@ -2,12 +2,13 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { body, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
+import { BLUE_INK, body, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
 import { FigLabel } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
+import { ds } from "../../theme/brand";
 import { ENCODING, GREETINGS } from "./data";
-import { BYTE, Drift, FIG_Y, FOCUS, FOCUS_INK, Headline, Kicker, pulse, TOKEN, X0 } from "./parts";
+import { BYTE, Drift, FIG_Y, Headline, Kicker, pulse, TOKEN, X0 } from "./parts";
 
 const CELL = 32;
 const CELL_GAP = 9;
@@ -103,7 +104,7 @@ export const BytesScene: React.FC = () => {
                 <div style={{ ...label(24, INK), whiteSpace: "nowrap" }}>{g.language}</div>
                 <div style={{ ...body(24, true), color: INK_SOFT, whiteSpace: "nowrap", marginTop: 2 }}>{g.romanized}</div>
                 {/* What the gaps between the squares mean: one character each. */}
-                <div style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap", marginTop: 2, opacity: ease(frame, perCharAt[i], 12), ...TABULAR }}>
+                <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", marginTop: 2, opacity: ease(frame, perCharAt[i], 12), ...TABULAR }}>
                   {g.chars} {i === 0 ? "letters" : "characters"} × {perChar} {perChar === 1 ? "byte" : "bytes"}
                 </div>
               </div>
@@ -126,7 +127,7 @@ export const BytesScene: React.FC = () => {
                       width: x1 - x0,
                       height: CELL + 12,
                       borderRadius: 5,
-                      background: hot > 0 ? `color-mix(in srgb, ${FOCUS} ${Math.round(hot * 30)}%, ${TOKEN_PAD})` : TOKEN_PAD,
+                      background: hot > 0 ? `color-mix(in srgb, ${ds("blue", 500)} ${Math.round(hot * 30)}%, ${TOKEN_PAD})` : TOKEN_PAD,
                       opacity: q,
                       transform: `scale(${0.94 + 0.06 * q})`,
                     }}
@@ -154,7 +155,7 @@ export const BytesScene: React.FC = () => {
               })}
               <div style={{ position: "absolute", left: COUNT_X, top: top - 2, display: "flex", alignItems: "baseline", gap: 18, whiteSpace: "nowrap" }}>
                 <span style={{ ...note(24, INK_SOFT), opacity: ease(frame, bytesCountAt[i] - 2, 10), ...TABULAR }}>{g.bytes} bytes</span>
-                <span style={{ ...note(26, rare ? FOCUS_INK : INK), fontWeight: 500, opacity: tok, ...TABULAR }}>
+                <span style={{ ...note(26, rare ? BLUE_INK : INK), fontWeight: 500, opacity: tok, ...TABULAR }}>
                   {g.tokens} {g.tokens === 1 ? "token" : "tokens"}
                 </span>
               </div>
@@ -165,7 +166,7 @@ export const BytesScene: React.FC = () => {
         {/* The key, and UTF-8's rule. */}
         <div style={{ position: "absolute", left: X0, top: y(KEY_Y), display: "flex", alignItems: "center", gap: 14, opacity: ease(frame, bytesAt, 12) }}>
           <span style={{ width: 22, height: 22, borderRadius: 3, background: BYTE }} />
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>one byte</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>One byte</span>
           <span
             style={{
               width: 40,
@@ -176,7 +177,7 @@ export const BytesScene: React.FC = () => {
               opacity: ease(frame, startsAt, 12),
             }}
           />
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, startsAt, 12) }}>one token</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, startsAt, 12) }}>One token</span>
           <span style={{ ...note(22, INK_SOFT), marginLeft: 40, whiteSpace: "nowrap", opacity: ease(frame, threeAt - 2, 12) }}>
             UTF-8: 1 byte for an English letter, 3 for a Japanese or Hindi character
           </span>

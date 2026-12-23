@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, HAIRLINE, INK, INK_SOFT, headline, label, note } from "../../editorial/style";
+import { HAIRLINE, INK, INK_SOFT, headline, label, note } from "../../editorial/style";
 import { Ink, NextLine, Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -87,10 +87,10 @@ export const CloseScene: React.FC = () => {
                 />
               )}
               <Ink at={at + 4} dur={12} style={{ left: x, top: y(ROW_V) + h(ART_H) + h(14), width: COL_W, textAlign: "center" }}>
-                <div style={{ ...label(20, i === ours ? ACCENT_INK : INK_SOFT), fontWeight: 500 }}>
+                <div style={{ ...label(22, i === ours ? INK : INK_SOFT), fontWeight: 500 }}>
                   <Num>{s.n}</Num>
                 </div>
-                <div style={{ ...note(20, INK), fontWeight: 500, whiteSpace: "nowrap", marginTop: 2 }}>
+                <div style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap", marginTop: 2 }}>
                   {i === ours ? <Mark at={jobAt}>{s.title}</Mark> : s.title}
                 </div>
               </Ink>

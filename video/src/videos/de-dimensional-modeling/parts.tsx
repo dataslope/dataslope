@@ -5,7 +5,7 @@ import { bob, ease, pop } from "../../components/motion";
 import { Entity, type EntityLayout } from "../../editorial/erd";
 import { ACCENT, ACCENT_INK, HAIRLINE, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
 import { MONO } from "../../theme/fonts";
-import { OK_INK as OK_INK_LOCAL, tableGeometry, type Col } from "../da-sql/parts";
+import { Mark as SeriesMark, OK_INK as OK_INK_LOCAL, tableGeometry, type Col } from "../da-sql/parts";
 import { ILLUSTRATIONS, VIDEO } from "./data";
 
 /**
@@ -29,7 +29,6 @@ export {
   Kicker,
   Listing,
   listingHeight,
-  Mark,
   MARK,
   MARK_BAD,
   MARK_KEY,
@@ -74,8 +73,17 @@ export const geoWith = (
     headH: h(opts.headH ?? 46),
     rowH: h(opts.rowH ?? 50),
     bodySize: opts.bodySize ?? 24,
-    headSize: opts.headSize ?? 21,
+    headSize: opts.headSize ?? 22,
   });
+
+/** The series' highlighter, reaching past its words without taking room for
+ *  it: in a question, a colon, a comma or a question mark after a highlighted
+ *  phrase sits against it, with the highlight there or gone. */
+export const Mark: typeof SeriesMark = (props) => (
+  <span style={{ margin: "0 -0.14em" }}>
+    <SeriesMark {...props} />
+  </span>
+);
 
 /** The page's right margin. */
 export const RIGHT = 1824;
@@ -130,7 +138,7 @@ export const Spot: React.FC<{
 };
 
 /**
- * Code inside a line of type, at 0.92em of the line (never under 19px), so it
+ * Code inside a line of type, at 0.92em of the line (never under 22px), so it
  * stays within the 12% a line's sizes may differ by (README, "One line, one
  * size, one family"). `QMono` is the interview kit's name for the same
  * thing, for questions.
@@ -139,7 +147,7 @@ export const Mono: React.FC<{ children: React.ReactNode; color?: string; weight?
   <span
     style={{
       fontFamily: MONO,
-      fontSize: "max(19px, 0.92em)",
+      fontSize: "max(22px, 0.92em)",
       fontStyle: "normal",
       fontWeight: weight ?? 500,
       color,

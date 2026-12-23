@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill } from "remotion";
 import { Entity, Relation, useEntityLayout } from "../../editorial/erd";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, INK, INK_SOFT, note } from "../../editorial/style";
+import { INK, INK_SOFT, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -30,8 +30,8 @@ import { Drift, Fade, Reply } from "./parts";
 const ENTITY_Y = 340;
 const DATA_Y = 566;
 const PHONES_X = 640;
-const RIGHT = 1180;
-const LIST_SIZE = 21;
+const RIGHT = 1140;
+const LIST_SIZE = 24;
 
 /**
  * The 1NF fix (the lesson's students and student_phones): one row per
@@ -63,6 +63,7 @@ export const ChildScene: React.FC = () => {
     x: X0,
     y: y(ENTITY_Y),
     width: 300,
+    text: 24,
     name: "students",
     columns: [
       { name: "id", type: "integer", key: "PK" },
@@ -73,6 +74,7 @@ export const ChildScene: React.FC = () => {
     x: PHONES_X,
     y: y(ENTITY_Y),
     width: 460,
+    text: 24,
     name: "student_phones",
     columns: [
       { name: "id", type: "integer", key: "PK" },
@@ -165,7 +167,7 @@ export const ChildScene: React.FC = () => {
           <KeyArrow key={i} from={[pg.x - 10, pg.rowMid(i)]} to={[sg.x + sg.width + 10, sg.rowMid(studentRow(r[1]))]} at={pointingAt + 4 + i * 5} />
         ))}
         <Note at={noneAt - 2} x={sg.x + sg.width + 24} y={sg.rowMid(linus) - 15}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>{linusPhones} phones</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>{linusPhones} phones</span>
         </Note>
 
         {/* A plain equality finds Ada now: the wash marks just the comparison. */}
@@ -189,7 +191,7 @@ export const ChildScene: React.FC = () => {
         <ErrorBox
           x={RIGHT}
           top={y(BODY_Y) + listH + 90}
-          width={640}
+          width={684}
           at={twiceAt - 2}
           out={dependAt}
           message={CHILD_TWICE.message}
@@ -200,7 +202,7 @@ export const ChildScene: React.FC = () => {
           <div style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Every cell holds one value.</div>
         </Note>
         <Note at={dependAt + 4} x={RIGHT} y={y(BODY_Y) + 82}>
-          <div style={{ ...note(24, ACCENT_INK), whiteSpace: "nowrap" }}>What does each one depend on?</div>
+          <div style={{ ...note(24, INK), whiteSpace: "nowrap" }}>What does each one depend on?</div>
         </Note>
       </Drift>
     </AbsoluteFill>

@@ -74,7 +74,7 @@ export const RowsScene: React.FC = () => {
 
   const sample = TABLE.sample;
   const cols = sample.cols;
-  const g = geoOf(sample, X0, y(TOP), h, { rowH: 44, bodySize: 23 });
+  const g = geoOf(sample, X0, y(TOP), h, { rowH: 44, bodySize: 24, headSize: 22 });
   const ORDER = 2; // the third sale: one order
   const colIndex = (name: string) => cols.indexOf(name);
   const AMOUNT = colIndex("amount");
@@ -128,7 +128,7 @@ export const RowsScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={1} at={qAt - 4} textAt={qTextAt - 2} out={q2At - 4} size={60}>
-          Why do the app&apos;s database and the warehouse store the same rows differently?
+          Why do the app’s database and the warehouse store the same rows differently?
         </QuestionCard>
         <QuestionCard n={2} at={q2At} textAt={q2TextAt - 2} size={60}>
           Why is columnar storage faster for analytics?
@@ -193,12 +193,12 @@ export const RowsScene: React.FC = () => {
 
         {/* ── The row store ── */}
         <div style={{ position: "absolute", left: X0, top: rowY - 40, ...label(22, INK), whiteSpace: "nowrap", opacity: ease(frame, rowStoreAt, 12) }}>
-          Row store <span style={{ color: INK_SOFT, fontWeight: 500 }}>· OLTP · each sale&apos;s fields together</span>
+          Row store <span style={{ color: INK_SOFT, fontWeight: 500 }}>· OLTP · each sale’s fields together</span>
         </div>
         {sample.rows.map((_, r) => cols.map((__, c) => cell(rowX(r, c), rowY, c, rowStoreAt + 4 + r * 3 + c * 0.6, `r${r}${c}`)))}
         <ReadMark x={rowX(ORDER, 0)} y={rowY} width={cols.length * CW - 4} height={sh} at={onePlaceAt} out={fewAt} />
         <Note at={onePlaceAt + 4} x={rowX(ORDER, 0)} y={rowY + sh + h(10)} out={fewAt}>
-          <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>one order, one place</span>
+          <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>One order, one place</span>
         </Note>
         {/* A report's column, scattered through the rows. */}
         {sample.rows.map((_, r) => (
@@ -227,7 +227,7 @@ export const RowsScene: React.FC = () => {
               top: colY + sh + h(8),
               textAlign: "center",
               fontFamily: MONO,
-              fontSize: 19,
+              fontSize: 22,
               color: INK_SOFT,
               whiteSpace: "nowrap",
               opacity: ease(frame, groupAt(c) + 4, 10),
@@ -259,7 +259,7 @@ export const RowsScene: React.FC = () => {
           x={X0}
           top={y(TOP)}
           width={520}
-          size={20}
+          size={24}
           at={namesAt - 6}
           marks={[
             { line: lineOf(QUERY.lines, "SELECT category"), at: catAt },
@@ -267,7 +267,7 @@ export const RowsScene: React.FC = () => {
             { line: lineOf(QUERY.lines, "SUM(amount)"), at: amountAt + 2 },
           ]}
         />
-        <div style={{ position: "absolute", left: BAR_X, top: y(TOP) - 4, ...label(21, INK), whiteSpace: "nowrap", opacity: ease(frame, fiveAt - 6, 12) }}>
+        <div style={{ position: "absolute", left: BAR_X, top: y(TOP) - 8, ...label(24, INK), whiteSpace: "nowrap", opacity: ease(frame, fiveAt - 6, 12) }}>
           <span style={{ fontFamily: MONO, fontWeight: 500 }}>sales.parquet</span>
           <span style={{ color: INK_SOFT, fontWeight: 500 }}>
             {" "}
@@ -280,7 +280,7 @@ export const RowsScene: React.FC = () => {
         </div>
         <FileBar x={BAR_X} y={y(TOP) + h(34)} width={pqW} height={h(40)} at={fiveAt - 6} segments={PARQUET_SEGMENTS} />
         <ReadMark x={BAR_X + pqW * read.before} y={y(TOP) + h(34)} width={pqW * read.share} height={h(40)} at={fiveAt + 4} />
-        <div style={{ position: "absolute", left: BAR_X, top: y(TOP) + h(100), ...label(21, INK), whiteSpace: "nowrap", opacity: ease(frame, mixesAt, 12) }}>
+        <div style={{ position: "absolute", left: BAR_X, top: y(TOP) + h(97), ...label(24, INK), whiteSpace: "nowrap", opacity: ease(frame, mixesAt, 12) }}>
           <span style={{ fontFamily: MONO, fontWeight: 500 }}>sales.csv</span>
           <span style={{ color: INK_SOFT, fontWeight: 500, opacity: ease(frame, wholeAt - 4, 10) }}>
             {" "}
@@ -290,7 +290,7 @@ export const RowsScene: React.FC = () => {
         <FileBar x={BAR_X} y={y(TOP) + h(134)} width={BAR_W} height={h(40)} at={mixesAt} pattern={cols.map((c) => COLUMN_TINT[c])} />
         <ReadMark x={BAR_X} y={y(TOP) + h(134)} width={BAR_W} height={h(40)} at={wholeAt - 4} />
         {/* The two gaps, apart: the file's size is its encoding, the read is its columns. */}
-        <div style={{ position: "absolute", left: BAR_X, top: y(TOP) + h(196), ...note(21, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, wholeAt + 12, 12) }}>
+        <div style={{ position: "absolute", left: BAR_X, top: y(TOP) + h(196), ...note(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, wholeAt + 12, 12) }}>
           <Num>{MB(FILES.csv)}</Num> to <Num>{MB(FILES.parquet)}</Num>: binary types and compression · <Num>{MB(FILES.parquet)}</Num> to{" "}
           <Num>{MB(QUERY.parquet.read)}</Num>: three columns of six
         </div>

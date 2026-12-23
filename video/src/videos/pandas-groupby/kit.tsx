@@ -3,6 +3,7 @@ import { useCurrentFrame } from "remotion";
 import { arrowHead } from "../../components/arrow";
 import { ease } from "../../components/motion";
 import { ACCENT_INK, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
+import { onTint, tinted } from "../../editorial/tint";
 import { Ink, type Pt } from "../../editorial/ui";
 import { inkOf } from "../../theme/brand";
 import { MONO, SANS } from "../../theme/fonts";
@@ -75,10 +76,11 @@ export const tokenize = (line: string): Token[] => {
 /** A run of code, with a highlighter stroke wiped in behind it on cue. */
 export type Part = { text: string; mark?: { at: number; out?: number; color?: string } };
 
-const Tokens: React.FC<{ text: string }> = ({ text }) => (
+/** `under` is how far in a mark behind the run is (0 to 1): on one it is black. */
+const Tokens: React.FC<{ text: string; under?: number }> = ({ text, under = 0 }) => (
   <>
     {tokenize(text).map((t, i) => (
-      <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 450 }}>
+      <span key={i} style={{ color: onTint(t.color, under), fontWeight: t.weight ?? 450 }}>
         {t.text}
       </span>
     ))}
@@ -109,7 +111,7 @@ export const Code: React.FC<{ parts: readonly Part[]; size?: number }> = ({ part
               }}
             />
             <span style={{ position: "relative" }}>
-              <Tokens text={p.text} />
+              <Tokens text={p.text} under={tinted(frame, [p.mark])} />
             </span>
           </span>
         );
@@ -170,7 +172,7 @@ const deptText = (dept: Dept): React.CSSProperties => ({
   color: DEPT_INK[dept],
 });
 const numText = (dept: Dept): React.CSSProperties => ({ ...note(26, DEPT_INK[dept]), fontWeight: 520, lineHeight: 1 });
-const idxText: React.CSSProperties = { fontFamily: MONO, fontSize: 22, color: INK_SOFT };
+const idxText: React.CSSProperties = { fontFamily: MONO, fontSize: 24, color: INK_SOFT };
 
 /** Where a card is, how far it has lifted, and how it is turned. */
 export type Pose = { x: number; top: number; lift?: number; turn?: number; opacity?: number };
@@ -266,7 +268,7 @@ export const Header: React.FC<{
             top: 0,
             opacity: p,
             whiteSpace: "nowrap",
-            ...(c.code ? { fontFamily: MONO, fontSize: 21, color: INK_SOFT } : label(20, INK_SOFT)),
+            ...(c.code ? { fontFamily: MONO, fontSize: 22, color: INK_SOFT } : label(22, INK_SOFT)),
           }}
         >
           {c.text}

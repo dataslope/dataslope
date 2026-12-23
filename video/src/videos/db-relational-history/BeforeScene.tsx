@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { type Pt } from "../../components/arrow";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, body, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, BAR, BLUE_INK, body, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -22,10 +22,10 @@ const CHILD_DX = [-95, 95];
 
 /** A program's route through the tree, as the program card spells it. */
 const STEPS = (first: string, child: string, next: string) => [
-  "start at customers",
-  `down to child 1: ${first}`,
-  `down to its first order: ${child}`,
-  `across to the next: ${next}`,
+  "Start at customers",
+  `Down to child 1: ${first}`,
+  `Down to its first order: ${child}`,
+  `Across to the next: ${next}`,
 ];
 
 /**
@@ -127,7 +127,8 @@ export const BeforeScene: React.FC = () => {
     [fx, childTopY],
     [fx, CHILD_Y],
     [fx + CHILD_W / 2, CHILD_Y],
-    [nx - CHILD_W / 2, CHILD_Y],
+    // Inside the record's edge, so the cursor sits clear of the arrowhead.
+    [nx - CHILD_W / 2 + 18, CHILD_Y],
   ];
   // Where each leg ends: child 1's top, its first order's top, the next order's edge.
   const legs = [0, 3, 8, 11];
@@ -205,21 +206,21 @@ export const BeforeScene: React.FC = () => {
       <Headline at={reorgAt} lead="Reorganize the file," turn="and it breaks." turnAt={breaksAt - 4} />
 
       <FigLabel n="1" title="Every record filed under its parent, as IMS stored them" at={treesAt - 2} x={96} y={y(290)} out={networkAt - 6} />
-      <FigLabel n="1" title="The same records, with a network database's extra pointers" at={networkAt - 2} x={96} y={y(290)} />
+      <FigLabel n="1" title="The same records, with a network database’s extra pointers" at={networkAt - 2} x={96} y={y(290)} />
 
       {/* ── The rocket IMS was built for, then the program that walks the tree ── */}
       <Spot id="db-relational-history-rocket" at={saturnAt - 6} out={startsAt - 4} left={172} top={y(340)} width={176} height={410} />
       <Ink at={saturnAt - 4} dur={14} out={startsAt - 4} style={{ left: 96, top: y(724), whiteSpace: "nowrap" }}>
-        <div style={{ ...label(22, INK) }}>IBM&apos;s IMS, first shipped 1967</div>
-        <div style={{ ...body(23, true), marginTop: 6 }}>built to track Saturn V parts</div>
+        <div style={{ ...label(22, INK) }}>IBM’s IMS, first shipped 1967</div>
+        <div style={{ ...body(23, true), marginTop: 6 }}>Built to track Saturn V parts</div>
       </Ink>
 
       <Ink at={startsAt - 2} dur={14} style={{ left: 96, top: y(390), whiteSpace: "nowrap" }}>
-        <span style={{ ...label(22, ACCENT_INK) }}>The program</span>
+        <span style={{ ...label(22, INK) }}>The program</span>
       </Ink>
       {steps.map((s, i) => (
         <Ink key={i} at={stepAt[i]} dur={12} style={{ left: 96, top: y(444 + i * 58), whiteSpace: "nowrap" }}>
-          <span style={{ ...note(21, INK), fontFamily: MONO }}>
+          <span style={{ ...note(24, INK), fontFamily: MONO }}>
             <span style={{ color: INK_SOFT }}>{i + 1}&nbsp;&nbsp;</span>
             {i === 1 ? (
               <Strike at={walkedAt}>
@@ -235,8 +236,8 @@ export const BeforeScene: React.FC = () => {
           </span>
         </Ink>
       ))}
-      <Ink at={everyAt} dur={12} style={{ left: 126, top: y(444 + 4 * 58), whiteSpace: "nowrap" }}>
-        <span style={{ ...note(21, ACCENT_INK), fontWeight: 500 }}>
+      <Ink at={everyAt} dur={12} style={{ left: 139, top: y(444 + 4 * 58), whiteSpace: "nowrap" }}>
+        <span style={{ ...note(24, ACCENT_INK), fontWeight: 500 }}>
           Child 1 is now {last.name}
         </span>
       </Ink>
@@ -254,7 +255,7 @@ export const BeforeScene: React.FC = () => {
       {webLinks.map((l, i) => (
         <Wire key={`w${i}`} points={l.points} at={l.at} dur={16} color={INK_SOFT} dash="6 5" width={2} dim={webDim} />
       ))}
-      <Tag x={(SLOT_X[0] + SLOT_X[1]) / 2} y={PARENT_Y - 40} at={webAt} dim={webDim} align="center" size={20}>
+      <Tag x={(SLOT_X[0] + SLOT_X[1]) / 2} y={PARENT_Y - 40} at={webAt} dim={webDim} align="center" size={22}>
         next customer
       </Tag>
       <Tag
@@ -262,18 +263,19 @@ export const BeforeScene: React.FC = () => {
         y={CHILD_Y + NODE_H / 2 + 62}
         at={webAt + 10}
         dim={webDim}
-        size={20}
+        size={22}
       >
         next order number
       </Tag>
 
-      {/* ── The route, walked: a red trail under the records ── */}
+      {/* ── The route, walked: a blue trail under the records, red once
+          the reorganized tree has broken it ── */}
       {cursorIn > 0 ? (
         <Svg opacity={cursorIn}>
           <path
             d={trail.map(([a, b], i) => `${i ? "L" : "M"}${a.toFixed(1)},${b.toFixed(1)}`).join(" ")}
             fill="none"
-            stroke={ACCENT}
+            stroke={broken > 0 ? ACCENT : BAR}
             strokeWidth={4.5 + routeSwell * 3}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -328,11 +330,12 @@ export const BeforeScene: React.FC = () => {
       {/* The program's cursor, over the records. */}
       {cursorIn > 0 ? (
         <Svg opacity={cursorIn * (1 - broken)}>
-          <circle cx={cx} cy={cy} r={10 + routeSwell * 4} fill={ACCENT} stroke="var(--ds-red-ink)" strokeWidth={2} />
+          <circle cx={cx} cy={cy} r={10 + routeSwell * 4} fill={BAR} stroke={BLUE_INK} strokeWidth={2} />
         </Svg>
       ) : null}
-      {/* Where the route now ends: 127, which is not one of Ada's orders. */}
-      <Cross x={nx - CHILD_W / 2 + 16} y={CHILD_Y} at={breaksAt - 2} size={22} />
+      {/* Where the route now ends: 127, which is not one of Ada's orders. The
+          cross stands over the step that led there. */}
+      <Cross x={(fx + nx) / 2} y={CHILD_Y - 26} at={breaksAt - 2} size={22} />
 
       {/* The web of extra pointers, and the rule that held. */}
       <div style={{ position: "absolute", left: 96, top: y(842), display: "flex", gap: "0.3em", ...note(22, INK_SOFT) }}>

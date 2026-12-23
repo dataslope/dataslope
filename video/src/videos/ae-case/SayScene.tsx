@@ -63,7 +63,7 @@ export const SayScene: React.FC = () => {
     { what: "Cash", answer: "Invoices", at: cashAt },
     { what: "Recurring revenue", answer: "Subscriptions, by month", at: mrrAt },
     { what: "Why it changed", answer: "Worked out by customer", at: whyAt },
-    { what: "The rules", answer: "Finance's", at: rulesAt },
+    { what: "The rules", answer: "Finance’s", at: rulesAt },
   ];
   const rowTop = (i: number) => y(LIST_V) + i * h(ROW);
 
@@ -77,7 +77,7 @@ export const SayScene: React.FC = () => {
   const june = LATE.months.indexOf(JUN);
   const added = LATE.frozen[JUN];
 
-  const tests = ["One row per subscription per month", "Four pieces that add up to the change", "Invoices that match billing's own total"];
+  const tests = ["One row per subscription per month", "Four pieces that add up to the change", "Invoices that match billing’s own total"];
 
   return (
     <AbsoluteFill>
@@ -92,7 +92,7 @@ export const SayScene: React.FC = () => {
       <Sfx name="el-scratch" at={wrongAt} level={-33} />
 
       <Drift from={from} to={end + 40} scale={0.015}>
-        <Headline lead="What you'd say" at={sayAt - 2} size={64} top={126} out={out} />
+        <Headline lead="What you’d say" at={sayAt - 2} size={64} top={126} out={out} />
         {lines.map((l, i) => (
           <React.Fragment key={l.what}>
             <div style={{ position: "absolute", left: 96, top: rowTop(i), height: i ? 1 : 2, width: (RIGHT - 96) * ease(frame, i ? l.at - 4 : sayAt + 6, 20), background: i ? HAIRLINE : INK, opacity: (i ? 0.5 : 1) * (1 - ease(frame, out, 10)) }} />
@@ -145,14 +145,14 @@ export const SayScene: React.FC = () => {
         </Ink>
 
         {/* ── Three tests, and what they let through ── */}
-        <Headline lead="Three tests, every night." turn="And what they can't catch." at={testsFrom} turnAt={cantAt - 4} size={64} top={126} />
+        <Headline lead="Three tests, every night." turn="And what they can’t catch." at={testsFrom} turnAt={cantAt - 4} size={64} top={126} />
         {tests.map((text, i) => (
           <React.Fragment key={text}>
             <div style={{ position: "absolute", left: 96, top: y(TEST_V) + i * h(TEST_ROW), height: i ? 1 : 2, width: TEST_W * ease(frame, i ? testAt[i] - 4 : testsFrom + 4, 20), background: i ? HAIRLINE : INK, opacity: i ? 0.5 : 1 }} />
             <Ink at={testAt[i] - 2} dur={18} style={{ left: 96, top: y(TEST_V) + i * h(TEST_ROW), height: h(TEST_ROW), display: "flex", alignItems: "center", gap: 28, whiteSpace: "nowrap" }}>
               <Tick at={testAt[i] + 14} again={allAt + i * 4} />
               <span style={note(32, INK)}>{text}</span>
-              <span style={{ ...note(32, OK_INK), opacity: ease(frame, allAt + i * 4, 10) }}>passed</span>
+              <span style={{ ...note(32, INK_SOFT), opacity: ease(frame, allAt + i * 4, 10) }}>passed</span>
             </Ink>
           </React.Fragment>
         ))}

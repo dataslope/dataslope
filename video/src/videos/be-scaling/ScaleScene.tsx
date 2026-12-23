@@ -4,12 +4,12 @@ import { arrowHead, type Pt } from "../../components/arrow";
 import { ease, pop } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, PAPER, label, note, svgText } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, BAR, INK, INK_SOFT, PAPER, label, note, svgText } from "../../editorial/style";
 import { Ink, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { HEADROOM } from "./data";
-import { Drift, Flow, Line, Mark, MiniMap, Node, OK, OK_INK, Q_SIZE, Q_W, Svg, VRule, X0 } from "./parts";
+import { Drift, Flow, Line, Mark, MiniMap, Node, OK, Q_SIZE, Q_W, Svg, VRule, X0 } from "./parts";
 
 const V = { x: X0 + 20, w: 140 };
 const H_X = 600;
@@ -137,7 +137,7 @@ export const ScaleScene: React.FC = () => {
         </Line>
         <Svg opacity={ease(frame, vertAt, 12)}>
           <line x1={X0} x2={X0 + 400} y1={ceiling} y2={ceiling} stroke={ceilRed > 0.5 ? ACCENT : INK_SOFT} strokeWidth={2.4} strokeDasharray="10 8" />
-          <text x={X0 + 400} y={ceiling + 32} textAnchor="end" style={svgText({ ...label(21, ceilRed > 0.5 ? ACCENT_INK : INK_SOFT), fontWeight: 500 })}>
+          <text x={X0 + 400} y={ceiling + 32} textAnchor="end" style={svgText({ ...label(22, ceilRed > 0.5 ? ACCENT_INK : INK_SOFT), fontWeight: 500 })}>
             ceiling
           </text>
         </Svg>
@@ -159,7 +159,7 @@ export const ScaleScene: React.FC = () => {
           ) : null}
         </Svg>
         </div>
-        <Line at={upAt} x={X0} y={y(904)} size={21} weight={500} color={OK_INK}>
+        <Line at={upAt} x={X0} y={y(904)} size={22} weight={500}>
           Still the first move for a database
         </Line>
 
@@ -181,7 +181,7 @@ export const ScaleScene: React.FC = () => {
               at={multiply(i)}
               tone={ease(frame, statelessAt, 10) > 0.5 ? "ok" : "data"}
               title="server"
-              size={21}
+              size={22}
               sub={<span style={{ opacity: ease(frame, statelessAt + i * 3, 10) }}>stateless</span>}
             />
             <Flow
@@ -210,7 +210,7 @@ export const ScaleScene: React.FC = () => {
             />
           </React.Fragment>
         ))}
-        <Node x={SHARED.x} y={sharedY} w={SHARED.w} h={SHARED.h} at={sharedAt - 6} tone="ok" title="shared cache or database" size={21} />
+        <Node x={SHARED.x} y={sharedY} w={SHARED.w} h={SHARED.h} at={sharedAt - 6} tone="ok" title="shared cache or database" size={22} />
         {tok > 0 && tok < 1 ? (
           <div
             style={{
@@ -220,7 +220,7 @@ export const ScaleScene: React.FC = () => {
               padding: "2px 10px 3px",
               borderRadius: 8,
               background: OK,
-              ...label(19, PAPER),
+              ...label(22, PAPER),
               fontWeight: 500,
             }}
           >
@@ -228,7 +228,7 @@ export const ScaleScene: React.FC = () => {
           </div>
         ) : null}
         <Line at={anyAt} x={H_X} y={y(856)} size={22} color={INK}>
-          <Mark at={anyAt + 2}>only if any server can handle any request</Mark>
+          <Mark at={anyAt + 2}>Only if any server can handle any request</Mark>
         </Line>
 
         {/* The three columns' separators. */}
@@ -236,7 +236,7 @@ export const ScaleScene: React.FC = () => {
         <VRule x={1257} top={y(338)} bottom={y(890)} at={theseAt} />
 
         {/* ── Ours: the redirect servers are stateless already. ── */}
-        <Line at={theseAt} x={1300} y={y(338)} size={22} weight={500} color={OK_INK}>
+        <Line at={theseAt} x={1300} y={y(338)} size={22} weight={500}>
           Our redirect servers: stateless already
         </Line>
         {Array.from({ length: 8 }, (_, i) => {
@@ -263,7 +263,7 @@ export const ScaleScene: React.FC = () => {
         })}
 
         {/* ── The chart: the simplest queue's mean wait against load. ── */}
-        <Line at={chartAt} x={C.x0 - 70} y={y(512)} size={21} weight={500} color={INK_SOFT}>
+        <Line at={chartAt} x={C.x0 - 70} y={y(512)} size={22} weight={500} color={INK_SOFT}>
           The simplest queue: mean wait, in service times
         </Line>
         <Svg opacity={ease(frame, chartAt, 12)}>
@@ -280,13 +280,13 @@ export const ScaleScene: React.FC = () => {
           {[0, 10, 20].map((v) => (
             <g key={v}>
               <line x1={C.x0} x2={C.x1} y1={cy(v)} y2={cy(v)} stroke={INK_SOFT} strokeWidth={v ? 1 : 1.6} opacity={v ? 0.25 : 1} />
-              <text x={C.x0 - 12} y={cy(v) + 7} textAnchor="end" style={svgText(note(20, INK_SOFT))}>
+              <text x={C.x0 - 12} y={cy(v) + 7} textAnchor="end" style={svgText(note(22, INK_SOFT))}>
                 {v}×
               </text>
             </g>
           ))}
           {[0, 0.5, 1].map((r) => (
-            <text key={r} x={cx(r)} y={y(C.base) + 30} textAnchor={r === 1 ? "end" : r === 0 ? "start" : "middle"} style={svgText(note(20, INK_SOFT))}>
+            <text key={r} x={cx(r)} y={y(C.base) + 30} textAnchor={r === 1 ? "end" : r === 0 ? "start" : "middle"} style={svgText(note(22, INK_SOFT))}>
               {Math.round(r * 100)}%{r === 1 ? " load" : ""}
             </text>
           ))}
@@ -294,27 +294,33 @@ export const ScaleScene: React.FC = () => {
             <path d={path} fill="none" stroke={BAR} strokeWidth={3} pathLength={1} strokeDasharray={`${curveP} 1`} />
           </g>
           {/* The three readings, each as it is said. */}
-          {/* 50% is where to run (green); 90% and 99% are the trap (red). */}
+          {/* 50% is where to run (green); 90% and 99% are the trap (red). The
+              90% label stands on two lines above the 10× gridline, in the
+              white between the green zone and the curve. */}
           {[
-            [m50, fiftyAt, "1× at 50%", OK, OK_INK],
-            [m90, ninetyAt, "9× at 90%", ACCENT, ACCENT_INK],
-          ].map(([m, at, t, dot, ink]) => {
+            [m50, fiftyAt, ["1× at 50%"], OK, INK],
+            [m90, ninetyAt, ["9×", "at 90%"], ACCENT, ACCENT_INK],
+          ].map(([m, at, text, dot, ink]) => {
             const mm = m as { rho: number; wait: number };
+            const lines = text as string[];
+            const foot = lines.length > 1 ? cy(10) - 10 : cy(mm.wait) - 14;
             const p = ease(frame, at as number, 10);
             return p > 0 ? (
-              <g key={String(t)} opacity={p}>
+              <g key={lines[0]} opacity={p}>
                 <line x1={cx(mm.rho)} x2={cx(mm.rho)} y1={y(C.base)} y2={cy(mm.wait)} stroke={INK_SOFT} strokeWidth={1.2} strokeDasharray="4 4" />
                 <circle cx={cx(mm.rho)} cy={cy(mm.wait)} r={7} fill={dot as string} />
-                <text x={cx(mm.rho) - 14} y={cy(mm.wait) - 14} textAnchor="end" style={svgText({ ...note(24, ink as string), fontWeight: 500 })}>
-                  {t as string}
-                </text>
+                {lines.map((t, i) => (
+                  <text key={t} x={cx(mm.rho) - (lines.length > 1 ? 4 : 14)} y={foot - (lines.length - 1 - i) * 28} textAnchor="end" style={svgText({ ...note(lines.length > 1 ? 22 : 24, ink as string), fontWeight: 500 })}>
+                    {t}
+                  </text>
+                ))}
               </g>
             ) : null;
           })}
           {ease(frame, nn99At, 10) > 0 ? (
             <g opacity={ease(frame, nn99At, 10)}>
               <line x1={cx(m99.rho)} x2={cx(m99.rho)} y1={y(C.base)} y2={y(C.top) - 6} stroke={ACCENT} strokeWidth={2.4} />
-              <path d={arrowHead(up99, 14, 8, { filled: true })} fill={ACCENT} />
+              <path d={arrowHead(up99, 14, 8)} fill="none" stroke={ACCENT} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
               <text x={cx(m99.rho) - 18} y={y(C.top) - 8} textAnchor="end" style={svgText({ ...note(23, ACCENT_INK), fontWeight: 500 })}>
                 99× at 99%, off the top
               </text>
@@ -327,8 +333,8 @@ export const ScaleScene: React.FC = () => {
           </span>
         </Ink>
         <Ink at={fullAt} dur={14} style={{ left: 1300, top: oursTop + 70, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(21, BLUE_INK), fontWeight: 500 }}>
-            enough that <Num>none</Num> runs near full
+          <span style={{ ...note(22, INK_SOFT), fontWeight: 500 }}>
+            Enough that <Num>none</Num> runs near full
           </span>
         </Ink>
       </Drift>

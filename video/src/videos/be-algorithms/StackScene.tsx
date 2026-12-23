@@ -147,7 +147,7 @@ export const StackScene: React.FC = () => {
         <Line at={stringAt + 20} x={SX} y={sTop + 152} size={24} color={INK_SOFT}>
           Square: +1 − 1 = 0
         </Line>
-        <Line at={acceptsAt} x={SX} y={sTop + 200} size={24} weight={500} color={ACCENT_INK}>
+        <Line at={acceptsAt} x={SX} y={sTop + 200} size={24} weight={500} color={INK}>
           A counter accepts it
         </Line>
         <Line at={insideAt} x={SX} y={sTop + 240} size={24} weight={500}>
@@ -175,7 +175,7 @@ export const StackScene: React.FC = () => {
         <div style={{ position: "absolute", left: COL_X + 145, top: slotY(1) + 20, opacity: ease(frame, matchAt + 8, 8) }}>
           <Cross at={matchAt + 8} size={26} />
         </div>
-        <Line at={rejectedAt - 2} x={COL_X - 8} y={colBase + 18} size={24} weight={500} color={OK_INK}>
+        <Line at={rejectedAt - 2} x={COL_X - 8} y={colBase + 18} size={24} weight={500} color={INK}>
           Rejected
         </Line>
 
@@ -260,7 +260,7 @@ export const StackScene: React.FC = () => {
         {/* Depth-first search, the same idea. */}
         <Line at={dfsAt} x={SX} y={y(866)} size={26} weight={500}>
           Depth-first search is the same idea:{" "}
-          <span style={{ opacity: ease(frame, pathAt, 10) }}>the path you&apos;re on is the stack</span>
+          <span style={{ opacity: ease(frame, pathAt, 10) }}>the path you’re on is the stack</span>
         </Line>
       </Drift>
     </AbsoluteFill>

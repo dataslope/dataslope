@@ -6,7 +6,7 @@ import { body, fmt, INK, INK_SOFT, label, note, TABULAR, svgText } from "../../e
 import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { CLOSE_RATES, SIZES } from "./data";
+import { CLOSE_RATES, SIZES, THIRTY } from "./data";
 import { A, A_INK, Arrow, B, B_INK, Count, Drift, FAINT, Headline, Kicker, Marked, pulse, Svg, Tag, X0 } from "./parts";
 
 /** Fig. 10, the method, one step per chip. */
@@ -29,6 +29,8 @@ const RX0 = 1240;
 const RSTEP = 100;
 const RBASE = 760;
 const RMAX = 170;
+/** One try in the strip under them, square and gap. */
+const TRY = 36;
 
 /**
  * How many examples (Figs. 10 to 12). The method in four steps, then the
@@ -36,7 +38,8 @@ const RMAX = 170;
  * 65%, each scored on 20 examples 2,000 times (seed 7), the two histograms
  * filling in run order. The better one comes out ahead in 1,626 of them,
  * about four in five; Fig. 12 is the same run's rate at every size, 94.2% at
- * fifty.
+ * fifty. Two that still look close after thirty get no verdict: an 80% and a
+ * 70% model finish within two answers of each other four times in ten.
  */
 export const ExamplesScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -63,7 +66,13 @@ export const ExamplesScene: React.FC = () => {
   const fig12At = fiftyAt - 8;
   const ninetyFourAt = n.word("fifty", "ninety-four");
   const closeAt = n.word("close", "look close");
-  const costAt = n.word("close", "Pick on cost");
+  const equalAt = n.word("close", "doesn't");
+  const pairAt = n.word("thirty", "eighty percent model");
+  const eachAt = n.word("thirty", "on thirty each");
+  const fourTenAt = n.word("thirty", "four times in ten");
+  const withinAt = n.word("thirty", "within two answers");
+  const addAt = n.word("pick", "add examples");
+  const costAt = n.word("pick", "pick on cost");
   const end = n.beat("harness").from;
 
   const stepAt = [collectAt - 2, runAt - 2, scoreAt - 2, compareAt - 2];
@@ -105,6 +114,7 @@ export const ExamplesScene: React.FC = () => {
       <Sfx name="el-sprinkle" at={twentyAt + 30} level={-35} />
       <Sfx name="el-tap" at={fourAt - 2} level={-26} />
       <Sfx name="el-tap" at={ninetyFourAt - 2} level={-26} />
+      <Sfx name="el-sprinkle" at={fourTenAt - 2} level={-34} />
 
       <Kicker at={from - 10}>Your own evaluation</Kicker>
       <Headline at={from - 6} second={fewerAt - 4} italic="Fewer examples than you think.">
@@ -153,21 +163,21 @@ export const ExamplesScene: React.FC = () => {
           ))}
         </Svg>
         <Ink at={eightyAt - 2} dur={12} style={{ left: HX0 - 80, top: y(BASE_A) - h(MAX_H) - 6, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(22, A_INK), fontWeight: 500 }}>right {SIZES.trueA}% of the time</span>
+          <span style={{ ...note(22, A_INK), fontWeight: 500 }}>Right {SIZES.trueA}% of the time</span>
         </Ink>
         <Ink at={sixtyFiveAt - 2} dur={12} style={{ left: HX0 - 80, top: y(BASE_B) - h(MAX_H) - 6, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(22, B_INK), fontWeight: 500 }}>right {SIZES.trueB}%</span>
+          <span style={{ ...note(22, B_INK), fontWeight: 500 }}>Right {SIZES.trueB}% of the time</span>
         </Ink>
         {/* The axis: correct answers out of 20. */}
         <Svg opacity={ease(frame, sixtyFiveAt, 12)}>
           {[5, 10, 15, 20].map((k) => (
-            <text key={k} x={sx(k) + SLOT / 2} y={y(BASE_B) + 30} textAnchor="middle" style={svgText({ ...label(20, INK_SOFT), fontWeight: 500, ...TABULAR })}>
+            <text key={k} x={sx(k) + SLOT / 2} y={y(BASE_B) + 30} textAnchor="middle" style={svgText({ ...label(22, INK_SOFT), fontWeight: 500, ...TABULAR })}>
               {k}
             </text>
           ))}
         </Svg>
         <Ink at={sixtyFiveAt + 4} dur={12} style={{ left: sx(20) + SLOT + 20, top: y(BASE_B) + 10, whiteSpace: "nowrap" }}>
-          <span style={note(21, INK_SOFT)}>right, of {SIZES.n}</span>
+          <span style={note(22, INK_SOFT)}>right, of {SIZES.n}</span>
         </Ink>
         {/* The runs counter: on screen only while it is counting, and after. */}
         <Ink at={twentyAt - 4} dur={10} style={{ left: sx(20) + SLOT + 20, top: y(BASE_A) - 40, whiteSpace: "nowrap" }}>
@@ -187,11 +197,11 @@ export const ExamplesScene: React.FC = () => {
           </span>
         </Ink>
         <Ink at={fourAt - 2} dur={16} style={{ left: RX0 - 30, top: y(358), whiteSpace: "nowrap" }}>
-          <span style={{ ...body(44, true), color: A_INK }}>about four in five</span>
+          <span style={{ ...body(44, true), color: A_INK }}>About four in five</span>
         </Ink>
         <Ink at={fourAt + 10} dur={14} style={{ left: RX0 - 30, top: y(358) + 64, whiteSpace: "nowrap" }}>
-          <span style={note(21, INK_SOFT)}>
-            tied in <span style={TABULAR}>{SIZES.ties}</span>, behind in <span style={TABULAR}>{SIZES.bWins}</span>
+          <span style={note(22, INK_SOFT)}>
+            Tied in <span style={TABULAR}>{SIZES.ties}</span>, behind in <span style={TABULAR}>{SIZES.bWins}</span>
           </span>
         </Ink>
 
@@ -202,14 +212,14 @@ export const ExamplesScene: React.FC = () => {
           <svg width={16} height={16}>
             <rect width={16} height={16} rx={2} fill={A} />
           </svg>
-          <span style={note(20, A_INK)}>
+          <span style={note(22, A_INK)}>
             {SIZES.trueA}% against {SIZES.trueB}%
           </span>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 10, marginLeft: 14, opacity: ease(frame, closeAt - 4, 12) }}>
             <svg width={16} height={16}>
               <rect width={16} height={16} rx={2} fill={B} />
             </svg>
-            <span style={note(20, INK_SOFT)}>
+            <span style={note(22, INK_SOFT)}>
               {SIZES.trueA}% against {CLOSE_RATES.trueB}%
             </span>
           </span>
@@ -228,7 +238,7 @@ export const ExamplesScene: React.FC = () => {
               <Svg opacity={ease(frame, at, 10)}>
                 <rect x={x} y={y(RBASE) - bh} width={44} height={bh} rx={2} fill={lit > 0 ? A : FAINT} opacity={0.6 + 0.4 * lit} />
                 <rect x={x + 48} y={y(RBASE) - ch} width={22} height={ch} rx={2} fill={B} />
-                <text x={x + 35} y={y(RBASE) + 28} textAnchor="middle" style={svgText({ ...label(20, INK_SOFT), fontWeight: 500, ...TABULAR })}>
+                <text x={x + 35} y={y(RBASE) + 28} textAnchor="middle" style={svgText({ ...label(22, INK_SOFT), fontWeight: 500, ...TABULAR })}>
                   {r.n}
                 </text>
               </Svg>
@@ -248,25 +258,51 @@ export const ExamplesScene: React.FC = () => {
             </React.Fragment>
           );
         })}
-        {/* The 2-point gap's best showing: a hundred examples, barely better than a coin. */}
+        {/* The 2-point gap's best showing: a hundred examples, barely better than
+            a coin. Beside its bar, level with the top: centred over it, the label
+            ran across the tall bar next to it. */}
         <Ink
           at={closeAt + 12}
           dur={12}
-          style={{ left: RX0 + 4 * RSTEP + 59, top: y(RBASE) - h(RMAX) * (CLOSE_RATES.rates[4].pct / 100) - 30, whiteSpace: "nowrap" }}
+          style={{ left: RX0 + 4 * RSTEP + 78, top: y(RBASE) - h(RMAX) * (CLOSE_RATES.rates[4].pct / 100) - 4, whiteSpace: "nowrap" }}
         >
-          <span style={{ ...note(20, INK_SOFT), fontWeight: 500, ...TABULAR, display: "inline-block", transform: "translateX(-50%)" }}>
+          <span style={{ ...note(22, INK_SOFT), fontWeight: 500, ...TABULAR }}>
             {fmt(CLOSE_RATES.rates[4].pct, 1)}%
           </span>
         </Ink>
         <Ink at={fig12At + 12} dur={12} style={{ left: RX0 + 4 * RSTEP + 84, top: y(RBASE) + 8, whiteSpace: "nowrap" }}>
-          <span style={note(21, INK_SOFT)}>examples</span>
+          <span style={note(22, INK_SOFT)}>examples</span>
         </Ink>
 
-        {/* Close after thirty: they probably are. */}
-        <Ink at={closeAt - 4} dur={16} style={{ left: X0, top: y(826), whiteSpace: "nowrap" }}>
+        {/* Close after thirty: that doesn't make them equal. */}
+        <Ink at={closeAt - 4} dur={16} style={{ left: X0, top: y(812), whiteSpace: "nowrap" }}>
           <span style={{ ...body(34, true), color: INK }}>
-            Still close after 30? They probably are.{" "}
-            <span style={{ color: A_INK, fontWeight: 500, opacity: ease(frame, costAt - 2, 12) }}>Pick on cost.</span>
+            Still close after 30?{" "}
+            <span style={{ opacity: ease(frame, equalAt - 4, 12) }}>That doesn’t make them equal.</span>{" "}
+            <span style={{ color: A_INK, fontWeight: 500, opacity: ease(frame, addAt - 2, 12) }}>
+              Add examples<span style={{ opacity: ease(frame, costAt - 2, 12) }}>, or pick on cost.</span>
+            </span>
+          </span>
+        </Ink>
+        {/* Ten tries at thirty examples each: the four that finish that close. */}
+        <Svg opacity={ease(frame, pairAt - 4, 12)}>
+          {Array.from({ length: 10 }, (_, i) => {
+            const lit = i < THIRTY.inTen ? ease(frame, fourTenAt - 4 + i * 4, 8) : 0;
+            return (
+              <React.Fragment key={i}>
+                <rect x={X0 + i * TRY} y={y(880)} width={TRY - 8} height={TRY - 8} rx={3} fill={FAINT} opacity={0.6} />
+                <rect x={X0 + i * TRY} y={y(880)} width={TRY - 8} height={TRY - 8} rx={3} fill={B} opacity={lit} />
+              </React.Fragment>
+            );
+          })}
+        </Svg>
+        <Ink at={pairAt - 4} dur={14} style={{ left: X0 + 10 * TRY + 16, top: y(880) + 1, whiteSpace: "nowrap" }}>
+          <span style={note(24, INK)}>
+            {THIRTY.trueA}% against {THIRTY.trueB}%
+            <span style={{ opacity: ease(frame, eachAt - 4, 12) }}>, {THIRTY.n} examples each</span>
+            <span style={{ opacity: ease(frame, withinAt - 4, 12) }}>
+              : <span style={{ color: B_INK, fontWeight: 500 }}>within two answers, about {THIRTY.inTen} times in 10</span>
+            </span>
           </span>
         </Ink>
       </Drift>

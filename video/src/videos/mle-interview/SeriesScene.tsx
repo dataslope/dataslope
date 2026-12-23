@@ -3,6 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { BAR, BLUE_INK, HAIRLINE, headline, HIGHLIGHT, INK, label, note } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { Ink, NextLine, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -251,10 +252,10 @@ export const SeriesScene: React.FC = () => {
                   transform: `translateY(${(1 - pIn) * 10}px)`,
                 }}
               >
-                <div style={label(20, BLUE_INK)}>
+                <div style={label(22, onTint(BLUE_INK, lit(i)))}>
                   Part <Num>{p.n}</Num>
                 </div>
-                <div style={{ ...note(21, INK), fontWeight: 600, marginTop: 2, lineHeight: 1.15, whiteSpace: "nowrap" }}>{p.title}</div>
+                <div style={{ ...note(22, INK), fontWeight: 600, marginTop: 2, lineHeight: 1.15, whiteSpace: "nowrap" }}>{p.title}</div>
               </div>
               <Spot
                 video={p.video}

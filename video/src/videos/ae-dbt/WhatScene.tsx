@@ -11,8 +11,8 @@ import { Sfx } from "../../sound/Sfx";
 import { MATERIALIZE, MODEL_SQL } from "./data";
 import { Arrow, Code, Drift, Listing, listingHeight, listingWidth, Mark, X0 } from "./parts";
 
-const SIZE = 21;
-const R_X = 1040;
+const SIZE = 24;
+const R_X = 1070;
 
 /** A bracket under a span of the ELT row, from `x0` to `x1`, drawn on `at`. */
 const Bracket: React.FC<{ x0: number; x1: number; y: number; at: number; color?: string }> = ({ x0, x1, y, at, color = HAIRLINE }) => {
@@ -75,16 +75,18 @@ export const WhatScene: React.FC = () => {
   const bracketY = lettersY + h(106);
 
   // ── The model and its two wrappers ──
-  const listTop = y(566);
   const modelW = listingWidth(MODEL_SQL, SIZE);
   const viewTop = y(318);
   const viewH = listingHeight(MATERIALIZE.createView.length, SIZE);
   const tableTop = viewTop + viewH + h(46);
   const wrapW = listingWidth(MATERIALIZE.createTable, SIZE);
-  const modelMid = listTop + listingHeight(MODEL_SQL.length, SIZE) / 2;
   const viewMid = viewTop + viewH / 2;
   const tableMid = tableTop + viewH / 2;
-  const turn = X0 + modelW + 60;
+  // The model is level with the CREATE TABLE it becomes, so that arrow runs
+  // straight.
+  const modelMid = tableMid;
+  const listTop = modelMid - listingHeight(MODEL_SQL.length, SIZE) / 2;
+  const turn = X0 + modelW + 50;
   const practicesY = listTop + listingHeight(MODEL_SQL.length, SIZE) + h(64);
   const alongY = tableTop + viewH + h(34);
 
@@ -141,11 +143,11 @@ export const WhatScene: React.FC = () => {
         </Note>
 
         {/* dbt wraps it: once as a view, once as a table. */}
-        <Note at={storedAt} x={turn + 22} y={viewMid - h(44)}>
+        <Note at={storedAt} x={turn + 8} y={viewMid - h(42)}>
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>dbt wraps it</span>
         </Note>
         <Arrow points={[[X0 + modelW + 10, modelMid], [turn, modelMid], [turn, viewMid], [R_X - 12, viewMid]]} at={viewAt - 6} />
-        <Arrow points={[[X0 + modelW + 10, modelMid], [turn, modelMid], [turn, tableMid], [R_X - 12, tableMid]]} at={tableAt - 6} />
+        <Arrow points={[[X0 + modelW + 10, modelMid], [R_X - 12, tableMid]]} at={tableAt - 6} />
         <Listing
           lines={MATERIALIZE.createView}
           x={R_X}

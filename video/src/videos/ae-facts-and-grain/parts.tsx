@@ -4,6 +4,7 @@ import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { OK, OK_INK } from "../../editorial/interview";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { underBands } from "../../editorial/tint";
 import { Ink } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
@@ -101,15 +102,19 @@ const tokenize = (line: string): Token[] => {
   return out;
 };
 
-const Code: React.FC<{ line: string; size: number }> = ({ line, size }) => (
-  <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
-    {tokenize(line).map((t, i) => (
-      <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
-        {t.text}
-      </span>
-    ))}
-  </span>
-);
+/** One line of code, colored; what a mark covers goes black as it comes in. */
+const Code: React.FC<{ line: string; size: number; marks?: readonly LineMark[] }> = ({ line, size, marks = [] }) => {
+  const frame = useCurrentFrame();
+  return (
+    <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
+      {underBands(frame, line, tokenize(line), marks).map((t, i) => (
+        <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
+          {t.text}
+        </span>
+      ))}
+    </span>
+  );
+};
 
 const geometry = (size: number) => ({ lineH: Math.round(size * 1.8), padY: Math.round(size * 0.66), padX: Math.round(size * 0.8) });
 
@@ -150,8 +155,9 @@ const Band: React.FC<{ lines: readonly string[]; mark: LineMark; size: number; p
   const line = lines[i];
   const start = mark.text === undefined ? line.length - line.trimStart().length : line.indexOf(mark.text);
   if (start < 0) throw new Error(`line ${JSON.stringify(line)} has no ${JSON.stringify(mark.text)}`);
-  const marked = mark.text === undefined ? line.length - start : mark.text.length;
-  const chars = /[;,]/.test(line[start + marked] ?? "") ? marked + 1 : marked;
+  // The band ends at the span's last character: a comma or a semicolon after
+  // it belongs to the line, not to what is marked.
+  const chars = mark.text === undefined ? line.length - start : mark.text.length;
   const open = (c: string | undefined) => c === undefined || c === " ";
   const padL = open(line[start - 1]) ? 0.32 : 0.04;
   const padR = open(line[start + chars]) ? 0.32 : 0.04;
@@ -186,7 +192,7 @@ export const Listing: React.FC<{
   marks?: readonly LineMark[];
   dim?: number;
   out?: number;
-}> = ({ lines, x, top, width, size = 21, at, lineAt, marks = [], dim, out }) => {
+}> = ({ lines, x, top, width, size = 24, at, lineAt, marks = [], dim, out }) => {
   const frame = useCurrentFrame();
   const g = geometry(size);
   const p = ease(frame, at, 16);
@@ -217,7 +223,7 @@ export const Listing: React.FC<{
             dur={14}
             style={{ left: g.padX, top: g.padY + i * g.lineH, height: g.lineH, display: "flex", alignItems: "center" }}
           >
-            <Code line={line} size={size} />
+            <Code line={line} size={size} marks={marks.filter((m) => lineOf(lines, m.line) === i)} />
           </Ink>
         ) : null,
       )}
@@ -340,7 +346,7 @@ export const Caption: React.FC<{ at: number; x: number; y: number; out?: number;
   y,
   out,
   color = INK_SOFT,
-  size = 21,
+  size = 22,
   children,
 }) => (
   <Ink at={at} dur={12} out={out} style={{ left: x, top: y, whiteSpace: "nowrap" }}>

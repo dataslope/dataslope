@@ -50,8 +50,8 @@ export const AskScene: React.FC = () => {
   const monthly = EXAMPLES.find((e) => e.kind === "stopped")!.may;
   const rows = [
     { who: "On a monthly plan", pays: `${dollars(monthly)} a month`, counts: dollars(monthly), at: paysAt, countAt: paysAt + 14 },
-    { who: "On a free trial", pays: "nothing yet", counts: "$0", at: trialAt, countAt: zeroAt },
-    { who: "Paused", pays: "nothing for now", counts: "$0", at: pausedAt, countAt: zeroAt + 5 },
+    { who: "On a free trial", pays: "Nothing yet", counts: "$0", at: trialAt, countAt: zeroAt },
+    { who: "Paused", pays: "Nothing for now", counts: "$0", at: pausedAt, countAt: zeroAt + 5 },
     { who: "On an annual plan", pays: `${dollars(ANNUAL.invoice)} a year`, counts: dollars(ANNUAL.rows[0]), at: annualAt, countAt: twelfthAt },
   ];
   const top = y(LEDGER_V);
@@ -98,7 +98,7 @@ export const AskScene: React.FC = () => {
           ["Counts as, every month", COLS[2], paysAt + 8],
         ].map(([text, x, at]) => (
           <Ink key={text} at={Number(at)} dur={12} style={{ left: Number(x), top: top + 5, whiteSpace: "nowrap" }}>
-            <span style={label(21, INK_SOFT)}>{text}</span>
+            <span style={label(22, INK_SOFT)}>{text}</span>
           </Ink>
         ))}
         <div style={{ position: "absolute", left: 96, top: rowTop(0) - 1, height: 2, width: (RIGHT - 96) * ease(frame, mrrAt, 24), background: INK }} />
@@ -127,7 +127,7 @@ export const AskScene: React.FC = () => {
 
         {/* ── Who signs off, and what closing a month does ── */}
         <Ink at={whoAt - 2} dur={14} style={{ left: 96, top: stripY, whiteSpace: "nowrap" }}>
-          <span style={label(21, INK_SOFT)}>Who signs off</span>
+          <span style={label(22, INK_SOFT)}>Who signs off</span>
         </Ink>
         <Ink at={financeAt} dur={16} style={{ left: 96, top: stripY + h(34), whiteSpace: "nowrap" }}>
           <span style={note(34, INK)}>Finance</span>
@@ -141,7 +141,7 @@ export const AskScene: React.FC = () => {
             <React.Fragment key={m}>
               <div style={{ position: "absolute", left: x + 4, width: step - 8, top: stripY + h(36) + 46, height: 4 + 2 * solid, borderRadius: 3, background: OK_INK, transform: `scaleX(${shut})`, transformOrigin: "0 50%" }} />
               <div style={{ position: "absolute", left: x, width: step, top: stripY + h(36), textAlign: "center", ...note(26, INK), opacity: ease(frame, financeAt + 6 + i * 2, 10) }}>{m}</div>
-              <div style={{ position: "absolute", left: x, width: step, top: stripY + h(36) + 62, textAlign: "center", ...note(21, isOpen ? INK_SOFT : OK_INK), opacity: isOpen ? ease(frame, closeAt + 34, 10) : shut }}>
+              <div style={{ position: "absolute", left: x, width: step, top: stripY + h(36) + 62, textAlign: "center", ...note(22, isOpen ? INK_SOFT : OK_INK), opacity: isOpen ? ease(frame, closeAt + 34, 10) : shut }}>
                 {isOpen ? "open" : "closed"}
               </div>
             </React.Fragment>

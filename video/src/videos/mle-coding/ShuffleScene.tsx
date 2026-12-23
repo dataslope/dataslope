@@ -98,8 +98,8 @@ export const ShuffleScene: React.FC = () => {
           How do you shuffle features and labels together correctly?
         </QuestionCard>
 
-        <div style={{ position: "absolute", left: F_X, top: top - h(48), ...label(23, INK), opacity: ease(frame, oneAt - 6, 10) }}>features</div>
-        <div style={{ position: "absolute", left: L_X, top: top - h(48), ...label(23, INK), opacity: ease(frame, oneAt - 6, 10) }}>labels</div>
+        <div style={{ position: "absolute", left: F_X, top: top - h(48), ...label(23, INK), opacity: ease(frame, oneAt - 6, 10) }}>Features</div>
+        <div style={{ position: "absolute", left: L_X, top: top - h(48), ...label(23, INK), opacity: ease(frame, oneAt - 6, 10) }}>Labels</div>
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: ease(frame, oneAt - 2, 10) }}>
           {PICTURE.rows.map((_, r) => {
             const fSlot = r + (PICTURE.together[r] - r) * together;
@@ -131,17 +131,17 @@ export const ShuffleScene: React.FC = () => {
                   <div key={k} style={{ width: F_W / SEGS - 3, height: rowH, background: ds("blue", s), borderRadius: 2 }} />
                 ))}
               </div>
-              <Cell x={L_X} y={rowY(lSlot)} w={L_W} h={rowH} size={21} radius={5} opacity={shown}>
+              <Cell x={L_X} y={rowY(lSlot)} w={L_W} h={rowH} size={22} radius={5} opacity={shown}>
                 {row.benign ? "benign" : "malignant"}
               </Cell>
             </React.Fragment>
           );
         })}
-        <Line at={oneAt + 10} x={X0} y={rowY(ROWS) + h(10)} size={24} color={OK_INK} weight={600} out={sepAt}>
-          One permutation for both: every join stays level
+        <Line at={oneAt + 10} x={X0} y={rowY(ROWS) + h(10)} size={24} weight={600} out={sepAt}>
+          One permutation for both: <span style={{ color: OK_INK }}>every join stays level</span>
         </Line>
-        <Line at={anotherAt} x={X0} y={rowY(ROWS) + h(10)} size={24} color={ACCENT_INK} weight={600}>
-          Shuffled apart: every row, another row&apos;s label
+        <Line at={anotherAt} x={X0} y={rowY(ROWS) + h(10)} size={24} weight={600}>
+          Shuffled apart: every row, <span style={{ color: ACCENT_INK }}>another row’s label</span>
         </Line>
 
         <VRule x={R_X - 60} top={y(300)} bottom={y(880)} at={cancerAt} />
@@ -167,7 +167,7 @@ export const ShuffleScene: React.FC = () => {
           <line x1={baseX} x2={baseX} y1={barTop - h(12)} y2={barTop + 2 * barRow + h(12)} stroke={INK_SOFT} strokeWidth={2} strokeDasharray="6 6" />
         </svg>
         <Line at={worseAt + 4} x={baseX - 200} y={barTop + 2 * barRow + h(24)} size={22} color={INK_SOFT}>
-          always guess {SHUFFLE.majorityClass}: {pct(SHUFFLE.majority)}
+          Always guess {SHUFFLE.majorityClass}: {pct(SHUFFLE.majority)}
         </Line>
 
         <Spot id={ART.cards.id} at={sepAt} left={1380} top={y(660)} {...cards} />

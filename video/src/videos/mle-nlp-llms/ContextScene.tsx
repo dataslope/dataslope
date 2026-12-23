@@ -26,8 +26,8 @@ const MONEY: readonly [string, number, number][] = [
 ];
 const STATIC_BANK = [0.46, 0.5] as const;
 const BANKS = [
-  { at: [0.27, 0.62] as const, text: "the river bank" },
-  { at: [0.74, 0.19] as const, text: "the savings bank" },
+  { at: [0.35, 0.62] as const, text: "The river bank" },
+  { at: [0.74, 0.19] as const, text: "The savings bank" },
 ];
 
 /**
@@ -70,7 +70,7 @@ export const ContextScene: React.FC = () => {
       return (
         <g key={`${p}-${word}`} opacity={o}>
           <circle cx={px(p, u)} cy={py(v)} r={8} fill={DATA_FILL} />
-          <text x={px(p, u) + 16} y={py(v) + 7} style={svgText(label(21, INK_SOFT))}>
+          <text x={px(p, u) + 16} y={py(v) + 8} style={svgText(label(24, INK_SOFT))}>
             {word}
           </text>
         </g>
@@ -113,11 +113,11 @@ export const ContextScene: React.FC = () => {
             return <circle key={i} cx={cx} cy={cy} r={11} fill={`color-mix(in srgb, ${OK} ${sep * 100}%, ${INK})`} opacity={o} />;
           })}
         </Svg>
-        <Ink at={bankAt + 8} dur={12} style={{ left: px(0, STATIC_BANK[0]) - 26, top: py(STATIC_BANK[1]) - h(52), whiteSpace: "nowrap" }}>
-          <span style={{ ...label(24, INK), fontWeight: 600 }}>bank</span>
+        <Ink at={bankAt + 8} dur={12} style={{ left: px(0, STATIC_BANK[0]) - 28, top: py(STATIC_BANK[1]) - h(52), whiteSpace: "nowrap" }}>
+          <span style={{ ...label(26, INK), fontWeight: 600 }}>bank</span>
         </Ink>
-        <Ink at={riverAt + 4} dur={12} style={{ left: px(0, STATIC_BANK[0]) - 70, top: py(STATIC_BANK[1]) + h(24), whiteSpace: "nowrap" }}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500 }}>river or money?</span>
+        <Ink at={riverAt + 4} dur={12} style={{ left: px(0, STATIC_BANK[0]) - 82, top: py(STATIC_BANK[1]) + h(24), whiteSpace: "nowrap" }}>
+          <span style={{ ...label(24, INK_SOFT), fontWeight: 500 }}>River or money?</span>
         </Ink>
         {BANKS.map((b, i) => {
           const o = ease(frame, sepAt + 14 + i * 4, 12);
@@ -131,7 +131,7 @@ export const ContextScene: React.FC = () => {
                 width: 240,
                 textAlign: left ? "left" : "right",
                 top: py(b.at[1]) - 15,
-                ...label(22, OK_INK),
+                ...label(24, OK_INK),
                 fontWeight: 600,
                 whiteSpace: "nowrap",
                 opacity: o,
@@ -143,10 +143,10 @@ export const ContextScene: React.FC = () => {
         })}
 
         {/* What each costs. */}
-        <Line at={lookupAt - 2} x={PANELS[0].x} y={y(780)} size={26}>
+        <Line at={lookupAt - 2} x={PANELS[0].x} y={y(780)} size={28}>
           A table lookup
         </Line>
-        <Line at={passAt - 2} x={PANELS[1].x} y={y(780)} size={26}>
+        <Line at={passAt - 2} x={PANELS[1].x} y={y(780)} size={28}>
           A pass through the model
         </Line>
       </Drift>

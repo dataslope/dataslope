@@ -5,7 +5,8 @@ import { type Cardinality, endSegment, MARKER, markerLength, relationEnd } from 
 import { ease } from "../components/motion";
 import { MONO, SANS } from "../theme/fonts";
 import { useLayout } from "./layout";
-import { BAR, BLUE_INK, HIGHLIGHT, INK, INK_SOFT, PAPER, ACCENT, halo, note } from "./style";
+import { BLUE_INK, HIGHLIGHT, INK, INK_SOFT, PAPER, halo, note } from "./style";
+import { KEY_BAND, onTint, WRONG_BAND } from "./tint";
 
 /**
  * Entity-relationship diagrams for the editorial videos: an entity drawn as a
@@ -38,6 +39,10 @@ export type EntitySpec = {
   y: number;
   /** Defaults to ENTITY.width. */
   width?: number;
+  /** The size of the column names; the types are 2px smaller. Defaults to
+   *  ENTITY.text. A video that names columns aloud sets 24 (README, "Code and
+   *  tables at 24 to 26px"); entityWidth() says how wide the box then is. */
+  text?: number;
   name: string;
   columns: readonly EntityColumn[];
 };
@@ -45,13 +50,29 @@ export type EntitySpec = {
 /** Box metrics before the layout's `h()`. `border` is the box's outline,
  *  which sits outside the header and rows rather than inside them: drawn
  *  inside, it took 4px off the bottom of the last row, clipped by the box. */
-export const ENTITY = { head: 56, row: 46, width: 380, pad: 18, gap: 16, border: 2 };
+export const ENTITY = { head: 56, row: 46, width: 380, pad: 18, gap: 16, border: 2, text: 22 };
+
+/** The sizes in a box whose column names are set at `text`. */
+const sizes = (text: number) => ({ name: Math.max(25, text + 1), type: Math.max(22, text - 2), key: Math.max(22, text - 2) });
 
 /** The key column's width: wide enough for the entity's widest key (a pair
- *  like "PK, FK" needs about 66px at 19px bold), and none at all when it has
- *  no keys, so names never crowd their badge and keyless tables don't indent. */
-const badgeWidth = (columns: readonly EntityColumn[]) =>
-  columns.some((c) => c.key?.includes(",")) ? 74 : columns.some((c) => c.key) ? 32 : 0;
+ *  like "PK, FK" needs about 3.5em, one key 1.3em), and none at all when it
+ *  has no keys, so names never crowd their badge and keyless tables don't
+ *  indent. */
+const badgeWidth = (columns: readonly EntityColumn[], text: number) =>
+  Math.round((columns.some((c) => c.key?.includes(",")) ? 3.55 : columns.some((c) => c.key) ? 1.55 : 0) * sizes(text).key);
+
+/** The narrowest box that holds these columns at `text`: key, name and type
+ *  on one line, with the gaps between them. */
+export const entityWidth = (columns: readonly EntityColumn[], text: number = ENTITY.text): number => {
+  const badge = badgeWidth(columns, text);
+  const chars = (n: number, size: number) => n * 0.6 * size;
+  return Math.ceil(
+    2 * (ENTITY.pad + ENTITY.border) +
+      (badge ? badge + ENTITY.gap : 0) +
+      Math.max(...columns.map((c) => chars(c.name.length, text) + (c.type ? ENTITY.gap + chars(c.type.length, sizes(text).type) : 0))),
+  );
+};
 
 export type EntityLayout = ReturnType<typeof entityLayout>;
 
@@ -60,15 +81,18 @@ export function entityLayout(spec: EntitySpec, h: (v: number) => number = (v) =>
   const head = h(ENTITY.head);
   const row = h(ENTITY.row);
   const width = spec.width ?? ENTITY.width;
+  const text = spec.text ?? ENTITY.text;
   const rows = spec.columns.map((_, i) => {
     const top = spec.y + ENTITY.border + head + i * row;
     return { top, mid: top + row / 2 };
   });
   const height = 2 * ENTITY.border + head + spec.columns.length * row;
+  const badge = badgeWidth(spec.columns, text);
   const index = (r: number | string) => (typeof r === "number" ? r : spec.columns.findIndex((c) => c.name === r));
   return {
     ...spec,
     width,
+    text,
     head,
     row,
     rows,
@@ -77,6 +101,8 @@ export function entityLayout(spec: EntitySpec, h: (v: number) => number = (v) =>
     right: spec.x + width,
     top: spec.y,
     bottom: spec.y + height,
+    /** Where the column names start. */
+    nameX: spec.x + ENTITY.border + ENTITY.pad + (badge ? badge + ENTITY.gap : 0),
     /**
      * Where a relationship line meets this entity: on a side, level with a
      * column's row (by index or name) or, with no row, the header. `along`
@@ -99,9 +125,9 @@ export function useEntityLayout(spec: EntitySpec) {
 }
 
 const TONES = {
-  key: `color-mix(in srgb, ${BAR} 18%, transparent)`,
+  key: KEY_BAND,
   note: HIGHLIGHT,
-  warn: `color-mix(in srgb, ${ACCENT} 24%, transparent)`,
+  warn: WRONG_BAND,
 } as const;
 
 const HEADER_FILL = `color-mix(in srgb, ${INK} 7%, ${PAPER})`;
@@ -139,7 +165,8 @@ export const Entity: React.FC<{
   const filled = rowIn.reduce((n, p, i) => (p > 0 ? Math.max(n, i + p) : n), 0);
   const height = 2 * ENTITY.border + layout.head + filled * layout.row;
   const dimmed = dim === undefined ? 0 : ease(frame, dim, 14) * 0.55;
-  const badge = badgeWidth(layout.columns);
+  const badge = badgeWidth(layout.columns, layout.text);
+  const size = sizes(layout.text);
   return (
     <div
       style={{
@@ -169,7 +196,7 @@ export const Entity: React.FC<{
           borderBottom: filled > 0 ? `1.5px solid ${INK}` : undefined,
           fontFamily: SANS,
           fontWeight: 500,
-          fontSize: 25,
+          fontSize: size.name,
           letterSpacing: "-0.01em",
           color: INK,
           whiteSpace: "nowrap",
@@ -212,8 +239,8 @@ export const Entity: React.FC<{
                 flex: "none",
                 fontFamily: SANS,
                 fontWeight: 500,
-                fontSize: 19,
-                color: BLUE_INK,
+                fontSize: size.key,
+                color: onTint(BLUE_INK, wash),
                 whiteSpace: "nowrap",
               }}
             >
@@ -225,11 +252,11 @@ export const Entity: React.FC<{
                 </React.Fragment>
               ))}
             </span>
-            <span style={{ fontFamily: MONO, fontSize: 21, color: INK, whiteSpace: "nowrap", flex: "1 1 auto", overflow: "hidden" }}>
+            <span style={{ fontFamily: MONO, fontSize: layout.text, color: INK, whiteSpace: "nowrap", flex: "1 1 auto", overflow: "hidden" }}>
               {c.name}
             </span>
             {c.type ? (
-              <span style={{ fontFamily: MONO, fontSize: 19, color: INK_SOFT, whiteSpace: "nowrap" }}>{c.type}</span>
+              <span style={{ fontFamily: MONO, fontSize: size.type, color: INK_SOFT, whiteSpace: "nowrap" }}>{c.type}</span>
             ) : null}
           </div>
         );
@@ -342,7 +369,7 @@ export const Relation: React.FC<{
             top: at2[1],
             opacity: labelIn * (1 - gone) * (1 - dimmed),
             whiteSpace: "nowrap",
-            ...note(21, INK_SOFT),
+            ...note(22, INK_SOFT),
             ...halo,
           }}
         >

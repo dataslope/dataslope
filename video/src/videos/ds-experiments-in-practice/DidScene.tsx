@@ -3,16 +3,16 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BLUE_INK, HIGHLIGHT, INK, INK_SOFT, TABULAR, label, note } from "../../editorial/style";
+import { BLUE_INK, HIGHLIGHT, INK, INK_SOFT, TABULAR, label, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { DID, fixed } from "./data";
 import { at, Axes, CONTROL, Curve, Drift, Mark, OK_INK, pulse, type Scale, TREAT, X0 } from "./parts";
 
-const PLOT = { x0: 200, x1: 1240, top: 420, base: 820 };
-const SUM_X = 1430;
-const SUM_W = 420;
+const PLOT = { x0: 200, x1: 1200, top: 420, base: 820 };
+const SUM_X = 1416;
+const SUM_W = 410;
 
 /**
  * Question 10. Two simulated cities over twelve weeks; a policy starts in the
@@ -36,7 +36,6 @@ export const DidScene: React.FC = () => {
   const policyAt = n.word("did", "a policy starts in one city");
   const notAt = n.word("did", "not in another");
   const naturalAt = n.word("did", "that natural split");
-  const simAt = n.word("did-math", "In this simulation");
   const roseAt = n.word("did-math", "rose eight point nine");
   const compAt = n.word("did-math", "The comparison city rose two point four");
   const noPolicyAt = n.word("did-math", "with no policy at all");
@@ -87,7 +86,7 @@ export const DidScene: React.FC = () => {
           <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
             No randomizing: <span style={{ opacity: ease(frame, policyAt, 10) }}>a policy starts in one city</span>
             <span style={{ opacity: ease(frame, notAt, 10) }}> and not in another.</span>
-            <span style={{ color: BLUE_INK, opacity: ease(frame, naturalAt, 10) }}> A natural split.</span>
+            <span style={{ fontWeight: 600, opacity: ease(frame, naturalAt, 10) }}> A natural split.</span>
           </span>
         </Note>
 
@@ -116,29 +115,33 @@ export const DidScene: React.FC = () => {
             opacity={cf}
           />
         </svg>
-        <Axes x={x} y={yS} xTicks={[1, 3, 5, 7, 9, 11]} yTicks={[20, 30, 40, 50, 60]} xTitle="week" yTitle="weekly sign-ups" at={policyAt - 6} />
+        <Axes x={x} y={yS} xTicks={[1, 3, 5, 7, 9, 11]} yTicks={[20, 30, 40, 50, 60]} xTitle="week" yTitle="weekly sign-ups, simulated" at={policyAt - 6} />
         <Curve points={line(DID.control)} x={x} y={yS} at={notAt} dur={22} color={CONTROL} dots={5} />
         <Curve points={line(DID.treated)} x={x} y={yS} at={policyAt + 2} dur={22} color={TREAT} dots={5} />
         <Note at={policyAt + 10} x={at(x, split) + 12} y={y(PLOT.top) - h(12)}>
-          <span style={{ ...label(21, INK), fontWeight: 500, whiteSpace: "nowrap" }}>the policy starts</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>the policy starts</span>
         </Note>
         <Note at={policyAt + 8} x={at(x, 12.4) + 12} y={at(yS, DID.treated[11]) - 16}>
-          <span style={{ ...label(21, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>treated city</span>
+          <span style={{ ...label(22, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>treated city</span>
         </Note>
         {/* The evidence for parallel trends: the weeks before the policy. */}
         <Note at={beforeAt - 2} x={at(x, 0.6) + 12} y={y(PLOT.top) + h(58)}>
-          <span style={{ ...label(21, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Before the policy, the two rose together</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Before the policy, the two rose together</span>
         </Note>
         <Note at={beforeAt + 8} x={at(x, 0.6) + 12} y={y(PLOT.top) + h(88)}>
-          <span style={{ ...label(19, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>
             The gap between them drifted {fixed(DID.preGap, 2)} a week
           </span>
         </Note>
         <Note at={notAt + 8} x={at(x, 12.4) + 12} y={at(yS, DID.control[11]) - 16}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>comparison city</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>comparison city</span>
         </Note>
-        <Note at={simAt} x={PLOT.x0 - 100} y={y(PLOT.base) + h(44)}>
-          <span style={{ ...label(20, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>simulated</span>
+        {/* The dashed steps are averages; one pair is named for both. */}
+        <Note at={roseAt + 2} x={at(x, split) - 14} y={at(yS, DID.treatedBefore) + 8} align="right">
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>average before</span>
+        </Note>
+        <Note at={roseAt + 6} x={at(x, split) + 26} y={at(yS, DID.treatedAfter) - 36}>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>average after</span>
         </Note>
 
         {/* The arithmetic. */}
@@ -154,16 +157,16 @@ export const DidScene: React.FC = () => {
           </Note>
         ))}
         <Note at={noPolicyAt} x={SUM_X} y={y(500) + h(100)}>
-          <span style={{ ...label(20, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>(with no policy at all)</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>(with no policy at all)</span>
         </Note>
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
           <line x1={SUM_X} x2={SUM_X + SUM_W * ease(frame, diffAt, 12)} y1={y(500) + h(140)} y2={y(500) + h(140)} stroke={INK} strokeWidth={2} />
         </svg>
         <Note at={diffAt + 4} x={SUM_X} y={y(500) + h(156)}>
           <span style={{ display: "inline-flex", width: SUM_W, justifyContent: "space-between", alignItems: "baseline", ...TABULAR }}>
-            <span style={{ ...note(28, OK_INK), fontWeight: 500 }}>DiD</span>
+            <span style={{ ...note(28, INK), fontWeight: 500 }}>DiD</span>
             <span style={{ display: "inline-flex", alignItems: "baseline", gap: 12 }}>
-              <span style={{ ...note(26, OK_INK), fontWeight: 500, ...TABULAR }}>
+              <span style={{ ...note(26, INK), fontWeight: 500, ...TABULAR }}>
                 {fixed(DID.treatedChange, 1)} − {DID.controlChange < 0 ? `(${fixed(DID.controlChange, 1)})` : fixed(DID.controlChange, 1)} =
               </span>
               {/* The answer at the line's own size: weight, the highlight and
@@ -178,12 +181,12 @@ export const DidScene: React.FC = () => {
           <span style={{ ...note(24, INK), whiteSpace: "nowrap", ...TABULAR }}>True effect in the simulation: +{DID.truth}</span>
         </Note>
         <Note at={parallelAt} x={SUM_X} y={y(780)} width={SUM_W}>
-          <span style={{ ...note(25, ACCENT_INK), fontWeight: 500 }}>
-            It rests on parallel trends<span style={{ fontWeight: 500, opacity: ease(frame, togetherAt - 6, 10) }}>: without the policy, the lines move together</span>
+          <span style={{ ...note(25, INK), fontWeight: 500 }}>
+            It rests on parallel trends<span style={{ fontWeight: 500, opacity: ease(frame, togetherAt - 6, 10) }}>:<br />without the policy,<br />the lines move together</span>
           </span>
         </Note>
         <Note at={parallelAt + 10} x={at(x, split) + 30} y={at(yS, counterfactual) + 10}>
-          <span style={{ ...label(19, INK), fontWeight: 500, whiteSpace: "nowrap" }}>without the policy</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>without the policy</span>
         </Note>
       </Drift>
     </AbsoluteFill>

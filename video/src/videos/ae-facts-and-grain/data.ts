@@ -57,6 +57,18 @@ const table = (figure: string, id: string): Table => {
 
 const query = (figure: string, id: string): Query => ({ lines: step(figure, id).sql.split("\n"), ...table(figure, id) });
 
+/** A listing with a line break added before `at`, indented by `indent`, so a
+ *  long line fits its column at full size. The statement is unchanged. */
+const broken = (q: Query, at: string, indent: number): Query => {
+  const i = q.lines.findIndex((l) => l.includes(` ${at}`));
+  if (i < 0) throw new Error(`no line holds ${JSON.stringify(at)}`);
+  const cut = q.lines[i].indexOf(` ${at}`);
+  return { ...q, lines: [...q.lines.slice(0, i), q.lines[i].slice(0, cut), " ".repeat(indent) + q.lines[i].slice(cut + 1), ...q.lines.slice(i + 1)] };
+};
+
+/** A listing without the comments at its lines' ends. */
+const uncommented = (q: Query): Query => ({ ...q, lines: q.lines.map((l) => l.replace(/\s+--.*$/, "")) });
+
 /** One cell of a result, by row and column name. */
 export const cell = (t: Table, row: number, col: string) => {
   const j = t.cols.indexOf(col);
@@ -140,9 +152,9 @@ export const KEYS = {
 
 export const HASH = {
   /** The page's md5 query on customer 42. */
-  hash: query("keys", "hash"),
+  hash: uncommented(query("keys", "hash")),
   md5: value("keys", "hash", "customer_sk"),
-  seqBefore: query("hashSeq", "seqBefore"),
+  seqBefore: broken(query("hashSeq", "seqBefore"), "AS customer_sk", 9),
   hashBefore: query("hashSeq", "hashBefore"),
   /** Monday's order, loaded with Acme's key that day (3). */
   factMonday: table("hashSeq", "factMonday"),
@@ -242,6 +254,10 @@ export const RAPID = {
   /** 20: the bank: 1,400.00 held, 2,400.00 unweighted, Ada 900.00 and Ben
    *  500.00 weighted. */
   bank: value("bank", "bank"),
+  /** Each customer's key, read from the setup's rows: Ada is 1, Ben 2. */
+  bankKeys: Object.fromEntries(
+    [...(FIGURES.bank.setup.match(/INSERT INTO dim_customer VALUES ([^;]+);/)?.[1] ?? "").matchAll(/\((\d+), '(\w+)'\)/g)].map((m) => [m[2], m[1]]),
+  ) as Record<string, string>,
   /** The two accounts' balances, and the bridge's owners and shares. */
   bankBalances: table("bank", "balances"),
   bankBridge: table("bank", "bridge"),

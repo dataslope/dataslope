@@ -48,8 +48,9 @@ export const CostScene: React.FC = () => {
   // ── Cues ──
   const legalFrom = n.beat("legal").from;
   const illegalAt = n.word("legal", "illegal");
-  const exactlyAt = n.word("legal", "exactly");
-  const toldAt = n.word("legal", "told");
+  const postgresAt = n.word("told", "Postgres");
+  const exactlyAt = n.word("told", "exactly");
+  const toldAt = n.word("told", "told");
   const designAt = n.word("design", "design");
   const copiesAt = n.word("design", "copies");
   const programAt = n.word("design", "program");
@@ -88,7 +89,7 @@ export const CostScene: React.FC = () => {
       <Sfx name="el-pencil" at={anomalyAt + 4} level={-34} />
       <Sfx name="el-whoosh" at={rewriteAt - 4} level={-34} />
 
-      <Headline lead="Legal SQL," turn="bad design." at={legalFrom - 6} turnAt={designAt - 4} />
+      <Headline lead="A legal update," turn="bad design." at={legalFrom - 6} turnAt={designAt - 4} />
 
       <Drift from={legalFrom} to={end} amount={0.018} origin="45% 55%">
         <div style={{ position: "absolute", inset: 0, opacity: 1 - ease(frame, dimAll, 20) * 0.6 }}>
@@ -98,7 +99,8 @@ export const CostScene: React.FC = () => {
             x={LISTING_X}
             top={y(LISTING_Y)}
             width={630}
-            size={22}
+            size={24}
+            numbers={false}
             at={legalFrom - 30}
             lineAt={FLAT.update.map(() => legalFrom - 30)}
             marks={[{ line: 2, at: legalFrom - 30 }]}
@@ -107,7 +109,12 @@ export const CostScene: React.FC = () => {
           {/* What Postgres said to the rushed update. */}
           {/* One line at one size, the notes' own: the reply stands out by its ink, weight and highlight. */}
           <Ink at={legalFrom - 4} dur={16} style={{ left: X0, top: y(300), whiteSpace: "nowrap", display: "flex", alignItems: "baseline", gap: 14, fontSize: 24 }}>
-            <span style={label(24, INK_SOFT)}>Postgres replied</span>
+            <span style={label(24, INK_SOFT)}>
+              <Mark at={postgresAt} out={exactlyAt}>
+                Postgres
+              </Mark>{" "}
+              replied
+            </span>
             <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK }}>
               <Mark at={toldAt - 2}>UPDATE {FLAT.updated}</Mark>
             </span>
@@ -168,7 +175,7 @@ export const CostScene: React.FC = () => {
                       transform: `scale(${1 + stepped * 0.025})`,
                     }}
                   >
-                    <div style={label(20, INK_SOFT)}>{one ? "Ada's email: one fact" : `Copy on order ${c.order}`}</div>
+                    <div style={label(22, INK_SOFT)}>{one ? "Ada’s email: one fact" : `Copy on order ${c.order}`}</div>
                     <div style={{ fontFamily: MONO, fontSize: 26, color: INK, fontWeight: 500 }}>
                       <span style={{ opacity: swap < 0.5 ? 1 - 2 * swap : 2 * swap - 1 }}>{swap < 0.5 ? OLD_EMAIL : c.email}</span>
                     </div>
@@ -226,7 +233,7 @@ export const CostScene: React.FC = () => {
             <span style={{ ...body(32), color: INK, whiteSpace: "nowrap" }}>The data stays.</span>
           </Note>
           <Note at={tomorrowAt} x={CHIP_X} y={chipY(0) - 52}>
-            <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Code, tomorrow</span>
+            <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Code, tomorrow</span>
           </Note>
         </div>
       </Drift>

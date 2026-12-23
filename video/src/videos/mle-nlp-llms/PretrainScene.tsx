@@ -6,16 +6,18 @@ import { useLayout } from "../../editorial/layout";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MONO } from "../../theme/fonts";
-import { BAR, Chip, DATA_FILL, Drift, Flow, GOLD, HIGHLIGHT, INK, INK_SOFT, Line, Mark, Q_SIZE, Svg, X0 } from "./parts";
+import { BAR, Chip, DATA_FILL, Drift, Flow, GOLD, HIGHLIGHT, INK, INK_SOFT, Line, Mark, Q_SIZE, Rule, Svg, X0 } from "./parts";
 
 const WORDS = ["the", "river", "bank", "flooded", "after", "heavy", "rain"];
-const ADV = 22 * 0.6;
+/** The sentence's words, in the mono face so every width is known. */
+const SIZE = 26;
+const ADV = SIZE * 0.6;
 const widths = WORDS.map((w) => w.length * ADV + 26);
-const xs = widths.map((_, i) => X0 + 330 + widths.slice(0, i).reduce((a, b) => a + b + 14, 0));
+const xs = widths.map((_, i) => X0 + 310 + widths.slice(0, i).reduce((a, b) => a + b + 14, 0));
 const mid = (i: number) => xs[i] + widths[i] / 2;
 
-/** One row of word chips with a hidden slot, and arrows from the words it
- *  is predicted from. */
+/** One row of word chips with a hidden slot, and one arrow into it gathered
+ *  from the words it is predicted from. */
 const Row: React.FC<{ top: number; slot: number; from: readonly number[]; at: number; hideAt: number; arrowsAt: number; lift: number }> = ({
   top,
   slot,
@@ -26,6 +28,7 @@ const Row: React.FC<{ top: number; slot: number; from: readonly number[]; at: nu
   lift,
 }) => {
   const frame = useCurrentFrame();
+  const trunk = top - lift;
   return (
     <>
       {WORDS.map((w, i) => {
@@ -47,7 +50,7 @@ const Row: React.FC<{ top: number; slot: number; from: readonly number[]; at: nu
               background: hidden ? HIGHLIGHT : undefined,
               borderRadius: 7,
               fontFamily: MONO,
-              fontSize: 22,
+              fontSize: SIZE,
               fontWeight: 500,
               lineHeight: 1.15,
               color: INK,
@@ -58,34 +61,17 @@ const Row: React.FC<{ top: number; slot: number; from: readonly number[]; at: nu
           </div>
         );
       })}
-      {from.map((j, k) => {
-        // Ends spread across the slot so no arrow crosses another: the nearest
-        // source lands at the slot's outer edge, farther ones nearer its middle
-        // (or, with every source on one side, across its whole width).
-        const half = widths[slot] / 2 - 8;
-        const same = from.filter((f) => (f < slot) === (j < slot)).sort((a, b) => Math.abs(a - slot) - Math.abs(b - slot));
-        const rank = same.indexOf(j);
-        const oneSide = from.every((f) => f < slot) || from.every((f) => f > slot);
-        const span = oneSide ? [half, -half] : [half, 6];
-        const t = same.length > 1 ? rank / (same.length - 1) : 0;
-        const off = (j < slot ? -1 : 1) * (span[0] + (span[1] - span[0]) * t);
-        const up = lift + Math.abs(j - slot) * 12;
-        return (
-          <Flow
-            key={j}
-            points={[
-              [mid(j), top - 6],
-              [mid(j), top - up],
-              [mid(slot) + off, top - up],
-              [mid(slot) + off, top - 8],
-            ]}
-            at={arrowsAt + k * 2}
-            head={10}
-            width={1.8}
-            color={BAR}
-          />
-        );
-      })}
+      {/* Every source's stem joins one line over the row, and that line alone
+          points at the hidden slot. */}
+      {from.map((j, k) => (
+        <Rule key={j} x1={mid(j)} y1={top - 6} x2={mid(j)} y2={trunk} at={arrowsAt + k * 1.5} dur={8} color={BAR} width={2.2} />
+      ))}
+      {[Math.min(...from), Math.max(...from)]
+        .filter((j, i) => (i === 0 ? j < slot : j > slot))
+        .map((j) => (
+          <Rule key={j} x1={mid(j)} y1={trunk} x2={mid(slot)} y2={trunk} at={arrowsAt + 6} dur={14} color={BAR} width={2.2} />
+        ))}
+      <Flow points={[[mid(slot), trunk], [mid(slot), top - 8]]} at={arrowsAt + 18} dur={10} head={13} width={2.2} color={BAR} />
     </>
   );
 };
@@ -144,43 +130,43 @@ export const PretrainScene: React.FC = () => {
             return <rect key={i} x={X0 + c * 40} y={corpusTop + r * h(50)} width={30} height={h(40)} rx={4} fill={DATA_FILL} opacity={p} />;
           })}
         </Svg>
-        <Line at={hugeAt + 8} x={X0 + 640} y={corpusTop + h(8)} size={26}>
+        <Line at={hugeAt + 8} x={X0 + 640} y={corpusTop + h(6)} size={28}>
           A huge unlabeled corpus
         </Line>
-        <Line at={ownAt} x={X0 + 640} y={corpusTop + h(50)} size={26} color={INK_SOFT}>
+        <Line at={ownAt} x={X0 + 640} y={corpusTop + h(48)} size={28} color={INK_SOFT}>
           The text is its own label
         </Line>
 
         {/* Masked: from both sides. */}
-        <Line at={mlmAt} x={X0} y={r1 - h(4)} size={24} weight={600}>
+        <Line at={mlmAt} x={X0} y={r1 - h(4)} size={26} weight={600}>
           Masked
         </Line>
-        <Line at={mlmAt + 4} x={X0} y={r1 + h(30)} size={21} color={INK_SOFT}>
+        <Line at={mlmAt + 4} x={X0} y={r1 + h(30)} size={24} color={INK_SOFT}>
           language modeling
         </Line>
-        <Chip x={X0} y={r1 + h(68)} at={mlmAt + 8} tone="ink" size={21}>
+        <Chip x={X0} y={r1 + h(70)} at={mlmAt + 8} tone="ink" size={24}>
           BERT
         </Chip>
         <Row top={r1} slot={MASK} from={[0, 1, 2, 4, 5, 6]} at={mlmAt + 4} hideAt={hidesAt + 4} arrowsAt={bothAt} lift={h(62)} />
-        <Line at={bothAt + 12} x={xs[6] + widths[6] + 40} y={r1 + 4} size={22} color={INK_SOFT}>
-          from both sides
+        <Line at={bothAt + 12} x={xs[6] + widths[6] + 40} y={r1 + 4} size={26} color={INK_SOFT}>
+          From both sides
         </Line>
 
         {/* Causal: from the left alone. */}
-        <Line at={clmAt} x={X0} y={r2 - h(4)} size={24} weight={600}>
+        <Line at={clmAt} x={X0} y={r2 - h(4)} size={26} weight={600}>
           Causal
         </Line>
-        <Line at={clmAt + 4} x={X0} y={r2 + h(30)} size={21} color={INK_SOFT}>
+        <Line at={clmAt + 4} x={X0} y={r2 + h(30)} size={24} color={INK_SOFT}>
           language modeling
         </Line>
-        <Chip x={X0} y={r2 + h(68)} at={clmAt + 8} tone="ink" size={21}>
+        <Chip x={X0} y={r2 + h(70)} at={clmAt + 8} tone="ink" size={24}>
           GPT
         </Chip>
         <Row top={r2} slot={NEXT} from={[0, 1, 2, 3, 4, 5]} at={clmAt + 4} hideAt={clmAt} arrowsAt={leftAt} lift={h(62)} />
-        <Line at={nextAt} x={xs[6] + widths[6] + 40} y={r2 + 4} size={22} color={INK_SOFT}>
-          the next token, from the left
+        <Line at={nextAt} x={xs[6] + widths[6] + 40} y={r2 + 4} size={26} color={INK_SOFT}>
+          The next token, from the left
         </Line>
-        <Line at={genAt} x={xs[6] + widths[6] + 40} y={r2 + h(40)} size={24} weight={600}>
+        <Line at={genAt} x={xs[6] + widths[6] + 40} y={r2 + h(42)} size={28} weight={600}>
           <Mark at={genAt + 6}>which lets it generate</Mark>
         </Line>
       </Drift>

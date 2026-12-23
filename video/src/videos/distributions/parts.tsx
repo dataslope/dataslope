@@ -6,22 +6,25 @@ import { bob, ease, pop } from "../../components/motion";
 import { sx, type XScale } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, fmt, headline, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { Ink } from "../../editorial/ui";
 import { MONO } from "../../theme/fonts";
 import { ILLUSTRATIONS, VIDEO } from "./data";
+import { ds, inkOf } from "../../theme/brand";
 
 /**
  * The unit's color roles. A named distribution, and data drawn from one, is
  * the kit's data blue; the probability a question asks for (the bars or the
- * area it covers, and its number) is the red accent, as is a model laid over
- * data; a mean or a center is dashed ink.
+ * area it covers, and its number) is orange, as is a model laid over
+ * data; a mean or a center is dashed ink. Red is only for an
+ * answer that is wrong.
  */
 export const DIST = BAR;
-export const ASK = ACCENT;
-export const ASK_INK = ACCENT_INK;
+export const ASK = ds("orange", 500);
+export const ASK_INK = inkOf.orange;
 /** A distribution set back from what the narration points at. */
 export const SOFT = `color-mix(in srgb, ${BAR} 38%, ${PAPER})`;
-export const ASK_FILL = `color-mix(in srgb, ${ACCENT} 30%, transparent)`;
+export const ASK_FILL = `color-mix(in srgb, ${ASK} 30%, transparent)`;
 export const DIST_FILL = `color-mix(in srgb, ${BAR} 22%, transparent)`;
 
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -266,7 +269,7 @@ export const Sweep: React.FC<{ at: number; out?: number; color?: string; childre
           opacity: 1 - o,
         }}
       />
-      <span style={{ position: "relative" }}>{children}</span>
+      <span style={{ position: "relative", color: onTint("currentColor", p * (1 - o)) }}>{children}</span>
     </span>
   );
 };
@@ -327,7 +330,7 @@ export const YTicks: React.FC<{
       {ticks.map((v) => (
         <div
           key={v}
-          style={{ position: "absolute", right: 1920 - (x0 - 14), top: py(v) - 13, opacity: p, ...note(20, INK_SOFT) }}
+          style={{ position: "absolute", right: 1920 - (x0 - 14), top: py(v) - 13, opacity: p, ...note(22, INK_SOFT) }}
         >
           {format(v)}
         </div>

@@ -1,5 +1,6 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { arrowHead } from "../../components/arrow";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT_INK, BAR, BLUE_INK, HIGHLIGHT, INK, INK_SOFT, TABULAR, label, note } from "../../editorial/style";
@@ -7,7 +8,7 @@ import { badgeStyle, Note, outlineInk } from "../../editorial/ui";
 import { ds } from "../../theme/brand";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { Drift, Headline, Kicker, Mark, OK, OK_INK, pulse, Spot, X0 } from "./parts";
+import { Drift, Headline, Kicker, Mark, OK, pulse, Spot, X0 } from "./parts";
 import { mulberry32 } from "../da-statistics-communication/parts";
 
 const LINE_Y = 600;
@@ -21,6 +22,9 @@ const BADGE_GAP = 10;
 /** How far above the line the settled badges' tops sit: their 35px box
  *  plus 11px of air over the rule. */
 const BADGE_DROP = 46;
+/** The time before launch, washed yellow: this tall while the badges arrive,
+ *  and down to their row once they settle on the line. */
+const WASH_H = 170;
 const DECISION_BADGE = badgeStyle("gray", 22);
 const DOTS_X = 1170;
 const DOTS_Y = 480;
@@ -93,9 +97,9 @@ export const HookScene: React.FC = () => {
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
           <rect
             x={X0 - 14}
-            y={y(LINE_Y) - h(170)}
+            y={y(LINE_Y) - h(WASH_H - (WASH_H - 72) * drop)}
             width={(LAUNCH_X - X0 + 14) * washIn}
-            height={h(170)}
+            height={h(WASH_H - (WASH_H - 72) * drop)}
             fill={HIGHLIGHT}
             opacity={0.45 * wash}
             rx={6}
@@ -103,9 +107,13 @@ export const HookScene: React.FC = () => {
           <line x1={X0} x2={X0 + (LINE_END - X0) * lineP} y1={y(LINE_Y)} y2={y(LINE_Y)} stroke={INK} strokeWidth={2.4} />
           <g opacity={ease(frame, startAt + 14, 10)}>
             <line x1={LAUNCH_X} x2={LAUNCH_X} y1={y(LINE_Y) - h(16)} y2={y(LINE_Y) + h(16)} stroke={INK} strokeWidth={3} />
-            <polygon
-              points={`${LINE_END},${y(LINE_Y)} ${LINE_END - 14},${y(LINE_Y) - 8} ${LINE_END - 14},${y(LINE_Y) + 8}`}
-              fill={INK}
+            <path
+              d={arrowHead([[LAUNCH_X, y(LINE_Y)], [LINE_END, y(LINE_Y)]], 16, 9)}
+              fill="none"
+              stroke={INK}
+              strokeWidth={2.4}
+              strokeLinecap="round"
+              strokeLinejoin="round"
               opacity={lineP > 0.98 ? 1 : 0}
             />
           </g>
@@ -134,8 +142,8 @@ export const HookScene: React.FC = () => {
                 position: "absolute",
                 left: c.x,
                 top: y(DOTS_Y) - h(60),
-                ...label(21),
-                ...badgeStyle(c.tone, 21),
+                ...label(22),
+                ...badgeStyle(c.tone, 22),
                 opacity: p,
                 transform: `translateY(${(1 - p) * 10}px)`,
               }}
@@ -202,7 +210,7 @@ export const HookScene: React.FC = () => {
           })}
         </div>
         <Note at={undoAt - 2} x={DOTS_X} y={y(LINE_Y) + h(70)}>
-          <span style={{ ...note(27, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>A mistake is hard to undo once it's live</span>
+          <span style={{ ...note(27, INK), fontWeight: 500, whiteSpace: "nowrap" }}><span style={{ color: ACCENT_INK }}>A mistake</span> is hard to undo once it’s live</span>
         </Note>
 
         {/* The round. */}
@@ -218,7 +226,7 @@ export const HookScene: React.FC = () => {
         </Note>
         <Note at={briefAt - 2} x={X0} y={y(822)}>
           <span style={{ ...note(27, INK), whiteSpace: "nowrap", ...TABULAR }}>
-            <b style={{ color: OK_INK }}>3</b> brief ones at the end
+            <b>3</b> brief ones at the end
           </span>
         </Note>
       </Drift>

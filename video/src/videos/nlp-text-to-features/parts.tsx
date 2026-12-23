@@ -5,6 +5,7 @@ import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, headline as headlineStyle, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { badgeStyle, type BadgeTone, H, Ink, outlineInk, W } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { ILLUSTRATIONS, VIDEO } from "./data";
@@ -141,7 +142,7 @@ export const Mark: React.FC<{ at: number; out?: number; color?: string; children
           opacity: p > 0 ? 1 - o : 0,
         }}
       />
-      <span style={{ position: "relative" }}>{children}</span>
+      <span style={{ position: "relative", color: onTint("currentColor", p * (1 - o)) }}>{children}</span>
     </span>
   );
 };

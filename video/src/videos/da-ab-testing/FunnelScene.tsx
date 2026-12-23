@@ -4,16 +4,17 @@ import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, TABULAR, label, note } from "../../editorial/style";
+import { cellInk, cellInked, onTint } from "../../editorial/tint";
 import { Note } from "../../editorial/ui";
 import { MONO } from "../../theme/fonts";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { FUNNEL, pct } from "./data";
-import { Drift, Listing, MARK, MARK_BAD, Mono, OK_INK, pulse, X0 } from "./parts";
+import { Drift, Listing, MARK, MARK_BAD, Mono, pulse, X0 } from "./parts";
 
-const HEAD_Y = 318;
-const ROW0 = 360;
-const PITCH = 58;
+const HEAD_Y = 312;
+const ROW0 = 348;
+const PITCH = 50;
 const BAR_X = 420;
 const BAR_MAX = 470;
 /** Column centres: the step conversion, then the people lost. For question
@@ -22,7 +23,7 @@ const BAR_MAX = 470;
 const STEP_X = 1150;
 const SIDE_X = 1390;
 const COL_W = 200;
-const LIST_Y = 724;
+const LIST_Y = 672;
 
 const count = (v: number) => v.toLocaleString("en-US");
 
@@ -84,7 +85,7 @@ export const FunnelScene: React.FC = () => {
         width: COL_W,
         top: y(HEAD_Y),
         textAlign: "center",
-        ...label(20, INK_SOFT),
+        ...label(22, INK_SOFT),
         whiteSpace: "nowrap",
         opacity: ease(frame, at, 10) * (out === undefined ? 1 : 1 - ease(frame, out, 10)),
       }}
@@ -159,7 +160,7 @@ export const FunnelScene: React.FC = () => {
                   display: "flex",
                   alignItems: "center",
                   opacity: ease(frame, at + 8, 10),
-                  ...note(23, BLUE_INK),
+                  ...note(24, onTint(BLUE_INK, i === weakest ? ease(frame, weakAt, 12) : 0)),
                   ...TABULAR,
                   whiteSpace: "nowrap",
                 }}
@@ -210,6 +211,7 @@ export const FunnelScene: React.FC = () => {
           const p = ease(frame, lostAt + 4 + i * 3, 10);
           const o = ease(frame, lostOut + i, 10);
           if (p <= 0 || o >= 1) return null;
+          const worst = i === 1 ? [{ at: firstAt, color: MARK_BAD }] : [];
           return (
             <div
               key={s.stage}
@@ -227,12 +229,13 @@ export const FunnelScene: React.FC = () => {
             >
               <span
                 style={{
-                  ...note(25, ACCENT_INK),
+                  ...note(25, cellInk(frame, ACCENT_INK, worst)),
+                  ...cellInked(worst),
                   ...TABULAR,
                   padding: "2px 10px",
                   borderRadius: 4,
                   background: i === 1 ? `color-mix(in srgb, ${MARK_BAD} ${ease(frame, firstAt, 10) * 100}%, transparent)` : undefined,
-                  fontWeight: i === 1 && frame >= firstAt ? 500 : 500,
+                  fontWeight: 500,
                 }}
               >
                 {count(s.lost)}
@@ -242,7 +245,7 @@ export const FunnelScene: React.FC = () => {
         })}
 
         {/* ── LAG: the stage before, on this row ── */}
-        {head(STEP_X, <span style={{ fontFamily: MONO, fontSize: 20 }}>LAG(users)</span>, lagAt)}
+        {head(STEP_X, <span style={{ fontFamily: MONO, fontSize: 22 }}>LAG(users)</span>, lagAt)}
         {stages.map((s, i) => {
           const at = rowAt + i * 3;
           const p = ease(frame, at, 14);
@@ -262,7 +265,7 @@ export const FunnelScene: React.FC = () => {
                 justifyContent: "center",
                 opacity: p,
                 transform: `translateY(${(1 - p) * -rowH}px)`,
-                ...(prev === null ? { fontFamily: MONO, fontSize: 22, color: INK_SOFT } : { ...note(25, BLUE_INK), ...TABULAR }),
+                ...(prev === null ? { fontFamily: MONO, fontSize: 22, color: INK_SOFT } : { ...note(25, onTint(BLUE_INK, i === weakest ? ease(frame, weakAt, 12) : 0)), ...TABULAR }),
               }}
             >
               {prev === null ? "null" : count(prev)}
@@ -274,7 +277,7 @@ export const FunnelScene: React.FC = () => {
         <Note at={overallAt - 2} x={X0} y={y(LIST_Y)} out={lowerOut}>
           <span style={{ ...note(28, INK), whiteSpace: "nowrap", ...TABULAR }}>
             Overall: {count(stages[stages.length - 1].users)} of {count(top)} ={" "}
-            <b style={{ color: OK_INK, opacity: ease(frame, nineAt - 2, 10) }}>{pct(FUNNEL.overall, 1)}</b>
+            <b style={{ opacity: ease(frame, nineAt - 2, 10) }}>{pct(FUNNEL.overall, 1)}</b>
           </span>
         </Note>
         <Note at={topAt} x={STEP_X - COL_W / 2} y={y(LIST_Y)} out={lowerOut}>
@@ -284,8 +287,8 @@ export const FunnelScene: React.FC = () => {
           lines={FUNNEL.step.lines}
           x={X0}
           top={y(LIST_Y)}
-          width={900}
-          size={19}
+          width={1110}
+          size={24}
           at={overAt - 2}
           marks={[{ line: 1, at: lagAt + 6 }]}
         />

@@ -3,6 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, body, fmt, HIGHLIGHT, INK, INK_SOFT, label, note, TABULAR } from "../../editorial/style";
+import { onTint, tinted } from "../../editorial/tint";
 import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -23,7 +24,7 @@ import { DbTable, ErrorBox, Head, Leave, Mark, MARK_BAD, MARK_KEY, Mono, Strike,
 import { STORE_BOTTOM, STORE_TOP, STORE_X } from "./StoreErd";
 
 /** Where the rows tried and Postgres's answers sit: under the diagram. */
-const ERROR_Y = 806;
+const ERROR_Y = 796;
 /** The page margin: the rail ends above this band. */
 const RIGHT = 1824;
 
@@ -145,7 +146,6 @@ export const RulesScene: React.FC = () => {
         at={cantAt - 2}
         out={dupOut}
         message={DUPLICATE_LINE.message}
-        detail={DUPLICATE_LINE.detail}
       />
 
       {/* "A line for zero mugs": the row tried, until Postgres refuses it. */}
@@ -158,7 +158,7 @@ export const RulesScene: React.FC = () => {
         marks={[{ row: 0, col: 2, at: zeroAt - 2, color: MARK_BAD }]}
       />
       {struck(zero, refusedAt + 2)}
-      <ErrorBox x={errorX(zero)} top={y(ERROR_Y)} width={RIGHT - errorX(zero)} at={refusedAt - 2} message={ZERO_QUANTITY.message} detail={ZERO_QUANTITY.detail} />
+      <ErrorBox x={errorX(zero)} top={y(ERROR_Y)} width={RIGHT - errorX(zero)} at={refusedAt - 2} message={ZERO_QUANTITY.message} />
     </AbsoluteFill>
   );
 };
@@ -168,14 +168,15 @@ const sumOf = (price: (row: readonly (string | null)[]) => string) =>
   ITEM_ROWS.map((r) => `${r[2]} × ${price(r)}`).join(" + ");
 const productOf = (row: readonly (string | null)[]) => PRODUCT_ROWS.find((p) => p[0] === row[1])!;
 
-/** Step seven's exception, and step eight: the price charged and the price now. */
+/** Step seven's look-alike, and step eight: the price charged and the price now. */
 export const PriceScene: React.FC = () => {
   const frame = useCurrentFrame();
   const n = useNarration();
   const { y, h } = useLayout();
 
   const copyFrom = n.beat("copy").from;
-  const purposeAt = n.word("copy", "on purpose");
+  const twoPricesAt = n.word("prices", "Two prices");
+  const twoFactsAt = n.word("prices", "two facts");
   const mugFrom = n.beat("mug").from;
   const tenAt = n.word("mug", "ten dollars");
   const twelveAt = n.word("mug", "twelve");
@@ -185,7 +186,7 @@ export const PriceScene: React.FC = () => {
   const todayAt = n.word("history", "today's prices");
   const fortyEightAt = n.word("history", "forty-eight");
   const rewriteAt = n.word("history", "rewrite");
-  const withoutAt = n.word("without", "Without that copy");
+  const withoutAt = n.word("without", "Without the price charged");
   const reviewFrom = n.beat("review").from;
   const walkAt = n.word("review", "walk");
 
@@ -204,7 +205,7 @@ export const PriceScene: React.FC = () => {
     const p = ease(frame, at - 4, 8);
     return { display: "inline-block", opacity: p, transform: `translateY(${(1 - p) * 6}px)` };
   };
-  // "Without that copy": the second line's label says what it stands for.
+  // "Without the price charged": the second line's label says what it stands for.
   const swap = ease(frame, withoutAt - 2, 10);
   const charged = sumOf((r) => r[3] as string);
   const catalog = sumOf((r) => productOf(r)[2] as string);
@@ -216,6 +217,9 @@ export const PriceScene: React.FC = () => {
   const productsAt = n.word("then", "Products");
   const itemsAt = n.word("then", "Order items");
   const tagsOut = mugFrom - 6;
+  // "See what breaks": the band across the second total turns its text black.
+  const broken = tinted(frame, [{ at: breaksAt - 4 }]);
+  const sayAt = n.word("without", "all it could say");
 
   return (
     <AbsoluteFill>
@@ -227,14 +231,17 @@ export const PriceScene: React.FC = () => {
       <Sfx name="el-scratch" at={rewriteAt} level={-30} />
       <Sfx name="el-chime" at={reviewFrom - 14} level={-33} />
 
-      <Head at={copyFrom - 6} second={purposeAt - 4} out={reviewFrom - 6} italic="copied on purpose.">
-        One fact,
+      <Head at={copyFrom - 6} out={twoPricesAt - 8}>
+        Every fact in one place.
+      </Head>
+      <Head at={twoPricesAt - 4} second={twoFactsAt - 4} out={reviewFrom - 6} italic="two facts.">
+        Two prices,
       </Head>
       <Head at={reviewFrom - 2} second={walkAt} italic="walk real rows through it.">
         Step eight:
       </Head>
 
-      <FigLabel n="2" title={`${CUSTOMER_FIRST}'s order, as the two tables store it`} at={tableAt} x={STORE_X[0]} y={y(262)} />
+      <FigLabel n="2" title={`${CUSTOMER_FIRST}’s order, as the two tables store it`} at={tableAt} x={STORE_X[0]} y={y(262)} />
       <DbTable
         g={items}
         cols={ITEM_COLS}
@@ -253,7 +260,7 @@ export const PriceScene: React.FC = () => {
         at={tableAt + 6}
         numeric={[0, 2]}
         marks={[
-          { row: mugProduct, col: 2, at: twelveAt - 2, color: MARK_BAD },
+          { row: mugProduct, col: 2, at: twelveAt - 2 },
         ]}
       />
 
@@ -289,7 +296,7 @@ export const PriceScene: React.FC = () => {
           />
         );
       })}
-      {/* "See what breaks": the total from today's prices, lit in the accent. */}
+      {/* "See what breaks": the total from today's prices, struck through on red. */}
       {frame >= breaksAt - 4 ? (
         <div
           style={{
@@ -318,15 +325,15 @@ export const PriceScene: React.FC = () => {
       <Ink at={todayAt - 4} dur={16} style={{ left: STORE_X[0], top: y(856), display: "flex", alignItems: "baseline", gap: 18, whiteSpace: "nowrap" }}>
         <span style={{ ...label(25, INK_SOFT), width: 250, display: "grid" }}>
           <span style={{ gridArea: "1 / 1", opacity: 1 - swap }}>From today&rsquo;s prices</span>
-          <span style={{ gridArea: "1 / 1", opacity: swap, color: ACCENT_INK, fontWeight: 500 }}>Without the copy</span>
+          <span style={{ gridArea: "1 / 1", opacity: swap, color: INK, fontWeight: 500 }}>Without it</span>
         </span>
         <span style={{ ...note(28, INK) }}>{catalog} =</span>
-        <span style={{ ...note(30, ACCENT_INK), ...TABULAR, fontWeight: 500, ...lands(fortyEightAt) }}>
-          <Mark at={n.word("without", "all it could say") - 2} color={MARK_BAD}>
+        <span style={{ ...note(30, INK), ...TABULAR, fontWeight: 500, ...lands(fortyEightAt) }}>
+          <Mark at={sayAt - 2} color={MARK_BAD}>
             <Strike at={rewriteAt + 4}>{fmt(Number(TOTAL_CATALOG), 2)}</Strike>
           </Mark>
         </span>
-        <span style={{ ...note(28, ACCENT_INK), opacity: ease(frame, rewriteAt - 2, 12) }}>would rewrite history</span>
+        <span style={{ ...note(28, onTint(ACCENT_INK, broken)), opacity: ease(frame, rewriteAt - 2, 12) }}>would rewrite history</span>
       </Ink>
     </AbsoluteFill>
   );

@@ -147,8 +147,8 @@ const Kmeans: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line at={startAt - 2} x={tx} y={c.y(390)} size={24}>
         Assign each point to the nearest centroid
       </Line>
-      <Line at={c.w("r-kmeans", "moves each centroid to its points' mean")} x={tx} y={c.y(432)} size={24}>
-        Move each centroid to its points&apos; mean
+      <Line at={c.w("r-kmeans", "moves each centroid to its points’ mean")} x={tx} y={c.y(432)} size={24}>
+        Move each centroid to its points’ mean
       </Line>
       <Line at={c.w("r-kmeans", "and repeats to a local minimum")} x={tx} y={c.y(474)} size={24}>
         Repeat, to a local minimum
@@ -159,13 +159,13 @@ const Kmeans: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line at={roundAt - 2} x={tx} y={c.y(610)} size={24}>
         Assumes round clusters
       </Line>
-      <Line at={wrongAt - 2} x={tx} y={c.y(656)} size={24} color={ACCENT_INK}>
-        Stretched: {pct(1 - KMEANS.stretched)} land wrong
+      <Line at={wrongAt - 2} x={tx} y={c.y(656)} size={24}>
+        Stretched: <span style={{ color: ACCENT_INK }}>{pct(1 - KMEANS.stretched)} land wrong</span>
       </Line>
       <Line at={wrongAt + 10} x={tx} y={c.y(700)} size={22} color={INK_SOFT}>
         Round clusters: {pct(KMEANS.round)} right
       </Line>
-      <Line at={startAt + 10} x={R_X} y={box.top + box.height + c.h(16)} size={21} color={INK_SOFT}>
+      <Line at={startAt + 10} x={R_X} y={box.top + box.height + c.h(16)} size={22} color={INK_SOFT}>
         Shape: true cluster · shade: k-means
       </Line>
     </>
@@ -203,7 +203,7 @@ const OneHot: React.FC<{ c: Ctx }> = ({ c }) => {
           }}
         >
           {r.map((cell, j) => (
-            <div key={j} style={{ width: j ? colW : 140, ...mono(23, cell === "1" ? ds("blue", 600) : i === 0 || j === 0 ? INK : INK_SOFT) }}>
+            <div key={j} style={{ width: j ? colW : 140, ...mono(24, cell === "1" ? ds("blue", 600) : i === 0 || j === 0 ? INK : INK_SOFT) }}>
               {cell}
             </div>
           ))}
@@ -211,13 +211,13 @@ const OneHot: React.FC<{ c: Ctx }> = ({ c }) => {
       ))}
       <Spot id="mle-models-paint" at={colorsAt} left={R_X + 640} top={c.y(470)} width={260} height={artH("paint", 260)} />
       <Line at={ignoreAt - 2} x={R_X} y={c.y(700)} size={24}>
-        <span style={mono(23)}>handle_unknown=&quot;ignore&quot;</span>
+        <span style={mono(24)}>handle_unknown=&quot;ignore&quot;</span>
         <span style={{ opacity: ease(frame, purpleAt, 10) }}>
           {" "}
-          · <span style={mono(23)}>purple</span> →{" "}
+          · <span style={mono(24)}>purple</span> →{" "}
         </span>
-        <span style={{ opacity: ease(frame, zerosAt - 2, 10), color: OK_INK }}>
-          <span style={mono(23, OK_INK)}>{ONEHOT.purple.join(" ")}</span>, not an error
+        <span style={{ opacity: ease(frame, zerosAt - 2, 10) }}>
+          <span style={mono(24, OK_INK)}>{ONEHOT.purple.join(" ")}</span>, not an error
         </span>
       </Line>
       <Line at={thousandsAt - 2} x={R_X} y={c.y(756)} size={24} color={INK_SOFT}>

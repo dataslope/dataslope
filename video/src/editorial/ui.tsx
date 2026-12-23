@@ -249,6 +249,9 @@ export const badgeStyle = (tone: BadgeTone, size = 24): React.CSSProperties => {
     borderRadius: Math.round(size / 3),
     background: tint,
     color: ink,
+    // Marks its text as a badge's for the design audit (designAudit.ts),
+    // which lists every other colored word that sits on a tint.
+    ["--ed-badge" as string]: 1,
     fontSize: size,
     // Semibold: the owner found bold too heavy for a tinted chip.
     fontWeight: 500,

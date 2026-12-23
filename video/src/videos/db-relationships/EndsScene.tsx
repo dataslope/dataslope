@@ -5,7 +5,7 @@ import { type Cardinality, endSymbols as kitEndSymbols, relationEnd } from "../.
 import { ease } from "../../components/motion";
 import { Entity, entityLayout, useEntityLayout } from "../../editorial/erd";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, body, HAIRLINE, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
+import { BLUE_INK, body, HAIRLINE, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
 import { ColumnRule, Ink, Leader } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -138,7 +138,7 @@ const Callout: React.FC<{
   );
   const valueEl = (
     <Ink at={valueAt} dur={12} style={{ position: "relative" }}>
-      <span style={{ ...body(36, true), color: ACCENT_INK }}>{value}</span>
+      <span style={{ ...body(36, true), color: BLUE_INK }}>{value}</span>
     </Ink>
   );
   return (
@@ -232,9 +232,9 @@ const EndKey: React.FC<{ top: number; at: number; hits: readonly { glyph: Glyph;
           dur={14}
           style={{ left: KEY_X, top: top + 46 + i * 48, whiteSpace: "nowrap", display: "flex", alignItems: "baseline", gap: 8 }}
         >
-          {/* One line, one size: the rule's value is set in its lead's Inter, in the accent. */}
+          {/* One line, one size: the rule's value is set in its lead's Inter, heavier. */}
           <span style={note(22, INK)}>{r.lead}</span>
-          <span style={label(22, ACCENT_INK)}>{r.value}</span>
+          <span style={{ ...label(22, INK), fontWeight: 600 }}>{r.value}</span>
         </Ink>
       ))}
       <Svg>
@@ -257,7 +257,7 @@ const EndKey: React.FC<{ top: number; at: number; hits: readonly { glyph: Glyph;
       </Svg>
       {rows.map((r) => (
         <Ink key={r.glyph} at={r.at + 2} dur={12} style={{ left: KEY_X + KEY_EDGE + 28, top: r.rowTop, height: 44, display: "flex", alignItems: "center" }}>
-          <span style={{ ...body(30, true), color: ACCENT_INK }}>{r.value}</span>
+          <span style={{ ...body(30, true), color: INK }}>{r.value}</span>
         </Ink>
       ))}
     </>

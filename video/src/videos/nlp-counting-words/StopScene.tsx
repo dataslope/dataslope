@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, body, fmt, INK, INK_SOFT, label } from "../../editorial/style";
+import { BLUE_INK, body, fmt, INK, INK_SOFT, label } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -79,7 +79,7 @@ export const StopScene: React.FC = () => {
         Raw frequency
       </Headline>
 
-      <FigLabel n="7" title="Emma's six most common words, counted two ways" at={sixAt - 6} x={PANELS[0]} y={y(286)} />
+      <FigLabel n="7" title="Emma’s six most common words, counted two ways" at={sixAt - 6} x={PANELS[0]} y={y(286)} />
 
       {panels.map((p, k) => (
         <React.Fragment key={p.title}>
@@ -106,7 +106,7 @@ export const StopScene: React.FC = () => {
                   }}
                 >
                   <span style={{ opacity: 1 - dimmed * 0.55 }}>
-                    <Mono size={26} color={isEmma && frame >= heroineAt - 2 ? ACCENT_INK : INK} weight={isEmma ? 600 : 500}>
+                    <Mono size={26} color={isEmma && frame >= heroineAt - 2 ? BLUE_INK : INK} weight={isEmma ? 600 : 500}>
                       {isEmma ? <Marked at={heroineAt - 2}>{w}</Marked> : k === 1 ? <Marked at={spellingAt - 2 + i * 2}>{w}</Marked> : w}
                     </Mono>
                   </span>
@@ -124,7 +124,7 @@ export const StopScene: React.FC = () => {
                   <div style={{ height: rowH, display: "flex", alignItems: "center", ...numStyle(22, dimmed > 0.5 ? INK_SOFT : INK) }}>{fmt(c, 0)}</div>
                 </Note>
                 {k === 1 ? (
-                  <TagChip tag="?" family="other" cx={PANELS[k] + WORD_W - w.length * 0.6 * 26 - 40} y={rowY(i) + (rowH - 32) / 2} at={jobAt - 2 + i * 3} size={20} />
+                  <TagChip tag="?" family="other" cx={PANELS[k] + WORD_W - w.length * 0.6 * 26 - 40} y={rowY(i) + (rowH - 32) / 2} at={jobAt - 2 + i * 3} size={24} />
                 ) : null}
               </React.Fragment>
             );
@@ -136,8 +136,8 @@ export const StopScene: React.FC = () => {
         <div style={{ ...body(30, true), color: INK_SOFT, whiteSpace: "nowrap" }}>Not one says what the book is about.</div>
       </Note>
       <Note at={secondAt - 4} out={throughAt} x={BAR_X(1) + 220} y={rowY(1)}>
-        <div style={{ height: rowH, display: "flex", alignItems: "center", ...body(30, true), color: ACCENT_INK, whiteSpace: "nowrap" }}>
-          the heroine, second
+        <div style={{ height: rowH, display: "flex", alignItems: "center", ...body(30, true), color: INK, whiteSpace: "nowrap" }}>
+          The heroine, second
         </div>
       </Note>
       <Note at={filterAt - 2} x={BAR_X(1)} y={rowY(6) + 10}>
@@ -146,7 +146,7 @@ export const StopScene: React.FC = () => {
         </div>
       </Note>
       <Note at={againAt} x={BAR_X(1)} y={y(340) + 38}>
-        <div style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>same scale as the left</div>
+        <div style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Same scale as the left</div>
       </Note>
     </AbsoluteFill>
   );

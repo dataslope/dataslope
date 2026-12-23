@@ -39,7 +39,7 @@ const Trade: React.FC<{ c: Ctx }> = ({ c }) => {
         <span style={{ ...note(27, INK), whiteSpace: "nowrap" }}>Two metrics pulling apart: name the goal, and the limit</span>
       </Note>
       <Note at={sessionsAt - 4} x={R_X + 40} y={c.y(392)}>
-        <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>A notification change:</span>
+        <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>A notification change:</span>
       </Note>
       {rows.map((r, i) => {
         const p = ease(frame, r.at - 2, 14);
@@ -166,8 +166,8 @@ const Ratio: React.FC<{ c: Ctx }> = ({ c }) => {
       </Note>
       {frac(RATIO.savesAfter, RATIO.usersAfter, RATIO.perUserAfter.toFixed(1), roseAt + 8, R_X + 480, BLUE_INK)}
       <Note at={fellAt} x={R_X + 480} y={c.y(560)}>
-        <span style={{ ...label(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-          saves {minus(pct(RATIO.savesChange))}
+        <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          Saves {minus(pct(RATIO.savesChange))}
           <span style={{ opacity: ease(frame, leftAt, 10) }}>, users {minus(pct(RATIO.usersChange))}</span>
         </span>
       </Note>
@@ -179,8 +179,8 @@ const Ratio: React.FC<{ c: Ctx }> = ({ c }) => {
       <Note at={addAt - 2} x={R_X + 40} y={c.y(684)}>
         <span style={{ ...note(27, INK), whiteSpace: "nowrap" }}>
           Add up counts across groups,{" "}
-          <span style={{ color: ACCENT_INK, opacity: ease(frame, avgAt - 2, 10) }}>
-            don&apos;t <Strike at={avgAt + 6}>average the ratios</Strike>
+          <span style={{ opacity: ease(frame, avgAt - 2, 10) }}>
+            don’t <Strike at={avgAt + 6}>average the ratios</Strike>
           </span>
         </span>
       </Note>

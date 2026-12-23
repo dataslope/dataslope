@@ -42,6 +42,14 @@ const table = (figure: string, id: string): Table => {
   return { cols: s.columns ?? [], rows: (s.rows ?? []).map((r) => r.map(shown)) };
 };
 
+/** A statement's lines broken elsewhere, where a person would break them for
+ *  the page: the text must be the one that ran, spaces aside. */
+const reflowed = (lines: readonly string[], to: string): string[] => {
+  const bare = (s: string) => s.replace(/\s+/g, "");
+  if (bare(lines.join("")) !== bare(to)) throw new Error(`not the statement that ran: ${lines.join(" ")}`);
+  return to.split("\n");
+};
+
 const query = (figure: string, id: string): Query => ({ lines: step(figure, id).sql.split("\n"), ...table(figure, id) });
 
 /** One cell of a result, by row and column name. */
@@ -165,7 +173,13 @@ export const LATE = {
 
 export const SNAP = {
   log: table("snap", "log"),
-  snapshot: query("snap", "snapshot"),
+  /** The rebuild's query, without the CREATE TABLE line it fills. */
+  snapshot: {
+    lines: reflowed(
+      query("snap", "snapshot").lines.slice(1),
+      "SELECT order_id, status FROM (\n  SELECT *, ROW_NUMBER() OVER (\n    PARTITION BY order_id\n    ORDER BY changed_at DESC) AS rn\n  FROM order_events) e\nWHERE rn = 1;",
+    ),
+  },
   snapshotRows: table("snap", "snapshotRows"),
   paidThenCancelled: query("snap", "paidThenCancelled"),
   /** The periodic snapshot: each order's state at the end of each day. */

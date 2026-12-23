@@ -71,7 +71,7 @@ export const SvmScene: React.FC = () => {
   const fiveAt = n.word("svm-cost", "five thousand three hundred of twenty thousand");
   const checksAt = n.word("svm-cost", "every prediction checks them all");
   const doublingAt = n.word("svm-time", "doubling the rows");
-  const tripledAt = n.word("svm-time", "more than tripled the fit time");
+  const grewAt = n.word("svm-time", "more than quadrupled the fit time");
   const end = n.beat("scale-in").to;
 
   const top = y(400);
@@ -199,7 +199,7 @@ export const SvmScene: React.FC = () => {
               lit={i === 2 ? fiveAt : undefined}
             />
           ))}
-          <Line at={checksAt - 2} x={X0} y={y(720)} size={26} color={ACCENT_INK}>
+          <Line at={checksAt - 2} x={X0} y={y(720)} size={26}>
             Every prediction checks them all
           </Line>
 
@@ -208,10 +208,10 @@ export const SvmScene: React.FC = () => {
           </Line>
           {fits.map((f, i) => (
             <div key={f.k}>
-              <FitBar x={1000} y={y(400) + i * h(100)} w={560} frac={SVM.fitSeconds[f.k] / fitMax} at={doublingAt + i * 8} name={`${int(f.rows)} rows`} ratio={f.ratio} ratioAt={tripledAt} />
+              <FitBar x={1000} y={y(400) + i * h(100)} w={560} frac={SVM.fitSeconds[f.k] / fitMax} at={doublingAt + i * 8} name={`${int(f.rows)} rows`} ratio={f.ratio} ratioAt={grewAt} />
             </div>
           ))}
-          <Line at={tripledAt + 6} x={1000} y={y(720)} size={22} color={INK_SOFT}>
+          <Line at={grewAt + 6} x={1000} y={y(720)} size={22} color={INK_SOFT}>
             Timed once, scikit-learn on Pyodide
           </Line>
         </Fade>

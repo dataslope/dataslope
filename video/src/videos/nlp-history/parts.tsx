@@ -5,6 +5,7 @@ import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, body, headline, HIGHLIGHT, INK, INK_SOFT, label } from "../../editorial/style";
+import { onTint, WRONG_BAND } from "../../editorial/tint";
 import { Ink } from "../../editorial/ui";
 import { ds } from "../../theme/brand";
 import { MONO, SANS } from "../../theme/fonts";
@@ -19,16 +20,15 @@ import { ILLUSTRATIONS, VIDEO } from "./data";
  *
  * Color roles, one meaning each: ink for the history's plain facts; the data
  * blue for counts and the counting ideas the course taught (Zipf, Shannon,
- * Spärck Jones, word2vec); the red accent for what the narration points at,
- * and for the two warnings (a demo that overpromised, a trick mistaken for
- * understanding); the yellow highlighter for a phrase as it is said.
+ * Spärck Jones, word2vec); the red accent for the two warnings (a demo that
+ * overpromised, a trick mistaken for understanding); the yellow highlighter for a phrase as it is said.
  */
 
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const DATA = BAR;
 export const DATA_INK = BLUE_INK;
 export const DATA_WASH = `color-mix(in srgb, ${BAR} 16%, transparent)`;
-export const WARN_WASH = `color-mix(in srgb, ${ACCENT} 14%, transparent)`;
+export const WARN_WASH = WRONG_BAND;
 export const SOFT = `color-mix(in srgb, ${INK} 22%, transparent)`;
 export const LISTING_PAPER = ds("gray", 50);
 /** A sheet of paper drawn on the page (a paper's first page, a book): a
@@ -131,7 +131,7 @@ export const Mark: React.FC<{ at: number; out?: number; color?: string; children
           opacity: p > 0 ? 1 - o : 0,
         }}
       />
-      <span style={{ position: "relative" }}>{children}</span>
+      <span style={{ position: "relative", color: onTint("currentColor", p * (1 - o)) }}>{children}</span>
     </span>
   );
 };
@@ -332,7 +332,7 @@ export const Tick: React.FC<{ x: number; y: number; at: number; size?: number; c
 
 /** Code or a sample set inside running text or a label, at the text's own size. */
 export const Mono: React.FC<{ children: React.ReactNode; color?: string; weight?: number }> = ({ children, color, weight }) => (
-  <span style={{ fontFamily: MONO, fontSize: "0.94em", fontWeight: weight ?? 500, color }}>{children}</span>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.94em)", fontWeight: weight ?? 500, color }}>{children}</span>
 );
 
 /** A small label in Inter. */
@@ -348,7 +348,7 @@ export const Tag: React.FC<{
   weight?: number;
   style?: React.CSSProperties;
   children: React.ReactNode;
-}> = ({ x, y, at, out, dim, align = "left", size = 21, color = INK_SOFT, weight = 500, style, children }) => {
+}> = ({ x, y, at, out, dim, align = "left", size = 22, color = INK_SOFT, weight = 500, style, children }) => {
   const frame = useCurrentFrame();
   const p = ease(frame, at, 12);
   const o = out === undefined ? 0 : ease(frame, out, 10);
@@ -402,12 +402,12 @@ export const Quote: React.FC<{
   if (rule <= 0 || o >= 1) return null;
   return (
     <div style={{ position: "absolute", left: x, top, width, opacity: (1 - o) * (1 - d) }}>
-      <div style={{ position: "absolute", left: 0, top: 4, bottom: 4, width: 3, background: ACCENT, transform: `scaleY(${rule})`, transformOrigin: "50% 0" }} />
+      <div style={{ position: "absolute", left: 0, top: 4, bottom: 4, width: 3, background: INK, transform: `scaleY(${rule})`, transformOrigin: "50% 0" }} />
       <Ink at={at} dur={22} style={{ position: "relative", marginLeft: 28, width: width - 28 }}>
         <div style={{ ...body(size, true), color, lineHeight: 1.2 }}>{children}</div>
       </Ink>
       <Ink at={creditAt ?? at + 14} dur={14} style={{ position: "relative", marginLeft: 28, marginTop: 18, width: width - 28 }}>
-        <div style={{ ...label(21, INK_SOFT), fontWeight: 500, lineHeight: 1.35 }}>{credit}</div>
+        <div style={{ ...label(22, INK_SOFT), fontWeight: 500, lineHeight: 1.35 }}>{credit}</div>
       </Ink>
     </div>
   );

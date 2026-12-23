@@ -5,6 +5,7 @@ import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, headline, HIGHLIGHT, INK, INK_SOFT, label, PAPER } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { I, MathRun } from "../../editorial/math";
 import { Ink } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
@@ -13,16 +14,17 @@ import { ILLUSTRATIONS, VIDEO } from "./data";
 /**
  * The unit's color roles, as Unit 1 sets them: raw data (each person, each
  * month) in ink and neutral tones or the kit's data blue; a statistic computed
- * from it (a gap, a p-value, a correlation) in the red accent; the truth (a
+ * from it (a gap, a p-value, a correlation) in orange; the truth (a
  * fixed effect, a level) in dashed ink. Two groups compared are blue and
  * orange, as in the SimpsonsParadox video; four age bands add green and
- * purple.
+ * purple. Where orange is a group or a band, the statistic is in ink. Red is
+ * only for what is wrong.
  */
 export const DOT = `color-mix(in srgb, ${INK} 62%, transparent)`;
 /** A crowd of raw values, set back from what the narration points at. */
 export const RAW = `color-mix(in srgb, ${INK_SOFT} 34%, ${PAPER})`;
-export const STAT = ACCENT;
-export const STAT_INK = ACCENT_INK;
+export const STAT = ds("orange", 500);
+export const STAT_INK = inkOf.orange;
 export const DATA = BAR;
 export const DATA_INK = BLUE_INK;
 export const GROUP_COLOR = { men: ds("blue", 500), women: ds("orange", 500) } as const;
@@ -231,7 +233,7 @@ export const Marker: React.FC<{ at: number; off?: number; color?: string; childr
           borderRadius: "0.12em",
         }}
       />
-      <span style={{ position: "relative" }}>{children}</span>
+      <span style={{ position: "relative", color: onTint("currentColor", p * (1 - o)) }}>{children}</span>
     </span>
   );
 };

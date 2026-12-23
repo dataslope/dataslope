@@ -4,6 +4,7 @@ import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, PAPER, TABULAR, fmt, label, note } from "../../editorial/style";
+import { cellInk, cellInked } from "../../editorial/tint";
 import { Note, Num } from "../../editorial/ui";
 import { MONO } from "../../theme/fonts";
 import { useNarration } from "../../narration/NarrationContext";
@@ -37,8 +38,8 @@ const Row: React.FC<{
       {values.map((v, i) => {
         const p = ease(frame, inAt(i), 10);
         if (p <= 0) return null;
-        const fills = marks
-          .filter((m) => m.i === i)
+        const over = marks.filter((m) => m.i === i);
+        const fills = over
           .map((m) => ({ m, w: ease(frame, m.at, 12) * (m.out === undefined ? 1 : 1 - ease(frame, m.out, 10)) }))
           .filter(({ w }) => w > 0);
         return (
@@ -64,7 +65,7 @@ const Row: React.FC<{
             {fills.map(({ m, w }, k) => (
               <div key={k} style={{ position: "absolute", inset: 3, background: m.color, opacity: w, borderRadius: 3 }} />
             ))}
-            <span style={{ position: "relative", fontFamily: MONO, fontSize: size, fontWeight: 500, color, ...TABULAR, fontVariantLigatures: "none" }}>
+            <span style={{ position: "relative", fontFamily: MONO, fontSize: size, fontWeight: 500, color: cellInk(frame, color, over), ...cellInked(over), ...TABULAR, fontVariantLigatures: "none" }}>
               {v}
             </span>
           </div>
@@ -101,6 +102,7 @@ export const QuantileScene: React.FC = () => {
   const iqrAt = n.word("quantile-cuts", "the interquartile range");
   const p90At = n.word("quantile-p90", "a hundred fifty-four point eight");
   const nobodyAt = n.word("quantile-p90", "an amount nobody spent");
+  const stepsAt = n.beat("quantile-interp").from - 2;
   const interpAt = n.word("quantile-interp", "eighty percent of the way");
   const betweenAt = n.word("quantile-interp", "from fourteen to one ninety");
   const rulesAt = n.word("quantile-rules", "Other tools use other rules");
@@ -194,7 +196,7 @@ export const QuantileScene: React.FC = () => {
           </span>
         </Note>
         <Note at={lookAt - 2} x={X0} y={y(286)}>
-          <span style={{ ...note(28, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(28, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             <Mark at={lastThreeAt}>Look before you delete:</Mark>
           </span>
         </Note>
@@ -249,27 +251,39 @@ export const QuantileScene: React.FC = () => {
           <line x1={cx(lo + 1)} x2={cx(lo + 1)} y1={top - 20} y2={top - 8} stroke={INK_SOFT} strokeWidth={1.6} />
           <line x1={p90X} x2={p90X} y1={top - 36} y2={top - 6} stroke={INK} strokeWidth={3.2} />
         </Svg>
+        {/* The two places it falls between, counted in steps from the first
+            amount, at the ends of the line that joins them. */}
+        <Note at={nobodyAt} x={cx(lo) - 12} align="right" y={top - 28} out={out6}>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap", ...TABULAR }}>step {lo}</span>
+        </Note>
+        <Note at={nobodyAt} x={cx(lo + 1) + 12} y={top - 28} out={out6}>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap", ...TABULAR }}>step {lo + 1}</span>
+        </Note>
         <Note at={p90At - 2} x={p90X - 300} width={600} y={top - h(76)} out={out6} from="up" style={{ textAlign: "center" }}>
           <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             90th percentile <Num>{fmt(AMOUNTS.p90, 1)}</Num>
           </span>
         </Note>
         <Note at={nobodyAt} x={p90X + 30} y={bottom + h(24)} out={out6}>
-          <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>Not in the data:</span>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Not in the data</span>
         </Note>
-        <Note at={interpAt - 2} x={p90X + 30} y={bottom + h(24) + 30} out={out6}>
-          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
+        {/* Where the 80% comes from: 13 amounts are 12 steps apart. */}
+        <Note at={stepsAt} x={p90X + 30} y={bottom + h(24) + 44} out={out6}>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap", ...TABULAR }}>
+            0.9 × {last} steps = <b>{fmt(pos(0.9), 1)}</b>
+          </span>
+        </Note>
+        <Note at={interpAt - 2} x={p90X + 30} y={bottom + h(24) + 84} out={out6}>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
             <Num>{AMOUNTS.p90at.percent}%</Num> of the way
           </span>
           <br />
-          <span style={{ ...note(23, INK), whiteSpace: "nowrap", opacity: ease(frame, betweenAt, 10) }}>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap", opacity: ease(frame, betweenAt, 10) }}>
             from <Num>{AMOUNTS.p90at.between[0]}</Num> to <Num>{AMOUNTS.p90at.between[1]}</Num>
           </span>
         </Note>
-        <Note at={rulesAt - 2} x={p90X + 30} y={bottom + h(24) + 108} out={out6}>
-          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>Other tools,</span>
-          <br />
-          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>other rules</span>
+        <Note at={rulesAt - 2} x={p90X + 30} y={bottom + h(24) + 172} out={out6}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Other tools, other rules</span>
         </Note>
 
         {/* ── Question 7: the fences ── */}
@@ -301,7 +315,7 @@ export const QuantileScene: React.FC = () => {
           top={zTop}
           height={cellH}
           boxed={false}
-          size={22}
+          size={24}
           color={INK_SOFT}
           at={(i) => zAt + 6 + i * 1.5}
           marks={[
@@ -320,13 +334,13 @@ export const QuantileScene: React.FC = () => {
           </span>
         </Note>
         <Note at={twoAt - 2} x={STRIP_X} y={zTop + cellH + h(62)}>
-          <span style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>
-            |z| &gt; 2: {AMOUNTS.zOver2.join(" and ")}
+          <span style={{ ...note(25, INK), whiteSpace: "nowrap", ...TABULAR }}>
+            |z| &gt; 2: <b>{AMOUNTS.zOver2.join(" and ")}</b>
           </span>
         </Note>
         <Note at={threeAt} x={STRIP_X + 420} y={zTop + cellH + h(62)}>
-          <span style={{ ...note(25, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>
-            |z| &gt; 3: {AMOUNTS.zOver3.length ? AMOUNTS.zOver3.join(" and ") : "nothing"}
+          <span style={{ ...note(25, INK), whiteSpace: "nowrap", ...TABULAR }}>
+            |z| &gt; 3: <b style={{ color: ACCENT_INK }}>{AMOUNTS.zOver3.length ? AMOUNTS.zOver3.join(" and ") : "nothing"}</b>
           </span>
         </Note>
         <Note at={hideAt - 2} x={STRIP_X + 840} y={zTop + cellH + h(62)}>
@@ -336,10 +350,10 @@ export const QuantileScene: React.FC = () => {
         </Note>
         {/* Which rule, then: one built on quartiles, which the outliers can't move. */}
         <Note at={reachAt - 2} x={STRIP_X} y={zTop + cellH + h(112)}>
-          <span style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            so use the IQR rule
+          <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
+            So use <b style={{ color: OK_INK }}>the IQR rule</b>
             <span style={{ opacity: ease(frame, medianZAt - 2, 10) }}>, or a z-score built on the median</span>
-            <span style={{ opacity: ease(frame, stillAt - 2, 10), color: INK, fontWeight: 500 }}>: quartiles don&apos;t move</span>
+            <span style={{ opacity: ease(frame, stillAt - 2, 10) }}>: quartiles don’t move</span>
           </span>
         </Note>
       </Drift>

@@ -66,7 +66,7 @@ export const QQScene: React.FC = () => {
 
   return (
     <AbsoluteFill>
-      {/* ── Sound: each panel's points arriving, the bend turning red ── */}
+      {/* ── Sound: each panel's points arriving, the bend lighting up ── */}
       <Sfx name="el-tap" at={quantilesAt - 2} level={-31} />
       <Sfx name="el-pencil" at={rightAt - 4} level={-35} />
       <Sfx name="el-sprinkle" at={pointsAt - 6} level={-34} />
@@ -100,11 +100,11 @@ export const QQScene: React.FC = () => {
                 {p.ticks.map((t) => (
                   <g key={t}>
                     <line x1={sx(X, t)} x2={sx(X, t)} y1={bottom} y2={bottom + 6} stroke={INK} strokeWidth={1.2} />
-                    <text x={sx(X, t)} y={bottom + 28} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 20, fill: INK_SOFT }}>
+                    <text x={sx(X, t)} y={bottom + 28} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 22, fill: INK_SOFT }}>
                       {t}
                     </text>
                     <line x1={p.x0 - 6} x2={p.x0} y1={py(t)} y2={py(t)} stroke={INK} strokeWidth={1.2} />
-                    <text x={p.x0 - 12} y={py(t) + 7} textAnchor="end" style={{ fontFamily: SANS, fontSize: 20, fill: INK_SOFT }}>
+                    <text x={p.x0 - 12} y={py(t) + 7} textAnchor="end" style={{ fontFamily: SANS, fontSize: 22, fill: INK_SOFT }}>
                       {t}
                     </text>
                   </g>
@@ -130,14 +130,14 @@ export const QQScene: React.FC = () => {
                   const t = qq.theoretical[i];
                   if (t < p.lo || t > p.hi || s < p.lo || s > p.hi) return null;
                   const end = i < TAIL || i >= qq.sample.length - TAIL;
-                  const red = p.key === "skewed" && end ? ease(frame, endsAt - 4 + (i < TAIL ? 0 : 6), 12) : 0;
+                  const lit = p.key === "skewed" && end ? ease(frame, endsAt - 4 + (i < TAIL ? 0 : 6), 12) : 0;
                   return (
                     <circle
                       key={i}
                       cx={sx(X, t)}
                       cy={py(s)}
                       r={4.6 * a}
-                      fill={red > 0 ? `color-mix(in srgb, ${ASK} ${red * 100}%, ${DIST})` : DIST}
+                      fill={lit > 0 ? `color-mix(in srgb, ${ASK} ${lit * 100}%, ${DIST})` : DIST}
                       stroke="none"
                     />
                   );
@@ -176,10 +176,10 @@ export const QQScene: React.FC = () => {
                 <circle cx={cx} cy={cy} r={12} fill="none" stroke={ASK} strokeWidth={2} />
               </Svg>
               <Note at={quantilesAt} x={p.x0 + 12} y={cy - 40} out={lineEnd - 14}>
-                <span style={{ ...askNote(21), whiteSpace: "nowrap", ...halo }}>data&apos;s 90th percentile: {fmt(qq.sample[ONE], 1)}</span>
+                <span style={{ ...askNote(22), whiteSpace: "nowrap", ...halo }}>Data’s 90th percentile: {fmt(qq.sample[ONE], 1)}</span>
               </Note>
               <Note at={modelsAt} x={cx + 14} y={bottom - 40} out={lineEnd - 14}>
-                <span style={{ ...askNote(21), whiteSpace: "nowrap", ...halo }}>the model&apos;s: {fmt(qq.theoretical[ONE], 1)}</span>
+                <span style={{ ...askNote(22), whiteSpace: "nowrap", ...halo }}>The model’s: {fmt(qq.theoretical[ONE], 1)}</span>
               </Note>
             </>
           );
@@ -187,26 +187,26 @@ export const QQScene: React.FC = () => {
 
         {/* Axis titles, shared by both panels. */}
         <Ink at={modelsAt - 2} dur={14} style={{ left: 220, top: bottom + h(52), whiteSpace: "nowrap" }}>
-          <span style={label(21, INK_SOFT)}>across: where the fitted model puts each quantile</span>
+          <span style={label(22, INK_SOFT)}>across: where the fitted model puts each quantile</span>
         </Ink>
         <Ink at={quantilesAt} dur={14} style={{ left: 220 + 18, top: y(TOP) + 6, whiteSpace: "nowrap" }}>
-          <span style={label(21, INK_SOFT)}>up: the data's own, sorted</span>
+          <span style={label(22, INK_SOFT)}>up: the data’s own, sorted</span>
         </Ink>
         <Note at={lineEnd - 6} x={sx(scaleFor(PANELS[0]), 52)} y={yFor(PANELS[0])(36)}>
-          <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>on the line: the fit holds</span>
+          <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>On the line: the fit holds</span>
         </Note>
 
         {/* The skewed panel's ends. */}
         <Note at={tailsAt - 4} x={sx(scaleFor(PANELS[1]), 62)} y={yFor(PANELS[1])(112)} align="right">
-          <span style={{ ...askNote(23), whiteSpace: "nowrap" }}>the upper tail runs away</span>
+          <span style={{ ...askNote(23), whiteSpace: "nowrap" }}>The upper tail runs away</span>
         </Note>
         {/* Above the lower tail's points, left of the line, and clear of the
             y axis's 40 so the two don't read as one line. */}
         <Note at={tailsAt + 4} x={sx(scaleFor(PANELS[1]), -14)} y={yFor(PANELS[1])(60)}>
-          <span style={{ ...askNote(23), whiteSpace: "nowrap" }}>the lower tail, too</span>
+          <span style={{ ...askNote(23), whiteSpace: "nowrap" }}>The lower tail, too</span>
         </Note>
         <Note at={costlyAt - 2} x={sx(scaleFor(PANELS[1]), 62)} y={yFor(PANELS[1])(112) + 36} align="right">
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>where the costly mistakes live</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>where the costly mistakes live</span>
         </Note>
       </Drift>
     </AbsoluteFill>

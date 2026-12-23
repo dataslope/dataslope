@@ -282,7 +282,7 @@ export const StairsScene: React.FC = () => {
         right={false}
       />
       <Note at={everyAt + 2} out={oneAt - 8} x={814} y={(y(BUBBLE_Y) + y(BUBBLE_Y + 5 * BUBBLE_STEP) + BUBBLE_H) / 2 - 34} width={220}>
-        <span style={{ ...note(24, INK), fontWeight: 500 }}>all of it, sent again every turn</span>
+        <span style={{ ...note(24, INK), fontWeight: 500 }}>All of it, sent again every turn</span>
       </Note>
       <Arrow
         from={[1046, (y(BUBBLE_Y) + y(BUBBLE_Y + 5 * BUBBLE_STEP) + BUBBLE_H) / 2]}
@@ -292,7 +292,7 @@ export const StairsScene: React.FC = () => {
       />
       <Spot id="goldfish" at={modelAt - 4} out={oneAt - 8} left={1200} top={y(372)} width={480} height={320} />
       <Note at={noMemAt} out={oneAt - 8} x={1200} y={y(372) + 336} width={480} style={{ textAlign: "center" }}>
-        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>the model: no memory between turns</span>
+        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>The model: no memory between turns</span>
       </Note>
 
       {/* ── Fig. 3: what each turn sends ── */}
@@ -333,7 +333,7 @@ export const StairsScene: React.FC = () => {
       <Leader points={[[ZX - 12, zoomed.ty(SYSTEM / 2)], [zoomed.x(1) + zoomed.bar + 4, zoomed.ty(SYSTEM / 2)]]} at={sysAt - 4} out={twoAt - 6} color={INK_SOFT} />
       <Note at={sysAt - 2} out={twoAt - 6} x={ZX} y={zoomed.ty(SYSTEM / 2) - 17}>
         <span style={{ ...note(26, INK), whiteSpace: "nowrap", ...TABULAR }}>
-          system prompt, <b style={{ fontWeight: 600 }}>{int(SYSTEM)}</b> tokens
+          System prompt, <b style={{ fontWeight: 600 }}>{int(SYSTEM)}</b> tokens
         </span>
       </Note>
       <Leader
@@ -344,7 +344,7 @@ export const StairsScene: React.FC = () => {
       />
       <Note at={yourAt} out={twoAt - 6} x={ZX} y={zoomed.ty(SYSTEM + USER / 2) - 57}>
         <span style={{ ...note(26, INK), whiteSpace: "nowrap", ...TABULAR }}>
-          your first message, <b style={{ fontWeight: 600 }}>{int(USER)}</b>
+          Your first message, <b style={{ fontWeight: 600 }}>{int(USER)}</b>
         </span>
       </Note>
 
@@ -357,7 +357,7 @@ export const StairsScene: React.FC = () => {
       />
       <Note at={againAt + 6} out={zLabelsOut} x={ZX} y={zoomed.ty(TURNS[1].resent / 2) - 17}>
         <span style={{ ...note(26, INK), whiteSpace: "nowrap", ...TABULAR }}>
-          turn one, sent again: <b style={{ fontWeight: 600 }}>{int(TURNS[1].resent)}</b>
+          Turn one, sent again: <b style={{ fontWeight: 600 }}>{int(TURNS[1].resent)}</b>
         </span>
       </Note>
       <VBracket
@@ -371,7 +371,7 @@ export const StairsScene: React.FC = () => {
       />
       <Note at={replyAt + 2} out={zLabelsOut} x={ZX} y={zoomed.ty(TURNS[1].resent + TURNS[1].newSlice / 2) - 34}>
         <span style={{ ...note(26, INK), whiteSpace: "nowrap", display: "block", ...TABULAR }}>
-          the reply, {int(REPLY)}, and your next message, {int(USER)}
+          The reply, {int(REPLY)}, and your next message, {int(USER)}
         </span>
       </Note>
       <Note at={fiveAt - 2} out={zLabelsOut} x={ZX} y={zoomed.ty(TURNS[1].resent + TURNS[1].newSlice / 2) + 4}>
@@ -381,7 +381,7 @@ export const StairsScene: React.FC = () => {
       {/* Turn forty. */}
       <Note at={countAt - 4} out={areaFrom - 12} x={RX - 14} y={lastTop - 30}>
         <span style={{ display: "block", ...headline(46), ...TABULAR, whiteSpace: "nowrap" }}>{int(LAST.sent)}</span>
-        <span style={{ display: "block", marginTop: 8, ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>tokens in turn 40's request</span>
+        <span style={{ display: "block", marginTop: 8, ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>tokens in turn 40’s request</span>
       </Note>
 
       {/* ── The area ── */}
@@ -397,11 +397,11 @@ export const StairsScene: React.FC = () => {
         />
       </Svg>
       <Note at={areaAt + 2} out={cutAt - 4} x={1010} y={full.base - 150}>
-        <span style={{ ...headline(40), whiteSpace: "nowrap", ...halo }}>the bill</span>
+        <span style={{ ...headline(40), whiteSpace: "nowrap", ...halo }}>The bill</span>
       </Note>
       {/* Two lines broken by hand, so "price" never wraps alone. */}
       <Note at={repliesAt - 2} x={RX} y={y(392)} width={360}>
-        <span style={{ display: "block", ...note(24, OUTPUT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>plus the replies,</span>
+        <span style={{ display: "block", ...note(24, OUTPUT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Plus the replies,</span>
         <span style={{ display: "block", ...note(24, OUTPUT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>at the output price</span>
       </Note>
 
@@ -449,11 +449,11 @@ export const StairsScene: React.FC = () => {
         />
       </Svg>
       <Note at={sameAt - 6} x={CHART.x0 + 18} y={L + (full.base - L) / 2 - 15}>
-        <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>the system prompt, the same every turn</span>
+        <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>The system prompt, the same every turn</span>
       </Note>
       <Leader points={[[700, L - 330], [930, L - 150]]} at={chatAt - 2} out={doubleAt - 4} color={TRI_INK} />
       <Note at={chatAt} out={doubleAt - 4} x={440} y={L - 376}>
-        <span style={{ ...note(28, TRI_INK), fontWeight: 500, whiteSpace: "nowrap" }}>the chat itself, resent</span>
+        <span style={{ ...note(28, TRI_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The chat itself, resent</span>
       </Note>
 
       {/* The ledger: what each part does when the turns double. */}
@@ -465,7 +465,7 @@ export const StairsScene: React.FC = () => {
       <Note at={longAt + 4} x={RX} y={y(500) + 40}>
         {/* The hero number on its own line, its gloss under it. */}
         <div style={{ ...headline(54), color: LINE_EDGE, ...TABULAR }}>×2</div>
-        <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", marginTop: 4 }}>twice as long</div>
+        <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", marginTop: 4 }}>Twice as long</div>
       </Note>
       <div style={{ position: "absolute", left: RX, top: y(700) }}>
         <Key at={triAt} swatch={TRI_FILL} edge={TRI}>
@@ -474,7 +474,7 @@ export const StairsScene: React.FC = () => {
       </div>
       <Note at={fourAt} x={RX} y={y(700) + 40}>
         <div style={{ ...headline(54), color: TRI_INK, ...TABULAR }}>×4</div>
-        <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", marginTop: 4 }}>twice as long and tall</div>
+        <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", marginTop: 4 }}>Twice as long and tall</div>
       </Note>
 
       {/* Doubling: twenty turns, then forty. */}

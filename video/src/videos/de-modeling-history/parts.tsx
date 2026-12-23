@@ -5,6 +5,7 @@ import { bob, ease, pop } from "../../components/motion";
 import { HAIRLINE, INK, INK_SOFT, label } from "../../editorial/style";
 import { Ink } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
+import { KEY_BAND, type LineBand, underBands } from "../../editorial/tint";
 import { MONO } from "../../theme/fonts";
 import { LISTING_PAPER, MARK } from "../da-sql/parts";
 import { ILLUSTRATIONS, VIDEO } from "./data";
@@ -49,13 +50,24 @@ export {
 } from "../da-sql/parts";
 export { colsOf, geoOf, rowsAt } from "../da-advanced-sql/parts";
 
+/** A result's named columns only, in the order given: for a table whose other
+ *  columns the page never speaks of. */
+export const pick = <T extends { cols: readonly string[]; rows: readonly (readonly string[])[] }>(t: T, names: readonly string[]) => {
+  const at = names.map((name) => {
+    const j = t.cols.indexOf(name);
+    if (j < 0) throw new Error(`no column ${name}`);
+    return j;
+  });
+  return { cols: [...names], rows: t.rows.map((r) => at.map((j) => r[j])) };
+};
+
 /**
  * Code inside a line of type: the interview kit's QMono, but at 0.92em, so
  * it stays within the 12% a line's sizes may differ by (README, "One line,
  * one size, one family"); never under 19px.
  */
 export const QMono: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <span style={{ fontFamily: MONO, fontSize: "max(19px, 0.92em)", fontStyle: "normal", fontWeight: 500, fontVariantLigatures: "none", wordSpacing: "-0.3em" }}>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontStyle: "normal", fontWeight: 500, fontVariantLigatures: "none", wordSpacing: "-0.3em" }}>
     {children}
   </span>
 );
@@ -64,10 +76,10 @@ export const QMono: React.FC<{ children: React.ReactNode }> = ({ children }) => 
  *  Austin in teal, a category hue with no meaning of its own. */
 export const BOSTON = ds("blue", 500);
 export const BOSTON_INK = inkOf.blue;
-export const BOSTON_WASH = `color-mix(in srgb, ${ds("blue", 500)} 18%, transparent)`;
+export const BOSTON_WASH = KEY_BAND;
 export const AUSTIN = ds("teal", 500);
 export const AUSTIN_INK = inkOf.teal;
-export const AUSTIN_WASH = `color-mix(in srgb, ${ds("teal", 500)} 20%, transparent)`;
+export const AUSTIN_WASH = `color-mix(in srgb, ${ds("teal", 500)} 16%, transparent)`;
 
 /**
  * The index of the listing line that holds `text`. A highlight finds its line
@@ -134,10 +146,10 @@ const tokenize = (line: string): Token[] => {
   return out;
 };
 
-/** One line of SQL, colored. */
-export const Code: React.FC<{ line: string; size?: number }> = ({ line, size }) => (
+/** One line of SQL, colored: black where a mark covers it. */
+export const Code: React.FC<{ line: string; size?: number; marks?: readonly LineBand[] }> = ({ line, size, marks = [] }) => (
   <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
-    {tokenize(line).map((t, i) => (
+    {underBands(useCurrentFrame(), line, tokenize(line), marks).map((t, i) => (
       <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
         {t.text}
       </span>
@@ -187,7 +199,7 @@ export const Listing: React.FC<{
   out?: number;
   /** A small title over the listing's top rule. */
   title?: React.ReactNode;
-}> = ({ lines, x, top, width, size = 22, at, lineAt, marks = [], fades = [], swaps = [], dim, out, title }) => {
+}> = ({ lines, x, top, width, size = 24, at, lineAt, marks = [], fades = [], swaps = [], dim, out, title }) => {
   const frame = useCurrentFrame();
   const g = listingGeometry(size);
   const p = ease(frame, at, 16);
@@ -197,7 +209,7 @@ export const Listing: React.FC<{
   return (
     <div style={{ position: "absolute", left: x, top, width, height: listingHeight(lines.length, size), opacity: (1 - d) * (1 - o) }}>
       {title ? (
-        <div style={{ position: "absolute", left: 0, bottom: "100%", paddingBottom: 8, whiteSpace: "nowrap", ...label(21, INK_SOFT), opacity: p }}>{title}</div>
+        <div style={{ position: "absolute", left: 0, bottom: "100%", paddingBottom: 8, whiteSpace: "nowrap", ...label(22, INK_SOFT), opacity: p }}>{title}</div>
       ) : null}
       <div
         style={{
@@ -241,11 +253,11 @@ export const Listing: React.FC<{
         return (
           <React.Fragment key={i}>
             <Ink at={lineAt?.[i] ?? at + 4 + i * 3} dur={14} out={swap?.at} outDur={8} style={lineStyle}>
-              <Code line={line} size={size} />
+              <Code line={line} size={size} marks={marks.filter((m) => m.line === i)} />
             </Ink>
             {swap ? (
               <Ink at={swap.at + 4} dur={14} style={lineStyle}>
-                <Code line={swap.text} size={size} />
+                <Code line={swap.text} size={size} marks={marks.filter((m) => m.line === i)} />
               </Ink>
             ) : null}
           </React.Fragment>

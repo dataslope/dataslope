@@ -3,12 +3,12 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { Bars } from "../../editorial/charts";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, INK, INK_SOFT, TABULAR, fmt, note } from "../../editorial/style";
+import { BAR, INK, INK_SOFT, TABULAR, fmt, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MEDIAN } from "./data";
-import { at, Axes, Bracket, Drift, ElbowArrow, Mark, OK, OK_INK, type Scale, VLine } from "./parts";
+import { at, Axes, Bracket, Drift, ElbowArrow, Mark, OK, OK_INK, type Scale, VLine, WARM, WARM_INK } from "./parts";
 
 const LEFT = 200;
 const RIGHT_EDGE = 1700;
@@ -129,10 +129,10 @@ export const MedianScene: React.FC = () => {
           top={lineTop}
           bottom={y(BASE)}
           at={meanAt}
-          color={ACCENT}
+          color={WARM}
           side="right"
           labelY={labelY}
-          label={<span style={{ ...note(28, ACCENT_INK), fontWeight: 500 }}>mean ${fmt(MEDIAN.mean)}</span>}
+          label={<span style={{ ...note(28, WARM_INK), fontWeight: 500 }}>mean ${fmt(MEDIAN.mean)}</span>}
         />
         <ElbowArrow
           points={[
@@ -140,11 +140,11 @@ export const MedianScene: React.FC = () => {
             [ax + 170, y(TOP) + h(60)],
           ]}
           at={draggedAt}
-          color={ACCENT}
+          color={WARM}
           width={2.6}
         />
         <Note at={draggedAt + 6} x={ax + 190} y={y(TOP) + h(40)}>
-          <span style={{ ...note(26, ACCENT_INK), whiteSpace: "nowrap" }}>Dragged right by the tail</span>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>Dragged right by the tail</span>
         </Note>
         <Note at={aboveAt - 2} x={ax + 30} y={y(TOP) + h(110)}>
           <span style={{ ...note(28, INK), whiteSpace: "nowrap", ...TABULAR }}>

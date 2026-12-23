@@ -12,9 +12,7 @@ import { colsOf, DataTable, Drift, geoOf, geoWith, KEY_INK, KeyArrow, Mark, MARK
 
 const R_X = 1000;
 const TABLE_Y = 612;
-/** The header at 21px, within 12% of the 19px tag ("PK", "natural") beside
- *  its column's name. */
-const OPTS = { headH: 50, rowH: 58, bodySize: 27, headSize: 21 } as const;
+const OPTS = { headH: 50, rowH: 58, bodySize: 27, headSize: 22 } as const;
 
 /** Only these columns of a result, in this order. */
 const pick = (t: Result, cols: readonly string[]): Result => ({
@@ -85,7 +83,7 @@ export const KeysScene: React.FC = () => {
   const problems = [
     { what: "Changes", code: "ada@old.test → ada@new.test", text: "", at: changeAt },
     { what: "Gets reused", code: "SKU-XYZ", text: ", given to a new product", at: reusedAt },
-    { what: "Long strings", code: "", text: "a wide key on every fact row, in every join", at: longAt },
+    { what: "Long strings", code: "", text: "A wide key on every fact row, in every join", at: longAt },
   ];
 
   return (
@@ -114,7 +112,7 @@ export const KeysScene: React.FC = () => {
 
         <div style={{ position: "absolute", inset: 0, opacity: 1 - ease(frame, panelsDim, 16) * 0.45 }}>
           {/* ── Natural keys ── */}
-          <PanelHead at={naturalAt - 2} x={X0} y={y(262)} width={760} sub="comes from the business" subAt={naturalAt + 8}>
+          <PanelHead at={naturalAt - 2} x={X0} y={y(262)} width={760} sub="Comes from the business" subAt={naturalAt + 8}>
             Natural key
           </PanelHead>
           <Note at={emailAt} x={X0} y={y(364)}>
@@ -128,7 +126,7 @@ export const KeysScene: React.FC = () => {
           {problems.map((p, i) => (
             <Note key={p.what} at={p.at - 2} x={X0} y={y(412) + i * h(50)}>
               <span style={{ display: "flex", alignItems: "baseline", gap: 18, whiteSpace: "nowrap" }}>
-                <span style={{ ...label(25, ACCENT_INK), fontWeight: 500, width: 170 }}>{p.what}</span>
+                <span style={{ ...label(25, INK), width: 170 }}>{p.what}</span>
                 <span style={{ ...note(24, INK) }}>
                   {p.code ? <Mono>{p.code}</Mono> : null}
                   {p.text}
@@ -138,7 +136,7 @@ export const KeysScene: React.FC = () => {
           ))}
 
           {/* ── Surrogate keys ── */}
-          <PanelHead at={surrogateAt - 2} x={R_X} y={y(262)} width={800} sub={<>a key the warehouse makes<span style={{ opacity: ease(frame, hashAt - 2, 10) }}>: a number or a hash</span></>} subAt={surrogateAt + 8}>
+          <PanelHead at={surrogateAt - 2} x={R_X} y={y(262)} width={800} sub={<>A key the warehouse makes<span style={{ opacity: ease(frame, hashAt - 2, 10) }}>: a number or a hash</span></>} subAt={surrogateAt + 8}>
             Surrogate key
           </PanelHead>
           <Note at={nothingAt} x={R_X} y={y(372)}>
@@ -173,7 +171,7 @@ export const KeysScene: React.FC = () => {
           ]}
         />
         <Note at={fortyTwoAt + 10} x={X0} y={dg.rowTop(dim.rows.length) + h(22)}>
-          <span style={{ ...note(23, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>42 twice: the natural key can&apos;t be the key</span>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}><span style={{ color: ACCENT_INK }}>42 twice</span>: the natural key can’t be the key</span>
         </Note>
 
         <TableName g={fg} at={pointsAt - 4}>
@@ -193,20 +191,20 @@ export const KeysScene: React.FC = () => {
           <KeyArrow key={i} from={[fg.x - 10, fg.rowMid(i)]} to={[dg.right + 12, dg.rowMid(target(i))]} at={pointsAt + 8 + i * 6} />
         ))}
         <Note at={trueAt + 8} x={fg.x} y={fg.rowTop(fact.rows.length) + h(22)}>
-          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>Each order: the version true when it was placed</span>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Each order: the version true when it was placed</span>
         </Note>
         <Note at={lookAt} x={fg.x} y={fg.rowTop(fact.rows.length) + h(62)}>
-          <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
             Each load: <Mono>customer_id</Mono> + date
-            <span style={{ opacity: ease(frame, newOrderAt, 10) }}> → a new order&apos;s key</span>
+            <span style={{ opacity: ease(frame, newOrderAt, 10) }}> → a new order’s key</span>
           </span>
         </Note>
 
         {/* ── Where it leads ── */}
         <Note at={scdAt} x={X0} y={dg.rowTop(dim.rows.length) + h(106)}>
-          <span style={{ ...note(27, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            Versions like these: a slowly changing dimension
-            <span style={{ color: INK, fontWeight: 500, opacity: ease(frame, historyAt, 10) }}> · where modeling history begins</span>
+          <span style={{ ...note(27, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            Versions like these: <span style={{ color: BLUE_INK }}>a slowly changing dimension</span>
+            <span style={{ opacity: ease(frame, historyAt, 10) }}> · where modeling history begins</span>
           </span>
         </Note>
       </Drift>

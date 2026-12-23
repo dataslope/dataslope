@@ -460,7 +460,8 @@ def with_retries(fn, max_tries=5, base=0.01):
             if attempt == max_tries:
                 raise                          # give up
             delay = base * (2 ** (attempt - 1))  # exponential backoff
-            print(f"attempt {attempt} failed ({e}); retry in {delay:.3f}s")
+            print(f"attempt {attempt} failed ({e}); "
+                  f"retry in {delay:.3f}s")
             time.sleep(delay)
 
 calls = {"n": 0}

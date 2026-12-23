@@ -3,10 +3,11 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BLUE_INK, INK, INK_SOFT, body, label, note } from "../../editorial/style";
+import { ACCENT, BLUE_INK, INK, INK_SOFT, body, label, note } from "../../editorial/style";
 import { Ink, Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
+import { onTint } from "../../editorial/tint";
 import { ds } from "../../theme/brand";
 import { DUPLICATES, UNIQUE } from "./data";
 import {
@@ -17,6 +18,7 @@ import {
   Flow,
   KeyArrow,
   Listing,
+  listingHeight,
   ListingTitle,
   listingWidth,
   MARK,
@@ -32,16 +34,25 @@ import {
 } from "./parts";
 
 const FIG_Y = 344;
-const LIST_SIZE = 22;
-const TABLE_X = 930;
-const PIPE = { x: 1370, w: 270, h: 58, modelH: 78 };
+const LIST_SIZE = 24;
+const TABLE_X = 972;
+const PIPE = { x: 1410, w: 270, h: 58, modelH: 78 };
+
+/** The page's rows around each duplicated order, with a "…" row for each
+ *  stretch left out: the first row, each pair, the row after it, the last. */
+const ROWS = UNIQUE.table.rows;
+const isDup = (i: number) => i >= 0 && i < ROWS.length && DUPLICATES.includes(Number(ROWS[i][0]));
+const SHOWN: readonly (readonly string[])[] = ROWS.flatMap((r, i) => {
+  if (i === 0 || i === ROWS.length - 1 || isDup(i) || isDup(i - 1)) return [r];
+  return isDup(i - 2) ? [r.map(() => "…")] : [];
+});
 
 /**
  * Questions 1 and 2. The assumption "order_id is unique" becomes the query
  * for the rows that break it, the page's own unique query, and beside it the
  * rows it returns: nothing at first ("0 rows: pass"), then the failures
  * ("3 rows: fail"), and the run stops. The page's 24 rows sit beside it,
- * untouched, and a pipeline from fct_orders to a dashboard stops at the
+ * cut to the ones around each pair, untouched, and a pipeline from fct_orders to a dashboard stops at the
  * failing test. Question 2 reads the query (GROUP BY, then HAVING), links
  * each returned key to its pair in the table, and sends the fix back to the
  * source: the rows are still there.
@@ -86,21 +97,21 @@ export const AssertsScene: React.FC = () => {
   const query = UNIQUE.test.sql.filter((l) => !l.startsWith("--"));
   const listW = listingWidth(query, LIST_SIZE);
   const result = UNIQUE.test.result;
-  const rg = resultGeometry(X0 + listW + 56, top, result.cols, result.rows, h);
+  const rg = resultGeometry(X0 + listW + 46, top, result.cols, result.rows, h);
 
-  // ── The page's 24 rows ──
+  // ── The page's 24 rows, cut to the ones around each pair ──
   const g = tableGeometry({
     x: TABLE_X,
     top,
     cols: [{ name: "order_id" }, { name: "amount" }],
-    rows: UNIQUE.table.rows,
-    headH: h(28),
-    rowH: h(21.6),
-    headSize: 19,
-    bodySize: 19,
-    pad: 18,
+    rows: SHOWN,
+    headH: h(36),
+    rowH: h(36),
+    headSize: 22,
+    bodySize: 24,
+    pad: 20,
   });
-  const pairRows = (id: number) => UNIQUE.table.rows.map((r, i) => (Number(r[0]) === id ? i : -1)).filter((i) => i >= 0);
+  const pairRows = (id: number) => SHOWN.map((r, i) => (Number(r[0]) === id ? i : -1)).filter((i) => i >= 0);
   const pairMid = (id: number) => {
     const rows = pairRows(id);
     return (g.rowTop(rows[0]) + g.rowTop(rows[rows.length - 1] + 1)) / 2;
@@ -118,6 +129,8 @@ export const AssertsScene: React.FC = () => {
   const dashY = top + h(410);
   const pipeMid = PIPE.x + PIPE.w / 2;
   const busX = (g.right + PIPE.x) / 2 + 10;
+  // The row count, lit each time the narration comes back to it.
+  const countLit = Math.max(pulse(frame, neverAt, 30), pulse(frame, pageRowsAt, 30), pulse(frame, removedAt, 30));
 
   const q1Out = q2At - 6;
 
@@ -176,8 +189,8 @@ export const AssertsScene: React.FC = () => {
             { line: "HAVING", at: havingAt },
           ]}
         />
-        <Note at={breakAt + 2} x={X0} y={top + 286} out={zeroAt - 2}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>It returns the rows that break the assumption</span>
+        <Note at={breakAt + 2} x={X0} y={top + listingHeight(query.length, LIST_SIZE) + h(14)} out={zeroAt - 2}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>It returns the rows that break the assumption</span>
         </Note>
 
         {/* ── The rows it returns: none, then the failures ── */}
@@ -195,24 +208,24 @@ export const AssertsScene: React.FC = () => {
           marks={result.rows.map((_, i) => ({ row: i, col: 1, at: twiceAt + i * 2, color: MARK }))}
         />
         <Note at={anyAt + 8} x={rg.x} y={rg.rowTop(result.rows.length) + h(16)} out={q2At}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>The failures</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>The failures</span>
         </Note>
 
         {/* ── The table, untouched ── */}
         {/* The rows arrive with the failures, so "0 rows: pass" is shown as
             the rule on the query alone, never beside rows that fail it. */}
         <TableName g={g} at={anyAt}>
-          fct_orders · <span style={{ color: BLUE_INK }}><Num>{UNIQUE.after}</Num> rows</span>
+          fct_orders · <span style={{ color: onTint(BLUE_INK, countLit) }}><Num>{UNIQUE.after}</Num> rows</span>
           <span style={{ color: INK_SOFT, opacity: ease(frame, neverAt + 6, 10) }}>, unchanged</span>
         </TableName>
-        <div style={{ position: "absolute", left: g.x - 12, top: g.top - 44, width: 250, height: 36, borderRadius: 6, background: MARK, opacity: 0.8 * Math.max(pulse(frame, neverAt, 30), pulse(frame, pageRowsAt, 30), pulse(frame, removedAt, 30)) }} />
+        <div style={{ position: "absolute", left: g.x - 12, top: g.top - 44, width: 250, height: 36, borderRadius: 6, background: MARK, opacity: 0.8 * countLit }} />
         <DataTable
           g={g}
           cols={[
             { name: "order_id", numeric: true },
             { name: "amount", numeric: true },
           ]}
-          rows={UNIQUE.table.rows.map((cells, i) => ({ cells, at: anyAt + 2 + i * 1 }))}
+          rows={SHOWN.map((cells, i) => ({ cells, at: anyAt + 2 + i * 2 }))}
           at={anyAt}
           bands={DUPLICATES.flatMap((id, k) => pairRows(id).map((row) => ({ row, at: linkAt[k] + 6, color: MARK_RED })))}
         />
@@ -221,7 +234,7 @@ export const AssertsScene: React.FC = () => {
         ))}
 
         {/* ── The pipeline stops at the failing test ── */}
-        <Box x={PIPE.x} y={modelY} w={PIPE.w} h={h(PIPE.modelH)} at={runFailsAt - 4} title="fct_orders" sub="built, then tested" mono size={22} />
+        <Box x={PIPE.x} y={modelY} w={PIPE.w} h={h(PIPE.modelH)} at={runFailsAt - 4} title="fct_orders" sub="Built, then tested" mono size={24} />
         <Flow points={[[pipeMid, modelY + h(PIPE.modelH) + 6], [pipeMid, stopY - 10]]} at={runFailsAt} color={INK} noHead />
         <StopBar x={pipeMid} y={stopY} at={runFailsAt + 10} />
         <Ink at={runFailsAt + 12} dur={12} style={{ left: pipeMid + 34, top: stopY - 22, whiteSpace: "nowrap" }}>
@@ -230,25 +243,25 @@ export const AssertsScene: React.FC = () => {
           </Chip>
         </Ink>
         <Note at={stopsAt + 8} x={pipeMid + 34} y={stopY + h(26)}>
-          <span style={{ ...note(21, ACCENT_INK), whiteSpace: "nowrap" }}>Stopped, loudly</span>
+          <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>Stopped, loudly</span>
         </Note>
         <Flow points={[[pipeMid, stopY + 14], [pipeMid, martY - 10]]} at={stopsAt + 6} color={ds("gray", 400)} dash="6 7" noHead />
-        <Box x={PIPE.x} y={martY} w={PIPE.w} h={h(PIPE.h)} at={stopsAt + 10} title="fct_revenue" mono tones={[{ at: stopsAt + 10, tone: "off" }]} size={22} />
+        <Box x={PIPE.x} y={martY} w={PIPE.w} h={h(PIPE.h)} at={stopsAt + 10} title="fct_revenue" mono tones={[{ at: stopsAt + 10, tone: "off" }]} size={24} />
         <Ink at={stopsAt + 16} dur={10} style={{ left: PIPE.x + PIPE.w + 18, top: martY + h(PIPE.h) / 2 - 18, whiteSpace: "nowrap" }}>
-          <Chip tone="gray" size={21}>
+          <Chip tone="gray" size={22}>
             skipped
           </Chip>
         </Ink>
         <Flow points={[[pipeMid, martY + h(PIPE.h) + 6], [pipeMid, dashY - 10]]} at={dashAt} color={ds("gray", 400)} dash="6 7" noHead />
         <Box x={PIPE.x} y={dashY} w={PIPE.w} h={h(PIPE.h)} at={dashAt + 4} title="Dashboard" tones={[{ at: dashAt, tone: "off" }]} size={22} />
         <Note at={dashAt + 10} x={PIPE.x} y={dashY + h(PIPE.h) + h(14)}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>No bad rows reach it</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>No bad rows reach it</span>
         </Note>
 
         {/* ── The fix goes back to whatever sent them ── */}
-        <Box x={PIPE.x} y={srcY} w={PIPE.w} h={h(PIPE.h)} at={stayAt} title="raw.orders" sub={undefined} mono size={22} tones={[{ at: sentAt, tone: "bad" }]} />
+        <Box x={PIPE.x} y={srcY} w={PIPE.w} h={h(PIPE.h)} at={stayAt} title="raw.orders" mono size={24} tones={[{ at: sentAt, tone: "bad" }]} />
         <Note at={sentAt + 6} x={PIPE.x} y={srcY - h(40)}>
-          <span style={{ ...label(21, ACCENT_INK), whiteSpace: "nowrap" }}>The source: fix it here</span>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>The source: fix it here</span>
         </Note>
         <Flow points={[[pipeMid, srcY + h(PIPE.h) + 6], [pipeMid, modelY - 8]]} at={stayAt + 6} color={INK} />
         {DUPLICATES.map((id, k) => (

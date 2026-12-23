@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
+import { onTint } from "../../editorial/tint";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { I, MathRun } from "../../editorial/math";
@@ -149,7 +150,7 @@ export const FitScene: React.FC = () => {
   const bP = ease(frame, sevenAt + 4, 16);
 
   const bars = [
-    { name: "straight line", v: FIT.plain, at: plainAt, color: BAR, ink: BLUE_INK },
+    { name: "Straight line", v: FIT.plain, at: plainAt, color: BAR, ink: BLUE_INK },
     {
       name: (
         <>
@@ -239,7 +240,7 @@ export const FitScene: React.FC = () => {
           </Svg>
           {SIZE_TICKS.map((v) => (
             <Say key={v} at={memAt + 8} x={atLog(tx, v)} y={y(TREE.bottom) + 10} width={90} align="center">
-              <span style={{ ...label(20, INK_SOFT), ...TABULAR }}>{v.toLocaleString("en-US")}</span>
+              <span style={{ ...label(22, INK_SOFT), ...TABULAR }}>{v.toLocaleString("en-US")}</span>
             </Say>
           ))}
           {/* The noise floor: what no model gets under. */}
@@ -257,12 +258,12 @@ export const FitScene: React.FC = () => {
             <span style={{ ...line(23, INK), ...TABULAR }}>{fmt(FIT.tree.validation[0], 1)}</span>
           </Say>
           <Say at={gapAt + 2} x={atLog(tx, 300) - 10} y={at(ty, 6.6)} out={q3At - 6}>
-            <span style={line(26, LIT_INK)}>variance</span>
+            <span style={line(26, onTint(LIT_INK, gapP))}>Variance</span>
           </Say>
           {/* Still closing: the gap's right end, an arrow down toward training. */}
           <StraightArrow from={[lastX + 34, at(ty, FIT.tree.validation[last]) + 30]} to={[lastX + 34, at(ty, 1.6)]} at={closingAt} out={q3At - 6} color={LIT_LINE} width={3} />
           <Say at={closingAt + 4} x={lastX + 52} y={at(ty, 4.6)} out={q3At - 6}>
-            <span style={line(23, LIT_INK)}>still closing</span>
+            <span style={line(23, LIT_INK)}>Still closing</span>
           </Say>
         </Fade>
 
@@ -303,7 +304,7 @@ export const FitScene: React.FC = () => {
           </Svg>
           {SIZE_TICKS.map((v) => (
             <Say key={v} at={lineAt + 8} x={atLog(lx, v)} y={y(LINE.bottom) + 10} width={90} align="center">
-              <span style={{ ...label(20, INK_SOFT), ...TABULAR }}>{v.toLocaleString("en-US")}</span>
+              <span style={{ ...label(22, INK_SOFT), ...TABULAR }}>{v.toLocaleString("en-US")}</span>
             </Say>
           ))}
           <LearningCurves c={FIT.linear} box={LINE} at={lineAt + 6} valAt={meetAt - 10} y={y} />
@@ -316,12 +317,12 @@ export const FitScene: React.FC = () => {
             />
           </Svg>
           <Say at={sevenAt + 10} x={bx + 14} y={(bTop + bBottom) / 2 - 18}>
-            <span style={line(26, LIT_INK)}>bias</span>
+            <span style={line(26, LIT_INK)}>Bias</span>
           </Say>
           {/* Between the 10 and 20 gridlines, so neither runs under it. */}
           <Say at={sevenAt} x={LINE.left + 190} y={at(ly, 14.2)}>
             <span style={line(23, INK)}>
-              both near <span style={TABULAR}>7</span>
+              Both near <span style={TABULAR}>7</span>
               <span style={{ opacity: ease(frame, moveAt - 2, 10) }}>, and more rows won’t move them</span>
             </span>
           </Say>

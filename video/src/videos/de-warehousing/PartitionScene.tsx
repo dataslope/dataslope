@@ -69,7 +69,7 @@ const Folder: React.FC<{ x: number; y: number; h: number; name: string; at: numb
           alignItems: "center",
           justifyContent: "center",
           fontFamily: MONO,
-          fontSize: 21,
+          fontSize: 24,
           fontWeight: 500,
           color: INK,
         }}
@@ -131,7 +131,7 @@ export const PartitionScene: React.FC = () => {
   if (!rangeRead || !rangeOf) throw new Error("the range query has no Scanning Files line");
 
   const listing = (q: typeof PARTITION.march, at: number, out: number | undefined, markAt: number, color?: string) => (
-    <Listing lines={q.lines} x={X0} top={y(LIST_Y)} width={760} size={21} at={at} out={out} marks={[{ line: lineOf(q.lines, "WHERE"), at: markAt, color }]} />
+    <Listing lines={q.lines} x={X0} top={y(LIST_Y)} width={760} size={24} at={at} out={out} marks={[{ line: lineOf(q.lines, "WHERE"), at: markAt, color }]} />
   );
 
   return (
@@ -174,7 +174,7 @@ export const PartitionScene: React.FC = () => {
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
             <Num>{PARTITION.files}</Num> files, <Num>{count(fewest)}</Num> to <Num>{count(most)}</Num> rows each
             <span style={{ color: INK, fontWeight: 500, opacity: ease(frame, smallAt, 10) }}>: too small to split outside a demo.</span>
-            <span style={{ color: OK_INK, fontWeight: 500, opacity: ease(frame, waitAt, 10) }}> Wait until each folder would hold about 1 GB.</span>
+            <span style={{ color: INK, fontWeight: 500, opacity: ease(frame, waitAt, 10) }}> Wait until each folder would hold about 1 GB.</span>
           </span>
         </Note>
 
@@ -206,13 +206,13 @@ export const PartitionScene: React.FC = () => {
             { text: `Total Files Read: ${PARTITION.region.filesRead}`, at: allAt, mark: allAt + 4, markColor: MARK_BAD, strong: true },
           ]}
         />
-        <Note at={keyAt} x={PLAN_X} y={y(LIST_Y) + h(110)} out={fnAt - 2}>
+        <Note at={keyAt} x={PLAN_X} y={y(LIST_Y) + h(122)} out={fnAt - 2}>
           <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             <QCode>region</QCode> is not the key: nothing to prune
           </span>
         </Note>
-        <Note at={keyAt + 8} x={PLAN_X} y={y(LIST_Y) + h(146)} out={fnAt - 2}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>Pruning: skipping the folders that can&apos;t match</span>
+        <Note at={keyAt + 8} x={PLAN_X} y={y(LIST_Y) + h(158)} out={fnAt - 2}>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Pruning: skipping the folders that can’t match</span>
         </Note>
 
         {/* ── A good key ── */}
@@ -225,7 +225,7 @@ export const PartitionScene: React.FC = () => {
         </div>
         <Note at={badAt} x={X0 + 40} y={y(788)}>
           <span style={{ ...note(23, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            not a customer ID
+            Not a customer ID
             <span style={{ color: INK_SOFT, fontWeight: 500, opacity: ease(frame, tinyAt, 10) }}>: millions of tiny folders</span>
           </span>
         </Note>
@@ -246,8 +246,8 @@ export const PartitionScene: React.FC = () => {
         <Note at={fnAt + 6} x={X0} y={y(830)}>
           <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>
             A function on the key defeats pruning on many engines
-            <span style={{ opacity: ease(frame, appliedAt, 10) }}>; DuckDB applies it to each folder&apos;s name</span>
-            <span style={{ color: INK, fontWeight: 500, opacity: ease(frame, checkAt, 10) }}>. Check your engine&apos;s plan.</span>
+            <span style={{ opacity: ease(frame, appliedAt, 10) }}>; DuckDB applies it to each folder’s name</span>
+            <span style={{ color: INK, fontWeight: 500, opacity: ease(frame, checkAt, 10) }}>. Check your engine’s plan.</span>
           </span>
         </Note>
         {/* The habit that prunes everywhere: the raw key, or a range on it (measured: 3 of 12). */}
@@ -258,7 +258,7 @@ export const PartitionScene: React.FC = () => {
             <span style={{ opacity: ease(frame, rangeAt, 10) }}>
               , or a range: <QCode>{rangeWhere}</QCode> scans <Num>{rangeRead}</Num> of <Num>{rangeOf}</Num>
             </span>
-            <b style={{ color: OK_INK, opacity: ease(frame, everyAt, 10) }}> · prunes on every engine</b>
+            <b style={{ opacity: ease(frame, everyAt, 10) }}> · prunes on every engine</b>
           </span>
         </div>
       </Drift>

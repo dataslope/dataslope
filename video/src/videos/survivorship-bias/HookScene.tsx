@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { Illustration } from "../../components/Illustration";
 import { ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, body, headline, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { ACCENT_INK, body, headline, INK, INK_SOFT, label, note, BAR } from "../../editorial/style";
 import { Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -80,7 +80,7 @@ export const HookScene: React.FC = () => {
             <path
               d="M4,18 C80,8 190,6 372,14"
               fill="none"
-              stroke={ACCENT}
+              stroke={BAR}
               strokeWidth={5}
               strokeLinecap="round"
               vectorEffect="non-scaling-stroke"
@@ -142,10 +142,10 @@ export const HookScene: React.FC = () => {
         />
       </svg>
       <Note at={homeAt + 8} x={STRIP_X0 - 40} y={y(STRIP_Y + 84)}>
-        <span style={label(21, INK)}>Came home: counted, hole by hole</span>
+        <span style={label(22, INK)}>Came home: counted, hole by hole</span>
       </Note>
       <Note at={homeAt + 12} x={STRIP_X0 + LOST * STRIP_DX} y={y(STRIP_Y - 92)} from="up">
-        <span style={{ ...note(21, INK_SOFT), display: "block", transform: "translateX(-50%)", whiteSpace: "nowrap" }}>
+        <span style={{ ...note(22, INK_SOFT), display: "block", transform: "translateX(-50%)", whiteSpace: "nowrap" }}>
           Went down: never counted
         </span>
       </Note>

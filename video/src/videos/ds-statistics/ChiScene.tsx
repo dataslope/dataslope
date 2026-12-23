@@ -10,7 +10,7 @@ import { I, MathRun } from "../../editorial/math";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { CHI } from "./data";
-import { Drift, Mark, MARK_OK, noteText, OK_INK, X0 } from "./parts";
+import { Drift, Mark, MARK_OK, noteText, X0 } from "./parts";
 
 const TABLE_TOP = 470;
 const HEAD_H = 52;
@@ -127,7 +127,7 @@ export const ChiScene: React.FC = () => {
                   </span>
                 </Note>
                 <Note at={expectAt + 2 + (i * 2 + j) * 2} x={x} y={rowY(i) + h(54)}>
-                  <span style={{ ...label(20, hot ? INK : INK_SOFT), ...TABULAR }}>
+                  <span style={{ ...label(22, hot ? INK : INK_SOFT), ...TABULAR }}>
                     expected{" "}
                     {hot ? (
                       <Mark at={expectAt + 8}>{fmt(CHI.expected[i][j], 1)}</Mark>
@@ -152,7 +152,7 @@ export const ChiScene: React.FC = () => {
         </Note>
         <Note at={chiAt - 2} x={SIDE_X} y={y(566)}>
           {/* The χ² is held, unseen, so this line's = sits under the one above. */}
-          <MathRun style={{ fontSize: 34, color: BLUE_INK, ...TABULAR }}>
+          <MathRun style={{ fontSize: 34, color: INK, ...TABULAR }}>
             <span style={{ visibility: "hidden" }}>
               <I>χ</I>²
             </span>{" "}
@@ -177,7 +177,7 @@ export const ChiScene: React.FC = () => {
           </span>
         </Note>
         <Note at={fiveAt} x={SIDE_X} y={y(770)}>
-          <span style={{ ...noteText(26, OK_INK) }}>
+          <span style={{ ...noteText(26, INK) }}>
             One condition: expected counts of <Mark at={atLeastAt + 2} color={MARK_OK}>at least 5</Mark> in most cells
           </span>
         </Note>

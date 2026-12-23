@@ -2,7 +2,8 @@ import React from "react";
 import { useCurrentFrame } from "remotion";
 import { arrowHead } from "../../components/arrow";
 import { ease } from "../../components/motion";
-import { ACCENT, ACCENT_INK, BLUE_INK, HIGHLIGHT, INK, PAPER, note } from "../../editorial/style";
+import { ACCENT, BLUE_INK, HIGHLIGHT, INK, PAPER, note } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
 import { TOKENS } from "./data";
@@ -13,29 +14,30 @@ import { TOKENS } from "./data";
  * arrowhead built from its line's own direction.
  */
 
-/** Each token keeps one color through every figure. The unlikely one, rock,
- *  takes the page's red accent, because it is what the narration points at. */
-export const FILL = [ds("blue", 500), ds("green", 500), ds("yellow", 600), ACCENT] as const;
+/** Each token keeps one color through every figure. */
+export const FILL = [ds("blue", 500), ds("green", 500), ds("yellow", 600), ds("orange", 500)] as const;
 /** The same hues as type on the page (`inkOf`, theme/brand.ts). */
-export const TEXT = [BLUE_INK, inkOf.green, inkOf.yellow, ACCENT_INK] as const;
+export const TEXT = [BLUE_INK, inkOf.green, inkOf.yellow, inkOf.orange] as const;
 /** A pale wash of each, for tiles and segments that carry type. */
 export const TINT = FILL.map((c) => `color-mix(in srgb, ${c} 26%, ${PAPER})`);
 
-/** A token in the code face, in its own ink. */
-export const Tok: React.FC<{ i: number; size?: number; weight?: number; style?: React.CSSProperties }> = ({
+/** A token in the code face, in its own ink, or in black while a band is
+ *  behind it (`under`, 0 to 1). */
+export const Tok: React.FC<{ i: number; size?: number; weight?: number; under?: number; style?: React.CSSProperties }> = ({
   i,
   size = 34,
   weight = 500,
+  under = 0,
   style,
 }) => (
-  <span style={{ fontFamily: MONO, fontSize: size, fontWeight: weight, color: TEXT[i], whiteSpace: "nowrap", ...style }}>
+  <span style={{ fontFamily: MONO, fontSize: size, fontWeight: weight, color: onTint(TEXT[i], under), whiteSpace: "nowrap", ...style }}>
     {TOKENS[i]}
   </span>
 );
 
 /** Code set inside running text, at the text's own size. */
 export const Mono: React.FC<{ children: React.ReactNode; color?: string }> = ({ children, color }) => (
-  <span style={{ fontFamily: MONO, fontSize: "0.92em", fontWeight: 500, color, fontVariantLigatures: "none" }}>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontWeight: 500, color, fontVariantLigatures: "none" }}>
     {children}
   </span>
 );
@@ -47,7 +49,7 @@ export const Swatch: React.FC<{ i: number; size?: number }> = ({ i, size = 16 })
 
 /** "■ cat  ■ dog  ■ bird  ■ rock", for the right end of a figure label. */
 export const Legend: React.FC = () => (
-  <span style={{ ...note(21), display: "inline-flex", alignItems: "center", gap: 10, whiteSpace: "nowrap" }}>
+  <span style={{ ...note(22), display: "inline-flex", alignItems: "center", gap: 10, whiteSpace: "nowrap" }}>
     {TOKENS.map((t, i) => (
       <React.Fragment key={t}>
         {i > 0 ? <span style={{ width: 12 }} /> : null}
@@ -142,4 +144,10 @@ export const Arrow: React.FC<{
       />
     </svg>
   );
+};
+
+/** One swell of attention as a word is spoken: 0, up to 1, back to 0. */
+export const pulse = (frame: number, at: number, dur = 18) => {
+  const t = (frame - at) / dur;
+  return t <= 0 || t >= 1 ? 0 : Math.sin(t * Math.PI) ** 2;
 };

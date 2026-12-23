@@ -85,7 +85,7 @@ export const BinaryScene: React.FC = () => {
       </Note>
 
       <Note at={whetherAt + 4} x={X0} y={y(HEAD_ROW_Y) + 4}>
-        <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>The vocabulary</span>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>The vocabulary</span>
       </Note>
       {SPAM.vocab.map((w, j) => (
         <Ink

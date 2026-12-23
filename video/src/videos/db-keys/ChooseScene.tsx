@@ -87,7 +87,7 @@ export const ChooseScene: React.FC = () => {
               }}
             >
               <span style={{ ...label(25, INK) }}>A parent row goes.</span>
-              <span style={{ ...note(20, INK_SOFT) }}>What about its children?</span>
+              <span style={{ ...note(22, INK_SOFT) }}>What about its children?</span>
             </div>
           </Ink>
 

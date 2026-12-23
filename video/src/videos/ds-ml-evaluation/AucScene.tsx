@@ -38,18 +38,18 @@ const Square: React.FC<{ b: Box; at: number; out?: number; xTitle: string; yTitl
       {diagonal ? <line x1={b.left} y1={bottom} x2={b.right} y2={top} stroke={INK_SOFT} strokeWidth={1.6} strokeDasharray="5 7" /> : null}
       {[0, 1].map((v) => (
         <React.Fragment key={v}>
-          <text x={b.left + v * (b.right - b.left)} y={bottom + 28} textAnchor="middle" style={svgText({ ...label(19, INK_SOFT) })}>
+          <text x={b.left + v * (b.right - b.left)} y={bottom + 28} textAnchor="middle" style={svgText({ ...label(22, INK_SOFT) })}>
             {v}
           </text>
-          <text x={b.left - 12} y={bottom - v * (bottom - top) + 6} textAnchor="end" style={svgText({ ...label(19, INK_SOFT) })}>
+          <text x={b.left - 12} y={bottom - v * (bottom - top) + 6} textAnchor="end" style={svgText({ ...label(22, INK_SOFT) })}>
             {v}
           </text>
         </React.Fragment>
       ))}
-      <text x={b.right} y={bottom + 56} textAnchor="end" style={svgText({ ...label(20, INK_SOFT), fontWeight: 500 })}>
+      <text x={b.right} y={bottom + 56} textAnchor="end" style={svgText({ ...label(22, INK_SOFT), fontWeight: 500 })}>
         {xTitle}
       </text>
-      <text x={b.left} y={top - 16} textAnchor="start" style={svgText({ ...label(20, INK_SOFT), fontWeight: 500 })}>
+      <text x={b.left} y={top - 16} textAnchor="start" style={svgText({ ...label(22, INK_SOFT), fontWeight: 500 })}>
         {yTitle}
       </text>
     </Svg>
@@ -74,7 +74,7 @@ const ChanceLine: React.FC<{ b: Box; level: number; at: number; dash: string; ch
       <Svg>
         <line x1={b.left} x2={b.left + (b.right - b.left) * p} y1={ly} y2={ly} stroke={INK_SOFT} strokeWidth={2} strokeDasharray={dash} />
       </Svg>
-      <div style={{ position: "absolute", left: b.left + 14, top: ly - 32, ...label(20, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, from + 6, 10) }}>
+      <div style={{ position: "absolute", left: b.left + 14, top: ly - 32, ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, from + 6, 10) }}>
         {children}
       </div>
     </>
@@ -130,7 +130,7 @@ export const AucScene: React.FC = () => {
   const movingAt = n.word("imbalance-same", "moving the threshold");
   const recall2At = n.word("imbalance-same", "eighty-seven percent recall");
   const prec2At = n.word("imbalance-same", "eleven percent precision");
-  const end = n.beat("imbalance-same").to;
+  const end = n.pageEnd("imbalance-same");
 
   const unit: Scale = { lo: 0, hi: 1, a: 0, b: 1 };
   const xsOf = (b: Box): Scale => ({ ...unit, a: b.left, b: b.right });
@@ -146,8 +146,8 @@ export const AucScene: React.FC = () => {
   // did at 0.5: the weights mostly moved the threshold.
   const [lowT, lowPrecision, lowRecall] = CLS.curve.find(([t]) => t === 0.02)!;
   const pairs = [
-    { name: "Recall", at: recallAt, lowAt: recall2At, before: plain.recall, after: weighted.recall, low: lowRecall, good: true },
-    { name: "Precision", at: precAt, lowAt: prec2At, before: plain.precision, after: weighted.precision, low: lowPrecision, good: false },
+    { name: "Recall", at: recallAt, lowAt: movingAt, saidAt: recall2At, before: plain.recall, after: weighted.recall, low: lowRecall, good: true },
+    { name: "Precision", at: precAt, lowAt: movingAt + 8, saidAt: prec2At, before: plain.precision, after: weighted.precision, low: lowPrecision, good: false },
   ];
 
   return (
@@ -179,7 +179,7 @@ export const AucScene: React.FC = () => {
           <Curve points={CLS.roc} x={xsOf(ROC)} y={ysOf(ROC)} at={rateAt + 4} dur={26} color={BAR} width={3.6} clip={clipOf(ROC)} />
           <Curve points={CLS.rocBalanced} x={xsOf(ROC)} y={ysOf(ROC)} at={sameAt + 6} dur={22} color={INK} width={2.6} dash="8 7" clip={clipOf(ROC)} />
           <Note at={chanceAt - 2} x={at(xsOf(ROC), 0.55)} y={at(ysOf(ROC), 0.42)}>
-            <span style={{ ...label(20, INK_SOFT), fontWeight: 500 }}>chance: 0.5</span>
+            <span style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>chance: 0.5</span>
           </Note>
 
           {/* ── PR ── */}
@@ -220,7 +220,7 @@ export const AucScene: React.FC = () => {
             </span>
           </Note>
           <Note at={sameAt} x={READ_X} y={y(ROC.top) + h(140)}>
-            <div style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap", lineHeight: 1.7 }}>
+            <div style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap", lineHeight: 1.7 }}>
               <div>
                 <span style={{ display: "inline-block", width: 34, borderTop: `3.6px solid ${BAR}`, marginRight: 10, verticalAlign: "middle" }} />
                 {pct(CLS.prevalence)} positive: every negative
@@ -251,7 +251,7 @@ export const AucScene: React.FC = () => {
             </div>
           </Note>
           <Note at={honestAt - 2} x={READ_X} y={y(ROC.top) + h(445)}>
-            <span style={{ ...note(27, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            <span style={{ ...note(27, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
               Rare positives: <Mark at={honestAt + 4}>trust PR-AUC</Mark>
             </span>
           </Note>
@@ -265,7 +265,7 @@ export const AucScene: React.FC = () => {
                 Accuracy
               </Strike>
               <span style={{ opacity: ease(frame, negAt - 2, 10) }}>
-                : calling every case negative scores <b style={{ color: ACCENT_INK }}>{fmt(CLS.allNegative * 100, 0)}%</b>
+                : calling every case negative scores <b>{fmt(CLS.allNegative * 100, 0)}%</b>
               </span>
             </span>
           </Note>
@@ -316,7 +316,7 @@ export const AucScene: React.FC = () => {
                       }}
                     >
                       {/* The tag within 12% of its value: one line, one size. */}
-                      {pct(b.v)} <span style={{ ...label(24, INK_SOFT), fontWeight: 500 }}>{b.tag}</span>
+                      {k === 2 ? <Mark at={p.saidAt}>{pct(b.v)}</Mark> : pct(b.v)} <span style={{ ...label(24, INK_SOFT), fontWeight: 500 }}>{b.tag}</span>
                     </div>
                   </React.Fragment>
                 ))}
@@ -325,10 +325,10 @@ export const AucScene: React.FC = () => {
           })}
           <Note at={moveAt - 2} x={ROC.left} y={y(790)}>
             <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>
-              or <Mark at={movingAt}>move the threshold</Mark>
+              Or <Mark at={movingAt}>move the threshold</Mark>
               <span style={{ opacity: ease(frame, resampleAt - 2, 10) }}>, or resample</span>
               <span style={{ opacity: ease(frame, judgeAt - 2, 10) }}>
-                ; judge by <b style={{ color: OK_INK }}>PR-AUC</b> or <b style={{ color: OK_INK }}>F1</b>
+                ; judge by <b>PR-AUC</b> or <b>F1</b>
               </span>
             </span>
           </Note>

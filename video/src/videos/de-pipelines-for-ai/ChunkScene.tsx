@@ -4,6 +4,7 @@ import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT_INK, BLUE_INK, INK, INK_SOFT, note } from "../../editorial/style";
+import { KEY_BAND } from "../../editorial/tint";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -137,15 +138,17 @@ export const ChunkScene: React.FC = () => {
         <Caption i={0} at={smallAt + 2} dim={choicesAt}>
           Matches precisely
           <br />
-          <span style={{ color: ACCENT_INK, opacity: ease(frame, loseAt - 2, 10) }}>can lose the context the answer needs</span>
+          <span style={{ opacity: ease(frame, loseAt - 2, 10) }}>
+            Can <span style={{ color: ACCENT_INK }}>lose the context</span> the answer needs
+          </span>
         </Caption>
         <Caption i={1} at={largeAt + 2} dim={choicesAt}>
           Keeps context
           <br />
-          <span style={{ color: ACCENT_INK, opacity: ease(frame, topicsAt - 2, 10) }}>one vector, three topics</span>
-          <span style={{ color: ACCENT_INK, opacity: ease(frame, fuzzAt - 2, 10) }}>: fuzzier</span>
+          <span style={{ opacity: ease(frame, topicsAt - 2, 10) }}>One vector, three topics</span>
+          <span style={{ opacity: ease(frame, fuzzAt - 2, 10) }}>: <span style={{ color: ACCENT_INK }}>fuzzier</span></span>
           <br />
-          <span style={{ color: ACCENT_INK, opacity: ease(frame, windowAt - 2, 10) }}>more of the context window per hit</span>
+          <span style={{ opacity: ease(frame, windowAt - 2, 10) }}>More of the context window per hit</span>
         </Caption>
 
         {/* Fixed size, with the overlap lit. */}
@@ -179,12 +182,12 @@ export const ChunkScene: React.FC = () => {
             , {pct(CHUNK.overlapLow)} to {pct(CHUNK.overlapHigh)} shared
           </span>
           <br />
-          <span style={{ color: INK_SOFT, fontSize: 20 }}>
+          <span style={{ color: INK_SOFT, fontSize: 22 }}>
             400 tokens ≈ {num(Math.round(CHUNK.chars400 / 100) * 100)} characters of prose
           </span>
           <br />
           <span style={{ opacity: ease(frame, wholeAt - 2, 10) }}>
-            <Mark at={wholeAt + 4}>a cut sentence stays whole</Mark>
+            <Mark at={wholeAt + 4}>A cut sentence stays whole</Mark>
           </span>
         </Caption>
 
@@ -203,7 +206,7 @@ export const ChunkScene: React.FC = () => {
         <Caption i={3} at={headingsAt}>
           Split at headings and paragraphs
           <br />
-          <span style={{ opacity: ease(frame, mergeAt - 2, 10) }}>then merge toward the target</span>
+          <span style={{ opacity: ease(frame, mergeAt - 2, 10) }}>Then merge toward the target</span>
         </Caption>
 
         {/* Small-to-big. */}
@@ -218,7 +221,7 @@ export const ChunkScene: React.FC = () => {
           r0={7}
           r1={8}
           at={retrieveAt + 2}
-          band={band(4, `color-mix(in srgb, ${ds("blue", 300)} 45%, transparent)`)}
+          band={band(4, KEY_BAND)}
         />
         <ChunkBracket x={cx(4) + BR + 20} docY={docY} n={N} r0={5} r1={9} at={sendAt + 2} color={OK_INK} />
         <Caption i={4} at={retrieveAt - 2}>

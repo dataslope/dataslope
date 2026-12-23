@@ -3,12 +3,12 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease, map } from "../../components/motion";
 import { Axis, sx, type XScale } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
-import { BAR, body, fmt, halo, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, BAR, body, fmt, HAIRLINE, halo, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
 import { FigLabel, Ink, Leader, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { DESIGN, PEEKING } from "./data";
-import { Count, Headline, lerp, MathVar, partial, Ring, STAT, STAT_INK, Svg } from "./parts";
+import { Count, Headline, lerp, MathVar, partial, Ring, STAT, Svg } from "./parts";
 
 const X: XScale = { lo: 0, hi: PEEKING.planned, x0: 260, x1: 1640 };
 const BASE = 864;
@@ -101,13 +101,13 @@ export const PeekScene: React.FC = () => {
 
       {/* The exception, named, since a viewer may want to look it up. */}
       <Ink at={unlessAt - 2} dur={24} style={{ left: 100, top: y(248), whiteSpace: "nowrap" }}>
-        <span style={{ ...note(26, INK_SOFT) }}>Unless it's a sequential test, with a stricter bar at every look</span>
+        <span style={{ ...note(26, INK_SOFT) }}>Unless it’s a sequential test, with a stricter bar at every look</span>
       </Ink>
 
       {/* ── The sample size, from the smallest lift worth catching ── */}
       <div style={{ position: "absolute", inset: 0, opacity: sizeDim, transform: `translateY(${lerp(h(190), h(56), rise)}px)` }}>
         <Ink at={sizeFrom + 4} dur={14} style={{ left: 160, top: y(292), whiteSpace: "nowrap" }}>
-          <span style={label(21, INK_SOFT)}>To catch</span>
+          <span style={label(22, INK_SOFT)}>To catch</span>
         </Ink>
         <Ink at={catchAt - 2} dur={18} style={{ left: 160, top: y(322), whiteSpace: "nowrap" }}>
           <span style={{ ...body(44), color: INK }}>
@@ -120,7 +120,7 @@ export const PeekScene: React.FC = () => {
           </span>
         </Ink>
         <Ink at={threeAt - 6} dur={12} style={{ left: 680, top: y(300), whiteSpace: "nowrap" }}>
-          <span style={{ ...note(64, STAT_INK), ...TABULAR, fontWeight: 500 }}>
+          <span style={{ ...note(64, INK), ...TABULAR, fontWeight: 500 }}>
             <Count to={DESIGN.perArm} at={threeAt - 4} dur={30} format={num} />
           </span>
         </Ink>
@@ -176,13 +176,13 @@ export const PeekScene: React.FC = () => {
       {[0.25, 0.5].map((p) => (
         <div
           key={p}
-          style={{ position: "absolute", right: 1920 - X.x0 + 16, top: py(p) - 14, opacity: ease(frame, hereAt + 6, 14), ...note(20, INK_SOFT) }}
+          style={{ position: "absolute", right: 1920 - X.x0 + 16, top: py(p) - 14, opacity: ease(frame, hereAt + 6, 14), ...note(22, INK_SOFT) }}
         >
           {fmt(p, 2)}
         </div>
       ))}
       <div
-        style={{ position: "absolute", right: 1920 - X.x0 + 16, top: py(0.375) - 14, opacity: ease(frame, hereAt + 6, 14), ...label(20, INK_SOFT) }}
+        style={{ position: "absolute", right: 1920 - X.x0 + 16, top: py(0.375) - 14, opacity: ease(frame, hereAt + 6, 14), ...label(22, INK_SOFT) }}
       >
         p
       </div>
@@ -201,10 +201,10 @@ export const PeekScene: React.FC = () => {
         </Svg>
       ) : null}
       <Note at={identicalAt} x={X.x1 - 12} y={py(PEEKING.alpha) + 4} align="right">
-        <span style={{ ...note(20, STAT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>under {PEEKING.alpha}: &ldquo;significant&rdquo;</span>
+        <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Under {PEEKING.alpha}: &ldquo;significant&rdquo;</span>
       </Note>
       <Note at={nothingAt - 2} x={X.x1 - 44} y={py(P_MAX) + 8} align="right">
-        <span style={{ ...note(21, INK_SOFT), fontWeight: 500, ...halo }}>No effect anywhere in this data</span>
+        <span style={{ ...note(22, INK_SOFT), fontWeight: 500, ...halo }}>No effect anywhere in this data</span>
       </Note>
 
       {/* The planned size: the one look that counts, lit when it is named. */}
@@ -214,7 +214,7 @@ export const PeekScene: React.FC = () => {
         </Svg>
       ) : null}
       <Note at={theEndAt} x={PLAN_X} y={py(P_MAX) + 66}>
-        <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>the one look</span>
+        <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>The one look</span>
       </Note>
       {planned > 0 ? (
         <Svg>
@@ -229,10 +229,10 @@ export const PeekScene: React.FC = () => {
         </Svg>
       ) : null}
       <Note at={plannedAt} x={PLAN_X} y={py(P_MAX) - 8}>
-        <span style={{ ...note(21, INK), fontWeight: 500, whiteSpace: "nowrap" }}>planned</span>
+        <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Planned</span>
       </Note>
       <Note at={plannedAt + 4} x={PLAN_X} y={py(P_MAX) + 26}>
-        <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>{num(PEEKING.planned)} per arm</span>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>{num(PEEKING.planned)} per arm</span>
       </Note>
 
       {/* ── The wandering p-value ── */}
@@ -242,7 +242,7 @@ export const PeekScene: React.FC = () => {
             <path d={partial(pts, reach / last)} fill="none" stroke={BAR} strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" />
             {rows.map((r, i) =>
               r.p < PEEKING.alpha && i <= reach ? (
-                <circle key={r.n} cx={pts[i][0]} cy={pts[i][1]} r={5.5} fill={STAT} stroke={PAPER} strokeWidth={1.4} />
+                <circle key={r.n} cx={pts[i][0]} cy={pts[i][1]} r={5.5} fill={ACCENT} stroke={PAPER} strokeWidth={1.4} />
               ) : null,
             )}
           </g>
@@ -250,9 +250,9 @@ export const PeekScene: React.FC = () => {
         </Svg>
       ) : null}
       {/* Each dip, as the line first reaches it, and the first again when it is named. */}
-      <Ring x={pts[FIRST][0]} y={pts[FIRST][1]} at={reachAt(FIRST)} r1={40} />
-      <Ring x={pts[SECOND][0]} y={pts[SECOND][1]} at={reachAt(SECOND)} r1={40} />
-      <Ring x={pts[FIRST][0]} y={pts[FIRST][1]} at={firstDipAt - 2} r1={56} />
+      <Ring x={pts[FIRST][0]} y={pts[FIRST][1]} at={reachAt(FIRST)} r1={40} color={ACCENT} />
+      <Ring x={pts[SECOND][0]} y={pts[SECOND][1]} at={reachAt(SECOND)} r1={40} color={ACCENT} />
+      <Ring x={pts[FIRST][0]} y={pts[FIRST][1]} at={firstDipAt - 2} r1={56} color={ACCENT} />
       <Leader
         points={[
           [pts[FIRST][0], py(0.47)],
@@ -260,15 +260,15 @@ export const PeekScene: React.FC = () => {
         ]}
         at={firstDipAt}
         dur={10}
-        color={STAT}
+        color={ACCENT}
       />
       <Note at={firstDipAt + 2} x={pts[FIRST][0] + 12} y={py(0.47) - 30}>
-        <span style={{ ...note(22, STAT_INK), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>
-          stop here at {num(rows[FIRST].n)}
+        <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>
+          Stop here at {num(rows[FIRST].n)}
         </span>
       </Note>
       <Note at={noiseAt - 4} x={pts[FIRST][0] + 12} y={py(0.47)}>
-        <span style={{ ...note(22, STAT_INK), whiteSpace: "nowrap", ...halo }}>and you ship noise</span>
+        <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>and you ship noise</span>
       </Note>
       <Note at={nineteenAt - 4} x={pts[last][0] - 16} y={pts[last][1] + 14} align="right">
         <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>

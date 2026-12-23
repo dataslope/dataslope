@@ -3,14 +3,14 @@ import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { ease, pop } from "../../components/motion";
 import { Axis, normalPdf, sx, type XScale } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, body, fmt, headline, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
+import { ACCENT_INK, BAR, BLUE_INK, body, fmt, headline, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
 import { ColumnRule, FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { AGE_DOTS, AGES } from "./data";
 import { Rule, Span } from "./parts";
 import { PartName } from "../sampling/PartName";
-import { Marker, swell } from "../sampling/emphasis";
+import { Marker, swell, EST, EST_INK } from "../sampling/emphasis";
 import { useFigNumber } from "../sampling/merged";
 
 /** One-year bins, so each column of dots is one year of age. */
@@ -36,7 +36,7 @@ const RULE_X = 662;
 /**
  * Act 1, hook to "sampling distribution": the two names, then two hundred
  * ages as a dot plot. The standard deviation is a bracket across the data;
- * the average is a red line that moves when the sample changes, and the
+ * the average is an orange line that moves when the sample changes, and the
  * standard error is how far: a bracket a fourteenth as wide.
  */
 export const AgesScene: React.FC = () => {
@@ -117,7 +117,7 @@ export const AgesScene: React.FC = () => {
           </span>{" "}
           error
         </Ink>
-        <span style={{ display: "flex", alignItems: "baseline", gap: "0.25em", ...body(36, true), color: ACCENT_INK }}>
+        <span style={{ display: "flex", alignItems: "baseline", gap: "0.25em", ...body(36, true), color: EST_INK }}>
           <Ink at={spreadAt + 4} dur={14} style={{ position: "relative" }}>
             The spread of
           </Ink>
@@ -152,14 +152,14 @@ export const AgesScene: React.FC = () => {
         })}
       </svg>
       <Note at={takeAt + 30} x={160} y={y(826)} out={differentAt}>
-        <span style={note(21, INK_SOFT)}>Each dot is one customer.</span>
+        <span style={note(22, INK_SOFT)}>Each dot is one customer.</span>
       </Note>
 
       {/* The standard deviation: a bracket one SD either side of the average. */}
       <Span x0={sx(X, AGES.mean - AGES.sd)} x1={sx(X, AGES.mean + AGES.sd)} y={y(SD_Y)} at={dataAt} dur={18} color={BLUE_INK} />
       <Note at={halfAt - 2} x={sx(X, AGES.mean + AGES.sd) + 18} y={y(SD_Y - 15)}>
         <div style={{ ...note(24, BLUE_INK), fontWeight: 500 }}>± {fmt(AGES.sd)} years</div>
-        <div style={note(20, INK_SOFT)}>one standard deviation</div>
+        <div style={note(22, INK_SOFT)}>one standard deviation</div>
       </Note>
 
       {/* The average, and the averages other samples would have had. */}
@@ -174,32 +174,32 @@ export const AgesScene: React.FC = () => {
             y1={y(SE_Y + 26)}
             at={at}
             dur={7}
-            color={ACCENT}
+            color={EST}
             width={2}
             opacity={0.32 + 0.68 * flash}
           />
         );
       })}
-      <Rule x={mx} y0={y(BASE)} y1={y(SE_Y)} at={averageAt - 2} dur={16} color={ACCENT} width={2.6} dash="7 6" />
+      <Rule x={mx} y0={y(BASE)} y1={y(SE_Y)} at={averageAt - 2} dur={16} color={EST} width={2.6} dash="7 6" />
       {/* Never spoken: it gives way when the standard error takes the row. */}
       <Note at={averageAt + 6} x={sx(X, AGES.mean - AGES.se) - 16} y={y(SE_Y) - 16} align="right" out={howFarAt}>
-        <span style={{ ...note(23, ACCENT_INK), fontWeight: 500 }}>average {fmt(AGES.mean)}</span>
+        <span style={{ ...note(23, EST_INK), fontWeight: 500 }}>Average {fmt(AGES.mean)}</span>
       </Note>
       <Note at={differentAt + 8} x={160} y={y(826)}>
-        <span style={note(21, INK_SOFT)}>
-          Faint red lines: the averages of {AGES.others.length} other samples of {AGES.n} from the same population.
+        <span style={note(22, INK_SOFT)}>
+          Faint orange lines: the averages of {AGES.others.length} other samples of {AGES.n} from the same population.
         </span>
       </Note>
 
       {/* The standard error: how far the average moves. */}
-      <Span x0={sx(X, AGES.mean - AGES.se)} x1={sx(X, AGES.mean + AGES.se)} y={y(SE_Y)} at={howFarAt} dur={12} color={ACCENT} width={3} tick={10} />
+      <Span x0={sx(X, AGES.mean - AGES.se)} x1={sx(X, AGES.mean + AGES.se)} y={y(SE_Y)} at={howFarAt} dur={12} color={EST} width={3} tick={10} />
       <Note at={seAt} x={sx(X, AGES.mean + AGES.se) + 16} y={y(SE_Y) - 16}>
-        <div style={{ ...note(24, ACCENT_INK), fontWeight: 500 }}>± {fmt(AGES.se)} years</div>
-        <div style={note(20, INK_SOFT)}>one standard error</div>
+        <div style={{ ...note(24, EST_INK), fontWeight: 500 }}>± {fmt(AGES.se)} years</div>
+        <div style={note(22, INK_SOFT)}>one standard error</div>
       </Note>
       <Bell at={widthAt - 4} mx={mx} />
       <Note at={widthAt + 4} x={mx + 44} y={y(BELL_BASE - BELL_H - 8)}>
-        <span style={{ ...note(20, ACCENT_INK), fontWeight: 500 }}>its sampling distribution</span>
+        <span style={{ ...note(22, EST_INK), fontWeight: 500 }}>Its sampling distribution</span>
       </Note>
     </AbsoluteFill>
   );
@@ -221,8 +221,8 @@ const Bell: React.FC<{ at: number; mx: number }> = ({ at, mx }) => {
   }).join(" ");
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
-      <path d={`${d} Z`} fill={ACCENT} opacity={0.18 * p} />
-      <path d={d} fill="none" stroke={ACCENT} strokeWidth={2.6} strokeLinejoin="round" />
+      <path d={`${d} Z`} fill={EST} opacity={0.18 * p} />
+      <path d={d} fill="none" stroke={EST} strokeWidth={2.6} strokeLinejoin="round" />
     </svg>
   );
 };

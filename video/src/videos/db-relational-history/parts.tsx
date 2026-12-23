@@ -5,6 +5,7 @@ import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, body, HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
+import { cellInk, cellInked, KEY_BAND, onTint, tinted, WRONG_BAND } from "../../editorial/tint";
 import { Ink } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO, SANS } from "../../theme/fonts";
@@ -26,8 +27,8 @@ import { ILLUSTRATIONS, VIDEO } from "./data";
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const KEY = BAR;
 export const KEY_INK = BLUE_INK;
-export const KEY_WASH = `color-mix(in srgb, ${BAR} 18%, transparent)`;
-export const WARN_WASH = `color-mix(in srgb, ${ACCENT} 22%, transparent)`;
+export const KEY_WASH = KEY_BAND;
+export const WARN_WASH = WRONG_BAND;
 export const SOFT = `color-mix(in srgb, ${INK} 22%, transparent)`;
 
 /** 0 → 1 → 0 over `dur` frames from `at`: a swell for a mark named again. */
@@ -441,22 +442,22 @@ export const PaperPage: React.FC<{
           top: 22,
           display: "flex",
           justifyContent: "space-between",
-          ...note(19, INK_SOFT),
+          ...note(22, INK_SOFT),
           whiteSpace: "nowrap",
         }}
       >
         <span>Communications of the ACM</span>
-        <span style={{ opacity: ease(frame, dateAt - 2, 10), color: ACCENT_INK, fontWeight: 500 }}>June 1970</span>
+        <span style={{ opacity: ease(frame, dateAt - 2, 10), color: INK, fontWeight: 500 }}>June 1970</span>
       </div>
       <div style={{ position: "absolute", left: pad, right: pad, top: 54, height: 1.5, background: INK }} />
       <Ink at={titleAt} dur={20} style={{ left: pad, top: 70, width: width - 2 * pad }}>
         <div style={{ ...headline(30), lineHeight: 1.12 }}>A Relational Model of Data for Large Shared Data Banks</div>
       </Ink>
       <Ink at={authorAt} dur={14} style={{ left: pad, top: 156, whiteSpace: "nowrap" }}>
-        <div style={{ ...label(21, INK) }}>
+        <div style={{ ...label(22, INK) }}>
           {authorMark !== undefined ? <Mark at={authorMark}>E. F. Codd</Mark> : "E. F. Codd"}
         </div>
-        <div style={{ ...body(20, true), marginTop: 4 }}>IBM Research Laboratory, San Jose, California</div>
+        <div style={{ ...body(22, true), marginTop: 4 }}>IBM Research Laboratory, San Jose, California</div>
       </Ink>
       {Array.from({ length: lines }, (_, i) => {
         const w = ease(frame, textAt + i * 7, 12);
@@ -485,7 +486,7 @@ export const PaperPage: React.FC<{
 export const CELL_SIZE = 25;
 /** How far a row in flight steps right, at most (see MovingTable). */
 export const ASIDE = 100;
-export const HEAD_SIZE = 21;
+export const HEAD_SIZE = 22;
 /** JetBrains Mono's advance, in em. */
 const ADVANCE = 0.6;
 const PAD = 18;
@@ -638,7 +639,8 @@ export const MovingTable: React.FC<{
                     justifyContent: cols[j].numeric ? "flex-end" : "flex-start",
                     fontFamily: MONO,
                     fontSize: CELL_SIZE,
-                    color: cols[j].ink ?? INK,
+                    color: cellInk(frame, cols[j].ink ?? INK, mk ? [mk] : [], tinted(frame, r.bands ?? [])),
+                    ...cellInked(mk ? [mk] : []),
                     opacity: colOp(j) * (1 - swap * 0.8),
                   }}
                 >
@@ -704,10 +706,11 @@ export const tokenize = (line: string): Token[] => {
   return out;
 };
 
-export const Code: React.FC<{ line: string; size?: number }> = ({ line, size }) => (
+/** One line of SQL, colored; `marked` is how far a mark over it is in (0 to 1), which turns it black. */
+export const Code: React.FC<{ line: string; size?: number; marked?: number }> = ({ line, size, marked = 0 }) => (
   <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
     {tokenize(line).map((t, i) => (
-      <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
+      <span key={i} style={{ color: onTint(t.color, marked), fontWeight: t.weight ?? 400 }}>
         {t.text}
       </span>
     ))}
@@ -732,7 +735,7 @@ export const Listing: React.FC<{
   marks?: readonly { line: number; at: number; out?: number; color?: string }[];
   out?: number;
   dim?: number;
-}> = ({ lines, x, top, width, size = 22, at, lineAt, marks = [], out, dim }) => {
+}> = ({ lines, x, top, width, size = 24, at, lineAt, marks = [], out, dim }) => {
   const frame = useCurrentFrame();
   const lineH = Math.round(size * 1.8);
   const padY = Math.round(size * 0.72);
@@ -779,7 +782,7 @@ export const Listing: React.FC<{
           dur={14}
           style={{ left: size * 0.95, top: padY + i * lineH, height: lineH, display: "flex", alignItems: "center" }}
         >
-          <Code line={line} size={size} />
+          <Code line={line} size={size} marked={tinted(frame, marks.filter((m) => m.line === i))} />
         </Ink>
       ))}
     </div>
@@ -808,8 +811,8 @@ export const ErrorBox: React.FC<{
           background: `color-mix(in srgb, ${ACCENT} 9%, ${PAPER})`,
           padding: "14px 22px 16px",
           fontFamily: MONO,
-          fontSize: 20,
-          lineHeight: 1.5,
+          fontSize: 24,
+          lineHeight: 1.4,
           whiteSpace: "pre-wrap",
           color: INK,
           display: "flex",
@@ -839,8 +842,7 @@ export type CardLine = { at: number; children: React.ReactNode };
  * serif and the sans up by eye); `width` and `height` are the block's room,
  * which the scenes measure the tree's wires against. The block arrives on
  * `at` (it lifts into place and swells as a whole, as the card did), the
- * name on `titleAt`. `accent` sets the name in the accent ink, the emphasis
- * the card's red frame used to carry.
+ * name on `titleAt`.
  */
 export const Card: React.FC<{
   x: number;
@@ -854,9 +856,8 @@ export const Card: React.FC<{
   out?: number;
   dim?: number;
   swell?: number;
-  accent?: boolean;
   titleSize?: number;
-}> = ({ x, top, width, height, at, title, titleAt, lines = [], out, dim, swell = 0, accent = false, titleSize = 44 }) => {
+}> = ({ x, top, width, height, at, title, titleAt, lines = [], out, dim, swell = 0, titleSize = 44 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const p = Math.min(1, pop(frame, at, fps, 16));
@@ -877,11 +878,11 @@ export const Card: React.FC<{
       }}
     >
       <Ink at={titleAt ?? at + 4} dur={18} style={{ left: 0, top: 18, whiteSpace: "nowrap" }}>
-        <div style={{ ...headline(titleSize), color: accent ? ACCENT_INK : INK }}>{title}</div>
+        <div style={{ ...headline(titleSize), color: INK }}>{title}</div>
       </Ink>
       {lines.map((l, i) => (
         <Ink key={i} at={l.at} dur={14} style={{ left: 2, top: 30 + titleSize * 1.15 + i * 36, whiteSpace: "nowrap" }}>
-          <div style={{ ...note(21, INK_SOFT) }}>{l.children}</div>
+          <div style={{ ...note(22, INK_SOFT) }}>{l.children}</div>
         </Ink>
       ))}
     </div>
@@ -890,7 +891,7 @@ export const Card: React.FC<{
 
 /** Code set inside running text or a label, at the text's own size. */
 export const Mono: React.FC<{ children: React.ReactNode; color?: string; weight?: number }> = ({ children, color, weight }) => (
-  <span style={{ fontFamily: MONO, fontSize: "0.94em", fontWeight: weight ?? 500, color }}>{children}</span>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.94em)", fontWeight: weight ?? 500, color }}>{children}</span>
 );
 
 /** A small label in Inter, for the tree and the charts. */
@@ -905,7 +906,7 @@ export const Tag: React.FC<{
   color?: string;
   weight?: number;
   children: React.ReactNode;
-}> = ({ x, y, at, out, dim, align = "left", size = 21, color = INK_SOFT, weight = 500, children }) => {
+}> = ({ x, y, at, out, dim, align = "left", size = 22, color = INK_SOFT, weight = 500, children }) => {
   const frame = useCurrentFrame();
   const p = ease(frame, at, 12);
   const o = out === undefined ? 0 : ease(frame, out, 10);

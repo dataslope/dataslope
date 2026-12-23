@@ -12,8 +12,8 @@ import { Sfx } from "../../sound/Sfx";
 import { READINGS, REVIEW } from "./data";
 import { artBox, Chip, Clear, Cross, Drift, Listing, listingHeight, listingWidth, Mark, OK_INK, spanAt, Spot, X0 } from "./parts";
 
-const SIZE = 20;
-const R_X = 1190;
+const SIZE = 24;
+const R_X = 1330;
 
 /** What the reviewed model adds to a line of the one the assistant wrote:
  *  the text after the longest common start, as long as the lines differ. */
@@ -52,7 +52,7 @@ const Chips: React.FC<{ ids: readonly number[]; red: (i: number) => boolean; at:
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              ...label(20, bad ? ACCENT_INK : INK),
+              ...label(22, bad ? ACCENT_INK : INK),
               ...TABULAR,
               opacity: p,
               transform: `translateY(${(1 - p) * -10}px)`,
@@ -119,7 +119,7 @@ export const ReviewScene: React.FC = () => {
 
   // The model, and the edits the review makes to it.
   const lines = REVIEW.asWritten;
-  const top = y(296);
+  const top = y(270);
   const width = listingWidth(REVIEW.reviewed, SIZE);
   const configAt = lineOf2(lines, "config(");
   const whereAt = lineOf2(lines, "where ");
@@ -184,14 +184,14 @@ export const ReviewScene: React.FC = () => {
         {/* The model as the assistant wrote it, and the review's edits. */}
         <Ink at={checklistAt - 6} dur={12} style={{ left: X0, top: top - h(42) }}>
           <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
-            The model an assistant wrote<span style={{ color: OK_INK, opacity: ease(frame, lookbackAt, 10) }}> · reviewed</span>
+            The model an assistant wrote<span style={{ opacity: ease(frame, lookbackAt, 10) }}> · reviewed</span>
           </span>
         </Ink>
         {/* The grain: one row per order_id, and nothing proving it. */}
         <Clear at={pairFrom}>
           <Ink at={uniqueAt} dur={12} style={{ left: X0, top: top + listingHeight(lines.length, SIZE) + h(24) }}>
-            <span style={{ ...line24, color: ACCENT_INK }}>
-              No unique test on <span style={CODE}>order_id</span>
+            <span style={line24}>
+              <span style={{ color: ACCENT_INK }}>No unique test</span> on <span style={CODE}>order_id</span>
             </span>
           </Ink>
         </Clear>
@@ -249,7 +249,7 @@ export const ReviewScene: React.FC = () => {
 
         {/* The pair, on seven orders. */}
         <Clear at={dupFrom + 40}>
-          <Ink at={pairAt} dur={12} style={{ left: X0, top: y(598) }}>
+          <Ink at={pairAt} dur={12} style={{ left: X0, top: y(604) }}>
             <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>
               Loaded through <span style={{ color: BAR }}>{day(REVIEW.newestLoaded)}</span>, then two more arrive
             </span>
@@ -263,7 +263,7 @@ export const ReviewScene: React.FC = () => {
           <div style={{ position: "absolute", left: X0 + 10, top: axisY, width: ease(frame, pairAt, 16) * (dayX(days[5]) + 70 - X0 - 10), height: 2, background: INK }} />
           {days.map((d) => (
             <Ink key={d} at={pairAt + 2} dur={12} style={{ left: dayX(d) - 40, width: 80, top: axisY + h(10), textAlign: "center" }}>
-              <span style={{ ...label(21, d === REVIEW.newestLoaded ? INK : INK_SOFT), whiteSpace: "nowrap" }}>{day(d)}</span>
+              <span style={{ ...label(22, d === REVIEW.newestLoaded ? INK : INK_SOFT), whiteSpace: "nowrap" }}>{day(d)}</span>
             </Ink>
           ))}
           {REVIEW.orders.map((o) => {
@@ -294,7 +294,7 @@ export const ReviewScene: React.FC = () => {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    ...label(19, loaded ? PAPER : INK),
+                    ...label(22, loaded ? PAPER : INK),
                     ...TABULAR,
                     opacity: Math.min(1, p),
                   }}
@@ -305,13 +305,13 @@ export const ReviewScene: React.FC = () => {
             );
           })}
           <Ink at={missesAt} dur={12} style={{ left: dayX(REVIEW.lateDate) + 32, top: dotRow(1) - 16 }}>
-            <span style={{ ...label(21, ACCENT_INK), whiteSpace: "nowrap", opacity: 1 - ease(frame, catchesAt, 10) }}>missed</span>
+            <span style={{ ...label(22, ACCENT_INK), whiteSpace: "nowrap", opacity: 1 - ease(frame, catchesAt, 10) }}>missed</span>
           </Ink>
           <Ink at={catchesAt + 6} dur={12} style={{ left: dayX(REVIEW.lateDate) + 32, top: dotRow(1) - 16 }}>
-            <span style={{ ...label(21, OK_INK), whiteSpace: "nowrap" }}>caught</span>
+            <span style={{ ...label(22, OK_INK), whiteSpace: "nowrap" }}>caught</span>
           </Ink>
-          <Ink at={twoDaysAt} dur={12} style={{ left: X0, top: y(598) + h(38) }}>
-            <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
+          <Ink at={twoDaysAt} dur={12} style={{ left: X0, top: y(604) + h(38) }}>
+            <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
               Order {REVIEW.lateId} is dated {day(REVIEW.lateDate)}, {REVIEW.daysLate} days before {day(REVIEW.newestLoaded)}
             </span>
           </Ink>
@@ -322,8 +322,8 @@ export const ReviewScene: React.FC = () => {
           </Ink>
           <Chips ids={appendIds} red={(i) => i >= firstIds.length && REVIEW.append.repeats.includes(appendIds[i])} at={appendsAt + 4} left={R_X} top={y(640) + h(40)} />
           <Ink at={tenAt} dur={12} style={{ left: R_X, top: y(640) + h(86) }}>
-            <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-              {REVIEW.append.rows} rows, {REVIEW.append.orders} orders
+            <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+              <span style={{ color: ACCENT_INK }}>{REVIEW.append.rows} rows</span>, {REVIEW.append.orders} orders
             </span>
           </Ink>
           <Ink at={withKeyAt} dur={12} style={{ left: R_X, top: y(774) }}>
@@ -342,9 +342,14 @@ export const ReviewScene: React.FC = () => {
           <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>For example</span>
         </Ink>
         <div style={{ position: "absolute", left: X0, top: y(700), display: "flex", alignItems: "center", gap: 28, fontSize: 26, opacity: ease(frame, nameAt, 12) }}>
-          <MetricChip name="net_revenue" value={READINGS.governed.toFixed(2)} tone="green" note="governed" show={ease(frame, nameAt, 12)} noteShow={ease(frame, governedAt, 10)} />
-          <span style={{ ...note(26, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, secondAt, 10) }}>already exists</span>
-          <MetricChip name="revenue" value={READINGS.completed.toFixed(2)} tone="red" note="the assistant's" show={ease(frame, ninetyAt, 12)} noteShow={ease(frame, ninetyAt + 8, 10)} />
+          <MetricChip name="net_revenue" value={READINGS.governed.toFixed(2)} tone="green" show={ease(frame, nameAt, 12)} noteShow={ease(frame, secondAt, 10)}
+            note={
+              <>
+                Already exists<span style={{ opacity: ease(frame, governedAt, 10) }}>, governed</span>
+              </>
+            }
+          />
+          <MetricChip name="revenue" value={READINGS.completed.toFixed(2)} tone="red" note="The assistant’s" show={ease(frame, ninetyAt, 12)} noteShow={ease(frame, ninetyAt + 8, 10)} />
         </div>
       </Drift>
     </AbsoluteFill>
@@ -353,7 +358,7 @@ export const ReviewScene: React.FC = () => {
 
 const line24: React.CSSProperties = { ...note(24, INK), whiteSpace: "nowrap" };
 /** Code in a note: the mono face at 0.92em, as the listing above sets it. */
-const CODE: React.CSSProperties = { fontFamily: MONO, fontSize: "0.92em", fontVariantLigatures: "none" };
+const CODE: React.CSSProperties = { fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontVariantLigatures: "none" };
 
 /** The index of the first line that holds `text` (lineOf for lines that are
  *  not marks: the model's config, filter and from lines). */
@@ -373,7 +378,7 @@ const Window: React.FC<{ x0: number; x1: number; y0: number; y1: number; at: num
   return (
     <>
       <div style={{ position: "absolute", left: x0, top: y0, width: (x1 - x0) * p, height: y1 - y0, background: HIGHLIGHT, borderLeft: `2px solid ${ds("yellow", 600)}`, opacity: 1 - o }} />
-      <div style={{ position: "absolute", left: x0 + 2, top: y0 - 34, opacity: ease(frame, at + 8, 10) * (1 - o), ...label(21, INK), whiteSpace: "nowrap" }}>
+      <div style={{ position: "absolute", left: x0 + 2, top: y0 - 34, opacity: ease(frame, at + 8, 10) * (1 - o), ...label(22, INK), whiteSpace: "nowrap" }}>
         {children}
       </div>
     </>
@@ -382,12 +387,12 @@ const Window: React.FC<{ x0: number; x1: number; y0: number; y1: number; at: num
 
 /** A metric as a chip: its name in the mono face and its value, on the
  *  badge's tint, with a note under it. */
-const MetricChip: React.FC<{ name: string; value: string; tone: "green" | "red"; note: string; show: number; noteShow: number }> = ({ name, value, tone, note: sub, show, noteShow }) => (
+const MetricChip: React.FC<{ name: string; value: string; tone: "green" | "red"; note: React.ReactNode; show: number; noteShow: number }> = ({ name, value, tone, note: sub, show, noteShow }) => (
   <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 14, opacity: show }}>
     <Chip tone={tone} size={26}>
       <span style={{ fontFamily: MONO, fontSize: 25 }}>{name}</span> {value}
     </Chip>
-    <span style={{ ...note(21, tone === "green" ? OK_INK : ACCENT_INK), whiteSpace: "nowrap", opacity: noteShow }}>{sub}</span>
+    <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap", opacity: noteShow }}>{sub}</span>
   </div>
 );
 

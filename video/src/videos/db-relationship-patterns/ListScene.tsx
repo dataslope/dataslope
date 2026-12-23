@@ -118,7 +118,7 @@ export const ListScene: React.FC = () => {
           {/* ── The bad idea, then the same customers without it ── */}
           <div style={{ position: "absolute", inset: 0, transform: `translateX(${soloDx}px)` }}>
           <Drift from={from} to={fkAt} scale={0.03} origin={[CUSTOMERS_X, top]}>
-          <FigLabel n="4" title="Ada's orders as a list in one cell" at={notAt - 2} x={CUSTOMERS_X} y={figY} out={fkAt - 12} />
+          <FigLabel n="4" title="Ada’s orders as a list in one cell" at={notAt - 2} x={CUSTOMERS_X} y={figY} out={fkAt - 12} />
           <Caption at={notAt} x={CUSTOMERS_X} y={top - 48}>
             customers
           </Caption>
@@ -134,7 +134,7 @@ export const ListScene: React.FC = () => {
               { row: 0, col: LIST, at: checkAt, color: MARK_BAD },
               { row: 1, col: LIST, at: checkAt + 5, color: MARK_BAD },
             ]}
-            swaps={[{ row: 0, col: LIST, at: newAt + 4, value: OTM.listAfter, color: ACCENT_INK }]}
+            swaps={[{ row: 0, col: LIST, at: newAt + 4, value: OTM.listAfter }]}
             bands={[{ row: 0, at: editAt, color: MARK_BAD }]}
             out={fkAt - 4}
           />
@@ -142,10 +142,10 @@ export const ListScene: React.FC = () => {
             {OTM.adaOrders.length} orders in one cell
           </Tag>
           <Tag at={newAt + 6} x={CUSTOMERS_X} y={bad.rowTop(2) + 18} color={ACCENT_INK} size={22} out={fkAt - 4}>
-            {after} orders, and Ada's row edited
+            {after} orders, and Ada’s row edited
           </Tag>
           <Tag at={checkAt + 6} x={CUSTOMERS_X} y={bad.rowTop(2) + 52} italic size={22} out={fkAt - 4}>
-            Nothing can check what's in it
+            Nothing can check what’s in it
           </Tag>
           </Drift>
           </div>
@@ -184,7 +184,7 @@ export const ListScene: React.FC = () => {
             <Pulse key={row} x={og.xs[FK] + og.widths[FK] - 30} y={og.rowMid(row)} at={repAt + k * 6} r={16} />
           ))}
           <Tag at={isAt} x={og.x + og.width + 26} y={og.rowMid(adaRows[0]) - 14} color={KEY_INK} size={22}>
-            Ada's id, on each of her orders
+            Ada’s id, on each of her orders
           </Tag>
         </div>
       </Drift>

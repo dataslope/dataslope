@@ -8,13 +8,12 @@ import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { RATE } from "./data";
-import { colsOf, DataTable, Drift, ErrorBox, geoOf, lineOf, Listing, listingHeight, MARK_BAD, MARK_OK, OK_INK, rowsAt, Strike, X0 } from "./parts";
+import { CODE, colsOf, DataTable, Drift, ErrorBox, geoOf, lineOf, Listing, listingHeight, MARK_BAD, MARK_OK, ROWS, rowsAt, Strike, X0 } from "./parts";
 
-const TOP = 330;
-const PG_SIZE = 20;
-const DATA_X = 960;
-/** The compact result rows both panels use. */
-const ROWS = { rowH: 36, headH: 38, bodySize: 22, headSize: 19 } as const;
+const TOP = 300;
+/** Every version of the query sits on paper of one width. */
+const SQL_W = 910;
+const DATA_X = 1130;
 
 /**
  * Question 3, on the page's funnel. Right: its first six variants as data,
@@ -22,7 +21,8 @@ const ROWS = { rowH: 36, headH: 38, bodySize: 22, headSize: 19 } as const;
  * the bare division, refused with "ERROR: division by zero"; then the same
  * query with NULLIF, where the error was, and its result with C and F null
  * (and why a COALESCE to zero would lie). Then integer division, 0 for A and
- * B until the * 1.0.
+ * B until the query's own line gains its * 1.0. Every version breaks its
+ * lines alike, so only the rate's line changes from one to the next.
  */
 export const RateScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -59,13 +59,14 @@ export const RateScene: React.FC = () => {
   const P = RATE.pgFixed;
   const pRate = P.cols.indexOf("rate");
   const pNulls = P.rows.flatMap((r, i) => (r[pRate] === "null" ? [i] : []));
-  const pg = geoOf(P, X0, pgTop + listingHeight(P.lines.length, PG_SIZE) + h(18), h, ROWS);
+  const pg = geoOf(P, X0, pgTop + listingHeight(P.lines.length, CODE) + h(18), h, ROWS);
 
   // ── Left, last: integer division ──
   const T = RATE.pgTruncated;
-  const tTop = pgTop + listingHeight(T.lines.length, PG_SIZE) + h(18);
-  const tg = geoOf(T, X0, tTop, h, { rowH: 42, extra: RATE.pgFixed.rows.slice(0, 2) });
-  const fixedA = RATE.pgFixed.rows.map((r) => r[1]);
+  const W = RATE.pgWidened;
+  const rateLine = lineOf(T.lines, "AS rate");
+  const tTop = pgTop + listingHeight(T.lines.length, CODE) + h(18);
+  const tg = geoOf(T, X0, tTop, h, { ...ROWS, extra: W.rows });
 
   return (
     <AbsoluteFill>
@@ -81,7 +82,7 @@ export const RateScene: React.FC = () => {
         </QuestionCard>
 
         {/* ── Right: the data ── */}
-        <div style={{ position: "absolute", left: DATA_X, top: y(TOP), ...label(21, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, fourAt - 4, 12) }}>
+        <div style={{ position: "absolute", left: DATA_X, top: y(TOP), ...label(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, fourAt - 4, 12) }}>
           The funnel: {RATE.noSessions} of {RATE.variants} variants have no sessions
         </div>
         <DataTable
@@ -97,27 +98,27 @@ export const RateScene: React.FC = () => {
         />
 
         {/* ── Left: Postgres ── */}
-        <div style={{ position: "absolute", left: X0, top: y(TOP), ...label(21, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, pgAt - 4, 12) }}>
+        <div style={{ position: "absolute", left: X0, top: y(TOP), ...label(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, pgAt - 4, 12) }}>
           The same table, in Postgres
         </div>
-        <Listing lines={RATE.pgBare.lines} x={X0} top={pgTop} width={640} size={PG_SIZE} at={pgAt - 2} out={wrapAt - 2} marks={[{ line: 0, at: pgAt + 8 }]} />
+        <Listing lines={RATE.pgBare.lines} x={X0} top={pgTop} width={SQL_W} size={CODE} at={pgAt - 2} out={wrapAt - 2} marks={[{ line: lineOf(RATE.pgBare.lines, "AS rate"), at: pgAt + 8 }]} />
         <ErrorBox
           x={X0}
-          top={pgTop + listingHeight(RATE.pgBare.lines.length, PG_SIZE) + h(18)}
-          width={640}
+          top={pgTop + listingHeight(RATE.pgBare.lines.length, CODE) + h(18)}
+          width={SQL_W}
           at={errorAt - 2}
           out={wrapAt - 2}
           kind={RATE.pgBare.kind}
           message={RATE.pgBare.message}
-          size={22}
+          size={CODE}
         />
         {/* The fix, where the error was: NULLIF, and the query runs. */}
         <Listing
           lines={P.lines}
           x={X0}
           top={pgTop}
-          width={760}
-          size={PG_SIZE}
+          width={SQL_W}
+          size={CODE}
           at={wrapAt}
           out={intAt}
           marks={[{ line: lineOf(P.lines, "NULLIF"), at: wrapAt + 8, color: MARK_OK }]}
@@ -131,34 +132,45 @@ export const RateScene: React.FC = () => {
           marks={pNulls.map((row, k) => ({ row, col: pRate, at: cAt + 4 + k * 4, color: MARK_OK }))}
         />
         <Note at={coalesceAt} x={pg.right + 40} y={pg.rowTop(2)} out={intAt}>
-          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
             <Strike at={coalesceAt + 10} top="0.68em">
               <QMono>COALESCE(rate, 0)</QMono>
             </Strike>
             <br />
-            <span style={{ color: ACCENT_INK }}>C has no rate, not a rate of 0</span>
+            C has no rate, not a rate of 0
           </span>
         </Note>
 
-        <Listing lines={T.lines} x={X0} top={pgTop} width={640} size={PG_SIZE} at={intAt + 2} marks={[{ line: 0, at: zeroAt - 6 }]} />
+        <Listing
+          lines={T.lines}
+          x={X0}
+          top={pgTop}
+          width={SQL_W}
+          size={CODE}
+          at={intAt + 2}
+          marks={[
+            { line: rateLine, at: zeroAt - 6, out: multAt - 8, color: MARK_BAD },
+            { line: rateLine, at: multAt, color: MARK_OK },
+          ]}
+          swaps={[{ line: rateLine, at: multAt, text: W.lines[rateLine] }]}
+        />
         <DataTable
           g={tg}
           cols={colsOf(T, { rate: { ink: BLUE_INK } })}
           at={intAt + 6}
           rows={rowsAt(T.rows, intAt + 10, 3)}
-          marks={T.rows.map((_, row) => ({ row, col: 1, at: zeroAt + row * 3, out: twelveAt, color: MARK_BAD }))}
-          // A swap's color is the new value's ink, so it takes OK_INK: the
-          // 24%-alpha MARK_OK band color left 0.1200 barely readable. The new
-          // value lands as the narration says it.
-          swaps={T.rows.map((_, row) => ({ row, col: 1, at: twelveAt + row * 3, value: fixedA[row], color: OK_INK }))}
+          marks={T.rows.flatMap((_, row) => [
+            { row, col: 1, at: zeroAt + row * 3, out: twelveAt, color: MARK_BAD },
+            { row, col: 1, at: twelveAt + row * 3, color: MARK_OK },
+          ])}
+          // A swap's color is the new value's ink, not a band. The new value
+          // lands as the narration says it.
+          swaps={T.rows.map((_, row) => ({ row, col: 1, at: twelveAt + row * 3, value: W.rows[row][1], color: INK }))}
         />
-        <Note at={multAt} x={tg.right + 28} y={tg.rowTop(0)}>
-          <span style={{ ...note(26, OK_INK), whiteSpace: "nowrap" }}>
-            <QMono>conversions * 1.0 / …</QMono>
+        <Note at={zeroAt + 2} x={tg.right + 40} y={tg.rowTop(0) + h(8)} out={multAt}>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
+            120 / 1000 <span style={{ color: ACCENT_INK }}>truncates to 0</span>
           </span>
-        </Note>
-        <Note at={zeroAt + 2} x={tg.right + 28} y={tg.rowTop(1) + h(8)} out={twelveAt}>
-          <span style={{ ...note(24, ACCENT_INK), whiteSpace: "nowrap" }}>120 / 1000 truncates to 0</span>
         </Note>
       </Drift>
     </AbsoluteFill>

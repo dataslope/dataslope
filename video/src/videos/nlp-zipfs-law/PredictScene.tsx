@@ -4,10 +4,11 @@ import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { fmt, INK, INK_SOFT, note, TABULAR } from "../../editorial/style";
 import { FigLabel, Ink } from "../../editorial/ui";
+import { KEY_BAND, onTint } from "../../editorial/tint";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { EMMA } from "./data";
-import { DATA, DATA_INK, drift, Headline, LAW, LAW_FILL, Mark, POINT, POINT_INK, POINT_WASH, pulse, Svg, Swatch, Tag } from "./kit";
+import { DATA, DATA_INK, drift, Headline, LAW, LAW_FILL, Mark, POINT, POINT_INK, pulse, Svg, Swatch, Tag } from "./kit";
 
 /** Table columns: right edges of rank, the prediction and the count; the
  *  word's left edge. */
@@ -83,17 +84,17 @@ export const PredictScene: React.FC = () => {
       <Sfx name="el-pencil" at={tiesAt - 2} level={-34} />
       <Sfx name="el-pencil" at={fourAt - 2} level={-34} />
 
-      <Headline at={from - 2} lead="The law's prediction," turn="against Emma." turnAt={inEmmaAt} out={roughAt - 6} />
+      <Headline at={from - 2} lead="The law’s prediction," turn="against Emma." turnAt={inEmmaAt} out={roughAt - 6} />
       <Headline at={roughAt - 2} lead="Rough at" turn="the very top." turnAt={roughAt + 6} />
 
-      <FigLabel n="3" title="The novel's top ten, against one over the rank from the top word" at={from} x={96} y={y(286)} />
+      <FigLabel n="3" title="The novel’s top ten, against one over the rank from the top word" at={from} x={96} y={y(286)} />
       <Ink at={predictionAt} style={{ left: 1824 - 520, top: y(286) + 2, width: 520, display: "flex", justifyContent: "flex-end", gap: 12, alignItems: "center", whiteSpace: "nowrap" }}>
         <Swatch color={LAW} dashed />
-        <span style={{ ...note(21, INK_SOFT), fontWeight: 500 }}>predicted from “to”</span>
+        <span style={{ ...note(22, INK_SOFT), fontWeight: 500 }}>predicted from “to”</span>
         <span style={{ width: 14 }} />
         <span style={{ opacity: ease(frame, inEmmaAt - 2, 10), display: "inline-flex", gap: 12, alignItems: "center" }}>
           <Swatch color={DATA} />
-          <span style={{ ...note(21, DATA_INK), fontWeight: 500 }}>Emma</span>
+          <span style={{ ...note(22, DATA_INK), fontWeight: 500 }}>Emma</span>
         </span>
       </Ink>
 
@@ -104,7 +105,7 @@ export const PredictScene: React.FC = () => {
         { x: LAW_R, align: "right" as const, text: "Predicted", at: predictionAt - 4 },
         { x: EMMA_R, align: "right" as const, text: "Emma", at: inEmmaAt - 4 },
       ].map((c) => (
-        <Tag key={c.text} x={c.x} y={HEAD_Y} at={c.at} align={c.align} size={21} weight={500}>
+        <Tag key={c.text} x={c.x} y={HEAD_Y} at={c.at} align={c.align} size={22} weight={500}>
           {c.text}
         </Tag>
       ))}
@@ -116,11 +117,13 @@ export const PredictScene: React.FC = () => {
       <div style={{ position: "absolute", inset: 0, transform: `translateY(${settle}px)` }}>
         {/* The tenth row, washed as it is named (behind its text). */}
         <Svg opacity={ease(frame, tenthRealAt - 2, 12)}>
-          <rect x={86} y={rowY(9) - 6} width={BX0 + BAR_W - 76} height={ROW + 34} rx={4} fill={POINT_WASH} opacity={0.5} />
+          <rect x={86} y={rowY(9) - 6} width={BX0 + BAR_W - 76} height={ROW + 34} rx={4} fill={KEY_BAND} />
         </Svg>
         {EMMA.predict.map((r, i) => {
           const top = rowY(i);
           const isTenth = i === 9;
+          // Black over the washed row, as it comes in.
+          const ink = (c: string) => onTint(c, isTenth ? ease(frame, tenthRealAt - 2, 12) : 0);
           // The top three come back up as the narration says they crowd.
           const o = isTenth ? 1 : 1 - dimOthers * (i < 3 ? 1 - ease(frame, crowdAt - 2, 14) : 1);
           const lawP = ease(frame, lawIn(i), 14);
@@ -134,13 +137,13 @@ export const PredictScene: React.FC = () => {
           const emmaText = fmt(r.count, 0);
           return (
             <div key={r.rank} style={{ position: "absolute", inset: 0, opacity: o }}>
-              {cell(RANK_R, "right", rowsIn(i), <span style={{ ...note(24, INK_SOFT), ...TABULAR }}>{r.rank}</span>)}
+              {cell(RANK_R, "right", rowsIn(i), <span style={{ ...note(24, ink(INK_SOFT)), ...TABULAR }}>{r.rank}</span>)}
               {cell(WORD_L, "left", rowsIn(i), <span style={{ ...note(24, INK), fontWeight: 500 }}>{i === 1 ? <Mark at={secondAt}>{r.word}</Mark> : r.word}</span>)}
               {cell(
                 LAW_R,
                 "right",
                 lawIn(i),
-                <span style={{ ...note(24, INK_SOFT), ...TABULAR }}>
+                <span style={{ ...note(24, ink(INK_SOFT)), ...TABULAR }}>
                   {i === 0 ? (
                     <Mark at={topWordAt}>{lawText}</Mark>
                   ) : i === 1 ? (
@@ -156,7 +159,7 @@ export const PredictScene: React.FC = () => {
                 EMMA_R,
                 "right",
                 emmaIn(i),
-                <span style={{ ...note(24, DATA_INK), fontWeight: 500, ...TABULAR }}>
+                <span style={{ ...note(24, ink(DATA_INK)), fontWeight: 500, ...TABULAR }}>
                   {i === 1 ? <Mark at={fiveAt}>{emmaText}</Mark> : emmaText}
                 </span>,
               )}
@@ -195,8 +198,8 @@ export const PredictScene: React.FC = () => {
             strokeDasharray={`${ease(frame, tiesAt - 2, 16)} 1`}
           />
         </Svg>
-        <Tag x={tieX1 + 14} y={rowY(0) + ROW * 0.5 + 4} at={tiesAt} size={21} color={POINT_INK} weight={500}>
-          nearly tied
+        <Tag x={tieX1 + 14} y={rowY(0) + ROW * 0.5 + 4} at={tiesAt} size={22} color={POINT_INK} weight={500}>
+          Nearly tied
         </Tag>
 
         {/* The tenth: its bar ticked off in lengths of its prediction, so the
@@ -217,7 +220,7 @@ export const PredictScene: React.FC = () => {
                   top: emmaBarY(9) + BAR_H + 7,
                   transform: "translateX(-50%)",
                   opacity: p,
-                  ...note(20, POINT_INK),
+                  ...note(22, INK),
                   fontWeight: 500,
                 }}
               >
@@ -226,7 +229,7 @@ export const PredictScene: React.FC = () => {
             </React.Fragment>
           );
         })}
-        <Tag x={tenthEmmaX + 18} y={rowY(9) + 8} at={itsPredictionAt} size={22} color={POINT_INK} weight={500}>
+        <Tag x={tenthEmmaX + 18} y={rowY(9) + 8} at={itsPredictionAt} size={22} color={INK} weight={500}>
           {(Math.round(EMMA.tenthOverLaw * 10) / 10).toFixed(1)}× the prediction
         </Tag>
       </div>

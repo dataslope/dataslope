@@ -131,7 +131,7 @@ export const RatesScene: React.FC = () => {
       />
 
       <div style={{ position: "absolute", inset: 0, opacity: 1 - 0.5 * ease(frame, everyAt - 4, 16), transform: `translateY(${lower}px)` }}>
-        <FigLabel n="4" title="Conversion, old checkout button and new" at={from - 4} x={160} y={y(268)} />
+        <FigLabel n="4" title="Conversion, the share of visitors who buy: old checkout button and new" at={from - 4} x={160} y={y(268)} />
         {/* Gridlines at each percent. */}
         <Svg opacity={ease(frame, from, 14)}>
           {[0, 0.01, 0.02, 0.03, 0.04, 0.05].map((v) => (
@@ -156,7 +156,7 @@ export const RatesScene: React.FC = () => {
               top: y(BAR_Y[1]) + BAR_H + 16,
               transform: "translateX(-50%)",
               opacity: ease(frame, from + 4, 12),
-              ...note(20, INK_SOFT),
+              ...note(22, INK_SOFT),
             }}
           >
             {Math.round(v * 100)}%
@@ -201,14 +201,14 @@ export const RatesScene: React.FC = () => {
           ) : null}
         </Svg>
         <Note at={fortyAt - 2} x={SAY_X} y={y(BAR_Y[0]) - 30}>
-          <div style={label(21, INK_SOFT)}>Relative</div>
+          <div style={label(22, INK_SOFT)}>Relative</div>
           <div style={{ ...note(28, INK), fontWeight: 500, marginTop: 6, whiteSpace: "nowrap" }}>
             <Marker at={biggerAt - 2}>+{Math.round(RATES.uplift * 100)}%</Marker>
             <span style={{ ...note(26, INK_SOFT), fontWeight: 500, marginLeft: 12 }}>{fmt(RATES.ratio, 1)} times the rate</span>
           </div>
         </Note>
         <Note at={pointsAt - 2} x={SAY_X} y={y(BAR_Y[1]) - 2}>
-          <div style={label(21, INK_SOFT)}>Absolute</div>
+          <div style={label(22, INK_SOFT)}>Absolute</div>
           <div style={{ ...note(28, STAT_INK), fontWeight: 500, marginTop: 6, whiteSpace: "nowrap" }}>
             <Marker at={ppAt + 4}>+{fmt(RATES.difference * 100, 1)} points</Marker>
           </div>
@@ -245,7 +245,7 @@ export const RatesScene: React.FC = () => {
               top: ciY + 14,
               transform: "translateX(-50%)",
               opacity: ease(frame, intervalAt + 4, 12),
-              ...note(20, INK_SOFT),
+              ...note(22, INK_SOFT),
             }}
           >
             {v === 0 ? "0" : `${v < 0 ? "−" : "+"}${Math.abs(v)}`}
@@ -282,8 +282,8 @@ export const RatesScene: React.FC = () => {
           </span>
         </Note>
         <Note at={plausiblyAt + 4} x={DX.x1 + 30} y={ciY - 70}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>plausible lifts</span>
-          <div style={{ ...note(21, STAT_INK), fontWeight: 500, whiteSpace: "nowrap", marginTop: 6, opacity: ease(frame, sixAt, 10) }}>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Plausible lifts</span>
+          <div style={{ ...note(22, STAT_INK), fontWeight: 500, whiteSpace: "nowrap", marginTop: 6, opacity: ease(frame, sixAt, 10) }}>
             the middle 95%
           </div>
         </Note>
@@ -300,7 +300,7 @@ export const RatesScene: React.FC = () => {
         {/* No lift at all: outside the interval, which is what the p-value says. */}
         <Dashed x0={sx(DX, 0)} y0={ciY} x1={sx(DX, 0)} y1={ciY - HIST_TOP} at={allAt - 6} dur={12} color={INK} width={2.4} />
         <Note at={allAt - 2} x={sx(DX, 0)} y={ciY - HIST_TOP - 34} from="up">
-          <span style={{ ...note(21, INK), fontWeight: 500, whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>no lift</span>
+          <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>No lift</span>
         </Note>
         <Ring x={sx(DX, 0)} y={ciY - HIST_TOP / 2} at={allAt + 2} r0={20} r1={64} />
 

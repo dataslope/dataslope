@@ -81,7 +81,7 @@ export const StopScene: React.FC = () => {
       <Spot id="nlp-cleaning-text-sieve" at={from + 8} left={1446} top={250} width={318} height={320} />
 
       {/* Fig. 9: the list, its first examples, and its size. */}
-      <FigLabel n="9" title="NLTK's English stopwords" at={from} x={X0} y={y(FIG9_Y)} />
+      <FigLabel n="9" title="NLTK’s English stopwords" at={from} x={X0} y={y(FIG9_Y)} />
       {["the", "is", "of"].map((w, i) => (
         <Chip look="outline" key={w} text={w} x={sample[i].x} y={y(SAMPLE_Y)} at={sampleAt[i]} size={SIZE} marks={[{ at: stopwordsAt + i * 3, out: filterAt }]} />
       ))}

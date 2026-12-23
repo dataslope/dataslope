@@ -3,7 +3,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { BAR, BLUE_INK, INK, INK_SOFT, PAPER, TABULAR, label, note } from "../../editorial/style";
+import { BAR, INK, INK_SOFT, PAPER, TABULAR, label, note } from "../../editorial/style";
 import { Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -87,17 +87,17 @@ export const HookScene: React.FC = () => {
 
         {/* ── A dbt project's models, run as queries in a warehouse ── */}
         <Note at={modelAt - 2} x={X0} y={y(MODEL_TOP) - h(40)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>A dbt project</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>A dbt project</span>
         </Note>
         {MODELS.map((m, i) => (
-          <Box key={m} x={X0} y={modelTop(i)} w={MODEL_W} h={h(MODEL_H)} at={modelAt + i * 4} title={m} mono size={22} />
+          <Box key={m} x={X0} y={modelTop(i)} w={MODEL_W} h={h(MODEL_H)} at={modelAt + i * 4} title={m} mono size={24} />
         ))}
         {MODELS.map((m, i) => {
           const fromY = modelTop(i) + h(MODEL_H) / 2;
           const toY = whTop + whH * (0.3 + 0.2 * i);
           return <Flow key={m} points={[[X0 + MODEL_W + 10, fromY], [WH.x - 12, toY]]} at={queryAt + i * 3} color={INK} width={2.4} head={13} />;
         })}
-        <Box x={WH.x} y={whTop} w={WH.w} h={whH} at={whAt - 2} title="Warehouse" icon={Warehouse} size={26} sub="runs every model" />
+        <Box x={WH.x} y={whTop} w={WH.w} h={whH} at={whAt - 2} title="Warehouse" icon={Warehouse} size={26} sub="Runs every model" />
 
         {/* ── The bill, and what it counts ── */}
         <Spot art="receipt" at={billAt} left={RECEIPT.x} top={y(RECEIPT.top)} width={RECEIPT.w} />
@@ -138,7 +138,7 @@ export const HookScene: React.FC = () => {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                ...label(deep ? 21 : 19, lit > 0.5 ? PAPER : BLUE_INK),
+                ...label(22, lit > 0.5 ? PAPER : INK),
                 fontWeight: 500,
                 ...TABULAR,
                 opacity: p,

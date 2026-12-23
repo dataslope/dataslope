@@ -9,7 +9,7 @@ import { MONO, SANS } from "../../theme/fonts";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { FRESH, hm } from "./data";
-import { Cross, Drift, lineOf, MARK, OK, OK_INK, Pill, SqlListing, VRule, X0 } from "./parts";
+import { Cross, Drift, lineOf, listingHeight, MARK, OK, OK_INK, Pill, SqlListing, VRule, X0 } from "./parts";
 
 const LINES = FRESH.sql.split("\n");
 /** A size-24 pill's height (its 29px line, 7px padding either side, the
@@ -77,16 +77,16 @@ export const FreshScene: React.FC = () => {
   // ── The query's two answers ───────────────────────────────────────────────
   const RES_X = 940;
   const COLS = [
-    { key: "now", label: "now", w: 150 },
-    { key: "newest", label: "newest", w: 250 },
-    { key: "age", label: "age", w: 230 },
+    { key: "now", label: "Now", w: 170 },
+    { key: "newest", label: "newest", w: 270 },
+    { key: "age", label: "age", w: 190 },
   ];
   const results = [
     { r: FRESH.fine, at: sixHAt, ok: true },
     { r: FRESH.stale, at: thirtyAt, ok: false },
   ];
   const resTop = y(292);
-  const RH = h(44);
+  const RH = h(48);
 
   return (
     <AbsoluteFill>
@@ -114,11 +114,11 @@ export const FreshScene: React.FC = () => {
           x={X0}
           top={y(318)}
           width={720}
-          size={22}
+          size={24}
           at={checkAt}
           marks={[{ line: lineOf(LINES, "now()"), at: checkAt + 10, color: MARK }]}
         />
-        <Note at={alertAt} x={X0} y={y(318) + h(148)}>
+        <Note at={alertAt} x={X0} y={y(318) + listingHeight(LINES.length, 24) + h(14)}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             Alert when age is over <b style={{ opacity: ease(frame, twelveAt, 10) }}><Num>{FRESH.thresholdHours}</Num> hours</b>
           </span>
@@ -127,7 +127,7 @@ export const FreshScene: React.FC = () => {
         {/* Its answers, one each morning at six. */}
         <div style={{ position: "absolute", left: RES_X, top: resTop, display: "flex", opacity: ease(frame, sixHAt - 6, 10) }}>
           {COLS.map((c) => (
-            <div key={c.key} style={{ width: c.w, ...label(20, INK_SOFT), fontWeight: 500, fontFamily: c.key === "newest" ? MONO : SANS }}>
+            <div key={c.key} style={{ width: c.w, ...label(22, INK_SOFT), fontWeight: 500, fontFamily: c.key === "now" ? SANS : MONO }}>
               {c.label}
             </div>
           ))}
@@ -137,9 +137,9 @@ export const FreshScene: React.FC = () => {
           const p = ease(frame, row.at - 2, 10);
           return (
             <div key={i} style={{ position: "absolute", left: RES_X, top: resTop + (i + 1) * RH, display: "flex", alignItems: "center", opacity: p }}>
-              <div style={{ width: COLS[0].w, ...note(22, INK), fontWeight: 500 }}>06:00 Jun {Number(row.r.now.slice(8, 10))}</div>
-              <div style={{ width: COLS[1].w, fontFamily: MONO, fontSize: 21, color: INK, fontVariantLigatures: "none" }}>{row.r.newest}</div>
-              <div style={{ width: COLS[2].w, ...note(22, row.ok ? OK_INK : ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+              <div style={{ width: COLS[0].w, ...note(24, INK), fontWeight: 500 }}>06:00 Jun {Number(row.r.now.slice(8, 10))}</div>
+              <div style={{ width: COLS[1].w, fontFamily: MONO, fontSize: 24, color: INK, fontVariantLigatures: "none" }}>{row.r.newest}</div>
+              <div style={{ width: COLS[2].w, ...note(24, row.ok ? OK_INK : ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
                 <Num>{hm(row.r.minutes)}</Num>
               </div>
               <div style={{ width: 40 }}>{frame >= row.at + 6 ? row.ok ? <Tick at={row.at + 6} size={24} /> : <Cross at={row.at + 6} size={24} /> : null}</div>
@@ -152,7 +152,7 @@ export const FreshScene: React.FC = () => {
           {[0, 24, 48, 72].map((hr) => (
             <g key={hr}>
               <line x1={hx(hr)} x2={hx(hr)} y1={bandY - bandH / 2 - h(26)} y2={bandY + bandH / 2 + 6} stroke={INK_SOFT} strokeWidth={1.2} opacity={0.6} />
-              <text x={hx(hr) + 8} y={bandY - bandH / 2 - h(12)} style={svgText({ ...label(20, INK), fontWeight: 500 })}>
+              <text x={hx(hr) + 8} y={bandY - bandH / 2 - h(12)} style={svgText({ ...label(22, INK), fontWeight: 500 })}>
                 {`June ${hr / 24 + 1}`}
               </text>
             </g>
@@ -174,14 +174,14 @@ export const FreshScene: React.FC = () => {
           />
           {/* The newest order. */}
           <circle cx={hx(newest)} cy={bandY} r={9 * ease(frame, newestAt + 4, 8)} fill={PAPER} stroke={INK} strokeWidth={2.6} />
-          {/* Six o'clock, each morning. */}
+          {/* Six o'clock, each morning, its label a row above the dates. */}
           {[
             { t: now1, at: sixAt, to: b1Y },
             { t: now2, at: fourthAt, to: b2Y },
           ].map((m) => (
             <g key={m.t} opacity={ease(frame, m.at, 10)}>
-              <line x1={hx(m.t)} x2={hx(m.t)} y1={bandY - bandH / 2 - h(10)} y2={m.to + h(12)} stroke={INK} strokeWidth={2.2} />
-              <text x={hx(m.t)} y={bandY - bandH / 2 - h(16)} textAnchor="middle" style={svgText({ ...label(19, INK), fontWeight: 500 })}>
+              <line x1={hx(m.t)} x2={hx(m.t)} y1={bandY - bandH / 2 - h(33)} y2={m.to + h(12)} stroke={INK} strokeWidth={2.2} />
+              <text x={hx(m.t)} y={bandY - bandH / 2 - h(39)} textAnchor="middle" style={svgText({ ...label(22, INK), fontWeight: 500 })}>
                 06:00
               </text>
             </g>
@@ -205,13 +205,13 @@ export const FreshScene: React.FC = () => {
           })}
         </svg>
         <Note at={sixAt + 10} x={hx(0)} y={bandY + bandH / 2 + h(6)}>
-          <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>an order every 3 minutes</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>An order every 3 minutes</span>
         </Note>
         <Note at={newestAt + 6} x={hx(newest) - 12} y={bandY - bandH / 2 - h(58)} align="right">
-          <span style={{ ...label(20, INK), whiteSpace: "nowrap" }}>newest: 23:58</span>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>Newest: 23:58</span>
         </Note>
         <Note at={nightAt + 6} x={hx(58)} y={bandY - 14}>
-          <span style={{ ...label(20, ACCENT_INK), whiteSpace: "nowrap" }}>the source sent nothing</span>
+          <span style={{ ...label(22, ACCENT_INK), whiteSpace: "nowrap" }}>The source sent nothing</span>
         </Note>
         <Note at={sixHAt + 6} x={hx(now1) + 12} y={b1Y - 16}>
           <span style={{ ...note(23, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>{hm(FRESH.fine.minutes)}: fresh</span>
@@ -233,7 +233,7 @@ export const FreshScene: React.FC = () => {
           </Pill>
         ))}
         <Note at={noRowsAt} x={X0 + 460} y={y(826)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
             <Num>{FRESH.missedDayRows}</Num> new rows
           </span>
         </Note>
@@ -256,7 +256,7 @@ export const FreshScene: React.FC = () => {
           </span>
         </Note>
         <Note at={countAt + 6} x={X0 + NOTES_DX} y={y(840)}>
-          <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>A row count on the day&apos;s load catches it too</span>
+          <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>A row count on the day’s load catches it too</span>
         </Note>
       </Drift>
     </AbsoluteFill>

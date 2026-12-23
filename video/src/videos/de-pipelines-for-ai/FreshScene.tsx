@@ -9,17 +9,17 @@ import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MONO, SANS } from "../../theme/fonts";
 import { BLOCK, FRESH } from "./data";
-import { Console, Drift, lineOf, Listing, listingHeight, Mark, MARK_BAD, X0 } from "./parts";
+import { Console, Drift, lineOf, Listing, Mark, MARK_BAD, X0 } from "./parts";
 
-const LIST_SIZE = 20;
-const TABLE_X = 1230;
-const COLS = [{ w: 130, t: "Chunk id" }, { w: 104, t: "Indexed" }, { w: 84, t: "Now" }, { w: 230, t: "" }];
+const LIST_SIZE = 24;
+const TABLE_X = 1080;
+const COLS = [{ w: 160, t: "Chunk id" }, { w: 130, t: "Indexed" }, { w: 110, t: "Now" }, { w: 290, t: "" }];
 const ROW_H = 64;
 
 /**
- * Question 4. The page's block on the left, run as written (check.mjs), with
- * what it printed; on the right, the two maps it compares, one row per chunk
- * id. Each row is lit as the narration reaches it, and its action written
+ * Question 4. The page's block on the left, run as written (check.mjs); on
+ * the right, the two maps it compares, one row per chunk id, over what it
+ * printed. Each row is lit as the narration reaches it, and its action written
  * beside it: doc1#1 changed and doc3#0 is new (embed), doc2#0 is gone
  * (delete), doc1#0 unchanged (nothing to pay). Then the trap of skipping the
  * deletes, in red.
@@ -49,8 +49,6 @@ export const FreshScene: React.FC = () => {
   const end = n.beat("fresh-leak").to;
 
   const listTop = y(340);
-  const listH = listingHeight(BLOCK.length, LIST_SIZE);
-  const consoleTop = listTop + listH + 24;
 
   // One row per chunk id, in the order the narration takes them.
   const ids = ["doc1#0", "doc1#1", "doc2#0", "doc3#0"];
@@ -63,6 +61,8 @@ export const FreshScene: React.FC = () => {
         ? { text: "delete", tone: "gray" as const, at: deleteAt, lit: goneAt, litOut: zeroAt }
         : { text: "nothing to pay", tone: "green" as const, at: nothingAt, lit: zeroAt, litOut: skipAt };
   const tableTop = y(340);
+  const tableBot = tableTop + 40 + ids.length * ROW_H;
+  const consoleTop = tableBot + 92;
   const colX = (j: number) => TABLE_X + COLS.slice(0, j).reduce((a, c) => a + c.w, 0);
 
   return (
@@ -83,7 +83,7 @@ export const FreshScene: React.FC = () => {
 
         {/* The page's block and what it printed. */}
         <Note at={loadAt - 2} x={X0} y={listTop - 40}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
             An incremental load, keyed by content, run in Python
           </span>
         </Note>
@@ -91,7 +91,7 @@ export const FreshScene: React.FC = () => {
           lines={BLOCK}
           x={X0}
           top={listTop}
-          width={1040}
+          width={890}
           size={LIST_SIZE}
           at={loadAt}
           marks={[
@@ -99,15 +99,17 @@ export const FreshScene: React.FC = () => {
             { line: lineOf(BLOCK, "indexed = {"), at: compareAt + 2, out: exampleAt },
             { line: lineOf(BLOCK, "current = {"), at: compareAt + 6, out: exampleAt },
             { line: lineOf(BLOCK, "to_embed ="), at: embedAt, out: goneAt },
+            { line: lineOf(BLOCK, "to_embed =") + 1, at: embedAt, out: goneAt },
             { line: lineOf(BLOCK, "to_delete ="), at: deleteAt, out: zeroAt },
+            { line: lineOf(BLOCK, "to_delete =") + 1, at: deleteAt, out: zeroAt },
           ]}
         />
         <Console
           lines={FRESH.printed}
-          x={X0}
+          x={TABLE_X}
           top={consoleTop}
           width={560}
-          size={21}
+          size={24}
           at={embedAt + 2}
           lineAt={[embedAt + 2, deleteAt + 2]}
         />
@@ -115,12 +117,12 @@ export const FreshScene: React.FC = () => {
         {/* The two maps, compared row by row. */}
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: ease(frame, compareAt, 12) }}>
           <line x1={TABLE_X} x2={colX(4)} y1={tableTop} y2={tableTop} stroke={INK} strokeWidth={2} />
-          <line x1={TABLE_X} x2={colX(3)} y1={tableTop + 40} y2={tableTop + 40} stroke={HAIRLINE} strokeWidth={1} />
-          <line x1={TABLE_X} x2={colX(4)} y1={tableTop + 40 + ids.length * ROW_H} y2={tableTop + 40 + ids.length * ROW_H} stroke={HAIRLINE} strokeWidth={1} />
+          <line x1={TABLE_X} x2={colX(4)} y1={tableTop + 40} y2={tableTop + 40} stroke={HAIRLINE} strokeWidth={1} />
+          <line x1={TABLE_X} x2={colX(4)} y1={tableBot} y2={tableBot} stroke={HAIRLINE} strokeWidth={1} />
         </svg>
         {COLS.slice(0, 3).map((c, j) => (
           <Note key={c.t} at={compareAt + j * 3} x={colX(j) + 10} y={tableTop + 8}>
-            <span style={{ ...label(20, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>{c.t}</span>
+            <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>{c.t}</span>
           </Note>
         ))}
         {ids.map((id, i) => {
@@ -177,16 +179,16 @@ export const FreshScene: React.FC = () => {
             </React.Fragment>
           );
         })}
-        <Note at={exampleAt} x={TABLE_X} y={tableTop + 40 + ids.length * ROW_H + 18}>
-          <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>Chunk id → hash, in the index and in the sources now</span>
+        <Note at={exampleAt} x={TABLE_X} y={tableBot + 18}>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Chunk id → hash, in the index and in the sources now</span>
         </Note>
 
         {/* The trap. */}
-        <Note at={skipAt} x={X0} y={y(870)}>
-          <span style={{ ...note(28, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+        <Note at={skipAt} x={X0} y={y(856)}>
+          <span style={{ ...note(28, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             <Mark at={skipAt + 4} color={MARK_BAD}>Skip the deletes</Mark>
-            <span style={{ opacity: ease(frame, keepsAt - 2, 10) }}>, and a removed document keeps answering</span>
-            <span style={{ opacity: ease(frame, leakAt - 2, 10), color: INK }}>: wrong at best, a data leak at worst</span>
+            <span style={{ opacity: ease(frame, keepsAt - 2, 10) }}>, and a removed document <span style={{ color: ACCENT_INK }}>keeps answering</span></span>
+            <span style={{ opacity: ease(frame, leakAt - 2, 10) }}>: wrong at best, a data leak at worst</span>
           </span>
         </Note>
         {/* The deleted row's warning: the trap's red laid behind it, like a

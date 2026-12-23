@@ -8,7 +8,7 @@ import { badgeStyle, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { OVERFIT } from "./data";
-import { at, Axes, Curve, Dots, Drift, Mark, OK, OK_INK, type Scale, Svg, Tagline, VLine } from "./parts";
+import { at, Axes, Curve, Dots, Drift, Mark, OK, OK_INK, type Scale, Svg, Tagline, VLine, WARM, WARM_INK } from "./parts";
 
 const LOSS = { left: 180, right: 1000, top: 380, bottom: 800 };
 const FIT = { left: 1130, right: 1760, top: 380, bottom: 640 };
@@ -99,11 +99,11 @@ export const OverfitScene: React.FC = () => {
           at={curvesAt - 4}
         />
         <Curve points={train} x={xs} y={ys} at={trainAt - 2} dur={40} color={BAR} width={3.6} clip={clip} />
-        <Curve points={val} x={xs} y={ys} at={valAt - 2} dur={44} color={ACCENT} width={3.6} clip={clip} />
+        <Curve points={val} x={xs} y={ys} at={valAt - 2} dur={44} color={WARM} width={3.6} clip={clip} />
         <Tagline x={ex(300)} y={at(ys, O.train[iAt(300)]) + h(14)} at={trainAt + 10} size={22} color={BLUE_INK}>
           training
         </Tagline>
-        <Tagline x={ex(42)} y={at(ys, O.val[iAt(40)]) - h(44)} at={valAt + 12} size={22} color={ACCENT_INK}>
+        <Tagline x={ex(42)} y={at(ys, O.val[iAt(40)]) - h(44)} at={valAt + 12} size={22} color={WARM_INK}>
           validation
         </Tagline>
         <Dots dots={[{ x: ex(O.bestEpoch), y: at(ys, O.bestVal), at: lowAt }]} r={9} color={OK} opacity={1} />
@@ -120,8 +120,8 @@ export const OverfitScene: React.FC = () => {
             {O.endVal.toFixed(3)} by the end: over twice the low
           </span>
         </Note>
-        <Tagline x={ex(4000)} width={330} align="right" y={at(ys, O.endTrain) + h(14)} at={noiseAt + 12} size={20}>
-          spikes: Adam&apos;s steps overshooting
+        <Tagline x={ex(4000)} width={330} align="right" y={at(ys, O.endTrain) + h(14)} at={noiseAt + 12} size={22}>
+          Spikes: Adam’s steps overshooting
         </Tagline>
         <VLine
           x={ex(O.bestEpoch)}
@@ -167,7 +167,7 @@ export const OverfitScene: React.FC = () => {
         <Dots dots={O.points.map(([a, b], i) => ({ x: at(fx, a), y: at(fy, b), at: toyAt + 2 + i * 0.8 }))} r={6} opacity={0.85} />
         <Curve points={fit} x={fx} y={fy} at={noiseAt - 8} dur={22} color={ACCENT} width={3} clip={fitClip} />
         <Note at={noiseAt + 2} x={FIT.left + 10} y={y(FIT.bottom) + h(10)}>
-          <span style={{ ...note(23, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             At the end: it <Mark at={noiseAt + 8}>bends to fit the noise</Mark>
           </span>
         </Note>

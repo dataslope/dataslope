@@ -41,7 +41,7 @@ export const LearnScene: React.FC = () => {
   const varianceAt = n.word("learn-nine", "That's variance");
   const cureAt = n.word("learn-nine", "more data is the cure");
   const scoringAt = n.word("pr-in", "scoring a classifier");
-  const end = n.beat("pr-in").to;
+  const end = n.pageEnd("pr-in");
 
   const xsOf = (b: Box): Scale => ({ lo: 0, hi: 450, a: b.left, b: b.right });
   const ysOf = (b: Box): Scale => ({ lo: 0, hi: Y_TOP, a: y(b.bottom), b: y(b.top) });
@@ -108,7 +108,7 @@ export const LearnScene: React.FC = () => {
                   strokeWidth={2}
                   strokeDasharray="3 7"
                 />
-                <text x={p.b.right} y={at(ysOf(p.b), LEARN.noise) - 10} textAnchor="end" style={svgText({ ...label(19, INK_SOFT), fontWeight: 500 })}>
+                <text x={p.b.right} y={at(ysOf(p.b), LEARN.noise) - 10} textAnchor="end" style={svgText({ ...label(22, INK_SOFT), fontWeight: 500 })}>
                   the noise: {fmt(LEARN.noise)}
                 </text>
               </Svg>
@@ -124,7 +124,7 @@ export const LearnScene: React.FC = () => {
               height={36}
               rx={18}
               fill="none"
-              stroke={ACCENT}
+              stroke={INK_SOFT}
               strokeWidth={2.4}
               strokeDasharray="7 6"
             />
@@ -137,10 +137,12 @@ export const LearnScene: React.FC = () => {
             </span>
           </Note>
           <Note at={biasAt - 2} x={LEFT.left} y={y(LEFT.bottom) + h(76)} out={end - 8}>
-            <span style={{ ...note(27, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-              Bias: more data won&apos;t help
+            <span style={{ ...note(27, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+              Bias: more data won’t help
               {/* What will, in the right answer's green. */}
-              <span style={{ color: OK_INK, opacity: ease(frame, flexAt - 2, 10) }}>; a more flexible model will</span>
+              <span style={{ opacity: ease(frame, flexAt - 2, 10) }}>
+                ; <span style={{ color: OK_INK }}>a more flexible model</span> will
+              </span>
             </span>
           </Note>
 
@@ -152,7 +154,7 @@ export const LearnScene: React.FC = () => {
             <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>the gap</span>
           </Note>
           <Note at={varianceAt - 2} x={RIGHT.left} y={y(RIGHT.bottom) + h(76)} out={end - 8}>
-            <span style={{ ...note(27, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            <span style={{ ...note(27, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
               Variance: <Mark at={cureAt}>more data helps</Mark>
             </span>
           </Note>

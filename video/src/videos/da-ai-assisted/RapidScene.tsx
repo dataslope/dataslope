@@ -3,11 +3,11 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { RapidFire, type RapidItem } from "../../editorial/interview";
 import { type Layout, useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, TABULAR, body, label, note } from "../../editorial/style";
+import { ACCENT_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, TABULAR, body, label, note } from "../../editorial/style";
 import { Ink, NextLine, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { Drift, Headline, Kicker, Mark, OK_INK, Spot, TextPanel, X0 } from "./parts";
+import { Drift, Headline, Kicker, Mark, Spot, TextPanel, X0 } from "./parts";
 
 /** Where the answers go: right of the list. */
 const R_X = 760;
@@ -17,18 +17,22 @@ const ROW = 50;
 
 type Ctx = { w: (beat: string, phrase: string) => number; y: Layout["y"]; h: Layout["h"]; T: number };
 
-/** The page's own prompt, line for line. */
+/** The page's own prompt, word for word, broken to fit the panel at 24px. */
 const PROMPT = [
   "Dialect: PostgreSQL.",
-  "Tables: orders(order_id, customer_id, order_ts TIMESTAMP, amount, status)",
+  "Tables: orders(order_id, customer_id, order_ts TIMESTAMP,",
+  "               amount, status)",
   "        customers(customer_id, signup_date, is_test BOOLEAN)",
   "Grain: one row per order in orders.",
   "Definitions: revenue = SUM(amount) where status = 'completed',",
   "             excluding customers with is_test = TRUE.",
   "Task: monthly revenue for 2026, one row per month, oldest first.",
-  "Also: list any assumptions you made, and give me a second query I can use",
-  "to check the total.",
+  "Also: list any assumptions you made, and give me a",
+  "second query I can use to check the total.",
 ];
+
+/** The first of the prompt's two lines that ask for assumptions and a check. */
+const ASK = PROMPT.length - 2;
 
 // ── 7. Prompting for SQL ────────────────────────────────────────────────────
 
@@ -39,6 +43,7 @@ const Prompt: React.FC<{ c: Ctx }> = ({ c }) => {
     c.w("r-prompt", "the dialect"),
     c.w("r-prompt", "the tables"),
     c.w("r-prompt", "the tables") + 3,
+    c.w("r-prompt", "the tables") + 6,
     c.w("r-prompt", "the grain"),
     c.w("r-prompt", "the definitions"),
     c.w("r-prompt", "the definitions") + 3,
@@ -47,16 +52,16 @@ const Prompt: React.FC<{ c: Ctx }> = ({ c }) => {
     c.w("r-prompt", "ask for its assumptions") + 3,
   ];
   const checkAt = c.w("r-prompt", "a second query to check the total");
-  // 21px mono: the longest line, 74 characters, is about 935px of the 980.
-  const size = 21;
+  // The longest line, the task's 64 characters, is about 920px of the 980.
+  const size = 24;
   const lineH = Math.round(size * 1.7);
   const pad = Math.round(size * 0.8);
-  const markP = ease(frame, cue[7] + 4, 12);
-  const markW = Math.max(PROMPT[7].length, PROMPT[8].length) * 0.6 * size + 12;
+  const markP = ease(frame, cue[ASK] + 4, 12);
+  const markW = Math.max(PROMPT[ASK].length, PROMPT[ASK + 1].length) * 0.6 * size + 12;
   return (
     <>
       <Note at={at - 4} x={R_X} y={c.T - c.h(40)}>
-        <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>A prompt</span>
+        <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>A prompt</span>
       </Note>
       <TextPanel lines={PROMPT} x={R_X} top={c.T} width={980} size={size} mono at={at - 2} lineAt={cue}>
         {/* The two lines that matter most. */}
@@ -64,7 +69,7 @@ const Prompt: React.FC<{ c: Ctx }> = ({ c }) => {
           style={{
             position: "absolute",
             left: pad - 6,
-            top: pad + 7 * lineH + 3,
+            top: pad + ASK * lineH + 3,
             height: 2 * lineH - 6,
             width: markW * markP,
             background: HIGHLIGHT,
@@ -89,7 +94,7 @@ const Bi: React.FC<{ c: Ctx }> = ({ c }) => {
   const tablesAt = c.w("r-bi", "clean and documented tables");
   const modelAt = c.w("r-bi", "a semantic model");
   const messyAt = c.w("r-bi", "Pointed at messy raw tables");
-  const jobAt = c.w("r-bi-job", "the analyst's job moves");
+  const jobAt = c.w("r-bi-job", "the analyst’s job moves");
   const T = c.T + c.h(30);
   const layerX = R_X + 380;
   const layers = [
@@ -109,7 +114,7 @@ const Bi: React.FC<{ c: Ctx }> = ({ c }) => {
       {/* The question, as the words someone types, with its label 12px under it. */}
       <div style={{ position: "absolute", left: R_X, top: T, width: 300, opacity: askP, transform: `translateY(${(1 - askP) * 8}px)` }}>
         <div style={{ ...note(26, INK), fontWeight: 500, lineHeight: "34px", textWrap: "balance" }}>&ldquo;Which region grew fastest?&rdquo;</div>
-        <div style={{ ...label(20, INK_SOFT), lineHeight: "26px", marginTop: 12, whiteSpace: "nowrap", opacity: ease(frame, askAt + 2, 14) }}>A question in plain words</div>
+        <div style={{ ...label(22, INK_SOFT), lineHeight: "26px", marginTop: 12, whiteSpace: "nowrap", opacity: ease(frame, askAt + 2, 14) }}>A question in plain words</div>
       </div>
       {/* Over the stack, so the layers read as what the tool stands on, not as
           what the question turns into. */}
@@ -143,10 +148,12 @@ const Bi: React.FC<{ c: Ctx }> = ({ c }) => {
         );
       })}
       <Note at={messyAt - 2} x={layerX} y={below + c.h(4)}>
-        <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>On messy raw tables: confidently wrong, at scale</span>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+          On messy raw tables: <span style={{ color: ACCENT_INK, fontWeight: 500 }}>confidently wrong, at scale</span>
+        </span>
       </Note>
       <Note at={jobAt - 2} x={layerX} y={below + c.h(52)}>
-        <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The analyst builds these, and checks the answers</span>
+        <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>The analyst builds these, and checks the answers</span>
       </Note>
     </>
   );
@@ -161,7 +168,7 @@ const Llm: React.FC<{ c: Ctx }> = ({ c }) => {
   const steps = [
     { at: c.w("r-llm", "fix the categories first"), text: "Fix the categories first" },
     { at: c.w("r-llm", "hand-label a hundred or two"), text: "Hand-label 100 to 200, and measure its accuracy" },
-    { at: c.w("r-llm", "keep the settings the same"), text: "Same settings every batch; a rerun gives the same labels", restAt: c.w("r-llm", "rerun a sample") },
+    { at: c.w("r-llm", "keep the settings the same"), text: "Same settings every batch; rerun a sample to check the labels repeat", restAt: c.w("r-llm", "rerun a sample") },
     { at: c.w("r-llm", "quote real answers"), text: "Quote real answers, not its paraphrases" },
     {
       at: c.w("r-llm-report", "Report which categories it confuses"),
@@ -175,7 +182,7 @@ const Llm: React.FC<{ c: Ctx }> = ({ c }) => {
         <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>5,000 open-ended survey answers</span>
       </Note>
       <Note at={llmAt - 2} x={R_X} y={c.T + c.h(44)}>
-        <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>An LLM as a first-pass labeler you measure</span>
+        <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>An LLM as a first-pass labeler you measure</span>
       </Note>
       {steps.map((s, i) => {
         // A step said in two parts shows its second as it is said.
@@ -184,7 +191,7 @@ const Llm: React.FC<{ c: Ctx }> = ({ c }) => {
         return (
           <Note key={s.text} at={s.at - 2} x={R_X} y={c.T + c.h(102) + i * c.h(54)}>
             <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>
-              <span style={{ ...label(26, BLUE_INK), ...TABULAR, marginRight: 14 }}>{i + 1}</span>
+              <span style={{ ...label(26, INK_SOFT), ...TABULAR, marginRight: 14 }}>{i + 1}</span>
               {lead}
               {rest ? <span style={{ opacity: ease(frame, (s.restAt ?? 0) - 2, 10) }}>{rest}</span> : null}
             </span>

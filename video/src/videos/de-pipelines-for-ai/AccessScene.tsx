@@ -3,12 +3,12 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard, Tick } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BLUE_INK, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
+import { ACCENT_INK, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
 import { badgeStyle, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MONO } from "../../theme/fonts";
-import { Box, DATA, DATA_TINT, Drift, head, LineArrow, madeUp, Mark, MARK_BAD, MARK_OK, OK, OK_INK, X0 } from "./parts";
+import { Box, DATA, DATA_TINT, Drift, head, LineArrow, madeUp, Mark, MARK_BAD, MARK_OK, OK, X0 } from "./parts";
 
 const CARD = { x: X0, w: 640, h: 54, top: 420, gap: 12 };
 const RIGHT_X = 1000;
@@ -125,30 +125,30 @@ export const AccessScene: React.FC = () => {
               }}
             >
               <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{c.title}</span>
-              <span style={{ fontFamily: MONO, fontSize: 20, color: BLUE_INK, fontWeight: 500, whiteSpace: "nowrap", fontVariantLigatures: "none" }}>
+              <span style={{ fontFamily: MONO, fontSize: 24, color: INK, fontWeight: 500, whiteSpace: "nowrap", fontVariantLigatures: "none" }}>
                 readers: {c.readers}
               </span>
             </div>
           );
         })}
         <Note at={onlyAt - 2} x={CARD.x} y={cardY(CHUNKS.length) + 8}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             <Mark at={onlyAt + 4} color={MARK_OK}>
               Only what Dana could open herself
             </Mark>
           </span>
         </Note>
         <Note at={changeAt - 2} x={CARD.x} y={cardY(CHUNKS.length) + 56}>
-          <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             A permission changes upstream
             <span style={{ opacity: ease(frame, updateAt - 2, 10) }}>
-              : update the <span style={{ fontFamily: MONO, fontSize: 20, color: BLUE_INK, fontVariantLigatures: "none" }}>readers</span>
+              : update the <span style={{ fontFamily: MONO, fontSize: 24, fontVariantLigatures: "none" }}>readers</span>
             </span>
             <span style={{ opacity: ease(frame, noEmbedAt - 2, 10), color: INK_SOFT }}>, not the vectors</span>
           </span>
         </Note>
         <Note at={permAt + 30} x={CARD.x} y={cardY(CHUNKS.length) + 100}>
-          <span style={madeUp(19)}>Made-up chunks and a made-up user</span>
+          <span style={madeUp(22)}>Made-up chunks and a made-up user</span>
         </Note>
 
         {/* Redact before embedding. */}
@@ -160,14 +160,14 @@ export const AccessScene: React.FC = () => {
             position: "absolute",
             left: RIGHT_X,
             top: y(CARD.top) - 44,
-            width: 470,
+            width: 500,
             boxSizing: "border-box",
             padding: "14px 18px",
             borderRadius: 10,
             border: `2px solid ${INK_SOFT}`,
             background: PAPER,
-            ...note(22, INK),
-            lineHeight: 1.6,
+            ...note(24, INK),
+            lineHeight: 1.55,
             opacity: ease(frame, redactAt - 2, 10),
           }}
         >
@@ -178,7 +178,7 @@ export const AccessScene: React.FC = () => {
           ].map((r, i) => (
             <div key={r.k} style={{ whiteSpace: "nowrap", display: "flex", gap: 10 }}>
               <span>{r.k}</span>
-              <span style={{ position: "relative", fontFamily: MONO, fontSize: 20, fontVariantLigatures: "none" }}>
+              <span style={{ position: "relative", fontFamily: MONO, fontSize: 24, fontVariantLigatures: "none" }}>
                 {r.v}
                 <span
                   style={{
@@ -195,12 +195,12 @@ export const AccessScene: React.FC = () => {
             </div>
           ))}
         </div>
-        <LineArrow from={[RIGHT_X + 480, y(CARD.top) + 30]} to={[RIGHT_X + 590, y(CARD.top) + 30]} at={beforeAt} />
+        <LineArrow from={[RIGHT_X + 512, y(CARD.top) + 30]} to={[RIGHT_X + 590, y(CARD.top) + 30]} at={beforeAt} />
         <Box x={RIGHT_X + 600} y={y(CARD.top) - 14} w={200} h={88} at={beforeAt + 4} tone={DATA} fill={DATA_TINT} size={22}>
-          <span style={{ color: BLUE_INK }}>embedding model</span>
+          embedding model
         </Box>
         <Note at={apiAt - 2} x={RIGHT_X + 600} y={y(CARD.top) + 86}>
-          <span style={{ ...label(21, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap", opacity: 0.4 + 0.6 * red }}>an outside API</span>
+          <span style={{ ...label(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap", opacity: 0.4 + 0.6 * red }}>An outside API</span>
         </Note>
 
         {/* Deletion, made real. */}
@@ -226,7 +226,7 @@ export const AccessScene: React.FC = () => {
           </React.Fragment>
         ))}
         <Note at={notJustAt - 2} x={RIGHT_X} y={delTop + 186}>
-          <span style={{ ...note(25, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             <Mark at={notJustAt + 4} color={MARK_BAD}>
               Not just the source row
             </Mark>

@@ -2,12 +2,12 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT, note } from "../../editorial/style";
+import { HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT, note } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { CAT, COUNTS, DF, IDF, LENGTHS, N, num, spell, TFIDF, THE, VOCAB } from "./data";
 import { MathRun } from "../../editorial/math";
-import { DocTable, Frac, IDF_ROW, IdfRow } from "./parts";
+import { DocTable, Frac, IDF_ROW, IdfRow, THE_INK } from "./parts";
 
 /** Rows under the table, in layout units. */
 const EQ_Y = IDF_ROW.top + IDF_ROW.h + 44;
@@ -33,7 +33,7 @@ const Worked: React.FC<{
   const r = ease(frame, resultAt, 12);
   if (p <= 0) return null;
   const cap = (text: string, col: number, opacity = 1) => (
-    <span style={{ gridRow: 1, gridColumn: col, justifySelf: "center", ...note(20, INK_SOFT), opacity, whiteSpace: "nowrap" }}>
+    <span style={{ gridRow: 1, gridColumn: col, justifySelf: "center", ...note(22, INK_SOFT), opacity, whiteSpace: "nowrap" }}>
       {text}
     </span>
   );
@@ -89,7 +89,7 @@ export const MorphScene: React.FC = () => {
   const catAt = n.word("tf", "Cat");
   const catScoreAt = n.word("tf", "zero point one eight");
 
-  const theAt = n.word("flip", "The is");
+  const theAt = n.word("flip", "The word the is");
   const timesZeroAt = n.word("flip", "times zero");
   const ledAt = n.word("flip", "column that led");
   const dropsAt = n.word("flip", "drops");
@@ -112,7 +112,7 @@ export const MorphScene: React.FC = () => {
   return (
     <AbsoluteFill>
       <div style={{ position: "absolute", left: 116, top: y(104), display: "flex", gap: "0.26em", ...headline(56) }}>
-        <Ink at={start - 14} dur={20} style={{ position: "relative", whiteSpace: "nowrap" }}>
+        <Ink at={start - 2} dur={18} style={{ position: "relative", whiteSpace: "nowrap" }}>
           Term frequency times idf:
         </Ink>
         <Ink
@@ -137,7 +137,7 @@ export const MorphScene: React.FC = () => {
       <IdfRow at={multiplyAt - 4} />
 
       <Worked j={CAT} x={120} top={y(EQ_Y)} at={catAt - 4} resultAt={catScoreAt - 2} color={INK} />
-      <Worked j={THE} x={940} top={y(EQ_Y)} at={theAt - 4} resultAt={timesZeroAt} color={ACCENT_INK} />
+      <Worked j={THE} x={940} top={y(EQ_Y)} at={theAt - 4} resultAt={timesZeroAt} color={THE_INK} />
 
       <Note at={highAt} x={120} y={y(FOOT_Y)}>
         <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>

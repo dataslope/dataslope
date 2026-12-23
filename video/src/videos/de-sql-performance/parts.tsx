@@ -4,6 +4,7 @@ import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { Ink } from "../../editorial/ui";
 import { BAR, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, PAPER, TABULAR, label, note } from "../../editorial/style";
+import { underBands, WRONG_BAND } from "../../editorial/tint";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
 import { ILLUSTRATIONS, VIDEO } from "./data";
@@ -46,17 +47,14 @@ export { colsOf, geoOf, rowsAt } from "../da-advanced-sql/parts";
  * Code inside a line of type: the interview kit's QMono (mono, sans-width
  * spaces), but at 0.92em, so it stays within the 12% a line's sizes may
  * differ by (README, "One line, one size, one family"), and never under
- * 19px. `QMono` is the same thing under the kit's name, for questions.
+ * 22px. `QMono` is the same thing under the kit's name, for questions.
  */
 export const SmallMono: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <span style={{ fontFamily: MONO, fontSize: "max(19px, 0.92em)", fontStyle: "normal", fontWeight: 500, fontVariantLigatures: "none", wordSpacing: "-0.3em" }}>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontStyle: "normal", fontWeight: 500, fontVariantLigatures: "none", wordSpacing: "-0.3em" }}>
     {children}
   </span>
 );
 export const QMono = SmallMono;
-
-/** A mark's red, a trap or the wrong answer, as a band under text. */
-const BAD = `color-mix(in srgb, ${ds("red", 500)} 26%, transparent)`;
 
 /**
  * The index of the line that holds `text`. A highlight finds its line by
@@ -96,9 +94,10 @@ const tokenize = (line: string): Token[] => {
   return out;
 };
 
-const Code: React.FC<{ line: string; size: number }> = ({ line, size }) => (
+/** A line's tokens, black where a mark's band covers them. */
+const Code: React.FC<{ line: string; size: number; marks?: readonly LineMark[] }> = ({ line, size, marks = [] }) => (
   <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
-    {tokenize(line).map((t, i) => (
+    {underBands(useCurrentFrame(), line, tokenize(line), marks).map((t, i) => (
       <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
         {t.text}
       </span>
@@ -167,7 +166,7 @@ export const Listing: React.FC<{
   marks?: readonly LineMark[];
   dim?: number;
   out?: number;
-}> = ({ lines, x, top, width, size = 22, at, lineAt, marks = [], dim, out }) => {
+}> = ({ lines, x, top, width, size = 24, at, lineAt, marks = [], dim, out }) => {
   const frame = useCurrentFrame();
   const g = geometry(size);
   const p = ease(frame, at, 16);
@@ -191,7 +190,7 @@ export const Listing: React.FC<{
       ))}
       {lines.map((line, i) => (
         <Ink key={i} at={lineAt?.[i] ?? at + 4 + i * 3} dur={14} style={{ left: g.padX, top: g.padY + i * g.lineH, height: g.lineH, display: "flex", alignItems: "center" }}>
-          <Code line={line} size={size} />
+          <Code line={line} size={size} marks={marks.filter((m) => lineOf(lines, m.line) === i)} />
         </Ink>
       ))}
     </div>
@@ -204,31 +203,35 @@ export const Listing: React.FC<{
  *  first parenthesis, after the "->" that nests it. */
 const NODE = /^(\s*(?:->\s+)?)([A-Z][A-Za-z ]*?)(?=\s+on\s|\s+using\s|\s*\(|$)/;
 
-/** One plan line: a node's name in ink, the rest soft, a detail's key soft
- *  and its value in ink. */
-const PlanText: React.FC<{ line: string; size: number }> = ({ line, size }) => {
+/** One plan line's words: a node's name in ink, the rest soft; a detail's key
+ *  soft and its value in ink. */
+const planTokens = (line: string): Token[] => {
+  const detail = line.match(/^(\s*[A-Za-z ]+:)(.*)$/);
+  if (detail && !line.includes("->")) return [{ text: detail[1], color: INK_SOFT }, { text: detail[2], color: INK }];
   const node = line.match(NODE);
-  const detail = line.match(/^(\s*)([A-Za-z ]+:)(.*)$/);
-  const base: React.CSSProperties = { fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none", color: INK_SOFT };
-  if (detail && !line.includes("->")) {
-    return (
-      <span style={base}>
-        {detail[1]}
-        {detail[2]}
-        <span style={{ color: INK }}>{detail[3]}</span>
-      </span>
-    );
-  }
   if (node && node[2].trim()) {
-    return (
-      <span style={base}>
-        {node[1]}
-        <span style={{ color: INK, fontWeight: 500 }}>{node[2]}</span>
-        {line.slice(node[0].length)}
-      </span>
-    );
+    return [
+      { text: node[1], color: INK_SOFT },
+      { text: node[2], color: INK, weight: 500 },
+      { text: line.slice(node[0].length), color: INK_SOFT },
+    ];
   }
-  return <span style={base}>{line}</span>;
+  return [{ text: line, color: INK_SOFT }];
+};
+
+/** A plan line, black where a mark's band covers it. A token is one word, so
+ *  a band over part of a line turns only its own words. */
+const PlanText: React.FC<{ line: string; size: number; marks: readonly LineMark[] }> = ({ line, size, marks }) => {
+  const words = planTokens(line).flatMap((t) => (t.text.match(/\s+|[^\s()]+|[()]/g) ?? []).map((text) => ({ ...t, text })));
+  return (
+    <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
+      {underBands(useCurrentFrame(), line, words, marks).map((t, i) => (
+        <span key={i} style={{ color: t.color, fontWeight: t.weight }}>
+          {t.text}
+        </span>
+      ))}
+    </span>
+  );
 };
 
 const PLAN_HEAD = 1.7;
@@ -252,7 +255,7 @@ export const PlanBox: React.FC<{
   marks?: readonly LineMark[];
   dim?: number;
   out?: number;
-}> = ({ lines, x, top, width, size = 20, at, step = 3, marks = [], dim, out }) => {
+}> = ({ lines, x, top, width, size = 24, at, step = 3, marks = [], dim, out }) => {
   const frame = useCurrentFrame();
   const g = geometry(size);
   const head = Math.round(size * PLAN_HEAD);
@@ -284,7 +287,7 @@ export const PlanBox: React.FC<{
         ))}
         {lines.map((line, i) => (
           <Ink key={i} at={at + 4 + i * step} dur={12} style={{ left: g.padX, top: g.padY + i * g.lineH, height: g.lineH, display: "flex", alignItems: "center" }}>
-            <PlanText line={line} size={size} />
+            <PlanText line={line} size={size} marks={marks.filter((m) => lineOf(lines, m.line) === i)} />
           </Ink>
         ))}
       </div>
@@ -293,7 +296,7 @@ export const PlanBox: React.FC<{
 };
 
 /** A mark's red band, for a plan line or span that is the trap. */
-export const MARK_RED = BAD;
+export const MARK_RED = WRONG_BAND;
 
 // ── The table, drawn ─────────────────────────────────────────────────────────
 

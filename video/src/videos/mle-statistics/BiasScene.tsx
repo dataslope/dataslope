@@ -120,7 +120,7 @@ export const BiasScene: React.FC = () => {
         </QuestionCard>
 
         <Line at={sampleAt} x={X0} y={y(282)} size={28}>
-          The sample doesn&apos;t represent the population you want to generalize to
+          The sample doesn’t represent the population you want to generalize to
         </Line>
         <Line at={stayAt} x={X0} y={y(330)} size={24} color={INK_SOFT}>
           Estimates stay off however much data you collect.{" "}

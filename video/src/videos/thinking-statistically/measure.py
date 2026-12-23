@@ -234,16 +234,15 @@ out["zips"] = {
     # The typical price the mean misses: the close's "skew can pull it off
     # center", shown beside the mean.
     "priceMedian": round(float(df["price_usd"].median()), 2),
-    # Doubling a price means something; doubling a zip code does not. The
-    # video doubles one of each from the lesson's frame.
-    "price": r(df["price_usd"].iloc[2], 2),
-    "priceDoubled": r(df["price_usd"].iloc[2] * 2, 2),
-    "zip": int(df["zip_code"].iloc[2]),
-    "zipDoubled": int(df["zip_code"].iloc[2] * 2),
+    # The gap between two prices is money; the gap between two zip codes is
+    # nothing. The video takes the same two rows of the lesson's frame.
+    "gapRows": [2, 0],
+    "priceGap": r(df["price_usd"].iloc[2] - df["price_usd"].iloc[0], 2),
+    "zipGap": int(df["zip_code"].iloc[2] - df["zip_code"].iloc[0]),
 }
 say(
-    f"  dtypes {out['zips']['dtypes']}; ${df['price_usd'].iloc[2]:.2f} doubled is ${df['price_usd'].iloc[2] * 2:.2f}; "
-    f"{df['zip_code'].iloc[2]} doubled is {df['zip_code'].iloc[2] * 2}"
+    f"  dtypes {out['zips']['dtypes']}; ${df['price_usd'].iloc[2]:.2f} less ${df['price_usd'].iloc[0]:.2f} is ${out['zips']['priceGap']:.2f}; "
+    f"{df['zip_code'].iloc[2]} less {df['zip_code'].iloc[0]} is {out['zips']['zipGap']}"
 )
 
 # ── Part 3. An ordered categorical (types-of-data, the plan block) ─────────

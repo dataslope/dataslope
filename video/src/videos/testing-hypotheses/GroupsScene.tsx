@@ -19,7 +19,7 @@ const NODES = Array.from({ length: 5 }, (_, i) => {
 const PAIRS: [number, number][] = [];
 for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) PAIRS.push([i, j]);
 
-/** The warehouses: hours to fulfil an order. */
+/** The warehouses: hours to fulfill an order. */
 const W: XScale = { lo: 14, hi: 40, x0: 1000, x1: 1740 };
 const ROW_Y = [600, 685, 770];
 const AXIS = 830;
@@ -88,7 +88,7 @@ export const GroupsScene: React.FC = () => {
       <Head a="ANOVA asks" b="once." at={anovaAt - 4} bAt={anyAt - 4} />
       <Ink at={anovaAt + 8} dur={14} style={{ left: 96, top: y(150) + 96, whiteSpace: "nowrap" }}>
         <Label size={22} color={INK_SOFT} weight={520}>
-          analysis of variance
+          Analysis of variance
         </Label>
       </Ink>
 
@@ -156,7 +156,7 @@ export const GroupsScene: React.FC = () => {
         <Note at={thirtyAt - 4} x={160} y={ry(RING.y + RING.r + 110) + 40}>
           <span
             style={{
-              ...note(26, STAT_INK),
+              ...note(26, INK),
               fontWeight: 500,
               whiteSpace: "nowrap",
               display: "inline-block",
@@ -164,18 +164,22 @@ export const GroupsScene: React.FC = () => {
               transformOrigin: "0 50%",
             }}
           >
-            Some pair fires in <Count at={thirtyAt - 4} to={PAIRWISE.rate} dur={20} format={(v) => pct(v, 0)} /> of{" "}
+            Some pair fires in{" "}
+            <span style={{ color: STAT_INK }}>
+              <Count at={thirtyAt - 4} to={PAIRWISE.rate} dur={20} format={(v) => pct(v, 0)} />
+            </span>{" "}
+            of{" "}
             {fmt(PAIRWISE.trials, 0)} trials
           </span>
         </Note>
         <Note at={manyAt - 2} x={160} y={ry(RING.y + RING.r + 110) + 84}>
-          <Label size={21} color={INK_SOFT} weight={520}>
+          <Label size={22} color={INK_SOFT} weight={520}>
             The many-looks problem, again
           </Label>
         </Note>
         <Note at={anyAt + 6} x={RING.x} y={ry(RING.y - RING.r - 130)} from="up">
           <span style={{ display: "inline-block", transform: "translateX(-50%)" }}>
-            <Label size={24}>one test of all five</Label>
+            <Label size={24}>One test of all five</Label>
           </span>
         </Note>
       </div>
@@ -208,8 +212,8 @@ export const GroupsScene: React.FC = () => {
       <FigLabel n="17" title="Delivery hours, three warehouses" at={wareAt - 4} x={W.x0} y={y(455)} />
       <Axis scale={W} base={y(AXIS)} ticks={[15, 20, 25, 30, 35, 40]} at={wareAt - 4} />
       <Note at={wareAt} x={W.x1} y={y(AXIS) + 40} align="right">
-        <Label size={21} color={INK_SOFT} weight={520}>
-          hours to fulfil an order
+        <Label size={22} color={INK_SOFT} weight={520}>
+          hours to fulfill an order
         </Label>
       </Note>
       <Svg>
@@ -266,12 +270,12 @@ export const GroupsScene: React.FC = () => {
         </div>
       ))}
       <Note at={twelveAt - 16} x={Math.min(...means) - 12} y={y(ROW_Y[0]) - h(52) - 14} align="right">
-        <Label size={21} color={STAT_INK}>
-          between
+        <Label size={22} color={STAT_INK}>
+          Between
         </Label>
       </Note>
       <Note at={wareAt + 24} x={W.x0} y={y(AXIS) + 72}>
-        <Label size={21} color={INK} weight={520}>
+        <Label size={22} color={INK} weight={520}>
           Black bars: the spread within, at the scale of a mean (SD ÷ √{WAREHOUSES[0].values.length})
         </Label>
       </Note>

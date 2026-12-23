@@ -29,9 +29,9 @@ import {
 } from "./parts";
 import { Mono } from "./mono";
 
-const TOP = 330;
-const SIZE = 19;
-const RIGHT_X = 1060;
+const TOP = 316;
+const SIZE = 24;
+const RIGHT_X = 1110;
 
 /**
  * Questions 13 and 14. The page's clean(): its four raw rows (whitespace kept
@@ -88,10 +88,12 @@ export const CleanScene: React.FC = () => {
   const fnTop = y(TOP);
   const rawLines = CLEAN.raw.map((r) => JSON.stringify(r));
   const rawTop = y(TOP);
-  const outTop = rawTop + consoleHeight(rawLines.length, 21) + h(64);
+  const outTop = rawTop + consoleHeight(rawLines.length, SIZE) + h(64);
   const PO = CLEAN.page.out;
   const Q = CLEAN.quoted.lines;
-  const qTop = outTop + consoleHeight(PO.length, 20) + h(30);
+  // The quoted comma takes clean(raw)'s place, once Bob and "bad row" are said.
+  const outPage = splitAt - 6;
+  const qTop = outTop;
   const QR = CLEAN.quarantine.lines;
   const qrH = listingHeight(QR.length, SIZE);
 
@@ -105,13 +107,15 @@ export const CleanScene: React.FC = () => {
     cols: ["", "amounts", "to_numeric", "comma stripped"],
     rows: NU.rows.map((r, i) => [r[0], JSON.stringify(NU.inputs[i]), r[1], NN.rows[i][1]]),
   };
-  const tg = geoOf(table, RIGHT_X + 60, y(TOP), h, { rowH: 50, bodySize: 24 });
+  const tg = geoOf(table, RIGHT_X + 20, y(TOP), h, { rowH: 50, bodySize: 24 });
   const bad = table.rows.flatMap((r, i) => (r[2] === "NaN" ? [i] : []));
   const saved = table.rows.findIndex((r) => r[2] === "NaN" && r[3] !== "NaN");
   const left = table.rows.findIndex((r) => r[3] === "NaN");
-  const numH = listingHeight(numLines.length, 21);
+  const numH = listingHeight(numLines.length, SIZE);
   const DT = CLEAN.dates.lines;
-  const dtTop = y(TOP) + numH + h(130);
+  // The numbers leave as the dates start, which take their place.
+  const outNums = formatAt - 14;
+  const dtTop = y(TOP);
   const DO = CLEAN.dates.out;
 
   return (
@@ -140,7 +144,7 @@ export const CleanScene: React.FC = () => {
           lines={FN}
           x={X0}
           top={fnTop}
-          width={900}
+          width={840}
           size={SIZE}
           at={stripAt - 4}
           out={silenceAt - 4}
@@ -158,8 +162,8 @@ export const CleanScene: React.FC = () => {
           lines={rawLines}
           x={RIGHT_X}
           top={rawTop}
-          width={420}
-          size={21}
+          width={460}
+          size={SIZE}
           at={asked - 4}
           out={out13}
           marks={[
@@ -167,22 +171,22 @@ export const CleanScene: React.FC = () => {
             { line: lineOf(rawLines, "bad row"), at: droppedAt, color: MARK_BAD },
           ]}
         />
-        <Note at={convertAt} x={RIGHT_X} y={outTop - h(40)} out={out13}>
+        <Note at={convertAt} x={RIGHT_X} y={outTop - h(40)} out={outPage}>
           <Title>clean(raw)</Title>
         </Note>
         <Console
           lines={PO}
           x={RIGHT_X}
           top={outTop}
-          width={560}
-          size={20}
+          width={600}
+          size={SIZE}
           at={convertAt + 4}
-          out={out13}
+          out={outPage}
           marks={[{ line: lineOf(PO, "Bob"), at: bobAt + 6, color: MARK_OK }]}
         />
-        <Note at={droppedAt + 4} x={RIGHT_X + 580} y={outTop + h(4)} out={out13}>
-          <span style={{ ...note(22, ACCENT_INK), whiteSpace: "nowrap" }}>
-            <Mono>bad row</Mono>: gone
+        <Note at={droppedAt + 4} x={RIGHT_X} y={outTop + consoleHeight(PO.length, SIZE) + h(16)} out={outPage}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+            <Mono>bad row</Mono>: <span style={{ color: ACCENT_INK }}>gone</span>
           </span>
         </Note>
 
@@ -191,8 +195,8 @@ export const CleanScene: React.FC = () => {
           lines={Q}
           x={RIGHT_X}
           top={qTop}
-          width={640}
-          size={20}
+          width={600}
+          size={SIZE}
           at={splitAt - 2}
           out={out13}
           marks={[
@@ -203,9 +207,9 @@ export const CleanScene: React.FC = () => {
         <Console
           lines={CLEAN.quoted.out}
           x={RIGHT_X}
-          top={qTop + listingHeight(Q.length, 20) + h(14)}
-          width={500}
-          size={20}
+          top={qTop + listingHeight(Q.length, SIZE) + h(14)}
+          width={600}
+          size={SIZE}
           at={smithAt}
           out={out13}
           lineAt={[fourAt - 2, moduleAt + 2]}
@@ -220,7 +224,7 @@ export const CleanScene: React.FC = () => {
           lines={QR}
           x={X0}
           top={fnTop}
-          width={900}
+          width={966}
           size={SIZE}
           at={silenceAt}
           out={out13}
@@ -233,17 +237,17 @@ export const CleanScene: React.FC = () => {
           lines={CLEAN.quarantine.out}
           x={X0}
           top={fnTop + qrH + h(16)}
-          width={820}
-          size={20}
+          width={900}
+          size={SIZE}
           at={reasonAt + 4}
           out={out13}
           marks={[{ line: 0, at: countThemAt, color: MARK_OK }]}
         />
         {/* The page's clean() above had no try: a non-number id would have
             stopped it. Here the error is caught per row. */}
-        <Note at={rejectAt + 8} x={X0} y={fnTop + qrH + h(16) + consoleHeight(CLEAN.quarantine.out.length, 20) + h(22)} out={out13}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            Caught per row, so one bad row can&apos;t crash the job
+        <Note at={rejectAt + 8} x={X0} y={fnTop + qrH + h(16) + consoleHeight(CLEAN.quarantine.out.length, SIZE) + h(22)} out={out13}>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            Caught per row, so one bad row <span style={{ color: OK_INK }}>can’t crash the job</span>
           </span>
         </Note>
 
@@ -252,16 +256,17 @@ export const CleanScene: React.FC = () => {
           lines={numLines}
           x={X0}
           top={y(TOP)}
-          width={900}
-          size={21}
+          width={840}
+          size={SIZE}
           at={coerceAt - 4}
+          out={outNums}
           lineAt={numLines.map((_, i) => (i < NU.lines.length ? coerceAt - 4 : stripCommaAt - 2))}
           marks={[
             { line: lineOf(numLines, 'pd.to_numeric(amounts, errors="coerce")'), at: coerceAt + 4, out: stripCommaAt },
             { line: lineOf(numLines, ".str.replace("), at: stripCommaAt + 4, color: MARK_OK },
           ]}
         />
-        <TableName g={tg} at={coerceAt}>
+        <TableName g={tg} at={coerceAt} out={outNums}>
           <Mono>amounts</Mono>, coerced
         </TableName>
         <DataTable
@@ -271,6 +276,7 @@ export const CleanScene: React.FC = () => {
             "comma stripped": { ink: BLUE_INK, numeric: true, at: stripCommaAt + 2 },
           })}
           at={coerceAt}
+          out={outNums}
           rows={table.rows.map((cells, i) => ({ cells, at: coerceAt + 4 + i * 2 }))}
           marks={[
             { row: bad[0], col: 2, at: naAt, color: MARK_BAD },
@@ -279,11 +285,11 @@ export const CleanScene: React.FC = () => {
             { row: left, col: 3, at: leftAt, color: MARK_BAD },
           ]}
         />
-        <Note at={nanAt} x={X0} y={y(TOP) + numH + h(24)}>
-          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>What won&apos;t parse becomes NaN, not an error</span>
+        <Note at={nanAt} x={X0} y={y(TOP) + numH + h(24)} out={outNums}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>What won’t parse becomes NaN, not an error</span>
         </Note>
-        <Note at={leftAt} x={X0} y={y(TOP) + numH + h(70)}>
-          <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+        <Note at={leftAt} x={X0} y={y(TOP) + numH + h(70)} out={outNums}>
+          <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             <Mark at={leftAt + 4} color={MARK_OK}>
               <Mono>nums.isna().sum()</Mono>: <Num>{CLEAN.leftCount}</Num> left
             </Mark>
@@ -298,8 +304,8 @@ export const CleanScene: React.FC = () => {
           lines={DT}
           x={X0}
           top={dtTop}
-          width={820}
-          size={20}
+          width={840}
+          size={SIZE}
           at={formatAt - 4}
           marks={[
             { line: lineOf(DT, "strptime"), at: formatAt + 4, out: catchAt },
@@ -309,9 +315,9 @@ export const CleanScene: React.FC = () => {
         <Console
           lines={DO}
           x={X0}
-          top={dtTop + listingHeight(DT.length, 20) + h(14)}
-          width={900}
-          size={20}
+          top={dtTop + listingHeight(DT.length, SIZE) + h(14)}
+          width={1030}
+          size={SIZE}
           at={formatAt + 6}
           lineAt={[formatAt + 10, dayAt, febAt]}
           marks={[
@@ -319,7 +325,7 @@ export const CleanScene: React.FC = () => {
             { line: lineOf(DO, "day 30"), at: febAt + 4, color: MARK_BAD },
           ]}
         />
-        <Note at={formatAt} x={X0 + 860} y={dtTop + h(60)}>
+        <Note at={formatAt} x={X0 + 880} y={dtTop + h(14)}>
           <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
             One explicit format: <Mono>%Y-%m-%d</Mono>
           </span>

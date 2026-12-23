@@ -10,7 +10,7 @@ import { SANS } from "../../theme/fonts";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { RAPID } from "./data";
-import { ACCENT_INK, ART, artBox, BAR, Bars, BLUE_INK, Cell, Drift, Fade, Headline, INK, INK_SOFT, int, Kicker, Line, Mark, Mono, OK, OK_INK, Spot, Strike, X0 } from "./parts";
+import { ACCENT_INK, ART, artBox, BAR, Bars, Cell, Drift, Fade, Headline, INK, INK_SOFT, int, Kicker, Line, Mark, Mono, OK, OK_INK, Spot, Strike, X0 } from "./parts";
 
 const R_X = 790;
 const LIST_TOP = 360;
@@ -69,7 +69,7 @@ const Hash: React.FC<{ c: Ctx }> = ({ c }) => {
         The baseline to beat:
       </Line>
       <Line at={catAt} x={R_X + 560} y={c.y(560) + c.h(44)} size={24} color={OK_INK} weight={600}>
-        always {RAPID.majority}, {Math.round(RAPID.majorityShare * 100)}%
+        Always {RAPID.majority}, {Math.round(RAPID.majorityShare * 100)}%
       </Line>
     </>
   );
@@ -94,7 +94,7 @@ const Dedup: React.FC<{ c: Ctx }> = ({ c }) => {
   return (
     <>
       <Line at={dedupAt} x={R_X} y={c.y(336)} size={23} color={INK_SOFT}>
-        in
+        In
       </Line>
       {items.map((v, i) => {
         const dup = seenBefore(i);
@@ -108,7 +108,7 @@ const Dedup: React.FC<{ c: Ctx }> = ({ c }) => {
         );
       })}
       <Line at={setAt} x={R_X} y={c.y(436)} size={23} color={INK_SOFT}>
-        out
+        Out
       </Line>
       {RAPID.dedup.map((v, i) => {
         const at = scan(items.indexOf(v)) + 4;
@@ -118,18 +118,18 @@ const Dedup: React.FC<{ c: Ctx }> = ({ c }) => {
           </Cell>
         );
       })}
-      <Line at={setAt} x={R_X} y={c.y(540)} size={24}>
+      <Line at={setAt} x={R_X} y={c.y(540)} size={26}>
         Check a set, append to a list
         <Fade at={dictAt}>
           , or <Mono>dict.fromkeys</Mono> in one line
         </Fade>
       </Line>
-      <Line at={linearAt} x={R_X} y={c.y(540) + c.h(48)} size={24} color={OK_INK} weight={600}>
-        Both <M>O(n)</M>
+      <Line at={linearAt} x={R_X} y={c.y(540) + c.h(48)} size={26} weight={600}>
+        Both <span style={{ color: OK_INK }}><M>O(n)</M></span>
       </Line>
-      <Line at={sortAt} x={R_X} y={c.y(540) + c.h(96)} size={24} color={ACCENT_INK}>
+      <Line at={sortAt} x={R_X} y={c.y(540) + c.h(96)} size={26}>
         Sorting first: <M>O(n log n)</M>
-        <Fade at={losesAt}>, and the order is lost</Fade>
+        <Fade at={losesAt}>, and <span style={{ color: ACCENT_INK }}>the order is lost</span></Fade>
       </Line>
     </>
   );
@@ -157,8 +157,8 @@ const Argmax: React.FC<{ c: Ctx }> = ({ c }) => {
   const colsOn = ease(frame, axis0At + 4, 8);
   return (
     <>
-      <Line at={nkAt} x={mx} y={top - c.h(44)} size={21} color={INK_SOFT}>
-        class 0, 1, 2 across; one row per example
+      <Line at={nkAt} x={mx} y={top - c.h(44)} size={22} color={INK_SOFT}>
+        Class 0, 1, 2 across; one row per example
       </Line>
       {P.map((row, r) =>
         row.map((v, k) => {
@@ -187,15 +187,15 @@ const Argmax: React.FC<{ c: Ctx }> = ({ c }) => {
           ↓ {r}
         </div>
       ))}
-      <div style={{ position: "absolute", left: mx + 3 * pitch + 120, top: top + c.h(20), display: "flex", flexDirection: "column", gap: c.h(16), fontSize: 24 }}>
-        <span style={{ ...note(24, OK_INK), fontWeight: 600, whiteSpace: "nowrap", opacity: ease(frame, axis1At, 10) }}>
+      <div style={{ position: "absolute", left: mx + 3 * pitch + 120, top: top + c.h(20), display: "flex", flexDirection: "column", gap: c.h(14), fontSize: 26 }}>
+        <span style={{ ...note(26, OK_INK), fontWeight: 600, whiteSpace: "nowrap", opacity: ease(frame, axis1At, 10) }}>
           <Mono>axis=1</Mono>: shape <Mono>({RAPID.shapes.axis1.join(",")},)</Mono>
         </span>
-        <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, perRowAt, 10) }}>one class per row</span>
-        <span style={{ ...note(24, ACCENT_INK), fontWeight: 600, whiteSpace: "nowrap", opacity: ease(frame, axis0At, 10), marginTop: c.h(20) }}>
+        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, perRowAt, 10) }}>One class per row</span>
+        <span style={{ ...note(26, ACCENT_INK), fontWeight: 600, whiteSpace: "nowrap", opacity: ease(frame, axis0At, 10), marginTop: c.h(20) }}>
           <Mono>axis=0</Mono>: shape <Mono>({RAPID.shapes.axis0.join(",")},)</Mono>
         </span>
-        <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, kAnsAt, 10) }}>one answer per class</span>
+        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, kAnsAt, 10) }}>One answer per class</span>
       </div>
       <Line at={checkAt} x={mx} y={top + 4 * rp + c.h(62)} size={25} weight={600}>
         <Mark at={checkAt + 4}>Check the shape</Mark>
@@ -251,20 +251,22 @@ const Metrics: React.FC<{ c: Ctx }> = ({ c }) => {
         );
       })}
       <Line at={masksAt + 4} x={cx + 6 * pitch + 24} y={top + rp / 2 + 8} size={23} color={INK_SOFT} out={noPosAt}>
-        true positives: both 1
+        True positives: both 1
       </Line>
-      <div style={{ position: "absolute", left: R_X, top: c.y(512), display: "flex", flexDirection: "column", gap: c.h(14), fontSize: 24, opacity: 1 - 0.35 * ease(frame, emptyAt, 12) }}>
+      <div style={{ position: "absolute", left: R_X, top: c.y(512), display: "flex", flexDirection: "column", gap: c.h(11), fontSize: 26, opacity: 1 - 0.35 * ease(frame, emptyAt, 12) }}>
         {/* All three, as the page writes them, each as it is named (review
             2026-11-26: accuracy and the mask itself were missing). */}
-        <span style={{ ...note(24, INK), whiteSpace: "nowrap", opacity: ease(frame, metricsAt + 6, 10) }}>
-          accuracy <Mono>(y_pred == y_true).mean()</Mono>
+        <span style={{ ...note(26, INK), whiteSpace: "nowrap", opacity: ease(frame, metricsAt + 6, 10) }}>
+          Accuracy <Mono>(y_pred == y_true).mean()</Mono>
         </span>
-        <span style={{ ...note(24, INK), whiteSpace: "nowrap", opacity: ease(frame, precisionAt, 10) }}>
-          precision <M>TP / (TP + FP)</M>, recall <M>TP / (TP + FN)</M>
+        <span style={{ ...note(26, INK), whiteSpace: "nowrap", opacity: ease(frame, precisionAt, 10) }}>
+          Precision <M>TP / (TP + FP)</M>, recall <M>TP / (TP + FN)</M>
         </span>
-        <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, noLoopAt, 10) }}>
-          each count a mask, summed, no loop: <Mono>TP = ((y_pred == 1) &amp; (y_true == 1)).sum()</Mono>
+        {/* A count as code, on its own line at a listing's size. */}
+        <span style={{ ...note(26, INK), whiteSpace: "nowrap", opacity: ease(frame, noLoopAt, 10) }}>
+          <Mono>TP = ((y_pred == 1) &amp; (y_true == 1)).sum()</Mono>
         </span>
+        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, noLoopAt, 10) }}>Each count a mask, summed, no loop</span>
       </div>
       <Line at={noPosAt + 8} x={R_X} y={c.y(690)} size={24}>
         Predicts no positives: precision <M>0 / 0</M>
@@ -329,7 +331,7 @@ const Knn: React.FC<{ c: Ctx }> = ({ c }) => {
         size={23}
       />
       <Line at={heapAt} x={R_X + 220} y={c.y(372) + 3 * c.h(58) + c.h(12)} size={23} color={INK_SOFT}>
-        or a heap of size <M>k</M>: <M>O(n log k)</M>
+        Or a heap of size <M>k</M>: <M>O(n log k)</M>
       </Line>
       <Line at={eitherAt} x={R_X} y={c.y(636)} size={24} weight={600}>
         <Mark at={eitherAt + 4}>The distances cost more than choosing among them</Mark>
@@ -349,9 +351,9 @@ const Knn: React.FC<{ c: Ctx }> = ({ c }) => {
       {/* Which index for which data: the trees pay off in a few dimensions
           and fade toward brute force as they grow; these rows have 64
           (review 2026-11-26). */}
-      <div style={{ position: "absolute", left: R_X, top: c.y(636) + c.h(106) + 64, ...note(21, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, idx[1].at + 4, 10) }}>trees: low dimensions</div>
+      <div style={{ position: "absolute", left: R_X, top: c.y(636) + c.h(106) + 64, ...note(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, idx[1].at + 4, 10) }}>Trees: low dimensions</div>
       {/* Starts under the HNSW badge (KD-tree and ball tree are 268 px wide with their gaps). */}
-      <div style={{ position: "absolute", left: R_X + 268, top: c.y(636) + c.h(106) + 64, ...note(21, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, idx[2].at + 4, 10) }}>approximate: embeddings</div>
+      <div style={{ position: "absolute", left: R_X + 268, top: c.y(636) + c.h(106) + 64, ...note(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, idx[2].at + 4, 10) }}>Approximate: embeddings</div>
     </>
   );
 };
@@ -400,7 +402,7 @@ export const RapidScene: React.FC = () => {
         <Line at={codeAt} x={R_X} y={y(420)} size={30} weight={500}>
           Code gives you a number.
         </Line>
-        <Line at={statsAt} x={R_X} y={y(420) + h(54)} size={30} weight={500} color={BLUE_INK}>
+        <Line at={statsAt} x={R_X} y={y(420) + h(54)} size={30} weight={500}>
           Statistics says how far to trust it.
         </Line>
         <Spot id={ART.frog.id} at={codeAt} left={1360} top={y(500)} {...frog} />

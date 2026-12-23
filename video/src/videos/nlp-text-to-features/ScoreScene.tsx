@@ -192,7 +192,7 @@ export const ScoreScene: React.FC = () => {
         <span style={{ ...note(24, INK) }}>Barely ahead</span>
       </Ink>
       <Ink at={keepAt} dur={14} style={{ left: BAR_X + THREE[2].score * BAR_FULL + 24, top: barTop(1) + h(BAR_H) / 2 - 16, whiteSpace: "nowrap" }}>
-        <span style={{ ...note(24, INK), fontWeight: 500 }}>Keep this one</span>
+        <span style={{ ...note(24, INK), fontWeight: 500 }}><Mark at={keepAt + 14}>Keep this one</Mark></span>
       </Ink>
     </AbsoluteFill>
   );

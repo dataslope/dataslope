@@ -3,6 +3,7 @@ import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { headline, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { COLOR, COLOR_INK, DEPTS, type Group, NAME } from "./data";
@@ -59,7 +60,7 @@ export const DeptScene: React.FC = () => {
           <span style={{ width: 14 }} />
           <Swatch group="women" /> {NAME.women}
           <span style={{ width: 14 }} />
-          dot area: applicants
+          Dot area: applicants
         </span>
       </Note>
 
@@ -80,7 +81,7 @@ export const DeptScene: React.FC = () => {
       />
 
       <Ink at={fourAt - 4} dur={14} style={{ left: GAP_X, top: y(240) }}>
-        <span style={label(20, INK_SOFT)}>Women minus men</span>
+        <span style={label(22, INK_SOFT)}>Women minus men</span>
       </Ink>
 
       {DEPTS.map((d, i) => {
@@ -129,16 +130,16 @@ export const DeptScene: React.FC = () => {
               align={trailAbove ? "left" : "right"}
               style={trailAbove ? { transform: "translateX(-50%)" } : undefined}
             >
-              <span style={{ ...note(21, COLOR_INK[trail]), fontWeight: 500 }}>{Math.round(d[trail].rate * 100)}%</span>
+              <span style={{ ...note(22, onTint(COLOR_INK[trail], i === 0 ? bandA : 0)), fontWeight: 500 }}>{Math.round(d[trail].rate * 100)}%</span>
             </Note>
             <Note at={at + 6} x={px(d[lead].rate) + radius(d[lead].applied) + 10} y={cy - 14}>
-              <span style={{ ...note(21, COLOR_INK[lead]), fontWeight: 500 }}>{Math.round(d[lead].rate * 100)}%</span>
+              <span style={{ ...note(22, onTint(COLOR_INK[lead], i === 0 ? bandA : 0)), fontWeight: 500 }}>{Math.round(d[lead].rate * 100)}%</span>
             </Note>
 
             <Note at={gapAt} x={GAP_X} y={cy - 19}>
               <span
                 style={{
-                  ...note(28, COLOR_INK[lead]),
+                  ...note(28, d.gap > 0 ? INK : COLOR_INK[lead]),
                   fontWeight: 500,
                   padding: "0 8px",
                   marginLeft: -8,

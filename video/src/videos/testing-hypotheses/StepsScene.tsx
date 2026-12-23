@@ -135,7 +135,7 @@ export const StepsScene: React.FC = () => {
                 whiteSpace: "nowrap",
               }}
             >
-              <span style={{ ...note(30, on ? STAT_INK : INK_SOFT), fontWeight: 500 }}>{i + 1}</span>
+              <span style={{ ...note(30, on ? INK : INK_SOFT), fontWeight: 500 }}>{i + 1}</span>
               <Label size={28} color={on ? INK : INK_SOFT} weight={on ? 650 : 520}>
                 {s.text}
               </Label>
@@ -147,7 +147,7 @@ export const StepsScene: React.FC = () => {
       {/* What each step settled, under its line. */}
       <Ink at={nullAt + 4} dur={14} style={{ left: STEP_X + 44, top: y(STEP_Y0 + STEP_DY) + 40, whiteSpace: "nowrap" }}>
         <Label size={22} color={INK_SOFT} weight={520}>
-          the null: the true mean is {steps(STEPS.claimed)}
+          The null: the true mean is {steps(STEPS.claimed)}
         </Label>
       </Ink>
       <Ink at={fiveAt - 2} dur={12} style={{ left: STEP_X + 44, top: y(STEP_Y0 + 2 * STEP_DY) + 40, whiteSpace: "nowrap" }}>
@@ -198,14 +198,14 @@ export const StepsScene: React.FC = () => {
       </Svg>
       <Note at={eightAt} x={claimX + 12} y={y(STRIP) - h(70) - 8}>
         <div style={{ transform: `scale(${1 + 0.16 * claimGlow})`, transformOrigin: "0 50%" }}>
-          <Label size={22} color={ease(frame, hardAt, 10) > 0.5 ? STAT_INK : INK} style={halo}>
-            <Strike at={hardAt}>claimed: {steps(STEPS.claimed)}</Strike>
+          <Label size={22} color={INK} style={halo}>
+            <Strike at={hardAt}>Claimed: {steps(STEPS.claimed)}</Strike>
           </Label>
         </div>
       </Note>
       <Note at={sevenAt - 2} x={meanX - 14} y={y(STRIP) - h(70) - 8} align="right">
         <span style={{ ...note(23, STAT_INK), fontWeight: 500, ...halo }}>
-          average <Count at={sevenAt - 2} to={STEPS.mean} from={STEPS.claimed} dur={26} format={steps} />
+          Average <Count at={sevenAt - 2} to={STEPS.mean} from={STEPS.claimed} dur={26} format={steps} />
         </span>
       </Note>
 
@@ -222,7 +222,7 @@ export const StepsScene: React.FC = () => {
             whiteSpace: "nowrap",
           }}
         >
-          gap {fmt(STEPS.gap, 0).replace("-", "−")} steps
+          Gap {fmt(STEPS.gap, 0).replace("-", "−")} steps
         </span>
       </Note>
       {/* The ruler: one standard error per notch, counted off from the claim. */}
@@ -244,7 +244,7 @@ export const StepsScene: React.FC = () => {
             top: y(Z_BASE) + 16,
             transform: "translateX(-50%)",
             opacity: ease(frame, noiseAt + k * 5, 10),
-            ...note(20, k === 0 ? INK : INK_SOFT),
+            ...note(22, k === 0 ? INK : INK_SOFT),
             fontWeight: k === 0 ? 500 : 500,
             whiteSpace: "nowrap",
           }}
@@ -253,7 +253,7 @@ export const StepsScene: React.FC = () => {
         </div>
       ))}
       <Note at={noiseAt + 6} x={Z.x0} y={y(Z_BASE) + 106}>
-        <Label size={21} color={INK_SOFT} weight={520}>
+        <Label size={22} color={INK_SOFT} weight={520}>
           One notch = one standard error, {steps(se)} steps
         </Label>
       </Note>
@@ -309,8 +309,8 @@ export const StepsScene: React.FC = () => {
         </Svg>
       ) : null}
       <Note at={ifAt + 4} x={zClaim + 130} y={y(Z_BASE) - h(Z_PEAK) - 4}>
-        <Label size={21} color={INK_SOFT} weight={520} style={halo}>
-          averages of {STEPS.n}, if {steps(STEPS.claimed)} were true
+        <Label size={22} color={INK_SOFT} weight={520} style={halo}>
+          Averages of {STEPS.n}, if {steps(STEPS.claimed)} were true
         </Label>
       </Note>
       <Note at={threeAt - 2} x={zMirror + 16} y={y(Z_BASE) - h(110)}>
@@ -320,25 +320,25 @@ export const StepsScene: React.FC = () => {
       </Note>
       {/* The p-value as the narration says it. */}
       <Note at={threeAt + 6} x={zMirror + 16} y={y(Z_BASE) - h(110) + 42}>
-        <Label size={21} color={STAT_INK} weight={520} style={halo}>
+        <Label size={22} color={STAT_INK} weight={520} style={halo}>
           {pct(STEPS.p)} of the time
         </Label>
       </Note>
       <Note at={eitherAt - 2} x={zMirror + 16} y={y(Z_BASE) - h(110) + 74}>
-        <Label size={21} color={STAT_INK} weight={520} style={halo}>
-          both tails count
+        <Label size={22} color={INK} weight={520} style={halo}>
+          Both tails count
         </Label>
       </Note>
       <Ink at={underAt - 4} dur={14} style={{ left: STEP_X + 44, top: y(STEP_Y0 + 4 * STEP_DY) + 40, whiteSpace: "nowrap" }}>
         <div style={{ transform: `scale(${1 + 0.06 * verdictGlow})`, transformOrigin: "0 50%" }}>
-          <Label size={22} color={STAT_INK}>
+          <Label size={22} color={INK}>
             {fmt(STEPS.p, 3)} is under {STEPS.alpha}: reject the null
           </Label>
         </div>
       </Ink>
       <Ink at={trueMeanAt - 2} dur={14} style={{ left: STEP_X + 44, top: y(STEP_Y0 + 4 * STEP_DY) + 76, whiteSpace: "nowrap" }}>
-        <Label size={21} color={INK_SOFT} weight={520}>
-          not because we know the true mean
+        <Label size={22} color={INK_SOFT} weight={520}>
+          Not because we know the true mean
         </Label>
       </Ink>
     </AbsoluteFill>

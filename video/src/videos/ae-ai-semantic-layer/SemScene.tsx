@@ -9,14 +9,16 @@ import { MONO } from "../../theme/fonts";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { COMPILED } from "./data";
-import { Box, Chip, Clear, Drift, Flow, line, Listing, listingHeight, listingWidth, OK_INK, Strike, X0 } from "./parts";
+import { Box, Chip, Clear, Drift, Flow, line, Listing, listingHeight, listingWidth, OK_INK, onBelow, Strike, X0 } from "./parts";
 
 /** The three columns: the assistant's request, the layer, what comes out. */
 const SLOT_X = 262;
 const SLOT_W = 208;
 const LAYER = { x: 550, w: 520 };
 const OUT_X = 1150;
-const SIZE = 20;
+const SIZE = 24;
+/** The SQL a layer writes, its ON line broken off to fit the column. */
+const SQL = onBelow(COMPILED.lines);
 
 /** Question 1's guesses, which the layer settles. */
 const GUESSES = ["Net of refunds?", "Cancelled orders?", "Test accounts?", "Which of three tables?", "Which join path?"];
@@ -59,7 +61,7 @@ const Slot: React.FC<{ x: number; y: number; w: number; h: number; at: number; v
         if (o <= 0) return null;
         return (
           <div key={v.text} style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", paddingLeft: 14, opacity: o }}>
-            <span style={v.mono ? { fontFamily: MONO, fontSize: 22, fontWeight: 500, color: v.color ?? INK, whiteSpace: "nowrap", fontVariantLigatures: "none" } : { ...note(22, v.color ?? INK), whiteSpace: "nowrap" }}>
+            <span style={v.mono ? { fontFamily: MONO, fontSize: 24, fontWeight: 500, color: v.color ?? INK, whiteSpace: "nowrap", fontVariantLigatures: "none" } : { ...note(24, v.color ?? INK), whiteSpace: "nowrap" }}>
               {v.text}
             </span>
           </div>
@@ -134,8 +136,8 @@ export const SemScene: React.FC = () => {
   const defTop = layerTop + h(62);
   const badgeTop = layerTop + h(168);
   const listTop = top + h(46);
-  const listW = listingWidth(COMPILED.lines, SIZE);
-  const listMid = listTop + listingHeight(COMPILED.lines.length, SIZE) / 2;
+  const listW = listingWidth(SQL, SIZE);
+  const listMid = listTop + listingHeight(SQL.length, SIZE) / 2;
   const consumerTop = y(716);
   const consumerW = 250;
   const consumerGap = 50;
@@ -179,7 +181,7 @@ export const SemScene: React.FC = () => {
         <Box x={LAYER.x} y={layerTop} w={LAYER.w} h={layerH} at={codeAt - 6} title="Semantic layer" size={26} align="top" />
         <Ink at={codeAt + 8} dur={14} style={{ left: LAYER.x + 30, top: defTop }}>
           <div style={{ fontFamily: MONO, fontSize: 26, fontWeight: 500, color: INK, whiteSpace: "nowrap", fontVariantLigatures: "none" }}>net_revenue</div>
-          <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", marginTop: 6 }}>completed orders, test accounts excluded</div>
+          <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", marginTop: 6 }}>Completed orders, test accounts excluded</div>
         </Ink>
         <div style={{ position: "absolute", left: LAYER.x + 30, top: badgeTop - h(20), width: LAYER.w - 60, height: 1, background: HAIRLINE, opacity: 0.6 * ease(frame, declaredAt[0] - 4, 12) }} />
         {DECLARED.map((d, i) => (
@@ -199,8 +201,8 @@ export const SemScene: React.FC = () => {
         </Ink>
         {SLOTS.map((s, i) => (
           <React.Fragment key={s}>
-            <Ink at={slotAt[i]} dur={12} style={{ left: X0, top: slotMid(i) - 14 }}>
-              <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>{s}</span>
+            <Ink at={slotAt[i]} dur={12} style={{ left: X0, top: slotMid(i) - 15 }}>
+              <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>{s}</span>
             </Ink>
             <Slot
               x={SLOT_X}
@@ -234,7 +236,7 @@ export const SemScene: React.FC = () => {
             <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>SQL the layer writes</span>
           </Ink>
           <Flow points={[[LAYER.x + LAYER.w + 10, listMid], [OUT_X - 10, listMid]]} at={compilesAt} />
-          <Listing lines={COMPILED.lines} x={OUT_X} top={listTop} width={listW} size={SIZE} at={compilesAt + 4} step={3} marks={[{ line: "SUM(o.amount)", at: askAt + 6 }]} />
+          <Listing lines={SQL} x={OUT_X} top={listTop} width={listW} size={SIZE} at={compilesAt + 4} step={3} marks={[{ line: "SUM(o.amount)", at: askAt + 6 }]} />
           {CONSUMERS.map((c, i) => {
             const x = consumerX(i);
             return (
@@ -242,7 +244,7 @@ export const SemScene: React.FC = () => {
                 <Flow points={[[LAYER.x + LAYER.w / 2 + (i - 1) * 120, layerBottom + 8], [x + consumerW / 2, consumerTop - 10]]} at={consumerAt[i] - 4} />
                 <Box x={x} y={consumerTop} w={consumerW} h={h(100)} at={consumerAt[i]} title={c} size={24} align="top" />
                 <Ink at={fortyAt + i * 3} dur={12} style={{ left: x, width: consumerW, top: consumerTop + h(54), textAlign: "center" }}>
-                  <span style={{ ...note(28, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>{COMPILED.netRevenue.toFixed(2)}</span>
+                  <span style={{ ...note(28, INK), fontWeight: 600, whiteSpace: "nowrap" }}>{COMPILED.netRevenue.toFixed(2)}</span>
                 </Ink>
               </React.Fragment>
             );
@@ -253,7 +255,7 @@ export const SemScene: React.FC = () => {
         <Clear at={tradeFrom + 10}>
           <Flow points={[[LAYER.x + LAYER.w + 10, top + h(64)], [OUT_X - 10, top + h(64)]]} at={matchesAt - 6} />
           <Ink at={matchesAt} dur={14} style={{ left: OUT_X, top: top + h(42) }}>
-            <span style={{ ...note(30, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Error: no metric matches</span>
+            <span style={{ ...note(30, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Error: no metric matches</span>
           </Ink>
           <Ink at={inventedAt} dur={12} style={{ left: OUT_X, top: top + h(92) }}>
             <span style={line(24, INK_SOFT)}>Not an invented query</span>
@@ -284,12 +286,12 @@ export const SemScene: React.FC = () => {
           <Ink at={defineAt} dur={12} style={{ left: OUT_X, top: top + h(390) }}>
             <span style={{ ...line(24, INK), display: "flex", gap: "0.5em", fontSize: 24 }}>
               <Strike at={defineAt + 10}>Let the LLM define it</Strike>
-              <span style={{ color: ACCENT_INK, fontWeight: 500, opacity: ease(frame, driftAt, 12) }}>metric drift by design</span>
+              <span style={{ color: ACCENT_INK, fontWeight: 500, opacity: ease(frame, driftAt, 12) }}>Metric drift by design</span>
             </span>
           </Ink>
         </Clear>
         <Ink at={definedAt} dur={12} style={{ left: X0, top: slotTop + 4 * slotPitch + h(14) }}>
-          <span style={line(22, INK_SOFT)}>“active” is not defined</span>
+          <span style={line(24, INK)}>“Active” is not defined</span>
         </Ink>
 
         {/* The price: coverage, and the fork around it. */}
@@ -297,7 +299,7 @@ export const SemScene: React.FC = () => {
           <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>The price: coverage</span>
         </Ink>
         <Ink at={onlyAt} dur={12} style={{ left: OUT_X, top: top + h(40) }}>
-          <span style={line(22, INK_SOFT)}>Only what has been modeled</span>
+          <span style={line(24, INK_SOFT)}>Only what has been modeled</span>
         </Ink>
         <Box x={OUT_X} y={forkTop} w={220} h={h(60)} at={routeAt - 6} title="A question" size={24} />
         <Flow points={[[OUT_X + 40, forkTop + h(60) + 8], [OUT_X + 40, forkTop + h(130)], [OUT_X + 82, forkTop + h(130)]]} at={routeAt} />

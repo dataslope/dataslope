@@ -4,6 +4,7 @@ import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER, svgText } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -102,6 +103,7 @@ export const ShuffleScene: React.FC = () => {
     if (end > from) runs.push([from, end]);
     return runs;
   };
+  const litRow = (i: number) => (i === MEM ? mark(thousandAt - 2, secondAt) : i === SSD ? mark(ssdAt - 2) : i === NET ? mark(rtAt - 2) : 0);
   const mark = (at: number, out?: number) => ease(frame, at, 10) * (out === undefined ? 1 : 1 - ease(frame, out, 10));
 
   return (
@@ -130,7 +132,7 @@ export const ShuffleScene: React.FC = () => {
           </React.Fragment>
         ))}
         <Note at={movesAt} x={RED_X} y={y(ROW_TOPS[0]) - h(40)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
             One partition per key<span style={{ opacity: ease(frame, fetchAt, 10) }}>: reduce tasks</span>
           </span>
         </Note>
@@ -157,16 +159,17 @@ export const ShuffleScene: React.FC = () => {
           </React.Fragment>
         ))}
         <Note at={diskAt + 4} x={DISK_X - 30} y={y(ROW_TOPS[2]) + boxH + h(20)}>
-          <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>serialized to local disk</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Serialized to local disk</span>
         </Note>
         <Note at={netAt} x={600} y={y(ROW_TOPS[2]) + boxH + h(20)}>
-          <span style={{ ...label(21, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>the network</span>
+          <span style={{ ...label(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The network</span>
         </Note>
         <Note at={fewerAt - 2} x={1080} y={y(ROW_TOPS[0]) + h(16)}>
-          <span style={{ ...note(27, OK_INK), fontWeight: 500, display: "block", lineHeight: 1.3, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(27, INK), fontWeight: 500, display: "block", lineHeight: 1.3, whiteSpace: "nowrap" }}>
             Tuning Spark:
             <br />
-            fewer shuffles<span style={{ opacity: ease(frame, lessAt, 10) }}>, less data in each</span>
+            <span style={{ color: OK_INK }}>fewer shuffles</span>
+            <span style={{ opacity: ease(frame, lessAt, 10) }}>, less data in each</span>
           </span>
         </Note>
 
@@ -177,15 +180,14 @@ export const ShuffleScene: React.FC = () => {
           </span>
         </Note>
         <Note at={secondAt - 2} x={SCALED_X} y={y(LAD_TOP) - h(64)}>
-          <span style={{ ...label(21, INK_SOFT), display: "block", lineHeight: 1.25, whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK_SOFT), display: "block", lineHeight: 1.25, whiteSpace: "nowrap" }}>
             If the fastest cache
             <br />
             took one second
           </span>
         </Note>
         {[MEM, SSD, NET].map((i) => {
-          const at = i === MEM ? thousandAt : i === SSD ? ssdAt : rtAt;
-          const o = mark(at - 2, i === MEM ? secondAt : undefined);
+          const o = litRow(i);
           return o > 0 ? (
             <div key={i} style={{ position: "absolute", left: NAME_R - BAND_L, top: rowY(i) - 4, width: BAND_L + (SCALED_X - NAME_R) + 160, height: rowH + 8, background: HIGHLIGHT, opacity: o * 0.45, borderRadius: 4 }} />
           ) : null;
@@ -196,7 +198,7 @@ export const ShuffleScene: React.FC = () => {
               {gridRuns(xOf(t)).map(([a, b]) => (
                 <line key={a} x1={xOf(t)} x2={xOf(t)} y1={a} y2={b} stroke={INK_SOFT} strokeWidth={1} strokeDasharray="2 6" opacity={0.5} />
               ))}
-              <text x={xOf(t)} y={rowY(LADDER.levels.length - 1) + rowH + 28} textAnchor="middle" style={svgText({ ...label(19, INK_SOFT), fontWeight: 500 })}>
+              <text x={xOf(t)} y={rowY(LADDER.levels.length - 1) + rowH + 28} textAnchor="middle" style={svgText({ ...label(22, INK_SOFT), fontWeight: 500 })}>
                 {t >= 1e6 ? `${t / 1e6}M` : t >= 1000 ? `${t / 1000}k` : String(t)}
               </text>
             </g>
@@ -220,10 +222,10 @@ export const ShuffleScene: React.FC = () => {
           return (
             <React.Fragment key={l.name}>
               <Note at={at} x={NAME_R} y={rowY(i) + rowH / 2 - 14} align="right">
-                <span style={{ ...label(21, i === MEM || hot ? INK : INK_SOFT), whiteSpace: "nowrap" }}>{l.name}</span>
+                <span style={{ ...label(22, i === MEM || hot ? INK : INK_SOFT), whiteSpace: "nowrap" }}>{l.name}</span>
               </Note>
               <Note at={at + 8} x={xOf(l.ns) + 14} y={rowY(i) + rowH / 2 - 14}>
-                <span style={{ ...note(20, hot ? ACCENT_INK : INK_SOFT), whiteSpace: "nowrap" }}>
+                <span style={{ ...note(22, onTint(hot ? ACCENT_INK : INK_SOFT, litRow(i))), whiteSpace: "nowrap" }}>
                   <Num>{nsText(l.ns)}</Num>
                   {ratio ? (
                     <span style={{ opacity: ease(frame, ratio.at, 10), fontWeight: 500 }}>
@@ -234,7 +236,7 @@ export const ShuffleScene: React.FC = () => {
                 </span>
               </Note>
               <Note at={secondAt + 2 + i * 2} x={SCALED_X} y={rowY(i) + rowH / 2 - 14}>
-                <span style={{ ...note(21, i === NET ? ACCENT_INK : i === L1 ? INK : INK_SOFT), fontWeight: i === NET || i === L1 ? 500 : 500, whiteSpace: "nowrap" }}>
+                <span style={{ ...note(22, onTint(i === NET ? ACCENT_INK : i === L1 ? INK : INK_SOFT, litRow(i))), fontWeight: i === NET || i === L1 ? 500 : 500, whiteSpace: "nowrap" }}>
                   {/* The network's "almost six days" takes the trap's red
                       highlight, where a ring once sat round it. */}
                   {i === NET ? (

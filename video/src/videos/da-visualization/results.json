@@ -3,26 +3,25 @@
   "rows": [
    {
     "key": "Position",
-    "error": 1
+    "sketch": 1
    },
    {
     "key": "Length",
-    "error": 1.4
+    "sketch": 1.4
    },
    {
     "key": "Angle",
-    "error": 1.8
+    "sketch": 1.8
    },
    {
     "key": "Area",
-    "error": 2.5
+    "sketch": 2.5
    },
    {
     "key": "Color saturation",
-    "error": 3
+    "sketch": 3
    }
-  ],
-  "colorVsPosition": 3
+  ]
  },
  "lineBar": {
   "values": [

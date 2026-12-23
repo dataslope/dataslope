@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, INK_SOFT, note } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, INK, INK_SOFT, note } from "../../editorial/style";
 import { FigLabel, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { MONO } from "../../theme/fonts";
@@ -30,11 +30,10 @@ import {
 /** The statements open Fig. 10, under its label at FIG_Y. */
 const SQL_Y = 340;
 const SIZE = 24;
-const TABLE_Y = 560;
+const TABLE_Y = 535;
 const CUSTOMERS_X = 1180;
 const HEAD_H = 50;
 const ROW_H = 60;
-const ERROR_Y = 780;
 
 /**
  * The lesson's block: order 101 for customer 1 goes in; order 102 for
@@ -113,7 +112,7 @@ export const OrphanScene: React.FC = () => {
           lineAt={[orderAt - 2, ninetyAt - 6]}
           marks={[{ line: 1, at: ninetyAt + 2, color: MARK_BAD }]}
         />
-        <Reply x={X0 + listW + 24} top={lineMid(0) - 22} at={inAt} tag={ORPHAN.ok.tag} size={20} />
+        <Reply x={X0 + listW + 24} top={lineMid(0) - 24} at={inAt} tag={ORPHAN.ok.tag} />
 
         {/* ── The two tables ── */}
         <TableName g={orders} at={from - 2}>
@@ -179,15 +178,15 @@ export const OrphanScene: React.FC = () => {
           dim={rejectedAt + 6}
         />
         <Note at={orphanAt - 2} x={CUSTOMERS_X + customers.width + 20} y={slotTop + 4}>
-          <Tag color={ACCENT_INK} size={21}>
+          <Tag color={ACCENT_INK} size={22}>
             orphan
           </Tag>
-          <span style={{ ...note(21, INK_SOFT), marginLeft: 10, opacity: ease(frame, parentAt - 2, 10) }}>no parent</span>
+          <span style={{ ...note(22, INK_SOFT), marginLeft: 10, opacity: ease(frame, parentAt - 2, 10) }}>no parent</span>
         </Note>
 
         <ErrorBox
           x={X0}
-          top={y(ERROR_Y)}
+          top={orders.rowTop(ORPHAN.tried.length) + 46}
           width={errW}
           at={rejectedAt}
           message={ORPHAN.bad.message}
@@ -196,7 +195,7 @@ export const OrphanScene: React.FC = () => {
           dim={leavesAt - 10}
         />
         <Note at={leavesAt - 2} x={CUSTOMERS_X + customers.width + 20} y={customers.rowMid(owner) - 16}>
-          <span style={{ ...note(30, ACCENT_INK), fontWeight: 500 }}>?</span>
+          <span style={{ ...note(30, INK), fontWeight: 500 }}>?</span>
         </Note>
       </Drift>
     </AbsoluteFill>

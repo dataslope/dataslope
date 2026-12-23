@@ -391,7 +391,7 @@ models:
 
 ### How does CI for dbt typically work?
 
-On a pull request, CI runs `dbt build --select state:modified+`, building and testing only models changed in the PR plus their downstream dependents. This uses **state comparison** (`--state`) against the production manifest artifact to determine what changed. It catches breakage early without rebuilding every model, keeping CI fast.
+On a pull request, CI runs `dbt build --select state:modified+`, building and testing only models changed in the PR plus their downstream dependents. This uses **state comparison** (`--state`) against the production manifest artifact to determine what changed. Add `--defer`, and refs to models the PR did not build resolve to production. The run catches breakage early without rebuilding every model, keeping CI fast.
 
 ### What is the `dbt_project.yml` file, and what does it control?
 

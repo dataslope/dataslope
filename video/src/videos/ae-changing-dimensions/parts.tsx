@@ -1,10 +1,11 @@
 import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
-import { arrowHead, lineLength, roundedPolyline, type Pt } from "../../components/arrow";
+import { arrowHead, roundedPolyline, type Pt } from "../../components/arrow";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { OK, OK_INK } from "../../editorial/interview";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, INK, INK_SOFT, label, note, svgText } from "../../editorial/style";
+import { type Tint, underBands } from "../../editorial/tint";
 import { useLayout } from "../../editorial/layout";
 import { Ink, OutlineBadge } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
@@ -60,7 +61,7 @@ export const RIGHT = 1824;
  * stays within the 12% a line's sizes may differ by, and never under 19px.
  */
 export const QMono: React.FC<{ children: React.ReactNode; color?: string }> = ({ children, color }) => (
-  <span style={{ fontFamily: MONO, fontSize: "max(19px, 0.92em)", fontStyle: "normal", fontWeight: 500, fontVariantLigatures: "none", wordSpacing: "-0.3em", color }}>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontStyle: "normal", fontWeight: 500, fontVariantLigatures: "none", wordSpacing: "-0.3em", color }}>
     {children}
   </span>
 );
@@ -104,16 +105,19 @@ const tokenize = (line: string): Token[] => {
   return out;
 };
 
-/** One line of SQL, colored. */
-const Code: React.FC<{ line: string; size: number }> = ({ line, size }) => (
-  <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
-    {tokenize(line).map((t, i) => (
-      <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
-        {t.text}
-      </span>
-    ))}
-  </span>
-);
+/** One line of code, colored; what a mark covers goes black as it comes in. */
+const Code: React.FC<{ line: string; size: number; marks?: readonly Tint[] }> = ({ line, size, marks = [] }) => {
+  const frame = useCurrentFrame();
+  return (
+    <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
+      {underBands(frame, line, tokenize(line), marks).map((t, i) => (
+        <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
+          {t.text}
+        </span>
+      ))}
+    </span>
+  );
+};
 
 const listingGeometry = (size: number) => ({ lineH: Math.round(size * 1.8), padY: Math.round(size * 0.66), padX: Math.round(size * 0.8) });
 
@@ -166,7 +170,7 @@ export const Listing: React.FC<{
   return (
     <div style={{ position: "absolute", left: x, top, width, height: listingHeight(rows, size), opacity: (1 - d) * (1 - o) }}>
       {title ? (
-        <div style={{ position: "absolute", left: 0, bottom: "100%", paddingBottom: 10, whiteSpace: "nowrap", ...label(21, INK), opacity: p }}>{title}</div>
+        <div style={{ position: "absolute", left: 0, bottom: "100%", paddingBottom: 10, whiteSpace: "nowrap", ...label(22, INK), opacity: p }}>{title}</div>
       ) : null}
       <div
         style={{
@@ -215,7 +219,7 @@ export const Listing: React.FC<{
       ) : null}
       {lines.map((line, i) => (
         <Ink key={i} at={lineAt?.[i] ?? at + 4 + i * 3} dur={14} style={{ left: g.padX, top: g.padY + rowOf(i) * g.lineH, height: g.lineH, display: "flex", alignItems: "center" }}>
-          <Code line={line} size={size} />
+          <Code line={line} size={size} marks={marks.filter((m) => m.line === i)} />
         </Ink>
       ))}
     </div>
@@ -358,8 +362,6 @@ export const Arrow: React.FC<{
     samples.length > 2
       ? samples
       : Array.from({ length: 41 }, (_, i) => [points[0][0] + ((points[1][0] - points[0][0]) * i) / 40, points[0][1] + ((points[1][1] - points[0][1]) * i) / 40] as Pt);
-  const len = lineLength(line);
-  const reach = Math.max(0, (len - head + 1) / len);
   const [sx, sy] = points[0];
   const [tx, ty] = points[points.length - 1];
   const across = Math.abs(tx - sx) >= Math.abs(ty - sy);
@@ -378,9 +380,9 @@ export const Arrow: React.FC<{
           <path d={path} fill="none" stroke={color} strokeWidth={width} strokeDasharray={dash} />
         </g>
       ) : (
-        <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p * reach} 1`} />
+        <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p} 1`} />
       )}
-      <path d={arrowHead(line, head, 7.5, { filled: true })} fill={color} opacity={ease(frame, at + dur - 4, 5)} />
+      <path d={arrowHead(line, head, 7.5)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, at + dur - 4, 5)} />
     </svg>
   );
 };
@@ -472,7 +474,7 @@ export const Axis: React.FC<{ tl: Timeline; top: number; at: number; years: read
         return (
           <g key={yr} opacity={q}>
             <line x1={x} x2={x} y1={top} y2={top + 9} stroke={INK_SOFT} strokeWidth={1.4} />
-            <text x={x} y={top + 34} textAnchor="middle" style={svgText({ fontFamily: SANS, fontSize: 21, fontWeight: 500, color: INK_SOFT })}>
+            <text x={x} y={top + 34} textAnchor="middle" style={svgText({ fontFamily: SANS, fontSize: 22, fontWeight: 500, color: INK_SOFT })}>
               {yr}
             </text>
           </g>
@@ -577,7 +579,7 @@ export const Pin: React.FC<{
     <div style={{ position: "absolute", inset: 0, opacity: (1 - o) * (1 - d) }}>
       <div style={{ position: "absolute", left: x - 160, width: 320, top, textAlign: "center", opacity: p, transform: `translateY(${(1 - p) * -8}px)` }}>
         <div style={{ ...note(24, ink), whiteSpace: "nowrap" }}>{title}</div>
-        {sub ? <div style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap", marginTop: 2 }}>{sub}</div> : null}
+        {sub ? <div style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap", marginTop: 2 }}>{sub}</div> : null}
       </div>
       <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
         <line x1={x} x2={x} y1={y0} y2={y0 + (bottom - y0) * drop} stroke={line} strokeWidth={2} />

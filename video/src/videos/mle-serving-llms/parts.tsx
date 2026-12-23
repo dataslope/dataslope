@@ -1,11 +1,12 @@
 import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
-import { arrowHead, lineLength, roundedPolyline, type Pt } from "../../components/arrow";
+import { arrowHead, roundedPolyline, type Pt } from "../../components/arrow";
 import { Illustration } from "../../components/Illustration";
 import { bob, drift, ease, pop } from "../../components/motion";
 import { OK, OK_INK } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
+import { KEY_BAND, onTint, RIGHT_BAND, WRONG_BAND } from "../../editorial/tint";
 import { Ink } from "../../editorial/ui";
 import { ds } from "../../theme/brand";
 import { ILLUSTRATIONS, VIDEO } from "./data";
@@ -44,8 +45,8 @@ export const CACHE = ds("blue", 300);
 export const IDLE = ds("gray", 200);
 export const IDLE_INK = ds("gray", 600);
 export const MARK = HIGHLIGHT;
-export const MARK_BAD = `color-mix(in srgb, ${ACCENT} 26%, transparent)`;
-export const MARK_OK = `color-mix(in srgb, ${OK} 24%, transparent)`;
+export const MARK_BAD = WRONG_BAND;
+export const MARK_OK = RIGHT_BAND;
 export { ACCENT, ACCENT_INK, BLUE_INK, INK, INK_SOFT, PAPER };
 
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -163,7 +164,7 @@ export const Mark: React.FC<{ at: number; out?: number; dur?: number; color?: st
           opacity: p > 0 ? 1 - o : 0,
         }}
       />
-      <span style={{ position: "relative" }}>{children}</span>
+      <span style={{ position: "relative", color: onTint("currentColor", p * (1 - o)) }}>{children}</span>
     </span>
   );
 };
@@ -184,7 +185,7 @@ export const MarkAt: React.FC<{ amount: number; color?: string; children: React.
         opacity: amount > 0 ? 1 : 0,
       }}
     />
-    <span style={{ position: "relative" }}>{children}</span>
+    <span style={{ position: "relative", color: onTint("currentColor", Math.max(0, Math.min(1, amount))) }}>{children}</span>
   </span>
 );
 
@@ -272,7 +273,7 @@ export const Box: React.FC<{
   radius?: number;
   opacity?: number;
   children?: React.ReactNode;
-}> = ({ x, y, w, h, at, title, sub, tone = "plain", size = 24, subSize = 21, dim, out, dashed, radius = 8, opacity = 1, children }) => {
+}> = ({ x, y, w, h, at, title, sub, tone = "plain", size = 24, subSize = 22, dim, out, dashed, radius = 8, opacity = 1, children }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const p = pop(frame, at, fps, 16);
@@ -335,16 +336,14 @@ export const Flow: React.FC<{
     samples.length > 2
       ? samples
       : Array.from({ length: 41 }, (_, i) => [points[0][0] + ((points[1][0] - points[0][0]) * i) / 40, points[0][1] + ((points[1][1] - points[0][1]) * i) / 40] as Pt);
-  const len = lineLength(line);
-  const reach = head > 0 ? Math.max(0, (len - head + 1) / len) : 1;
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: (1 - o) * (1 - d) * opacity }}>
       {dash ? (
         <path d={path} fill="none" stroke={color} strokeWidth={width} strokeDasharray={dash} opacity={p} />
       ) : (
-        <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p * reach} 1`} />
+        <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p} 1`} />
       )}
-      {head > 0 ? <path d={arrowHead(line, head, head * 0.53, { filled: true })} fill={color} opacity={ease(frame, at + dur - 4, 5)} /> : null}
+      {head > 0 ? <path d={arrowHead(line, head, head * 0.53)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, at + dur - 4, 5)} /> : null}
     </svg>
   );
 };
@@ -446,30 +445,28 @@ export const VRule: React.FC<{ x: number; top: number; bottom: number; at: numbe
 };
 
 
-/** A token's tint and ink, by what it is: data (blue), a draft not yet
- *  checked (pale blue), accepted (green), rejected (red), idle (grey). */
+/** A token's tint, by what it is: data (blue), a draft not yet checked (none:
+ *  its caller outlines it), accepted (green), rejected (red), idle (grey). Its word is black. */
 export type TokenTone = "data" | "pale" | "ok" | "bad" | "idle" | "lit";
 export const tokenStyle = (tone: TokenTone, size: number): React.CSSProperties => {
   const tint =
     tone === "lit"
       ? HIGHLIGHT
       : tone === "ok"
-        ? `color-mix(in srgb, ${ds("green", 400)} 24%, transparent)`
+        ? RIGHT_BAND
         : tone === "bad"
-          ? `color-mix(in srgb, ${ds("red", 400)} 24%, transparent)`
+          ? WRONG_BAND
           : tone === "idle"
             ? `color-mix(in srgb, ${ds("gray", 400)} 18%, transparent)`
             : tone === "pale"
-              ? `color-mix(in srgb, ${ds("blue", 400)} 12%, transparent)`
-              : `color-mix(in srgb, ${ds("blue", 400)} 24%, transparent)`;
-  const ink =
-    tone === "lit" ? INK : tone === "ok" ? OK_INK : tone === "bad" ? ACCENT_INK : tone === "idle" ? IDLE_INK : tone === "pale" ? ds("blue", 500) : BLUE_INK;
+              ? "transparent"
+              : KEY_BAND;
   return {
     display: "inline-block",
     padding: `${Math.round(size * 0.21)}px ${Math.round(size * 0.45)}px`,
     borderRadius: Math.round(size / 3),
     background: tint,
-    ...label(size, ink),
+    ...label(size, INK),
     fontWeight: 500,
     lineHeight: 1.15,
     whiteSpace: "nowrap",

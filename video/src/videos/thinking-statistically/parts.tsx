@@ -6,20 +6,23 @@ import { bob, ease, pop } from "../../components/motion";
 import { MATH_STYLE } from "../../editorial/math";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, HIGHLIGHT, INK, INK_SOFT, label, PAPER } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { Ink } from "../../editorial/ui";
 import { ILLUSTRATIONS, VIDEO } from "./data";
+import { ds, inkOf } from "../../theme/brand";
 
 /**
  * The unit's color roles, as the Central Limit Theorem video sets them: raw
  * data (each person, each month, each answer) in ink and neutral tones or the
- * kit's data blue; a statistic computed from it (an average, a gap) in the red
- * accent; the truth (a process's level, a parameter) in dashed ink.
+ * kit's data blue; a statistic computed from it (an average, a gap) in orange;
+ * the truth (a process's level, a parameter) in dashed ink.
+ * Red is only for what is wrong.
  */
 export const DOT = `color-mix(in srgb, ${INK} 62%, transparent)`;
 /** A crowd of raw values, set back from what the narration points at. */
 export const RAW = `color-mix(in srgb, ${INK_SOFT} 34%, ${PAPER})`;
-export const STAT = ACCENT;
-export const STAT_INK = ACCENT_INK;
+export const STAT = ds("orange", 500);
+export const STAT_INK = inkOf.orange;
 
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
@@ -204,7 +207,7 @@ export const Mark: React.FC<{ at: number; out?: number; dur?: number; color?: st
           opacity: p > 0 && o < 1 ? 1 : 0,
         }}
       />
-      <span style={{ position: "relative" }}>{children}</span>
+      <span style={{ position: "relative", color: onTint("currentColor", p - o) }}>{children}</span>
     </span>
   );
 };

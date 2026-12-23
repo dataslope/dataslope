@@ -200,17 +200,17 @@ export const DeliveryScene: React.FC = () => {
 
         <Axis scale={X} base={base} ticks={[0, 10, 20, 30, 40, 50, 60]} at={twoAt - 4} opacity={1 - zoom} />
         <Axis scale={X} base={base} ticks={[26, 28, 30, 32, 34]} at={twoAt - 4} opacity={zoom} />
-        <Tag x={meanX} y={y(330) + 50} opacity={ease(frame, thirtyAt, 12)} size={21}>
-          both average {fmt(DELIVERY.mean, 1)}
+        <Tag x={meanX} y={y(330) + 50} opacity={ease(frame, thirtyAt, 12)} size={22}>
+          Both average {fmt(DELIVERY.mean, 1)}
         </Tag>
 
         {/* The ranges. */}
         <Bracket x0={sx(FULL, DELIVERY.steadyMin)} x1={sx(FULL, DELIVERY.steadyMax)} y={y(STEADY) + 26} at={steadyAt - 4} out={devFrom - 6} up />
-        <Tag x={sx(FULL, DELIVERY.steadyMax) + 16} y={y(STEADY) + 30} opacity={ease(frame, steadyAt, 12) * (1 - ease(frame, devFrom - 6, 10))} size={21} align="left">
+        <Tag x={sx(FULL, DELIVERY.steadyMax) + 16} y={y(STEADY) + 30} opacity={ease(frame, steadyAt, 12) * (1 - ease(frame, devFrom - 6, 10))} size={22} align="left">
           {DELIVERY.steadyMin} to {DELIVERY.steadyMax}
         </Tag>
         <Bracket x0={sx(FULL, DELIVERY.erraticMin)} x1={sx(FULL, DELIVERY.erraticMax)} y={y(ERRATIC) - 34} at={erraticAt - 4} out={devFrom - 6} up />
-        <Tag x={sx(FULL, DELIVERY.erraticMax) + 16} y={y(ERRATIC) - 52} opacity={ease(frame, erraticAt, 12) * (1 - ease(frame, devFrom - 6, 10))} size={21} align="left">
+        <Tag x={sx(FULL, DELIVERY.erraticMax) + 16} y={y(ERRATIC) - 52} opacity={ease(frame, erraticAt, 12) * (1 - ease(frame, devFrom - 6, 10))} size={22} align="left">
           {DELIVERY.erraticMin} to {DELIVERY.erraticMax}
         </Tag>
         {DELIVERY.steady.map((_, i) => {
@@ -342,7 +342,7 @@ export const DeliveryScene: React.FC = () => {
       {/* Divide, then root: each a line of one size, the working in weight
           and color, the words after it in the soft ink. */}
       <Ink at={countAt - 4} dur={14} style={{ left: 160, top: y(WORK_Y) + 44, whiteSpace: "nowrap" }}>
-        <span style={{ ...note(21, INK_SOFT) }}>
+        <span style={{ ...note(22, INK_SOFT) }}>
           {DELIVERY.steady.length} deliveries, minus one
         </span>
       </Ink>

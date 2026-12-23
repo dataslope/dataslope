@@ -11,18 +11,21 @@ import { MONO } from "../../theme/fonts";
 import { READY } from "./data";
 import { artBox, Box, Chip, Clear, Cross, Drift, Flow, line, Listing, listingWidth, Mark, OK, OK_INK, spanAt, Spot, X0 } from "./parts";
 
-const SIZE = 19;
+const SIZE = 24;
 /** The right column, beside the YAML. */
-const R_X = 1040;
+const R_X = 1180;
+/** The page's YAML from the model's name on, without its columns' one-line
+ *  descriptions, which nothing here reads. */
+const YAML = READY.yaml.filter((l) => l !== "models:" && !/^\s+description: [^>]/.test(l)).map((l) => l.slice(2));
 /** The project's lineage, staging to mart, as the access rule sees it. */
 const MODELS = [
   { name: "stg_orders", access: "private" },
   { name: "int_orders", access: "private" },
   { name: "fct_orders", access: "public" },
 ] as const;
-const MODEL_W = 200;
+const MODEL_W = 180;
 /** Code in a note: the mono face at 0.92em, as the listing beside it sets it. */
-const CODE: React.CSSProperties = { fontFamily: MONO, fontSize: "0.92em", fontVariantLigatures: "none" };
+const CODE: React.CSSProperties = { fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontVariantLigatures: "none" };
 const MODEL_GAP = 50;
 
 /**
@@ -74,8 +77,8 @@ export const ReadyScene: React.FC = () => {
   const reviewAt = n.word("ready-review", "review them like code");
   const end = n.beat("ready-review").to;
 
-  const lines = READY.yaml;
-  const top = y(342);
+  const lines = YAML;
+  const top = y(262);
   const width = listingWidth(lines, SIZE);
   const passOf = (test: keyof typeof READY.tests) => READY.tests[test].failing === 0;
   const keyTests = spanAt(lines, "data_tests: [unique, not_null]", "[unique, not_null]", X0, top, SIZE);
@@ -89,11 +92,13 @@ export const ReadyScene: React.FC = () => {
   const modelH = h(62);
   const modelX = (i: number) => R_X + i * (MODEL_W + MODEL_GAP);
   const asstTop = modelTop + modelH + h(100);
-  const ASST_X = modelX(1) + MODEL_W / 2 - 40;
+  const ASST_X = modelX(1) - 30;
   /** The two reads the assistant tries: the mart, granted; an intermediate
    *  model, refused, stopped half way. */
   const granted = { from: [ASST_X + MODEL_W - 40, asstTop - 8] as const, to: [modelX(2) + MODEL_W / 2, modelTop + modelH + 8] as const };
   const refused = { from: [ASST_X + 40, asstTop - 8] as const, to: [modelX(1) + 40, modelTop + modelH + 8] as const };
+  /** The grant's label: right of its arrow, a third of the way up. */
+  const grantLabel = [granted.from[0] + (granted.to[0] - granted.from[0]) * 0.32 + 34, granted.from[1] + (granted.to[1] - granted.from[1]) * 0.32 - 18] as const;
   const padlock = artBox("ae-ai-semantic-layer-padlock", 88);
   const restTop = y(758);
 
@@ -117,14 +122,16 @@ export const ReadyScene: React.FC = () => {
         <QuestionCard n={3} at={qAt - 4} textAt={textAt - 4} size={66}>
           What makes a dbt project &ldquo;AI-ready&rdquo;?
         </QuestionCard>
-        <Ink at={helpsAt} dur={16} style={{ left: X0, top: y(266) }}>
-          <span style={line(28, INK)}>
-            What helps a new analyst helps an assistant,{" "}
-            <span style={{ opacity: ease(frame, gapsAt - 2, 12) }}>
-              with less tolerance for gaps: <Mark at={askAt} out={describeAt}>it won&apos;t ask.</Mark>
+        <Clear at={describeAt - 6}>
+          <Ink at={helpsAt} dur={16} style={{ left: R_X, top }}>
+            <span style={line(28, INK)}>What helps a new analyst helps an assistant,</span>
+          </Ink>
+          <Ink at={gapsAt - 2} dur={14} style={{ left: R_X, top: top + h(44) }}>
+            <span style={line(28, INK)}>
+              with less tolerance for gaps: <Mark at={askAt}>it won’t ask.</Mark>
             </span>
-          </span>
-        </Ink>
+          </Ink>
+        </Clear>
 
         {/* The page's YAML, read as an assistant reads it. */}
         <Listing
@@ -150,12 +157,12 @@ export const ReadyScene: React.FC = () => {
         />
         {/* Each test passes on the page's orders. */}
         <Ink at={uniqueAt + 10} dur={12} style={{ left: keyTests.x1 + 28, top: keyTests.mid - 17 }}>
-          <Chip tone="green" size={21}>
+          <Chip tone="green" size={22}>
             {passOf("unique") && passOf("not_null") ? "pass" : "fail"}
           </Chip>
         </Ink>
         <Ink at={acceptedAt + 10} dur={12} style={{ left: valuesSpan.x1 + 28, top: valuesSpan.mid - 17 }}>
-          <Chip tone="green" size={21}>
+          <Chip tone="green" size={22}>
             {passOf("accepted_values") ? "pass" : "fail"}
           </Chip>
         </Ink>
@@ -166,7 +173,7 @@ export const ReadyScene: React.FC = () => {
             <div style={{ ...line(26, INK), fontWeight: 500 }}>Descriptions</div>
           </Ink>
           <Ink at={grainAt} dur={12} style={{ left: R_X, top: top + h(42) }}>
-            <span style={line(23, INK_SOFT)}>
+            <span style={line(24, INK_SOFT)}>
               The grain, <span style={{ opacity: ease(frame, useAt, 10) }}>and how to use it</span>
             </span>
           </Ink>
@@ -179,11 +186,11 @@ export const ReadyScene: React.FC = () => {
             { t: "Status: accepted values", at: acceptedAt },
           ].map((r, i) => (
             <Ink key={r.t} at={r.at} dur={12} style={{ left: R_X, top: top + h(170) + i * h(38) }}>
-              <span style={line(23, INK_SOFT)}>{r.t}</span>
+              <span style={line(24, INK_SOFT)}>{r.t}</span>
             </Ink>
           ))}
           <Ink at={knowsAt} dur={12} style={{ left: R_X, top: top + h(300) }}>
-            <span style={line(23, INK)}>
+            <span style={line(24, INK)}>
               Real statuses:{" "}
               {READY.statuses.length === READY.accepted.length ? (
                 READY.accepted.map((v, i) => (
@@ -215,12 +222,12 @@ export const ReadyScene: React.FC = () => {
                 at={grantAt + i * 5}
                 title={m.name}
                 mono
-                size={22}
+                size={24}
                 toTone={m.access === "public" ? "ok" : "soft"}
                 toAt={m.access === "public" ? martsAt + 6 : markAt + 6}
               />
               <Ink at={m.access === "public" ? buildAt : markAt + 6 + i * 4} dur={12} style={{ left: modelX(i), width: MODEL_W, top: modelTop - h(50), textAlign: "center" }}>
-                <Chip tone="gray" size={21}>
+                <Chip tone="gray" size={22}>
                   {m.access}
                 </Chip>
               </Ink>
@@ -232,8 +239,8 @@ export const ReadyScene: React.FC = () => {
           <Box x={ASST_X} y={asstTop} w={MODEL_W} h={modelH} at={grantAt + 10} title="Assistant" size={24} />
           {/* Granted: SELECT on the mart. */}
           <Flow points={[granted.from, granted.to]} at={martsAt} color={OK} />
-          <Ink at={martsAt + 8} dur={12} style={{ left: (granted.from[0] + granted.to[0]) / 2 + 30, top: (granted.from[1] + granted.to[1]) / 2 - 18 }}>
-            <Chip tone="green" size={21}>
+          <Ink at={martsAt + 8} dur={12} style={{ left: grantLabel[0], top: grantLabel[1] }}>
+            <Chip tone="green" size={22}>
               <span style={{ fontFamily: MONO }}>SELECT</span> granted
             </Chip>
           </Ink>
@@ -250,13 +257,13 @@ export const ReadyScene: React.FC = () => {
           <Spot id="ae-ai-semantic-layer-padlock" at={martsAt + 26} left={ASST_X - padlock.width - 36} top={asstTop + modelH / 2 - padlock.height / 2} {...padlock} />
           {/* What private does do, under the private models. */}
           <Ink at={buildAt} dur={12} style={{ left: modelX(0), top: modelTop + modelH + h(12) }}>
-            <div style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
+            <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
               Private stops <span style={CODE}>ref()</span>,
             </div>
-            <div style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, queriesAt, 12) }}>not queries</div>
+            <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, queriesAt, 12) }}>not queries</div>
           </Ink>
           <Ink at={removesAt} dur={14} style={{ left: ASST_X, top: asstTop + modelH + h(20) }}>
-            <span style={line(23, INK_SOFT)}>No wrong model to choose</span>
+            <span style={line(24, INK_SOFT)}>No wrong model to choose</span>
           </Ink>
 
           {/* The rest: metrics in the layer, freshness. */}
@@ -331,7 +338,7 @@ const Swap: React.FC<{ at: number; cutAt: number; showAt: number; left: number; 
     <div style={{ position: "absolute", left, top, opacity: shown }}>
       <span style={{ ...style, opacity: 1 - c, transform: `translateY(${c * 14}px)` }}>{from}</span>
       <span style={{ ...style, color: toColor, opacity: k, transform: `translateY(${(1 - k) * -14}px)` }}>{to}</span>
-      <span style={{ ...note(23, INK_SOFT), position: "absolute", left: 0, top: 62, whiteSpace: "nowrap", opacity: ease(frame, cutAt + 6, 12) }}>As written, {from}</span>
+      <span style={{ ...note(24, INK_SOFT), position: "absolute", left: 0, top: 62, whiteSpace: "nowrap", opacity: ease(frame, cutAt + 6, 12) }}>As written, {from}</span>
     </div>
   );
 };

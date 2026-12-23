@@ -46,6 +46,7 @@ export const GapScene: React.FC = () => {
   const higherAt = n.word("hook", "higher");
   const halfAt = n.word("hook", "three");
   const betterAt = n.word("better", "better");
+  const everyAt = n.word("same", "Every score");
   const sameAt = n.word("same", "same");
   const bothAt = n.word("same", "both groups");
   const fiftyAt = n.word("same", "fifty");
@@ -96,6 +97,8 @@ export const GapScene: React.FC = () => {
   const zeroBold = ease(frame, zeroAt - 2, 10);
   // A comes out ahead: its average swells as it is named.
   const aSwell = pulse(frame, aheadAt, 20);
+  // "Every score in both groups": the dots swell together.
+  const everySwell = pulse(frame, everyAt, 24);
   // "ask one question": the groups step back, and come forward again as
   // "gaps between groups" names them; the figure goes with the cut.
   const groupsOp = (1 - (ease(frame, askAt, 20) - ease(frame, betweenAt - 4, 16)) * 0.62) * (1 - ease(frame, exitAt, 14));
@@ -110,7 +113,7 @@ export const GapScene: React.FC = () => {
           key={j}
           cx={sx(X, v)}
           cy={y(base) + h((jit[j] - 0.5) * 2 * JIT)}
-          r={6.5 * a}
+          r={6.5 * a * (1 + 0.35 * everySwell)}
           fill={DOT}
           stroke={PAPER}
           strokeWidth={1.2}
@@ -167,7 +170,7 @@ export const GapScene: React.FC = () => {
       </Ink>
 
       <AbsoluteFill style={{ opacity: groupsOp }}>
-      <FigLabel n="1" title={`Two groups of ${GAPS.n}, and each group's average`} at={groupsAt - 8} x={160} y={y(330)} />
+      <FigLabel n="1" title={`Two groups of ${GAPS.n}, and each group’s average`} at={groupsAt - 8} x={160} y={y(330)} />
 
       {/* ── The two groups ── */}
       {(["A", "B"] as const).map((g, i) => (
@@ -210,7 +213,7 @@ export const GapScene: React.FC = () => {
       {/* The one way both groups are made: fifty, plus or minus luck. */}
       <TruthLine x={sx(X, GAPS.mu)} bottom={y(AXIS)} top={y(STRIP_A - 56)} at={fiftyAt - 4} />
       <Note at={fiftyAt} x={sx(X, GAPS.mu)} y={y(AXIS + 44)} from="up">
-        <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
           Every score: {GAPS.mu}, plus or minus luck
         </span>
       </Note>
@@ -305,7 +308,7 @@ export const GapScene: React.FC = () => {
         />
       </Svg>
       <Note at={zeroAt - 2} x={ZERO_X} y={y(782)} from="up">
-        <span style={{ ...label(21, INK), whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
+        <span style={{ ...label(22, INK), whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
           zero
         </span>
       </Note>
@@ -325,7 +328,7 @@ export const GapScene: React.FC = () => {
                 left: 1290,
                 top: rowY - 14,
                 opacity: Math.min(1, g * 2),
-                ...note(21, INK_SOFT),
+                ...note(22, INK_SOFT),
               }}
             >
               {k + 1}

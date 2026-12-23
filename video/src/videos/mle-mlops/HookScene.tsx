@@ -49,7 +49,7 @@ export const HookScene: React.FC = () => {
   const modelH = h(MODEL.bottom - MODEL.top);
   const modelMid = modelTop + modelH / 2;
   const rows = [-1, 0, 1].map((k) => modelMid + k * h(56));
-  const INPUTS = ["new customers", "new tactics", "a sensor in new units"];
+  const INPUTS = ["New customers", "New tactics", "A sensor in new units"];
   const LABEL_RIGHT = 400;
 
   // The chart: four quarters across, accuracy up the side, no scale.
@@ -88,7 +88,7 @@ export const HookScene: React.FC = () => {
 
       <Drift from={from} to={end + 30}>
         <Kicker at={from - 6}>Machine learning engineer interview questions · Shipping and monitoring models</Kicker>
-        <Headline lead="Freeze a model's code," turn="and it still gets worse." at={freezeAt - 4} turnAt={worseAt - 4} size={62} />
+        <Headline lead="Freeze a model’s code," turn="and it still gets worse." at={freezeAt - 4} turnAt={worseAt - 4} size={62} />
 
         <div style={{ position: "absolute", inset: 0, opacity: 1 - ease(frame, dim, 14) * 0.45 }}>
           {/* The model, its code locked. */}
@@ -98,7 +98,7 @@ export const HookScene: React.FC = () => {
               code frozen
             </span>
           </Box>
-          <Line at={repoAt} x={MODEL.x + MODEL.w / 2} width={360} align="center" y={y(MODEL.bottom) + h(22)} size={21} color={INK_SOFT}>
+          <Line at={repoAt} x={MODEL.x + MODEL.w / 2} width={360} align="center" y={y(MODEL.bottom) + h(22)} size={22} color={INK_SOFT}>
             Nothing in the repository moved
           </Line>
 
@@ -111,7 +111,7 @@ export const HookScene: React.FC = () => {
               <Flow points={[[LABEL_RIGHT + 14, rows[i]], [MODEL.x - 3, rows[i]]]} at={inputsAt[i] + 2} color={BAR} head={13} />
             </React.Fragment>
           ))}
-          <Line at={worldAt} x={X0} y={rows[0] - h(64)} size={21} color={INK_SOFT}>
+          <Line at={worldAt} x={X0} y={rows[0] - h(64)} size={22} color={INK_SOFT}>
             The world it learned from
           </Line>
 
@@ -121,18 +121,18 @@ export const HookScene: React.FC = () => {
             <line x1={CHART.left} x2={CHART.right} y1={y(CHART.bottom)} y2={y(CHART.bottom)} stroke={INK_SOFT} strokeWidth={1.4} />
             <line x1={CHART.left} x2={CHART.left} y1={y(CHART.top)} y2={y(CHART.bottom)} stroke={INK_SOFT} strokeWidth={1.4} />
             {[0, 1, 2, 3].map((i) => (
-              <text key={i} x={qx(i)} y={y(CHART.bottom) + 32} textAnchor="middle" style={svgText(label(21, INK_SOFT))}>
+              <text key={i} x={qx(i)} y={y(CHART.bottom) + 32} textAnchor="middle" style={svgText(label(22, INK_SOFT))}>
                 {`Q${i + 1}`}
               </text>
             ))}
             {draw > 0 ? <path d={path} fill="none" stroke={ACCENT} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" /> : null}
             {pts.map(([px, py], i) => (i <= draw * 3 + 0.001 ? <circle key={i} cx={px} cy={py} r={6} fill={ACCENT} /> : null))}
           </Svg>
-          <Line at={freezeAt + 12} x={CHART.left} y={y(CHART.top) - h(44)} size={21} color={INK_SOFT}>
-            accuracy
+          <Line at={freezeAt + 12} x={CHART.left} y={y(CHART.top) - h(44)} size={22} color={INK_SOFT}>
+            Accuracy
           </Line>
           <Line at={worseAt + 30} x={qx(3) + 18} y={vy(SAG[3]) - 14} size={22} color={ACCENT_INK}>
-            worse
+            Worse
           </Line>
         </div>
 

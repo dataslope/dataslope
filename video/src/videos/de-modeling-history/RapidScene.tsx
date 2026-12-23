@@ -16,7 +16,7 @@ import { colsOf, DataTable, Drift, geoOf, Headline, Kicker, MARK, MARK_KEY, OK_I
 const R_X = 820;
 const LIST_TOP = 340;
 const ROW = 64;
-const ROWS = { headH: 42, rowH: 46, bodySize: 23, headSize: 20 } as const;
+const ROWS = { headH: 42, rowH: 46, bodySize: 24, headSize: 22 } as const;
 
 type Ctx = { w: (beat: string, phrase: string) => number; y: Layout["y"]; h: Layout["h"] };
 
@@ -43,7 +43,7 @@ const Degenerate: React.FC<{ c: Ctx }> = ({ c }) => {
         marks={L.rows.map((_, row) => ({ row, col: 0, at: invoiceAt + 4 + row * 2 }))}
       />
       <Note at={invoiceAt + 8} x={gl.x} y={gl.rowTop(L.rows.length) + c.h(16)}>
-        <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
           <QMono>invoice_number</QMono> lives on the fact: no table behind it
         </span>
       </Note>
@@ -65,7 +65,7 @@ const Chip: React.FC<{ children: React.ReactNode; at: number }> = ({ children, a
   return (
     <div
       style={{
-        ...badgeStyle("gray", 22),
+        ...badgeStyle("gray", 24),
         // More air above and below the value (the owner, 2026-11-13: "Add
         // more vertical padding to each gray badge"; badgeStyle gives 5px).
         padding: "9px 12px",
@@ -112,7 +112,7 @@ const Junk: React.FC<{ c: Ctx }> = ({ c }) => {
           <React.Fragment key={g.name}>
             {i ? <div style={{ ...note(34, INK_SOFT), margin: "59px 44px 0", opacity: ease(frame, g.at, 10) }}>×</div> : null}
             <div style={{ display: "flex", flexDirection: "column", gap: 10, alignItems: "stretch" }}>
-              <div style={{ ...label(21, INK_SOFT), fontWeight: 500, opacity: ease(frame, g.at - 2, 10), whiteSpace: "nowrap" }}>{g.name}</div>
+              <div style={{ ...label(22, INK_SOFT), fontWeight: 500, opacity: ease(frame, g.at - 2, 10), whiteSpace: "nowrap" }}>{g.name}</div>
               {g.values.map((v, j) => (
                 <Chip key={v} at={g.at + 2 + j * 3}>
                   {v}
@@ -130,7 +130,7 @@ const Junk: React.FC<{ c: Ctx }> = ({ c }) => {
         </div>
       </div>
       <Note at={oneAt} x={R_X} y={c.y(660)}>
-        <span style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+        <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
           The fact carries one <QMono>junk_key</QMono> instead of three columns
         </span>
       </Note>
@@ -206,11 +206,12 @@ const Mini: React.FC<{ c: Ctx }> = ({ c }) => {
   const twentyAt = c.w("r-mini", "twenty rows here");
   const keyAt = c.w("r-mini", "with its own key on the fact");
   const stopsAt = c.w("r-mini", "stops growing a new version");
-  const t4At = c.w("r-mini-t4", "Kimball's Type four");
+  const t4At = c.w("r-mini-t4", "Kimball’s Type four");
   const dimC = useEntityLayout({
     x: 1360,
     y: c.y(340),
     width: 340,
+    text: 24,
     name: "dim_customer",
     columns: [{ name: "customer_key", key: "PK" }, { name: "name" }, { name: "city" }],
   });
@@ -218,6 +219,7 @@ const Mini: React.FC<{ c: Ctx }> = ({ c }) => {
     x: 1360,
     y: c.y(580),
     width: 340,
+    text: 24,
     name: "dim_demographics",
     columns: [{ name: "demo_key", key: "PK" }, { name: "age_band" }, { name: "income_tier" }],
   });
@@ -225,6 +227,7 @@ const Mini: React.FC<{ c: Ctx }> = ({ c }) => {
     x: R_X,
     y: c.y(430),
     width: 330,
+    text: 24,
     name: "fact_orders",
     columns: [{ name: "customer_key", key: "FK" }, { name: "demo_key", key: "FK" }, { name: "amount" }],
   });
@@ -243,16 +246,16 @@ const Mini: React.FC<{ c: Ctx }> = ({ c }) => {
         <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Age band, income tier: change often</span>
       </Note>
       <Note at={twentyAt} x={dimD.x} y={dimD.bottom + c.h(14)}>
-        <span style={{ ...note(23, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+        <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
           <Num>5</Num> bands × <Num>4</Num> tiers = <Num>{RAPID.mini}</Num> rows
         </span>
       </Note>
       <Note at={t4At} x={dimD.x} y={dimD.bottom + c.h(56)}>
-        <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Kimball&rsquo;s SCD Type 4</span>
+        <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Kimball&rsquo;s SCD Type 4</span>
       </Note>
       <Note at={stopsAt} x={R_X} y={fact.bottom + c.h(30)}>
-        <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-          No new customer version
+        <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ color: OK_INK }}>No new customer version</span>
           <br />
           when a band changes
         </span>
@@ -270,7 +273,7 @@ const Factless: React.FC<{ c: Ctx }> = ({ c }) => {
   const countAt = c.w("r-factless", "Counting the rows is the measure");
   const coverAt = c.w("r-factless-gap", "A coverage table of every student enrolled");
   const minusAt = c.w("r-factless-gap", "minus this one");
-  const cameAt = c.w("r-factless-gap", "who didn't come");
+  const cameAt = c.w("r-factless-gap", "who didn’t come");
   const A = RAPID.factless;
   const ga = geoOf(A, R_X, c.y(400), c.h, ROWS);
   const C = RAPID.factlessCount;
@@ -284,11 +287,10 @@ const Factless: React.FC<{ c: Ctx }> = ({ c }) => {
       </TableName>
       <DataTable g={ga} cols={colsOf(A)} at={noneAt - 2} rows={A.rows.map((cells, i) => ({ cells, at: eventAt + i * 4 }))} />
       <Note at={noneAt + 6} x={ga.x} y={ga.rowTop(A.rows.length) + c.h(16)}>
-        <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>Names stand in for keys; no measure column</span>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Names stand in for keys; no measure column</span>
       </Note>
-      {/* The code at 23px, so QMono's 0.92em stays well above 19px. */}
       <TableName g={gx} at={coverAt}>
-        <span style={{ fontSize: 23 }}>
+        <span style={{ fontSize: 24 }}>
           <QMono>enrollment</QMono>
           <span style={{ opacity: ease(frame, minusAt, 10) }}>
             {" "}
@@ -299,7 +301,7 @@ const Factless: React.FC<{ c: Ctx }> = ({ c }) => {
       </TableName>
       <DataTable g={gx} cols={colsOf(X)} at={minusAt} rows={X.rows.map((cells, i) => ({ cells, at: cameAt + i * 3 }))} marks={X.rows.map((_, row) => ({ row, col: 0, at: cameAt + 6 }))} />
       <TableName g={gc} at={countAt - 2}>
-        <span style={{ fontSize: 23 }}>
+        <span style={{ fontSize: 24 }}>
           <QMono>COUNT(*)</QMono>
         </span>{" "}
         per class
@@ -336,7 +338,7 @@ const Uuid: React.FC<{ c: Ctx }> = ({ c }) => {
         {/* The key's value as the house's badge, at 24px: within 12% of
             the 22px name and the 24px bytes on its line. */}
         <span style={{ ...badgeStyle("gray", 24), fontFamily: MONO }}>{value}</span>
-        <span style={{ ...note(24, BLUE_INK), fontWeight: 500, opacity: ease(frame, bytesAt, 10) }}>
+        <span style={{ ...note(24, INK), fontWeight: 500, opacity: ease(frame, bytesAt, 10) }}>
           {kind ? `${kind}, ` : ""}
           <Num>{bytes}</Num> bytes
         </span>
@@ -347,8 +349,8 @@ const Uuid: React.FC<{ c: Ctx }> = ({ c }) => {
   // bar, its extra split in two: the wider key (as far as version 7, which
   // is inserted in order), then random order. Version 7 sits below, clear of
   // those two labels, and ends where the width ends.
-  const BAR_X = R_X + 230;
-  const unit = 540 / U.random;
+  const BAR_X = R_X + 160;
+  const unit = 610 / U.random;
   const barTop = c.y(630);
   const barH = c.h(40);
   const step = c.h(62);
@@ -369,17 +371,17 @@ const Uuid: React.FC<{ c: Ctx }> = ({ c }) => {
     <>
       {keyBox(c.y(370), seqAt, U.seqSample, "sequence", U.bigint, compactAt, "a bigint")}
       <Note at={orderAt} x={R_X + 140} y={c.y(370) + c.h(52)}>
-        <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>1, 2, 3, … in order</span>
+        <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>1, 2, 3, … in order</span>
       </Note>
       {keyBox(c.y(470), uuidAt, U.sample, "UUID", U.uuid, bytesAt, "")}
       <Note at={counterAt} x={R_X + 140} y={c.y(470) + c.h(52)}>
-        <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>
-          made anywhere, no shared counter
+        <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
+          Made anywhere, no shared counter
           <span style={{ opacity: ease(frame, manyAt, 10) }}>: many sources at once</span>
         </span>
       </Note>
       <Note at={costAt} x={R_X} y={barTop - c.h(48)}>
-        <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>
+        <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
           Primary key index, <Num>100,000</Num> rows, Postgres
         </span>
       </Note>
@@ -400,7 +402,7 @@ const Uuid: React.FC<{ c: Ctx }> = ({ c }) => {
                 height: barH,
                 display: "flex",
                 alignItems: "center",
-                ...note(23, b.ink),
+                ...note(24, b.ink),
                 fontWeight: 500,
                 whiteSpace: "nowrap",
                 opacity: ease(frame, b.at + 10, 10),
@@ -426,8 +428,8 @@ const Uuid: React.FC<{ c: Ctx }> = ({ c }) => {
             {/* A bracket under the stretch of bar it explains. */}
             <div style={{ height: 8, borderLeft: `2px solid ${sp.ink}`, borderRight: `2px solid ${sp.ink}`, borderBottom: `2px solid ${sp.ink}` }} />
             <div style={{ position: "absolute", left: "50%", top: 14, transform: "translateX(-50%)", textAlign: "center", whiteSpace: "nowrap" }}>
-              <div style={{ ...label(20, sp.ink), fontWeight: 500 }}>{sp.head}</div>
-              <div style={{ ...label(20, sp.ink), fontWeight: 500, opacity: ease(frame, sp.lit, 10) }}>
+              <div style={{ ...label(22, sp.ink), fontWeight: 500 }}>{sp.head}</div>
+              <div style={{ ...label(22, sp.ink), fontWeight: 500, opacity: ease(frame, sp.lit, 10) }}>
                 <Num>{sp.ratio.toFixed(2)}</Num>×
               </div>
             </div>
@@ -509,7 +511,7 @@ export const RapidScene: React.FC = () => {
         </Note>
         {steps.map((s, i) => (
           <Note key={s.text} at={s.at - 2} x={R_X + 24} y={y(440) + i * h(46)}>
-            <span style={{ ...note(25, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>· {s.text}</span>
+            <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>· {s.text}</span>
           </Note>
         ))}
         <NextLine at={nextAt} x={R_X} y={y(616)} width={520}>

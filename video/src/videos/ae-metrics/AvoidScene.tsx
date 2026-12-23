@@ -26,7 +26,8 @@ import {
 } from "./parts";
 
 const LIST_Y = 290;
-const SIZE = 20;
+const SIZE = 24;
+const LIST_W = 940;
 const R_X = 1110;
 
 /**
@@ -74,7 +75,7 @@ export const AvoidScene: React.FC = () => {
   // A CTE's label sits inside its ring, at the right end of its first line.
   const cteLabel = (text: string, line: string, at: number, color: string) => (
     <Note at={at + 6} x={listingCharX(X0, cteWidth + 3, SIZE)} y={listingLineMid(top, fix.findIndex((l) => l.includes(line)), SIZE) - 14}>
-      <span style={noteLine(21, color)}>{text}</span>
+      <span style={noteLine(22, color)}>{text}</span>
     </Note>
   );
 
@@ -105,7 +106,7 @@ export const AvoidScene: React.FC = () => {
           lines={fix}
           x={X0}
           top={top}
-          width={830}
+          width={LIST_W}
           size={SIZE}
           at={grainAt - 2}
           marks={[
@@ -122,7 +123,7 @@ export const AvoidScene: React.FC = () => {
         {cteLabel("order_items alone", "item_qty AS", unitsAt, BLUE_INK)}
 
         <TableName g={rg} at={backAt - 4}>
-          result
+          Result
         </TableName>
         <DataTable
           g={rg}
@@ -140,7 +141,7 @@ export const AvoidScene: React.FC = () => {
           lines={after}
           x={X0}
           top={afterTop}
-          width={830}
+          width={LIST_W}
           size={SIZE}
           at={mustAt - 2}
           marks={[
@@ -149,7 +150,7 @@ export const AvoidScene: React.FC = () => {
           ]}
         />
         <TableName g={ag} at={twelveAt - 4}>
-          after the join
+          After the join
         </TableName>
         <DataTable
           g={ag}
@@ -164,7 +165,7 @@ export const AvoidScene: React.FC = () => {
         <Note at={qtyAt + 12} x={R_X} y={ag.rowTop(1) + h(26)}>
           <span style={noteLine(23, INK)}>
             <b style={{ color: ACCENT_INK }}>
-              not <Mono>SUM(o.amount)</Mono>
+              Not <Mono>SUM(o.amount)</Mono>
             </b>
             <span style={{ color: INK_SOFT }}>: it repeats per item</span>
           </span>
@@ -174,18 +175,26 @@ export const AvoidScene: React.FC = () => {
         <Node x={R_X} y={layerTop} w={boxW} h={boxH} at={layerAt} title="Semantic layer" size={23} />
         <Flow points={[[R_X + 30, layerTop + boxH + 4], [R_X + 30, lineTop(2) + h(14)], [R_X + 52, lineTop(2) + h(14)]]} at={knowsAt} dur={16} color={INK_SOFT} width={1.6} head={9} />
         <Ink at={knowsAt + 4} dur={12} style={{ left: R_X + 60, top: lineTop(0) }}>
-          <span style={noteLine(22, BLUE_INK)}>
+          <span style={noteLine(22, INK)}>
             <Mono>SUM(amount)</Mono> on orders
           </span>
         </Ink>
         <Ink at={knowsAt + 10} dur={12} style={{ left: R_X + 60, top: lineTop(1) }}>
-          <span style={noteLine(22, BLUE_INK)}>
+          <span style={noteLine(22, INK)}>
             <Mono>SUM(qty)</Mono> on order_items
           </span>
         </Ink>
         <Ink at={beforeAt + 4} dur={14} style={{ left: R_X + 60, top: lineTop(2) }}>
-          <span style={noteLine(22, OK_INK)}>
-            <b>then the join:</b> <Num>{money(FIX.revenue)}</Num> and <Num>{FIX.units}</Num> units
+          <span style={noteLine(22, INK)}>
+            Then the join:{" "}
+            <b style={{ color: OK_INK }}>
+              <Num>{money(FIX.revenue)}</Num>
+            </b>{" "}
+            and{" "}
+            <b style={{ color: OK_INK }}>
+              <Num>{FIX.units}</Num>
+            </b>{" "}
+            units
           </span>
         </Ink>
       </Drift>

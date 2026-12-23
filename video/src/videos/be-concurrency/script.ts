@@ -521,7 +521,7 @@ export const script: NarrationScript = {
     },
     {
       id: "next",
-      text: "All of this was about code running at the same time.",
+      text: "All of this was about work that overlaps in time.",
       pauseAfter: 0.6,
     },
     {

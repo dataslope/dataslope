@@ -10,21 +10,20 @@ import { Sfx } from "../../sound/Sfx";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
 import { INDEX, thousands } from "./data";
-import { Drift, Flow, Listing, listingHeight, MARK_GREEN, MARK_RED, PageGrid, PlanBox, Svg, X0 } from "./parts";
+import { Drift, Flow, Listing, listingHeight, MARK_GREEN, MARK_RED, PageGrid, PlanBox, planHeight, Svg, X0 } from "./parts";
 import { M } from "../../editorial/math";
 
 const TOP = 304;
-const SIZE = 21;
-const PLAN = 19;
-const PLAN_W = 960;
+const SIZE = 24;
+const PLAN_W = 920;
 const R_X = 1110;
-const R_W = 690;
+const R_W = 704;
 /** The table's 7,360 pages, as 160 x 46 squares. */
 const COLS = 160;
 const ROWS = INDEX.pages / COLS;
 const GRID_HIGH = 330;
-const GRID_LOW = 620;
-const TREE_TOP = 372;
+const GRID_LOW = 632;
+const TREE_TOP = 380;
 const NODE_W = 96;
 const NODE_H = 34;
 const LEAVES = 6;
@@ -97,6 +96,7 @@ export const IndexScene: React.FC = () => {
   // ── Left: the query and its plans ──
   const listTop = y(TOP);
   const planTop = listTop + listingHeight(INDEX.query.length, SIZE) + h(24);
+  const underPlan = (lines: number) => planTop + planHeight(lines, SIZE) + h(24);
 
   // ── Right: the pages, high for the scan, low under the tree ──
   const move = ease(frame, structAt - 4, 24);
@@ -123,7 +123,7 @@ export const IndexScene: React.FC = () => {
   ];
 
   // The hash index: hash(email) and eight buckets.
-  const hashTop = y(TOP) - h(4) + listingHeight(1, 19) + h(24);
+  const hashTop = y(TOP) + listingHeight(INDEX.hashCreate.length, SIZE) + h(20);
   const bucketY = hashTop + h(50) + h(44);
   const bucketW = 64;
   const bucketX = (i: number) => R_X + 40 + i * ((R_W - 80 - bucketW) / (BUCKETS - 1));
@@ -159,7 +159,7 @@ export const IndexScene: React.FC = () => {
           x={X0}
           top={planTop}
           width={PLAN_W}
-          size={PLAN}
+          size={SIZE}
           at={readsAt - 6}
           out={levelsAt - 4}
           marks={[
@@ -168,8 +168,8 @@ export const IndexScene: React.FC = () => {
             { line: "Rows Removed", at: keepAt + 2, color: MARK_RED },
           ]}
         />
-        <Note at={pagesAt + 8} x={X0} y={planTop + h(196)} out={levelsAt - 4}>
-          <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
+        <Note at={pagesAt + 8} x={X0} y={underPlan(INDEX.seqPlan.length)} out={levelsAt - 4}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             hit + read: <Num>{thousands(INDEX.seqBuffers.hit)}</Num> + <Num>{thousands(INDEX.seqBuffers.read)}</Num> = <b>{thousands(INDEX.seqPages)}</b> pages, for <b>1</b> row
           </span>
         </Note>
@@ -178,7 +178,7 @@ export const IndexScene: React.FC = () => {
           x={X0}
           top={planTop}
           width={PLAN_W}
-          size={PLAN}
+          size={SIZE}
           at={levelsAt}
           out={kindAt - 4}
           marks={[
@@ -191,7 +191,7 @@ export const IndexScene: React.FC = () => {
           x={X0}
           top={planTop}
           width={PLAN_W}
-          size={PLAN}
+          size={SIZE}
           at={hashAt}
           out={rangeAt - 4}
           marks={[{ line: "users_email_hash", text: "Index Scan using users_email_hash", at: straightAt + 4, color: MARK_GREEN }]}
@@ -201,7 +201,7 @@ export const IndexScene: React.FC = () => {
           x={X0}
           top={planTop}
           width={PLAN_W}
-          size={PLAN}
+          size={SIZE}
           at={rangeAt + 6}
           marks={[
             { line: "Seq Scan", text: "Seq Scan", at: againAt, color: MARK_RED },
@@ -210,7 +210,7 @@ export const IndexScene: React.FC = () => {
         />
 
         {/* log n against n, under the plan */}
-        <Note at={logAt} x={X0} y={planTop + h(196)} out={kindAt - 4}>
+        <Note at={logAt} x={X0} y={underPlan(INDEX.btreePlan.length)} out={kindAt - 4}>
           <span style={{ ...note(30, INK), whiteSpace: "nowrap" }}>
             Index: <M>O(log n)</M>
             <span style={{ color: INK_SOFT }}> against </span>
@@ -219,7 +219,7 @@ export const IndexScene: React.FC = () => {
         </Note>
 
         {/* ── Right: the table, page by page ── */}
-        <div style={{ position: "absolute", right: 1920 - (R_X + R_W), top: gridTop - h(40), ...label(21, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, findAt, 12) }}>
+        <div style={{ position: "absolute", right: 1920 - (R_X + R_W), top: gridTop - h(40), ...label(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, findAt, 12) }}>
           users: <Num>{thousands(INDEX.pages)}</Num> pages, <span style={{ color: INK }}>{INDEX.size}</span>
         </div>
         <PageGrid
@@ -254,12 +254,12 @@ export const IndexScene: React.FC = () => {
         </Svg>
         <Note at={keepAt + 4} x={R_X + 56} y={gridBottom + h(18) + 2} out={structAt}>
           <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
-            every page read, <b>1</b> row kept: the first page holds it
+            Every page read, <b>1</b> row kept: the first page holds it
           </span>
         </Note>
 
         {/* ── The B-tree ── */}
-        <Listing lines={INDEX.create} x={R_X} top={y(TOP) - h(4)} width={R_W} size={19} at={structAt + 2} out={treeOut} />
+        <Listing lines={INDEX.create} x={R_X} top={y(TOP)} width={R_W} size={SIZE} at={structAt + 2} out={treeOut} />
         <Svg opacity={1 - tOut}>
           {edges.map((e, i) => {
             const p = ease(frame, e.at, 10);
@@ -302,7 +302,7 @@ export const IndexScene: React.FC = () => {
           out={treeOut}
         />
         <Note at={rangesAt + 10} x={leafX[4] + NODE_W / 2 + 18} y={lv[2] + NODE_H + h(2)} out={treeOut}>
-          <span style={{ ...note(21, INK), whiteSpace: "nowrap" }}>a range</span>
+          <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>a range</span>
         </Note>
         {/* From the leaf to the one table page. */}
         <Flow
@@ -326,9 +326,9 @@ export const IndexScene: React.FC = () => {
         </Note>
 
         {/* ── A hash index ── */}
-        <Listing lines={INDEX.hashCreate} x={R_X} top={y(TOP) - h(4)} width={R_W} size={19} at={hashAt} />
+        <Listing lines={INDEX.hashCreate} x={R_X} top={y(TOP)} width={R_W} size={SIZE} at={hashAt} />
         <Svg opacity={ease(frame, hashAt, 12)}>
-          <text x={hashBox.x + hashBox.w / 2} y={hashBox.y + hashBox.h / 2 + 7} textAnchor="middle" style={svgText({ fontFamily: MONO, fontSize: 23, fontWeight: 500, color: INK })}>
+          <text x={hashBox.x + hashBox.w / 2} y={hashBox.y + hashBox.h / 2 + 7} textAnchor="middle" style={svgText({ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK })}>
             hash(email)
           </text>
           {Array.from({ length: BUCKETS }, (_, i) => {

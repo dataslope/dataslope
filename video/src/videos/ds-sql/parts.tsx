@@ -36,6 +36,11 @@ export {
 } from "../da-sql/parts";
 export { colsOf, geoOf, rowsAt } from "../da-advanced-sql/parts";
 
+/** Every listing and every table cell in the video is this size. */
+export const CODE = 24;
+/** The rows of every result table, in the layout's units. */
+export const ROWS = { headH: 42, rowH: 42 } as const;
+
 /**
  * The index of the listing line that holds `text`. A highlight finds its line
  * by what the line says, not by a number: four hard-coded indices had drifted
@@ -60,7 +65,7 @@ export const lineOf = (lines: readonly string[], text: string): number => {
  * back to about a sans space.
  */
 export const QMono: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <span style={{ fontFamily: MONO, fontSize: "max(19px, 0.92em)", fontStyle: "normal", fontWeight: 500, fontVariantLigatures: "none", wordSpacing: "-0.3em" }}>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontStyle: "normal", fontWeight: 500, fontVariantLigatures: "none", wordSpacing: "-0.3em" }}>
     {children}
   </span>
 );

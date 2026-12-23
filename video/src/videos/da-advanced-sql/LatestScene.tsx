@@ -26,15 +26,18 @@ import {
 import { QMono } from "./mono";
 
 const TOP = 330;
-const RESULT_X = 900;
-/** The spine's listing, its result, and the chart under the listing, clear
- *  of the note under the days without a spine. */
-const SPINE_X = 720;
-const SPINE_W = 630;
-const SPINE_SIZE = 19;
-/** 80px clear of the spine listing (SPINE_X + SPINE_W). */
-const SPINE_RESULT_X = SPINE_X + SPINE_W + 80;
-const CHART = { x0: 790, x1: 1290, base: 800, top: 660 };
+const SIZE = 24;
+const LIST_W = 820;
+const RESULT_X = 1010;
+/** Question 12, three columns: the days that aren't there, the spine's
+ *  listing with the chart under it, and its result. It starts higher than
+ *  question 11, to leave the chart its height. */
+const SPINE_TOP = 306;
+const WITHOUT_W = 470;
+const SPINE_X = 640;
+const SPINE_W = 805;
+const SPINE_RESULT_X = 1500;
+const CHART = { x0: 740, x1: 1350, base: 846, top: 690 };
 
 /**
  * Questions 11 and 12. The video's own plan changes, numbered newest first
@@ -82,14 +85,14 @@ export const LatestScene: React.FC = () => {
   // On "keep row one" the listing becomes the statement that keeps it: the
   // numbering in a CTE, the filter outside it.
   const K = LATEST.kept;
-  const kNote = y(TOP) + listingHeight(K.lines.length, 21);
+  const kNote = y(TOP) + listingHeight(K.lines.length, SIZE);
   const lineOf = (lines: readonly string[], text: string) => lines.findIndex((l) => l.includes(text));
 
   // ── Question 12 ──
   const W = LATEST.without;
   const S = LATEST.spine;
-  const wg = geoOf(W, X0, y(TOP) + listingHeight(W.lines.length, 21) + h(20), h, { rowH: 46 });
-  const sg = geoOf(S, SPINE_RESULT_X, y(TOP), h, { rowH: 46, bodySize: 22 });
+  const wg = geoOf(W, X0, y(SPINE_TOP) + listingHeight(W.lines.length, SIZE) + h(20), h, { rowH: 46 });
+  const sg = geoOf(S, SPINE_RESULT_X, y(SPINE_TOP), h, { rowH: 46 });
   const zeros = S.rows.flatMap((r, i) => (r[1] === "0" ? [i] : []));
   const dayIndex = (d: string) => S.rows.findIndex((r) => r[0] === d);
   const cx = (i: number) => CHART.x0 + (i * (CHART.x1 - CHART.x0)) / (S.rows.length - 1);
@@ -118,13 +121,13 @@ export const LatestScene: React.FC = () => {
         </QuestionCard>
 
         {/* ── Question 11: number from the newest, keep row one ── */}
-        <Listing lines={R.lines} x={X0} top={y(TOP)} width={720} size={21} at={asked - 6} out={keepAt - 2} marks={[{ line: 2, at: numberAt + 4 }]} />
+        <Listing lines={R.lines} x={X0} top={y(TOP)} width={LIST_W} size={SIZE} at={asked - 6} out={keepAt - 2} marks={[{ line: 2, at: numberAt + 4 }]} />
         <Listing
           lines={K.lines}
           x={X0}
           top={y(TOP)}
-          width={720}
-          size={21}
+          width={LIST_W}
+          size={SIZE}
           at={keepAt - 2}
           out={out11}
           marks={[
@@ -155,21 +158,21 @@ export const LatestScene: React.FC = () => {
           </span>
         </Note>
         <Note at={tieAt} x={X0} y={kNote + h(76)} out={out11}>
-          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
             A tie on <QMono>updated_at</QMono> needs a tiebreaker too
           </span>
         </Note>
-        <Note at={maxAt} x={X0} y={kNote + h(116)} out={out11}>
-          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
+        <Note at={maxAt} x={X0} y={kNote + h(122)} out={out11}>
+          <span style={{ ...note(26, INK_SOFT), whiteSpace: "nowrap" }}>
             <QMono>GROUP BY</QMono> with <QMono>MAX</QMono>: the newest date, but not its plan
           </span>
         </Note>
         <Note at={teamAt + 4} x={rg.right + 24} y={rg.rowTop(0) + 8} out={out11}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>the newest</span>
+          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The newest</span>
         </Note>
 
         {/* ── Question 12: the days that aren't there ── */}
-        <Listing lines={W.lines} x={X0} top={y(TOP)} width={520} size={21} at={q12At + 6} />
+        <Listing lines={W.lines} x={X0} top={y(SPINE_TOP)} width={WITHOUT_W} size={SIZE} at={q12At + 6} />
         <DataTable g={wg} cols={colsOf(W)} at={q12At + 10} rows={rowsAt(W.rows, q12At + 14, 3)} />
         <Note at={skipAt + 2} x={X0} y={wg.rowTop(W.rows.length) + h(18)}>
           <span style={{ ...note(24, ACCENT_INK), whiteSpace: "nowrap" }}>No row for the 2nd or the 5th</span>
@@ -182,9 +185,9 @@ export const LatestScene: React.FC = () => {
             <text
               key={r[0]}
               x={cx(i)}
-              y={y(CHART.base) + 28}
+              y={y(CHART.base) + 30}
               textAnchor="middle"
-              style={svgText({ ...label(19, zeros.includes(i) ? ACCENT_INK : INK_SOFT), fontVariantNumeric: "tabular-nums" })}
+              style={svgText({ ...label(22, zeros.includes(i) ? ACCENT_INK : INK_SOFT), fontVariantNumeric: "tabular-nums" })}
             >
               Mar {Number(r[0].slice(8))}
             </text>
@@ -203,9 +206,9 @@ export const LatestScene: React.FC = () => {
         <Listing
           lines={S.lines}
           x={SPINE_X}
-          top={y(TOP)}
+          top={y(SPINE_TOP)}
           width={SPINE_W}
-          size={SPINE_SIZE}
+          size={SIZE}
           at={generateAt - 4}
           marks={[
             { line: 1, at: generateAt + 4 },
@@ -223,8 +226,12 @@ export const LatestScene: React.FC = () => {
         <Note at={zerosAt + 8} x={SPINE_RESULT_X} y={sg.rowTop(S.rows.length) + h(16)}>
           <span style={{ ...note(24, OK_INK), whiteSpace: "nowrap", ...TABULAR }}>Back, as 0</span>
         </Note>
-        <Note at={calendarAt - 2} x={SPINE_RESULT_X} y={sg.rowTop(S.rows.length) + h(60)}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Other engines: a calendar table</span>
+        <Note at={calendarAt - 2} x={SPINE_RESULT_X} y={sg.rowTop(S.rows.length) + h(66)}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
+            Other engines:
+            <br />a calendar table,
+            <br />one row per day
+          </span>
         </Note>
       </Drift>
     </AbsoluteFill>

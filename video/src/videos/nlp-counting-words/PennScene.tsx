@@ -24,7 +24,7 @@ const GLOSS: Record<string, string> = {
   DT: "determiner",
   JJ: "adjective",
   NN: "noun",
-  VBZ: "verb for he, she, it",
+  VBZ: "verb for\nhe, she, it",
   NNS: "plural noun",
 };
 
@@ -133,7 +133,7 @@ export const PennScene: React.FC = () => {
       {fishTags.map((tag, k) => (
         <React.Fragment key={tag}>
           <Tile text="fish" x={X0} y={y(322) + k * 70} at={from - 4 + k * 4} size={26} out={tallAt - 14} />
-          <TagChip tag={tag} family={familyOf(tag)} cx={X0 + 160} y={y(322) + k * 70 + 4} at={from + k * 4} size={22} out={tallAt - 14} />
+          <TagChip tag={tag} family={familyOf(tag)} cx={X0 + 160} y={y(322) + k * 70 + 4} at={from + k * 4} size={24} out={tallAt - 14} />
           <Note at={from + 4 + k * 4} out={tallAt - 14} x={X0 + 220} y={y(322) + k * 70 + 8}>
             <div style={{ ...label(22, FAMILY[familyOf(tag)].ink), fontWeight: 500, whiteSpace: "nowrap" }}>{FAMILY[familyOf(tag)].name}</div>
           </Note>
@@ -168,7 +168,7 @@ export const PennScene: React.FC = () => {
             cx={t.x + t.w / 2}
             y={chipY}
             at={named ? tagAts[i] - 2 : tagAts[4] + 6}
-            size={22}
+            size={24}
             gloss={GLOSS[tag]}
             glossAt={named ? meanAts[i] - 2 : undefined}
           />
@@ -192,13 +192,13 @@ export const PennScene: React.FC = () => {
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
-                width: 52,
+                width: 58,
                 height: 34,
                 borderRadius: 4,
                 background: FAMILY[fam].tint,
                 fontFamily: MONO,
                 fontWeight: 500,
-                fontSize: 22,
+                fontSize: 24,
                 color: FAMILY[fam].ink,
               }}
             >
@@ -210,7 +210,7 @@ export const PennScene: React.FC = () => {
       ))}
 
       {/* Fig. 10: filter by tag. */}
-      <FigLabel n="10" title="Sort the words by their tag's first letter" at={patternsAt - 4} x={X0} y={y(490)} />
+      <FigLabel n="10" title="Sort the words by their tag’s first letter" at={patternsAt - 4} x={X0} y={y(490)} />
       {eTiles.map((t, i) => {
         const land = landing[i];
         return (
@@ -221,7 +221,7 @@ export const PennScene: React.FC = () => {
       })}
       {ENGINEER.tagged.map(([, tag], i) => {
         const t = eTiles[i];
-        return <TagChip key={i} tag={tag} family={familyOf(tag)} cx={t.x + t.w / 2} y={eChipY} at={keepAt - 2 + i * 2} size={20} />;
+        return <TagChip key={i} tag={tag} family={familyOf(tag)} cx={t.x + t.w / 2} y={eChipY} at={keepAt - 2 + i * 2} size={24} />;
       })}
       {/* The sorted copies, drawn last so a word in flight passes over the
           chips and rows rather than under them. Each drops straight down its
@@ -247,7 +247,7 @@ export const PennScene: React.FC = () => {
       {ROW_ORDER.map((r, k) => (
         <Note key={r.fam} at={rowLabelAt[k]} x={X0} y={sortedY(k)}>
           <div style={{ display: "flex", alignItems: "center", gap: 12, height: tileH(ESIZE), whiteSpace: "nowrap" }}>
-            <span style={{ fontFamily: MONO, fontWeight: 500, fontSize: 22, color: FAMILY[r.fam].ink }}>{r.prefix}</span>
+            <span style={{ fontFamily: MONO, fontWeight: 500, fontSize: 24, color: FAMILY[r.fam].ink }}>{r.prefix}</span>
             <span style={{ ...label(24, INK), fontWeight: 500 }}>
               {k === 0 ? <Marked at={nounsAt - 2}>{r.name}</Marked> : r.name}
             </span>

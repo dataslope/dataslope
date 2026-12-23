@@ -167,7 +167,7 @@ export const script: NarrationScript = {
     },
     {
       id: "hadoop-spark",
-      text: "Spark, the engine in the rest of these questions, passes data from step to step in memory. Only a shuffle still writes to local disk.",
+      text: "Spark, the engine in the rest of these questions, passes data from step to step in memory. A shuffle still writes to local disk, and so does a step that runs out of memory.",
       pauseAfter: 0.5,
     },
     {

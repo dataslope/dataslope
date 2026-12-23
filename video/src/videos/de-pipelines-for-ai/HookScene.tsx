@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { BLUE_INK, INK, INK_SOFT, note } from "../../editorial/style";
+import { INK, INK_SOFT, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -97,14 +97,14 @@ export const HookScene: React.FC = () => {
           <Doc key={k} x={X0 + k * FAN.dx} y={docTop + k * FAN.dy} w={DOC_W} rows={DOC_ROWS} at={someAt + 4 + k * 4} />
         ))}
         <Note at={someAt + 10} x={X0} y={docTop + 2 * FAN.dy + DOC_H + DOC_NOTE_GAP}>
-          <span style={say(22, INK_SOFT)}>documents</span>
+          <span style={say(22, INK_SOFT)}>Documents</span>
         </Note>
         <LineArrow from={[X0 + 205, midY]} to={[IDX.x - 14, midY]} at={someAt + 14} />
         <Note at={someAt + 16} x={X0 + 214} y={midY - 40}>
-          <span style={say(20, INK_SOFT)}>a pipeline</span>
+          <span style={say(22, INK_SOFT)}>a pipeline</span>
         </Note>
         <Box x={IDX.x} y={y(FIG_Y)} w={IDX.w} h={BOX_H} at={someAt + 18} tone={DATA} fill={DATA_TINT} size={28}>
-          <span style={{ color: BLUE_INK }}>vector index</span>
+          vector index
         </Box>
         <LineArrow from={[IDX.x + IDX.w + 14, midY]} to={[ASK.x - 14, midY]} at={dashAt - 4} />
         {dash > 0 ? (
@@ -119,7 +119,7 @@ export const HookScene: React.FC = () => {
         </Box>
         <Note at={onlyAt} x={IDX.x} y={y(FIG_Y) + BOX_H + 22}>
           <span style={say(24, INK)}>
-            <Mark at={indexAt + 4}>It knows your documents only from what&apos;s in here</Mark>
+            <Mark at={indexAt + 4}>It knows your documents only from what’s in here</Mark>
           </span>
         </Note>
 
@@ -142,7 +142,7 @@ export const HookScene: React.FC = () => {
         </Note>
         <Note at={storeAt - 4} x={X0} y={STEP_Y + 134}>
           <span style={{ ...note(28, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            What&apos;s new: <Mark at={storeAt + 2}>the vector store</Mark>
+            What’s new: <Mark at={storeAt + 2}>the vector store</Mark>
             <span style={{ opacity: ease(frame, billAt - 4, 10) }}>
               , <Mark at={billAt + 2}>the embedding bill</Mark>
             </span>

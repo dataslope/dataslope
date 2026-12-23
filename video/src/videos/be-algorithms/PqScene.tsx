@@ -4,11 +4,11 @@ import { ease } from "../../components/motion";
 import { OK, QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { TABULAR, label, note } from "../../editorial/style";
-import { Num, outlineInk } from "../../editorial/ui";
+import { Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { HEAP } from "./data";
-import { ACCENT, ACCENT_INK, BAR, BLUE_FILL, BLUE_INK, Drift, HBar, HIGHLIGHT, INK, INK_SOFT, Line, OK_INK, PAPER, Svg, int, VRule } from "./parts";
+import { ACCENT, ACCENT_INK, BAR, BLUE_FILL, Drift, HBar, HIGHLIGHT, INK, INK_SOFT, Line, OK_INK, PAPER, Svg, int, VRule } from "./parts";
 import { M } from "../../editorial/math";
 
 /** Five jobs, by urgency (1 the most urgent), in the order they arrive.
@@ -124,14 +124,13 @@ export const PqScene: React.FC = () => {
                     height: 54,
                     boxSizing: "border-box",
                     borderRadius: 27,
-                    // The owner, 2026-11-13: no border on the number chips,
-                    // and the yellow one's number in the yellow's own ink.
-                    // Same outer box: it is border-box at a fixed size.
+                    // No border on the number chips (the owner, 2026-11-13),
+                    // and their numbers in black.
                     background: u === 1 ? HIGHLIGHT : BLUE_FILL,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    ...label(24, u === 1 ? outlineInk("yellow") : BLUE_INK),
+                    ...label(24, INK),
                     ...TABULAR,
                     fontWeight: 500,
                     opacity: p,
@@ -147,9 +146,9 @@ export const PqScene: React.FC = () => {
             </div>
           </React.Fragment>
         ))}
-        <Line at={urgentAt + 10} x={LANE_X} y={laneY[1] + 78} size={21} color={INK_SOFT} weight={500}>
+        <Line at={urgentAt + 10} x={LANE_X} y={laneY[1] + 78} size={22} color={INK_SOFT} weight={500}>
           1 is the most urgent
-          <span style={{ opacity: ease(frame, schedAt, 10) }}>: a scheduler, Dijkstra&apos;s algorithm</span>
+          <span style={{ opacity: ease(frame, schedAt, 10) }}>: a scheduler, Dijkstra’s algorithm</span>
         </Line>
 
         {/* Three ways to keep one. */}
@@ -158,7 +157,7 @@ export const PqScene: React.FC = () => {
             { x: T.push, t: "Push" },
             { x: T.pop, t: "Pop" },
           ].map((c) => (
-            <div key={c.t} style={{ position: "absolute", left: c.x, top: tTop, ...label(21, INK_SOFT) }}>
+            <div key={c.t} style={{ position: "absolute", left: c.x, top: tTop - 2, ...label(22, INK_SOFT) }}>
               {c.t}
             </div>
           ))}
@@ -178,8 +177,8 @@ export const PqScene: React.FC = () => {
 
         {/* The heap: twenty levels for a million, one push climbing. The
             page's own question on heap costs, answered inside this one. */}
-        <Line at={heapAt - 4} x={TREE.x0} y={apexY - 126} size={22} weight={500} color={ACCENT_INK}>
-          Also asked: What are the time complexities of heap operations?
+        <Line at={heapAt - 4} x={TREE.x0} y={apexY - 126} size={22} weight={500} color={INK}>
+          <span style={{ color: ACCENT_INK }}>Also asked:</span> What are the time complexities of heap operations?
         </Line>
         <Line at={levelsAt} x={TREE.x0} y={apexY - 72} size={22} weight={500}>
           A heap of a million: <Num>{HEAP.levels}</Num> levels
@@ -231,10 +230,10 @@ export const PqScene: React.FC = () => {
           Each parent at least as urgent as its children
         </Line>
         <Line at={climbAt} x={TREE.x0} y={baseY + 62} size={23}>
-          A push or pop moves at most <b style={{ ...TABULAR, color: OK_INK }}>{HEAP.maxMoves}</b> levels
+          A push or pop moves at most <b style={{ ...TABULAR, color: INK }}>{HEAP.maxMoves}</b> levels
         </Line>
         <Line at={peekAt} x={TREE.x0} y={baseY + 102} size={23} color={INK_SOFT}>
-          Peek: <M>O(1)</M>. Counted: push <Num>{HEAP.pushNewMinCompares}</Num>, pop <Num>{HEAP.popCompares}</Num> compares
+          Peek: <M>O(1)</M>
         </Line>
 
         {/* Building one. */}
@@ -269,11 +268,8 @@ export const PqScene: React.FC = () => {
           size={22}
           barH={22}
         />
-        <Line at={bottomAt} x={TREE.x0} y={y(800)} size={23}>
-          Most nodes sit near the bottom:
-        </Line>
-        <Line at={bottomAt + 10} x={TREE.x0} y={y(838)} size={23}>
-          heapify makes at most <b style={{ ...TABULAR, color: OK_INK }}>{int(HEAP.heightsSum)}</b> swaps, under <M>n</M>
+        <Line at={bottomAt} x={TREE.x0} y={baseY + 142} size={23}>
+          Most nodes sit near the bottom
         </Line>
       </Drift>
     </AbsoluteFill>

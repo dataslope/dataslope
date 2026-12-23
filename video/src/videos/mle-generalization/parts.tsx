@@ -1,11 +1,12 @@
 import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
-import { arrowHead, lineLength, type Pt } from "../../components/arrow";
+import { arrowHead, type Pt } from "../../components/arrow";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { OK, OK_INK, Tick } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, HAIRLINE, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { RIGHT_BAND, WRONG_BAND } from "../../editorial/tint";
 import { Ink, OutlineBadge } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { Mark } from "../da-pandas/parts";
@@ -38,8 +39,8 @@ export const Q_SIZE = 60;
 // ── Colors: one meaning each (interview.tsx), plus two accents for the
 //    decomposition's terms, which are neither right nor wrong ───────────────
 
-export const MARK_BAD = `color-mix(in srgb, ${ACCENT} 24%, transparent)`;
-export const MARK_OK = `color-mix(in srgb, ${OK} 24%, transparent)`;
+export const MARK_BAD = WRONG_BAND;
+export const MARK_OK = RIGHT_BAND;
 /** Bias, in the decomposition and in the stumps that show it. */
 export const BIAS_C = ds("purple", 500);
 export const BIAS_INK = inkOf.purple;
@@ -371,20 +372,18 @@ export const StraightArrow: React.FC<{
   const o = out === undefined ? 0 : ease(frame, out, 10);
   if (p <= 0 || o >= 1) return null;
   const samples: Pt[] = Array.from({ length: 41 }, (_, i) => [a[0] + ((b[0] - a[0]) * i) / 40, a[1] + ((b[1] - a[1]) * i) / 40]);
-  const len = lineLength(samples);
-  const reach = Math.max(0, (len - head + 1) / len);
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: 1 - o }}>
       <line
         x1={a[0]}
         y1={a[1]}
-        x2={a[0] + (b[0] - a[0]) * reach * p}
-        y2={a[1] + (b[1] - a[1]) * reach * p}
+        x2={a[0] + (b[0] - a[0]) * p}
+        y2={a[1] + (b[1] - a[1]) * p}
         stroke={color}
         strokeWidth={width}
         strokeLinecap="round"
       />
-      <path d={arrowHead(samples, head, 7.5, { filled: true })} fill={color} opacity={ease(frame, start + 10, 5)} />
+      <path d={arrowHead(samples, head, 7.5)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, start + 10, 5)} />
     </svg>
   );
 };

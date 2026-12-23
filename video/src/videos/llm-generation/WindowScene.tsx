@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, headline, INK, INK_SOFT, label, note, TABULAR } from "../../editorial/style";
+import { ACCENT_INK, BAR, headline, INK, INK_SOFT, label, note, TABULAR } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -16,14 +16,14 @@ const B1 = 1800;
 const bx = (tokens: number) => B0 + ((B1 - B0) * tokens) / WINDOW;
 const BAR_Y = 330;
 const BAR_H = 70;
-/** One color per part of the request; the room left for the answer is red. */
+/** One color per part of the request; the room left for the answer is orange. */
 const PARTS = [
   { name: "System prompt", color: ds("purple", 500), ink: inkOf.purple },
   { name: "Document", color: BAR, ink: inkOf.blue },
   { name: "History", color: ds("teal", 500), ink: inkOf.teal },
   { name: "Question", color: ds("yellow", 600), ink: inkOf.yellow },
 ] as const;
-const ANSWER = { name: "Room for the answer", color: ACCENT, ink: ACCENT_INK };
+const ANSWER = { name: "Room for the answer", color: ds("orange", 500), ink: inkOf.orange };
 const LEG_Y = (k: number) => 440 + k * 44;
 const LEG_NUM_X = 700;
 
@@ -112,7 +112,7 @@ export const WindowScene: React.FC = () => {
       })}
       {/* The room left for the answer. */}
       <Svg opacity={ease(frame, answerAt - 2, 12)}>
-        <rect x={bx(USED)} y={barY} width={B1 - bx(USED)} height={bh} fill={tint(ACCENT, 22)} stroke={ACCENT} strokeWidth={2} strokeDasharray="5 4" />
+        <rect x={bx(USED)} y={barY} width={B1 - bx(USED)} height={bh} fill={tint(ANSWER.color, 22)} stroke={ANSWER.color} strokeWidth={2} strokeDasharray="5 4" />
       </Svg>
 
       {/* The legend: each part named as the narration names it, its size on "two hundred thousand". */}
@@ -126,7 +126,7 @@ export const WindowScene: React.FC = () => {
               <span style={{ ...note(23, p.ink), fontWeight: 500 }}>{p.name}</span>
             </Ink>
             <Note at={(k === 1 ? docAt : k === PARTS.length ? sixAt : twoAt + 4) + k * 2} x={LEG_NUM_X} y={y(LEG_Y(k))} align="right">
-              <span style={{ ...note(23, k === PARTS.length ? ACCENT_INK : INK), fontWeight: 500, ...TABULAR }}>{count(tokens)}</span>
+              <span style={{ ...note(23, k === PARTS.length ? ANSWER.ink : INK), fontWeight: 500, ...TABULAR }}>{count(tokens)}</span>
             </Note>
           </React.Fragment>
         );
@@ -140,7 +140,7 @@ export const WindowScene: React.FC = () => {
       </Ink>
       <Ink at={sixAt - 2} dur={16} style={{ left: 900, top: y(512), whiteSpace: "nowrap" }}>
         <div style={{ ...note(26, INK) }}>Tokens left to answer in</div>
-        <div style={{ ...headline(84), color: ACCENT_INK, marginTop: 4, marginLeft: -4, ...TABULAR }}>{count(ROOM)}</div>
+        <div style={{ ...headline(84), color: ANSWER.ink, marginTop: 4, marginLeft: -4, ...TABULAR }}>{count(ROOM)}</div>
       </Ink>
 
       {/* Fig. 13: a long chat, trimmed to fit. */}
@@ -157,7 +157,7 @@ export const WindowScene: React.FC = () => {
         />
       </Svg>
       <Note at={edgeAt + 6} x={tx(SHOWN - 1) + TILE_W + 10} y={tilesY + th + 18} align="right">
-        <span style={{ ...label(21, INK) }}>the window</span>
+        <span style={{ ...label(22, INK) }}>The window</span>
       </Note>
       {Array.from({ length: TURNS }, (_, j) => {
         const pos = j - shift;
@@ -185,7 +185,7 @@ export const WindowScene: React.FC = () => {
               justifyContent: "center",
               opacity: p * (1 - vanish),
               transform: `scale(${1 - vanish * 0.4})`,
-              ...note(21, inkOf.teal),
+              ...note(22, inkOf.teal),
               fontWeight: 500,
             }}
           >
@@ -200,13 +200,13 @@ export const WindowScene: React.FC = () => {
         </Svg>
       ))}
       <Note at={notThereAt + 6} out={beginningAt - 6} x={X0} y={tilesY + th + 18}>
-        <span style={{ ...note(22, INK_SOFT) }}>trimmed turns</span>
+        <span style={{ ...note(22, INK_SOFT) }}>Trimmed turns</span>
       </Note>
       <Note at={beginningAt - 2} x={X0} y={tilesY + th + 18}>
-        <span style={{ ...note(22, ACCENT_INK), fontWeight: 500 }}>its own beginning</span>
+        <span style={{ ...note(22, ACCENT_INK), fontWeight: 500 }}>Its own beginning</span>
       </Note>
       <Note at={fadesAt} out={notThereAt - 4} x={X0} y={tilesY + th + 18}>
-        <span style={{ ...note(22, INK_SOFT) }}>past the edge: nothing fades</span>
+        <span style={{ ...note(22, INK_SOFT) }}>Past the edge: nothing fades</span>
       </Note>
     </AbsoluteFill>
   );

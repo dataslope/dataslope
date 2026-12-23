@@ -43,9 +43,9 @@ export const HookScene: React.FC = () => {
   const toolAt = n.word("pivot-in", "the tool");
   const end = n.beat("pivot-in").to;
 
-  const g = sheetGeometry({ x: X0, top: y(SHEET_Y), widths: [50, 90, 104, 100], rows: 11, rowH: h(ROW) });
+  const g = sheetGeometry({ x: X0, top: y(SHEET_Y), widths: [58, 104, 126, 118], rows: 11, rowH: h(ROW) });
   const orders = PIVOT.orders.map((r) => r.map(String));
-  const pg = sheetGeometry({ x: PRODUCTS_X, top: y(SHEET_Y), widths: [84, 110, 76], rows: 5, rowH: h(ROW) });
+  const pg = sheetGeometry({ x: PRODUCTS_X, top: y(SHEET_Y), widths: [96, 136, 96], rows: 5, rowH: h(ROW) });
   const products = LOOKUPS.products.map((r, i) => r.map((v, c) => (i > 0 && c === 2 ? Number(v).toFixed(2) : String(v))));
   const sumifs = CONDITIONS.sumifs;
   const lit = (at: number, outAt: number) => ease(frame, at, 8) * (1 - ease(frame, outAt, 8));
@@ -71,7 +71,6 @@ export const HookScene: React.FC = () => {
           at={from + 2}
           cellAt={(r) => sheetAt + (r - 1) * 3}
           bold={(r) => r === 1}
-          size={20}
           fills={[1, 2, 3].map((c, k) => ({ r: 1, c, at: toolAt + k * 3, color: MARK }))}
         />
 
@@ -79,13 +78,12 @@ export const HookScene: React.FC = () => {
         <FormulaBar
           x={X0}
           top={y(SHEET_Y) - h(72)}
-          width={760}
+          width={880}
           formula={sumifs.formula ?? ""}
           at={formulaAt}
           typeDur={24}
           result={printed(sumifs.value)}
           resultAt={formulaAt + 30}
-          size={19}
           // Pointed at the wrong column, the 290 is no longer the answer.
           dim={wrongAt}
           out={eighteenAt - 4}
@@ -127,7 +125,7 @@ export const HookScene: React.FC = () => {
         <Note at={eighteenAt - 2} x={X0} y={y(SHEET_Y) - h(64)}>
           <span style={{ ...label(26, INK), whiteSpace: "nowrap", ...TABULAR }}>18 questions</span>
         </Note>
-        <Sheet g={pg} values={products} at={productAt - 6} cellAt={(r) => productAt - 4 + (r - 1) * 2} bold={(r) => r === 1} size={20} />
+        <Sheet g={pg} values={products} at={productAt - 6} cellAt={(r) => productAt - 4 + (r - 1) * 2} bold={(r) => r === 1} />
         <Note at={tenAt} x={PRODUCTS_X} y={pg.bottom + h(30)}>
           <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
             <b>1 to 10</b>: worked on these two sheets

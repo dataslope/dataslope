@@ -116,12 +116,12 @@ export const TailScene: React.FC = () => {
           {[0, 50, 100, 150, 200, 250, 300].map((t) => (
             <g key={t} opacity={ease(frame, sampleAt + 4, 12)}>
               <line x1={sx(t)} x2={sx(t)} y1={base} y2={base + 7} stroke={INK} strokeWidth={1.2} />
-              <text x={sx(t)} y={base + 32} textAnchor="middle" style={svgText({ ...label(20, INK_SOFT), fontWeight: 500 })}>
+              <text x={sx(t)} y={base + 32} textAnchor="middle" style={svgText({ ...label(22, INK_SOFT), fontWeight: 500 })}>
                 {t}
               </text>
             </g>
           ))}
-          <text x={HX1} y={base + 62} textAnchor="end" style={svgText({ ...label(20, INK_SOFT) })} opacity={ease(frame, sampleAt + 8, 12)}>
+          <text x={HX1} y={base + 62} textAnchor="end" style={svgText({ ...label(22, INK_SOFT) })} opacity={ease(frame, sampleAt + 8, 12)}>
             milliseconds
           </text>
           {/* Where the magnified tail starts. */}
@@ -140,13 +140,13 @@ export const TailScene: React.FC = () => {
         <Line x={sx(P.marks.p99) - 14} y={rowA} at={p99At + 4} size={24} weight={500} color={ACCENT_INK} align="right">
           99th percentile <Num>{Math.round(P.marks.p99)}</Num> ms
         </Line>
-        <Line x={sx(P.marks.p99) - 14} y={rowB} at={oneAt + 4} size={24} weight={500} color={ACCENT_INK} align="right">
-          one request in a hundred, or slower
+        <Line x={sx(P.marks.p99) - 14} y={rowB} at={oneAt + 4} size={24} weight={500} color={INK_SOFT} align="right">
+          one request in a hundred is this slow
         </Line>
-        <Line x={sx(MAG_FROM) + 12} y={magTop - 6} at={oneAt + 6} size={21} weight={500} color={INK_SOFT}>
-          from <Num>{MAG_FROM}</Num> ms on, drawn <Num>{MAG}</Num> times taller
+        <Line x={sx(MAG_FROM) + 12} y={magTop - 6} at={oneAt + 6} size={22} weight={500}>
+          From here on, drawn <Num>{MAG}</Num>× taller
         </Line>
-        <Line x={sx(P.marks.p99) - 14} y={rowB + 46} at={p99At + 14} size={21} weight={500} color={ACCENT_INK} align="right">
+        <Line x={sx(P.marks.p99) - 14} y={rowB + 46} at={p99At + 14} size={22} weight={500} color={INK_SOFT} align="right">
           <Num>{P.tailCount}</Num> requests, <Num>{P.offChart}</Num> of them past <Num>{hi}</Num> ms, off the chart
         </Line>
         <Line x={X0} y={y(262)} at={sampleAt} size={22} color={INK_SOFT}>
@@ -184,7 +184,7 @@ export const TailScene: React.FC = () => {
           </span>{" "}
           hit at least one
         </Line>
-        <Line x={X0} y={sqY + 96} at={sixtyAt + 12} size={21} color={INK_SOFT}>
+        <Line x={X0} y={sqY + 96} at={sixtyAt + 12} size={22} color={INK_SOFT}>
           if each call lands in the slowest <Num>{Math.round(P.tailShare * 100)}</Num>% on its own
         </Line>
       </Drift>

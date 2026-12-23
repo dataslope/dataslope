@@ -14,7 +14,7 @@ import { Chip, Box, Cross, Drift, Flow, OK_INK, QMono, X0 } from "./parts";
 
 const CELL = 130;
 const GAP = 24;
-const ID_PITCH = 30;
+const ID_PITCH = 35;
 const PANEL_X = 1100;
 
 const thousands = (s: string) => Number(s).toLocaleString("en-US");
@@ -58,14 +58,14 @@ export const DistinctScene: React.FC = () => {
   const cellX = (i: number) => X0 + i * (CELL + GAP);
   const stripTop = y(326);
   const maxUsers = Math.max(...USERS_BY_DAY.map((d) => d.users.length));
-  const cellH = maxUsers * ID_PITCH + 22;
+  const cellH = maxUsers * ID_PITCH + 18;
   const countY = stripTop + cellH + h(46);
   const firstUser = RETURNING[0];
   const others = RETURNING.slice(1);
   const sumX = cellX(USERS_BY_DAY.length - 1) + CELL + 24;
 
   // ── The fix, as a flow ──
-  const fixTop = y(660);
+  const fixTop = y(672);
   const A = { x: X0, y: fixTop, w: 230, h: h(58) };
   const B = { x: X0, y: fixTop + h(116), w: 230, h: h(58) };
   const C = { x: 560, y: fixTop + h(58), w: 250, h: h(58) };
@@ -123,7 +123,7 @@ export const DistinctScene: React.FC = () => {
                       position: "absolute",
                       left: cellX(i),
                       width: CELL,
-                      top: stripTop + 11 + j * ID_PITCH,
+                      top: stripTop + 9 + j * ID_PITCH,
                       height: ID_PITCH,
                       display: "flex",
                       alignItems: "center",
@@ -134,7 +134,7 @@ export const DistinctScene: React.FC = () => {
                     <span
                       style={{
                         fontFamily: MONO,
-                        fontSize: 21,
+                        fontSize: 24,
                         fontWeight: 500,
                         color: INK,
                         padding: "0 8px",
@@ -147,7 +147,7 @@ export const DistinctScene: React.FC = () => {
                   </div>
                 );
               })}
-              <div style={{ position: "absolute", left: cellX(i), top: stripTop + cellH + h(8), width: CELL, textAlign: "center", ...label(20, INK_SOFT), ...TABULAR, opacity: p }}>
+              <div style={{ position: "absolute", left: cellX(i), top: stripTop + cellH + h(8), width: CELL, textAlign: "center", ...label(22, INK_SOFT), ...TABULAR, opacity: p }}>
                 {i === 0 ? "May " : ""}
                 {Number(d.day.slice(8))}
               </div>
@@ -187,7 +187,7 @@ export const DistinctScene: React.FC = () => {
         <Note at={sixAt + 4} x={1080} y={countY + h(62)}>
           <span style={{ ...note(26, INK), whiteSpace: "nowrap", ...TABULAR }}>
             {DISTINCT.repeatUsers} came back on other days
-            <span style={{ color: ACCENT_INK, opacity: ease(frame, againAt, 10) }}>: {DISTINCT.extraCounts} extra counts</span>
+            <span style={{ opacity: ease(frame, againAt, 10) }}>: {DISTINCT.extraCounts} extra counts</span>
           </span>
         </Note>
 
@@ -228,22 +228,22 @@ export const DistinctScene: React.FC = () => {
         />
         <Cross x={B.x + B.w + 70} y={bMid} at={neverAt + 10} size={24} />
         <Note at={loginRowsAt + 10} x={C.x + C.w + 30} y={cMid - h(44)}>
-          <span style={{ ...note(23, OK_INK), whiteSpace: "nowrap", ...TABULAR }}>Recounted: {DISTINCT.whole}</span>
+          <span style={{ ...note(24, OK_INK), whiteSpace: "nowrap", ...TABULAR }}>Recounted: {DISTINCT.whole}</span>
         </Note>
         <Note at={neverAt + 12} x={C.x + C.w + 30} y={cMid + h(4)}>
-          <span style={{ ...note(23, ACCENT_INK), whiteSpace: "nowrap", ...TABULAR }}>Summed: {DISTINCT.summed}</span>
+          <span style={{ ...note(24, ACCENT_INK), whiteSpace: "nowrap", ...TABULAR }}>Summed: {DISTINCT.summed}</span>
         </Note>
 
         {/* ── At scale: exact against approximate ── */}
         <ColumnRule x={PANEL_X - 50} top={fixTop} height={h(190)} at={expensiveAt} />
         <Note at={tracksAt - 2} x={PANEL_X} y={fixTop - h(6)}>
-          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>Exact: the engine tracks every value</span>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Exact: the engine tracks every value</span>
         </Note>
         <Note at={approxAt} x={PANEL_X} y={fixTop + h(36)}>
-          <span style={{ ...note(23, INK), whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: 12 }}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: 12 }}>
             <QMono>approx_count_distinct</QMono>
             <span style={{ opacity: ease(frame, hllAt - 2, 10) }}>
-              <Chip tone="ink" size={23}>
+              <Chip tone="ink" size={24}>
                 HyperLogLog
               </Chip>
             </span>
@@ -264,8 +264,8 @@ export const DistinctScene: React.FC = () => {
           );
         })}
         <Note at={cheaperAt - 2} x={PANEL_X} y={fixTop + h(206)}>
-          <span style={{ ...note(23, INK), whiteSpace: "nowrap", ...TABULAR }}>
-            <span style={{ color: ACCENT_INK }}>{lowPct}% low</span>: cheaper, and not exact
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap", ...TABULAR }}>
+            <b>{lowPct}% low</b>: cheaper, and not exact
           </span>
         </Note>
       </Drift>

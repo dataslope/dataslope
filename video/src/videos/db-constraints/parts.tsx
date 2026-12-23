@@ -5,7 +5,8 @@ import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import type { EntityLayout } from "../../editorial/erd";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT, label, PAPER } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT, label, PAPER } from "../../editorial/style";
+import { cellInk, cellInked, tinted, WRONG_BAND, KEY_BAND } from "../../editorial/tint";
 import { badgeStyle, Ink, outlineBadgeStyle, outlineInk } from "../../editorial/ui";
 import { inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
@@ -43,8 +44,8 @@ export const HEAD_H = 52;
 export const ROW_H = 64;
 
 export const MARK = HIGHLIGHT;
-export const MARK_BAD = `color-mix(in srgb, ${ACCENT} 26%, transparent)`;
-export const MARK_KEY = `color-mix(in srgb, ${BAR} 18%, transparent)`;
+export const MARK_BAD = WRONG_BAND;
+export const MARK_KEY = KEY_BAND;
 export const OK_INK = inkOf.green;
 export const KEYWORD_INK = inkOf.purple;
 export const STRING_INK = inkOf.green;
@@ -53,7 +54,7 @@ export const NUMBER_INK = inkOf.orange;
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** Constraint tags: JetBrains Mono at 20px, 10px apart. */
-const TAG_SIZE = 20;
+const TAG_SIZE = 24;
 const TAG_GAP = 10;
 
 /** 0 → 1 → 0 over `dur` frames from `at`: a swell for something named again. */
@@ -313,7 +314,7 @@ export const Code: React.FC<{ children: string; size?: number; color?: string }>
 
 /** Code set inside running text or a label. */
 export const Mono: React.FC<{ children: string; color?: string; weight?: number }> = ({ children, color, weight }) => (
-  <span style={{ fontFamily: MONO, fontSize: "0.94em", fontWeight: weight ?? 500, color }}>{children}</span>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.94em)", fontWeight: weight ?? 500, color }}>{children}</span>
 );
 
 /**
@@ -507,18 +508,18 @@ export const TypeMark: React.FC<{ layout: EntityLayout; row: string; at: number;
   const p = ease(frame, at, 12);
   const o = out === undefined ? 0 : ease(frame, out, 12);
   if (p <= 0 || o >= 1) return null;
-  // The type is set flush right in JetBrains Mono at 19px, 0.6em a glyph,
-  // inside the box's 18px padding and 2px border.
-  const w = type.length * 19 * 0.6 + 14;
+  // The type is set flush right in JetBrains Mono, 0.6em a glyph, 2px under
+  // the names, inside the box's 18px padding and 2px border.
+  const w = type.length * (layout.text - 2) * 0.6 + 14;
   const right = layout.right - 2 - 18 + 7;
   return (
     <div
       style={{
         position: "absolute",
         left: right - w,
-        top: layout.rows[i].mid - 15,
+        top: layout.rows[i].mid - 17,
         width: w * p,
-        height: 30,
+        height: 34,
         borderRadius: 5,
         background: color,
         mixBlendMode: "multiply",
@@ -602,12 +603,13 @@ const wipe = (p: number): React.CSSProperties => {
   return { WebkitMaskImage: mask, maskImage: mask, filter: `blur(${(1 - p) * 1.4}px)` };
 };
 
-const CellText: React.FC<{ value: Cell; color: string; marks: readonly CellMark[]; swap?: CellSwap }> = ({
-  value,
-  color,
-  marks,
-  swap,
-}) => {
+const CellText: React.FC<{
+  value: Cell;
+  color: string;
+  marks: readonly CellMark[];
+  bands: readonly RowBand[];
+  swap?: CellSwap;
+}> = ({ value, color, marks, bands, swap }) => {
   const frame = useCurrentFrame();
   const swapped = swap !== undefined && frame >= swap.at;
   const text = swapped ? swap.value : shown(value);
@@ -636,7 +638,8 @@ const CellText: React.FC<{ value: Cell; color: string; marks: readonly CellMark[
           display: "inline-block",
           padding: "0.12em 0.1em",
           margin: "-0.12em -0.1em",
-          color: swapped ? (swap?.color ?? color) : color,
+          color: cellInk(frame, swapped ? (swap?.color ?? color) : color, mark ? [mark] : [], tinted(frame, bands)),
+          ...cellInked(mark ? [mark] : []),
           opacity: fade,
           ...(swapped ? wipe(ease(frame, swap.at, 14)) : {}),
         }}
@@ -786,8 +789,9 @@ export const DbTable: React.FC<{
                 <div key={j} style={cellBox(j)}>
                   <CellText
                     value={v}
-                    color={v === null ? ACCENT_INK : (colInk[j] ?? INK)}
+                    color={v === null ? INK_SOFT : (colInk[j] ?? INK)}
                     marks={marks.filter((m) => m.row === i && m.col === j)}
+                    bands={bands.filter((b) => b.row === i)}
                     swap={swaps.find((s) => s.row === i && s.col === j)}
                   />
                 </div>
@@ -871,7 +875,7 @@ export const ErrorBox: React.FC<{
           background: `color-mix(in srgb, ${ACCENT} 9%, ${PAPER})`,
           padding: "14px 22px 16px",
           fontFamily: MONO,
-          fontSize: 22,
+          fontSize: 24,
           lineHeight: 1.45,
           whiteSpace: "pre-wrap",
           color: INK,
@@ -907,7 +911,7 @@ export const Tag: React.FC<{ x: number; top: number; at: number; children: strin
   out,
 }) => (
   <Ink at={at} dur={12} out={out} style={{ left: x, top, whiteSpace: "nowrap" }}>
-    <span style={{ fontFamily: MONO, fontSize: 22, fontWeight: 500, color }}>{children}</span>
+    <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color }}>{children}</span>
   </Ink>
 );
 

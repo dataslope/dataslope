@@ -11,7 +11,7 @@ import { Sfx } from "../../sound/Sfx";
 import { ds } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
 import { SOFT } from "./data";
-import { clamp01, Cross, Digit, Drift, Flow, Headline, Kicker, Line, Mark, Node, OK, OK_INK, pct, Rel, Svg, Tag, X0 } from "./parts";
+import { clamp01, Cross, Digit, Drift, Flow, Headline, Kicker, Line, Mark, Node, OK, pct, Rel, Svg, Tag, X0 } from "./parts";
 
 /** The answers' column. */
 const BX = 780;
@@ -41,11 +41,11 @@ const Features: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line at={offAt + 6} x={BX} y={top + c.h(48)} size={22}>
         Batch jobs over history
       </Line>
-      <Line at={freshAt} x={BX} y={top + c.h(86)} size={21} color={INK_SOFT}>
+      <Line at={freshAt} x={BX} y={top + c.h(86)} size={22} color={INK_SOFT}>
         As fresh as the last run
       </Line>
       <Ink at={offAt + 12} dur={12} style={{ left: BX, top: top + c.h(140), whiteSpace: "nowrap" }}>
-        <Tag size={21} style={{ fontFamily: MONO, fontSize: 20 }}>
+        <Tag size={24} style={{ fontFamily: MONO, fontSize: 24 }}>
           txn_count_7d
         </Tag>
       </Ink>
@@ -56,14 +56,14 @@ const Features: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line at={onAt + 6} x={col2} y={top + c.h(48)} size={22}>
         At request time
       </Line>
-      <Line at={lookedAt} x={col2} y={top + c.h(86)} size={21} color={INK_SOFT}>
+      <Line at={lookedAt} x={col2} y={top + c.h(86)} size={22} color={INK_SOFT}>
         Looked up in the online store,
       </Line>
-      <Line at={builtAt} x={col2} y={top + c.h(120)} size={21} color={INK_SOFT}>
+      <Line at={builtAt} x={col2} y={top + c.h(120)} size={22} color={INK_SOFT}>
         or built from the request itself
       </Line>
       <Ink at={sessionAt} dur={12} style={{ left: col2, top: top + c.h(166), whiteSpace: "nowrap" }}>
-        <Tag size={21} style={{ fontFamily: MONO, fontSize: 20 }}>
+        <Tag size={24} style={{ fontFamily: MONO, fontSize: 24 }}>
           session_age_s
         </Tag>
       </Ink>
@@ -99,46 +99,46 @@ const Validate: React.FC<{ c: Ctx }> = ({ c }) => {
   const corruptAt = c.w("r-validate", "trains a model on corrupt data");
   const quietAt = c.w("r-validate", "it quietly underperforms");
   const top = c.y(352);
-  const colX = [BX + 14, BX + 160, BX + 320];
-  const rowY = (i: number) => top + c.h(44) + i * c.h(38);
+  const colX = [BX + 14, BX + 168, BX + 344];
+  const rowY = (i: number) => top + c.h(42) + i * c.h(41);
   const nullLit = ease(frame, nullAt, 10);
   const unitLit = ease(frame, unitsAt, 10);
   // A new column is a schema change (the page's "silent schema changes (a
   // new null column ...)"), so schema fails with completeness on the null
   // column, and ranges and distributions on the unit change.
   const checks = [
-    { t: "schema", at: schemaAt, fail: nullLit, crossAt: nullAt + 8 },
-    { t: "ranges", at: rangesAt, fail: unitLit, crossAt: unitsAt + 8 },
-    { t: "distributions", at: distAt, fail: unitLit, crossAt: unitsAt + 8 },
-    { t: "completeness", at: completeAt, fail: nullLit, crossAt: nullAt + 8 },
+    { t: "Schema", at: schemaAt, fail: nullLit, crossAt: nullAt + 8 },
+    { t: "Ranges", at: rangesAt, fail: unitLit, crossAt: unitsAt + 8 },
+    { t: "Distributions", at: distAt, fail: unitLit, crossAt: unitsAt + 8 },
+    { t: "Completeness", at: completeAt, fail: nullLit, crossAt: nullAt + 8 },
   ];
   return (
     <>
       <Ink at={checksAt} dur={12} style={{ left: BX, top, whiteSpace: "nowrap" }}>
-        <Rel w={440} h={28}>
-          <span style={{ ...label(20, INK_SOFT), position: "absolute", left: colX[0] - BX, fontFamily: MONO, fontSize: 19 }}>amount</span>
-          <span style={{ ...label(20, INK_SOFT), position: "absolute", left: colX[1] - BX, fontFamily: MONO, fontSize: 19 }}>sensor_m</span>
-          <span style={{ ...label(20, INK_SOFT), position: "absolute", left: colX[2] - BX, fontFamily: MONO, fontSize: 19 }}>region</span>
+        <Rel w={490} h={30}>
+          <span style={{ ...label(22, INK_SOFT), position: "absolute", left: colX[0] - BX, fontFamily: MONO, fontSize: 22 }}>amount</span>
+          <span style={{ ...label(22, INK_SOFT), position: "absolute", left: colX[1] - BX, fontFamily: MONO, fontSize: 22 }}>sensor_m</span>
+          <span style={{ ...label(22, INK_SOFT), position: "absolute", left: colX[2] - BX, fontFamily: MONO, fontSize: 22 }}>region</span>
         </Rel>
       </Ink>
-      <div style={{ position: "absolute", left: BX, top: top + 32, width: 440, height: 1, background: HAIRLINE, opacity: ease(frame, checksAt + 4, 12) }} />
+      <div style={{ position: "absolute", left: BX, top: top + 36, width: 490, height: 1, background: HAIRLINE, opacity: ease(frame, checksAt + 4, 12) }} />
       {ROWS.map((r, i) => (
         <Ink key={i} at={checksAt + 4 + i * 3} dur={10} style={{ left: BX, top: rowY(i) }}>
-          <Rel w={440} h={30}>
-            <span style={{ ...note(21, BLUE_INK), position: "absolute", left: colX[0] - BX }}>
+          <Rel w={490} h={30}>
+            <span style={{ ...note(24, BLUE_INK), position: "absolute", left: colX[0] - BX }}>
               <Num>{r[0].toFixed(1)}</Num>
             </span>
-            <span style={{ ...note(21, i >= 3 && unitLit > 0.5 ? ACCENT_INK : BLUE_INK), position: "absolute", left: colX[1] - BX }}>
+            <span style={{ ...note(24, i >= 3 && unitLit > 0.5 ? ACCENT_INK : BLUE_INK), position: "absolute", left: colX[1] - BX }}>
               <Num>{r[1]}</Num>
             </span>
-            <span style={{ ...note(21, nullLit > 0.5 ? ACCENT_INK : INK_SOFT), position: "absolute", left: colX[2] - BX, fontFamily: MONO, fontSize: 20 }}>null</span>
+            <span style={{ ...note(24, nullLit > 0.5 ? ACCENT_INK : INK_SOFT), position: "absolute", left: colX[2] - BX, fontFamily: MONO, fontSize: 24 }}>null</span>
           </Rel>
         </Ink>
       ))}
-      <Line at={nullAt + 4} x={colX[2]} y={rowY(5) + 6} size={20} color={ACCENT_INK}>
-        new, all null
+      <Line at={nullAt + 4} x={colX[2]} y={rowY(5) + 4} size={22} color={ACCENT_INK}>
+        New, all null
       </Line>
-      <Line at={unitsAt + 4} x={colX[1]} y={rowY(5) + 6} size={20} color={ACCENT_INK}>
+      <Line at={unitsAt + 4} x={colX[1]} y={rowY(5) + 4} size={22} color={ACCENT_INK}>
         m became mm
       </Line>
       {/* The four checks, each failing where it catches something. */}
@@ -149,18 +149,18 @@ const Validate: React.FC<{ c: Ctx }> = ({ c }) => {
         return (
           <div key={k.t} style={{ position: "absolute", left: 1360, top: top + c.h(10) + i * c.h(52), display: "flex", alignItems: "center", gap: 12, opacity: p, whiteSpace: "nowrap" }}>
             <span style={{ width: 26, height: 26, display: "inline-flex" }}>{failed ? <Cross at={k.crossAt} size={26} /> : <Tick at={k.at + 4} size={26} color={OK} />}</span>
-            <span style={{ ...label(22, failed ? ACCENT_INK : INK), fontWeight: 500 }}>{k.t}</span>
+            <span style={{ ...label(22, INK), fontWeight: 500 }}>{k.t}</span>
           </div>
         );
       })}
       <Line at={withoutAt} x={BX} y={c.y(680)} size={22}>
         Without it, a model trained on corrupt data
       </Line>
-      <Line at={corruptAt + 10} x={BX} y={c.y(680) + c.h(40)} size={22} color={ACCENT_INK}>
-        <span style={{ opacity: ease(frame, quietAt, 10) }}>quietly underperforms</span>
+      <Line at={corruptAt + 10} x={BX} y={c.y(680) + c.h(40)} size={22}>
+        <span style={{ color: ACCENT_INK, opacity: ease(frame, quietAt, 10) }}>quietly underperforms</span>
       </Line>
       <Ink at={completeAt + 12} dur={12} style={{ left: 1360, top: top + c.h(10) + 4 * c.h(52) + c.h(16), whiteSpace: "nowrap" }}>
-        <span style={{ ...note(22, OK_INK), fontWeight: 500 }}>Checked before training</span>
+        <span style={{ ...note(22, INK), fontWeight: 500 }}>Checked before training</span>
       </Ink>
     </>
   );
@@ -174,7 +174,7 @@ const GpuCpu: React.FC<{ c: Ctx }> = ({ c }) => {
   const nnAt = c.w("r-gpu", "batched neural networks");
   const lightAt = c.w("r-gpu", "For a light model");
   const cpuAt = c.w("r-gpu", "a CPU is faster");
-  const overheadAt = c.w("r-gpu", "the GPU's launch overhead would dominate");
+  const overheadAt = c.w("r-gpu", "the GPU’s launch overhead would dominate");
   const top = c.y(352);
   const COLS = [{ x: 1250, t: "GPU", icon: Gpu }, { x: 1560, t: "CPU", icon: Cpu }] as const;
   const rows = [top + c.h(110), top + c.h(270)];
@@ -186,15 +186,15 @@ const GpuCpu: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line at={largeAt} x={BX} y={rows[0]} size={22}>
         Large, parallel work
       </Line>
-      <Ink at={nnAt} dur={12} style={{ left: BX, top: rows[0] + c.h(42), width: 420, display: "flex", flexWrap: "wrap", gap: 10, fontSize: 20 }}>
+      <Ink at={nnAt} dur={12} style={{ left: BX, top: rows[0] + c.h(42), width: 420, display: "flex", flexWrap: "wrap", gap: 10, fontSize: 22 }}>
         {["batched neural networks", "transformers", "images", "video"].map((t) => (
-          <Tag key={t} size={20}>
+          <Tag key={t} size={22}>
             {t}
           </Tag>
         ))}
       </Ink>
       <Ink at={largeAt + 8} dur={12} style={{ left: COLS[0].x, top: rows[0], whiteSpace: "nowrap" }}>
-        <span style={{ ...note(22, OK_INK), fontWeight: 500, display: "inline-flex", alignItems: "center", gap: 10, fontSize: 22 }}>
+        <span style={{ ...note(22, INK), fontWeight: 500, display: "inline-flex", alignItems: "center", gap: 10, fontSize: 22 }}>
           <Tick at={largeAt + 12} size={24} color={OK} />
           Wins
         </span>
@@ -204,18 +204,18 @@ const GpuCpu: React.FC<{ c: Ctx }> = ({ c }) => {
         A light model, one request
       </Line>
       <Ink at={lightAt + 8} dur={12} style={{ left: BX, top: rows[1] + c.h(42), whiteSpace: "nowrap" }}>
-        <Tag size={20}>a tree ensemble</Tag>
+        <Tag size={22}>a tree ensemble</Tag>
       </Ink>
       <Ink at={overheadAt} dur={12} style={{ left: COLS[0].x, top: rows[1], whiteSpace: "nowrap" }}>
         <span style={{ ...note(22, INK), fontWeight: 500 }}>
           <Mark at={overheadAt + 4}>Launch overhead</Mark>
         </span>
       </Ink>
-      <Line at={overheadAt + 8} x={COLS[0].x} y={rows[1] + c.h(36)} size={21} color={INK_SOFT}>
+      <Line at={overheadAt + 8} x={COLS[0].x} y={rows[1] + c.h(36)} size={22} color={INK_SOFT}>
         dominates
       </Line>
       <Ink at={cpuAt} dur={12} style={{ left: COLS[1].x, top: rows[1], whiteSpace: "nowrap" }}>
-        <span style={{ ...note(22, OK_INK), fontWeight: 500, display: "inline-flex", alignItems: "center", gap: 10, fontSize: 22 }}>
+        <span style={{ ...note(22, INK), fontWeight: 500, display: "inline-flex", alignItems: "center", gap: 10, fontSize: 22 }}>
           <Tick at={cpuAt + 4} size={24} color={OK} />
           Faster
         </span>
@@ -229,7 +229,7 @@ const GpuCpu: React.FC<{ c: Ctx }> = ({ c }) => {
 const Distill: React.FC<{ c: Ctx }> = ({ c }) => {
   const frame = useCurrentFrame();
   const studentAt = c.w("r-distill", "trains a small student");
-  const teacherAt = c.w("r-distill", "a large teacher's probabilities");
+  const teacherAt = c.w("r-distill", "a large teacher’s probabilities");
   const labelsAt = c.w("r-distill", "not just the labels");
   const nineAt = c.w("r-distill", "Shown one held-out nine");
   const p9At = c.w("r-distill", "sixty-five percent nine");
@@ -249,7 +249,7 @@ const Distill: React.FC<{ c: Ctx }> = ({ c }) => {
       return (
         <React.Fragment key={d}>
           <rect x={x0 + d * 36} y={base - hh} width={26} height={hh} rx={3} fill={on ? BAR : ds("blue", 200)} />
-          <text x={x0 + d * 36 + 13} y={base + 26} textAnchor="middle" style={svgText({ ...label(19, d === 9 || (d === 3 && x0 < 1300) ? INK : INK_SOFT) })}>
+          <text x={x0 + d * 36 + 13} y={base + 26} textAnchor="middle" style={svgText({ ...label(22, d === 9 || (d === 3 && x0 < 1300) ? INK : INK_SOFT) })}>
             {d}
           </text>
         </React.Fragment>
@@ -262,36 +262,36 @@ const Distill: React.FC<{ c: Ctx }> = ({ c }) => {
     <>
       <Node x={T.x} y={mid - 50} w={T.w} h={100} at={teacherAt} title="Teacher" sub="here, our digit network" />
       <Flow points={[[T.x + T.w + 3, mid], [S.x - 3, mid]]} at={teacherAt + 8} color={BAR} />
-      <Line at={teacherAt + 10} x={(T.x + T.w + S.x) / 2} y={mid - 44} size={21} color={BLUE_INK} align="center" width={420}>
-        its probabilities
+      <Line at={teacherAt + 10} x={(T.x + T.w + S.x) / 2} y={mid - 44} size={22} color={BLUE_INK} align="center" width={420}>
+        Its probabilities
       </Line>
-      <Line at={labelsAt} x={(T.x + T.w + S.x) / 2} y={mid + 14} size={21} color={INK_SOFT} align="center" width={420}>
+      <Line at={labelsAt} x={(T.x + T.w + S.x) / 2} y={mid + 14} size={22} color={INK_SOFT} align="center" width={420}>
         not just the labels
       </Line>
       <Node x={S.x} y={mid - 34} w={S.w} h={68} at={studentAt} title="Student" sub="smaller" size={22} />
       <Digit image={SOFT.image} px={13} x={BX} y={chartTop + 6} at={nineAt} />
-      <Line at={nineAt + 4} x={BX} y={chartTop + 6 + 104 + 14} size={20} color={INK_SOFT}>
-        a held-out nine
+      <Line at={nineAt + 4} x={BX} y={chartTop + 6 + 104 + 14} size={22} color={INK_SOFT}>
+        A held-out nine
       </Line>
-      <Line at={nineAt + 6} x={960} y={chartTop - c.h(44)} size={21}>
-        Teacher&apos;s probabilities
+      <Line at={nineAt + 6} x={960} y={chartTop - c.h(44)} size={22}>
+        Teacher’s probabilities
       </Line>
       <Svg opacity={ease(frame, nineAt + 6, 10)}>
         {bars(960, SOFT.probs, nineAt + 8, [3, 9])}
         <line x1={956} x2={960 + 10 * 36} y1={base} y2={base} stroke={INK_SOFT} strokeWidth={1.5} />
       </Svg>
       <Ink at={p9At} dur={10} style={{ left: 960 + 9 * 36 - 34, top: base - SOFT.probs[9] * chartH - 34, whiteSpace: "nowrap" }}>
-        <span style={{ ...label(21, BLUE_INK), fontWeight: 500 }}>
+        <span style={{ ...label(22, BLUE_INK), fontWeight: 500 }}>
           <Num>{pct(SOFT.probs[9])}</Num>
         </span>
       </Ink>
       <Ink at={p3At} dur={10} style={{ left: 960 + 3 * 36 - 34, top: base - SOFT.probs[3] * chartH - 34, whiteSpace: "nowrap" }}>
-        <span style={{ ...label(21, BLUE_INK), fontWeight: 500 }}>
+        <span style={{ ...label(22, BLUE_INK), fontWeight: 500 }}>
           <Num>{pct(SOFT.probs[3])}</Num>
         </span>
       </Ink>
       <ColumnRule x={1390} top={chartTop - c.h(44)} height={chartH + c.h(80)} at={hardAt} />
-      <Line at={hardAt} x={1440} y={chartTop - c.h(44)} size={21}>
+      <Line at={hardAt} x={1440} y={chartTop - c.h(44)} size={22}>
         The hard label
       </Line>
       <Svg opacity={ease(frame, hardAt, 10)}>
@@ -320,7 +320,7 @@ const Latency: React.FC<{ c: Ctx }> = ({ c }) => {
     { t: "A cache for repeated inputs", at: c.w("r-latency", "a cache for repeated inputs") },
     { t: "A faster runtime or hardware", at: c.w("r-latency", "a faster runtime or hardware") },
     { t: "The model beside its callers", at: c.w("r-latency", "the model placed beside its callers") },
-    { t: "A simpler model where it can't wait", at: c.w("r-latency", "a simpler model on the paths") },
+    { t: "A simpler model where it can’t wait", at: c.w("r-latency", "a simpler model on the paths") },
   ];
   const top = c.y(352);
   return (
@@ -388,8 +388,8 @@ const Scale: React.FC<{ c: Ctx }> = ({ c }) => {
   const ry = (i: number) => laneY - c.h(96) + i * c.h(96) - 30;
   return (
     <>
-      <Line at={startAt} x={BX} y={top - c.h(34)} size={20} color={INK_SOFT}>
-        load over time
+      <Line at={startAt} x={BX} y={top - c.h(34)} size={22} color={INK_SOFT}>
+        Load over time
       </Line>
       <Svg opacity={ease(frame, startAt, 12)}>
         <polyline points={pts.join(" ")} fill="none" stroke={BAR} strokeWidth={3} strokeLinejoin="round" />
@@ -404,7 +404,7 @@ const Scale: React.FC<{ c: Ctx }> = ({ c }) => {
         ))}
         <line x1={BX} x2={replicaX - 48} y1={laneY + 14} y2={laneY + 14} stroke={HAIRLINE} strokeWidth={1} />
       </Svg>
-      <Line at={queueAt} x={BX} y={laneY + c.h(26)} size={21} color={INK_SOFT}>
+      <Line at={queueAt} x={BX} y={laneY + c.h(26)} size={22} color={INK_SOFT}>
         Request queue
       </Line>
       {[0, 1, 2].map((i) => {
@@ -423,7 +423,7 @@ const Scale: React.FC<{ c: Ctx }> = ({ c }) => {
               title={warming ? "Warming Up" : `Replica ${i + 1}`}
               tone={warming ? "quiet" : "plain"}
               dashed={warming}
-              size={21}
+              size={22}
             />
             {warming ? null : (
               <Flow
@@ -445,7 +445,7 @@ const Scale: React.FC<{ c: Ctx }> = ({ c }) => {
         New replicas take time to warm up
       </Line>
       <Ink at={droppedAt} dur={14} style={{ left: BX, top: laneY + c.h(170), whiteSpace: "nowrap" }}>
-        <span style={{ ...note(22, OK_INK), fontWeight: 500, display: "inline-flex", alignItems: "center", gap: 10, fontSize: 22 }}>
+        <span style={{ ...note(22, INK), fontWeight: 500, display: "inline-flex", alignItems: "center", gap: 10, fontSize: 22 }}>
           <Tick at={droppedAt + 6} size={24} color={OK} />
           The spike waits in the queue instead of being dropped
         </span>

@@ -12,7 +12,7 @@ import {
   ACCENT,
   ACCENT_INK,
   Arrow,
-  BLUE_INK,
+  
   Cell,
   clamp01,
   COL,
@@ -177,8 +177,8 @@ export const ServeScene: React.FC = () => {
         <Line at={learnedAt - 4} out={out} x={COL} y={gridTop + 400} size={36} weight={600}>
           It has learned its digits
         </Line>
-        <Line at={elseAt - 2} out={out} x={COL} y={gridTop + 456} size={36} weight={600} color={ACCENT_INK}>
-          It’s looking at something else
+        <Line at={elseAt - 2} out={out} x={COL} y={gridTop + 456} size={36} weight={600}>
+          It’s looking at <span style={{ color: ACCENT_INK }}>something else</span>
         </Line>
 
         {/* ── One picture, both paths ── */}
@@ -194,7 +194,7 @@ export const ServeScene: React.FC = () => {
             ))}
             <Fn y={mid} code="prepare(scan)" opacity={clamp01((merge - 0.6) / 0.35)} />
             <Line at={fixAt + 24} x={FN_X + FN_W / 2} y={mid + 50} width={FN_W} align="center" size={24} color={INK_SOFT}>
-              the flip, in one place
+              The flip, in one place
             </Line>
 
             {lanes.map((l, i) => {
@@ -210,7 +210,7 @@ export const ServeScene: React.FC = () => {
                   <div style={{ position: "absolute", left: PIC_X, top: l.cy - PIC / 2 - 42, ...note(26, INK), fontWeight: 600, whiteSpace: "nowrap", opacity: ease(frame, l.at, 12) }}>{l.name}</div>
                   <div style={{ position: "absolute", left: PIC_X, top: l.cy - PIC / 2, width: PIC, height: PIC, boxSizing: "border-box", border: `2px dashed ${ds("gray", 400)}`, borderRadius: 6, opacity: ease(frame, reachesAt, 12) * (1 - seen) }} />
                   <Digit values={l.values} x={PIC_X} y={l.cy - PIC / 2} cell={CELL} opacity={seen} />
-                  <div style={{ position: "absolute", left: PIC_X, top: l.cy + PIC / 2 + 12, ...note(24, BLUE_INK), whiteSpace: "nowrap", opacity: i === 0 ? ease(frame, inkAt, 10) : ease(frame, doesntAt + 18, 10) }}>
+                  <div style={{ position: "absolute", left: PIC_X, top: l.cy + PIC / 2 + 12, ...note(24, i === 0 || now > 0.5 ? INK : ACCENT_INK), whiteSpace: "nowrap", opacity: i === 0 ? ease(frame, inkAt, 10) : ease(frame, doesntAt + 18, 10) }}>
                     {i === 0 || now > 0.5 ? "Ink is 1, paper is 0" : "Ink is 0, paper is 1"}
                   </div>
                   <Arrow points={[[PIC_X + PIC + 14, l.cy], [NET_X - 12, l.cy]]} at={l.saidAt - 14} />

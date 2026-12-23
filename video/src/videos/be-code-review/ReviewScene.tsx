@@ -30,9 +30,12 @@ import {
 } from "./parts";
 import { M } from "../../editorial/math";
 
-const LIST_X = 660;
-const SIZE = 20;
-const TEST_SIZE = 19;
+const LIST_X = 625;
+const SIZE = 24;
+/** The fix and the closing stand at the page's left, once the checklist has gone. */
+const FIX_X = 120;
+/** What stands beside them: the tests, the number lines, what the sort costs. */
+const SIDE_X = 1000;
 const R_X = 1400;
 const R_W = 380;
 const CHECK_ROW = 62;
@@ -41,7 +44,7 @@ const CHECK_ROW = 62;
 const parse = (repr: string) => JSON.parse(repr) as [number, number][];
 
 /** "in", "returns", "should be": a label and a value on one line. */
-const Pair: React.FC<{ name: string; value: string; ink?: string; size?: number }> = ({ name, value, ink, size = 22 }) => (
+const Pair: React.FC<{ name: string; value: string; ink?: string; size?: number }> = ({ name, value, ink, size = 24 }) => (
   <span style={{ display: "flex", gap: 14, alignItems: "center", whiteSpace: "nowrap", fontSize: size }}>
     <span style={note(size, INK_SOFT)}>{name}</span>
     <Py text={value} size={size} ink={ink} />
@@ -50,7 +53,7 @@ const Pair: React.FC<{ name: string; value: string; ink?: string; size?: number 
 
 /** A word set beside a line it classifies, as plain text. */
 const Kind: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{children}</span>
+  <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>{children}</span>
 );
 
 /**
@@ -59,7 +62,8 @@ const Kind: React.FC<{ children: React.ReactNode }> = ({ children }) => (
  * boundaries fail twice (touching intervals kept apart, a contained interval
  * shrunk, each on a number line from the run), and the tests fail the last
  * check (the first cannot tell this code from a correct one, the second
- * asserts the bug). The three-line fix, the reviewer's tests on both versions,
+ * asserts the bug). Then the checklist goes and the three-line fix takes the
+ * left of the page, with the reviewer's tests on both versions beside it,
  * where the bugs were, the follow-up (closed or half-open), and what the sort
  * costs, into the next part.
  */
@@ -139,9 +143,13 @@ export const ReviewScene: React.FC = () => {
   const fn = DIFFS.arrived["intervals.py"];
   const tests = DIFFS.arrived["test_intervals.py"];
   const fix = WHOLE.fix;
-  const fnW = diffWidth(fix, SIZE);
-  const testsW = diffWidth(tests, TEST_SIZE);
+  const fnW = diffWidth(fn, SIZE);
+  const fixW = diffWidth(fix, SIZE);
+  const testsW = diffWidth(tests, SIZE);
+  const fnBottom = top + diffHeight(fn.length, SIZE);
+  const testsBottom = top + diffHeight(tests.length, SIZE);
   const fixBottom = top + diffHeight(fix.length, SIZE);
+  const tabTop = top - 46;
 
   // The code on screen: the diff as it arrived, its test file, then the fix.
   const diffIn = c1At + 12;
@@ -159,12 +167,14 @@ export const ReviewScene: React.FC = () => {
   const containIn = parse(REVIEW.contained.arg);
   const containOut = parse(REVIEW.contained.repr ?? "[]");
   const rTop = top + 10;
-  const cTop = top + 320;
+  const cTop = top + 306;
 
   // The assistant's tests: on this code, and on a correct one (the fix).
-  const assertRow = (name: string) => lineOf(tests, `def ${name}`) + 1;
-  const verdictX = [LIST_X + testsW + 50, LIST_X + testsW + 160];
-  const gridTop = fixBottom + 36;
+  const testRow = (name: string) => lineOf(tests, `def ${name}`);
+  const verdictX = [LIST_X + testsW + 80, LIST_X + testsW + 210];
+  // The reviewer's tests: their header on the file name's line.
+  const gridRow = 48;
+  const gridTop = top - gridRow;
 
   // The where-labels sit beside the three added lines of the fix.
   const added = fix.map((l, i) => (l.startsWith("+") ? i : -1)).filter((i) => i >= 0);
@@ -175,9 +185,10 @@ export const ReviewScene: React.FC = () => {
   const sortedRow = lineOf(FIXED, "sorted(intervals)");
   const closeIn = addedAt - 8;
 
-  // The follow-up's two number lines, where the checklist was.
+  // The follow-up's two number lines, beside the fix.
   const pastIn = followAt - 2;
-  const listOut = followAt - 8;
+  const pastOut = addedAt - 6;
+  const costTop = top + lineTop(sortedRow, SIZE);
 
   return (
     <AbsoluteFill>
@@ -217,10 +228,10 @@ export const ReviewScene: React.FC = () => {
           x={120}
           top={top}
           rowH={CHECK_ROW}
-          out={listOut}
+          out={fixIn - 4}
           items={[
             { label: "Does what was asked", at: c1At, badAt: apartAt + 4 },
-            { label: "and nothing else", at: elseAt, okAt: touchesAt + 8 },
+            { label: "And nothing else", at: elseAt, okAt: touchesAt + 8 },
             { label: "Everything it uses exists", at: c2At, okAt: callsAt + 8 },
             { label: "Handles boundaries and error paths", at: c3At, badAt: breaksAt + 4 },
             {
@@ -233,19 +244,19 @@ export const ReviewScene: React.FC = () => {
               okAt: passAt + 8,
             },
             { label: "Its tests fail without the change", at: c5At, badAt: tellAt + 4 },
-            { label: "then run it", at: runAt, okAt: allPassAt + 8 },
+            { label: "Then run it", at: runAt },
           ]}
         />
 
         {/* ── The diff as it arrived ── */}
-        <FileTab x={LIST_X} top={top - 44} at={diffIn} out={fixIn} on={[[diffIn, testsIn]]} name="intervals.py">
+        <FileTab x={LIST_X} top={tabTop} at={diffIn} out={fixIn - 4} on={[[diffIn, testsIn]]} name="intervals.py">
           +{LINES}
         </FileTab>
-        <FileTab x={LIST_X + 270} top={top - 44} at={diffIn + 4} out={closeIn} on={[[testsIn, fixIn]]} name="test_intervals.py">
+        <FileTab x={LIST_X + 290} top={tabTop} at={diffIn + 4} out={fixIn - 4} on={[[testsIn, fixIn]]} name="test_intervals.py">
           +{tests.length}
         </FileTab>
-        <Note at={caughtAt} x={LIST_X + 620} y={top - 44} out={testsIn}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>As it arrived, before it shipped</span>
+        <Note at={caughtAt} x={R_X} y={tabTop} out={testsIn}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Before it shipped</span>
         </Note>
         <DiffListing
           lines={fn}
@@ -313,7 +324,7 @@ export const ReviewScene: React.FC = () => {
           <Pair name="Returns" value={REVIEW.contained.repr ?? ""} ink={ACCENT_INK} />
         </Note>
         <Note at={shrankAt + 8} x={R_X} y={cTop + 298} out={rOut}>
-          <span style={{ ...note(22, ACCENT_INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             <Mark at={shrankAt + 12} color={MARK_BAD}>
               The merge shrank it
             </Mark>
@@ -325,7 +336,7 @@ export const ReviewScene: React.FC = () => {
           { at: emptyAt, call: REVIEW.empty, okAt: fineAt },
           { at: singleAt, call: REVIEW.single, okAt: fineAt + 4 },
         ].map((r, i) => (
-          <Note key={i} at={r.at} x={LIST_X} y={top + diffHeight(fn.length, SIZE) + 34 + i * 52} out={rOut}>
+          <Note key={i} at={r.at} x={LIST_X} y={fnBottom + 34 + i * 52} out={rOut}>
             <span style={{ display: "flex", gap: 28, alignItems: "center", whiteSpace: "nowrap" }}>
               <Pair name="In" value={r.call.arg} />
               <Pair name="Returns" value={r.call.repr ?? ""} ink={OK_INK} />
@@ -333,8 +344,8 @@ export const ReviewScene: React.FC = () => {
             </span>
           </Note>
         ))}
-        <Note at={hidesAt} x={LIST_X} y={top + diffHeight(fn.length, SIZE) + 138} out={rOut}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>No try or except: no error is hidden</span>
+        <Note at={hidesAt} x={LIST_X} y={fnBottom + 138} out={rOut}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>No try or except: no error is hidden</span>
         </Note>
 
         {/* ── Its tests: this code, and a correct one ── */}
@@ -343,19 +354,19 @@ export const ReviewScene: React.FC = () => {
           x={LIST_X}
           top={top}
           width={testsW}
-          size={TEST_SIZE}
+          size={SIZE}
           at={testsIn}
           wipe={false}
-          out={fixIn}
-          marks={[{ line: assertRow(ARRIVED.tests[1].name), at: bugAt + 2, color: MARK_BAD }]}
+          out={fixIn - 4}
+          marks={[1, 2, 3].map((k) => ({ line: testRow(ARRIVED.tests[1].name) + k, at: bugAt + 2 + k * 3, color: MARK_BAD }))}
         />
         {["This code", "Correct"].map((t, j) => (
-          <Note key={t} at={firstAt - 4} x={verdictX[j] - 60} y={top - 44} out={fixIn}>
-            <span style={{ ...label(21, INK_SOFT), display: "inline-block", width: 120, textAlign: "center", whiteSpace: "nowrap" }}>{t}</span>
+          <Note key={t} at={firstAt - 4} x={verdictX[j] - 65} y={tabTop} out={fixIn - 4}>
+            <span style={{ ...label(22, INK_SOFT), display: "inline-block", width: 130, textAlign: "center", whiteSpace: "nowrap" }}>{t}</span>
           </Note>
         ))}
         {ARRIVED.tests.map((t, i) => {
-          const rowY = top + lineTop(assertRow(t.name), TEST_SIZE) + 2;
+          const rowY = top + lineTop(testRow(t.name), SIZE) + 8;
           const onFix = REVIEW.assistantTestsOnFix.tests[i];
           const at0 = i === 0 ? firstAt + 4 : secondAt + 6;
           const at1 = i === 0 ? aliveAt + 4 : failsAt + 2;
@@ -363,31 +374,31 @@ export const ReviewScene: React.FC = () => {
           return (
             <React.Fragment key={t.name}>
               {[t.ok, onFix.ok].map((ok, j) => (
-                <div key={j} style={{ position: "absolute", left: verdictX[j] - 14, top: rowY, opacity: (gray !== undefined ? 1 - 0.6 * ease(frame, gray, 12) : 1) * (1 - ease(frame, fixIn, 10)) }}>
+                <div key={j} style={{ position: "absolute", left: verdictX[j] - 14, top: rowY, opacity: (gray !== undefined ? 1 - 0.6 * ease(frame, gray, 12) : 1) * (1 - ease(frame, fixIn - 4, 10)) }}>
                   {frame >= (j ? at1 : at0) ? <Verdict ok={ok} at={j ? at1 : at0} size={28} gray={gray !== undefined && frame >= gray + 12} /> : null}
                 </div>
               ))}
             </React.Fragment>
           );
         })}
-        <Note at={tellAt} x={LIST_X} y={top + diffHeight(tests.length, TEST_SIZE) + 30} out={fixIn}>
-          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>The first passes on both: it can&apos;t tell them apart</span>
+        <Note at={tellAt} x={LIST_X} y={testsBottom + 28} out={fixIn - 4}>
+          <span style={{ ...note(25, INK_SOFT), whiteSpace: "nowrap" }}>The first passes on both: it can’t tell them apart</span>
         </Note>
-        <Note at={bugAt} x={LIST_X} y={top + diffHeight(tests.length, TEST_SIZE) + 86} out={fixIn}>
-          <span style={{ ...note(24, ACCENT_INK), whiteSpace: "nowrap" }}>
+        <Note at={bugAt} x={LIST_X} y={testsBottom + 80} out={fixIn - 4}>
+          <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
             The second is <Mark at={bugAt + 6} color={MARK_BAD}>the bug, written down as a requirement</Mark>
           </span>
         </Note>
 
         {/* ── The fix, and the tests the review wanted ── */}
-        <FileTab x={LIST_X} top={top - 44} at={fixIn} out={closeIn} name="intervals.py">
+        <FileTab x={FIX_X} top={tabTop} at={fixIn} out={closeIn} name="intervals.py">
           <span style={{ color: OK_INK }}>+{added.length}</span> <span style={{ color: ACCENT_INK }}>−{fix.filter((l) => l.startsWith("-")).length}</span>
         </FileTab>
         <DiffListing
           lines={fix}
-          x={LIST_X}
+          x={FIX_X}
           top={top}
-          width={fnW}
+          width={fixW}
           size={SIZE}
           at={fixIn}
           wipe={false}
@@ -400,38 +411,38 @@ export const ReviewScene: React.FC = () => {
           ]}
         />
         {/* The closing: the function as it now reads. */}
-        <FileTab x={LIST_X} top={top - 44} at={closeIn} name="intervals.py" />
+        <FileTab x={FIX_X} top={tabTop} at={closeIn} name="intervals.py" />
         <DiffListing
           lines={FIXED}
           diff={false}
-          x={LIST_X}
+          x={FIX_X}
           top={top}
-          width={fnW}
+          width={fixW}
           size={SIZE}
           at={closeIn}
           wipe={false}
           marks={[{ line: sortedRow, text: "sorted(intervals)", at: addedAt + 4 }]}
         />
         {added.map((row, i) => (
-          <Note key={row} at={(i === 0 ? assumptionAt : eachAt) + 4 + i * 4} x={LIST_X + fnW + 24} y={top + lineTop(row, SIZE) + 3} out={followAt - 6}>
+          <Note key={row} at={(i === 0 ? assumptionAt : eachAt) + 4 + i * 4} x={FIX_X + fixW + 28} y={top + lineTop(row, SIZE) + 6} out={followAt - 6}>
             <Kind>{kinds[i]}</Kind>
           </Note>
         ))}
         <TestGrid
-          x={LIST_X}
+          x={SIDE_X}
           top={gridTop}
-          rowH={34}
-          width={900}
+          rowH={gridRow}
+          width={800}
           headAt={writeAt}
           out={followAt - 6}
           cols={[
-            { title: "The assistant's code", x: LIST_X + 560 },
-            { title: "The fix", x: LIST_X + 800 },
+            { title: "The assistant’s code", x: SIDE_X + 574 },
+            { title: "The fix", x: SIDE_X + 750 },
           ]}
           rows={REVIEW.onAssistant.tests.map((t, i) => {
             const named = [undefined, unsortedAt, touchingAt, containedAt][i];
             return {
-              name: <Code line={t.name} size={20} />,
+              name: <Code line={t.name} size={24} />,
               at: named ?? writeAt + 2,
               cells: [
                 { ok: t.ok, at: (i === 0 ? allFailAt : allFailAt + 6 + i * 5) },
@@ -441,59 +452,61 @@ export const ReviewScene: React.FC = () => {
             };
           })}
         />
-        <Note at={obviousAt + 10} x={LIST_X + 920} y={gridTop + 34 + 4} out={followAt - 6}>
-          <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>Touched none of them</span>
+        <Note at={obviousAt + 10} x={FIX_X + fixW + 28} y={top + lineTop(added[2] + 2, SIZE) + 6} out={followAt - 6}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>The obvious test touched none of them</span>
         </Note>
 
         {/* ── The follow-up: is the end inclusive? ── */}
-        <Note at={pastIn} x={120} y={top - 6}>
-          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>
-            Closed: <Py text={REVIEW.touching.arg} size={22} />
+        <Note at={pastIn} x={SIDE_X} y={top - 6} out={pastOut}>
+          <span style={{ ...label(24, INK), whiteSpace: "nowrap" }}>
+            Closed: <Py text={REVIEW.touching.arg} />
           </span>
         </Note>
         <NumberLine
-          x={150}
-          y={top + 110}
-          width={400}
+          x={SIDE_X + 30}
+          y={top + 116}
+          width={560}
           from={0}
           to={4}
           ticks={[0, 1, 2, 3, 4]}
           at={pastIn + 2}
+          out={pastOut}
           segs={touchIn.map(([s, e], i) => ({ s, e, dy: 24 + i * 26, color: BAR, at: pastIn + 6 + i * 6 }))}
           points={[{ v: touchIn[1][0], dy: 37, at: pastIn + 16, r: 26 }]}
         />
-        <Note at={pastIn + 10} x={120} y={top + 158}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Both hold 2: they touch</span>
+        <Note at={pastIn + 10} x={SIDE_X} y={top + 166} out={pastOut}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Both hold 2: they touch</span>
         </Note>
-        <Note at={slotsAt} x={120} y={top + 230}>
-          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>Half-open: booking slots</span>
+        <Note at={slotsAt} x={SIDE_X} y={top + 262} out={pastOut}>
+          <span style={{ ...label(24, INK), whiteSpace: "nowrap" }}>Half-open: booking slots</span>
         </Note>
         <NumberLine
-          x={150}
-          y={top + 340}
-          width={400}
+          x={SIDE_X + 30}
+          y={top + 384}
+          width={560}
           from={8}
           to={12}
           ticks={[8, 9, 10, 11, 12]}
           at={slotsAt + 2}
+          out={pastOut}
           segs={[
             { s: 9, e: 10, dy: 24, color: BAR, at: nineAt, open: [false, true] },
             { s: 10, e: 11, dy: 50, color: BAR, at: nineAt + 10, open: [false, true] },
           ]}
         />
-        <Note at={overlapAt} x={120} y={top + 388}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>10 is in the second slot only: no overlap</span>
+        <Note at={overlapAt} x={SIDE_X} y={top + 434} out={pastOut}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>10 is in the second slot only: no overlap</span>
         </Note>
-        <Note at={askAt} x={LIST_X} y={gridTop + 6} out={addedAt - 6}>
-          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
+        <Note at={askAt} x={FIX_X} y={fixBottom + 44} out={pastOut}>
+          <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>
             Ask: <Mark at={askAt + 8}>is the end inclusive?</Mark>
             <FadeIn at={writeDownAt}> Then write the answer down as a test.</FadeIn>
           </span>
         </Note>
 
         {/* ── What the sort costs ── */}
-        <Note at={onePassAt} x={LIST_X + fnW + 40} y={top + lineTop(sortedRow, SIZE) - 2}>
-          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
+        <Note at={onePassAt} x={SIDE_X} y={costTop + 2}>
+          <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>
             <span style={{ color: INK_SOFT }}>One pass</span>
             <FadeIn at={nlognAt - 2}>
               {" "}→{" "}
@@ -503,8 +516,8 @@ export const ReviewScene: React.FC = () => {
             </FadeIn>
           </span>
         </Note>
-        <Note at={inOrderAt} x={LIST_X + fnW + 40} y={top + lineTop(sortedRow, SIZE) + 56}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>
+        <Note at={inOrderAt} x={SIDE_X} y={costTop + 78}>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
             Comparisons, <Num>{COST.n.toLocaleString("en-US")}</Num> intervals
           </span>
         </Note>
@@ -512,10 +525,10 @@ export const ReviewScene: React.FC = () => {
           { name: "Already in order", value: COST.inOrder, at: inOrderAt + 6, mark: closeAt + 2 },
           { name: "Shuffled", value: COST.shuffled, at: inOrderAt + 12 },
         ].map((r, i) => (
-          <Note key={r.name} at={r.at} x={LIST_X + fnW + 40} y={top + lineTop(sortedRow, SIZE) + 94 + i * 38}>
-            <span style={{ display: "flex", alignItems: "baseline", whiteSpace: "nowrap", ...note(22, INK) }}>
-              <span style={{ width: 200 }}>{r.name}</span>
-              <span style={{ width: 70, textAlign: "right" }}>
+          <Note key={r.name} at={r.at} x={SIDE_X} y={costTop + 118 + i * 44}>
+            <span style={{ display: "flex", alignItems: "baseline", whiteSpace: "nowrap", ...note(24, INK) }}>
+              <span style={{ width: 230 }}>{r.name}</span>
+              <span style={{ width: 80, textAlign: "right" }}>
                 {r.mark === undefined ? <Num>{r.value.toLocaleString("en-US")}</Num> : (
                   // The highlight's margin is given back, so 999 stays right-aligned with the row below.
                   <span style={{ marginRight: "-0.14em" }}>
@@ -528,18 +541,18 @@ export const ReviewScene: React.FC = () => {
             </span>
           </Note>
         ))}
-        <Note at={otherAt} x={LIST_X + fnW + 40} y={top + lineTop(sortedRow, SIZE) + 196}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>or require sorted input?</span>
+        <Note at={otherAt} x={SIDE_X} y={costTop + 250}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Or require sorted input, and let callers sort?</span>
         </Note>
-        <Note at={insideAt} x={LIST_X + fnW + 40} y={top + lineTop(sortedRow, SIZE) + 238}>
-          <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
-            Small helper: <span style={{ color: OK_INK, fontWeight: 500 }}>sort inside</span>
+        <Note at={insideAt} x={SIDE_X} y={costTop + 298}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+            A helper this small: <span style={{ color: OK_INK }}>sort inside</span>
           </span>
         </Note>
-        <Note at={callerAt} x={LIST_X + fnW + 40} y={top + lineTop(sortedRow, SIZE) + 276}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>a caller already didn&apos;t sort</span>
+        <Note at={callerAt} x={SIDE_X} y={costTop + 346}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>The bug report came from a caller who didn’t</span>
         </Note>
-        <NextLine at={nextAt} x={LIST_X} y={gridTop + 40} width={1140}>
+        <NextLine at={nextAt} x={FIX_X} y={fixBottom + 40} width={1680}>
           algorithms as reasoning
         </NextLine>
       </Drift>

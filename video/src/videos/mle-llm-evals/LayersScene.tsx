@@ -15,7 +15,7 @@ import {
   Disc,
   Drift,
   Fade,
-  GOOD_INK,
+  
   Line,
   Mark,
   MARK_OK,
@@ -160,11 +160,11 @@ export const LayersScene: React.FC = () => {
 
         {/* The empty ladder: five numbered rungs, cheap to expensive. */}
         <Arrow points={[[X0 - 18, ry(0) + 20], [X0 - 18, ry(4) - 20]]} at={cheapAt} dur={24} width={2} head={11} />
-        <Line x={X0 - 30} y={ry(0) + 34} at={cheapAt} size={21} color={INK_SOFT}>
-          cheap
+        <Line x={X0 - 30} y={ry(0) + 34} at={cheapAt} size={22} color={INK_SOFT}>
+          Cheap
         </Line>
-        <Line x={X0 - 30} y={ry(4) - 70} at={expAt} size={21} color={INK_SOFT}>
-          expensive
+        <Line x={X0 - 30} y={ry(4) - 70} at={expAt} size={22} color={INK_SOFT}>
+          Expensive
         </Line>
         {RUNG.map((_, i) => {
           const lit = during(frame, starts[i] - 4, starts[i + 1] - 4, 8);
@@ -193,8 +193,8 @@ export const LayersScene: React.FC = () => {
         <Box r={{ cx: DET + 110, cy: ry(0), w: 220, h: 64 }} at={growsAt} out={scoreAt - 4} title="Eval set" tone="data" size={24} />
         <Box r={{ cx: DET + 580, cy: ry(0), w: 220, h: 64 }} at={failAt - 4} out={scoreAt - 4} title="Production" size={24} />
         <Arrow points={[[DET + 470 - 8, ry(0)], [DET + 220 + 8, ry(0)]]} at={failAt + 4} out={scoreAt - 4} color={DATA} />
-        <Line x={DET + 345} width={240} align="center" y={ry(0) - 48} at={failAt + 6} out={scoreAt - 4} size={21} color={BAD_INK}>
-          real failures
+        <Line x={DET + 345} width={240} align="center" y={ry(0) - 48} at={failAt + 6} out={scoreAt - 4} size={22}>
+          Real failures
         </Line>
 
         {/* Rung 2: scoring matched to the task. The judge chip stays through
@@ -284,17 +284,17 @@ export const LayersScene: React.FC = () => {
           at={winsAt}
           dur={22}
         />
-        <Line x={BACK_X + 36} y={ry(4) - 17} at={winsAt + 6} size={26} color={BAD_INK}>
-          Wins offline, loses online
+        <Line x={BACK_X + 36} y={ry(4) - 17} at={winsAt + 6} size={26}>
+          Wins offline, <span style={{ color: BAD_INK }}>loses online</span>
         </Line>
         <Line x={BACK_X + 36} y={ry(4) + 25} at={heldAt} size={22} color={INK_SOFT} weight={500}>
           Guardrails held
         </Line>
-        <Line x={BACK_X + 36} y={ry(0) - 17} at={fixAt} size={26} color={GOOD_INK}>
+        <Line x={BACK_X + 36} y={ry(0) - 17} at={fixAt} size={26} weight={600}>
           Fix the eval set
         </Line>
         <Line x={BACK_X + 36} y={ry(0) + 25} at={caresAt - 6} size={22} color={INK_SOFT} weight={500}>
-          it&apos;s measuring something users don&apos;t care about
+          It’s measuring something users don’t care about
         </Line>
 
         {/* Public benchmarks, set apart, in grey. */}

@@ -12,6 +12,8 @@ import { ILLUSTRATIONS, VIDEO } from "./data";
 /** Walk a in blue, walk b in orange: neither is the page's red accent. The
  *  ink steps are for text. */
 export const COLOR = { a: ds("blue", 500), b: ds("orange", 500) } as const;
+/** The handful of steps a page spells out: on the walk, its ticks and its numbers. */
+export const STEP_COLOR = ds("orange", 500);
 export const COLOR_INK = { a: BLUE_INK, b: inkOf.orange } as const;
 /** The verdict colors of the last figure: fails and passes. */
 export const PASS_INK = inkOf.green;
@@ -36,7 +38,7 @@ export const leaveAt = (nextFrom: number) => nextFrom - LEAD - 12;
 
 /** Running text in Inter. `note()` sets tabular figures, which in Inter
  *  also widen the hyphen, so prose takes proportional ones. */
-export const prose = (size = 21, color: string = INK_SOFT): React.CSSProperties => ({
+export const prose = (size = 22, color: string = INK_SOFT): React.CSSProperties => ({
   ...note(size, color),
   fontVariantNumeric: "lining-nums",
 });
@@ -120,14 +122,14 @@ export const ValueGrid: React.FC<{
             right: 1920 - scale.x0 + 16,
             top: yOf(v) - 14,
             opacity: t,
-            ...note(20, INK_SOFT),
+            ...note(22, INK_SOFT),
           }}
         >
           {v < 0 ? `−${-v}` : v}
         </div>
       ))}
       {title ? (
-        <div style={{ position: "absolute", left: scale.x0, top: yOf(spec.hi) - 44, opacity: t, ...note(20, INK_SOFT) }}>
+        <div style={{ position: "absolute", left: scale.x0, top: yOf(spec.hi) - 44, opacity: t, ...note(22, INK_SOFT) }}>
           {title}
         </div>
       ) : null}

@@ -4,7 +4,8 @@ import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useNarration } from "../../narration/NarrationContext";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, headline, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { ACCENT_INK, headline, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { WRONG_BAND } from "../../editorial/tint";
 import { Ink, Leader, Note } from "../../editorial/ui";
 import {
   CRASH_AT,
@@ -22,10 +23,11 @@ import {
 import { ADVANCE, codeLeft, Fig, FileTab, Listing, listingGeometry, listingHeight, lineTop, Mono, OK_INK, Terminal } from "./kit";
 
 const LEFT = 110;
-const LIST_W = 940;
-const NOTE_X = 1110;
+const LIST_W = 990;
+const NOTE_X = 1140;
+const NOTE_W = 670;
 const SIZE = 28;
-const TERM = 21;
+const TERM = 24;
 /** Layout rows, before `y()`. */
 const FIG_Y = 290;
 const TAB_Y = 338;
@@ -105,22 +107,22 @@ export const ClaimScene: React.FC = () => {
         marks={[
           { ...CRASH_PARSE, at: anyAt - 2 },
           { ...CRASH_CLAIM, at: whateverAt - 2 },
-          { ...CRASH_NULL, at: nullAt - 2, color: `color-mix(in srgb, ${ACCENT} 26%, transparent)` },
+          { ...CRASH_NULL, at: nullAt - 2, color: WRONG_BAND },
         ]}
         squiggles={[{ ...CRASH_AT, at: crashesAt + 4 }]}
       />
 
       <Leader points={[[NOTE_X - 16, parseMid], [parseEnd, parseMid]]} at={anyAt + 4} dur={12} color={INK_SOFT} />
-      <Note at={anyAt} x={NOTE_X} y={parseMid - 17} width={700}>
+      <Note at={anyAt} x={NOTE_X} y={parseMid - 17} width={NOTE_W}>
         <div style={note(24, INK)}>
           <Mono>JSON.parse</Mono> returns{" "}
-          <Mono color={ACCENT_INK} weight={500}>
+          <Mono color={INK} weight={500}>
             {JSON_PARSE_RETURNS}
           </Mono>
         </div>
-        <div style={{ ...note(20, INK_SOFT), marginTop: 8 }}>as declared in TypeScript&apos;s lib.es5.d.ts</div>
+        <div style={{ ...note(22, INK_SOFT), marginTop: 8 }}>as declared in TypeScript’s lib.es5.d.ts</div>
       </Note>
-      <Note at={whateverAt + 2} x={NOTE_X} y={parseMid + 74} width={700}>
+      <Note at={whateverAt + 2} x={NOTE_X} y={parseMid + 78} width={NOTE_W}>
         <div style={note(24, INK)}>
           and <Mono>{JSON_PARSE_RETURNS}</Mono> is accepted as a <Mono>User</Mono>, unchecked.
         </div>
@@ -143,8 +145,8 @@ export const ClaimScene: React.FC = () => {
           { kind: "err", text: CRASH_RUN.message, at: crashesAt },
         ]}
       />
-      <Note at={crashesAt + 10} x={NOTE_X} y={termTop + 18} width={700}>
-        <div style={{ ...note(22, INK_SOFT) }}>
+      <Note at={crashesAt + 10} x={NOTE_X} y={termTop + 18} width={NOTE_W}>
+        <div style={note(24, INK_SOFT)}>
           The type said <Mono color={INK}>name</Mono> is a string. At runtime it was{" "}
           <Mono color={ACCENT_INK} weight={500}>
             null

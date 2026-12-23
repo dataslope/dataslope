@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
+import { onTint } from "../../editorial/tint";
 import { useLayout } from "../../editorial/layout";
 import { note } from "../../editorial/style";
 import { Ink } from "../../editorial/ui";
@@ -46,8 +47,8 @@ const BIG = 22;
 const colX = (i: number) => X0 + i * PITCH;
 
 /** Eight pictures over their labels: the pictures arrive, then the labels,
- *  then each label takes its verdict's color. */
-const Strip: React.FC<{ pairs: readonly Pair[]; top: number; at: number; judgeAt: number; opacity: number }> = ({ pairs, top, at, judgeAt, opacity }) => {
+ *  then each label takes its verdict's color, black where a band is behind it. */
+const Strip: React.FC<{ pairs: readonly Pair[]; top: number; at: number; judgeAt: number; opacity: number; band?: { i: number; at: number } }> = ({ pairs, top, at, judgeAt, opacity, band }) => {
   const frame = useCurrentFrame();
   const pic = SMALL * 8;
   return (
@@ -69,7 +70,7 @@ const Strip: React.FC<{ pairs: readonly Pair[]; top: number; at: number; judgeAt
                 ...note(50, INK),
                 lineHeight: "60px",
                 fontWeight: 600,
-                color: `color-mix(in srgb, ${ok ? OK_INK : ACCENT_INK} ${Math.round(j * 100)}%, ${INK})`,
+                color: onTint(`color-mix(in srgb, ${ok ? OK_INK : ACCENT_INK} ${Math.round(j * 100)}%, ${INK})`, i === band?.i ? ease(frame, band.at, 12) : 0),
                 opacity: ease(frame, at + 8 + i * 3, 10) * opacity,
               }}
             >
@@ -186,14 +187,14 @@ export const PairsScene: React.FC = () => {
         <Line at={takeAt} out={whyAt - 10} x={X0} y={y(560) - 2} size={26} weight={600}>
           Eight from the middle
         </Line>
-        <Strip pairs={PAIRS.mid} top={topB} at={takeAt + 2} judgeAt={noneAt} opacity={strips} />
+        <Strip pairs={PAIRS.mid} top={topB} at={takeAt + 2} judgeAt={noneAt} opacity={strips} band={{ i: nine, at: nineAt }} />
 
         {/* ── The first gap ── */}
         <div style={{ position: "absolute", inset: 0, opacity: big }}>
           <div style={{ position: "absolute", left: X0, top: y(TOP), height: 70, width: 850 * ease(frame, lineAt, 16), overflow: "hidden", background: LISTING_PAPER, borderTop: `2px solid ${INK}`, borderBottom: `1px solid ${HAIRLINE}`, boxSizing: "border-box" }}>
             <div style={{ position: "absolute", left: 22, top: 0, height: 67, display: "flex", alignItems: "center" }}>
               <span style={{ background: `linear-gradient(${MARK}, ${MARK}) no-repeat 0 50% / ${ease(frame, droppedAt, 12) * 100}% 100%` }}>
-                <Code line={CLEAN_BAD} size={28} />
+                <Code line={CLEAN_BAD} size={28} bands={[{ at: droppedAt }]} />
               </span>
             </div>
           </div>
@@ -262,7 +263,7 @@ export const PairsScene: React.FC = () => {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    ...note(92, ink),
+                    ...note(92, onTint(ink, k === gapCol ? Math.max(kept, ease(frame, settled, 16)) : 0)),
                     lineHeight: 1,
                     fontWeight: 600,
                     opacity: shown,
@@ -334,7 +335,7 @@ export const PairsScene: React.FC = () => {
           Digits it hasn’t seen
         </MarksHead>
         <Marks x={COL} y={gridTop} n={FIXED.test} at={smallAt} states={[{ mask: FIXED.marks, at: getsAt }]} />
-        <Ink at={getsAt + 10} dur={16} style={{ left: COL, top: gridTop + 520, whiteSpace: "nowrap", ...note(110, OK_INK), lineHeight: 1, fontWeight: 600 }}>
+        <Ink at={getsAt + 10} dur={16} style={{ left: COL, top: gridTop + 532, whiteSpace: "nowrap", ...note(88, OK_INK), lineHeight: 1, fontWeight: 600 }}>
           {Math.round(FIXED.acc * 100)}%
         </Ink>
         <Line at={digitsAt} x={COL + 4} y={gridTop + 656} size={26} color={INK_SOFT}>

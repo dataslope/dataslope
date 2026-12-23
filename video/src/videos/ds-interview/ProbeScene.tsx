@@ -14,6 +14,13 @@ const COL_W = 291;
 const GAP = 56;
 const TOP = 290;
 
+/** A name set as code, a step up so it reads as large as the words around it. */
+const Code: React.FC<{ children: string }> = ({ children }) => (
+  <span style={{ fontSize: 28 }}>
+    <Mono>{children}</Mono>
+  </span>
+);
+
 type Item = { at: number; text: React.ReactNode };
 
 /**
@@ -62,9 +69,9 @@ export const ProbeScene: React.FC = () => {
       at: n.word("probe-list", "Coding"),
       name: "Coding",
       items: [
-        { at: n.word("probe-list", "in pandas"), text: <Mono>pandas</Mono> },
-        { at: n.word("probe-list", "NumPy"), text: <Mono>NumPy</Mono> },
-        { at: n.word("probe-list", "and SQL"), text: <Mono>SQL</Mono> },
+        { at: n.word("probe-list", "in pandas"), text: <Code>pandas</Code> },
+        { at: n.word("probe-list", "NumPy"), text: <Code>NumPy</Code> },
+        { at: n.word("probe-list", "and SQL"), text: <Code>SQL</Code> },
       ],
     },
     {
@@ -72,7 +79,7 @@ export const ProbeScene: React.FC = () => {
       name: "Communication",
       items: [
         { at: n.word("probe-list", "explaining a model and its caveats"), text: "Explaining a model and its caveats" },
-        { at: n.word("probe-list", "to someone who doesn't build them"), text: "to someone who doesn't build them" },
+        { at: n.word("probe-list", "to someone who doesn't build them"), text: "to someone who doesn’t build them" },
       ],
     },
   ];

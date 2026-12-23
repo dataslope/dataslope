@@ -45,7 +45,7 @@ export const AttrScene: React.FC = () => {
   const end = n.beat("domain").to;
 
   // No key badge yet: the video names PK when it draws the diagram.
-  const orders = useEntityLayout({ x: BOX_X, y: y(350), width: BOX_W, name: "orders", columns: ORDER_COLUMNS.map(({ name }) => ({ name })) });
+  const orders = useEntityLayout({ x: BOX_X, y: y(350), width: BOX_W, name: "orders", text: 24, columns: ORDER_COLUMNS.map(({ name }) => ({ name })) });
   // The table's top rule level with the box's top, and both figure labels on one line.
   const top = orders.top;
   const g = tableGeometry({ x: 0, top: 0, cols: ORDER_ROWS.cols, rows: ORDER_ROWS.rows, headH: h(HEAD_H), rowH: h(ROW_H) });
@@ -98,9 +98,9 @@ export const AttrScene: React.FC = () => {
           const at = (holdsAt[c.type] ?? valuesAt) + 2 + sameType * 6;
           const holds = TYPE_HOLDS[c.type] ?? c.type;
           return (
-            <Note key={c.name} at={at} x={TABLE_X} y={holdsTop + i * 42}>
-              <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap", display: "flex", gap: 14 }}>
-                <span style={{ width: 170, color: INK }}>
+            <Note key={c.name} at={at} x={TABLE_X} y={holdsTop + i * 46}>
+              <span style={{ ...note(26, INK_SOFT), whiteSpace: "nowrap", display: "flex", gap: 14 }}>
+                <span style={{ width: 190, color: INK }}>
                   <Mono weight={500}>{c.name}</Mono>
                 </span>
                 <span>

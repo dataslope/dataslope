@@ -35,7 +35,7 @@ export const HallucinateScene: React.FC = () => {
   // The first line arrives as the question ends, so it never sits alone.
   const asked = n.beat("hallucinate").to;
   const kinds = [
-    { at: n.word("hallucinate-what", "a trend that isn't there"), text: "A trend that isn't there" },
+    { at: n.word("hallucinate-what", "a trend that isn't there"), text: "A trend that isn’t there" },
     { at: n.word("hallucinate-what", "a number nobody computed"), text: "A number nobody computed" },
     { at: n.word("hallucinate-what", "a cause stated as fact"), text: "A cause stated as fact" },
   ];
@@ -73,7 +73,7 @@ export const HallucinateScene: React.FC = () => {
 
         {/* ── Three kinds of claim with nothing under them ── */}
         <Note at={Math.min(claimAt, asked) - 6} x={X0} y={y(KINDS_Y) - h(48)}>
-          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>A claim the data doesn&apos;t support:</span>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>A claim the data doesn’t support:</span>
         </Note>
         <div style={{ position: "absolute", left: X0, top: y(KINDS_Y), width: KINDS_R - X0, display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
           {kinds.map((k, i) => {
@@ -81,7 +81,7 @@ export const HallucinateScene: React.FC = () => {
             return (
               <React.Fragment key={k.text}>
                 {i > 0 ? <FlexRule at={k.at - 2} /> : null}
-                <div style={{ ...note(28, ACCENT_INK), fontWeight: 500, lineHeight: "36px", whiteSpace: "nowrap", opacity: p, transform: `translateY(${(1 - p) * 10}px)` }}>
+                <div style={{ ...note(28, INK), fontWeight: 500, lineHeight: "36px", whiteSpace: "nowrap", opacity: p, transform: `translateY(${(1 - p) * 10}px)` }}>
                   {k.text}
                 </div>
               </React.Fragment>
@@ -103,25 +103,25 @@ export const HallucinateScene: React.FC = () => {
             transform: `translateY(${(1 - reportP) * 12}px)`,
           }}
         >
-          <div style={{ ...label(20, INK_SOFT), lineHeight: "26px", whiteSpace: "nowrap" }}>Weekly summary, drafted by a model</div>
+          <div style={{ ...label(22, INK_SOFT), lineHeight: "26px", whiteSpace: "nowrap" }}>Weekly summary, drafted by a model</div>
           <div style={{ ...body(44), color: INK, lineHeight: "56px", marginTop: 12, whiteSpace: "nowrap" }}>
             Signups <Mark at={confirmsAt + 2} color={MARK_OK}>fell 12%</Mark>{" "}
             {/* Set off from the highlight, so the strike starts on "because", not on its edge. */}
             <span style={{ marginLeft: "0.14em" }}>
               <Strike at={guessAt + 4} top="0.63em">
-                because of the competitor&apos;s launch
+                because of the competitor’s launch
               </Strike>
             </span>
             .
           </div>
         </div>
         <Note at={confirmsAt + 6} x={X0} y={verdictY}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>✓ your query confirms the 12%</span>
+          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>✓ Your query confirms the 12%</span>
         </Note>
         <Note at={guessAt + 6} x={X0 + 526} y={verdictY}>
           <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             The &ldquo;because&rdquo; is a guess
-            <span style={{ opacity: ease(frame, checkAt - 2, 10) }}>: check the timing and the segments, or cut it</span>
+            <span style={{ color: INK, fontWeight: 400, opacity: ease(frame, checkAt - 2, 10) }}>: check the timing and the segments, or cut it</span>
           </span>
         </Note>
 

@@ -12,8 +12,8 @@ import { ACCENT, ACCENT_INK, BAR, Drift, Flow, GOLD, INK, INK_SOFT, Line, Mark, 
 
 const WORDS = ["the", "river", "bank", "flooded", "after", "heavy", "rain", "fell"];
 const CX = 330;
-const STEP = 160;
-const CW = 118;
+const STEP = 172;
+const CW = 130;
 
 /** One position: an outlined box with its word, its outline and text in
  *  `color` while lit (never a fill). */
@@ -37,7 +37,7 @@ const Cell: React.FC<{ x: number; y: number; h: number; word: string; at: number
         alignItems: "center",
         justifyContent: "center",
         fontFamily: MONO,
-        fontSize: 21,
+        fontSize: 24,
         fontWeight: 500,
         color: color === GOLD ? INK : line,
         opacity: p,
@@ -110,9 +110,15 @@ export const RnnScene: React.FC = () => {
         </QuestionCard>
 
         {/* ── The RNN: one state, passed along ── */}
-        <Ink at={rnnAt} dur={12} style={{ left: X0, top: r1 + 10, whiteSpace: "nowrap" }}>
-          <span style={{ ...label(26, INK), fontWeight: 600 }}>RNN</span>
+        <Ink at={rnnAt} dur={12} style={{ left: X0, top: r1 + 6, whiteSpace: "nowrap" }}>
+          <span style={{ ...label(28, INK), fontWeight: 600 }}>RNN</span>
         </Ink>
+        <Line at={rnnAt + 6} x={X0} y={r1 + 48} size={24} color={INK_SOFT}>
+          recurrent
+        </Line>
+        <Line at={rnnAt + 8} x={X0} y={r1 + 78} size={24} color={INK_SOFT}>
+          network
+        </Line>
         {WORDS.map((w, i) => (
           <Cell key={w} x={cellX(i)} y={r1} h={CH} word={w} at={rnnAt + 2 + i * 1.5} lit={litRnn(i)} />
         ))}
@@ -128,24 +134,24 @@ export const RnnScene: React.FC = () => {
           style={{
             position: "absolute",
             left: stateX + 20,
-            top: r1 - h(18) - 14,
+            top: r1 - h(18) - 16,
             opacity: ease(frame, walk(0), 6) * (1 - ease(frame, transAt, 10) * 0.35),
-            ...label(21, INK_SOFT),
+            ...label(24, INK_SOFT),
             whiteSpace: "nowrap",
           }}
         >
-          hidden state
+          Hidden state
         </div>
-        <Line at={slowAt} x={CX} y={r1 + CH + h(24)} size={24} color={ACCENT_INK} weight={600}>
-          One step at a time: slow to train
+        <Line at={slowAt} x={CX} y={r1 + CH + h(22)} size={26} weight={600}>
+          One step at a time: <span style={{ color: ACCENT_INK }}>slow to train</span>
         </Line>
-        <Line at={forgetAt} x={CX} y={r1 + CH + h(62)} size={24} color={ACCENT_INK} weight={600}>
+        <Line at={forgetAt} x={CX} y={r1 + CH + h(60)} size={26} weight={600}>
           Forgetful over distance: gradients vanish
         </Line>
 
         {/* ── The transformer: every pair joined, every box at once ── */}
         <Ink at={transAt} dur={12} style={{ left: X0, top: r2 + 10, whiteSpace: "nowrap" }}>
-          <span style={{ ...label(26, INK), fontWeight: 600 }}>Transformer</span>
+          <span style={{ ...label(28, INK), fontWeight: 600 }}>Transformer</span>
         </Ink>
         {WORDS.map((w, i) => (
           <Cell key={w} x={cellX(i)} y={r2} h={CH} word={w} at={transAt + 2 + i * 1.5} lit={all} color={OK} />
@@ -174,17 +180,17 @@ export const RnnScene: React.FC = () => {
             }),
           )}
         </Svg>
-        <Line at={onceAt} x={CX} y={r2 + CH + h(24)} size={24} color={OK_INK} weight={600}>
-          Every position at once, <Mark at={trainingAt + 4}>in training</Mark>
+        <Line at={onceAt} x={CX} y={r2 + CH + h(22)} size={26} weight={600}>
+          <span style={{ color: OK_INK }}>Every position at once</span>, <Mark at={trainingAt + 4}>in training</Mark>
         </Line>
-        <Line at={gpuAt} x={CX} y={r2 + CH + h(62)} size={24} color={INK}>
+        <Line at={gpuAt} x={CX} y={r2 + CH + h(60)} size={26} color={INK}>
           What a GPU is built for
         </Line>
-        <Line at={onceAt + 24} x={CX} y={r2 + CH + h(100)} size={21} color={INK_SOFT}>
+        <Line at={onceAt + 24} x={CX} y={r2 + CH + h(100)} size={24} color={INK_SOFT}>
           Generating still goes one token at a time
         </Line>
-        <Line at={costAt + 10} x={1060} y={r2 + CH + h(24)} size={24} color={ACCENT_INK} weight={600}>
-          Every pair: attention&apos;s cost
+        <Line at={costAt + 10} x={1130} y={r2 + CH + h(22)} size={26} weight={600}>
+          Every pair: attention’s cost
         </Line>
       </Drift>
     </AbsoluteFill>

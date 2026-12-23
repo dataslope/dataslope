@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, INK, label, TABULAR } from "../../editorial/style";
+import { INK, label, TABULAR } from "../../editorial/style";
 import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -24,7 +24,6 @@ import {
   MARK_BAD,
   MARK_KEY,
   MARK_OK,
-  OK_INK,
   Reply,
   Spot,
   Svg,
@@ -33,7 +32,7 @@ import {
 
 const TABLE_Y = 410;
 const LIST_X = 860;
-const LIST_W = 900;
+const LIST_W = 960;
 const LIST_SIZE = 24;
 /** Seven rows (four shown, the rows left out, Linus's twice) fit under the
  *  headline at this height (before `h()`). */
@@ -156,7 +155,7 @@ export const PairScene: React.FC = () => {
           bands={[{ row: linus, at: rowAt + 4, color: MARK_OK }]}
         />
         <Ink at={identityAt} dur={14} style={{ left: g.x, top: g.rowTop(linus + 2) + 22, whiteSpace: "nowrap" }}>
-          <span style={{ ...label(22, frame >= rowAt ? OK_INK : INK), fontWeight: 500 }}>
+          <span style={{ ...label(22, INK), fontWeight: 500 }}>
             <span style={TABULAR}>{count}</span> rows in all
           </span>
         </Ink>
@@ -191,8 +190,8 @@ export const PairScene: React.FC = () => {
           detail={JT.again.detail ?? ""}
           detailMark={existsAt}
         />
-        <Ink at={noAt + 10} dur={12} style={{ left: LIST_X, top: listTop + listH + 220, whiteSpace: "nowrap" }}>
-          <span style={{ ...label(22, ACCENT_INK), fontWeight: 500 }}>The second time: still {JT.againCount} rows</span>
+        <Ink at={noAt + 10} dur={12} style={{ left: LIST_X, top: listTop + listH + 246, whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK), fontWeight: 500 }}>The second time: still {JT.againCount} rows</span>
         </Ink>
       </Drift>
     </AbsoluteFill>

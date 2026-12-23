@@ -7,7 +7,7 @@ import { Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { GAVEL } from "./NullScene";
-import { Greek, H0, Head, Label, Mark, pulse, Spot, STAT_INK } from "./parts";
+import { Greek, H0, Head, Label, Mark, pulse, Spot } from "./parts";
 
 const COURT_X = 540;
 const TEST_X = 1130;
@@ -147,7 +147,7 @@ export const CourtScene: React.FC = () => {
         {/* What alpha is, and the rule the next scene follows: set before the trial. */}
         <Ink at={fiveAt + 4} dur={14} style={{ left: TEST_X, top: rowY(1) + SUB_DY, whiteSpace: "nowrap" }}>
           <Label size={22} color={INK_SOFT} weight={520}>
-            your false-alarm risk,{" "}
+            Your false-alarm risk,{" "}
             <span style={{ opacity: ease(frame, beforeAt - 2, 12) }}>
               <Mark at={beginsAt - 2}>set before the trial begins</Mark>
             </span>
@@ -156,10 +156,10 @@ export const CourtScene: React.FC = () => {
 
         {/* The cell that matters most. */}
         <Ink at={neverAt - 2} dur={16} style={{ left: COURT_X, top: rowY(4) + 6, whiteSpace: "nowrap" }}>
-          <span style={{ ...body(38, true), color: STAT_INK }}>is not innocent</span>
+          <span style={{ ...body(38, true), color: INK }}>is not innocent</span>
         </Ink>
         <Ink at={proveAt - 4} dur={16} style={{ left: TEST_X, top: rowY(4) + 10, whiteSpace: "nowrap" }}>
-          <Label size={32} color={STAT_INK}>
+          <Label size={32} color={INK}>
             does not prove <H0 />
           </Label>
         </Ink>

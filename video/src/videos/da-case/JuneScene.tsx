@@ -3,6 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
+import { WRONG_BAND } from "../../editorial/tint";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ds } from "../../theme/brand";
@@ -128,7 +129,7 @@ export const JuneScene: React.FC = () => {
           {slot > 0 ? (
             <>
               <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: slot }}>
-                <rect x={slotX} y={top(48)} width={slotW} height={base - top(48)} fill={`color-mix(in srgb, ${ACCENT} ${6 + 6 * slot}%, transparent)`} stroke={ACCENT} strokeWidth={3} strokeDasharray="10 8" />
+                <rect x={slotX} y={top(48)} width={slotW} height={base - top(48)} fill={WRONG_BAND} fillOpacity={0.4 + 0.6 * slot} stroke={ACCENT} strokeWidth={3} strokeDasharray="10 8" />
               </svg>
               <div style={{ position: "absolute", left: slotX, width: slotW, top: base - FOOT - 8, textAlign: "center", ...note(56, ACCENT_INK), lineHeight: `${FOOT}px`, transform: `scale(${0.7 + 0.3 * slot})`, transformOrigin: "50% 100%" }}>0%</div>
             </>
@@ -136,7 +137,7 @@ export const JuneScene: React.FC = () => {
           {/* The query's reading of June. */}
           <div style={{ position: "absolute", left: slotX, width: slotW, top: base - FOOT - 104, textAlign: "center", opacity: ease(frame, countsAt, 12) }}>
             <div style={{ ...note(23, INK), lineHeight: "32px", whiteSpace: "nowrap", ...TABULAR }}>{MONTHS[JUNE].customers.toLocaleString("en-US")} signups</div>
-            <div style={{ ...note(23, ACCENT_INK), lineHeight: "32px", whiteSpace: "nowrap", opacity: ease(frame, lostAt - 2, 10) }}>counted as lost</div>
+            <div style={{ ...note(23, INK), lineHeight: "32px", whiteSpace: "nowrap", opacity: ease(frame, lostAt - 2, 10) }}>counted as lost</div>
           </div>
           {/* "every one was offered the calls": June's slot joins its side. */}
           <div style={{ position: "absolute", left: slotX, top: groupRuleY - 2, width: slotW * ease(frame, everyAt, 18), height: 6, background: BLUE_INK, opacity: 1 - ease(frame, dragsAt - 10, 10) }} />
@@ -165,7 +166,7 @@ export const JuneScene: React.FC = () => {
                 <div style={{ position: "absolute", left: calX(90), top: top(offeredPct) - 2, width: (TODAY_X - calX(90)) * avg, height: 4, background: ACCENT }} />
                 <div style={{ position: "absolute", left: TODAY_X + 16, top: top(offeredPct) - 18, ...note(28, ACCENT_INK), lineHeight: "36px", ...TABULAR, opacity: avg }}>
                   {Math.round(offeredPct)}%
-                  <span style={{ ...note(26, ACCENT_INK), marginLeft: 10, opacity: ease(frame, dragsAt + 24, 12) }}>with June in</span>
+                  <span style={{ ...note(26, INK), marginLeft: 10, opacity: ease(frame, dragsAt + 24, 12) }}>with June in</span>
                 </div>
               </>
             ) : null}

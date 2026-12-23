@@ -69,7 +69,7 @@ export const script: NarrationScript = {
     },
     {
       id: "inner",
-      text: "So this LEFT JOIN now returns exactly what an inner join would.",
+      text: "So this LEFT JOIN now returns exactly what a plain join would: only customers with a matching order.",
       pauseAfter: 0.6,
     },
     { id: "fix", scene: true, text: "The fix is to move the condition into the ON clause.", pauseAfter: 0.3 },

@@ -3,22 +3,23 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard, Tick } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BLUE_INK, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { ACCENT_INK, BLUE_INK, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { Clear, Drift, pulse, Strike, Svg, X0 } from "./parts";
+import { Clear, Drift, pulse, Strike, X0 } from "./parts";
 import { Tag } from "./badges";
 
 const STAR = { top: 330, w: 640, h: 180 };
 const CHECKS_X = 900;
-const RAIL = { top: 600, x1: 1700 };
+/** The row of guardrails, and the step from one to the next. */
+const RAIL = { top: 600, pitch: 300 };
 
 /**
  * Questions 1 and 2. The north star as one group of plain text: weekly cooks, people who
  * open a recipe in cooking mode, ticked against the three things a good one
- * does, with total signups struck beside it. Then the guardrails as a rail
- * with their names under it: the health checks you refuse to harm, and the one that
+ * does, with total signups struck beside it. Then the guardrails in a row
+ * under it: the health checks you refuse to harm, and the one that
  * catches more notifications buying sessions while people quietly leave.
  */
 export const NorthScene: React.FC = () => {
@@ -35,7 +36,7 @@ export const NorthScene: React.FC = () => {
   const checks = [
     { text: "Moves before revenue does", at: n.word("north-good", "moves before revenue does") },
     { text: "Reflects real value", at: n.word("north-good", "reflects real value") },
-    { text: "The team's work can move it", at: n.word("north-good", "the team's work can move") },
+    { text: "The team’s work can move it", at: n.word("north-good", "the team's work can move") },
   ];
   const cooksAt = n.word("north-good", "weekly cooks");
   const modeAt = n.word("north-good", "open a recipe in cooking mode");
@@ -55,14 +56,13 @@ export const NorthScene: React.FC = () => {
   const climbAt = n.word("guard", "sessions climb");
   const leaveAt = n.word("guard", "people quietly leave");
   const proxiesAt = n.word("lead-in", "two ideas about proxies");
-  const lieAt = n.word("lead-in", "when they lie");
+  const clearAt = n.pageEnd("lead-in") - 12;
   const end = n.beat("lead-in").to;
 
   const out1 = q2At - 4;
   const card = ease(frame, singleAt - 2, 14);
   const named = ease(frame, cooksAt - 2, 12);
   const glow = pulse(frame, proxiesAt, 30);
-  const rail = ease(frame, healthAt, 18);
   // "unsubscribes" is written like the other guardrails, and turns red only
   // when the narration says what it catches.
 
@@ -85,7 +85,7 @@ export const NorthScene: React.FC = () => {
           What is a north-star metric, and what makes a good one?
         </QuestionCard>
 
-        <Clear at={lieAt}>
+        <Clear at={clearAt}>
           {/* The north star: a label, the metric large, and what it counts,
               set as one group of plain text; the bridge's pulse lights the
               metric's words. */}
@@ -140,13 +140,13 @@ export const NorthScene: React.FC = () => {
               <span style={{ ...note(29, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
                 <Strike at={nothingAt + 2}>Total signups</Strike>
               </span>
-              <span style={{ ...note(27, ACCENT_INK), whiteSpace: "nowrap", opacity: ease(frame, nothingAt, 12) }}>
+              <span style={{ ...note(27, INK), whiteSpace: "nowrap", opacity: ease(frame, nothingAt, 12) }}>
                 bigger, and says nothing about whether anyone cooks
               </span>
             </div>
           </Note>
 
-          {/* ── Question 2: the rail under the north star ── */}
+          {/* ── Question 2: the guardrails under the north star ── */}
           <QuestionCard n={2} at={q2At} textAt={q2TextAt - 2} size={60}>
             What are guardrail metrics, and why do you need them?
           </QuestionCard>
@@ -156,36 +156,11 @@ export const NorthScene: React.FC = () => {
           <Note at={healthAt + 4} x={CHECKS_X} y={y(STAR.top) + h(70)}>
             <span style={{ ...note(27, INK_SOFT), whiteSpace: "nowrap" }}>health checks you refuse to harm on the way</span>
           </Note>
-          <Svg opacity={rail}>
-            {[0, 14].map((dy) => (
-              <line
-                key={dy}
-                x1={X0}
-                x2={X0 + (RAIL.x1 - X0) * rail}
-                y1={y(RAIL.top) + dy}
-                y2={y(RAIL.top) + dy}
-                stroke={INK_SOFT}
-                strokeWidth={2.2}
-              />
-            ))}
-            {Array.from({ length: 13 }, (_, i) => (
-              <line
-                key={i}
-                x1={X0 + 20 + i * 130}
-                x2={X0 + 20 + i * 130}
-                y1={y(RAIL.top)}
-                y2={y(RAIL.top) + 34}
-                stroke={INK_SOFT}
-                strokeWidth={2.2}
-                opacity={ease(frame, healthAt + 6 + i * 0.6, 6)}
-              />
-            ))}
-          </Svg>
           {rails.map((r, i) => (
             <Tag
               key={r.text}
-              x={X0 + i * 300}
-              y={y(RAIL.top) + h(52)}
+              x={X0 + i * RAIL.pitch}
+              y={y(RAIL.top)}
               at={r.at - 2}
               lit={r.text === "unsubscribes" ? leaveAt + 4 : undefined}
               turn={r.text === "unsubscribes" ? "red" : undefined}
@@ -201,20 +176,12 @@ export const NorthScene: React.FC = () => {
             <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>
               more notifications →{" "}
               <span style={{ color: BLUE_INK, fontWeight: 500, opacity: ease(frame, climbAt, 10) }}>sessions ▲</span>
-              <span style={{ color: ACCENT_INK, fontWeight: 500, opacity: ease(frame, leaveAt, 10) }}>, people quietly leave ▼</span>
             </span>
           </Note>
-          {/* The guardrail catches the harm, so its line runs from its name to
-              "people quietly leave", not to the sessions it was gamed for. */}
-          <Svg opacity={ease(frame, leaveAt + 4, 12)}>
-            <path
-              d={`M ${X0 + 700} ${y(RAIL.top) + h(102)} Q ${X0 + 1100} ${y(RAIL.top) + h(112)} ${X0 + 1230} ${y(RAIL.top) + h(150) - 4}`}
-              fill="none"
-              stroke={ACCENT}
-              strokeWidth={2.4}
-              strokeDasharray="6 6"
-            />
-          </Svg>
+          {/* The guardrail that catches the harm says so right under its name. */}
+          <Note at={leaveAt} x={X0 + 2 * RAIL.pitch} y={y(RAIL.top) + h(56)}>
+            <span style={{ ...note(28, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>people quietly leave ▼</span>
+          </Note>
         </Clear>
       </Drift>
     </AbsoluteFill>

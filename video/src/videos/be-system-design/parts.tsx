@@ -1,10 +1,10 @@
 import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
-import { arrowHead, lineLength, type Pt, roundedPolyline } from "../../components/arrow";
+import { arrowHead, type Pt, roundedPolyline } from "../../components/arrow";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { OK, OK_INK } from "../../editorial/interview";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, PAPER, note } from "../../editorial/style";
+import { ACCENT, BAR, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, PAPER, note } from "../../editorial/style";
 import { Sfx } from "../../sound/Sfx";
 import { MONO } from "../../theme/fonts";
 import { ILLUSTRATIONS, VIDEO } from "./data";
@@ -96,7 +96,8 @@ export const artH = (id: keyof typeof ART, width: number) => Math.round((width *
 // ── Boxes, rings and arrows: the system diagram ──────────────────────────────
 
 /**
- * A box's meaning, each one the series keeps: plain ink for a component, data
+ * A box's meaning, in its border and fill (the words in it stay black), each
+ * one the series keeps: plain ink for a component, data
  * blue for one that holds data, green once it is the answer (or a fix), red
  * when it is the trap, yellow while the narration points at it, and quiet
  * (dashed, faded) when it stands by or is gone.
@@ -105,9 +106,9 @@ export type Tone = "plain" | "data" | "ok" | "bad" | "lit" | "quiet";
 
 const TONES: Record<Tone, { border: string; fill: string; ink: string }> = {
   plain: { border: INK, fill: PAPER, ink: INK },
-  data: { border: BAR, fill: `color-mix(in srgb, ${BAR} 10%, ${PAPER})`, ink: BLUE_INK },
-  ok: { border: OK, fill: `color-mix(in srgb, ${OK} 12%, ${PAPER})`, ink: OK_INK },
-  bad: { border: ACCENT, fill: `color-mix(in srgb, ${ACCENT} 10%, ${PAPER})`, ink: ACCENT_INK },
+  data: { border: BAR, fill: `color-mix(in srgb, ${BAR} 10%, ${PAPER})`, ink: INK },
+  ok: { border: OK, fill: `color-mix(in srgb, ${OK} 12%, ${PAPER})`, ink: INK },
+  bad: { border: ACCENT, fill: `color-mix(in srgb, ${ACCENT} 10%, ${PAPER})`, ink: INK },
   lit: { border: INK, fill: `color-mix(in srgb, ${HIGHLIGHT} 70%, ${PAPER})`, ink: INK },
   quiet: { border: INK_SOFT, fill: PAPER, ink: INK_SOFT },
 };
@@ -145,8 +146,9 @@ export const boundary = (r: Rect, to: Pt, gap = 8): Pt => {
   return [r.cx + dx * s, r.cy + dy * s];
 };
 
-/** The straight arrow from one box's border to another's. */
-export const between = (a: Rect, b: Rect, gap = 8): Pt[] => [boundary(a, [b.cx, b.cy], gap), boundary(b, [a.cx, a.cy], gap)];
+/** The straight arrow from one box's border to another's, `gap` clear of the
+ *  first and `gapB` of the second (more, where a ring stands around it). */
+export const between = (a: Rect, b: Rect, gap = 8, gapB = gap): Pt[] => [boundary(a, [b.cx, b.cy], gap), boundary(b, [a.cx, a.cy], gapB)];
 
 /** A point `t` of the way along a polyline, by length. */
 export const along = (pts: readonly Pt[], t: number): Pt => {
@@ -219,7 +221,7 @@ export const Box: React.FC<{
       >
         {title}
       </span>
-      {sub ? <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap", lineHeight: 1.15 }}>{sub}</span> : null}
+      {sub ? <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", lineHeight: 1.15 }}>{sub}</span> : null}
     </div>
   );
 };
@@ -297,9 +299,6 @@ export const Arrow: React.FC<{
     ? Array.from({ length: 41 }, (_, i) => [points[0][0] + ((points[1][0] - points[0][0]) * i) / 40, points[0][1] + ((points[1][1] - points[0][1]) * i) / 40] as Pt)
     : roundedPolyline(points, 18).samples;
   const path = straight ? `M${points[0][0]},${points[0][1]} L${points[1][0]},${points[1][1]}` : roundedPolyline(points, 18).d;
-  const len = lineLength(line);
-  const reach = head ? Math.max(0, (len - head + 1) / len) : 1;
-  const tailReach = both && head ? Math.min(1, (head - 1) / len) : 0;
   const headIn = ease(frame, at + dur - 4, 5);
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: (1 - o) * (1 - d) }}>
@@ -314,11 +313,11 @@ export const Arrow: React.FC<{
           strokeLinecap="butt"
           strokeLinejoin="round"
           pathLength={1}
-          strokeDasharray={`0 ${tailReach} ${Math.max(0, p * reach - tailReach)} 1`}
+          strokeDasharray={`${p} 1`}
         />
       )}
-      {head ? <path d={arrowHead(line, head, head * 0.55, { filled: true })} fill={color} opacity={headIn} /> : null}
-      {head && both ? <path d={arrowHead([...line].reverse(), head, head * 0.55, { filled: true })} fill={color} opacity={headIn} /> : null}
+      {head ? <path d={arrowHead(line, head, head * 0.55)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={headIn} /> : null}
+      {head && both ? <path d={arrowHead([...line].reverse(), head, head * 0.55)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={headIn} /> : null}
     </svg>
   );
 };
@@ -332,8 +331,8 @@ export const InlineArrow: React.FC<{ at: number; w?: number; color?: string; siz
   const line: Pt[] = Array.from({ length: 21 }, (_, i) => [2 + ((w - 4) * i) / 20, h / 2] as Pt);
   return (
     <svg width={w} height={h} style={{ display: "block", flex: "none", overflow: "visible", opacity: p }}>
-      <path d={`M2,${h / 2} L${w - 12},${h / 2}`} stroke={color} strokeWidth={2.2} fill="none" />
-      <path d={arrowHead(line, 11, 6, { filled: true })} fill={color} />
+      <path d={`M2,${h / 2} L${w - 2},${h / 2}`} stroke={color} strokeWidth={2.2} fill="none" />
+      <path d={arrowHead(line, 11, 6)} fill="none" stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 };

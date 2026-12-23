@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { ACCENT_INK, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { ColumnRule, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -11,8 +11,8 @@ import { MONO } from "../../theme/fonts";
 import { SNAPSHOT } from "./data";
 import { Arrow, Band, Box, colsOf, DataTable, Drift, geoOf, lineOf, Listing, listingWidth, OK_INK, QMono, Spot, TableName, VMark, X0 } from "./parts";
 
-const SIZE = 20;
-const ROWS = { headH: 42, rowH: 48, bodySize: 22, headSize: 20 } as const;
+const SIZE = 24;
+const ROWS = { headH: 42, rowH: 48, bodySize: 24, headSize: 22, pad: 16 } as const;
 
 /** The snapshot's own rows, drawn: dbt does not run here, so no times. With
  *  the listing's timestamp strategy, dbt stamps a version with the source
@@ -84,7 +84,7 @@ export const SnapScene: React.FC = () => {
   const L = SNAPSHOT.lines;
   const listTop = y(330);
   const listW = listingWidth(L, SIZE);
-  const TX = 780;
+  const TX = 794;
   const gs = geoOf(SNAP, TX, y(420), h, ROWS);
   const col = (c: string) => SNAP.cols.indexOf(c);
   const one = SNAP.rows[0].map((v, j) => (j === col("dbt_valid_to") ? "null" : v));
@@ -197,14 +197,14 @@ export const SnapScene: React.FC = () => {
         <Spot art="camera" at={runAt} out={p1Out} left={camera.left} top={gs.top - h(6)} width={camera.width} />
         {/* The two strategies, side by side. */}
         <Note at={tsAt} x={TX} y={strategyTop} out={p1Out}>
-          <div style={{ fontFamily: MONO, fontSize: 23, fontWeight: 500, color: INK, whiteSpace: "nowrap" }}>timestamp</div>
+          <div style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK, whiteSpace: "nowrap" }}>timestamp</div>
           <div style={{ ...note(23, INK), whiteSpace: "nowrap", marginTop: 14 }}>
             Trusts <QMono>updated_at</QMono>
           </div>
         </Note>
         {ease(frame, p1Out, 10) < 1 ? <ColumnRule x={TX + 300} top={strategyTop} height={h(80)} at={checkAt} dim={p1Out} /> : null}
         <Note at={checkAt} x={TX + 340} y={strategyTop} out={p1Out}>
-          <div style={{ fontFamily: MONO, fontSize: 23, fontWeight: 500, color: INK, whiteSpace: "nowrap" }}>check</div>
+          <div style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK, whiteSpace: "nowrap" }}>check</div>
           <div style={{ ...note(23, INK), whiteSpace: "nowrap", marginTop: 14 }}>Compares the columns you list</div>
           <div style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap", marginTop: 6, opacity: ease(frame, noTsAt, 10) }}>No timestamp to trust</div>
         </Note>
@@ -240,9 +240,9 @@ export const SnapScene: React.FC = () => {
         {/* The row deleted at the source: run 3 finds nothing, and by
             default leaves North open; with hard_deletes: invalidate it
             closes it. */}
-        <VMark x={deletedX + 4} top={gapTop - h(10)} bottom={gapTop + bandH + h(10)} at={deletedAt + 4} color={ACCENT} />
+        <VMark x={deletedX + 4} top={gapTop - h(10)} bottom={gapTop + bandH + h(10)} at={deletedAt + 4} color={INK} />
         <Note at={deletedAt + 8} x={deletedX + 20} y={gapTop + bandH / 2 - 16}>
-          <span style={{ ...note(22, ACCENT_INK), whiteSpace: "nowrap" }}>Deleted</span>
+          <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>Deleted</span>
         </Note>
         <Box x={runs[2].x - 120} y={recTop} w={240} h={recH} at={ignoredAt + 10} size={22} tone="off" dashed out={invalidateAt + 2}>
           North stays open
@@ -251,7 +251,7 @@ export const SnapScene: React.FC = () => {
           North closed
         </Box>
         <Note at={invalidateAt} x={runs[2].x + 120} y={recTop + recH + h(16)} align="right" from="right">
-          <span style={{ fontFamily: MONO, fontSize: 22, fontWeight: 500, color: INK, whiteSpace: "nowrap" }}>hard_deletes: invalidate</span>
+          <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK, whiteSpace: "nowrap" }}>hard_deletes: invalidate</span>
         </Note>
         <Note at={neverAt + 4} x={states[1].x0 + 16} y={gapTop + bandH + h(50)}>
           <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Never recorded</span>
@@ -271,28 +271,30 @@ export const SnapScene: React.FC = () => {
         <Box x={B[1].x} y={flowTop} w={B[1].w} h={boxH} at={onlyAt} align="left">
           <Top pad={topPad}>
             <span style={{ ...label(22, INK_SOFT) }}>Snapshot: snap_customers</span>
-            <span style={{ fontFamily: MONO, fontSize: 23 }}>42 · East · closed by North</span>
-            <span style={{ fontFamily: MONO, fontSize: 23 }}>42 · North · closed at run 3</span>
+            <span style={{ fontFamily: MONO, fontSize: 24 }}>42 · East · closed by North</span>
+            <span style={{ fontFamily: MONO, fontSize: 24 }}>42 · North · closed at run 3</span>
           </Top>
         </Box>
         <Note at={onlyAt + 6} x={B[1].x} y={flowTop + boxH + h(22)}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>The only copy of this history</span>
         </Note>
         <Note at={rebuildAt} x={B[1].x} y={flowTop + boxH + h(66)}>
-          <span style={{ ...note(23, ACCENT_INK), whiteSpace: "nowrap" }}>Can&rsquo;t be rebuilt from the source</span>
+          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
+            <span style={{ color: ACCENT_INK }}>Can&rsquo;t be rebuilt</span> from the source
+          </span>
         </Note>
         <Note at={protectAt} x={B[1].x} y={flowTop + boxH + h(110)}>
-          <span style={{ ...note(23, OK_INK), whiteSpace: "nowrap" }}>Protect it like source data</span>
+          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>Protect it like source data</span>
         </Note>
         <Arrow points={[[B[1].x + B[1].w + 12, mid], [B[2].x - 12, mid]]} at={readsAt} />
         <Box x={B[2].x} y={flowTop} w={B[2].w} h={boxH} at={readsAt + 6} align="left">
           <Top pad={topPad}>
             <span style={{ ...label(22, INK_SOFT) }}>Model: dim_customer</span>
-            <span style={{ fontFamily: MONO, fontSize: 23, opacity: ease(frame, becomeAt, 10) }}>dbt_valid_from → valid_from</span>
-            <span style={{ fontFamily: MONO, fontSize: 23, opacity: ease(frame, becomeAt + 6, 10) }}>dbt_valid_to → valid_to</span>
+            <span style={{ fontFamily: MONO, fontSize: 24, opacity: ease(frame, becomeAt, 10) }}>dbt_valid_from → valid_from</span>
+            <span style={{ fontFamily: MONO, fontSize: 24, opacity: ease(frame, becomeAt + 6, 10) }}>dbt_valid_to → valid_to</span>
             {/* The current version's null, closed off as Question 2 argued,
                 so one BETWEEN still covers every version (review 2026-11-20). */}
-            <span style={{ fontFamily: MONO, fontSize: 23, opacity: ease(frame, becomeAt + 12, 10) }}>null → 9999-12-31</span>
+            <span style={{ fontFamily: MONO, fontSize: 24, opacity: ease(frame, becomeAt + 12, 10) }}>null → 9999-12-31</span>
           </Top>
         </Box>
         <Note at={becomeAt + 10} x={B[2].x} y={flowTop + boxH + h(22)}>

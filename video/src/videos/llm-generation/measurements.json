@@ -2252,7 +2252,7 @@
    "short": 8000,
    "long": 1000000,
    "lengthRatio": 125.0,
-   "workRatio": 15625.0,
+   "workRatio": 15623,
    "curve": [
     {
      "n": 8000,
@@ -2272,292 +2272,292 @@
     {
      "n": 10184,
      "linear": 1.2731,
-     "quadratic": 1.6207
+     "quadratic": 1.6206
     },
     {
      "n": 11038,
      "linear": 1.3797,
-     "quadratic": 1.9037
+     "quadratic": 1.9036
     },
     {
      "n": 11963,
      "linear": 1.4953,
-     "quadratic": 2.2361
+     "quadratic": 2.236
     },
     {
      "n": 12965,
      "linear": 1.6207,
-     "quadratic": 2.6265
+     "quadratic": 2.6264
     },
     {
      "n": 14052,
      "linear": 1.7565,
-     "quadratic": 3.0852
+     "quadratic": 3.085
     },
     {
      "n": 15229,
      "linear": 1.9037,
-     "quadratic": 3.6239
+     "quadratic": 3.6237
     },
     {
      "n": 16505,
      "linear": 2.0632,
-     "quadratic": 4.2567
+     "quadratic": 4.2564
     },
     {
      "n": 17889,
      "linear": 2.2361,
-     "quadratic": 5.0
+     "quadratic": 4.9997
     },
     {
      "n": 19388,
      "linear": 2.4234,
-     "quadratic": 5.8731
+     "quadratic": 5.8727
     },
     {
      "n": 21012,
      "linear": 2.6265,
-     "quadratic": 6.8986
+     "quadratic": 6.8981
     },
     {
      "n": 22773,
      "linear": 2.8466,
-     "quadratic": 8.1033
+     "quadratic": 8.1026
     },
     {
      "n": 24681,
      "linear": 3.0852,
-     "quadratic": 9.5183
+     "quadratic": 9.5175
     },
     {
      "n": 26750,
      "linear": 3.3437,
-     "quadratic": 11.18
+     "quadratic": 11.179
     },
     {
      "n": 28991,
      "linear": 3.6239,
-     "quadratic": 13.133
+     "quadratic": 13.131
     },
     {
      "n": 31421,
      "linear": 3.9276,
-     "quadratic": 15.426
+     "quadratic": 15.424
     },
     {
      "n": 34054,
      "linear": 4.2567,
-     "quadratic": 18.119
+     "quadratic": 18.118
     },
     {
      "n": 36907,
      "linear": 4.6134,
-     "quadratic": 21.283
+     "quadratic": 21.281
     },
     {
      "n": 40000,
      "linear": 5.0,
-     "quadratic": 25.0
+     "quadratic": 24.998
     },
     {
      "n": 43352,
      "linear": 5.419,
-     "quadratic": 29.365
+     "quadratic": 29.362
     },
     {
      "n": 46985,
      "linear": 5.8731,
-     "quadratic": 34.493
+     "quadratic": 34.49
     },
     {
      "n": 50922,
      "linear": 6.3653,
-     "quadratic": 40.516
+     "quadratic": 40.512
     },
     {
      "n": 55189,
      "linear": 6.8986,
-     "quadratic": 47.591
+     "quadratic": 47.586
     },
     {
      "n": 59814,
      "linear": 7.4767,
-     "quadratic": 55.902
+     "quadratic": 55.896
     },
     {
      "n": 64826,
      "linear": 8.1033,
-     "quadratic": 65.663
+     "quadratic": 65.656
     },
     {
      "n": 70259,
      "linear": 8.7823,
-     "quadratic": 77.129
+     "quadratic": 77.121
     },
     {
      "n": 76146,
      "linear": 9.5183,
-     "quadratic": 90.597
+     "quadratic": 90.587
     },
     {
      "n": 82527,
      "linear": 10.316,
-     "quadratic": 106.42
+     "quadratic": 106.41
     },
     {
      "n": 89443,
      "linear": 11.18,
-     "quadratic": 125.0
+     "quadratic": 124.99
     },
     {
      "n": 96938,
      "linear": 12.117,
-     "quadratic": 146.83
+     "quadratic": 146.81
     },
     {
      "n": 105061,
      "linear": 13.133,
-     "quadratic": 172.47
+     "quadratic": 172.45
     },
     {
      "n": 113865,
      "linear": 14.233,
-     "quadratic": 202.58
+     "quadratic": 202.56
     },
     {
      "n": 123407,
      "linear": 15.426,
-     "quadratic": 237.96
+     "quadratic": 237.93
     },
     {
      "n": 133748,
      "linear": 16.719,
-     "quadratic": 279.51
+     "quadratic": 279.48
     },
     {
      "n": 144956,
      "linear": 18.119,
-     "quadratic": 328.32
+     "quadratic": 328.28
     },
     {
      "n": 157103,
      "linear": 19.638,
-     "quadratic": 385.65
+     "quadratic": 385.6
     },
     {
      "n": 170268,
      "linear": 21.283,
-     "quadratic": 452.99
+     "quadratic": 452.93
     },
     {
      "n": 184536,
      "linear": 23.067,
-     "quadratic": 532.09
+     "quadratic": 532.02
     },
     {
      "n": 200000,
      "linear": 25.0,
-     "quadratic": 625.0
+     "quadratic": 624.93
     },
     {
      "n": 216760,
      "linear": 27.095,
-     "quadratic": 734.14
+     "quadratic": 734.05
     },
     {
      "n": 234924,
      "linear": 29.365,
-     "quadratic": 862.33
+     "quadratic": 862.23
     },
     {
      "n": 254610,
      "linear": 31.826,
-     "quadratic": 1012.9
+     "quadratic": 1012.8
     },
     {
      "n": 275946,
      "linear": 34.493,
-     "quadratic": 1189.8
+     "quadratic": 1189.6
     },
     {
      "n": 299070,
      "linear": 37.384,
-     "quadratic": 1397.5
+     "quadratic": 1397.4
     },
     {
      "n": 324131,
      "linear": 40.516,
-     "quadratic": 1641.6
+     "quadratic": 1641.4
     },
     {
      "n": 351293,
      "linear": 43.912,
-     "quadratic": 1928.2
+     "quadratic": 1928.0
     },
     {
      "n": 380731,
      "linear": 47.591,
-     "quadratic": 2264.9
+     "quadratic": 2264.7
     },
     {
      "n": 412635,
      "linear": 51.579,
-     "quadratic": 2660.4
+     "quadratic": 2660.1
     },
     {
      "n": 447214,
      "linear": 55.902,
-     "quadratic": 3125.0
+     "quadratic": 3124.6
     },
     {
      "n": 484689,
      "linear": 60.586,
-     "quadratic": 3670.7
+     "quadratic": 3670.2
     },
     {
      "n": 525306,
      "linear": 65.663,
-     "quadratic": 4311.7
+     "quadratic": 4311.1
     },
     {
      "n": 569325,
      "linear": 71.166,
-     "quadratic": 5064.6
+     "quadratic": 5063.9
     },
     {
      "n": 617034,
      "linear": 77.129,
-     "quadratic": 5948.9
+     "quadratic": 5948.2
     },
     {
      "n": 668740,
      "linear": 83.593,
-     "quadratic": 6987.7
+     "quadratic": 6986.8
     },
     {
      "n": 724780,
      "linear": 90.597,
-     "quadratic": 8207.9
+     "quadratic": 8206.9
     },
     {
      "n": 785515,
      "linear": 98.189,
-     "quadratic": 9641.2
+     "quadratic": 9640.0
     },
     {
      "n": 851340,
      "linear": 106.42,
-     "quadratic": 11325.0
+     "quadratic": 11323.0
     },
     {
      "n": 922681,
      "linear": 115.34,
-     "quadratic": 13302.0
+     "quadratic": 13301.0
     },
     {
      "n": 1000000,
      "linear": 125.0,
-     "quadratic": 15625.0
+     "quadratic": 15623.0
     }
    ],
    "marks": [
@@ -2579,7 +2579,7 @@
     {
      "n": 1000000,
      "linear": 125.0,
-     "quadratic": 15625.0
+     "quadratic": 15623.1
     }
    ]
   }

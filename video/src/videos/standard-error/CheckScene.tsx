@@ -4,31 +4,13 @@ import { ease } from "../../components/motion";
 import { Axis, Bars, sx, type XScale } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
 import { I, MathRun } from "../../editorial/math";
-import {
-  ACCENT,
-  ACCENT_INK,
-  BAR,
-  BLUE_INK,
-  body,
-  fmt,
-  HAIRLINE,
-  halo,
-  headline,
-  HIGHLIGHT,
-  INK,
-  INK_SOFT,
-  label,
-  note,
-  PAPER,
-  TABULAR,
-} from "../../editorial/style";
+import { BAR, BLUE_INK, body, fmt, HAIRLINE, halo, headline, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { ds } from "../../theme/brand";
 import { CHECK, histogram, mulberry32 } from "./data";
 import { Marked, Span } from "./parts";
-import { Marker, swell } from "../sampling/emphasis";
+import { Marker, swell, EST, EST_INK, EST_DEEP } from "../sampling/emphasis";
 import { useFigNumber } from "../sampling/merged";
 
 /** One x-axis for both figures, so an average falls straight down from the
@@ -169,7 +151,7 @@ export const CheckScene: React.FC = () => {
       {active >= 0 ? <SampleDots step={steps[active]} index={active} /> : null}
       {frame >= fastFrom && frame < fastTo + 4 ? <FastDots /> : null}
       <Note at={drawAt + 6} x={sx(X, 200) + 20} y={y(STRIP_Y - 14)} out={steps[0].c + 8}>
-        <span style={label(20, INK_SOFT)}>{CHECK.n} values, drawn at random</span>
+        <span style={label(22, INK_SOFT)}>{CHECK.n} values, drawn at random</span>
       </Note>
 
       {/* ── Fig. 4: the averages ── */}
@@ -183,8 +165,8 @@ export const CheckScene: React.FC = () => {
           scale={X}
           base={y(MEANS_BASE)}
           unit={h(unit)}
-          color={ACCENT}
-          overlay={frame < fastTo + 6 ? { counts: recent, color: ds("red", 700) } : undefined}
+          color={EST}
+          overlay={frame < fastTo + 6 ? { counts: recent, color: EST_DEEP } : undefined}
         />
       </div>
       {steps.map((st, i) => (
@@ -200,18 +182,18 @@ export const CheckScene: React.FC = () => {
         width={2.2}
       />
       <Note at={spreadAt + 4} x={sx(X, center + CHECK.measured) + 14} y={y(pileSpanY) - 15}>
-        <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, ...halo }}>± {fmt(CHECK.measured)}</span>
+        <span style={{ ...note(24, EST_INK), fontWeight: 500, ...halo }}>± {fmt(CHECK.measured)}</span>
       </Note>
 
       {/* ── Right column: the count, then the two spreads side by side ── */}
       <div style={{ position: "absolute", left: COL, top: y(214), opacity: counter * notNeeded }}>
-        <div style={label(20, INK_SOFT)}>Samples drawn</div>
+        <div style={label(22, INK_SOFT)}>Samples drawn</div>
         <div
           style={{
             ...headline(104),
             ...TABULAR,
             marginTop: 6,
-            color: k >= CHECK.samples ? INK : ACCENT_INK,
+            color: k >= CHECK.samples ? INK : EST_INK,
           }}
         >
           {k.toLocaleString("en-US")}
@@ -225,10 +207,10 @@ export const CheckScene: React.FC = () => {
           the count, so the extra line costs the page's foot nothing. */}
       <Ink at={spreadAt - 4} dur={14} style={{ left: COL, top: y(500), width: 384 }}>
         <div style={{ height: 1, background: INK, marginBottom: 28 }} />
-        <div style={label(20, INK_SOFT)}>Spread of the {CHECK.samples.toLocaleString("en-US")} averages</div>
+        <div style={label(22, INK_SOFT)}>Spread of the {CHECK.samples.toLocaleString("en-US")} averages</div>
       </Ink>
       <Ink at={fiveAt - 2} dur={14} style={{ left: COL, top: y(564) }}>
-        <div style={{ ...headline(64), color: ACCENT_INK, ...TABULAR }}>
+        <div style={{ ...headline(64), color: EST_INK, ...TABULAR }}>
           <Marked at={fiveAt + 6} color={HIGHLIGHT}>
             {fmt(CHECK.measured)}
           </Marked>
@@ -238,7 +220,7 @@ export const CheckScene: React.FC = () => {
       <Ink at={oneAt - 4} dur={14} style={{ left: COL, top: y(690), width: 384 }}>
         <div style={{ height: 1, background: HAIRLINE, marginBottom: 28 }} />
         {/* The sample's own s, which stands in for σ: where 3.67 comes from. */}
-        <div style={label(20, INK_SOFT)}>
+        <div style={label(22, INK_SOFT)}>
           One sample:{" "}
           <MathRun>
             <I>s</I> = {fmt(CHECK.oneSampleSd)}, ÷ √{CHECK.n}
@@ -252,7 +234,7 @@ export const CheckScene: React.FC = () => {
         <div style={{ ...body(28, true), marginTop: 2 }}>estimated</div>
       </Ink>
       <Note at={closeAt + 2} x={COL} y={y(884)}>
-        <span style={note(20, INK_SOFT)}>
+        <span style={note(22, INK_SOFT)}>
           Theory,{" "}
           <MathRun>
             {CHECK.sigma} ÷ √{CHECK.n}
@@ -327,7 +309,7 @@ const FallingBlock: React.FC<{ step: Step; index: number }> = ({ step, index }) 
   const top = startY + (endY - startY) * t * t;
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
-      <rect x={x} y={y(top)} width={w} height={h(BLOCK * formed)} fill={ACCENT} />
+      <rect x={x} y={y(top)} width={w} height={h(BLOCK * formed)} fill={EST} />
     </svg>
   );
 };

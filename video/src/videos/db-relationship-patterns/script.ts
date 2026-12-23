@@ -231,7 +231,11 @@ export const script: NarrationScript = {
     {
       id: "alias",
       scene: true,
-      text: "To read it, join the table to itself, as employee and as manager. A left join keeps Ada, with no manager.",
+      text: "To read it, join the table to itself, as employee and as manager.",
+    },
+    {
+      id: "left",
+      text: "A left join, which keeps rows that match nothing, keeps Ada, with no manager.",
       pauseAfter: 0.45,
     },
     {

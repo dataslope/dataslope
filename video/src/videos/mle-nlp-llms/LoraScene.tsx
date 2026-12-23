@@ -64,7 +64,7 @@ export const LoraScene: React.FC = () => {
   const tint = ease(frame, mergeAt + 22, 12);
 
   // The ship comparison.
-  const shipTop = y(420);
+  const shipTop = y(404);
   const BH = h(40);
   const adapterW = Math.max(4, (BAR_W * L.adapterMB) / (L.copyGB * 1000));
 
@@ -107,11 +107,11 @@ export const LoraScene: React.FC = () => {
         <div style={{ position: "absolute", left: W.x + W.side / 2 - 22, top: top + side / 2 - 22, opacity: ease(frame, freezesAt + 6, 12) * (1 - tint * 0.6) }}>
           <Lock size={44} color={INK_SOFT} strokeWidth={1.8} />
         </div>
-        <Line at={freezesAt + 4} x={W.x} y={top - h(36)} size={22} color={INK_SOFT}>
-          frozen
+        <Line at={freezesAt + 4} x={W.x} y={top - h(38)} size={24} color={INK_SOFT}>
+          Frozen
         </Line>
-        <Line at={updateAt + 4} out={mergeAt + 16} x={bx} y={top - h(36)} size={22} color={BLUE_INK}>
-          trained
+        <Line at={updateAt + 4} out={mergeAt + 16} x={bx} y={top - h(38)} size={24} color={BLUE_INK}>
+          Trained
         </Line>
         <Line at={productAt} out={mergeAt + 16} x={W.x + W.side + 30} y={top + side / 2 - 22} size={34} color={INK} weight={400}>
           +
@@ -119,48 +119,48 @@ export const LoraScene: React.FC = () => {
         <Line at={productAt + 6} out={mergeAt + 16} x={bx + THIN + 8} y={top + 40} size={24} color={INK}>
           ×
         </Line>
-        <Line at={matrixAt} x={W.x} y={top + side + h(20)} size={22} color={INK_SOFT}>
+        <Line at={matrixAt} x={W.x} y={top + side + h(18)} size={24} color={INK_SOFT}>
           <Num>{commas(L.width)}</Num> × <Num>{commas(L.width)}</Num>
         </Line>
-        <Line at={seventeenAt} x={W.x} y={top + side + h(54)} size={26} weight={600}>
+        <Line at={seventeenAt} x={W.x} y={top + side + h(54)} size={28} weight={600}>
           <Num>{commas(L.full)}</Num>
         </Line>
         {/* These name the thin pair, so they go with it when it merges. */}
-        <Line at={rankAt} out={mergeAt + 16} x={bx} y={top + side + h(20)} size={22} color={INK_SOFT}>
-          rank <Num>{L.rank}</Num>
+        <Line at={rankAt} out={mergeAt + 16} x={bx} y={top + side + h(18)} size={24} color={INK_SOFT}>
+          Rank <Num>{L.rank}</Num>
         </Line>
-        <Line at={sixtyAt} out={mergeAt + 16} x={bx} y={top + side + h(54)} size={26} weight={600} color={BLUE_INK}>
+        <Line at={sixtyAt} out={mergeAt + 16} x={bx} y={top + side + h(54)} size={28} weight={600} color={BLUE_INK}>
           <Num>{commas(L.adapter)}</Num>
         </Line>
-        <Line at={halfAt} x={W.x} y={top + side + h(100)} size={28} weight={600} color={OK_INK}>
+        <Line at={halfAt} out={mergeAt + 16} x={W.x} y={top + side + h(104)} size={28} weight={600} color={OK_INK}>
           <Mark at={halfAt + 6} color={MARK_OK}>
             <Num>{(L.share * 100).toFixed(2)}%</Num> of the numbers
           </Mark>
         </Line>
-        <Line at={mergeAt + 24} x={W.x} y={top + side + h(150)} size={22} color={INK}>
+        <Line at={mergeAt + 24} x={W.x} y={top + side + h(104)} size={28} color={INK}>
           Merged: <span style={{ color: OK_INK, opacity: ease(frame, latencyAt, 10) }}>no added latency</span>
         </Line>
         {/* The family the question asks about: LoRA is one member (the page's "similar ideas"). */}
-        <Line at={productAt + 24} x={W.x} y={top + side + h(204)} size={21} color={INK_SOFT}>
+        <Line at={productAt + 24} x={W.x} y={top + side + h(190)} size={24} color={INK_SOFT}>
           Other parameter-efficient methods: adapters, prefix tuning
         </Line>
 
         {/* What you train, and what you ship. */}
         <ColumnRule x={RX - 70} top={y(320)} height={h(560)} at={adaptAt} />
-        <Line at={adaptAt} x={RX} y={y(330)} size={22} color={INK_SOFT}>
+        <Line at={adaptAt} x={RX} y={y(326)} size={24} color={INK_SOFT}>
           <Num>{L.layers}</Num> layers, <Num>{L.matricesPerLayer}</Num> matrices each, rank <Num>{L.rank}</Num>, 16-bit: assumptions
         </Line>
-        <Line at={trainAt} x={RX} y={y(370)} size={26}>
+        <Line at={trainAt} x={RX} y={y(372)} size={28}>
           Train <Num>{commas(L.trained)}</Num> of <span style={{ opacity: ease(frame, sixAt, 10) }}><Num>{commas(L.model)}</Num> weights</span>
         </Line>
         <Svg>
           <rect x={RX} y={shipTop + h(40)} width={adapterW * ease(frame, shipAt, 10)} height={BH} rx={2} fill={BAR} />
-          <rect x={RX} y={shipTop + h(150)} width={BAR_W * ease(frame, copyAt, 22)} height={BH} rx={4} fill={QUIET} />
+          <rect x={RX} y={shipTop + h(126)} width={BAR_W * ease(frame, copyAt, 22)} height={BH} rx={4} fill={QUIET} />
         </Svg>
-        <Line at={shipAt + 4} x={RX + 20} y={shipTop + h(40) + 4} size={24} color={BLUE_INK} weight={600}>
+        <Line at={shipAt + 4} x={RX + 20} y={shipTop + h(40) + 4} size={28} color={BLUE_INK} weight={600}>
           <Num>{L.adapterMB.toFixed(1)}</Num> MB adapter
         </Line>
-        <Line at={copyAt + 8} x={RX} y={shipTop + h(150) + BH + h(10)} size={24} weight={600}>
+        <Line at={copyAt + 8} x={RX} y={shipTop + h(126) + BH + h(10)} size={28} weight={600}>
           <Num>{L.copyGB.toFixed(1)}</Num> GB full copy
         </Line>
 
@@ -169,16 +169,16 @@ export const LoraScene: React.FC = () => {
           Base model
         </Box>
         {ADAPTERS.map((a, i) => {
-          const cy = baseTop + h(32) + (i - 1.5) * h(44);
+          const cy = baseTop + h(32) + (i - 1.5) * h(46);
           return (
             <React.Fragment key={a}>
               <Rule x1={RX + 232} y1={baseTop + h(32)} x2={RX + 300} y2={cy} at={separateAt + 6 + i * 4} width={1.6} color={INK} />
               <Chip
                 x={RX + 304}
-                y={cy - 17}
+                y={cy - 20}
                 at={separateAt + 8 + i * 4}
                 tone="blue"
-                size={21}
+                size={24}
                 style={{ transform: `translateX(${8 * pulse(frame, behavesAt + i * 4, 18)}px)` }}
               >
                 adapter: {a}
@@ -186,11 +186,11 @@ export const LoraScene: React.FC = () => {
             </React.Fragment>
           );
         })}
-        <Line at={manyAt + 4} x={RX} y={baseTop + h(130)} size={22} color={INK_SOFT}>
+        <Line at={manyAt + 4} x={RX} y={baseTop + h(140)} size={24} color={INK_SOFT}>
           One frozen base, served once
         </Line>
         <Spot id="plug" at={manyAt} x={1650} y={baseTop - h(30)} w={150} />
-        <Line at={servingAt} x={RX} y={baseTop - h(54)} size={22} weight={600}>
+        <Line at={servingAt} x={RX} y={baseTop - h(62)} size={26} weight={600}>
           At serving
         </Line>
       </Drift>

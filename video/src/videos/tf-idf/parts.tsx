@@ -2,11 +2,16 @@ import React from "react";
 import { useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { BAR, BLUE_INK, HAIRLINE, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { I } from "../../editorial/math";
+import { ds, inkOf } from "../../theme/brand";
 import { COUNTS, DF, IDF, MAX_COUNT, MAX_TFIDF, N, num, OWNER, TFIDF, THE, VOCAB } from "./data";
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+/** The word "the" in orange, against the blue of every other value. */
+export const THE_COLOR = ds("orange", 500);
+export const THE_INK = inkOf.orange;
 
 /**
  * The document-term table both Fig. 2 and Fig. 4 draw, in layout units (y
@@ -54,7 +59,7 @@ const Value: React.FC<{ text: string; zero: boolean; accent?: boolean; style?: R
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
-      ...note(30, accent ? ACCENT_INK : zero ? INK_SOFT : INK),
+      ...note(30, accent ? THE_INK : zero ? INK_SOFT : INK),
       fontWeight: accent ? 500 : zero ? 450 : 500,
       ...style,
     }}
@@ -145,7 +150,7 @@ export const DocTable: React.FC<TableProps> = ({ at, morph, frame: frameIn = 0, 
             >
               <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>Doc {i + 1}</span>
               {sub ? (
-                <span style={{ ...note(20, INK_SOFT), opacity: s, whiteSpace: "nowrap" }}>{sub.text(i)}</span>
+                <span style={{ ...note(22, INK_SOFT), opacity: s, whiteSpace: "nowrap" }}>{sub.text(i)}</span>
               ) : null}
             </div>
             {row.map((count, j) => {
@@ -202,7 +207,7 @@ export const DocTable: React.FC<TableProps> = ({ at, morph, frame: frameIn = 0, 
                             top: "52%",
                             height: 2.5,
                             width: `calc((100% + 0.4em) * ${struck})`,
-                            background: ACCENT,
+                            background: INK_SOFT,
                             transform: "rotate(-18deg)",
                           }}
                         />
@@ -226,7 +231,7 @@ export const DocTable: React.FC<TableProps> = ({ at, morph, frame: frameIn = 0, 
             width: TABLE.colW + 8,
             top: y(TABLE.headY) - 12,
             height: (y(bottom) - y(TABLE.headY) + 24) * frameIn,
-            border: `3px solid ${ACCENT}`,
+            border: `3px solid ${THE_COLOR}`,
             opacity: Math.min(1, frameIn * 3),
           }}
         />
@@ -304,7 +309,7 @@ export const IdfRow: React.FC<{ at: number }> = ({ at }) => {
             alignItems: "center",
             justifyContent: "center",
             opacity: ease(frame, at + 2 + j * 0.8, 10),
-            ...note(26, j === THE ? ACCENT_INK : INK_SOFT),
+            ...note(26, j === THE ? THE_INK : INK_SOFT),
             fontWeight: j === THE ? 500 : 500,
           }}
         >
@@ -359,7 +364,7 @@ export const DocPips: React.FC<{ word: number; p: number; size?: number }> = ({ 
             display: "inline-flex",
             alignItems: "center",
             justifyContent: "center",
-            ...note(20, has ? INK : INK_SOFT),
+            ...note(22, has ? INK : INK_SOFT),
             fontWeight: 500,
           }}
         >

@@ -113,7 +113,7 @@ export const DijkScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={7} at={qAt - 4} textAt={textAt - 4} size={62}>
-          Explain Dijkstra&apos;s algorithm and its complexity.
+          Explain Dijkstra’s algorithm and its complexity.
         </QuestionCard>
         <Line at={findsAt} x={96} y={y(262)} size={24} color={INK_SOFT}>
           Shortest paths from one source<span style={{ opacity: ease(frame, noNegAt, 10) }}>, no negative weights</span>
@@ -172,7 +172,7 @@ export const DijkScene: React.FC = () => {
         <Line at={edgeAt} x={140} y={y(790)} size={24}>
           <Num>E</Num> edges, each a heap push of <M>log V</M>
         </Line>
-        <Line at={timesAt} x={140} y={y(838)} size={30} weight={500} color={OK_INK}>
+        <Line at={timesAt} x={140} y={y(838)} size={30} weight={500} color={INK}>
           <M>O((V + E) log V)</M>
         </Line>
 
@@ -207,8 +207,8 @@ export const DijkScene: React.FC = () => {
               tone={frame >= negSettleAt[k] ? "data" : "plain"}
             />
           ))}
-          <Line at={laterAt + 8} x={R.C[0] + 50} y={R.C[1] + 26} size={22} color={ACCENT_INK} weight={500}>
-            reaches B at <Num>{bf.B}</Num>: too late
+          <Line at={laterAt + 8} x={R.C[0] + 50} y={R.C[1] + 26} size={22} weight={500}>
+            Reaches B at <Num>{bf.B}</Num>: too late
           </Line>
         </div>
         {/* The two answers. */}
@@ -229,8 +229,11 @@ export const DijkScene: React.FC = () => {
         </div>
         <div style={{ position: "absolute", left: 1060, top: y(748), display: "flex", alignItems: "center", gap: 12, fontSize: 24, opacity: ease(frame, bfAt, 10) }}>
           <Tick at={bfAt} size={24} />
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            Bellman-Ford: B = <Num>{bf.B}</Num>, D = <Num>{bf.D}</Num>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            Bellman-Ford:{" "}
+            <span style={{ color: OK_INK }}>
+              B = <Num>{bf.B}</Num>, D = <Num>{bf.D}</Num>
+            </span>
           </span>
         </div>
         <Line at={vMinusAt} x={1094} y={y(796)} size={23} color={INK_SOFT}>

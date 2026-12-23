@@ -89,7 +89,7 @@ export const AttnScene: React.FC = () => {
   const rowBase = y(700);
   const rowMax = h(190);
   const panel = [X0, 690];
-  const grid = { x: 1410, y: y(476), size: 354 };
+  const grid = { x: 1376, y: y(478), size: 446 };
   // The spread, in the right column until the pair grid takes it: a bar one
   // standard deviation either side, the dot products' 8 times as wide, back
   // to one number's width once divided by √64.
@@ -123,8 +123,8 @@ export const AttnScene: React.FC = () => {
               <Mark at={dividedAt + 2} out={pairAt}>
                 <I>Q</I>
                 <I>K</I>
-                <sup style={{ fontSize: "0.7em", verticalAlign: "0.45em", lineHeight: 0 }}>T</sup> / √<I>d</I>
-                <sub style={{ fontSize: "0.7em", verticalAlign: "-0.25em", lineHeight: 0 }}>
+                <sup style={{ fontSize: "0.72em", verticalAlign: "0.45em", lineHeight: 0 }}>T</sup> / √<I>d</I>
+                <sub style={{ fontSize: "0.72em", verticalAlign: "-0.25em", lineHeight: 0 }}>
                   <I>k</I>
                 </sub>
               </Mark>
@@ -180,23 +180,23 @@ export const AttnScene: React.FC = () => {
           {/* The arithmetic for that one query, a column per key. */}
           {A.words.map((w, t) => (
             <Ink key={w} at={weightAt + t * 2} dur={12} style={{ left: KX[t] - 70, top: chipY + 4, width: 140, textAlign: "center" }}>
-              <span style={{ fontFamily: MONO, fontSize: 22, fontWeight: 500, color: INK_SOFT }}>{w}</span>
+              <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK_SOFT }}>{w}</span>
             </Ink>
           ))}
-          <Line at={dottedAt} x={890} y={scoreY} size={24} color={INK}>
+          <Line at={dottedAt} x={880} y={scoreY - 3} size={28} color={INK}>
             <MathRun>
               <I>q</I> · <I>k</I> / √<I>d</I>
-              <sub style={{ fontSize: "0.7em", verticalAlign: "-0.25em", lineHeight: 0 }}>
+              <sub style={{ fontSize: "0.72em", verticalAlign: "-0.25em", lineHeight: 0 }}>
                 <I>k</I>
               </sub>
             </MathRun>
           </Line>
           {A.scores.map((s, t) => (
-            <Line key={t} at={dottedAt + 6 + t * 3} x={KX[t]} y={scoreY} size={24} align="center" width={120}>
+            <Line key={t} at={dottedAt + 6 + t * 3} x={KX[t]} y={scoreY} size={26} align="center" width={120}>
               <Num>{s.toFixed(1)}</Num>
             </Line>
           ))}
-          <Line at={softAt} x={890} y={barBase - h(36)} size={24}>
+          <Line at={softAt} x={880} y={barBase - h(36)} size={28}>
             <M>softmax</M>
           </Line>
           <Svg>
@@ -208,30 +208,30 @@ export const AttnScene: React.FC = () => {
             })}
           </Svg>
           {A.weights.map((wt, t) => (
-            <Line key={t} at={softAt + 10 + t * 2} x={KX[t]} y={barBase + 8} size={22} align="center" width={120} color={BLUE_INK}>
+            <Line key={t} at={softAt + 10 + t * 2} x={KX[t]} y={barBase + 8} size={24} align="center" width={120} color={BLUE_INK}>
               <Num>{wt.toFixed(3)}</Num>
             </Line>
           ))}
-          <Line at={softAt + 18} x={KX[3] + 90} y={barBase - h(36)} size={22} color={INK_SOFT}>
-            sum to <Num>1</Num>
+          <Line at={softAt + 18} x={KX[3] + 84} y={barBase - h(36)} size={24} color={INK_SOFT}>
+            Sum to <Num>1</Num>
           </Line>
-          <Line at={outAt} x={890} y={outBase - h(34)} size={24}>
-            output
+          <Line at={outAt} x={880} y={outBase - h(34)} size={26}>
+            Output
           </Line>
           <Vec x={KX[0] - 20} y={outBase} values={blend} h={h(44)} bar={10} gap={4} at={sumAt + 2} color={QKV[2].color} />
-          <Line at={sumAt + 6} x={KX[0] + 50} y={outBase - h(34)} size={22} color={INK_SOFT}>
-            the values, blended by the weights
+          <Line at={sumAt + 6} x={KX[0] + 50} y={outBase - h(34)} size={24} color={INK_SOFT}>
+            The values, blended by the weights
           </Line>
-          <Line at={dottedAt + 18} x={890} y={y(740)} size={20} color={INK_SOFT}>
+          <Line at={dottedAt + 18} x={880} y={y(744)} size={22} color={INK_SOFT}>
             Illustrative scores
           </Line>
         </Clear>
 
         {/* ── Why divide: one row of the simulation, each way ── */}
-        <Line at={simAt} x={X0} y={simTop} size={21} color={INK_SOFT}>
+        <Line at={simAt} x={X0} y={simTop} size={24} color={INK_SOFT}>
           Simulation: <Num>{S.rows.toLocaleString("en-US")}</Num> rows of <Num>{S.keys}</Num> keys, queries and keys of <Num>{S.dk}</Num> random numbers
         </Line>
-        <Line at={spreadAt} x={X0} y={simTop + h(46)} size={26}>
+        <Line at={spreadAt} x={X0} y={simTop + h(42)} size={28}>
           Dot products spread <Num>{S.rawSd}</Num>× wider than the numbers
         </Line>
         {[
@@ -239,7 +239,7 @@ export const AttnScene: React.FC = () => {
           { title: `Divided by √${S.dk} = ${S.rootDk}`, row: S.exampleRow.scaled, color: OK, at: divEightAt },
         ].map((r, i) => (
           <React.Fragment key={r.title}>
-            <Line at={r.at} x={panel[i]} y={y(470)} size={22} color={INK}>
+            <Line at={r.at} x={panel[i]} y={y(466)} size={26} color={INK}>
               {r.title}
             </Line>
             <Svg>
@@ -254,19 +254,21 @@ export const AttnScene: React.FC = () => {
           </React.Fragment>
         ))}
         <ColumnRule x={640} top={y(470)} height={h(380)} at={divEightAt} />
-        <Line at={eightyAt} x={panel[0]} y={rowBase + h(18)} size={23} color={ACCENT_INK} weight={600}>
-          <Mark at={eightyAt + 6} color={MARK_BAD}>
-            <Num>{pct(S.topUnscaled)}</Num> on one key
-          </Mark>
+        <Line at={eightyAt} x={panel[0]} y={rowBase + h(18)} size={26} weight={600}>
+          <span style={{ color: ACCENT_INK }}>
+            <Mark at={eightyAt + 6} color={MARK_BAD}>
+              <Num>{pct(S.topUnscaled)}</Num> on one key
+            </Mark>
+          </span>
           , on average
         </Line>
-        <Line at={gradAt} x={panel[0]} y={rowBase + h(56)} size={21} color={ACCENT_INK}>
-          where softmax&apos;s gradient is small
+        <Line at={gradAt} x={panel[0]} y={rowBase + h(58)} size={24}>
+          where softmax’s gradient is small
         </Line>
-        <Line at={twentyAt} x={panel[1]} y={rowBase + h(18)} size={23} color={OK_INK} weight={600}>
-          Top weight <Num>{pct(S.topScaled)}</Num>, on average
+        <Line at={twentyAt} x={panel[1]} y={rowBase + h(18)} size={26} weight={600}>
+          Top weight <span style={{ color: OK_INK }}><Num>{pct(S.topScaled)}</Num></span>, on average
         </Line>
-        <Line at={divEightAt + 10} x={panel[1]} y={rowBase + h(56)} size={21} color={INK_SOFT}>
+        <Line at={divEightAt + 10} x={panel[1]} y={rowBase + h(58)} size={24} color={INK_SOFT}>
           One row of <Num>{S.keys}</Num> weights, each way
         </Line>
 
@@ -274,10 +276,10 @@ export const AttnScene: React.FC = () => {
         {/* ── How widely the scores spread: one number against a dot product of 64 ── */}
         <ColumnRule x={1240} top={y(470)} height={h(380)} at={simAt + 6} />
         <Clear at={pairAt - 8}>
-          <Line at={simAt + 6} x={SP.x} y={y(470)} size={22}>
+          <Line at={simAt + 6} x={SP.x} y={y(466)} size={24}>
             One random number
           </Line>
-          <Line at={spreadAt} x={SP.x} y={y(570)} size={22}>
+          <Line at={spreadAt} x={SP.x} y={y(568)} size={24}>
             A dot product of <Num>{S.dk}</Num> of them
           </Line>
           <Svg>
@@ -294,13 +296,13 @@ export const AttnScene: React.FC = () => {
               return <rect key={i} x={SP.mid - b.w / 2} y={b.y} width={b.w} height={h(24)} rx={4} fill={BAR} opacity={p} />;
             })}
           </Svg>
-          <Line at={spreadAt + 14} out={divEightAt} x={SP.x} y={y(676)} size={23} weight={600}>
+          <Line at={spreadAt + 14} out={divEightAt} x={SP.x} y={y(672)} size={26} weight={600}>
             <Num>{S.rawSd}</Num>× wider
           </Line>
-          <Line at={divEightAt + 8} x={SP.x} y={y(676)} size={23} color={OK_INK} weight={600}>
-            Divided by <Num>{S.rootDk}</Num>: <Num>{S.scaledSd}</Num>× again
+          <Line at={divEightAt + 8} x={SP.x} y={y(672)} size={26} weight={600}>
+            Divided by <Num>{S.rootDk}</Num>: <span style={{ color: OK_INK }}><Num>{S.scaledSd}</Num>× again</span>
           </Line>
-          <Line at={spreadAt + 24} x={SP.x} y={y(730)} size={20} color={INK_SOFT}>
+          <Line at={spreadAt + 24} x={SP.x} y={y(722)} size={22} color={INK_SOFT}>
             Each bar: one standard deviation either side
           </Line>
         </Clear>
@@ -308,21 +310,21 @@ export const AttnScene: React.FC = () => {
         <Grid x={grid.x} y={grid.y} n={4} size={grid.size} gap={6} at={pairAt + 4} dur={16} color={GOLD} />
         {A.words.map((w, t) => (
           <React.Fragment key={w}>
-            <Ink at={pairAt + t * 2} dur={10} style={{ left: grid.x + t * ((grid.size + 6) / 4) - 6, top: grid.y - h(36), width: (grid.size - 18) / 4 + 12, textAlign: "center" }}>
-              <span style={{ fontFamily: MONO, fontSize: 19, fontWeight: 500, color: INK_SOFT }}>{w}</span>
+            <Ink at={pairAt + t * 2} dur={10} style={{ left: grid.x + t * ((grid.size + 6) / 4) - 6, top: grid.y - 40, width: (grid.size - 18) / 4 + 12, textAlign: "center" }}>
+              <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK_SOFT }}>{w}</span>
             </Ink>
-            <Ink at={pairAt + t * 2} dur={10} style={{ left: grid.x - 140, top: grid.y + t * ((grid.size + 6) / 4) + 28, width: 124, textAlign: "right" }}>
-              <span style={{ fontFamily: MONO, fontSize: 19, fontWeight: 500, color: INK_SOFT }}>{w}</span>
+            <Ink at={pairAt + t * 2} dur={10} style={{ left: grid.x - 136, top: grid.y + t * ((grid.size + 6) / 4) + 38, width: 120, textAlign: "right" }}>
+              <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK_SOFT }}>{w}</span>
             </Ink>
           </React.Fragment>
         ))}
-        <Line at={hopAt} x={grid.x} y={grid.y + grid.size + h(18)} size={23}>
+        <Line at={hopAt} x={grid.x} y={simTop} size={28}>
           Every pair, one hop
         </Line>
-        <Line at={squareAt} x={grid.x} y={grid.y + grid.size + h(56)} size={23} color={ACCENT_INK} weight={600}>
+        <Line at={squareAt} x={grid.x} y={simTop + h(42)} size={28} color={ACCENT_INK} weight={600}>
           <MathRun>
             <I>n</I>
-            <sup style={{ fontSize: "0.7em", verticalAlign: "0.45em", lineHeight: 0 }}>2</sup>
+            <sup style={{ fontSize: "0.72em", verticalAlign: "0.45em", lineHeight: 0 }}>2</sup>
           </MathRun>{" "}
           pairs
         </Line>

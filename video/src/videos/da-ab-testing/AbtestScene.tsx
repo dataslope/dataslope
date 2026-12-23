@@ -29,15 +29,15 @@ const TOP = 330;
 /** The balance chart: one row per trait, the gap between arms along x. */
 const BAL = { x0: 1180, x1: 1760, top: 360, pitch: 40 };
 /** The null distribution for question 7. */
-const NULL = { x0: 920, x1: 1760, base: 760, height: 300 };
+const NULL = { x0: 920, x1: 1760, base: 740, height: 290 };
 
 /**
  * Questions 6 and 7. A test is random assignment to A or B, one change, one
  * metric; the page's chart of ten traits shows why: under self-selection all
  * ten arms differ by more than the usual 0.1, under a coin only age, at
  * 0.102. Then the course's experiment, 579 of 6,000 against 702 of 6,000,
- * and where its 3.64 standard errors fall on the curve a do-nothing change
- * would give: the 5% tails past 1.96 in yellow as the cutoff is named, p =
+ * and where its 3.64 standard errors, a gap's usual wobble from run to run,
+ * fall on the curve a do-nothing change would give: the 5% tails past 1.96 in yellow as the cutoff is named, p =
  * 0.0003 the area past 3.64 (too thin to draw), and what that number is not.
  */
 export const AbtestScene: React.FC = () => {
@@ -69,8 +69,9 @@ export const AbtestScene: React.FC = () => {
   const noDiffAt = n.word("pvalue", "really no difference");
   const countsAt = n.word("pvalue-test", "five hundred seventy-nine");
   const bAt = n.word("pvalue-test", "seven hundred two in B");
+  const wobbleAt = n.word("pvalue-wobble", "A standard error");
+  const seAt = n.word("pvalue-wobble", "three point six four");
   const nothingAt = n.word("pvalue-gap", "If the change did nothing");
-  const seAt = n.word("pvalue-gap", "three point six four standard errors");
   const threeAt = n.word("pvalue-gap", "three times in ten thousand");
   const cutoffAt = n.word("pvalue-gap", "the usual cutoff");
   const realAt = n.word("pvalue-gap", "treat the lift as real");
@@ -100,6 +101,7 @@ export const AbtestScene: React.FC = () => {
   const height = h(NULL.height);
   const zx = at(zs, EXPERIMENT.z);
   const crit = EXPERIMENT.zc;
+  const axisP = ease(frame, wobbleAt - 2, 14);
   const curveP = ease(frame, nothingAt - 4, 20);
   const oursP = ease(frame, seAt - 2, 14);
   const tailP = ease(frame, cutoffAt - 2, 14);
@@ -121,7 +123,7 @@ export const AbtestScene: React.FC = () => {
           What is the purpose of an A/B test?
         </QuestionCard>
         <QuestionCard n={7} at={q7At} textAt={q7TextAt - 2} size={60}>
-          What is a p-value, at an analyst&apos;s level?
+          What is a p-value, at an analyst’s level?
         </QuestionCard>
 
         {/* ── Question 6: random assignment, one change, one metric ── */}
@@ -130,12 +132,12 @@ export const AbtestScene: React.FC = () => {
         </Note>
         <Svg opacity={ease(frame, asked - 4, 12) * (1 - ease(frame, out6, 10))}>
           <circle cx={userX} cy={forkY} r={26} fill={INK_SOFT} opacity={0.25} />
-          <text x={userX} y={forkY + 58} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 21, fontWeight: 500, fill: INK_SOFT }}>
+          <text x={userX} y={forkY + 58} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
             users
           </text>
         </Svg>
         <Svg opacity={ease(frame, assignAt - 2, 12) * (1 - ease(frame, out6, 10))}>
-          <text x={userX + 136} y={forkY + 7} textAnchor="start" style={{ fontFamily: SANS, fontSize: 19, fontWeight: 500, fill: INK_SOFT }}>
+          <text x={userX + 136} y={forkY + 7} textAnchor="start" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
             at random
           </text>
         </Svg>
@@ -175,10 +177,13 @@ export const AbtestScene: React.FC = () => {
         <Note at={alikeAt - 2} x={X0} y={y(TOP + 430)} out={out6}>
           <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
             Random groups are alike
-            <span style={{ opacity: ease(frame, neverAt - 2, 10) }}>, even on what you never measured</span>
+            <span style={{ opacity: ease(frame, neverAt - 2, 10) }}>
+              ,<br />
+              even on what you never measured
+            </span>
           </span>
         </Note>
-        <Note at={causationAt - 2} x={X0} y={y(TOP + 480)} out={out6}>
+        <Note at={causationAt - 2} x={X0} y={y(TOP + 512)} out={out6}>
           <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>so a difference is the change: causation</span>
         </Note>
         <Note at={compareAt} x={armX} y={y(TOP + 330)} out={out6}>
@@ -189,9 +194,9 @@ export const AbtestScene: React.FC = () => {
         <Svg opacity={ease(frame, pickAt - 4, 12) * (1 - ease(frame, out6, 10))}>
           <line x1={lineX} x2={lineX} y1={rowY(0) - h(24)} y2={rowY(BALANCE.rows.length - 1) + h(22)} stroke={INK} strokeWidth={1.6} strokeDasharray="5 5" />
           {/* Beside the line's top end, so the line never runs through it. */}
-          <text x={lineX + 10} y={rowY(0) - h(26)} textAnchor="start" style={{ fontFamily: SANS, fontSize: 20, fontWeight: 500, fill: INK_SOFT }}>
+          <text x={lineX + 10} y={rowY(0) - h(26)} textAnchor="start" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
             {BALANCE.threshold}
-            <tspan opacity={ease(frame, flagAt - 2, 10)}>: the usual flag</tspan>
+            <tspan opacity={ease(frame, flagAt - 2, 10)}>: past here, not alike</tspan>
           </text>
           <line x1={BAL.x0} x2={BAL.x1} y1={rowY(BALANCE.rows.length - 1) + h(26)} y2={rowY(BALANCE.rows.length - 1) + h(26)} stroke={INK} strokeWidth={1.4} />
           {[0, 0.5, 1].map((t) => (
@@ -200,7 +205,7 @@ export const AbtestScene: React.FC = () => {
               x={at(xs, t)}
               y={rowY(BALANCE.rows.length - 1) + h(52)}
               textAnchor="middle"
-              style={{ fontFamily: SANS, fontSize: 20, fontWeight: 500, fill: INK_SOFT, fontVariantNumeric: "tabular-nums" }}
+              style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT, fontVariantNumeric: "tabular-nums" }}
             >
               {t}
             </text>
@@ -220,14 +225,14 @@ export const AbtestScene: React.FC = () => {
         </Svg>
         {BALANCE.rows.map((r, i) => (
           <Note key={r.key} at={pickAt + i} x={BAL.x0 - 16} y={rowY(i) - 15} align="right" out={out6}>
-            <span style={{ ...label(19, r.unmeasured ? INK_SOFT : INK), fontStyle: r.unmeasured ? "italic" : "normal", whiteSpace: "nowrap" }}>
+            <span style={{ ...label(22, r.unmeasured ? INK_SOFT : INK), fontStyle: r.unmeasured ? "italic" : "normal", whiteSpace: "nowrap" }}>
               {r.key}
               {r.unmeasured ? " (unmeasured)" : ""}
             </span>
           </Note>
         ))}
         <Note at={pickAt} x={BAL.x0} y={y(BAL.top) - h(40)} out={out6}>
-          <span style={{ ...label(19, INK_SOFT), whiteSpace: "nowrap" }}>Gap between the arms, standardized</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Gap between the arms, standardized</span>
         </Note>
         <Note at={tenAt + 10} x={BAL.x0} y={rowY(BALANCE.rows.length - 1) + h(70)} out={out6}>
           <span style={{ ...note(22, ACCENT_INK), whiteSpace: "nowrap", ...TABULAR }}>
@@ -278,9 +283,11 @@ export const AbtestScene: React.FC = () => {
         </Svg>
         <Svg opacity={curveP}>
           <path d={curvePath(zs, base, height, 0, -4, 4.4)} fill="none" stroke={INK} strokeWidth={2.4} />
+        </Svg>
+        <Svg opacity={axisP}>
           <line x1={NULL.x0} x2={NULL.x1} y1={base} y2={base} stroke={INK} strokeWidth={1.4} />
           {[-3, 0, 3].map((t) => (
-            <text key={t} x={at(zs, t)} y={base + 28} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 19, fontWeight: 500, fill: INK_SOFT }}>
+            <text key={t} x={at(zs, t)} y={base + 28} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
               {t === 0 ? "no difference" : t > 0 ? `+${t}` : `−${-t}`}
             </text>
           ))}
@@ -289,7 +296,7 @@ export const AbtestScene: React.FC = () => {
           <line x1={zx} x2={zx} y1={base - height * 0.55} y2={base} stroke={B_COLOR} strokeWidth={3.4} />
         </Svg>
         <Note at={nothingAt + 2} x={NULL.x0} y={base - height - h(46)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Gaps a do-nothing change would give, in standard errors</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Gaps a do-nothing change would give</span>
         </Note>
         <Note at={seAt} x={NULL.x1} width={320} y={base - height * 0.55 - h(80)} align="right">
           <span style={{ ...note(25, B_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
@@ -298,13 +305,18 @@ export const AbtestScene: React.FC = () => {
           <br />
           <span style={{ ...note(25, B_INK), whiteSpace: "nowrap" }}>standard errors out</span>
         </Note>
-        {/* Under the axis: what the yellow is, and where p is. */}
-        <Note at={cutoffAt + 4} x={NULL.x0} y={base + h(48)}>
+        {/* Under the axis: its unit, where p is, and what the yellow is. */}
+        <Note at={wobbleAt} x={NULL.x0} y={base + h(44)}>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
+            in <b>standard errors</b>: a gap’s usual wobble from run to run
+          </span>
+        </Note>
+        <Note at={cutoffAt + 4} x={NULL.x0} y={base + h(116)}>
           <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
             yellow: past ±<Num>{fmt(crit)}</Num>, where <Num>{Math.round(ERRORS.alpha * 100)}%</Num> of do-nothing gaps land
           </span>
         </Note>
-        <Note at={threeAt - 2} x={NULL.x0} y={base + h(84)}>
+        <Note at={threeAt - 2} x={NULL.x0} y={base + h(80)}>
           <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
             <b>
               p = <Num>{EXPERIMENT.p}</Num>
@@ -313,12 +325,12 @@ export const AbtestScene: React.FC = () => {
           </span>
         </Note>
         <Note at={notAt - 2} x={tableX} y={tableTop + h(336)}>
-          <span style={{ ...note(25, ACCENT_INK), whiteSpace: "nowrap" }}>
-            <Strike at={notAt + 6}>The chance there&apos;s no effect</Strike>
+          <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
+            <Strike at={notAt + 6}>The chance there’s no effect</Strike>
           </span>
         </Note>
         <Note at={sizeAt - 2} x={tableX} y={tableTop + h(382)}>
-          <span style={{ ...note(25, ACCENT_INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
             <Strike at={sizeAt + 8}>How big the effect is</Strike>
           </span>
         </Note>

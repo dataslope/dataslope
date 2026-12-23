@@ -141,8 +141,8 @@ export const BackpropScene: React.FC = () => {
             ));
           })}
         </Svg>
-        <Line at={keepsAt + 10} x={SLAB_X - 4} y={rowY(0) + BH / 2 + h(14)} size={22} color={INK_SOFT}>
-          kept
+        <Line at={keepsAt + 10} x={SLAB_X - 4} y={rowY(0) + BH / 2 + h(22)} size={22} color={INK_SOFT}>
+          Kept
         </Line>
 
         {/* The backward pass, down from the loss in yellow, multiplying. */}
@@ -159,14 +159,14 @@ export const BackpropScene: React.FC = () => {
             ×
           </Line>
         ))}
-        <Line at={sweepAt} x={SLAB_X + SLAB_W + 32} y={rowY(0) + BH / 2 + h(14)} size={22} color={LOOK_INK}>
-          one sweep
+        <Line at={sweepAt} x={SLAB_X + SLAB_W + 32} y={rowY(0) + BH / 2 + h(22)} size={22} color={LOOK_INK}>
+          One sweep
         </Line>
 
         {/* ── The chain rule: one local derivative per layer, multiplied ── */}
         <Fade at={bwdAt} out={paramsAt - 10}>
           <Line at={bwdAt} x={RIGHT_X} y={y(296)} size={22} color={INK_SOFT}>
-            The chain rule, for the first layer&apos;s weights
+            The chain rule, for the first layer’s weights
           </Line>
           <Line at={bwdAt + 6} x={RIGHT_X} y={y(346)} size={34}>
             <MathRun>
@@ -199,7 +199,7 @@ export const BackpropScene: React.FC = () => {
             </MathRun>
           </Line>
           <Line at={multAt + 30} x={RIGHT_X} y={y(420)} size={22} color={INK_SOFT}>
-            Each factor is one layer&apos;s local derivative, computed on the way down
+            Each factor is one layer’s local derivative, computed on the way down
           </Line>
         </Fade>
 
@@ -243,10 +243,10 @@ export const BackpropScene: React.FC = () => {
             <line x1={sx.a} x2={sx.b} y1={at(sy, 0)} y2={at(sy, 0)} stroke={INK_SOFT} strokeWidth={1} />
             <line x1={at(sx, 0)} x2={at(sx, 0)} y1={sy.a} y2={sy.b} stroke={INK_SOFT} strokeWidth={1} />
             <line x1={at(sx, -0.06)} y1={at(sy, -0.06)} x2={at(sx, 0.03)} y2={at(sy, 0.03)} stroke={OK} strokeWidth={2} strokeDasharray="6 6" />
-            <text x={sx.b + 10} y={at(sy, 0) + 7} style={{ ...label(20, INK_SOFT), fill: INK_SOFT }}>
+            <text x={sx.b + 10} y={at(sy, 0) + 7} style={{ ...label(22, INK_SOFT), fill: INK_SOFT }}>
               nudging
             </text>
-            <text x={at(sx, 0) - 10} y={sy.b + 4} textAnchor="end" style={{ ...label(20, INK_SOFT), fill: INK_SOFT }}>
+            <text x={at(sx, 0) - 10} y={sy.b + 16} textAnchor="end" style={{ ...label(22, INK_SOFT), fill: INK_SOFT }}>
               backprop
             </text>
           </g>
@@ -258,11 +258,13 @@ export const BackpropScene: React.FC = () => {
         <Line at={agreeAt} x={RIGHT_X + PLOT + 196} y={plotTop + h(60)} size={24} color={INK}>
           All on the diagonal
         </Line>
-        <Line at={millionAt} x={RIGHT_X + PLOT + 196} y={plotTop + h(104)} size={24} color={OK_INK}>
+        <Line at={millionAt} x={RIGHT_X + PLOT + 196} y={plotTop + h(104)} size={24} color={INK}>
           Worst gap:{" "}
-          <MathRun>
-            <Num>2.9</Num> × 10<sup>−7</sup>
-          </MathRun>
+          <span style={{ color: OK_INK }}>
+            <MathRun>
+              <Num>2.9</Num> × 10<sup>−7</sup>
+            </MathRun>
+          </span>
         </Line>
 
         {/* ── The bill: kept activations, which serving never keeps ── */}
@@ -283,10 +285,10 @@ export const BackpropScene: React.FC = () => {
           Kept activations grow with batch size
           <span style={{ opacity: ease(frame, depthAt - 2, 10) }}> and depth</span>
         </Line>
-        <Line at={servingAt} x={SERVE_X} y={rowY(0) + BH / 2 + h(14)} size={22} color={INK_SOFT}>
-          keeps none
+        <Line at={servingAt} x={SERVE_X} y={rowY(0) + BH / 2 + h(22)} size={22} color={INK_SOFT}>
+          Keeps none
         </Line>
-        <Line at={ckptAt} x={STACK_X - 50} y={y(826) + h(46)} size={26} color={OK_INK}>
+        <Line at={ckptAt} x={STACK_X - 50} y={y(826) + h(46)} size={26} color={INK}>
           Checkpointing: keep a few
           <span style={{ opacity: ease(frame, recomputeAt, 10) }}>, recompute the rest</span>
         </Line>

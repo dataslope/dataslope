@@ -30,7 +30,7 @@ const PAY_X = 360;
 const JOIN_X = 920;
 const REF_X = 1340;
 const PANEL_Y = 300;
-const FIX_Y = 560;
+const FIX_Y = 535;
 const INNER_X = 1000;
 const LEFT_X = 1440;
 
@@ -179,7 +179,7 @@ export const ChasmScene: React.FC = () => {
           </span>
         </Note>
         <TableName g={jg} at={joinAllAt - 2} out={phaseOut}>
-          all three joined
+          All three joined
         </TableName>
         <DataTable
           g={jg}
@@ -199,7 +199,7 @@ export const ChasmScene: React.FC = () => {
         </Note>
         <Note at={paySumAt} x={jg.x} y={jg.rowTop(joined.rows.length) + h(52)} out={phaseOut}>
           <span style={noteLine(24, INK)}>
-            paid <b style={{ color: ACCENT_INK }}>{money(Number(CHASM.trap.result.rows[0][1]))}</b>
+            Paid <b style={{ color: ACCENT_INK }}>{money(Number(CHASM.trap.result.rows[0][1]))}</b>
             , refunded <b style={{ color: ACCENT_INK }}>{money(Number(CHASM.trap.result.rows[0][2]))}</b>
           </span>
         </Note>
@@ -213,7 +213,7 @@ export const ChasmScene: React.FC = () => {
         <Relation name="fan-orders-items" points={[fOrders.anchor("right"), fItems.anchor("left")]} from="exactly-one" to="one-or-many" at={panelAt + 10} />
         <Note at={panelAt + 16} x={X0} y={captionTop}>
           <span style={noteLine(22, INK)}>
-            One many-side: <b style={{ color: ACCENT_INK }}>one measure</b> inflates
+            One many-side: <b>one measure</b> inflates
           </span>
         </Note>
         {/* Each side's evidence, from this video's own runs, so the claim
@@ -234,7 +234,7 @@ export const ChasmScene: React.FC = () => {
         <Relation name="chasm-ref" points={[cCust.anchor("right"), cRef.anchor("left")]} from="exactly-one" to="zero-or-many" at={chasmTwoAt + 10} />
         <Note at={bothAt - 4} x={940} y={captionTop}>
           <span style={noteLine(22, INK)}>
-            Two many-sides: <b style={{ color: ACCENT_INK }}>both</b> inflate
+            Two many-sides: <b>both</b> inflate
           </span>
         </Note>
         <Note at={bothAt + 6} x={940} y={captionTop + h(42)}>
@@ -249,17 +249,16 @@ export const ChasmScene: React.FC = () => {
           lines={branches}
           x={X0}
           top={fixTop}
-          width={600}
-          size={19}
+          width={720}
           at={branchAt - 2}
           marks={[
             { line: "SUM(amount) AS paid", text: "SUM(amount) AS paid", at: branchAt + 8 },
             { line: "SUM(amount) AS refunded", text: "SUM(amount) AS refunded", at: branchAt + 14 },
           ]}
         />
-        <Flow points={[[X0 + 640, fixTop + h(120)], [INNER_X - 30, fixTop + h(120)]]} at={totalsAt} dur={12} />
+        <Flow points={[[X0 + 740, fixTop + h(120)], [INNER_X - 30, fixTop + h(120)]]} at={totalsAt} dur={12} />
         <TableName g={ig} at={totalsAt + 6}>
-          totals, <Mono>JOIN</Mono>
+          Totals, <Mono>JOIN</Mono>
         </TableName>
         <DataTable
           g={ig}
@@ -280,7 +279,7 @@ export const ChasmScene: React.FC = () => {
           </span>
         </Note>
         <TableName g={lg} at={leftAt}>
-          totals, <Mono>LEFT JOIN</Mono>
+          Totals, <Mono>LEFT JOIN</Mono>
         </TableName>
         <DataTable
           g={lg}
@@ -290,16 +289,14 @@ export const ChasmScene: React.FC = () => {
           bands={[{ row: left.rows.indexOf(ben), at: benAt + 8, color: MARK_OK }]}
         />
         <Note at={benAt + 12} x={LEFT_X} y={lg.rowTop(left.rows.length) + h(14)}>
-          <span style={noteLine(22, OK_INK)}>
-            <b>
-              {ben[0]} kept, refunded <Num>{ben[2]}</Num>
-            </b>
+          <span style={noteLine(22, INK)}>
+            <b style={{ color: OK_INK }}>{ben[0]} kept</b>, refunded <Num>{ben[2]}</Num>
           </span>
         </Note>
         {/* The 0.00 is COALESCE's (check.mjs, chasm.fix): a left join alone
             leaves Ben's refund NULL (2026-11-26 review). */}
         <Note at={coalesceAt} x={LEFT_X} y={lg.rowTop(left.rows.length) + h(56)}>
-          <span style={noteLine(21, INK_SOFT)}>
+          <span style={noteLine(22, INK_SOFT)}>
             <Mono>COALESCE</Mono> turns his <Mono>NULL</Mono> into <Num>{ben[2]}</Num>
           </span>
         </Note>

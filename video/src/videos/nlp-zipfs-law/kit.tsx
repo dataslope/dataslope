@@ -3,7 +3,8 @@ import { useCurrentFrame, useVideoConfig } from "remotion";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, headline, HIGHLIGHT, INK, INK_SOFT, PAPER } from "../../editorial/style";
+import { ACCENT, BAR, BLUE_INK, headline, HIGHLIGHT, INK, INK_SOFT, PAPER } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { H, Ink, W } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { SANS } from "../../theme/fonts";
@@ -22,10 +23,8 @@ import { ILLUSTRATIONS, IMAGES, VIDEO } from "./data";
  *   gem is blue);
  * - what one over the rank predicts is grey and dashed (LAW);
  * - the words that appear only once are orange (ONCE), the one accent hue;
- * - what the narration points at takes the red accent (the near tie, the
- *   tenth word's multiples of its prediction), and so does what gets thrown
- *   away (a stopword struck out, the grit through the sieve, the light heap
- *   on the balance);
+ * - what the narration points at is ink (the near tie, the tenth word's
+ *   multiples of its prediction, the strike through a stopword);
  * - a spoken word is swept with the yellow highlighter.
  */
 
@@ -39,9 +38,8 @@ export const LAW = INK_SOFT;
 export const LAW_FILL = `color-mix(in srgb, ${INK_SOFT} 22%, ${PAPER})`;
 export const ONCE = ds("orange", 500);
 export const ONCE_INK = inkOf.orange;
-export const POINT = ACCENT;
-export const POINT_INK = ACCENT_INK;
-export const POINT_WASH = `color-mix(in srgb, ${ACCENT} 20%, transparent)`;
+export const POINT = INK;
+export const POINT_INK = INK;
 export const EMPTY = ds("gray", 50);
 export const RULE = `color-mix(in srgb, ${INK} 22%, transparent)`;
 /** The log plot's faint decade grid. */
@@ -126,7 +124,7 @@ export const Mark: React.FC<{ at: number; out?: number; color?: string; children
           opacity: p > 0 ? 1 - o : 0,
         }}
       />
-      <span style={{ position: "relative" }}>{children}</span>
+      <span style={{ position: "relative", color: onTint("currentColor", p * (1 - o)) }}>{children}</span>
     </span>
   );
 };
@@ -167,7 +165,7 @@ export const Tag: React.FC<{
   weight?: number;
   style?: React.CSSProperties;
   children: React.ReactNode;
-}> = ({ x, y, at, out, dim, align = "left", size = 21, color = INK_SOFT, weight = 500, style, children }) => {
+}> = ({ x, y, at, out, dim, align = "left", size = 22, color = INK_SOFT, weight = 500, style, children }) => {
   const frame = useCurrentFrame();
   const p = ease(frame, at, 12);
   const o = out === undefined ? 0 : ease(frame, out, 10);

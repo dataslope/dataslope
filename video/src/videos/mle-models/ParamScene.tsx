@@ -62,7 +62,7 @@ export const ParamScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={6} at={qAt - 4} textAt={textAt - 4} size={52}>
-          What&apos;s the difference between a parametric and a non-parametric model?
+          What’s the difference between a parametric and a non-parametric model?
         </QuestionCard>
 
         {/* ── Parametric ── */}
@@ -105,8 +105,8 @@ export const ParamScene: React.FC = () => {
             × {SERVING.features} features: {Math.round(SERVING.bytes / 1e6)} MB as float32
           </span>
         </Line>
-        <Line at={checksAt - 2} x={COL_R} y={under + h(54)} size={26} color={ACCENT_INK}>
-          {int(SERVING.distancesPerPrediction)} distances per prediction
+        <Line at={checksAt - 2} x={COL_R} y={under + h(54)} size={26}>
+          <span style={{ color: ACCENT_INK }}>{int(SERVING.distancesPerPrediction)}</span> distances per prediction
         </Line>
         <Line at={servingAt} x={X0} y={under + h(54)} size={26} color={INK}>
           A serving decision

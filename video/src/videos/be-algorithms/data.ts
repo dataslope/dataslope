@@ -27,9 +27,9 @@ const A = results.arithmetic;
  *  the screen labels it one. */
 export const BIG_O = {
   rows: [
-    { n: A.bigO.small, pairs: A.bigO.smallPairs, pass: A.bigO.small, counted: false },
-    { n: C.bigO.n, pairs: C.bigO.pairsChecked, pass: C.bigO.hashLookups, counted: true },
-    { n: A.bigO.big, pairs: A.bigO.bigPairs, pass: A.bigO.big, counted: false },
+    { n: A.bigO.small, pairs: A.bigO.smallPairs, pass: A.bigO.small },
+    { n: C.bigO.n, pairs: C.bigO.pairsChecked, pass: C.bigO.hashLookups },
+    { n: A.bigO.big, pairs: A.bigO.bigPairs, pass: A.bigO.big },
   ],
   rate: A.bigO.rate,
   pairsMinutes: A.bigO.pairsMinutes,

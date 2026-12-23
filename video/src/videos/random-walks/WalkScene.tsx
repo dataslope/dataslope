@@ -16,10 +16,11 @@ import {
   leaveAt,
   prose,
   Spot,
+  STEP_COLOR,
+  useValueY,
   ValueGrid,
   WALK_X,
   WALK_Y,
-  useValueY,
   walkD,
   walkTip,
 } from "./parts";
@@ -66,7 +67,7 @@ export const WalkScene: React.FC = () => {
 
       {/* The first flips, spelled out as the narration describes a step. */}
       <Ink at={stepAt - 6} dur={14} style={{ left: 200, top: y(258) + 9, whiteSpace: "nowrap" }}>
-        <span style={label(20, INK_SOFT)}>First {FIRST_FLIPS.length} flips</span>
+        <span style={label(22, INK_SOFT)}>First {FIRST_FLIPS.length} flips</span>
       </Ink>
       {FIRST_FLIPS.map((f, i) => {
         const p = ease(frame, stepAt + i * 3, 10);
@@ -75,8 +76,8 @@ export const WalkScene: React.FC = () => {
           <div
             key={i}
             style={{
-              ...note(21),
-              ...badgeStyle(up ? "blue" : "red", 21),
+              ...note(22),
+              ...badgeStyle("orange", 22),
               position: "absolute",
               left: 380 + i * (CHIP_W + CHIP_GAP),
               // Centred where the 42px chip's middle was, beside its label.
@@ -100,7 +101,7 @@ export const WalkScene: React.FC = () => {
         ticks={[0, 100, 200, 300]}
         format={(v) => (v === 300 ? "300 flips" : String(v))}
         at={6}
-        size={20}
+        size={22}
       />
 
       <Layer>
@@ -126,7 +127,7 @@ export const WalkScene: React.FC = () => {
           <path
             d={walkD(WALK_A, WALK_X, yOf, FIRST_FLIPS.length)}
             fill="none"
-            stroke={ACCENT}
+            stroke={STEP_COLOR}
             strokeWidth={5}
             strokeLinejoin="round"
             strokeLinecap="round"
@@ -146,12 +147,12 @@ export const WalkScene: React.FC = () => {
 
       <Note at={upAt + 2} x={RIGHT + 30} y={(yOf(0) + yOf(END_A)) / 2 - 52}>
         <div style={{ ...headline(64), color: COLOR_INK.a }}>+{END_A}</div>
-        <div style={{ ...prose(21), marginTop: 6, whiteSpace: "nowrap" }}>steps after {STEPS} flips</div>
+        <div style={{ ...prose(22), marginTop: 6, whiteSpace: "nowrap" }}>steps after {STEPS} flips</div>
       </Note>
       <Note at={trendAt} x={RIGHT + 30} y={yOf(0) + 40}>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 12, whiteSpace: "nowrap", ...prose(21, INK) }}>
           <Key color={ACCENT} kind="dash" />
-          the trend the eye sees
+          The trend the eye sees
         </span>
       </Note>
 

@@ -113,7 +113,7 @@ export const JoinsScene: React.FC = () => {
       <Drift from={from} to={end + 40}>
         {/* The question inks in while "Question three" is said. */}
         <QuestionCard n={3} at={qAt - 4} textAt={Math.min(textAt - 4, qAt + 6)}>
-          Inner, left, right and full join: what&apos;s the difference?
+          Inner, left, right and full join: what’s the difference?
         </QuestionCard>
 
         {/* ── Four customers, seven orders, and a line for each match ── */}
@@ -165,7 +165,7 @@ export const JoinsScene: React.FC = () => {
             out={k.kind === "FULL" ? leftJoinAt - 4 : k.until === undefined ? undefined : k.until - 4}
             style={{ left: rg.x, top: rg.top - 40, whiteSpace: "nowrap", display: "flex", alignItems: "baseline", gap: 14 }}
           >
-            <span style={{ fontFamily: MONO, fontSize: 22, fontWeight: 500, color: INK }}>{k.kind} JOIN</span>
+            <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK }}>{k.kind} JOIN</span>
             <span style={{ ...note(22, INK_SOFT), ...TABULAR }}>{k.rows} rows</span>
           </Ink>
         ))}
@@ -201,8 +201,8 @@ export const JoinsScene: React.FC = () => {
                 />
                 <Venn kind={k.kind} />
                 <div style={{ position: "relative" }}>
-                  <div style={{ fontFamily: MONO, fontSize: 22, fontWeight: 500, color: INK, whiteSpace: "nowrap" }}>{k.kind}</div>
-                  <div style={{ ...note(21, INK_SOFT), ...TABULAR, whiteSpace: "nowrap" }}>{k.rows} rows</div>
+                  <div style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK, whiteSpace: "nowrap" }}>{k.kind}</div>
+                  <div style={{ ...note(22, INK_SOFT), ...TABULAR, whiteSpace: "nowrap" }}>{k.rows} rows</div>
                 </div>
               </div>
             </Ink>

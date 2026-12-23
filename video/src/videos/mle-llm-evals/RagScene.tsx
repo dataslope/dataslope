@@ -99,7 +99,7 @@ export const RagScene: React.FC = () => {
   const halfAt = n.word("q3-follow", "more than half the time");
   const fixAt = n.word("q3-follow", "Fix retrieval first");
   const fixes = [
-    { text: "better chunking", at: n.word("q3-follow", "better chunking") },
+    { text: "Better chunking", at: n.word("q3-follow", "better chunking") },
     { text: "hybrid keyword search", at: n.word("q3-follow", "hybrid keyword search") },
     { text: "a reranker", at: n.word("q3-follow", "a reranker") },
   ];
@@ -174,8 +174,8 @@ export const RagScene: React.FC = () => {
           ]}
         />
         <Arrow points={[[retr.cx + retr.w / 2 + 8, retr.cy], [gen.cx - gen.w / 2 - 8, gen.cy]]} at={halvesAt + 6} color={DATA} />
-        <Line x={(retr.cx + retr.w / 2 + gen.cx - gen.w / 2) / 2} width={300} align="center" y={retr.cy - 50} at={halvesAt + 10} size={21} color={DATA}>
-          passages
+        <Line x={(retr.cx + retr.w / 2 + gen.cx - gen.w / 2) / 2} width={300} align="center" y={retr.cy - 50} at={halvesAt + 10} size={22} color={DATA}>
+          Passages
         </Line>
         <Box
           r={gen}
@@ -217,9 +217,9 @@ export const RagScene: React.FC = () => {
                 position: "absolute",
                 left: slot(0, r - 1).x,
                 width: SLOT_W,
-                top: slot(0, 0).y - 32,
+                top: slot(0, 0).y - 36,
                 textAlign: "center",
-                ...label(19, INK_SOFT),
+                ...label(22, INK_SOFT),
                 opacity: ease(frame, recallAt + r, 10),
               }}
             >
@@ -228,7 +228,7 @@ export const RagScene: React.FC = () => {
           ))}
           {RAG.ranks.map((rank, q) => (
             <React.Fragment key={q}>
-              <Line x={X0} y={y(QUERY_Y[q]) - 13} at={labeledAt + 4 + q * 4} size={21} color={frame >= threeAt + q * 3 ? INK : INK_SOFT}>
+              <Line x={X0} y={y(QUERY_Y[q]) - 15} at={labeledAt + 4 + q * 4} size={24} color={frame >= threeAt + q * 3 ? INK : INK_SOFT}>
                 Query {q + 1}
               </Line>
               {[0, 1, 2, 3, 4].map((r) => {
@@ -253,7 +253,7 @@ export const RagScene: React.FC = () => {
                 );
               })}
               <Line x={SLOT_X + 5 * (SLOT_W + SLOT_GAP) + 20} y={y(QUERY_Y[q]) - 15} at={ranksAt[q] + 4} size={24} color={rank ? GOOD_INK : BAD_INK}>
-                {rank ? `rank ${rank}` : "nowhere"}
+                {rank ? `Rank ${rank}` : "Nowhere"}
                 <span style={{ color: INK_SOFT }}>
                   {" "}
                   · <Fade at={avgAt + q * 6}>{rank ? <MathRun>1/{rank}</MathRun> : <MathRun>0</MathRun>}</Fade>
@@ -298,12 +298,12 @@ export const RagScene: React.FC = () => {
           <div style={{ position: "absolute", left: GEN_X, top: y(640) + 100, display: "flex", alignItems: "center", gap: 12, fontSize: 24 }}>
             <span style={{ display: "flex", alignItems: "center", gap: 10, opacity: ease(frame, rightAt, 10) }}>
               <Tick at={rightAt + 2} size={24} />
-              <span style={{ ...label(24, GOOD_INK) }}>true</span>
+              <span style={{ ...label(24, INK) }}>True</span>
             </span>
             <span style={{ width: 24 }} />
             <span style={{ display: "flex", alignItems: "center", gap: 10, opacity: ease(frame, supportAt, 10) }}>
               <Cross at={supportAt + 4} size={22} />
-              <span style={{ ...label(24, BAD_INK) }}>not in the passages</span>
+              <span style={{ ...label(24, INK) }}>Not in the passages</span>
             </span>
           </div>
           <Line x={GEN_X} y={y(640) + 150} at={failsAt} size={26} color={BAD_INK} weight={600}>
@@ -312,7 +312,7 @@ export const RagScene: React.FC = () => {
             </Mark>
           </Line>
           <Line x={GEN_X} y={y(640) + 200} at={checkAt} size={24} color={INK_SOFT}>
-            A claim you can&apos;t check
+            A claim you can’t check
           </Line>
         </Clear>
 
@@ -320,8 +320,8 @@ export const RagScene: React.FC = () => {
         <Line x={X0} y={y(400)} at={followAt} size={24} color={INK_SOFT}>
           Answers are wrong, and
         </Line>
-        <Line x={X0} y={y(400) + 44} at={p45At - 4} size={34} color={BAD_INK} weight={600}>
-          Recall@5 = <Num>{RECALL_FOLLOW.recallAt5.toFixed(2)}</Num>
+        <Line x={X0} y={y(400) + 44} at={p45At - 4} size={34} weight={600}>
+          Recall@5 = <span style={{ color: BAD_INK }}><Num>{RECALL_FOLLOW.recallAt5.toFixed(2)}</Num></span>
         </Line>
         <Line x={X0} y={y(400) + 106} at={halfAt} size={26}>
           The right passage is missing <Num>{pct(RECALL_FOLLOW.missing)}</Num> of the time
@@ -331,7 +331,7 @@ export const RagScene: React.FC = () => {
             Fix retrieval first
           </Mark>
         </Line>
-        <Line x={X0} y={y(400) + 226} at={fixes[0].at - 2} size={26} color={GOOD_INK}>
+        <Line x={X0} y={y(400) + 226} at={fixes[0].at - 2} size={26}>
           {fixes.map((f, i) => (
             <Fade key={f.text} at={f.at}>
               {i ? ", " : ""}
@@ -339,13 +339,13 @@ export const RagScene: React.FC = () => {
             </Fade>
           ))}
         </Line>
-        <Line x={GEN_X} y={y(400) + 44} at={promptAt} size={34} color={BAD_INK} weight={600}>
+        <Line x={GEN_X} y={y(400) + 44} at={promptAt} size={34} weight={600}>
           <Strike at={helpAt + 2} color={BAD}>
             Rewrite the prompt
           </Strike>
         </Line>
         <Line x={GEN_X} y={y(400) + 106} at={helpAt + 6} size={26}>
-          Won&apos;t help: the passage never reached the model
+          Won’t help: the passage never reached the model
         </Line>
 
         {/* Under both: fifty passages, the right one lost among them. */}
@@ -372,13 +372,13 @@ export const RagScene: React.FC = () => {
             );
           })}
         </svg>
-        <Line x={CTX_X + (RIGHT + 0.5) * passageW} width={420} align="center" y={ctxY + 44} at={loseAt} size={22} color={BAD_INK}>
-          The right passage<Fade at={crowdAt}>, lost in the crowd</Fade>
+        <Line x={CTX_X + (RIGHT + 0.5) * passageW} width={420} align="center" y={ctxY + 44} at={loseAt} size={22}>
+          The right passage<Fade at={crowdAt}>, <span style={{ color: BAD_INK }}>lost in the crowd</span></Fade>
         </Line>
         <Line x={CTX_X} y={ctxY + 44} at={payAt} size={22}>
           You pay for all <Num>{CTX_N}</Num>
         </Line>
-        <Line x={CTX_X} y={ctxY + 88} at={crowdAt + 8} size={20} color={INK_SOFT}>
+        <Line x={CTX_X} y={ctxY + 88} at={crowdAt + 8} size={22} color={INK_SOFT}>
           Answers got worse as the context grew ({SOURCES.lostInTheMiddle})
         </Line>
         <Line x={1240} y={ctxY - 62} at={fewAt} size={26} color={GOOD_INK} weight={600}>
@@ -395,7 +395,7 @@ export const RagScene: React.FC = () => {
             tool lit. */}
         <Box r={{ cx: 1290, cy: y(190), w: 210, h: 54 }} at={actAt - 6} title="Assistant" icon={Bot} size={22} />
         <Arrow points={[[1403, y(190)], [1497, y(190)]]} at={actAt - 2} head={11} />
-        <Box r={{ cx: 1630, cy: y(190), w: 250, h: 54 }} at={actAt} title="File a Ticket" icon={Ticket} size={22} tones={[{ at: actAt + 6, tone: "lit" }]} />
+        <Box r={{ cx: 1630, cy: y(190), w: 250, h: 54 }} at={actAt} title="File a ticket" icon={Ticket} size={22} tones={[{ at: actAt + 6, tone: "lit" }]} />
         <Line x={1240} y={ctxY + 46} at={earnsAt - 4} size={26}>
           <Mark at={earnsAt + 4}>A reranker earns its latency</Mark>
         </Line>

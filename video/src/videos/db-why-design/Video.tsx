@@ -48,10 +48,10 @@ const Scenes: React.FC = () => {
       <Scene from={cut("ask")} to={until(cut("gate"))} fade={6}>
         <JoinScene />
       </Scene>
-      <Scene from={cut("gate")} to={until(cut("orbiter"))} fade={6}>
+      <Scene from={cut("gate")} to={until(cut("name"))} fade={6}>
         <GateScene />
       </Scene>
-      <Scene from={cut("orbiter")} to={durationInFrames + OVERLAP} fade={6}>
+      <Scene from={cut("name")} to={durationInFrames + OVERLAP} fade={6}>
         <OrbiterScene />
       </Scene>
     </>

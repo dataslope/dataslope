@@ -29,7 +29,7 @@ const OVERLAP = 6;
  * along with every animation inside them.
  */
 const SCENES: [string, React.FC][] = [
-  ["hook", HookScene],
+  ["hook-start", HookScene],
   ["when", WhenScene],
   ["filter", FilterScene],
   ["key", KeyScene],

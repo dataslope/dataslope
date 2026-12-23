@@ -207,7 +207,7 @@ export const script: NarrationScript = {
     },
     {
       id: "demo",
-      text: "The course's tiny version does the same: after the word the, cat comes three times and dog twice, so it guesses cat.",
+      text: "A tiny version does the same: after the word the, cat comes three times and dog twice, so it guesses cat.",
       pauseAfter: 0.8,
     },
     {

@@ -10,10 +10,10 @@ import { Sfx } from "../../sound/Sfx";
 import { SNAP } from "./data";
 import { colsOf, DataTable, Drift, geoOf, KeyArrow, lineOf, Listing, listingHeight, listingWidth, MARK, MARK_OK, OK_INK, TableName, X0 } from "./parts";
 
-const TOP = 330;
-const SNAP_X = 1130;
-const SIZE = 19;
-const ROWS = { headH: 38, rowH: 42, bodySize: 21, headSize: 19 } as const;
+const TOP = 290;
+const SNAP_X = 1140;
+const SIZE = 24;
+const ROWS = { headH: 38, rowH: 42, bodySize: 24, headSize: 22 } as const;
 
 /**
  * Question 6, on the video's own two orders. Left, the insert-only log: six
@@ -74,7 +74,7 @@ export const SnapScene: React.FC = () => {
 
   // The periodic snapshot, in the rebuild listing's place until it comes.
   const DS = SNAP.daily;
-  const gds = geoOf(DS, SNAP_X + 20, sTop, h, ROWS);
+  const gds = geoOf(DS, SNAP_X, sTop, h, ROWS);
   const dsStatus = DS.cols.indexOf("status");
   const ds502 = DS.rows.map((r, i) => (r[0] === "502" ? i : -1)).filter((i) => i >= 0);
   const dsOut = rebuildAt - 6;
@@ -114,7 +114,7 @@ export const SnapScene: React.FC = () => {
         />
         {/* Beside the table's name, clear of the arrows that leave its rows. */}
         <Note at={sixAt} x={gl.x + 300} y={gl.top - 42}>
-          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             <b><Num>{SNAP.logRows}</Num> rows</b> for <Num>{SR.rows.length}</Num> orders
             <span style={{ color: INK_SOFT, opacity: ease(frame, wholeAt, 10) }}>: the whole history</span>
           </span>
@@ -132,10 +132,10 @@ export const SnapScene: React.FC = () => {
           marks={[{ row: s502, col: 1, at: cancelledAt + 2, out: thenAt }]}
         />
         <Note at={easyAt} x={gs.right + 28} y={gs.rowTop(0) + h(2)}>
-          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>One row per order: easy</span>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>One row per order: easy</span>
         </Note>
         <Note at={paidAt} x={gs.right + 28} y={gs.rowTop(s502) + h(6)}>
-          <span style={{ ...note(23, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Paid first? Not here</span>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Paid first? <span style={{ color: ACCENT_INK }}>Not here</span></span>
         </Note>
 
         {/* The periodic kind: a row per order per day, still no "paid" for 502. */}
@@ -151,7 +151,7 @@ export const SnapScene: React.FC = () => {
           marks={ds502.map((row, i) => ({ row, col: dsStatus, at: cancelledAt + 6 + i * 4 }))}
         />
         <Note at={paidAt + 4} x={gds.x} y={gds.rowTop(DS.rows.length) + h(14)} out={dsOut}>
-          <span style={{ ...note(23, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Periodic: still no &ldquo;paid&rdquo; for <Num>502</Num>
           </span>
         </Note>
@@ -179,9 +179,9 @@ export const SnapScene: React.FC = () => {
         {/* The log rebuilds the snapshot: its latest row per order. */}
         <Listing
           lines={S.lines}
-          x={SNAP_X + 20}
+          x={SNAP_X}
           top={sTop}
-          width={660}
+          width={listingWidth(S.lines, SIZE)}
           size={SIZE}
           at={rebuildAt}
           title="Rebuilt from the log (row 1 per order, newest first)"
@@ -193,16 +193,16 @@ export const SnapScene: React.FC = () => {
         {latest.map((r, i) => (
           <KeyArrow key={i} from={[gl.right + 8, gl.rowMid(r)]} to={[gs.x - 10, gs.rowMid(i)]} at={latestAt + 4 + i * 6} color={OK_INK} />
         ))}
-        <Note at={cantAt} x={SNAP_X + 20} y={sTop + listingHeight(S.lines.length, SIZE) + h(24)}>
-          <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The snapshot can&rsquo;t rebuild the log</span>
+        <Note at={cantAt} x={SNAP_X} y={sTop + listingHeight(S.lines.length, SIZE) + h(24)} out={auditAt - 4}>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>The snapshot can&rsquo;t rebuild the log</span>
         </Note>
 
         {/* The advice. */}
-        <Note at={auditAt} x={SNAP_X + 20} y={sTop + listingHeight(S.lines.length, SIZE) + h(80)}>
+        <Note at={auditAt} x={SNAP_X} y={sTop + listingHeight(S.lines.length, SIZE) + h(24)}>
           <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
             History must be auditable?
             <br />
-            <span style={{ color: OK_INK, fontWeight: 500, opacity: ease(frame, keepAt, 10) }}>Keep the log</span>
+            <span style={{ fontWeight: 600, opacity: ease(frame, keepAt, 10) }}>Keep the log</span>
             <span style={{ opacity: ease(frame, serveAt, 10) }}>, serve the snapshot from it</span>
           </span>
         </Note>

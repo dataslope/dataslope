@@ -52,10 +52,10 @@ export const LibraryScene: React.FC = () => {
   const payAt = n.word("buys-in", "pay");
   const end = n.beat("ask").from;
 
-  const books = useEntityLayout({ x: X0, y: y(TOP), width: 300, name: "books", columns: LIBRARY.books });
-  const copies = useEntityLayout({ x: 580, y: y(TOP), width: 340, name: "book_copies", columns: LIBRARY.copies });
-  const loans = useEntityLayout({ x: 1040, y: y(LOANS_Y), width: 400, name: "loans", columns: LIBRARY.loans });
-  const borrowers = useEntityLayout({ x: 1520, y: y(TOP), width: RIGHT - 1520, name: "borrowers", columns: LIBRARY.borrowers });
+  const books = useEntityLayout({ x: X0, y: y(TOP), width: 300, text: 24, name: "books", columns: LIBRARY.books });
+  const copies = useEntityLayout({ x: 580, y: y(TOP), width: 340, text: 24, name: "book_copies", columns: LIBRARY.copies });
+  const loans = useEntityLayout({ x: 1040, y: y(LOANS_Y), width: 400, text: 24, name: "loans", columns: LIBRARY.loans });
+  const borrowers = useEntityLayout({ x: 1520, y: y(TOP), width: RIGHT - 1520, text: 24, name: "borrowers", columns: LIBRARY.borrowers });
 
   const b = books.anchor("right", "id");
   const c = copies.anchor("left", "book_id");
@@ -96,7 +96,7 @@ export const LibraryScene: React.FC = () => {
             right={RIGHT}
             top={y(FIG_Y)}
             entries={[
-              { badge: "PK", text: "the row's identity", at: bookAt + 6 },
+              { badge: "PK", text: "the row’s identity", at: bookAt + 6 },
               { badge: "UK", text: "unique", at: barcodeAt },
               { badge: "FK", text: "points at another table", at: pointsAt - 2 },
               { end: "exactly-one", text: "exactly one", at: oneAt - 2 },
@@ -126,7 +126,7 @@ export const LibraryScene: React.FC = () => {
             dim={notAt}
           />
           <Note at={threeAt} x={copies.left} y={copies.bottom + 22} out={lentAt + 6}>
-            <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Three copies: three rows here.</span>
+            <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Three copies: three rows here.</span>
           </Note>
 
           <Entity
@@ -155,15 +155,15 @@ export const LibraryScene: React.FC = () => {
             label="makes"
           />
           <Note at={pointsAt + 4} x={loans.left} y={loans.bottom + 18}>
-            <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
+            <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
               <Mark at={tellAt - 2}>A loan points at a copy, not a title.</Mark>
             </span>
           </Note>
           <Note at={titleAt + 2} x={books.left} y={books.bottom + 18} out={copyAt}>
-            <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>The title, as the catalog lists it</span>
+            <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>The title, as the catalog lists it</span>
           </Note>
           <Note at={copyAt + 4} x={copies.left} y={copies.bottom + 22} out={threeAt - 2}>
-            <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>The copy, as it sits on the shelf</span>
+            <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>The copy, as it sits on the shelf</span>
           </Note>
         </div>
       </Drift>

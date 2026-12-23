@@ -155,7 +155,7 @@ export const PageScene: React.FC = () => {
                   <path d={`M${p.x + 2},${bTop} v8 H${p.x + p.w - 2} v-8`} fill="none" stroke={BAR} strokeWidth={2} />
                 </svg>
                 <Note at={at + 2} x={p.x} y={bTop + 14} width={p.w} style={{ textAlign: "center" }}>
-                  <span style={{ ...label(21, BLUE_INK), whiteSpace: "nowrap" }}>{p.says}</span>
+                  <span style={{ ...label(22, BLUE_INK), whiteSpace: "nowrap" }}>{p.says}</span>
                 </Note>
               </React.Fragment>
             );
@@ -163,13 +163,13 @@ export const PageScene: React.FC = () => {
         <Note at={jumpAt} x={X0} y={qTop + h(104)}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             Jumps to any page,{" "}
-            <span style={{ color: ACCENT_INK, opacity: ease(frame, walksAt, 10) }}>but the database walks every row it skips.</span>
+            <span style={{ opacity: ease(frame, walksAt, 10) }}>but the database walks every row it skips.</span>
           </span>
         </Note>
 
         {/* What it costs: rows the index scan read, for twenty returned. */}
         <Note at={runAt} x={X0} y={chartTop}>
-          <span style={{ ...label(21, INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>
             Rows read for one page of <Num>{PAGE_SIZE}</Num>
             <span style={{ color: INK_SOFT, opacity: ease(frame, articlesAt, 10) }}>
               {" "}· PostgreSQL, <Num>{thousands(PAGE.articles)}</Num> articles, newest first
@@ -177,7 +177,7 @@ export const PageScene: React.FC = () => {
           </span>
         </Note>
         <Note at={p1At} x={X0} y={chartTop + h(32)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
             <span style={{ color: BLUE_INK }}>■ by offset</span>
             <span style={{ color: OK_INK, opacity: ease(frame, depthAt, 10) }}>{"   "}■ by cursor</span>
           </span>
@@ -213,22 +213,22 @@ export const PageScene: React.FC = () => {
         <div style={{ position: "absolute", left: BAR_X0, top: axisY, width: BAR_X1 - BAR_X0, height: 1, background: HAIRLINE, opacity: ease(frame, p1At, 12) }} />
         {Array.from({ length: DECADES + 1 }, (_, d) => (
           <Note key={d} at={p1At + d} x={BAR_X0 + (d / DECADES) * (BAR_X1 - BAR_X0) - 40} y={axisY + 8} width={80} style={{ textAlign: "center" }}>
-            <span style={{ ...note(19, INK_SOFT), whiteSpace: "nowrap" }}>
+            <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
               <Num>{thousands(10 ** d)}</Num>
             </span>
           </Note>
         ))}
-        <Note at={p1At + 8} x={BAR_X1 + 50} y={axisY + 8}>
-          <span style={{ ...note(19, INK_SOFT), whiteSpace: "nowrap" }}>log scale</span>
+        <Note at={p1At + 8} x={X0} y={axisY + 8}>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>log scale</span>
         </Note>
 
         {/* Page 500 as Postgres ran it: the scan reads what OFFSET skips. */}
         <Note at={p500At} x={LIST_X[0]} y={listTop} out={repeatAt - 6}>
-          <span style={{ ...label(21, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Page 500, as Postgres ran it</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Page 500, as Postgres ran it</span>
         </Note>
         {page500.query.map((l, i) => (
           <Note key={l} at={p500At + 4 + i * 4} x={LIST_X[0]} y={listTop + h(46) + i * h(38)} out={repeatAt - 6}>
-            <span style={{ fontFamily: MONO, fontSize: 23, color: INK, whiteSpace: "pre", fontVariantLigatures: "none" }}>
+            <span style={{ fontFamily: MONO, fontSize: LIST_SIZE, color: INK, whiteSpace: "pre", fontVariantLigatures: "none" }}>
               {l.includes("OFFSET") ? <Mark at={p500At + 20}>{l}</Mark> : l}
             </span>
           </Note>
@@ -243,7 +243,7 @@ export const PageScene: React.FC = () => {
         {lists.map((l, li) => (
           <React.Fragment key={l.title}>
             <Note at={li === 0 ? repeatAt : l.at} x={LIST_X[li]} y={listTop}>
-              <span style={{ ...label(21, li === 0 ? INK : l.tone === "bad" ? ACCENT_INK : OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>{l.title}</span>
+              <span style={{ ...label(22, li === 0 ? INK : l.tone === "bad" ? BLUE_INK : OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>{l.title}</span>
             </Note>
             {l.ids.map((id, i) => {
               const first = i === 0 && li > 0;
@@ -266,7 +266,7 @@ export const PageScene: React.FC = () => {
           </React.Fragment>
         ))}
         <Note at={publishedAt} x={LIST_X[1]} y={listTop - h(46)}>
-          <span style={{ ...note(23, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             + article {thousands(PAGE.published)} published
           </span>
         </Note>
@@ -288,11 +288,11 @@ export const PageScene: React.FC = () => {
           <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>
             Decodes to{" "}
             <span style={{ fontFamily: MONO, fontSize: 24, color: INK, fontWeight: 500 }}>{JSON.stringify(PAGE.cursorDecoded).replace(":", ": ")}</span>
-            , page 1's last ID
+            , page 1’s last ID
           </span>
         </Note>
         <Note at={afterAt} x={LIST_X[0]} y={cursorTop + h(92)}>
-          <span style={{ fontFamily: MONO, fontSize: 22, color: INK, whiteSpace: "nowrap" }}>
+          <span style={{ fontFamily: MONO, fontSize: LIST_SIZE, color: INK, whiteSpace: "nowrap" }}>
             <span style={{ color: METHOD_INK, fontWeight: 500 }}>GET</span> /articles?limit={PAGE_SIZE}&after={PAGE.cursorToken}
           </span>
         </Note>
@@ -309,7 +309,7 @@ export const PageScene: React.FC = () => {
         <Note at={orderAt} x={LIST_X[0]} y={y(770) + h(88)}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
             A unique, unchanging order:{" "}
-            <span style={{ fontFamily: MONO, fontSize: 23, fontWeight: 500 }}>
+            <span style={{ fontFamily: MONO, fontSize: LIST_SIZE, fontWeight: 500 }}>
               (created_at, <Mark at={tieAt + 4}>id</Mark>)
             </span>
             <span style={{ opacity: ease(frame, indexAt, 10) }}>

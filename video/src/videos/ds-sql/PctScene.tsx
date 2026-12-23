@@ -3,11 +3,11 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, TABULAR, label, note, svgText } from "../../editorial/style";
+import { ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, TABULAR, label, note, svgText } from "../../editorial/style";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { PCT } from "./data";
-import { colsOf, DataTable, Drift, geoOf, Listing, listingHeight, MARK_OK, OK, OK_INK, rowsAt, X0 } from "./parts";
+import { CODE, colsOf, DataTable, Drift, geoOf, Listing, listingHeight, MARK_OK, OK, OK_INK, rowsAt, X0 } from "./parts";
 
 /** A log axis from 60 ms to 3 s: the fast body spread out, the tail kept. */
 const LO = 60;
@@ -16,11 +16,10 @@ const AX_X0 = 150;
 const AX_X1 = 1700;
 const STRIP_Y = 440;
 const SQL_TOP = 590;
-const SIZE = 19;
 /** The listings are as wide as their longest line: PERCENTILE_CONT cast to
- *  numeric so Postgres's ROUND(x, 1) takes it, 84 characters at 19px. */
-const SQL_W = 1000;
-const RES_X = 1230;
+ *  numeric so Postgres's ROUND(x, 1) takes it, 84 characters. */
+const SQL_W = 1255;
+const RES_X = 1420;
 
 const px = (ms: number) => AX_X0 + ((Math.log(ms) - Math.log(LO)) / (Math.log(HI) - Math.log(LO))) * (AX_X1 - AX_X0);
 
@@ -93,8 +92,8 @@ export const PctScene: React.FC = () => {
   const disc = Number(M.rows[0][1]);
   const p90 = Number(P.rows[0][0]);
   const resTop = y(SQL_TOP);
-  const mg = geoOf(M, RES_X, resTop, h, { rowH: 46 });
-  const pg = geoOf(P, RES_X, resTop, h, { rowH: 46 });
+  const mg = geoOf(M, RES_X, resTop, h, { rowH: 48 });
+  const pg = geoOf(P, RES_X, resTop, h, { rowH: 48 });
   const sorted = PCT.values;
   const faster = sorted.flatMap((v, i) => (v < PCT.mean ? [i] : []));
   // The two values the median falls between (the sixth and seventh).
@@ -125,7 +124,7 @@ export const PctScene: React.FC = () => {
           {[100, 300, 1000, 3000].map((t) => (
             <g key={t}>
               <line x1={px(t)} x2={px(t)} y1={sy + 22} y2={sy + 30} stroke={INK_SOFT} strokeWidth={1.4} />
-              <text x={px(t)} y={sy + 54} textAnchor="middle" fill={INK_SOFT} style={{ ...label(19, INK_SOFT), ...TABULAR }}>
+              <text x={px(t)} y={sy + 54} textAnchor="middle" fill={INK_SOFT} style={{ ...label(22, INK_SOFT), ...TABULAR }}>
                 {t >= 1000 ? `${t / 1000} s` : `${t} ms`}
               </text>
             </g>
@@ -147,7 +146,7 @@ export const PctScene: React.FC = () => {
             );
           })}
         </svg>
-        <div style={{ position: "absolute", left: AX_X0 - 10, top: sy + h(70), ...label(19, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, twelveAt + 4, 12) }}>
+        <div style={{ position: "absolute", left: AX_X0 - 10, top: sy + h(70), ...label(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, twelveAt + 4, 12) }}>
           12 made-up request times (log scale)
         </div>
         <Marker at={meanAt + 2} out={whyAt} ms={PCT.mean} y={sy} color={ACCENT_INK}>
@@ -158,7 +157,7 @@ export const PctScene: React.FC = () => {
             position: "absolute",
             left: px(sorted[faster[0]]) - 10,
             top: sy - h(70),
-            ...note(22, OK_INK),
+            ...note(24, INK),
             whiteSpace: "nowrap",
             opacity: ease(frame, slowerAt + 6, 12) * (1 - ease(frame, contAt, 10)),
           }}
@@ -176,7 +175,7 @@ export const PctScene: React.FC = () => {
             position: "absolute",
             left: px(p90) + 10,
             top: sy + h(80),
-            ...note(22, INK),
+            ...note(24, INK),
             whiteSpace: "nowrap",
             opacity: ease(frame, nineAt, 12),
           }}
@@ -190,16 +189,16 @@ export const PctScene: React.FC = () => {
           <path
             d={`M${px(p90)},${sy - 100} L${px(p90)},${sy - 110} L${px(HI)},${sy - 110} L${px(HI)},${sy - 100}`}
             fill="none"
-            stroke={ACCENT}
+            stroke={INK}
             strokeWidth={2.6}
           />
-          <text x={(px(p90) + px(HI)) / 2} y={sy - 122} textAnchor="middle" style={svgText({ ...label(19, ACCENT_INK), fontWeight: 500 })}>
+          <text x={(px(p90) + px(HI)) / 2} y={sy - 122} textAnchor="middle" style={svgText({ ...label(22, INK), fontWeight: 500 })}>
             the slow tail
           </text>
         </svg>
 
         {/* ── The two medians, then the two p90s ── */}
-        <Listing lines={M.lines} x={X0} top={resTop} width={SQL_W} size={SIZE} at={contAt - 4} out={whyAt} marks={[{ line: 1, at: contAt + 6 }, { line: 2, at: discAt + 4, color: MARK_OK }]} />
+        <Listing lines={M.lines} x={X0} top={resTop} width={SQL_W} size={CODE} at={contAt - 4} out={whyAt} marks={[{ line: 1, at: contAt + 6 }, { line: 2, at: discAt + 4, color: MARK_OK }]} />
         <DataTable
           g={mg}
           cols={colsOf(M, { median_cont: { ink: BLUE_INK }, median_disc: { ink: BLUE_INK, at: discAt + 2 } })}
@@ -208,14 +207,14 @@ export const PctScene: React.FC = () => {
           rows={rowsAt(M.rows, medAt)}
           marks={[{ row: 0, col: 1, at: fiftyAt, color: MARK_OK }]}
         />
-        <Listing lines={P.lines} x={X0} top={resTop} width={SQL_W} size={SIZE} at={whyAt + 4} marks={[{ line: 1, at: p90At }]} />
+        <Listing lines={P.lines} x={X0} top={resTop} width={SQL_W} size={CODE} at={whyAt + 4} marks={[{ line: 1, at: p90At }]} />
         <DataTable g={pg} cols={colsOf(P, { p90_cont: { ink: BLUE_INK }, p90_disc: { ink: BLUE_INK } })} at={p90At - 2} rows={rowsAt(P.rows, p90At + 2)} />
         <div
           style={{
             position: "absolute",
             left: X0,
-            top: resTop + listingHeight(M.lines.length, SIZE) + h(18),
-            ...note(22, INK_SOFT),
+            top: resTop + listingHeight(M.lines.length, CODE) + h(18),
+            ...note(24, INK_SOFT),
             whiteSpace: "nowrap",
             opacity: ease(frame, discAt + 6, 12) * (1 - ease(frame, whyAt, 10)),
           }}

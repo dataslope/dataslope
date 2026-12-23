@@ -10,7 +10,7 @@ import { MONO } from "../../theme/fonts";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ASYNC, ms } from "./data";
-import { Band, Drift, Flow, lerp, Node, OK, OK_INK, tint, X0 } from "./parts";
+import { Band, Drift, Flow, lerp, Node, OK, tint, X0 } from "./parts";
 import { type Axis, msX, MsAxis, WaitBar } from "./timeline";
 
 const AXIS: Axis = { x: 300, perMs: 30 };
@@ -70,9 +70,13 @@ export const BlockScene: React.FC = () => {
   // The server.
   const laneY = y(LANE_Y);
   const laneH = h(LANE_H);
-  const moved = ease(frame, poolAt + 8, 22);
-  const flow = ease(frame, awaitAt + 6, 40);
+  // The call leaves the loop's lane; behind it the loop serves the requests.
+  const moved = ease(frame, poolAt + 2, 18);
+  const runsAt = poolAt + 22;
+  const flow = ease(frame, runsAt, 20);
   const stalled = ease(frame, stallsAt, 10) * (1 - flow);
+  // Each request turns green, holds so it is seen, then leaves.
+  const servedAt = (k: number) => runsAt + k * 5;
   const callX = lerp(AXIS.x, POOL.x + 24, moved);
   const callY = lerp(laneY, y(POOL.y) + h(46), moved);
   const callText = frame >= heavyAt ? "a heavy computation" : frame >= httpAt ? "a sync HTTP request" : "a blocking sleep";
@@ -84,12 +88,12 @@ export const BlockScene: React.FC = () => {
       <Sfx name="el-scratch" at={thirtyAt} level={-32} />
       <Sfx name="el-pencil" at={serverAt} level={-35} />
       <Sfx name="el-scratch" at={stallsAt + 2} level={-32} />
-      <Sfx name="el-whoosh" at={poolAt + 8} level={-35} />
-      <Sfx name="el-chime" at={awaitAt + 10} level={-33} />
+      <Sfx name="el-whoosh" at={poolAt + 2} level={-35} />
+      <Sfx name="el-chime" at={runsAt + 4} level={-33} />
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={8} at={qAt - 4} textAt={textAt - 4} size={54}>
-          Why can&apos;t you just call a blocking function inside a coroutine?
+          Why can’t you just call a blocking function inside a coroutine?
         </QuestionCard>
         <Note at={oneThreadAt} x={X0} y={y(290)}>
           <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
@@ -103,8 +107,8 @@ export const BlockScene: React.FC = () => {
           { name: "b", wait: msB },
         ].map((f, i) => (
           <React.Fragment key={f.name}>
-            <Note at={oneThreadAt + 4} x={AXIS.x - 40} y={y(GHOST[i]) + h(GHOST_H) / 2 - 13}>
-              <span style={{ fontFamily: MONO, fontSize: 21, fontWeight: 500, color: INK_SOFT }}>{f.name}</span>
+            <Note at={oneThreadAt + 4} x={AXIS.x - 40} y={y(GHOST[i]) + h(GHOST_H) / 2 - 15}>
+              <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK_SOFT }}>{f.name}</span>
             </Note>
             <WaitBar axis={AXIS} y={y(GHOST[i])} h={h(GHOST_H)} start={0} stop={f.wait} at={oneThreadAt + 6 + i * 4} color={ds("gray", 400)} dur={16} />
           </React.Fragment>
@@ -124,19 +128,19 @@ export const BlockScene: React.FC = () => {
         {/* Both bars are tint only, no border; the gray ghosts above keep
             their dashed one: the owner, 2026-11-13. */}
         <WaitBar axis={AXIS} y={rowY("a")} h={rowH} start={0} stop={msA} at={holdsAt} color={ACCENT} solid bare>
-          <span style={{ ...label(21, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>blocking sleep: holds the thread</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>blocking sleep: holds the thread</span>
         </WaitBar>
         <WaitBar axis={AXIS} y={rowY("b")} h={rowH} start={msA} stop={msA + msB} at={bCantAt + 8} color={BAR} bare>
-          <span style={{ ...label(21, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>await, {ms(msB / 1000)}</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>await, {ms(msB / 1000)}</span>
         </WaitBar>
         <Note at={bCantAt + 2} x={AXIS.x + 12} y={rowY("b") + rowH / 2 - 14} out={bCantAt + 8}>
-          <span style={{ ...label(20, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>can&apos;t start yet</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>can’t start yet</span>
         </Note>
         <Note at={aFirstAt} x={msX(AXIS, msA) + 14} y={rowY(first) + rowH / 2 - 15}>
-          <span style={{ ...label(21, INK), fontWeight: 500, whiteSpace: "nowrap" }}>✓ {first} done, first</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>✓ {first} done, first</span>
         </Note>
         <Note at={thirtyAt - 4} x={msX(AXIS, msA + msB) + 14} y={rowY(second) + rowH / 2 - 15}>
-          <span style={{ ...label(21, INK), fontWeight: 500, whiteSpace: "nowrap" }}>✓ {second} done</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>✓ {second} done</span>
         </Note>
         <MsAxis axis={AXIS} y={rowY("b") + rowH + h(26)} to={serial} at={swapAt + 4} />
         <Note at={thirtyAt} x={RIGHT_X} y={rowY("a") + h(4)}>
@@ -150,7 +154,7 @@ export const BlockScene: React.FC = () => {
 
         {/* In a server: one call, and every request on the loop behind it. */}
         <Note at={serverAt} x={X0} y={laneY + laneH / 2 - 15}>
-          <span style={{ ...label(21, INK), fontWeight: 500, whiteSpace: "nowrap" }}>the loop</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>the loop</span>
         </Note>
         {/* The loop's lane: a hairline under it. */}
         <div style={{ position: "absolute", left: AXIS.x - 10, top: laneY + laneH + 8, width: 920, height: 1, background: HAIRLINE, opacity: ease(frame, serverAt, 12) }} />
@@ -158,9 +162,9 @@ export const BlockScene: React.FC = () => {
           const at = serverAt + 4 + k * 3;
           const p = ease(frame, at, 10);
           if (p <= 0) return null;
-          // Once the loop runs again, the requests are served and leave.
-          const done = ease(frame, awaitAt + 6 + k * 5, 14);
-          const x = AXIS.x + CALL_W + 30 + k * 96 - done * 60;
+          const done = ease(frame, servedAt(k), 10);
+          const gone = ease(frame, awaitAt + 16 + k * 4, 14);
+          const x = AXIS.x + CALL_W + 30 + k * 96 - gone * 60;
           return (
             <div
               key={k}
@@ -177,22 +181,22 @@ export const BlockScene: React.FC = () => {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                opacity: p * (1 - done * 0.9),
+                opacity: p * (1 - gone),
               }}
             >
-              <span style={{ ...label(20, done > 0.5 ? OK_INK : stalled > 0.5 ? INK_SOFT : BLUE_INK), fontWeight: 500 }}>req {k + 1}</span>
+              <span style={{ ...label(22, done < 0.5 && stalled > 0.5 ? INK_SOFT : INK), fontWeight: 500 }}>req {k + 1}</span>
             </div>
           );
         })}
-        <Note at={stallsAt} x={AXIS.x} y={laneY + laneH + h(26)} out={awaitAt - 2}>
-          <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+        <Note at={stallsAt} x={AXIS.x} y={laneY + laneH + h(26)} out={runsAt - 4}>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             One call, and <Band at={stallsAt + 6}>every request</Band> on the loop stalls until it returns
           </span>
         </Note>
 
         {/* The fix. */}
         <Node x={POOL.x} y={y(POOL.y)} w={POOL.w} h={h(POOL.h)} at={poolAt} tone="plain" fill="transparent" line={HAIRLINE} stroke={1.5} align="left" justify="flex-start">
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap", marginTop: 8 }}>a thread or process pool</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap", marginTop: 8 }}>a thread or process pool</span>
         </Node>
         <div
           style={{
@@ -213,17 +217,17 @@ export const BlockScene: React.FC = () => {
             opacity: ease(frame, serverAt + 2, 10),
           }}
         >
-          <span style={{ ...label(21, moved > 0.5 ? INK : ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>{callText}</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{callText}</span>
         </div>
         <Flow points={[[POOL.x - 8, laneY + laneH / 2], [AXIS.x + 916, laneY + laneH / 2]]} at={awaitAt} color={OK} width={2.8} dash="8 6" />
         <Note at={awaitAt + 6} x={AXIS.x} y={laneY + laneH + h(26)}>
-          <span style={{ ...note(23, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Await its result: the loop runs on</span>
+          <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Await its result: the loop runs on</span>
         </Note>
         <Note at={poolAt + 6} x={POOL.x} y={y(POOL.y + POOL.h) + h(14)}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>runs off the loop&apos;s thread; the loop doesn&apos;t wait</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Runs off the loop’s thread; the loop doesn’t wait</span>
         </Note>
         <Note at={libsAt} x={POOL.x} y={y(612)}>
-          <span style={{ ...note(23, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The fix: async-native libraries, or</span>
+          <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>The fix: async-native libraries, or</span>
         </Note>
       </Drift>
     </AbsoluteFill>

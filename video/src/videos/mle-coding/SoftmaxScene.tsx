@@ -138,14 +138,14 @@ export const SoftmaxScene: React.FC = () => {
         <Line at={giveAt} x={R_X} y={y(612)} size={24}>
           Scores <Num>{SOFTMAX.z2[0]}</Num> and <Num>{SOFTMAX.z2[1]}</Num>, the right class at <Num>{SOFTMAX.z2[1]}</Num>
         </Line>
-        <Line at={underAt} x={R_X} y={y(612) + h(50)} size={24} color={ACCENT_INK}>
+        <Line at={underAt} x={R_X} y={y(612) + h(50)} size={24}>
           <M>p</M> = <Num>{SOFTMAX.p2[1].toFixed(1)}</Num>
           <Fade at={minusInfAt}>
-            , so <M>log p</M> = −inf
+            , so <M>log p</M> = <span style={{ color: ACCENT_INK }}>−inf</span>
           </Fade>
         </Line>
-        <Line at={logSoftAt} x={R_X} y={y(612) + h(100)} size={24} color={OK_INK} weight={600}>
-          Log-softmax: {minus(SOFTMAX.logSoftmax[1])}, computed directly
+        <Line at={logSoftAt} x={R_X} y={y(612) + h(100)} size={24} weight={600}>
+          Log-softmax: <span style={{ color: OK_INK }}>{minus(SOFTMAX.logSoftmax[1])}</span>, computed directly
         </Line>
         {/* How: the same shift, inside the log, so nothing is exponentiated
             before the log is taken (review 2026-11-26). */}

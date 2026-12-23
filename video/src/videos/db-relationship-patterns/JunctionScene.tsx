@@ -39,6 +39,7 @@ export const JunctionScene: React.FC = () => {
     x: 120,
     y: y(ERD_Y),
     width: 320,
+    text: 24,
     name: "students",
     columns: [
       { name: "id", type: "integer", key: "PK" },
@@ -49,6 +50,7 @@ export const JunctionScene: React.FC = () => {
     x: 760,
     y: y(ERD_Y),
     width: 400,
+    text: 24,
     name: "enrollments",
     columns: [
       { name: "student_id", type: "integer", key: "PK, FK" },
@@ -59,6 +61,7 @@ export const JunctionScene: React.FC = () => {
     x: 1480,
     y: y(ERD_Y),
     width: 320,
+    text: 24,
     name: "courses",
     columns: [
       { name: "id", type: "integer", key: "PK" },

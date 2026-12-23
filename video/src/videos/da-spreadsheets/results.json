@@ -730,36 +730,40 @@
         "formula": "=PROPER(TRIM(\"  aVA smith \"))",
         "value": "Ava Smith"
       },
-      "username": {
-        "sheet": "calc",
-        "ref": "A2",
-        "formula": "=LEFT(\"ava.smith@example.com\",FIND(\"@\",\"ava.smith@example.com\")-1)",
-        "value": "ava.smith"
-      },
       "join": {
         "sheet": "calc",
-        "ref": "A3",
+        "ref": "A2",
         "formula": "=TEXTJOIN(\" \",TRUE,\"Ava\",\"\",\"Smith\")",
         "value": "Ava Smith"
       },
       "serial": {
         "sheet": "calc",
-        "ref": "A4",
+        "ref": "A3",
         "formula": "=DATE(2024,3,1)",
         "value": 45352
       },
       "days": {
         "sheet": "calc",
-        "ref": "A5",
+        "ref": "A4",
         "formula": "=DATE(2024,3,31)-DATE(2024,3,1)",
         "value": 30
       },
       "datevalue": {
         "sheet": "calc",
-        "ref": "A6",
+        "ref": "A5",
         "formula": "=DATEVALUE(\"2024-03-01\")",
         "value": 45352
       },
+      "username": {
+        "sheet": "contact",
+        "ref": "B2",
+        "formula": "=LEFT(A2,FIND(\"@\",A2)-1)",
+        "value": "ava.smith"
+      },
+      "contact": [
+        "email",
+        "ava.smith@example.com"
+      ],
       "emails": [
         "email",
         "ava@example.com",

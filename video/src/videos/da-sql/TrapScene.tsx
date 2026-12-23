@@ -87,7 +87,7 @@ export const TrapScene: React.FC = () => {
           out={onAt - 2}
         />
         <TableName g={g} at={rowsAt} out={onAt - 2}>
-          The left join&apos;s rows
+          The left join’s rows
         </TableName>
         <DataTable
           g={g}
@@ -107,7 +107,7 @@ export const TrapScene: React.FC = () => {
         />
         <Note at={overAt - 2} x={X0} y={y(LIST_Y + 330)} out={onAt - 2}>
           <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>
-            <Mono>NULL &gt; 50</Mono> isn&apos;t true, so <Mono>WHERE</Mono> drops her.
+            <Mono>NULL &gt; 50</Mono> isn’t true, so <Mono>WHERE</Mono> drops her.
           </span>
         </Note>
 

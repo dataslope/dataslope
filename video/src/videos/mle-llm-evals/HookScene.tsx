@@ -17,8 +17,8 @@ import {
   DATA,
   Disc,
   Drift,
-  GOOD_INK,
-  BAD_INK,
+  
+  
   Headline,
   InlineArrow,
   Kicker,
@@ -113,7 +113,7 @@ export const HookScene: React.FC = () => {
           <Box r={bot} at={assistantAt + 2} title="Assistant" icon={Bot} />
           <Box r={docs} at={docsAt} title="Documents" icon={FileText} tone="data" />
           <Arrow points={[boundary(docs, [docs.cx, bot.cy], 8), boundary(bot, [bot.cx, docs.cy], 8)]} at={docsAt + 6} color={DATA} />
-          <Box r={tool} at={ticketAt + 2} title="File a Ticket" icon={Ticket} />
+          <Box r={tool} at={ticketAt + 2} title="File a ticket" icon={Ticket} />
           <Arrow points={[boundary(bot, [tool.cx, bot.cy], 8), boundary(tool, [bot.cx, tool.cy], 8)]} at={ticketAt + 4} />
           <Arrow points={[[bot.cx, bot.cy + bot.h / 2 + 8], [bot.cx, answerTop - 10]]} at={fastAt - 10} />
           <Line x={bot.cx} width={520} align="center" y={answerTop} at={fastAt - 4} size={26}>
@@ -170,11 +170,11 @@ export const HookScene: React.FC = () => {
         {[
           { text: "Yes, up to $300, with a receipt.", ok: true, at: thisAt + 12 },
           { text: "Yes: log it as equipment, $300 at most.", ok: true, at: thisAt + 20 },
-          { text: "No, equipment isn't covered.", ok: false, at: badAt },
+          { text: "No, equipment isn’t covered.", ok: false, at: badAt },
           { text: "Yes, any monitor, no receipt needed.", ok: false, at: badAt + 8 },
           { text: "Only if your manager buys it.", ok: false, at: badAt + 16 },
         ].map((a, i) => (
-          <Line key={a.text} x={PANEL_B} y={y(330) + ANSWER_TOP + i * ANSWER_DY} at={a.at} size={26} color={a.ok ? GOOD_INK : BAD_INK}>
+          <Line key={a.text} x={PANEL_B} y={y(330) + ANSWER_TOP + i * ANSWER_DY} at={a.at} size={26}>
             <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
               {a.ok ? <Tick at={a.at + 4} size={24} /> : <Cross at={a.at + 4} size={24} />}
               {a.text}

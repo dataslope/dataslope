@@ -79,12 +79,16 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     rank them right 81.3% of the time ("about four times in five"), 50
  *     examples 94.2% ("ninety-four times in a hundred"). The two histograms
  *     are that run's own 2,000 pairs of scores at n = 20: the better model
- *     ahead in 1,626, tied in 155, behind in 219. "Pick on cost" is the
- *     lesson's advice after its true_b = 0.78 variant, which Fig. 12 draws
+ *     ahead in 1,626, tied in 155, behind in 219. "Pick on cost" is half
+ *     of the close's advice, and the lesson's after its true_b = 0.78 variant, which Fig. 12 draws
  *     beside the main run (the same seed, re-run): a 2-point gap is ranked
  *     right 37.5% of the time at 5 examples and only 59.5% at 100. The
  *     lesson now says "about four times in five" at twenty too (it once
  *     said "almost always").
+ *   - "Within two answers of each other", "about four times in ten", is
+ *     measure.py's exact binomial: an 80% and a 70% model on 30 examples each
+ *     finish that close 39.1% of the time, and the better one is ahead in
+ *     77.4%. So close scores after thirty don't show the models are equal.
  *   - The harness (Fig. 13) is the lesson's block: ten tickets, two stand-in
  *     models; the cheap one 30%, the other 100%; every miss of the cheap one
  *     is "other".
@@ -274,9 +278,15 @@ export const script: NarrationScript = {
     { id: "fifty", text: "With fifty examples, ninety-four times in a hundred.", pauseAfter: 0.8 },
     {
       id: "close",
-      text: "And if two still look close after thirty examples, they probably are. Pick on cost.",
-      pauseAfter: 0.6,
+      text: "But if two still look close after thirty, that doesn't make them equal.",
+      pauseAfter: 0.4,
     },
+    {
+      id: "thirty",
+      text: "Score an eighty percent model and a seventy percent one on thirty each, and about four times in ten, they finish within two answers of each other.",
+      pauseAfter: 0.5,
+    },
+    { id: "pick", text: "So add examples... or pick on cost.", pauseAfter: 0.6 },
 
     {
       id: "harness",

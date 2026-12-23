@@ -36,11 +36,9 @@ import {
 import { Mono } from "./mono";
 
 const TOP = 322;
-const SIZE = 21;
+const SIZE = 24;
 const RIGHT_X = 1000;
 const CHUNK_X = 1110;
-/** The totals' match mark: half MARK_OK's tint, so green text reads on it. */
-const MARK_OK_LIGHT = `color-mix(in srgb, ${OK} 12%, transparent)`;
 const TOTALS_X = 1340;
 
 /**
@@ -102,14 +100,14 @@ export const FileScene: React.FC = () => {
   const RL = FILE.readlines.lines;
   const S = FILE.stream.lines;
   const rTop = y(TOP);
-  const rlTop = rTop + listingHeight(R.length, SIZE) + h(58);
-  const sTop = rlTop + listingHeight(RL.length, SIZE) + h(58);
+  const rlTop = rTop + listingHeight(R.length, SIZE) + h(36);
+  const sTop = rlTop + listingHeight(RL.length, SIZE) + h(36);
   const rd = bytes(FILE.read.peak);
   const rl = bytes(FILE.readlines.peak);
   const st = bytes(FILE.stream.peak);
   const LZ = FILE.lazy.lines;
   const lzTop = rTop;
-  const lzH = listingHeight(LZ.length, 20);
+  const lzH = listingHeight(LZ.length, SIZE);
 
   // ── Question 4 ──
   const C = FILE.chunks.lines;
@@ -198,7 +196,7 @@ export const FileScene: React.FC = () => {
             still streams, a fixed block at a time (the page's "fixed-size
             chunks"). */}
         <Note at={kbAt + 24} x={X0} y={sTop + listingHeight(S.length, SIZE) + h(58)} out={out3}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
             No line breaks? <Mono>f.read(size)</Mono>, a fixed block at a time
           </span>
         </Note>
@@ -241,7 +239,7 @@ export const FileScene: React.FC = () => {
           x={RIGHT_X}
           top={lzTop}
           width={800}
-          size={20}
+          size={SIZE}
           at={chainAt}
           out={out3}
           marks={[
@@ -254,7 +252,7 @@ export const FileScene: React.FC = () => {
           x={RIGHT_X}
           top={lzTop + lzH + h(18)}
           width={600}
-          size={21}
+          size={SIZE}
           at={nothingAt - 4}
           out={out3}
           lineAt={[nothingAt, nothingAt + 14, nothingAt + 20]}
@@ -287,7 +285,7 @@ export const FileScene: React.FC = () => {
               <Mono>Counter.update</Mono> adds
             </Mark>
             <FadeIn at={lastChunkAt - 6}>
-              <span style={{ color: ACCENT_INK }}>; a dict&apos;s would keep only the last chunk</span>
+              ; a dict’s would keep <span style={{ color: ACCENT_INK }}>only the last chunk</span>
             </FadeIn>
           </span>
         </Note>
@@ -315,7 +313,7 @@ export const FileScene: React.FC = () => {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                ...note(19, lit ? PAPER : done ? BLUE_INK : PAPER),
+                ...note(22, done && !lit ? INK : PAPER),
                 fontWeight: 500,
               }}
             >
@@ -328,20 +326,13 @@ export const FileScene: React.FC = () => {
         </TableName>
         <DataTable
           g={tg}
-          // The matching totals turn green on a lighter green mark as they
-          // are marked (the owner, 2026-11-13: "The blue text on green
-          // highlight in the totals table don't work. Use ... a lighter green
-          // highlight and change the text to green on highlight"). The ink
-          // moves for the whole column over the four marks' stagger.
-          cols={colsOf(T, { qty: { ink: `color-mix(in srgb, ${OK_INK} ${Math.round(ease(frame, matchAt + 6, 18) * 100)}%, ${BLUE_INK})`, numeric: true } }).map((c, j) =>
-            j === 0 ? { ...c, ink: INK } : c,
-          )}
+          cols={colsOf(T, { qty: { ink: BLUE_INK, numeric: true } }).map((c, j) => (j === 0 ? { ...c, ink: INK } : c))}
           at={foldAt}
           rows={T.rows.map((cells, i) => ({ cells, at: totalsAt + i * 3 }))}
-          marks={T.rows.map((_, row) => ({ row, col: 1, at: matchAt + 6 + row * 2, color: MARK_OK_LIGHT }))}
+          marks={T.rows.map((_, row) => ({ row, col: 1, at: matchAt + 6 + row * 2, color: MARK_OK }))}
         />
         <Note at={matchAt + 4} x={TOTALS_X} y={tg.rowTop(T.rows.length) + h(14)}>
-          <span style={{ ...note(23, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The same as the whole read</span>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>The same as the whole read</span>
         </Note>
 
         <Note at={peaksAt - 4} x={X0} y={pBarsY - h(42)}>
@@ -364,7 +355,7 @@ export const FileScene: React.FC = () => {
 
         {/* Why it folds: sums do, a mean does not. */}
         <Note at={sumsAt} x={CHUNK_X} y={meanTop}>
-          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             First <Num>{FILE.meanSizes.reduce((a, b) => a + b, 0).toLocaleString("en-US")}</Num> rows: chunks of{" "}
             {FILE.meanSizes.map((k, i) => (
               <React.Fragment key={i}>
@@ -381,15 +372,15 @@ export const FileScene: React.FC = () => {
           </span>
         </Note>
         <Note at={meanAt} x={CHUNK_X} y={meanTop + h(44)}>
-          <span style={{ ...note(26, ACCENT_INK), whiteSpace: "nowrap", display: "flex", gap: 16 }}>
-            <span>Mean of the chunks&apos; means</span>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap", display: "flex", gap: 16 }}>
+            <span>Mean of the chunks’ means</span>
             <Strike at={offAt + 6}>
-              <span style={{ fontWeight: 500, fontVariantNumeric: "tabular-nums" }}>{FILE.meanOfMeans}</span>
+              <span style={{ color: ACCENT_INK, fontWeight: 500, fontVariantNumeric: "tabular-nums" }}>{FILE.meanOfMeans}</span>
             </Strike>
           </span>
         </Note>
         <Note at={carryAt} x={CHUNK_X} y={meanTop + h(90)}>
-          <span style={{ ...note(26, OK_INK), whiteSpace: "nowrap", display: "flex", gap: 16 }}>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap", display: "flex", gap: 16 }}>
             <span>Sum ÷ count, at the end</span>
             <Mark at={carryAt + 10} color={MARK_OK}>
               <span style={{ fontWeight: 500, fontVariantNumeric: "tabular-nums" }}>{FILE.meanFolded}</span>

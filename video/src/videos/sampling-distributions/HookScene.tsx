@@ -11,7 +11,7 @@ import { histogram, peak, PILE, POPULATION, SAMPLE } from "./data";
 import { money, POP_FILL, SAMPLE_FILL } from "./parts";
 import { useFigNumber, useMergedPart } from "../sampling/merged";
 import { PartName } from "../sampling/PartName";
-import { Marker, swell } from "../sampling/emphasis";
+import { Marker, swell, EST } from "../sampling/emphasis";
 
 const BASE = 840;
 const HEIGHT = 380;
@@ -46,7 +46,7 @@ const PANELS = [
   {
     title: "The sampling distribution",
     hist: histogram(PILE.means, 40, 60, 0.5),
-    color: ACCENT,
+    color: EST,
     lo: 40,
     hi: 60,
     ticks: [40, 45, 50, 55, 60],

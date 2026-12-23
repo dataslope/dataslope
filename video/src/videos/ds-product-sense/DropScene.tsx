@@ -4,6 +4,7 @@ import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BLUE_INK, HIGHLIGHT, INK, INK_SOFT, TABULAR, label, note } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { badgeStyle, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -120,13 +121,13 @@ export const DropScene: React.FC = () => {
           />
         </Svg>
         <Note at={usersAt} x={CHART.x0} y={y(CHART.top) - h(44)}>
-          <span style={{ ...label(21, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>daily active users</span>
+          <span style={{ ...label(22, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>daily active users</span>
         </Note>
         <Note at={dauAt + 10} x={CHART.x0 - 16} align="right" y={vOf(DROP.totalBefore) - h(14)}>
-          <span style={{ ...label(20, INK), ...TABULAR, whiteSpace: "nowrap" }}>{num(DROP.totalBefore)}</span>
+          <span style={{ ...label(22, INK), ...TABULAR, whiteSpace: "nowrap" }}>{num(DROP.totalBefore)}</span>
         </Note>
         <Note at={dauAt + 18} x={CHART.x1 + 14} y={vOf(DROP.totalAfter) - h(14)}>
-          <span style={{ ...label(20, ACCENT_INK), fontWeight: 500, ...TABULAR, whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, ACCENT_INK), fontWeight: 500, ...TABULAR, whiteSpace: "nowrap" }}>
             {num(DROP.totalAfter)} ({pct(DROP.change)})
           </span>
         </Note>
@@ -141,7 +142,7 @@ export const DropScene: React.FC = () => {
           side="left"
           labelY={y(CHART.bottom) - h(30)}
           label={
-            <span style={{ ...label(21, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
               <Mark at={morningAt}>Android 5.2 released</Mark>
             </span>
           }
@@ -154,7 +155,7 @@ export const DropScene: React.FC = () => {
           </Tag>
         ))}
         <Note at={shapeAt} x={CHART.x0} y={y(BARS.top) + h(74)} out={fakeOut}>
-          <span style={{ ...note(26, ACCENT_INK), whiteSpace: "nowrap" }}>Each can make that shape on its own</span>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>Each can make that shape on its own</span>
         </Note>
         <Note at={ruleAt} x={CHART.x0} y={y(BARS.top) + h(128)} out={fakeOut}>
           <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
@@ -165,7 +166,7 @@ export const DropScene: React.FC = () => {
 
         {/* Step 2: split by platform. */}
         <Note at={hundredAt} x={CHART.x0} y={y(BARS.top) - h(48)}>
-          <span style={madeUp(20)}>Say the app had {num(DROP.totalBefore)} daily users (made up)</span>
+          <span style={madeUp(22)}>Say the app had {num(DROP.totalBefore)} daily users (made up)</span>
         </Note>
         {platforms.map((p, i) => {
           const top = y(BARS.top) + i * h(BARS.gap);
@@ -187,7 +188,7 @@ export const DropScene: React.FC = () => {
                 ) : null}
               </Svg>
               <Note at={(p === "Android" ? androidAt : barelyAt) + 6} x={BARS.x0 + b + 16} y={top + h(2)}>
-                <span style={{ ...label(21, lost > 1000 ? ACCENT_INK : INK_SOFT), fontWeight: lost > 1000 ? 500 : 500, ...TABULAR, whiteSpace: "nowrap" }}>
+                <span style={{ ...label(22, lost > 1000 ? ACCENT_INK : INK_SOFT), fontWeight: lost > 1000 ? 500 : 500, ...TABULAR, whiteSpace: "nowrap" }}>
                   {lost > 0 ? `−${num(lost)}` : "no change"}
                 </span>
               </Note>
@@ -195,7 +196,7 @@ export const DropScene: React.FC = () => {
           );
         })}
         <Note at={eightAt} x={BARS.x0} y={y(BARS.top) + 3 * h(BARS.gap) - h(6)}>
-          <span style={{ ...note(27, ACCENT_INK), fontWeight: 500, ...TABULAR, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(27, INK), fontWeight: 500, ...TABULAR, whiteSpace: "nowrap" }}>
             Android: {num(DROP.byPlatform.Android.lost)} of the {num(DROP.lost)} lost
           </span>
         </Note>
@@ -210,13 +211,15 @@ export const DropScene: React.FC = () => {
               { text: "confirm: Android climbs back", at: climbAt, fix: false },
             ].map((c) => {
               const badge = badgeStyle(c.fix ? "green" : "gray", 24);
+              const lit = ease(frame, rollAt + 8, 12);
               return (
                 <span
                   key={c.text}
                   style={{
                     ...note(24),
                     ...badge,
-                    background: c.fix ? `color-mix(in srgb, ${HIGHLIGHT} ${Math.round(ease(frame, rollAt + 8, 12) * 100)}%, ${badge.background})` : badge.background,
+                    color: c.fix ? onTint(badge.color ?? INK, lit) : badge.color,
+                    background: c.fix ? `color-mix(in srgb, ${HIGHLIGHT} ${Math.round(lit * 100)}%, ${badge.background})` : badge.background,
                     opacity: ease(frame, c.at - 2, 12),
                   }}
                 >
@@ -229,7 +232,7 @@ export const DropScene: React.FC = () => {
 
         {/* Step 4: internal or external. */}
         <Tag x={X0 + 40} y={y(STEPS_TOP) + 4 * h(STEP_GAP) + h(10)} at={competitorAt - 2} out={actAt - 10} size={24}>
-          external: a competitor&apos;s launch
+          external: a competitor’s launch
         </Tag>
         <Tag x={X0 + 40} y={y(STEPS_TOP) + 4 * h(STEP_GAP) + h(78)} at={bugAt - 2} out={actAt - 10} size={24} tone="red" lit={bugAt + 8}>
           internal: a bug of your own

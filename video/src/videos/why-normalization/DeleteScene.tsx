@@ -72,10 +72,11 @@ export const DeleteScene: React.FC = () => {
         turn="lose the customer."
         at={open}
         underlineAt={forgotAt}
+        bad
       />
 
       <Fig n="4" at={open + 6} y={y(FIG_Y)}>
-        Cancelling Grace&apos;s only order
+        Cancelling Grace’s only order
       </Fig>
       <Listing
         lines={DELETE_SQL}
@@ -102,7 +103,7 @@ export const DeleteScene: React.FC = () => {
       />
 
       <Ink at={nameAt - 10} dur={14} style={{ left: RIGHT_X, top: y(FIG_Y) + 2 }}>
-        <span style={label(21, INK_SOFT)}>Then, looking for Grace</span>
+        <span style={label(22, INK_SOFT)}>Then, looking for Grace</span>
       </Ink>
       <Listing
         lines={LOOKUP_SQL}

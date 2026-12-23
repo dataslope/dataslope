@@ -60,8 +60,8 @@ export const RagScene: React.FC = () => {
   const stepAt = [embedAt - 4, embedAt + 4, fetchAt, fetchAt + 14, putAt, answerAt];
   const boxX = (i: number) => X0 + i * STEP;
 
-  const listTop = y(606);
-  const ROW = h(40);
+  const listTop = y(582);
+  const ROW = h(42);
   const rowY = [listTop + h(56), listTop + h(56) + ROW, listTop + h(56) + 2 * ROW];
   const gapY = listTop + h(56) + 3 * ROW;
   const hallY = gapY + ROW;
@@ -115,7 +115,7 @@ export const RagScene: React.FC = () => {
         </Dim>
 
         {/* The miss: ranked by shared words. */}
-        <Line at={searchAt} x={X0} y={listTop} size={26}>
+        <Line at={searchAt} x={X0} y={listTop} size={28}>
           {termsIn(R.query, R.queryTerms).map((t) =>
             t.hit ? (
               <Mark key={t.i} at={stopAt + 4 + t.i}>
@@ -128,37 +128,40 @@ export const RagScene: React.FC = () => {
         </Line>
         {R.top.map((r, i) => (
           <React.Fragment key={r.question}>
-            <Line at={searchAt + 10 + i * 4} x={X0} y={rowY[i]} size={23} color={INK_SOFT}>
+            <Line at={searchAt + 10 + i * 4} x={X0} y={rowY[i]} size={26} color={INK_SOFT}>
               <Num>{i + 1}</Num>
             </Line>
-            <Line at={searchAt + 10 + i * 4} x={X0 + 44} y={rowY[i]} size={23}>
+            <Line at={searchAt + 10 + i * 4} x={X0 + 44} y={rowY[i]} size={26}>
               {r.question}
             </Line>
-            <Line at={searchAt + 12 + i * 4} x={scoreX} y={rowY[i]} size={23} align="right" width={140}>
+            <Line at={searchAt + 12 + i * 4} x={scoreX} y={rowY[i]} size={26} align="right" width={140}>
               <Num>{r.score.toFixed(3)}</Num>
             </Line>
           </React.Fragment>
         ))}
-        <Line at={searchAt + 24} x={X0 + 44} y={gapY} size={21} color={INK_SOFT}>
+        <Line at={searchAt + 24} x={X0 + 44} y={gapY} size={24} color={INK_SOFT}>
           <Num>{R.target.above}</Num> answers score above it
         </Line>
-        <Line at={hallAt} x={X0 + 44} y={hallY} size={23} color={ACCENT_INK} weight={600}>
+        <Line at={hallAt} x={X0 + 44} y={hallY} size={26} color={ACCENT_INK} weight={600}>
           <Mark at={hallAt + 6} color={MARK_BAD}>
             {R.target.question}
           </Mark>
         </Line>
-        <Line at={hallAt + 4} x={scoreX} y={hallY} size={23} align="right" width={140} color={ACCENT_INK} weight={600}>
+        <Line at={hallAt + 4} x={scoreX} y={hallY} size={26} align="right" width={140} color={ACCENT_INK} weight={600}>
           <Num>{R.target.score.toFixed(3)}</Num>
         </Line>
-        <Line at={noneAt} x={scoreX + 30} y={hallY} size={21} color={ACCENT_INK}>
-          shares none of the words
+        <Line at={noneAt} x={scoreX + 30} y={hallY} size={26}>
+          Shares none of the words
         </Line>
-        <Line at={meaningAt} x={X0} y={hallY + h(62)} size={26} color={OK_INK} weight={600}>
-          <Mark at={meaningAt + 6} color={MARK_OK}>
-            Match meaning: embeddings, plus keyword search for exact names
-          </Mark>
+        <Line at={meaningAt} x={X0} y={hallY + h(58)} size={28} weight={600}>
+          <span style={{ color: OK_INK }}>
+            <Mark at={meaningAt + 6} color={MARK_OK}>
+              Match meaning:
+            </Mark>
+          </span>{" "}
+          embeddings, plus keyword search for exact names
         </Line>
-        <Line at={searchAt + 14} x={RIGHT_X} y={listTop + 4} size={20} color={INK_SOFT} align="right" width={600}>
+        <Line at={searchAt + 14} x={RIGHT_X} y={listTop + 4} size={22} color={INK_SOFT} align="right" width={600}>
           Scored by shared words, not by an embedding model
         </Line>
       </Drift>

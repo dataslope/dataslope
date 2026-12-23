@@ -155,11 +155,11 @@ export const FraudScene: React.FC = () => {
         <Flow points={[[MODEL.x + MODEL.w / 2, chipY + 56], [MODEL.x + MODEL.w / 2, mid - 45]]} at={boostAt} color={BAR} />
         <Node x={MODEL.x} y={mid - 42} w={MODEL.w} h={84} at={boostAt} title="Model" sub="at authorization" lit={onlineAt} litOut={storeAt} />
         <Ink at={boostAt + 6} dur={12} style={{ left: MODEL.x, top: mid + 42 + h(22), whiteSpace: "nowrap" }}>
-          <Tag size={21}>gradient boosting</Tag>
+          <Tag size={22}>gradient boosting</Tag>
         </Ink>
-        <Ink at={nnAt} dur={12} style={{ left: MODEL.x, top: mid + 42 + h(22) + 44, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 12, fontSize: 21 }}>
-          <span style={{ ...note(21, INK_SOFT) }}>or</span>
-          <Tag size={21}>a neural network over the card&apos;s history</Tag>
+        <Ink at={nnAt} dur={12} style={{ left: MODEL.x, top: mid + 42 + h(22) + 44, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 12, fontSize: 22 }}>
+          <span style={{ ...note(22, INK_SOFT) }}>or</span>
+          <Tag size={22}>a neural network over the card’s history</Tag>
         </Ink>
         <Flow points={[[MODEL.x + MODEL.w + 3, mid], [DECIDE.x - 3, mid]]} at={onlineAt + 6} color={BAR} />
         <Ink at={msAt} dur={12} style={{ left: MODEL.x + MODEL.w + 40, top: mid - 52, whiteSpace: "nowrap" }}>
@@ -170,11 +170,11 @@ export const FraudScene: React.FC = () => {
         <Node x={DECIDE.x} y={mid - 42} w={DECIDE.w} h={84} at={onlineAt + 10} title="Approve or Decline" size={22} />
         <Node x={STORE.x} y={mid - 42} w={STORE.w} h={84} at={storeAt} icon={Database} title="Online Store" sub="velocity counts" size={22} />
         <Flow points={[[STORE.x + STORE.w + 3, mid], [MODEL.x - 3, mid]]} at={storeAt + 6} color={BAR} />
-        <Line at={thresholdAt} x={DECIDE.x} y={mid + 42 + h(22)} size={21}>
+        <Line at={thresholdAt} x={DECIDE.x} y={mid + 42 + h(22)} size={22}>
           Threshold, set by cost:
         </Line>
-        <Line at={missedAt} x={DECIDE.x} y={mid + 42 + h(22) + 32} size={21} color={INK_SOFT}>
-          a missed fraud vs a good customer declined
+        <Line at={missedAt} x={DECIDE.x} y={mid + 42 + h(22) + 32} size={22} color={INK_SOFT}>
+          A missed fraud vs a good customer declined
         </Line>
 
         {/* ── Labels: chargebacks, weeks late ── */}
@@ -218,24 +218,24 @@ export const FraudScene: React.FC = () => {
           />
         </Svg>
         <div style={{ position: "absolute", left: TL.x0, top: axis + h(30), width: (TL.cut - 8 - TL.x0) * ease(frame, trainAt + 6, 16), height: h(12), background: MARK_OK, opacity: 0.6 }} />
-        <Line at={labelsAt + 6} x={TL.x0} y={axis + h(54)} size={20} color={INK_SOFT}>
-          weeks ago
+        <Line at={labelsAt + 6} x={TL.x0} y={axis + h(54)} size={22} color={INK_SOFT}>
+          Weeks ago
         </Line>
-        <Line at={labelsAt + 6} x={TL.x1} y={axis + h(54)} size={20} color={INK_SOFT} align="right" width={120}>
-          today
+        <Line at={labelsAt + 6} x={TL.x1} y={axis + h(54)} size={22} color={INK_SOFT} align="right" width={120}>
+          Today
         </Line>
         {/* The key: a fraud, and its chargeback. */}
-        <Ink at={lateAt + 10} dur={12} style={{ left: 640, top: y(700) + 4, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 10, fontSize: 20 }}>
+        <Ink at={lateAt + 10} dur={12} style={{ left: 640, top: y(700) + 4, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 10, fontSize: 22 }}>
           <span style={{ width: 16, height: 16, borderRadius: 8, background: INK, display: "inline-block" }} />
-          <span style={{ ...label(20, INK_SOFT), marginRight: 16 }}>fraud</span>
+          <span style={{ ...label(22, INK_SOFT), marginRight: 16 }}>fraud</span>
           <span style={{ width: 8, height: 24, borderRadius: 2, background: INK, display: "inline-block" }} />
-          <span style={{ ...label(20, INK_SOFT) }}>its chargeback</span>
+          <span style={{ ...label(22, INK_SOFT) }}>its chargeback</span>
         </Ink>
-        <Line at={trainAt + 10} x={(TL.x0 + TL.cut) / 2} y={axis + h(54)} size={21} color={OK_INK} align="center" width={300}>
+        <Line at={trainAt + 10} x={(TL.x0 + TL.cut) / 2} y={axis + h(54)} size={22} color={OK_INK} align="center" width={300}>
           Train on these
         </Line>
-        <Line at={honestAt} x={FRESH} y={axis - h(70)} size={21} color={ACCENT_INK} align="center" width={200}>
-          looks honest
+        <Line at={honestAt} x={FRESH} y={axis - h(70)} size={22} color={ACCENT_INK} align="center" width={200}>
+          Looks honest
         </Line>
 
         {/* ── What to watch ── */}
@@ -254,7 +254,7 @@ export const FraudScene: React.FC = () => {
                 {m.t}
               </span>
             </Ink>
-            <Line at={m.at + 6} x={1232} y={y(700) + h(54) + i * h(76) + 32} size={20} color={INK_SOFT}>
+            <Line at={m.at + 6} x={1232} y={y(700) + h(54) + i * h(76) + 32} size={22} color={INK_SOFT}>
               {m.s}
             </Line>
           </React.Fragment>

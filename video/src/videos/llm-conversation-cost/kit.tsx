@@ -4,7 +4,7 @@ import { arrowHead } from "../../components/arrow";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, headline as headlineStyle, INK, INK_SOFT, label, PAPER } from "../../editorial/style";
+import { ACCENT, headline as headlineStyle, INK, INK_SOFT, label, PAPER } from "../../editorial/style";
 import { H, Ink, W } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { SANS } from "../../theme/fonts";
@@ -41,9 +41,9 @@ export const LINE_EDGE = `color-mix(in srgb, ${INK} 62%, ${PAPER})`;
 export const TRI = ds("purple", 500);
 export const TRI_FILL = `color-mix(in srgb, ${ds("purple", 500)} 34%, ${PAPER})`;
 export const TRI_INK = inkOf.purple;
-/** Whatever the narration is pointing at: the kit's accent. */
-export const POINT = ACCENT;
-export const POINT_INK = ACCENT_INK;
+/** Whatever the narration is pointing at. Red is only for something wrong. */
+export const POINT = ds("blue", 500);
+export const POINT_INK = inkOf.blue;
 export const RULE = `color-mix(in srgb, ${INK} 14%, transparent)`;
 
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -230,7 +230,7 @@ export const Bracket: React.FC<{
 };
 
 /** A line struck through the words it wraps, drawn left to right on `at`. */
-export const Strike: React.FC<{ at: number; color?: string; children: React.ReactNode }> = ({ at, color = POINT, children }) => {
+export const Strike: React.FC<{ at: number; color?: string; children: React.ReactNode }> = ({ at, color = ACCENT, children }) => {
   const frame = useCurrentFrame();
   const p = ease(frame, at, 12);
   return (
@@ -308,7 +308,7 @@ export const Key: React.FC<{ at: number; out?: number; swatch: string; edge?: st
   return (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 10, opacity: p * (1 - o), transform: `translateY(${(1 - p) * 8}px)` }}>
       <span style={{ width: 26, height: 18, borderRadius: 3, background: swatch, boxShadow: edge ? `inset 0 0 0 2px ${edge}` : undefined }} />
-      <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>{children}</span>
+      <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>{children}</span>
     </span>
   );
 };
@@ -366,7 +366,7 @@ export const useGeo = (z = 1): Geo => {
   };
 };
 
-const axisText = (size = 21, weight = 500): React.CSSProperties => ({ fontFamily: SANS, fontSize: size, fontWeight: weight, fill: INK_SOFT });
+const axisText = (size = 22, weight = 500): React.CSSProperties => ({ fontFamily: SANS, fontSize: size, fontWeight: weight, fill: INK_SOFT });
 
 /** Baseline, gridlines and their labels for a geometry. `money` labels the
  *  gridlines in cents of input at the example price instead of tokens. */
@@ -422,10 +422,10 @@ export const Axes: React.FC<{
           {t}
         </text>
       ))}
-      <text x={right + 16} y={geo.base + 7} style={axisText(20, 650)} opacity={coarse}>
+      <text x={right + 16} y={geo.base + 7} style={axisText(22, 650)} opacity={coarse}>
         turn
       </text>
-      <text x={CHART.x0 - 12} y={geo.top - 36} style={axisText(20, 650)}>
+      <text x={CHART.x0 - 12} y={geo.top - 36} style={axisText(22, 650)}>
         {title}
       </text>
     </Svg>

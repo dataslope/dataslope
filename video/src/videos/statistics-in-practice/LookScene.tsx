@@ -4,6 +4,7 @@ import { ease } from "../../components/motion";
 import { Axis, sx, type XScale } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
 import { BAR, body, fmt, halo, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -79,7 +80,9 @@ export const LookScene: React.FC = () => {
   const medianT = ease(frame, medianAt - 2, 20);
   const meansIn = ease(frame, standsAt - 6, 12);
   const band = ease(frame, fridayAt - 6, 12) * (1 - ease(frame, findingAt - 6, 14));
-  const bandRow = lerp(ROW_Y[FRI], ROW_Y[SUN], ease(frame, sundayAt - 6, 16));
+  const toSunday = ease(frame, sundayAt - 6, 16);
+  const bandRow = lerp(ROW_Y[FRI], ROW_Y[SUN], toSunday);
+  const banded = (k: number) => band * (k === FRI ? 1 - toSunday : k === SUN ? toSunday : 0);
   const whisk = ease(frame, wobblesAt - 6, 16) * (1 - ease(frame, medianAt - 6, 12));
   // Friday's interval, carried down across every other day's.
   const overlap = ease(frame, overlapAt - 4, 18);
@@ -120,7 +123,7 @@ export const LookScene: React.FC = () => {
         out={billsFrom - 6}
       />
       <Ink at={howAt - 4} dur={18} out={billsFrom - 6} style={{ left: 96, top: y(262), whiteSpace: "nowrap" }}>
-        <span style={{ ...body(40, true), color: STAT_INK }}>
+        <span style={{ ...body(40, true), color: INK }}>
           But how do you know what to test, <Marker at={lookingAt - 2}>without looking?</Marker>
         </span>
       </Ink>
@@ -154,7 +157,7 @@ export const LookScene: React.FC = () => {
           ))}
         </Svg>
         <Note at={tipAt} x={X.x1} y={y(AXIS) + 40} align="right">
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>tip, as a share of the bill</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>tip, as a share of the bill</span>
         </Note>
 
         {/* Before the split: one strip of every bill. */}
@@ -188,7 +191,7 @@ export const LookScene: React.FC = () => {
           })}
         </Svg>
         <Note at={countAt + 4 + PINNED * 0.12} x={OFF_END} y={pinnedY - 44} from="up">
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
             {Math.round(TIPS.max)}%
           </span>
         </Note>
@@ -202,7 +205,7 @@ export const LookScene: React.FC = () => {
             <Note at={nineteenAt - 2 + (k === FRI ? 0 : 6 + k * 2)} x={160} y={y(ROW_Y[k]) + 6}>
               <span
                 style={{
-                  ...note(20, k === FRI ? STAT_INK : INK_SOFT),
+                  ...note(22, k === FRI ? onTint(STAT_INK, banded(k)) : INK_SOFT),
                   fontWeight: k === FRI ? 500 : 500,
                   whiteSpace: "nowrap",
                 }}
@@ -277,7 +280,7 @@ export const LookScene: React.FC = () => {
         <Ring x={sx(X2, fri.mean - fri.half)} y={y(ROW_Y[FRI])} at={fromAt - 2} r0={8} r1={34} />
         <Ring x={sx(X2, fri.mean + fri.half)} y={y(ROW_Y[FRI])} at={toAt - 2} r0={8} r1={34} />
         <Note at={wobblesAt + 4} out={medianAt - 6} x={X2.x0} y={y(AXIS) + 44}>
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>How far each average could wobble</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>How far each average could wobble</span>
         </Note>
         <Svg>
           {DAYS.map((d, k) => {
@@ -312,7 +315,7 @@ export const LookScene: React.FC = () => {
                 transform: "translateX(-50%)",
                 opacity: a,
                 whiteSpace: "nowrap",
-                ...note(21, lead ? STAT_INK : INK_SOFT),
+                ...note(22, lead ? onTint(STAT_INK, banded(k)) : INK_SOFT),
                 ...TABULAR,
                 fontWeight: lead ? 500 : 500,
                 ...halo,

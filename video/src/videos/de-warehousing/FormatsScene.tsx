@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard, Tick } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { BLUE_INK, INK, INK_SOFT, PAPER, headline, label, note } from "../../editorial/style";
+import { INK, INK_SOFT, PAPER, headline, label, note } from "../../editorial/style";
 import { Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -39,7 +39,7 @@ const Columnar: React.FC<{ x: number; y: number; h: number; at: number; part: st
                 <div key={i} style={{ flex: 1, background: t, borderRadius: 2, boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${INK} 18%, transparent)` }} />
               ))}
             </div>
-            <div style={{ ...label(19, INK_SOFT), marginTop: 4, whiteSpace: "nowrap" }}>
+            <div style={{ ...label(22, INK_SOFT), marginTop: 4, whiteSpace: "nowrap" }}>
               {part} {gIdx + 1}
             </div>
           </div>
@@ -59,7 +59,7 @@ const Columnar: React.FC<{ x: number; y: number; h: number; at: number; part: st
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          ...label(19, INK),
+          ...label(22, INK),
           opacity: ease(frame, statsAt, 12),
         }}
       >
@@ -89,7 +89,7 @@ const Rows: React.FC<{ x: number; y: number; h: number; at: number; schemaAt: nu
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          ...label(19, INK),
+          ...label(22, INK),
           opacity: ease(frame, schemaAt, 12),
         }}
       >
@@ -114,7 +114,7 @@ const Rows: React.FC<{ x: number; y: number; h: number; at: number; schemaAt: nu
           ))}
         </div>
       ))}
-      <div style={{ position: "absolute", left: x + 118, top: y + h - 22, ...label(19, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, at + 12, 12) }}>
+      <div style={{ position: "absolute", left: x + 118, top: y + h - 22, ...label(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, at + 12, 12) }}>
         record 1, record 2, record 3 …
       </div>
     </>
@@ -169,7 +169,7 @@ export const FormatsScene: React.FC = () => {
   }[] = [
     {
       name: "Parquet",
-      kind: "columnar",
+      kind: "Columnar",
       at: pqAt,
       kindAt: bothAt,
       diagram: <Columnar x={cardX(0)} y={y(DIAGRAM_Y)} h={h(DIAGRAM_H)} at={bothAt} part="row group" statsAt={statsAt} />,
@@ -182,7 +182,7 @@ export const FormatsScene: React.FC = () => {
     },
     {
       name: "ORC",
-      kind: "optimized row columnar",
+      kind: "Optimized row columnar",
       at: orcAt,
       kindAt: orcAt + 6,
       diagram: <Columnar x={cardX(1)} y={y(DIAGRAM_Y)} h={h(DIAGRAM_H)} at={bothAt + 6} part="stripe" statsAt={statsAt + 6} />,
@@ -194,13 +194,13 @@ export const FormatsScene: React.FC = () => {
     },
     {
       name: "Avro",
-      kind: "row-based, binary",
+      kind: "Row-based, binary",
       at: avroAt,
       kindAt: avroAt + 6,
       diagram: <Rows x={cardX(2)} y={y(DIAGRAM_Y)} h={h(DIAGRAM_H)} at={recordsAt} schemaAt={schemaAt} />,
       // A file carries its schema; a single message on Kafka carries only an ID.
       lines: [
-        { at: schemaAt + 4, text: "Files: the writer's schema in the header" },
+        { at: schemaAt + 4, text: "Files: the writer’s schema in the header" },
         { at: streamAt, text: "A record at a time: streaming, Kafka" },
         {
           at: compatAt,
@@ -249,7 +249,7 @@ export const FormatsScene: React.FC = () => {
               <div style={{ position: "absolute", left: x, top: y(TOP) + 12, whiteSpace: "nowrap", opacity: p }}>
                 <span style={{ ...headline(44), display: "inline-block", transform: `scale(${1 + 0.08 * named})`, transformOrigin: "left bottom" }}>{c.name}</span>
               </div>
-              <div style={{ position: "absolute", left: x, top: y(TOP) + 64, ...label(21, BLUE_INK), whiteSpace: "nowrap", opacity: p * ease(frame, c.kindAt, 10) }}>
+              <div style={{ position: "absolute", left: x, top: y(TOP) + 64, ...label(22, INK_SOFT), whiteSpace: "nowrap", opacity: p * ease(frame, c.kindAt, 10) }}>
                 {c.kind}
               </div>
               {c.diagram}
@@ -277,7 +277,7 @@ export const FormatsScene: React.FC = () => {
         <div style={{ position: "absolute", left: X0, top: lowY - 44, ...label(22, INK), whiteSpace: "nowrap", opacity: ease(frame, csvAt, 12) }}>
           Over CSV <span style={{ color: INK_SOFT, fontWeight: 500 }}>· the same million sales</span>
         </div>
-        <div style={{ position: "absolute", left: X0, top: lowY, width: 200, fontFamily: MONO, fontSize: 22, fontWeight: 500, color: INK, opacity: ease(frame, csvAt + 2, 12) }}>
+        <div style={{ position: "absolute", left: X0, top: lowY, width: 200, fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK, opacity: ease(frame, csvAt + 2, 12) }}>
           sales.csv
         </div>
         <FileBar x={X0 + 210} y={lowY} width={CSV_W} height={h(34)} at={csvAt + 2} pattern={TINTS} />
@@ -285,7 +285,7 @@ export const FormatsScene: React.FC = () => {
           <Num>{MB(FILES.csv)}</Num>
           <span style={{ color: INK_SOFT, opacity: ease(frame, typesAt, 10) }}> · text, no types, no schema</span>
         </div>
-        <div style={{ position: "absolute", left: X0, top: lowY + h(52), width: 200, fontFamily: MONO, fontSize: 22, fontWeight: 500, color: INK, opacity: ease(frame, csvAt + 6, 12) }}>
+        <div style={{ position: "absolute", left: X0, top: lowY + h(52), width: 200, fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK, opacity: ease(frame, csvAt + 6, 12) }}>
           sales.parquet
         </div>
         <FileBar x={X0 + 210} y={lowY + h(52)} width={pqW} height={h(34)} at={csvAt + 6} segments={PARQUET_SEGMENTS} />
@@ -314,9 +314,9 @@ export const FormatsScene: React.FC = () => {
         >
           <Tick at={ruleAt + 6} size={28} color={OK} />
           <span>
-            <b style={{ color: OK_INK }}>Columnar</b> for analytics
+            <b>Columnar</b> for analytics
             <span style={{ opacity: ease(frame, motionAt, 10) }}>
-              , <b style={{ color: OK_INK }}>Avro</b> for records in motion
+              , <b>Avro</b> for records in motion
             </span>
           </span>
         </div>

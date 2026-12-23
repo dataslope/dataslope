@@ -113,7 +113,7 @@ export const FlagScene: React.FC = () => {
         })}
       </ChipRow>
       {/* The reset, run on a sentence: the lamp under each token is the flag after it. */}
-      <Ink at={exAt - 4} dur={12} style={{ left: X0, top: y(EX_Y) + 49, ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>
+      <Ink at={exAt - 4} dur={12} style={{ left: X0, top: y(EX_Y) + 49, ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
         Flag
       </Ink>
       <TraceRow
@@ -129,7 +129,7 @@ export const FlagScene: React.FC = () => {
         bumpComma={commaAt}
       />
       <Note at={plusOneAt + 14} x={VERDICT_X} y={y(EX_Y) + 48}>
-        <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
           With no reset: {signed(RESET_EXAMPLE.scoreWithoutReset)}, {RESET_EXAMPLE.labelWithoutReset}
         </span>
       </Note>

@@ -51,6 +51,7 @@ export const VerbsScene: React.FC = () => {
       x: XS[0],
       y: y(BOX_Y),
       width: BOX_W,
+      text: 24,
       name: "customers",
       columns: [{ name: "id" }, { name: "name" }],
     }),
@@ -58,6 +59,7 @@ export const VerbsScene: React.FC = () => {
       x: XS[1],
       y: y(BOX_Y),
       width: BOX_W,
+      text: 24,
       name: "orders",
       columns: [{ name: "id" }, { name: "placed_on" }],
     }),
@@ -65,6 +67,7 @@ export const VerbsScene: React.FC = () => {
       x: XS[2],
       y: y(BOX_Y),
       width: BOX_W,
+      text: 24,
       name: "products",
       columns: [{ name: "id" }, { name: "name" }],
     }),
@@ -144,7 +147,7 @@ export const VerbsScene: React.FC = () => {
               top: b.bottom + 18,
               transform: "translateX(-50%)",
               opacity: ease(frame, nounsAt + i * 5, 12),
-              ...note(21, INK_SOFT),
+              ...note(22, INK_SOFT),
             }}
           >
             a noun
@@ -159,7 +162,7 @@ export const VerbsScene: React.FC = () => {
               top: l.a[1] + 22,
               transform: "translateX(-50%)",
               opacity: ease(frame, verbsAt + i * 6, 12),
-              ...note(21, INK_SOFT),
+              ...note(22, INK_SOFT),
             }}
           >
             a verb

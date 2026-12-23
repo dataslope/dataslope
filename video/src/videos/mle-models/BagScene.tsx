@@ -131,8 +131,8 @@ export const BagScene: React.FC = () => {
           <Line at={biasAt - 2} x={cx0} y={avgTop + bh + h(50)} size={26}>
             <Mark at={biasAt}>Mainly cuts bias</Mark>
           </Line>
-          <Line at={overAt - 2} x={cx0} y={avgTop + bh + h(100)} size={26} color={ACCENT_INK}>
-            Overfits unless regularized
+          <Line at={overAt - 2} x={cx0} y={avgTop + bh + h(100)} size={26}>
+            <span style={{ color: ACCENT_INK }}>Overfits</span> unless regularized
           </Line>
         </Fade>
 
@@ -144,7 +144,7 @@ export const BagScene: React.FC = () => {
               <I>ρ</I> + (1 − <I>ρ</I>) / <I>n</I>
             </MathRun>
           </Line>
-          <Axes x={F.x} y={F.y} xTicks={[1, 10, 20, 30, 40]} yTicks={[0, 0.25, 0.5, 0.75, 1]} xTitle="Models averaged" yTitle="Variance, as a share of one model's" at={floorAt} />
+          <Axes x={F.x} y={F.y} xTicks={[1, 10, 20, 30, 40]} yTicks={[0, 0.25, 0.5, 0.75, 1]} xTitle="Models averaged" yTitle="Variance, as a share of one model’s" at={floorAt} />
           {(["0.6", "0.3"] as const).map((r, i) => {
             const pts = ENSEMBLE.formula[r];
             const rho = Number(r);
@@ -166,7 +166,7 @@ export const BagScene: React.FC = () => {
           <Line at={corrdAt - 2} x={chart.left + 360} y={at(F.y, 0.875)} size={24}>
             Floors set by <Mark at={corrdAt + 4}>how correlated the errors are</Mark>
           </Line>
-          <Line at={floorAt + 20} x={chart.left + chart.width + 18} y={chart.top + chart.height - h(30)} size={21} color={INK_SOFT}>
+          <Line at={floorAt + 20} x={chart.left + chart.width + 18} y={chart.top + chart.height - h(30)} size={22} color={INK_SOFT}>
             A formula, not a fit
           </Line>
         </Fade>

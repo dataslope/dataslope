@@ -20,11 +20,12 @@ import {
   WAITS,
 } from "./data";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BLUE_INK, body, fmt, headline, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
+import { ACCENT_INK, BLUE_INK, body, fmt, headline, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
 import { FigLabel, Ink, Leader, Note } from "../../editorial/ui";
 import { ds } from "../../theme/brand";
 import { useFigNumber } from "../sampling/merged";
 import { PartName } from "../sampling/PartName";
+import { EST, EST_INK, EST_DEEP } from "../sampling/emphasis";
 
 /** One x-axis for both figures, so an average falls straight down from the
  *  population to the place it lands. */
@@ -181,7 +182,7 @@ export const BuildScene: React.FC = () => {
             <path
               d="M4,18 C80,8 190,6 372,14"
               fill="none"
-              stroke={ACCENT}
+              stroke={EST}
               strokeWidth={5}
               strokeLinecap="round"
               pathLength={1}
@@ -225,7 +226,7 @@ export const BuildScene: React.FC = () => {
         grow={(i) => ease(frame, 6 + i * 1.1, 16)}
       />
       <Axis scale={X} base={y(popBase)} ticks={TICKS} at={4} format={minutes} />
-      <Note at={20} x={1762} y={y(popBase - 46)} align="right" out={p1Out} style={note(20, INK_SOFT)}>
+      <Note at={20} x={1762} y={y(popBase - 46)} align="right" out={p1Out} style={note(22, INK_SOFT)}>
         {OVER_50} waits ran past 50 min
       </Note>
 
@@ -247,7 +248,7 @@ export const BuildScene: React.FC = () => {
         at={twentyAt - 4}
         dur={16}
         dot={false}
-        color={ACCENT}
+        color={EST}
         width={2}
         out={p1Out}
       />
@@ -267,7 +268,7 @@ export const BuildScene: React.FC = () => {
         at={avgAt - 4}
         dur={14}
         dot={false}
-        color={ACCENT}
+        color={EST}
         width={2.2}
         dash="7 6"
         out={p1Out}
@@ -275,15 +276,15 @@ export const BuildScene: React.FC = () => {
       <Note at={avgAt} x={sx(X, WAIT_MU) + 14} y={y(428)} out={p1Out}>
         {/* One face and size on the line; the value carries weight and the accent. */}
         <span style={{ ...note(28, INK) }}>Average </span>
-        <span style={{ ...note(28, ACCENT_INK), fontWeight: 500 }}>{fmt(WAIT_MU)} min</span>
+        <span style={{ ...note(28, EST_INK), fontWeight: 500 }}>{fmt(WAIT_MU)} min</span>
       </Note>
       <SpreadArrow from={sx(X, WAIT_MU)} to={sx(X, WAIT_MU + WAIT_SD)} y={y(546)} at={spreadAt - 2} out={p1Out} />
       <Note at={spreadAt + 2} x={sx(X, WAIT_MU) + 14} y={y(560)} out={p1Out}>
         <div style={{ ...note(25, INK) }}>
-          Spread <span style={{ fontWeight: 500, color: ACCENT_INK }}>{fmt(WAIT_SD)} min</span>
+          Spread <span style={{ fontWeight: 500, color: EST_INK }}>{fmt(WAIT_SD)} min</span>
         </div>
         {/* What the spread is, under it: one size to a line. */}
-        <div style={{ ...note(21, INK_SOFT), marginTop: 2 }}>one standard deviation</div>
+        <div style={{ ...note(22, INK_SOFT), marginTop: 2 }}>one standard deviation</div>
       </Note>
 
       {/* ── P2: the sample strip, the averages, the second figure ── */}
@@ -311,8 +312,8 @@ export const BuildScene: React.FC = () => {
         scale={X}
         base={y(MEANS_BASE)}
         unit={h(unit)}
-        color={ACCENT}
-        overlay={frame < fastTo + 6 ? { counts: recent, color: ds("red", 800) } : undefined}
+        color={EST}
+        overlay={frame < fastTo + 6 ? { counts: recent, color: EST_DEEP } : undefined}
       />
       {steps.map((st, i) => (
         <FallingBlock key={i} step={st} index={i} drop={DROP} />
@@ -322,13 +323,13 @@ export const BuildScene: React.FC = () => {
           from "Their averages: normal" that the big count never shares its
           line, and 80px clear of the bell. */}
       <div style={{ position: "absolute", left: 1180, top: y(612), opacity: counter }}>
-        <div style={label(20, INK_SOFT)}>Samples drawn</div>
+        <div style={label(22, INK_SOFT)}>Samples drawn</div>
         <div
           style={{
             ...headline(124),
             ...TABULAR,
             marginTop: 6,
-            color: k >= SAMPLE_COUNT ? INK : ACCENT_INK,
+            color: k >= SAMPLE_COUNT ? INK : EST_INK,
           }}
         >
           {k.toLocaleString("en-US")}
@@ -336,7 +337,7 @@ export const BuildScene: React.FC = () => {
         <div style={{ ...body(28, true), marginTop: 6 }}>of 30 customers each</div>
       </div>
       <Note at={thousandAt} x={1012} y={y(822)} from="up" out={centeredAt}>
-        <span style={note(22, INK_SOFT)}>each one a different 30 of the 10,000</span>
+        <span style={note(22, INK_SOFT)}>Each one a different 30 of the 10,000</span>
       </Note>
 
       {/* The bell. */}
@@ -375,7 +376,7 @@ export const BuildScene: React.FC = () => {
         />
       ))}
       <Note at={centeredAt + 4} x={sx(X, N30.center) + 14} y={y(512)}>
-        <span style={note(23, ACCENT_INK)}>
+        <span style={note(23, INK)}>
           <b>Centered on {fmt(N30.center)} min.</b>{" "}
           <span style={{ color: INK_SOFT }}>The population average is {fmt(WAIT_MU)}.</span>
         </span>
@@ -384,11 +385,11 @@ export const BuildScene: React.FC = () => {
       {/* The theorem, in two tags. */}
       <Leader points={pts([[742, 318], [700, 318], [652, 372]])} at={stayAt - 2} />
       <Note at={stayAt} x={752} y={y(304)}>
-        <span style={label(20, INK)}>The waits: still lopsided</span>
+        <span style={label(22, INK)}>The waits: still lopsided</span>
       </Note>
-      <Leader points={pts([[690, 708], [640, 708], [578, 772]])} at={normalAt - 2} color={ACCENT} />
+      <Leader points={pts([[690, 708], [640, 708], [578, 772]])} at={normalAt - 2} color={EST} />
       <Note at={normalAt} x={700} y={y(694)}>
-        <span style={label(20, ACCENT_INK)}>Their averages: normal</span>
+        <span style={label(22, EST_INK)}>Their averages: normal</span>
       </Note>
     </AbsoluteFill>
   );
@@ -441,7 +442,7 @@ const SampleDots: React.FC<{ step: Step; index: number }> = ({ step, index }) =>
               cx={x}
               cy={y(lerp(STRIP_Y + JITTER[j] * 44, STRIP_Y + 22, c))}
               r={6.5 * appear}
-              fill={c > 0.5 ? ACCENT : SAMPLE_FILL}
+              fill={c > 0.5 ? EST : SAMPLE_FILL}
               stroke={PAPER}
               strokeWidth={1.5}
               opacity={1 - c * 0.7}
@@ -452,7 +453,7 @@ const SampleDots: React.FC<{ step: Step; index: number }> = ({ step, index }) =>
       {index === 0 ? (
         <>
           <Note at={step.s + 4} x={1180} y={y(STRIP_Y + 62)} out={step.c}>
-            <span style={label(20, BLUE_INK)}>30 customers, picked at random</span>
+            <span style={label(22, BLUE_INK)}>30 customers, picked at random</span>
           </Note>
           <div
             style={{
@@ -462,7 +463,7 @@ const SampleDots: React.FC<{ step: Step; index: number }> = ({ step, index }) =>
               opacity: labelIn * (1 - labelOut),
               whiteSpace: "nowrap",
               ...body(28, true),
-              color: ACCENT_INK,
+              color: EST_INK,
             }}
           >
             their average: {fmt(sample.mean)} min
@@ -504,7 +505,7 @@ const FallingBlock: React.FC<{ step: Step; index: number; drop: number }> = ({ s
   const top = startY + (endY - startY) * t * t;
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
-      <rect x={x} y={y(top)} width={w} height={h(BLOCK * formed)} fill={ACCENT} />
+      <rect x={x} y={y(top)} width={w} height={h(BLOCK * formed)} fill={EST} />
     </svg>
   );
 };

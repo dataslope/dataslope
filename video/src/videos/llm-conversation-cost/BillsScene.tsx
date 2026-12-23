@@ -170,10 +170,10 @@ export const BillsScene: React.FC = () => {
         </Note>
       ))}
       <Note at={allLineAt - 2} x={nx(2) - 150} y={y(NY) + 52} width={300} style={{ textAlign: "center" }}>
-        <span style={{ ...note(22, LINE_EDGE), fontWeight: 500, whiteSpace: "nowrap" }}>all rectangle and replies</span>
+        <span style={{ ...note(22, LINE_EDGE), fontWeight: 500, whiteSpace: "nowrap" }}>All rectangle and replies</span>
       </Note>
       <Note at={allTriAt - 2} x={nx(4) - 100} y={y(NY) + 52} width={200} style={{ textAlign: "center" }}>
-        <span style={{ ...note(22, TRI_INK), fontWeight: 500, whiteSpace: "nowrap" }}>all triangle</span>
+        <span style={{ ...note(22, TRI_INK), fontWeight: 500, whiteSpace: "nowrap" }}>All triangle</span>
       </Note>
       {DOUBLINGS.map((d, k) => {
         const p = ease(frame, ratioAt[k] - 2, 10);
@@ -185,7 +185,7 @@ export const BillsScene: React.FC = () => {
               <circle cx={nx(d.times)} cy={y(NY)} r={10 * p + 6 * pulse(frame, longerAt - 2 + k * 9, 18)} fill={POINT} />
             </Svg>
             <Note at={ratioAt[k]} x={nx(d.times) - 90} y={y(NY) - 92} width={180} from="up" style={{ textAlign: "center" }}>
-              <span style={{ display: "block", ...note(21, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>
+              <span style={{ display: "block", ...note(22, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>
                 {d.from} to {d.to} turns
               </span>
               <span style={{ display: "block", ...note(28, POINT_INK), fontWeight: 500, ...TABULAR }}>{times(d.times)}</span>

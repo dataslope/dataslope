@@ -3,7 +3,7 @@ import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remo
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, headline, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { headline, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { inkOf } from "../../theme/brand";
@@ -13,7 +13,7 @@ import { CODE, column, Column, LINES, LIST_TOP, LIST_W, ROW_X, RowFrame, rowGeom
 
 const RULE_X = 1180;
 const RULE_W = 580;
-const RULE_CODE = 28;
+const RULE_CODE = CODE;
 const RULE = ["*, *::before, *::after {", `  box-sizing: ${UNIVERSAL.col};`, "}"] as const;
 const OK_INK = inkOf.green;
 
@@ -92,7 +92,7 @@ export const FixScene: React.FC = () => {
 
       {/* The fix, set once at the top of the stylesheet. */}
       <Note at={topAt - 2} x={RULE_X} y={y(LIST_TOP) - 46}>
-        <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>At the top of the stylesheet</span>
+        <span style={{ ...label(24, INK_SOFT), whiteSpace: "nowrap" }}>At the top of the stylesheet</span>
       </Note>
       <Listing
         lines={RULE}
@@ -108,7 +108,7 @@ export const FixScene: React.FC = () => {
         ]}
       />
       <Note at={everyAt + 4} x={RULE_X} y={ruleBottom + 20}>
-        <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
+        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
           Every element gets it, and <Mono>::before</Mono> and <Mono>::after</Mono> too
         </span>
       </Note>
@@ -147,7 +147,7 @@ export const FixScene: React.FC = () => {
           x2={bb1.x + bb1.w}
           y1={halfY + 12}
           y2={g.top + g.colH * CONTENT_BOX.lines + 10}
-          stroke={ACCENT}
+          stroke={INK}
           strokeWidth={3}
           strokeDasharray="8 5"
         />

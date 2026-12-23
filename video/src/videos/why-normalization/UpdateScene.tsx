@@ -56,10 +56,10 @@ export const UpdateScene: React.FC = () => {
 
   return (
     <AbsoluteFill>
-      <Headline kicker="Update anomaly" lead="Change one copy," turn="the rows disagree." at={open} underlineAt={twoAt} />
+      <Headline kicker="Update anomaly" lead="Change one copy," turn="the rows disagree." at={open} underlineAt={twoAt} bad />
 
       <Fig n="2" at={open + 6} y={y(FIG_Y)}>
-        Ada&apos;s new email, written to one row
+        Ada’s new email, written to one row
       </Fig>
       <Listing
         lines={UPDATE_SQL}
@@ -74,7 +74,7 @@ export const UpdateScene: React.FC = () => {
 
       {/* Postgres's whole answer: one row changed, nothing else said. */}
       <Ink at={swapAt + 4} dur={14} style={{ left: RIGHT_X, top: y(BODY_Y) + 6 }}>
-        <div style={label(21, INK_SOFT)}>Postgres replies</div>
+        <div style={label(22, INK_SOFT)}>Postgres replies</div>
         <div style={{ fontFamily: MONO, fontSize: 34, fontWeight: 500, color: INK, marginTop: 14 }}>{UPDATE_TAG}</div>
         <div style={{ ...note(22, INK_SOFT), marginTop: 14 }}>One row changed, and no warning.</div>
       </Ink>
@@ -96,7 +96,7 @@ export const UpdateScene: React.FC = () => {
         <div style={{ ...body(36), color: ACCENT_INK, whiteSpace: "nowrap" }}>Two emails for Ada.</div>
       </Note>
       <Note at={whichAt - 2} x={RIGHT_X} y={g.rowTop(1) + 8}>
-        <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Which one is right? The table can&apos;t say.</div>
+        <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Which one is right? The table can’t say.</div>
       </Note>
     </AbsoluteFill>
   );

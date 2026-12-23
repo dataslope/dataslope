@@ -163,10 +163,10 @@ export const DropScene: React.FC = () => {
 
         {/* ── Left on: ten calls, one image ── */}
         <Pixels values={DROPOUT.image.pixels} x={R_X} y={y(330)} cell={11} gap={0} at={leaveAt} />
-        <Line at={leaveAt + 4} x={R_X} y={y(330) + 8 * 11 + h(12)} size={20} color={INK_SOFT}>
+        <Line at={leaveAt + 4} x={R_X} y={y(330) + 8 * 11 + h(12)} size={22} color={INK_SOFT}>
           A test <Num>{DROPOUT.image.label}</Num>
         </Line>
-        <Line at={leaveAt + 4} x={CALL_X} y={y(320)} size={24} color={OK_INK}>
+        <Line at={leaveAt + 4} x={CALL_X} y={y(320)} size={24} color={INK}>
           Evaluation mode: <Num>{DROPOUT.image.evalClass}</Num> at <Num>{Math.round(DROPOUT.image.evalP * 100)}</Num>%, every call
         </Line>
         <Line at={tenAt} x={CALL_X} y={y(370)} size={22} color={INK_SOFT}>
@@ -199,7 +199,7 @@ export const DropScene: React.FC = () => {
                   width: 80,
                   top: y(412) + h(48),
                   textAlign: "center",
-                  ...note(20, INK_SOFT),
+                  ...note(22, INK_SOFT),
                   ...TABULAR,
                   opacity: ease(frame, pctAt + k * 2, 8),
                 }}
@@ -212,14 +212,15 @@ export const DropScene: React.FC = () => {
         <Line at={acrossAt} x={R_X} y={y(540)} size={24} color={INK}>
           Across the <Num>{DROPOUT.test}</Num> test digits:{" "}
           <span style={{ color: ACCENT_INK, opacity: ease(frame, tenthAt, 10) }}>
-            <Num>1</Num> in <Num>10</Num> changes its answer within <Num>10</Num> calls
+            <Num>1</Num> in <Num>10</Num> changes its answer
+            <span style={{ color: INK }}> within <Num>10</Num> calls</span>
           </span>
         </Line>
         <Line at={yetAt} x={R_X} y={y(588)} size={24} color={INK}>
           Accuracy: <Num>{Math.round(DROPOUT.evalAcc * 100)}</Num>% → <Num>{Math.round(DROPOUT.onAcc * 100)}</Num>%
           <span style={{ color: INK_SOFT, opacity: ease(frame, dashAt, 10) }}>, so no dashboard flags it</span>
         </Line>
-        <Line at={checkAt} x={R_X} y={y(636)} size={24} color={OK_INK}>
+        <Line at={checkAt} x={R_X} y={y(636)} size={24} color={INK}>
           Serve in evaluation mode: <Mark at={oneOutAt}>one input, one output</Mark>
         </Line>
 
@@ -264,7 +265,7 @@ export const DropScene: React.FC = () => {
               pathLength={1}
               strokeDasharray={`${esP} 1`}
             />
-            <text x={ES_X1} y={ES_BOT + 38} textAnchor="end" style={{ ...note(20, INK_SOFT), fill: INK_SOFT }}>
+            <text x={ES_X1} y={ES_BOT + 38} textAnchor="end" style={{ ...note(22, INK_SOFT), fill: INK_SOFT }}>
               epoch
             </text>
           </g>

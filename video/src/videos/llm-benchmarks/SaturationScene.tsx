@@ -2,12 +2,12 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { halo, INK, INK_SOFT, label, note, TABULAR, svgText } from "../../editorial/style";
+import { halo, INK, INK_SOFT, label, note, svgText, TABULAR } from "../../editorial/style";
 import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { QUOTED } from "./data";
-import { A, A_INK, Arrow, Bracket, Drift, FAINT, Headline, Kicker, lerp, Spot, Strike, Svg, track, TRAP, TRAP_INK, X0 } from "./parts";
+import { A, A_INK, Arrow, Bracket, Drift, FAINT, Headline, Kicker, lerp, Spot, Strike, Svg, track, X0 } from "./parts";
 
 const BX0 = 430;
 const BX1 = 1330;
@@ -81,7 +81,7 @@ export const SaturationScene: React.FC = () => {
           {[0, 25, 50, 75, 100].map((v) => (
             <g key={v}>
               <line x1={X(v)} x2={X(v)} y1={ry(ROWS.mmlu) - 44} y2={ry(ROWS.hle) + 18} stroke={FAINT} strokeWidth={1.2} />
-              <text x={X(v)} y={ry(ROWS.hle) + 86} textAnchor="middle" style={svgText({ ...label(20, INK_SOFT), fontWeight: 500, ...TABULAR })}>
+              <text x={X(v)} y={ry(ROWS.hle) + 86} textAnchor="middle" style={svgText({ ...label(22, INK_SOFT), fontWeight: 500, ...TABULAR })}>
                 {v}
               </text>
             </g>
@@ -126,7 +126,7 @@ export const SaturationScene: React.FC = () => {
             x2={X(QUOTED.mmluCeiling)}
             y1={ry(ROWS.mmlu) - 30}
             y2={ry(ROWS.mmlu) + 30}
-            stroke={TRAP}
+            stroke={INK}
             strokeWidth={2.6}
             strokeDasharray="6 5"
             opacity={ease(frame, topAt - 2, 12)}
@@ -134,17 +134,17 @@ export const SaturationScene: React.FC = () => {
         </Svg>
         <Ink at={ninetyTwoAt} dur={12} style={{ left: X(100) + 22, top: ry(ROWS.mmlu) - 17, whiteSpace: "nowrap", opacity: 1 - skip * 0.45 }}>
           <span style={{ ...note(24, A_INK), fontWeight: 500 }}>
-            every frontier model, {QUOTED.mmluFrontierAbove} to {QUOTED.mmluCeiling}
+            Every frontier model, {QUOTED.mmluFrontierAbove} to {QUOTED.mmluCeiling}
           </span>
         </Ink>
         <Ink at={apartAt - 2} dur={12} style={{ left: X(QUOTED.mmluCeiling) - 30, top: ry(ROWS.mmlu) + 34, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(21, TRAP_INK), fontWeight: 500 }}>ceiling</span>
+          <span style={{ ...note(22, INK), fontWeight: 500 }}>Ceiling</span>
         </Ink>
         {/* The tell: every frontier model inside the same three points. */}
-        <Bracket x0={X(QUOTED.mmluFrontierAbove)} x1={X(QUOTED.mmluCeiling)} y={ry(ROWS.mmlu) - 30} at={threeAt - 4} up={false} color={TRAP} />
+        <Bracket x0={X(QUOTED.mmluFrontierAbove)} x1={X(QUOTED.mmluCeiling)} y={ry(ROWS.mmlu) - 30} at={threeAt - 4} up={false} color={INK} />
         <Ink at={threeAt - 2} dur={12} style={{ left: X(QUOTED.mmluCeiling) + 4, top: ry(ROWS.mmlu) - 72, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(22, TRAP_INK), fontWeight: 500, display: "inline-block", transform: "translateX(-100%)" }}>
-            all within {QUOTED.withinPoints} points
+          <span style={{ ...note(22, INK), fontWeight: 500, display: "inline-block", transform: "translateX(-100%)" }}>
+            All within {QUOTED.withinPoints} points
           </span>
         </Ink>
 
@@ -158,15 +158,15 @@ export const SaturationScene: React.FC = () => {
           {bar(QUOTED.gpqaLeaders, ROWS.gpqa, ninetyFiveAt - 8)}
         </Svg>
         <Ink at={ninetyFiveAt} dur={12} style={{ left: X(100) + 22, top: ry(ROWS.gpqa) - 17, whiteSpace: "nowrap", opacity: 1 - skipGpqa * 0.45 }}>
-          <span style={{ ...note(24, A_INK), fontWeight: 500 }}>leaders around {QUOTED.gpqaLeaders}</span>
+          <span style={{ ...note(24, A_INK), fontWeight: 500 }}>Leaders around {QUOTED.gpqaLeaders}</span>
         </Ink>
         <Ink at={replaceAt - 2} dur={12} style={{ left: X0, top: ry(ROWS.gpqa) + 18, whiteSpace: "nowrap" }}>
-          <span style={note(21, INK_SOFT)}>built to replace MMLU</span>
+          <span style={note(22, INK_SOFT)}>Built to replace MMLU</span>
         </Ink>
 
         {/* ── Humanity's Last Exam: under 10, then about 60 ── */}
         <Ink at={Math.min(fastAt, hleAt - 4)} dur={12} style={{ left: X0, top: ry(ROWS.hle) - 17, whiteSpace: "nowrap" }}>
-          <span style={{ ...label(26, INK), fontWeight: 500 }}>Humanity&apos;s Last Exam</span>
+          <span style={{ ...label(26, INK), fontWeight: 500 }}>Humanity’s Last Exam</span>
         </Ink>
         <Svg>
           <rect
@@ -190,12 +190,12 @@ export const SaturationScene: React.FC = () => {
           />
         </Svg>
         <Ink at={underAt} dur={12} style={{ left: X(QUOTED.hleLaunch) + 8, top: ry(ROWS.hle) + 22, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(21, INK_SOFT), ...halo }}>
-            launch, January 2025: every model under <span style={TABULAR}>{QUOTED.hleLaunch}</span>
+          <span style={{ ...note(22, INK_SOFT), ...halo }}>
+            Launch, January 2025: every model under <span style={TABULAR}>{QUOTED.hleLaunch}</span>
           </span>
         </Ink>
         <Ink at={sixtyAt} dur={12} style={{ left: X(100) + 22, top: ry(ROWS.hle) - 17, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(24, A_INK), fontWeight: 500 }}>the best near {QUOTED.hleNow}</span>
+          <span style={{ ...note(24, A_INK), fontWeight: 500 }}>The best near {QUOTED.hleNow}</span>
         </Ink>
         <Arrow
           from={[X(QUOTED.hleLaunch) + 10, ry(ROWS.hle) - 42]}
@@ -210,7 +210,7 @@ export const SaturationScene: React.FC = () => {
         </Ink>
         <Ink at={tellAt - 2} dur={14} style={{ left: X0, top: ry(ROWS.hle) + 126, whiteSpace: "nowrap" }}>
           <span style={{ ...note(24, INK), fontWeight: 500 }}>
-            The tell: every model within <span style={{ color: TRAP_INK }}>{QUOTED.withinPoints} points</span>? Skip the row.
+            The tell: every model within <span style={{ fontWeight: 600 }}>{QUOTED.withinPoints} points</span>? Skip the row.
           </span>
         </Ink>
       </Drift>

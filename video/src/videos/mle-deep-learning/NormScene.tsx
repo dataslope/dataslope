@@ -13,9 +13,8 @@ import { ACCENT_INK, Drift, INK, INK_SOFT, Line, LOOK, Mark, OK_INK, Pixels, Svg
 
 const CELL = 11;
 const PITCH = 106;
-const BN_X = 1060;
+const BN_X = 1030;
 const LN_X = 1450;
-const COL_W = 300;
 
 /** A value as it is set in the table: a true minus, a plus where it matters. */
 const signed = (v: number, plus = false) => (v < 0 ? `−${(-v).toFixed(2)}` : `${plus && v > 0 ? "+" : ""}${v === 0 ? "0" : v.toFixed(2)}`);
@@ -87,7 +86,7 @@ export const NormScene: React.FC = () => {
             <I>γ</I> (<I>x</I> − <I>μ</I>) / <I>σ</I> + <I>β</I>
           </MathRun>
         </Line>
-        <Line at={acrossAt} x={BN_X} y={y(368)} size={20} color={INK_SOFT}>
+        <Line at={acrossAt} x={BN_X} y={y(368)} size={22} color={INK_SOFT}>
           <MathRun>
             <I>μ</I>, <I>σ</I>
           </MathRun>{" "}
@@ -100,12 +99,12 @@ export const NormScene: React.FC = () => {
             learned
           </span>
         </Line>
-        <ColumnRule x={(BN_X + COL_W + LN_X) / 2 + 20} top={y(296)} height={y(860) - y(296)} at={lnAt} />
+        <ColumnRule x={LN_X - 26} top={y(296)} height={y(860) - y(296)} at={lnAt} />
         <Line at={lnAt} x={LN_X} y={y(296)} size={24}>
           Layer norm
         </Line>
         <Line at={lnAt + 8} x={LN_X} y={y(330)} size={22} color={INK_SOFT}>
-          Across one digit&apos;s <span style={TABULAR}>64</span> pixels
+          Across one digit’s <span style={TABULAR}>64</span> pixels
         </Line>
 
         {/* ── The batches, the pixel picked out in every digit ── */}
@@ -134,7 +133,7 @@ export const NormScene: React.FC = () => {
                       width: D,
                       top: r.top + D + 8,
                       textAlign: "center",
-                      ...note(20, k === 0 ? INK : INK_SOFT),
+                      ...note(22, k === 0 ? INK : INK_SOFT),
                       ...TABULAR,
                       opacity: ease(frame, r.at + 12 + k * 2, 10),
                     }}
@@ -200,15 +199,15 @@ export const NormScene: React.FC = () => {
         <Line at={runningAt} x={120 + PITCH + 30} y={rows[2].top + h(36)} size={24} color={INK_SOFT}>
           So inference uses running averages
         </Line>
-        <Line at={leftAt} x={120 + PITCH + 30} y={rows[2].top + h(76)} size={24} color={ACCENT_INK}>
-          Left in training mode: <Mark at={ignoresAt}>it ignores its input</Mark>
+        <Line at={leftAt} x={120 + PITCH + 30} y={rows[2].top + h(76)} size={24} color={INK}>
+          Left in training mode: <span style={{ color: ACCENT_INK }}><Mark at={ignoresAt}>it ignores its input</Mark></span>
         </Line>
         {/* The batch-of-one result is per feature: a convolution's batch norm
             also averages each channel over the image's own pixels. */}
         <Line at={ignoresAt + 14} x={120 + PITCH + 30} y={rows[2].top + h(120)} size={22} color={INK_SOFT}>
           One value per feature here, as after a dense layer
         </Line>
-        <Line at={freeAt} x={LN_X} y={rows[2].top + D + h(26)} size={22} color={OK_INK}>
+        <Line at={freeAt} x={LN_X} y={rows[2].top + D + h(26)} size={22} color={INK}>
           Free of batch size
           <span style={{ opacity: ease(frame, transAt, 10) }}>: transformers</span>
         </Line>

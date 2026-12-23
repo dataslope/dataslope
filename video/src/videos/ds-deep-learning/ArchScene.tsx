@@ -7,7 +7,7 @@ import { ACCENT_INK, BAR, BLUE_INK, HAIRLINE, INK, INK_SOFT, PAPER, note } from 
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { Drift, ElbowArrow, Mark, OK, OK_INK, pulse, Svg, Tagline } from "./parts";
+import { Drift, ElbowArrow, Mark, OK, pulse, Svg, Tagline } from "./parts";
 
 const PANELS = [130, 710, 1290];
 const PANEL_W = 500;
@@ -176,11 +176,11 @@ export const ArchScene: React.FC = () => {
             );
           })}
         </Svg>
-        <Tagline x={OX} y={y(GY) + CELL - h(34)} at={slidesAt + 4} size={19}>
-          what it found
+        <Tagline x={OX} y={y(GY) + CELL - h(34)} at={slidesAt + 4} size={22}>
+          What it found
         </Tagline>
         <Note at={sameAt - 2} x={PANELS[0]} y={y(GY) + GRID * CELL + h(24)}>
-          <span style={{ ...note(23, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>One filter, the same weights everywhere</span>
+          <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>One filter, the same weights everywhere</span>
         </Note>
         <Note at={imagesAt - 2} x={PANELS[0]} y={y(GY) + GRID * CELL + h(64)}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
@@ -210,16 +210,16 @@ export const ArchScene: React.FC = () => {
           })}
         </Svg>
         {Array.from({ length: TOKENS }, (_, i) => (
-          <Tagline key={i} x={tokX(1, i) + TOK_W / 2} y={y(TOK_Y) + h(12)} width={TOK_W} align="center" at={rnnAt + i * 2} size={20} color={BLUE_INK}>
+          <Tagline key={i} x={tokX(1, i) + TOK_W / 2} y={y(TOK_Y) + h(12)} width={TOK_W} align="center" at={rnnAt + i * 2} size={22} color={BLUE_INK}>
             {`t${i + 1}`}
           </Tagline>
         ))}
-        <Tagline x={PANELS[1] + 30} y={y(TOK_Y) - h(214)} at={hiddenAt} size={20} color={BLUE_INK}>
-          the hidden state, carried forward
+        <Tagline x={PANELS[1] + 30} y={y(TOK_Y) - h(214)} at={hiddenAt} size={22} color={BLUE_INK}>
+          The hidden state, carried forward
         </Tagline>
         <Note at={slowAt - 2} x={PANELS[1]} y={y(TOK_Y) + h(76)}>
-          <span style={{ ...note(23, ACCENT_INK), whiteSpace: "nowrap" }}>
-            Slow, step by step; <span style={{ opacity: ease(frame, forgetsAt - 2, 10) }}>forgets over long spans</span>
+          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
+            Slow, step by step; <span style={{ opacity: ease(frame, forgetsAt - 2, 10) }}><span style={{ color: ACCENT_INK }}>forgets</span> over long spans</span>
           </span>
         </Note>
         <Note at={lstmAt - 2} x={PANELS[1]} y={y(TOK_Y) + h(114)}>
@@ -253,12 +253,12 @@ export const ArchScene: React.FC = () => {
           ))}
         </Svg>
         {Array.from({ length: TOKENS }, (_, i) => (
-          <Tagline key={i} x={tokX(2, i) + TOK_W / 2} y={y(TOK_Y) + h(12)} width={TOK_W} align="center" at={tfAt + i * 2} size={20} color={BLUE_INK}>
+          <Tagline key={i} x={tokX(2, i) + TOK_W / 2} y={y(TOK_Y) + h(12)} width={TOK_W} align="center" at={tfAt + i * 2} size={22} color={BLUE_INK}>
             {`t${i + 1}`}
           </Tagline>
         ))}
         <Note at={onceAt + 4} x={PANELS[2]} y={y(TOK_Y) + h(76)}>
-          <span style={{ ...note(23, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Every pair at once, in parallel</span>
+          <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Every pair at once, in parallel</span>
         </Note>
         <Note at={backboneAt - 2} x={PANELS[2]} y={y(TOK_Y) + h(114)}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>The backbone of modern language models</span>

@@ -4,7 +4,7 @@
 //   node video/src/videos/da-ab-testing/check.mjs
 //
 // Three engines, each the one its numbers come from:
-//   - Postgres (PGlite, PostgreSQL 18, the engine the page's SQL blocks run,
+//   - Postgres (PGlite, PostgreSQL 19, the engine the page's SQL blocks run,
 //     through video/scripts/lib/pg-figure.mjs), for the funnel, the
 //     conversion-rate query, the kidney-stone rates and the regional averages;
 //   - Pyodide with NumPy and SciPy (the runtime the Statistics course's blocks

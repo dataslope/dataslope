@@ -3,6 +3,7 @@ import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, body, HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT, label, TABULAR } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -60,7 +61,7 @@ export const RiskScene: React.FC = () => {
       <Sfx name="el-pop" at={fourAt - 2} level={-30} />
 
       <Kicker at={start - 6}>Why models hallucinate</Kicker>
-      <Headline lead="The risk isn't spread evenly." turn="It climbs." at={start - 4} turnAt={climbsAt - 2} />
+      <Headline lead="The risk isn’t spread evenly." turn="It climbs." at={start - 4} turnAt={climbsAt - 2} />
       <FigLabel n="9" title="A rough risk score: one point per factor" at={start} x={X0} y={y(232)} />
 
       <Drift from={start} to={end} amount={0.012} origin="40% 60%">
@@ -118,7 +119,7 @@ export const RiskScene: React.FC = () => {
                 );
               })}
               <Ink at={scoreAt[i]} dur={12} style={{ left: SCORE_X - 70, width: 140, top: top + rh / 2 - 30, textAlign: "center" }}>
-                <span style={{ ...headline(48), color: r.score === 0 ? INK : ACCENT_INK, ...TABULAR }}>{r.score}</span>
+                <span style={{ ...headline(48), color: r.score === 0 ? INK : onTint(ACCENT_INK, bandOf(i)), ...TABULAR }}>{r.score}</span>
               </Ink>
             </React.Fragment>
           );

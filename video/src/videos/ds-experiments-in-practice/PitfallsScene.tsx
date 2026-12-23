@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, INK, TABULAR, label, note } from "../../editorial/style";
+import { INK, INK_SOFT, TABULAR, label, note } from "../../editorial/style";
 import { useNarration } from "../../narration/NarrationContext";
 import { badgeStyle } from "../../editorial/ui";
 import { Sfx } from "../../sound/Sfx";
@@ -15,9 +15,9 @@ const TAG_X = 1340;
 
 /** The five pitfalls in the order this video takes them, each with its question. */
 const PITFALLS = [
-  { cue: "a split that isn't the one you set", text: "A split that isn't the one you set", q: 2 },
+  { cue: "a split that isn't the one you set", text: "A split that isn’t the one you set", q: 2 },
   { cue: "segments that disagree with the total", text: "Segments that disagree with the total", q: 4 },
-  { cue: "a lift that fades once it isn't new", text: "A lift that fades once it isn't new", q: 5 },
+  { cue: "a lift that fades once it isn't new", text: "A lift that fades once it isn’t new", q: 5 },
   { cue: "metrics read until one of them moves", text: "Metrics read until one of them moves", q: 6 },
   { cue: "users who affect each other", text: "Users who affect each other", q: 7 },
 ];
@@ -51,7 +51,7 @@ export const PitfallsScene: React.FC = () => {
           What are the common A/B testing pitfalls?
         </QuestionCard>
         <div style={{ position: "absolute", left: X0, top: y(TOP) - h(46), opacity: ease(frame, fiveAt - 2, 12) }}>
-          <span style={{ ...label(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Five that come up again and again</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Five that come up again and again</span>
         </div>
 
         {PITFALLS.map((p, i) => {

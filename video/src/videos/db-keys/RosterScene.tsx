@@ -64,7 +64,8 @@ export const RosterScene: React.FC = () => {
   const students = useEntityLayout({
     x: 120,
     y: y(ERD_Y),
-    width: 330,
+    width: 350,
+    text: 24,
     name: "students",
     columns: [
       { name: "student_id", type: "integer", key: "PK" },
@@ -75,6 +76,7 @@ export const RosterScene: React.FC = () => {
     x: 760,
     y: y(ERD_Y),
     width: 420,
+    text: 24,
     name: "enrollments",
     columns: [
       // Only "PK": the video names a foreign key in Part 3, not here.
@@ -86,7 +88,8 @@ export const RosterScene: React.FC = () => {
   const courses = useEntityLayout({
     x: 1440,
     y: y(ERD_Y),
-    width: 330,
+    width: 350,
+    text: 24,
     name: "courses",
     columns: [
       { name: "course_id", type: "integer", key: "PK" },
@@ -183,7 +186,7 @@ export const RosterScene: React.FC = () => {
           dim={pointAt - 4}
         />
         <Note at={neitherAt} x={120} y={g.rowTop(0) + 6} dim={pointAt - 4}>
-          <div style={{ ...noteStyle(22), lineHeight: 1.5 }}>
+          <div style={{ ...noteStyle(24), lineHeight: 1.5 }}>
             <div>
               <span style={{ background: MARK, padding: "0 4px" }}>7</span> twice, <span style={{ background: MARK, padding: "0 4px" }}>42</span> twice:
             </div>
@@ -192,7 +195,8 @@ export const RosterScene: React.FC = () => {
         </Note>
         <ErrorBox
           x={ERR_X}
-          top={g.rowTop(ghost) - 40}
+          // Its foot level with the table's, beside the row it refused.
+          top={g.rowTop(rows.length) - 182}
           width={RIGHT - ERR_X}
           at={onceAt + 4}
           message={ROSTER.again.message}

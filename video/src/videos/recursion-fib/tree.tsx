@@ -2,13 +2,14 @@ import React from "react";
 import { MONO } from "../../theme/fonts";
 import { headline, HIGHLIGHT, INK, INK_SOFT, label, PAPER } from "../../editorial/style";
 import { Ink } from "../../editorial/ui";
-import { MEMO, MEMO_INK, NAIVE, NAIVE_INK } from "./kit";
+import { MEMO, NAIVE } from "./kit";
+import { onTint } from "../../editorial/tint";
 
 /** One call in a drawn call tree: a pill with `fib(n)` set in mono. */
 export const NODE_W = 112;
 /** A node renamed `fibMemo(n)` is this wide, its text this size. */
-export const MEMO_NODE_W = 146;
-const MEMO_TEXT = 21;
+export const MEMO_NODE_W = 150;
+const MEMO_TEXT = 22;
 export const NODE_H = 46;
 const TEXT = 24;
 
@@ -18,11 +19,12 @@ export type NodeLook = "call" | "repeat" | "lookup";
 
 /** Pills with an outline (the owner, 2026-11-12): a call on the page's own
  *  white with a near-black outline, a repeat in the red, and a lookup in the
- *  memo's tint, its outline dashed because it does no work of its own. */
+ *  memo's tint, its outline dashed because it does no work of its own. The
+ *  outline and the fill carry the color; the text on them is black. */
 export const NODE_LOOK: Record<NodeLook, { fill: string; stroke: string; ink: string; dash?: string }> = {
   call: { fill: PAPER, stroke: INK_SOFT, ink: INK },
-  repeat: { fill: `color-mix(in srgb, ${NAIVE} 20%, ${PAPER})`, stroke: NAIVE, ink: NAIVE_INK },
-  lookup: { fill: `color-mix(in srgb, ${MEMO} 14%, ${PAPER})`, stroke: MEMO, ink: MEMO_INK, dash: "7 5" },
+  repeat: { fill: `color-mix(in srgb, ${NAIVE} 20%, ${PAPER})`, stroke: NAIVE, ink: INK },
+  lookup: { fill: `color-mix(in srgb, ${MEMO} 14%, ${PAPER})`, stroke: MEMO, ink: INK, dash: "7 5" },
 };
 const LOOK = NODE_LOOK;
 
@@ -189,7 +191,7 @@ export const Counter: React.FC<{
           opacity: hot > 0 ? 1 : 0,
         }}
       />
-      <span style={{ position: "relative", ...headline(120), color, fontVariantNumeric: "tabular-nums lining-nums" }}>
+      <span style={{ position: "relative", ...headline(120), color: onTint(color, hot), fontVariantNumeric: "tabular-nums lining-nums" }}>
         {value}
       </span>
     </div>

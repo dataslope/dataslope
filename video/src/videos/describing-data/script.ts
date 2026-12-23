@@ -123,9 +123,15 @@ export const script: NarrationScript = {
     {
       id: "orders",
       scene: true,
-      text: "Here are five hundred customer orders. Most are modest, with a long tail stretching off to the right.",
+      text: "Here are five hundred customer orders.",
       pauseAfter: 0.35,
     },
+    {
+      id: "bar",
+      text: "This is a histogram: each bar counts the orders in one price range, called a bin.",
+      pauseAfter: 0.45,
+    },
+    { id: "modest", text: "Most are modest, with a long tail stretching off to the right.", pauseAfter: 0.35 },
     { id: "median", text: "The median order is about twenty-three dollars.", pauseAfter: 0.3 },
     { id: "mean", text: "The mean is twenty-six fifty-eight. The tail drags it up.", pauseAfter: 0.7 },
     {
@@ -251,7 +257,7 @@ export const script: NarrationScript = {
     {
       id: "tails",
       scene: true,
-      text: "Draw twenty thousand values from a normal distribution, and just one lands beyond four standard deviations.",
+      text: "Draw twenty thousand values from a normal distribution, the classic bell curve, and just one lands beyond four standard deviations.",
       pauseAfter: 0.7,
     },
     { id: "heavy", text: "From a heavy-tailed one, a hundred and twenty-seven do.", pauseAfter: 0.8 },
@@ -274,13 +280,19 @@ export const script: NarrationScript = {
     },
     {
       id: "flag",
-      text: "Now take two hundred skewed incomes, plus two genuine high earners. The box-plot fences flag six points. The z-score rule flags just two.",
-      pauseAfter: 0.6,
+      text: "Now take two hundred skewed incomes, plus two genuine high earners.",
+      pauseAfter: 0.35,
+    },
+    { id: "counts", text: "One common rule flags six points. Another flags just two.", pauseAfter: 0.6 },
+    {
+      id: "fence",
+      quick: ["IQR"],
+      text: "The first sets a fence one and a half times the IQR past each quartile.",
+      pauseAfter: 0.3,
     },
     {
-      id: "rules",
-      quick: ["IQR"],
-      text: "The fences sit one and a half times the IQR past the quartiles. The z-score rule flags anything three standard deviations from the mean.",
+      id: "zrule",
+      text: "The z-score rule flags anything three standard deviations from the mean.",
       pauseAfter: 0.8,
     },
     { id: "ordinary", text: "Four of those six are simply the long tail of ordinary incomes.", pauseAfter: 0.8 },
@@ -336,7 +348,12 @@ export const script: NarrationScript = {
     },
     {
       id: "box",
-      text: "To compare groups, box plots. But a box only knows its quartiles, so it can't show a second peak.",
+      text: "To compare groups, box plots: a box around the middle half of each group, with a line at the median.",
+      pauseAfter: 0.3,
+    },
+    {
+      id: "box-peak",
+      text: "But a box only knows its quartiles, so it can't show a second peak.",
       pauseAfter: 0.35,
     },
     { id: "violin", text: "A violin can. It draws the shape the box leaves out.", pauseAfter: 0.7 },

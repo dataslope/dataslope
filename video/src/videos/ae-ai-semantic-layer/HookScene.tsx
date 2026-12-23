@@ -86,7 +86,7 @@ export const HookScene: React.FC = () => {
         {/* Its readers: an analyst, and now an assistant. */}
         <Box x={ASSISTANT.x} y={readerTop} w={ASSISTANT.w} h={h(MODEL_H)} at={readerAt} title="Assistant" size={26} />
         <Ink at={lmAt} dur={14} style={{ left: ASSISTANT.x + ASSISTANT.w + 26, top: readerTop + h(MODEL_H) / 2 - 16, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(24, INK_SOFT) }}>a language model</span>
+          <span style={{ ...note(24, INK_SOFT) }}>A language model</span>
         </Ink>
         <Flow points={[[ASSISTANT.x + ASSISTANT.w / 2, readerTop + h(MODEL_H) + 6], [ASSISTANT.x + ASSISTANT.w / 2, bracketY - 6]]} at={readsAt} />
         <Bracket x0={X0} x1={lineageRight} y={bracketY} at={readsAt + 6} lip={12} />
@@ -108,10 +108,10 @@ export const HookScene: React.FC = () => {
           <span style={{ ...label(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Six questions</span>
         </Ink>
         <Ink at={fiveAt} dur={12} style={{ left: X0, top: rowsTop - h(44) }}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Worked through</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Worked through</span>
         </Ink>
         <Ink at={quickAt} dur={12} style={{ left: QUICK_X, top: rowsTop - h(44) }}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Quick</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Quick</span>
         </Ink>
         {PLAN.map((q, i) => {
           const quick = i === 5;

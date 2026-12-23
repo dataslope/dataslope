@@ -119,8 +119,8 @@ export const FixScene: React.FC = () => {
               whiteSpace: "nowrap",
             }}
           >
-            <span style={{ ...label(22, ACCENT_INK), fontWeight: 500 }}>{p.letter}</span>
-            <span style={label(22, INK)}>{p.title}</span>
+            <span style={{ ...label(24, INK_SOFT), fontWeight: 500 }}>{p.letter}</span>
+            <span style={label(24, INK)}>{p.title}</span>
           </Ink>
           <Listing
             lines={p.lines}
@@ -147,7 +147,7 @@ export const FixScene: React.FC = () => {
       <Note at={yesNoAt} x={PANELS[0].x} y={listBottom + 22} width={760} from="up">
         <span
           style={{
-            ...note(21, INK_SOFT),
+            ...note(24, INK_SOFT),
             display: "inline-flex",
             alignItems: "center",
             gap: "0.4em",
@@ -155,11 +155,11 @@ export const FixScene: React.FC = () => {
           }}
         >
           <Mono color={INK}>EXISTS</Mono> came back
-          <TruthWord value={true} size={21} /> or <TruthWord value={false} size={21} /> for every customer
+          <TruthWord value={true} size={24} /> or <TruthWord value={false} size={24} /> for every customer
         </span>
       </Note>
       <Note at={subqueryAt} x={PANELS[1].x} y={listBottom + 22} width={800} from="up">
-        <span style={note(21, INK_SOFT)}>
+        <span style={note(24, INK_SOFT)}>
           The list is now <Mono color={INK}>({KNOWN_IDS.join(", ")})</Mono>, with no{" "}
           <Mono color={UNKNOWN_INK} weight={500}>
             NULL

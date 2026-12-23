@@ -6,25 +6,7 @@ import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { int, modelOf, NAME, REQUEST, type Tier, usd } from "./data";
-import {
-  Bracket,
-  COST,
-  FIG_Y,
-  Hairline,
-  HBar,
-  Headline,
-  INPUT,
-  INPUT_INK,
-  Kicker,
-  Marked,
-  OUTPUT,
-  OUTPUT_INK,
-  POINT,
-  POINT_INK,
-  pulse,
-  RULE,
-  X0,
-} from "./parts";
+import { Bracket, COST, FIG_Y, Hairline, HBar, Headline, INPUT, INPUT_INK, Kicker, Marked, OUTPUT, OUTPUT_INK, pulse, RULE, X0 } from "./parts";
 
 const TOKENS_Y = 350;
 const PX_PER_TOKEN = 0.3;
@@ -125,7 +107,7 @@ export const RequestScene: React.FC = () => {
         [`Per ${int(REQUEST.volume)} requests`, BAR_X, "left", hundredAt - 6],
       ].map(([t, x, a, at]) => (
         <Note key={t as string} at={at as number} x={x as number} y={y(HEAD_Y)} align={a as "left" | "right"} from="up">
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>{t}</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>{t}</span>
         </Note>
       ))}
       <Hairline x={X0} y={y(HEAD_Y) + 36} w={1800 - X0} at={supportAt + 2} color={INK_SOFT} />
@@ -175,7 +157,7 @@ export const RequestScene: React.FC = () => {
         );
       })}
       <Note at={nothingAt - 2} x={PER_R} y={rowY(tiers.length) - 8} align="right">
-        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>basically nothing</span>
+        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Basically nothing</span>
       </Note>
 
       {/* Forty times apart: the small model's bar against the large one's. */}
@@ -184,13 +166,13 @@ export const RequestScene: React.FC = () => {
         x1={BAR_X + barW(maxV)}
         y={rowY(tiers.length) - 4}
         at={timesAt - 4}
-        color={POINT}
+        color={INK}
         up
       />
       <Ink at={apartAt - 6} dur={16} style={{ left: BAR_X + 220, top: rowY(tiers.length) + 12, whiteSpace: "nowrap" }}>
         {/* The multiple, and under it what it spans: two lines, so each is
             one size and one face. */}
-        <span style={{ display: "block", ...headline(54), color: POINT_INK }}>{Math.round(maxV / minV)}x</span>
+        <span style={{ display: "block", ...headline(54), color: INK }}>{Math.round(maxV / minV)}x</span>
         <span style={{ display: "block", marginTop: 8, ...note(25, INK) }}>
           from the {modelOf("small")} to the {modelOf("large")}
         </span>

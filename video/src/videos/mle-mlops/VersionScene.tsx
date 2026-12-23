@@ -8,7 +8,7 @@ import { Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { SEEDS } from "./data";
-import { Box, CornerLoop, Drift, Flow, LIT_LINE, Line, Mark, OK, OK_INK, Phase, Q_SIZE, Q_W, Spot, Svg, X0, YELLOW_INK } from "./parts";
+import { Box, CornerLoop, Drift, Flow, LIT_LINE, Line, Mark, OK, OK_INK, Phase, Q_SIZE, Q_W, Spot, Svg, X0 } from "./parts";
 
 /** The four things, left to right. */
 const BOXES = [
@@ -130,7 +130,7 @@ export const VersionScene: React.FC = () => {
 
         {/* ── The four things, in the container image ── */}
         {spec.map((s, i) => (
-          <Box key={s.title} x={BOXES[i].x} y={rowTop} w={BOXES[i].w} h={rowH} at={s.at - 2} title={s.title} sub={s.sub} size={26} subSize={21} lit={i === 1 ? awkwardAt : i === 2 ? seedAt : undefined} litOut={i === 1 ? seedAt : i === 2 ? gainAt : undefined} />
+          <Box key={s.title} x={BOXES[i].x} y={rowTop} w={BOXES[i].w} h={rowH} at={s.at - 2} title={s.title} sub={s.sub} size={26} subSize={22} lit={i === 1 ? awkwardAt : i === 2 ? seedAt : undefined} litOut={i === 1 ? seedAt : i === 2 ? gainAt : undefined} />
         ))}
         <Svg opacity={outline > 0 ? 1 : 0}>
           <rect
@@ -163,7 +163,7 @@ export const VersionScene: React.FC = () => {
               </Mark>
             </Line>
           ))}
-          <Line at={goalAt - 2} x={BOXES[1].x} y={y(530) + 3 * h(54) + h(18)} size={25} color={OK_INK}>
+          <Line at={goalAt - 2} x={BOXES[1].x} y={y(530) + 3 * h(54) + h(18)} size={25} color={INK}>
             The goal: the exact training set behind any past model
           </Line>
         </Phase>
@@ -179,7 +179,7 @@ export const VersionScene: React.FC = () => {
           <Svg>
             <line x1={AX.left - 20} x2={AX.right + 20} y1={base + R + 8} y2={base + R + 8} stroke={INK_SOFT} strokeWidth={1.4} opacity={ease(frame, twentyAt - 6, 10)} />
             {[0.96, 0.965, 0.97, 0.975, 0.98].map((v) => (
-              <text key={v} x={ax(v)} y={base + R + 38} textAnchor="middle" style={svgText(label(21, INK_SOFT))} opacity={ease(frame, twentyAt - 6, 10)}>
+              <text key={v} x={ax(v)} y={base + R + 38} textAnchor="middle" style={svgText(label(22, INK_SOFT))} opacity={ease(frame, twentyAt - 6, 10)}>
                 {`${(v * 100).toFixed(1).replace(/\.0$/, "")}%`}
               </text>
             ))}
@@ -201,7 +201,7 @@ export const VersionScene: React.FC = () => {
             {(SEEDS.max * 100).toFixed(1)}%
           </Line>
           <Flow points={[[gainFrom, ARROW_Y], [gainTo, ARROW_Y]]} at={gainAt} dur={18} color={LIT_LINE} width={4} head={16} />
-          <Line at={gainAt + 6} x={(gainFrom + gainTo) / 2} width={520} align="center" y={ARROW_Y + 16} size={23} color={YELLOW_INK}>
+          <Line at={gainAt + 6} x={(gainFrom + gainTo) / 2} width={520} align="center" y={ARROW_Y + 16} size={23} color={INK}>
             +1 point<span style={{ opacity: ease(frame, luckyAt - 2, 10) }}>: may just be a lucky seed</span>
           </Line>
 
@@ -212,10 +212,10 @@ export const VersionScene: React.FC = () => {
           <Line at={matchAt} x={RIGHT_X} y={y(610) + 36} size={25} color={OK_INK}>
             every prediction identical
           </Line>
-          <Line at={severalAt - 2} x={RIGHT_X} y={y(712)} size={25} color={OK_INK}>
+          <Line at={severalAt - 2} x={RIGHT_X} y={y(712)} size={25} color={INK}>
             <Mark at={severalAt + 8}>Judge a change over</Mark>
           </Line>
-          <Line at={severalAt + 4} x={RIGHT_X} y={y(712) + 36} size={25} color={OK_INK}>
+          <Line at={severalAt + 4} x={RIGHT_X} y={y(712) + 36} size={25} color={INK}>
             <Mark at={severalAt + 14}>several seeds, not one</Mark>
           </Line>
           <Line at={reproAt - 2} x={RIGHT_X} y={y(812)} size={24} color={INK}>

@@ -8,7 +8,7 @@ import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ds } from "../../theme/brand";
 import { GAPS, NEEDED, TRIAL } from "./data";
-import { Drift, Hare, Headline, Kicker, lerp, Mark, MARK_OK, OK, OK_INK, Whisker, X0, type Zoom, ZoomAxis } from "./parts";
+import { Drift, Hare, Headline, Kicker, lerp, Mark, OK, OK_INK, Whisker, X0, type Zoom, ZoomAxis } from "./parts";
 
 const TOP = 292;
 const LINE = 48;
@@ -98,16 +98,16 @@ export const SayScene: React.FC = () => {
           </span>
         </Note>
         <Note at={payAt - 2} x={X0} y={lineY(1)}>
-          <span style={{ ...note(30, INK), whiteSpace: "nowrap" }}>That doesn&apos;t pay for the calls.</span>
+          <span style={{ ...note(30, INK), whiteSpace: "nowrap" }}>That doesn’t pay for the calls.</span>
         </Note>
         <Note at={cantAt - 2} x={X0} y={lineY(2)}>
-          <span style={{ ...note(30, INK), whiteSpace: "nowrap" }}>I can&apos;t say yet that the calls did it.</span>
+          <span style={{ ...note(30, INK), whiteSpace: "nowrap" }}>I can’t say yet that the calls did it.</span>
         </Note>
         <div style={{ position: "absolute", left: X0, top: lineY(3) + 14, width: 700 * ease(frame, dontAt - 8, 16), height: 1, background: HAIRLINE }} />
         <Note at={dontAt - 2} x={X0} y={lineY(3) + 44}>
           <span style={{ ...note(30, INK), whiteSpace: "nowrap" }}>
-            Don&apos;t roll them out.
-            <span style={{ opacity: ease(frame, cancelAt - 2, 10) }}> Don&apos;t cancel them.</span>
+            Don’t roll them out.
+            <span style={{ opacity: ease(frame, cancelAt - 2, 10) }}> Don’t cancel them.</span>
           </span>
         </Note>
         <Note at={coinAt - 2} x={X0} y={lineY(4) + 44}>
@@ -120,12 +120,12 @@ export const SayScene: React.FC = () => {
         </Note>
         <div style={{ position: "absolute", left: X0, top: lineY(6) + 58, width: 700 * ease(frame, agreeAt - 8, 16), height: 1, background: HAIRLINE }} />
         <Note at={aheadAt - 6} x={X0} y={lineY(6) + 88}>
-          <span style={{ ...note(30, OK_INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(30, INK), whiteSpace: "nowrap" }}>
             {NEEDED} points ahead:<span style={{ opacity: ease(frame, everyoneAt - 2, 10) }}> offer them to everyone.</span>
           </span>
         </Note>
         <Note at={againAt - 2} x={X0} y={lineY(7) + 88}>
-          <span style={{ ...note(30, ACCENT_INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(30, INK), whiteSpace: "nowrap" }}>
             {Math.round(GAPS.honest)} again:<span style={{ opacity: ease(frame, costAt - 2, 10) }}> they cost more than they bring in.</span>
             <span style={{ opacity: ease(frame, stopAt - 2, 10) }}> Stop.</span>
           </span>
@@ -153,7 +153,7 @@ export const SayScene: React.FC = () => {
             </svg>
             <div style={{ position: "absolute", left: 1340, top: lane(true) - 58, ...note(26, BLUE_INK), whiteSpace: "nowrap", opacity: ease(frame, halfAt - 2, 12) }}>
               Offered the calls
-              <span style={{ color: INK, opacity: ease(frame, lessAt, 12) }}>: half of today&apos;s cost</span>
+              <span style={{ color: INK, opacity: ease(frame, lessAt, 12) }}>: half of today’s cost</span>
             </div>
             <div style={{ position: "absolute", left: 1340, top: lane(false) + 26, ...note(26, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, halfAt + 6, 12) }}>Not offered</div>
 
@@ -169,7 +169,7 @@ export const SayScene: React.FC = () => {
             })}
             <div style={{ position: "absolute", left: FX, top: calY, width: (2 * monthW - 8) * signups, height: 40, background: BAR }} />
             <div style={{ position: "absolute", left: FX + 2 * monthW, top: calY, width: (monthW - 8) * wait, height: 40, backgroundImage: `repeating-linear-gradient(115deg, ${BAR} 0 5px, transparent 5px 14px)` }} />
-            <div style={{ position: "absolute", left: FX, top: calY - 44, ...note(26, BLUE_INK), whiteSpace: "nowrap", opacity: ease(frame, spotAt - 10, 12) }}>Enough to spot a gap of {NEEDED}, usually</div>
+            <div style={{ position: "absolute", left: FX, top: calY - 44, ...note(26, INK), whiteSpace: "nowrap", opacity: ease(frame, spotAt - 10, 12) }}>Enough to spot a gap of {NEEDED}, usually</div>
             <div style={{ position: "absolute", left: FX + 2 * monthW, top: calY - 44, width: monthW - 8, textAlign: "center", ...note(26, INK), whiteSpace: "nowrap", opacity: ease(frame, septemberAt, 12) }}>Their 30 days</div>
           </div>
         ) : null}
@@ -180,15 +180,11 @@ export const SayScene: React.FC = () => {
             <Note at={agreeAt - 2} x={FX} y={y(TOP) - 6}>
               <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>The rule, agreed before the result</span>
             </Note>
-            <ZoomAxis z={Z} y={axisY} top={y(TOP + 48)} at={agreeAt} needAt={agreeAt + 10} ticks={[0, 3, 5, 8]} title="The trial's gap, in points" />
+            <ZoomAxis z={Z} y={axisY} top={y(TOP + 48)} at={agreeAt} needAt={agreeAt + 10} ticks={[0, 3, 5, 8]} title="The trial’s gap, in points" />
             <Whisker z={Z} y={rowOf(0)} v={NEEDED} margin={TRIAL.margin} at={aheadAt} color={OK} />
             <Whisker z={Z} y={rowOf(1)} v={Math.round(GAPS.honest)} margin={TRIAL.margin} at={againAt} color={ACCENT} />
             <Note at={everyoneAt - 2} x={1550} y={rowOf(0) - 20}>
-              <span style={{ ...note(30, OK_INK), whiteSpace: "nowrap" }}>
-                <Mark at={everyoneAt + 2} color={MARK_OK}>
-                  Everyone
-                </Mark>
-              </span>
+              <span style={{ ...note(30, OK_INK), whiteSpace: "nowrap" }}>Everyone</span>
             </Note>
             <Note at={stopAt - 2} x={1550} y={rowOf(1) - 20}>
               <span style={{ ...note(30, ACCENT_INK), whiteSpace: "nowrap" }}>Stop</span>

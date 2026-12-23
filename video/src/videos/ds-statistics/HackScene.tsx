@@ -4,13 +4,14 @@ import { ease } from "../../components/motion";
 import { QuestionCard, Tick } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, INK, INK_SOFT, PAPER, TABULAR, fmt, label } from "../../editorial/style";
+import { cellInk, cellInked, onTint, WRONG_BAND } from "../../editorial/tint";
 import { Note } from "../../editorial/ui";
 import { MONO } from "../../theme/fonts";
 import { M } from "../../editorial/math";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { HACK } from "./data";
-import { Drift, Mark, MARK_BAD, noteText, OK_INK, pulse, Svg, X0 } from "./parts";
+import { Drift, Mark, MARK_BAD, noteText, pulse, Svg, X0 } from "./parts";
 
 const TILE_W = 98;
 const TILE_H = 74;
@@ -97,6 +98,7 @@ export const HackScene: React.FC = () => {
           const s = ease(frame, twentyAt + 2 + i * 1.2, 10);
           if (s <= 0) return null;
           const red = i === hit ? ease(frame, landsAt + 4, 10) : 0;
+          const band = i === hit ? [{ at: landsAt + 4, color: WRONG_BAND }] : [];
           const dim = i === hit ? 0 : 0.45 * ease(frame, landsAt + 6, 12);
           return (
             <div
@@ -110,7 +112,7 @@ export const HackScene: React.FC = () => {
                 boxSizing: "border-box",
                 borderRadius: 8,
                 border: `2px solid ${red > 0 ? ACCENT : BAR}`,
-                background: red > 0 ? `color-mix(in srgb, ${ACCENT} ${18 * red}%, ${PAPER})` : PAPER,
+                background: red > 0 ? `color-mix(in srgb, ${WRONG_BAND} ${100 * red}%, ${PAPER})` : PAPER,
                 opacity: s * (1 - dim),
                 transform: `scale(${1 + 0.12 * pulse(frame, landsAt + 4, 18) * (i === hit ? 1 : 0)})`,
                 display: "flex",
@@ -120,8 +122,8 @@ export const HackScene: React.FC = () => {
                 gap: 2,
               }}
             >
-              <span style={{ ...label(19, INK_SOFT), ...TABULAR }}>test {i + 1}</span>
-              <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: red > 0.5 ? ACCENT_INK : INK, ...TABULAR }}>{fmt(p, 3)}</span>
+              <span style={{ ...label(22, onTint(INK_SOFT, red)), ...TABULAR }}>test {i + 1}</span>
+              <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: cellInk(frame, INK, band), ...cellInked(band), ...TABULAR }}>{fmt(p, 3)}</span>
             </div>
           );
         })}
@@ -140,7 +142,7 @@ export const HackScene: React.FC = () => {
 
         {/* ── Five reasonable choices, thirty-two analyses ── */}
         <Note at={deliberateAt} x={SIDE_X + 140} y={y(610)}>
-          <span style={{ ...noteText(24, INK_SOFT) }}>It needn&apos;t be deliberate</span>
+          <span style={{ ...noteText(24, INK_SOFT) }}>It needn’t be deliberate</span>
         </Note>
         <Svg>
           {LEVELS.map((_, k) => {
@@ -178,7 +180,7 @@ export const HackScene: React.FC = () => {
         </Svg>
         {LEVELS.map((name, k) => (
           <Note key={k} at={levelAt(k)} x={levelX(k) + 8} y={y(TREE.top) - h(34)}>
-            <span style={{ ...label(20, INK_SOFT) }}>{name}</span>
+            <span style={{ ...label(22, INK_SOFT) }}>{name}</span>
           </Note>
         ))}
         <Note at={thirtyTwoAt} x={levelX(LEVELS.length) + 20} y={(nodeY(5, 15) + nodeY(5, 16)) / 2 - 18}>
@@ -191,7 +193,7 @@ export const HackScene: React.FC = () => {
           <Note key={i} at={t} x={SIDE_X + 140} y={y([660, 720, 812][i])}>
             <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
               <Tick at={t + 4} size={26} />
-              <span style={{ ...noteText(26, OK_INK) }}>{["Pre-register the plan", "Correct for the number of tests", "Confirm on fresh data"][i]}</span>
+              <span style={{ ...noteText(26, INK) }}>{["Pre-register the plan", "Correct for the number of tests", "Confirm on fresh data"][i]}</span>
             </div>
           </Note>
         ))}

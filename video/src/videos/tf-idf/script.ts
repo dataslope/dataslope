@@ -48,7 +48,7 @@ export const script: NarrationScript = {
     {
       id: "counts",
       scene: true,
-      text: "Here are the counts. The scores two in every row, more than any other word. But a column that is the same in every row cannot tell the documents apart.",
+      text: "Here are the counts. The word the scores two in every row, more than any other word. But a column that is the same in every row cannot tell the documents apart.",
       pauseAfter: 0.6,
     },
     {
@@ -57,7 +57,7 @@ export const script: NarrationScript = {
       text: "Inverse document frequency fixes that. Divide the number of documents by how many contain the word, and take the natural log.",
       pauseAfter: 0.35,
     },
-    { id: "idf-the", text: "The is in all three. Three over three is one, and the log of one is zero.", pauseAfter: 0.3 },
+    { id: "idf-the", text: "The word the is in all three. Three over three is one, and the log of one is zero.", pauseAfter: 0.3 },
     { id: "idf-cat", text: "Cat is in just one, so it gets the log of three, about one point one.", pauseAfter: 0.6 },
     {
       id: "tf",
@@ -65,7 +65,7 @@ export const script: NarrationScript = {
       text: "Now multiply by term frequency, each word's share of its document. Cat is one word in six, so it scores about zero point one eight.",
       pauseAfter: 0.3,
     },
-    { id: "flip", text: "The is two in six, times zero. The column that led every row drops to zero.", pauseAfter: 0.5 },
+    { id: "flip", text: "The word the is two in six, times zero. The column that led every row drops to zero.", pauseAfter: 0.5 },
     {
       id: "distinct",
       text: "What stays high is what only one document says. Cat and mat. Dog and park. Comet and sky.",
@@ -74,7 +74,7 @@ export const script: NarrationScript = {
     {
       id: "sklearn",
       scene: true,
-      text: "One warning. This is the textbook formula. Scikit-learn's default smooths it and adds one, so the never reaches zero. On these three documents, it even stays on top.",
+      text: "One warning. This is the textbook formula. Scikit-learn's default smooths it and adds one, so the word the never reaches zero. On these three documents, it even stays on top.",
       pauseAfter: 0.6,
     },
     {

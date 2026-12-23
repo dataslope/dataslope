@@ -11,7 +11,7 @@ import { Sfx } from "../../sound/Sfx";
 import { VANISH } from "./data";
 import { Axes, Drift, Fade, Mark, type Scale, Svg, Tagline, WARM, WARM_INK } from "./parts";
 
-const BOX = { left: 230, right: 1000, top: 384, bottom: 806 };
+const BOX = { left: 230, right: 1000, top: 410, bottom: 812 };
 const FIX_X = 1180;
 const FIX_Y = 372;
 const FIX_ROW = 64;
@@ -55,7 +55,8 @@ export const VanishScene: React.FC = () => {
     { text: "Normalization", at: n.word("vanish-fix", "normalization") },
     { text: "Exploding: clipping", at: n.word("vanish-fix", "clipping") },
   ];
-  const stepAt = n.word("opt-in", "The step size");
+  const stepAt = n.word("opt-in", "The gradient gives");
+  const decidesAt = n.word("opt-in", "The optimizer decides");
   const end = n.beat("opt-in").to;
 
   const xs: Scale = { lo: 0, hi: 10, a: BOX.left, b: BOX.right };
@@ -97,20 +98,20 @@ export const VanishScene: React.FC = () => {
               yTicks={[-6, -4, -2, 0, 2]}
               yFormat={(v) => power(10 ** v)}
               xTitle="layers back from the output"
-              yTitle="the gradient's size"
+              yTitle="the gradient’s size"
               at={explodingAt - 2}
             />
             {/* The opening builds a step at a time: the empty axes as the
                 question ends, then each line on its words, so the page never
                 holds still for 3 s while the question is read. */}
-            <Tagline x={120} y={y(236)} at={sweepAt} size={24} color={INK}>
+            <Tagline x={120} y={y(262)} at={sweepAt} size={24} color={INK}>
               Each layer:{" "}
               <span style={{ opacity: ease(frame, productAt + 2, 10) }}>
-                <Mark at={whyAt + 4}>× its weight × its activation&apos;s slope</Mark>
+                <Mark at={whyAt + 4}>× its weight × its activation’s slope</Mark>
               </span>
             </Tagline>
-            <Tagline x={120} y={y(290)} at={slopeAt - 2} size={24} color={ACCENT_INK}>
-              The sigmoid&apos;s slope: <Mark at={quarterAt + 4}>at most 0.25</Mark>, so × 0.25 a layer
+            <Tagline x={120} y={y(308)} at={slopeAt - 2} size={24} color={INK}>
+              The sigmoid’s slope: <Mark at={quarterAt + 4}>at most 0.25</Mark>, so × 0.25 a layer
               <span style={{ opacity: ease(frame, nearAt - 2, 10) }}>, with weights near 1</span>
             </Tagline>
             <Svg>
@@ -159,7 +160,7 @@ export const VanishScene: React.FC = () => {
               </span>
             </Note>
             <Note at={earlyAt + 2} x={px(0.3)} y={py(1e-5) + h(40)}>
-              <span style={{ ...note(23, ACCENT_INK), whiteSpace: "nowrap" }}>The early layers barely learn</span>
+              <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>The early layers barely learn</span>
             </Note>
             <Note at={explodesAt - 2} x={px(10) - 330} y={py(VANISH.tenBig) - h(50)}>
               <span style={{ ...note(25, WARM_INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>
@@ -170,7 +171,7 @@ export const VanishScene: React.FC = () => {
               </span>
             </Note>
             {/* Under the gridline at 1, clear of both lines (it sat on the gridline). */}
-            <Tagline x={px(3)} y={py(1) + h(16)} at={aboveAt} size={21} color={WARM_INK}>
+            <Tagline x={px(3)} y={py(1) + h(16)} at={aboveAt} size={22} color={WARM_INK}>
               × 1.5 a layer<span style={{ opacity: ease(frame, largeAt - 2, 10) }}>, with large weights</span>
             </Tagline>
           </div>
@@ -183,10 +184,21 @@ export const VanishScene: React.FC = () => {
             <Note key={f.text} at={f.at - 2} x={FIX_X} y={y(FIX_Y) + i * h(FIX_ROW)}>
               <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
                 <Tick at={f.at + 2} size={26} />
-                <span style={{ ...note(29, i === 4 ? WARM_INK : INK), whiteSpace: "nowrap" }}>{f.text}</span>
+                <span style={{ ...note(29, INK), whiteSpace: "nowrap" }}>{f.text}</span>
               </div>
             </Note>
           ))}
+
+          {/* The bridge into the optimizers. */}
+          <Note at={stepAt} x={FIX_X} y={y(FIX_Y) + 5.6 * h(FIX_ROW)}>
+            <div style={{ ...note(29, INK), lineHeight: 1.5 }}>
+              The gradient: a direction
+              <br />
+              <span style={{ opacity: ease(frame, decidesAt - 2, 10) }}>
+                The optimizer: <Mark at={decidesAt + 4}>the step</Mark>
+              </span>
+            </div>
+          </Note>
         </Fade>
       </Drift>
     </AbsoluteFill>

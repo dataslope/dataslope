@@ -14,29 +14,31 @@
     "assistantTests": [
       "from intervals import merge_intervals",
       "",
-      "",
       "def test_merges_overlapping():",
-      "    assert merge_intervals([[1, 3], [2, 6], [8, 10]]) == [[1, 6], [8, 10]]",
-      "",
+      "    assert merge_intervals(",
+      "        [[1, 3], [2, 6], [8, 10]]",
+      "    ) == [[1, 6], [8, 10]]",
       "",
       "def test_adjacent_intervals_stay_separate():",
-      "    assert merge_intervals([[1, 2], [2, 3]]) == [[1, 2], [2, 3]]"
+      "    assert merge_intervals(",
+      "        [[1, 2], [2, 3]]",
+      "    ) == [[1, 2], [2, 3]]"
     ],
     "reviewTests": [
       "from intervals import merge_intervals",
       "",
-      "",
       "def test_merges_overlapping():",
-      "    assert merge_intervals([[1, 3], [2, 6], [8, 10]]) == [[1, 6], [8, 10]]",
-      "",
+      "    assert merge_intervals(",
+      "        [[1, 3], [2, 6], [8, 10]]",
+      "    ) == [[1, 6], [8, 10]]",
       "",
       "def test_unsorted_input():",
-      "    assert merge_intervals([[8, 10], [1, 3], [2, 6]]) == [[1, 6], [8, 10]]",
-      "",
+      "    assert merge_intervals(",
+      "        [[8, 10], [1, 3], [2, 6]]",
+      "    ) == [[1, 6], [8, 10]]",
       "",
       "def test_touching_intervals_merge():",
       "    assert merge_intervals([[1, 2], [2, 3]]) == [[1, 3]]",
-      "",
       "",
       "def test_contained_interval_is_kept():",
       "    assert merge_intervals([[1, 10], [2, 3]]) == [[1, 10]]"
@@ -93,13 +95,15 @@
       "test_intervals.py": [
         "+from intervals import merge_intervals",
         "+",
-        "+",
         "+def test_merges_overlapping():",
-        "+    assert merge_intervals([[1, 3], [2, 6], [8, 10]]) == [[1, 6], [8, 10]]",
-        "+",
+        "+    assert merge_intervals(",
+        "+        [[1, 3], [2, 6], [8, 10]]",
+        "+    ) == [[1, 6], [8, 10]]",
         "+",
         "+def test_adjacent_intervals_stay_separate():",
-        "+    assert merge_intervals([[1, 2], [2, 3]]) == [[1, 2], [2, 3]]"
+        "+    assert merge_intervals(",
+        "+        [[1, 2], [2, 3]]",
+        "+    ) == [[1, 2], [2, 3]]"
       ]
     },
     "trace": [
@@ -113,10 +117,11 @@
     "symptom": [
       "--- a/intervals.py",
       "+++ b/intervals.py",
-      "@@ -7,2 +7,2 @@",
+      "@@ -7,2 +7,3 @@",
       "             merged.append([start, end])",
       "-    return merged",
-      "+    return [iv for iv in merged if iv[0] <= iv[1]]"
+      "+    return [iv for iv in merged",
+      "+            if iv[0] <= iv[1]]"
     ],
     "cause": [
       "--- a/intervals.py",
@@ -143,17 +148,18 @@
     "tests": [
       "--- a/test_intervals.py",
       "+++ b/test_intervals.py",
-      "@@ -7,3 +7,11 @@",
+      "@@ -7,5 +7,11 @@",
       " ",
       "-def test_adjacent_intervals_stay_separate():",
-      "-    assert merge_intervals([[1, 2], [2, 3]]) == [[1, 2], [2, 3]]",
       "+def test_unsorted_input():",
-      "+    assert merge_intervals([[8, 10], [1, 3], [2, 6]]) == [[1, 6], [8, 10]]",
-      "+",
+      "     assert merge_intervals(",
+      "-        [[1, 2], [2, 3]]",
+      "-    ) == [[1, 2], [2, 3]]",
+      "+        [[8, 10], [1, 3], [2, 6]]",
+      "+    ) == [[1, 6], [8, 10]]",
       "+",
       "+def test_touching_intervals_merge():",
       "+    assert merge_intervals([[1, 2], [2, 3]]) == [[1, 3]]",
-      "+",
       "+",
       "+def test_contained_interval_is_kept():",
       "+    assert merge_intervals([[1, 10], [2, 3]]) == [[1, 10]]"
@@ -179,7 +185,8 @@
         "         else:",
         "             merged.append([start, end])",
         "-    return merged",
-        "+    return [iv for iv in merged if iv[0] <= iv[1]]"
+        "+    return [iv for iv in merged",
+        "+            if iv[0] <= iv[1]]"
       ],
       "cause": [
         " def merge_intervals(intervals):",

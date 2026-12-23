@@ -36,8 +36,8 @@ import {
 
 // ═══ Scene 4: the blend of the values, and the query turned to suitcase ════
 
-const M = { chip: 600, key: 752, dot: 905, score: 1015, weight: 1135 };
-const NUM = 28;
+const M = { chip: 600, key: 764, dot: 905, score: 1015, weight: 1135 };
+const NUM = 26;
 const A = TROPHY;
 const B = SUITCASE;
 
@@ -149,7 +149,7 @@ export const BlendScene: React.FC = () => {
         const pos = i === 0 ? { left: x + 16, top: ty - 30 } : i === 1 ? { left: x + 16, top: ty - 26 } : { left: x + 2, top: ty - 46 };
         return (
           <Fade key={t} at={from + 4} style={{ ...pos, ...halo }}>
-            <span style={{ ...label(21, KEY_INK), whiteSpace: "nowrap" }}>
+            <span style={{ ...label(24, KEY_INK), whiteSpace: "nowrap" }}>
               <Mono>{t}</Mono>
             </span>
           </Fade>
@@ -158,33 +158,33 @@ export const BlendScene: React.FC = () => {
       <div
         style={{
           position: "absolute",
-          left: qTip[0] + lerp(16, -18, turn),
+          left: qTip[0] + lerp(16, -26, turn),
           top: qTip[1] + lerp(-6, -8, turn),
           transform: `translateX(${lerp(0, -100, turn)}%)`,
           opacity: ease(frame, from + 4, 10),
-          ...label(21, QUERY_INK),
+          ...label(22, QUERY_INK),
           whiteSpace: "nowrap",
           ...halo,
         }}
       >
-        query
+        Query
       </div>
 
       {/* ── Fig. 9: the scores and weights, for this query ── */}
       <FigLabel n="9" title="Dot products, scores, weights" at={from} x={M.chip} y={y(FIG_Y)} />
       <Fade at={from} style={{ left: M.chip, top: qY, display: "flex", alignItems: "center", gap: 18 }}>
-        <span style={{ ...label(22, QUERY_INK), whiteSpace: "nowrap" }}>
+        <span style={{ ...label(24, QUERY_INK), whiteSpace: "nowrap" }}>
           Query, from <Mono>it</Mono>
         </span>
         <span style={{ borderRadius: 8, boxShadow: `0 0 0 ${5 * pulse(frame, towardAt, 26)}px color-mix(in srgb, ${POINT} 40%, transparent)` }}>
-          <Cells values={frame < towardAt + 4 ? A.query : B.query} cell={60} size={22} border={QUERY} />
+          <Cells values={frame < towardAt + 4 ? A.query : B.query} cell={60} size={24} border={QUERY} />
         </span>
       </Fade>
       <Fade at={from + 2} style={{ left: 0, top: headY, width: 1300 }}>
-        <span style={{ position: "absolute", left: M.key, ...label(21, KEY_INK) }}>Key</span>
-        <span style={{ position: "absolute", left: M.dot, ...label(21, INK_SOFT) }}>Dot</span>
-        <span style={{ position: "absolute", left: M.score, ...label(21, INK_SOFT) }}>Scaled</span>
-        <span style={{ position: "absolute", left: M.weight, ...label(21, INK_SOFT) }}>Weight</span>
+        <span style={{ position: "absolute", left: M.key, ...label(22, KEY_INK) }}>Key</span>
+        <span style={{ position: "absolute", left: M.dot, ...label(22, INK_SOFT) }}>Dot</span>
+        <span style={{ position: "absolute", left: M.score, ...label(22, INK_SOFT) }}>Scaled</span>
+        <span style={{ position: "absolute", left: M.weight, ...label(22, INK_SOFT) }}>Weight</span>
       </Fade>
       {TOKENS.map((t, i) => {
         const hotA = i === 0 ? 1 - ease(frame, runAt, 10) : 0;
@@ -193,10 +193,10 @@ export const BlendScene: React.FC = () => {
         return (
           <Fade key={t} at={from + 4 + i * 3} style={{ left: 0, top: rowY(i), width: 1300, height: 60 }}>
             <div style={{ position: "absolute", left: M.chip, top: 4 }}>
-              <TokenChip text={t} size={22} border={KEY} />
+              <TokenChip text={t} size={24} border={KEY} />
             </div>
             <div style={{ position: "absolute", left: M.key, top: 2 }}>
-              <Cells values={KEYS[i]} cell={60} size={22} border={KEY} />
+              <Cells values={KEYS[i]} cell={60} size={24} border={KEY} />
             </div>
             <span
               style={{
@@ -260,11 +260,11 @@ export const BlendScene: React.FC = () => {
         <line x1={VO[0]} x2={VO[0]} y1={VO[1]} y2={VO[1] - 10.6 * VU} stroke={LINE} strokeWidth={1.6} />
         {[0, 5, 10].map((v) => (
           <g key={v}>
-            <text x={VO[0] + v * VU} y={VO[1] + 30} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 20, fontWeight: 500, fill: INK_SOFT }}>
+            <text x={VO[0] + v * VU} y={VO[1] + 30} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
               {v}
             </text>
             {v ? (
-              <text x={VO[0] - 14} y={VO[1] - v * VU + 7} textAnchor="end" style={{ fontFamily: SANS, fontSize: 20, fontWeight: 500, fill: INK_SOFT }}>
+              <text x={VO[0] - 24} y={VO[1] - v * VU + 7} textAnchor="end" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
                 {v}
               </text>
             ) : null}
@@ -304,18 +304,18 @@ export const BlendScene: React.FC = () => {
         const [vx, vy] = V(VALUES[i]);
         // Each value named with its coordinates; trophy's to the right of its
         // dot, in two lines, so it never reads as the x axis's title.
-        const pos = i === 0 ? { left: vx + 22, top: vy - 54 } : i === 1 ? { left: vx + 20, top: vy - 16 } : { left: vx + 16, top: vy + 8 };
+        const pos = i === 0 ? { left: vx + 22, top: vy - 62 } : i === 1 ? { left: vx + 20, top: vy - 16 } : { left: vx + 16, top: vy + 1 };
         const at = pair(VALUES[i]);
         return (
-          <div key={t} style={{ position: "absolute", ...pos, opacity: ease(frame, valuesAt + i * 3, 10), ...label(21, VALUE_INK), whiteSpace: "nowrap", ...halo }}>
-            value of <Mono>{t}</Mono>
+          <div key={t} style={{ position: "absolute", ...pos, opacity: ease(frame, valuesAt + i * 3, 10), ...label(24, VALUE_INK), whiteSpace: "nowrap", ...halo }}>
+            Value of <Mono>{t}</Mono>
             {i === 0 ? <br /> : " "}
             {at}
           </div>
         );
       })}
-      <div style={{ position: "absolute", left: ox + 26, top: oy - 58, opacity: point, ...label(22, POINT_INK), whiteSpace: "nowrap", ...halo }}>
-        new vector for <Mono>it</Mono>
+      <div style={{ position: "absolute", left: ox + 26, top: oy - 60, opacity: point, ...label(24, POINT_INK), whiteSpace: "nowrap", ...halo }}>
+        New vector for <Mono>it</Mono>
       </div>
     </AbsoluteFill>
   );

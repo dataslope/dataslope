@@ -11,9 +11,10 @@ import { Sfx } from "../../sound/Sfx";
 import { RUNNING } from "./data";
 import { colsOf, DataTable, Drift, type FrameStep, geoOf, Listing, listingHeight, MARK_OK, RowBracket, rowsAt, X0 } from "./parts";
 
-const TOP = 330;
-const SIZE = 19;
-const RESULT_X = 1000;
+const TOP = 310;
+const SIZE = 24;
+const LIST_W = 780;
+const RESULT_X = 990;
 /** The first days shown, before the gap to the last. */
 const SHOWN = 8;
 
@@ -61,10 +62,11 @@ export const RunningScene: React.FC = () => {
   const shown = [...B.rows.slice(0, SHOWN), gapRow, lastRow];
   const table = { cols: B.cols, rows: shown };
   const g = geoOf(table, RESULT_X, y(TOP), h, { rowH: 46 });
+  const total = RUNNING.total.lines;
   const rt = B.cols.indexOf("running_total");
   const ma = B.cols.indexOf("moving_avg_3");
   const last = shown.length - 1;
-  const listH = listingHeight(B.lines.length, SIZE);
+  const listBottom = y(TOP) + listingHeight(B.lines.length, SIZE);
 
   // The trailing frame slides down the shown days as it is described, then
   // the first two days show it clipped to one row and two. The centered frame
@@ -81,7 +83,8 @@ export const RunningScene: React.FC = () => {
     { at: notDaysAt, from: 3, to: 5 },
   ];
   // The frame by date instead, as it ran over the spine's gappy days.
-  const rangeClause = RUNNING.rangeDays.lines.map((l) => /RANGE BETWEEN .*CURRENT ROW/.exec(l)?.[0]).find(Boolean) ?? "";
+  const rangeClause = (RUNNING.rangeDays.lines.map((l) => /RANGE BETWEEN .*CURRENT ROW/.exec(l)?.[0]).find(Boolean) ?? "").replace(" AND ", "\n  AND ");
+  const clause: React.CSSProperties = { fontFamily: MONO, fontSize: 24, lineHeight: 1.45, fontWeight: 500, color: INK, marginTop: 4, whiteSpace: "pre", fontVariantLigatures: "none" };
 
   return (
     <AbsoluteFill>
@@ -101,17 +104,18 @@ export const RunningScene: React.FC = () => {
           How do you compute a moving average?
         </QuestionCard>
 
+        {/* The running total alone, then the same query with the average in it. */}
+        <Listing lines={total} x={X0} top={y(TOP)} width={LIST_W} size={SIZE} at={asked - 6} out={avgAt - 6} marks={[{ line: 1, at: sumAt + 4, out: q10At }]} />
         <Listing
           lines={B.lines}
           x={X0}
           top={y(TOP)}
-          width={820}
+          width={LIST_W}
           size={SIZE}
-          at={asked - 6}
-          lineAt={[asked - 4, asked, avgAt - 4, avgAt, asked + 2, asked + 4]}
+          at={avgAt - 8}
           marks={[
-            { line: 1, at: sumAt + 4, out: q10At },
             { line: 3, at: beforeAt - 2 },
+            { line: 4, at: beforeAt + 2 },
           ]}
         />
         <DataTable
@@ -131,25 +135,21 @@ export const RunningScene: React.FC = () => {
           ]}
         />
         <RowBracket g={g} steps={steps} />
-        <Note at={safeAt} x={X0} y={y(TOP) + listH + h(30)} out={q10At - 4}>
+        <Note at={safeAt} x={X0} y={y(TOP) + listingHeight(total.length, SIZE) + h(30)} out={q10At - 4}>
           <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>Each day appears once, so the default frame is safe</span>
         </Note>
-        <Note at={lessAt} x={X0} y={y(TOP) + listH + h(30)}>
+        <Note at={lessAt} x={X0} y={listBottom + h(28)}>
           <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>The first days average fewer rows: the frame is clipped</span>
         </Note>
-        <Note at={centeredAt} x={X0} y={y(TOP) + listH + h(90)}>
+        <Note at={centeredAt} x={X0} y={listBottom + h(80)}>
           <span style={{ ...note(25, INK_SOFT), whiteSpace: "nowrap" }}>Centered, about each day:</span>
-          <div style={{ fontFamily: MONO, fontSize: 22, fontWeight: 500, color: BLUE_INK, marginTop: 8, whiteSpace: "pre", fontVariantLigatures: "none" }}>
-            ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING
-          </div>
+          <div style={clause}>ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING</div>
         </Note>
-        <Note at={notDaysAt + 4} x={X0} y={y(TOP) + listH + h(170)}>
+        <Note at={notDaysAt + 4} x={X0} y={listBottom + h(166)}>
           <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
             Rows, not days. <span style={{ color: INK_SOFT }}>If a day can be missing:</span>
           </span>
-          <div style={{ fontFamily: MONO, fontSize: 22, fontWeight: 500, color: BLUE_INK, marginTop: 8, whiteSpace: "pre", fontVariantLigatures: "none", opacity: ease(frame, intervalAt - 2, 12) }}>
-            {rangeClause}
-          </div>
+          <div style={{ ...clause, opacity: ease(frame, intervalAt - 2, 12) }}>{rangeClause}</div>
         </Note>
       </Drift>
     </AbsoluteFill>

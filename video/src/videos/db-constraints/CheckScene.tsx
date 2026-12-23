@@ -60,9 +60,10 @@ export const CheckScene: React.FC = () => {
     x: X0,
     y: y(CARD_Y),
     width: 380,
+    text: 24,
     name: "products",
     columns: [
-      { name: "id", type: "serial", key: "PK" },
+      { name: "id", type: "integer", key: "PK" },
       { name: "name", type: "text" },
       { name: "price", type: "numeric" },
       { name: "status", type: "text" },
@@ -76,9 +77,10 @@ export const CheckScene: React.FC = () => {
     x: X0,
     y: y(CARD_Y),
     width: 380,
+    text: 24,
     name: "events",
     columns: [
-      { name: "id", type: "serial", key: "PK" },
+      { name: "id", type: "integer", key: "PK" },
       { name: "name", type: "text" },
       { name: "start_date", type: "date" },
       { name: "end_date", type: "date" },
@@ -116,7 +118,7 @@ export const CheckScene: React.FC = () => {
         row="status"
         chips={[
           {
-            code: "CHECK (status IN (\n  'draft', 'active', 'archived'))",
+            code: "CHECK (status IN (\n  'draft', 'active',\n  'archived'))",
             at: statusAt - 2,
             pulses: [archivedAt, nopeAt + 6],
           },
@@ -160,7 +162,7 @@ export const CheckScene: React.FC = () => {
         layout={events}
         row="start_date"
         span="end_date"
-        chips={[{ code: "CHECK (end_date > start_date)", at: columnsAt + 12, pulses: [endAt, neverAt + 4] }]}
+        chips={[{ code: "CHECK (\n  end_date > start_date)", at: columnsAt + 12, pulses: [endAt, neverAt + 4] }]}
       />
       <DbTable
         g={gd}

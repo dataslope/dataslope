@@ -47,7 +47,8 @@ export const MleScene: React.FC = () => {
   const shareAt = n.word("mle", "the share you saw");
   const tenAt = n.word("mle", "Ten times the data");
   const narrowAt = n.word("mle", "narrows the curve");
-  const widthAt = n.word("mle", "Its width is the precision");
+  const widthAt = n.word("mle-width", "The narrower the curve");
+  const preciseAt = n.word("mle-width", "more precise");
   const normalAt = n.word("mle-more", "For a normal mean");
   const logisticAt = n.word("mle-more", "logistic regression");
   const q7At = n.word("unbiased", "Question seven");
@@ -118,7 +119,7 @@ export const MleScene: React.FC = () => {
           yTitle="likelihood"
           at={everyAt - 6}
           out={mleOut}
-          size={19}
+          size={22}
         />
         {/* Each curve keeps one ink, keyed by a line beside its name: the
             first data in grey, ten times the data in the data blue, as the
@@ -145,7 +146,7 @@ export const MleScene: React.FC = () => {
         </Svg>
         <Note at={peakAt} x={at(LX, wide.peak) + 16} y={ly(1) - h(40)} out={mleOut}>
           <span style={{ ...noteText(26, INK), ...TABULAR }}>
-            peak at <b>{fmt(wide.peak, 2)}</b>
+            Peak at <b>{fmt(wide.peak, 2)}</b>
             <span style={{ opacity: ease(frame, shareAt - 2, 10) }}> = 12 / 40, the share you saw</span>
           </span>
         </Note>
@@ -176,9 +177,9 @@ export const MleScene: React.FC = () => {
             );
           })}
         </Svg>
-        <Note at={widthAt + 4} x={at(LX, wide.high) + 18} y={level(0) - h(16)} out={mleOut}>
+        <Note at={widthAt + 4} x={at(LX, wide.high) + 18} y={level(0.5) - 16} out={mleOut}>
           <span style={{ ...noteText(24, INK) }}>
-            The <Mark at={widthAt + 8}>width</Mark> is the precision
+            Narrower = <Mark at={preciseAt}>more precise</Mark>
           </span>
         </Note>
         <Note at={normalAt} x={SIDE_X} y={y(600)} out={mleOut}>
@@ -208,11 +209,11 @@ export const MleScene: React.FC = () => {
           yFormat={(v) => fmt(v, 2)}
           yTitle="average variance estimate"
           at={byNAt - 4}
-          size={19}
+          size={22}
         />
         <Svg opacity={ease(frame, byNAt - 2, 10)}>
           {rows.map((r, i) => (
-            <text key={r.n} x={vx(i)} y={y(V_BASE) + 32} textAnchor="middle" fill={INK_SOFT} style={{ ...label(20, INK_SOFT), ...TABULAR }}>
+            <text key={r.n} x={vx(i)} y={y(V_BASE) + 32} textAnchor="middle" fill={INK_SOFT} style={{ ...label(22, INK_SOFT), ...TABULAR }}>
               <tspan data-math="" style={MATH_STYLE}>
                 <tspan fontStyle="italic">n</tspan> = {r.n}
               </tspan>
@@ -221,7 +222,7 @@ export const MleScene: React.FC = () => {
         </Svg>
         <Curve points={[[SIZES_X0 - 80, vy(1)], [SIZES_X1 + 80, vy(1)]]} at={byNAt} dur={14} color={INK} width={2} dash="7 6" />
         <Note at={byNAt + 4} x={SIZES_X1 + 80} y={vy(1) - h(44)} align="right">
-          <span style={{ ...partLabel(20, INK) }}>true variance, 1</span>
+          <span style={{ ...partLabel(22, INK) }}>true variance, 1</span>
         </Note>
         <Curve points={byN} at={byNAt + 4} dur={20} color={ACCENT} width={3} />
         <Svg>
@@ -279,10 +280,10 @@ export const MleScene: React.FC = () => {
           </div>
         </Note>
         <Note at={smallAt} x={SIDE_X} y={y(680)} out={whyOut}>
-          <span style={{ ...noteText(24, ACCENT_INK) }}>so the squares come out small</span>
+          <span style={{ ...noteText(24, INK) }}>So the squares come out small</span>
         </Note>
         <Note at={fixAt + 6} x={SIDE_X} y={y(760)}>
-          <MathRun style={{ fontSize: 26, color: OK_INK }}>
+          <MathRun style={{ fontSize: 26, color: INK }}>
             <I>s</I>² = Σ(<I>x</I> − <I>x̄</I>)² / (<I>n</I> − 1)
           </MathRun>
         </Note>
@@ -317,7 +318,7 @@ export const MleScene: React.FC = () => {
           </span>
         </Note>
         <Note at={notBetterAt} x={SIDE_X} y={y(696)}>
-          <span style={{ ...noteText(24, INK_SOFT) }}>Unbiased isn&apos;t automatically better</span>
+          <span style={{ ...noteText(24, INK_SOFT) }}>Unbiased isn’t automatically better</span>
         </Note>
       </Drift>
     </AbsoluteFill>

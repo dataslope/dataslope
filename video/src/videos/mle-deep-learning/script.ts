@@ -200,7 +200,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   q11-net: the page's listing, "A small CNN that starts with them", as four
  *     outlined boxes with their counts (448, 4,640, 330, total 5,418).
  *   q11-cost: "first layer: each weight used at 50,176
- *     positions" and "21.7 million multiply-adds" (yellow).
+ *     positions" and "21.7 million multiply-adds" (yellow), "a seventh of
+ *     the dense layer's".
  *   q11-bias: "Nearby pixels belong together" as the takeaway line.
  *   rapid-in: RapidFire rows 12 and 13.
  *   r-transfer: a backbone block (grey, a lock on it) with a new head (blue)
@@ -316,7 +317,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     page's listing: 448, 4,640 and 330, 5,418 in all; its
  *     AdaptiveAvgPool2d(1) is what makes it take any image size. The first
  *     convolution on a 224-pixel image runs at 50,176 positions, 21,676,032
- *     multiply-adds ("twenty-two million"). "q11-bias": the page.
+ *     multiply-adds ("twenty-two million"); the dense layer does 150,528,000,
+ *     one per weight ("a seventh"). "q11-bias": the page.
  *   - "r-transfer": the page; "one shared backbone with many heads" is the
  *     engineering consequence of freezing it. A run was tried and dropped:
  *     on the digits, features pretrained on 0 to 4 did not beat training
@@ -567,7 +569,7 @@ export const script: NarrationScript = {
     },
     {
       id: "q11-cost",
-      text: "But its first layer reuses each weight at fifty thousand positions: twenty-two million multiply-adds, cheap to store, not to compute.",
+      text: "But its first layer reuses each weight at fifty thousand positions, so those few weights still cost twenty-two million multiply-adds: a seventh of the dense layer's.",
       pauseAfter: 0.7,
     },
     {

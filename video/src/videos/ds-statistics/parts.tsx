@@ -45,7 +45,7 @@ export {
 export const noteText = (size = 24, color: string = INK): React.CSSProperties => ({ ...note(size, color), whiteSpace: "nowrap" });
 
 /** A small caps-free label for a figure's parts. */
-export const partLabel = (size = 21, color: string = INK_SOFT): React.CSSProperties => ({ ...label(size, color), whiteSpace: "nowrap" });
+export const partLabel = (size = 22, color: string = INK_SOFT): React.CSSProperties => ({ ...label(size, color), whiteSpace: "nowrap" });
 
 /**
  * A curve through page-pixel points that draws itself from left to right on

@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { Tick } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, INK, INK_SOFT, label, note, TABULAR } from "../../editorial/style";
+import { ACCENT_INK, BAR, BLUE_INK, HAIRLINE, INK, INK_SOFT, label, note, TABULAR } from "../../editorial/style";
 import { Badge, Ink } from "../../editorial/ui";
 import { SANS } from "../../theme/fonts";
 import { ds } from "../../theme/brand";
@@ -81,7 +81,7 @@ export const ShipScene: React.FC = () => {
   const gridTop = y(660);
   const VERSIONS: { job: Job; name: string; at: number }[] = [
     { job: "ship", name: "The version to ship", at: nightsAt },
-    { job: "append", name: "The assistant's script", at: catchAt - 14 },
+    { job: "append", name: "The assistant’s script", at: catchAt - 14 },
     { job: "merge", name: "The merge alone", at: mergeCatchAt - 14 },
   ];
   const colX = (i: number) => FIG_X + 360 + (i * (RIGHT - FIG_X - 360)) / 2;
@@ -146,12 +146,12 @@ export const ShipScene: React.FC = () => {
         <Svg opacity={1 - ease(frame, barOut, 10)}>
           <rect x={RIGHT - barW * ease(frame, hourAt + 6, 30)} y={barY - 26} width={barW * ease(frame, hourAt + 6, 30)} height={52} rx={6} fill={BAR} opacity={0.2} />
           <line x1={RIGHT} y1={barY - 44} x2={RIGHT} y2={barY + 44} stroke={BAR} strokeWidth={4} opacity={ease(frame, latestAt - 4, 10)} />
-          <rect x={RIGHT - slowW * ease(frame, slowAt + 4, 16)} y={barY - 26} width={slowW * ease(frame, slowAt + 4, 16)} height={52} fill={ACCENT} />
+          <rect x={RIGHT - slowW * ease(frame, slowAt + 4, 16)} y={barY - 26} width={slowW * ease(frame, slowAt + 4, 16)} height={52} fill={ds("orange", 500)} />
         </Svg>
         <Ink at={hourAt + 24} out={barOut} style={{ left: FIG_X, top: barY + 54, ...note(26, BLUE_INK), whiteSpace: "nowrap" }}>
           One hour<span style={{ color: INK, opacity: ease(frame, plentyAt, 10) }}> is plenty</span>
         </Ink>
-        <Ink at={slowAt + 8} out={barOut} style={{ left: RIGHT - 420, width: 420, top: barY + 54, ...note(26, ACCENT_INK), textAlign: "right", whiteSpace: "nowrap" }}>
+        <Ink at={slowAt + 8} out={barOut} style={{ left: RIGHT - 420, width: 420, top: barY + 54, ...note(26, ds("orange", 500)), textAlign: "right", whiteSpace: "nowrap" }}>
           Slowest save: <span style={TABULAR}>{SLOWEST}</span> seconds
         </Ink>
         {/* Read twice, still one row. */}
@@ -170,12 +170,14 @@ export const ShipScene: React.FC = () => {
           rows={check.rows.map((cells, i) => ({ cells, at: compareAt - 8 + i * 8 }))}
           marks={[0, 1].flatMap((row) => [1, 2].map((col) => ({ row, col, at: compareAt + 10 + (col - 1) * 14, color: MARK_OK })))}
         />
-        <Ink at={differAt - 14} style={{ left: FIG_X, top: checkG.rowTop(2) + 24, ...note(26, OK_INK), whiteSpace: "nowrap", display: "flex", gap: 12, alignItems: "center" }}>
+        <Ink at={differAt - 14} style={{ left: FIG_X, top: checkG.rowTop(2) + 24, ...note(26, INK), whiteSpace: "nowrap", display: "flex", gap: 12, alignItems: "center" }}>
           <Tick at={differAt - 12} size={23} />
-          Same: finance reads it
+          <span>
+            <span style={{ color: OK_INK }}>Same:</span> finance reads it
+          </span>
         </Ink>
-        <Ink at={differAt} style={{ left: FIG_X + 400, top: checkG.rowTop(2) + 24, ...note(26, ACCENT_INK), whiteSpace: "nowrap" }}>
-          Different: stop<span style={{ opacity: ease(frame, pageAt, 8) }}>, and page someone</span>
+        <Ink at={differAt} style={{ left: FIG_X + 400, top: checkG.rowTop(2) + 24, ...note(26, INK), whiteSpace: "nowrap" }}>
+          <span style={{ color: ACCENT_INK }}>Different:</span> stop<span style={{ opacity: ease(frame, pageAt, 8) }}>, and page someone</span>
         </Ink>
 
         {/* Three versions over the same nights. */}

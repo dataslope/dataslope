@@ -34,6 +34,7 @@ export const OpenScene: React.FC = () => {
     x: 380,
     y: y(480),
     width: 330,
+    text: 24,
     name: "customers",
     columns: [
       { name: "id", type: "integer", key: "PK" },
@@ -44,6 +45,7 @@ export const OpenScene: React.FC = () => {
     x: 870,
     y: y(440),
     width: 400,
+    text: 24,
     name: "orders",
     columns: [
       { name: "id", type: "integer", key: "PK" },

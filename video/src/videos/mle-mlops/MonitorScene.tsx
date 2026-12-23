@@ -43,7 +43,7 @@ export const MonitorScene: React.FC = () => {
   const inputsAt = n.word("q6-first", "the inputs and the predictions");
   const firstAt = n.word("q6-first", "move first");
   const driftAt = n.word("q6-first", "That's where drift comes in");
-  const end = n.beat("q6-first").to;
+  const end = n.pageEnd("q6-first");
 
   const head = y(300);
   const row = (i: number) => y(362) + i * h(54);
@@ -112,19 +112,19 @@ export const MonitorScene: React.FC = () => {
           </div>
         ) : null}
         <Line at={arriveAt} x={COL_B + 34} y={clockY} size={23} color={INK_SOFT}>
-          once labels arrive
+          Once labels arrive
         </Line>
         {/* The wait for labels, stretched out. */}
         <Flow points={[[COL_B + 250, clockY + 14], [COL_B + 250 + 420 * Math.max(0.02, weeks), clockY + 14]]} at={weeksAt} dur={4} color={INK_SOFT} head={weeks > 0.15 ? 13 : 0} />
         <Line at={weeksAt + 10} x={COL_B + 250 + 210} width={300} align="center" y={clockY - 34} size={22} color={INK}>
-          can take weeks
+          Can take weeks
         </Line>
         {/* The inputs and the predictions move first. */}
         <Svg opacity={ease(frame, firstAt + 4, 10)}>
           <path d={`M${COL_B + 400},${row(0) + 4} h14 V${row(1) + 28} h-14`} fill="none" stroke={LIT_LINE} strokeWidth={2.6} strokeLinejoin="round" />
         </Svg>
         <Line at={firstAt + 6} x={COL_B + 430} y={(row(0) + row(1)) / 2} size={24} color={YELLOW_INK}>
-          move first
+          Move first
         </Line>
 
         {/* ── Log everything; wire every alert to an action ── */}

@@ -59,7 +59,7 @@ export const BiasScene: React.FC = () => {
   const cvAt = n.word("overfit", "and cross-validation");
   const oneAt = n.word("reg-in", "Regularization");
   const ownAt = n.word("reg-in", "its own question");
-  const end = n.beat("reg-in").to;
+  const end = n.pageEnd("reg-in");
 
   // ── The fits ──
   const fx: Scale = { lo: 0, hi: 1, a: FIT.left, b: FIT.right };
@@ -113,14 +113,14 @@ export const BiasScene: React.FC = () => {
           <Curve points={curve("1")} x={fx} y={fy} at={lineAt + 2} dur={18} color={ACCENT} width={3} dash="10 8" clip={fitBox} dim={nineAt} />
           <Curve points={curve("9")} x={fx} y={fy} at={nineAt + 2} dur={34} color={ACCENT} width={3} clip={fitBox} dim={threeAt} />
           <Curve points={curve("3")} x={fx} y={fy} at={threeAt} dur={24} color={OK} width={4} clip={fitBox} />
-          <Note at={biasAt - 2} x={FIT.left} y={y(FIT.bottom) + h(14)} dim={nineAt}>
-            <span style={{ ...note(26, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>degree 1: bias</span>
+          <Note at={biasAt - 2} x={FIT.left} y={y(FIT.bottom) + h(14)}>
+            <span style={{ ...note(26, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Degree 1: bias</span>
           </Note>
-          <Note at={varianceAt - 2} x={FIT.left + 210} y={y(FIT.bottom) + h(14)} dim={threeAt}>
-            <span style={{ ...note(26, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>degree 9: variance</span>
+          <Note at={varianceAt - 2} x={FIT.left + 210} y={y(FIT.bottom) + h(14)}>
+            <span style={{ ...note(26, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Degree 9: variance</span>
           </Note>
           <Note at={threeAt + 2} x={FIT.left + 470} y={y(FIT.bottom) + h(14)}>
-            <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>degree 3: between them</span>
+            <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Degree 3: between them</span>
           </Note>
         </Fade>
 
@@ -180,7 +180,7 @@ export const BiasScene: React.FC = () => {
           <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>{fmt(lastVal)}</span>
         </Note>
         <Note at={gapAt + 4} x={ERR.left} y={y(ERR.bottom) + h(84)}>
-          <span style={{ ...note(25, ACCENT_INK), whiteSpace: "nowrap" }}>Good on training data, poor on held-out data</span>
+          <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>Good on training data, poor on held-out data</span>
         </Note>
 
         {/* ── The fixes, where the fits were ── */}
@@ -206,7 +206,7 @@ export const BiasScene: React.FC = () => {
           </span>
         </Note>
         <Note at={fixAt} x={FIT.left} y={y(FIT.top) - h(56)} dim={ownAt}>
-          <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>To fix it</span>
+          <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>To fix it</span>
         </Note>
       </Drift>
     </AbsoluteFill>

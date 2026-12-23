@@ -101,7 +101,7 @@ export const CoinScene: React.FC = () => {
           </Ink>
           <Axis scale={X} base={y(BASE)} ticks={[30, 38, 50, 62, 70]} at={coinFrom + 2} />
           <Note at={flipsAt - 2} x={X.x1} y={y(BASE) + 40} align="right">
-            <Label size={21} color={INK_SOFT} weight={520}>
+            <Label size={22} color={INK_SOFT} weight={520}>
               heads in 100 flips
             </Label>
           </Note>
@@ -176,7 +176,7 @@ export const CoinScene: React.FC = () => {
           />
           <Note at={nullAt - 2} x={mirX + 22} y={y(BASE) - h(TALL * 0.78)}>
             <Label size={24} style={halo}>
-              the null distribution
+              The null distribution
             </Label>
           </Note>
 

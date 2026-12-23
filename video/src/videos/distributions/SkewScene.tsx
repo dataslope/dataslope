@@ -3,12 +3,12 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { Axis, sx, type XScale } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
-import { fmt, halo, INK, INK_SOFT, note, PAPER } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, fmt, halo, INK, INK_SOFT, note, PAPER } from "../../editorial/style";
 import { FigLabel, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { INCOME, normalPdf } from "./data";
-import { ASK, ASK_FILL, areaD, askNote, Count, Curve, curveD, DIST, Drift, Head, KBars, lerp, pulse, VRule } from "./parts";
+import { askNote, ASK, areaD, Count, Curve, curveD, DIST, Drift, Head, KBars, lerp, pulse, VRule } from "./parts";
 
 /** Dollars, in thousands on the axis. */
 const X: XScale = { lo: -60_000, hi: 160_000, x0: 160, x1: 1700 };
@@ -70,7 +70,7 @@ export const SkewScene: React.FC = () => {
       <Head parts={[{ text: "Not every shape is a bell.", at: incomesFrom - 4 }]} out={assumeAt - 8} />
       <Head
         parts={[
-          { text: "Don't assume it.", at: assumeAt - 4 },
+          { text: "Don’t assume it.", at: assumeAt - 4 },
           { text: "Plot it.", at: plotAt - 6, italic: true },
         ]}
       />
@@ -92,27 +92,27 @@ export const SkewScene: React.FC = () => {
               return g > 0 ? `color-mix(in srgb, ${DIST} ${100 - g * 50}%, ${PAPER})` : DIST;
             }}
           />
-          <Note at={tailAt + 2} x={X.x1 - 10} y={base - h(70)} align="right">
-            <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>and {INCOME.beyond} more, up to {fmt(INCOME.max, 0)} →</span>
+          <Note at={tailAt + 2} x={X.x1 - 10} y={base - h(94)} align="right">
+            <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>And {INCOME.beyond} more, up to {fmt(INCOME.max, 0)} →</span>
           </Note>
-          <Note at={tailAt + 12} x={X.x1 - 10} y={base - h(40)} align="right">
-            <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>a long tail of high earners</span>
+          <Note at={tailAt + 12} x={X.x1 - 10} y={base - h(62)} align="right">
+            <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>A long tail of high earners</span>
           </Note>
 
           {/* Mean and median. */}
           <VRule x={sx(X, INCOME.mean)} bottom={base} top={base - h(TALL + 50)} at={meanAt - 4} />
           <Note at={meanAt} x={sx(X, INCOME.mean) + 12} y={base - h(TALL + 54)}>
-            <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>mean {fmt(INCOME.mean, 0)}</span>
+            <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>Mean {fmt(INCOME.mean, 0)}</span>
           </Note>
           <VRule x={sx(X, INCOME.median)} bottom={base} top={base - h(TALL + 50)} at={medianAt - 4} color={INK_SOFT} dash="3 5" />
           <Note at={medianAt} x={sx(X, INCOME.median) - 12} y={base - h(TALL + 54)} align="right">
-            <span style={{ ...note(23, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>median {fmt(INCOME.median, 0)}</span>
+            <span style={{ ...note(23, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>Median {fmt(INCOME.median, 0)}</span>
           </Note>
 
           {/* The normal forced onto them, and the impossible part of it. */}
           {below > 0 ? (
             <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
-              <path d={areaD(perBin, X.lo, lerp(X.lo, 0, below), X, py)} fill={ASK_FILL} />
+              <path d={areaD(perBin, X.lo, lerp(X.lo, 0, below), X, py)} fill={`color-mix(in srgb, ${ACCENT} 30%, transparent)`} />
               <line x1={zeroX} x2={zeroX} y1={base} y2={base - h(TALL)} stroke={INK} strokeWidth={2.4} />
             </svg>
           ) : null}
@@ -124,11 +124,11 @@ export const SkewScene: React.FC = () => {
             width={3.4 + pulse(frame, fittingAt - 4, 26) * 3}
           />
           <Note at={sameAt + 4} x={sx(X, 80_000)} y={py(perBin(80_000)) - 52}>
-            <span style={{ ...askNote(22), whiteSpace: "nowrap", ...halo }}>a normal with the same mean and SD</span>
+            <span style={{ ...askNote(22), whiteSpace: "nowrap", ...halo }}>A normal with the same mean and SD</span>
           </Note>
           <Note at={sixAt - 6} x={zeroX - 16} y={base - h(250)} align="right">
-            <span style={{ ...askNote(30), whiteSpace: "nowrap", ...halo }}>
-              below zero: <Count at={sixAt - 6} dur={16} to={INCOME.belowZero} suffix="%" />
+            <span style={{ ...note(30, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>
+              Below zero: <Count at={sixAt - 6} dur={16} to={INCOME.belowZero} suffix="%" />
             </span>
           </Note>
           <Note at={nothingAt - 2} x={zeroX - 16} y={base - h(250) + 42} align="right">

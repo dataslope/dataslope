@@ -10,11 +10,11 @@ import { Sfx } from "../../sound/Sfx";
 import { FRAME } from "./data";
 import { colsOf, DataTable, Drift, geoOf, lineOf, Listing, listingHeight, MARK, Mark, QMono, RowBracket, rowsAt, TableName } from "./parts";
 
-const TOP = 340;
-const TABLE_X = 190;
-const LIST_X = 660;
-const SIZE = 19;
-const LIST_W = 760;
+const TOP = 330;
+const TABLE_X = 160;
+const LIST_X = 640;
+const SIZE = 24;
+const LIST_W = 940;
 
 /**
  * Question 6: the first part of da-advanced-sql's FrameScene, copied and
@@ -58,10 +58,10 @@ export const FrameScene: React.FC = () => {
 
   // One result table under the listing; its totals change as the frame does.
   const R = FRAME.rows;
-  const rg = geoOf(R, LIST_X, y(TOP) + listingHeight(R.lines.length, SIZE) + h(22), h, { rowH: 50 });
+  const rg = geoOf(R, LIST_X, y(TOP) + listingHeight(R.lines.length, SIZE) + h(26), h, { rowH: 44, headH: 42 });
   const tc = R.cols.indexOf("total");
   const toRange = FRAME.range.rows.flatMap((r, row) => (r[tc] !== R.rows[row][tc] ? [{ row, col: tc, at: togetherAt + 6, value: r[tc] }] : []));
-  const notesY = rg.rowTop(R.rows.length) + h(26);
+  const notesY = rg.rowTop(R.rows.length) + h(22);
 
   return (
     <AbsoluteFill>
@@ -82,10 +82,10 @@ export const FrameScene: React.FC = () => {
           </TableName>
           <DataTable g={pg} cols={colsOf(P)} at={asked - 6} rows={rowsAt(P.rows, asked - 2)} bands={peers.map((row) => ({ row, at: sameDayAt, color: MARK }))} />
           <Note at={setAt} x={TABLE_X} y={pg.rowTop(P.rows.length) + h(24)} width={440}>
-            <span style={{ ...note(25, INK), display: "block", textWrap: "balance" }}>The frame: the rows the function sees</span>
+            <span style={{ ...note(26, INK), display: "block", textWrap: "balance" }}>The frame: the rows the function sees</span>
           </Note>
           <Note at={upToAt} x={TABLE_X} y={pg.rowTop(P.rows.length) + h(110)} width={440}>
-            <span style={{ ...note(23, INK_SOFT) }}>A running total: every row up to this one</span>
+            <span style={{ ...note(24, INK_SOFT), display: "block", textWrap: "balance" }}>A running total: every row up to this one</span>
           </Note>
           <RowBracket
             g={pg}
@@ -139,13 +139,13 @@ export const FrameScene: React.FC = () => {
           />
           <Note at={rangeAt + 10} x={rg.right + 30} y={rg.rowTop(1) + h(8)}>
             <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-              same day: one group
+              Same day: one group
             </span>
           </Note>
 
           {/* ── When to reach for each ── */}
           <Note at={predictableAt - 2} x={LIST_X} y={notesY}>
-            <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
+            <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
               <QMono>ROWS</QMono>: physical rows, predictable{" "}
               <span style={{ opacity: ease(frame, tiesAt - 2, 10) }}>
                 once <QMono>ORDER BY day, <Mark at={idAt}>id</Mark></QMono> breaks ties
@@ -153,7 +153,7 @@ export const FrameScene: React.FC = () => {
             </span>
           </Note>
           <Note at={belongAt - 6} x={LIST_X} y={notesY + h(46)}>
-            <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
+            <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
               <QMono>RANGE</QMono>: tied values as one group,{" "}
               <span style={{ opacity: ease(frame, spanAt - 2, 10) }}>
                 <Mark at={bridgeAt}>or a span of time</Mark>

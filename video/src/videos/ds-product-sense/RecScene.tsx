@@ -8,7 +8,7 @@ import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { num, pct, SAMPLE } from "./data";
-import { Clear, DATA, Drift, lerp, Mark, OK, OK_INK, Strike, Svg, WARM, WARM_INK, X0 } from "./parts";
+import { Clear, DATA, Drift, lerp, Mark, MARK_OK, Strike, Svg, WARM, WARM_INK, X0 } from "./parts";
 import { Tag } from "./badges";
 
 const ARMS = { top: 470, w: 300, h: 190, gap: 60 };
@@ -73,7 +73,7 @@ export const RecScene: React.FC = () => {
     {
       text: "difference-in-differences",
       at: n.word("cant-baseline", "difference-in-differences"),
-      gloss: "Treated regions' change − untreated regions'",
+      gloss: "Treated regions’ change − untreated regions’",
       glossAt: n.word("cant-baseline", "difference-in-differences") + 10,
     },
     {
@@ -92,7 +92,7 @@ export const RecScene: React.FC = () => {
   const tradesAt = n.word("cant-trade", "Each trades some rigor");
   const runAt = n.word("cant-trade", "something you can actually run");
   const numbersAt = n.word("size-in", "the numbers you build");
-  const spotAt = n.word("size-in", "on the spot");
+  const clearAt = n.pageEnd("size-in") - 12;
   const end = n.beat("size-in").to;
 
   const out8 = q9At - 4;
@@ -174,7 +174,7 @@ export const RecScene: React.FC = () => {
         {/* The design: one primary metric, guardrails, the unit. */}
         <Note at={primaryAt} x={RIGHT_X} y={y(330)} out={out8}>
           <span style={{ ...note(27, INK), whiteSpace: "nowrap" }}>
-            <b style={{ color: OK_INK }}>Primary</b>
+            <b>Primary</b>
             <span style={{ opacity: ease(frame, shareAt, 12) }}>: share of users who cook a recommended recipe</span>
           </span>
         </Note>
@@ -189,7 +189,7 @@ export const RecScene: React.FC = () => {
           </span>
         </Note>
         <Note at={indepAt} x={RIGHT_X + 24} y={y(482)} out={out8}>
-          <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>One person&apos;s sessions aren&apos;t independent</span>
+          <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>One person’s sessions aren’t independent</span>
         </Note>
 
         {/* The size, before launch: DA Part 7's formula. */}
@@ -254,9 +254,9 @@ export const RecScene: React.FC = () => {
 
         {/* ── Question 9: when you can't, and what runs instead ── */}
         <QuestionCard n={9} at={q9At} textAt={q9TextAt - 2} size={56}>
-          When can&apos;t you run an A/B test, and what do you do instead?
+          When can’t you run an A/B test, and what do you do instead?
         </QuestionCard>
-        <Clear at={spotAt}>
+        <Clear at={clearAt}>
           {reasons.map((r, i) => (
             <Note key={r.text} at={r.at - 2} x={X0} y={y(340) + i * h(70)}>
               <span style={{ ...note(29, INK), whiteSpace: "nowrap" }}>
@@ -275,7 +275,7 @@ export const RecScene: React.FC = () => {
             or switch by time slot
           </Tag>
           <Note at={baselineAt} x={ALT_X} y={y(478)}>
-            <span style={{ ...note(25, INK_SOFT), whiteSpace: "nowrap" }}>or compare against a baseline:</span>
+            <span style={{ ...note(25, INK_SOFT), whiteSpace: "nowrap" }}>Or compare against a baseline:</span>
           </Note>
           {methods.map((m, i) => (
             <React.Fragment key={m.text}>
@@ -291,7 +291,7 @@ export const RecScene: React.FC = () => {
             <span style={{ ...note(27, INK), whiteSpace: "nowrap" }}>
               Less rigor,{" "}
               <span style={{ opacity: ease(frame, runAt, 10) }}>
-                <Mark at={numbersAt} color={`color-mix(in srgb, ${OK} 24%, transparent)`}>
+                <Mark at={numbersAt} color={MARK_OK}>
                   but you can actually run it
                 </Mark>
               </span>

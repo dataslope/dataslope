@@ -6,6 +6,7 @@ import { bob, ease, pop } from "../../components/motion";
 import { OK_INK } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, label, note, TABULAR } from "../../editorial/style";
+import { onTint, RIGHT_BAND, tinted } from "../../editorial/tint";
 import { Ink } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO, SANS } from "../../theme/fonts";
@@ -33,7 +34,7 @@ export const DRIFT_ORIGIN = "95% 45%";
 
 /** The SQL's place on the page. The assistant's script and the one to ship
  *  share it, so only the added lines are new to the eye. */
-export const SQL_AT = { x: 120, y: 310, w: 750, size: 23 } as const;
+export const SQL_AT = { x: 120, y: 310, w: 750, size: 24 } as const;
 
 /** The index of the listing line that holds `text`; a statement reworded so
  *  the text is gone fails the render instead of marking the wrong line. */
@@ -61,20 +62,20 @@ const tokenize = (line: string): Token[] => {
   }
   return out;
 };
-const Code: React.FC<{ line: string; size: number }> = ({ line, size }) => (
+const Code: React.FC<{ line: string; size: number; banded?: number }> = ({ line, size, banded = 0 }) => (
   <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
     {tokenize(line).map((t, i) => (
-      <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
+      <span key={i} style={{ color: onTint(t.color, banded), fontWeight: t.weight ?? 400 }}>
         {t.text}
       </span>
     ))}
   </span>
 );
 
-/** The tint behind an added line. */
-export const ADDED = `color-mix(in srgb, ${ds("green")} 13%, transparent)`;
+/** The band behind an added line. */
+export const ADDED = RIGHT_BAND;
 
-const listing = (size: number) => ({ lineH: Math.round(size * 1.8), padY: Math.round(size * 0.66), padX: Math.round(size * 0.8) });
+const listing = (size: number) => ({ lineH: Math.round(size * 1.7), padY: Math.round(size * 0.66), padX: Math.round(size * 0.8) });
 export const listingHeight = (lines: number, size: number) => listing(size).padY * 2 + lines * listing(size).lineH;
 /** The middle of line `i` of a listing whose rows are all open. */
 export const lineMid = (top: number, i: number, size: number) => top + listing(size).padY + (i + 0.5) * listing(size).lineH;
@@ -84,8 +85,8 @@ export const lineMid = (top: number, i: number, size: number) => top + listing(s
  * below. Each line inks in on its own cue. `rowIn` holds a line's row shut
  * until its frame, then opens it, so a listing grows in place; `was` prints a
  * line's earlier text until its frame. An `added` line is set the way a diff
- * sets one, a green bar in the margin and a light tint across the row, so the
- * code on it keeps its own colors.
+ * sets one, a green bar in the margin and a green band across the row. The code
+ * on a band is black.
  */
 export const Listing: React.FC<{
   lines: readonly string[];
@@ -100,7 +101,7 @@ export const Listing: React.FC<{
   marks?: readonly { line: number; at: number; out?: number; color?: string }[];
   added?: readonly { line: number; at: number }[];
   out?: number;
-}> = ({ lines, x, top, width, size = 23, at, lineAt, rowIn, was = [], marks = [], added = [], out }) => {
+}> = ({ lines, x, top, width, size = 24, at, lineAt, rowIn, was = [], marks = [], added = [], out }) => {
   const frame = useCurrentFrame();
   const g = listing(size);
   const p = ease(frame, at, 16);
@@ -162,12 +163,13 @@ export const Listing: React.FC<{
       })}
       {lines.map((line, i) => {
         const before = was.find((w) => w.line === i);
+        const banded = tinted(frame, [...marks, ...added].filter((b) => b.line === i));
         const box: React.CSSProperties = { left: g.padX, top: rowTop[i], height: g.lineH, display: "flex", alignItems: "center" };
         return (
           <React.Fragment key={i}>
             {before ? (
               <Ink at={lineAt?.[i] ?? at + 4 + i * 4} dur={14} out={before.until - 4} outDur={6} style={box}>
-                <Code line={before.text} size={size} />
+                <Code line={before.text} size={size} banded={banded} />
               </Ink>
             ) : null}
             <Ink
@@ -175,7 +177,7 @@ export const Listing: React.FC<{
               dur={14}
               style={{ ...box, opacity: open[i] < 1 ? open[i] : undefined }}
             >
-              <Code line={line} size={size} />
+              <Code line={line} size={size} banded={banded} />
             </Ink>
           </React.Fragment>
         );
@@ -188,7 +190,7 @@ export const Listing: React.FC<{
 
 export type GapStep = { at: number; job: Job; night: number; dur?: number };
 
-const WHOSE: Record<Job, string> = { append: "The assistant's script", merge: "The merge alone", ship: "The version to ship" };
+const WHOSE: Record<Job, string> = { append: "The assistant’s script", merge: "The merge alone", ship: "The version to ship" };
 
 /**
  * How far the warehouse is from the app, in dollars, at the top right of the
@@ -289,17 +291,13 @@ export const Arrow: React.FC<{ a: Pt; b: Pt; at: number; dur?: number; color?: s
   const o = out === undefined ? 0 : ease(frame, out, 10);
   if (p <= 0 || o >= 1) return null;
   const line: Pt[] = Array.from({ length: 41 }, (_, i) => [a[0] + ((b[0] - a[0]) * i) / 40, a[1] + ((b[1] - a[1]) * i) / 40]);
-  const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-  const trim = (head - 1) / len;
-  const from = both ? trim : 0;
-  const mid = (t: number) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-  const [sx, sy] = mid(from);
-  const [ex, ey] = mid(Math.max(from, (1 - trim) * p));
+  const [sx, sy] = a;
+  const [ex, ey] = [a[0] + (b[0] - a[0]) * p, a[1] + (b[1] - a[1]) * p];
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: 1 - o }}>
       <line x1={sx} y1={sy} x2={ex} y2={ey} stroke={color} strokeWidth={width} />
-      <path d={arrowHead(line, head, head * 0.52, { filled: true })} fill={color} opacity={ease(frame, at + dur - 4, 5)} />
-      {both ? <path d={arrowHead([...line].reverse(), head, head * 0.52, { filled: true })} fill={color} opacity={ease(frame, at, 5)} /> : null}
+      <path d={arrowHead(line, head, head * 0.52)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, at + dur - 4, 5)} />
+      {both ? <path d={arrowHead([...line].reverse(), head, head * 0.52)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, at, 5)} /> : null}
     </svg>
   );
 };

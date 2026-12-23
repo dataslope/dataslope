@@ -4,7 +4,7 @@ import { ease } from "../../components/motion";
 import { RapidFire, type RapidItem, Tick } from "../../editorial/interview";
 import { type Layout, useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, label, note, svgText } from "../../editorial/style";
-import { ColumnRule, Ink, NextLine } from "../../editorial/ui";
+import { ColumnRule, Ink, NextLine, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MONO } from "../../theme/fonts";
@@ -70,19 +70,19 @@ const Truth: React.FC<{ c: Ctx }> = ({ c }) => {
       {tools.map((t, i) => (
         <Node
           key={i}
-          x={R_X + i * 330}
+          x={R_X + i * 342}
           y={top + c.h(56)}
-          w={290}
+          w={320}
           h={c.h(84)}
           at={reimplAt + i * 5}
-          title={t.name}
+          title={<span style={{ color: INK }}>{t.name}</span>}
           sub={
             <span style={{ display: "inline-grid", justifyItems: "center", alignItems: "center" }}>
-              <span style={{ gridArea: "1 / 1", fontFamily: MONO, fontSize: 19, color: INK, opacity: 1 - off, whiteSpace: "nowrap" }}>{t.sql}</span>
-              <span style={{ gridArea: "1 / 1", fontSize: 21, fontWeight: 500, color: OK_INK, opacity: on, whiteSpace: "nowrap" }}>the layer&rsquo;s revenue</span>
+              <span style={{ gridArea: "1 / 1", fontFamily: MONO, fontSize: 22, color: INK, opacity: 1 - off, whiteSpace: "nowrap" }}>{t.sql}</span>
+              <span style={{ gridArea: "1 / 1", fontSize: 22, fontWeight: 500, color: INK_SOFT, opacity: on, whiteSpace: "nowrap" }}>the layer&rsquo;s revenue</span>
             </span>
           }
-          size={22}
+          size={24}
           tone="plain"
           toneTo="ok"
           toneAt={unifyAt + 6}
@@ -92,13 +92,13 @@ const Truth: React.FC<{ c: Ctx }> = ({ c }) => {
         One definition:
       </Line>
       <Line at={placeAt} top={top + c.h(232)}>
-        one place to change it
+        One place to change it
       </Line>
       <Line at={sameAt} top={top + c.h(274)}>
-        the same answer everywhere
+        The same answer everywhere
       </Line>
       <Line at={versionedAt} top={top + c.h(316)}>
-        versioned code, not tribal knowledge
+        Versioned code, not tribal knowledge
       </Line>
     </>
   );
@@ -114,12 +114,12 @@ const Drifting: React.FC<{ c: Ctx }> = ({ c }) => {
   const pointAt = c.w("r-drift", "point every consumer at that");
   const top = c.y(BODY_Y);
   const chain = [
-    { sql: "SUM(amount)", w: 190, bad: false },
-    { sql: "SUM(amount)", w: 190, bad: false },
-    { sql: "SUM(amount - tax)", w: 250, bad: true },
-    { sql: "SUM(net)", w: 160, bad: true },
+    { sql: "SUM(amount)", w: 200, bad: false },
+    { sql: "SUM(amount)", w: 200, bad: false },
+    { sql: "SUM(amount - tax)", w: 286, bad: true },
+    { sql: "SUM(net)", w: 156, bad: true },
   ];
-  const xs = chain.map((_, i) => R_X + chain.slice(0, i).reduce((s, k) => s + k.w + 56, 0));
+  const xs = chain.map((_, i) => R_X + chain.slice(0, i).reduce((s, k) => s + k.w + 54, 0));
   const chipTop = top + c.h(62);
   const chipH = c.h(56);
   return (
@@ -129,12 +129,12 @@ const Drifting: React.FC<{ c: Ctx }> = ({ c }) => {
       </Line>
       {chain.map((k, i) => (
         <React.Fragment key={i}>
-          <Node x={xs[i]} y={chipTop} w={k.w} h={chipH} at={copiesAt + i * 6} title={k.sql} mono size={20} tone={k.bad ? "bad" : "plain"} />
-          {i > 0 ? <Flow points={[[xs[i] - 50, chipTop + chipH / 2], [xs[i] - 8, chipTop + chipH / 2]]} at={copiesAt + i * 6 - 3} dur={8} /> : null}
+          <Node x={xs[i]} y={chipTop} w={k.w} h={chipH} at={copiesAt + i * 6} title={k.sql} mono size={24} tone={k.bad ? "bad" : "plain"} />
+          {i > 0 ? <Flow points={[[xs[i] - 48, chipTop + chipH / 2], [xs[i] - 8, chipTop + chipH / 2]]} at={copiesAt + i * 6 - 3} dur={8} /> : null}
         </React.Fragment>
       ))}
-      <Line at={c.w("r-drift", "spread and mutate")} top={chipTop + chipH + c.h(14)} size={21} color={INK_SOFT}>
-        each copy, edited on its own
+      <Line at={c.w("r-drift", "spread and mutate")} top={chipTop + chipH + c.h(14)} size={22} color={INK_SOFT}>
+        Each copy, edited on its own
       </Line>
       <Line at={defineAt} top={top + c.h(220)} color={OK_INK} bold>
         Define it once
@@ -168,23 +168,28 @@ const MetricFlow: React.FC<{ c: Ctx; askedAt: number }> = ({ c, askedAt }) => {
   const dimensionsAt = c.w("r-metricflow-yaml", "dimensions");
   const metricsAt = c.w("r-metricflow-yaml", "metrics");
   const modelAt = c.w("r-metricflow-yaml", "the dbt model they describe");
-  const compilerAt = c.w("r-metricflow-sql", "the layer's query compiler");
+  const compilerAt = c.w("r-metricflow-sql", "the layer’s query compiler");
   const requestAt = c.w("r-metricflow-sql", "a request for a metric by a dimension");
   const sqlAt = c.w("r-metricflow-sql", "into warehouse SQL");
   const apiAt = c.w("r-metricflow-sql", "through an API");
   const top = c.y(BODY_Y);
-  const size = 19;
+  const size = 24;
   const model = METRICFLOW_YAML.find((l) => l.includes("- name:"))!.split("name:")[1].trim();
   const entity = slice(METRICFLOW_YAML, "- name: order_id", "type: primary");
   const dimension = slice(METRICFLOW_YAML, "- name: status", "type: categorical");
   const metric = slice(METRICFLOW_YAML, "metrics:", "filter:");
   const partsTop = top + c.h(50);
-  const metricTop = partsTop + listingHeight(entity.length, size) + c.h(46);
-  const flowTop = metricTop + listingHeight(metric.length, size) + c.h(30);
+  // The two column listings clear once all three are read, and the metric
+  // takes their place, so the request it answers has room under it.
+  const clearAt = compilerAt - 6;
+  const lift = ease(frame, clearAt + 6, 16);
+  const under = partsTop + listingHeight(entity.length, size) + c.h(34);
+  const metricTop = under + (partsTop - under) * lift;
+  const flowTop = partsTop + listingHeight(metric.length, size) + c.h(40);
   const tag = (at: number, x: number, y: number, text: string) => (
-    <Line at={at} x={x} top={y} size={21} color={BLUE_INK}>
-      {text}
-    </Line>
+    <Note at={at} x={x} y={y} out={clearAt}>
+      <span style={noteLine(22, INK)}>{text}</span>
+    </Note>
   );
   return (
     <>
@@ -194,15 +199,15 @@ const MetricFlow: React.FC<{ c: Ctx; askedAt: number }> = ({ c, askedAt }) => {
           , <Mono>{model}</Mono>
         </span>
       </Line>
-      <Listing lines={entity} x={R_X} top={partsTop} width={320} size={size} at={entitiesAt - 2} yaml marks={[{ line: "entity:", text: "entity", at: entitiesAt + 4 }]} />
-      {tag(entitiesAt + 6, R_X + 340, partsTop + c.h(10), "an entity")}
-      <Listing lines={dimension} x={R_X + 520} top={partsTop} width={320} size={size} at={dimensionsAt - 2} yaml marks={[{ line: "dimension:", text: "dimension", at: dimensionsAt + 4 }]} />
-      {tag(dimensionsAt + 6, R_X + 860, partsTop + c.h(10), "a dimension")}
+      <Listing lines={entity} x={R_X} top={partsTop} width={310} size={size} at={entitiesAt - 2} out={clearAt} yaml marks={[{ line: "entity:", text: "entity", at: entitiesAt + 4 }]} />
+      {tag(entitiesAt + 6, R_X + 328, partsTop + c.h(10), "An entity")}
+      <Listing lines={dimension} x={R_X + 480} top={partsTop} width={352} size={size} at={dimensionsAt - 2} out={clearAt} yaml marks={[{ line: "dimension:", text: "dimension", at: dimensionsAt + 4 }]} />
+      {tag(dimensionsAt + 6, R_X + 850, partsTop + c.h(10), "A dimension")}
       <Listing
         lines={metric}
         x={R_X}
         top={metricTop}
-        width={810}
+        width={970}
         size={size}
         at={metricsAt - 2}
         yaml
@@ -213,15 +218,15 @@ const MetricFlow: React.FC<{ c: Ctx; askedAt: number }> = ({ c, askedAt }) => {
         ]}
       />
       <Ink at={requestAt} dur={12} style={{ left: R_X, top: flowTop }}>
-        <span style={noteLine(22, INK)}>metric by dimension</span>
+        <span style={noteLine(24, INK)}>Metric by dimension</span>
       </Ink>
-      <Flow points={[[R_X + 230, flowTop + c.h(14)], [R_X + 296, flowTop + c.h(14)]]} at={requestAt + 6} dur={8} />
-      <Ink at={compilerAt} dur={12} style={{ left: R_X + 312, top: flowTop }}>
-        <span style={{ ...noteLine(22, INK), fontWeight: 600 }}>MetricFlow</span>
+      <Flow points={[[R_X + 252, flowTop + c.h(15)], [R_X + 318, flowTop + c.h(15)]]} at={requestAt + 6} dur={8} />
+      <Ink at={compilerAt} dur={12} style={{ left: R_X + 336, top: flowTop }}>
+        <span style={{ ...noteLine(24, INK), fontWeight: 600 }}>MetricFlow</span>
       </Ink>
-      <Flow points={[[R_X + 450, flowTop + c.h(14)], [R_X + 516, flowTop + c.h(14)]]} at={sqlAt} dur={8} />
-      <Ink at={sqlAt + 4} dur={12} style={{ left: R_X + 532, top: flowTop }}>
-        <span style={noteLine(22, BLUE_INK)}>warehouse SQL</span>
+      <Flow points={[[R_X + 486, flowTop + c.h(15)], [R_X + 552, flowTop + c.h(15)]]} at={sqlAt} dur={8} />
+      <Ink at={sqlAt + 4} dur={12} style={{ left: R_X + 570, top: flowTop }}>
+        <span style={noteLine(24, INK)}>Warehouse SQL</span>
       </Ink>
       <Line at={apiAt} top={flowTop + c.h(44)} size={22} color={INK_SOFT}>
         BI tools ask for it through an API
@@ -235,11 +240,11 @@ const MetricFlow: React.FC<{ c: Ctx; askedAt: number }> = ({ c, askedAt }) => {
 const Where: React.FC<{ c: Ctx }> = ({ c }) => {
   const frame = useCurrentFrame();
   const warehouseAt = c.w("r-where", "In the warehouse itself");
-  const snowAt = c.w("r-where", "Snowflake's semantic views");
-  const dbxAt = c.w("r-where", "Databricks' metric views");
+  const snowAt = c.w("r-where", "Snowflake’s semantic views");
+  const dbxAt = c.w("r-where", "Databricks’ metric views");
   const askAt = c.w("r-where", "which many ask-your-data assistants query");
   const tradeAt = c.w("r-where", "The trade-off is portability");
-  const moveAt = c.w("r-where", "doesn't move to another");
+  const moveAt = c.w("r-where", "doesn’t move to another");
   const top = c.y(BODY_Y);
   const boxTop = top + c.h(56);
   const boxH = c.h(84);
@@ -260,11 +265,11 @@ const Where: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line at={askAt} top={boxTop + boxH + c.h(26)} color={INK_SOFT} size={22}>
         Many ask-your-data assistants query these
       </Line>
-      <Line at={tradeAt} top={boxTop + boxH + c.h(78)} color={ACCENT_INK}>
+      <Line at={tradeAt} top={boxTop + boxH + c.h(78)} bold>
         The trade-off: portability
       </Line>
       <Line at={moveAt} top={boxTop + boxH + c.h(118)} color={INK_SOFT} size={22}>
-        one engine&rsquo;s definition doesn&rsquo;t move to another
+        One engine&rsquo;s definition doesn&rsquo;t move to another
       </Line>
     </>
   );
@@ -286,8 +291,8 @@ const LookMl: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line at={langAt} top={top}>
         LookML: Looker&rsquo;s modeling language
       </Line>
-      <Node x={R_X} y={boxTop} w={360} h={boxH} at={viewsAt} title={<Mono>view</Mono>} sub="dimensions, measures" size={24} />
-      <Node x={R_X + 420} y={boxTop} w={360} h={boxH} at={exploresAt} title={<Mono>explore</Mono>} sub="joins" size={24} />
+      <Node x={R_X} y={boxTop} w={360} h={boxH} at={viewsAt} title="view" mono sub="dimensions, measures" size={24} />
+      <Node x={R_X + 420} y={boxTop} w={360} h={boxH} at={exploresAt} title="explore" mono sub="joins" size={24} />
       <Line at={writesAt} top={boxTop + boxH + c.h(40)}>
         Looker writes the SQL from what a user picks
       </Line>
@@ -314,29 +319,31 @@ const MeasureMetric: React.FC<{ c: Ctx }> = ({ c }) => {
         Measure
       </Line>
       <Line at={measureAt + 6} top={top + c.h(48)} color={INK_SOFT} size={22}>
-        a number you add up from one table
+        A number you add up from one table
       </Line>
       <Ink at={sumAt} dur={12} style={{ left: R_X, top: top + c.h(100) }}>
         <span style={{ fontFamily: MONO, fontSize: 26, color: BLUE_INK, fontWeight: 500 }}>SUM(amount)</span>
       </Ink>
-      <ColumnRule x={col2 - 40} top={top + 4} height={c.h(200)} at={metricAt} />
+      <ColumnRule x={col2 - 40} top={top + 4} height={c.h(240)} at={metricAt} />
       <Line at={metricAt} x={col2} top={top} size={28} bold>
         Metric
       </Line>
       <Line at={metricAt + 6} x={col2} top={top + c.h(48)} color={INK_SOFT} size={22}>
-        built from measures
+        Built from measures
       </Line>
       <Line at={logicAt} x={col2} top={top + c.h(84)} color={INK_SOFT} size={22}>
         with filters, ratios or time logic
       </Line>
       <Line at={completedAt} x={col2} top={top + c.h(130)} size={26} bold>
-        completed revenue
+        Completed revenue
       </Line>
       {/* What it is built from: the measure on the left, plus a filter. */}
       <Ink at={completedAt + 4} dur={12} style={{ left: col2, top: top + c.h(176) }}>
-        <span style={{ fontFamily: MONO, fontSize: 21, color: INK_SOFT, fontWeight: 500, whiteSpace: "nowrap" }}>
-          <span style={{ color: BLUE_INK }}>SUM(amount)</span> where status = &apos;completed&apos;
-        </span>
+        <div style={{ fontFamily: MONO, fontSize: 26, lineHeight: 1.5, color: INK_SOFT, fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ color: BLUE_INK }}>SUM(amount)</span>
+          <br />
+          where status = &apos;completed&apos;
+        </div>
       </Ink>
     </>
   );
@@ -386,23 +393,23 @@ const Additive: React.FC<{ c: Ctx }> = ({ c }) => {
   const colB = R_X + 510;
   const rowTop = (i: number) => top + c.h(56) + i * c.h(92);
   const rows = [
-    { name: "Revenue", kind: "additive", a: true, b: true, at: revenueAt, bAt: revenueAt + 8, note: "", noteAt: 0 },
-    { name: "An account balance", kind: "semi-additive", a: true, b: false, at: balanceAt, bAt: monthsAt, note: "take the latest, or the average", noteAt: latestAt },
-    { name: "Ratios, distinct counts", kind: "non-additive", a: false, b: false, at: ratiosAt, bAt: ratiosAt + 8, note: "recompute from the rows", noteAt: recomputeAt },
+    { name: "Revenue", kind: "Additive", a: true, b: true, at: revenueAt, bAt: revenueAt + 8, note: "", noteAt: 0 },
+    { name: "An account balance", kind: "Semi-additive", a: true, b: false, at: balanceAt, bAt: monthsAt, note: "Take the latest, or the average", noteAt: latestAt },
+    { name: "Ratios, distinct counts", kind: "Non-additive", a: false, b: false, at: ratiosAt, bAt: ratiosAt + 8, note: "Recompute from the rows", noteAt: recomputeAt },
   ];
   return (
     <>
-      <Line at={revenueAt - 6} x={colA - 30} top={top} size={21} color={INK_SOFT}>
-        across dimensions
+      <Line at={revenueAt - 6} x={colA - 46} top={top} size={22} color={INK_SOFT}>
+        Across dimensions
       </Line>
-      <Line at={revenueAt - 6} x={colB + 10} top={top} size={21} color={INK_SOFT}>
-        across time
+      <Line at={revenueAt - 6} x={colB + 10} top={top} size={22} color={INK_SOFT}>
+        Across time
       </Line>
       {rows.map((r, i) => (
         <React.Fragment key={r.name}>
           <Ink at={r.at - 2} dur={12} style={{ left: R_X, top: rowTop(i) }}>
             <div style={noteLine(24, INK)}>{r.name}</div>
-            <div style={{ ...noteLine(21, INK_SOFT), marginTop: 6 }}>{r.kind}</div>
+            <div style={{ ...noteLine(22, INK_SOFT), marginTop: 6 }}>{r.kind}</div>
           </Ink>
           {/* Each mark is hidden until its cue: a zero-length stroke with a
               round cap still paints a dot. */}
@@ -413,7 +420,7 @@ const Additive: React.FC<{ c: Ctx }> = ({ c }) => {
             {r.b ? <Tick at={r.bAt + 4} size={28} /> : <Cross at={r.bAt + 4} size={26} />}
           </div>
           {r.note ? (
-            <Line at={r.noteAt} x={colB + 104} top={rowTop(i) + 2} size={21} color={INK_SOFT}>
+            <Line at={r.noteAt} x={colB + 104} top={rowTop(i) + 2} size={22} color={INK_SOFT}>
               {r.note}
             </Line>
           ) : null}
@@ -470,7 +477,8 @@ const Cumulative: React.FC<{ c: Ctx }> = ({ c }) => {
   const DAYS = 60;
   /** The 1st of the month, fourteen days before today (the axis's end). */
   const FIRST = 46;
-  const px = 960 / DAYS;
+  const AXIS = 924;
+  const px = AXIS / DAYS;
   const slide = ease(frame, trailingAt, 150);
   const start = Math.round(slide * (DAYS - 28));
   const winX = R_X + start * px;
@@ -485,37 +493,37 @@ const Cumulative: React.FC<{ c: Ctx }> = ({ c }) => {
       <Svg opacity={ease(frame, windowAt + 4, 12)}>
         <rect x={winX} y={axisY - c.h(46)} width={28 * px} height={c.h(46)} fill={HIGHLIGHT} opacity={ease(frame, trailingAt, 10)} />
         <rect x={toDateX} y={axisY + 3} width={(DAYS - FIRST) * px * grow} height={toDateH} fill={HIGHLIGHT} opacity={ease(frame, startAt, 8)} />
-        <line x1={R_X} y1={axisY} x2={R_X + 960} y2={axisY} stroke={INK} strokeWidth={1.5} />
+        <line x1={R_X} y1={axisY} x2={R_X + AXIS} y2={axisY} stroke={INK} strokeWidth={1.5} />
         {Array.from({ length: DAYS + 1 }, (_, i) => (
           <line key={i} x1={R_X + i * px} y1={axisY} x2={R_X + i * px} y2={axisY - (i % 7 === 0 ? 14 : 7)} stroke={INK_SOFT} strokeWidth={1.2} />
         ))}
-        <text x={winX + 14 * px} y={axisY - c.h(58)} textAnchor="middle" style={svgText(label(21, INK))} opacity={ease(frame, trailingAt + 4, 10)}>
+        <text x={winX + 14 * px} y={axisY - c.h(58)} textAnchor="middle" style={svgText(label(22, INK))} opacity={ease(frame, trailingAt + 4, 10)}>
           trailing 28 days
         </text>
         {/* The 1st: a tick down from the axis (clear of the trailing band
             above it), named under the band's left edge. */}
         <line x1={toDateX} y1={axisY} x2={toDateX} y2={axisY + toDateH + 8} stroke={INK} strokeWidth={1.5} opacity={ease(frame, startAt, 8)} />
-        <text x={toDateX} y={axisY + toDateH + 34} textAnchor="middle" style={svgText(note(20, INK_SOFT))} opacity={ease(frame, startAt + 4, 10)}>
+        <text x={toDateX} y={axisY + toDateH + 34} textAnchor="middle" style={svgText(note(22, INK_SOFT))} opacity={ease(frame, startAt + 4, 10)}>
           the 1st
         </text>
-        <text x={toDateX + ((DAYS - FIRST) * px) / 2} y={axisY + 3 + toDateH / 2 + 7} textAnchor="middle" style={svgText(label(21, INK))} opacity={ease(frame, mtdAt, 10)}>
+        <text x={toDateX + ((DAYS - FIRST) * px) / 2} y={axisY + 3 + toDateH / 2 + 7} textAnchor="middle" style={svgText(label(22, INK))} opacity={ease(frame, mtdAt, 10)}>
           month to date
         </text>
-        <text x={R_X + 960 + 12} y={axisY + 7} textAnchor="start" style={svgText(note(20, INK_SOFT))}>
+        <text x={R_X + AXIS + 12} y={axisY + 7} textAnchor="start" style={svgText(note(22, INK_SOFT))}>
           today
         </text>
       </Svg>
-      <Line at={rollingAt} top={axisY + c.h(100)} color={BLUE_INK}>
-        rolling 28-day active users
+      <Line at={rollingAt} top={axisY + c.h(100)}>
+        Rolling 28-day active users
       </Line>
-      <Line at={mtdAt} top={axisY + c.h(142)} color={BLUE_INK}>
-        month-to-date revenue
+      <Line at={mtdAt} top={axisY + c.h(142)}>
+        Month-to-date revenue
       </Line>
       <Line at={subtlyAt} top={axisY + c.h(196)} color={INK_SOFT} size={22}>
         Easy to get subtly different by hand
       </Line>
-      <Line at={onceAt} top={axisY + c.h(238)} color={OK_INK} bold>
-        Define the grain and the window once
+      <Line at={onceAt} top={axisY + c.h(238)} bold>
+        Define the grain and the window <span style={{ color: OK_INK }}>once</span>
       </Line>
     </>
   );
@@ -532,8 +540,8 @@ const Wide: React.FC<{ c: Ctx }> = ({ c }) => {
   const governedAt = c.w("r-wide", "its logic must still come from the governed definitions");
   const driftAt = c.w("r-wide", "one more place to drift");
   const top = c.y(BODY_Y);
-  const cols = ["order_id", "date", "customer", "region", "status", "amount", "units", "…"];
-  const colW = 118;
+  const cols = ["order_id", "date", "customer", "region", "amount", "units", "…"];
+  const colW = 140;
   const gridTop = top + c.h(4);
   const headH = c.h(40);
   const gridH = c.h(120);
@@ -546,7 +554,7 @@ const Wide: React.FC<{ c: Ctx }> = ({ c }) => {
         {cols.map((name, i) => (
           <React.Fragment key={name}>
             {i > 0 ? <line x1={R_X + i * colW} y1={gridTop} x2={R_X + i * colW} y2={gridTop + gridH} stroke={HAIRLINE} strokeWidth={1} /> : null}
-            <text x={R_X + i * colW + colW / 2} y={gridTop + headH / 2 + 7} textAnchor="middle" style={svgText({ ...note(19, INK_SOFT), fontFamily: MONO })}>
+            <text x={R_X + i * colW + colW / 2} y={gridTop + headH / 2 + 7} textAnchor="middle" style={svgText({ ...note(24, INK_SOFT), fontFamily: MONO })}>
               {name}
             </text>
           </React.Fragment>
@@ -555,8 +563,8 @@ const Wide: React.FC<{ c: Ctx }> = ({ c }) => {
           <line key={r} x1={R_X} y1={gridTop + headH + r * c.h(27)} x2={R_X + gridW} y2={gridTop + headH + r * c.h(27)} stroke={HAIRLINE} strokeWidth={1} opacity={0.5} />
         ))}
       </Svg>
-      <Line at={heavyAt + 4} top={gridTop + gridH + c.h(14)} size={21} color={INK_SOFT}>
-        one wide, pre-joined table
+      <Line at={heavyAt + 4} top={gridTop + gridH + c.h(14)} size={22} color={INK_SOFT}>
+        One wide, pre-joined table
       </Line>
       <Line at={heavyAt} top={gridTop + gridH + c.h(66)}>
         For a heavy BI workload

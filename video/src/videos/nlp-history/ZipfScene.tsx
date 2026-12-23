@@ -82,11 +82,11 @@ export const ZipfScene: React.FC = () => {
       <Headline at={nextAt - 2} lead="Next, counts become" turn="predictions." turnAt={predictAt - 6} />
 
       {/* ── Fig. 2, the lesson's table ── */}
-      <FigLabel n="2" title="The most common words in Jane Austen's Emma" at={from} x={96} y={y(290)} />
+      <FigLabel n="2" title="The most common words in Jane Austen’s Emma" at={from} x={96} y={y(290)} />
       <div style={{ opacity: 1 - settle * 0.25 }}>
         {COLS.map((c, i) => (
           <Ink key={c.title} at={from + 4 + i * 3} dur={12} style={{ left: colX[i], top: TTOP, width: c.w, textAlign: c.align }}>
-            <span style={{ ...label(21, INK_SOFT) }}>{c.title === "Count" ? <Mark at={countedAt}>{c.title}</Mark> : c.title}</span>
+            <span style={{ ...label(22, INK_SOFT) }}>{c.title === "Count" ? <Mark at={countedAt}>{c.title}</Mark> : c.title}</span>
           </Ink>
         ))}
         <Svg opacity={ease(frame, from + 6, 12)}>
@@ -124,8 +124,8 @@ export const ZipfScene: React.FC = () => {
           </Ink>
         ))}
         <Ink at={tenthAt + 6} dur={14} style={{ left: colX[2] + COLS[2].w + LAW_GAP, top: TTOP + 52 + 8 * ROW + 3, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(21, INK_SOFT) }}>
-            law: ≈ <span style={TABULAR}>{fmt(ZIPF.tenthByLaw, 0)}</span>
+          <span style={{ ...note(22, INK_SOFT) }}>
+            Law: ≈ <span style={TABULAR}>{fmt(ZIPF.tenthByLaw, 0)}</span>
           </span>
         </Ink>
         <Svg opacity={ease(frame, tenthAt - 2, 12)}>
@@ -133,8 +133,8 @@ export const ZipfScene: React.FC = () => {
         </Svg>
         {/* What one over the rank expects of the second word, beside what it got. */}
         <Ink at={halfAt - 2} dur={14} style={{ left: colX[2] + COLS[2].w + LAW_GAP, top: TTOP + 52 + ROW + 3, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(21, INK_SOFT) }}>
-            law: ≈ <span style={TABULAR}>{fmt(ZIPF.secondByLaw, 0)}</span>
+          <span style={{ ...note(22, INK_SOFT) }}>
+            Law: ≈ <span style={TABULAR}>{fmt(ZIPF.secondByLaw, 0)}</span>
           </span>
         </Ink>
       </div>
@@ -171,25 +171,25 @@ export const ZipfScene: React.FC = () => {
       </Svg>
       {TICKS.map((t) => (
         <React.Fragment key={t}>
-          <div style={{ position: "absolute", left: lx(t), top: CY1 + 14, transform: "translateX(-50%)", opacity: ease(frame, rankAt, 14), ...note(20, INK_SOFT), ...TABULAR }}>
+          <div style={{ position: "absolute", left: lx(t), top: CY1 + 14, transform: "translateX(-50%)", opacity: ease(frame, rankAt, 14), ...note(22, INK_SOFT), ...TABULAR }}>
             {fmt(t, 0)}
           </div>
-          <div style={{ position: "absolute", left: CX0 - 16, top: ly(t), transform: "translate(-100%, -50%)", opacity: ease(frame, rankAt, 14), ...note(20, INK_SOFT), ...TABULAR }}>
+          <div style={{ position: "absolute", left: CX0 - 16, top: ly(t), transform: "translate(-100%, -50%)", opacity: ease(frame, rankAt, 14), ...note(22, INK_SOFT), ...TABULAR }}>
             {fmt(t, 0)}
           </div>
         </React.Fragment>
       ))}
-      <Tag x={(CX0 + CX1) / 2} y={CY1 + 46} at={rankAt + 4} align="center" size={20} weight={500}>
+      <Tag x={(CX0 + CX1) / 2} y={CY1 + 46} at={rankAt + 4} align="center" size={22} weight={500}>
         rank, <Mark at={logAt}>log scale</Mark>
       </Tag>
-      <Tag x={CX0 - 6} y={CY0 - 50} at={rankAt + 4} size={20} weight={500}>
+      <Tag x={CX0 - 6} y={CY0 - 50} at={rankAt + 4} size={22} weight={500}>
         times it appears, <Mark at={logAt + 4}>log scale</Mark>
       </Tag>
-      <Tag x={lx(1500)} y={ly(ZIPF.lineC / 1500) - 66} at={lineAt + 6} size={21} color={INK_SOFT} weight={500} style={{ background: PAPER }}>
+      <Tag x={lx(1500)} y={ly(ZIPF.lineC / 1500) - 66} at={lineAt + 6} size={22} color={INK_SOFT} weight={500} style={{ background: PAPER }}>
         one over the rank
       </Tag>
       <Tag x={lx(1500)} y={ly(ZIPF.lineC / 1500) - 98} at={lawAt - 2} size={22} color={INK} weight={500} style={{ background: PAPER }}>
-        Zipf's law
+        Zipf’s law
       </Tag>
     </AbsoluteFill>
   );

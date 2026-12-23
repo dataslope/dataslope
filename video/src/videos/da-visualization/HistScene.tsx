@@ -100,10 +100,10 @@ export const HistScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={4} at={qAt - 4} textAt={textAt - 4} out={out4} size={60}>
-          What&apos;s the difference between a histogram and a bar chart?
+          What’s the difference between a histogram and a bar chart?
         </QuestionCard>
         <QuestionCard n={5} at={q5At} textAt={q5TextAt - 2} size={60}>
-          How do you choose a histogram&apos;s bin width?
+          How do you choose a histogram’s bin width?
         </QuestionCard>
 
         {/* ── Question 4, left: a bar chart of categories ── */}
@@ -124,10 +124,10 @@ export const HistScene: React.FC = () => {
                 <g key={c.key}>
                   <rect x={x} y={yy} width={bw} height={base - yy} fill={BAR} />
                   {gap > 0 ? <rect x={x + bw} y={base - h(70)} width={band - bw} height={h(70)} fill={HIGHLIGHT} opacity={gap} /> : null}
-                  <text x={x + bw / 2} y={base + 26} textAnchor="middle" style={{ ...label(19, INK), fill: INK }}>
+                  <text x={x + bw / 2} y={base + 28} textAnchor="middle" style={{ ...label(22, INK), fill: INK }}>
                     {c.key}
                   </text>
-                  <text x={x + bw / 2} y={yy - 10} textAnchor="middle" style={{ ...label(19, INK_SOFT), fill: INK_SOFT, ...TABULAR }} opacity={g}>
+                  <text x={x + bw / 2} y={yy - 10} textAnchor="middle" style={{ ...label(22, INK_SOFT), fill: INK_SOFT, ...TABULAR }} opacity={g}>
                     {c.count}
                   </text>
                 </g>
@@ -148,23 +148,23 @@ export const HistScene: React.FC = () => {
         </PanelTitle>
         <YTicks ticks={[0, 50, 100]} x={RIGHT.x0} base={base} top={top} lo={RIGHT.lo} hi={RIGHT.hi} at={hoursAt} out={out4} />
         <BarSet values={TICKETS.bins.map((b) => b.count)} x0={RIGHT.x0} x1={RIGHT.x1} base={base} top={top} lo={RIGHT.lo} hi={RIGHT.hi} at={hoursAt - 4} step={1} fill={1} edge out={out4} />
-        <XTicks ticks={[0, 6, 12, 18, 24]} x0={RIGHT.x0} x1={RIGHT.x1} lo={0} hi={TICKETS.hoursMax} y={base + 26} at={hoursAt + 6} out={out4} format={(v) => `${v} h`} lift={lift} />
+        <XTicks ticks={[0, 6, 12, 18, 24]} x0={RIGHT.x0} x1={RIGHT.x1} lo={0} hi={TICKETS.hoursMax} y={base + 28} at={hoursAt + 6} out={out4} format={(v) => `${v} h`} lift={lift} />
         <Note at={touchAt} out={out4} x={RIGHT.x0} y={base + h(56)}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>No gaps: one continuous axis, cut into 2-hour bins</span>
         </Note>
         <Note at={numberAt} out={out4} x={RIGHT.x0} y={base + h(92)}>
-          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>The order is the number line&apos;s, not yours</span>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>The order is the number line’s, not yours</span>
         </Note>
 
         {/* ── Question 5: one sample, three bin widths ── */}
         <Note at={tryAt} x={PANELS[0].x0} y={y(P_TOP) - h(118)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>The same {BINS.n.toLocaleString("en-US")} values, three bin widths</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>The same {BINS.n.toLocaleString("en-US")} values, three bin widths</span>
         </Note>
         <PanelTitle x={PANELS[0].x0} y={y(P_TOP) - h(66)} at={fiveAt - 2}>
           Bins {wide.width} wide
         </PanelTitle>
         <BarSet values={wide.density} {...p(0)} at={fiveAt} step={2} fill={1} edge dim={liesAt - 6} />
-        <XTicks ticks={[2, 12, 22]} x0={PANELS[0].x0} x1={PANELS[0].x1} lo={BINS.domain[0]} hi={BINS.domain[1]} y={y(P_BASE) + 26} at={fiveAt + 4} />
+        <XTicks ticks={[2, 12, 22]} x0={PANELS[0].x0} x1={PANELS[0].x1} lo={BINS.domain[0]} hi={BINS.domain[1]} y={y(P_BASE) + 28} at={fiveAt + 4} />
         <Verdict ok={false} x={PANELS[0].x0} y={y(P_BASE) + h(52)} at={fuseAt + 4}>
           One peak where there are two
         </Verdict>
@@ -173,16 +173,16 @@ export const HistScene: React.FC = () => {
           Bins {narrow.width} wide
         </PanelTitle>
         <BarSet values={narrow.density} {...p(2)} at={quarterAt} step={0.25} fill={1} dim={liesAt - 2} />
-        <XTicks ticks={[2, 12, 22]} x0={PANELS[2].x0} x1={PANELS[2].x1} lo={BINS.domain[0]} hi={BINS.domain[1]} y={y(P_BASE) + 26} at={quarterAt + 4} />
+        <XTicks ticks={[2, 12, 22]} x0={PANELS[2].x0} x1={PANELS[2].x1} lo={BINS.domain[0]} hi={BINS.domain[1]} y={y(P_BASE) + 28} at={quarterAt + 4} />
         <Verdict ok={false} x={PANELS[2].x0} y={y(P_BASE) + h(52)} at={noiseAt}>
-          Noise: bumps that aren&apos;t real
+          Noise: bumps that aren’t real
         </Verdict>
 
         <PanelTitle x={PANELS[1].x0} y={y(P_TOP) - h(66)} at={oneAt - 2}>
           Bins {mid.width} wide
         </PanelTitle>
         <BarSet values={mid.density} {...p(1)} at={oneAt} step={1} fill={1} edge />
-        <XTicks ticks={[2, 12, 22]} x0={PANELS[1].x0} x1={PANELS[1].x1} lo={BINS.domain[0]} hi={BINS.domain[1]} y={y(P_BASE) + 26} at={oneAt + 4} />
+        <XTicks ticks={[2, 12, 22]} x0={PANELS[1].x0} x1={PANELS[1].x1} lo={BINS.domain[0]} hi={BINS.domain[1]} y={y(P_BASE) + 28} at={oneAt + 4} />
         <div style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, transformOrigin: `${PANELS[1].x0}px ${y(P_BASE) + h(66)}px`, transform: `scale(${1 + 0.08 * reportLift})` }}>
           <Verdict ok x={PANELS[1].x0} y={y(P_BASE) + h(52)} at={clearAt}>
             Both peaks clear

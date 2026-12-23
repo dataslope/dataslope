@@ -37,7 +37,7 @@ const Cost: React.FC<{ c: Ctx }> = ({ c }) => {
   const sizeAt = c.w("r-cost", "right-size");
   const suspendAt = c.w("r-cost", "suspend when idle");
   const adhocAt = c.w("r-cost", "keep ad hoc queries off the production warehouse");
-  const starveAt = c.w("r-cost", "so they can't starve the pipelines");
+  const starveAt = c.w("r-cost", "so they can’t starve the pipelines");
   const top = c.y(R_TOP);
   const step = c.h(48);
   const X2 = 1390;
@@ -87,7 +87,7 @@ const Cache: React.FC<{ c: Ctx }> = ({ c }) => {
   const unchangedAt = c.w("r-cache", "over unchanged data");
   const instantAt = c.w("r-cache", "instantly");
   const freeAt = c.w("r-cache", "often for free");
-  const rewardsAt = c.w("r-cache", "rewards queries that don't vary");
+  const rewardsAt = c.w("r-cache", "rewards queries that don’t vary");
   const changeAt = c.w("r-cache", "any change to an underlying table");
   const top = c.y(R_TOP);
   const boxH = c.h(58);
@@ -106,27 +106,27 @@ const Cache: React.FC<{ c: Ctx }> = ({ c }) => {
         h={boxH}
         at={unchangedAt}
         title={
-          <span style={{ display: "grid" }}>
+          <span style={{ display: "grid", justifyItems: "center" }}>
             <span style={{ gridArea: "1 / 1", opacity: 1 - ease(frame, changed, 8) }}>Its tables, unchanged</span>
             <span style={{ gridArea: "1 / 1", opacity: ease(frame, changed, 8) }}>A table changed</span>
           </span>
         }
         size={22}
-        tones={[{ at: changed, tone: "bad" }]}
+        tones={[{ at: changed, tone: "look" }]}
       />
       <Flow points={[[R_X + 392, top + boxH / 2], [cacheX - 14, cacheTop + cacheH * 0.3]]} at={sameAt + 4} width={2.4} head={12} />
       <Flow points={[[R_X + 392, top + c.h(84) + boxH / 2], [cacheX - 14, cacheTop + cacheH * 0.7]]} at={unchangedAt + 4} width={2.4} head={12} />
-      <Box x={cacheX} y={cacheTop} w={cacheW} h={cacheH} at={storedAt} title="Result cache" sub="a stored result" size={24} tones={[{ at: instantAt, tone: "ok" }, { at: changeAt + 10, tone: "bad" }]} />
+      <Box x={cacheX} y={cacheTop} w={cacheW} h={cacheH} at={storedAt} title="Result cache" sub="A stored result" size={24} tones={[{ at: instantAt, tone: "ok" }, { at: changeAt + 10, tone: "bad" }]} />
       <div style={{ opacity: 1 - ease(frame, changeAt + 10, 10) }}>
         <Item x={R_X} top={top + c.h(196)} at={instantAt} color={OK_INK}>
           <b>Returned at once</b>
-          <span style={{ opacity: ease(frame, freeAt, 10) }}>, often for free</span>
+          <span style={{ color: INK, opacity: ease(frame, freeAt, 10) }}>, often for free</span>
         </Item>
       </div>
       <Item x={R_X} top={top + c.h(244)} at={rewardsAt}>
         It rewards queries that don&rsquo;t vary
       </Item>
-      <Item x={R_X} top={top + c.h(292)} at={changeAt + 4} color={ACCENT_INK}>
+      <Item x={R_X} top={top + c.h(292)} at={changeAt + 4}>
         <b>A table changes:</b> the cached result is invalidated
       </Item>
     </>
@@ -180,7 +180,7 @@ const Dist: React.FC<{ c: Ctx }> = ({ c }) => {
           background: filled ? color : "transparent",
           opacity: p,
           transform: `scale(${0.6 + 0.4 * p})`,
-          ...label(19, INK),
+          ...label(22, INK),
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -219,16 +219,16 @@ const Dist: React.FC<{ c: Ctx }> = ({ c }) => {
       {/* Skew: one value fills the first node. */}
       {Array.from({ length: 12 }, (_, k) => chip(0, 3 + k, true, dominatesAt + 6 + k * 1.5, ACCENT))}
       <div style={{ opacity: 1 - ease(frame, dominatesAt, 10) }}>
-        <Item x={R_X} top={top + nodeH + c.h(16)} at={meetAt} color={OK_INK}>
+        <Item x={R_X} top={top + nodeH + c.h(16)} at={meetAt}>
           <b>Distributed on the join key:</b> matching rows meet, no shuffle
         </Item>
       </div>
-      <Item x={R_X} top={top + nodeH + c.h(16)} at={mostAt + 2} color={ACCENT_INK}>
-        <b style={{ opacity: ease(frame, skewAt, 10) }}>Skew: </b>
+      <Item x={R_X} top={top + nodeH + c.h(16)} at={mostAt + 2}>
+        <b style={{ color: ACCENT_INK, opacity: ease(frame, skewAt, 10) }}>Skew: </b>
         one value dominates, one node does most of the work
       </Item>
       <Note at={joinAt + 14} x={R_X} y={top + nodeH + c.h(58)} out={dominatesAt}>
-        <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: "0.5em", fontSize: 20 }}>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: "0.5em", fontSize: 22 }}>
           <span style={{ display: "inline-block", width: 18, height: 18, borderRadius: 3, border: `2px solid ${BAR}` }} /> a customer
           <span style={{ display: "inline-block", width: 18, height: 18, borderRadius: 3, background: BAR, marginLeft: "0.8em" }} /> its orders
         </span>
@@ -260,8 +260,10 @@ const Dist: React.FC<{ c: Ctx }> = ({ c }) => {
           />
         );
       })}
-      <Item x={R_X} top={top + c.h(362)} at={rangeAt + 4} color={OK_INK}>
-        <b>A range filter reads 2 of 12</b>
+      <Item x={R_X} top={top + c.h(362)} at={rangeAt + 4}>
+        <b>
+          A range filter reads <span style={{ color: OK_INK }}>2 of 12</span>
+        </b>
         <span style={{ color: INK_SOFT }}>, skipping the rest</span>
       </Item>
     </>

@@ -110,7 +110,7 @@ const Encap: React.FC<{ c: Ctx }> = ({ c }) => {
           boxSizing: "border-box",
           border: `6px solid ${INK}`,
           borderRadius: "110px 110px 22px 22px",
-          background: `color-mix(in srgb, ${INK} 4%, ${PAPER})`,
+          background: PAPER,
           opacity: ease(frame, hidesAt, 12),
         }}
       />
@@ -123,14 +123,14 @@ const Encap: React.FC<{ c: Ctx }> = ({ c }) => {
 
       {/* The withdraw door checks. */}
       <Box x={shell.x + shell.w - 10} y={mid - 30} w={26} h={60} at={checkAt} tone="ok" radius={6} framed />
-      <Line x={shell.x + shell.w + 40} y={mid - 112} at={checkAt + 4} size={22} color={OK_INK} weight={500}>
+      <Line x={shell.x + shell.w + 40} y={mid - 112} at={checkAt + 4} size={22} color={INK} weight={500}>
         withdraw: checks
       </Line>
       <Flow points={[[1740, mid], [shell.x + shell.w + 26 + 24 * bounce, mid]]} at={overdrawAt} dur={10} color={ACCENT} />
       <Line x={shell.x + shell.w + 50} y={mid - 46} at={overdrawAt} size={22} weight={500}>
         withdraw 200
       </Line>
-      <Line x={shell.x + shell.w + 50} y={mid + 22} at={overdrawAt + 12} size={22} color={ACCENT_INK} weight={500}>
+      <Line x={shell.x + shell.w + 50} y={mid + 22} at={overdrawAt + 12} size={22} color={INK} weight={500}>
         refused: {overdraw}
       </Line>
 
@@ -139,18 +139,18 @@ const Encap: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line x={R_X} y={mid - 112} at={opensAt} size={22} weight={500} color={ACCENT_INK}>
         <span style={{ opacity: 1 - ease(frame, guardAt + 6, 10) }}>opening: no check</span>
       </Line>
-      <Line x={R_X} y={mid - 112} at={ctorAt} size={22} weight={500} color={OK_INK}>
+      <Line x={R_X} y={mid - 112} at={ctorAt} size={22} weight={500} color={INK}>
         opening: checked too
       </Line>
       <Flow points={[[R_X, mid], [shell.x - 26 - 30 * guarded, mid]]} at={opensAt + 4} dur={10} color={ACCENT} />
       <Line x={R_X} y={mid - 46} at={opensAt + 4} size={22} weight={500}>
         open at −50
       </Line>
-      <Line x={R_X} y={mid + 22} at={guardAt + 12} size={22} color={ACCENT_INK} weight={500}>
+      <Line x={R_X} y={mid + 22} at={guardAt + 12} size={22} color={INK} weight={500}>
         refused
       </Line>
-      <Line x={shell.x} y={shell.top + shell.h + 26} at={alreadyAt} out={guardAt + 6} size={24} color={ACCENT_INK} weight={500}>
-        overdrawn already
+      <Line x={shell.x} y={shell.top + shell.h + 26} at={alreadyAt} out={guardAt + 6} size={24} color={INK} weight={500}>
+        Overdrawn already
       </Line>
       <Line x={shell.x} y={shell.top + shell.h + 76} at={guardAt} size={24} weight={500}>
         <Mark at={guardAt + 4}>Guard every way in</Mark>
@@ -180,10 +180,10 @@ const Poly: React.FC<{ c: Ctx }> = ({ c }) => {
       <Box x={1010} y={top} w={300} h={70} at={totalAt} title="total area" tone="plain" />
       <Flow points={[[1110, top + 76], [1110, shapes - 20], [960, shapes - 20], [960, shapes + 4]]} at={circleAt} dur={10} width={2.2} head={12} />
       <Flow points={[[1210, top + 76], [1210, shapes - 20], [1360, shapes - 20], [1360, shapes + 4]]} at={squareAt} dur={10} width={2.2} head={12} />
-      <Line x={1110 - 150} y={top + 100} at={circleAt + 2} size={21} color={INK_SOFT} weight={500}>
+      <Line x={1110 - 150} y={top + 100} at={circleAt + 2} size={22} color={INK_SOFT} weight={500}>
         area?
       </Line>
-      <Line x={1210 + 60} y={top + 100} at={squareAt + 2} size={21} color={INK_SOFT} weight={500}>
+      <Line x={1210 + 60} y={top + 100} at={squareAt + 2} size={22} color={INK_SOFT} weight={500}>
         area?
       </Line>
       <Svg opacity={ease(frame, circleAt + 6, 10)}>
@@ -198,10 +198,10 @@ const Poly: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line x={1360} y={shapes + 150} at={squareAt + 10} size={26} weight={500} color={BLUE_INK} align="center" width={200}>
         {side ** 2}
       </Line>
-      <Line x={960} y={shapes + 192} at={circleAt + 10} size={21} color={INK_SOFT} weight={500} align="center" width={200}>
+      <Line x={960} y={shapes + 192} at={circleAt + 10} size={22} color={INK_SOFT} weight={500} align="center" width={200}>
         radius {radius}
       </Line>
-      <Line x={1360} y={shapes + 192} at={squareAt + 10} size={21} color={INK_SOFT} weight={500} align="center" width={200}>
+      <Line x={1360} y={shapes + 192} at={squareAt + 10} size={22} color={INK_SOFT} weight={500} align="center" width={200}>
         side {side}
       </Line>
       <Line x={1336} y={top + 18} at={squareAt + 16} size={26} weight={500} color={BLUE_INK}>
@@ -230,20 +230,20 @@ const Factory: React.FC<{ c: Ctx }> = ({ c }) => {
   const row1 = c.y(420);
   const row2 = c.y(540);
   const H = 62;
-  const fx = { x: 1130, w: 220 };
+  const fx = { x: 1118, w: 244 };
   return (
     <>
       <Box x={fx.x} y={row1 - 10} w={fx.w} h={row2 - row1 + H + 20} at={centralAt} title="Factory" sub={<span style={{ opacity: ease(frame, howAt, 10) }}>knows how to build</span>} tone="plain" />
       <Box x={R_X} y={row1} w={180} h={H} at={askAt} title="caller" />
       <Flow points={[[R_X + 186, row1 + H / 2], [fx.x - 8, row1 + H / 2]]} at={csvAt} dur={10} width={2.4} head={12} />
-      <Line x={R_X + 214} y={row1 - 6} at={csvAt} size={21} weight={500} color={BLUE_INK}>
+      <Line x={R_X + 214} y={row1 - 6} at={csvAt} size={22} weight={500} color={BLUE_INK}>
         “csv”
       </Line>
       <Flow points={[[fx.x + fx.w + 6, row1 + H / 2], [1490 - 8, row1 + H / 2]]} at={csvAt + 10} dur={10} width={2.4} head={12} color={OK} />
       <Box x={1490} y={row1} w={230} h={H} at={csvAt + 16} title="a CSV parser" tone="ok" size={23} />
       <Box x={R_X} y={row2} w={180} h={H} at={howAt + 4} title="caller" />
       <Flow points={[[R_X + 186, row2 + H / 2], [fx.x - 8, row2 + H / 2]]} at={howAt + 8} dur={10} width={2.4} head={12} />
-      <Line x={R_X + 214} y={row2 + H + 4} at={howAt + 8} size={21} weight={500} color={BLUE_INK}>
+      <Line x={R_X + 214} y={row2 + H + 4} at={howAt + 8} size={22} weight={500} color={BLUE_INK}>
         “xml”
       </Line>
       <Line x={fx.x + fx.w + 30} y={row2 + H / 2 - 15} at={howAt + 18} size={22} weight={500} color={ACCENT_INK}>
@@ -321,12 +321,12 @@ const Single: React.FC<{ c: Ctx }> = ({ c }) => {
           </React.Fragment>
         );
       })}
-      <Line x={cfg.x + cfg.w / 2} y={cfg.y - 52} at={hidesAt + 4} size={21} color={INK_SOFT} weight={500} align="center" width={400}>
-        no one says they use it
+      <Line x={cfg.x + cfg.w / 2} y={cfg.y - 52} at={hidesAt + 4} size={22} color={INK_SOFT} weight={500} align="center" width={400}>
+        No one says they use it
       </Line>
 
       {/* Two tests, in order, then the second alone. */}
-      <Line x={R_X} y={testTop} at={passesAt - 4} size={21} color={INK_SOFT} weight={500}>
+      <Line x={R_X} y={testTop} at={passesAt - 4} size={22} color={INK_SOFT} weight={500}>
         In order
       </Line>
       {inOrder.map(([name, result], i) => {
@@ -342,7 +342,7 @@ const Single: React.FC<{ c: Ctx }> = ({ c }) => {
         );
       })}
       <VRule x={1395} top={testTop} bottom={testTop + 114} at={passesAt} />
-      <Line x={1430} y={testTop} at={passesAt} size={21} color={INK_SOFT} weight={500}>
+      <Line x={1430} y={testTop} at={passesAt} size={22} color={INK_SOFT} weight={500}>
         Alone
       </Line>
       {alone.map(([name, result]) => (
@@ -353,7 +353,7 @@ const Single: React.FC<{ c: Ctx }> = ({ c }) => {
           </Line>
         </React.Fragment>
       ))}
-      <Line x={R_X} y={c.y(810)} at={cleanerAt} size={24} weight={500} color={OK_INK}>
+      <Line x={R_X} y={c.y(810)} at={cleanerAt} size={24} weight={500} color={INK}>
         Often cleaner: a module-level value, or plain injection
       </Line>
     </>
@@ -429,13 +429,13 @@ const Abstract: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line x={B} y={top + h + 74} at={oneAt} size={24} weight={500}>
         A class extends only one
       </Line>
-      <Line x={A} y={top + h + 126} at={contractAt} size={24} weight={500} color={OK_INK}>
+      <Line x={A} y={top + h + 126} at={contractAt} size={24} weight={500} color={INK}>
         A pure contract
       </Line>
-      <Line x={B} y={top + h + 126} at={sharedAt} size={24} weight={500} color={OK_INK}>
+      <Line x={B} y={top + h + 126} at={sharedAt} size={24} weight={500} color={INK}>
         Subclasses share code
       </Line>
-      <Line x={A} y={top + h + 196} at={defaultsAt} size={21} color={INK_SOFT} weight={500}>
+      <Line x={A} y={top + h + 196} at={defaultsAt} size={22} color={INK_SOFT} weight={500}>
         Java and C# interfaces may carry default methods, but never instance fields.
       </Line>
     </>
@@ -451,7 +451,7 @@ const IsA: React.FC<{ c: Ctx }> = ({ c }) => {
   const hasAt = c.w("r-isa", "A car has an engine");
   const compAt = c.w("r-isa", "composition");
   const extendAt = c.w("r-isa", "Make car extend engine");
-  const wholeAt = c.w("r-isa", "the engine's whole interface");
+  const wholeAt = c.w("r-isa", "the engine’s whole interface");
   const askAt = c.w("r-isa", "Ask which it is before you inherit");
   const top = c.y(400);
   const low = c.y(560);
@@ -479,7 +479,7 @@ const IsA: React.FC<{ c: Ctx }> = ({ c }) => {
             ) : (
               <Flow points={[[x + 60, low - 8], [x + 60, top + H + 8]]} at={k.at + 8} dur={10} color={k.ok ? INK : ACCENT} />
             )}
-            <Line x={x + 86} y={(top + H + low) / 2 - 15} at={k.at + 8} size={21} weight={500} color={k.ok ? INK_SOFT : ACCENT_INK}>
+            <Line x={x + 86} y={(top + H + low) / 2 - 15} at={k.at + 8} size={22} weight={500} color={INK_SOFT}>
               {k.link}
             </Line>
             <Line x={x} y={low + H + 22} at={k.noteAt} size={22} weight={500} color={k.ok ? OK_INK : ACCENT_INK}>
@@ -492,7 +492,7 @@ const IsA: React.FC<{ c: Ctx }> = ({ c }) => {
       {[1, 2].map((i) => (
         <VRule key={i} x={(cols[i - 1] + W + cols[i]) / 2} top={top} bottom={low + H + 52} at={kinds[i].at} />
       ))}
-      <Line x={cols[2]} y={low + H + 64} at={wholeAt + 8} size={21} color={INK_SOFT} weight={500}>
+      <Line x={cols[2]} y={low + H + 64} at={wholeAt + 8} size={22} color={INK_SOFT} weight={500}>
         ignite, idle, rev…
       </Line>
       <Line x={R_X} y={c.y(800)} at={askAt} size={26} weight={500}>

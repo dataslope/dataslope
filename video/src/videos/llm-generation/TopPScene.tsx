@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { I, MathRun } from "../../editorial/math";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, body, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { BAR, BLUE_INK, body, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -63,7 +63,7 @@ const NucleusBar: React.FC<{ nuc: Nucleus; top: number; height: number; at: numb
                 justifyContent: nuc.kept.length === 1 ? "flex-start" : "center",
                 paddingLeft: nuc.kept.length === 1 && i === 0 ? 12 : 0,
                 overflow: "hidden",
-                ...note(21, isKept ? BLUE_INK : INK_SOFT),
+                ...note(22, isKept ? BLUE_INK : INK_SOFT),
                 fontWeight: 500,
                 whiteSpace: "nowrap",
               }}
@@ -131,7 +131,7 @@ export const TopPScene: React.FC = () => {
 
       {/* Bar A: the distribution at T = 1.5, one segment per token. */}
       <Ink at={start - 4} dur={14} style={{ left: A0, top: barA - 40 }}>
-        <span style={label(20)}>
+        <span style={label(22)}>
           At{" "}
           <MathRun>
             <I>T</I> = {HOT.t}
@@ -190,7 +190,7 @@ export const TopPScene: React.FC = () => {
               <line x1={x} x2={x} y1={barA + bh} y2={barA + bh + 14} stroke={INK} strokeWidth={1.6} />
             </Svg>
             <Note at={at} x={x} y={barA + bh + 18} from="up" style={{ transform: "translateX(-50%)" }}>
-              <span style={{ ...note(21, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+              <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
                 {k === 0 ? "" : "+ "}
                 <span style={{ color: TEXT[tok] }}>{TOKENS[tok]}</span> = {pct(HOT.topP.running[k])}
               </span>
@@ -206,18 +206,18 @@ export const TopPScene: React.FC = () => {
           x2={px(TOP_P)}
           y1={barA - 16}
           y2={barA - 16 + (bh + 24) * ease(frame, ninetyAt - 2, 14)}
-          stroke={ACCENT}
+          stroke={INK}
           strokeWidth={3}
           strokeDasharray="7 6"
         />
       </Svg>
       <Note at={ninetyAt} x={px(TOP_P)} y={barA - 48} from="up" style={{ transform: "translateX(-50%)" }}>
-        <span style={{ ...note(21, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>p = {TOP_P}</span>
+        <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>p = {TOP_P}</span>
       </Note>
 
       {/* Bar B: what is left, rescaled to sum to one, and drawn from. */}
       <Ink at={keepsAt - 4} dur={14} style={{ left: A0, top: barB - 40 }}>
-        <span style={label(20)}>Kept, rescaled to 100%, then drawn from</span>
+        <span style={label(22)}>Kept, rescaled to 100%, then drawn from</span>
       </Ink>
       {KEPT.map((tok, k) => {
         const x = px(startsB[tok]);
@@ -244,7 +244,7 @@ export const TopPScene: React.FC = () => {
         );
       })}
       <Note at={cutAt} x={A1 + 14} y={barB + bh / 2 - 15}>
-        <span style={{ ...note(23, ACCENT_INK), fontWeight: 500 }}>rock 0%</span>
+        <span style={{ ...note(23, INK), fontWeight: 500 }}>rock 0%</span>
       </Note>
 
       {/* Fig. 4: the same rule on the lesson's own six-token block. */}
@@ -259,14 +259,14 @@ export const TopPScene: React.FC = () => {
       <NucleusBar nuc={NUCLEUS.uncertain} top={tornY} height={nh} at={tornAt - 2} keptAt={sixAt} />
       {[sureY, tornY].map((ty, k) => (
         <Svg key={k} opacity={ease(frame, (k === 0 ? sureAt : tornAt) + 4, 10)}>
-          <line x1={nx(TOP_P)} x2={nx(TOP_P)} y1={ty - 10} y2={ty + nh + 10} stroke={ACCENT} strokeWidth={2.4} strokeDasharray="6 5" />
+          <line x1={nx(TOP_P)} x2={nx(TOP_P)} y1={ty - 10} y2={ty + nh + 10} stroke={INK} strokeWidth={2.4} strokeDasharray="6 5" />
         </Svg>
       ))}
       <Note at={oneAt} x={N1 + 16} y={sureY + nh / 2 - 15}>
-        <span style={{ ...note(22, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>keeps {NUCLEUS.confident.kept.length} of 6</span>
+        <span style={{ ...note(22, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Keeps {NUCLEUS.confident.kept.length} of 6</span>
       </Note>
       <Note at={sixAt} x={N1 + 16} y={tornY + nh / 2 - 15}>
-        <span style={{ ...note(22, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>keeps {NUCLEUS.uncertain.kept.length} of 6</span>
+        <span style={{ ...note(22, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Keeps {NUCLEUS.uncertain.kept.length} of 6</span>
       </Note>
       {/* Who sets them. */}
       <Note at={letAt - 6} x={X0} y={y(852)}>

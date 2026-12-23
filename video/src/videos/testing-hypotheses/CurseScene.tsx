@@ -45,7 +45,7 @@ export const CurseScene: React.FC = () => {
 
   const bh = (c: number) => h(TALL) * (c / MAX);
   const grow = ease(frame, effectAt - 4, 36);
-  const red = ease(frame, twelveAt - 4, 16);
+  const lit = ease(frame, twelveAt - 4, 16);
   const dimRest = ease(frame, onlyAt - 2, 16);
   const truthX = sx(X, CURSE.effect);
   const sigX = sx(X, CURSE.meanSig);
@@ -68,7 +68,7 @@ export const CurseScene: React.FC = () => {
         <Drift from={twelveAt} to={n.beat("t-in").to + 30} scale={0.02} origin="40% 80%">
           <FigLabel n="14" title={`${fmt(CURSE.runs, 0)} estimates of one real effect`} at={curseFrom} x={160} y={y(290)} />
           <Ink at={fifteenAt - 4} dur={14} style={{ left: 160, top: y(290) + 40, whiteSpace: "nowrap" }}>
-            <Label size={21} color={INK_SOFT} weight={520}>
+            <Label size={22} color={INK_SOFT} weight={520}>
               True effect {CURSE.effect}, {CURSE.n} per group, the estimate from each run
             </Label>
           </Ink>
@@ -79,7 +79,7 @@ export const CurseScene: React.FC = () => {
               const x0 = sx(X, CURSE.lo + i * CURSE.bin) + 1.5;
               const x1 = sx(X, CURSE.lo + (i + 1) * CURSE.bin) - 1.5;
               const all = bh(c) * grow;
-              const sig = bh(CURSE.sig[i]) * grow * red;
+              const sig = bh(CURSE.sig[i]) * grow * lit;
               return (
                 <g key={i}>
                   <rect x={x0} y={y(BASE) - all} width={x1 - x0} height={all} fill={DATA} opacity={lerp(0.7, 0.18, dimRest)} />
@@ -113,11 +113,11 @@ export const CurseScene: React.FC = () => {
           </Svg>
           <Note at={pointAt} x={truthX - 14} y={y(BASE) - h(TALL + 40) - 6} align="right">
             <Label size={22} style={halo}>
-              the truth, {CURSE.effect}
+              The truth, {CURSE.effect}
             </Label>
           </Note>
           <Note at={eightyAt} x={sigX + 14} y={y(BASE) - h(TALL + 40) - 6}>
-            <span style={{ ...note(24, STAT_INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>the winners average {fmt(CURSE.meanSig, 2)}</span>
+            <span style={{ ...note(24, STAT_INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>The winners average {fmt(CURSE.meanSig, 2)}</span>
           </Note>
           <Bracket x0={truthX} x1={sigX} y={y(BASE) - h(TALL + 40) - 30} at={threeAt - 4} color={STAT} up />
           <Note at={threeAt} x={(truthX + sigX) / 2} y={y(BASE) - h(TALL + 40) - 76} from="up">
@@ -127,22 +127,22 @@ export const CurseScene: React.FC = () => {
           </Note>
           <Note at={twelveAt - 2} x={X.x1} y={y(BASE) - h(240)} align="right">
             <span style={{ ...note(30, STAT_INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>
-              significant: <Count at={twelveAt - 2} to={CURSE.power} dur={20} format={(v) => pct(v, 0)} />
+              Significant: <Count at={twelveAt - 2} to={CURSE.power} dur={20} format={(v) => pct(v, 0)} />
             </span>
           </Note>
           <Note at={sigAt} x={X.x1} y={y(BASE) - h(240) + 44} align="right">
-            <Label size={21} color={INK_SOFT} weight={520} style={halo}>
-              in red, the runs that reached it
+            <Label size={22} color={INK_SOFT} weight={520} style={halo}>
+              In orange, the runs that reached it
             </Label>
           </Note>
           {/* At the left shoulder of the pale bars it names, on "Only". */}
           <Note at={onlyAt + 2} x={sx(X, -0.35)} y={y(BASE) - h(200)} align="right">
             <Label size={22} color={INK_SOFT} style={halo}>
-              the rest never got through
+              The rest never got through
             </Label>
           </Note>
           <Note at={curseFrom + 8} x={X.x1} y={y(BASE) + 40} align="right">
-            <Label size={21} color={INK_SOFT} weight={520}>
+            <Label size={22} color={INK_SOFT} weight={520}>
               estimated effect (SD)
             </Label>
           </Note>

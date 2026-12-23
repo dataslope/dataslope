@@ -5,6 +5,7 @@ import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, headline as headlineStyle, HIGHLIGHT, INK, INK_SOFT, label, PAPER } from "../../editorial/style";
+import { KEY_BAND, onTint } from "../../editorial/tint";
 import { H, Ink, W } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
@@ -41,7 +42,7 @@ export const CACHED_SOFT = `color-mix(in srgb, ${ds("teal", 500)} 26%, ${PAPER})
 export const CACHED_INK = inkOf.teal;
 /** Dollars: every bill and total is drawn in ink. */
 export const COST = `color-mix(in srgb, ${INK} 72%, ${PAPER})`;
-/** Whatever the narration is pointing at: the kit's accent. */
+/** Something wrong: a struck-out figure, or the line that breaks the cache. */
 export const POINT = ACCENT;
 export const POINT_INK = ACCENT_INK;
 /** Set back from what is being talked about. */
@@ -193,7 +194,7 @@ export const Marked: React.FC<{ at: number; color?: string; out?: number; childr
           opacity: p > 0 ? 1 - o : 0,
         }}
       />
-      <span style={{ position: "relative" }}>{children}</span>
+      <span style={{ position: "relative", color: onTint("currentColor", p * (1 - o)) }}>{children}</span>
     </span>
   );
 };
@@ -274,7 +275,7 @@ export const Chip: React.FC<{
   size?: number;
   glow?: number;
   style?: React.CSSProperties;
-}> = ({ piece, color, ink = INK, size = 22, glow = 0, style }) => (
+}> = ({ piece, color, ink = INK, size = 24, glow = 0, style }) => (
   <span
     style={{
       display: "inline-flex",
@@ -437,7 +438,8 @@ export const Dim: React.FC<{ at: number; to?: number; dur?: number; children: Re
   return <div style={{ position: "absolute", inset: 0, opacity: 1 - ease(frame, at, dur) * (1 - to) }}>{children}</div>;
 };
 
-/** POINT's glow behind a row that the narration names: 0..1. */
-export const rowGlow = (amount: number) => `color-mix(in srgb, ${POINT} ${Math.round(amount * 9)}%, transparent)`;
+/** The blue band behind a row that the narration names, `amount` (0..1) of it.
+ *  Black text on it. */
+export const rowGlow = (amount: number) => `color-mix(in srgb, ${KEY_BAND} ${Math.round(amount * 100)}%, transparent)`;
 
 export { INK, INK_SOFT, PAPER };

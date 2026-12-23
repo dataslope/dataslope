@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, HIGHLIGHT, INK, TABULAR, label, note } from "../../editorial/style";
+import { HIGHLIGHT, INK, TABULAR, label, note } from "../../editorial/style";
 import { badgeStyle, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -18,8 +18,8 @@ const ROW_PITCH = 86;
 const TRAPS = 17;
 const TOTAL = 30;
 /** A tile is the house badge as a tile (editorial/ui): gray tint, gray ink,
- *  no border. A trap turns to the trap's red badge, tint and ink, as the
- *  narration counts it. */
+ *  no border. A trap turns to the trap's red tint, its number in black, as
+ *  the narration counts it. */
 const PLAIN = badgeStyle("gray", 28);
 const TRAP = badgeStyle("red", 28);
 /** `a` over `b` by `t` (0..1). */
@@ -59,7 +59,7 @@ export const HookScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <Kicker at={from}>Data analyst interview questions</Kicker>
-        <Headline lead="When it isn't SQL," turn="it's pandas." at={screenAt - 10} turnAt={pandasAt - 4} size={72} />
+        <Headline lead="When it isn’t SQL," turn="it’s pandas." at={screenAt - 10} turnAt={pandasAt - 4} size={72} />
 
         <Spot id="da-pandas-panda" at={from + 4} left={1150} top={y(290)} width={640} height={460} />
 
@@ -75,7 +75,7 @@ export const HookScene: React.FC = () => {
           const lit = i === 0 ? ease(frame, startAt, 10) : 0;
           const dim = i === 0 ? 0 : ease(frame, startAt + 4, 14) * 0.55;
           const tile = trap ? mixTo(String(TRAP.background), tone, String(PLAIN.background)) : String(PLAIN.background);
-          const ink = trap ? mixTo(String(TRAP.color), tone, String(PLAIN.color)) : String(PLAIN.color);
+          const ink = trap ? mixTo(INK, tone, String(PLAIN.color)) : String(PLAIN.color);
           return (
             <div
               key={i}
@@ -106,7 +106,7 @@ export const HookScene: React.FC = () => {
         <Spot id="da-sql-trap" video="da-sql" at={tenAt - 2} left={X0 - 10} top={y(legendY)} width={130} height={130} dim={startAt + 4} />
         <Note at={tenAt + 4} x={X0 + 140} y={y(legendY + 40)} dim={startAt + 4}>
           <span style={{ ...note(30, INK), whiteSpace: "nowrap" }}>
-            <span style={{ color: ACCENT_INK, fontWeight: 500 }}>Seventeen</span> hide a trap, taken{" "}
+            <span style={{ fontWeight: 500 }}>Seventeen</span> hide a trap, taken{" "}
             <span style={{ opacity: ease(frame, slowlyAt - 2, 10) }}>slowly</span>
           </span>
         </Note>

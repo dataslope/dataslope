@@ -3,6 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { BAR, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { NextLine, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -25,9 +26,9 @@ const ART_H = 76;
 /** The names' block under the baseline holds two lines of title, so a title
  *  that wraps does not push the line under it. */
 const NAMES_H = 92;
-/** What the bars count, under the names, then the bridge. */
-const COUNTED_Y = 800;
-const NEXT_Y = 864;
+/** What the bars count, over them; the bridge, under the names. */
+const COUNTED_Y = 290;
+const NEXT_Y = 840;
 
 const MOST = Math.max(...TOPIC_PARTS.map(questionsOf));
 
@@ -39,8 +40,8 @@ const MOST = Math.max(...TOPIC_PARTS.map(questionsOf));
  * standing on the bar. The names ink in along the baseline as "This series"
  * is said, and each bar rises, its hero with it, as the narration names that
  * part. The last, the case, asks no numbered question, so it has no bar and
- * its hero stands on the baseline. Under the names, what the bars count. Then
- * the bridge, which lights Part 1 on "facts" and dims the rest.
+ * its hero stands on the baseline. Over the bars, what they count. Then the
+ * bridge, which lights Part 1 on "facts" and dims the rest.
  */
 export const SeriesScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -172,7 +173,7 @@ export const SeriesScene: React.FC = () => {
                   transform: `translateY(${(1 - pIn) * 10}px)`,
                 }}
               >
-                <div style={label(20, BLUE_INK)}>
+                <div style={label(22, onTint(BLUE_INK, lit(i)))}>
                   Part <Num>{p.n}</Num>
                 </div>
                 <div style={{ ...note(22, INK), marginTop: 2, lineHeight: 1.15, textWrap: "balance" }}>{p.title}</div>
@@ -199,9 +200,10 @@ export const SeriesScene: React.FC = () => {
             position: "absolute",
             left: LEFT,
             top: y(COUNTED_Y),
-            ...note(24, INK_SOFT),
+            ...note(24, INK),
+            fontWeight: 500,
             whiteSpace: "nowrap",
-            opacity: ease(frame, riseAt[0] + 14, 12),
+            opacity: ease(frame, riseAt[0] + 2, 12),
           }}
         >
           Questions in each part

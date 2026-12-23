@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { HAIRLINE, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -23,13 +23,13 @@ const LAYER_TEXT = LAYER_H - LAYER_PAD - 36;
 const WIDTH = 3 * BLOCK_W + 2 * BLOCK_GAP;
 const SIDE = X0 + WIDTH + 44;
 
-/** One part of the core loop: a word in the data blue, one of three spread
+/** One part of the core loop: a word, one of three spread
  *  along the base of the page with a hairline between each pair. */
 const Block: React.FC<{ at: number; children: React.ReactNode }> = ({ at: from, children }) => {
   const frame = useCurrentFrame();
   const p = ease(frame, from, 14);
   return (
-    <div style={{ ...note(29, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap", opacity: p, transform: `translateY(${(1 - p) * 16}px)` }}>
+    <div style={{ ...note(29, INK), fontWeight: 500, whiteSpace: "nowrap", opacity: p, transform: `translateY(${(1 - p) * 16}px)` }}>
       {children}
     </div>
   );
@@ -141,7 +141,7 @@ export const ChangedScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={1} at={qAt - 4} textAt={textAt - 4} size={54}>
-          What does an AI system need from your pipeline that a dashboard doesn&apos;t?
+          What does an AI system need from your pipeline that a dashboard doesn’t?
         </QuestionCard>
 
         {/* The core loop: three parts spread along the base, a hairline
@@ -155,7 +155,7 @@ export const ChangedScene: React.FC = () => {
           ))}
         </div>
         <Note at={coreAt} x={X0} y={y(BASE_Y) + 24 + 36 + 12}>
-          <span style={{ ...label(22, BLUE_INK), fontWeight: 500 }}>The core, the same as for a dashboard</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>The core, the same as for a dashboard</span>
         </Note>
 
         {layers.map((l, i) => (
@@ -180,9 +180,6 @@ export const ChangedScene: React.FC = () => {
             <span style={{ ...note(24, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>{c.text}</span>
           </Note>
         ))}
-        <Note at={pipeAt} x={SIDE} y={y(BASE_Y) + 24 + 4} from="right">
-          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Now: the pipeline itself</span>
-        </Note>
       </Drift>
     </AbsoluteFill>
   );

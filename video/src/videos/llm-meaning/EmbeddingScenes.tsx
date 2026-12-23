@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { BLUE_INK, body, halo, INK, INK_SOFT, label, note, PAPER, SERIF_ITALIC, TABULAR } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, BLUE_INK, body, halo, INK, INK_SOFT, label, note, PAPER, SERIF_ITALIC, TABULAR } from "../../editorial/style";
 import { FigLabel, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -30,6 +30,7 @@ import {
   VectorCells,
   X0,
 } from "./parts";
+import { ds } from "../../theme/brand";
 
 // ═══ Scene 1: an id is a label, so it is swapped for a vector ═══════════════
 
@@ -69,7 +70,7 @@ const Pin: React.FC<{ x: number; base: number; text: string; id: number; at: num
           gap: 8,
         }}
       >
-        {/* Outlined, ink at rest and red while named (the owner, 2026-11-13). */}
+        {/* Outlined, ink at rest and blue while named. */}
         <TokenChip text={text} size={28} border={glow > 0.05 ? POINT : INK} outline />
         <span style={{ ...note(24, tone), fontWeight: 500, ...TABULAR }}>{id}</span>
       </div>
@@ -242,7 +243,7 @@ export const IdsScene: React.FC = () => {
           {TICKS.map((t, i) => (
             <g key={t} opacity={ease(frame, hookFrom + 6 + i * 3, 10)}>
               <line x1={idX(t)} x2={idX(t)} y1={LY} y2={LY + 8} stroke={INK} strokeWidth={1.4} />
-              <text x={idX(t)} y={LY + 34} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 21, fontWeight: 500, fill: INK_SOFT }}>
+              <text x={idX(t)} y={LY + 34} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
                 {thousands(t)}
               </text>
             </g>
@@ -251,7 +252,7 @@ export const IdsScene: React.FC = () => {
         <Pin x={bx} base={LY} text="berry" id={IDS.berry} at={berryAt - 4} glow={pulse(frame, likeTeethAt - 14, 30)} />
         <Pin x={cx} base={LY} text=" cherry" id={IDS.cherry} at={cherryAt - 2} />
         <Note at={cherryAt + 10} x={cx + 96} y={LY - 116}>
-          <Tag size={20}>· marks a leading space</Tag>
+          <Tag size={22}>· marks a leading space</Tag>
         </Note>
         <Span x0={bx} x1={cx} y={LY - 150} at={numbersAt + 2} up>
           {thousands(IDS.cherry - IDS.berry)} apart
@@ -287,7 +288,7 @@ export const IdsScene: React.FC = () => {
       <Drift from={swapAt} to={end} amount={0.014} origin="30% 60%">
         <FigLabel n="2" title="An embedding table, one row per token id" at={swapAt} x={X0} y={y(FIG_Y)} />
         <Fade at={tableAt} style={{ left: X0, top: y(360) }}>
-          <div style={{ display: "flex", ...label(21, INK_SOFT) }}>
+          <div style={{ display: "flex", ...label(22, INK_SOFT) }}>
             <span style={{ width: 130 }}>Id</span>
             <span style={{ width: CELLS_X - X0 - 130 }}>Token</span>
             <span>Embedding</span>
@@ -305,11 +306,11 @@ export const IdsScene: React.FC = () => {
         </Fade>
         <Note at={fewAt + 4} x={CELLS_X + CELLS * CELL_W + 50} y={rowB + 4}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-            <Mark at={fewAt + 6}>a few thousand numbers</Mark>
+            <Mark at={fewAt + 6}>A few thousand numbers</Mark>
           </span>
         </Note>
         <Note at={embeddingAt - 2} x={CELLS_X} y={rowB - 62}>
-          <span style={{ ...label(22, BLUE_INK) }}>Berry&apos;s embedding</span>
+          <span style={{ ...label(22, BLUE_INK) }}>Berry’s embedding</span>
         </Note>
         <Note at={learnedAt - 2} x={CELLS_X} y={rowC + 70}>
           <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Every row learned in training</span>
@@ -407,7 +408,7 @@ export const SpaceScene: React.FC = () => {
       {/* ── Fig. 3: the lesson's table ── */}
       <FigLabel n="4" title="A tiny embedding space" at={tinyAt - 6} x={X0} y={y(FIG_Y)} />
       <Fade at={tinyAt - 2} style={{ left: 0, top: y(366), width: 1000 }}>
-        <div style={{ position: "relative", height: 30, ...label(21, INK_SOFT) }}>
+        <div style={{ position: "relative", height: 30, ...label(22, INK_SOFT) }}>
           {SPACE.axes.map((ax, i) => (
             <span key={ax} style={{ position: "absolute", left: VEC_X[i] - 12, opacity: 1 - unnamed * 0.75 }}>
               {/* A column heading: capitalized where it is set, not in the data. */}
@@ -432,7 +433,7 @@ export const SpaceScene: React.FC = () => {
         return (
           <div key={w.word} style={{ position: "absolute", left: 0, top: rowTop(i), width: 1000, height: ROW_H, opacity: p }}>
             <div style={{ position: "absolute", left: X0, top: 8 }}>
-              {/* Outlined: cat, the word measured from, in red; the rest in ink (the owner, 2026-11-13). */}
+              {/* Outlined: cat, the word measured from, in blue; the rest in ink. */}
               <TokenChip text={w.word} size={24} border={glow > 0.05 || w.word === "cat" ? POINT : INK} outline />
             </div>
             {w.vec.map((v, j) => (
@@ -457,7 +458,7 @@ export const SpaceScene: React.FC = () => {
             </span>
             {near >= 0 ? (
               <span style={{ position: "absolute", left: COLS.dist + 110, top: 17, opacity: ease(frame, dAt + 4, 10) }}>
-                <Tag size={20}>{["nearest", "next", "further", "furthest"][near]}</Tag>
+                <Tag size={22}>{["nearest", "next", "further", "furthest"][near]}</Tag>
               </span>
             ) : null}
           </div>
@@ -473,7 +474,7 @@ export const SpaceScene: React.FC = () => {
           <span>
             The <Mark at={catSatAt}>cat</Mark> sat on the mat
           </span>
-          <span style={{ fontStyle: SERIF_ITALIC, color: INK_SOFT }}>seen in training</span>
+          <span style={{ fontStyle: SERIF_ITALIC, color: INK_SOFT }}>Seen in training</span>
         </div>
       </Fade>
       <Fade at={dogSatAt - 4} out={notesOut} style={{ left: X0, top: y(860) }}>
@@ -481,11 +482,11 @@ export const SpaceScene: React.FC = () => {
           <span>
             The <Mark at={dogSatAt}>dog</Mark> sat on the mat
           </span>
-          <span style={{ fontStyle: SERIF_ITALIC, color: POINT_INK, opacity: ease(frame, halfAt - 2, 10) }}>half handled already</span>
+          <span style={{ fontStyle: SERIF_ITALIC, color: INK, opacity: ease(frame, halfAt - 2, 10) }}>Half handled already</span>
         </div>
       </Fade>
       <Fade at={dimensionAt - 4} style={{ left: X0, top: y(800) }}>
-        <div style={{ ...label(21, INK_SOFT), marginBottom: 12 }}>A real model&apos;s vector</div>
+        <div style={{ ...label(22, INK_SOFT), marginBottom: 12 }}>A real model’s vector</div>
         <div style={{ display: "flex", alignItems: "flex-end" }}>
           {Array.from({ length: 22 }, (_, i) => {
             const hot = i === 13;
@@ -497,7 +498,7 @@ export const SpaceScene: React.FC = () => {
                   height: 36,
                   marginRight: 4,
                   borderRadius: 4,
-                  background: hot ? `color-mix(in srgb, ${POINT} ${Math.round(24 + 30 * pulse(frame, pointAt, 30))}%, ${PAPER})` : `color-mix(in srgb, ${DATA} 18%, ${PAPER})`,
+                  background: hot ? `color-mix(in srgb, ${ds("yellow", 500)} ${Math.round(24 + 30 * pulse(frame, pointAt, 30))}%, ${PAPER})` : `color-mix(in srgb, ${DATA} 18%, ${PAPER})`,
                 }}
               />
             );
@@ -506,7 +507,7 @@ export const SpaceScene: React.FC = () => {
         </div>
       </Fade>
       <Note at={dimensionAt + 6} x={X0 + 13 * 36 - 30} y={y(800) + 112} from="up">
-        <span style={{ ...note(22, POINT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>dimension 1,847: no name</span>
+        <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Dimension 1,847: no name</span>
       </Note>
 
       {/* ── Fig. 4: the same five words as points in the cube ── */}
@@ -533,10 +534,10 @@ export const SpaceScene: React.FC = () => {
           const [tx, ty] = P(end3);
           return (
             <g key={ax}>
-              <text x={tx} y={ty + 7} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 21, fontWeight: 500, fill: INK_SOFT, opacity: 1 - unnamed }}>
+              <text x={tx} y={ty + 7} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT, opacity: 1 - unnamed }}>
                 {ax}
               </text>
-              <text x={tx} y={ty + 8} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 26, fontWeight: 500, fill: POINT_INK, opacity: unnamed }}>
+              <text x={tx} y={ty + 8} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 26, fontWeight: 500, fill: INK, opacity: unnamed }}>
                 ?
               </text>
             </g>
@@ -576,7 +577,7 @@ export const SpaceScene: React.FC = () => {
           return (
             <g key={w.word} opacity={p}>
               {glow + g > 0 ? <circle cx={x} cy={yy} r={11 + 12 * (glow + g)} fill="none" stroke={POINT} strokeWidth={2.4} opacity={glow + g} /> : null}
-              <circle cx={x} cy={yy} r={10} fill={w.word === "cat" ? POINT : DATA} />
+              <circle cx={x} cy={yy} r={10} fill={w.word === "cat" ? INK : DATA} />
             </g>
           );
         })}
@@ -595,7 +596,7 @@ export const SpaceScene: React.FC = () => {
               opacity: p,
               fontFamily: MONO,
               fontWeight: 500,
-              fontSize: 22,
+              fontSize: 24,
               lineHeight: 1.2,
               color: INK,
               whiteSpace: "nowrap",
@@ -617,9 +618,9 @@ export const SpaceScene: React.FC = () => {
           const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
           const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
           const rx = (Math.max(...xs) - Math.min(...xs)) / 2 + 60;
-          const ry = (Math.max(...ys) - Math.min(...ys)) / 2 + 30;
+          const ry = (Math.max(...ys) - Math.min(...ys)) / 2 + 44;
           const s = 0.9 + 0.1 * clamp01((frame - pushesAt) / 20);
-          return <ellipse cx={cx + 36} cy={cy} rx={rx * s + 36} ry={ry * s} fill="none" stroke={DATA} strokeWidth={2} strokeDasharray="7 7" />;
+          return <ellipse cx={cx + 40} cy={cy} rx={rx * s + 42} ry={ry * s} fill="none" stroke={DATA} strokeWidth={2} strokeDasharray="7 7" />;
         })()}
       </Svg>
       <Note at={closeAt} out={tinyAt - 6} x={X0} y={y(800)}>
@@ -730,13 +731,13 @@ export const OrderScene: React.FC = () => {
       <Sfx name="el-pencil" at={measureAt} level={-35} />
 
       <Kicker at={from - 10}>Embeddings</Kicker>
-      <Headline lead="Embeddings can't see order." at={from} out={mixesAt - 8} />
+      <Headline lead="Embeddings can’t see order." at={from} out={mixesAt - 8} />
       <Headline lead="So each token" turn="gets its slot." at={mixesAt - 4} turnAt={sitsAt} />
 
       <FigLabel n="5" title="Dog bites man, and man bites dog" at={orderAt - 4} x={X0} y={y(FIG_Y)} />
       <Fade at={sitsAt - 4} style={{ left: 0, top: y(366), width: 1920 }}>
         {SLOT_X.map((x, i) => (
-          <span key={i} style={{ position: "absolute", left: x, transform: "translateX(-50%)", ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span key={i} style={{ position: "absolute", left: x, transform: "translateX(-50%)", ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
             Slot {i + 1}
           </span>
         ))}
@@ -791,21 +792,21 @@ export const OrderScene: React.FC = () => {
       </Svg>
       <Fade at={identicalAt - 4} out={sumOut} style={{ left: SLOT_X[2] + 140, top: row1 + 50 }}>
         <svg width={40} height={row2 - row1 + 10} style={{ overflow: "visible" }}>
-          <path d={`M0,8 L18,8 L18,${row2 - row1} L0,${row2 - row1}`} fill="none" stroke={POINT} strokeWidth={2.4} />
+          <path d={`M0,8 L18,8 L18,${row2 - row1} L0,${row2 - row1}`} fill="none" stroke={ACCENT} strokeWidth={2.4} />
         </svg>
       </Fade>
       <Note at={identicalAt - 2} out={sumOut} x={SLOT_X[2] + 180} y={row1 + 50 + (row2 - row1) / 2 - 16}>
-        <span style={{ ...note(26, POINT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>identical, as bags</span>
+        <span style={{ ...note(26, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Identical, as bags</span>
       </Note>
 
       {/* Where each token sits: the lesson's position signal, added slot by slot. */}
       <Fade at={mixesAt + 2} dim={nowAt} style={{ left: 0, top: posRow, width: 1920 }}>
-        <span style={{ position: "absolute", left: X0, top: -36, ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>
+        <span style={{ position: "absolute", left: X0, top: -36, ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
           + position, added to both rows
         </span>
         {ORDER.position.map((v, i) => (
           <span key={i} style={{ position: "absolute", left: SLOT_X[i], transform: "translateX(-50%)", opacity: ease(frame, addInAt(i), 10) }}>
-            <VectorCells values={v} size={22} border={INK} fill={PAPER} />
+            <VectorCells values={v} size={24} border={INK} fill={PAPER} />
           </span>
         ))}
       </Fade>
@@ -840,7 +841,7 @@ export const OrderScene: React.FC = () => {
         })()}
       </Svg>
       <Note at={closeAt} x={SLOT_X[0] + 30} y={row1 + 150}>
-        <span style={{ ...note(24, POINT_INK), fontWeight: 500, ...halo }}>how close?</span>
+        <span style={{ ...note(24, INK), fontWeight: 500, ...halo }}>How close?</span>
       </Note>
     </AbsoluteFill>
   );

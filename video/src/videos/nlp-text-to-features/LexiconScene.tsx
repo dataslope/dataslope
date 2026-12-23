@@ -108,10 +108,10 @@ export const LexiconScene: React.FC = () => {
       {/* ── Fig. 15: the naive counter ── */}
       <FigLabel n="15" title="The naive counter, on three reviews" at={rowAt[0] - 8} x={FIG15_X} y={y(FIG_Y)} />
       <Note at={rowAt[0] - 4} x={SUM_X} y={y(LEX_HEAD_Y)}>
-        <span style={label(21, INK_SOFT)}>Sum</span>
+        <span style={label(22, INK_SOFT)}>Sum</span>
       </Note>
       <Note at={rowAt[0] - 4} x={VERDICT_X} y={y(LEX_HEAD_Y)}>
-        <span style={label(21, INK_SOFT)}>Verdict</span>
+        <span style={label(22, INK_SOFT)}>Verdict</span>
       </Note>
       {NAIVE.map((r, i) => (
         <ReviewRow
@@ -190,7 +190,7 @@ const ReviewRow: React.FC<{
                     {signed(s.polarity)}
                   </span>
                 ) : isNot ? (
-                  <span style={{ ...note(21, LOST_INK), fontWeight: 500, opacity: ease(frame, notAt + 2, 10) }}>never read</span>
+                  <span style={{ ...note(22, LOST_INK), fontWeight: 500, opacity: ease(frame, notAt + 2, 10) }}>Never read</span>
                 ) : null
               }
             />

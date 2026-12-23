@@ -155,14 +155,14 @@ export const HookScene: React.FC = () => {
           />
         ) : null}
         <Line at={itemsAt} x={COL_X} y={colTop + ROWS * pitch + h(16)} size={23}>
-          <span style={{ color: BLUE_INK }}>{int(VECTOR.items)} items</span>
+          {int(VECTOR.items)} items
           <Fade at={embAt}>, an embedding each</Fade>
         </Line>
         <Line at={scoreAt + 6} x={COL_X} y={colTop - h(46)} size={23} color={INK_SOFT}>
-          scored against the user
+          Scored against the user
         </Line>
         <Line at={closestAt + 6} x={TOP_X} y={topTop - h(46)} size={23} color={BLUE_INK}>
-          ten closest
+          Ten closest
         </Line>
 
         {/* ── A few lines of NumPy, and what the round asks of them ── */}
@@ -204,7 +204,7 @@ export const HookScene: React.FC = () => {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  ...label(20, b.color as string),
+                  ...label(22, b.color as string),
                   fontWeight: 600,
                   opacity: shown,
                   transform: `scale(${0.7 + 0.3 * shown})`,
@@ -216,10 +216,10 @@ export const HookScene: React.FC = () => {
           })}
         </div>
         <div style={{ position: "absolute", left: X0, top: discTop + h(58), width: 10 * 52 - 12, textAlign: "center", ...note(22, INK), opacity: ease(frame, tenAt + 4, 10) }}>
-          worked through
+          Worked through
         </div>
         <div style={{ position: "absolute", left: X0 + 10 * 52, top: discTop + h(58), width: 5 * 52 - 12, textAlign: "center", ...note(22, INK_SOFT), opacity: ease(frame, fiveAt + 2, 10) }}>
-          quick
+          Quick
         </div>
 
         <Spot id={ART.frog.id} at={from + 6} left={1380} top={y(600)} {...frog} />

@@ -140,7 +140,7 @@ export const ObserveScene: React.FC = () => {
                 <text x={x + (DAY_W - 40) / 2} y={base - hh - 12} textAnchor="middle" style={svgText({ ...label(24, BLUE_INK), ...TABULAR })} opacity={p}>
                   {v.rows}
                 </text>
-                <text x={x + (DAY_W - 40) / 2} y={base + 30} textAnchor="middle" style={svgText(note(20, INK_SOFT))} opacity={p}>
+                <text x={x + (DAY_W - 40) / 2} y={base + 32} textAnchor="middle" style={svgText(note(22, INK_SOFT))} opacity={p}>
                   {dayOf(v.day)}
                 </text>
               </g>
@@ -150,7 +150,7 @@ export const ObserveScene: React.FC = () => {
         </Svg>
         {/* What the bars count, level with them on the left. */}
         <Note at={dropsAt} x={X0} y={base - h(100)}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>Orders loaded</span>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Orders loaded</span>
         </Note>
         <Note at={thirdAt} x={DAY_X[1] + DAY_W - 10} y={base - barH(OBSERVE.volume[1].rows) - h(10)}>
           <span style={{ ...note(24, ACCENT_INK), fontWeight: 600, whiteSpace: "nowrap" }}>
@@ -162,11 +162,11 @@ export const ObserveScene: React.FC = () => {
         {OBSERVE.tests.map((t, i) => (
           <React.Fragment key={t.id}>
             <Ink at={assertAt + 8 + i * 4} dur={10} style={{ left: X0, top: rowY(i), height: h(ROW), display: "flex", alignItems: "center", whiteSpace: "nowrap" }}>
-              <span style={{ fontFamily: MONO, fontSize: 20, color: INK }}>{TEST_NAMES[t.id]}</span>
+              <span style={{ fontFamily: MONO, fontSize: 24, color: INK }}>{TEST_NAMES[t.id]}</span>
             </Ink>
             {t.failing.map((f, k) => (
               <Ink key={f.day} at={zeroAt + i * 3 + k * 6} dur={10} style={{ left: DAY_X[k] - 14, top: rowY(i), height: h(ROW), display: "flex", alignItems: "center", whiteSpace: "nowrap" }}>
-                <Chip tone="gray" size={19}>
+                <Chip tone="gray" size={22}>
                   {f.failing} rows: pass
                 </Chip>
               </Ink>
@@ -174,7 +174,7 @@ export const ObserveScene: React.FC = () => {
           </React.Fragment>
         ))}
         <Note at={fineAt} x={X0} y={rowY(4) + h(6)} out={boundAt - 2}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>The rows that did arrive are fine</span>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>The rows that did arrive are fine</span>
         </Note>
         {/* The bound a test could add, once someone thinks of it. */}
         <Ink at={boundAt} dur={12} style={{ left: X0 - 10, top: rowY(4) + h(14), whiteSpace: "nowrap" }}>
@@ -184,7 +184,7 @@ export const ObserveScene: React.FC = () => {
               border: `2px dashed ${ds("gray", 500)}`,
               borderRadius: 8,
               padding: "6px 14px",
-              ...note(21, INK),
+              ...note(24, INK),
             }}
           >
             Row-count bound <span style={{ color: INK_SOFT }}>(<SmallMono>dbt_expectations</SmallMono>)</span>
@@ -204,7 +204,7 @@ export const ObserveScene: React.FC = () => {
           return (
             <React.Fragment key={m.name}>
               <Ink at={at - 4} dur={10} style={{ left: RIGHT_X, top: top + mh / 2 - 16, whiteSpace: "nowrap" }}>
-                <span style={{ ...label(22, INK) }}>{m.name}</span>
+                <span style={{ ...label(24, INK) }}>{m.name}</span>
               </Ink>
               <Svg opacity={ease(frame, at - 4, 10)}>
                 <rect x={MON.x0} y={yv(0.7)} width={MON.x1 - MON.x0} height={yv(0.3) - yv(0.7)} fill={`color-mix(in srgb, ${ds("gray", 400)} ${18 * ease(frame, normalAt, 12) + 6}%, transparent)`} rx={3} />
@@ -237,11 +237,13 @@ export const ObserveScene: React.FC = () => {
             </React.Fragment>
           );
         })}
-        <Note at={surpriseAt + 4} x={MON.x1 - 230} y={monY(0) - h(34)}>
-          <span style={{ ...note(21, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Flagged: out of its band</span>
+        <Note at={surpriseAt + 4} x={MON.x1 - 242} y={monY(0) - h(34)}>
+          <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            <span style={{ color: ACCENT_INK }}>Flagged:</span> out of its band
+          </span>
         </Note>
         <Note at={normalAt} x={MON.x0} y={monY(3) + mh + h(16)}>
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>Gray: the usual range (drawn)</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Gray: the usual range (drawn)</span>
         </Note>
       </Drift>
     </AbsoluteFill>

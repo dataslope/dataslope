@@ -16,9 +16,9 @@ You opened the box. Here is what was inside, compressed.
    byte-pair encoding. Common text is one token, rare text shatters.
 2. **Embeddings.** Each token becomes a vector, and meaning becomes
    geometry. Position must be added separately.
-3. **Attention.** Every token compares against every other, and each
-   builds an updated representation from a weighted blend. Cost is
-   quadratic in length.
+3. **Attention.** Every token compares against itself and every token
+   before it, and each builds an updated representation from a weighted
+   blend. Cost is quadratic in length.
 4. **Layers.** Attention and feed-forward, stacked dozens deep, with
    most parameters in the feed-forward halves, which many of the largest
    open models split into experts that each token only partly uses.
@@ -72,7 +72,7 @@ worth a large fraction of your caching discount.
 <MultipleChoice
   markdown={`Which single mechanism explains both hallucination and the ability to generalize?
 
-- Attention comparing every token against every other.
+- Attention comparing every token with those before it.
   > Attention enables long-range dependencies rather than generation of novel content.
 - Tokenization chunking text by frequency.
   > Tokenization explains character-level failures, not invention.

@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BAR, INK, INK_SOFT, TABULAR, fmt, label, note } from "../../editorial/style";
+import { BAR, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { ds } from "../../theme/brand";
 import { useNarration } from "../../narration/NarrationContext";
@@ -60,8 +60,8 @@ const Glyph: React.FC<{ kind: string; x: number; y: number; p: number }> = ({ ki
 /**
  * Question 1. Five kinds of question down the left, each meeting its chart
  * as it is named; then the encoding ranking the choice rests on, from
- * position (1.0) to color saturation (3.0), the error each carries relative
- * to position.
+ * position to color saturation. The order is Cleveland and McGill's; the bars
+ * only sketch it, so no number stands beside them and the page says so.
  */
 export const ChooseScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -77,17 +77,16 @@ export const ChooseScene: React.FC = () => {
     { at: n.word("choose-map", "Comparing categories"), q: "Comparing categories", chart: "Bar", glyph: "bar" },
     { at: n.word("choose-map", "A part of a whole"), q: "A part of a whole", chart: "Stacked bar", glyph: "stack" },
     { at: n.word("choose-map", "A distribution"), q: "A distribution", chart: "Histogram or box plot", glyph: "hist" },
-    { at: n.word("choose-map", "a relationship"), q: "A relationship", chart: "scatter", glyph: "scatter" },
+    { at: n.word("choose-map", "a relationship"), q: "A relationship", chart: "Scatter plot", glyph: "scatter" },
   ];
   const underAt = n.word("choose-under", "how accurately people read");
   const rankAts = [
-    n.word("choose-rank", "Position comes first"),
-    n.word("choose-rank", "then length"),
-    n.word("choose-rank", "angle"),
-    n.word("choose-rank", "and area"),
-    n.word("choose-rank", "color saturation last"),
+    n.word("choose-order", "Position comes first"),
+    n.word("choose-order", "then length"),
+    n.word("choose-order", "angle"),
+    n.word("choose-order", "and area"),
+    n.word("choose-order", "color saturation last"),
   ];
-  const threeAt = n.word("choose-rank", "about three times");
   const end = n.beat("line-in").to;
 
   return (
@@ -95,7 +94,7 @@ export const ChooseScene: React.FC = () => {
       {rows.map((r) => (
         <Sfx key={r.q} name="el-tap" at={r.at} level={-34} />
       ))}
-      <Sfx name="el-pop" at={threeAt} level={-32} />
+      <Sfx name="el-pop" at={rankAts[4]} level={-32} />
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={1} at={qAt - 4} textAt={textAt - 4} size={60}>
@@ -103,7 +102,7 @@ export const ChooseScene: React.FC = () => {
         </QuestionCard>
 
         <Note at={startAt - 2} x={X0} y={y(ROW0 - 52)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>The question → the chart</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>The question → the chart</span>
         </Note>
         {rows.map((r, i) => {
           const p = ease(frame, r.at - 2, 12);
@@ -125,7 +124,7 @@ export const ChooseScene: React.FC = () => {
 
         {/* ── How accurately each encoding is read ── */}
         <Note at={underAt - 2} x={1020} y={y(ROW0 - 52)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Judgement error, relative to position</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Judgment error, smallest first</span>
         </Note>
         {ENCODINGS.rows.map((e, i) => {
           const at0 = rankAts[i];
@@ -137,17 +136,12 @@ export const ChooseScene: React.FC = () => {
               <div style={{ position: "absolute", left: 1020, top: top + 8, width: 250, ...note(27, INK), opacity: ease(frame, at0 - 4, 10), whiteSpace: "nowrap" }}>
                 {e.key}
               </div>
-              <div style={{ position: "absolute", left: BAR_X, top: top + h(8), width: e.error * UNIT * p, height: h(34), background: last ? ds("blue", 300) : BAR, borderRadius: 2 }} />
-              <div style={{ position: "absolute", left: BAR_X + e.error * UNIT * p + 12, top: top + 8, ...label(22, last ? ACCENT_INK : INK), opacity: ease(frame, at0 + 6, 10), ...TABULAR }}>
-                {fmt(e.error, 1)}
-              </div>
+              <div style={{ position: "absolute", left: BAR_X, top: top + h(8), width: e.sketch * UNIT * p, height: h(34), background: last ? ds("blue", 300) : BAR, borderRadius: 2 }} />
             </React.Fragment>
           );
         })}
-        <Note at={threeAt - 2} x={1020} y={y(ROW0) + 5 * h(PITCH) + h(6)}>
-          <span style={{ ...note(25, ACCENT_INK), whiteSpace: "nowrap", ...TABULAR }}>
-            Color saturation: about {fmt(ENCODINGS.colorVsPosition, 0)}× the error of position
-          </span>
+        <Note at={rankAts[0] + 6} x={1020} y={y(ROW0) + 5 * h(PITCH) + h(6)}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Order after Cleveland and McGill, 1984; bar lengths are a sketch</span>
         </Note>
       </Drift>
     </AbsoluteFill>

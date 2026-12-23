@@ -3,12 +3,12 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { Tick } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BAR, body, HAIRLINE, headline, INK, INK_SOFT, note, svgText, TABULAR } from "../../editorial/style";
+import { BAR, BLUE_INK, body, HAIRLINE, headline, INK, INK_SOFT, note, svgText, TABULAR } from "../../editorial/style";
 import { Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { EDIT, GHOST, REFUND } from "./data";
-import { colsOf, DataTable, Drift, geoOf, Headline, Mark, MARK_BAD, OK_INK, RIGHT, Strike, Svg, X0 } from "./parts";
+import { colsOf, DataTable, Drift, geoOf, Headline, Mark, RIGHT, Strike, Svg, X0 } from "./parts";
 
 /** Where the drawings start, right of the questions. */
 const FIG_X = 860;
@@ -19,7 +19,7 @@ const hourX = (t: number) => FIG_X + 24 + (t / HOURS) * (RIGHT - FIG_X - 48);
 /** A settled choice: what is enough, ticked, and what it rules out, struck. */
 const Verdict: React.FC<{ x: number; top: number; yes: string; yesAt: number; no: string; noAt: number }> = ({ x, top, yes, yesAt, no, noAt }) => (
   <div style={{ position: "absolute", left: x, top, display: "flex", gap: 56 }}>
-    <Ink at={yesAt} style={{ position: "relative", display: "flex", gap: 12, alignItems: "center", ...note(28, OK_INK), whiteSpace: "nowrap" }}>
+    <Ink at={yesAt} style={{ position: "relative", display: "flex", gap: 12, alignItems: "center", ...note(28, INK), whiteSpace: "nowrap" }}>
       <Tick at={yesAt + 2} size={24} />
       {yes}
     </Ink>
@@ -66,7 +66,7 @@ export const AskScene: React.FC = () => {
   const axisY = R1 + 62;
 
   const table = { cols: REFUND.cols, rows: [REFUND.warehouse[0], EDIT[0], GHOST] };
-  const g = geoOf(table, FIG_X, R3, h, { bodySize: 24, headH: 42, rowH: 50, extra: [REFUND.app] });
+  const g = geoOf(table, FIG_X, R3, h, { bodySize: 24, headSize: 22, headH: 42, rowH: 50, extra: [REFUND.app] });
   const mid = (i: number) => g.rowTop(i) + h(50) / 2 - 16;
 
   const question = (at: number, top: number, text: React.ReactNode, opacity: number) => (
@@ -138,12 +138,12 @@ export const AskScene: React.FC = () => {
           <>
             Can an order <Mark at={lastAt}>change</Mark> after
             <br />
-            it's written?
+            it’s written?
           </>,
           1,
         )}
-        <Ink at={canAt} style={{ left: X0, top: R3 + 112, ...note(28, ACCENT_INK), whiteSpace: "nowrap" }}>
-          It can, three ways
+        <Ink at={canAt} style={{ left: X0, top: R3 + 112, ...note(28, INK), whiteSpace: "nowrap" }}>
+          <span style={{ color: BLUE_INK }}>It can</span>, three ways
         </Ink>
         <DataTable
           g={g}
@@ -161,8 +161,8 @@ export const AskScene: React.FC = () => {
             { row: 1, col: 3, at: editAt + 14, value: EDIT[1][3] },
           ]}
           marks={[
-            { row: 0, col: 1, at: refundAt + 8, color: MARK_BAD },
-            { row: 1, col: 2, at: editAt + 8, color: MARK_BAD },
+            { row: 0, col: 1, at: refundAt + 8 },
+            { row: 1, col: 2, at: editAt + 8 },
           ]}
         />
         {(
@@ -172,7 +172,7 @@ export const AskScene: React.FC = () => {
             ["Deleted", deleteAt],
           ] as const
         ).map(([text, at], i) => (
-          <Ink key={text} at={at + 6} style={{ left: g.right + 28, top: mid(i), ...note(24, ACCENT_INK), whiteSpace: "nowrap" }}>
+          <Ink key={text} at={at + 6} style={{ left: g.right + 28, top: mid(i), ...note(24, INK), whiteSpace: "nowrap" }}>
             {text}
           </Ink>
         ))}

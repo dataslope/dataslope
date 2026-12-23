@@ -79,13 +79,13 @@ export const CopyScene: React.FC = () => {
   const lineH = listingHeight(1, SIZE);
   const bracketY = y(TOP) + lineH + h(10);
   const steps = [
-    { from: 0, to: split, at: filterAt, text: "1. filter the North rows" },
-    { from: split, to: line.length, at: setAt, text: "2. set their amount" },
+    { from: 0, to: split, at: filterAt, text: "1. Filter the North rows" },
+    { from: split, to: line.length, at: setAt, text: "2. Set their amount" },
   ];
-  const warnTop = bracketY + h(84);
+  const warnTop = bracketY + h(90);
   // The warning's box: its kind and message, wrapped at the box's width.
-  const WARN_SIZE = 21;
-  const WARN_W = 1100;
+  const WARN_SIZE = SIZE;
+  const WARN_W = 1184;
   const warnChars = Math.floor((WARN_W - 4 - 40) / (ADVANCE * WARN_SIZE));
   const warnLines = Math.ceil((COPY.chained.warning.kind.length + 2 + COPY.chained.warning.message.length) / warnChars);
   const warnBottom = warnTop + 14 + 16 + warnLines * WARN_SIZE * 1.45;
@@ -106,10 +106,10 @@ export const CopyScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={11} at={qAt - 4} textAt={textAt - 4} out={q12At - 4} size={56}>
-          You set a value on some filtered rows, and the frame didn&apos;t change. Why?
+          You set a value on some filtered rows, and the frame didn’t change. Why?
         </QuestionCard>
         <QuestionCard n={12} at={q12At} textAt={q12At + 10}>
-          What&apos;s the difference between a view and a copy?
+          What’s the difference between a view and a copy?
         </QuestionCard>
 
         {/* ── The page's frame ── */}
@@ -145,12 +145,12 @@ export const CopyScene: React.FC = () => {
                   clipPath: `inset(0 ${(1 - p) * 100}% 0 0)`,
                 }}
               />
-              <div style={{ ...note(23, INK), whiteSpace: "nowrap", marginTop: 8 }}>{s.text}</div>
+              <div style={{ ...note(24, INK), whiteSpace: "nowrap", marginTop: 8 }}>{s.text}</div>
             </div>
           );
         })}
-        <Note at={secondAt} x={MID_X} y={bracketY + h(50)} out={errorAt - 4}>
-          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Step 2 writes to step 1&apos;s result, not to df</span>
+        <Note at={secondAt} x={MID_X} y={bracketY + h(52)} out={errorAt - 4}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Step 2 writes to step 1’s result, not to df</span>
         </Note>
         <ErrorBox
           x={MID_X}
@@ -162,11 +162,11 @@ export const CopyScene: React.FC = () => {
           out={fixAt - 4}
           size={WARN_SIZE}
         />
-        <Note at={errorAt + 12} x={MID_X + 4} y={warnBottom + h(12)} out={fixAt - 4}>
+        <Note at={errorAt + 12} x={MID_X} y={warnBottom + h(12)} out={fixAt - 4}>
           <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>A warning: the line runs, and df stays as it was</span>
         </Note>
         <Note at={unchangedAt - 2} x={X0} y={g.rowTop(COPY.frame.rows.length) + h(24)} out={fixAt - 4}>
-          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>df doesn&apos;t change</span>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>df doesn’t change</span>
         </Note>
         {/* Not spoken: the name older code and search results still use. */}
         <Note at={errorAt + 30} x={MID_X} y={warnBottom + h(64)} out={fixAt - 4}>
@@ -202,7 +202,7 @@ export const CopyScene: React.FC = () => {
           <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>A view shares memory with its parent</span>
         </Note>
         <Note at={copyNotAt - 2} x={NOTES_X} y={y(TOP) + h(48)}>
-          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>A copy doesn&apos;t</span>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>A copy doesn’t</span>
         </Note>
         <Note at={actsAt - 4} x={NOTES_X} y={y(TOP) + h(96)}>
           <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>Since pandas 3, a subset acts as a copy</span>
@@ -228,7 +228,7 @@ export const CopyScene: React.FC = () => {
         />
         <Note at={sayAt - 2} x={MID_X} y={sg.rowTop(COPY.subset.rows.length) + h(30)}>
           <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
-            A separate subset? say so: <Mono>.copy()</Mono>
+            A separate subset? Say so: <Mono>.copy()</Mono>
           </span>
         </Note>
         <Note at={versionAt - 2} x={MID_X} y={sg.rowTop(COPY.subset.rows.length) + h(76)}>

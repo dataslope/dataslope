@@ -7,11 +7,10 @@ import { ACCENT_INK, INK, INK_SOFT } from "../../editorial/style";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { GRAPH } from "./data";
-import { BOX_H, Code, Cross, Drift, edgeKey, Graph, type GEdge, type GNode, Line, Mark, MARK_GREEN, MODELS, OK_INK, sliceLayout, SLICE_EDGE, type Slot, type ToneCue, VRule, X0 } from "./parts";
+import { BOX_H, Code, Cross, Drift, edgeKey, Graph, type GEdge, type GNode, Line, Mark, MARK_GREEN, MODEL_W, MODELS, OK_INK, sliceLayout, SLICE_EDGE, type Slot, type ToneCue, VRule, X0 } from "./parts";
 
-const W = 190;
-const SIZE = 20;
-const PANEL = [X0, 1010];
+const PITCH = 288;
+const PANEL = [X0, 1024];
 
 type Model = (typeof MODELS)[number];
 
@@ -66,7 +65,7 @@ export const BuildScene: React.FC = () => {
   const end = n.beat("build-ci").to;
 
   // ── The commands ──
-  const cmdY = y(296);
+  const cmdY = y(284);
   const CMD = h(44);
   const cmds = [
     { c: "dbt run", d: "Builds the models", at: runAt },
@@ -75,10 +74,10 @@ export const BuildScene: React.FC = () => {
   ];
 
   // ── The two panels ──
-  const headY = y(476);
+  const headY = y(458);
   const top = headY + h(110);
   const row = h(62);
-  const lay = PANEL.map((left) => sliceLayout({ left, top, pitch: 250, row, sources: false, w: W }));
+  const lay = PANEL.map((left) => sliceLayout({ left, top, pitch: PITCH, row, sources: false }));
   const wave = (m: string) => GRAPH.waves.findIndex((wv) => wv.includes(m));
 
   // First pass: everything passes. Second: stg_orders is broken.
@@ -108,7 +107,6 @@ export const BuildScene: React.FC = () => {
       id: `${p}:${m}`,
       title: m,
       slot: lay[p][m],
-      size: SIZE,
       at: (p === 0 ? runAt - 8 : bothAt - 6) + wave(m) * 3,
       tones: p === 0 ? runTone(m) : buildTone(m),
     })),
@@ -155,7 +153,7 @@ export const BuildScene: React.FC = () => {
         <Line at={bothAt - 6} x={PANEL[1]} y={headY} size={24} weight={600}>
           <Code>dbt build</Code>
         </Line>
-        <VRule x={(PANEL[0] + 2 * 250 + W + PANEL[1]) / 2} top={headY} bottom={top + 2 * row + BOX_H} at={bothAt - 6} />
+        <VRule x={(PANEL[0] + 2 * PITCH + MODEL_W + PANEL[1]) / 2} top={headY} bottom={top + 2 * row + BOX_H} at={bothAt - 6} />
 
         <Graph nodes={nodes} edges={edges} />
 
@@ -170,17 +168,17 @@ export const BuildScene: React.FC = () => {
         ))}
 
         {/* What each order did with the broken model. */}
-        <Line at={brokenAt} x={PANEL[0]} y={top + 2 * row + h(56)} color={ACCENT_INK} weight={600}>
-          <Code>stg_orders</Code> is broken
+        <Line at={brokenAt} x={PANEL[0]} y={top + 2 * row + h(56)} weight={600}>
+          <Code>stg_orders</Code> <span style={{ color: ACCENT_INK }}>is broken</span>
         </Line>
-        <Line at={fedAt + 6} x={PANEL[0]} y={top + 2 * row + h(56) + h(36)} color={ACCENT_INK}>
+        <Line at={fedAt + 6} x={PANEL[0]} y={top + 2 * row + h(56) + h(36)}>
           <Code>fct_orders</Code> was already built from it
         </Line>
         <Line at={beforeAt + 12} x={PANEL[1]} y={top + 2 * row + h(56)} color={INK_SOFT}>
           <Code>fct_orders</Code> is never built
         </Line>
-        <Line at={stopsAt} x={PANEL[1]} y={top + 2 * row + h(56) + h(36)} color={OK_INK} weight={600}>
-          The failure stops where it starts
+        <Line at={stopsAt} x={PANEL[1]} y={top + 2 * row + h(56) + h(36)} weight={600}>
+          The failure <span style={{ color: OK_INK }}>stops where it starts</span>
         </Line>
         <Line at={ciAt - 4} x={PANEL[1]} y={top + 2 * row + h(56) + h(88)} size={24}>
           <Mark at={ciAt + 4} color={MARK_GREEN}>

@@ -2,11 +2,12 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { BAR, BLUE_INK, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { Badge, Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ds } from "../../theme/brand";
+import { SANS } from "../../theme/fonts";
 import { MONTH_DAYS, MONTHS, NEEDED } from "./data";
 import { Drift, Headline, Kicker, Mark, monthStart, OK, X0 } from "./parts";
 
@@ -74,7 +75,7 @@ export const AskScene: React.FC = () => {
         {rows.map((r, i) => (
           <React.Fragment key={r.q}>
             <Note at={r.at - 6} x={X0} y={rowY(i)}>
-              <Badge tone="blue" size={30}>
+              <Badge tone="blue" size={34} style={{ fontFamily: SANS }}>
                 <Num>{i + 1}</Num>
               </Badge>
             </Note>
@@ -82,9 +83,9 @@ export const AskScene: React.FC = () => {
               <span style={{ ...note(36, INK), whiteSpace: "nowrap" }}>{r.q}</span>
             </Note>
             <Note at={r.aAt - 2} x={TEXT_X} y={rowY(i) + 56}>
-              <span style={{ ...note(28, BLUE_INK), whiteSpace: "nowrap" }}>{r.a}</span>
+              <span style={{ ...note(28, INK_SOFT), whiteSpace: "nowrap" }}>{r.a}</span>
               {i === 0 ? (
-                <div style={{ ...note(28, BLUE_INK), whiteSpace: "nowrap", opacity: ease(frame, stopAt - 2, 12) }}>or stop paying for them</div>
+                <div style={{ ...note(28, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, stopAt - 2, 12) }}>or stop paying for them</div>
               ) : null}
             </Note>
           </React.Fragment>
@@ -126,7 +127,7 @@ export const AskScene: React.FC = () => {
               <div style={{ position: "absolute", left: FIG_X, top: ly + 22, ...label(22, INK_SOFT), whiteSpace: "nowrap", opacity: p }}>Signs up</div>
               <div style={{ position: "absolute", left: FIG_X + FIG_W * 0.8 - 14, top: ly - 14, width: 28, height: 28, borderRadius: 14, background: BAR, transform: `scale(${d})` }} />
               <div style={{ position: "absolute", left: FIG_X + FIG_W * 0.8 - 150, width: 300, top: ly + 22, textAlign: "center", ...label(22, BLUE_INK), whiteSpace: "nowrap", opacity: d }}>
-                Day 30: renews, or doesn&apos;t
+                Day 30: renews, or doesn’t
               </div>
             </>
           ) : null;
@@ -159,7 +160,7 @@ export const AskScene: React.FC = () => {
           ) : null;
         })}
         <Note at={noExpAt - 2} x={TEXT_X} y={rowY(2) + 98}>
-          <span style={{ ...note(28, ACCENT_INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>
             So <Mark at={noExpAt + 4}>nobody ran an experiment</Mark>
           </span>
         </Note>

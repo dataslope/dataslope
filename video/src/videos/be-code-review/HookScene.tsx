@@ -30,11 +30,10 @@ import {
 } from "./parts";
 
 const TOP = 330;
-const SIZE = 20;
-/** The listing is drawn larger, centred, while the hook reads it. */
+const SIZE = 24;
+/** Where the listing stands while the hook reads it. */
 const HOOK_X = 600;
-const HOOK_SCALE = 1.2;
-const GAP = 48;
+const GAP = 64;
 
 /**
  * The opening: one listing, the eight lines the video is built on, arriving
@@ -73,11 +72,10 @@ export const HookScene: React.FC = () => {
   const top = y(TOP);
   const testsX = X0 + fnW + GAP;
 
-  // The listing slides from the hook's place to the plan's, settling to size.
+  // The listing slides from the hook's place to the plan's.
   const move = ease(frame, eightAt - 12, 22);
-  const scale = lerp(HOOK_SCALE, 1, move);
   const fnX = lerp(HOOK_X, X0, move);
-  const fnH = diffHeight(fn.length, SIZE) * HOOK_SCALE;
+  const fnH = diffHeight(fn.length, SIZE);
   const hookOut = threeAt - 8;
 
   // Three sources, each an arrow into the listing's left edge.
@@ -108,7 +106,7 @@ export const HookScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <Kicker at={from}>Backend engineer interview questions</Kicker>
-        <Headline lead="Most interview code," turn="you didn't write." at={mostAt - 4} turnAt={didntAt - 2} out={hookOut} />
+        <Headline lead="Most interview code," turn="you didn’t write." at={mostAt - 4} turnAt={didntAt - 2} out={hookOut} />
         <Headline lead="Three questions," turn="one piece of code." at={threeAt + 2} turnAt={pieceAt - 2} />
 
         {/* ── The listing, then the diff it arrived as ── */}
@@ -120,9 +118,8 @@ export const HookScene: React.FC = () => {
           size={SIZE}
           at={mostAt}
           signsAt={eightAt + 6}
-          style={{ transform: `scale(${scale})`, transformOrigin: "0 0" }}
         />
-        <FileTab x={X0} top={top - 44} at={eightAt + 6} name="intervals.py">
+        <FileTab x={X0} top={top - 46} at={eightAt + 6} name="intervals.py">
           +{LINES} lines
         </FileTab>
 
@@ -148,7 +145,7 @@ export const HookScene: React.FC = () => {
             </span>
             <span style={{ opacity: ease(frame, wrongAt - 4, 10), color: ACCENT_INK }}>
               <Mark at={wrongAt} color={MARK_BAD}>
-                Where it&apos;s wrong
+                Where it’s wrong
               </Mark>
             </span>
           </span>
@@ -157,7 +154,7 @@ export const HookScene: React.FC = () => {
         <Spot id={HERO.id} at={mostAt + 16} out={hookOut} left={1400} top={330} width={395} height={Math.round((395 * HERO.h) / HERO.w)} />
 
         {/* ── Its tests, and they pass ── */}
-        <FileTab x={testsX} top={top - 44} at={testsAt} name="test_intervals.py">
+        <FileTab x={testsX} top={top - 46} at={testsAt} name="test_intervals.py">
           +{tests.length} lines, {ARRIVED.tests.length} tests
         </FileTab>
         <DiffListing lines={tests} x={testsX} top={top} width={testsW} size={SIZE} at={testsAt} />
@@ -174,7 +171,7 @@ export const HookScene: React.FC = () => {
           x={testsX}
           top={consoleTop}
           width={300}
-          size={22}
+          size={24}
           at={passAt - 4}
           marks={[{ line: 0, at: passAt + 4, color: MARK_OK }]}
         />

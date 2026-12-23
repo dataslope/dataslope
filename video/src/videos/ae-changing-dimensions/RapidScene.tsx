@@ -25,9 +25,7 @@ const InBadge: React.FC<{ at: number; x1: number; top: number; h: number; childr
   if (p <= 0) return null;
   return (
     <div style={{ position: "absolute", right: 1920 - x1 + 14, top, height: h, display: "flex", alignItems: "center", opacity: p, transform: `scale(${0.85 + 0.15 * p})` }}>
-      <Pill size={21}>
-        {children}
-      </Pill>
+      <Pill>{children}</Pill>
     </div>
   );
 };
@@ -67,13 +65,13 @@ const TypeZero: React.FC<{ c: Ctx; at: number }> = ({ c, at }) => {
           </span>
         </span>
       </Note>
-      <Band x0={A.x0} x1={A.x1} top={fixedTop} h={bandH} at={channelAt + 4} label={<QMono>first_channel</QMono>} />
+      <Band x0={A.x0} x1={A.x1} top={fixedTop} h={bandH} at={channelAt + 4} size={26} label={<QMono>first_channel</QMono>} />
       <InBadge at={onceAt} x1={A.x1} top={fixedTop} h={bandH}>
         Type 0: written once
       </InBadge>
       <Axis tl={A} top={axisTop} at={versionsAt - 6} years={YEARS} />
-      <Band x0={east.x0} x1={east.x1} top={verTop} h={bandH} at={versionsAt - 4} label={<QMono>region · {east.region}</QMono>} />
-      <Band x0={west.x0 + 3} x1={A.x1} top={verTop} h={bandH} at={versionsAt + 2} open label={<QMono>{west.region}</QMono>} />
+      <Band x0={east.x0} x1={east.x1} top={verTop} h={bandH} at={versionsAt - 4} size={26} label={<QMono>region · {east.region}</QMono>} />
+      <Band x0={west.x0 + 3} x1={A.x1} top={verTop} h={bandH} at={versionsAt + 2} open size={26} label={<QMono>{west.region}</QMono>} />
       <InBadge at={versionsAt + 10} x1={A.x1} top={verTop} h={bandH}>
         Type 2
       </InBadge>
@@ -91,7 +89,7 @@ const Chip: React.FC<{ children: React.ReactNode; at: number }> = ({ children, a
   const frame = useCurrentFrame();
   const p = ease(frame, at, 10);
   return (
-    <div style={{ ...badgeStyle("gray", 21), display: "block", fontFamily: MONO, textAlign: "center", opacity: p, transform: `translateY(${(1 - p) * 8}px)` }}>
+    <div style={{ ...badgeStyle("gray", 24), display: "block", fontFamily: MONO, textAlign: "center", opacity: p, transform: `translateY(${(1 - p) * 8}px)` }}>
       {children}
     </div>
   );
@@ -127,12 +125,12 @@ const Mini: React.FC<{ c: Ctx; at: number }> = ({ c, at }) => {
       <Note at={fastAt} x={R_X} y={c.y(LIST_TOP + 58)}>
         <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>Fast-changing attributes, in a table of their own</span>
       </Note>
-      <div style={{ position: "absolute", left: R_X, top, display: "flex", alignItems: "flex-start", fontSize: 21 }}>
+      <div style={{ position: "absolute", left: R_X, top, display: "flex", alignItems: "flex-start", fontSize: 22 }}>
         {groups.map((g, i) => (
           <React.Fragment key={g.name}>
             {i ? <div style={{ ...note(34, INK_SOFT), margin: "50px 40px 0", opacity: ease(frame, g.at, 10) }}>×</div> : null}
-            <div style={{ display: "flex", flexDirection: "column", gap: 10, alignItems: "stretch" }}>
-              <div style={{ ...label(21, INK_SOFT), opacity: ease(frame, g.at - 2, 10), whiteSpace: "nowrap", fontFamily: MONO }}>{g.name}</div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8, alignItems: "stretch" }}>
+              <div style={{ ...label(24, INK_SOFT), opacity: ease(frame, g.at - 2, 10), whiteSpace: "nowrap", fontFamily: MONO }}>{g.name}</div>
               {g.values.map((v, j) => (
                 <Chip key={v} at={g.at + 2 + j * 2}>
                   {v}
@@ -162,7 +160,7 @@ const Mini: React.FC<{ c: Ctx; at: number }> = ({ c, at }) => {
           w={k.w}
           h={c.h(54)}
           at={keyAt + i * 3}
-          size={21}
+          size={26}
           padding={0}
           tones={k.look ? [{ at: keyAt + 10, tone: "data" }] : []}
         >

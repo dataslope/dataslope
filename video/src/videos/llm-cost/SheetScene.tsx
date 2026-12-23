@@ -108,7 +108,7 @@ export const SheetScene: React.FC = () => {
           ["Against input", BAR_X],
         ].map(([t, x], k) => (
           <Ink key={t} at={fiveAt - 4 + k * 3} dur={12} style={{ left: x as number, top: y(HEAD_Y), whiteSpace: "nowrap" }}>
-            <span style={label(21, INK_SOFT)}>{t}</span>
+            <span style={label(22, INK_SOFT)}>{t}</span>
           </Ink>
         ))}
         <Hairline x={X0} y={y(HEAD_Y) + 40} w={RIGHT - X0} at={fiveAt} color={INK_SOFT} />

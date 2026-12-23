@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { Entity, useEntityLayout } from "../../editorial/erd";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, halo, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { BLUE_INK, halo, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { Ink, Leader } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -77,6 +77,7 @@ export const RowsScene: React.FC = () => {
     x: ORD_X,
     y: y(BOX_Y),
     width: 400,
+    text: 24,
     name: "orders",
     columns: [{ name: "id", key: "PK" }, { name: "customer_id", key: "FK" }],
   });
@@ -84,6 +85,7 @@ export const RowsScene: React.FC = () => {
     x: CUST_X,
     y: y(BOX_Y) + ord.row,
     width: 340,
+    text: 24,
     name: "customers",
     columns: [{ name: "id", key: "PK" }, { name: "name" }],
   });
@@ -185,7 +187,7 @@ export const RowsScene: React.FC = () => {
           <div style={{ ...note(24, INK), fontWeight: 500 }}>how many orders?</div>
         </Ink>
         <Ink at={zeroAt} dur={14} style={{ left: b[0] - 324, top: noteY + 72, width: 300, textAlign: "right", whiteSpace: "nowrap" }}>
-          <span style={{ ...label(26, ACCENT_INK) }}>Zero, one or many</span>
+          <span style={{ ...label(26, BLUE_INK) }}>Zero, one or many</span>
         </Ink>
         {/* One order: how many customers? Asked at the customers end. */}
         <Ink at={oneOrderAt - 4} dur={14} style={{ left: a[0] + 24, top: noteY, width: 300, whiteSpace: "nowrap" }}>
@@ -193,7 +195,7 @@ export const RowsScene: React.FC = () => {
           <div style={{ ...note(24, INK), fontWeight: 500 }}>how many customers?</div>
         </Ink>
         <Ink at={exactlyAt} dur={14} style={{ left: a[0] + 24, top: noteY + 72, width: 300, whiteSpace: "nowrap" }}>
-          <span style={{ ...label(26, ACCENT_INK) }}>Exactly one</span>
+          <span style={{ ...label(26, BLUE_INK) }}>Exactly one</span>
         </Ink>
 
         {/* ── Zoom in: the rows under the line ── */}
@@ -249,7 +251,7 @@ export const RowsScene: React.FC = () => {
           ))}
           <Ink at={storingAt} dur={14} style={{ left: og.x + og.width + 28, top: og.rowTop(0) + 6 }}>
             <span style={{ ...note(22, KEY_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-              both store {CUSTOMERS.rows[0][0]}, Ada&apos;s id
+              both store {CUSTOMERS.rows[0][0]}, Ada’s id
             </span>
           </Ink>
         </AbsoluteFill>

@@ -190,9 +190,6 @@ export const DepArrow: React.FC<{
   const head = 14;
   const points: Pt[] = [from, [from[0], level], [to[0], level], to];
   const { d: path, samples } = roundedPolyline(points, 14);
-  // The line stops a little inside the head's base, so the head covers its end.
-  const total = samples.reduce((n, pt, i) => (i ? n + Math.hypot(pt[0] - samples[i - 1][0], pt[1] - samples[i - 1][1]) : 0), 0);
-  const reach = (total - head * 0.6) / total;
   return (
     <Svg opacity={(1 - o) * (1 - d)}>
       <circle cx={from[0]} cy={from[1]} r={4.5} fill={color} />
@@ -203,9 +200,9 @@ export const DepArrow: React.FC<{
         strokeWidth={width}
         strokeLinejoin="round"
         pathLength={1}
-        strokeDasharray={`${p * reach} 1`}
+        strokeDasharray={`${p} 1`}
       />
-      <path d={arrowHead(samples, head, 7.5, { filled: true })} fill={color} opacity={ease(frame, at + dur - 4, 6)} />
+      <path d={arrowHead(samples, head, 7.5)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, at + dur - 4, 6)} />
     </Svg>
   );
 };

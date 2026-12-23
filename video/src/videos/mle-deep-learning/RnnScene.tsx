@@ -166,7 +166,7 @@ export const RnnScene: React.FC = () => {
                   {sub("h", s)}
                 </Box>
                 <div style={{ position: "absolute", left: cx(k) + CELL_W / 2 - 18, top: cellTop - h(44), opacity: ease(frame, sameAt + k * 2, 10) }}>
-                  <Tag tone="ink" size={20}>
+                  <Tag tone="ink" size={22}>
                     <MathRun>
                       <I>W</I>
                     </MathRun>
@@ -202,7 +202,7 @@ export const RnnScene: React.FC = () => {
             })}
           </Svg>
           <Line at={gradAt} x={cx(5) + CELL_W + 14} y={gradY - 16} size={22} color={INK_SOFT}>
-            gradient
+            Gradient
           </Line>
 
           <Line at={halvesAt} x={cx(0)} y={y(700)} size={30} color={ACCENT_INK}>
@@ -225,7 +225,7 @@ export const RnnScene: React.FC = () => {
           </div>
           <Line at={waitAt} x={cx(0) + 54} y={y(816) + 2} size={26} color={INK}>
             Step <Num>50</Num> waits for step <Num>49</Num>
-            <span style={{ color: ACCENT_INK, opacity: ease(frame, gpuAt, 10) }}>: no parallel steps on a GPU</span>
+            <span style={{ opacity: ease(frame, gpuAt, 10) }}>: no parallel steps on a GPU</span>
           </Line>
         </Fade>
 
@@ -240,7 +240,7 @@ export const RnnScene: React.FC = () => {
           {/* The cell state: one line straight through, changed by addition. */}
           <Flow points={[[LSTM_X - 40, lineY], [LSTM_X + PANEL_W + 44, lineY]]} at={cellAt} dur={20} color={BAR} width={5} head={16} />
           <Line at={cellAt + 6} x={LSTM_X + 400} y={lineY + h(12)} size={22} color={INK_SOFT}>
-            cell state
+            Cell state
           </Line>
           {[
             { name: "forget", x: LSTM_X + 60, op: "×" },
@@ -321,8 +321,8 @@ export const RnnScene: React.FC = () => {
             <span style={{ opacity: ease(frame, similarAt, 10) }}>, similar results</span>
           </Line>
 
-          <Line at={limitAt} x={LSTM_X} y={y(862)} size={24} color={ACCENT_INK}>
-            Both still one step at a time
+          <Line at={limitAt} x={LSTM_X} y={y(862)} size={24} color={INK}>
+            Both still <span style={{ color: ACCENT_INK }}>one step at a time</span>
           </Line>
           <Stepper x={LSTM_X + 360} top={y(862) - 4} at={limitAt} size={h(30)} />
           <Stepper x={GRU_X} top={y(862) - 4} at={limitAt + 3} size={h(30)} />
@@ -345,7 +345,7 @@ export const RnnScene: React.FC = () => {
               {t}
             </Box>
           ))}
-          <Line at={builtAt} x={TOK_X} y={tokTop + h(80)} size={26} color={OK_INK}>
+          <Line at={builtAt} x={TOK_X} y={tokTop + h(80)} size={26} color={INK}>
             All at once: what language models are built on
           </Line>
           <NextLine at={nextAt} x={TOK_X} y={y(800)} width={1100}>

@@ -3,8 +3,9 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { BAR, HAIRLINE, INK, INK_SOFT, PAPER, TABULAR, label, note } from "../../editorial/style";
-import { Ink, Note, Num, outlineInk } from "../../editorial/ui";
+import { HAIRLINE, INK, INK_SOFT, PAPER, TABULAR, label, note } from "../../editorial/style";
+import { KEY_BAND } from "../../editorial/tint";
+import { Ink, Note, Num } from "../../editorial/ui";
 import { MONO } from "../../theme/fonts";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -30,14 +31,11 @@ const TOP = 340;
 const PIECES_X = 640;
 const RESULT_X = 1200;
 const RIGHT_X = 980;
-const SIZE = 22;
+const SIZE = 24;
 const BODY = 26;
 const PIECE_ROW = 50;
 const PIECE_LABEL = 34;
 const PIECE_GAP = 30;
-/** A split row's text, on its light blue wash (the owner, 2026-11-13). */
-const ROW_INK = outlineInk("blue");
-const ROW_INDEX_INK = `color-mix(in srgb, ${ROW_INK} 70%, ${PAPER})`;
 /** The stage heads' line, between the question and the pieces. */
 const STAGE_Y = 300;
 
@@ -94,7 +92,7 @@ export const GroupbyScene: React.FC = () => {
   const g = geoOf(table, X0, y(TOP), h, { bodySize: BODY });
   const meansBack = ease(frame, q5At, 14);
   const cols = colsOf(table, {
-    [tName]: { at: transformAt + 4, ink: `color-mix(in srgb, ${INK} ${100 - 62 * meansBack}%, ${PAPER})` },
+    [tName]: { at: transformAt + 4, ink: `color-mix(in srgb, ${INK} ${100 - 48 * meansBack}%, ${PAPER})` },
     [sName]: { at: divideAt + 4 },
     pct_of_region: { at: divideAt + 14 },
   });
@@ -143,10 +141,10 @@ export const GroupbyScene: React.FC = () => {
           What does <QMono>groupby</QMono> return, and what is split, apply, combine?
         </QuestionCard>
         <QuestionCard n={4} at={q4At} textAt={q4At + 10} out={q5At - 4}>
-          What&apos;s the difference between <QMono>transform</QMono> and <QMono>agg</QMono>?
+          What’s the difference between <QMono>transform</QMono> and <QMono>agg</QMono>?
         </QuestionCard>
         <QuestionCard n={5} at={q5At} textAt={q5At + 10}>
-          What&apos;s each order&apos;s share of its region?
+          What’s each order’s share of its region?
         </QuestionCard>
 
         {/* ── The page's frame, growing a column per question ── */}
@@ -174,17 +172,17 @@ export const GroupbyScene: React.FC = () => {
         ))}
 
         {/* ── groupby on its own: an object, nothing computed yet ── */}
-        <Listing lines={GROUPBY.object.lines} x={X0} top={below} width={440} size={SIZE} at={objAt - 2} out={returnsAt - 4} />
-        <Console
+        <Listing lines={GROUPBY.object.lines} x={X0} top={below} width={450} size={SIZE} at={objAt - 2} out={returnsAt - 4} />
+        <Console size={SIZE}
           lines={[GROUPBY.object.value]}
           x={X0}
           top={below + lineH + h(12)}
-          width={640}
+          width={700}
           at={objectAt - 4}
           out={returnsAt - 4}
           marks={[{ line: 0, at: objectAt + 6 }]}
         />
-        <Note at={nothingAt} x={X0} y={below + lineH + h(12) + consoleHeight(1) + h(16)} out={returnsAt - 4}>
+        <Note at={nothingAt} x={X0} y={below + lineH + h(12) + consoleHeight(1, SIZE) + h(16)} out={returnsAt - 4}>
           <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Nothing computed until you aggregate</span>
         </Note>
 
@@ -212,7 +210,7 @@ export const GroupbyScene: React.FC = () => {
                   height: h(PIECE_LABEL),
                   display: "flex",
                   alignItems: "center",
-                  ...label(21, INK),
+                  ...label(22, INK),
                   opacity: ease(frame, splitAt + 14 + p * 4, 12),
                 }}
               >
@@ -257,7 +255,8 @@ export const GroupbyScene: React.FC = () => {
                   fontFamily: MONO,
                   fontSize: BODY,
                   fontVariantLigatures: "none",
-                  background: `color-mix(in srgb, ${BAR} ${8 + 6 * Math.sin(p * Math.PI)}%, ${PAPER})`,
+                  backgroundColor: PAPER,
+                  backgroundImage: `linear-gradient(${KEY_BAND}, ${KEY_BAND})`,
                   borderRadius: 4,
                 }}
               >
@@ -271,10 +270,9 @@ export const GroupbyScene: React.FC = () => {
                       textAlign: j === 2 ? "right" : "left",
                       top: "50%",
                       transform: "translateY(-50%)",
-                      // A row on the light blue wash is set in the blue ink, its
-                      // index a softer blue (the owner, 2026-11-13: "use blue font
-                      // color when any row is highlighted with a light blue background").
-                      color: j === 0 ? ROW_INDEX_INK : ROW_INK,
+                      // Black on the light blue wash, its index in the soft ink
+                      // a frame's index has.
+                      color: j === 0 ? INK_SOFT : INK,
                     }}
                   >
                     {r[j]}
@@ -310,7 +308,7 @@ export const GroupbyScene: React.FC = () => {
         </Note>
 
         {/* ── agg: one row per group; transform: one per row ── */}
-        <Listing lines={GROUPBY.aggMean.lines} x={RIGHT_X} top={y(TOP)} width={640} size={SIZE} at={onePerGroupAt - 6} out={q5At - 4} />
+        <Listing lines={GROUPBY.aggMean.lines} x={RIGHT_X} top={y(TOP)} width={690} size={SIZE} at={onePerGroupAt - 6} out={q5At - 4} />
         <DataTable
           g={mg}
           cols={colsOf(GROUPBY.aggMean)}
@@ -327,7 +325,7 @@ export const GroupbyScene: React.FC = () => {
         </Note>
 
         {/* ── A share of the group's total ── */}
-        <Listing lines={GROUPBY.pct.lines} x={X0} top={below} width={1000} size={SIZE} at={divideAt - 2} />
+        <Listing lines={GROUPBY.pct.lines} x={X0} top={below} width={1110} size={SIZE} at={divideAt - 2} />
         <Note at={percentAt - 4} x={g.right + 40} y={g.rowTop(north)}>
           <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>
             <Num>{base.rows[north][2]}</Num> ÷ <Num>{GROUPBY.transformSum.rows[north][1]}</Num> = <Num>{base.rows[north][3]}</Num>%

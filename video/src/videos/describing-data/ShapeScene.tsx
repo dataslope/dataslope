@@ -68,7 +68,7 @@ const Panel: React.FC<{
         <Arrow from={[tailFrom, base - h(150)]} to={[tailTo, base - h(150)]} at={tailAt} dur={18} color={INK_SOFT} width={2.2} />
       ) : null}
       <Tag x={x + w / 2} y={base + h(16)} opacity={ease(frame, gapAt - 4, 12)} size={22}>
-        mean − median <span style={{ color: STAT_INK, fontWeight: 500 }}>{signed(shape.gap)}</span>
+        Mean − median <span style={{ color: STAT_INK, fontWeight: 500 }}>{signed(shape.gap)}</span>
       </Tag>
     </>
   );
@@ -147,7 +147,7 @@ export const ShapeScene: React.FC = () => {
 
       {/* ── Phase A: three samples of five thousand ── */}
       <div style={{ position: "absolute", inset: 0, opacity: 1 - phaseB, transform: `translateY(${-phaseB * 40}px)` }}>
-        <FigLabel n="7" title="Three samples of 5,000, with each one's median and mean" at={shapeAt - 6} x={160} y={y(330)} />
+        <FigLabel n="7" title="Three samples of 5,000, with each one’s median and mean" at={shapeAt - 6} x={160} y={y(330)} />
         <Drift from={shapeFrom} to={peaksFrom} scale={0.02} origin={[960, y(PANEL_BASE)]}>
           <Panel shape={SKEW.left} x={PANEL_X.left} name="Left-skewed" at={leftAt - 6} marks={belowAt} gapAt={belowAt + 8} tail="left" tailAt={leftAt} />
           <Panel shape={SKEW.symmetric} x={PANEL_X.symmetric} name="Symmetric" at={symAt - 6} marks={togetherAt} gapAt={togetherAt + 6} />
@@ -174,14 +174,14 @@ export const ShapeScene: React.FC = () => {
             y={y(PANEL_BASE) - right.counts[rightPeak] * rUnit - 44}
             opacity={ease(frame, peakAt - 2, 10) * (1 - ease(frame, rightAt - 2, 10))}
             color={INK_SOFT}
-            size={21}
+            size={22}
           >
-            the peak
+            The peak
           </Tag>
-          <Tag x={rightX + rightW} y={y(PANEL_BASE) - h(190)} opacity={ease(frame, tailAt + 6, 10) * (1 - ease(frame, aboveAt - 4, 10))} color={INK_SOFT} size={21} align="right">
-            the tail
+          <Tag x={rightX + rightW} y={y(PANEL_BASE) - h(190)} opacity={ease(frame, tailAt + 6, 10) * (1 - ease(frame, aboveAt - 4, 10))} color={INK_SOFT} size={22} align="right">
+            The tail
           </Tag>
-          <Tag x={rightX + rightW / 2 + 40} y={y(PANEL_TOP) - h(8)} opacity={ease(frame, aboveAt, 12)} size={21} align="left">
+          <Tag x={rightX + rightW / 2 + 40} y={y(PANEL_TOP) - h(8)} opacity={ease(frame, aboveAt, 12)} size={22} align="left">
             <span style={{ color: INK }}>median</span> · <span style={{ color: STAT_INK }}>mean</span>
           </Tag>
         </Drift>
@@ -214,15 +214,15 @@ export const ShapeScene: React.FC = () => {
               <line x1={HX.x0} x2={HX.x1} y1={hb + 0.5} y2={hb + 0.5} stroke={INK} strokeWidth={1.6} />
             </Svg>
             {[150, 165, 175, 185, 200].map((v) => (
-              <Tag key={v} x={sx(HX, v)} y={hb + 12} opacity={ease(frame, peaksAt, 14)} color={INK_SOFT} size={20}>
+              <Tag key={v} x={sx(HX, v)} y={hb + 12} opacity={ease(frame, peaksAt, 14)} color={INK_SOFT} size={22}>
                 {v}
               </Tag>
             ))}
             <Tag x={sx(HX, HEIGHTS.muA)} y={hb - peakH - h(64)} opacity={ease(frame, mixAt - 2, 12)} color={BLUE_INK} size={23} bold>
-              <Mark at={neitherAt - 2}>one group, around {HEIGHTS.muA}</Mark>
+              <Mark at={neitherAt - 2}>One group, around {HEIGHTS.muA}</Mark>
             </Tag>
             <Tag x={sx(HX, HEIGHTS.muB)} y={hb - peakH - h(64)} opacity={ease(frame, heightsAt - 2, 12)} color={SECOND_INK} size={23} bold>
-              <Mark at={neitherAt + 4}>another, around {HEIGHTS.muB}</Mark>
+              <Mark at={neitherAt + 4}>Another, around {HEIGHTS.muB}</Mark>
             </Tag>
             {meanIn > 0 ? (
               <Svg>
@@ -234,17 +234,17 @@ export const ShapeScene: React.FC = () => {
             </Tag>
             <Pulse x={meanX} y={hb - h(100)} at={neitherAt - 2} color={STAT} r={8} />
             <Pulse x={meanX} y={hb - h(100)} at={middleAt - 2} color={STAT} r={8} />
-            <Tag x={meanX} y={hb + h(44)} opacity={ease(frame, middleAt - 4, 12)} color={STAT_INK} size={21}>
-              the middle
+            <Tag x={meanX} y={hb + h(44)} opacity={ease(frame, middleAt - 4, 12)} color={STAT_INK} size={22}>
+              The middle
             </Tag>
-            <Tag x={sx(HX, 146)} y={hb - h(120) - 32} opacity={ease(frame, mattersAt - 2, 12)} color={INK_SOFT} size={21}>
-              a tail
+            <Tag x={sx(HX, 146)} y={hb - h(120) - 32} opacity={ease(frame, mattersAt - 2, 12)} color={INK_SOFT} size={22}>
+              A tail
             </Tag>
-            <Tag x={sx(HX, 204)} y={hb - h(120) - 32} opacity={ease(frame, mattersAt + 6, 12)} color={INK_SOFT} size={21}>
-              a tail
+            <Tag x={sx(HX, 204)} y={hb - h(120) - 32} opacity={ease(frame, mattersAt + 6, 12)} color={INK_SOFT} size={22}>
+              A tail
             </Tag>
-            <Tag x={sx(HX, 206)} y={hb - h(60)} opacity={ease(frame, columnAt - 2, 12) * (1 - ease(frame, mixAt - 4, 10))} color={INK_SOFT} size={21} align="right">
-              one column
+            <Tag x={sx(HX, 206)} y={hb - h(60)} opacity={ease(frame, columnAt - 2, 12) * (1 - ease(frame, mixAt - 4, 10))} color={INK_SOFT} size={22} align="right">
+              One column
             </Tag>
           </Drift>
           <Ink at={tailsAt - 2} dur={16} style={{ left: 160, top: y(910), whiteSpace: "nowrap" }}>

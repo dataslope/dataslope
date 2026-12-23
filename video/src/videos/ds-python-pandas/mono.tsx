@@ -10,7 +10,7 @@ import { MONO } from "../../theme/fonts";
  */
 const style = (color?: string, weight = 500): React.CSSProperties => ({
   fontFamily: MONO,
-  fontSize: "max(19px, 0.92em)",
+  fontSize: "max(22px, 0.92em)",
   fontStyle: "normal",
   fontWeight: weight,
   color,

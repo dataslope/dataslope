@@ -122,7 +122,7 @@ export const WalletScene: React.FC = () => {
         </Svg>
         {/* What a dot is, at the cloud's thin end. */}
         <Ink at={adoptedAt} dur={14} style={{ left: T0 + 30, top: y(LINE_Y) - h(26) - h(70) - 46, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(20, INK_SOFT) }}>people using the number</span>
+          <span style={{ ...note(22, INK_SOFT) }}>people using the number</span>
         </Ink>
         <Ink at={yearAt - 4} dur={14} style={{ left: T0 - 4, top: y(LINE_Y) + 22, whiteSpace: "nowrap" }}>
           <span style={{ ...headline(44) }}>1938</span>
@@ -131,10 +131,10 @@ export const WalletScene: React.FC = () => {
           <div style={{ ...note(22, INK_SOFT), lineHeight: 1.45, whiteSpace: "nowrap" }}>
             <div>{WALLET.town}</div>
             <div style={{ opacity: ease(frame, sampleAt, 10) }}>
-              a sample card in <Mark at={everyAt}>every wallet</Mark>
+              A sample card in <Mark at={everyAt}>every wallet</Mark>
             </div>
             <div style={{ opacity: ease(frame, realAt - 2, 10), color: INK }}>
-              carrying <Mark at={realAt + 4}>one real person&apos;s number</Mark>
+              carrying <Mark at={realAt + 4}>one real person’s number</Mark>
             </div>
           </div>
         </Note>
@@ -154,22 +154,22 @@ export const WalletScene: React.FC = () => {
         <Note at={uniqueAt - 4} x={T0} y={y(UNIQUE_Y)}>
           <div style={{ ...body(36), color: INK, whiteSpace: "nowrap" }}>
             <Strike at={uniqueAt + 2}>Unique</Strike>
-            <span style={{ opacity: ease(frame, sharedAt - 2, 10), color: ACCENT_INK, fontStyle: SERIF_ITALIC }}> shared by thousands</span>
+            <span style={{ opacity: ease(frame, sharedAt - 2, 10), color: INK, fontStyle: SERIF_ITALIC }}> shared by thousands</span>
           </div>
         </Note>
         <Note at={permanentAt - 4} x={T0} y={y(PERMANENT_Y)}>
           <div style={{ ...body(36), color: INK, whiteSpace: "nowrap" }}>
             <Strike at={permanentAt + 2}>Permanent</Strike>
-            <span style={{ opacity: ease(frame, cancelledAt - 2, 10), color: ACCENT_INK, fontStyle: SERIF_ITALIC }}> cancelled</span>
+            <span style={{ opacity: ease(frame, cancelledAt - 2, 10), color: INK, fontStyle: SERIF_ITALIC }}> cancelled</span>
           </div>
         </Note>
         <Ink at={betsAt - 6} dur={20} style={{ left: 120, top: y(MORAL_Y), whiteSpace: "nowrap" }}>
           <span style={{ ...body(40, true), color: INK }}>
-            A natural key bets on <Mark at={controlAt - 6}>promises you don&apos;t control.</Mark>
+            A natural key bets on <Mark at={controlAt - 6}>promises you don’t control.</Mark>
           </span>
         </Ink>
         <Ink at={fiveAt + 10} dur={14} style={{ right: 1920 - 1824, top: y(SOURCE_Y), whiteSpace: "nowrap" }}>
-          <span style={{ ...label(19, INK_SOFT), fontWeight: 500 }}>Figures: {WALLET.source}</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>Figures: {WALLET.source}</span>
         </Ink>
       </Drift>
     </AbsoluteFill>

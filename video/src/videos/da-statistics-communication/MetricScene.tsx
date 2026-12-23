@@ -182,21 +182,23 @@ export const MetricScene: React.FC = () => {
           </span>
         </Note>
         <Note at={driverAt - 2} x={TABLE_X} y={g.rowTop(3) + h(132)}>
-          <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Likeliest: low-intent traffic dropped away</span>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
+            Likeliest: <b>low-intent traffic dropped away</b>
+          </span>
         </Note>
         <Note at={campaignAt - 2} x={TABLE_X} y={g.rowTop(3) + h(162)}>
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>A paused campaign, or bots now filtered out</span>
         </Note>
         <Note at={checkAt - 2} x={TABLE_X} y={g.rowTop(3) + h(200)}>
-          <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            Check next: sessions by channel
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
+            Check next: <b>sessions by channel</b>
             <span style={{ opacity: ease(frame, ordersFellAt - 2, 10) }}>; say orders fell</span>
           </span>
         </Note>
 
         <Note at={finishAt - 2} x={X0} y={y(LIST_Y) + 4 * h(PITCH) + h(40)}>
           <span style={{ ...note(28, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            Finish with the likeliest driver, and what you&apos;d check next
+            Finish with the likeliest driver, and what you’d check next
           </span>
         </Note>
       </Drift>

@@ -10,7 +10,7 @@ import { MONO, SANS } from "../../theme/fonts";
 import { Arrow, Code, Drift, Line, Listing, listingHeight, listingWidth, Mark, MARK_GREEN, MARK_RED, OK_INK, VRule, X0 } from "./parts";
 
 const COL = [X0, 1010];
-const SIZE = 21;
+const SIZE = 24;
 
 /** A schema or table name, set large in mono, in its own color. */
 const Name: React.FC<{ at: number; x: number; y: number; color?: string; out?: number; size?: number; children: React.ReactNode }> = ({ at, x, y, color = INK, out, size = 28, children }) => (
@@ -77,8 +77,8 @@ export const EnvScene: React.FC = () => {
   const q9Out = q10At - 6;
 
   // ── The targets ──
-  const lineY = y(292);
-  const headY = y(368);
+  const lineY = y(276);
+  const headY = y(348);
   const schemaY = headY + h(50);
   const restY = schemaY + h(44);
   const ruleX = (COL[0] + 780 + COL[1]) / 2;
@@ -87,18 +87,18 @@ export const EnvScene: React.FC = () => {
   const refLine = ["FROM {{ ref('stg_orders') }}"];
   const refW = listingWidth(refLine, SIZE);
   const refX = ruleX - refW / 2;
-  const refTop = y(572);
+  const refTop = y(552);
   const refH = listingHeight(1, SIZE);
-  const nameY = y(690);
-  const hardTop = y(796);
+  const nameY = y(676);
+  const hardTop = y(780);
   const hardLine = ["FROM analytics.stg_orders"];
   const hardW = listingWidth(hardLine, SIZE);
 
   // ── Question 10: the schema config, and the names it gives ──
   const cfgLine = ["{{ config(schema='staging') }}"];
   const cfgW = listingWidth(cfgLine, SIZE);
-  const cfgX = ruleX - cfgW / 2;
-  const row1 = y(702);
+  const cfgX = X0;
+  const row1 = y(696);
   const row2 = row1 + h(62);
 
   return (
@@ -160,8 +160,8 @@ export const EnvScene: React.FC = () => {
           One reference, in the model
         </Line>
         <Listing lines={refLine} x={refX} top={refTop} width={refW} size={SIZE} at={resolvesAt} out={q9Out} marks={[{ line: "ref(", text: "{{ ref('stg_orders') }}", at: resolvesAt + 8 }]} />
-        <Arrow points={[[refX + 40, refTop + refH + 6], [refX + 40, refTop + refH + 30], [COL[0] + 140, refTop + refH + 30], [COL[0] + 140, nameY - 10]]} at={aliceAt} out={q9Out} />
-        <Arrow points={[[refX + refW - 40, refTop + refH + 6], [refX + refW - 40, refTop + refH + 30], [COL[1] + 140, refTop + refH + 30], [COL[1] + 140, nameY - 10]]} at={nightlyAt} out={q9Out} />
+        <Arrow points={[[refX + 40, refTop + refH + 6], [refX + 40, refTop + refH + 24], [COL[0] + 140, refTop + refH + 24], [COL[0] + 140, nameY - 10]]} at={aliceAt} out={q9Out} />
+        <Arrow points={[[COL[1] + 140, refTop + refH + 6], [COL[1] + 140, nameY - 10]]} at={nightlyAt} out={q9Out} />
         <Name at={aliceAt + 8} x={COL[0]} y={nameY} out={q9Out}>
           <span style={{ color: BLUE_INK }}>dbt_alice</span>.stg_orders
         </Name>
@@ -184,7 +184,6 @@ export const EnvScene: React.FC = () => {
           size={SIZE}
           at={writtenAt}
           rule={ACCENT}
-          ink={{ 0: ACCENT_INK }}
           marks={[{ line: "analytics.stg_orders", text: "analytics.stg_orders", at: writtenAt + 6, color: MARK_RED }]}
           out={q9Out}
         />
@@ -195,8 +194,8 @@ export const EnvScene: React.FC = () => {
           color={ACCENT}
           out={q9Out}
         />
-        <Line at={notAt} x={COL[1] + 170} y={hardTop - h(4)} color={ACCENT_INK} weight={600} out={q9Out}>
-          Reads production, not her change
+        <Line at={notAt} x={COL[1] + 170} y={hardTop - h(4)} weight={600} out={q9Out}>
+          <span style={{ color: ACCENT_INK }}>Reads production</span>, not her change
         </Line>
 
         {/* ── Question 10: the schema config, and the macro ── */}
@@ -226,10 +225,10 @@ export const EnvScene: React.FC = () => {
         </Line>
         <Name at={customizeAt} x={COL[1]} y={row2 + h(26)} size={26}>
           <Mark at={dropAt} color={MARK_GREEN}>
-            <span style={{ color: OK_INK }}>staging</span>
+            staging
           </Mark>
         </Name>
-        <Line at={customizeAt + 6} x={COL[1]} y={row2 + h(26) + h(46)} color={OK_INK} weight={600}>
+        <Line at={customizeAt + 6} x={COL[1]} y={row2 + h(26) + h(46)} weight={600}>
           A customized macro, in prod
         </Line>
       </Drift>

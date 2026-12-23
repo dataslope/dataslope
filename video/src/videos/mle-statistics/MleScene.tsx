@@ -105,12 +105,12 @@ export const MleScene: React.FC = () => {
         </Svg>
         {/* The small sample: three in three, piling against 100%. */}
         <Curve points={raw} at={threeAt + 4} dur={24} color={BAD} width={3.2} />
-        <Line at={hundredAt} x={X0} y={y(792)} size={26} color={BAD_INK} weight={600}>
-          <Num>3</Num> clicks in <Num>3</Num> views: peak at <Num>100%</Num>
+        <Line at={hundredAt} x={X0} y={y(792)} size={26} weight={600}>
+          <Num>3</Num> clicks in <Num>3</Num> views: <span style={{ color: BAD_INK }}>peak at <Num>100%</Num></span>
         </Line>
-        <Line at={pretendAt} x={X0} y={y(842)} size={26} color={OK_INK} weight={600}>
+        <Line at={pretendAt} x={X0} y={y(842)} size={26} weight={600}>
           Add a pretend click and skip, a prior:{" "}
-          <span style={{ opacity: ease(frame, fourAt - 2, 10) }}>
+          <span style={{ opacity: ease(frame, fourAt - 2, 10), color: OK_INK }}>
             <Num>4</Num> in <Num>5</Num>, <Num>80%</Num>
           </span>
         </Line>
@@ -136,10 +136,10 @@ export const MleScene: React.FC = () => {
           </span>
         </Ink>
         <Ink at={minusAt - 4} dur={14} style={{ left: R_X0, top: y(508), whiteSpace: "nowrap" }}>
-          <span style={{ ...note(26, OK_INK), fontWeight: 600 }}>
+          <span style={{ ...note(26, INK), fontWeight: 600 }}>
             Its log:{" "}
             <MathRun>
-              <Num>2,000</Num> × log 0.5 = −<Num>1,386.29</Num>
+              <Num>2,000</Num> × log 0.5 = <span style={{ color: OK_INK }}>−<Num>1,386.29</Num></span>
             </MathRun>
           </span>
         </Ink>
@@ -164,7 +164,7 @@ export const MleScene: React.FC = () => {
           </span>
         </Line>
         <Line at={logisticAt + 6} x={R_X0} y={y(760)} size={22} color={INK_SOFT}>
-          Logistic regression&apos;s objective
+          Logistic regression’s objective
         </Line>
         <Line at={l2At} x={R_X0} y={y(830)} size={26} weight={600}>
           L2 penalty = a normal prior on the weights

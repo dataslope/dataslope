@@ -86,7 +86,7 @@ export const HookScene: React.FC = () => {
           })}
         </div>
         <Note at={nightAt + 6} x={JOB.x} y={top - h(112)} dim={dim}>
-          <span style={{ ...label(21, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>every night</span>
+          <span style={{ ...label(22, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Every night</span>
         </Note>
 
         {/* Three tables and a dashboard read what it writes. */}
@@ -125,13 +125,13 @@ export const HookScene: React.FC = () => {
 
         {/* What it has to survive, each where it hits. */}
         <Pill x={JOB.x + 30} y={top + BOX_H + h(26)} at={rerunAt} tone="bad" dim={dim}>
-          ↻ a rerun
+          ↻ A rerun
         </Pill>
         <Pill x={SRC.x} y={top + BOX_H + h(26)} at={columnsAt} tone="bad" dim={dim}>
-          new columns
+          New columns
         </Pill>
         <Pill x={SRC.x} y={top + BOX_H + h(84)} at={arrivingAt} tone="bad" dim={dim}>
-          data that never stops
+          Data that never stops
         </Pill>
         {/* The arrivals: a stream of dots falling into the source from above. */}
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: flowIn * (1 - ease(frame, dim, 12) * 0.6) }}>
@@ -146,12 +146,12 @@ export const HookScene: React.FC = () => {
         {/* The round. */}
         <Note at={elevenAt - 2} x={X0} y={y(760)}>
           <span style={{ ...note(34, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            Pipelines and the systems around them: <span style={{ color: BLUE_INK }}><Num>11</Num> questions</span>
+            Pipelines and the systems around them: <Num>11</Num> questions
           </span>
         </Note>
         <Note at={eightAt - 2} x={X0} y={y(830)}>
           <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>
-            <b style={{ color: BLUE_INK }}>
+            <b>
               <Num>8</Num>
             </b>{" "}
             with a figure each
@@ -159,7 +159,7 @@ export const HookScene: React.FC = () => {
         </Note>
         <Note at={threeAt - 2} x={X0 + 380} y={y(830)}>
           <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>
-            <b style={{ color: BLUE_INK }}>
+            <b>
               <Num>3</Num>
             </b>{" "}
             quick ones at the end

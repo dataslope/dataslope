@@ -33,11 +33,11 @@ import {
 /** The Venn lens, inner join's matches: a deep green that white type reads on. */
 const MATCH = ds("green", 700);
 
-const R_X = 800;
+const R_X = 776;
 const LIST_TOP = 380;
 const ROW = 62;
 /** The bridge's database, painted. */
-const DB_W = 140;
+const DB_W = 150;
 
 type Ctx = { w: (beat: string, phrase: string) => number; y: Layout["y"]; h: Layout["h"] };
 
@@ -48,7 +48,7 @@ const Acid: React.FC<{ c: Ctx }> = ({ c }) => {
   const parts = [
     { letter: "A", word: "Atomicity", gist: "All or nothing", at: c.w("r-acid", "atomicity") },
     { letter: "C", word: "Consistency", gist: "Every constraint holds", at: c.w("r-acid", "consistency") },
-    { letter: "I", word: "Isolation", gist: "Concurrent transactions don't corrupt each other", at: c.w("r-acid", "isolation") },
+    { letter: "I", word: "Isolation", gist: "Concurrent transactions don’t corrupt each other", at: c.w("r-acid", "isolation") },
     { letter: "D", word: "Durability", gist: "A commit survives a crash", at: c.w("r-acid", "durability") },
   ];
   const top = c.y(360);
@@ -88,9 +88,9 @@ const Norm: React.FC<{ c: Ctx }> = ({ c }) => {
   const EMAIL = "ava@mail.com";
   const NEW = "ava@new.com";
   const top = c.y(372);
-  const cg = tableGeometry({ x: R_X, top, cols: [{ name: "id" }, { name: "email" }], rows: [["7", EMAIL]], extra: [["7", NEW]], headH: c.h(42), rowH: c.h(46), headSize: 20, bodySize: 22 });
-  const og = tableGeometry({ x: 1100, top, cols: [{ name: "order_id" }, { name: "customer_id" }], rows: [["101", "7"], ["102", "7"], ["103", "7"]], headH: c.h(42), rowH: c.h(46), headSize: 20, bodySize: 22 });
-  const dg = tableGeometry({ x: 1470, top, cols: [{ name: "order_id" }, { name: "email" }], rows: [["101", EMAIL], ["102", EMAIL], ["103", EMAIL]], extra: [["101", NEW]], headH: c.h(42), rowH: c.h(46), headSize: 20, bodySize: 22 });
+  const cg = tableGeometry({ x: R_X, top, cols: [{ name: "id" }, { name: "email" }], rows: [["7", EMAIL]], extra: [["7", NEW]], headH: c.h(42), rowH: c.h(46), headSize: 22, bodySize: 24 });
+  const og = tableGeometry({ x: 1092, top, cols: [{ name: "order_id" }, { name: "customer_id" }], rows: [["101", "7"], ["102", "7"], ["103", "7"]], headH: c.h(42), rowH: c.h(46), headSize: 22, bodySize: 24 });
+  const dg = tableGeometry({ x: 1462, top, cols: [{ name: "order_id" }, { name: "email" }], rows: [["101", EMAIL], ["102", EMAIL], ["103", EMAIL]], extra: [["101", NEW]], headH: c.h(42), rowH: c.h(46), headSize: 22, bodySize: 24 });
   const notesTop = c.y(640);
   return (
     <>
@@ -117,7 +117,7 @@ const Norm: React.FC<{ c: Ctx }> = ({ c }) => {
         ]}
       />
       <Note at={harderAt + 14} x={dg.x} y={dg.rowTop(3) + c.h(14)}>
-        <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>One copy changed, two stale</span>
+        <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>One copy changed, <span style={{ color: ACCENT_INK }}>two stale</span></span>
       </Note>
       <Note at={disagreeAt} x={R_X} y={notesTop}>
         <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
@@ -132,7 +132,7 @@ const Norm: React.FC<{ c: Ctx }> = ({ c }) => {
         </span>
       </Note>
       <Note at={firstAt} x={R_X} y={notesTop + c.h(100)}>
-        <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+        <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
           Normalize first<span style={{ opacity: ease(frame, profAt, 10) }}>; denormalize where profiling blames a join</span>
         </span>
       </Note>
@@ -148,7 +148,7 @@ const Joins: React.FC<{ c: Ctx }> = ({ c }) => {
   const innerAt = c.w("r-joins", "Inner keeps only matches");
   const innerRowsAt = c.w("r-joins", "twenty-four rows");
   const leftAt = c.w("r-joins", "Left keeps every customer");
-  const nullsAt = c.w("r-joins", "with nulls where there's no order");
+  const nullsAt = c.w("r-joins", "with nulls where there’s no order");
   const thirtyAt = c.w("r-joins", "thirty");
   const sixAt = c.w("r-joins", "the six who never ordered");
   const rightAt = c.w("r-joins", "Right mirrors it");
@@ -186,16 +186,16 @@ const Joins: React.FC<{ c: Ctx }> = ({ c }) => {
       </Svg>
       <Note at={innerRowsAt} x={R_X + 700} y={c.y(400)}>
         <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-          <b>inner</b>: <Num>{RAPID.joins.inner}</Num> rows
+          <b>Inner</b>: <Num>{RAPID.joins.inner}</Num> rows
         </span>
       </Note>
       <Note at={thirtyAt} x={R_X + 700} y={c.y(400) + c.h(48)}>
         <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-          <b>left</b>: <Num>{RAPID.joins.left}</Num> rows
+          <b>Left</b>: <Num>{RAPID.joins.left}</Num> rows
         </span>
       </Note>
       <Note at={nullsAt} x={R_X + 700} y={c.y(400) + c.h(96)}>
-        <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
           Order columns <i>null</i> for:
         </span>
       </Note>
@@ -206,7 +206,7 @@ const Joins: React.FC<{ c: Ctx }> = ({ c }) => {
       ))}
       <Note at={rightAt} x={R_X + 700} y={c.y(400) + c.h(250)}>
         <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
-          <b>right</b>: the mirror
+          <b>Right</b>: the mirror
           <span style={{ opacity: ease(frame, fullAt, 10) }}>
             ; <b>full</b>: both sides
           </span>
@@ -218,6 +218,13 @@ const Joins: React.FC<{ c: Ctx }> = ({ c }) => {
 
 // ── 15. Keys ────────────────────────────────────────────────────────────────
 
+/** A table's name with the key it holds, over the table. */
+const KeyName: React.FC<{ table: string; kind: string; column: string }> = ({ table, kind, column }) => (
+  <span style={{ fontSize: 24 }}>
+    {table} <span style={{ color: INK_SOFT }}>· {kind}</span> <SmallMono color={BLUE_INK}>{column}</SmallMono>
+  </span>
+);
+
 const Keys: React.FC<{ c: Ctx }> = ({ c }) => {
   const frame = useCurrentFrame();
   const pkAt = c.w("r-keys", "A primary key identifies each row");
@@ -225,7 +232,7 @@ const Keys: React.FC<{ c: Ctx }> = ({ c }) => {
   const autoAt = c.w("r-keys", "indexed automatically");
   const fkAt = c.w("r-keys", "A foreign key points at");
   const missingAt = c.w("r-keys", "no order can name a missing customer");
-  const doesntAt = c.w("r-keys", "Postgres doesn't index the foreign key's column");
+  const doesntAt = c.w("r-keys", "Postgres doesn’t index the foreign key’s column");
   const yourselfAt = c.w("r-keys-fix", "Index it yourself");
   const scansAt = c.w("r-keys-fix", "scans the whole orders table");
   const top = c.y(372);
@@ -236,8 +243,8 @@ const Keys: React.FC<{ c: Ctx }> = ({ c }) => {
     rows: [["1", "Ava"], ["2", "Ben"]],
     headH: c.h(44),
     rowH: c.h(46),
-    headSize: 20,
-    bodySize: 22,
+    headSize: 22,
+    bodySize: 24,
   });
   const og = tableGeometry({
     x: R_X,
@@ -246,24 +253,24 @@ const Keys: React.FC<{ c: Ctx }> = ({ c }) => {
     rows: [["101", "1"], ["103", "2"]],
     headH: c.h(44),
     rowH: c.h(46),
-    headSize: 20,
-    bodySize: 22,
+    headSize: 22,
+    bodySize: 24,
   });
   const idxTop = c.y(700);
-  const ig = tableGeometry({ x: R_X, top: idxTop, cols: RAPID.keys.cols.map((n) => ({ name: n })), rows: RAPID.keys.rows, headH: c.h(42), rowH: c.h(42), headSize: 20, bodySize: 21 });
+  const ig = tableGeometry({ x: R_X, top: idxTop, cols: RAPID.keys.cols.map((n) => ({ name: n })), rows: RAPID.keys.rows, headH: c.h(42), rowH: c.h(42), headSize: 22, bodySize: 24 });
   return (
     <>
       <TableName g={cg} at={pkAt}>
-        customers <span style={{ color: INK_SOFT, fontWeight: 500 }}>· primary key</span> <SmallMono color={BLUE_INK}>id</SmallMono>
+        <KeyName table="customers" kind="primary key" column="id" />
       </TableName>
       <DataTable g={cg} cols={[{ name: "id", ink: BLUE_INK }, { name: "name" }]} rows={[["1", "Ava"], ["2", "Ben"]].map((cells, i) => ({ cells, at: pkAt + 4 + i * 3 }))} at={pkAt} />
       <Note at={uniqueAt} x={cg.x} y={cg.rowTop(2) + c.h(14)}>
         <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
-          unique, never null<span style={{ color: OK_INK, fontWeight: 500, opacity: ease(frame, autoAt, 10) }}>, indexed for you</span>
+          Unique, never null<span style={{ opacity: ease(frame, autoAt, 10) }}>, indexed for you</span>
         </span>
       </Note>
       <TableName g={og} at={fkAt - 4}>
-        orders <span style={{ color: INK_SOFT, fontWeight: 500 }}>· foreign key</span> <SmallMono color={BLUE_INK}>customer_id</SmallMono>
+        <KeyName table="orders" kind="foreign key" column="customer_id" />
       </TableName>
       <DataTable
         g={og}
@@ -282,17 +289,17 @@ const Keys: React.FC<{ c: Ctx }> = ({ c }) => {
         <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>No customer 9: refused</span>
       </Note>
       <Note at={doesntAt - 4} x={R_X} y={idxTop - c.h(48)}>
-        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
+        <span style={{ ...note(26, INK_SOFT), whiteSpace: "nowrap" }}>
           Indexes on these two tables, from <SmallMono color={INK}>pg_indexes</SmallMono>:
         </span>
       </Note>
       <DataTable g={ig} cols={RAPID.keys.cols.map((n) => ({ name: n }))} rows={RAPID.keys.rows.map((cells, i) => ({ cells, at: doesntAt + i * 3 }))} at={doesntAt - 2} />
-      <Note at={doesntAt + 12} x={ig.right + 40} y={idxTop + c.h(30)}>
-        <div style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
+      <Note at={doesntAt + 12} x={ig.right + 48} y={idxTop + c.h(14)}>
+        <div style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
           <b style={{ color: ACCENT_INK }}>No index on</b> <SmallMono>customer_id</SmallMono>
         </div>
-        <div style={{ ...note(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap", marginTop: c.h(14), opacity: ease(frame, yourselfAt, 10) }}>Index it yourself</div>
-        <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", marginTop: c.h(8), opacity: ease(frame, scansAt, 10) }}>or lookups and deletes scan all orders</div>
+        <div style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap", marginTop: c.h(10), opacity: ease(frame, yourselfAt, 10) }}>Index it yourself</div>
+        <div style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap", marginTop: c.h(8), opacity: ease(frame, scansAt, 10) }}>or lookups and deletes scan all orders</div>
       </Note>
     </>
   );
@@ -309,31 +316,31 @@ const Cover: React.FC<{ c: Ctx }> = ({ c }) => {
   const cv = RAPID.cover;
   return (
     <>
-      <Listing lines={cv.query.slice(1)} x={R_X} top={top} width={760} size={20} at={holdsAt - 6} />
-      <Listing lines={cv.include} x={R_X} top={top + c.h(118)} width={760} size={20} at={holdsAt} marks={[{ line: "INCLUDE", text: "INCLUDE (amount)", at: holdsAt + 8 }]} />
-      <Note at={aloneAt - 6} x={R_X} y={top + c.h(250)}>
-        <div style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
+      <Listing lines={cv.query.slice(1)} x={R_X} top={top} width={860} size={24} at={holdsAt - 6} />
+      <Listing lines={cv.include} x={R_X} top={top + c.h(122)} width={860} size={24} at={holdsAt} marks={[{ line: "INCLUDE", text: "INCLUDE (amount)", at: holdsAt + 8 }]} />
+      <Note at={aloneAt - 6} x={R_X} y={top + c.h(254)}>
+        <div style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
           Index on <SmallMono>customer_id</SmallMono> alone: <SmallMono>Bitmap Heap Scan</SmallMono>,{" "}
           <b style={{ color: ACCENT_INK }}>
             <Num>{cv.heapBlocks}</Num> table pages
           </b>
         </div>
       </Note>
-      <Note at={aloneAt} x={R_X} y={top + c.h(300)}>
-        <div style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
+      <Note at={aloneAt} x={R_X} y={top + c.h(306)}>
+        <div style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
           With <SmallMono>amount</SmallMono> inside: <SmallMono>Index Only Scan</SmallMono>,{" "}
           <b style={{ color: OK_INK }}>
             <SmallMono>Heap Fetches: {cv.heapFetches}</SmallMono>
           </b>
         </div>
       </Note>
-      <Note at={zeroAt + 4} x={R_X} y={top + c.h(360)}>
-        <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>
-          The same <SmallMono>SUM</SmallMono>, {cv.spend}, <b style={{ color: OK_INK }}>zero trips to the table</b>
+      <Note at={zeroAt + 4} x={R_X} y={top + c.h(372)}>
+        <span style={{ ...note(26, INK_SOFT), whiteSpace: "nowrap" }}>
+          The same <SmallMono>SUM</SmallMono>, {cv.spend}, <b>zero trips to the table</b>
         </span>
       </Note>
-      <Note at={priceAt - 4} x={R_X} y={top + c.h(420)}>
-        <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
+      <Note at={priceAt - 4} x={R_X} y={top + c.h(438)}>
+        <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
           The price: <b>a wider index</b>
         </span>
       </Note>
@@ -368,8 +375,11 @@ export const RapidScene: React.FC = () => {
     { n: 15, label: "Primary key vs foreign key", at: n.word("r-keys", "A primary key"), body: <Keys c={c} /> },
     { n: 16, label: "Covering index", at: n.word("r-cover", "A covering index"), body: <Cover c={c} /> },
   ];
-  const listBottom = y(LIST_TOP) + items.length * h(ROW);
-  const dbTop = y(560);
+  // The bridge: five requests, each landing on the store's own left edge (the
+  // painting keeps a 2.5% margin), and the sentence they draw under them.
+  const db = { x: 1010, top: y(490) };
+  const dbH = cylinderH(DB_W);
+  const reach = db.x + DB_W * 0.025 - 6;
 
   return (
     <AbsoluteFill>
@@ -387,23 +397,22 @@ export const RapidScene: React.FC = () => {
         <RapidFire items={items} x={X0} top={y(LIST_TOP)} rowH={h(ROW)} width={600} at={moreAt + 6} end={end} />
 
         {/* ── The bridge ── */}
-        <Spot art="chipmunk" at={isoAt + 4} left={1260} top={y(330)} width={480} />
-        <Note at={isoAt} x={X0} y={listBottom + h(46)}>
+        <Spot art="chipmunk" at={isoAt + 4} left={1350} top={y(300)} width={460} />
+        <Note at={isoAt} x={R_X} y={db.top + dbH + h(36)}>
           <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
             Isolation, locks, deadlocks:
             <span style={{ opacity: ease(frame, sideAt, 10) }}> the database&rsquo;s side</span>
           </span>
         </Note>
-        <Note at={manyAt} x={X0} y={listBottom + h(94)}>
+        <Note at={manyAt} x={R_X} y={db.top + dbH + h(80)}>
           <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
-            of <b style={{ color: BLUE_INK }}>many requests arriving at once</b>
+            of <b>many requests arriving at once</b>
           </span>
         </Note>
         {Array.from({ length: 5 }, (_, i) => (
-          <Flow key={i} points={[[800, dbTop + h(20) + i * h(30)], [1040, dbTop + h(80)]]} at={manyAt + i * 2} color={BAR} width={2.4} head={12} out={end + 400} />
+          <Flow key={i} points={[[R_X, db.top + dbH * 0.08 + i * dbH * 0.22], [reach, db.top + dbH * (0.32 + i * 0.12)]]} at={manyAt + i * 2} color={BAR} width={2.4} head={12} out={end + 400} />
         ))}
-        {/* The painted store, its front centred where the requests meet. */}
-        <Cylinder x={1060} y={dbTop + h(80) - cylinderH(DB_W) * 0.58} w={DB_W} at={manyAt - 2} />
+        <Cylinder x={db.x} y={db.top} w={DB_W} at={manyAt - 2} />
         <NextLine at={nextAt} x={X0} y={y(820)} width={900}>
           concurrency
         </NextLine>

@@ -4,6 +4,7 @@ import { ease } from "../../components/motion";
 import { QuestionCard, Tick } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BLUE_INK, INK, INK_SOFT, PAPER, TABULAR, label, note } from "../../editorial/style";
+import { cellInked, WRONG_BAND } from "../../editorial/tint";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -30,13 +31,14 @@ const Count: React.FC<{ x: number; y: number; at: number; name: string; rows: st
         boxSizing: "border-box",
         border: `2px solid ${bad ? ACCENT : BLUE_INK}`,
         borderRadius: 10,
-        background: bad ? `color-mix(in srgb, ${ACCENT} 8%, ${PAPER})` : PAPER,
+        backgroundColor: PAPER,
+        backgroundImage: bad ? `linear-gradient(${WRONG_BAND}, ${WRONG_BAND})` : undefined,
         opacity: p,
         transform: `translateY(${(1 - p) * 10}px)`,
       }}
     >
-      <div style={{ ...label(20, INK_SOFT) }}>{name}</div>
-      <div style={{ ...note(34, bad ? ACCENT_INK : INK), fontWeight: 500, ...TABULAR }}>{rows}</div>
+      <div style={{ ...label(22, bad ? INK : INK_SOFT) }}>{name}</div>
+      <div style={{ ...note(34, bad ? ACCENT_INK : INK), ...cellInked(bad ? [{ at, color: WRONG_BAND }] : []), fontWeight: 500, ...TABULAR }}>{rows}</div>
     </div>
   );
 };
@@ -139,7 +141,7 @@ export const CheckScene: React.FC = () => {
         <Count x={FIG_X + 396} y={figTop} at={fourteenAt - 2} name="after the join" rows="14,000 rows" bad />
         {/* Above its box, so the row under it is free for step 3's example. */}
         <Note at={fanAt - 2} x={FIG_X + 396} y={figTop - h(38)}>
-          <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Something is fanning out</span>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Something is fanning out</span>
         </Note>
 
         {/* ── Examples for the filter, NULL and reconcile checks ── */}
@@ -149,11 +151,11 @@ export const CheckScene: React.FC = () => {
         <Note at={notInAt - 2} x={FIG_X} y={besideY(3)}>
           <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
             <Mono color={INK}>NOT IN</Mono> against a column with nulls:{" "}
-            <span style={{ color: ACCENT_INK, fontWeight: 500 }}>{NULLS.notIn} rows</span>
+            <span style={{ color: INK, fontWeight: 500 }}>{NULLS.notIn} rows</span>
           </span>
         </Note>
         <Note at={financeAt - 2} x={FIG_X} y={besideY(4)}>
-          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>like the finance report</span>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Like the finance report</span>
         </Note>
 
         {/* ── The range check's example ── */}

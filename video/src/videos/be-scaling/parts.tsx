@@ -1,12 +1,14 @@
 import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
-import { arrowHead, lineLength, roundedPolyline, type Pt } from "../../components/arrow";
+import { arrowHead, roundedPolyline, type Pt } from "../../components/arrow";
 import { Illustration } from "../../components/Illustration";
 import { bob, drift, ease, pop } from "../../components/motion";
 import { OK, OK_INK } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
+import { RIGHT_BAND, WRONG_BAND } from "../../editorial/tint";
 import { Ink } from "../../editorial/ui";
+import { onTint } from "../../editorial/tint";
 import { ds } from "../../theme/brand";
 import { ILLUSTRATIONS, VIDEO } from "./data";
 
@@ -34,8 +36,8 @@ export const Q_SIZE = 56;
 // ── Colors: inkOf (theme/brand.ts) and the editorial palette only ────────────
 
 export const MARK = HIGHLIGHT;
-export const MARK_BAD = `color-mix(in srgb, ${ACCENT} 26%, transparent)`;
-export const MARK_OK = `color-mix(in srgb, ${OK} 24%, transparent)`;
+export const MARK_BAD = WRONG_BAND;
+export const MARK_OK = RIGHT_BAND;
 /** A server's color, one per server: three blues for the first three and the
  *  accent purple for the one added (non-semantic, telling servers apart). */
 export const SERVER = [ds("blue", 300), ds("blue", 500), ds("blue", 800), ds("purple", 500)] as const;
@@ -146,7 +148,7 @@ export const Mark: React.FC<{ at: number; out?: number; dur?: number; color?: st
           opacity: p > 0 ? 1 - o : 0,
         }}
       />
-      <span style={{ position: "relative" }}>{children}</span>
+      <span style={{ position: "relative", color: onTint("currentColor", p * (1 - o)) }}>{children}</span>
     </span>
   );
 };
@@ -194,7 +196,7 @@ export const Node: React.FC<{
   bare?: boolean;
   opacity?: number;
   children?: React.ReactNode;
-}> = ({ x, y, w, h, at, title, sub, tone = "data", fill, size = 24, subSize = 20, dim, out, lit = 0, dashed, bare, opacity = 1, children }) => {
+}> = ({ x, y, w, h, at, title, sub, tone = "data", fill, size = 24, subSize = 22, dim, out, lit = 0, dashed, bare, opacity = 1, children }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const p = pop(frame, at, fps, 16);
@@ -225,7 +227,7 @@ export const Node: React.FC<{
         transformOrigin: "50% 50%",
       }}
     >
-      {title ? <span style={{ ...label(size, t.ink), fontWeight: 500, whiteSpace: "nowrap", textAlign: "center" }}>{title}</span> : null}
+      {title ? <span style={{ ...label(size, INK), fontWeight: 500, whiteSpace: "nowrap", textAlign: "center" }}>{title}</span> : null}
       {sub ? <span style={{ ...note(subSize, INK_SOFT), whiteSpace: "nowrap", textAlign: "center" }}>{sub}</span> : null}
       {children}
     </div>
@@ -262,8 +264,6 @@ export const Flow: React.FC<{
     samples.length > 2
       ? samples
       : Array.from({ length: 41 }, (_, i) => [points[0][0] + ((points[1][0] - points[0][0]) * i) / 40, points[0][1] + ((points[1][1] - points[0][1]) * i) / 40] as Pt);
-  const len = lineLength(line);
-  const reach = head > 0 ? Math.max(0, (len - head + 1) / len) : 1;
   const [sx, sy] = points[0];
   const [tx, ty] = points[points.length - 1];
   const across = Math.abs(tx - sx) >= Math.abs(ty - sy);
@@ -283,9 +283,9 @@ export const Flow: React.FC<{
           <path d={path} fill="none" stroke={color} strokeWidth={width} strokeDasharray={dash} />
         </g>
       ) : (
-        <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p * reach} 1`} />
+        <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p} 1`} />
       )}
-      {head > 0 ? <path d={arrowHead(line, head, head * 0.53, { filled: true })} fill={color} opacity={ease(frame, at + dur - 4, 5)} /> : null}
+      {head > 0 ? <path d={arrowHead(line, head, head * 0.53)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, at + dur - 4, 5)} /> : null}
     </svg>
   );
 };
@@ -314,7 +314,7 @@ export const Pill: React.FC<{
           borderRadius: 8,
           border: `2px solid ${t.line}`,
           background: solid ? t.line : t.fill,
-          ...label(size, solid ? PAPER : t.ink),
+          ...label(size, solid ? PAPER : INK),
           fontWeight: 500,
           whiteSpace: "nowrap",
         }}
@@ -543,7 +543,7 @@ export const MiniMap: React.FC<{
           left: Math.min(MAP.w - 180, Math.max(0, labelX - 90)),
           width: 180,
           textAlign: "center",
-          ...label(19, INK),
+          ...label(22, INK),
           fontWeight: 500,
           whiteSpace: "nowrap",
         }}

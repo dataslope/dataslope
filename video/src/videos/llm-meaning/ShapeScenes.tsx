@@ -9,29 +9,7 @@ import { Sfx } from "../../sound/Sfx";
 import { ds } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
 import { LOGITS, MOE, PARAMS, PROMPT, thousands } from "./data";
-import {
-  Arrow,
-  DATA,
-  DATA_TINT,
-  Fade,
-  FAINT,
-  FIG_Y,
-  fix,
-  Headline,
-  Kicker,
-  lerp,
-  LINE,
-  Mark,
-  POINT,
-  POINT_INK,
-  pulse,
-  Spot,
-  Svg,
-  Tag,
-  tintOf,
-  TokenChip,
-  X0,
-} from "./parts";
+import { Arrow, DATA, DATA_TINT, Fade, FAINT, FIG_Y, fix, Headline, Kicker, lerp, LINE, Mark, POINT, POINT_INK, pulse, Spot, Svg, Tag, tintOf, TokenChip, X0, VALUE, VALUE_INK } from "./parts";
 
 /** A strip of empty cells: a token's vector, drawn without numbers. */
 const Strip: React.FC<{ cells: number; w?: number; h?: number; at: number; frame: number; strong?: boolean }> = ({
@@ -141,14 +119,14 @@ export const PathScene: React.FC = () => {
       ).map(([x, t, at, sub]) => (
         <Fade key={t} at={at - 2} style={{ left: x, top: top0 - 84 }}>
           <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>{t}</span>
-          {sub ? <div style={{ ...note(19, INK_SOFT), marginTop: 2, whiteSpace: "nowrap" }}>{sub}</div> : null}
+          {sub ? <div style={{ ...note(22, INK_SOFT), marginTop: 2, whiteSpace: "nowrap" }}>{sub}</div> : null}
         </Fade>
       ))}
       {toks.map((t, i) => (
         <React.Fragment key={i}>
           <Fade at={textAt - 2 + i * 2} style={{ left: X.text, top: rowY(i) }}>
             {/* Outlined in ink (the owner, 2026-11-13). */}
-            <TokenChip text={t.piece} size={23} outline />
+            <TokenChip text={t.piece} size={24} outline />
           </Fade>
           <Fade at={idsAt + i * 3} style={{ left: X.ids, top: rowY(i) + 8 }}>
             <span style={{ fontFamily: MONO, fontWeight: 500, fontSize: 24, color: INK, ...TABULAR }}>{t.id}</span>
@@ -159,7 +137,7 @@ export const PathScene: React.FC = () => {
             <span style={{ display: "inline-flex", alignItems: "center", gap: 6, opacity: ease(frame, positionAt + i * 2, 8) }}>
               <span style={{ ...note(22, POINT_INK), fontWeight: 500 }}>+</span>
               {[0, 1, 2].map((c) => (
-                <span key={c} style={{ width: 14, height: 30, borderRadius: 3, background: `color-mix(in srgb, ${POINT} 30%, ${PAPER})` }} />
+                <span key={c} style={{ width: 14, height: 30, borderRadius: 3, background: `color-mix(in srgb, ${VALUE} 30%, ${PAPER})` }} />
               ))}
             </span>
           </Fade>
@@ -259,15 +237,15 @@ export const PathScene: React.FC = () => {
       <Arrow from={[X.emb + 230, mid]} to={[blockL - 2, mid]} at={blockAt - 2} color={INK_SOFT} />
       <Arrow from={[blockR + 2, mid]} to={[X.stack - 2, mid]} at={repeatsAt - 4} color={INK_SOFT} />
       <Fade at={aroundAt + 4} style={{ left: X.att - 10, top: blockBot + 52 }}>
-        <Tag size={21} color={POINT_INK}>
+        <Tag size={22} color={INK}>
           The input, added back in
         </Tag>
       </Fade>
       {/* On top of the stack, the output layer the parameter count will name. */}
       <Fade at={modelAt - 2} style={{ left: X.stack, top: blockBot - SLABS * 40 - 66, width: 220 }}>
         <div style={{ borderRadius: 6, padding: "8px 14px 10px", background: tintOf(INK) }}>
-          <div style={{ ...label(21, INK) }}>Output layer</div>
-          <div style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>a score per token</div>
+          <div style={{ ...label(22, INK) }}>Output layer</div>
+          <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>a score per token</div>
         </div>
       </Fade>
       <Fade at={thirtyAt - 2} style={{ left: X.stack, top: blockBot + 14, display: "flex", alignItems: "baseline", gap: 12 }}>
@@ -433,7 +411,7 @@ export const ParamsScene: React.FC = () => {
       <Arrow from={[X0 + 380, WY + 72]} to={[X0 + 4, WY + 72]} at={widthAt} color={INK_SOFT} />
       <Fade at={holdAt - 4} style={{ left: X0, top: WY + 92 }}>
         <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-          <b style={{ fontWeight: 600 }}>Width:</b> what one token&apos;s vector can hold <span style={{ color: INK_SOFT, ...TABULAR }}>({thousands(PARAMS.dModel)} numbers)</span>
+          <b style={{ fontWeight: 600 }}>Width:</b> what one token’s vector can hold <span style={{ color: INK_SOFT, ...TABULAR }}>({thousands(PARAMS.dModel)} numbers)</span>
         </span>
       </Fade>
       <Svg>
@@ -454,7 +432,7 @@ export const ParamsScene: React.FC = () => {
         <div style={{ ...note(22, INK_SOFT), marginTop: 6, whiteSpace: "nowrap", ...TABULAR }}>({PARAMS.layers} blocks)</div>
       </Fade>
       <Note at={bothAt - 2} x={X0 + 30 * 26 + 60} y={WY - 6}>
-        <span style={{ ...note(26, POINT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>You need both.</span>
+        <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>You need both.</span>
       </Note>
     </AbsoluteFill>
   );
@@ -547,7 +525,7 @@ export const ExpertsScene: React.FC = () => {
         </div>
       ) : null}
       <Fade at={fewAt + 4} style={{ left: GX, top: GY + 4 * (EH + EG) + 6 }}>
-        <Tag size={21}>Each token: two of sixteen</Tag>
+        <Tag size={22}>Each token: two of sixteen</Tag>
       </Fade>
 
       {/* ── Fig. 22: DeepSeek-V3's two counts ── */}
@@ -566,10 +544,10 @@ export const ExpertsScene: React.FC = () => {
               <span style={{ ...label(22, INK) }}>{name}</span>
             </Fade>
             <Svg opacity={p > 0 ? 1 : 0}>
-              <rect x={BX} y={top + 44} width={Math.max(4, (v / ds3.total) * BW * p)} height={46} rx={3} fill={i ? POINT : DATA} />
+              <rect x={BX} y={top + 44} width={Math.max(4, (v / ds3.total) * BW * p)} height={46} rx={3} fill={i ? VALUE : DATA} />
             </Svg>
             <Fade at={at} style={{ left: BX + (v / ds3.total) * BW + 16, top: top + 50 }}>
-              <span style={{ fontFamily: MONO, fontWeight: 500, fontSize: 28, color: i ? POINT_INK : INK, whiteSpace: "nowrap", ...TABULAR }}>
+              <span style={{ fontFamily: MONO, fontWeight: 500, fontSize: 28, color: i ? VALUE_INK : INK, whiteSpace: "nowrap", ...TABULAR }}>
                 {v} billion
               </span>
             </Fade>
@@ -597,6 +575,7 @@ export const TopScene: React.FC = () => {
   const allAt = n.word("top", "hundred and twenty-eight thousand");
   const highestAt = n.word("best", "highest");
   const guessesAt = n.word("best", "guesses");
+  const nextWordAt = n.word("best", "comes next");
 
   const VY = y(500);
   const LX = 1000;
@@ -619,7 +598,7 @@ export const TopScene: React.FC = () => {
 
       <FigLabel n="22" title="At the top: a score for every token in the vocabulary" at={from} x={X0} y={y(FIG_Y)} />
       <Fade at={lastAt - 4} style={{ left: X0, top: VY - 64 }}>
-        <span style={{ ...label(22, INK_SOFT) }}>The last position&apos;s vector, after every block</span>
+        <span style={{ ...label(22, INK_SOFT) }}>The last position’s vector, after every block</span>
       </Fade>
       <Fade at={lastAt - 2} style={{ left: X0, top: VY, display: "flex", alignItems: "center", gap: 16 }}>
         <Strip cells={14} w={26} h={34} at={lastAt} frame={frame} strong />
@@ -627,8 +606,8 @@ export const TopScene: React.FC = () => {
       {/* From the vector's last cell to the column of tokens. */}
       <Arrow from={[X0 + 14 * 26 - 1, VY + 17]} to={[LX - 4, VY + 17]} at={scoreAt - 4} />
       <Fade at={scoreAt - 2} style={{ left: LX, top: y(350) }}>
-        <span style={{ ...label(21, INK_SOFT) }}>Token</span>
-        <span style={{ ...label(21, INK_SOFT), position: "absolute", left: ZERO - LX + 60 }}>Score</span>
+        <span style={{ ...label(22, INK_SOFT) }}>Token</span>
+        <span style={{ ...label(22, INK_SOFT), position: "absolute", left: ZERO - LX + 60 }}>Score</span>
       </Fade>
       <Svg opacity={ease(frame, scoreAt, 12)}>
         <line x1={ZERO} x2={ZERO} y1={rowTop(0) - 6} y2={rowTop(LOGITS.tokens.length) - 18} stroke={LINE} strokeWidth={1.6} />
@@ -643,11 +622,11 @@ export const TopScene: React.FC = () => {
         return (
           <React.Fragment key={t}>
             <Fade at={scoreAt + i * 5} style={{ left: LX, top }}>
-              {/* Outlined: ink, and red on the two likeliest. */}
-              <TokenChip text={` ${t}`} size={23} border={on ? POINT : INK} outline />
+              {/* Outlined in ink; the two likeliest take the darker bars. */}
+              <TokenChip text={` ${t}`} size={24} border={INK} outline />
             </Fade>
             <Svg>
-              <rect x={v >= 0 ? ZERO : ZERO - w} y={top + 8} width={w} height={34} rx={3} fill={on ? POINT : DATA} />
+              <rect x={v >= 0 ? ZERO : ZERO - w} y={top + 8} width={w} height={34} rx={3} fill={on ? ds("blue", 800) : DATA} />
             </Svg>
             <div
               style={{
@@ -676,15 +655,15 @@ export const TopScene: React.FC = () => {
         </span>
       </Fade>
       <Fade at={allAt + 8} style={{ left: LX, top: rowTop(LOGITS.tokens.length) + 56 }}>
-        <div style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>Four example scores.</div>
-        <div style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
+        <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Four example scores.</div>
+        <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
           {thousands(PARAMS.vocab)}: the vocabulary of the same mid-sized model.
         </div>
       </Fade>
       <Note at={highestAt - 2} x={X0} y={VY + 130}>
         <div style={{ ...body(44), color: INK, whiteSpace: "nowrap" }}>The highest are its best guesses</div>
-        <div style={{ ...body(44, true), color: POINT_INK, whiteSpace: "nowrap", marginTop: 4, opacity: ease(frame, guessesAt + 6, 12) }}>
-          at what comes next.
+        <div style={{ ...body(44, true), color: INK, whiteSpace: "nowrap", marginTop: 4, opacity: ease(frame, guessesAt + 6, 12) }}>
+          at <Mark at={nextWordAt} dur={20}>what comes next.</Mark>
         </div>
       </Note>
     </AbsoluteFill>

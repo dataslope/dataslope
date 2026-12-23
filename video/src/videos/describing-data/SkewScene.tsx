@@ -9,18 +9,23 @@ import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ORDERS } from "./data";
 import { Arrow, Bracket, DATA, Drift, lerp, Mark, Pulse, STAT, STAT_INK, Svg, Tag } from "./parts";
+import { ds } from "../../theme/brand";
 
 const BASE = 830;
 const X0 = 160;
 const X1_WIDE = 1720;
 const X1_NARROW = 860;
 
+/** The bar the narration explains: the tallest one, its bin and its count. */
+const TALLEST = ORDERS.counts.indexOf(Math.max(...ORDERS.counts));
+const BIN_LO = ORDERS.lo + TALLEST * ORDERS.bin;
+
 /** A row of the when-to-use table: a small shape, the case, the center. */
 const ROWS = [
-  { beat: "symmetric", word: "Symmetric", center: "mean", what: "Symmetric, no wild values", answer: "Mean", red: true, sub: "Uses every value" },
-  { beat: "skewed", word: "Skewed", center: "median", what: "Skewed, or outliers", answer: "Median", red: false, sub: "Incomes, prices, wait times" },
-  { beat: "categories", word: "Categories", center: "mode", what: "Categories", answer: "Mode", red: false, sub: "The most common one" },
-  { beat: "peaks", word: "two peaks", center: "single", what: "Two peaks", answer: "No single center", red: false, sub: "" },
+  { beat: "symmetric", word: "Symmetric", center: "mean", what: "Symmetric, no wild values", answer: "Mean", stat: true, sub: "Uses every value" },
+  { beat: "skewed", word: "Skewed", center: "median", what: "Skewed, or outliers", answer: "Median", stat: false, sub: "Incomes, prices, wait times" },
+  { beat: "categories", word: "Categories", center: "mode", what: "Categories", answer: "Mode", stat: false, sub: "The most common one" },
+  { beat: "peaks", word: "two peaks", center: "single", what: "Two peaks", answer: "No single center", stat: false, sub: "" },
 ] as const;
 
 /** The little shape at the start of each row, drawn in as the row arrives. */
@@ -40,7 +45,7 @@ const Glyph: React.FC<{ kind: number; x: number; y: number; p: number; hot?: num
       <line x1={x} x2={x + w} y1={y + hgt + 1} y2={y + hgt + 1} stroke={INK_SOFT} strokeWidth={1.4} opacity={p} />
       {kind === 2 ? (
         [0.55, 1, 0.35].map((v, i) => (
-          <rect key={i} x={x + 6 + i * 28} y={y + hgt - v * hgt * p} width={20} height={v * hgt * p} fill={i === 1 && hot > 0.5 ? STAT : DATA} opacity={0.85} />
+          <rect key={i} x={x + 6 + i * 28} y={y + hgt - v * hgt * p} width={20} height={v * hgt * p} fill={i === 1 && hot > 0.5 ? ds("blue", 800) : DATA} opacity={0.85} />
         ))
       ) : (
         <path
@@ -70,9 +75,12 @@ export const SkewScene: React.FC = () => {
   // ── Cues ──
   const ordersFrom = n.beat("orders").from;
   const fiveAt = n.word("orders", "five hundred");
-  const modestAt = n.word("orders", "modest");
-  const tailAt = n.word("orders", "long tail");
-  const rightAt = n.word("orders", "right");
+  const barAt = n.word("bar", "each bar");
+  const rangeAt = n.word("bar", "price range");
+  const binAt = n.word("bar", "bin");
+  const modestAt = n.word("modest", "modest");
+  const tailAt = n.word("modest", "long tail");
+  const rightAt = n.word("modest", "right");
   const twentyThreeAt = n.word("median", "twenty-three");
   const twentySixAt = n.word("mean", "twenty-six");
   const widerAt = n.word("alarm", "wider");
@@ -160,7 +168,7 @@ export const SkewScene: React.FC = () => {
           <line x1={X.x0} x2={X.x1} y1={base + 0.5} y2={base + 0.5} stroke={INK} strokeWidth={1.6} />
         </Svg>
         {[0, 20, 40, 60, 80, 100].map((v) => (
-          <Tag key={v} x={sx(X, v)} y={base + 12} opacity={ease(frame, fiveAt, 14) * (v % 40 === 20 ? 1 - shift : 1)} color={INK_SOFT} size={20}>
+          <Tag key={v} x={sx(X, v)} y={base + 12} opacity={ease(frame, fiveAt, 14) * (v % 40 === 20 ? 1 - shift : 1)} color={INK_SOFT} size={22}>
             ${v}
           </Tag>
         ))}
@@ -175,14 +183,40 @@ export const SkewScene: React.FC = () => {
           color={INK_SOFT}
           width={2.4}
         />
-        <Tag x={sx(X, 46)} y={base - h(150) - 40} opacity={ease(frame, tailAt, 12) * (1 - tailDim)} color={INK_SOFT} size={21} align="left">
-          a long tail of big orders
+        <Tag x={sx(X, 46)} y={base - h(150) - 40} opacity={ease(frame, tailAt, 12) * (1 - tailDim)} color={INK_SOFT} size={22} align="left">
+          A long tail of big orders
         </Tag>
-        <Tag x={sx(X, 14)} y={base - peak * unit - h(60)} opacity={ease(frame, modestAt - 2, 12) * (1 - ease(frame, medianAt - 6, 10))} color={INK_SOFT} size={21}>
-          most orders
+        {/* What a bar is: the tallest one lit, how many orders it counts, and
+            the price range it covers. */}
+        <Svg opacity={ease(frame, barAt - 4, 10) * (1 - ease(frame, modestAt - 8, 12))}>
+          <rect
+            x={sx(X, BIN_LO) + 1.5}
+            y={base - peak * unit}
+            width={sx(X, BIN_LO + ORDERS.bin) - sx(X, BIN_LO) - 3}
+            height={peak * unit}
+            fill={ds("blue", 800)}
+          />
+        </Svg>
+        <Tag
+          x={sx(X, BIN_LO + ORDERS.bin / 2) + 14}
+          y={base - peak * unit - h(44)}
+          opacity={ease(frame, barAt, 12) * (1 - ease(frame, modestAt - 8, 12))}
+          color={INK}
+          size={23}
+          bold
+          align="left"
+        >
+          {ORDERS.counts[TALLEST]} orders
+          <span style={{ opacity: ease(frame, rangeAt - 4, 12) }}>
+            {" "}from ${BIN_LO} to ${BIN_LO + ORDERS.bin}
+          </span>
+          <span style={{ opacity: ease(frame, binAt - 4, 12) }}>: one bin</span>
+        </Tag>
+        <Tag x={sx(X, 14)} y={base - peak * unit - h(60)} opacity={ease(frame, modestAt - 2, 12) * (1 - ease(frame, medianAt - 6, 10))} color={INK_SOFT} size={22}>
+          Most orders
         </Tag>
 
-        {/* The median, in ink, and the mean, in red, pulled out past it. */}
+        {/* The median, in ink, and the mean, in orange, pulled out past it. */}
         {medIn > 0 ? (
           <Svg opacity={medIn}>
             <line x1={medX} x2={medX} y1={base - (base - markTop) * medGrow} y2={base} stroke={INK} strokeWidth={3.2} strokeLinecap="round" />
@@ -203,8 +237,8 @@ export const SkewScene: React.FC = () => {
         <Pulse x={sx(X, 80)} y={base - h(150)} at={dragsAt - 2} color={STAT} r={6} />
         <Pulse x={(medX + meanX) / 2} y={markTop - 8} at={widerAt - 2} color={STAT} r={8} />
         <Bracket x0={medX} x1={meanX} y={markTop - 8} at={alarmAt - 6} color={STAT} up />
-        <Tag x={sx(X, meanShown) + 190} y={markTop - 34} opacity={ease(frame, alarmAt - 2, 12)} color={STAT_INK} size={21} align="left">
-          a gap of ${fmt(ORDERS.gap)}: skew
+        <Tag x={sx(X, meanShown) + 190} y={markTop - 34} opacity={ease(frame, alarmAt - 2, 12)} color={STAT_INK} size={22} align="left">
+          A gap of ${fmt(ORDERS.gap)}: skew
         </Tag>
         <Pulse x={medX} y={markTop} at={leadAt - 2} color={INK} r={6} />
         <Pulse x={meanX} y={markTop} at={aboveAt - 6} color={STAT} r={6} />
@@ -215,8 +249,8 @@ export const SkewScene: React.FC = () => {
 
       {/* How far the values spread: the question the next part takes up. */}
       <Bracket x0={sx(X, 6)} x1={sx(X, 60)} y={base + h(54)} at={moveAt - 6} color={INK} />
-      <Tag x={sx(X, 33)} y={base + h(62)} opacity={ease(frame, moveAt, 12)} size={21}>
-        and how far apart?
+      <Tag x={sx(X, 33)} y={base + h(62)} opacity={ease(frame, moveAt, 12)} size={22}>
+        And how far apart?
       </Tag>
 
       {/* ── Which center, when: the lesson's rules, a row at a time ── */}
@@ -234,7 +268,7 @@ export const SkewScene: React.FC = () => {
                 left: 930,
                 top: top - 14,
                 width: 900,
-                height: 76,
+                height: r.sub ? 100 : 76,
                 background: HIGHLIGHT,
                 opacity: 0.35 * now,
                 borderRadius: 6,
@@ -263,7 +297,7 @@ export const SkewScene: React.FC = () => {
                 top: top + 2,
                 opacity: ease(frame, answerAt[i] - 6, 12),
                 whiteSpace: "nowrap",
-                ...label(28, r.red ? STAT_INK : INK),
+                ...label(28, r.stat ? STAT_INK : INK),
                 fontWeight: 500,
                 lineHeight: 1.2,
                 ...halo,
@@ -279,7 +313,7 @@ export const SkewScene: React.FC = () => {
                   top: top + 46,
                   opacity: ease(frame, subAt[i] - 4, 12),
                   whiteSpace: "nowrap",
-                  ...label(20, INK_SOFT),
+                  ...label(22, INK_SOFT),
                   fontWeight: 500,
                 }}
               >

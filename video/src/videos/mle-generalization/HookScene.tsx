@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, headline, INK, INK_SOFT, label, PAPER, TABULAR } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, BAR, headline, INK, INK_SOFT, label, PAPER, TABULAR } from "../../editorial/style";
 import { OutlineBadge } from "../../editorial/ui";
 import { ds } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
@@ -139,7 +139,7 @@ export const DataBlock: React.FC<{
               alignItems: "center",
               justifyContent: "center",
               fontFamily: MONO,
-              fontSize: 20,
+              fontSize: 24,
               fontWeight: 500,
               color: INK,
               opacity: p * Math.min(1, (GRID.rows - i) / 3.2) ** 0.6,
@@ -209,13 +209,13 @@ export const HookScene: React.FC = () => {
 
         {/* ── A: random numbers, a coin-flip label, 85% ── */}
         <Say at={rowsAt - 2} x={BX} y={y(256)} out={goneA}>
-          <span style={line(28, BLUE_INK)}>
+          <span style={line(28, INK)}>
             <span style={TABULAR}>{LEAK.rows}</span> rows × <span style={TABULAR}>{commas(LEAK.columns)}</span> columns of random numbers
           </span>
         </Say>
         <DataBlock x={BX} top={BTOP} at={rowsAt} labelAt={coinAt - 4} out={goneA} />
         <Say at={coinAt - 6} x={BX + GRID.cols * (GRID.cw + GRID.gap) + 22 + 20} y={BTOP - h(44)} width={120} align="center" out={goneA}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>label</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Label</span>
         </Say>
         <Say at={coinAt + 4} x={BX} y={BTOP + GRID.rows * (h(GRID.ch) + GRID.gap) + h(30)} out={goneA}>
           <span style={line(26, INK_SOFT)}>Each label a coin flip</span>
@@ -248,7 +248,7 @@ export const HookScene: React.FC = () => {
         </Svg>
         {[0, 1].map((v) => (
           <Say key={v} at={cvAt + 8} x={xAt(v)} y={scaleY + h(18)} width={80} align="center" out={goneA}>
-            <span style={{ ...label(21, INK_SOFT), ...TABULAR }}>{v * 100}%</span>
+            <span style={{ ...label(22, INK_SOFT), ...TABULAR }}>{v * 100}%</span>
           </Say>
         ))}
         <Say at={nothingAt + 10} x={xAt(0.5) + 16} y={scaleY - h(122)} out={goneA}>
@@ -256,7 +256,7 @@ export const HookScene: React.FC = () => {
         </Say>
         <Say at={sixAt - 2} x={SX} y={scaleY + h(92)} out={goneA}>
           <span style={{ ...line(26, INK), display: "inline-flex", alignItems: "center", gap: "0.4em" }}>
-            <OutlineBadge tone="red" size={26}>
+            <OutlineBadge tone="ink" size={26}>
               Question 6
             </OutlineBadge>
             finds where it came from

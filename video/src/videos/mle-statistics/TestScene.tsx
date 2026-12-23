@@ -160,16 +160,16 @@ export const TestScene: React.FC = () => {
             It assumes the null, so it is not
           </Line>
           <Ink at={nullTrueAt} dur={14} style={{ left: R_X0, top: y(652), whiteSpace: "nowrap" }}>
-            <span style={{ ...note(28, BAD_INK) }}>
+            <span style={{ ...note(28, INK) }}>
               <Strike at={nullTrueAt + 12} color={BAD}>
                 The chance the null is true
               </Strike>
             </span>
           </Ink>
           <Ink at={flukeAt} dur={14} style={{ left: R_X0, top: y(708), whiteSpace: "nowrap" }}>
-            <span style={{ ...note(28, BAD_INK) }}>
+            <span style={{ ...note(28, INK) }}>
               <Strike at={flukeAt + 10} color={BAD}>
-                The chance it&apos;s a fluke
+                The chance it’s a fluke
               </Strike>
             </span>
           </Ink>
@@ -244,7 +244,7 @@ export const TestScene: React.FC = () => {
         {Array.from({ length: PEEK.looks }, (_, i) => {
           const k = (i + 1) * PEEK.step;
           return (
-            <Line key={i} at={everyAt + 2 + i * 2} x={tx(k)} y={lookY + h(20)} size={20} color={INK_SOFT} align="center" width={100}>
+            <Line key={i} at={everyAt + 2 + i * 2} x={tx(k)} y={lookY + h(20)} size={22} color={INK_SOFT} align="center" width={100}>
               <Num>{k.toLocaleString("en-US")}</Num>
             </Line>
           );
@@ -253,18 +253,18 @@ export const TestScene: React.FC = () => {
           A look every <Num>{PEEK.step}</Num> labels
         </Line>
         <ColumnRule x={(C_X1 + 60 + R_X0) / 2 + 20} top={y(704)} height={y(880) - y(704)} at={stopAt} />
-        <Line at={stopAt} x={R_X0 + 40} y={y(756)} size={26} color={BAD_INK} weight={600}>
+        <Line at={stopAt} x={R_X0 + 40} y={y(756)} size={26} weight={600}>
           Stop at the first{" "}
           <MathRun>
             <I>p</I> &lt; 0.05
           </MathRun>
           :{" "}
-          <span style={{ opacity: ease(frame, nineteenAt - 2, 10) }}>
+          <span style={{ opacity: ease(frame, nineteenAt - 2, 10), color: BAD_INK }}>
             <Num>{Math.round(PEEK.everyLook * 100)}%</Num> false positives
           </span>
         </Line>
-        <Line at={notFiveAt} x={R_X0 + 40} y={y(812)} size={26} color={OK_INK} weight={600}>
-          Decide once at <Num>{MODELS.n.toLocaleString("en-US")}</Num>: <Num>{Math.round(PEEK.onceAtEnd * 100)}%</Num>
+        <Line at={notFiveAt} x={R_X0 + 40} y={y(812)} size={26} weight={600}>
+          Decide once at <Num>{MODELS.n.toLocaleString("en-US")}</Num>: <span style={{ color: OK_INK }}><Num>{Math.round(PEEK.onceAtEnd * 100)}%</Num></span>
         </Line>
       </Drift>
     </AbsoluteFill>

@@ -8,7 +8,7 @@ import { ColumnRule, FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { EXPERIMENT } from "./data";
-import { Check, Headline, Marker, Ring, STAT, STAT_INK, Svg } from "./parts";
+import { Check, Headline, Marker, Ring, STAT, Svg } from "./parts";
 
 const X: XScale = { lo: -0.5, hi: 3.5, x0: 160, x1: 1060 };
 const BASE = 690;
@@ -75,35 +75,35 @@ export const DecideScene: React.FC = () => {
       <Headline lead="Two questions." at={decideFrom - 6} out={permissionAt - 6} />
       <Headline lead="Permission to look," turn="not to ship." at={permissionAt - 2} turnAt={shipAt - 8} />
 
-      <FigLabel n="5" title="This test's lift, with its 95% interval, in points" at={decideFrom - 4} x={160} y={y(300)} />
+      <FigLabel n="5" title="This test’s lift, with its 95% interval, in points" at={decideFrom - 4} x={160} y={y(300)} />
       <Axis scale={X} base={y(BASE)} ticks={[0, 1, 2, 3]} format={(v) => (v > 0 ? `+${v}` : "0")} at={decideFrom - 4} />
       <Svg opacity={ease(frame, decideFrom - 2, 14)}>
         <line x1={sx(X, 0)} x2={sx(X, 0)} y1={y(392)} y2={y(BASE)} stroke={INK} strokeWidth={1.8} strokeDasharray="6 5" />
       </Svg>
       <Note at={decideFrom + 2} x={sx(X, 0)} y={y(362)} from="up">
-        <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
-          no difference
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
+          No difference
         </span>
       </Note>
 
       {/* ── This test ── */}
       <Ink at={decideFrom - 2} dur={14} style={{ left: 320, top: y(OURS) - 62, whiteSpace: "nowrap" }}>
         <span style={{ ...label(22, INK), fontWeight: 500 }}>This test</span>
-        <span style={{ ...note(21, INK_SOFT), marginLeft: 12 }}>
+        <span style={{ ...note(22, INK_SOFT), marginLeft: 12 }}>
           {fmt(pp(EXPERIMENT.pA))}% to {fmt(pp(EXPERIMENT.pB))}%
         </span>
       </Ink>
       <Interval lo={pp(EXPERIMENT.ciLow)} hi={pp(EXPERIMENT.ciHigh)} mid={lift} y={y(OURS)} t={ours} />
       <Note at={wholeAt - 4} x={sx(X, pp(EXPERIMENT.ciLow))} y={y(OURS) + 22}>
-        <span style={{ ...note(21, STAT_INK), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>
-          the whole interval clears zero
+        <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>
+          The whole interval clears zero
         </span>
       </Note>
       <Ring x={sx(X, pp(EXPERIMENT.ciLow))} y={y(OURS)} at={zeroAt - 4} />
       {/* Its low end: what the size question turns on. */}
       <Ring x={sx(X, pp(EXPERIMENT.ciLow))} y={y(OURS)} at={littleAt - 2} r1={56} />
       <Note at={littleAt} x={sx(X, pp(EXPERIMENT.ciLow))} y={y(OURS) + 58}>
-        <span style={{ ...note(21, INK), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>
+        <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>
           but it could be as little as +{fmt(pp(EXPERIMENT.ciLow))}
         </span>
       </Note>
@@ -132,7 +132,7 @@ export const DecideScene: React.FC = () => {
         <span style={{ ...note(22, INK_SOFT) }}>not math</span>
       </Ink>
       <Ink at={onlyAt - 4} dur={16} style={{ left: COL[1], top: y(OURS) + 58, whiteSpace: "nowrap" }}>
-        <span style={{ ...note(22, STAT_INK), fontWeight: 500 }}>
+        <span style={{ ...note(22, INK), fontWeight: 500 }}>
           Ship only if <Marker at={worthAt - 4}>1 point is worth it</Marker>
         </span>
       </Ink>

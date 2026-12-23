@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { during, ease } from "../../components/motion";
 import { QuestionCard, Tick } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BLUE_INK, INK, INK_SOFT, PAPER, headline, label, note } from "../../editorial/style";
+import { ACCENT_INK, INK, INK_SOFT, PAPER, headline, label, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -17,8 +17,8 @@ const PANEL_GAP = 60;
 /** Room between a column's top rule and its title (set 12px under TOP). */
 const RULE_GAP = 32;
 const BOX_Y = 396;
-const BOX_H = 196;
-const NOTES_Y = 614;
+const BOX_H = 222;
+const NOTES_Y = 638;
 
 /** A file in a bucket. */
 const FileChip: React.FC<{ x: number; y: number; name: string; at: number; lit?: number; ring?: number; gone?: number }> = ({
@@ -44,7 +44,7 @@ const FileChip: React.FC<{ x: number; y: number; name: string; at: number; lit?:
         background: lit > 0 ? `color-mix(in srgb, ${READ} ${lit * 100}%, ${COLUMN_TINT.sale_id})` : COLUMN_TINT.sale_id,
         boxShadow: `inset 0 0 0 ${1.5 + 1.5 * ring}px ${ring > 0 ? OK : `color-mix(in srgb, ${INK} 35%, transparent)`}`,
         fontFamily: MONO,
-        fontSize: 19,
+        fontSize: 24,
         color: INK,
         whiteSpace: "nowrap",
         opacity: p * (1 - 0.6 * gone),
@@ -119,7 +119,7 @@ export const LakeScene: React.FC = () => {
           column, so no hairline runs between them. */}
       <div style={{ position: "absolute", left: 0, top: 12 - RULE_GAP - 2, width: PANEL_W, height: 2, background: INK }} />
       <div style={{ position: "absolute", left: 0, top: 12, ...headline(42), whiteSpace: "nowrap" }}>{text}</div>
-      <div style={{ position: "absolute", left: 0, top: 64, ...label(20, BLUE_INK), whiteSpace: "nowrap", opacity: ease(frame, subAt, 10) }}>{sub}</div>
+      <div style={{ position: "absolute", left: 0, top: 64, ...label(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, subAt, 10) }}>{sub}</div>
     </div>
   );
 
@@ -129,7 +129,7 @@ export const LakeScene: React.FC = () => {
         position: "absolute",
         left: px(i),
         top: boxY,
-        width: PANEL_W - 40,
+        width: PANEL_W,
         height: boxH,
         borderRadius: "6px 6px 28px 28px",
         border: `2px solid ${INK}`,
@@ -139,7 +139,7 @@ export const LakeScene: React.FC = () => {
         opacity: ease(frame, at, 12),
       }}
     >
-      <div style={{ position: "absolute", left: 16, bottom: 12, ...label(19, INK_SOFT), whiteSpace: "nowrap" }}>object storage</div>
+      <div style={{ position: "absolute", left: 16, bottom: 6, ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Object storage</div>
     </div>
   );
 
@@ -161,13 +161,13 @@ export const LakeScene: React.FC = () => {
 
         <div style={{ position: "absolute", inset: 0, opacity: 1 - dimAll }}>
           {/* ── The warehouse ── */}
-          {title(0, whAt, "Warehouse", "structured, cleaned data", whAt + 10)}
+          {title(0, whAt, "Warehouse", "Structured, cleaned data", whAt + 10)}
           <div
             style={{
               position: "absolute",
               left: px(0),
               top: boxY,
-              width: PANEL_W - 40,
+              width: PANEL_W,
               height: boxH,
               borderRadius: 8,
               background: ds("gray", 50),
@@ -181,20 +181,20 @@ export const LakeScene: React.FC = () => {
                 key={t}
                 style={{
                   position: "absolute",
-                  left: 22 + k * 150,
+                  left: 20 + k * 165,
                   top: 26,
-                  width: 132,
+                  width: 150,
                   height: boxH - 90,
                   borderTop: `2px solid ${INK}`,
                   background: `repeating-linear-gradient(180deg, ${COLUMN_TINT.sale_id} 0 18px, ${PAPER} 18px 22px)`,
                   opacity: ease(frame, whAt + 8 + k * 3, 10),
                 }}
               >
-                <div style={{ fontFamily: MONO, fontSize: 19, color: INK, background: PAPER, padding: "2px 4px" }}>{t}</div>
+                <div style={{ fontFamily: MONO, fontSize: 24, color: INK, background: PAPER, padding: "2px 4px" }}>{t}</div>
               </div>
             ))}
-            <div style={{ position: "absolute", left: 22, bottom: 12, ...label(19, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, formatAt, 10) }}>
-              its own managed storage and format
+            <div style={{ position: "absolute", left: 22, bottom: 12, ...label(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, formatAt, 10) }}>
+              Its own managed storage and format
             </div>
           </div>
           <Note at={sqlAt} x={px(0)} y={y(NOTES_Y)}>
@@ -202,10 +202,10 @@ export const LakeScene: React.FC = () => {
           </Note>
 
           {/* ── The lake ── */}
-          {title(1, lakeAt, "Data lake", "raw files, open formats", filesAt)}
+          {title(1, lakeAt, "Data lake", "Raw files, open formats", filesAt)}
           {bucket(1, cheapAt - 6)}
           {["sales.parquet", "events.avro", "clicks.parquet", "users.csv"].map((f, k) => (
-            <FileChip key={f} x={px(1) + 24 + (k % 2) * 220} y={boxY + h(26) + Math.floor(k / 2) * h(52)} name={f} at={filesAt + k * 3} />
+            <FileChip key={f} x={px(1) + 24 + (k % 2) * 246} y={boxY + h(30) + Math.floor(k / 2) * h(58)} name={f} at={filesAt + k * 3} />
           ))}
           <Note at={openAt} x={px(1)} y={y(NOTES_Y)}>
             <span style={{ ...note(23, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Open, cheap, flexible</span>
@@ -220,8 +220,8 @@ export const LakeScene: React.FC = () => {
           {FILES_IN.map((f, k) => (
             <FileChip
               key={f.name}
-              x={px(2) + 24 + k * 116}
-              y={boxY + boxH - h(70)}
+              x={px(2) + 18 + k * 124}
+              y={boxY + boxH - h(72)}
               name={f.name}
               at={houseAt + 6 + k * 3}
               lit={Math.max(f.v3 ? current : 0, f.v1 ? travel : 0)}
@@ -233,10 +233,9 @@ export const LakeScene: React.FC = () => {
           <div
             style={{
               position: "absolute",
-              // Wide enough for "v3 … · an upsert", still inside the bucket.
-              left: px(2) + 14,
-              top: boxY + h(16),
-              width: PANEL_W - 68,
+              left: px(2) + 16,
+              top: boxY + h(14),
+              width: PANEL_W - 32,
               padding: "6px 12px",
               background: ds("gray", 50),
               borderTop: `2px solid ${INK}`,
@@ -244,18 +243,18 @@ export const LakeScene: React.FC = () => {
               opacity: ease(frame, houseAt + 8, 12),
             }}
           >
-            <div style={{ ...label(19, INK_SOFT), marginBottom: 2 }}>transaction log</div>
+            <div style={{ ...label(22, INK_SOFT), marginBottom: 2 }}>
+              Transaction log
+              <span style={{ color: INK, opacity: ease(frame, upsertAt, 10) }}> · v3 is an upsert</span>
+            </div>
             {LOG.map((c, k) => {
               const at = commitAt + 4 + k * 6;
               const mark = c.v === "v3" ? current : c.v === "v1" ? travel : 0;
               return (
-                <div key={c.v} style={{ position: "relative", fontFamily: MONO, fontSize: 19, color: INK, whiteSpace: "nowrap", lineHeight: 1.45, opacity: ease(frame, at, 10) }}>
+                <div key={c.v} style={{ position: "relative", fontFamily: MONO, fontSize: 24, color: INK, whiteSpace: "nowrap", lineHeight: 1.45, opacity: ease(frame, at, 10) }}>
                   <span style={{ position: "absolute", left: -6, right: -6, top: 2, bottom: 2, background: READ, opacity: mark, borderRadius: 3 }} />
                   <span style={{ position: "relative" }}>
                     <b>{c.v}</b> {c.text}
-                    {c.v === "v3" ? (
-                      <span style={{ ...label(19, OK_INK), opacity: ease(frame, upsertAt, 10) }}> · an upsert</span>
-                    ) : null}
                   </span>
                 </div>
               );
@@ -284,7 +283,7 @@ export const LakeScene: React.FC = () => {
               style={{
                 position: "absolute",
                 left: px(2) + (k % 2) * 262,
-                top: y(664) + Math.floor(k / 2) * h(38),
+                top: y(688) + Math.floor(k / 2) * h(38),
                 display: "flex",
                 alignItems: "center",
                 gap: 10,
@@ -297,14 +296,14 @@ export const LakeScene: React.FC = () => {
               {g.text}
             </div>
           ))}
-          <Note at={acidAt + 8} x={px(2)} y={y(744)}>
-            <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>ACID: atomic, consistent, isolated, durable</span>
+          <Note at={acidAt + 8} x={px(2)} y={y(766)}>
+            <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>ACID: atomic, consistent, isolated, durable</span>
           </Note>
-          <Note at={upsertAt + 8} x={px(2)} y={y(770)}>
-            <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>Upsert: update the row with that key, or insert it</span>
+          <Note at={upsertAt + 8} x={px(2)} y={y(792)}>
+            <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Upsert: update the row with that key, or insert it</span>
           </Note>
-          <Note at={reliableAt} x={X0} y={y(790)}>
-            <span style={{ ...note(27, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>A warehouse&apos;s reliability, on the lake&apos;s open, cheaper storage</span>
+          <Note at={reliableAt} x={X0} y={y(800)}>
+            <span style={{ ...note(27, INK), fontWeight: 500, whiteSpace: "nowrap" }}>A warehouse’s reliability, on the lake’s open, cheaper storage</span>
           </Note>
         </div>
 

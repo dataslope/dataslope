@@ -10,13 +10,15 @@ import { Sfx } from "../../sound/Sfx";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
 import { QUICK, UNIQUE } from "./data";
-import { Box, Chip, DataTable, Drift, Flow, Headline, Kicker, Listing, listingWidth, MARK_RED, SmallMono, Spot, Svg, TableName, tableGeometry, type Tone, X0 } from "./parts";
+import { Box, Chip, DataTable, Drift, Flow, Headline, Kicker, linesFrom, Listing, listingWidth, MARK_RED, SmallMono, Spot, Svg, TableName, tableGeometry, type Tone, X0 } from "./parts";
 
 const LIST_TOP = 326;
 const ROW = 58;
 /** Where each answer is drawn, right of the list. */
 const BX = 1050;
 const B_TOP = 330;
+/** Code and result cells in an answer. */
+const SIZE = 24;
 
 type Ctx = { w: (beat: string, phrase: string, opts?: { nth?: number }) => number; y: Layout["y"]; h: Layout["h"] };
 
@@ -43,28 +45,28 @@ const Source: React.FC<{ c: Ctx }> = ({ c }) => {
     <>
       {nodes.map((name, i) => (
         <React.Fragment key={name}>
-          <Box x={nx(i)} y={top} w={W} h={c.h(56)} at={sourceAt - 6 + i * 4} title={name} mono size={20} />
+          <Box x={nx(i)} y={top} w={W} h={c.h(56)} at={sourceAt - 6 + i * 4} title={name} mono size={24} />
           {i > 0 ? <Flow points={[[nx(i - 1) + W + 6, top + c.h(28)], [nx(i) - 8, top + c.h(28)]]} at={sourceAt - 2 + i * 4} /> : null}
         </React.Fragment>
       ))}
       <Ink at={sourceAt + 6} dur={10} style={{ left: nx(0), top: top + c.h(76), whiteSpace: "nowrap" }}>
-        <Chip tone="yellow" size={20}>
+        <Chip tone="yellow" size={22}>
           source test
         </Chip>
       </Ink>
       <Note at={ingestAt} x={nx(0)} y={top + c.h(126)}>
-        <div style={{ ...note(21, INK), whiteSpace: "nowrap" }}>Raw data as it lands</div>
-        <div style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap", marginTop: 6 }}>Points at ingestion</div>
+        <div style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Raw data as it lands</div>
+        <div style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap", marginTop: 6 }}>Points at ingestion</div>
       </Note>
       {[1, 2].map((i) => (
         <Ink key={i} at={modelAt + 4 + (i - 1) * 4} dur={10} style={{ left: nx(i), top: top + c.h(76), whiteSpace: "nowrap" }}>
-          <Chip tone="blue" size={20}>
+          <Chip tone="blue" size={22}>
             model test
           </Chip>
         </Ink>
       ))}
       <Note at={modelAt + 10} x={nx(1)} y={top + c.h(126)}>
-        <span style={{ ...note(21, INK), whiteSpace: "nowrap" }}>Guards your own logic</span>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Guards your own logic</span>
       </Note>
       <Fact at={bothAt} top={top + c.h(240)} color={OK_INK}>
         Do both
@@ -107,8 +109,9 @@ const Where: React.FC<{ c: Ctx }> = ({ c }) => {
         <circle cx={BX + 700 * ease(frame, farAt - 6, 40)} cy={top + c.h(250)} r={9} fill={ACCENT} />
       </Svg>
       <Note at={endAt} x={BX} y={top + c.h(274)}>
-        <span style={{ ...note(22, ACCENT_INK), whiteSpace: "nowrap" }}>
-          Test only at the end<span style={{ opacity: ease(frame, farAt, 10) }}>: a bug travels far before it&rsquo;s caught</span>
+        <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
+          <span style={{ color: ACCENT_INK }}>Test only at the end</span>
+          <span style={{ opacity: ease(frame, farAt, 10) }}>: a bug travels far before it&rsquo;s caught</span>
         </span>
       </Note>
     </>
@@ -125,9 +128,10 @@ const Contract: React.FC<{ c: Ctx }> = ({ c }) => {
   const failsAt = c.w("r-contract", "the build fails");
   const consumerAt = c.w("r-contract", "before any consumer sees it");
   const top = c.y(B_TOP + 30);
-  const lines = QUICK.contract;
-  const w = listingWidth(lines, 19);
-  const rx = BX + w + 50;
+  // The model's own lines, moved to the margin.
+  const lines = linesFrom(QUICK.contract, "- name: fct_orders").map((l) => l.slice(2));
+  const w = listingWidth(lines, SIZE);
+  const rx = BX + w + 40;
   const declared = lines.filter((l) => l.includes("- name:") && !l.includes("fct_orders")).map((l) => l.split("name:")[1].trim());
   const renamed = declared[declared.length - 1];
   const frame = useCurrentFrame();
@@ -138,7 +142,7 @@ const Contract: React.FC<{ c: Ctx }> = ({ c }) => {
         lang="yaml"
         x={BX}
         top={top}
-        size={19}
+        size={SIZE}
         at={declAt - 6}
         step={2}
         marks={[
@@ -149,17 +153,17 @@ const Contract: React.FC<{ c: Ctx }> = ({ c }) => {
         ]}
       />
       <Note at={shapeAt} x={rx} y={top}>
-        <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>The SQL now returns</span>
+        <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>The SQL now returns</span>
       </Note>
       <Ink at={shapeAt + 6} dur={12} style={{ left: rx, top: top + c.h(44), whiteSpace: "nowrap" }}>
-        <div style={{ display: "flex", gap: 24, fontFamily: MONO, fontSize: 21, borderTop: `2px solid ${INK}`, borderBottom: `1.5px solid ${INK}`, padding: "10px 4px" }}>
+        <div style={{ display: "flex", gap: 24, fontFamily: MONO, fontSize: SIZE, borderTop: `2px solid ${INK}`, borderBottom: `1.5px solid ${INK}`, padding: "10px 4px" }}>
           <span style={{ color: INK_SOFT }}>{declared[0]}</span>
           <span style={{ color: ACCENT_INK }}>{renamed.replace(/_usd$/, "")}</span>
         </div>
       </Ink>
       <Note at={shapeAt + 14} x={rx} y={top + c.h(110)}>
-        <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
-          not <SmallMono color={INK}>{renamed}</SmallMono>
+        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
+          Not <SmallMono color={INK}>{renamed}</SmallMono>
         </span>
       </Note>
       <Ink at={failsAt} dur={10} style={{ left: rx, top: top + c.h(170), whiteSpace: "nowrap" }}>
@@ -168,8 +172,8 @@ const Contract: React.FC<{ c: Ctx }> = ({ c }) => {
         </Chip>
       </Ink>
       <Note at={consumerAt} x={rx} y={top + c.h(226)}>
-        <div style={{ ...note(21, INK), whiteSpace: "nowrap" }}>Before any consumer</div>
-        <div style={{ ...note(21, INK), whiteSpace: "nowrap", opacity: ease(frame, consumerAt + 8, 10) }}>sees it</div>
+        <div style={{ ...note(22, INK), whiteSpace: "nowrap" }}>Before any consumer</div>
+        <div style={{ ...note(22, INK), whiteSpace: "nowrap", opacity: ease(frame, consumerAt + 8, 10) }}>sees it</div>
       </Note>
     </>
   );
@@ -185,7 +189,8 @@ const Severity: React.FC<{ c: Ctx }> = ({ c }) => {
   const hundredAt = c.w("r-severity", "error at a hundred");
   const frame = useCurrentFrame();
   const top = c.y(B_TOP + 30);
-  const lines = QUICK.severity;
+  // The test's own lines, moved to the margin.
+  const lines = linesFrom(QUICK.severity, "data_tests:").map((l) => l.slice(2));
   // The dial: failing rows on a log scale, 0 at the left.
   // Lowered 20 px from where it first sat, to make room for the caption that
   // names the two threshold keys between the listing and the dial's labels.
@@ -195,8 +200,8 @@ const Severity: React.FC<{ c: Ctx }> = ({ c }) => {
   return (
     <>
       <Note at={errorAt} x={BX} y={top - c.h(6)}>
-        <div style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
-          <Chip tone="red" size={21}>
+        <div style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+          <Chip tone="red" size={22}>
             error
           </Chip>{" "}
           the default: fails the run
@@ -204,19 +209,19 @@ const Severity: React.FC<{ c: Ctx }> = ({ c }) => {
         </div>
       </Note>
       <Note at={warnAt} x={BX} y={top + c.h(56)}>
-        <div style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
-          <Chip tone="yellow" size={21}>
+        <div style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+          <Chip tone="yellow" size={22}>
             warn
           </Chip>{" "}
           logs and carries on, for soft signals
         </div>
       </Note>
-      <Listing lines={lines} lang="yaml" x={BX} top={top + c.h(130)} size={19} at={warnAt + 4} marks={[{ line: "severity: warn", text: "severity: warn", at: warnAt + 16 }]} />
+      <Listing lines={lines} lang="yaml" x={BX} top={top + c.h(126)} size={SIZE} at={warnAt + 4} marks={[{ line: "severity: warn", text: "severity: warn", at: warnAt + 16 }]} />
       {/* The dial is not the listing above it: dbt ignores error_if on a
           warn-severity test, so the thresholds are named, with the severity
           they need. */}
-      <Note at={thresholdsAt - 4} x={BX} y={dial.y - c.h(124)}>
-        <div style={{ ...note(21, INK), whiteSpace: "nowrap" }}>
+      <Note at={thresholdsAt - 4} x={BX} y={dial.y - c.h(120)}>
+        <div style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
           Thresholds: <SmallMono>warn_if</SmallMono>, <SmallMono>error_if</SmallMono>
           <span style={{ color: INK_SOFT }}>
             , at the default <SmallMono>error</SmallMono> severity
@@ -225,23 +230,23 @@ const Severity: React.FC<{ c: Ctx }> = ({ c }) => {
       </Note>
       <Svg opacity={p}>
         <rect x={pos(1)} y={dial.y - 26} width={(pos(100) - pos(1)) * p} height={26} fill={`color-mix(in srgb, ${ds("yellow", 400)} 40%, transparent)`} />
-        <rect x={pos(100)} y={dial.y - 26} width={(dial.x1 - pos(100)) * ease(frame, hundredAt, 14)} height={26} fill={`color-mix(in srgb, ${ds("red", 400)} 30%, transparent)`} />
+        <rect x={pos(100)} y={dial.y - 26} width={(dial.x1 - pos(100)) * ease(frame, hundredAt, 14)} height={26} fill={MARK_RED} />
         <line x1={dial.x0} y1={dial.y} x2={dial.x1} y2={dial.y} stroke={INK} strokeWidth={2} />
         {[0, 1, 10, 100, 1000].map((v) => (
           <g key={v}>
             <line x1={pos(v)} y1={dial.y} x2={pos(v)} y2={dial.y + 8} stroke={INK_SOFT} strokeWidth={1.5} />
-            <text x={pos(v)} y={dial.y + 32} textAnchor="middle" style={svgText({ ...note(19, INK_SOFT), ...TABULAR })}>
+            <text x={pos(v)} y={dial.y + 34} textAnchor="middle" style={svgText({ ...note(22, INK_SOFT), ...TABULAR })}>
               {v.toLocaleString("en-US")}
             </text>
           </g>
         ))}
-        <text x={pos(1) + 8} y={dial.y - 36} style={svgText(label(20, inkOf.yellow))}>
+        <text x={pos(1) + 8} y={dial.y - 36} style={svgText(label(22, inkOf.yellow))}>
           warn at 1
         </text>
-        <text x={pos(100) + 8} y={dial.y - 36} style={svgText(label(20, ACCENT_INK))} opacity={ease(frame, hundredAt, 10)}>
+        <text x={pos(100) + 8} y={dial.y - 36} style={svgText(label(22, ACCENT_INK))} opacity={ease(frame, hundredAt, 10)}>
           error at 100
         </text>
-        <text x={dial.x1} y={dial.y + 60} textAnchor="end" style={svgText(note(19, INK_SOFT))}>
+        <text x={dial.x1} y={dial.y + 64} textAnchor="end" style={svgText(note(22, INK_SOFT))}>
           failing rows
         </text>
       </Svg>
@@ -269,12 +274,12 @@ const Fatigue: React.FC<{ c: Ctx }> = ({ c }) => {
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>{s.text}</span>
         </Note>
       ))}
-      <div style={{ position: "absolute", left: BX, top: top + c.h(220), display: "flex", gap: "0.5em", fontSize: 20 }}>
+      <div style={{ position: "absolute", left: BX, top: top + c.h(220), display: "flex", gap: "0.5em", fontSize: 22 }}>
         {Array.from({ length: 7 }, (_, i) => {
           const p = ease(frame, wolfAt - 4 + i * 3, 8);
           return (
             <span key={i} style={{ opacity: p * (1 - 0.55 * ignored) }}>
-              <Chip tone={ignored > 0.5 ? "gray" : "red"} size={20}>
+              <Chip tone={ignored > 0.5 ? "gray" : "red"} size={22}>
                 fail
               </Chip>
             </span>
@@ -282,8 +287,8 @@ const Fatigue: React.FC<{ c: Ctx }> = ({ c }) => {
         })}
       </div>
       <Note at={wolfAt + 10} x={BX} y={top + c.h(290)}>
-        <span style={{ ...note(24, ACCENT_INK), whiteSpace: "nowrap" }}>
-          A suite that cries wolf<span style={{ opacity: ease(frame, ignoredAt, 10) }}> gets ignored</span>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+          A suite that cries wolf<span style={{ color: ACCENT_INK, opacity: ease(frame, ignoredAt, 10) }}> gets ignored</span>
         </span>
       </Note>
     </>
@@ -301,6 +306,7 @@ const Packages: React.FC<{ c: Ctx }> = ({ c }) => {
   const distAt = c.w("r-packages", "distribution checks");
   const leaveAt = c.w("r-packages", "the sanity checks the four built-ins leave out");
   const top = c.y(B_TOP);
+  const COL_2 = BX + 486;
   const cols = [
     {
       name: "dbt_utils",
@@ -314,7 +320,7 @@ const Packages: React.FC<{ c: Ctx }> = ({ c }) => {
     },
     {
       name: "dbt_expectations",
-      x: BX + 450,
+      x: COL_2,
       tests: [
         { text: "Value-set membership", at: boundsAt - 8, mono: false },
         { text: "Row-count bounds", at: boundsAt, mono: false },
@@ -328,21 +334,22 @@ const Packages: React.FC<{ c: Ctx }> = ({ c }) => {
         <React.Fragment key={col.name}>
           {i > 0 ? <div style={{ position: "absolute", left: col.x - 40, top: top + 4, width: 1, height: c.h(240) * ease(frame, col.tests[0].at - 6, 14), background: HAIRLINE }} /> : null}
           <Ink at={col.tests[0].at - 6} dur={12} style={{ left: col.x, top, whiteSpace: "nowrap" }}>
-            <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK }}>{col.name}</span>
+            <span style={{ fontFamily: MONO, fontSize: 26, fontWeight: 500, color: INK }}>{col.name}</span>
           </Ink>
           {col.tests.map((t, k) => (
             <Ink key={t.text} at={t.at} dur={10} style={{ left: col.x, top: top + c.h(56) + k * c.h(46), whiteSpace: "nowrap" }}>
-              {t.mono ? <span style={{ fontFamily: MONO, fontSize: 20, color: INK }}>{t.text}</span> : <span style={{ ...note(21, INK) }}>{t.text}</span>}
+              {t.mono ? <span style={{ fontFamily: MONO, fontSize: 24, color: INK }}>{t.text}</span> : <span style={{ ...note(24, INK) }}>{t.text}</span>}
             </Ink>
           ))}
         </React.Fragment>
       ))}
-      <Note at={distAt + 10} x={BX + 450} y={top + c.h(56) + 3 * c.h(46) + c.h(8)}>
-        <div style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>The maintained one:</div>
-        <div style={{ fontFamily: MONO, fontSize: 19, color: INK, whiteSpace: "nowrap", marginTop: 6 }}>metaplane/dbt_expectations</div>
+      <Note at={distAt + 10} x={COL_2} y={top + c.h(56) + 3 * c.h(46) + c.h(8)}>
+        <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
+          Maintained by <SmallMono color={INK}>metaplane</SmallMono>
+        </div>
       </Note>
       <Note at={leaveAt} x={BX} y={top + c.h(300)}>
-        <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>The sanity checks the four built-ins leave out</span>
+        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>The sanity checks the four built-ins leave out</span>
       </Note>
     </>
   );
@@ -351,7 +358,7 @@ const Packages: React.FC<{ c: Ctx }> = ({ c }) => {
 // ── 17. Unit tests ──────────────────────────────────────────────────────────
 
 const Unit: React.FC<{ c: Ctx }> = ({ c }) => {
-  const mockedAt = c.w("r-unit", "runs a model's logic on mocked rows");
+  const mockedAt = c.w("r-unit", "runs a model’s logic on mocked rows");
   const expectedAt = c.w("r-unit", "compares an expected output");
   const ciAt = c.w("r-unit", "runs in CI with no real data");
   const dataAt = c.w("r-unit", "Data tests check the real data");
@@ -361,28 +368,28 @@ const Unit: React.FC<{ c: Ctx }> = ({ c }) => {
   const row = (y: number, names: readonly string[], at: number, tones: Tone[] = []) =>
     names.map((name, i) => (
       <React.Fragment key={name}>
-        <Box x={BX + i * (W + GAP)} y={y} w={W} h={c.h(56)} at={at + i * 6} title={name} size={21} tones={tones[i] ? [{ at: at + i * 6, tone: tones[i] }] : []} />
+        <Box x={BX + i * (W + GAP)} y={y} w={W} h={c.h(56)} at={at + i * 6} title={name} size={22} tones={tones[i] ? [{ at: at + i * 6, tone: tones[i] }] : []} />
         {i > 0 ? <Flow points={[[BX + i * (W + GAP) - GAP + 6, y + c.h(28)], [BX + i * (W + GAP) - 8, y + c.h(28)]]} at={at + i * 6 - 2} /> : null}
       </React.Fragment>
     ));
   return (
     <>
       <Note at={mockedAt - 4} x={BX} y={top - c.h(40)}>
-        <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Unit test</span>
+        <span style={{ ...label(24, INK_SOFT), whiteSpace: "nowrap" }}>Unit test</span>
       </Note>
       {row(top, ["Mocked rows", "The model", "Expected rows"], mockedAt)}
       <Note at={expectedAt + 4} x={BX + 2 * (W + GAP)} y={top + c.h(70)}>
-        <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>compared</span>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Compared</span>
       </Note>
       <Note at={ciAt} x={BX} y={top + c.h(110)}>
-        <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>Runs in CI, with no real data</span>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Runs in CI, with no real data</span>
       </Note>
       <Note at={dataAt - 4} x={BX} y={top + c.h(200)}>
-        <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Data test</span>
+        <span style={{ ...label(24, INK_SOFT), whiteSpace: "nowrap" }}>Data test</span>
       </Note>
       {row(top + c.h(240), ["Warehouse rows", "The test"], dataAt)}
       <Note at={dataAt + 12} x={BX} y={top + c.h(312)}>
-        <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>Checks the real data</span>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Checks the real data</span>
       </Note>
     </>
   );
@@ -398,7 +405,7 @@ const Store: React.FC<{ c: Ctx }> = ({ c }) => {
   const queryAt = c.w("r-store", "you can query");
   const top = c.y(B_TOP + 20);
   const r = UNIQUE.test.result;
-  const g = tableGeometry({ x: BX + 330, top: top + c.h(30), cols: r.cols.map((name) => ({ name })), rows: r.rows, headH: c.h(38), rowH: c.h(38), headSize: 19, bodySize: 21, pad: 18 });
+  const g = tableGeometry({ x: BX + 330, top: top + c.h(30), cols: r.cols.map((name) => ({ name })), rows: r.rows, headH: c.h(38), rowH: c.h(38), headSize: 22, bodySize: SIZE, pad: 18 });
   return (
     <>
       <Ink at={writesAt - 6} dur={10} style={{ left: BX, top: top + c.h(60), whiteSpace: "nowrap" }}>
@@ -407,7 +414,7 @@ const Store: React.FC<{ c: Ctx }> = ({ c }) => {
         </Chip>
       </Ink>
       <Note at={countingAt} x={BX} y={top + c.h(116)}>
-        <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>Just a count</span>
+        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Just a count</span>
       </Note>
       <Flow points={[[BX + 236, top + c.h(80)], [g.x - 14, top + c.h(80)]]} at={writesAt + 4} />
       <TableName g={g} at={writesAt + 10}>
@@ -421,7 +428,7 @@ const Store: React.FC<{ c: Ctx }> = ({ c }) => {
         bands={r.rows.map((_, i) => ({ row: i, at: redAt + i * 3, color: MARK_RED }))}
       />
       <Note at={redAt + 6} x={BX} y={g.rowTop(r.rows.length) + c.h(30)}>
-        <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
           A red check becomes a dataset<span style={{ opacity: ease(frame, queryAt, 10) }}> you can query</span>
         </span>
       </Note>
@@ -440,7 +447,7 @@ const Upstream: React.FC<{ c: Ctx }> = ({ c }) => {
   const onceAt = c.w("r-upstream", "Fix it once, at the source");
   const top = c.y(B_TOP + 10);
   const src = { x: BX, y: top + c.h(120), w: 210 };
-  const models = ["fct_orders", "fct_revenue", "dim_customer"];
+  const models = ["fct_orders", "fct_revenue", "fct_refunds"];
   // The patch chips end about 95px clear of the frame edge.
   const mx = BX + 340;
   const my = (i: number) => top + i * c.h(120);
@@ -455,7 +462,7 @@ const Upstream: React.FC<{ c: Ctx }> = ({ c }) => {
         at={coalesceAt - 8}
         title="raw.orders"
         mono
-        size={20}
+        size={24}
         tones={[
           { at: sourceAt, tone: "bad" },
           { at: onceAt + 4, tone: "ok" },
@@ -482,9 +489,9 @@ const Upstream: React.FC<{ c: Ctx }> = ({ c }) => {
               at={coalesceAt - 4 + i * 3}
               color={fixed > 0.5 ? OK : INK}
             />
-            <Box x={mx} y={my(i)} w={210} h={c.h(56)} at={coalesceAt - 2 + i * 3} title={m} mono size={20} tones={fixed > 0.5 ? [{ at: onceAt + 6, tone: "ok" }] : []} />
+            <Box x={mx} y={my(i)} w={210} h={c.h(56)} at={coalesceAt - 2 + i * 3} title={m} mono size={24} tones={fixed > 0.5 ? [{ at: onceAt + 6, tone: "ok" }] : []} />
             <Ink at={patchAt} dur={10} out={onceAt + 4} style={{ left: mx + 230, top: my(i) + c.h(10), whiteSpace: "nowrap" }}>
-              <Chip tone="red" size={20}>
+              <Chip tone="red" size={22}>
                 COALESCE patch
               </Chip>
             </Ink>
@@ -492,13 +499,15 @@ const Upstream: React.FC<{ c: Ctx }> = ({ c }) => {
         );
       })}
       <Note at={hidesAt} x={mx + 230} y={my(0) + c.h(56)} out={copiedAt}>
-        <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>Hides the defect</span>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Hides the defect</span>
       </Note>
       <Note at={sourceAt + 6} x={src.x} y={src.y + c.h(76)} out={onceAt}>
-        <span style={{ ...note(21, ACCENT_INK), whiteSpace: "nowrap" }}>Still bad</span>
+        <span style={{ ...note(24, ACCENT_INK), whiteSpace: "nowrap" }}>Still bad</span>
       </Note>
       <Note at={onceAt + 6} x={src.x} y={src.y + c.h(76)}>
-        <span style={{ ...note(21, OK_INK), fontWeight: 600, whiteSpace: "nowrap" }}>Fixed once, for all three</span>
+        <span style={{ ...note(22, INK), fontWeight: 600, whiteSpace: "nowrap" }}>
+          <span style={{ color: OK_INK }}>Fixed once</span>, for all three
+        </span>
       </Note>
     </>
   );
@@ -520,7 +529,7 @@ export const RapidScene: React.FC = () => {
   const nextAt = n.word("next", "Next:");
   const end = nextAt - 8;
 
-  const q = (text: React.ReactNode) => <span style={{ fontSize: 20 }}>{text}</span>;
+  const q = (text: React.ReactNode) => <span style={{ fontSize: 22 }}>{text}</span>;
   const items: RapidItem[] = [
     { n: 11, label: q("What is the difference between a source test and a model test?"), at: n.word("r-source", "Question eleven"), body: <Source c={c} /> },
     { n: 12, label: q("Where should tests live, at staging or in marts?"), at: n.word("r-where", "Question twelve"), body: <Where c={c} /> },

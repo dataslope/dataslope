@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HIGHLIGHT, INK, INK_SOFT, PAPER, label } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, BAR, HIGHLIGHT, INK, INK_SOFT, PAPER, label } from "../../editorial/style";
 import { Ink, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -126,7 +126,7 @@ export const ShardScene: React.FC = () => {
                 display: "flex",
                 alignItems: "center",
                 paddingLeft: 10,
-                ...label(19, BLUE_INK),
+                ...label(22, INK),
                 fontWeight: 500,
               }}
             >
@@ -144,9 +144,9 @@ export const ShardScene: React.FC = () => {
             at={serversAt + i * 2}
             tone="plain"
             fill="transparent"
-            size={20}
+            size={22}
           >
-            <span style={{ ...label(20, INK_SOFT), fontWeight: 500, marginTop: 64 }}>
+            <span style={{ ...label(22, INK_SOFT), fontWeight: 500, marginTop: 64 }}>
               <Num>{i + 1}</Num>
             </span>
           </Node>
@@ -157,7 +157,7 @@ export const ShardScene: React.FC = () => {
             , by a <Mark at={keyAt + 2}>shard key</Mark>
           </span>
         </Line>
-        <Line at={scaleAt} x={SERVER.x0} y={srvTop + SERVER.h + h(22)} size={22} color={OK_INK} weight={500}>
+        <Line at={scaleAt} x={SERVER.x0} y={srvTop + SERVER.h + h(22)} size={22} weight={500}>
           Scales writes and storage past one machine
         </Line>
 
@@ -165,8 +165,8 @@ export const ShardScene: React.FC = () => {
         <Line at={dateAt} x={DATE_X} y={y(640)} size={22} weight={500}>
           Shard by creation date
         </Line>
-        <Line at={todayAt + 6} x={DATE_X} y={y(640) + h(34)} size={20} color={INK_SOFT}>
-          Today&apos;s new links, by shard
+        <Line at={todayAt + 6} x={DATE_X} y={y(640) + h(34)} size={22} color={INK_SOFT}>
+          Today’s new links, by shard
         </Line>
         <Svg opacity={ease(frame, dateAt, 12)}>
           {Array.from({ length: 8 }, (_, i) => {
@@ -181,7 +181,7 @@ export const ShardScene: React.FC = () => {
           <span style={{ ...label(22, ACCENT_INK), fontWeight: 500 }}>a hot spot</span>
         </Ink>
         <Ink at={todayAt + 10} dur={12} style={{ left: colX(DATE_X, 7) - 30, top: base + 10, whiteSpace: "nowrap" }}>
-          <span style={{ ...label(20, INK_SOFT), fontWeight: 500 }}>today</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>today</span>
         </Ink>
 
         <VRule x={779} top={y(640)} bottom={y(BASE) + 36} at={hashAt} />
@@ -190,9 +190,9 @@ export const ShardScene: React.FC = () => {
         <Line at={hashAt} x={HASH_X} y={y(640)} size={22} weight={500}>
           Shard by a hash of the short key
         </Line>
-        <Line at={simAt} x={HASH_X} y={y(640) + h(34)} size={20} color={INK_SOFT}>
+        <Line at={simAt} x={HASH_X} y={y(640) + h(34)} size={22} color={INK_SOFT}>
           Simulation: <Num>{commas(SHARDS.keys)}</Num> keys on {SHARDS.shards} shards
-          <b style={{ color: OK_INK, opacity: ease(frame, withinAt, 10) }}>, each within 1% of an eighth</b>
+          <b style={{ opacity: ease(frame, withinAt, 10) }}>, each within 1% of an eighth</b>
         </Line>
         <Svg opacity={ease(frame, hashAt, 12)}>
           {SHARDS.counts.map((c, i) => {
@@ -224,29 +224,29 @@ export const ShardScene: React.FC = () => {
           />
         </Svg>
         {/* A ninth shard: what moves, by modulo and on a hash ring. */}
-        <Line at={ninthAt} x={1490} y={y(744)} size={21} weight={500} color={INK}>
+        <Line at={ninthAt} x={1490} y={y(744)} size={22} weight={500} color={INK}>
           Add a ninth shard:
         </Line>
-        <Line at={modAt} x={1490} y={y(744) + h(36)} size={21} weight={500} color={ACCENT_INK}>
-          Modulo moves <Num>{pct(RESHARD.shareMod)}</Num>
+        <Line at={modAt} x={1490} y={y(744) + h(36)} size={22} weight={500}>
+          Modulo moves <span style={{ color: ACCENT_INK }}><Num>{pct(RESHARD.shareMod)}</Num></span>
         </Line>
-        <Line at={ringAt} x={1490} y={y(744) + h(72)} size={21} weight={500} color={OK_INK}>
-          A hash ring moves <Num>{pct(RESHARD.shareRing)}</Num>
+        <Line at={ringAt} x={1490} y={y(744) + h(72)} size={22} weight={500}>
+          A hash ring moves <span style={{ color: OK_INK }}><Num>{pct(RESHARD.shareRing)}</Num></span>
         </Line>
 
         {/* One redirect lights one shard; one user's links light all eight. */}
         <Ink at={redirectAt} dur={10} out={listAt} style={{ left: colX(HASH_X, one) - 40, top: base + 10, whiteSpace: "nowrap" }}>
-          <span style={{ ...label(21, INK), fontWeight: 500 }}>a redirect</span>
+          <span style={{ ...label(22, INK), fontWeight: 500 }}>a redirect</span>
         </Ink>
         <Ink at={allAt} dur={12} style={{ left: HASH_X, top: base + 10, whiteSpace: "nowrap" }}>
-          <span style={{ ...label(21, ACCENT_INK), fontWeight: 500 }}>
-            One user&apos;s <Num>{SHARDS.userLinks}</Num> links, a dot each: all <Num>{SHARDS.userShards}</Num> shards
+          <span style={{ ...label(22, INK), fontWeight: 500 }}>
+            One user’s <Num>{SHARDS.userLinks}</Num> links, a dot each: <span style={{ color: ACCENT_INK }}>all <Num>{SHARDS.userShards}</Num> shards</span>
             <span style={{ color: INK_SOFT, fontWeight: 500, opacity: ease(frame, priceAt, 10) }}>, the price of a cross-shard query</span>
           </span>
         </Ink>
         <Node x={1500} y={y(392)} w={240} h={92} at={copyAt + 4} tone="ok" title="links by user" sub="a second copy" size={22} />
-        <Line at={copyAt + 10} x={1500} y={y(392) + 92 + h(18)} size={20} color={OK_INK} weight={500}>
-          one shard for that page
+        <Line at={copyAt + 10} x={1500} y={y(392) + 92 + h(18)} size={22} color={OK_INK} weight={500}>
+          One shard for that page
         </Line>
       </Drift>
     </AbsoluteFill>

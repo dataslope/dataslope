@@ -184,7 +184,7 @@ export const HookScene: React.FC = () => {
           />
         ))}
         <Line at={digitAt + 8} x={DIGIT_X} y={digitsTop + 2 * DIGIT_PITCH + 6} size={22} color={INK_SOFT}>
-          {"scikit-learn's digits, 8 × 8 pixels"}
+          {"scikit-learn’s digits, 8 × 8 pixels"}
         </Line>
       </Drift>
     </AbsoluteFill>

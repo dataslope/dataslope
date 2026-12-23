@@ -1,10 +1,11 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
-import { OK, OK_INK, QuestionCard } from "../../editorial/interview";
+import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BAR, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
+import { ACCENT_INK, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
+import { KEY_BAND, RIGHT_BAND } from "../../editorial/tint";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { inkOf } from "../../theme/brand";
@@ -14,7 +15,8 @@ import { ColumnRule, DataTable, Drift, Flow, Listing, listingHeight, MARK_BAD, M
 
 const HEAD_Y = 302;
 const R_X = 980;
-const ROW_W = 330;
+const ROW_W = 340;
+const SIZE = 24;
 const SLIDER_Y = 790;
 
 /** The padlock: Lucide's `lock` icon (ISC licence), drawn inline at about
@@ -49,7 +51,8 @@ const AccountRow: React.FC<{ x: number; y: number; h: number; id: number; balanc
   if (p <= 0) return null;
   // A row of the table, set as text over a hairline; held or granted, a
   // highlight band behind it.
-  const band = tone === "ok" ? `color-mix(in srgb, ${OK} 22%, ${PAPER})` : tone === "held" ? HIGHLIGHT : "transparent";
+  const ink = tone === "data" ? BLUE_INK : INK;
+  const band = tone === "ok" ? RIGHT_BAND : tone === "held" ? HIGHLIGHT : "transparent";
   return (
     <div
       style={{
@@ -65,12 +68,12 @@ const AccountRow: React.FC<{ x: number; y: number; h: number; id: number; balanc
         alignItems: "center",
         gap: 18,
         padding: "0 18px",
-        fontSize: 22,
+        fontSize: SIZE,
         opacity: p,
       }}
     >
-      <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>account {id}</span>
-      <span style={{ fontFamily: MONO, fontSize: 22, color: BLUE_INK, fontWeight: 500 }}>{balance}</span>
+      <span style={{ ...label(SIZE, INK), whiteSpace: "nowrap" }}>account {id}</span>
+      <span style={{ fontFamily: MONO, fontSize: SIZE, color: ink, fontWeight: 500 }}>{balance}</span>
     </div>
   );
 };
@@ -132,8 +135,8 @@ export const LockScene: React.FC = () => {
   const waiter = { x: X0 + ROW_W + 110, w: 220, y: rowsTop - h(4), h: h(58) };
 
   // ── Right: optimistic ──
-  const writeTop = y(HEAD_Y) + h(104);
-  const seqTop = writeTop + listingHeight(LOCK.write.length, 20) + h(64);
+  const writeTop = y(HEAD_Y) + h(94);
+  const seqTop = writeTop + listingHeight(LOCK.write.length, SIZE) + h(20);
   const show = (r: Record<string, number> | null) => (r ? `stock ${r.stock}, version ${r.version}` : "0 rows");
   const seqRows: { cells: string[]; at: number }[] = [
     { cells: ["A", "SELECT", show(LOCK.readA)], at: twoAt + 2 },
@@ -148,10 +151,10 @@ export const LockScene: React.FC = () => {
     top: seqTop,
     cols: [{ name: "Client" }, { name: "Statement" }, { name: "Returned" }],
     rows: seqRows.map((r) => r.cells),
-    headH: h(40),
-    rowH: h(42),
-    headSize: 20,
-    bodySize: 21,
+    headH: 42,
+    rowH: 44,
+    headSize: 22,
+    bodySize: SIZE,
   });
 
   // ── The slider: rare to frequent conflicts ──
@@ -192,7 +195,7 @@ export const LockScene: React.FC = () => {
         <AccountRow x={X0} y={rowsTop} h={rowH} id={1} balance={100} at={forUpdateAt} tone={ease(frame, untilAt, 8) > 0.5 ? "held" : "data"} />
         <AccountRow x={X0} y={row2} h={rowH} id={2} balance={LOCK.otherRow?.balance ?? 0} at={forUpdateAt + 4} tone={ease(frame, freeAt + 4, 8) > 0.5 ? "ok" : "data"} />
         <Padlock x={X0 + ROW_W - 48} y={rowsTop + rowH / 2 - PADLOCK / 2} at={untilAt} />
-        <Listing lines={holder} x={X0} top={lockTop} width={740} size={20} at={forUpdateAt - 4} out={holdsAt - 2} marks={[{ line: "FOR UPDATE", text: "FOR UPDATE", at: forUpdateAt + 8 }]} />
+        <Listing lines={holder} x={X0} top={lockTop} width={740} size={SIZE} at={forUpdateAt - 4} out={holdsAt - 2} marks={[{ line: "FOR UPDATE", text: "FOR UPDATE", at: forUpdateAt + 8 }]} />
         <Node x={waiter.x} y={waiter.y} w={waiter.w} h={waiter.h} at={otherAt} tone="plain" bare title="another transaction" size={22} out={holdsAt - 2} />
         <Flow points={[[waiter.x - 10, waiter.y + waiter.h / 2], [X0 + ROW_W + 14, waiter.y + waiter.h / 2]]} at={otherAt + 4} color={INK_SOFT} width={2.4} dash="7 6" out={holdsAt - 2} />
         <Note at={waitsAt} x={waiter.x} y={waiter.y + waiter.h + h(10)} out={holdsAt - 2}>
@@ -204,8 +207,8 @@ export const LockScene: React.FC = () => {
         <Note at={holdsAt} x={X0 + ROW_W + 40} y={rowsTop + h(8)}>
           <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>held by another transaction</span>
         </Note>
-        <Listing lines={LOCK.nowait} x={X0} top={lockTop} width={740} size={20} at={notWaitAt - 2} out={waitAt - 6} marks={[{ line: "NOWAIT", text: "NOWAIT", at: notWaitAt + 6 }]} />
-        <PgError x={X0} top={lockTop + listingHeight(LOCK.nowait.length, 20) + h(10)} width={704} at={refusesAt} message={LOCK.refused} size={19} out={waitAt - 6} />
+        <Listing lines={LOCK.nowait} x={X0} top={lockTop} width={740} size={SIZE} at={notWaitAt - 2} out={waitAt - 6} marks={[{ line: "NOWAIT", text: "NOWAIT", at: notWaitAt + 6 }]} />
+        <PgError x={X0} top={lockTop + listingHeight(LOCK.nowait.length, SIZE) + h(10)} width={740} at={refusesAt} message={LOCK.refused} size={SIZE} out={waitAt - 6} />
         {/* Once the refusal has made its point, its place holds what
             pessimistic costs and the case only optimistic can take. */}
         <Note at={waitAt} x={X0} y={lockTop + h(6)}>
@@ -216,12 +219,12 @@ export const LockScene: React.FC = () => {
         </Note>
         <Note at={twoReqAt} x={X0} y={lockTop + h(56)}>
           <div style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-            Across two requests: <b style={{ color: OK_INK }}>only optimistic</b>
+            Across two requests: <b>only optimistic</b>
           </div>
           <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", marginTop: h(8), opacity: ease(frame, sendAt, 10) }}>No transaction stays open; the version goes back with the write</div>
         </Note>
         <Note at={freeAt + 4} x={X0 + ROW_W + 40} y={row2 + h(8)}>
-          <span style={{ ...note(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>granted at once</span>
+          <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>granted at once</span>
         </Note>
 
         </div>
@@ -232,7 +235,7 @@ export const LockScene: React.FC = () => {
         <Note at={optAt} x={R_X} y={y(HEAD_Y)}>
           <span style={{ ...label(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Optimistic: no lock, a version</span>
         </Note>
-        <Note at={versionAt} x={R_X} y={y(HEAD_Y) + h(52)}>
+        <Note at={versionAt} x={R_X} y={y(HEAD_Y) + h(46)}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap", fontSize: 23 }}>
             The row: stock <b>{LOCK.readA?.stock}</b>,{" "}
             <Mark at={versionAt + 6}>
@@ -240,14 +243,14 @@ export const LockScene: React.FC = () => {
             </Mark>
           </span>
         </Note>
-        <Listing lines={LOCK.write} x={R_X} top={writeTop} width={800} size={20} at={onlyIfAt - 4} marks={[{ line: "AND version", text: "version = 3", at: onlyIfAt + 6 }]} />
+        <Listing lines={LOCK.write} x={R_X} top={writeTop} width={800} size={SIZE} at={onlyIfAt - 4} marks={[{ line: "AND version", text: "version = 3", at: onlyIfAt + 6 }]} />
         <DataTable
           g={sg}
           cols={[{ name: "Client", ink: BLUE_INK }, { name: "Statement" }, { name: "Returned" }]}
           rows={seqRows}
           at={twoAt - 2}
           marks={[
-            { row: 2, col: 2, at: fourAt, color: `color-mix(in srgb, ${BAR} 18%, transparent)` },
+            { row: 2, col: 2, at: fourAt, color: KEY_BAND },
             { row: 3, col: 2, at: nothingAt, color: MARK_BAD },
             { row: 5, col: 2, at: retriesAt + 6, color: MARK_OK },
           ]}
@@ -259,25 +262,25 @@ export const LockScene: React.FC = () => {
           <circle cx={knob} cy={sy} r={13} fill={inkOf.yellow} stroke={PAPER} strokeWidth={3} />
         </svg>
         <Note at={winsAt - 4} x={sx0 - 20} y={sy - h(60)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>conflicts rare</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>conflicts rare</span>
         </Note>
         <Note at={pessWinsAt - 4} x={sx1 + 20} y={sy - h(60)} align="right">
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>frequent</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>frequent</span>
         </Note>
         <Note at={winsAt + 4} x={sx0 - 20} y={sy + h(26)}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
-            <b style={{ color: OK_INK }}>Optimistic</b>
+            <b>Optimistic</b>
             <span style={{ opacity: ease(frame, retryAt, 10) }}>: a conflict costs one retry</span>
           </span>
         </Note>
         <Note at={pessWinsAt + 8} x={sx1 + 20} y={sy + h(66)} align="right">
           <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
             <span style={{ opacity: ease(frame, pileAt, 10) }}>Retries would pile up: </span>
-            <b style={{ color: OK_INK }}>pessimistic</b>
+            <b>pessimistic</b>
           </span>
         </Note>
         <Note at={nothingAt + 4} x={sg.right + 24} y={sg.rowTop(3) + h(8)}>
-          <span style={{ ...note(21, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>stale</span>
+          <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>stale</span>
         </Note>
       </Drift>
     </AbsoluteFill>

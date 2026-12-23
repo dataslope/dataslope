@@ -106,15 +106,15 @@ export const LambdaScene: React.FC = () => {
         <Node x={SERVE_X} y={serveY} w={SERVE_W} h={92} at={servingAt + 2} tone="plain" title="serving layer" sub="merges both" />
         {/* The logic, once in each layer. */}
         {[bY, sY].map((ly, i) => (
-          <Pill key={i} x={LAYER_X + LAYER_W - 108} y={ly - 18} at={twiceAt + i * 6} tone="bad" size={19} solid>
+          <Pill key={i} x={LAYER_X + LAYER_W - 108} y={ly - 18} at={twiceAt + i * 6} tone="bad" size={22} solid>
             logic
           </Pill>
         ))}
         <Note at={costAt} x={NOTE_X} y={bY + h(10)}>
-          <span style={{ ...note(25, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             The cost: every piece of logic
             <br />
-            <span style={{ opacity: ease(frame, twiceAt, 10) }}>written twice</span>
+            <span style={{ color: ACCENT_INK, opacity: ease(frame, twiceAt, 10) }}>written twice</span>
             <span style={{ opacity: ease(frame, stepAt, 10) }}>, and kept in step</span>
           </span>
         </Note>
@@ -143,7 +143,7 @@ export const LambdaScene: React.FC = () => {
           tail
         />
         <Note at={reprocessAt} x={log.x + 70} y={v2Mid + h(10)}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>replay from the start</span>
+          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Replay from the start</span>
         </Note>
         <Node
           x={job.x}
@@ -173,24 +173,24 @@ export const LambdaScene: React.FC = () => {
         />
         <Note at={switchAt + 4} x={newTable.x} y={v2Y + V2H + h(8)}>
           <span style={{ ...note(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            readers switch<span style={{ opacity: ease(frame, catchAt, 10) }}> once it catches up</span>
+            Readers switch<span style={{ opacity: ease(frame, catchAt, 10) }}> once it catches up</span>
           </span>
         </Note>
 
         {/* When each fits. */}
         <Note at={simplerAt} x={NOTE_X} y={kY - h(20)}>
-          <div style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Kappa is simpler, when</div>
+          <div style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Kappa is simpler, when</div>
           <div style={{ ...note(23, INK), whiteSpace: "nowrap", marginTop: 6, opacity: ease(frame, semanticsAt, 10) }}>the engine handles batch semantics</div>
           <div style={{ ...note(23, INK), whiteSpace: "nowrap", marginTop: 2, opacity: ease(frame, reachesAt, 10) }}>and the log reaches back far enough</div>
         </Note>
         <Note at={meansAt} x={NOTE_X} y={kY + h(84)}>
-          <div style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
-            <b style={{ color: INK }}>Batch semantics:</b> a batch job's answers,
+          <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
+            <b style={{ color: INK }}>Batch semantics:</b> a batch job’s answers,
           </div>
-          <div style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap", marginTop: 2, opacity: ease(frame, windowsAt, 10) }}>event-time windows, exactly-once results</div>
+          <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", marginTop: 2, opacity: ease(frame, windowsAt, 10) }}>event-time windows, exactly-once results</div>
         </Note>
         <Note at={fallbackAt} x={NOTE_X} y={kY + h(152)}>
-          <span style={{ ...note(24, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Lambda: the fallback when it can't</span>
+          <span style={{ ...note(24, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Lambda: the fallback when it can’t</span>
         </Note>
       </Drift>
     </AbsoluteFill>

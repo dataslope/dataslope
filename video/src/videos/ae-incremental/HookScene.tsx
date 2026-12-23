@@ -8,7 +8,7 @@ import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { inkOf } from "../../theme/brand";
 import { COST, thousands } from "./data";
-import { costScale, CostChart, Drift, Headline, Kicker, pulse, Spot, spotH, X0 } from "./parts";
+import { CostCaption, costScale, CostChart, Drift, Headline, Kicker, pulse, Spot, spotH, X0 } from "./parts";
 
 /** The cost chart's frame, shared with question 1, which opens on the same
  *  chart in the same place so the cut between them leaves it standing. Top
@@ -20,8 +20,8 @@ const SQ_GAP = 12;
 const PLAN_Y = 740;
 
 /**
- * The opening. The dbt page's chart, from its model: a table that gains
- * 8,000 rows a day, rebuilt every night, so each run reprocesses everything
+ * The opening. The dbt page's chart, from its model: a table of 200,000 rows
+ * that gains 8,000 a day, rebuilt every night, so each run reprocesses everything
  * that ever landed; by day 730 that is 6,040,000 rows to add one day's
  * 8,000, marked beside it. The snail, the video's hero, arrives on "only the
  * new ones". Then the seven questions as numbered squares, lit by the three
@@ -33,9 +33,10 @@ export const HookScene: React.FC = () => {
   const n = useNarration();
   const { y, h } = useLayout();
 
-  const from = n.beat("hook").from;
-  const tableAt = n.word("hook", "Take a table");
-  const dayAt = n.word("hook", "eight thousand rows a day");
+  const from = n.beat("hook-start").from;
+  const tableAt = n.word("hook-start", "Take a table");
+  const seedAt = n.word("hook-start", "two hundred thousand rows");
+  const dayAt = n.word("hook-start", "eight thousand a day");
   const rebuildAt = n.word("hook", "Rebuild all of it");
   const twoAt = n.word("hook", "two years in");
   const sixAt = n.word("hook", "over six million rows");
@@ -65,6 +66,7 @@ export const HookScene: React.FC = () => {
   return (
     <AbsoluteFill>
       <Sfx name="el-pencil" at={tableAt} level={-36} />
+      <Sfx name="el-tap" at={seedAt} level={-35} />
       <Sfx name="el-whoosh" at={rebuildAt} level={-36} />
       <Sfx name="el-tap" at={sixAt} level={-33} />
       <Sfx name="el-tap" at={addAt} level={-33} />
@@ -76,16 +78,8 @@ export const HookScene: React.FC = () => {
 
       {/* The dbt page's chart, one run's rows day by day: outside the slow
           push, so question 1 can open on it standing exactly where it is. */}
-        <Note at={tableAt} x={X0} y={y(CHART.labelY)}>
-          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            Rows one run processes
-            <span style={{ ...label(22, INK_SOFT), fontWeight: 500, opacity: ease(frame, dayAt, 10) }}>
-              {" "}
-              · a model: <Num>{thousands(COST.daily)}</Num> new rows a day, log scale
-            </span>
-          </span>
-        </Note>
-        <CostChart x0={CHART.x0} x1={CHART.x1} top={top} bottom={bottom} at={tableAt + 4} fullAt={rebuildAt} dayAt={twoAt} dotAt={addAt} />
+        <CostCaption x={X0} y={y(CHART.labelY)} at={tableAt} tableAt={seedAt} dayAt={dayAt} />
+        <CostChart x0={CHART.x0} x1={CHART.x1} top={top} bottom={bottom} at={tableAt + 4} fullAt={rebuildAt} dayAt={twoAt} dotAt={addAt} startAt={seedAt} />
         <Note at={sixAt} x={CHART.labelX} y={s.ly(COST.fullAtEnd) - 15}>
           <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Full rebuild: <Num>{thousands(COST.fullAtEnd)}</Num>
@@ -94,7 +88,7 @@ export const HookScene: React.FC = () => {
         <Note at={addAt} x={CHART.labelX} y={s.ly(COST.daily) - 15}>
           <span style={{ ...note(24, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap", opacity: 1 }}>
             <span style={{ display: "inline-block", transform: `scale(${1 + 0.06 * pulse(frame, newAt, 20)})`, transformOrigin: "0 50%" }}>
-              One day&apos;s rows: <Num>{thousands(COST.daily)}</Num>
+              One day’s rows: <Num>{thousands(COST.daily)}</Num>
             </span>
           </span>
         </Note>

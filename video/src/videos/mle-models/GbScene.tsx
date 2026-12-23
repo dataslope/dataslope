@@ -180,10 +180,10 @@ export const GbScene: React.FC = () => {
           <Line at={climbsAt} x={R} y={y(446)} size={24} color={ACCENT_INK}>
             Then climbs
           </Line>
-          <Line at={pointAt} x={R} y={y(520)} size={26} color={OK_INK}>
-            Rate 0.1: best at {r01.best}
+          <Line at={pointAt} x={R} y={y(520)} size={26}>
+            <span style={{ color: OK_INK }}>Rate 0.1:</span> best at {r01.best}
           </Line>
-          <Line at={halfAt - 2} x={R} y={y(566)} size={24} color={OK_INK}>
+          <Line at={halfAt - 2} x={R} y={y(566)} size={24}>
             Less than half the error
           </Line>
           <Line at={pointAt + 10} x={R} y={y(630)} size={22} color={INK_SOFT}>

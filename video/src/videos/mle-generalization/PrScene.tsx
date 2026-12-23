@@ -1,15 +1,16 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
+import { onTint } from "../../editorial/tint";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { I, M, MathRun } from "../../editorial/math";
+import { I, MathRun } from "../../editorial/math";
 import { BAR, BLUE_INK, fmt, halo, HIGHLIGHT, INK, INK_SOFT, TABULAR } from "../../editorial/style";
 import { ColumnRule } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { FRAUD, PAGE } from "./data";
-import { at, Axes, Curve, commas, Drift, Fade, Key, line, LIT_LINE, OK_INK, pct, Q_SIZE, Say, type Scale, SERIES2, SERIES2_INK, Svg, X0 } from "./parts";
+import { at, Axes, Curve, commas, Drift, Fade, Key, line, LIT_LINE, pct, Q_SIZE, Say, type Scale, SERIES2, SERIES2_INK, Svg, X0 } from "./parts";
 
 const CELL_W = 210;
 const CELL_X = 440;
@@ -118,12 +119,12 @@ export const PrScene: React.FC = () => {
         <Fade from={precAt - 8} out={matrixOut}>
           {/* A centred Say centres on x: each header over its column's middle. */}
           <Say at={precAt - 6} x={CELL_X + CELL_W / 2} y={mTop - h(84)} width={CELL_W} align="center">
-            <span style={line(22, INK_SOFT)}>flagged</span>
+            <span style={line(22, INK_SOFT)}>Flagged</span>
           </Say>
           <Say at={precAt - 6} x={CELL_X + CELL_W + 14 + CELL_W / 2} y={mTop - h(84)} width={CELL_W} align="center">
-            <span style={line(22, INK_SOFT)}>not flagged</span>
+            <span style={line(22, INK_SOFT)}>Not flagged</span>
           </Say>
-          {["actually positive", "actually negative"].map((t, r) => (
+          {["Actually positive", "Actually negative"].map((t, r) => (
             <Say key={t} at={precAt - 4} x={CELL_X - 44} y={mTop + r * (cellH + 14) + cellH / 2 - 15} width={300} align="right">
               <span style={line(22, INK_SOFT)}>{t}</span>
             </Say>
@@ -154,7 +155,7 @@ export const PrScene: React.FC = () => {
                 <span style={{ ...line(32, INK), ...TABULAR }}>
                   {c.name} {c.v}
                 </span>
-                {c.note ? <span style={line(20, INK_SOFT)}>{c.note}</span> : null}
+                {c.note ? <span style={line(22, onTint(INK_SOFT, lit ? 1 : 0))}>{c.note}</span> : null}
               </div>
             );
           })}
@@ -184,20 +185,20 @@ export const PrScene: React.FC = () => {
             />
           </Svg>
           <Say at={precAt - 2} x={1050} y={y(390)}>
-            <span style={{ ...line(34, BLUE_INK) }}>
-              <M>Precision = TP / (TP + FP)</M>
+            <span style={line(34, INK)}>
+              <MathRun><span style={{ color: BLUE_INK }}>Precision</span> = TP / (TP + FP)</MathRun>
             </span>
           </Say>
           <Say at={rightAt - 2} x={1050} y={y(390) + h(52)}>
-            <span style={line(24, INK_SOFT)}>of everything flagged, the share that was right</span>
+            <span style={line(24, INK_SOFT)}>Of everything flagged, the share that was right</span>
           </Say>
           <Say at={recAt - 2} x={1050} y={y(530)}>
-            <span style={{ ...line(34, SERIES2_INK) }}>
-              <M>Recall = TP / (TP + FN)</M>
+            <span style={line(34, INK)}>
+              <MathRun><span style={{ color: SERIES2_INK }}>Recall</span> = TP / (TP + FN)</MathRun>
             </span>
           </Say>
           <Say at={caughtAt - 2} x={1050} y={y(530) + h(52)}>
-            <span style={line(24, INK_SOFT)}>of everything that was there, the share caught</span>
+            <span style={line(24, INK_SOFT)}>Of everything that was there, the share caught</span>
           </Say>
           <Say at={f1At - 2} x={1050} y={y(670)}>
             <span style={line(34, INK)}>
@@ -208,7 +209,7 @@ export const PrScene: React.FC = () => {
             </span>
           </Say>
           <Say at={bothAt - 2} x={1050} y={y(670) + h(52)}>
-            <span style={line(24, INK_SOFT)}>the harmonic mean: high only when both are</span>
+            <span style={line(24, INK_SOFT)}>The harmonic mean: high only when both are</span>
           </Say>
           <Say at={allAt - 2} x={X0} y={y(690)}>
             <span style={{ ...line(32, INK), ...TABULAR }}>
@@ -240,6 +241,7 @@ export const PrScene: React.FC = () => {
           {marks.map((m) => {
             const mx = at(cx, m.t.t);
             const p = ease(frame, m.at, 12);
+            const wash = mx > t1000X ? capP : 0;
             return (
               <React.Fragment key={m.t.t}>
                 <Svg opacity={p}>
@@ -256,7 +258,7 @@ export const PrScene: React.FC = () => {
                   width={80}
                   align="right"
                 >
-                  <span style={{ ...line(24, BLUE_INK), ...TABULAR }}>{pct(m.t.precision)}</span>
+                  <span style={{ ...line(24, onTint(BLUE_INK, wash)), ...TABULAR }}>{pct(m.t.precision)}</span>
                 </Say>
                 {/* At 0.5 under its dot. At 0.1 the dot sits just above the 50%
                     gridline, beside the axis's own "50%": the label goes level
@@ -268,13 +270,13 @@ export const PrScene: React.FC = () => {
                   width={80}
                   align="right"
                 >
-                  <span style={{ ...line(24, SERIES2_INK), ...TABULAR, ...(m.t.t > 0.3 ? {} : halo) }}>{pct(m.t.recall)}</span>
+                  <span style={{ ...line(24, onTint(SERIES2_INK, wash)), ...TABULAR, ...(m.t.t > 0.3 ? {} : halo) }}>{pct(m.t.recall)}</span>
                 </Say>
               </React.Fragment>
             );
           })}
           <Say at={thousandAt + 4} x={t1000X + 12} y={y(CHART.top) + 6}>
-            <span style={line(22, INK)}>top 1,000</span>
+            <span style={line(22, INK)}>Top 1,000</span>
           </Say>
 
           {/* ── Which to favor, and what each error costs here ── */}
@@ -296,7 +298,7 @@ export const PrScene: React.FC = () => {
             <span style={line(27, INK, 400)}>Reviewers check 1,000 alerts a day:</span>
           </Say>
           <Say at={catchesAt - 2} x={RX} y={y(CHART.top) - h(100) + 4 * h(60) + h(190)}>
-            <span style={{ ...line(30, OK_INK) }}>
+            <span style={line(30, INK)}>
               The top <span style={TABULAR}>{commas(FRAUD.top1000.flagged)}</span> catch <span style={TABULAR}>{FRAUD.top1000.caught}</span> of <span style={TABULAR}>{FRAUD.fraud}</span>
             </span>
           </Say>

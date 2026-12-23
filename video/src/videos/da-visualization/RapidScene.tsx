@@ -3,7 +3,7 @@ import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { RapidFire, type RapidItem } from "../../editorial/interview";
 import { type Layout, useLayout } from "../../editorial/layout";
-import { ACCENT, BAR, BLUE_INK, INK, INK_SOFT, PAPER, TABULAR, headline, label, note } from "../../editorial/style";
+import { BAR, BLUE_INK, INK, INK_SOFT, PAPER, TABULAR, headline, label, note } from "../../editorial/style";
 import { NextLine, Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -81,15 +81,15 @@ const ThreeD: React.FC<{ c: Ctx }> = ({ c }) => {
           const p = ease(frame, l.at - 2, 12);
           return (
             <g key={l.text} opacity={p}>
-              <line x1={l.x} x2={l.x - (l.x - axisX) * p} y1={l.y} y2={l.y} stroke={ACCENT} strokeWidth={2} strokeDasharray="5 5" />
-              <circle cx={l.x} cy={l.y} r={4} fill={ACCENT} />
+              <line x1={l.x} x2={l.x - (l.x - axisX) * p} y1={l.y} y2={l.y} stroke={INK} strokeWidth={2} strokeDasharray="5 5" />
+              <circle cx={l.x} cy={l.y} r={4} fill={INK} />
             </g>
           );
         })}
       </Svg>
       {leaders.map((l) => (
         <Note key={l.text} at={l.at + 4} x={axisX - 86} y={l.y - 15}>
-          <span style={{ ...label(20, ACCENT), whiteSpace: "nowrap" }}>{l.text}</span>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>{l.text}</span>
         </Note>
       ))}
       <Verdict ok={false} x={axisX} y={base + c.h(40)} at={whichAt}>
@@ -101,7 +101,7 @@ const ThreeD: React.FC<{ c: Ctx }> = ({ c }) => {
         return (
           <React.Fragment key={row.key}>
             <Note at={row.at - 2} x={rowX0} y={row.cy - row.r(5) - c.h(48)}>
-              <span style={{ ...label(21, INK), whiteSpace: "nowrap" }}>{row.title}</span>
+              <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>{row.title}</span>
             </Note>
             <Svg>
               {BUBBLES.values.map((v, i) => {
@@ -110,7 +110,7 @@ const ThreeD: React.FC<{ c: Ctx }> = ({ c }) => {
                 return (
                   <g key={v} opacity={p}>
                     <circle cx={cx[i]} cy={row.cy} r={row.r(v) * p} fill={lit ? BAR : ds("blue", 200)} />
-                    <text x={cx[i]} y={row.cy + row.r(5) + 28} textAnchor="middle" style={{ ...label(19, INK_SOFT), ...TABULAR }} fill={INK_SOFT}>
+                    <text x={cx[i]} y={row.cy + row.r(5) + 28} textAnchor="middle" style={{ ...label(22, INK_SOFT), ...TABULAR }} fill={INK_SOFT}>
                       {v}
                     </text>
                   </g>
@@ -135,7 +135,7 @@ const ThreeD: React.FC<{ c: Ctx }> = ({ c }) => {
 const DataInk: React.FC<{ c: Ctx }> = ({ c }) => {
   const frame = useCurrentFrame();
   const at0 = c.w("r-ink", "The data-ink ratio");
-  const tufteAt = c.w("r-ink", "Tufte's idea");
+  const tufteAt = c.w("r-ink", "Tufte’s idea");
   const spendAt = c.w("r-ink", "spend the ink on the data");
   const deleteAt = c.w("r-ink", "Delete a mark");
   const losesAt = c.w("r-ink", "loses nothing");
@@ -174,7 +174,7 @@ const DataInk: React.FC<{ c: Ctx }> = ({ c }) => {
         <g opacity={legend}>
           <rect x={x1 - 118} y={top - 28} width={110} height={36} fill={PAPER} stroke={INK_SOFT} strokeWidth={1.4} />
           <rect x={x1 - 106} y={top - 18} width={16} height={16} fill={BAR} />
-          <text x={x1 - 82} y={top - 4} style={{ ...label(19, INK) }} fill={INK}>
+          <text x={x1 - 82} y={top - 4} style={{ ...label(22, INK) }} fill={INK}>
             Visits
           </text>
         </g>
@@ -182,7 +182,7 @@ const DataInk: React.FC<{ c: Ctx }> = ({ c }) => {
       <BarSet values={values} labels={days} x0={x0} x1={x1} base={base} top={top} lo={0} hi={hi} at={at0} step={1} />
       <Svg opacity={ease(frame, losesAt, 12)}>
         {values.map((v, i) => (
-          <text key={i} x={bandMid(i, values.length, x0, x1)} y={yOf(v) - 10} textAnchor="middle" style={{ ...label(19, BLUE_INK), ...TABULAR }} fill={BLUE_INK}>
+          <text key={i} x={bandMid(i, values.length, x0, x1)} y={yOf(v) - 10} textAnchor="middle" style={{ ...label(22, BLUE_INK), ...TABULAR }} fill={BLUE_INK}>
             {v}
           </text>
         ))}
@@ -195,7 +195,7 @@ const DataInk: React.FC<{ c: Ctx }> = ({ c }) => {
       </Note>
       <Note at={tufteAt} x={R_X + 680} y={c.y(530)} width={R_END - R_X - 680}>
         <span style={{ ...note(24, INK_SOFT) }}>
-          Edward Tufte&apos;s idea:<span style={{ opacity: ease(frame, spendAt - 2, 10) }}> spend it on the data</span>
+          Edward Tufte’s idea:<span style={{ opacity: ease(frame, spendAt - 2, 10) }}> spend it on the data</span>
         </span>
       </Note>
       <Note at={deleteAt} x={R_X + 680} y={c.y(620)} width={R_END - R_X - 680}>
@@ -206,7 +206,7 @@ const DataInk: React.FC<{ c: Ctx }> = ({ c }) => {
       </Verdict>
       {/* The legend's one job, naming what the bars count, done as a title. */}
       <Note at={losesAt} x={x0 - 30} y={top - c.h(62)}>
-        <span style={{ ...label(21, INK), whiteSpace: "nowrap" }}>Visits per day</span>
+        <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>Visits per day</span>
       </Note>
     </>
   );
@@ -323,7 +323,7 @@ const Scatter: React.FC<{ c: Ctx }> = ({ c }) => {
         <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>Two continuous variables, one dot each</span>
       </Note>
       <Note at={lowerAt - 2} x={R_X + 580} y={c.y(450)}>
-        <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>Piled up? lower the opacity</span>
+        <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>Piled up? Lower the opacity</span>
       </Note>
       <Note at={fourAt - 2} x={R_X + 580} y={c.y(500)}>
         <span style={{ ...note(26, INK_SOFT), whiteSpace: "nowrap" }}>
@@ -392,7 +392,7 @@ const PartWhole: React.FC<{ c: Ctx }> = ({ c }) => {
           })}
         </g>
         {["Jan", "Dec"].map((m, i) => (
-          <text key={m} x={i ? x1 : x0} y={base + 26} textAnchor={i ? "end" : "start"} style={{ ...label(19, INK_SOFT) }} fill={INK_SOFT} opacity={reveal}>
+          <text key={m} x={i ? x1 : x0} y={base + 28} textAnchor={i ? "end" : "start"} style={{ ...label(22, INK_SOFT) }} fill={INK_SOFT} opacity={reveal}>
             {m}
           </text>
         ))}
@@ -401,12 +401,12 @@ const PartWhole: React.FC<{ c: Ctx }> = ({ c }) => {
         const mid = ((k ? cum[k - 1][n - 1] : 0) + cum[k][n - 1]) / 2;
         return (
           <Note key={ch.key} at={stackAt + 10 + k * 2} x={x1 + 12} y={yOf(mid, n - 1) - 13}>
-            <span style={{ ...label(19, k === web ? INK : INK_SOFT), whiteSpace: "nowrap", fontWeight: k === web ? 500 : 500 }}>{ch.key}</span>
+            <span style={{ ...label(22, k === web ? INK : INK_SOFT), whiteSpace: "nowrap" }}>{ch.key}</span>
           </Note>
         );
       })}
       <Note at={hundredAt - 2} x={x0} y={top - c.h(56)}>
-        <span style={{ ...label(21, INK), whiteSpace: "nowrap" }}>
+        <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>
           {share > 0.5 ? "As shares: a 100% stack" : "Orders, stacked by channel"}
         </span>
       </Note>
@@ -427,10 +427,10 @@ const PartWhole: React.FC<{ c: Ctx }> = ({ c }) => {
         edges
       />
       <Note at={ownAt + 4} x={L.x0} y={top - c.h(56)}>
-        <span style={{ ...label(21, INK), whiteSpace: "nowrap" }}>Web, on its own line</span>
+        <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>Web, on its own line</span>
       </Note>
       <Note at={webAt} x={L.x0} y={base - ((channels[web].values[0] / hi) * (base - top)) - c.h(52)}>
-        <span style={{ ...label(20, INK), whiteSpace: "nowrap", ...TABULAR }}>
+        <span style={{ ...label(22, INK), whiteSpace: "nowrap", ...TABULAR }}>
           {channels[web].values[0]} in January, {channels[web].values[n - 1]} in December
         </span>
       </Note>

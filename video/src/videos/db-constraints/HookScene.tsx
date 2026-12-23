@@ -4,6 +4,7 @@ import { ease } from "../../components/motion";
 import { Entity, Relation, useEntityLayout } from "../../editorial/erd";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { onTint, tinted, WRONG_BAND } from "../../editorial/tint";
 import { badgeStyle, FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -22,8 +23,8 @@ const WRITERS = [
 const FORGETS = 2;
 const WRITER_X = 150;
 const PILL_X = 400;
-/** The rule pills' right edge (400 + 22px padding + ten 12px glyphs), where each arrow leaves. */
-const ARROW_X0 = 543;
+/** Where each arrow leaves: clear of the rule pills' right edge, at full swell too. */
+const ARROW_X0 = 590;
 /** Fig. 1's line, 50px over order_items, the higher of its two tables; and
  *  Fig. 2's, 50px over the first writer's row. */
 const FIG1_Y = 344;
@@ -70,9 +71,10 @@ export const HookScene: React.FC = () => {
     x: lerp(470, 1210, slide),
     y: y(440),
     width: 380,
+    text: 24,
     name: "products",
     columns: [
-      { name: "id", type: "serial", key: "PK" },
+      { name: "id", type: "integer", key: "PK" },
       { name: "name", type: "text" },
       { name: "price", type: "numeric" },
     ],
@@ -81,9 +83,10 @@ export const HookScene: React.FC = () => {
     x: 1010,
     y: y(440) - h(46),
     width: 410,
+    text: 24,
     name: "order_items",
     columns: [
-      { name: "id", type: "serial", key: "PK" },
+      { name: "id", type: "integer", key: "PK" },
       { name: "product_id", type: "integer", key: "FK" },
       { name: "quantity", type: "integer" },
     ],
@@ -181,8 +184,8 @@ export const HookScene: React.FC = () => {
       <Note at={saleAt - 4} x={122} y={products.rows[2].mid + 40} out={chipOut}>
         <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
           Not a sale,{" "}
-          <span style={{ color: ACCENT_INK, fontWeight: 500 }}>
-            <Mark at={mistakeAt} color="color-mix(in srgb, var(--ds-red-500) 22%, transparent)">
+          <span style={{ color: onTint(ACCENT_INK, tinted(frame, [{ at: mistakeAt }])), fontWeight: 500 }}>
+            <Mark at={mistakeAt} color={WRONG_BAND}>
               a mistake
             </Mark>
           </span>
@@ -198,7 +201,7 @@ export const HookScene: React.FC = () => {
             <Ink at={writerAt(i)} dur={12} style={{ left: WRITER_X, top: rowY(i) - 17, whiteSpace: "nowrap" }}>
               <span
                 style={{
-                  ...label(26, forgot && frame >= oneAt ? ACCENT_INK : INK),
+                  ...label(26, INK),
                   display: "inline-block",
                   transform: `scale(${1 + named2 * 0.08})`,
                   transformOrigin: "0 50%",

@@ -25,8 +25,8 @@ import { QMono } from "./mono";
 const TOP = 340;
 const VEC_X = 520;
 const APPLY_X = 1080;
-const RIGHT_X = 960;
-const SIZE = 22;
+const RIGHT_X = 920;
+const SIZE = 24;
 
 /**
  * Questions 13, 14 and 15. The page's five amounts discounted both ways, one
@@ -76,7 +76,8 @@ export const VectorScene: React.FC = () => {
   const rangeCol = "axis=1";
   const F = VECTOR.frame;
   const table = { cols: [...F.cols, rangeCol], rows: F.rows.map((r, i) => [...r, VECTOR.byRow.rows[i][1]]) };
-  const fg = geoOf(table, X0, y(TOP), h);
+  // Wide gaps, so the arrows down the columns stand clear of the digits.
+  const fg = geoOf(table, X0, y(TOP), h, { pad: 28 });
   const fcols = colsOf(table, { [rangeCol]: { at: rowAt - 2, ink: BLUE_INK } });
   const qCols = [2, 3];
   const under = fg.rowTop(F.rows.length) + h(10);
@@ -140,7 +141,7 @@ export const VectorScene: React.FC = () => {
         {/* One call per value, counted as the values arrive. */}
         {Array.from({ length: rows }, (_, i) => (
           <Ink key={i} at={everyAt + 4 + i * 5} dur={8} out={out13} style={{ left: pg.right + 20, top: pg.rowMid(i) - 14 }}>
-            <span style={{ ...label(20, BLUE_INK), whiteSpace: "nowrap" }}>call {i + 1}</span>
+            <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>call {i + 1}</span>
           </Ink>
         ))}
         <Note at={millionAt - 2} x={APPLY_X} y={pg.rowTop(rows) + h(30)} out={out13}>
@@ -159,9 +160,9 @@ export const VectorScene: React.FC = () => {
           <React.Fragment key={j}>
             <ElbowArrow
               points={[
-                // In the column's padding, left of its right-aligned numbers.
-                [fg.xs[j] + 9, fg.top + fg.headH + 6],
-                [fg.xs[j] + 9, fg.rowTop(F.rows.length) - 4],
+                // Midway between two columns of numbers.
+                [fg.xs[j], fg.top + fg.headH + 6],
+                [fg.xs[j], fg.rowTop(F.rows.length) - 4],
               ]}
               at={axis0At + 4 + k * 4}
               color={BAR}
@@ -173,7 +174,7 @@ export const VectorScene: React.FC = () => {
           </React.Fragment>
         ))}
         <Ink at={colAt} dur={12} style={{ left: fg.x + fg.pad, top: under }}>
-          <span style={{ fontFamily: MONO, fontSize: 22, fontWeight: 500, color: BLUE_INK }}>axis=0</span>
+          <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: BLUE_INK }}>axis=0</span>
         </Ink>
         {/* axis=1: across each row, its answer beside it. */}
         {F.rows.map((_, i) => (
@@ -194,17 +195,17 @@ export const VectorScene: React.FC = () => {
           lines={VECTOR.byColumn.lines}
           x={X0}
           top={listTop}
-          width={980}
+          width={1010}
           size={SIZE}
           at={rangeAt - 2}
           out={out14}
           marks={[{ line: 0, at: maxAt + 2, out: axis0At }]}
         />
-        <Listing lines={VECTOR.byRow.lines} x={X0} top={listTop + lineH + h(14)} width={980} size={SIZE} at={axis1At - 2} out={out14} />
+        <Listing lines={VECTOR.byRow.lines} x={X0} top={listTop + lineH + h(14)} width={1010} size={SIZE} at={axis1At - 2} out={out14} />
 
         {/* ── Question 15: Series.map and DataFrame.map ── */}
-        <Listing lines={VECTOR.seriesMap.lines} x={RIGHT_X} top={y(TOP)} width={840} size={SIZE} at={seriesMapAt - 4} />
-        <Listing lines={VECTOR.frameMap.lines} x={RIGHT_X} top={y(TOP) + smH + h(14)} width={840} size={SIZE} at={frameMapAt - 4} />
+        <Listing lines={VECTOR.seriesMap.lines} x={RIGHT_X} top={y(TOP)} width={900} size={SIZE} at={seriesMapAt - 4} />
+        <Listing lines={VECTOR.frameMap.lines} x={RIGHT_X} top={y(TOP) + smH + h(14)} width={900} size={SIZE} at={frameMapAt - 4} />
         <DataTable
           g={smg}
           cols={colsOf(VECTOR.seriesMap)}
@@ -219,12 +220,12 @@ export const VectorScene: React.FC = () => {
           marks={VECTOR.frameMap.rows.flatMap((_, i) => [1, 2].map((col) => ({ row: i, col, at: cellAt + 2 + i * 3 + col })))}
         />
         <Note at={alongAt} x={RIGHT_X} y={smg.rowTop(VECTOR.seriesMap.rows.length) + h(40)}>
-          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(26, INK_SOFT), whiteSpace: "nowrap" }}>
             <QMono>apply</QMono>: along an axis, as on the left
           </span>
         </Note>
         <Note at={formerlyAt - 2} x={RIGHT_X} y={smg.rowTop(VECTOR.seriesMap.rows.length) + h(90)}>
-          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(26, INK_SOFT), whiteSpace: "nowrap" }}>
             <QMono>DataFrame.map</QMono>: formerly <QMono>applymap</QMono>
           </span>
         </Note>

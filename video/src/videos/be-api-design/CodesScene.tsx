@@ -6,11 +6,12 @@ import { useLayout } from "../../editorial/layout";
 import { ACCENT_INK, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { MONO } from "../../theme/fonts";
+import { RIGHT_BAND } from "../../editorial/tint";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { Cross, Drift, Flow, Http, Mark, Msg, msgHeight, OK_INK, X0, VRule } from "./parts";
 
-const CODE_SIZE = 23;
+const CODE_SIZE = 24;
 
 type Column = { cls: string; name: string; x: number; w: number; codes: string[] };
 const COLUMNS: Column[] = [
@@ -28,8 +29,8 @@ const COLUMNS: Column[] = [
 
 /** The three answers to one request, on the right once Question 4 is up. */
 const REQ_X = 640;
-const REQ_W = 470;
-const RESP_X = 1190;
+const REQ_W = 524;
+const RESP_X = 1236;
 const RESP_W = 390;
 
 /**
@@ -85,7 +86,7 @@ export const CodesScene: React.FC = () => {
   const pair = ease(frame, q4TextAt, 12);
 
   const rowTop = (i: number) => y(330) + i * h(172);
-  const twoH = msgHeight(2, 22);
+  const twoH = msgHeight(2);
   const whyTop = y(690);
 
   return (
@@ -145,20 +146,20 @@ export const CodesScene: React.FC = () => {
 
         {/* Why it matters: a client branches on the code. */}
         <Note at={rightAt} x={X0} y={whyTop} out={leave}>
-          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>The client's code</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>The client’s code</span>
         </Note>
         <Note at={inCodeAt} x={X0} y={whyTop + h(50)} out={leave}>
-          <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 22 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: CODE_SIZE }}>
             <Tick at={inCodeAt + 6} size={24} />
-            <span style={{ fontFamily: MONO, fontSize: 22, color: INK, whiteSpace: "pre", fontVariantLigatures: "none" }}>
+            <span style={{ fontFamily: MONO, fontSize: CODE_SIZE, color: INK, whiteSpace: "pre", fontVariantLigatures: "none" }}>
               if status == <b style={{ color: OK_INK }}>404</b>: show_not_found()
             </span>
           </div>
         </Note>
         <Note at={parseAt} x={X0} y={whyTop + h(100)} out={leave}>
-          <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 22 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: CODE_SIZE }}>
             <Cross at={parseAt + 8} size={22} />
-            <span style={{ fontFamily: MONO, fontSize: 22, color: ACCENT_INK, whiteSpace: "pre", fontVariantLigatures: "none" }}>
+            <span style={{ fontFamily: MONO, fontSize: CODE_SIZE, color: ACCENT_INK, whiteSpace: "pre", fontVariantLigatures: "none" }}>
               if "not found" in message: …
             </span>
           </div>
@@ -188,7 +189,7 @@ export const CodesScene: React.FC = () => {
           y={rowTop(1)}
           w={REQ_W}
           at={a403}
-          lines={[{ t: "DELETE /articles/42" }, { t: "Authorization: Bearer eyJhbGciOi…", mark: { at: fineAt, color: `color-mix(in srgb, ${OK_INK} 22%, transparent)` } }]}
+          lines={[{ t: "DELETE /articles/42" }, { t: "Authorization: Bearer eyJhbGciOi…", mark: { at: fineAt, color: RIGHT_BAND } }]}
         />
         <Flow points={[[REQ_X + REQ_W + 8, rowTop(1) + twoH / 2], [RESP_X - 8, rowTop(1) + twoH / 2]]} at={a403 + 8} color={INK_SOFT} width={2.2} head={11} />
         <Msg x={RESP_X} y={rowTop(1)} w={RESP_W} at={refusesAt} tone="bad" lines={[{ t: "403 Forbidden" }, { t: "understood, and refused", color: INK_SOFT }]} />
@@ -197,7 +198,7 @@ export const CodesScene: React.FC = () => {
         </Note>
         <Note at={againAt} x={RESP_X} y={rowTop(1) + twoH + h(12)}>
           <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
-            Logging in again won't necessarily help
+            Logging in again won’t necessarily help
           </span>
         </Note>
 

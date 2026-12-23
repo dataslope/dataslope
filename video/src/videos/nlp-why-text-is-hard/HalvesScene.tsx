@@ -172,7 +172,7 @@ export const HalvesScene: React.FC = () => {
         <Pill key={u} text={u} x={RIGHT_X} y={y(TITLE_Y + 96 + i * 82)} at={uses[i] - 4} size={26} width={360} padY={8} />
       ))}
       <Ink at={goalAt - 4} dur={16} style={{ left: RIGHT_X, top: y(TITLE_Y + 96 + 3 * 82) + 6, whiteSpace: "nowrap" }}>
-        <span style={{ ...body(32, true), color: INK }}>depends on your goal</span>
+        <span style={{ ...body(32, true), color: INK }}>Depends on your goal</span>
       </Ink>
       {/* The goal chooses the preprocessing too. */}
       <CurvedArrow

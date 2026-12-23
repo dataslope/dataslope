@@ -8,11 +8,10 @@ import { label, svgText } from "../../editorial/style";
 import { ColumnRule, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { ds } from "../../theme/brand";
 import { COST } from "./data";
-import { ACCENT_INK, BAR, BLUE_INK, Clear, commas, DATA_FILL, Drift, GOLD, Grid, INK, INK_SOFT, Line, Mark, Q_SIZE, Svg, X0 } from "./parts";
+import { BAR, BLUE_INK, Clear, commas, DATA_FILL, Drift, GOLD, Grid, INK, INK_SOFT, Line, Mark, Q_SIZE, Svg, X0 } from "./parts";
 
-const SUP: React.CSSProperties = { fontSize: "0.7em", verticalAlign: "0.45em", lineHeight: 0 };
+const SUP: React.CSSProperties = { fontSize: "0.72em", verticalAlign: "0.45em", lineHeight: 0 };
 /** The chart's frame, in page x and layout y: multiply-adds per layer over a
  *  whole context, up to 20 trillion. */
 const CH = { x0: 1010, x1: 1770, nMax: 49152, yMax: 20e12 };
@@ -78,8 +77,8 @@ export const CostScene: React.FC = () => {
   const restLabel = at(36864);
 
   // ── The variants ──
-  const V = 150;
-  const vx = [X0, X0 + 220, X0 + 440];
+  const V = 184;
+  const vx = [X0, X0 + 244, X0 + 488];
 
   return (
     <AbsoluteFill>
@@ -96,12 +95,12 @@ export const CostScene: React.FC = () => {
 
       <Drift from={from} to={end + 40} scale={0.014}>
         <QuestionCard n={8} at={qAt - 4} textAt={textAt - 4} size={Q_SIZE}>
-          Why is attention&apos;s cost a scaling bottleneck for long documents?
+          Why is attention’s cost a scaling bottleneck for long documents?
         </QuestionCard>
 
         {/* ── The pairs, at a thousand tokens and at two thousand ── */}
         <Clear at={sparseAt - 8}>
-          <Line at={everyAt} x={X0} y={top - h(46)} size={22} color={INK_SOFT}>
+          <Line at={everyAt} x={X0} y={top - h(46)} size={24} color={INK_SOFT}>
             Every token against every other
           </Line>
           <Svg>
@@ -112,20 +111,20 @@ export const CostScene: React.FC = () => {
               return <rect key={k} x={X0 + 210 + (k % 2) * (A + GAP)} y={top + Math.floor(k / 2) * (A + GAP)} width={A} height={A} rx={5} fill={DATA_FILL} opacity={p} />;
             })}
           </Svg>
-          <Line at={thousandAt} x={X0} y={top + A + h(18)} size={22}>
+          <Line at={thousandAt} x={X0} y={top + A + h(18)} size={24}>
             <Num>1,000</Num> tokens
           </Line>
-          <Line at={thousandAt + 10} x={X0} y={top + A + h(50)} size={22} color={BLUE_INK}>
+          <Line at={thousandAt + 10} x={X0} y={top + A + h(50)} size={24} color={BLUE_INK}>
             <Num>{commas(C.pairs["1000"])}</Num> pairs
           </Line>
-          <Line at={twoAt} x={X0 + 210} y={top + 2 * A + GAP + h(18)} size={22}>
+          <Line at={twoAt} x={X0 + 210} y={top + 2 * A + GAP + h(18)} size={24}>
             <Num>2,000</Num> tokens
           </Line>
-          <Line at={fourAt} x={X0 + 210} y={top + 2 * A + GAP + h(50)} size={22} color={BLUE_INK}>
+          <Line at={fourAt} x={X0 + 210} y={top + 2 * A + GAP + h(50)} size={24} color={BLUE_INK}>
             <Num>{commas(C.pairs["2000"])}</Num> pairs
           </Line>
-          <Line at={doubleAt} x={X0} y={y(760)} size={28} color={ACCENT_INK} weight={600}>
-            <Mark at={fourTimesAt} color={`color-mix(in srgb, ${ds("red", 500)} 22%, transparent)`}>
+          <Line at={doubleAt} x={X0} y={y(770)} size={30} weight={600}>
+            <Mark at={fourTimesAt}>
               2× the length, 4× the attention
             </Mark>
           </Line>
@@ -133,7 +132,7 @@ export const CostScene: React.FC = () => {
 
         {/* ── Where attention overtakes the rest of a layer ── */}
         <ColumnRule x={880} top={y(330)} height={h(520)} at={restAt} />
-        <Line at={restAt} x={CH.x0 - 60} y={y(318)} size={21} color={INK_SOFT}>
+        <Line at={restAt} x={CH.x0 - 60} y={y(318)} size={24} color={INK_SOFT}>
           Multiply-adds in one layer, over the whole context (trillions)
         </Line>
         <Svg opacity={axes}>
@@ -141,18 +140,18 @@ export const CostScene: React.FC = () => {
           {yTicks.map((t) => (
             <React.Fragment key={t}>
               {t > 0 ? <line x1={CH.x0} x2={CH.x1} y1={py(t)} y2={py(t)} stroke={INK_SOFT} strokeWidth={1} opacity={0.25} /> : null}
-              <text x={CH.x0 - 14} y={py(t) + 7} textAnchor="end" style={svgText(label(20, INK_SOFT))}>
+              <text x={CH.x0 - 14} y={py(t) + 7} textAnchor="end" style={svgText(label(22, INK_SOFT))}>
                 {t / 1e12}
               </text>
             </React.Fragment>
           ))}
           {xTicks.map((t) => (
-            <text key={t} x={px(t)} y={cy0 + 30} textAnchor="middle" style={svgText(label(20, INK_SOFT))}>
+            <text key={t} x={px(t)} y={cy0 + 32} textAnchor="middle" style={svgText(label(22, INK_SOFT))}>
               {commas(t)}
             </text>
           ))}
         </Svg>
-        <Line at={restAt + 4} x={(CH.x0 + CH.x1) / 2} y={cy0 + 44} size={21} color={INK_SOFT} align="center" width={400}>
+        <Line at={restAt + 4} x={(CH.x0 + CH.x1) / 2} y={cy0 + 48} size={24} color={INK_SOFT} align="center" width={400}>
           context length (tokens)
         </Line>
         <Svg>
@@ -165,18 +164,18 @@ export const CostScene: React.FC = () => {
             </g>
           ) : null}
         </Svg>
-        <Line at={restAt + 16} x={px(restLabel.n)} y={py(restLabel.rest) + h(18)} size={22}>
-          the rest of the layer
+        <Line at={restAt + 16} x={px(restLabel.n)} y={py(restLabel.rest) + h(18)} size={24}>
+          The rest of the layer
         </Line>
-        <Line at={arithAt + 16} x={px(attnLabel.n) - 24} y={py(attnLabel.attention) - h(30)} size={22} color={BLUE_INK} align="right" width={160}>
-          attention
+        <Line at={arithAt + 16} x={px(attnLabel.n) - 24} y={py(attnLabel.attention) - h(30)} size={24} color={BLUE_INK} align="right" width={160}>
+          Attention
         </Line>
-        <Line at={pastAt + 4} x={px(C.crossover) + 20} y={py(cross.rest) + h(30)} size={24} weight={600}>
+        <Line at={pastAt + 4} x={px(C.crossover) + 20} y={py(cross.rest) + h(30)} size={26} weight={600}>
           <Mark at={pastAt + 10}>
             <Num>{commas(C.crossover)}</Num> tokens
           </Mark>
         </Line>
-        <Line at={wideAt} x={CH.x0 - 60} y={y(828)} size={20} color={INK_SOFT}>
+        <Line at={wideAt} x={CH.x0 - 60} y={y(828)} size={22} color={INK_SOFT}>
           Width <Num>{commas(C.width)}</Num>, feed-forward <Num>{C.ffnMultiple}</Num>× as wide: assumptions
         </Line>
 
@@ -185,15 +184,15 @@ export const CostScene: React.FC = () => {
         <Grid x={vx[1]} y={top} n={8} size={V} gap={3} at={slidingAt} on={(r, c) => c <= r && r - c <= 2} />
         <Grid x={vx[2]} y={top} n={8} size={V} gap={3} at={linearAt} on={(r) => r === 7} color={BAR} />
         {[
-          { text: "sparse", at: sparseAt },
-          { text: "sliding window", at: slidingAt },
-          { text: "linear", at: linearAt },
+          { text: "Sparse", at: sparseAt },
+          { text: "Sliding window", at: slidingAt },
+          { text: "Linear", at: linearAt },
         ].map((v, i) => (
-          <Line key={v.text} at={v.at + 6} x={vx[i]} y={top + V + h(18)} size={22}>
+          <Line key={v.text} at={v.at + 6} x={vx[i]} y={top + V + h(18)} size={26}>
             {v.text}
           </Line>
         ))}
-        <Line at={linearAt + 12} x={vx[2]} y={top + V + h(52)} size={22} color={BLUE_INK}>
+        <Line at={linearAt + 12} x={vx[2]} y={top + V + h(54)} size={28} color={BLUE_INK}>
           <MathRun>
             <I>n</I>
           </MathRun>
@@ -203,10 +202,10 @@ export const CostScene: React.FC = () => {
             <sup style={SUP}>2</sup>
           </MathRun>
         </Line>
-        <Line at={retrieveAt} x={X0} y={y(640)} size={26}>
+        <Line at={retrieveAt} x={X0} y={y(690)} size={30}>
           Or retrieve the passages that matter
         </Line>
-        <Line at={retrieveAt + 10} x={X0} y={y(640) + h(40)} size={22} color={INK_SOFT}>
+        <Line at={retrieveAt + 10} x={X0} y={y(690) + h(42)} size={26} color={INK_SOFT}>
           instead of pasting in everything
         </Line>
       </Drift>

@@ -27,7 +27,7 @@ const BEHIND = SLOTS * (OUT_RATE / IN_RATE);
  * keeps every message, the consumer falls behind, and the gap between the
  * latest offset and the committed one is the lag; nothing is lost while the
  * lag stays inside retention. A push-based system pushes back on the
- * producer instead. Then the model: about a hundred messages a second into a
+ * producer instead, for as long as the narration says so. Then the model: about a hundred messages a second into a
  * topic of two partitions, both read by one consumer that handles eighty,
  * lag 1,143 after a minute; a second consumer takes partition 1 in a
  * rebalance, and the two clear it in 20 seconds. On one partition the second
@@ -88,7 +88,7 @@ export const PressureScene: React.FC = () => {
   const bottom = lane(last);
 
   // The chart: lag, second by second, summed over the two partitions.
-  const sx: Scale = { lo: 0, hi: 100, a: 400, b: 1400 };
+  const sx: Scale = { lo: 0, hi: 100, a: 440, b: 1400 };
   const sy: Scale = { lo: 0, hi: 1200, a: y(830), b: y(610) };
   const lag = BACKPRESSURE.lagTwoPartitions;
   const drawn = (until: number) =>
@@ -143,7 +143,7 @@ export const PressureScene: React.FC = () => {
                 name={
                   p === 0 ? (
                     <>
-                      the log: a topic of <Num>{BACKPRESSURE.partitions}</Num> partitions · partition <Num>0</Num>
+                      The log: a topic of <Num>{BACKPRESSURE.partitions}</Num> partitions · partition <Num>0</Num>
                     </>
                   ) : (
                     <>
@@ -165,14 +165,13 @@ export const PressureScene: React.FC = () => {
                     h={h(CELL.h)}
                     plain
                     opacity={done ? 0.35 : shownP}
-                    size={19}
                   />
                 );
               })}
               {/* The committed position and the latest offset. */}
               <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: ease(frame, keepUpAt + 4, 10) }}>
-                <line x1={markX(read)} x2={markX(read)} y1={laneTop(p) - 6} y2={laneTop(p) + laneH + 6} stroke={BAR} strokeWidth={4} strokeLinecap="round" />
-                <line x1={markX(written)} x2={markX(written)} y1={laneTop(p) - 6} y2={laneTop(p) + laneH + 6} stroke={INK} strokeWidth={3} strokeLinecap="round" />
+                <line x1={markX(read)} x2={markX(read)} y1={laneTop(p) + 1} y2={laneTop(p) + laneH - 1} stroke={BAR} strokeWidth={4} strokeLinecap="round" />
+                <line x1={markX(written)} x2={markX(written)} y1={laneTop(p) + 1} y2={laneTop(p) + laneH - 1} stroke={INK} strokeWidth={3} strokeLinecap="round" />
               </svg>
             </React.Fragment>
           );
@@ -188,14 +187,14 @@ export const PressureScene: React.FC = () => {
           {/* Folds away once the second consumer takes a partition, so "consumer 1" re-centres. */}
           <span
             style={{
-              ...label(20, ACCENT_INK),
+              ...label(22, ACCENT_INK),
               display: "block",
               overflow: "hidden",
               height: 26 * (1 - ease(frame, takesAt + 6, 12)),
               opacity: ease(frame, keepUpAt, 10) * (1 - ease(frame, takesAt, 10)),
             }}
           >
-            can't keep up
+            can’t keep up
           </span>
         </Box>
         <ElbowArrow
@@ -237,21 +236,20 @@ export const PressureScene: React.FC = () => {
           head={12}
         />
         <Note at={idleAt} x={cons.x} y={mid(last) + cons.h / 2 + h(12)}>
-          <span style={{ ...label(20, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>on one partition, it would sit idle</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>On one partition, it would sit idle</span>
         </Note>
         <Bracket x0={markX(bottom.read)} x1={markX(bottom.written)} y={laneTop(last) + laneH + h(16)} at={lagAt} out={clearsAt + 10}>
-          <span style={{ ...note(24, ACCENT_INK), fontWeight: 500 }}>consumer lag</span>
+          <span style={{ ...note(24, ACCENT_INK), fontWeight: 500 }}>Consumer lag</span>
         </Bracket>
         <Note at={distAt + 2} x={X0} y={laneTop(last) + laneH + h(28)}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
-            lag = latest offset
-            <Bar color={INK} />
-            minus committed offset
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
+            Lag = latest offset
+            <Bar color={INK} /> minus committed offset
             <Bar color={BAR} />
           </span>
         </Note>
         <Note at={absorbsAt} x={cons.x + cons.w + 24} y={both - h(66)}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Kafka absorbs it<span style={{ opacity: ease(frame, durableAt, 10) }}>: the log is durable,</span>
           </span>
         </Note>
@@ -259,12 +257,13 @@ export const PressureScene: React.FC = () => {
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>so the consumer falls behind</span>
         </Note>
         <Note at={droppedAt} x={cons.x + cons.w + 24} y={both + h(14)}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            and nothing is dropped
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            and <span style={{ color: OK_INK }}>nothing is dropped</span>
             <span style={{ ...label(22, INK_SOFT), fontWeight: 500, opacity: ease(frame, retentionAt, 10) }}>, within retention</span>
           </span>
         </Note>
-        {/* A push-based system pushes back instead. */}
+        {/* A push-based system pushes back instead. Kafka does not, so the arrow
+            leaves the log as the narration comes back to it. */}
         <ElbowArrow
           points={[
             [cons.x + cons.w / 2, mid(0) - cons.h / 2 - 6],
@@ -273,12 +272,13 @@ export const PressureScene: React.FC = () => {
             [prod.x + prod.w / 2, both - prod.h / 2 - 6],
           ]}
           at={pushAt + 4}
+          out={lagAt - 4}
           color={INK_SOFT}
           dur={22}
           head={13}
         />
-        <Note at={slowAt - 2} x={LANE.x + 40} y={loopY - h(38)}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>push-based: "slow down" goes back to the producer</span>
+        <Note at={slowAt - 2} x={LANE.x + 40} y={loopY - h(38)} out={lagAt - 4}>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Push-based: “slow down” goes back to the producer</span>
         </Note>
 
         {/* The model: lag, second by second. */}
@@ -293,15 +293,15 @@ export const PressureScene: React.FC = () => {
           at={modelAt}
         />
         <Note at={modelAt + 2} x={X0} y={sy.b - h(4)}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Model</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Model</span>
         </Note>
         <Note at={hundredAt} x={X0} y={sy.b + h(36)}>
-          <span style={{ ...label(20, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             In: about <Num>{BACKPRESSURE.rate}</Num> a second
           </span>
         </Note>
         <Note at={eightyAt} x={X0} y={sy.b + h(70)}>
-          <span style={{ ...label(20, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Handled: <Num>{BACKPRESSURE.one}</Num> a second
           </span>
         </Note>
@@ -315,13 +315,13 @@ export const PressureScene: React.FC = () => {
           </span>
         </Note>
         <Note at={takesAt + 4} x={joinX + 16} y={sy.b - h(26)}>
-          <span style={{ ...label(21, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            a second consumer takes partition <Num>1</Num>
+          <span style={{ ...label(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            A second consumer takes partition <Num>1</Num>
           </span>
         </Note>
         <Note at={clearsAt + 2} x={sAt(sx, BACKPRESSURE.drainedAtByPartition) + 14} y={sAt(sy, 0) - h(52)}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            cleared in <Num>{BACKPRESSURE.drainSecondsByPartition}</Num> s
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            Cleared in <Num>{BACKPRESSURE.drainSecondsByPartition}</Num> s
           </span>
         </Note>
         <Note at={risingAt} x={1460} y={y(660)}>

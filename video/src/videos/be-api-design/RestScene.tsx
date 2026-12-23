@@ -5,6 +5,7 @@ import { QuestionCard, Tick } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
+import { KEY_BAND } from "../../editorial/tint";
 import { MONO } from "../../theme/fonts";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -12,6 +13,9 @@ import { Cross, Drift, Flow, Mark, METHOD_INK, Msg, msgHeight, Node, OK_INK, Pil
 
 /** The resource and the four methods around it. */
 const CARD = { x: 300, w: 340, h: 100 };
+const PATH = "/articles/42";
+const PATH_SIZE = 36;
+const METHOD_SIZE = 24;
 const METHODS = [
   { m: "GET", x: X0, row: 0, side: "left" },
   { m: "PATCH", x: X0, row: 1, side: "left" },
@@ -20,7 +24,7 @@ const METHODS = [
 ] as const;
 const R_X = 990;
 const REQ_W = 560;
-const SRV = { x: 1600, w: 200 };
+const SRV = { x: 1596, w: 228 };
 
 /**
  * Question 1. A resource, /articles/42, and the four methods that act on it;
@@ -53,9 +57,14 @@ export const RestScene: React.FC = () => {
   const end = n.beat("rest-why").to;
 
   const cardTop = y(350);
-  const pillTop = (row: number) => cardTop + 4 + row * 54;
+  /** The middle of the path, and of the methods above and below it. */
+  const pathMid = cardTop + 64;
+  const methodMid = (row: number) => pathMid + (row === 0 ? -32 : 32);
+  /** Where a method's arrow lands: just off the path's ends, a little above
+   *  or below its middle. */
+  const pathEnd = (PATH.length * PATH_SIZE * 0.6) / 2 + 14;
   const reqTop = y(350);
-  const reqH = msgHeight(2, 22);
+  const reqH = msgHeight(2);
   const nounTop = y(530);
   const guessTop = y(690);
   const lbTop = y(690);
@@ -80,23 +89,25 @@ export const RestScene: React.FC = () => {
 
         {/* A resource with a URL, and the methods that act on it. */}
         <Note at={resAt} x={CARD.x} y={cardTop + 4} width={CARD.w} style={{ textAlign: "center" }}>
-          <div style={{ ...label(23, BLUE_INK), whiteSpace: "nowrap" }}>a resource</div>
-          <div style={{ fontFamily: MONO, fontSize: 36, fontWeight: 500, color: INK, whiteSpace: "nowrap", marginTop: 6, opacity: ease(frame, urlAt, 10) }}>/articles/42</div>
+          <div style={{ ...label(23, BLUE_INK), whiteSpace: "nowrap" }}>A resource</div>
+          <div style={{ fontFamily: MONO, fontSize: PATH_SIZE, fontWeight: 500, color: INK, whiteSpace: "nowrap", marginTop: 6, opacity: ease(frame, urlAt, 10) }}>{PATH}</div>
         </Note>
         <Note at={urlAt + 6} x={CARD.x} y={cardTop + CARD.h + h(12)} width={CARD.w} style={{ textAlign: "center" }}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>its URL names it</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Its URL names it</span>
         </Note>
         {METHODS.map((m, i) => {
           const at = methodsAt + 4 + i * 4;
-          const py = pillTop(m.row) + 15;
-          const pillW = m.m.length * 13.2;
+          const from = methodMid(m.row);
+          const to = pathMid + (m.row === 0 ? -9 : 9);
+          const mid = CARD.x + CARD.w / 2;
+          const pillW = m.m.length * METHOD_SIZE * 0.6;
           return (
             <React.Fragment key={m.m}>
-              <Pill x={m.x} y={pillTop(m.row)} at={at} tone="plain" mono>
+              <Pill x={m.x} y={from - METHOD_SIZE * 0.66} at={at} tone="plain" size={METHOD_SIZE} mono>
                 <span style={{ color: METHOD_INK }}>{m.m}</span>
               </Pill>
               <Flow
-                points={m.side === "left" ? [[m.x + pillW + 8, py], [CARD.x - 8, py]] : [[m.x - 8, py], [CARD.x + CARD.w + 8, py]]}
+                points={m.side === "left" ? [[m.x + pillW + 10, from], [mid - pathEnd, to]] : [[m.x - 10, from], [mid + pathEnd, to]]}
                 at={at + 4}
                 color={INK_SOFT}
                 width={2}
@@ -132,13 +143,13 @@ export const RestScene: React.FC = () => {
           at={carriesAt + 2}
           tone="data"
           lines={[
-            { t: "GET /articles/42/comments?limit=20", at: carriesAt + 6, mark: { at: carriesAt + 30, out: sessionAt, color: `color-mix(in srgb, ${BAR} 18%, transparent)` } },
-            { t: "Authorization: Bearer eyJhbGciOi…", at: carriesAt + 14, mark: { at: carriesAt + 24, out: sessionAt, color: `color-mix(in srgb, ${BAR} 18%, transparent)` } },
+            { t: "GET /articles/42/comments?limit=20", at: carriesAt + 6, mark: { at: carriesAt + 30, out: sessionAt, color: KEY_BAND } },
+            { t: "Authorization: Bearer eyJhbGciOi…", at: carriesAt + 14, mark: { at: carriesAt + 24, out: sessionAt, color: KEY_BAND } },
           ]}
         />
         <Flow points={[[R_X + REQ_W + 8, reqTop + reqH / 2], [SRV.x - 8, reqTop + reqH / 2]]} at={carriesAt + 20} color={BAR} head={13} />
         <Node x={SRV.x} y={reqTop} w={SRV.w} h={reqH + h(70)} at={carriesAt + 10} tone="plain" title="server" size={24}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, sessionAt + 4, 12) }}>keeps no session</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, sessionAt + 4, 12) }}>keeps no session</span>
         </Node>
         <Note at={meanAt} x={R_X} y={reqTop + reqH + h(26)}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
@@ -184,13 +195,13 @@ export const RestScene: React.FC = () => {
                 head={12}
               />
               <Note at={at + 10} x={1560} y={srvTop(i) + h(18)}>
-                <span style={{ fontFamily: MONO, fontSize: 22, fontWeight: 500, color: BLUE_INK, whiteSpace: "nowrap" }}>200 OK</span>
+                <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: BLUE_INK, whiteSpace: "nowrap" }}>200 OK</span>
               </Note>
             </React.Fragment>
           );
         })}
         <Note at={nextAt + 14} x={1320} y={srvTop(1) + h(92)}>
-          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>the next request, either one</span>
+          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>The next request, either one</span>
         </Note>
 
         {/* A hairline between the resource and the request. */}

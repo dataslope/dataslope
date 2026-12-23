@@ -8,7 +8,7 @@ import { ds } from "../../theme/brand";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { FRAUD } from "./data";
-import { at, Axes, commas, Curve, Drift, line, NOISE_C, OK_INK, pulse, Q_SIZE, Say, type Scale, Svg } from "./parts";
+import { at, Axes, commas, Curve, Drift, line, NOISE_C, pulse, Q_SIZE, Say, type Scale, Svg } from "./parts";
 
 const ROC = { left: 200, right: 780 };
 const PR = { left: 1100, right: 1680 };
@@ -96,8 +96,8 @@ export const AucScene: React.FC = () => {
         </Svg>
         <Curve points={roc} x={rx} y={ry} at={everyAt - 4} dur={26} color={BAR} width={3.6} />
         <Say at={areaAt + 6} x={at(rx, 0.42)} y={at(ry, 0.36)}>
-          <span style={{ ...line(36, BLUE_INK), ...TABULAR }}>
-            area <span style={{ display: "inline-block", transform: `scale(${1 + 0.12 * pulse(frame, nineOneAt, 20)})` }}>{fmt(FRAUD.rocAuc)}</span>
+          <span style={{ ...line(36, INK), ...TABULAR }}>
+            Area <span style={{ display: "inline-block", transform: `scale(${1 + 0.12 * pulse(frame, nineOneAt, 20)})` }}>{fmt(FRAUD.rocAuc)}</span>
           </span>
         </Say>
         <Svg opacity={ease(frame, onePctAt, 10)}>
@@ -125,8 +125,8 @@ export const AucScene: React.FC = () => {
           </Say>
         ))}
         <Say at={onePctAt - 2} x={ROC.left} y={y(758) + h(48)}>
-          <span style={line(26, ACCENT_INK)}>
-            At 1%: <span style={TABULAR}>{commas(at1.fp)}</span> false alarms
+          <span style={line(26, INK)}>
+            At 1%: <span style={{ color: ACCENT_INK }}><span style={TABULAR}>{commas(at1.fp)}</span> false alarms</span>
             <span style={{ opacity: ease(frame, twiceAt - 2, 10) }}>
               , <span style={TABULAR}>{at1.tp}</span> frauds caught
             </span>
@@ -148,18 +148,18 @@ export const AucScene: React.FC = () => {
           <line x1={PR.left} x2={PR.right} y1={at(py, FRAUD.rate) - 3} y2={at(py, FRAUD.rate) - 3} stroke={NOISE_C} strokeWidth={2.6} strokeDasharray="7 6" />
         </Svg>
         <Say at={fourSixAt - 2} x={at(px, 0.06)} y={at(py, 0.4)}>
-          <span style={{ ...line(36, BLUE_INK), ...TABULAR }}>area {fmt(FRAUD.prAuc)}</span>
+          <span style={{ ...line(36, INK), ...TABULAR }}>Area {fmt(FRAUD.prAuc)}</span>
         </Say>
         <Say at={chanceAt + 2} x={at(px, 0.06)} y={at(py, 0.4) + h(50)}>
-          <span style={{ ...line(21, INK_SOFT) }}>
-            chance: <span style={TABULAR}>{fmt(FRAUD.rate)}</span>, the fraud rate
+          <span style={{ ...line(22, INK_SOFT) }}>
+            Chance: <span style={TABULAR}>{fmt(FRAUD.rate)}</span>, the fraud rate
           </span>
         </Say>
         <Say at={tnAt - 2} x={PR.left} y={y(758)}>
           <span style={line(24, INK)}>Never counts true negatives</span>
         </Say>
         <Say at={reportAt - 2} x={PR.left} y={y(758) + h(48)}>
-          <span style={line(26, OK_INK)}>Rare positives: report PR-AUC</span>
+          <span style={line(26, INK)}>Rare positives: report PR-AUC</span>
         </Say>
         <Say at={baseAt - 2} x={PR.left} y={y(758) + h(96)}>
           <span style={line(22, INK_SOFT)}>Its baseline moves with the base rate</span>

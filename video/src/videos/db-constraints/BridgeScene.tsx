@@ -27,7 +27,7 @@ import {
   X0,
 } from "./parts";
 
-const TABLE_AT = 760;
+const TABLE_AT = 748;
 const EMAIL = 3;
 
 /**
@@ -54,7 +54,8 @@ export const BridgeScene: React.FC = () => {
   const card = useEntityLayout({
     x: X0,
     y: y(CARD_Y),
-    width: 430,
+    width: 400,
+    text: 24,
     name: "orders_flat",
     columns: [
       { name: "order_id", type: "integer", key: "PK" },
@@ -111,9 +112,9 @@ export const BridgeScene: React.FC = () => {
         <RuleTags key={c} layout={card} row={c} outline chips={[{ code: "NOT NULL", at: open + 6 + i * 4, pulses: [ruleAt + i * 5, badValuesAt] }]} />
       ))}
       {/* Every rule holds, the key included. */}
-      <Tick x={card.right + 150} y={card.rows[0].mid} at={ruleAt - 4} />
+      <Tick x={card.right + 166} y={card.rows[0].mid} at={ruleAt - 4} />
       {checks.map((c, i) => (
-        <Tick key={c} x={card.right + 150} y={card.rows[i + 1].mid} at={ruleAt + i * 5} />
+        <Tick key={c} x={card.right + 166} y={card.rows[i + 1].mid} at={ruleAt + i * 5} />
       ))}
 
       <DbTable

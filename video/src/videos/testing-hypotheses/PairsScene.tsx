@@ -8,7 +8,7 @@ import { FigLabel, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { jitter, PAIRED } from "./data";
-import { DATA, DATA_INK, DOT, Head, Label, lerp, MathVar, pulse, STAT, STAT_INK, Svg, VBracket } from "./parts";
+import { DATA, DOT, Head, Label, lerp, MathVar, pulse, STAT, STAT_INK, Svg, VBracket } from "./parts";
 
 /** Blood pressure, up the page: 100 to 180 mmHg. */
 const V_LO = 100;
@@ -91,11 +91,11 @@ export const PairsScene: React.FC = () => {
           ))}
         </Svg>
         {[120, 140, 160].map((v) => (
-          <div key={v} style={{ position: "absolute", right: 1920 - 214, top: vy(v) - 13, opacity: ease(frame, patientsAt, 12), ...note(20, INK_SOFT) }}>
+          <div key={v} style={{ position: "absolute", right: 1920 - 214, top: vy(v) - 13, opacity: ease(frame, patientsAt, 12), ...note(22, INK_SOFT) }}>
             {v}
           </div>
         ))}
-        <div style={{ position: "absolute", right: 1920 - 214, top: vy(174) - 13, opacity: ease(frame, patientsAt + 4, 12), ...label(21, INK_SOFT) }}>
+        <div style={{ position: "absolute", right: 1920 - 214, top: vy(174) - 13, opacity: ease(frame, patientsAt + 4, 12), ...label(22, INK_SOFT) }}>
           mmHg
         </div>
         {[
@@ -160,8 +160,8 @@ export const PairsScene: React.FC = () => {
         <VBracket x={COL[0] - 92} y0={vy(Math.max(...PAIRED.before))} y1={vy(Math.min(...PAIRED.before))} at={differencesAt - 2} out={collapsesAt - 6} color={INK} />
         <VBracket x={COL[1] + 92} y0={vy(Math.max(...PAIRED.after))} y1={vy(Math.min(...PAIRED.after))} at={differencesAt + 4} out={collapsesAt - 6} color={INK} right />
         <Note at={drownAt - 2} x={COL[1] + 112} y={vy(150) - 30} out={collapsesAt - 6}>
-          <Label size={21} color={INK_SOFT} weight={520} style={{ whiteSpace: "normal", display: "inline-block", width: 200 }}>
-            the spread between people
+          <Label size={22} color={INK_SOFT} weight={520} style={{ whiteSpace: "normal", display: "inline-block", width: 200 }}>
+            The spread between people
           </Label>
         </Note>
         <Note at={p115At - 2} x={COL[0] - 100} y={y(BOTTOM) + 64}>
@@ -171,10 +171,10 @@ export const PairsScene: React.FC = () => {
         </Note>
 
         {/* ── Fig. 16: the changes alone ── */}
-        <FigLabel n="16" title="Each patient's own change, before minus after" at={ownAt + 4} x={D.x0} y={y(400)} />
+        <FigLabel n="16" title="Each patient’s own change, before minus after" at={ownAt + 4} x={D.x0} y={y(400)} />
         <Axis scale={D} base={y(D_AXIS)} ticks={[0, 5, 10, 15, 20]} at={ownAt + 6} />
         <Note at={ownAt + 10} x={D.x1} y={y(D_AXIS) + 40} align="right">
-          <Label size={21} color={INK_SOFT} weight={520}>
+          <Label size={22} color={INK_SOFT} weight={520}>
             mmHg
           </Label>
         </Note>
@@ -218,7 +218,7 @@ export const PairsScene: React.FC = () => {
         </Svg>
         <Note at={tenAt - 4} x={sx(D, PAIRED.meanChange) + 14} y={y(D_STRIP) - h(60) - 40}>
           <span style={{ ...note(24, STAT_INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>
-            average drop {fmt(PAIRED.meanChange, 1)}
+            Average drop {fmt(PAIRED.meanChange, 1)}
           </span>
         </Note>
         <div style={{ position: "absolute", left: D.x0, top: y(720), opacity: ease(frame, tenAt - 4, 12), whiteSpace: "nowrap" }}>
@@ -238,16 +238,16 @@ export const PairsScene: React.FC = () => {
         </div>
         <Note at={billionAt} x={D.x0} y={y(720) + 64}>
           <Label size={22} color={INK_SOFT} weight={520}>
-            under one in a billion
+            Under one in a billion
           </Label>
         </Note>
         <Note at={controlAt - 2} x={colX(1, ONE) + 20} y={vy(PAIRED.after[ONE]) - 14}>
-          <span style={{ ...label(22, STAT_INK), ...halo, whiteSpace: "nowrap", display: "inline-block", transform: `scale(${1 + 0.05 * sameGlow})` }}>
-            their own control
+          <span style={{ ...label(22, INK), ...halo, whiteSpace: "nowrap", display: "inline-block", transform: `scale(${1 + 0.05 * sameGlow})` }}>
+            Their own control
           </span>
         </Note>
         <Note at={sameAt - 2} x={D.x0} y={y(BOTTOM) + 20}>
-          <Label size={24} color={DATA_INK}>
+          <Label size={24} color={INK}>
             Same data, tested within each patient
           </Label>
         </Note>

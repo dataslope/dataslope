@@ -34,8 +34,8 @@ import {
   YEARS,
 } from "./parts";
 
-const SIZE = 20;
-const ROWS = { headH: 42, rowH: 48, bodySize: 22, headSize: 20 } as const;
+const SIZE = 24;
+const ROWS = { headH: 42, rowH: 48, bodySize: 24, headSize: 22 } as const;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /**
@@ -82,8 +82,8 @@ export const LateFactScene: React.FC = () => {
   // ── Two lookups, side by side ──
   const C = LATE_FACT.current;
   const P = LATE_FACT.pointInTime;
-  const listW = Math.max(listingWidth(C.lines, SIZE), listingWidth(P.lines, SIZE));
-  const RX = X0 + listW + 90;
+  const cW = listingWidth(C.lines, SIZE);
+  const RX = X0 + cW + 90;
   const resTop = low + listingHeight(Math.max(C.lines.length, P.lines.length), SIZE) + h(70);
   const gc = geoOf(C, X0, resTop, h, ROWS);
   const gp = geoOf(P, RX, resTop, h, ROWS);
@@ -211,7 +211,7 @@ export const LateFactScene: React.FC = () => {
         </Note>
 
         {/* ── Two lookups ── */}
-        <Listing lines={C.lines} x={X0} top={low} width={listW} size={SIZE} at={curAt - 2} out={trapOut} title="By the current row" marks={[{ line: lineOf(C.lines, "is_current"), at: curAt + 14 }]} />
+        <Listing lines={C.lines} x={X0} top={low} width={cW} size={SIZE} at={curAt - 2} out={trapOut} title="By the current row" marks={[{ line: lineOf(C.lines, "is_current"), at: curAt + 14 }]} />
         <TableName g={gc} at={gets1002At - 4} out={trapOut}>
           Order <Num>{order.id}</Num> gets
         </TableName>
@@ -226,11 +226,11 @@ export const LateFactScene: React.FC = () => {
             { row: 0, col: 1, at: gets1002At + 10, color: MARK_BAD },
           ]}
         />
-        <Note at={notYetAt} x={gc.right + 30} y={gc.rowTop(0) + h(6)} out={trapOut}>
+        <Note at={notYetAt} x={gc.x} y={gc.rowTop(1) + h(10)} out={trapOut}>
           <span style={{ ...note(23, ACCENT_INK), whiteSpace: "nowrap" }}>Not yet, in 2022</span>
         </Note>
         {ease(frame, trapOut, 10) < 1 ? <ColumnRule x={RX - 45} top={low} height={resTop + h(100) - low} at={pitAt} dim={trapOut} /> : null}
-        <Listing lines={P.lines} x={RX} top={low} width={listW} size={SIZE} at={pitAt - 2} out={trapOut} title="By the version valid on its date" marks={[{ line: lineOf(P.lines, "BETWEEN"), at: pitAt + 14 }]} />
+        <Listing lines={P.lines} x={RX} top={low} width={listingWidth(P.lines, SIZE)} size={SIZE} at={pitAt - 2} out={trapOut} title="By the version valid on its date" marks={[{ line: lineOf(P.lines, "BETWEEN"), at: pitAt + 14 }]} />
         <TableName g={gp} at={gets1001At - 6} out={trapOut}>
           Order <Num>{order.id}</Num> gets
         </TableName>
@@ -263,17 +263,18 @@ export const LateFactScene: React.FC = () => {
                 <rect x={win.x0} y={trackY - h(28)} width={win.x1 - win.x0} height={h(56)} rx={6} fill="none" stroke={INK} strokeWidth={2} opacity={ease(frame, skipsAt - 4, 10)} />
                 <circle cx={t.dot} cy={trackY} r={8} fill={hit > 0 ? color : INK} opacity={p} />
               </svg>
-              <div style={{ position: "absolute", left: t.ok ? undefined : t.dot - 14, right: t.ok ? 1920 - A.x1 : undefined, top: trackY - h(28) - 40, ...note(23, t.ok ? OK_INK : ACCENT_INK), whiteSpace: "nowrap", opacity: hit }}>
-                {t.ok ? "Arrived today: picked up" : "Dated 2022: outside the window, skipped"}
+              <div style={{ position: "absolute", left: t.ok ? undefined : t.dot - 14, right: t.ok ? 1920 - A.x1 : undefined, top: trackY - h(28) - 40, ...note(23, INK), whiteSpace: "nowrap", opacity: hit }}>
+                {t.ok ? "Arrived today: " : "Dated 2022: outside the window, "}
+                <span style={{ color: t.ok ? OK_INK : ACCENT_INK }}>{t.ok ? "picked up" : "skipped"}</span>
               </div>
             </div>
           );
         })}
         <Note at={skipsAt - 2} x={win.x1} y={low - h(6)} align="right" out={loadOut}>
-          <span style={{ ...label(21, INK), whiteSpace: "nowrap" }}>This load&rsquo;s window</span>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>This load&rsquo;s window</span>
         </Note>
         <Note at={happenedAt} x={X0} y={low + h(270)} out={loadOut}>
-          <span style={{ ...note(25, OK_INK), whiteSpace: "nowrap" }}>New rows by when they arrived, not when they happened</span>
+          <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>New rows by when they arrived, not when they happened</span>
         </Note>
 
         {/* ── The snapshots ── */}
@@ -314,7 +315,7 @@ export const LateFactScene: React.FC = () => {
           );
         })}
         <Note at={placeAt + 8} x={X0 + 210 + cellGap} y={accTop + h(46) + cellH + h(16)}>
-          <span style={{ ...note(23, OK_INK), whiteSpace: "nowrap" }}>Updated in place</span>
+          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>Updated in place</span>
         </Note>
       </Drift>
     </AbsoluteFill>

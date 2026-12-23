@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard, Tick } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { BAR, BLUE_INK, INK, INK_SOFT, TABULAR, label, note, svgText } from "../../editorial/style";
+import { ACCENT, BAR, INK, INK_SOFT, TABULAR, label, note, svgText } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -21,8 +21,20 @@ const LINES = [
 const WHY_X = 1300;
 const WHY_Y = 380;
 const WHY_ROW = 64;
-/** The reason that answers the question. */
+/** The reason that answers the question, and the one thing here that goes wrong. */
 const ANSWER = 4;
+
+/** A red cross the size of a Tick, its two strokes drawn on `at`. */
+const Cross: React.FC<{ at: number; size: number }> = ({ at, size }) => {
+  const frame = useCurrentFrame();
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" style={{ flex: "none" }}>
+      {["M6 6 L18 18", "M18 6 L6 18"].map((d, i) => (
+        <path key={d} d={d} fill="none" stroke={ACCENT} strokeWidth={3} strokeLinecap="round" pathLength={1} strokeDasharray={`${ease(frame, at + i * 4, 8)} 1`} opacity={ease(frame, at + i * 4, 2)} />
+      ))}
+    </svg>
+  );
+};
 
 /**
  * Question 10 on one unit's pre-activations across a batch of eight (mean
@@ -89,7 +101,7 @@ export const BnScene: React.FC = () => {
                   {line.ticks.map((t) => (
                     <g key={t}>
                       <line x1={pos(i, t)} x2={pos(i, t)} y1={y(line.y)} y2={y(line.y) + 7} stroke={INK} strokeWidth={1.2} />
-                      <text x={pos(i, t)} y={y(line.y) + 30} textAnchor="middle" style={svgText({ ...label(19, INK_SOFT), fontVariantNumeric: "tabular-nums" })}>
+                      <text x={pos(i, t)} y={y(line.y) + 30} textAnchor="middle" style={svgText({ ...label(22, INK_SOFT), fontVariantNumeric: "tabular-nums" })}>
                         {t < 0 ? `−${-t}` : t}
                       </text>
                     </g>
@@ -101,7 +113,7 @@ export const BnScene: React.FC = () => {
           <Tagline x={X0} y={y(LINES[0].y) - h(62)} at={couldAt + 2} size={22} color={INK}>
             {/* Words, so not tabular: that sets the hyphen a digit wide. */}
             <span style={{ fontVariantNumeric: "normal" }}>
-              One unit&apos;s input
+              One unit’s input
               <span style={{ opacity: ease(frame, acrossAt - 2, 10) }}>, across a mini-batch of {BN.batch.length} examples</span>
             </span>
           </Tagline>
@@ -118,6 +130,7 @@ export const BnScene: React.FC = () => {
           </Svg>
           <Tagline x={pos(0, BN.mean) + 10} y={y(LINES[0].y) - h(60)} at={meanAt} size={22} color={INK}>
             <Mark at={meanAt + 4}>mean {BN.mean}</Mark>
+            <span style={{ opacity: ease(frame, meanAt + 6, 10) }}>, standard deviation {BN.sd}</span>
           </Tagline>
           <Svg opacity={ease(frame, zeroAt + 4, 10)}>
             <line x1={pos(1, 0)} x2={pos(1, 0)} y1={y(LINES[1].y) - 44} y2={y(LINES[1].y) + 4} stroke={OK} strokeWidth={2.4} />
@@ -126,7 +139,7 @@ export const BnScene: React.FC = () => {
             mean 0
           </Tagline>
           <Bracket x0={pos(1, -1)} x1={pos(1, 1)} y={y(LINES[1].y) + h(46)} at={zeroAt + 12} color={OK}>
-            <span style={{ ...label(19, OK_INK), fontWeight: 500 }}>± 1</span>
+            <span style={{ ...label(22, OK_INK), fontWeight: 500 }}>± 1</span>
           </Bracket>
 
           {/* The eight dots, dropping from line to line. */}
@@ -152,17 +165,12 @@ export const BnScene: React.FC = () => {
               );
             })}
           </Svg>
-          <Tagline x={RIGHT + 20} y={y(LINES[0].y) - h(26)} at={meanAt + 6} size={20} color={BLUE_INK}>
-            standard deviation
-            <br />
-            {BN.sd}
-          </Tagline>
 
           {/* ── Why it helps ── */}
           {reasons.map((r, i) => (
             <Note key={r.text} at={r.at - 2} x={WHY_X} y={y(WHY_Y) + i * h(WHY_ROW)}>
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                <Tick at={r.at + 2} size={24} color={i < 3 ? OK : INK_SOFT} />
+                {i === ANSWER ? <Cross at={r.at + 2} size={24} /> : <Tick at={r.at + 2} size={24} color={i < 3 ? OK : INK_SOFT} />}
                 <span style={{ ...note(24, i < 3 || i === ANSWER ? INK : INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>
                   {i === ANSWER ? <Mark at={r.at + 4}>{r.text}</Mark> : r.text}
                 </span>

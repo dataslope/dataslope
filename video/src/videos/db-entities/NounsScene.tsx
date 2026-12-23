@@ -59,7 +59,7 @@ export const NounsScene: React.FC = () => {
 
   const layouts = BOXES.map((b) =>
     entityLayout(
-      { x: b.x, y: y(BOX_Y), width: BOX_W, name: b.name, columns: b.name === "orders" ? [{ name: "status" }] : [] },
+      { x: b.x, y: y(BOX_Y), width: BOX_W, text: 24, name: b.name, columns: b.name === "orders" ? [{ name: "status" }] : [] },
       h,
     ),
   );
@@ -184,7 +184,7 @@ export const NounsScene: React.FC = () => {
               transform: `translateY(${(1 - chipIn) * 12}px)`,
             }}
           >
-            <span style={{ fontFamily: MONO, fontSize: 21, color: INK }}>status</span>
+            <span style={{ fontFamily: MONO, fontSize: orders.text, color: INK }}>status</span>
           </div>
         ) : null}
         <Note at={statusAt + 4} out={describesAt} x={orders.x - 24} y={y(CHIP_Y) + 8} align="right" from="right">

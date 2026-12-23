@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, body, HAIRLINE, headline, HIGHLIGHT, label, note } from "../../editorial/style";
+import { BAR, body, HAIRLINE, headline, HIGHLIGHT, label, note } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -11,6 +11,7 @@ import { CAT, COUNTS, DEFAULT_IDF, DEFAULT_ROWS, DEFAULT_THE_TOPS, DF, IDF, N, n
 import { FIG_Y, Headline, INK, INK_SOFT, Kicker, Mark, NEG_INK, POS_INK, Reveal, Spot, X0 } from "./parts";
 import { MathRun } from "../../editorial/math";
 import { Frac, V } from "./tfidf";
+import { ds, inkOf } from "../../theme/brand";
 
 /** The comparison, left; Doc 1's scores under the default, right. Layout units. */
 const WORD_X = X0;
@@ -35,7 +36,7 @@ const DOC1 = VOCAB.map((w, j) => ({ w, j, v: DEFAULT_ROWS[0][j] })).filter((d) =
 const TOP_V = Math.max(...DOC1.map((d) => d.v));
 
 const Code: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <span style={{ fontFamily: MONO, fontWeight: 500, fontSize: "0.92em", color: INK }}>{children}</span>
+  <span style={{ fontFamily: MONO, fontWeight: 500, fontSize: "max(22px, 0.92em)", color: INK }}>{children}</span>
 );
 
 /**
@@ -106,8 +107,8 @@ export const DefaultScene: React.FC = () => {
       <FigLabel n="13" title="One corpus, two tf-idf recipes" at={start - 2} x={X0} y={y(FIG_Y)} />
 
       {/* Column heads and formulas. */}
-      <div style={{ position: "absolute", left: COL_A, top: y(HEAD_Y), opacity: a, ...label(21, INK_SOFT) }}>The textbook formula</div>
-      <div style={{ position: "absolute", left: COL_B, top: y(HEAD_Y), opacity: b, ...label(21, INK_SOFT) }}>
+      <div style={{ position: "absolute", left: COL_A, top: y(HEAD_Y), opacity: a, ...label(24, INK_SOFT) }}>The textbook formula</div>
+      <div style={{ position: "absolute", left: COL_B, top: y(HEAD_Y), opacity: b, ...label(24, INK_SOFT) }}>
         <Code>TfidfVectorizer()</Code> default
       </div>
       <Ink at={textbookAt - 2} dur={18} style={{ left: COL_A, top: y(FORMULA_Y), ...headline(42), whiteSpace: "nowrap" }}>
@@ -131,7 +132,7 @@ export const DefaultScene: React.FC = () => {
               </>
             }
           />
-          <span style={{ marginLeft: "0.25em", opacity: plusOne, color: ACCENT_INK }}>+ 1</span>
+          <span style={{ marginLeft: "0.25em", opacity: plusOne }}>+ 1</span>
         </MathRun>
       </Ink>
 
@@ -142,7 +143,7 @@ export const DefaultScene: React.FC = () => {
       {[THE, CAT].map((j, row) => (
         <React.Fragment key={j}>
           {cell(WORD_X, row, a, <span style={{ ...body(40, true), color: INK }}>{VOCAB[j]}</span>)}
-          {cell(COL_A, row, a, <span style={{ ...headline(44), color: j === THE ? ACCENT_INK : INK }}>{num(IDF[j])}</span>)}
+          {cell(COL_A, row, a, <span style={{ ...headline(44), color: INK }}>{num(IDF[j])}</span>)}
           {cell(
             COL_B,
             row,
@@ -162,7 +163,7 @@ export const DefaultScene: React.FC = () => {
         </React.Fragment>
       ))}
       <Note at={textbookAt + 8} x={WORD_X} y={y(ROW_Y[1] + ROW_H + 22)}>
-        <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
           <MathRun>
             <V>N</V>
           </MathRun>{" "}
@@ -172,7 +173,7 @@ export const DefaultScene: React.FC = () => {
 
       {/* Doc 1 under the default. */}
       <Note at={barsAt - 6} x={CHART_X - 20} y={y(HEAD_Y)}>
-        <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>
+        <span style={{ ...label(24, INK_SOFT), whiteSpace: "nowrap" }}>
           Doc 1’s tf-idf scores through <Code>TfidfVectorizer()</Code>
         </span>
       </Note>
@@ -192,7 +193,7 @@ export const DefaultScene: React.FC = () => {
               <rect x={CHART_X + k * STEP} y={y(BASE_Y) - bh} width={BAR_W} height={bh} fill={BAR} />
               {/* "the" turns to the accent from the baseline up as it is named. */}
               {d.j === THE && top > 0 ? (
-                <rect x={CHART_X + k * STEP} y={y(BASE_Y) - bh * top} width={BAR_W} height={bh * top} fill={ACCENT} />
+                <rect x={CHART_X + k * STEP} y={y(BASE_Y) - bh * top} width={BAR_W} height={bh * top} fill={ds("orange", 500)} />
               ) : null}
             </React.Fragment>
           );
@@ -206,7 +207,7 @@ export const DefaultScene: React.FC = () => {
             y={y(BASE_Y) - h(MAX_H) * (d.v / TOP_V) - 40}
             style={{ transform: "translateX(-50%)" }}
           >
-            <span style={{ ...note(22, d.j === THE && top > 0.5 ? ACCENT_INK : INK), fontWeight: 500 }}>{d.v.toFixed(2)}</span>
+            <span style={{ ...note(22, d.j === THE && top > 0.5 ? inkOf.orange : INK), fontWeight: 500 }}>{d.v.toFixed(2)}</span>
           </Note>
           <Note at={barsAt - 4 + k * 3} x={CHART_X + k * STEP + BAR_W / 2} y={y(BASE_Y) + 12} style={{ transform: "translateX(-50%)" }}>
             <span style={{ ...body(30, true), color: INK }}>{d.w}</span>
@@ -215,7 +216,7 @@ export const DefaultScene: React.FC = () => {
       ))}
       {DEFAULT_THE_TOPS ? (
         <Note at={topAt} x={CHART_X - 20} y={y(BASE_Y + 76)}>
-          <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             <i>{VOCAB[THE]}</i> still scores highest, in every row
           </span>
         </Note>

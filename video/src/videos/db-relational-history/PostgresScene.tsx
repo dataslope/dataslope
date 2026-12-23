@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, headline, INK, INK_SOFT, label, note, SERIF_ITALIC } from "../../editorial/style";
+import { BLUE_INK, headline, INK, INK_SOFT, label, note, SERIF_ITALIC } from "../../editorial/style";
 import { badgeStyle, ColumnRule, FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -147,7 +147,7 @@ export const PostgresScene: React.FC = () => {
                 maxWidth: `${1.2 * open}em`,
                 overflow: "hidden",
                 opacity: open,
-                color: ACCENT_INK,
+                color: BLUE_INK,
                 fontStyle: SERIF_ITALIC,
               }}
             >
@@ -171,17 +171,17 @@ export const PostgresScene: React.FC = () => {
             at: speakAt - 4,
             children: (
               <>
-                Speaks POSTQUEL, <span style={{ color: ACCENT_INK, fontWeight: 500 }}>not SQL</span>
+                Speaks POSTQUEL, <span style={{ color: INK, fontWeight: 600 }}>not SQL</span>
               </>
             ),
           },
         ]}
       />
-      <Tag x={XS[0] + 2} y={TOP + H + 18} at={afterAt} out={catchAt} size={23} color={ACCENT_INK} weight={500}>
-        post Ingres: after Ingres
+      <Tag x={XS[0] + 2} y={TOP + H + 18} at={afterAt} out={catchAt} size={23} color={INK} weight={500}>
+        Post Ingres: after Ingres
       </Tag>
       <Tag x={XS[0] + 2} y={TOP + H + 18} at={wonAt - 4} size={23} color={INK}>
-        and by the 1990s, <Mark at={wonAt}>SQL had won</Mark>
+        By the 1990s, <Mark at={wonAt}>SQL had won</Mark>
       </Tag>
 
       {/* ── Beside it: the types it was built for, then its language ── */}
@@ -213,17 +213,17 @@ export const PostgresScene: React.FC = () => {
       </div>
 
       <Ink at={speakAt - 8} dur={14} out={asideOut} style={{ left: AX, top: TOP + 2, whiteSpace: "nowrap" }}>
-        <span style={{ ...label(22, INK) }}>Ada&apos;s orders, in POSTQUEL</span>
+        <span style={{ ...label(22, INK) }}>Ada’s orders, in POSTQUEL</span>
       </Ink>
-      <Listing lines={[TWIN_POSTQUEL]} x={AX} top={TOP + 40} width={740} at={speakAt - 6} lineAt={[speakAt - 4]} dim={wonAt} out={asideOut} />
+      <Listing lines={[TWIN_POSTQUEL]} x={AX} top={TOP + 40} width={780} at={speakAt - 6} lineAt={[speakAt - 4]} dim={wonAt} out={asideOut} />
       <Ink at={sqlAt - 4} dur={14} out={asideOut} style={{ left: AX, top: TOP + 134, whiteSpace: "nowrap" }}>
-        <span style={{ ...label(22, KEY_INK) }}>and in SQL</span>
+        <span style={{ ...label(22, INK) }}>And in SQL</span>
       </Ink>
       <Listing
         lines={[TWIN_SQL]}
         x={AX}
         top={TOP + 172}
-        width={740}
+        width={780}
         at={sqlAt - 2}
         lineAt={[sqlAt]}
         marks={[{ line: 0, at: wonAt }]}
@@ -274,7 +274,6 @@ export const PostgresScene: React.FC = () => {
         at={volunteersAt}
         titleAt={renamedAt - 4}
         titleSize={46}
-        accent
         title="PostgreSQL"
         lines={[
           { at: goingAt - 2, children: "Kept going by volunteers" },
@@ -307,7 +306,7 @@ export const PostgresScene: React.FC = () => {
                 display: "inline-block",
                 opacity: p * (1 - dim),
                 transform: `translateY(${(1 - p) * 24}px)`,
-                color: i === SYLLABLES.length - 1 || i === SYLLABLES.length - 2 ? ACCENT_INK : INK,
+                color: i === SYLLABLES.length - 1 || i === SYLLABLES.length - 2 ? BLUE_INK : INK,
               }}
             >
               {i ? <span style={{ color: INK_SOFT, marginRight: "0.32em" }}>·</span> : null}

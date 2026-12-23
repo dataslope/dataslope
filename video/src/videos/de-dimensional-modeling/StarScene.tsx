@@ -10,7 +10,7 @@ import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { SANS } from "../../theme/fonts";
-import { Drift, KEY, OK_INK } from "./parts";
+import { Drift, KEY } from "./parts";
 
 const W = 330;
 const LEFT_X = 120;
@@ -61,7 +61,7 @@ const JoinBadge: React.FC<{ at: number; out?: number; x: number; y: number; n: n
         background: KEY,
         color: PAPER,
         fontFamily: SANS,
-        fontSize: 20,
+        fontSize: 22,
         fontWeight: 500,
         display: "flex",
         alignItems: "center",
@@ -170,17 +170,17 @@ export const StarScene: React.FC = () => {
 
   // ── Layout: four dimensions in two columns, the fact between them ──
   const dims = {
-    date: useEntityLayout({ x: LEFT_X, y: y(TOP_Y), width: W, name: "dim_date", columns: DATE }),
-    customer: useEntityLayout({ x: LEFT_X, y: y(BOT_Y), width: W, name: "dim_customer", columns: CUSTOMER }),
-    store: useEntityLayout({ x: RIGHT_X, y: y(TOP_Y), width: W, name: "dim_store", columns: STORE }),
-    product: useEntityLayout({ x: RIGHT_X, y: y(BOT_Y), width: W, name: "dim_product", columns: PRODUCT }),
+    date: useEntityLayout({ x: LEFT_X, y: y(TOP_Y), width: W, text: 24, name: "dim_date", columns: DATE }),
+    customer: useEntityLayout({ x: LEFT_X, y: y(BOT_Y), width: W, text: 24, name: "dim_customer", columns: CUSTOMER }),
+    store: useEntityLayout({ x: RIGHT_X, y: y(TOP_Y), width: W, text: 24, name: "dim_store", columns: STORE }),
+    product: useEntityLayout({ x: RIGHT_X, y: y(BOT_Y), width: W, text: 24, name: "dim_product", columns: PRODUCT }),
   };
   const mid = (dims.date.top + dims.customer.bottom) / 2;
-  const probe = useEntityLayout({ x: FACT_X, y: 0, width: W, name: "fact_sales", columns: FACT });
-  const fact = useEntityLayout({ x: FACT_X, y: mid - probe.height / 2, width: W, name: "fact_sales", columns: FACT });
-  const productSnow = useEntityLayout({ x: RIGHT_X, y: y(BOT_Y), width: W, name: "dim_product", columns: PRODUCT_SNOW });
-  const category = useEntityLayout({ x: SNOW_X, y: y(BOT_Y), width: W, name: "dim_category", columns: CATEGORY });
-  const department = useEntityLayout({ x: SNOW_X, y: y(TOP_Y), width: W, name: "dim_department", columns: DEPARTMENT });
+  const probe = useEntityLayout({ x: FACT_X, y: 0, width: W, text: 24, name: "fact_sales", columns: FACT });
+  const fact = useEntityLayout({ x: FACT_X, y: mid - probe.height / 2, width: W, text: 24, name: "fact_sales", columns: FACT });
+  const productSnow = useEntityLayout({ x: RIGHT_X, y: y(BOT_Y), width: W, text: 24, name: "dim_product", columns: PRODUCT_SNOW });
+  const category = useEntityLayout({ x: SNOW_X, y: y(BOT_Y), width: W, text: 24, name: "dim_category", columns: CATEGORY });
+  const department = useEntityLayout({ x: SNOW_X, y: y(TOP_Y), width: W, text: 24, name: "dim_department", columns: DEPARTMENT });
 
   const LX = (LEFT_X + W + FACT_X) / 2;
   const RX = (FACT_X + W + RIGHT_X) / 2;
@@ -229,7 +229,7 @@ export const StarScene: React.FC = () => {
 
         {/* ── The fact table, its grain, measures and keys ── */}
         <Note at={grainAt} x={fact.left} y={fact.top - 44}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
             Grain: <span style={{ color: INK }}>one row per order line</span>
           </span>
         </Note>
@@ -276,7 +276,9 @@ export const StarScene: React.FC = () => {
         {/* "This is a star", named where the snowflake will grow. */}
         <Note at={starAt} x={NOTE_X} y={y(310)} width={NOTE_W} out={snowAt - 4}>
           <span style={{ ...note(26, INK) }}>
-            A star: <span style={{ color: BLUE_INK, opacity: ease(frame, oneJoinAt, 10) }}>every dimension one join from the fact</span>
+            A star: <span style={{ opacity: ease(frame, oneJoinAt, 10) }}>
+              every dimension <span style={{ color: BLUE_INK }}>one join</span> from the fact
+            </span>
           </span>
         </Note>
 
@@ -313,7 +315,7 @@ export const StarScene: React.FC = () => {
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             Revenue by department: <b style={{ color: BLUE_INK }}>3 joins</b>
           </span>
-          <div style={{ ...note(22, INK_SOFT), opacity: ease(frame, insteadAt, 10), whiteSpace: "nowrap" }}>in the star, 1</div>
+          <div style={{ ...note(22, INK_SOFT), opacity: ease(frame, insteadAt, 10), whiteSpace: "nowrap" }}>In the star, 1</div>
         </Note>
 
         {/* ── Why the star: what each part is good at ── */}
@@ -330,11 +332,11 @@ export const StarScene: React.FC = () => {
           <span style={{ ...note(24, INK) }}>Dashboard tools map straight onto it.</span>
         </Note>
         <Note at={defaultAt} x={NOTE_X} y={y(600)} width={NOTE_W}>
-          <span style={{ ...note(30, OK_INK), fontWeight: 500 }}>The default: a star.</span>
+          <span style={{ ...note(30, INK), fontWeight: 500 }}>The default: <span style={{ color: BLUE_INK }}>a star</span>.</span>
         </Note>
         <Note at={largeAt} x={NOTE_X} y={y(660)} width={NOTE_W}>
           <span style={{ ...note(24, INK_SOFT) }}>
-            Snowflake a dimension when it&apos;s very large,
+            Snowflake a dimension when it’s very large,
             <span style={{ opacity: ease(frame, sharedAt, 10) }}> or shared.</span>
           </span>
         </Note>

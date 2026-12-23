@@ -8,7 +8,7 @@ import { ACCENT, ACCENT_INK, INK, INK_SOFT, label, svgText } from "../../editori
 import { ColumnRule } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { BadgeRow, Box, CornerLoop, Drift, Line, Mark, OK_INK, Q_SIZE, Q_W, Svg, X0 } from "./parts";
+import { BadgeRow, Box, CornerLoop, Drift, Line, Mark, Q_SIZE, Q_W, Svg, X0 } from "./parts";
 
 const COL_A = X0;
 const COL_B = 520;
@@ -149,18 +149,18 @@ export const MlopsScene: React.FC = () => {
           />
           {SAG.map((v, i) => (draw >= i / 3 - 0.001 ? <circle key={i} cx={dx(i)} cy={dy(v)} r={6} fill={ACCENT} /> : null))}
           {["Q1", "Q2", "Q3", "Q4"].map((q, i) => (
-            <text key={q} x={dx(i)} y={y(DECAY.bottom) + 32} textAnchor="middle" style={svgText(label(21, INK_SOFT))}>
+            <text key={q} x={dx(i)} y={y(DECAY.bottom) + 32} textAnchor="middle" style={svgText(label(22, INK_SOFT))}>
               {q}
             </text>
           ))}
         </Svg>
         <Line at={decaysAt + 30} x={dx(3) + 16} y={dy(SAG[3]) - 14} size={22} color={ACCENT_INK}>
-          worse
+          Worse
         </Line>
-        <Line at={monitorAt - 2} x={DECAY.left} y={y(DECAY.bottom) + h(80)} size={26} color={OK_INK}>
+        <Line at={monitorAt - 2} x={DECAY.left} y={y(DECAY.bottom) + h(80)} size={26} color={INK}>
           Monitoring and retraining,
         </Line>
-        <Line at={dayAt - 4} x={DECAY.left} y={y(DECAY.bottom) + h(80) + 38} size={26} color={OK_INK}>
+        <Line at={dayAt - 4} x={DECAY.left} y={y(DECAY.bottom) + h(80) + 38} size={26} color={INK}>
           part of the job from day one
         </Line>
       </Drift>

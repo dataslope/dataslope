@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, body, HAIRLINE, label, note } from "../../editorial/style";
+import { body, HAIRLINE, label, note } from "../../editorial/style";
 import { FigLabel, Ink, Leader, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -84,7 +84,7 @@ export const CountsScene: React.FC = () => {
                 </>
               ) : null}
               <Ink at={docAt[i] - 4} dur={16} style={{ position: "relative", display: "flex", alignItems: "baseline", gap: 40 }}>
-                <span style={{ ...label(21, INK_SOFT) }}>Doc {i + 1}</span>
+                <span style={{ ...label(22, INK_SOFT) }}>Doc {i + 1}</span>
                 <span style={{ ...body(31), color: INK }}>{d}</span>
               </Ink>
             </React.Fragment>
@@ -105,12 +105,12 @@ export const CountsScene: React.FC = () => {
           [colMid(THE), y(tableBottom(G)) + 16],
         ]}
         at={twoAt}
-        color={ACCENT}
+        color={INK}
         dot={false}
         width={2}
       />
       <Note at={twoAt + 2} x={colX(THE) + 4} y={y(NOTE_Y)}>
-        <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>{THE_COUNT} in every row</span>
+        <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{THE_COUNT} in every row</span>
       </Note>
       <Note at={twoAt + 10} x={colX(2) + 4} y={y(NOTE_Y)}>
         <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>

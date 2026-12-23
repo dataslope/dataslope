@@ -13,8 +13,7 @@ import { colsOf, DataTable, Drift, geoOf, MARK, MARK_OK, OK_INK, Strike, TableNa
 
 const ERD_Y = 330;
 const DATA_Y = 620;
-const ROWS = { headH: 38, rowH: 40, bodySize: 21, headSize: 19 } as const;
-const RESULT_ROWS = { headH: 38, rowH: 40, bodySize: 20, headSize: 19 } as const;
+const ROWS = { headH: 38, rowH: 40, bodySize: 24, headSize: 22, pad: 16 } as const;
 
 /**
  * Questions 7 and 8, on the video's own three orders and three promotions.
@@ -59,7 +58,8 @@ export const BridgeScene: React.FC = () => {
   const factBefore = useEntityLayout({
     x: X0,
     y: y(ERD_Y),
-    width: 330,
+    width: 340,
+    text: 24,
     name: "fact_orders",
     columns: [
       { name: "order_key", type: "int", key: "PK" },
@@ -70,7 +70,8 @@ export const BridgeScene: React.FC = () => {
   const fact = useEntityLayout({
     x: X0,
     y: y(ERD_Y),
-    width: 330,
+    width: 340,
+    text: 24,
     name: "fact_orders",
     columns: [
       { name: "order_key", type: "int", key: "PK" },
@@ -81,6 +82,7 @@ export const BridgeScene: React.FC = () => {
     x: 650,
     y: y(ERD_Y),
     width: 470,
+    text: 24,
     name: "order_promotion_bridge",
     columns: [
       { name: "order_key", type: "int", key: "PK, FK" },
@@ -92,6 +94,7 @@ export const BridgeScene: React.FC = () => {
     x: 1440,
     y: y(ERD_Y),
     width: 340,
+    text: 24,
     name: "dim_promotion",
     columns: [
       { name: "promo_key", type: "int", key: "PK" },
@@ -108,13 +111,20 @@ export const BridgeScene: React.FC = () => {
   // ── The rows ──
   const O = BRIDGE.orders;
   const go = geoOf(O, X0, y(DATA_Y), h, ROWS);
-  const B = BRIDGE.rows;
-  const gb = geoOf(B, go.right + 40, y(DATA_Y), h, ROWS);
+  // Each pair with its promotion's name, for reading against the results.
+  const names = new Map([["10", "SUMMER10"], ["20", "FREESHIP"], ["30", "LOYALTY"]]);
+  const B = {
+    cols: ["order_key", "promo_key", "promo_name", "weight"],
+    rows: BRIDGE.rows.rows.map(([order, promoKey, weight]) => [order, promoKey, names.get(promoKey) ?? "", weight]),
+  };
+  /** The results in the promotions' own order. */
+  const byKey = (t: { cols: string[]; rows: string[][] }) => ({ ...t, rows: [...names.values()].map((name) => t.rows.find((r) => r[0] === name) ?? []) });
+  const gb = geoOf(B, go.right + 30, y(DATA_Y), h, ROWS);
   const order1 = B.rows.map((r, i) => (r[0] === "1" ? i : -1)).filter((i) => i >= 0);
-  const F = BRIDGE.fanout;
-  const gf = geoOf(F, gb.right + 50, y(DATA_Y), h, RESULT_ROWS);
-  const W = BRIDGE.weighted;
-  const gw = geoOf(W, gf.right + 40, y(DATA_Y), h, RESULT_ROWS);
+  const F = byKey(BRIDGE.fanout);
+  const gf = geoOf(F, gb.right + 40, y(DATA_Y), h, ROWS);
+  const W = byKey(BRIDGE.weighted);
+  const gw = geoOf(W, gf.right + 30, y(DATA_Y), h, ROWS);
   const bWeight = B.cols.indexOf("weight");
 
   return (
@@ -140,12 +150,12 @@ export const BridgeScene: React.FC = () => {
         <Entity layout={factBefore} at={severalAt - 4} marks={{ promo_key: { at: roomAt + 2, tone: "warn" } }} out={swapAt} />
         <Entity layout={promo} at={severalAt + 4} />
         <Note at={twoAt + 2} x={promo.x} y={promo.bottom + h(20)} out={sitsAt}>
-          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
-            Order <Num>1</Num>: SUMMER10 and FREESHIP
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+            Order <Num>1</Num>: SUMMER10, FREESHIP
           </span>
         </Note>
         <Note at={roomAt + 6} x={factBefore.x} y={factBefore.bottom + h(16)} out={swapAt}>
-          <span style={{ ...note(23, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>One column, one promotion</span>
+          <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>One column, one promotion</span>
         </Note>
 
         {/* ── The bridge between them ── */}
@@ -201,8 +211,9 @@ export const BridgeScene: React.FC = () => {
         <DataTable g={gf} cols={colsOf(F)} at={sumAt} rows={F.rows.map((cells, i) => ({ cells, at: sumAt + 6 + i * 3 }))} />
         <Note at={fortyAt} x={gf.x} y={gf.rowTop(F.rows.length) + h(14)}>
           <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            Sum: $<Strike at={neverAt + 2}>
-              <Num>{BRIDGE.fanoutTotal}</Num>
+            Sum:{" "}
+            <Strike at={neverAt + 2}>
+              $<Num>{BRIDGE.fanoutTotal}</Num>
             </Strike>
           </span>
         </Note>
@@ -222,7 +233,7 @@ export const BridgeScene: React.FC = () => {
           </span>
         </Note>
         <Note at={neverAt + 6} x={gf.x} y={gf.rowTop(F.rows.length) + h(56)}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Never add these up</span>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Never add these up</span>
         </Note>
       </Drift>
     </AbsoluteFill>

@@ -20,9 +20,9 @@ export const CloseScene: React.FC = () => {
   const elevenAt = n.word("close", "Eleven questions");
   const habitsAt = n.word("close", "the same habits under all of them");
   const habits = [
-    { text: "load incrementally", at: n.word("close", "load incrementally") },
-    { text: "write idempotently", at: n.word("close", "write idempotently") },
-    { text: "make a delete really delete", at: n.word("close", "make a delete really delete") },
+    { text: "Load incrementally", at: n.word("close", "load incrementally") },
+    { text: "Write idempotently", at: n.word("close", "write idempotently") },
+    { text: "Make a delete really delete", at: n.word("close", "make a delete really delete") },
   ];
   const nextAt = n.word("next", "Next");
   const end = n.beat("next").to;

@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BAR, BLUE_INK, body, HAIRLINE, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { ACCENT_INK, BAR, body, HAIRLINE, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -79,7 +79,7 @@ export const AssistantScene: React.FC = () => {
           <line x1={X0} x2={X0 + LEFT_W} y1={colY} y2={colY} stroke={BAR} strokeWidth={3} />
         </Svg>
         <Ink at={freshAt - 2} dur={12} style={{ left: X0, top: colY + 14, whiteSpace: "nowrap" }}>
-          <span style={label(22, BLUE_INK)}>Trained only to continue text (GPT-3)</span>
+          <span style={label(22, INK_SOFT)}>Trained only to continue text (GPT-3)</span>
         </Ink>
         <div style={{ position: "absolute", left: X0, top: colY + h(66), width: LEFT_W, display: "flex", flexDirection: "column", gap: 16 }}>
           {MOON.raw.map((line, k) => (
@@ -88,19 +88,21 @@ export const AssistantScene: React.FC = () => {
             </Ink>
           ))}
           <Ink at={plausibleAt - 2} dur={14} style={{ position: "relative", marginTop: 8, whiteSpace: "nowrap" }}>
-            <div style={{ ...body(28, true), color: ACCENT_INK }}>A plausible continuation, and no answer.</div>
+            <div style={{ ...body(28, true), color: INK }}>
+              A plausible continuation, and <span style={{ color: ACCENT_INK }}>no answer.</span>
+            </div>
           </Ink>
         </div>
 
         {/* The second training, in its two steps. */}
         <Note at={goodAt - 4} x={(MID0 + MID1) / 2} y={arrowY - h(116)} from="up" style={{ transform: "translateX(-50%)" }}>
           <Tag tone="green" size={22}>
-            good answers
+            Good answers
           </Tag>
         </Note>
         <Note at={ratingsAt - 6} x={(MID0 + MID1) / 2} y={arrowY - h(62)} from="up" style={{ transform: "translateX(-50%)" }}>
           <Tag tone="green" size={22}>
-            people’s ratings
+            People’s ratings
           </Tag>
         </Note>
         <Arrow from={[MID0, arrowY]} to={[MID1, arrowY]} at={againAt} color={INK_SOFT} />
@@ -117,7 +119,7 @@ export const AssistantScene: React.FC = () => {
         </Ink>
 
         <Note at={helpfulAt + 12} x={RIGHT_X + RIGHT_W} y={y(852)} align="right">
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>Source: OpenAI, Aligning language models to follow instructions, January 2022</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Source: OpenAI, Aligning language models to follow instructions, January 2022</span>
         </Note>
       </Drift>
       <Spot id="llm-generation-parrot" at={start - 2} left={1560} top={y(70)} width={250} height={h(270)} />

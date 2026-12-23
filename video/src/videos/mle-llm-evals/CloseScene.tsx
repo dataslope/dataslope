@@ -41,7 +41,7 @@ export const CloseScene: React.FC = () => {
           From bias and variance to agents, every round asks
         </Line>
         <Ink at={holdAt} dur={20} style={{ left: 92, top: y(450), whiteSpace: "nowrap", ...headline(80) }}>
-          Will it hold up on data it hasn&apos;t seen?
+          Will it hold up on data it hasn’t seen?
         </Ink>
         <Ink at={knowAt} dur={20} style={{ left: 92, top: y(450) + 104, whiteSpace: "nowrap", ...headline(80), color: INK }}>
           How would you know?

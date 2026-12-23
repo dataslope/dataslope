@@ -4,37 +4,44 @@ import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { OK_INK, QuestionCard } from "../../editorial/interview";
 import { ACCENT_INK, HIGHLIGHT, INK, INK_SOFT, label, note, svgText } from "../../editorial/style";
+import type { Tint } from "../../editorial/tint";
 import { Note, Num, OutlineBadge } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
 import { DBT_MODEL, FILTER, LATE, SQL, STRATEGY, WATERMARK_SQL } from "./data";
-import { Cell, type CellTone, Count, type ListingLine, Drift, Flow, listingCharX, listingLineMid, Mark, pulse, SmallMono, SqlListing, X0 } from "./parts";
+import { Cell, CELL, type CellTone, CODE, Count, type ListingLine, Drift, Flow, listingCharX, listingHeight, listingLineMid, Mark, pulse, SmallMono, SqlListing, X0 } from "./parts";
 
-/** dbt.mdx's model, its file-name comment and blank lines set aside (the
- *  file name is the listing's title). */
-const MODEL = DBT_MODEL.filter((l) => l.trim() && !l.startsWith("--"));
-const SIZE = 19;
-/** The timeline's cells, a little under the house size, so the watermark
- *  passes between two of them with room either side. */
-const TS = 36;
+/** dbt.mdx's model from its SELECT on: the query and the guard on it. The
+ *  config block above them is question 4's. */
+const MODEL = DBT_MODEL.slice(DBT_MODEL.findIndex((l) => l.startsWith("SELECT"))).filter((l) => l.trim());
+/** The compiled filter, its subquery on a line of its own. */
+const splitWhere = (l: string) => {
+  const i = l.indexOf(" (SELECT");
+  if (i < 0) throw new Error(`no subquery in ${JSON.stringify(l)}`);
+  return [l.slice(0, i), `  ${l.slice(i + 1)}`];
+};
+const SIZE = CODE;
+/** The timeline's cells: the watermark passes between two of them with room
+ *  either side. */
+const TS = CELL;
 const MODEL_X = X0;
-const MODEL_W = 720;
-const SQL_X = 930;
-const SQL_W = 690;
+const MODEL_W = 890;
+const SQL_X = 1060;
+const SQL_W = 650;
 /** Vertical positions are layout values (through `y()`). */
 const LIST_TOP_C = 266;
 const TITLE_C = 233;
 
 // ── The timeline: one column a day, events placed at their event_at ──────────
-const TL0 = 360;
-const P = 46;
+const TL0 = 368;
+const P = 47.5;
 /** The centre of the column for day `d` of January (fractions for times). */
 const X = (d: number) => TL0 + (d - 0.5) * P;
 /** Lanes, top to bottom: the model's table, its late lane, the source's late
  *  lane, the source (layout values, through `y()`). */
-const LANES_C = { fct: 595, fctNew: 634, rawNew: 704, raw: 743, axis: 790, verdict: 829, verdict2: 864, src: 450, own: 483 };
+const LANES_C = { fct: 595, fctNew: 634, rawNew: 704, raw: 743, axis: 790, verdict: 829, verdict2: 866 };
 /** Day 24's watermark as `>` draws it (after day 24's column) and as `>=`
  *  draws it (before it). */
 const AFTER = (d: number) => X(d) + P / 2;
@@ -75,6 +82,9 @@ const LATEST = LATE.arrived.rows.reduce((a, r) => (dayOf(r[1]) > dayOf(a[1]) ? r
 const MODEL_WHERE = MODEL.find((l) => l.includes("WHERE event_at >")) ?? "";
 const MODEL_AT_LEAST = MODEL_WHERE.replace("event_at > (", "event_at >= (");
 const MODEL_INTERVAL = `${" ".repeat(MODEL_AT_LEAST.indexOf("("))}${SQL.OVERLAP[3].trim()}`;
+/** The lines of the compiled SQL while the notes under it are up: both pairs
+ *  leave before the overlap adds a fifth. */
+const SQL_LINES = 4;
 
 /**
  * Questions 2 and 3. The dbt page's model beside the SQL it compiles to (the
@@ -241,6 +251,13 @@ export const FilterScene: React.FC = () => {
     (bandRight - BEFORE(WINDOW_START)) * ease(frame, overlapAt, 18) -
     (BEFORE(WINDOW_START) - BEFORE(WINDOW_START - WINDOW_DAYS)) * ease(frame, wideAt, 18);
   const bandP = ease(frame, overlapAt, 10) * (1 - ease(frame, microAt, 12));
+  /** When a wash runs under the cells of day `d`: the window, the wider one,
+   *  microbatch's lookback. */
+  const bandsAt = (d: number): Tint[] => [
+    ...(d >= WINDOW_START && d < WM_DAY + 1 ? [{ at: overlapAt, out: microAt }] : []),
+    ...(d >= WINDOW_START - WINDOW_DAYS && d < WINDOW_START ? [{ at: wideAt, out: microAt }] : []),
+    ...(d >= LAST_DAY - LOOKBACK ? [{ at: lookbackAt, out: reset }] : []),
+  ];
   // Microbatch: a batch per day, and the last few re-processed.
   const dividersP = ease(frame, batchAt, 16) * (1 - ease(frame, reset, 12));
   const lookbackP = ease(frame, lookbackAt, 12) * (1 - ease(frame, reset, 12));
@@ -261,12 +278,15 @@ export const FilterScene: React.FC = () => {
   // page's two columns, so the rows are the ones the page's block returns).
   // Both go back to the page's strict form for question 3, which asks about
   // the page's model.
+  const [strictWhere, subquery] = splitWhere(WATERMARK_SQL[2]);
   const compiled = [
-    MODEL.find((l) => l.startsWith("SELECT")) ?? WATERMARK_SQL[0],
+    MODEL[0],
     WATERMARK_SQL[1],
-    { text: WATERMARK_SQL[2], swaps: [{ at: gteAt, text: SQL.AT_LEAST[2] }, { at: thisAt, text: WATERMARK_SQL[2] }] },
-    { text: SQL.OVERLAP[3], growAt: overlapAt + 2, closeAt: thisAt },
+    { text: strictWhere, swaps: [{ at: gteAt, text: splitWhere(SQL.AT_LEAST[2])[0] }, { at: thisAt, text: strictWhere }] },
+    subquery,
+    { text: `  ${SQL.OVERLAP[3].trim()}`, growAt: overlapAt + 2, closeAt: thisAt },
   ];
+  const noteY = (lines: number, k: number) => LIST_TOP + listingHeight(lines, SIZE) + 14 + k * 38;
   // The model on the left changes with it, so the SQL on the right is always
   // what the model beside it compiles to.
   const model: ListingLine[] = MODEL.flatMap((l): ListingLine[] =>
@@ -318,8 +338,8 @@ export const FilterScene: React.FC = () => {
 
         {/* ── The model, and the SQL it runs ── */}
         <Note at={modelAt - 2} x={MODEL_X} y={y(TITLE_C)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>
-            The dbt model, <SmallMono color={INK}>models/fct_events.sql</SmallMono>
+          <span style={{ ...label(24, INK_SOFT), whiteSpace: "nowrap" }}>
+            The query in <SmallMono color={INK}>models/fct_events.sql</SmallMono>
           </span>
         </Note>
         <SqlListing
@@ -352,7 +372,7 @@ export const FilterScene: React.FC = () => {
           ]}
         />
         <Note at={watermarkAt - 2} x={SQL_X} y={y(TITLE_C)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>What it runs, compiled</span>
+          <span style={{ ...label(24, INK_SOFT), whiteSpace: "nowrap" }}>What it runs, compiled</span>
         </Note>
         <SqlListing
           lines={compiled}
@@ -362,34 +382,43 @@ export const FilterScene: React.FC = () => {
           size={SIZE}
           at={watermarkAt}
           marks={[
-            { line: "WHERE event_at >", text: "(SELECT MAX(event_at) FROM fct_events)", at: loadedAt, out: newerAt },
+            { line: "(SELECT MAX(event_at)", at: loadedAt, out: newerAt },
             { line: "WHERE event_at >", text: ">", at: strictAt, out: gteAt - 2 },
             { line: "WHERE event_at >", text: ">=", at: gteAt + 8, out: overlapAt },
-            { line: "INTERVAL", text: "- INTERVAL '3 days'", at: overlapAt + 14, out: wideAt },
+            { line: "INTERVAL", at: overlapAt + 14, out: wideAt },
           ]}
           dims={[
             { line: "WHERE event_at", at: handsAt + 2, out: thisAt },
+            { line: "(SELECT MAX(event_at)", at: handsAt + 3, out: thisAt },
             { line: "INTERVAL", at: handsAt + 4, out: thisAt },
             // The first run: no table, so no filter.
             { line: "WHERE event_at", at: skippedAt + 3 },
+            { line: "(SELECT MAX(event_at)", at: skippedAt + 4 },
           ]}
         />
-        <Note at={newerAt} x={SQL_X} y={y(LANES_C.src)}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
+        <Note at={newerAt} x={SQL_X} y={noteY(SQL_LINES, 0)} out={landAt - 6}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
             <SmallMono color={INK}>{"{{ source('raw', 'events') }}"}</SmallMono> is <SmallMono color={INK}>raw_events</SmallMono>
           </span>
         </Note>
-        <Note at={ownAt} x={SQL_X} y={y(LANES_C.own)}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
+        <Note at={ownAt} x={SQL_X} y={noteY(SQL_LINES, 1)} out={landAt - 6}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
             <SmallMono color={INK}>{"{{ this }}"}</SmallMono> is <SmallMono color={INK}>fct_events</SmallMono>
-            <span style={{ opacity: ease(frame, refAt, 10) }}>
-              , not <SmallMono color={INK}>ref(&apos;fct_events&apos;)</SmallMono>: a model can&apos;t depend on itself
-            </span>
+          </span>
+        </Note>
+        <Note at={tableAt} x={SQL_X} y={noteY(SQL_LINES, 0)}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
+            <SmallMono color={INK}>{"{{ this }}"}</SmallMono> is <SmallMono color={INK}>fct_events</SmallMono>, the model’s own table
+          </span>
+        </Note>
+        <Note at={refAt} x={SQL_X} y={noteY(SQL_LINES, 1)}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
+            Not <SmallMono color={INK}>ref(&apos;fct_events&apos;)</SmallMono>: a model can’t depend on itself
           </span>
         </Note>
         {/* The first run: the check is false. */}
-        <Note at={falseAt} x={guardEnd + 22} y={listingLineMid(LIST_TOP, guardLine, SIZE) - 15}>
-          <OutlineBadge tone="ink" size={20} style={{ fontFamily: MONO }}>
+        <Note at={falseAt} x={guardEnd + 22} y={listingLineMid(LIST_TOP, guardLine, SIZE) - 18}>
+          <OutlineBadge tone="ink" size={22} style={{ fontFamily: MONO }}>
             false
           </OutlineBadge>
         </Note>
@@ -426,7 +455,7 @@ export const FilterScene: React.FC = () => {
           />
         ) : null}
         <Note at={lookbackAt + 4} x={BEFORE(LAST_DAY - LOOKBACK) + 6} y={RULE_TOP - 34} out={reset}>
-          <span style={{ ...label(20, inkOf.yellow), fontWeight: 600, whiteSpace: "nowrap" }}>lookback, {LOOKBACK} batches here</span>
+          <span style={{ ...label(22, inkOf.yellow), fontWeight: 600, whiteSpace: "nowrap" }}>lookback, {LOOKBACK} batches here</span>
         </Note>
         {dividersP > 0 ? (
           <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: dividersP }}>
@@ -449,59 +478,59 @@ export const FilterScene: React.FC = () => {
           </svg>
         ) : null}
         <Note at={threeDaysAt} x={BEFORE(WINDOW_START) + 6} y={RULE_TOP - 34} out={wideAt - 4}>
-          <span style={{ ...label(20, inkOf.yellow), fontWeight: 600, whiteSpace: "nowrap" }}>{WINDOW_DAYS} days back</span>
+          <span style={{ ...label(22, inkOf.yellow), fontWeight: 600, whiteSpace: "nowrap" }}>{WINDOW_DAYS} days back</span>
         </Note>
         <Note at={wideAt + 10} x={BEFORE(WINDOW_START - WINDOW_DAYS) + 6} y={RULE_TOP - 34} out={microAt}>
-          <span style={{ ...label(20, inkOf.yellow), fontWeight: 600, whiteSpace: "nowrap" }}>a wider window</span>
+          <span style={{ ...label(22, inkOf.yellow), fontWeight: 600, whiteSpace: "nowrap" }}>a wider window</span>
         </Note>
         {/* The watermark. */}
         {ruleP > 0 ? (
           <>
             <div style={{ position: "absolute", left: ruleX - 1.5, top: RULE_TOP, width: 3, height: RULE_BOT - RULE_TOP, borderRadius: 2, background: inkOf.yellow, opacity: ruleP }} />
-            <div style={{ position: "absolute", left: ruleX + 10, top: RULE_TOP - 34, opacity: ruleP, ...label(20, INK), whiteSpace: "nowrap" }}>
-              <span style={{ color: inkOf.yellow, fontWeight: 600 }}>watermark</span> <span style={{ fontFamily: MONO, fontSize: 19, fontWeight: 500 }}>{wmText}</span>
+            <div style={{ position: "absolute", left: ruleX + 10, top: RULE_TOP - 34, opacity: ruleP, ...label(22, INK), whiteSpace: "nowrap" }}>
+              <span style={{ color: inkOf.yellow, fontWeight: 600 }}>watermark</span> <span style={{ fontFamily: MONO, fontSize: 22, fontWeight: 500 }}>{wmText}</span>
             </div>
           </>
         ) : null}
 
         {/* The tables' names and counts. */}
         <Note at={loadedAt} x={X0} y={FCT + 6}>
-          <span style={{ fontFamily: MONO, fontSize: 21, fontWeight: 500, color: INK, whiteSpace: "nowrap" }}>
+          <span style={{ fontFamily: MONO, fontSize: SIZE, fontWeight: 500, color: INK, whiteSpace: "nowrap" }}>
             <Mark at={tableAt + 14} out={notYetAt}>
               <span style={{ display: "inline-block", transform: `scale(${1 + 0.05 * pulse(frame, maxAt, 18)})` }}>fct_events</span>
             </Mark>
           </span>
         </Note>
         <Note at={pageAt} x={X0} y={RAW + 6}>
-          <span style={{ fontFamily: MONO, fontSize: 21, fontWeight: 500, color: INK, whiteSpace: "nowrap" }}>raw_events</span>
+          <span style={{ fontFamily: MONO, fontSize: SIZE, fontWeight: 500, color: INK, whiteSpace: "nowrap" }}>raw_events</span>
         </Note>
         <Count
-          x={262}
+          x={274}
           y={FCT + 8}
           at={loadedAt + 6}
           out={goneAt}
-          size={20}
+          size={22}
           steps={[
             { at: loadedAt, text: rows(FILTER.before.target) },
             { at: afterAt + 20, text: rows(FILTER.after.target) },
             { at: onlyAt + 6, text: rows(STRATEGY.strictAppend.first.target) },
             { at: comesAt + 6, text: rows(STRATEGY.atLeastMerge.first.target) },
-            { at: allAt + 6, text: rows(STRATEGY.overlapMerge.first.target), color: OK_INK },
+            { at: allAt + 6, text: rows(STRATEGY.overlapMerge.first.target) },
             { at: reset, text: rows(STRATEGY.overlapMerge.first.target) },
           ]}
         />
         <Count
-          x={262}
+          x={274}
           y={FCT + 8}
           at={everythingAt + 20}
-          size={20}
+          size={22}
           steps={[{ at: everythingAt + 20, text: rows(STRATEGY.overlapMerge.first.source) }]}
         />
         <Count
-          x={262}
+          x={274}
           y={RAW + 8}
           at={pageAt + 6}
-          size={20}
+          size={22}
           steps={[
             { at: pageAt, text: rows(FILTER.before.source) },
             { at: landAt + 10, text: rows(STRATEGY.overlapMerge.first.source) },
@@ -533,10 +562,10 @@ export const FilterScene: React.FC = () => {
 
         {/* raw_events. */}
         {Array.from({ length: FILTER.before.source }, (_, i) => (
-          <Cell key={`r${i}`} size={TS} x={X(i + 1)} y={RAW} at={pageAt + i * 0.8} label={i + 1} tones={rawTones(i + 1)} />
+          <Cell key={`r${i}`} size={TS} x={X(i + 1)} y={RAW} at={pageAt + i * 0.8} label={i + 1} tones={rawTones(i + 1)} bands={bandsAt(i + 1)} />
         ))}
         {ARRIVALS.map((a, k) => (
-          <Cell key={`a${a.id}`} size={TS} x={X(a.day)} y={RAW_NEW} at={landAt + k * 5} label={a.id} tones={rawTones(a.id)} />
+          <Cell key={`a${a.id}`} size={TS} x={X(a.day)} y={RAW_NEW} at={landAt + k * 5} label={a.id} tones={rawTones(a.id)} bands={bandsAt(a.day)} />
         ))}
         {/* An event later than even the wide window. */}
         <Cell size={TS} x={X(16)} y={RAW_NEW} at={slipsAt + 6} out={microAt} label="?" dashed tones={[{ at: slipsAt + 6, tone: "bad" }]} />
@@ -545,16 +574,16 @@ export const FilterScene: React.FC = () => {
         {copies.map((c, k) => {
           const moveP = c.move === undefined ? 1 : ease(frame, c.move, 16);
           const top = rawY(c.lane) + (fctY(c.lane) - rawY(c.lane)) * moveP;
-          return <Cell key={`f${k}`} size={TS} x={X(c.day)} y={top} at={c.at} out={c.out} label={c.id} tones={c.tones} />;
+          return <Cell key={`f${k}`} size={TS} x={X(c.day)} y={top} at={c.at} out={c.out} label={c.id} tones={c.tones} bands={bandsAt(c.day)} />;
         })}
 
         {/* The time axis. */}
         <Note at={pageAt} x={X0} y={AXIS}>
-          <span style={{ fontFamily: MONO, fontSize: 19, fontWeight: 500, color: INK_SOFT, whiteSpace: "nowrap" }}>event_at</span>
+          <span style={{ fontFamily: MONO, fontSize: 22, fontWeight: 500, color: INK_SOFT, whiteSpace: "nowrap" }}>event_at</span>
         </Note>
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: ease(frame, pageAt, 12) }}>
           {[1, 7, 14, 21, 25].map((d) => (
-            <text key={d} x={X(d)} y={AXIS + 18} textAnchor="middle" style={svgText({ ...label(19, INK_SOFT), fontWeight: 500 })}>
+            <text key={d} x={X(d)} y={AXIS + 18} textAnchor="middle" style={svgText({ ...label(22, INK_SOFT), fontWeight: 500 })}>
               Jan {d}
             </text>
           ))}
@@ -568,7 +597,7 @@ export const FilterScene: React.FC = () => {
         </Note>
         <Note at={fiveAt} x={X0} y={VERDICT} out={strictAt - 4}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-            <b>25</b> at the watermark&apos;s own time
+            <b>25</b> at the watermark’s own time
             <span style={{ opacity: ease(frame, sixAt, 10) }}>
               <span style={{ color: INK_SOFT, margin: "0 0.5em" }}>·</span>
               <b>26</b> from {date(LATE.arrived.rows[1][1])}
@@ -583,9 +612,9 @@ export const FilterScene: React.FC = () => {
         <Note at={strictAt} x={X0} y={VERDICT} out={gteAt - 4}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             <span style={{ fontFamily: MONO, fontWeight: 600, fontVariantLigatures: "none" }}>&gt;</span> finds only <b>{LATE.strict.join(", ")}</b>
-            <span style={{ color: ACCENT_INK, opacity: ease(frame, neverAt, 10) }}>
+            <span style={{ opacity: ease(frame, neverAt, 10) }}>
               <span style={{ color: INK_SOFT, margin: "0 0.5em" }}>·</span>
-              25 and 26 never loaded
+              25 and 26 <span style={{ color: ACCENT_INK }}>never loaded</span>
               <span style={{ opacity: ease(frame, errorsAt, 10) }}>, and no error</span>
             </span>
           </span>
@@ -598,9 +627,9 @@ export const FilterScene: React.FC = () => {
               : <b style={{ color: OK_INK }}>25 in</b>
             </span>
             <span style={{ opacity: ease(frame, skipAt, 10), color: INK_SOFT }}>, 24 re-read and skipped</span>
-            <span style={{ color: ACCENT_INK, opacity: ease(frame, missedAt, 10) }}>
+            <span style={{ opacity: ease(frame, missedAt, 10) }}>
               <span style={{ color: INK_SOFT, margin: "0 0.5em" }}>·</span>
-              26 still missed
+              26 <span style={{ color: ACCENT_INK }}>still missed</span>
             </span>
           </span>
         </Note>
@@ -608,7 +637,7 @@ export const FilterScene: React.FC = () => {
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             A three-day overlap
             <span style={{ opacity: ease(frame, keyAt, 10) }}>
-              , merged on <span style={{ fontFamily: MONO, fontSize: "0.92em", fontWeight: 500 }}>event_id</span>
+              , merged on <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontWeight: 500 }}>event_id</span>
             </span>
             <span style={{ opacity: ease(frame, sevenRowsAt, 10) }}>
               : <Num>{LATE.overlap.length}</Num> rows read
@@ -622,9 +651,9 @@ export const FilterScene: React.FC = () => {
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             As wide as data arrives late
             <span style={{ opacity: ease(frame, moreAt, 10), color: INK_SOFT }}>: more re-read every run</span>
-            <span style={{ opacity: ease(frame, slipsAt, 10), color: ACCENT_INK }}>
+            <span style={{ opacity: ease(frame, slipsAt, 10) }}>
               <span style={{ color: INK_SOFT, margin: "0 0.5em" }}>·</span>
-              Later than the window: still missed
+              Later than the window: <span style={{ color: ACCENT_INK }}>still missed</span>
             </span>
           </span>
         </Note>
@@ -648,7 +677,7 @@ export const FilterScene: React.FC = () => {
           </span>
         </Note>
         <Note at={setAt - 2} x={X0} y={VERDICT2} out={thisAt - 6}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
             <SmallMono color={INK}>incremental_strategy=&apos;microbatch&apos;</SmallMono>
             <span style={{ margin: "0 0.5em" }}>·</span>
             <SmallMono color={INK}>event_time</SmallMono>
@@ -671,7 +700,7 @@ export const FilterScene: React.FC = () => {
         <Flow points={[[thisMidX - 30, thisBottom], [X0 + 70, FCT - 14]]} at={tableAt + 4} out={notYetAt} color={inkOf.yellow} width={2.6} />
         <Note at={everythingAt} x={X0} y={VERDICT}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-            First run: <span style={{ fontFamily: MONO, fontSize: "0.92em", fontWeight: 500 }}>is_incremental()</span> is false, so every source row loads
+            First run: <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontWeight: 500 }}>is_incremental()</span> is false, so every source row loads
           </span>
         </Note>
       </Drift>

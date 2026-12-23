@@ -7,11 +7,11 @@ import { MONO } from "../../theme/fonts";
  * where the 0.88em of the series' shared `Mono` (da-sql's and da-pandas'
  * parts) and the 0.84em of the interview kit's `QMono` are not. Both of
  * those are shared with other videos, so this video takes its own. Never
- * under the house floor of 19px.
+ * under 22px, the smallest code the videos set.
  */
 const style = (color?: string, weight = 500): React.CSSProperties => ({
   fontFamily: MONO,
-  fontSize: "max(19px, 0.92em)",
+  fontSize: "max(22px, 0.92em)",
   fontStyle: "normal",
   fontWeight: weight,
   color,

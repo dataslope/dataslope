@@ -3,13 +3,15 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { BAR, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
+import { onTint, tinted, type Tint } from "../../editorial/tint";
 import { NextLine, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { PARTS } from "./data";
 import { Drift, Headline, Kicker, Spot } from "./parts";
 
-const COL_W = 140;
+/** Wide enough for "Warehousing" beside "Orchestration" to read as two names. */
+const COL_W = 144;
 const GAP = 4;
 const LEFT = (1920 - (PARTS.length * COL_W + (PARTS.length - 1) * GAP)) / 2;
 /** The bars' baseline, and the tallest bar's height, in layout units. */
@@ -70,6 +72,11 @@ export const SeriesScene: React.FC = () => {
     { a: 0, b: 1, at: sqlAt, out: figureAt },
     { a: 2, b: 3, at: modelAt, out: figureAt },
     { a: CASE, b: CASE, at: caseAt, out: hardAt },
+  ];
+  // The bands a part's label stands on, which turn its blue to black.
+  const bandsOn = (i: number): Tint[] => [
+    ...pairs.filter((pr) => i >= pr.a && i <= pr.b).map((pr) => ({ at: pr.at, out: pr.out - 6 })),
+    ...(i === 0 ? [{ at: hardAt - 2 }] : i === 1 ? [{ at: hardAt - 2, out: startsAt }] : []),
   ];
   const barH = (i: number) => (i === CASE ? h(CASE_H) : h(BAR_MAX) * ((PARTS[i].questions ?? 0) / MOST));
   const lit = ease(frame, hardAt - 2, 12);
@@ -135,8 +142,9 @@ export const SeriesScene: React.FC = () => {
         <div
           style={{
             position: "absolute",
-            left: colX(0) - 8,
-            width: colX(PARTS.length - 1) + COL_W - colX(0) + 16,
+            // From the headline's left edge, to the same margin on the right.
+            left: 96,
+            width: 1920 - 2 * 96,
             top: base,
             height: 1.5,
             background: HAIRLINE,
@@ -151,6 +159,7 @@ export const SeriesScene: React.FC = () => {
           const bh = barH(i) * grow;
           const dim = i === 0 ? 0 : ease(frame, startsAt, 16) * 0.5;
           const cx = colX(i) + COL_W / 2;
+          const blue = onTint(BLUE_INK, tinted(frame, bandsOn(i)));
           return (
             <React.Fragment key={p.n}>
               <div
@@ -178,7 +187,7 @@ export const SeriesScene: React.FC = () => {
                     right: 0,
                     top: 8,
                     textAlign: "center",
-                    ...label(i === CASE ? 22 : 24, i === CASE ? BLUE_INK : PAPER),
+                    ...label(i === CASE ? 22 : 24, i === CASE ? blue : PAPER),
                     fontWeight: 500,
                     opacity: ease(frame, growAt(i) + 14, 10),
                   }}
@@ -205,10 +214,10 @@ export const SeriesScene: React.FC = () => {
                   transform: `translateY(${(1 - pIn) * 10}px)`,
                 }}
               >
-                <div style={label(19, BLUE_INK)}>
+                <div style={label(22, blue)}>
                   Part <Num>{p.n}</Num>
                 </div>
-                <div style={{ ...note(21, INK), fontWeight: 500, marginTop: 2, lineHeight: 1.15, textWrap: "balance" }}>{p.title}</div>
+                <div style={{ ...note(22, INK), fontWeight: 500, marginTop: 2, lineHeight: 1.15, textWrap: "balance" }}>{p.title}</div>
               </div>
               <Spot
                 video={p.video}

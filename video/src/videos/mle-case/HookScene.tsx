@@ -155,12 +155,12 @@ export const HookScene: React.FC = () => {
 
         {/* ── Nine runs ── */}
         {UNITS.map((u, j) => (
-          <div key={u} style={{ position: "absolute", left: colX(j), width: colW, top: y(TOP) + 10, textAlign: "center", whiteSpace: "nowrap", ...note(22, INK), fontWeight: 600, opacity: ease(frame, netsAt + j * 4, 10) }}>
+          <div key={u} style={{ position: "absolute", left: colX(j), width: colW, top: y(TOP) + 10, textAlign: "center", whiteSpace: "nowrap", ...note(24, INK), fontWeight: 600, opacity: ease(frame, netsAt + j * 4, 10) }}>
             {u} units
           </div>
         ))}
         {RATES.map((r, i) => (
-          <div key={r} style={{ position: "absolute", left: COL, top: rowTop(i) + lineTop - 30 + rowH / 2 - 34, whiteSpace: "nowrap", ...note(22, INK), fontWeight: 600, opacity: ease(frame, ratesAt + i * 4, 10) }}>
+          <div key={r} style={{ position: "absolute", left: COL, top: rowTop(i) + lineTop - 30 + rowH / 2 - 34, whiteSpace: "nowrap", ...note(24, INK), fontWeight: 600, opacity: ease(frame, ratesAt + i * 4, 10) }}>
             Rate {r}
           </div>
         ))}
@@ -186,7 +186,7 @@ export const HookScene: React.FC = () => {
         <Line at={timesAt} x={COL} y={rowTop(3) + 2} size={24} color={INK_SOFT}>
           30 passes each
           <Fade at={nobodyAt}>
-            <span style={{ color: ACCENT_INK, fontWeight: 600 }}>. Nobody has asked what’s wrong</span>
+            <span style={{ color: INK, fontWeight: 600 }}>. Nobody has asked what’s wrong</span>
           </Fade>
         </Line>
         {/* The fast answer, in the digits' place. */}

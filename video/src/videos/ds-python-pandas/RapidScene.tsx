@@ -29,10 +29,10 @@ import {
 import { Mono } from "./mono";
 
 /** Where the answers go: right of the list. */
-const R_X = 800;
+const R_X = 610;
 const LIST_TOP = 360;
 const ROW = 64;
-const SIZE = 20;
+const SIZE = 24;
 
 type Ctx = {
   w: (beat: string, phrase: string) => number;
@@ -75,7 +75,7 @@ const MapBody: React.FC<{ c: Ctx }> = ({ c }) => {
           </span>
         </FadeIn>
       </Line>
-      <Listing lines={S.lines} x={R_X} top={listTop} width={960} size={SIZE} at={c.w("r-map", "from a function or a lookup")} />
+      <Listing lines={S.lines} x={R_X} top={listTop} width={1120} size={SIZE} at={c.w("r-map", "from a function or a lookup")} />
       <DataTable
         g={g}
         cols={colsOf(S, { code: { ink: BLUE_INK } })}
@@ -91,14 +91,14 @@ const ChainBody: React.FC<{ c: Ctx }> = ({ c }) => {
   const C = QUICK.chain;
   const at = c.w("r-chain", "Method chaining writes the steps");
   const steps = ["query", "assign", "group", "sum"].map((s) => c.w("r-chain", s));
-  const g = geoOf(C, R_X + 700, c.y(370), c.h, { rowH: 52 });
+  const g = geoOf(C, R_X + 830, c.y(370), c.h, { rowH: 52 });
   return (
     <>
       <Listing
         lines={C.lines}
         x={R_X}
         top={c.y(370)}
-        width={660}
+        width={790}
         size={SIZE}
         at={at - 4}
         marks={[
@@ -133,12 +133,12 @@ const CaseBody: React.FC<{ c: Ctx }> = ({ c }) => {
   const oldAt = c.w("r-case", "keep their old value");
   // The tables sit under the taller of the two listings.
   const listH = Math.max(listingHeight(S.lines.length, SIZE), listingHeight(W.lines.length, SIZE));
-  const tablesTop = c.y(370) + listH + c.h(64);
-  const g = geoOf(S, R_X, tablesTop, c.h, { rowH: 48 });
+  const tablesTop = c.y(370) + listH + c.h(58);
+  const g = geoOf(S, R_X, tablesTop, c.h, { headH: 42, rowH: 46 });
   const size = S.cols.indexOf("size");
   const B = QUICK.bare;
   const bx = R_X + 480;
-  const bg = geoOf(B, bx, tablesTop, c.h, { rowH: 48 });
+  const bg = geoOf(B, bx, tablesTop, c.h, { headH: 42, rowH: 46 });
   const kept = B.rows.flatMap((r, i) => (/^\d+$/.test(r[1]) ? [i] : []));
   return (
     <>
@@ -166,14 +166,14 @@ const CaseBody: React.FC<{ c: Ctx }> = ({ c }) => {
         cols={colsOf(S, { size: { ink: BLUE_INK } })}
         at={at + 6}
         rows={S.rows.map((cells, i) => ({ cells, at: at + 10 + i * 2 }))}
-        marks={S.rows.map((_, row) => ({ row, col: size, at: c.w("r-case", "a list of conditions") + row * 2, color: MARK_KEY }))}
+        marks={S.rows.map((_, row) => ({ row, col: size, at: c.w("r-case", "a list of conditions") + row * 2, color: MARK_OK }))}
       />
       <Note at={startAt + 4} x={R_X} y={g.top - c.h(40)}>
-        <span style={{ ...note(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Started from the default</span>
+        <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Started from the default</span>
       </Note>
       <Note at={matchAt} x={bx} y={bg.top - c.h(40)}>
-        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
-          Started from <Mono>amount</Mono>
+        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
+          Started from the column: <Mono color={INK}>{`${B.lines[0].slice(0, B.lines[0].indexOf("[(") + 1)}…])`}</Mono>
         </span>
       </Note>
       <DataTable
@@ -183,8 +183,8 @@ const CaseBody: React.FC<{ c: Ctx }> = ({ c }) => {
         rows={B.rows.map((cells, i) => ({ cells, at: matchAt + 4 + i * 2 }))}
         marks={kept.map((row) => ({ row, col: 1, at: oldAt + (row - kept[0]) * 4, color: MARK_BAD }))}
       />
-      <Line at={oldAt + 4} x={bx + 200} top={bg.rowMid(kept[0]) - c.h(16)} color={ACCENT_INK}>
-        old values kept
+      <Line at={oldAt + 4} x={bx + 214} top={bg.rowMid(kept[0]) - c.h(16)} color={ACCENT_INK}>
+        Old values kept
       </Line>
     </>
   );
@@ -217,7 +217,7 @@ const CatBody: React.FC<{ c: Ctx }> = ({ c }) => {
       </TableName>
       <DataTable g={sg} cols={colsOf(S)} at={at + 4} rows={S.rows.map((cells, i) => ({ cells, at: at + 8 + i * 2 }))} marks={[link(0)]} />
       <TableName g={kg} at={onceAt - 2}>
-        each one, once
+        Each one, once
       </TableName>
       <DataTable
         g={kg}
@@ -227,7 +227,7 @@ const CatBody: React.FC<{ c: Ctx }> = ({ c }) => {
         marks={[link(Number(C.rows[0][1]))]}
       />
       <TableName g={cg} at={codeAt - 2}>
-        a code per row
+        A code per row
       </TableName>
       <DataTable
         g={cg}
@@ -238,7 +238,7 @@ const CatBody: React.FC<{ c: Ctx }> = ({ c }) => {
       />
       {/* The rows go on past the four shown. */}
       <Line at={at + 16} top={sg.rowTop(S.rows.length) + c.h(12)} color={INK_SOFT}>
-        and 296 more rows
+        …and 296 more rows
       </Line>
     </>
   );
@@ -261,7 +261,7 @@ const DatesBody: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line at={c.w("r-dates", "resample groups them by time")} x={R_X + 680} top={c.y(370)}>
         <Mono color={BLUE_INK}>.resample</Mono> groups by time
       </Line>
-      <Listing lines={W.lines} x={R_X} top={c.y(470)} width={720} size={SIZE} at={sumsAt - 10} />
+      <Listing lines={W.lines} x={R_X} top={c.y(470)} width={790} size={SIZE} at={sumsAt - 10} />
       <DataTable
         g={g}
         cols={colsOf(W, { amount: { ink: BLUE_INK } })}
@@ -326,7 +326,7 @@ export const RapidScene: React.FC = () => {
         <Headline lead="Nine done." turn="A line of code apiece." at={doneAt - 4} turnAt={lineAt - 4} size={64} />
         <Spot id="da-sql-stopwatch" video="da-sql" at={from + 6} left={1640} top={y(112)} width={130} height={140} />
 
-        <RapidFire items={items} x={X0} top={y(LIST_TOP)} rowH={h(ROW)} width={600} at={doneAt} end={nextFrom} />
+        <RapidFire items={items} x={X0} top={y(LIST_TOP)} rowH={h(ROW)} width={450} at={doneAt} end={nextFrom} />
 
         {/* ── The bridge: three pandas words and their SQL twins ── */}
         <Line at={sqlAt} top={y(380)}>

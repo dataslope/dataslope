@@ -3,7 +3,8 @@ import { useCurrentFrame, useVideoConfig } from "remotion";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, fmt, headline as headlineStyle, HIGHLIGHT, INK, INK_SOFT, label, PAPER, TABULAR } from "../../editorial/style";
+import { ACCENT_INK, BAR, fmt, headline as headlineStyle, HIGHLIGHT, INK, INK_SOFT, label, PAPER, TABULAR } from "../../editorial/style";
+import { onTint, WRONG_BAND } from "../../editorial/tint";
 import { H, Ink, outlineInk, W } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
@@ -18,8 +19,8 @@ import { type Family, ILLUSTRATIONS, VIDEO } from "./data";
  *
  * Color roles, one meaning each, for the whole video:
  * - counts and shares are the kit's data blue (BAR);
- * - what the narration points at takes the red accent (a word picked out, a
- *   lemma left untouched, the sliding window, the share that is rare);
+ * - red is only for a mistake (a lemma left untouched, the "not" a bag of
+ *   words loses);
  * - a spoken word is swept with the yellow highlighter;
  * - a tag's family is its color, by first letter, as the lesson decodes
  *   them: N nouns teal, V verbs purple, J adjectives orange, R adverbs
@@ -36,10 +37,10 @@ export const pulse = (frame: number, at: number, dur = 18) => {
 };
 
 export const DATA = BAR;
-/** A tint of the accent, for a wash behind words the narration points at. */
-export const MARK_BAD = `color-mix(in srgb, ${ACCENT} 24%, transparent)`;
-/** A neutral wash for words that come back (repeats), so red stays for what
- *  the narration points at. */
+/** The wash behind a word a method loses. */
+export const MARK_BAD = WRONG_BAND;
+/** A neutral wash for words that come back (repeats), so red stays for
+ *  what is wrong. */
 export const REPEAT_WASH = `color-mix(in srgb, ${INK_SOFT} 26%, transparent)`;
 /** Ink set back from the figure being talked about. */
 export const FADED = `color-mix(in srgb, ${INK_SOFT} 34%, ${PAPER})`;
@@ -155,7 +156,7 @@ export const Marked: React.FC<{ at: number; color?: string; out?: number; childr
           opacity: p > 0 ? 1 - o : 0,
         }}
       />
-      <span style={{ position: "relative" }}>{children}</span>
+      <span style={{ position: "relative", color: onTint("currentColor", p * (1 - o)) }}>{children}</span>
     </span>
   );
 };
@@ -394,7 +395,7 @@ export const Tile: React.FC<{
 };
 
 /** A tag chip's width for its text. */
-export const chipW = (tag: string, size = 21) => Math.ceil(Math.max(2, tag.length) * ADVANCE * size + 22);
+export const chipW = (tag: string, size = 24) => Math.ceil(Math.max(2, tag.length) * ADVANCE * size + 22);
 
 /**
  * A Penn Treebank tag on a small chip in its family's color, centered on
@@ -414,7 +415,7 @@ export const TagChip: React.FC<{
   dim?: number;
   out?: number;
   glow?: number;
-}> = ({ tag, family, cx, y, at, size = 21, gloss, glossAt, glossSize = 20, dim, out, glow = 0 }) => {
+}> = ({ tag, family, cx, y, at, size = 24, gloss, glossAt, glossSize = 22, dim, out, glow = 0 }) => {
   const frame = useCurrentFrame();
   const p = ease(frame, at, 10);
   const o = out === undefined ? 0 : ease(frame, out, 10);
@@ -453,7 +454,8 @@ export const TagChip: React.FC<{
             textAlign: "center",
             ...label(glossSize, f.ink),
             fontWeight: 500,
-            whiteSpace: "nowrap",
+            // One line, unless the gloss breaks itself with "\n".
+            whiteSpace: "pre",
             opacity: g,
             transform: `translateY(${(1 - g) * 6}px)`,
           }}
@@ -518,7 +520,7 @@ export const CodePanel: React.FC<{
   size?: number;
   at: number;
   out?: number;
-}> = ({ x, y, width, lines, size = 22, at, out }) => {
+}> = ({ x, y, width, lines, size = 24, at, out }) => {
   const frame = useCurrentFrame();
   const p = ease(frame, at, 14);
   const o = out === undefined ? 0 : ease(frame, out, 10);

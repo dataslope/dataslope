@@ -9,15 +9,16 @@ import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MONO } from "../../theme/fonts";
 import { REBUILD } from "./data";
-import { Cell, type Col, Count, DataTable, Drift, Mark, MARK_RED, PgError, SqlListing, tableGeometry, type TableRow, X0 } from "./parts";
+import { Cell, CODE, type Col, Count, DataTable, Drift, listingHeight, Mark, MARK_RED, PgError, SqlListing, tableGeometry, type TableRow, X0 } from "./parts";
 
 /** The page's rebuild, one statement to a step, as it runs (the final SELECT,
  *  which only shows the table, is the result tables on the right). */
 const BLOCK = REBUILD.block.slice(0, -1).flatMap((stmt) => stmt.split("\n"));
-const SIZE = 19;
-const TABLE_X = [880, 1240];
+const SIZE = CODE;
+const LIST_W = 760;
+const TABLE_X = [940, 1340];
 /** Layout values (through `y()`). */
-const ROW_C = { def: 236, why: 276, fig: 330, blindRows: 378, failLabel: 627, fail: 661, back: 717, two: 778 };
+const ROW_C = { def: 236, why: 276, fig: 330, blindRows: 378, two: 700 };
 
 /**
  * Question 5. Idempotent: run it again, the same result; it matters because
@@ -77,10 +78,12 @@ export const IdemScene: React.FC = () => {
     const cells = asDate(r.rows);
     const at = k === 0 ? dropsAt + 20 : twiceAt + 6;
     const rows: TableRow[] = cells.map((c, i) => ({ cells: c, at: at + 4 + i * 1.2 }));
-    const g = tableGeometry({ x: TABLE_X[k], top: row("fig") + 40, cols, rows: cells, headH: 34, rowH: 26, headSize: 19, bodySize: 19, pad: 14 });
+    const g = tableGeometry({ x: TABLE_X[k], top: row("fig") + 40, cols, rows: cells, headH: 42, rowH: 38, headSize: 22, bodySize: SIZE, pad: 16 });
     return { at, rows, g };
   });
-  const fingerprintTop = results[0].g.rowTop(ids.length) + 22;
+  const fingerprintTop = results[0].g.rowTop(ids.length) + 16;
+  // Under the listing: the rebuild that fails, then the two routes.
+  const failTop = row("fig") + 40 + listingHeight(BLOCK.length, SIZE) + 26;
 
   return (
     <AbsoluteFill>
@@ -112,16 +115,16 @@ export const IdemScene: React.FC = () => {
 
         {/* ── A blind insert, retried ── */}
         <Note at={blindAt} x={X0} y={row("fig")} out={blindOut}>
-          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>
-            <span style={{ fontFamily: MONO, fontSize: "0.92em", fontWeight: 500 }}>customer_events</span> into{" "}
-            <span style={{ fontFamily: MONO, fontSize: "0.92em", fontWeight: 500 }}>dim_customer</span>
+          <span style={{ ...label(24, INK), whiteSpace: "nowrap" }}>
+            <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontWeight: 500 }}>customer_events</span> into{" "}
+            <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontWeight: 500 }}>dim_customer</span>
             <span style={{ opacity: ease(frame, insertAt, 10) }}>, by a blind INSERT</span>
           </span>
         </Note>
         {[0, 1].map((run) => (
           <React.Fragment key={run}>
             <Note at={run === 0 ? insertAt : doublesAt} x={X0} y={row("blindRows") + run * 50 + 6} out={blindOut}>
-              <span style={{ ...note(21, run ? ACCENT_INK : INK_SOFT), whiteSpace: "nowrap" }}>{run ? "Retry" : "Run"}</span>
+              <span style={{ ...note(24, run ? INK : INK_SOFT), whiteSpace: "nowrap" }}>{run ? "Retry" : "Run"}</span>
             </Note>
             {ids.map((id, i) => (
               <Cell
@@ -144,13 +147,13 @@ export const IdemScene: React.FC = () => {
           size={24}
           steps={[
             { at: twelveAt, text: <><Num>{REBUILD.blind[0]}</Num> rows</>, color: INK },
-            { at: twentyFourAt, text: <><Num>{REBUILD.blind[1]}</Num> rows for <Num>{REBUILD.customers}</Num> customers</>, color: ACCENT_INK },
+            { at: twentyFourAt, text: <><span style={{ color: ACCENT_INK }}><Num>{REBUILD.blind[1]}</Num> rows</span> for <Num>{REBUILD.customers}</Num> customers</>, color: INK },
           ]}
         />
 
         {/* ── The page's rebuild, twice ── */}
         <Note at={rebuildAt} x={X0} y={row("fig")}>
-          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...label(24, INK), whiteSpace: "nowrap" }}>
             Rebuilt from the source
             <span style={{ color: INK_SOFT, opacity: ease(frame, txnAt, 10) }}>, in one transaction</span>
           </span>
@@ -159,7 +162,7 @@ export const IdemScene: React.FC = () => {
           lines={BLOCK}
           x={X0}
           top={row("fig") + 40}
-          width={620}
+          width={LIST_W}
           size={SIZE}
           at={rebuildAt + 2}
           step={2}
@@ -174,33 +177,33 @@ export const IdemScene: React.FC = () => {
         {results.map((r, k) => (
           <React.Fragment key={k}>
             <Note at={r.at} x={TABLE_X[k]} y={row("fig")}>
-              <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>{k === 0 ? "Run" : "Run again"}</span>
+              <span style={{ ...label(24, INK), whiteSpace: "nowrap" }}>{k === 0 ? "Run" : "Run again"}</span>
             </Note>
             <DataTable g={r.g} cols={cols} rows={r.rows} at={r.at} />
           </React.Fragment>
         ))}
         <Note at={identicalAt - 4} x={TABLE_X[0]} y={fingerprintTop}>
-          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             <Num>{REBUILD.customers}</Num> rows each, one md5 fingerprint:{" "}
             <b style={{ color: REBUILD.identical ? OK_INK : ACCENT_INK }}>{REBUILD.identical ? "identical" : "different"}</b>
           </span>
         </Note>
 
         {/* ── A rebuild that fails after its DROP ── */}
-        <Note at={failAt} x={X0} y={row("failLabel")} out={routesAt - 4}>
+        <Note at={failAt} x={X0} y={failTop} out={routesAt - 4}>
           {/* check.mjs makes it fail by pointing the CREATE at a table that
               isn't there; the label says so, or the error names a table the
               listing above never reads. */}
-          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>A rebuild whose CREATE reads a missing table, after the DROP</span>
+          <span style={{ ...label(24, INK), whiteSpace: "nowrap" }}>A rebuild whose CREATE reads a missing table, after the DROP</span>
         </Note>
-        <PgError x={X0} top={row("fail")} width={680} at={failAt + 6} out={routesAt - 4} message={REBUILD.failError} size={19} />
-        <Note at={rollsAt} x={X0} y={row("back")} out={routesAt - 4}>
-          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
-            <span style={{ fontFamily: MONO, fontSize: "0.92em", fontWeight: 500 }}>ROLLBACK</span>
+        <PgError x={X0} top={failTop + 40} width={LIST_W} at={failAt + 6} out={routesAt - 4} message={REBUILD.failError} size={SIZE} />
+        <Note at={rollsAt} x={X0} y={failTop + 152} out={routesAt - 4}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+            <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontWeight: 500 }}>ROLLBACK</span>
             <span style={{ opacity: ease(frame, stillAt, 10) }}>
-              : <span style={{ fontFamily: MONO, fontSize: "0.92em", fontWeight: 500 }}>dim_customer</span> is back
+              : <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontWeight: 500 }}>dim_customer</span> is back
             </span>
-            <b style={{ color: REBUILD.rolledBack ? OK_INK : ACCENT_INK, opacity: ease(frame, allAt, 10) }}>
+            <b style={{ color: REBUILD.rolledBack ? INK : ACCENT_INK, opacity: ease(frame, allAt, 10) }}>
               , <Num>{REBUILD.rowsAfterFail}</Num> rows
             </b>
           </span>
@@ -209,14 +212,14 @@ export const IdemScene: React.FC = () => {
         {/* ── The two routes ── */}
         <Note at={smallAt - 2} x={X0} y={row("two")}>
           <div style={{ ...note(26, INK), fontWeight: 600, whiteSpace: "nowrap" }}>Rebuild from the source</div>
-          <div style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap", marginTop: 8 }}>while the table is small enough</div>
+          <div style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap", marginTop: 8 }}>while the table is small enough</div>
         </Note>
-        <ColumnRule x={760} top={row("two")} height={74} at={mergeAt - 2} />
-        <Note at={mergeAt - 2} x={800} y={row("two")}>
+        <ColumnRule x={X0 + 400} top={row("two")} height={74} at={mergeAt - 2} />
+        <Note at={mergeAt - 2} x={X0 + 440} y={row("two")}>
           <div style={{ ...note(26, INK), fontWeight: 600, whiteSpace: "nowrap" }}>
             Merge on a key
           </div>
-          <div style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap", marginTop: 8 }}>once it isn&apos;t</div>
+          <div style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap", marginTop: 8 }}>once it isn’t</div>
         </Note>
       </Drift>
     </AbsoluteFill>

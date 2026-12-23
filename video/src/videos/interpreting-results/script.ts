@@ -346,9 +346,10 @@ export const script: NarrationScript = {
     {
       id: "close",
       scene: true,
-      text: "Of these traps, three share one flaw. The analysis was shaped by the data, instead of decided in advance.",
-      pauseAfter: 0.7,
+      text: "Two of these traps share one flaw: cherry-picking, and the sharpshooter.",
+      pauseAfter: 0.4,
     },
+    { id: "shaped", text: "The analysis was shaped by the data, instead of decided in advance.", pauseAfter: 0.7 },
     { id: "next", text: "The cure is the same each time... decide what you'll test, before you look." },
     { id: "confirm", text: "Then confirm what you find, on fresh data." },
   ],

@@ -63,15 +63,15 @@ export const GrainScene: React.FC = () => {
   const floor = y(FLOOR_V);
   const colX = (i: number) => X0 + i * STEP + 7;
 
-  const fact = useEntityLayout({ x: 96, y: y(384), width: FACT_W, name: "fact_invoice", columns: INVOICE });
-  const monthly = useEntityLayout({ x: RIGHT - FACT_W, y: y(384), width: FACT_W, name: "fact_subscription_month", columns: MONTHLY });
+  const fact = useEntityLayout({ x: 96, y: y(384), width: FACT_W, text: 24, name: "fact_invoice", columns: INVOICE });
+  const monthly = useEntityLayout({ x: RIGHT - FACT_W, y: y(384), width: FACT_W, text: 24, name: "fact_subscription_month", columns: MONTHLY });
   // The plan's row is level with the key it answers in both facts, so those
   // two lines run straight.
   const planY = fact.rows[2].mid - (fact.rows[0].mid - fact.top);
   const dims = [
-    useEntityLayout({ x: DIM_X, y: planY - h(186), width: DIM_W, name: "dim_customer", columns: [{ name: "customer_id", key: "PK" }] }),
-    useEntityLayout({ x: DIM_X, y: planY, width: DIM_W, name: "dim_plan", columns: [{ name: "plan_id", key: "PK" }] }),
-    useEntityLayout({ x: DIM_X, y: planY + h(186), width: DIM_W, name: "dim_month", columns: [{ name: "month", key: "PK" }] }),
+    useEntityLayout({ x: DIM_X, y: planY - h(186), width: DIM_W, text: 24, name: "dim_customer", columns: [{ name: "customer_id", key: "PK" }] }),
+    useEntityLayout({ x: DIM_X, y: planY, width: DIM_W, text: 24, name: "dim_plan", columns: [{ name: "plan_id", key: "PK" }] }),
+    useEntityLayout({ x: DIM_X, y: planY + h(186), width: DIM_W, text: 24, name: "dim_month", columns: [{ name: "month", key: "PK" }] }),
   ];
   const keys = ["customer_id", "plan_id", "month"];
   const elbow = (a: Pt, b: Pt): Pt[] => {

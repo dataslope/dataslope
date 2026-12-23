@@ -131,8 +131,8 @@ export const CellScene: React.FC = () => {
           <span style={{ ...note(23, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>({LIST_SEARCH.rows} rows)</span>
         </Note>
         <Note at={buriedAt} x={SEARCH_X + 130} y={y(BODY_Y) + listH + 16}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
-            <Mono>{SOUGHT}</Mono> is in Ada&apos;s cell, inside one string
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
+            <Mono>{SOUGHT}</Mono> is in Ada’s cell, inside one string
           </span>
         </Note>
 
@@ -167,7 +167,7 @@ export const CellScene: React.FC = () => {
           <span style={{ ...label(23, INK), whiteSpace: "nowrap" }}>A repeating group</span>
         </Note>
         <Note at={ceilingAt + 2} x={edge + 40} y={gb.top + 50}>
-          <span style={{ ...note(22, ACCENT_INK), whiteSpace: "nowrap" }}>and nowhere to put a fourth</span>
+          <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>Nowhere to put a fourth number</span>
         </Note>
         {/* The fourth number, with no column to land in. */}
         {overIn > 0 ? (

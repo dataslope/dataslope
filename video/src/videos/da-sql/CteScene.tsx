@@ -86,7 +86,7 @@ export const CteScene: React.FC = () => {
   // While Question 9 is asked, only the CTE's WITH block: the query that uses
   // it answers a problem not posed until Question 10.
   const withBlock = cte.slice(0, cteEnd + 1);
-  const ruleTop = y(TOP) + listingHeight(withBlock.length, 22) + h(34);
+  const ruleTop = y(TOP) + listingHeight(withBlock.length, 24) + h(34);
   const correlatedEnd = y(TOP) + listingHeight(SUBQUERIES.correlated.lines.length, 24);
   // The correlated subquery's outer row, stepping down the orders.
   const STEP = 9;
@@ -104,7 +104,7 @@ export const CteScene: React.FC = () => {
           Should you use a <Mono>CTE</Mono> or a subquery?
         </QuestionCard>
         <QuestionCard n={10} at={q10At} textAt={q10TextAt - 2} out={backAt - 4}>
-          What&apos;s a correlated subquery?
+          What’s a correlated subquery?
         </QuestionCard>
         {/* Question 9's answer closes under its own card. */}
         <QuestionCard n={9} at={backAt} textAt={backAt + 4}>
@@ -128,7 +128,7 @@ export const CteScene: React.FC = () => {
           ]}
         />
         <TableName g={ag} at={avaAt - 6}>
-          Each customer&apos;s average
+          Each customer’s average
         </TableName>
         <DataTable
           g={ag}
@@ -149,7 +149,7 @@ export const CteScene: React.FC = () => {
           x={LIST_X}
           top={y(TOP)}
           width={LIST_W}
-          size={22}
+          size={24}
           at={namedAt - 6}
           marks={withBlock.map((_, i) => ({ line: i, at: namedAt + 4 + i * 3 }))}
           out={q10At - 4}
@@ -201,7 +201,7 @@ export const CteScene: React.FC = () => {
           x={LIST_X}
           top={y(TOP)}
           width={LIST_W}
-          size={22}
+          size={24}
           at={sameAt}
           marks={[
             ...Array.from({ length: cteEnd + 1 }, (_, i) => ({ line: i, at: eachAt + 2 + i * 3 })),

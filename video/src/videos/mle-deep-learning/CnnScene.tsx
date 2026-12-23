@@ -83,7 +83,8 @@ const ImageGrid: React.FC<{ image: number[][]; x: number; top: number; cell: num
  * with it; 2x2 pooling halves it. Then Question 11 counts weights: a dense
  * layer from a 224-pixel color image to a thousand units against the page's
  * first convolution, on a log axis; the page's whole listing, 5,418; and the
- * catch, 21.7 million multiply-adds in that first layer.
+ * catch, 21.7 million multiply-adds in that first layer, a seventh of the
+ * dense layer's 150 million.
  */
 export const CnnScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -116,7 +117,7 @@ export const CnnScene: React.FC = () => {
   const fiveAt = n.word("q11-net", "five thousand four hundred and eighteen");
   const reusesAt = n.word("q11-cost", "reuses each weight");
   const twentyTwoAt = n.word("q11-cost", "twenty-two million multiply-adds");
-  const cheapAt = n.word("q11-cost", "cheap to store");
+  const seventhAt = n.word("q11-cost", "a seventh of the dense");
   const biasAt = n.word("q11-bias", "That built-in assumption");
   const nearbyAt = n.word("q11-bias", "nearby pixels belong together");
   const lessAt = n.word("q11-bias", "far less data");
@@ -149,6 +150,8 @@ export const CnnScene: React.FC = () => {
   // ── Question 11: counts on a log axis ──
   const LOG_X = 120;
   const LOG_W = 1180;
+  const LAYER_W = 290;
+  const LAYER_STEP = LAYER_W + 40;
   const logW = (v: number) => (Math.log10(v) / 9) * LOG_W;
   const layers = [
     { name: "Conv2d(3, 16, 3)", count: CNN.conv1 },
@@ -198,7 +201,7 @@ export const CnnScene: React.FC = () => {
           </Line>
           {CNN.kernel.map((row, r) =>
             row.map((v, c) => (
-              <Box key={`${r}${c}`} x={FIL_X + c * FIL_CELL} y={top + r * FIL_CELL} w={FIL_CELL - 4} h={FIL_CELL - 4} at={localAt + (r * 3 + c)} size={22} mono radius={5} hue="yellow" hueAt={thisAt} hueOut={patchAt}>
+              <Box key={`${r}${c}`} x={FIL_X + c * FIL_CELL} y={top + r * FIL_CELL} w={FIL_CELL - 4} h={FIL_CELL - 4} at={localAt + (r * 3 + c)} size={24} mono radius={5} hue="yellow" hueAt={thisAt} hueOut={patchAt}>
                 {v < 0 ? `−${-v}` : v}
               </Box>
             )),
@@ -233,8 +236,8 @@ export const CnnScene: React.FC = () => {
               {l.t}
             </Line>
           ))}
-          <Line at={withAt} x={PROPS_X} y={top + 3 * h(46) + h(20)} size={24} color={OK_INK}>
-            Shift the digit <Num>2</Num> right: the map shifts too
+          <Line at={withAt} x={PROPS_X} y={top + 3 * h(46) + h(20)} size={24}>
+            Shift the digit <Num>2</Num> right: <span style={{ color: OK_INK }}>the map shifts too</span>
           </Line>
           <Line at={poolAt} x={PROPS_X} y={top + 5 * h(46)} size={22} color={INK_SOFT}>
             <Num>2</Num> × <Num>2</Num> max pooling: <Num>8</Num> × <Num>8</Num> to <Num>4</Num> × <Num>4</Num>
@@ -284,12 +287,12 @@ export const CnnScene: React.FC = () => {
             {[0, 3, 6, 9].map((e) => (
               <g key={e}>
                 <line x1={LOG_X + (e / 9) * LOG_W} x2={LOG_X + (e / 9) * LOG_W} y1={y(530)} y2={y(530) + 7} stroke={INK} strokeWidth={1.2} />
-                <text x={LOG_X + (e / 9) * LOG_W} y={y(530) + 32} textAnchor="middle" style={{ ...label(20, INK_SOFT), fill: INK_SOFT, ...TABULAR }}>
+                <text x={LOG_X + (e / 9) * LOG_W} y={y(530) + 32} textAnchor="middle" style={{ ...label(22, INK_SOFT), fill: INK_SOFT, ...TABULAR }}>
                   <Pow10 e={e} />
                 </text>
               </g>
             ))}
-            <text x={LOG_X + LOG_W} y={y(530) + 60} textAnchor="end" style={{ ...label(20, INK_SOFT), fill: INK_SOFT }}>
+            <text x={LOG_X + LOG_W} y={y(530) + 60} textAnchor="end" style={{ ...label(22, INK_SOFT), fill: INK_SOFT }}>
               log scale
             </text>
           </Svg>
@@ -300,15 +303,15 @@ export const CnnScene: React.FC = () => {
           </Line>
           {layers.map((l, i) => (
             <React.Fragment key={l.name}>
-              <Box x={LOG_X + i * 300} y={y(650)} w={260} h={h(52)} at={wholeAt + i * 4} size={22} mono hue={i === 0 ? "yellow" : undefined} hueAt={reusesAt}>
+              <Box x={LOG_X + i * LAYER_STEP} y={y(650)} w={LAYER_W} h={h(52)} at={wholeAt + i * 4} size={24} mono hue={i === 0 ? "yellow" : undefined} hueAt={reusesAt}>
                 {l.name}
               </Box>
-              <div style={{ position: "absolute", left: LOG_X + i * 300, width: 260, top: y(650) + h(60), textAlign: "center", ...note(24, INK), ...TABULAR, opacity: ease(frame, wholeAt + i * 4 + 6, 10) }}>
+              <div style={{ position: "absolute", left: LOG_X + i * LAYER_STEP, width: LAYER_W, top: y(650) + h(60), textAlign: "center", ...note(24, INK), ...TABULAR, opacity: ease(frame, wholeAt + i * 4 + 6, 10) }}>
                 {int(l.count)}
               </div>
             </React.Fragment>
           ))}
-          <div style={{ position: "absolute", left: LOG_X + 3 * 300, top: y(650) + h(10), ...note(28, OK_INK), fontWeight: 600, whiteSpace: "nowrap", opacity: ease(frame, fiveAt, 10) }}>
+          <div style={{ position: "absolute", left: LOG_X + 3 * LAYER_STEP, top: y(650) + h(10), ...note(28, INK), fontWeight: 600, whiteSpace: "nowrap", opacity: ease(frame, fiveAt, 10) }}>
             = <span style={TABULAR}>{int(CNN.total)}</span> in all
           </div>
           <Line at={reusesAt} x={LOG_X} y={y(770)} size={26}>
@@ -318,7 +321,7 @@ export const CnnScene: React.FC = () => {
             <Mark at={twentyTwoAt + 2}>
               <Num>21.7</Num> million multiply-adds
             </Mark>
-            <span style={{ color: INK_SOFT, opacity: ease(frame, cheapAt, 10) }}>: cheap to store, not to compute</span>
+            <span style={{ opacity: ease(frame, seventhAt, 10) }}>: a seventh of the dense layer’s</span>
           </Line>
           <Line at={biasAt} x={LOG_X} y={y(880)} size={28} color={INK}>
             Built in: <Mark at={nearbyAt}>nearby pixels belong together</Mark>

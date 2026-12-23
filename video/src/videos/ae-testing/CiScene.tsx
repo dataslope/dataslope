@@ -11,8 +11,8 @@ import { ds } from "../../theme/brand";
 import { CI, CI_SELECTED } from "./data";
 import { Box, Chip, Drift, Flow, Listing, ListingTitle, SmallMono, Spot, Strike, Svg, type Tone, X0 } from "./parts";
 
-const NODE = { w: 220, h: 58 };
-const GAP_X = 80;
+const NODE = { w: 232, h: 58 };
+const GAP_X = 70;
 
 /** The page's DAG, laid out: sources in the first column, the staging
  *  models in the second, dim_customer in the third, fct_orders last. Each
@@ -51,10 +51,10 @@ const Dag: React.FC<{
         const pb = pos(b);
         const start: [number, number] = [pa.x + NODE.w + 6, pa.y + nodeH / 2];
         const endPt: [number, number] = [pb.x - 8, pb.y + nodeH / 2];
-        const pts: [number, number][] =
-          pa.y === pb.y
-            ? [start, endPt]
-            : [start, [start[0] + GAP_X / 2 - 6, start[1]], [start[0] + GAP_X / 2 - 6, endPt[1]], endPt];
+        // An edge that changes rows turns early, so its last stretch is
+        // straight for longer than its arrowhead.
+        const turn = endPt[0] - 32;
+        const pts: [number, number][] = pa.y === pb.y ? [start, endPt] : [start, [turn, start[1]], [turn, endPt[1]], endPt];
         return <Flow key={`${a}-${b}`} points={pts} at={at + 6 + order(b) * 6} color={edgeColor(a, b)} out={out} />;
       })}
       {CI.nodes.map((node) => {
@@ -70,7 +70,7 @@ const Dag: React.FC<{
             at={s.at ?? at + order(node.name) * 6}
             title={node.name}
             mono
-            size={21}
+            size={24}
             tones={s.tones}
             glow={s.glow}
             dim={s.dim}
@@ -83,7 +83,8 @@ const Dag: React.FC<{
 };
 
 /**
- * Questions 7 and 8. A pull request runs the page's slim-CI command; the
+ * Questions 7 and 8. A pull request runs the slim-CI command, the page's
+ * with the --defer its answer depends on (lit as the voice says it); the
  * page's DAG beside the production manifest, stg_customers changed, and
  * state:modified+ lighting it and its two descendants (3 of 4 models),
  * stg_orders left grey; a failing test blocks the merge. Question 8: CI and
@@ -142,7 +143,7 @@ export const CiScene: React.FC = () => {
   // the right of the DAG, the manifest level with its middle.
   const projectBracket = { x: X0 + 3 * (NODE.w + GAP_X) + NODE.w + 34, top: dagTop, bottom: dagTop + rowGap + h(NODE.h) };
   const projectMid = (projectBracket.top + projectBracket.bottom) / 2;
-  const manifest = { x: 1420, y: projectMid - h(42) };
+  const manifest = { x: 1438, y: projectMid - h(42) };
   const selected = new Set(CI_SELECTED);
   const ciState = (name: string): Partial<NodeState> => {
     if (!CI.models.includes(name)) return {};
@@ -214,26 +215,27 @@ export const CiScene: React.FC = () => {
           lang="sh"
           x={cmdX}
           top={cmdTop}
-          size={20}
+          size={24}
           at={runsAt}
           out={q7Out}
           marks={[
             { line: "dbt build", text: "state:modified+", at: changedAt + 2 },
             { line: "dbt build", text: "--state ./prod-artifacts", at: manifestAt + 4 },
+            { line: "dbt build", text: "--defer", at: deferAt + 2 },
           ]}
         />
 
         {/* ── The project against production's manifest ── */}
         <Note at={changedAt + 2} x={X0} y={dagTop - h(52)} out={q7Out}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>The project, on this pull request</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>The project, on this pull request</span>
         </Note>
         <Dag x={X0} top={dagTop} rowGap={rowGap} at={changedAt + 6} state={ciState} out={q7Out} h={h} />
         <Ink at={changeAt + 6} dur={10} out={q7Out} style={{ left: nodeX(CI.changed, X0) + 20, top: nodeY(CI.changed, dagTop, rowGap) + h(NODE.h) + h(10) }}>
-          <Chip tone="yellow" size={20}>
+          <Chip tone="yellow" size={22}>
             changed
           </Chip>
         </Ink>
-        <Box x={manifest.x} y={manifest.y} w={330} h={h(84)} at={manifestAt - 2} title="Production manifest" sub={<span style={{ opacity: ease(frame, deployedAt, 10) }}>what&rsquo;s deployed</span>} size={22} out={q7Out} />
+        <Box x={manifest.x} y={manifest.y} w={330} h={h(84)} at={manifestAt - 2} title="Production manifest" sub={<span style={{ opacity: ease(frame, deployedAt, 10) }}>what&rsquo;s deployed</span>} size={24} out={q7Out} />
         <Svg opacity={ease(frame, manifestAt + 2, 12) * (1 - ease(frame, q7Out, 10))}>
           <path
             d={`M${projectBracket.x - 16},${projectBracket.top} h16 V${projectBracket.bottom} h-16`}
@@ -244,13 +246,13 @@ export const CiScene: React.FC = () => {
           />
         </Svg>
         <Flow points={[[manifest.x - 12, projectMid], [projectBracket.x + 6, projectMid]]} at={manifestAt + 6} color={ds("gray", 500)} dash="6 7" out={q7Out} noHead />
-        <Note at={manifestAt + 10} x={projectBracket.x + 20} y={projectMid + h(12)} out={q7Out}>
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>compared</span>
+        <Note at={manifestAt + 10} x={projectBracket.x} y={projectMid + h(12)} width={manifest.x - projectBracket.x} style={{ textAlign: "center" }} out={q7Out}>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>compared</span>
         </Note>
         {/* fct_orders reads stg_orders, which this run does not build: with
             --defer its ref() resolves to production's copy. */}
         <Note at={deferAt} x={nodeX("stg_orders", X0) + NODE.w + 40} y={nodeY("stg_orders", dagTop, rowGap) - h(36)} out={q7Out}>
-          <span style={{ ...note(21, INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             <SmallMono>--defer</SmallMono>
             <span style={{ opacity: ease(frame, prodCopyAt, 10) }}>: read from production</span>
           </span>
@@ -268,7 +270,7 @@ export const CiScene: React.FC = () => {
         {/* ── Slim CI: a failing test blocks the merge ── */}
         <Note at={slimAt} x={manifest.x} y={projectBracket.bottom + h(10)} out={q7Out}>
           <span style={{ ...note(24, INK), fontWeight: 600, whiteSpace: "nowrap" }}>Slim CI</span>
-          <div style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap", marginTop: 8, opacity: ease(frame, fastAt, 10) }}>Fast, without rebuilding every model</div>
+          <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", marginTop: 8, opacity: ease(frame, fastAt, 10) }}>Fast, without rebuilding every model</div>
         </Note>
         <MergeBlocked x={manifest.x} y={projectBracket.bottom + h(120)} at={blocksAt} out={q7Out} h={h} />
 
@@ -289,13 +291,13 @@ export const CiScene: React.FC = () => {
         </Ink>
         <Dag x={prodDag.x} top={prodDag.top} rowGap={prodDag.gap} at={sevAt + 8} state={prodState} h={h} edgeColor={(a, b) => (a === failing || downstream.includes(b) ? ds("gray", 400) : INK)} />
         <Ink at={haltsAt + 2} dur={10} style={{ left: nodeX(failing, prodDag.x) + 20, top: nodeY(failing, prodDag.top, prodDag.gap) + h(NODE.h) + h(10) }}>
-          <Chip tone="red" size={20}>
+          <Chip tone="red" size={22}>
             test: error
           </Chip>
         </Ink>
         {downstream.map((m, i) => (
           <Ink key={m} at={haltsAt + 12 + i * 4} dur={10} style={{ left: nodeX(m, prodDag.x) + 20, top: nodeY(m, prodDag.top, prodDag.gap) + h(NODE.h) + h(10) }}>
-            <Chip tone="gray" size={20}>
+            <Chip tone="gray" size={22}>
               skipped
             </Chip>
           </Ink>
@@ -305,7 +307,7 @@ export const CiScene: React.FC = () => {
         </Note>
         <Spot art="pager" at={pagesAt} left={1600} top={prodDag.top + prodDag.gap + h(122)} width={130} />
         <Note at={pagesAt + 4} x={1600 - 40} y={prodDag.top + prodDag.gap + h(160)} align="right">
-          <span style={{ ...note(22, ACCENT_INK), whiteSpace: "nowrap" }}>Pages the owner</span>
+          <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>Pages the owner</span>
         </Note>
         <Ink at={warningAt} dur={10} style={{ left: PROD_COL, top: prodDag.top + prodDag.gap + h(NODE.h) + h(78), whiteSpace: "nowrap" }}>
           <span style={{ ...note(22, INK), display: "inline-flex", alignItems: "center", gap: "0.5em", fontSize: 22 }}>
@@ -318,7 +320,7 @@ export const CiScene: React.FC = () => {
 
         {/* ── Either way ── */}
         <Note at={readAt - 4} x={X0} y={stepsTop - h(44)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Either way</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Either way</span>
         </Note>
         <div style={{ position: "absolute", left: X0, top: stepsTop, display: "flex", alignItems: "center", fontSize: 24, whiteSpace: "nowrap" }}>
           {steps.map((s, i) => {
@@ -349,11 +351,11 @@ const MergeBlocked: React.FC<{ x: number; y: number; at: number; out?: number; h
     <>
       <Box x={x} y={y} w={150} h={h(NODE.h)} at={at - 4} title="Merge" size={22} tones={[{ at: at + 8, tone: "bad" }]} out={out} />
       <Ink at={at + 8} dur={10} out={out} style={{ left: x + 172, top: y + h(NODE.h) / 2 - 18, whiteSpace: "nowrap", opacity: 1 - o }}>
-        <span style={{ ...note(22, ACCENT_INK), display: "inline-flex", alignItems: "center", gap: "0.5em", fontSize: 22 }}>
+        <span style={{ ...note(22, INK), display: "inline-flex", alignItems: "center", gap: "0.5em", fontSize: 22 }}>
           <Chip tone="red" size={22}>
             test: fail
           </Chip>
-          blocked
+          Blocked
         </span>
       </Ink>
     </>

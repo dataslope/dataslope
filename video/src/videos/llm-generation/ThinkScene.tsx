@@ -2,14 +2,15 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, body, HIGHLIGHT, INK, label, note, PAPER, SERIF_ITALIC, TABULAR } from "../../editorial/style";
+import { BLUE_INK, body, HIGHLIGHT, INK, label, note, PAPER, SERIF_ITALIC, TABULAR } from "../../editorial/style";
+import { RIGHT_BAND, WRONG_BAND } from "../../editorial/tint";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ds } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
 import { ANSWER, ANSWER_TOKENS, THINKING_LINES, THINKING_TOKENS } from "./data";
-import { GOOD, GOOD_INK, Headline, Kicker, Spot, Svg, THINK, THINK_INK, tint, X0 } from "./kit";
+import { GOOD, Headline, Kicker, Spot, Svg, THINK, THINK_INK, X0 } from "./kit";
 
 
 const BOX_W = 1080;
@@ -105,8 +106,8 @@ export const ThinkScene: React.FC = () => {
   const slipFrom = n.beat("slip").from;
 
   const MARK = `color-mix(in srgb, ${HIGHLIGHT} 80%, transparent)`;
-  const BAD = tint(ACCENT, 30);
-  const OK = tint(GOOD, 30);
+  const BAD = WRONG_BAND;
+  const OK = RIGHT_BAND;
   const marks: Mark[][] = [
     [],
     [
@@ -144,7 +145,7 @@ export const ThinkScene: React.FC = () => {
       <Headline lead="It writes its working" turn="before it answers." at={start - 4} turnAt={beforeAt - 2} />
       <Spot id="llm-generation-hourglass" at={start - 2} left={1610} top={y(66)} width={210} height={h(240)} />
 
-      <FigLabel n="19" title="A reasoning model's output, an example transcript" at={writesAt - 8} x={X0} y={y(240)} />
+      <FigLabel n="19" title="A reasoning model’s output, an example transcript" at={writesAt - 8} x={X0} y={y(240)} />
       <Ink at={writesAt - 4} dur={16} style={{ left: X0, top, width: BOX_W, height: boxH }}>
         <div style={{ width: "100%", height: "100%", background: ds("gray", 50), borderTop: `2px solid ${INK}` }} />
       </Ink>
@@ -181,7 +182,7 @@ export const ThinkScene: React.FC = () => {
       </Ink>
       <Ink at={trainingAt - 6} dur={14} style={{ left: RIGHT_X, top: y(476), width: 560 }}>
         <div style={{ ...body(34), color: INK }}>
-          What changed: <span style={{ color: ACCENT_INK, fontStyle: SERIF_ITALIC }}>training.</span>
+          What changed: <span style={{ color: BLUE_INK, fontStyle: SERIF_ITALIC }}>training.</span>
         </div>
       </Ink>
       <Ink at={rewardedAt - 2} dur={14} style={{ left: RIGHT_X, top: y(552), width: 600 }}>
@@ -199,7 +200,7 @@ export const ThinkScene: React.FC = () => {
         </React.Fragment>
       ))}
       <Note at={habitsAt - 2} x={RIGHT_X} y={y(722)} width={560}>
-        <div style={{ ...body(30, true), color: GOOD_INK }}>So checking its own work gets reinforced.</div>
+        <div style={{ ...body(30, true), color: INK }}>So checking its own work gets reinforced.</div>
       </Note>
     </AbsoluteFill>
   );

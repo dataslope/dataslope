@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BLUE_INK, HAIRLINE, INK, INK_SOFT, label, note, svgText } from "../../editorial/style";
+import { HAIRLINE, INK, INK_SOFT, label, note, svgText } from "../../editorial/style";
 import { Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -96,10 +96,10 @@ export const HookScene: React.FC = () => {
             {/* The two cities she lived in, drawn as she lived in them. */}
             <rect x={bostonX0} y={bandTop} width={(moveX - bostonX0) * bostonGrow} height={bandH} fill={BOSTON_WASH} stroke={BOSTON} strokeWidth={2} rx={6} />
             <rect x={moveX + 4} y={bandTop} width={(TL_X1 - moveX - 4) * austinGrow} height={bandH} fill={AUSTIN_WASH} stroke={AUSTIN} strokeWidth={2} rx={6} />
-            <text x={bostonX0 + 22} y={bandTop + bandH / 2 + 9} style={svgText({ ...label(26, BOSTON_INK), fontWeight: 500 })} opacity={ease(frame, bostonAt + 4, 12)}>
+            <text x={bostonX0 + 22} y={bandTop + bandH / 2 + 9} style={svgText({ ...label(26, INK), fontWeight: 500 })} opacity={ease(frame, bostonAt + 4, 12)}>
               Boston
             </text>
-            <text x={moveX + 24} y={bandTop + bandH / 2 + 9} style={svgText({ ...label(26, AUSTIN_INK), fontWeight: 500 })} opacity={ease(frame, movedAt + 10, 12)}>
+            <text x={moveX + 24} y={bandTop + bandH / 2 + 9} style={svgText({ ...label(26, INK), fontWeight: 500 })} opacity={ease(frame, movedAt + 10, 12)}>
               Austin
             </text>
 
@@ -109,7 +109,7 @@ export const HookScene: React.FC = () => {
               {["2022", "2023", "2024", "2025"].map((yr) => (
                 <g key={yr}>
                   <line x1={tx(`${yr}-01-01`)} x2={tx(`${yr}-01-01`)} y1={bandTop + bandH + h(12)} y2={bandTop + bandH + h(22)} stroke={INK_SOFT} strokeWidth={1.4} />
-                  <text x={tx(`${yr}-01-01`)} y={bandTop + bandH + h(50)} textAnchor="middle" style={svgText({ fontFamily: SANS, fontSize: 21, fontWeight: 500, color: INK_SOFT })}>
+                  <text x={tx(`${yr}-01-01`)} y={bandTop + bandH + h(50)} textAnchor="middle" style={svgText({ fontFamily: SANS, fontSize: 22, fontWeight: 500, color: INK_SOFT })}>
                     {yr}
                   </text>
                 </g>
@@ -129,7 +129,7 @@ export const HookScene: React.FC = () => {
 
             {/* Today, at the far end. */}
             <g opacity={ease(frame, askAt, 12)}>
-              <line x1={todayX} x2={todayX} y1={bandTop - h(26)} y2={bandTop + bandH} stroke={ACCENT} strokeWidth={3} />
+              <line x1={todayX} x2={todayX} y1={bandTop - h(26)} y2={bandTop + bandH} stroke={INK} strokeWidth={3} />
             </g>
           </svg>
 
@@ -150,11 +150,11 @@ export const HookScene: React.FC = () => {
           {/* The move's date, under the dashed line. */}
           <Note at={monthsAt} x={moveX - 12} y={bandTop - h(64)} align="right">
             <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-              moved {MOVE.austinFrom}
+              Moved {MOVE.austinFrom}
             </span>
           </Note>
           <Note at={askAt + 4} x={todayX - 8} y={bandTop - h(64)} align="right" from="right">
-            <span style={{ ...label(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>today</span>
+            <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Today</span>
           </Note>
 
           {/* The question. */}
@@ -171,14 +171,18 @@ export const HookScene: React.FC = () => {
               whiteSpace: "nowrap",
             }}
           >
-            <span style={{ ...note(28, ACCENT_INK), fontWeight: 500 }}>Which city?</span>
+            <span style={{ ...note(28, INK), fontWeight: 500 }}>Which city?</span>
             <span style={{ ...note(28, BOSTON_INK), fontWeight: 500 }}>Boston</span>
             <span style={{ ...note(26, INK_SOFT) }}>or</span>
             <span style={{ ...note(28, AUSTIN_INK), fontWeight: 500 }}>Austin</span>
           </div>
           <Note at={dependsAt} x={orderX + 170} y={y(CARD_Y) + h(58)}>
             <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>
-              <span style={{ opacity: ease(frame, rowAt, 10) }}>Depends on how her customer row handled the move</span>
+              <span style={{ opacity: ease(frame, rowAt, 10) }}>
+                Depends on how her customer row
+                <br />
+                handled the move
+              </span>
             </span>
           </Note>
         </div>
@@ -187,12 +191,14 @@ export const HookScene: React.FC = () => {
         <Note at={changeAt - 2} x={X0} y={y(700)}>
           <span style={{ ...note(32, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Dimensions change.{" "}
-            <span style={{ color: OK_INK, opacity: ease(frame, historyAt, 12) }}>The model has to keep their history.</span>
+            <span style={{ opacity: ease(frame, historyAt, 12) }}>
+              The model has to <span style={{ color: OK_INK }}>keep their history</span>.
+            </span>
           </span>
         </Note>
         <Note at={fifteenAt - 2} x={X0} y={y(770)}>
           <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>
-            <b style={{ color: BLUE_INK }}>
+            <b>
               <Num>15</Num> questions
             </b>{" "}
             on history and the special dimensions
@@ -200,12 +206,12 @@ export const HookScene: React.FC = () => {
         </Note>
         <Note at={nineAt - 2} x={X0} y={y(826)}>
           <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>
-            <b style={{ color: BLUE_INK }}>
+            <b>
               <Num>9</Num>
             </b>{" "}
             worked through
             <span style={{ opacity: ease(frame, sixAt - 2, 12) }}>
-              , then <b style={{ color: BLUE_INK }}><Num>6</Num></b> quick ones
+              , then <b><Num>6</Num></b> quick ones
             </span>
           </span>
         </Note>

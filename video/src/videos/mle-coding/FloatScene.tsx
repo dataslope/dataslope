@@ -94,13 +94,13 @@ export const FloatScene: React.FC = () => {
         </QuestionCard>
 
         {/* ── Memory ── */}
-        <Line at={halvesAt} x={X0} y={y(262)} size={24}>
+        <Line at={halvesAt} x={X0} y={y(262)} size={26}>
           <Mono>float32</Mono>: half the memory and bandwidth
         </Line>
-        <Line at={gpuAt} x={X0} y={y(262) + h(42)} size={24} color={INK_SOFT}>
+        <Line at={gpuAt} x={X0} y={y(262) + h(42)} size={26} color={INK_SOFT}>
           GPUs go faster still at 16 bits or fewer
         </Line>
-        <Line at={tenMAt} x={X0} y={y(366)} size={24} color={INK_SOFT}>
+        <Line at={tenMAt} x={X0} y={y(366)} size={26} color={INK_SOFT}>
           <Num>{int(FLOATS.embeddings / 1e6)}</Num> million embeddings × <Num>{FLOATS.dims}</Num> numbers
         </Line>
         {blocks.map((bl) => {
@@ -114,7 +114,7 @@ export const FloatScene: React.FC = () => {
                 {bytes(bl.b)}
               </div>
               <div style={{ position: "absolute", left: bl.x - 20, width: 210, top: base + h(14), textAlign: "center", opacity: ease(frame, bl.at, 10) }}>
-                <span style={{ ...label(23, INK) }}>
+                <span style={{ ...label(26, INK) }}>
                   <Mono>{bl.dtype}</Mono>
                 </span>
               </div>
@@ -125,7 +125,7 @@ export const FloatScene: React.FC = () => {
         <VRule x={R_X - 60} top={y(262)} bottom={y(880)} at={priceAt} />
 
         {/* ── The price: a running total ── */}
-        <Line at={priceAt} x={R_X} y={y(262)} size={24}>
+        <Line at={priceAt} x={R_X} y={y(262)} size={26}>
           The price: about <Mark at={sevenAt}>7 significant digits</Mark>
           <Fade at={sevenAt + 8}>
             <span style={{ color: INK_SOFT }}>
@@ -137,16 +137,16 @@ export const FloatScene: React.FC = () => {
             </span>
           </Fade>
         </Line>
-        <Line at={addAt} x={R_X} y={y(334)} size={24} color={INK_SOFT}>
+        <Line at={addAt} x={R_X} y={y(334)} size={26} color={INK_SOFT}>
           A <Mono>float32</Mono> running total, + 0.1, <Num>{int(FLOATS.adds)}</Num> times
         </Line>
         <div style={{ position: "absolute", left: R_X, top: y(380), display: "flex", alignItems: "baseline", gap: 28, fontSize: 40, whiteSpace: "nowrap", opacity: ease(frame, countFrom - 4, 8) }}>
           <span style={{ ...note(40, done ? ACCENT_INK : INK), fontWeight: 600, ...TABULAR }}>{int(total)}</span>
         </div>
-        <Line at={endsAt + 6} x={R_X} y={y(440)} size={24} color={INK_SOFT}>
-          should be <Num>{int(FLOATS.adds * 0.1)}</Num>
+        <Line at={endsAt + 6} x={R_X} y={y(440)} size={26} color={INK_SOFT}>
+          It should be <Num>{int(FLOATS.adds * 0.1)}</Num>
           <Fade at={highAt}>
-            <span style={{ color: ACCENT_INK, fontWeight: 600 }}>
+            <span style={{ color: INK, fontWeight: 600 }}>
               {": "}
               {pct(FLOATS.runningError)} high
             </span>
@@ -154,7 +154,7 @@ export const FloatScene: React.FC = () => {
         </Line>
 
         {/* ── Near a million, float32 steps a sixteenth ── */}
-        <Line at={nearAt} x={R_X} y={y(500)} size={24}>
+        <Line at={nearAt} x={R_X} y={y(500)} size={26}>
           Near a million, <Mono>float32</Mono> values sit <MathRun>1/16</MathRun> apart
         </Line>
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: lineOn }}>
@@ -162,42 +162,42 @@ export const FloatScene: React.FC = () => {
           {ticks.map((t, i) => (
             <React.Fragment key={i}>
               <line x1={px(t)} x2={px(t)} y1={nlY - 10} y2={nlY + 10} stroke={INK} strokeWidth={2} opacity={ease(frame, nearAt + 4 + i * 2, 8)} />
-              <text x={px(t)} y={nlY + 40} textAnchor="middle" style={svgText({ ...note(21, i === 2 && land > 0.5 ? ACCENT_INK : INK_SOFT), fontWeight: 500 })} opacity={ease(frame, nearAt + 6 + i * 2, 8)}>
+              <text x={px(t)} y={nlY + 40} textAnchor="middle" style={svgText({ ...note(22, i === 2 && land > 0.5 ? ACCENT_INK : INK_SOFT), fontWeight: 500 })} opacity={ease(frame, nearAt + 6 + i * 2, 8)}>
                 {i === 0 ? "1,000,000" : `+${t}`}
               </text>
             </React.Fragment>
           ))}
           {/* Where + 0.1 should land, and where float32 puts it. */}
           <circle cx={px(0.1)} cy={nlY} r={8} fill="var(--ds-white)" stroke={BAR} strokeWidth={2.5} opacity={ease(frame, eighthAt - 10, 8)} />
-          <text x={px(0.1)} y={nlY - 24} textAnchor="middle" style={svgText({ ...note(21, BLUE_INK), fontWeight: 500 })} opacity={ease(frame, eighthAt - 10, 8)}>
+          <text x={px(0.1)} y={nlY - 24} textAnchor="middle" style={svgText({ ...note(22, BLUE_INK), fontWeight: 500 })} opacity={ease(frame, eighthAt - 10, 8)}>
             + 0.1
           </text>
           <circle cx={px(0.1) + (px(FLOATS.stepNearMillion) - px(0.1)) * land} cy={nlY} r={7} fill={ACCENT} opacity={land > 0 ? 1 : 0} />
         </svg>
         <Line at={eighthAt + 10} x={px(FLOATS.stepNearMillion) + 30} y={nlY - h(64)} size={23} color={ACCENT_INK}>
-          lands on +<Num>{FLOATS.stepNearMillion}</Num>, an eighth
+          Lands on +<Num>{FLOATS.stepNearMillion}</Num>, an eighth
         </Line>
 
         {/* ── The fix ── */}
-        <div style={{ position: "absolute", left: R_X, top: y(712), display: "flex", flexDirection: "column", gap: h(16), fontSize: 24 }}>
-          <span style={{ ...note(24, INK), whiteSpace: "nowrap", opacity: ease(frame, sumAt, 10) }}>
-            NumPy&apos;s sum, adding in pairs:{" "}
+        <div style={{ position: "absolute", left: R_X, top: y(712), display: "flex", flexDirection: "column", gap: h(14), fontSize: 26 }}>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap", opacity: ease(frame, sumAt, 10) }}>
+            NumPy’s sum, adding in pairs:{" "}
             <span style={{ color: OK_INK, fontWeight: 600 }}>
               <Num>{fmtNum(FLOATS.pairwise32, 3)}</Num>
             </span>
             <span style={{ color: INK_SOFT, opacity: ease(frame, missesAt, 10) }}>, off by an eighth</span>
           </span>
-          <span style={{ ...note(24, INK), whiteSpace: "nowrap", opacity: ease(frame, keepAt, 10) }}>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap", opacity: ease(frame, keepAt, 10) }}>
             A <Mono>float64</Mono> running total:{" "}
             <span style={{ color: OK_INK, fontWeight: 600 }}>
               <Num>{fmtNum(FLOATS.running64, 4)}</Num>
             </span>
           </span>
         </div>
-        <Line at={storeAt} x={R_X} y={y(836)} size={26} weight={600} color={OK_INK}>
-          Store in <Mono color={OK_INK}>float32</Mono>
+        <Line at={storeAt} x={R_X} y={y(836)} size={26} weight={600}>
+          Store in <Mono>float32</Mono>
           <Fade at={keepAt}>
-            , keep running totals in <Mono color={OK_INK}>float64</Mono>
+            , keep running totals in <Mono>float64</Mono>
           </Fade>
         </Line>
       </Drift>

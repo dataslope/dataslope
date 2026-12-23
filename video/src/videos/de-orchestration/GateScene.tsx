@@ -159,7 +159,7 @@ export const GateScene: React.FC = () => {
           />
         ))}
         <Note at={betweenAt + 4} x={cx(GATE_I) - NODE_W / 2 - 40} y={dagY - nodeH / 2 - h(44)}>
-          <span style={{ ...label(21, INK), whiteSpace: "nowrap" }}>the checks run here</span>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>The checks run here</span>
         </Note>
         <Note at={stagingAt} x={X0} y={dagY + nodeH / 2 + h(40)}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
@@ -168,10 +168,10 @@ export const GateScene: React.FC = () => {
           </span>
         </Note>
         <Note at={wapAt} x={X0} y={dagY + nodeH / 2 + h(80)}>
-          <span style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Write, audit, publish</span>
+          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Write, audit, publish</span>
         </Note>
         <Note at={neverAt + 2} x={cx(4) - NODE_W / 2} y={dagY + nodeH / 2 + h(16)}>
-          <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>never runs</span>
+          <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Never runs</span>
         </Note>
 
         {/* This batch, through the gate. */}
@@ -190,7 +190,7 @@ export const GateScene: React.FC = () => {
           }}
         >
           <div style={{ height: HEAD, display: "flex", alignItems: "center", borderBottom: `1px solid ${HAIRLINE}` }}>
-            <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
+            <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
               This batch: <Num>{count(GATE.rows)}</Num> orders
             </span>
           </div>
@@ -219,10 +219,10 @@ export const GateScene: React.FC = () => {
                   <div style={{ position: "absolute", left: -10, right: -10, top: 0, bottom: 0, background: `color-mix(in srgb, ${MARK_BAD} ${bad * 100}%, transparent)` }} />
                 ) : null}
                 <span style={{ position: "relative", ...note(23, INK), flex: 1, whiteSpace: "nowrap" }}>{r.name.charAt(0).toUpperCase() + r.name.slice(1)}</span>
-                <span style={{ position: "relative", ...note(23, r.pass ? INK : ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+                <span style={{ position: "relative", ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
                   <Num>{r.value}</Num>
                   {!r.pass ? (
-                    <span style={{ ...label(21, ACCENT_INK), fontWeight: 500, opacity: ease(frame, limitAt, 10) }}>
+                    <span style={{ ...label(22, INK), fontWeight: 500, opacity: ease(frame, limitAt, 10) }}>
                       {" "}
                       · limit <Num>{(GATE.limits.maxNullRate * 100).toFixed(0)}%</Num>
                     </span>
@@ -237,11 +237,11 @@ export const GateScene: React.FC = () => {
         </div>
         <Note at={failsAt + 4} x={cardX + cardW + 30} y={cardTop + h(10)}>
           <Badge tone="red" size={26} style={{ fontFamily: SANS }}>
-            gate fails: halt
+            Gate fails: halt
           </Badge>
         </Note>
         <Note at={failsAt + 10} x={cardX + cardW + 30} y={cardTop + h(74)}>
-          <span style={{ ...label(21, OK_INK), whiteSpace: "nowrap" }}>Bad data stops before anyone sees it</span>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>Bad data <span style={{ color: OK_INK }}>stops</span> before anyone sees it</span>
         </Note>
       </Drift>
     </AbsoluteFill>

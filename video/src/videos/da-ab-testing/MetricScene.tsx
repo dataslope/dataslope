@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard, Tick } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BAR, BLUE_INK, HAIRLINE, INK, INK_SOFT, PAPER, TABULAR, label, note } from "../../editorial/style";
+import { BAR, BLUE_INK, HAIRLINE, INK, INK_SOFT, PAPER, TABULAR, label, note } from "../../editorial/style";
 import { badgeStyle, type BadgeTone, Note } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { useNarration } from "../../narration/NarrationContext";
@@ -18,15 +18,18 @@ const SERIES = [BAR, ds("teal", 500), ds("purple", 500)];
 const SERIES_INK = [BLUE_INK, inkOf.teal, inkOf.purple];
 /** Question 2's three columns run from X0 to here. */
 const KINDS_R = 1760;
+/** The height of question 3's north star box. */
+const STAR_H = 108;
 
 type Box = { text: string; at: number };
 
 /** A labelled box, for the north star and the day-to-day metrics its arrows
  *  run into: nodes of a diagram, so they keep their outline. */
-const Card: React.FC<{ x: number; y: number; w: number; at: number; out?: number; color?: string; strong?: boolean; children: React.ReactNode }> = ({
+const Card: React.FC<{ x: number; y: number; w: number; tall?: number; at: number; out?: number; color?: string; strong?: boolean; children: React.ReactNode }> = ({
   x,
   y,
   w,
+  tall,
   at: from,
   out,
   color = HAIRLINE,
@@ -44,6 +47,7 @@ const Card: React.FC<{ x: number; y: number; w: number; at: number; out?: number
         left: x,
         top: y,
         width: w,
+        height: tall,
         boxSizing: "border-box",
         padding: "12px 18px",
         border: `${strong ? 2.5 : 1.5}px solid ${color}`,
@@ -111,12 +115,11 @@ export const MetricScene: React.FC = () => {
   const drawAt = (i: number) => threeAt + i * 10;
 
   // ── Kinds ──
-  const cols: { title: string; at: number; ink: string; tone: BadgeTone; items: Box[] }[] = [
-    { title: "Primary", at: primaryAt, ink: OK_INK, tone: "green", items: [{ text: "checkout conversion", at: primaryAt + 10 }] },
+  const cols: { title: string; at: number; tone: BadgeTone; items: Box[] }[] = [
+    { title: "Primary", at: primaryAt, tone: "green", items: [{ text: "checkout conversion", at: primaryAt + 10 }] },
     {
       title: "Guardrail",
       at: guardAt,
-      ink: BLUE_INK,
       tone: "blue",
       items: [
         { text: "page speed", at: guardItems[0] },
@@ -124,11 +127,12 @@ export const MetricScene: React.FC = () => {
         { text: "unsubscribes", at: guardItems[2] },
       ],
     },
-    { title: "Vanity", at: vanityAt, ink: ACCENT_INK, tone: "red", items: [{ text: "total registered users", at: vanityAt + 12 }] },
+    { title: "Vanity", at: vanityAt, tone: "red", items: [{ text: "total registered users", at: vanityAt + 12 }] },
   ];
 
   // ── North star ──
-  const starX = 760;
+  // Over the middle one of the three metrics under it.
+  const starX = 740;
   const starY = y(360);
   const tactical = ["sign-ups", "messages sent", "files shared"];
 
@@ -149,14 +153,14 @@ export const MetricScene: React.FC = () => {
           What makes a good metric?
         </QuestionCard>
         <QuestionCard n={2} at={q2At} textAt={q2TextAt - 2} out={out2} size={58}>
-          What&apos;s the difference between a primary, a guardrail, and a vanity metric?
+          What’s the difference between a primary, a guardrail, and a vanity metric?
         </QuestionCard>
         <QuestionCard n={3} at={q3At} textAt={q3TextAt - 2} size={60}>
           What is a north star metric?
         </QuestionCard>
 
         {/* ── Question 1: a checklist, then the drift ── */}
-        <div style={{ position: "absolute", left: X0, top: y(LIST_Y) - h(46), ...label(21, INK_SOFT), opacity: ease(frame, asked - 6, 12) * (1 - ease(frame, out1, 10)) }}>
+        <div style={{ position: "absolute", left: X0, top: y(LIST_Y) - h(46), ...label(22, INK_SOFT), opacity: ease(frame, asked - 6, 12) * (1 - ease(frame, out1, 10)) }}>
           A good metric is
         </div>
         {props.map((p, i) => {
@@ -215,7 +219,7 @@ export const MetricScene: React.FC = () => {
           y1={at(ys, DRIFT.definitions[2].values[last])}
         />
         <Note at={factorAt + 4} x={at(xs, last) + 104} y={(at(ys, DRIFT.definitions[0].values[last]) + at(ys, DRIFT.definitions[2].values[last])) / 2 - 18} out={out1}>
-          <span style={{ ...note(30, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>×{DRIFT.spread}</span>
+          <span style={{ ...note(30, INK), fontWeight: 600, whiteSpace: "nowrap", ...TABULAR }}>×{DRIFT.spread}</span>
         </Note>
 
         {/* ── Question 2: three kinds of metric, as three columns spread
@@ -239,7 +243,7 @@ export const MetricScene: React.FC = () => {
               <div>
                 <div
                   style={{
-                    ...label(26, c.ink),
+                    ...label(26, INK),
                     lineHeight: "34px",
                     whiteSpace: "nowrap",
                     opacity: ease(frame, c.at - 2, 14),
@@ -275,8 +279,8 @@ export const MetricScene: React.FC = () => {
         </Note>
 
         {/* ── Question 3: one number above the rest ── */}
-        <Card x={starX} y={starY} w={400} at={oneAt - 2} color={OK} strong>
-          <div style={{ ...label(20, OK_INK) }}>north star</div>
+        <Card x={starX} y={starY} w={400} tall={STAR_H} at={oneAt - 2} color={OK} strong>
+          <div style={{ ...label(22, OK_INK) }}>north star</div>
           <div style={{ ...note(30, INK), fontWeight: 500, opacity: ease(frame, teamsAt - 2, 10) }}>weekly active teams</div>
         </Card>
         {tactical.map((t, i) => {
@@ -292,7 +296,7 @@ export const MetricScene: React.FC = () => {
                   [x + 160, top - 8],
                   [x + 160, top - h(70)],
                   [starX + 200, top - h(70)],
-                  [starX + 200, starY + h(118)],
+                  [starX + 200, starY + STAR_H + 10],
                 ]}
                 at={dayAt + 8 + i * 4}
                 color={OK}
@@ -313,6 +317,6 @@ export const MetricScene: React.FC = () => {
 const Spread: React.FC<{ show: number; x: number; y0: number; y1: number }> = ({ show, x, y0, y1 }) =>
   show <= 0 ? null : (
     <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: show }}>
-      <path d={`M${x - 10},${y0} L${x},${y0} L${x},${y1} L${x - 10},${y1}`} fill="none" stroke={ACCENT_INK} strokeWidth={2.4} />
+      <path d={`M${x - 10},${y0} L${x},${y0} L${x},${y1} L${x - 10},${y1}`} fill="none" stroke={INK} strokeWidth={2.4} />
     </svg>
   );

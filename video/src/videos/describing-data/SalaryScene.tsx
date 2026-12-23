@@ -164,8 +164,8 @@ export const SalaryScene: React.FC = () => {
             />
           </Svg>
         ) : null}
-        <Tag x={(rightmost + FAR.x1) / 2 + 20} y={base - h(150) - 34} opacity={ease(frame, nobodyAt + 4, 12) * (1 - ease(frame, balanceAt - 6, 12))} color={INK_SOFT} size={21}>
-          nobody earns anything near here
+        <Tag x={(rightmost + FAR.x1) / 2 + 20} y={base - h(150) - 34} opacity={ease(frame, nobodyAt + 4, 12) * (1 - ease(frame, balanceAt - 6, 12))} color={INK_SOFT} size={22}>
+          Nobody earns anything near here
         </Tag>
 
         {/* The plank: the axis, and every salary sitting on it. */}
@@ -197,18 +197,18 @@ export const SalaryScene: React.FC = () => {
 
         {/* Each salary's value, while there is room to print it. */}
         {SALARIES.values.map((v, i) => (
-          <Tag key={v} x={xs[i]} y={base - 62} opacity={valuesIn * ease(frame, fortyAt - 6 + i * 3, 8)} color={INK_SOFT} size={21}>
+          <Tag key={v} x={xs[i]} y={base - 62} opacity={valuesIn * ease(frame, fortyAt - 6 + i * 3, 8)} color={INK_SOFT} size={22}>
             {v}
           </Tag>
         ))}
 
         {/* The new axis' ticks, once it has made room. */}
         {[50, 100, 150].map((v) => (
-          <Tag key={v} x={at(FAR, v)} y={base + 14} opacity={ease(frame, ceoAt + 14, 12) * level} color={INK_SOFT} size={20}>
+          <Tag key={v} x={at(FAR, v)} y={base + 14} opacity={ease(frame, ceoAt + 14, 12) * level} color={INK_SOFT} size={22}>
             {v}
           </Tag>
         ))}
-        <Tag x={CEO_X} y={base + 14} opacity={ease(frame, millionAt + 4, 12) * level} color={INK_SOFT} size={20}>
+        <Tag x={CEO_X} y={base + 14} opacity={ease(frame, millionAt + 4, 12) * level} color={INK_SOFT} size={22}>
           1,000
         </Tag>
         <Tag x={CEO_X} y={base - 70} opacity={ease(frame, millionAt + 2, 12) * level} color={INK} size={22} bold>
@@ -217,7 +217,7 @@ export const SalaryScene: React.FC = () => {
 
         {/* The ten below the mean. */}
         <Bracket x0={leftmost - 14} x1={rightmost + 14} y={base - h(70)} at={lessAt - 6} out={balanceAt - 6} up />
-        <Tag x={(leftmost + rightmost) / 2} y={base - h(70) - 44} opacity={ease(frame, lessAt - 2, 12) * (1 - ease(frame, balanceAt - 6, 10))} size={21}>
+        <Tag x={(leftmost + rightmost) / 2} y={base - h(70) - 44} opacity={ease(frame, lessAt - 2, 12) * (1 - ease(frame, balanceAt - 6, 10))} size={22}>
           {SALARIES.below} of {SALARIES.count} earn less than the mean
         </Tag>
         {SALARIES.values.map((v, i) => (
@@ -252,7 +252,7 @@ export const SalaryScene: React.FC = () => {
           Median <span style={TABULAR}>{fmt(medianV, 1)}</span>k
         </Tag>
 
-        {/* The mean, in red, above it. */}
+        {/* The mean, in orange, above it. */}
         {meanIn > 0 ? (
           <Svg opacity={meanIn * Math.min(1, meanLine)}>
             <line x1={xOf(meanV)} x2={xOf(meanV)} y1={base - h(118)} y2={base - 2} stroke={STAT} strokeWidth={3.6} strokeLinecap="round" />
@@ -268,8 +268,8 @@ export const SalaryScene: React.FC = () => {
             <path d={`M${fx},${base + 3} L${fx - 26},${base + 46} L${fx + 26},${base + 46} Z`} fill={STAT} />
           </Svg>
         ) : null}
-        <Tag x={fx} y={base + 56} opacity={ease(frame, slidesAt + 24, 12) * (1 - ease(frame, middleFrom, 12))} color={STAT_INK} size={21}>
-          balance point
+        <Tag x={fx} y={base + 56} opacity={ease(frame, slidesAt + 24, 12) * (1 - ease(frame, middleFrom, 12))} color={STAT_INK} size={22}>
+          Balance point
         </Tag>
 
         {/* The middle person: sixth of eleven. */}
@@ -279,7 +279,7 @@ export const SalaryScene: React.FC = () => {
             <circle cx={xOf(sixth)} cy={base - r - 1.5} r={r + 6} fill="none" stroke={INK} strokeWidth={2.4} />
           </Svg>
         ) : null}
-        <Tag x={xOf(sixth)} y={base - 74} opacity={ease(frame, middleAt + 2, 12)} size={21}>
+        <Tag x={xOf(sixth)} y={base - 74} opacity={ease(frame, middleAt + 2, 12)} size={22}>
           6th of 11
         </Tag>
         <Pulse x={CEO_X} y={base - r - 1.5} at={ceoSitsAt - 2} color={DATA} r={r} />
@@ -291,8 +291,8 @@ export const SalaryScene: React.FC = () => {
       </Ink>
       {/* The tail the next figure is about. */}
       <Arrow from={[FAR.x1 - 760, y(BASE) + h(124)]} to={[CEO_X - 30, y(BASE) + h(124)]} at={tailAt - 8} dur={22} color={INK_SOFT} width={2.4} />
-      <Tag x={FAR.x1 - 760} y={y(BASE) + h(124) - 13} opacity={ease(frame, moneyAt - 2, 12)} color={INK_SOFT} size={21} align="right">
-        a long tail&nbsp;&nbsp;
+      <Tag x={FAR.x1 - 760} y={y(BASE) + h(124) - 13} opacity={ease(frame, moneyAt - 2, 12)} color={INK_SOFT} size={22} align="right">
+        A long tail&nbsp;&nbsp;
       </Tag>
     </AbsoluteFill>
   );

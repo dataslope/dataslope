@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, note } from "../../editorial/style";
+import { ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -25,7 +25,7 @@ import {
 import { Mono } from "./mono";
 
 const TOP = 380;
-const SIZE = 20;
+const SIZE = 24;
 const ISNA_X = 560;
 const EQ_X = 980;
 const FILL_Y = 700;
@@ -62,11 +62,13 @@ export const MissingScene: React.FC = () => {
   const end = n.beat("missing-column").to;
 
   const F = MISSING.frame;
-  const g = geoOf(F, X0, y(TOP), h, { rowH: 54, extra: [["", "", "90.0"]] });
+  const g = geoOf(F, X0, y(TOP), h, { rowH: 50, extra: [["", "", "90.0"]] });
   const amount = F.cols.indexOf("amount");
   const gaps = F.rows.flatMap((r, i) => (r[amount] === "NaN" ? [i] : []));
-  const S = MISSING.isnaSum;
-  const sg = geoOf(S, ISNA_X, y(TOP) + listingHeight(1, SIZE) + h(40), h, { rowH: 54, headH: 14 });
+  // The Series has no name of its own, so its column is titled for what it
+  // counts.
+  const S = { ...MISSING.isnaSum, cols: ["", "missing"] };
+  const sg = geoOf(S, ISNA_X, y(TOP) + listingHeight(1, SIZE) + h(26), h, { rowH: 50 });
   const filled = MISSING.filled;
 
   // The empty column: ten cells, six of them gaps.
@@ -101,7 +103,7 @@ export const MissingScene: React.FC = () => {
         />
 
         {/* ── Detect ── */}
-        <Listing lines={S.lines} x={ISNA_X} top={y(TOP)} width={320} size={SIZE} at={detectAt - 2} />
+        <Listing lines={S.lines} x={ISNA_X} top={y(TOP)} width={330} size={SIZE} at={detectAt - 2} />
         <DataTable
           g={sg}
           cols={colsOf(S)}
@@ -115,8 +117,8 @@ export const MissingScene: React.FC = () => {
         <Note at={neverAt - 2} x={EQ_X} y={y(TOP) - h(40)}>
           <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Never with equals</span>
         </Note>
-        <Listing lines={MISSING.nanEq.lines} x={EQ_X} top={y(TOP)} width={300} size={SIZE} at={neverAt} />
-        <Note at={itselfAt - 4} x={EQ_X + 316} y={y(TOP) + h(12)}>
+        <Listing lines={MISSING.nanEq.lines} x={EQ_X} top={y(TOP)} width={310} size={SIZE} at={neverAt} />
+        <Note at={itselfAt - 4} x={EQ_X + 326} y={y(TOP) + h(14)}>
           <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
             → <Mark at={itselfAt + 4} color={MARK_BAD}><Mono>{MISSING.nanEq.value}</Mono></Mark>
           </span>
@@ -128,7 +130,7 @@ export const MissingScene: React.FC = () => {
             <Mono>dropna()</Mono> or <Mono>fillna()</Mono>, depending on why
           </span>
         </Note>
-        <Listing lines={filled.lines} x={ISNA_X} top={y(FILL_Y)} width={780} size={SIZE} at={meanAt - 2} marks={[{ line: 0, at: ninetyAt, color: MARK_OK }]} />
+        <Listing lines={filled.lines} x={ISNA_X} top={y(FILL_Y)} width={850} size={SIZE} at={meanAt - 2} marks={[{ line: 0, at: ninetyAt, color: MARK_OK }]} />
         <Note at={ninetyAt} x={ISNA_X} y={y(FILL_Y) + listingHeight(filled.lines.length, SIZE) + h(16)}>
           <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
             The mean of 100 and 80: <span style={{ color: OK_INK, fontWeight: 500 }}>{Number(MISSING.mean).toFixed(1)}</span>
@@ -151,7 +153,7 @@ export const MissingScene: React.FC = () => {
                 height={cell - 6}
                 rx={3}
                 fill={gap ? "none" : BAR}
-                stroke={gap ? ACCENT : BAR}
+                stroke={gap ? INK_SOFT : BAR}
                 strokeWidth={2}
                 strokeDasharray={gap ? "6 5" : undefined}
                 opacity={p}
@@ -160,7 +162,7 @@ export const MissingScene: React.FC = () => {
           })}
         </svg>
         <Note at={sixtyAt + 10} x={COL_X + 90} y={colTop + h(60)}>
-          <span style={{ ...note(26, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>{(GAPS.length / cells) * 100}% empty</span>
+          <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{(GAPS.length / cells) * 100}% empty</span>
         </Note>
         <Note at={decisionAt} x={COL_X + 90} y={colTop + h(110)}>
           <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>

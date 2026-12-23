@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill } from "remotion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { BAR, INK, INK_SOFT, TABULAR, note } from "../../editorial/style";
+import { INK, INK_SOFT, TABULAR, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -15,6 +15,7 @@ import {
   KeyArrow,
   Listing,
   Mark,
+  MARK,
   MARK_KEY,
   TableName,
   X0,
@@ -25,18 +26,15 @@ const TOP = 420;
 const LONG_X = 700;
 const BACK_X = 1340;
 const CODE_Y = 790;
-const SIZE = 20;
-/** q2's values: a deeper tint of the data blue than q1's (MARK_KEY), so the
- *  two quarters stay apart while yellow is left to what the narration marks.
- *  The values on it are in the ink (blue type on blue would not read), as
- *  the wide tables' already are. */
-const MARK_Q2 = `color-mix(in srgb, ${BAR} 42%, transparent)`;
+const SIZE = 24;
+/** q2's values, in the highlighter's yellow, against q1's blue (MARK_KEY). */
+const MARK_Q2 = MARK;
 
 /**
  * Question 9 on the page's two users by two quarters: wide, then long (each
  * quarter's column turned into rows, a quarter column naming it and a sales
  * column holding it), then wide again with pivot. The q1 values are marked
- * a light blue and the q2 values a deeper one, so each can be followed
+ * blue and the q2 values yellow, so each can be followed
  * through both moves. The listing at the foot is the call being made.
  */
 export const ReshapeScene: React.FC = () => {
@@ -66,6 +64,9 @@ export const ReshapeScene: React.FC = () => {
   const B = RESHAPE.back;
   const bg = geoOf(B, BACK_X, y(TOP), h, { rowH: 54 });
   const q = (t: { cols: string[] }, name: string) => t.cols.indexOf(name);
+  // One arrow a step, from table to table, level with their headers: no row
+  // turns into any one row.
+  const arrowY = wg.top + wg.headH / 2;
   const quarter = q(L, "quarter");
   const sales = q(L, "sales");
   const colorOf = (qq: string) => (qq === "q1" ? MARK_KEY : MARK_Q2);
@@ -98,9 +99,9 @@ export const ReshapeScene: React.FC = () => {
         />
 
         {/* ── melt ── */}
-        <KeyArrow from={[wg.right + 14, wg.rowMid(0)]} to={[LONG_X - 14, lg.rowMid(1)]} at={meltAt + 2} />
-        <Note at={meltAt + 4} x={wg.right + 40} y={wg.rowTop(0) - h(56)}>
-          <span style={{ ...note(26, INK), fontWeight: 500 }}>
+        <KeyArrow from={[wg.right + 24, arrowY]} to={[LONG_X - 24, arrowY]} at={meltAt + 2} />
+        <Note at={meltAt + 4} x={wg.right} y={arrowY - h(42)}>
+          <span style={{ ...note(26, INK), fontWeight: 500, display: "block", width: LONG_X - wg.right, textAlign: "center" }}>
             <Mono>.melt()</Mono>
           </span>
         </Note>
@@ -124,9 +125,9 @@ export const ReshapeScene: React.FC = () => {
         </Note>
 
         {/* ── pivot, back ── */}
-        <KeyArrow from={[lg.right + 14, lg.rowMid(1)]} to={[BACK_X - 14, bg.rowMid(0)]} at={pivotAt + 2} />
-        <Note at={pivotAt + 4} x={lg.right + 40} y={wg.rowTop(0) - h(56)}>
-          <span style={{ ...note(26, INK), fontWeight: 500 }}>
+        <KeyArrow from={[lg.right + 24, arrowY]} to={[BACK_X - 24, arrowY]} at={pivotAt + 2} />
+        <Note at={pivotAt + 4} x={lg.right} y={arrowY - h(42)}>
+          <span style={{ ...note(26, INK), fontWeight: 500, display: "block", width: BACK_X - lg.right, textAlign: "center" }}>
             <Mono>.pivot()</Mono>
           </span>
         </Note>
@@ -161,8 +162,8 @@ export const ReshapeScene: React.FC = () => {
         </Note>
 
         {/* ── The call ── */}
-        <Listing lines={L.lines} x={X0} top={y(CODE_Y)} width={940} size={SIZE} at={meltAt} out={pivotAt - 2} />
-        <Listing lines={B.lines} x={X0} top={y(CODE_Y)} width={940} size={SIZE} at={pivotAt} />
+        <Listing lines={L.lines} x={X0} top={y(CODE_Y)} width={1090} size={SIZE} at={meltAt} out={pivotAt - 2} />
+        <Listing lines={B.lines} x={X0} top={y(CODE_Y)} width={1090} size={SIZE} at={pivotAt} />
       </Drift>
     </AbsoluteFill>
   );

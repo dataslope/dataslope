@@ -10,7 +10,7 @@ import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ds } from "../../theme/brand";
 import { num, PAIR, pct, SIZE } from "./data";
-import { at, BAD, DATA, Drift, madeUp, Mark, MARK_BAD, MARK_OK, math, OK_INK, type Scale, Strike, X0 } from "./parts";
+import { at, DATA, Drift, madeUp, Mark, MARK_BAD, MARK_OK, math, OK_INK, type Scale, Strike, WARM, X0 } from "./parts";
 
 const CHART = { x0: X0 + 70, x1: 840, top: 430, bottom: 740 };
 /** The narration's pointer, for the two cells it points at. */
@@ -35,6 +35,7 @@ export const SizeScene: React.FC = () => {
   const from = n.beat("size").from;
   const qAt = n.word("size", "Question");
   const textAt = n.word("size", "How large does an eval set");
+  const largeAt = n.word("size", "Large enough that");
   const beatsAt = n.word("size", "beats the sampling error");
   const hundredAt = n.word("size", "With a hundred items");
   const rangeAt = n.word("size", "seventy-two to eighty-eight");
@@ -111,11 +112,11 @@ export const SizeScene: React.FC = () => {
 
         {/* The page's block: the 95% interval on an 80% pass rate. */}
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
-          <g opacity={ease(frame, beatsAt - 6, 14)}>
+          <g opacity={ease(frame, largeAt - 4, 14)}>
             {[0.7, 0.8, 0.9].map((v) => (
               <g key={v}>
                 <line x1={CHART.x0 - 40} x2={CHART.x1} y1={at(ys, v)} y2={at(ys, v)} stroke={INK_SOFT} strokeWidth={1} strokeDasharray="2 6" opacity={0.5} />
-                <text x={CHART.x0 - 52} y={at(ys, v) + 7} textAnchor="end" style={svgText({ ...label(20, INK_SOFT), ...TABULAR })}>
+                <text x={CHART.x0 - 52} y={at(ys, v) + 7} textAnchor="end" style={svgText({ ...label(22, INK_SOFT), ...TABULAR })}>
                   {pct(v)}
                 </text>
               </g>
@@ -136,7 +137,7 @@ export const SizeScene: React.FC = () => {
                   <line key={s} x1={x - 12} x2={x + 12} y1={at(ys, SIZE.p + s * half)} y2={at(ys, SIZE.p + s * half)} stroke={color} strokeWidth={3} />
                 ))}
                 <circle cx={x} cy={at(ys, SIZE.p)} r={7} fill={INK} />
-                <text x={x} y={y(CHART.bottom) + 62} textAnchor="middle" style={svgText({ ...label(20, i === hundred ? BLUE_INK : INK_SOFT), ...TABULAR, fontWeight: i === hundred ? 500 : 500 })}>
+                <text x={x} y={y(CHART.bottom) + 62} textAnchor="middle" style={svgText({ ...label(22, i === hundred ? BLUE_INK : INK_SOFT), ...TABULAR, fontWeight: i === hundred ? 500 : 500 })}>
                   {num(nn)}
                 </text>
               </g>
@@ -150,14 +151,14 @@ export const SizeScene: React.FC = () => {
                 y={at(ys, SIZE.p + 0.03)}
                 width={22}
                 height={at(ys, SIZE.p) - at(ys, SIZE.p + 0.03)}
-                fill={BAD}
+                fill={WARM}
                 opacity={0.85}
               />
             </g>
           ) : null}
         </svg>
         <Note at={beatsAt + 2} x={CHART.x0 - 40} y={y(CHART.bottom) + h(84)}>
-          <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>items in the eval set · 95% interval around an 80% pass rate</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Items in the eval set · 95% interval around an 80% pass rate</span>
         </Note>
         <Note at={rangeAt - 2} x={CHART.x0 - 40} y={y(CHART.top) - h(110)}>
           <span style={{ ...note(28, BLUE_INK), fontWeight: 500, ...TABULAR, whiteSpace: "nowrap" }}>
@@ -168,8 +169,8 @@ export const SizeScene: React.FC = () => {
           </span>
         </Note>
         <Note at={threeAt + 6} x={CHART.x0 - 40} y={y(CHART.top) - h(66)}>
-          <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            <span style={{ display: "inline-block", width: 14, height: 22, background: BAD, verticalAlign: "-3px", marginRight: 10 }} />a 3-point change can&apos;t show
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            <span style={{ display: "inline-block", width: 14, height: 22, background: WARM, verticalAlign: "-3px", marginRight: 10 }} />A 3-point change can’t show
           </span>
         </Note>
 
@@ -205,7 +206,7 @@ export const SizeScene: React.FC = () => {
         <Note at={itemsAt + 2} x={TABLE.x + TABLE.head} y={y(TABLE.top) + h(30)}>
           <div style={{ display: "flex" }}>
             {["B passes", "B fails"].map((t) => (
-              <span key={t} style={{ width: TABLE.cw - 10, textAlign: "center", ...label(20, INK_SOFT), fontWeight: 500 }}>
+              <span key={t} style={{ width: TABLE.cw - 10, textAlign: "center", ...label(22, INK_SOFT), fontWeight: 500 }}>
                 {t}
               </span>
             ))}
@@ -213,7 +214,7 @@ export const SizeScene: React.FC = () => {
         </Note>
         {["A passes", "A fails"].map((t, r) => (
           <Note key={t} at={itemsAt + 2} x={TABLE.x} y={y(TABLE.top) + h(TABLE.rh) * (r + 1) + h(22)}>
-            <span style={{ ...label(20, INK_SOFT), fontWeight: 500 }}>{t}</span>
+            <span style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>{t}</span>
           </Note>
         ))}
         {cell(0, 0, PAIR.bothPass, sameAt, undefined)}
@@ -221,14 +222,14 @@ export const SizeScene: React.FC = () => {
         {cell(1, 0, PAIR.bOnly, toBAt, POINT)}
         {cell(1, 1, PAIR.bothFail, sameAt, undefined)}
         <Note at={disagreeAt + 2} x={TABLE.x + TABLE.head + 2 * TABLE.cw + 4} y={y(TABLE.top) + h(TABLE.rh) + h(40)}>
-          <span style={{ ...label(20, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             {PAIR.discordant} disagree:
             <br />
             only these count
           </span>
         </Note>
         <Note at={equalAt - 2} x={TABLE.x + TABLE.head + 2 * TABLE.cw + 4} y={y(TABLE.top) + h(TABLE.rh) + h(104)}>
-          <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
             If equally good,
             <br />
             <span style={{ opacity: ease(frame, evenAt - 2, 10) }}>
@@ -250,7 +251,7 @@ export const SizeScene: React.FC = () => {
         </Note>
         <Note at={mcAt} x={TABLE.x} y={y(TABLE.top) + h(3 * TABLE.rh + 70)}>
           <span style={{ ...note(28, INK), ...TABULAR, whiteSpace: "nowrap" }}>
-            Paired, McNemar&apos;s test:{" "}
+            Paired, McNemar’s test:{" "}
             <span style={{ opacity: ease(frame, p02At - 2, 10), color: OK_INK, fontWeight: 500 }}>
               <Mark at={p02At + 6} color={MARK_OK}>
                 <MathRun>
@@ -273,7 +274,7 @@ export const SizeScene: React.FC = () => {
           <span style={{ ...note(24, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
             A small slice that regresses{" "}
             <Mark at={awayAt} color={MARK_BAD}>
-              isn&apos;t averaged away
+              isn’t averaged away
             </Mark>
           </span>
         </Note>

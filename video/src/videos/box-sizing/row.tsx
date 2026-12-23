@@ -5,7 +5,7 @@ import type { Layout } from "../../editorial/layout";
 import { INK, INK_SOFT, note } from "../../editorial/style";
 import { H, W } from "../../editorial/ui";
 import { BORDER_BOX, BOX, CONTENT_BOX, ROW } from "./data";
-import { boxAt, BoxDrawing, type BoxShape, CONTENT_INK } from "./kit";
+import { boxAt, BoxDrawing, type BoxShape } from "./kit";
 
 /**
  * The row of Fig. 3 and Fig. 4, shared so the two figures sit on exactly the
@@ -87,7 +87,7 @@ export const Column: React.FC<{
     <span
       style={{
         gridArea: "1 / 1",
-        ...note(22, CONTENT_INK),
+        ...note(22, INK),
         fontWeight: 500,
         whiteSpace: "nowrap",
         opacity: o,

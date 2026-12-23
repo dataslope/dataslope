@@ -182,7 +182,7 @@ loc, scale = stats.norm.fit(sample)
 print(f"Fitted loc (mean) = {loc:.3f}   (sample mean = {sample.mean():.3f})")
 print(f"Fitted scale (sd) = {scale:.3f} (sample std  = {sample.std():.3f})")
 
-# Now USE the fitted model to answer questions the raw data can't directly.
+# Now use the two fitted numbers in place of the whole sample.
 fitted = stats.norm(loc=loc, scale=scale)
 print(f"\\nModel says P(X > 85)      = {fitted.sf(85):.4f}")
 print(f"Model says 95th pct cutoff = {fitted.ppf(0.95):.2f}")

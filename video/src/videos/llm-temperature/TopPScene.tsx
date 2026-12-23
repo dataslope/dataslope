@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { I, MathRun } from "../../editorial/math";
-import { ACCENT, ACCENT_INK, headline, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { headline, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { pct, row, TOKENS, TOP_P } from "./data";
@@ -60,7 +60,7 @@ export const TopPScene: React.FC = () => {
 
       {/* Bar A: the distribution at T = 1.5, one segment per token. */}
       <Ink at={start - 4} dur={14} style={{ left: X0, top: barA - 50 }}>
-        <span style={label(20)}>
+        <span style={label(22)}>
           At{" "}
           <MathRun>
             <I>T</I> = {HOT.t}
@@ -86,7 +86,7 @@ export const TopPScene: React.FC = () => {
                   display: "flex",
                   alignItems: "center",
                   paddingLeft: 14,
-                  ...note(23, TEXT[i]),
+                  ...note(24, INK),
                   fontWeight: 500,
                 }}
               >
@@ -99,7 +99,7 @@ export const TopPScene: React.FC = () => {
             </Ink>
             {isRock ? (
               <Note at={start + 10} x={X1 + 14} y={barA + bh / 2 - 15}>
-                <span style={{ ...note(23, TEXT[i]), fontWeight: 500 }}>
+                <span style={{ ...note(24, TEXT[i]), fontWeight: 500 }}>
                   <Struck at={dropAt + 2}>
                     {TOKENS[i]} {pct(HOT.probs[i])}
                   </Struck>
@@ -140,18 +140,18 @@ export const TopPScene: React.FC = () => {
           x2={px(TOP_P)}
           y1={barA - 22}
           y2={barA - 22 + (bh + 32) * ease(frame, ninetyAt - 2, 14)}
-          stroke={ACCENT}
+          stroke={INK}
           strokeWidth={3}
           strokeDasharray="7 6"
         />
       </svg>
       <Note at={ninetyAt} x={px(TOP_P)} y={barA - 58} from="up" style={{ transform: "translateX(-50%)" }}>
-        <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>p = {TOP_P}</span>
+        <span style={{ ...note(22, INK), fontWeight: 600, whiteSpace: "nowrap" }}>p = {TOP_P}</span>
       </Note>
 
       {/* Bar B: what is left, rescaled to sum to one, and drawn from. */}
       <Ink at={keepsAt - 4} dur={14} style={{ left: X0, top: barB - 50 }}>
-        <span style={label(20)}>Kept, rescaled to 100%, then drawn from</span>
+        <span style={label(22)}>Kept, rescaled to 100%, then drawn from</span>
       </Ink>
       {KEPT.map((tok, k) => {
         const x = px(startsB[tok]);
@@ -167,7 +167,7 @@ export const TopPScene: React.FC = () => {
                 display: "flex",
                 alignItems: "center",
                 paddingLeft: 14,
-                ...note(23, TEXT[tok]),
+                ...note(24, INK),
                 fontWeight: 500,
                 whiteSpace: "nowrap",
               }}
@@ -178,11 +178,11 @@ export const TopPScene: React.FC = () => {
         );
       })}
       <Note at={cutAt} x={X1 + 14} y={barB + bh / 2 - 15}>
-        <span style={{ ...note(23, ACCENT_INK), fontWeight: 500 }}>rock 0%</span>
+        <span style={{ ...note(24, TEXT[ROCK]), fontWeight: 500 }}>rock 0%</span>
       </Note>
 
       <Note at={cutAt + 10} x={120} y={y(830)}>
-        <span style={note(20, INK_SOFT)}>
+        <span style={note(22, INK_SOFT)}>
           The same rule keeps {row(0.7).topP.kept.length} tokens at{" "}
           <MathRun>
             <I>T</I> = 0.7

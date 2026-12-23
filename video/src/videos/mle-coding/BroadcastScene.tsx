@@ -15,7 +15,7 @@ const CW = 84;
 const GAP = 8;
 
 /** A shape as NumPy prints it, in the mono face. */
-const Shape: React.FC<{ dims: readonly number[]; color?: string; size?: number }> = ({ dims, color = INK_SOFT, size = 22 }) => (
+const Shape: React.FC<{ dims: readonly number[]; color?: string; size?: number }> = ({ dims, color = INK_SOFT, size = 24 }) => (
   <span style={{ fontFamily: MONO, fontSize: size, fontWeight: 500, color, fontVariantLigatures: "none", whiteSpace: "pre" }}>
     ({dims.join(", ")}
     {dims.length === 1 ? "," : ""})
@@ -160,7 +160,7 @@ export const BroadcastScene: React.FC = () => {
               shapes are compared from the right, and a missing leading
               dimension counts as 1, so (2,) is a (1, 2) row, and the trap's
               (1000,) is a (1, 1000) row. */}
-          <Line at={sizeOneAt} x={xRes + 2 * CW + GAP + 70} y={rowY(0) + ch / 2 - 16} size={23} color={INK}>
+          <Line at={sizeOneAt} x={xRes + 2 * CW + GAP + 70} y={rowY(0) + ch / 2 - 16} size={24} color={INK}>
             Shapes line up from the right; a missing dimension counts as 1
           </Line>
           <div style={{ position: "absolute", left: xRes + 2 * CW + GAP + 70, top: rowY(0) + ch / 2 - 16 + h(42), opacity: ease(frame, rowTwoAt + 8, 10), whiteSpace: "nowrap" }}>
@@ -172,10 +172,10 @@ export const BroadcastScene: React.FC = () => {
               <Shape dims={[3, 2]} color={BLUE_INK} />
             </Fade>
           </div>
-          <Line at={reusedAt + 4} x={xRes + 2 * CW + GAP + 70} y={rowY(0) + ch / 2 - 16 + h(104)} size={23} color={BLUE_INK}>
+          <Line at={reusedAt + 4} x={xRes + 2 * CW + GAP + 70} y={rowY(0) + ch / 2 - 16 + h(104)} size={24}>
             Dashed: the same row, reused
           </Line>
-          <Line at={reusedAt + 10} x={xRes + 2 * CW + GAP + 70} y={rowY(0) + ch / 2 - 16 + h(144)} size={23} color={INK_SOFT}>
+          <Line at={reusedAt + 10} x={xRes + 2 * CW + GAP + 70} y={rowY(0) + ch / 2 - 16 + h(144)} size={24} color={INK_SOFT}>
             never copied in memory
           </Line>
         </div>
@@ -200,7 +200,7 @@ export const BroadcastScene: React.FC = () => {
         </div>
         {/* Why the square: (1000,) lines up from the right as a row. */}
         <div style={{ position: "absolute", left: flatX - 40, top: bTop + side / 2 - thin / 2 - 38, width: side + 80, textAlign: "center", ...label(22, ACCENT_INK), opacity: ease(frame, broadcastAt + 6, 10), whiteSpace: "nowrap" }}>
-          read as <Shape dims={[1, BROADCAST.n]} color={ACCENT_INK} />
+          Read as <Shape dims={[1, BROADCAST.n]} color={ACCENT_INK} />
         </div>
         <div style={{ position: "absolute", left: flatX, top: bTop + side + h(12), width: side, textAlign: "center", opacity: ease(frame, labelsAt + 6, 10) }}>
           <Shape dims={BROADCAST.yShape} color={INK} />
@@ -225,7 +225,7 @@ export const BroadcastScene: React.FC = () => {
         </div>
 
         <VRule x={R_X - 60} top={y(660)} bottom={y(890)} at={mseAt} />
-        <Line at={mseAt} x={R_X} y={y(664)} size={23} color={INK_SOFT}>
+        <Line at={mseAt} x={R_X} y={y(664)} size={24} color={INK_SOFT}>
           Mean squared error
         </Line>
         <div style={{ position: "absolute", left: R_X, top: y(664) + h(44), display: "flex", alignItems: "baseline", gap: 18, fontSize: 26, whiteSpace: "nowrap", opacity: ease(frame, twoAt - 2, 10) }}>
@@ -244,10 +244,10 @@ export const BroadcastScene: React.FC = () => {
             <Mono>pred.ravel() - y</Mono>: each row against its own label
           </span>
         </div>
-        <Line at={nothingAt} x={R_X} y={y(664) + h(146)} size={24} color={ACCENT_INK}>
+        <Line at={nothingAt} x={R_X} y={y(664) + h(146)} size={26}>
           No error raised
         </Line>
-        <Line at={checkAt} x={R_X} y={y(664) + h(200)} size={26} color={OK_INK} weight={600}>
+        <Line at={checkAt} x={R_X} y={y(664) + h(200)} size={26} weight={600}>
           Check the shapes before you reduce
         </Line>
       </Drift>

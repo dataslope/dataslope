@@ -94,6 +94,18 @@ const code = (figure: string, id: string): string[] => {
   return lines.length > 1 && /^[A-Za-z_]\w*$/.test(lines[lines.length - 1]) ? lines.slice(0, -1) : lines;
 };
 
+/** A snippet's lines without their trailing comments, which only say again
+ *  what the narration does. */
+const plain = (lines: readonly string[]): string[] => lines.map((l) => l.replace(/\s+# .*$/, ""));
+
+/** A snippet's lines broken elsewhere, where a person would break them for
+ *  the page: the text must be the one that ran, spaces aside. */
+const reflowed = (lines: readonly string[], to: readonly string[]): string[] => {
+  const bare = (t: readonly string[]) => t.join("").replace(/\s+/g, "");
+  if (bare(lines) !== bare(to)) throw new Error(`not the code that ran: ${lines.join(" ")}`);
+  return [...to];
+};
+
 /** What a step printed, one string per line. */
 const printed = (figure: string, id: string): string[] => {
   const s = step(figure, id).stdout;
@@ -173,7 +185,10 @@ export const FILE = {
   chunks: { lines: code("file", "chunks").slice(0, -1), peak: peak("file", "chunks"), totals: scalar("file", "chunks") },
   /** The totals both reads agree on, as name and quantity. */
   totals: [...scalar("file", "chunks").matchAll(/'(\w+)': (\d+)/g)].map((m) => [m[1], Number(m[2]).toLocaleString("en-US")]),
-  lazy: { lines: code("file", "lazy"), out: printed("file", "lazy") },
+  lazy: {
+    lines: code("file", "lazy").flatMap((l) => (l.startsWith("rows = (") ? reflowed([l], ['rows = (line.split(",")', '        for line in read_lines("events.csv"))']) : [l])),
+    out: printed("file", "lazy"),
+  },
   nChunks: int("file", "nChunks"),
   meanTrue: scalar("file", "meanTrue"),
   meanOfMeans: scalar("file", "meanOfMeans"),
@@ -260,7 +275,18 @@ export const JOIN = {
   users: records("join", "users"),
   orders: records("join", "orders"),
   build: { lines: code("join", "build"), value: scalar("join", "build") },
-  probe: { lines: code("join", "probe"), out: printed("join", "probe") },
+  /** The comprehension, down to its closing bracket: the print loop after it
+   *  is what the console beside it shows. */
+  probe: {
+    lines: code("join", "probe")
+      .slice(0, 4)
+      .flatMap((l) =>
+        l.trimStart().startsWith("{")
+          ? reflowed([l], ['    {"order_id": o["order_id"], "name": by_id[o["user_id"]],', '     "amount": o["amount"]}'])
+          : [l],
+      ),
+    out: printed("join", "probe"),
+  },
   missing: refused("join", "missing"),
   /** The orders once the video's own order 13, for user 3, is appended. */
   after: records("join", "after"),
@@ -284,7 +310,7 @@ same("the batches without iter()", JSON.parse(BATCH.noIter), [[0, 1, 2], [0, 1, 
 // ── 11: retries ─────────────────────────────────────────────────────────────
 
 export const RETRY = {
-  fn: setupLines("retry", "def with_retries", "time.sleep(delay)"),
+  fn: plain(setupLines("retry", "def with_retries", "time.sleep(delay)")),
   page: { lines: code("retry", "page"), out: printed("retry", "page") },
   permanent: refused("retry", "permanent"),
   permanentCalls: int("retry", "permanentCalls"),
@@ -317,14 +343,17 @@ const listOn = (lines: readonly string[], marker: string): string[] => {
 export const CLEAN = {
   /** The page's four raw rows, as strings. */
   raw: listOn(FIGURES.clean.setup.split("\n"), "raw = ["),
-  fn: setupLines("clean", "def clean", "return out"),
+  fn: plain(setupLines("clean", "def clean", "return out")),
   page: { lines: code("clean", "page"), out: printed("clean", "page") },
   quoted: { lines: code("clean", "quoted"), out: printed("clean", "quoted") },
   quarantine: { lines: code("clean", "quarantine"), out: printed("clean", "quarantine") },
   numeric: { lines: code("clean", "numeric"), ...series("clean", "numeric"), inputs: listOn(code("clean", "numeric"), "pd.Series([") },
   badCount: int("clean", "badCount"),
   /** The thousands comma stripped first: what to_numeric makes of it. */
-  normalized: { lines: code("clean", "normalized"), ...series("clean", "normalized") },
+  normalized: {
+    lines: reflowed(code("clean", "normalized"), ["nums = pd.to_numeric(", '    amounts.str.replace(",", ""), errors="coerce")']),
+    ...series("clean", "normalized"),
+  },
   leftCount: int("clean", "leftCount"),
   rejected: JSON.parse(scalar("clean", "rejected").replace(/'/g, '"')) as string[],
   dates: { lines: code("clean", "dates"), out: printed("clean", "dates") },

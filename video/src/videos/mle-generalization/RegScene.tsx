@@ -77,7 +77,7 @@ export const RegScene: React.FC = () => {
       head: y(370),
       base: y(556),
       at: ridgeAt,
-      count: `keeps ${REG.ridgeNonZero} of ${REG.features}`,
+      count: `Keeps ${REG.ridgeNonZero} of ${REG.features}`,
       countAt: allAt,
       countInk: INK,
     },
@@ -93,7 +93,7 @@ export const RegScene: React.FC = () => {
       head: y(632),
       base: y(818),
       at: lassoAt,
-      count: `keeps ${REG.lassoNonZero} of ${REG.features}: the informative five`,
+      count: `Keeps ${REG.lassoNonZero} of ${REG.features}: the informative five`,
       countAt: exactAt,
       countInk: OK_INK,
     },
@@ -272,10 +272,10 @@ export const RegScene: React.FC = () => {
                   ) : null}
                 </Svg>
                 <Say at={p.from} x={px(p.left, 0)} y={pBase + h(14)} width={60} align="center">
-                  <span style={{ ...label(21, INK_SOFT), ...TABULAR }}>0</span>
+                  <span style={{ ...label(22, INK_SOFT), ...TABULAR }}>0</span>
                 </Say>
                 <Say at={p.from} x={p.left + PW} y={pBase + h(14)} width={200} align="right">
-                  <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>
+                  <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
                     weight <M>w</M>
                   </span>
                 </Say>
@@ -305,16 +305,16 @@ export const RegScene: React.FC = () => {
         {/* ── In production ── */}
         <Fade from={prodAt - 4} out={outProd}>
           <Say at={fiveFeatAt - 2} x={X0} y={y(350)}>
-            <span style={line(40, OK_INK)}>
-              <span style={TABULAR}>{REG.lassoNonZero}</span> features to compute at serving time, not <span style={TABULAR}>{REG.features}</span>
+            <span style={line(40, INK)}>
+              <span style={{ color: OK_INK }}><span style={TABULAR}>{REG.lassoNonZero}</span> features</span> to compute at serving time, not <span style={TABULAR}>{REG.features}</span>
             </span>
           </Say>
           <Say at={corrAt - 2} x={X0} y={y(480)}>
             <span style={line(26, INK_SOFT)}>Two correlated features</span>
           </Say>
           {[
-            { name: "Lasso", at: oneAt, keep: [true, false], note: "keeps one, arbitrarily", x: X0 },
-            { name: "Elastic net", at: elasticAt, keep: [true, true], note: "both penalties: keeps the group", x: 960 },
+            { name: "Lasso", at: oneAt, keep: [true, false], note: "Keeps one, arbitrarily", x: X0 },
+            { name: "Elastic net", at: elasticAt, keep: [true, true], note: "Both penalties: keeps the group", x: 960 },
           ].map((c, k) => (
             <React.Fragment key={c.name}>
               {k === 1 ? <ColumnRule x={900} top={y(548)} height={h(200)} at={elasticAt} /> : null}

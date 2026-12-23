@@ -27,7 +27,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *
  * No series intro yet: the first scene opens at frame 0.
  *
- * Facts. Every statement on screen ran in Postgres (PGlite, PostgreSQL 18,
+ * Facts. Every statement on screen ran in Postgres (PGlite, PostgreSQL 19,
  * the engine the page's blocks run), from a fresh database per figure, by
  * check.mjs into results.json, which data.ts reads; every error is
  * Postgres's own text:
@@ -38,7 +38,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   - "rate", the page's funnel: four of 24 variants have no sessions. In
  *     Postgres the bare division fails ("ERROR: division by zero") and
  *     120 / 1000 is 0; with * 1.0 and NULLIF, A is 0.1200 and C and F null,
- *     shown where the error was.
+ *     shown where the error was. The integer division is fixed in the query
+ *     itself, whose line gains the * 1.0 as the zeros become 0.1200.
  *   - "cohort", the video's own activity log, labelled as such: 46 events
  *     from 23 users. The page's query (its month offset built from the year
  *     and month parts, since Postgres has no month-difference function)

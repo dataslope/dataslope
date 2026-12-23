@@ -8,6 +8,7 @@ import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { RATIO } from "./data";
 import {
+  asBelow,
   colsOf,
   DataTable,
   Drift,
@@ -24,8 +25,8 @@ import {
 } from "./parts";
 
 const TOP = 330;
-const SIZE = 20;
-const R_X = 900;
+const SIZE = 24;
+const R_X = 890;
 
 const money = (v: number) => v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -57,11 +58,12 @@ export const RatioScene: React.FC = () => {
   const D = RATIO.perDay;
   const dg = geoOf(D, X0, y(TOP) + listingHeight(D.lines.length, SIZE) + h(24), h, { rowH: 52 });
   const c = (name: string) => D.cols.indexOf(name);
-  const A = RATIO.averaged;
-  const ag = geoOf(A, R_X, y(TOP) + listingHeight(A.lines.length, SIZE) + h(20), h, { rowH: 50 });
-  const S = RATIO.summed;
-  const sTop = y(560);
-  const sg = geoOf(S, R_X, sTop + listingHeight(S.lines.length, SIZE) + h(20), h, { rowH: 50 });
+  // Each one's name on a line of its own, so both fit beside the days.
+  const A = { ...RATIO.averaged, lines: asBelow(RATIO.averaged.lines, "avg_of_ratios") };
+  const ag = geoOf(A, R_X, y(TOP) + listingHeight(A.lines.length, SIZE) + h(16), h, { rowH: 46 });
+  const S = { ...RATIO.summed, lines: asBelow(RATIO.summed.lines, "ratio_of_sums") };
+  const sTop = y(610);
+  const sg = geoOf(S, R_X, sTop + listingHeight(S.lines.length, SIZE) + h(16), h, { rowH: 46 });
   const revenue = D.rows.reduce((s, r) => s + Number(r[c("revenue")]), 0);
   const orders = D.rows.reduce((s, r) => s + Number(r[c("orders")]), 0);
 
@@ -94,14 +96,14 @@ export const RatioScene: React.FC = () => {
           ]}
         />
         <Note at={nextAt + 10} x={X0} y={dg.rowTop(D.rows.length) + h(24)}>
-          <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>Two rows, weighed the same by an average</span>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Two rows, weighed the same by an average</span>
         </Note>
 
         {/* ── The average of the ratios ── */}
         <Listing lines={A.lines} x={R_X} top={y(TOP)} size={SIZE} at={avgAt - 2} marks={[{ line: "AVG(", text: "AVG(revenue / NULLIF(orders, 0))", at: avgAt + 8 }]} />
         <DataTable g={ag} cols={colsOf(A, { avg_of_ratios: { ink: ACCENT_INK } })} at={avgAt + 6} rows={rowsAt(A.rows, got125At - 4)} marks={[{ row: 0, col: 0, at: got125At, color: MARK_RED }]} />
         <Note at={got125At + 6} x={ag.right + 30} y={ag.rowTop(0) + h(6)}>
-          <span style={{ ...note(24, ACCENT_INK), whiteSpace: "nowrap" }}>The 1-order day counts as much as the 10,000</span>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>The 1-order day counts as much as the 10,000</span>
         </Note>
 
         {/* ── The sum over the sum ── */}

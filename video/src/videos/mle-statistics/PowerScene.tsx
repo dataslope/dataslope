@@ -152,7 +152,7 @@ export const PowerScene: React.FC = () => {
           <Line at={alphaAt + 4} x={zx(-1.2)} y={base + h(16)} size={24} color={BAD_INK} align="center" width={200}>
             {betaM}
           </Line>
-          <Line at={powerAt + 4} x={zx(3.6)} y={base - h(70)} size={24} color={OK_INK} align="center" width={200}>
+          <Line at={powerAt + 4} x={zx(3.6)} y={base - h(70)} size={24} align="center" width={200}>
             Power
           </Line>
           <Line at={alphaAt + 4} x={cx + 16} y={base + h(16)} size={24} color={BAD_INK}>
@@ -226,11 +226,11 @@ export const PowerScene: React.FC = () => {
           <line x1={ux(0)} x2={L_X1} y1={py(POWER.power)} y2={py(POWER.power)} stroke={INK} strokeWidth={2} strokeDasharray="8 6" opacity={ease(frame, eightyAt, 10)} />
         </Svg>
         {[0.2, 0.4, 0.6, 0.8, 1].map((v) => (
-          <Line key={v} at={chooseAt} x={ux(0) - 14} y={py(v) - 14} size={20} color={INK_SOFT} align="right" width={80}>
+          <Line key={v} at={chooseAt} x={ux(0) - 14} y={py(v) - 14} size={22} color={INK_SOFT} align="right" width={80}>
             <Num>{Math.round(v * 100)}%</Num>
           </Line>
         ))}
-        <Line at={chooseAt} x={ux(0)} y={pTop - h(52)} size={20} color={INK_SOFT}>
+        <Line at={chooseAt} x={ux(0)} y={pTop - h(52)} size={22} color={INK_SOFT}>
           Power
         </Line>
         <Baseline
@@ -281,7 +281,7 @@ export const PowerScene: React.FC = () => {
           <Num>5%</Num> → <Num>5.25%</Num> needs <Num>{POWER.perArmHalfLift.toLocaleString("en-US")}</Num> per arm
         </Line>
         <Line at={equalAt - 6} x={X0} y={y(856)} size={22} color={INK_SOFT}>
-          A small test that finds nothing hasn&apos;t shown the models are equal
+          A small test that finds nothing hasn’t shown the models are equal
         </Line>
         </div>
       </Drift>

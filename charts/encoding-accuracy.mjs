@@ -3,34 +3,42 @@
  * this course keeps saying "use position, then length, and only then
  * anything else".
  *
- * Their 1984 experiments asked people to judge the same ratios shown five
- * ways and measured how far off the answers were. The ordering that came out
- * is not a matter of taste, and it is why a bar chart beats a pie chart at the
- * same job: the bar asks you to compare two lengths on a common scale, which
- * people do well, and the pie asks you to compare two angles, which they do
- * about twice as badly.
+ * Their experiments asked people to judge the same ratios shown different ways
+ * and recorded how far off the answers were. Position came out most accurate,
+ * then length, then angle, then area. Color wasn't in those experiments: the
+ * 1984 paper places it last by argument.
  *
- * Error is drawn relative to position-on-a-common-scale, so the axis reads as
- * "how many times worse than the best encoding" and needs no units.
+ * So this figure draws the order and nothing more. A bar's length is its rank,
+ * the axis has no numbers, and the caption says so: the size of the gap
+ * between two encodings changes with the experiment and with the ratio judged.
  */
-import { Plot, plot, ACCENT, HALO, MUTED, PRIMARY } from "./_theme.mjs";
+import { Plot, plot, HALO, MUTED, PRIMARY } from "./_theme.mjs";
 
 export const title =
-  "Five graphical encodings ranked by how accurately people judge them. Position on a common scale is the most accurate; length is close behind; angle, area and color saturation are progressively worse, with color about three times the error of position.";
+  "Five graphical encodings in order of how accurately people judge them. Position on a common scale is the most accurate, then length, angle and area, with color saturation last.";
 
 export const caption =
-  "How far off people are when judging the same ratio shown five different ways. Position and length are what a bar chart uses; angle is what a pie chart uses. The ranking is measured, not a matter of taste.";
+  "Five ways to show the same number, the most accurately judged first. Position and length are what a bar chart uses; angle is what a pie chart uses. The first four were measured in experiments; color is placed last by argument. Bar lengths show the order only.";
 
-// Relative error from the Cleveland & McGill position-length experiments and
-// the follow-up work that extended the ranking to area and color. Rounded,
-// and normalised so position = 1.
-const ENCODINGS = [
-  { key: "Position\non a common scale", error: 1.0, example: "scatter, dot plot" },
-  { key: "Length", error: 1.4, example: "bar chart" },
-  { key: "Angle", error: 1.8, example: "pie chart" },
-  { key: "Area", error: 2.5, example: "bubble chart" },
-  { key: "Color saturation", error: 3.0, example: "heatmap" },
+export const sources = [
+  {
+    text: "Cleveland & McGill, *Graphical Perception* (Journal of the American Statistical Association, 1984)",
+    href: "https://doi.org/10.1080/01621459.1984.10478080",
+  },
+  {
+    text: "Cleveland & McGill, *An experiment in graphical perception* (International Journal of Man-Machine Studies, 1986)",
+    href: "https://doi.org/10.1016/s0020-7373(86)80019-0",
+  },
 ];
+
+// Most accurate first. A bar's length is its place in this list.
+const ENCODINGS = [
+  { key: "Position\non a common scale", example: "scatter, dot plot" },
+  { key: "Length", example: "bar chart" },
+  { key: "Angle", example: "pie chart" },
+  { key: "Area", example: "bubble chart" },
+  { key: "Color saturation", example: "heatmap" },
+].map((e, i) => ({ ...e, rank: i + 1 }));
 
 export function render() {
   return plot({
@@ -41,22 +49,22 @@ export function render() {
     marginBottom: 46,
     ariaLabel: title,
     x: {
-      label: "Judgement error, relative to position",
+      label: "Larger judgment error →",
       labelAnchor: "center",
-      domain: [0, 3.4],
-      ticks: [1, 2, 3],
-      tickFormat: (d) => `${d}×`,
+      labelArrow: "none",
+      domain: [0, 5.4],
+      ticks: [],
     },
     y: { label: null, domain: ENCODINGS.map((e) => e.key), padding: 0.34, grid: false },
     marks: [
       Plot.barX(ENCODINGS, {
-        x: "error",
+        x: "rank",
         y: "key",
-        fill: (d) => (d.error === 1 ? PRIMARY : MUTED),
-        fillOpacity: (d) => (d.error === 1 ? 0.6 : 0.4),
+        fill: (d) => (d.rank === 1 ? PRIMARY : MUTED),
+        fillOpacity: (d) => (d.rank === 1 ? 0.6 : 0.4),
       }),
       Plot.text(ENCODINGS, {
-        x: "error",
+        x: "rank",
         y: "key",
         text: "example",
         fill: MUTED,
@@ -65,7 +73,6 @@ export function render() {
         dx: 10,
         ...HALO,
       }),
-      Plot.ruleX([1], { stroke: ACCENT, strokeWidth: 1.5, strokeDasharray: "4,3" }),
     ],
   });
 }

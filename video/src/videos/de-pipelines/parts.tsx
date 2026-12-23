@@ -1,11 +1,12 @@
 import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
-import { arrowHead, lineLength, roundedPolyline, type Pt } from "../../components/arrow";
+import { arrowHead, roundedPolyline, type Pt } from "../../components/arrow";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { OK, OK_INK } from "../../editorial/interview";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
 import { badgeStyle, type BadgeTone, Ink } from "../../editorial/ui";
+import { type LineBand, underBands } from "../../editorial/tint";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO, SANS } from "../../theme/fonts";
 import { ILLUSTRATIONS, VIDEO } from "./data";
@@ -50,7 +51,7 @@ export { OK, OK_INK };
  * one family"); never under 19px.
  */
 export const Mono: React.FC<{ children: React.ReactNode; color?: string; weight?: number }> = ({ children, color, weight }) => (
-  <span style={{ fontFamily: MONO, fontSize: "max(19px, 0.92em)", fontStyle: "normal", fontWeight: weight ?? 500, color, fontVariantLigatures: "none", wordSpacing: "-0.3em" }}>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontStyle: "normal", fontWeight: weight ?? 500, color, fontVariantLigatures: "none", wordSpacing: "-0.3em" }}>
     {children}
   </span>
 );
@@ -107,10 +108,10 @@ const tokenize = (line: string): Token[] => {
   return out;
 };
 
-/** One line of SQL, colored. */
-export const Code: React.FC<{ line: string; size?: number }> = ({ line, size }) => (
+/** One line of SQL, colored: black where a mark covers it. */
+export const Code: React.FC<{ line: string; size?: number; marks?: readonly LineBand[] }> = ({ line, size, marks = [] }) => (
   <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
-    {tokenize(line).map((t, i) => (
+    {underBands(useCurrentFrame(), line, tokenize(line), marks).map((t, i) => (
       <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
         {t.text}
       </span>
@@ -206,7 +207,7 @@ export const Listing: React.FC<{
           dur={14}
           style={{ left: g.padX, top: rowTop[i], height: g.lineH, display: "flex", alignItems: "center", opacity: open[i] < 1 ? open[i] : undefined }}
         >
-          <Code line={line} size={size} />
+          <Code line={line} size={size} marks={marks.filter((m) => m.line === i)} />
         </Ink>
       ))}
     </div>
@@ -251,7 +252,7 @@ export const Node: React.FC<{
   dashed?: boolean;
   align?: "center" | "left";
   children?: React.ReactNode;
-}> = ({ x, y, w, h, at, title, sub, tone = "data", fill, titleInk, size = 26, subSize = 21, dim, out, lit = 0, dashed, align = "center", children }) => {
+}> = ({ x, y, w, h, at, title, sub, tone = "data", fill, titleInk, size = 26, subSize = 22, dim, out, lit = 0, dashed, align = "center", children }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const p = pop(frame, at, fps, 16);
@@ -282,7 +283,7 @@ export const Node: React.FC<{
         transformOrigin: "50% 50%",
       }}
     >
-      <span style={{ ...label(size, titleInk ?? t.ink), fontWeight: 500, whiteSpace: "nowrap", textAlign: align }}>{title}</span>
+      <span style={{ ...label(size, titleInk ?? INK), fontWeight: 500, whiteSpace: "nowrap", textAlign: align }}>{title}</span>
       {sub ? <span style={{ ...note(subSize, INK_SOFT), whiteSpace: "nowrap", textAlign: align }}>{sub}</span> : null}
       {children}
     </div>
@@ -317,8 +318,6 @@ export const Flow: React.FC<{
     samples.length > 2
       ? samples
       : Array.from({ length: 41 }, (_, i) => [points[0][0] + ((points[1][0] - points[0][0]) * i) / 40, points[0][1] + ((points[1][1] - points[0][1]) * i) / 40] as Pt);
-  const len = lineLength(line);
-  const reach = Math.max(0, (len - head + 1) / len);
   // A dashed line can't use the draw-on trick (it needs pathLength 1), so it
   // is revealed by a clip that follows its tip along its main direction.
   const [sx, sy] = points[0];
@@ -340,9 +339,9 @@ export const Flow: React.FC<{
           <path d={path} fill="none" stroke={color} strokeWidth={width} strokeDasharray={dash} />
         </g>
       ) : (
-        <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p * reach} 1`} />
+        <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p} 1`} />
       )}
-      <path d={arrowHead(line, head, 8, { filled: true })} fill={color} opacity={ease(frame, at + dur - 4, 5)} />
+      <path d={arrowHead(line, head, 8)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, at + dur - 4, 5)} />
     </svg>
   );
 };
@@ -350,9 +349,10 @@ export const Flow: React.FC<{
 /** A tone's hue as a house badge. */
 const BADGE_TONE: Record<Tone, BadgeTone> = { data: "blue", ok: "green", bad: "red", plain: "gray" };
 
-/** The emphatic badge's tint: its hue, about twice the house badge's. */
+/** The emphatic badge's tint: its hue, about twice the house badge's, on paper
+ *  of its own, so a box's edge under the badge never runs through its word. */
 export const strongTint = (tone: BadgeTone) =>
-  tone === "gray" ? "color-mix(in srgb, var(--ds-gray-400) 40%, transparent)" : `color-mix(in srgb, var(--ds-${tone}-400) 46%, transparent)`;
+  tone === "gray" ? `color-mix(in srgb, var(--ds-gray-400) 40%, ${PAPER})` : `color-mix(in srgb, var(--ds-${tone}-400) 46%, ${PAPER})`;
 
 /**
  * A small label on the page that inks in: the house badge (`badgeStyle`), a

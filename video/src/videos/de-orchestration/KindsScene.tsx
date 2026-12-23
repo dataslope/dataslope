@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard, Tick } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { BLUE_INK, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { INK, INK_SOFT, label, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -91,7 +91,7 @@ export const KindsScene: React.FC = () => {
         {/* The daily runs. */}
         {DAYS.map((d, i) => (
           <React.Fragment key={d}>
-            <TaskBox cx={cx(i)} cy={stripY} w={BOX_W} h={boxH} at={stripAt + i} tones={tonesOf(i)} size={20}>
+            <TaskBox cx={cx(i)} cy={stripY} w={BOX_W} h={boxH} at={stripAt + i} tones={tonesOf(i)} size={22}>
               {i === TODAY ? "today" : ""}
             </TaskBox>
             <div
@@ -101,7 +101,7 @@ export const KindsScene: React.FC = () => {
                 width: BOX_W + 20,
                 top: stripY + boxH / 2 + h(10),
                 textAlign: "center",
-                ...label(19, i < LAUNCH ? INK_SOFT : INK),
+                ...label(22, i < LAUNCH ? INK_SOFT : INK),
                 fontWeight: 500,
                 whiteSpace: "nowrap",
                 opacity: ease(frame, stripAt + i, 10),
@@ -129,7 +129,7 @@ export const KindsScene: React.FC = () => {
           <line x1={bx(LAUNCH) - GAP / 2} x2={bx(LAUNCH) - GAP / 2} y1={stripY - boxH / 2 - h(30)} y2={stripY + boxH / 2 + h(44)} stroke={INK} strokeWidth={2} strokeDasharray="4 4" />
         </svg>
         <Note at={stripAt + 10} x={bx(LAUNCH) + 4} y={stripY - boxH / 2 - h(40)}>
-          <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>pipeline starts</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Pipeline starts</span>
         </Note>
 
         {/* A retry: one failed task, inside today's run. */}
@@ -177,7 +177,7 @@ export const KindsScene: React.FC = () => {
 
         {/* A rerun: a finished date, run again after a fix. */}
         <div style={{ position: "absolute", inset: 0, opacity: setBack(backAt - 6) }}>
-          <TaskBox cx={cx(RERUN)} cy={stripY - h(118)} w={BOX_W} h={boxH} at={rerunAt + 4} tones={[{ at: rerunAt + 4, tone: "data" }]} size={20}>
+          <TaskBox cx={cx(RERUN)} cy={stripY - h(118)} w={BOX_W} h={boxH} at={rerunAt + 4} tones={[{ at: rerunAt + 4, tone: "data" }]} size={22}>
             again
           </TaskBox>
           <Edge
@@ -211,16 +211,16 @@ export const KindsScene: React.FC = () => {
           />
         </svg>
         <Note at={rangeAt + 4} x={bx(LAUNCH)} y={stripY + boxH / 2 + h(66)}>
-          <span style={{ ...note(24, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>or a range of past dates, again</span>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Or a range of past dates, again</span>
         </Note>
 
         {/* What all three need. */}
         <Pill x={X_START} y={y(800)} at={safeAt} tone="green" size={26}>
-          all three: safe only on idempotent tasks
+          All three: safe only on idempotent tasks
         </Pill>
         <Note at={idemAt + 10} x={X_START + 640} y={y(806)}>
           <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
-            the same end state however often they run
+            The same end state however often they run
             <span style={{ ...label(23, INK_SOFT), opacity: ease(frame, partAt, 10) }}> · Part 6</span>
           </span>
         </Note>

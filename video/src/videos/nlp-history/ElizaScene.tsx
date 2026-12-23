@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, headline, HIGHLIGHT, INK, INK_SOFT } from "../../editorial/style";
+import { headline, HIGHLIGHT, INK, INK_SOFT, BLUE_INK } from "../../editorial/style";
 import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -78,7 +78,7 @@ export const ElizaScene: React.FC = () => {
       <Spot id="teletype" at={from + 2} left={110} top={y(370)} width={420} height={346} />
 
       {/* ── Fig. 9 ── */}
-      <FigLabel n="9" title="The course's ELIZA: four lines in, four replies out" at={from + 4} x={PX} y={y(290)} />
+      <FigLabel n="9" title="A small ELIZA: four lines in, four replies out" at={from + 4} x={PX} y={y(290)} />
       <div
         style={{
           position: "absolute",
@@ -99,7 +99,7 @@ export const ElizaScene: React.FC = () => {
           const youLine = isFirst ? (
             <>
               <Mark at={needAt - 2}>{KEY}</Mark>{" "}
-              <span style={{ color: frame >= handAt ? ACCENT_INK : INK }}>{captured}</span>
+              <span style={{ color: frame >= handAt ? BLUE_INK : INK }}>{captured}</span>
             </>
           ) : (
             pair.you
@@ -107,7 +107,7 @@ export const ElizaScene: React.FC = () => {
           const elizaLine = isFirst ? (
             <>
               {reply.slice(0, at)}
-              <span style={{ color: frame >= handAt ? ACCENT_INK : INK }}>{captured}</span>
+              <span style={{ color: frame >= handAt ? BLUE_INK : INK }}>{captured}</span>
               {reply.slice(at + captured.length)}
             </>
           ) : (
@@ -131,8 +131,8 @@ export const ElizaScene: React.FC = () => {
         })}
       </div>
       {/* The reflected words, carried from the input into the reply. */}
-      <Tag x={PX + PW - 24} y={PTOP + PAD + 6} at={handAt + 2} align="right" size={21} color={ACCENT_INK} weight={500} dim={questionAt + 30}>
-        reflected back
+      <Tag x={PX + PW - 24} y={PTOP + PAD + 6} at={handAt + 2} align="right" size={22} color={BLUE_INK} weight={500} dim={questionAt + 30}>
+        Reflected back
       </Tag>
       <div
         style={{
@@ -141,15 +141,15 @@ export const ElizaScene: React.FC = () => {
           top: PTOP + PH + 14,
           width: PW,
           height: 4,
-          background: ACCENT,
+          background: INK,
           borderRadius: 2,
           transformOrigin: "0 50%",
           transform: `scaleX(${ease(frame, noAt - 2, 18)})`,
           opacity: 0.9 * (1 - settle * 0.3),
         }}
       />
-      <Tag x={PX} y={PTOP + PH + 34} at={noAt} size={23} color={ACCENT_INK} weight={500}>
-        just patterns and canned replies
+      <Tag x={PX} y={PTOP + PH + 34} at={noAt} size={23} color={INK} weight={500}>
+        Just patterns and canned replies
       </Tag>
 
       {/* The secretary, in his own words. */}

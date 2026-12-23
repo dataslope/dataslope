@@ -9,14 +9,14 @@ import { MONO } from "../../theme/fonts";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { HASH, sharedChance } from "./data";
-import { ACCENT, ACCENT_INK, BAR, BLUE_FILL, BLUE_INK, Cell, Drift, HBar, HIGHLIGHT, INK, INK_SOFT, Line, Mark, Mono, OK_INK, Svg, int, VRule } from "./parts";
+import { ACCENT, ACCENT_INK, BAR, BLUE_FILL, Cell, Drift, HBar, HIGHLIGHT, INK, INK_SOFT, Line, Mark, Mono, OK_INK, Svg, int, VRule } from "./parts";
 import { M } from "../../editorial/math";
 
 const AX = 140;
 const PITCH_X = 84;
 const MAP_X = 560;
 /** The thousand buckets: 50 by 20. */
-const BX = 1010;
+const BX = 985;
 const COLS = 50;
 const BP = 12;
 
@@ -127,7 +127,7 @@ export const HashScene: React.FC = () => {
         </Line>
         <div style={{ position: "absolute", left: 670, top: y(262), display: "flex", gap: 14, fontSize: 24, whiteSpace: "nowrap" }}>
           {uses.map((u, i) => (
-            <span key={u.text} style={{ ...note(24, BLUE_INK), fontWeight: 500, opacity: ease(frame, u.at - 2, 10) }}>
+            <span key={u.text} style={{ ...note(24, INK), fontWeight: 500, opacity: ease(frame, u.at - 2, 10) }}>
               {i ? <span style={{ color: INK_SOFT, fontWeight: 500, marginRight: 14 }}>·</span> : null}
               {u.text}
             </span>
@@ -141,13 +141,13 @@ export const HashScene: React.FC = () => {
         {nums.map((v, i) => (
           <React.Fragment key={i}>
             <Cell x={AX + i * PITCH_X} y={aTop} at={twoSumAt + 4 + i * 3} value={v} tone={frame >= eachAt - 2 && i === cur ? "look" : "data"} />
-            <div style={{ position: "absolute", left: AX + i * PITCH_X, width: 64, top: aTop + 74, textAlign: "center", ...label(20, INK_SOFT), ...TABULAR, opacity: ease(frame, twoSumAt + 8, 10) }}>
+            <div style={{ position: "absolute", left: AX + i * PITCH_X, width: 64, top: aTop + 74, textAlign: "center", ...label(22, INK_SOFT), ...TABULAR, opacity: ease(frame, twoSumAt + 8, 10) }}>
               {i}
             </div>
           </React.Fragment>
         ))}
         {ask.map((a, i) => (
-          <Line key={i} at={a.at} x={AX} y={aTop + 124 + i * 40} size={24} color={a.ok ? OK_INK : INK} weight={a.ok ? 700 : 500}>
+          <Line key={i} at={a.at} x={AX} y={aTop + 124 + i * 40} size={24} weight={a.ok ? 700 : 500}>
             {a.text}
           </Line>
         ))}
@@ -167,7 +167,7 @@ export const HashScene: React.FC = () => {
           <M>O(n)</M> time, at the cost of <M>O(n)</M> memory
         </Line>
 
-        <VRule x={945} top={aTop - 50} bottom={y(800) + 60} at={averageAt} />
+        <VRule x={930} top={aTop - 50} bottom={y(800) + 60} at={averageAt} />
 
         {/* Average: a thousand buckets, filling key by key. */}
         <Line at={averageAt} x={BX} y={bTop - 50} size={22} weight={500}>
@@ -210,14 +210,17 @@ export const HashScene: React.FC = () => {
             opacity={last}
           />
         </Svg>
-        <Line at={evenAt + 10} x={BX + COLS * BP + 26} y={bTop + Math.floor(SHARED / COLS) * BP - 12} size={21} weight={500}>
+        <Line at={evenAt + 10} x={BX + COLS * BP + 26} y={bTop + Math.floor(SHARED / COLS) * BP - 12} size={22} weight={500}>
           first shared bucket
         </Line>
-        <Line at={whyAt} x={BX + COLS * BP + 26} y={bTop + Math.floor(SHARED / COLS) * BP + 34} size={21} color={INK_SOFT}>
-          each new key can hit
+        <Line at={whyAt} x={BX + COLS * BP + 26} y={bTop + Math.floor(SHARED / COLS) * BP + 34} size={22} color={INK_SOFT}>
+          Each new key
         </Line>
-        <Line at={whyAt + 6} x={BX + COLS * BP + 26} y={bTop + Math.floor(SHARED / COLS) * BP + 62} size={21} color={INK_SOFT}>
-          any key already in
+        <Line at={whyAt + 6} x={BX + COLS * BP + 26} y={bTop + Math.floor(SHARED / COLS) * BP + 62} size={22} color={INK_SOFT}>
+          can hit any key
+        </Line>
+        <Line at={whyAt + 10} x={BX + COLS * BP + 26} y={bTop + Math.floor(SHARED / COLS) * BP + 90} size={22} color={INK_SOFT}>
+          already in
         </Line>
         <div style={{ position: "absolute", left: BX, top: bTop + 20 * BP + 24, ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, bucketsAt, 10) }}>
           <span style={TABULAR}>{landed}</span> keys: chance two share a bucket{" "}
@@ -250,7 +253,7 @@ export const HashScene: React.FC = () => {
 
         {/* The hash set, answered: the page's own question, asked inside this one. */}
         <div style={{ position: "absolute", left: BX, top: y(704), opacity: ease(frame, worstAt, 12) }}>
-          <div style={{ ...label(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Also asked: What is the time and space complexity of a hash set?</div>
+          <div style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}><span style={{ color: ACCENT_INK }}>Also asked:</span> What is the time and space complexity of a hash set?</div>
           {[
             { at: avgAt, k: "time, on average", v: <M>O(1)</M>, c: OK_INK },
             { at: spaceAt, k: "space", v: <M>O(n)</M>, c: INK },
@@ -259,7 +262,7 @@ export const HashScene: React.FC = () => {
             <div key={r.k} style={{ display: "flex", alignItems: "baseline", gap: 16, marginTop: 10, fontSize: 24, opacity: ease(frame, Math.max(r.at, setAt) - 2, 10), whiteSpace: "nowrap" }}>
               <span style={{ ...note(24, r.c), fontWeight: 500, width: 70 }}>{r.v}</span>
               <span style={note(24, INK)}>{r.k}</span>
-              {i === 2 ? <span style={{ ...note(22, INK_SOFT), opacity: ease(frame, weakAt, 10) }}>(a weak hash, or keys picked to collide)</span> : null}
+              {i === 2 ? <span style={{ ...note(22, INK_SOFT), opacity: ease(frame, weakAt, 10) }}>(when many keys collide)</span> : null}
             </div>
           ))}
           <div style={{ marginTop: 14, fontSize: 22, whiteSpace: "nowrap" }}>

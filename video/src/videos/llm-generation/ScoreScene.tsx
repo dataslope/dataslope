@@ -3,7 +3,8 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { M } from "../../editorial/math";
-import { ACCENT, body, headline, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
+import { body, headline, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER, BAR } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -98,7 +99,7 @@ export const ScoreScene: React.FC = () => {
             width: "2.4em",
             height: "0.8em",
             marginLeft: "0.3em",
-            borderBottom: `6px solid ${ACCENT}`,
+            borderBottom: `6px solid ${BAR}`,
             transformOrigin: "left center",
             transform: `scaleX(${ease(frame, sentenceAt + 8, 16)})`,
           }}
@@ -111,10 +112,10 @@ export const ScoreScene: React.FC = () => {
 
       {/* Column heads. */}
       <Ink at={logitAt - 2} dur={14} style={{ left: ZERO - 80, top: y(380) }}>
-        <span style={label(21)}>Score, or logit</span>
+        <span style={label(22)}>Score, or logit</span>
       </Ink>
       <Ink at={softAt + 6} dur={14} style={{ left: P0, top: y(380) }}>
-        <span style={label(21)}>Probability</span>
+        <span style={label(22)}>Probability</span>
       </Ink>
 
       {/* The band behind the row being read out. */}
@@ -135,10 +136,10 @@ export const ScoreScene: React.FC = () => {
         <line x1={ZERO} x2={ZERO} y1={top} y2={top + (bottom - top) * ease(frame, scoreAt, 18)} stroke={INK} strokeWidth={1.6} />
       </Svg>
       <Note at={scoreAt + 6} x={ZERO} y={bottom + 8} from="up" style={{ transform: "translateX(-50%)" }}>
-        <span style={note(20, INK_SOFT)}>0</span>
+        <span style={note(22, INK_SOFT)}>0</span>
       </Note>
       <Note at={scoreAt + 18} x={160} y={bottom + 24}>
-        <span style={note(20, INK_SOFT)}>…and every other token in the vocabulary</span>
+        <span style={note(22, INK_SOFT)}>…and every other token</span>
       </Note>
 
       {TOKENS.map((_, i) => {
@@ -152,10 +153,12 @@ export const ScoreScene: React.FC = () => {
         const pw = (P1 - P0) * p * pGrow;
         const markAt = i === 0 ? catGetsAt : i === TOKENS.length - 1 ? rockGetsAt : undefined;
         const scoreMark = i === 0 ? catAt : i === TOKENS.length - 1 ? rockAt : undefined;
+        // Black while the reading band is on this row.
+        const ink = onTint(TEXT[i], band * Math.max(0, 1 - Math.abs(bandRow - i)));
         return (
           <React.Fragment key={i}>
             <Ink at={everyAt + i * 4} dur={12} style={{ left: 160, top: rowMid(i) - 24, height: 48, display: "flex", alignItems: "center" }}>
-              <Tok i={i} />
+              <Tok i={i} style={{ color: ink }} />
             </Ink>
             <Svg>
               <rect x={x0} y={cy} width={w} height={h(BAR_H)} fill={FILL[i]} />
@@ -167,12 +170,12 @@ export const ScoreScene: React.FC = () => {
               align={v >= 0 ? "left" : "right"}
               y={rowMid(i) - 15}
             >
-              <span style={{ ...note(23, TEXT[i]), fontWeight: 500 }}>
+              <span style={{ ...note(24, ink), fontWeight: 500 }}>
                 {scoreMark === undefined ? signed(v) : <Marked at={scoreMark + 2}>{signed(v)}</Marked>}
               </span>
             </Note>
             <Note at={dividesAt + i * 4 + 14} x={P0 + (P1 - P0) * p + 14} y={rowMid(i) - 15}>
-              <span style={{ ...note(23, TEXT[i]), fontWeight: 500 }}>
+              <span style={{ ...note(24, ink), fontWeight: 500 }}>
                 {markAt === undefined ? pct(p) : <Marked at={markAt - 2}>{pct(p)}</Marked>}
               </span>
             </Note>
@@ -190,7 +193,7 @@ export const ScoreScene: React.FC = () => {
         />
       </Svg>
       <Note at={gapAt - 2} x={(gapX[0] + gapX[1]) / 2} y={gapY - 32} from="up" style={{ transform: "translateX(-50%)" }}>
-        <span style={{ ...note(21, INK), fontWeight: 500 }}>gap {signed(LOGITS[0] - LOGITS[1])}</span>
+        <span style={{ ...note(22, INK), fontWeight: 500 }}>Gap {signed(LOGITS[0] - LOGITS[1])}</span>
       </Note>
 
       {/* "Three times dog's share": a bracket beside the cat and dog bars. */}
@@ -237,7 +240,7 @@ export const ScoreScene: React.FC = () => {
         </div>
       </Ink>
       <Ink at={pickingAt - 4} dur={12} style={{ left: X0, top: drawY - 42 }}>
-        <span style={label(20)}>The sampler, three runs</span>
+        <span style={label(22)}>The sampler, three runs</span>
       </Ink>
       {DRAWS_T1.slice(0, 3).map((tok, k) => (
         <Note key={k} at={drawAt(k)} x={X0 + 590 + k * 150} y={drawY - 2} from="up">
@@ -259,14 +262,14 @@ export const ScoreScene: React.FC = () => {
       <Arrow from={[X0 + 506, drawY + 26]} to={[X0 + 572, drawY + 26]} at={drawAt(0) - 6} dur={10} />
       {/* The first draw is the 21.6% token: drawn, not picked. */}
       <Note at={diffAt - 2} x={X0 + 590} y={drawY + 62}>
-        <span style={{ ...note(21, TEXT[DRAWS_T1[0]]), fontWeight: 500, whiteSpace: "nowrap" }}>
+        <span style={{ ...note(22, TEXT[DRAWS_T1[0]]), fontWeight: 500, whiteSpace: "nowrap" }}>
           {pct(AT_T1.probs[DRAWS_T1[0]])}, drawn anyway
         </span>
       </Note>
 
       <Note at={softAt + 8} x={1240} y={drawY - 4} width={560}>
-        <span style={note(20, INK_SOFT)}>
-          Illustrative scores, not a real model&apos;s output.
+        <span style={note(22, INK_SOFT)}>
+          Illustrative scores, not a real model’s output.
         </span>
       </Note>
     </AbsoluteFill>

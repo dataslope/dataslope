@@ -59,7 +59,7 @@ export const GrainScene: React.FC = () => {
   const O = GRAIN.orderGrain;
   const og = geoOf(O, RIGHT_X, y(TABLE_Y), h, OPTS);
   const S = GRAIN.split;
-  const sg = geoOf(S, RIGHT_X, og.rowTop(1) + h(80), h, { headH: 46, rowH: 50, bodySize: 24, headSize: 21 });
+  const sg = geoOf(S, RIGHT_X, og.rowTop(1) + h(80), h, { headH: 46, rowH: 50, bodySize: 24, headSize: 22 });
   const total = GRAIN.totals.rows[0][GRAIN.totals.cols.indexOf("shipping_fee")];
   const paid = O.rows[0][O.cols.indexOf("shipping_fee")];
   const share = S.cols.indexOf("fee_share");
@@ -129,13 +129,13 @@ export const GrainScene: React.FC = () => {
         />
         {/* Each column tested against the grain, over its title. */}
         <Note at={everyAt} x={g.right + 30} y={g.top - h(44)} out={moveAt - 6}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Does it make sense per line?</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Does it make sense per line?</span>
         </Note>
         {testRow(qty, qtyAt + 2, true)}
         {testRow(amt, qtyAt + 6, true)}
         {testRow(fee, feeAt + 6, false)}
         <Note at={onceAt} x={g.right + 30} y={g.rowTop(0) + h(12)} out={moveAt - 6}>
-          <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Charged once per order</span>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Charged once per order</span>
         </Note>
         <Note at={threeAt} x={g.right + 30} y={g.rowTop(1) + h(14)} out={moveAt - 6}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Order 1001, three lines</span>
@@ -153,7 +153,7 @@ export const GrainScene: React.FC = () => {
 
         {/* Where it belongs: a fact at order grain, or split by amount. */}
         <Note at={moveAt - 2} x={RIGHT_X} y={y(GRAIN_Y) + h(8)}>
-          <span style={{ ...label(23, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Grain: one row per order</span>
+          <span style={{ ...label(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Grain: one row per order</span>
         </Note>
         <TableName g={og} at={moveAt}>
           <Mono>fact_orders</Mono>
@@ -195,12 +195,14 @@ export const GrainScene: React.FC = () => {
             Nothing errors.
             <span style={{ opacity: ease(frame, wrongAt, 10) }}>
               {" "}
-              The total is <span style={{ color: ACCENT_INK, fontWeight: 500 }}>simply wrong</span>.
+              The total is <b>simply wrong</b>.
             </span>
           </span>
         </Note>
         <Note at={catchesAt} x={X0} y={below + h(172)}>
-          <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>A declared grain catches it before anyone sums.</span>
+          <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            <b>A declared grain</b> catches it before anyone sums.
+          </span>
         </Note>
       </Drift>
     </AbsoluteFill>

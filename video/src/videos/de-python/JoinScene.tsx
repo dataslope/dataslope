@@ -28,11 +28,11 @@ import {
 } from "./parts";
 import { Mono } from "./mono";
 
-const TOP = 330;
-const SIZE = 21;
+const TOP = 316;
+const SIZE = 24;
 const ORDERS_X = 540;
 const OUT_X = 1120;
-const LOW = 612;
+const LOW = 582;
 
 /**
  * Question 9, the page's join: a dict built from the smaller side (users),
@@ -66,18 +66,16 @@ export const JoinScene: React.FC = () => {
   const outBuild = missAt - 4;
 
   const U = JOIN.users;
-  const ug = geoOf(U, X0, y(TOP), h, { rowH: 54 });
+  const ug = geoOf(U, X0, y(TOP), h, { headH: 46, rowH: 48 });
   const O = JOIN.after;
-  const og = geoOf(O, ORDERS_X, y(TOP), h, { rowH: 54 });
+  const og = geoOf(O, ORDERS_X, y(TOP), h, { headH: 46, rowH: 48 });
   const uid = O.cols.indexOf("user_id");
   const B = JOIN.build.lines;
-  // The comprehension, down to its closing bracket (the print loop after it
-  // is what the console beside it shows).
-  const P = JOIN.probe.lines.slice(0, JOIN.probe.lines.findIndex((l) => l.trim() === "]") + 1);
+  const P = JOIN.probe.lines;
   const low = y(LOW);
   /** The cost notes: under the joined rows' console, right of the orders. */
-  const costTop = y(TOP) + consoleHeight(JOIN.probe.out.length, 20) + h(26);
-  const probeTop = low + listingHeight(B.length, SIZE) + h(30);
+  const costTop = y(TOP) + consoleHeight(JOIN.probe.out.length, SIZE) + h(12);
+  const probeTop = low + listingHeight(B.length, SIZE) + h(26);
   const userRow = (i: number) => U.rows.findIndex((r) => r[U.cols.indexOf("user_id")] === O.rows[i][uid]);
   const M = JOIN.missing.lines;
   const mH = listingHeight(M.length, SIZE);
@@ -130,19 +128,19 @@ export const JoinScene: React.FC = () => {
           lines={B}
           x={X0}
           top={low}
-          width={700}
+          width={740}
           size={SIZE}
           at={buildAt}
           dim={outBuild}
           marks={[{ line: 0, at: nameAt, color: MARK_OK }]}
         />
-        <Console lines={[JOIN.build.value]} x={X0 + 730} top={low} width={330} size={21} at={nameAt} dim={outBuild} />
+        <Console lines={[JOIN.build.value]} x={X0 + 770} top={low} width={360} size={SIZE} at={nameAt} dim={outBuild} />
         <Listing
           lines={P}
           x={X0}
           top={probeTop}
-          width={1160}
-          size={20}
+          width={920}
+          size={SIZE}
           at={scanAt - 2}
           out={outBuild}
           marks={[{ line: lineOf(P, "by_id[o"), at: lookAt, color: MARK_OK }]}
@@ -151,8 +149,8 @@ export const JoinScene: React.FC = () => {
           lines={JOIN.probe.out}
           x={OUT_X}
           top={y(TOP)}
-          width={640}
-          size={20}
+          width={704}
+          size={SIZE}
           at={lookAt}
           lineAt={JOIN.probe.out.map((_, i) => lookAt + i * 14 + 6)}
           dim={outBuild}
@@ -168,7 +166,7 @@ export const JoinScene: React.FC = () => {
             </Mark>
           </span>
         </Note>
-        <Note at={everyAt} x={OUT_X} y={costTop + h(50)}>
+        <Note at={everyAt} x={OUT_X} y={costTop + h(46)}>
           <span style={{ ...note(30, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Every pair{" "}
             <Mark at={timesAt} color={MARK_BAD}>
@@ -176,25 +174,25 @@ export const JoinScene: React.FC = () => {
             </Mark>
           </span>
         </Note>
-        <Note at={timesAt + 12} x={OUT_X} y={costTop + h(100)}>
+        <Note at={timesAt + 12} x={OUT_X} y={costTop + h(90)}>
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
             <i>n</i> orders, <i>m</i> users; only the smaller side is held in memory
           </span>
         </Note>
 
         {/* ── The follow-up: a user who isn't there ── */}
-        <Listing lines={M} x={X0} top={probeTop} width={1000} size={SIZE} at={missAt + 4} marks={[{ line: lineOf(M, "by_id[o"), at: squareAt, color: MARK_BAD }]} />
-        <ErrorBox x={X0 + 1030} top={probeTop} width={360} at={squareAt + 6} kind={JOIN.missing.kind} message={JOIN.missing.message} size={24} />
+        <Listing lines={M} x={X0} top={probeTop} width={900} size={SIZE} at={missAt + 4} marks={[{ line: lineOf(M, "by_id[o"), at: squareAt, color: MARK_BAD }]} />
+        <ErrorBox x={X0 + 930} top={probeTop} width={360} at={squareAt + 6} kind={JOIN.missing.kind} message={JOIN.missing.message} size={24} />
         <Listing
           lines={L}
           x={X0}
           top={probeTop + mH + h(26)}
-          width={1000}
+          width={900}
           size={SIZE}
           at={getAt - 2}
           marks={[{ line: 0, at: getAt + 6, color: MARK_OK }]}
         />
-        <Console lines={[JOIN.left.value]} x={X0 + 1030} top={probeTop + mH + h(26)} width={460} size={21} at={getAt + 4} marks={[{ line: 0, at: leftAt, color: MARK_OK }]} />
+        <Console lines={[JOIN.left.value]} x={X0 + 930} top={probeTop + mH + h(26)} width={460} size={SIZE} at={getAt + 4} marks={[{ line: 0, at: leftAt, color: MARK_OK }]} />
       </Drift>
     </AbsoluteFill>
   );

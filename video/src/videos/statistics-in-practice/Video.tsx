@@ -39,10 +39,10 @@ const Scenes: React.FC = () => {
       <Scene from={0} to={until(cut("jobs"))} fade={6}>
         <LookScene />
       </Scene>
-      <Scene from={cut("jobs")} to={until(cut("split"))} fade={6}>
+      <Scene from={cut("jobs")} to={until(cut("seen"))} fade={6}>
         <WallScene />
       </Scene>
-      <Scene from={cut("split")} to={until(cut("design"))} fade={6}>
+      <Scene from={cut("seen")} to={until(cut("design"))} fade={6}>
         <HoldoutScene />
       </Scene>
       <Scene from={cut("design")} to={until(cut("who"))} fade={6}>

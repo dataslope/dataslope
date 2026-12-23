@@ -48,8 +48,8 @@ const Entry: React.FC<{ at: number; x: number; y: number; op: string; text: stri
         transform: `translateX(${(1 - p) * -14}px)`,
       }}
     >
-      <span style={{ fontFamily: MONO, fontSize: 22, fontWeight: 500, color: BLUE_INK }}>{op}</span>
-      <span style={{ ...note(20, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{text}</span>
+      <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK }}>{op}</span>
+      <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{text}</span>
     </div>
   );
 };
@@ -97,14 +97,14 @@ export const CdcScene: React.FC = () => {
   const shipped = CDC.after.rows.find((r) => r[0] === "2");
   if (!r4 || !shipped) throw new Error("the CDC figure lost a row");
   const tableTop = y(TOP);
-  const g = geoOf({ cols: CDC.before.cols, rows: [r1, r2, r3, r4] }, X0, tableTop, h, { bodySize: 22, extra: [shipped] });
+  const g = geoOf({ cols: CDC.before.cols, rows: [r1, r2, r3, r4] }, X0, tableTop, h, { bodySize: 24, extra: [shipped] });
   const cols = colsOf(CDC.before);
 
   // The poll and what it returned.
   const pollLines = CDC.pollSql.split("\n");
   const pollTop = tableTop;
   const resultTop = y(560);
-  const rg = geoOf(CDC.poll, POLL_X, resultTop, h, { bodySize: 21, headH: 40, rowH: 44 });
+  const rg = geoOf(CDC.poll, POLL_X, resultTop, h, { bodySize: 24, headH: 42, rowH: 46 });
 
   // The log, along the bottom: three entries in the order they happened.
   const logTop = y(LOG_Y);
@@ -139,7 +139,7 @@ export const CdcScene: React.FC = () => {
 
         {/* The source table, changing. */}
         <TableName g={g} at={pollingAt - 4}>
-          <span style={{ fontFamily: MONO }}>orders</span>, in the source database
+          <span style={{ fontFamily: MONO, fontSize: 22 }}>orders</span>, in the source database
         </TableName>
         <DataTable
           g={g}
@@ -166,19 +166,19 @@ export const CdcScene: React.FC = () => {
         <Note at={pollingAt} x={POLL_X} y={pollTop - 40}>
           <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Polling, since the last run</span>
         </Note>
-        <Listing lines={pollLines} x={POLL_X} top={pollTop} width={580} size={21} at={pollingAt + 2} lineAt={pollLines.map((_, i) => (i === 1 ? updatedAt : pollingAt + 4 + i * 4))} marks={[{ line: 1, at: lastRunAt, out: sinceAt }]} />
+        <Listing lines={pollLines} x={POLL_X} top={pollTop} width={620} size={24} at={pollingAt + 2} lineAt={pollLines.map((_, i) => (i === 1 ? updatedAt : pollingAt + 4 + i * 4))} marks={[{ line: 1, at: lastRunAt, out: sinceAt }]} />
         <TableName g={rg} at={findsAt}>
           The poll returns
         </TableName>
         <DataTable g={rg} cols={colsOf(CDC.poll)} at={findsAt} rows={CDC.poll.rows.map((cells, i) => ({ cells, at: findsAt + 4 + i * 4 }))} />
         <Note at={notThereAt} x={rg.right + 28} y={resultTop + h(6)}>
-          <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap", background: MARK_BAD, padding: "2px 6px" }}>Order 3's delete:</span>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap", background: MARK_BAD, padding: "2px 6px" }}>Order 3’s delete:</span>
           <br />
-          <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>no row left to select</span>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>no row left to select</span>
         </Note>
         <Note at={neverAt} x={rg.right + 28} y={resultTop + h(92)}>
-          <span style={{ ...note(23, ACCENT_INK), whiteSpace: "nowrap" }}>
-            so it never reaches
+          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
+            so it <span style={{ color: ACCENT_INK }}>never reaches</span>
             <br />
             the warehouse
           </span>
@@ -187,7 +187,7 @@ export const CdcScene: React.FC = () => {
         {/* The write-ahead log, streamed downstream. */}
         <Note at={logAt} x={X0} y={logTop - 40}>
           <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            The database's write-ahead log<span style={{ color: INK_SOFT, fontWeight: 500, opacity: ease(frame, orderAt, 10) }}>, in order</span>
+            The database’s write-ahead log<span style={{ color: INK_SOFT, fontWeight: 500, opacity: ease(frame, orderAt, 10) }}>, in order</span>
           </span>
         </Note>
         {ENTRIES.map((e, i) => (
@@ -195,7 +195,7 @@ export const CdcScene: React.FC = () => {
         ))}
         {/* What the letters mean. */}
         <Note at={everyAt + 22} x={OPS_X} y={logTop - 38}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
 
             {OPS.map(([op, word], i) => (
               <React.Fragment key={op}>
@@ -206,23 +206,23 @@ export const CdcScene: React.FC = () => {
           </span>
         </Note>
         <Flow points={[[ex(3) - 6, midY], [kafkaX - 8, midY]]} at={passesAt} color={BAR} />
-        <Node x={kafkaX} y={logTop} w={210} h={76} at={kafkaAt} tone="plain" title="Kafka" sub="a distributed log" size={24} subSize={19} />
+        <Node x={kafkaX} y={logTop} w={210} h={76} at={kafkaAt} tone="plain" title="Kafka" sub="a distributed log" size={24} subSize={22} />
         <Flow points={[[kafkaX + 216, midY], [whX - 8, midY]]} at={kafkaAt + 10} color={BAR} />
         <Node x={whX} y={logTop} w={210} h={76} at={kafkaAt + 16} title="warehouse" size={24} />
         <Note at={kafkaAt + 22} x={whX + 230} y={logTop + 6}>
-          <span style={{ ...note(23, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             All three changes,
             <br />
-            the delete included
+            <span style={{ color: OK_INK }}>the delete included</span>
           </span>
         </Note>
 
         {/* When to use it. */}
         <Note at={whenAt} x={X0} y={logTop + 76 + h(24)}>
           <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
-            <b style={{ color: OK_INK }}>Use it for</b> low-latency replication of transactional data
+            <b>Use it for</b> low-latency replication of transactional data
             <span style={{ opacity: ease(frame, noPollAt, 10) }}>, with no polling of the source</span>
-            <span style={{ opacity: ease(frame, deletesAt, 10), color: OK_INK, fontWeight: 500 }}>, and whenever deletes must arrive</span>
+            <span style={{ opacity: ease(frame, deletesAt, 10) }}>, and whenever deletes must arrive</span>
           </span>
         </Note>
       </Drift>

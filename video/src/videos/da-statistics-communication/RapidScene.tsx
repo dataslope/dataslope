@@ -21,7 +21,7 @@ const ROW = 50;
 
 type Ctx = { w: (beat: string, phrase: string) => number; y: Layout["y"]; h: Layout["h"] };
 
-const tick = (size = 20): React.CSSProperties => ({
+const tick = (size = 22): React.CSSProperties => ({
   fontFamily: SANS,
   fontSize: size,
   fontWeight: 500,
@@ -63,7 +63,7 @@ const Variance: React.FC<{ c: Ctx }> = ({ c }) => {
   const at0 = c.w("r-var", "Variance is");
   const squaredAt = c.w("r-var", "average squared distance");
   const rootAt = c.w("r-var", "its square root");
-  const unitsAt = c.w("r-var", "the data's own units");
+  const unitsAt = c.w("r-var", "the data’s own units");
   const takeAt = c.w("r-var-n", "Take ten");
   const squaresAt = c.w("r-var-n", "Their squared distances");
   const sumAt = c.w("r-var-n", "add to a thousand");
@@ -117,7 +117,7 @@ const Variance: React.FC<{ c: Ctx }> = ({ c }) => {
         const d = deviations[i];
         return (
           <Note key={v} at={squaredAt + i * 3 + 4} x={at(s, v) + (d < 0 ? -64 : 14)} y={c.y(340) + i * c.h(30) - 14}>
-            <span style={{ ...label(19, BLUE_INK), ...TABULAR, whiteSpace: "nowrap" }}>
+            <span style={{ ...label(22, BLUE_INK), ...TABULAR, whiteSpace: "nowrap" }}>
               {d === 0 ? "" : `${d < 0 ? "−" : "+"}${Math.abs(d)}`}
             </span>
           </Note>
@@ -131,12 +131,12 @@ const Variance: React.FC<{ c: Ctx }> = ({ c }) => {
       <Note at={rootAt - 2} x={R_X + 40} y={row(1)}>
         <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
           <b>Standard deviation</b>: its square root
-          <span style={{ opacity: ease(frame, unitsAt - 2, 10) }}>, in the data&apos;s own units</span>
+          <span style={{ opacity: ease(frame, unitsAt - 2, 10) }}>, in the data’s own units</span>
         </span>
       </Note>
       {/* The page's 10 to 50, worked: the squares, then both divisors. */}
       <Note at={Math.min(takeAt + 8, squaresAt) - 2} x={R_X + 40} y={row(2)}>
-        <span style={{ ...note(26, BLUE_INK), whiteSpace: "nowrap" }}>
+        <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
           Squared: <Num>{V.squares.map(count).join(" + ")}</Num>
           <span style={{ opacity: ease(frame, sumAt - 2, 10) }}>
             {" "}= <b><Num>{count(V.sumSquares)}</Num></b>
@@ -152,22 +152,22 @@ const Variance: React.FC<{ c: Ctx }> = ({ c }) => {
         </span>
       </Note>
       <Note at={ddofAt - 2} x={R_X + 40} y={row(4)}>
-        <span style={{ ...note(26, BLUE_INK), whiteSpace: "nowrap" }}>
+        <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
           <Num>
             {count(V.sumSquares)} ÷ {V.n - 1} ={" "}
             <b style={{ opacity: ease(frame, fiftyAt - 2, 10) }}>{fmt(V.var, 0)}</b>
           </Num>
-          : pandas&apos; <Mono>.var()</Mono> treats it as a sample, n − 1
+          : pandas’ <Mono>.var()</Mono> treats it as a sample, n − 1
         </span>
       </Note>
       <Note at={closerAt - 2} x={R_X + 40} y={row(5)}>
         <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
-          A sample&apos;s own mean sits closer to its points, so ÷ n comes out small
+          A sample’s own mean sits closer to its points, so ÷ n comes out small
         </span>
       </Note>
       <Note at={sdAt - 4} x={R_X + 40} y={row(6)}>
-        <span style={{ ...note(28, BLUE_INK), whiteSpace: "nowrap" }}>
-          Standard deviation: <Num>√{fmt(V.var, 0)} =</Num> <b><Num>{fmt(V.std)}</Num></b>
+        <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>
+          Standard deviation: <Num>√{fmt(V.var, 0)} =</Num> <b style={{ color: BLUE_INK }}><Num>{fmt(V.std)}</Num></b>
         </span>
       </Note>
     </>
@@ -188,7 +188,7 @@ const Mode: React.FC<{ c: Ctx }> = ({ c }) => {
   return (
     <>
       <Note at={at0 - 4} x={R_X + 40} y={top - c.h(10)}>
-        <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Support tickets, by type</span>
+        <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Support tickets, by type</span>
       </Note>
       {rows.map(([name, count], i) => {
         const p = ease(frame, at0 + 4 + i * 3, 14);
@@ -222,7 +222,7 @@ const Mode: React.FC<{ c: Ctx }> = ({ c }) => {
         <span style={{ ...note(28, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Mode: {RAPID.mode.mode}</span>
       </Note>
       <Note at={twoAt - 2} x={R_X + 40} y={top + c.h(330)}>
-        <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>Two peaks in a distribution? check for two groups</span>
+        <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>Two peaks in a distribution? Check for two groups</span>
       </Note>
     </>
   );
@@ -235,7 +235,7 @@ const Normal: React.FC<{ c: Ctx }> = ({ c }) => {
   const at0 = c.w("r-normal", "A normal distribution");
   const setAt = c.w("r-normal", "its mean and standard deviation");
   const whyAt = c.w("r-normal-why", "It matters because");
-  const evenAt = c.w("r-normal-why", "even when the data isn't");
+  const evenAt = c.w("r-normal-why", "even when the data isn’t");
   const leanAt = c.w("r-normal-why", "Confidence intervals and A B tests");
   const skewAt = c.w("r-normal-why", "skewed raw data");
   const bands = [
@@ -287,17 +287,17 @@ const Normal: React.FC<{ c: Ctx }> = ({ c }) => {
       {/* Why an analyst cares: the averages are near-normal, whatever the data. */}
       <Note at={whyAt - 2} x={R_X + 40} y={c.y(306)}>
         <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
-          <b>Why it matters</b>: a big sample&apos;s average comes out close to normal,
+          <b>Why it matters</b>: a big sample’s average comes out close to normal,
         </span>
       </Note>
       <Note at={evenAt - 2} x={R_X + 40} y={c.y(306) + c.h(38)}>
         <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
-          even when the data isn&apos;t
+          even when the data isn’t
           <span style={{ opacity: ease(frame, leanAt - 2, 10) }}>, and intervals and A/B tests lean on that</span>
         </span>
       </Note>
       <Note at={skewAt - 2} x={R_X + 40} y={c.y(306) + 2 * c.h(38)}>
-        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>so skewed raw data doesn&apos;t break them by itself</span>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>so skewed raw data doesn’t break them by itself</span>
       </Note>
     </>
   );
@@ -345,8 +345,8 @@ const Population: React.FC<{ c: Ctx }> = ({ c }) => {
       </Note>
       <Line s={s} y={lineY} ticks={[46, 48, 50, 52, 54, 56]} at={manyAt - 6} />
       <Svg opacity={ease(frame, manyAt + 4, 12)}>
-        <text x={s.b} y={lineY + 62} textAnchor="end" style={{ ...tick(19), fontWeight: 500, fontVariantNumeric: "normal" }}>
-          each dot: one sample&apos;s average order value, $
+        <text x={s.b} y={lineY + 62} textAnchor="end" style={{ ...tick(22), fontWeight: 500, fontVariantNumeric: "normal" }}>
+          each dot: one sample’s average order value, $
         </text>
       </Svg>
       <VLine

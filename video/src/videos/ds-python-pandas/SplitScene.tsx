@@ -28,7 +28,7 @@ const SPLIT_X = 560;
 const APPLY_X = 900;
 const COMBINE_X = 1300;
 const HEAD_Y = 290;
-const SIZE = 20;
+const SIZE = 24;
 
 /**
  * Question 2 on the page's six rows. First as three columns: split (one
@@ -78,11 +78,11 @@ export const SplitScene: React.FC = () => {
   let cursor = y(TOP) + h(28);
   for (const rows of groups) {
     pieceTops.push(cursor);
-    cursor += h(36) + rows.length * h(44) + h(64);
+    cursor += h(40) + rows.length * h(44) + h(60);
   }
   const pieces = groups.map((rows, k) => {
     const t = { cols: ["", "amount"], rows: rows.map((i) => [F.rows[i][0], F.rows[i][amount]]) };
-    return { t, g: geoOf(t, SPLIT_X, pieceTops[k], h, { headH: 36, rowH: 44, bodySize: 24, headSize: 20 }) };
+    return { t, g: geoOf(t, SPLIT_X, pieceTops[k], h, { headH: 40, rowH: 44 }) };
   });
   const splitTimes = groups.map((_, k) => splitAt + 4 + k * 8);
   const S = SPLIT.one;
@@ -90,15 +90,15 @@ export const SplitScene: React.FC = () => {
 
   // ── What groupby returns ──
   const objTop = y(TOP);
-  const oneX = 620;
+  const oneX = 520;
   const oneTop = y(TOP);
   const og = geoOf(S, oneX, oneTop + listingHeight(1, SIZE) + h(54), h, { rowH: 52 });
   const N = SPLIT.named;
-  const namedX = 1180;
+  const namedX = 1160;
   const ng = geoOf(N, namedX, y(TOP) + listingHeight(N.lines.length, SIZE) + h(54), h, { rowH: 52 });
   const header = (text: string, x: number, at: number) => (
     <Note at={at} x={x} y={y(HEAD_Y)} out={out1}>
-      <span style={{ ...label(22, INK_SOFT), fontWeight: 500, letterSpacing: "0.08em", textTransform: "uppercase" }}>{text}</span>
+      <span style={{ ...label(24, INK_SOFT), fontWeight: 500 }}>{text}</span>
     </Note>
   );
 
@@ -124,9 +124,9 @@ export const SplitScene: React.FC = () => {
           rows={F.rows.map((cells, i) => ({ cells, at: asked - 2 + i * 2 }))}
           bands={groups.flatMap((rows, k) => rows.map((row) => ({ row, at: splitTimes[k], out: applyAt, color: MARK_KEY })))}
         />
-        {header("split", SPLIT_X, splitAt)}
-        {header("apply", APPLY_X, applyAt)}
-        {header("combine", COMBINE_X, combineAt)}
+        {header("Split", SPLIT_X, splitAt)}
+        {header("Apply", APPLY_X, applyAt)}
+        {header("Combine", COMBINE_X, combineAt)}
         {pieces.map(({ t, g }, k) => (
           <React.Fragment key={keys[k]}>
             <TableName g={g} at={splitTimes[k]} out={out1}>
@@ -168,7 +168,7 @@ export const SplitScene: React.FC = () => {
         />
 
         {/* ── What groupby returns ── */}
-        <Listing lines={['df.groupby("region")']} x={X0} top={objTop} width={420} size={SIZE} at={aloneAt} />
+        <Listing lines={['df.groupby("region")']} x={X0} top={objTop} width={350} size={SIZE} at={aloneAt} />
         <Note at={objAt} x={X0} y={objTop + listingHeight(1, SIZE) + h(30)}>
           <Badge tone="blue" size={24} style={CODE_BADGE}>
             {SPLIT.grouped}
@@ -180,7 +180,7 @@ export const SplitScene: React.FC = () => {
           </span>
         </Note>
 
-        <Listing lines={S.lines} x={oneX} top={oneTop} width={500} size={SIZE} at={oneAt - 4} />
+        <Listing lines={S.lines} x={oneX} top={oneTop} width={570} size={SIZE} at={oneAt - 4} />
         <DataTable
           g={og}
           cols={colsOf(S, { amount: { ink: BLUE_INK } })}
@@ -190,7 +190,7 @@ export const SplitScene: React.FC = () => {
         />
         <Note at={seriesAt + 4} x={oneX} y={og.rowTop(S.rows.length) + h(22)}>
           <span style={label(22)}>
-            <Badge tone="blue" size={22}>
+            <Badge tone="blue" size={24} style={CODE_BADGE}>
               Series
             </Badge>
           </span>
@@ -206,7 +206,7 @@ export const SplitScene: React.FC = () => {
         />
         <Note at={frameAt + 4} x={namedX} y={ng.rowTop(N.rows.length) + h(22)}>
           <span style={label(22)}>
-            <Badge tone="blue" size={22}>
+            <Badge tone="blue" size={24} style={CODE_BADGE}>
               DataFrame
             </Badge>
           </span>

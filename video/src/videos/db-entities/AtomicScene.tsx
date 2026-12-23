@@ -3,7 +3,7 @@ import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { Entity, ENTITY, entityLayout, useEntityLayout } from "../../editorial/erd";
 import { useLayout } from "../../editorial/layout";
-import { INK, INK_SOFT, note, PAPER } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, INK, INK_SOFT, note, PAPER } from "../../editorial/style";
 import { Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -53,13 +53,14 @@ export const AtomicScene: React.FC = () => {
     x: BOX_X,
     y: y(352),
     width: BOX_W,
+    text: 24,
     name: "customers",
     // No key badge yet: the video names PK when it draws the diagram.
     columns: [{ name: "id" }, { name: "name" }, { name: "email" }, { name: "address" }],
   });
   const addressRow = customers.columns.findIndex((c) => c.name === "address");
   const address = customers.rows[addressRow];
-  const addresses = entityLayout({ x: BOX_X, y: y(720), width: BOX_W, name: "addresses", columns: [] }, h);
+  const addresses = entityLayout({ x: BOX_X, y: y(720), width: BOX_W, text: 24, name: "addresses", columns: [] }, h);
   // The new entity rises out of the address row and settles below.
   const rise = ease(frame, savedAt, 22);
   const dy = lerp(customers.rows[addressRow].top - addresses.y, 0, rise);
@@ -85,7 +86,8 @@ export const AtomicScene: React.FC = () => {
       <Sfx name="el-tap" at={savedAt + 20} level={-29} />
 
       <Drift from={tooAt} to={end + 70} scale={0.02} origin={[1440, 600]}>
-        <Headline lead="One value per cell." leadAt={from - 6} out={n.beat("erd-in").from - 2} />
+        <Headline lead="One value per cell." leadAt={from - 6} out={detailsAt - 14} />
+        <Headline lead="Details of its own?" leadAt={detailsAt - 4} turn="Its own table." turnAt={tooAt - 6} out={n.beat("erd-in").from - 2} />
 
         {/* ── A packed cell ── */}
         <div style={{ position: "absolute", inset: 0, opacity: 1 - ease(frame, leftOut, 16) }}>
@@ -103,12 +105,12 @@ export const AtomicScene: React.FC = () => {
             />
           </div>
           <Note at={packAt + 2} x={X + g.xs[PHONES_COL] * S} y={tableBottom + 14} from="up">
-            <span style={{ ...note(23, STAT_INK), whiteSpace: "nowrap" }}>Two facts in one cell</span>
+            <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>Two facts in one cell</span>
           </Note>
-          <Listing lines={[PACKED.search]} x={X} top={y(560)} width={960} size={22} at={searchAt - 6} lineAt={[searchAt - 2]} />
+          <Listing lines={[PACKED.search]} x={X} top={y(560)} width={960} size={24} at={searchAt - 6} lineAt={[searchAt - 2]} />
           {/* One line at one size: Postgres's answer stands out by its ink and weight. */}
           <Ink at={nothingAt - 2} dur={14} style={{ left: X, top: y(650), whiteSpace: "nowrap", display: "flex", alignItems: "baseline", gap: 16 }}>
-            <span style={{ fontFamily: MONO, fontSize: 24, color: STAT_INK, fontWeight: 500 }}>({PACKED.found} rows)</span>
+            <span style={{ fontFamily: MONO, fontSize: 24, color: ACCENT_INK, fontWeight: 500 }}>({PACKED.found} rows)</span>
             <span style={note(24, INK_SOFT)}>though Ada has that number</span>
           </Ink>
         </div>
@@ -135,10 +137,10 @@ export const AtomicScene: React.FC = () => {
             />
             <line
               x1={BOX_X + ENTITY.pad - 6}
-              x2={BOX_X + ENTITY.pad - 6 + 104 * strike}
+              x2={BOX_X + ENTITY.pad - 6 + (12 + "address".length * 0.6 * customers.text) * strike}
               y1={address.mid}
               y2={address.mid}
-              stroke={STAT_INK}
+              stroke={ACCENT}
               strokeWidth={2.6}
               strokeLinecap="round"
               opacity={strike > 0 ? 1 : 0}

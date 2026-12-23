@@ -234,13 +234,14 @@ for triaging recurring quality issues.
 
 On a pull request, CI runs `dbt build --select state:modified+`, building and
 testing only changed models plus their downstream dependents, using **state
-comparison** against the production manifest. This "slim CI" catches breakage on
+comparison** against the production manifest. `--defer` points any `ref` to a
+model the run did not build at the production table. This "slim CI" catches breakage on
 the PR without rebuilding every model, keeping feedback fast while blocking
 merges that fail tests.
 
 ```bash
 # Slim CI: build + test only what changed and its children
-dbt build --select state:modified+ --state ./prod-artifacts
+dbt build --select state:modified+ --defer --state ./prod-artifacts
 ```
 
 ### How do you respond to a failing test in CI vs in production?

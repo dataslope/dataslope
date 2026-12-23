@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { Axis, Bars, sx, type XScale } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
-import { body, HAIRLINE, halo, headline, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
+import { body, HAIRLINE, halo, headline, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER, TABULAR, BAR } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -97,12 +97,12 @@ export const MedianScene: React.FC = () => {
         })}
       </Svg>
       <Axis scale={X} base={y(AXIS1)} ticks={[0, 20, 40, 60, 80, 100, 120, 140]} at={incomesAt - 6} />
-      <Note at={skewedAt - 2} x={sx(X, 70)} y={y(STRIP) - 46}>
-        <span style={{ ...note(22, INK_SOFT), ...halo, whiteSpace: "nowrap" }}>a few large incomes, far out</span>
+      <Note at={skewedAt - 2} x={sx(X, 70)} y={y(STRIP) - 58}>
+        <span style={{ ...note(22, INK_SOFT), ...halo, whiteSpace: "nowrap" }}>A few large incomes, far out</span>
       </Note>
       <Rule x={sx(X, K(MEDIAN.median))} y0={y(STRIP) + h(26)} y1={y(STRIP) - h(30)} at={medianAt - 2} color={EST} width={4} />
       <Note at={honestAt - 4} x={sx(X, K(MEDIAN.median)) - 12} y={y(STRIP) - 52} align="right" from="right">
-        <span style={{ ...note(22, EST_INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>median {dollars(MEDIAN.median)}</span>
+        <span style={{ ...note(22, EST_INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>Median {dollars(MEDIAN.median)}</span>
       </Note>
 
       {/* ── The one word ── */}
@@ -135,7 +135,7 @@ export const MedianScene: React.FC = () => {
           scale={XZ}
           base={y(HIST_BASE)}
           unit={h(UNIT)}
-          color={ds("red", 200)}
+          color={ds("orange", 200)}
           gap={1}
           opacity={tails}
         />
@@ -148,9 +148,9 @@ export const MedianScene: React.FC = () => {
       </Svg>
       <Note at={onlyAt - 2} x={sx(XZ, 37.6)} y={y(HIST_BASE) - h(HIST_H * 0.62)}>
         <span style={{ ...note(22, INK), ...halo, whiteSpace: "nowrap" }}>
-          only {MEDIAN.distinct} different values
+          Only {MEDIAN.distinct} different values
           <br />
-          <span style={{ color: DATA }}>blue ticks: the incomes</span>
+          <span style={{ color: DATA }}>Blue ticks: the incomes</span>
         </span>
       </Note>
       <Rule x={sx(XZ, K(MEDIAN.lo))} y0={y(HIST_BASE)} y1={y(HIST_BASE) - h(HIST_H) - 40} at={thirtyAt - 4} color={INK} width={2.2} />
@@ -168,26 +168,26 @@ export const MedianScene: React.FC = () => {
 
       {/* ── Right column: the count, then the interval ── */}
       <div style={{ position: "absolute", left: COL, top: y(560), opacity: ease(frame, pileAt - 6, 12) }}>
-        <div style={label(21, INK_SOFT)}>Resamples</div>
+        <div style={label(22, INK_SOFT)}>Resamples</div>
         <div style={{ ...headline(72), ...TABULAR, marginTop: 4, color: k >= MEDIAN.B ? INK : EST_INK }}>
           {k.toLocaleString("en-US")}
         </div>
       </div>
       <Ink at={middleAt - 4} dur={14} style={{ left: COL, top: y(700), width: 420 }}>
         <div style={{ height: 1, background: HAIRLINE, marginBottom: 12 }} />
-        <div style={label(21, INK_SOFT)}>95% interval for the median</div>
+        <div style={label(22, INK_SOFT)}>95% interval for the median</div>
       </Ink>
       <div style={{ position: "absolute", left: COL, top: y(748), display: "flex", gap: "0.3em", whiteSpace: "nowrap", ...headline(44) }}>
         <Slot at={eightHundredAt - 4}>{dollars(MEDIAN.lo)}</Slot>
         <Slot at={oneHundredAt - 4}>to {dollars(MEDIAN.hi)}</Slot>
       </div>
       <Ink at={formulaAt - 4} dur={16} style={{ left: COL, top: y(818), whiteSpace: "nowrap" }}>
-        <span style={{ ...body(30, true), color: EST_INK }}>No formula needed.</span>
-        <div style={{ height: 3, marginTop: 4, background: EST, width: `${100 * ease(frame, neededEndAt - 2, 18)}%`, borderRadius: 2 }} />
+        <span style={{ ...body(30, true), color: INK }}>No formula needed.</span>
+        <div style={{ height: 3, marginTop: 4, background: BAR, width: `${100 * ease(frame, neededEndAt - 2, 18)}%`, borderRadius: 2 }} />
       </Ink>
       <Note at={rangeFiveAt - 2} x={(sx(XZ, K(MEDIAN.lo)) + sx(XZ, K(MEDIAN.hi))) / 2} y={y(HIST_BASE) - h(HIST_H) - 76} from="up">
         <span style={{ ...note(22, INK), fontWeight: 500, ...halo, whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
-          the middle 95%
+          The middle 95%
         </span>
       </Note>
     </AbsoluteFill>

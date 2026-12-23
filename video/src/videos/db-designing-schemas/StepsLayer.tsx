@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, body } from "../../editorial/style";
+import { body, INK } from "../../editorial/style";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { lerp, PathArrow, RAIL, StepList } from "./parts";
@@ -74,7 +74,7 @@ export const StepsLayer: React.FC = () => {
 
       <div style={{ position: "absolute", left: x, top, transform: `scale(${scale})`, transformOrigin: "0 0", width: RAIL.width, height: 8 * RAIL.pitch }}>
         <StepList named={named} railFrom={railFrom} active={active} flash={{ step: 7, at: breaksAt - 2 }} />
-        <PathArrow points={loop} at={loopAt - 2} dur={22} out={loopOut} color={ACCENT_INK} width={2.4} radius={14} />
+        <PathArrow points={loop} at={loopAt - 2} dur={22} out={loopOut} color={INK} width={2.4} radius={14} />
         <div
           style={{
             position: "absolute",
@@ -82,7 +82,7 @@ export const StepsLayer: React.FC = () => {
             top: 3.5 * RAIL.pitch,
             opacity: ease(frame, reviseAt - 4, 12) * (1 - ease(frame, loopOut, 10)),
             ...body(28, true),
-            color: ACCENT_INK,
+            color: INK,
             whiteSpace: "nowrap",
           }}
         >

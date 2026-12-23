@@ -11,7 +11,9 @@ import { Sfx } from "../../sound/Sfx";
 import { GRAPH, LISTING } from "./data";
 import { Arrow, Code, Drift, edgeKey, Graph, type GEdge, type GNode, BIG, lerpLayout, lineOf, Listing, listingWidth, Mark, MARK_RED, sliceLayout, SLICE_EDGE, X0 } from "./parts";
 
-const SIZE = 20;
+const SIZE = 24;
+/** The columns, set so the code under each box has its own room. */
+const PITCH = 394;
 
 /** The page's source declaration (its freshness block's first four lines). */
 const SOURCE_DECL = ["sources:", "  - name: raw", "    tables:", "      - name: orders"];
@@ -70,7 +72,7 @@ export const RefScene: React.FC = () => {
 
   const top = y(394);
   const row = h(92);
-  const slice = sliceLayout({ left: X0, top, row, pitch: BIG.pitch, w: BIG.w });
+  const slice = sliceLayout({ left: X0, top, row, pitch: PITCH, w: BIG.w });
   // Question 2 keeps the fact on the orders row, straight after its parent;
   // Question 3 drops it to where both branches meet.
   const refLayout = { ...slice, fct_orders: { ...slice.fct_orders, cy: top } };
@@ -79,19 +81,19 @@ export const RefScene: React.FC = () => {
 
   // ── Question 2's code, under each box ──
   const codeTop = top + h(58);
-  const sourceLine = LISTING.sourceLine;
-  const fctFrom = LISTING.fctOrders[lineOf(LISTING.fctOrders, "ref('stg_orders')")].replace(/\s+--.*$/, "");
+  // The page's one line, its FROM on a line of its own.
+  const sourceLine = LISTING.sourceLine.flatMap((l) => l.replace(" FROM ", "\nFROM ").split("\n"));
+  // Its trailing comment and the spaces that align its alias left out.
+  const fctFrom = LISTING.fctOrders[lineOf(LISTING.fctOrders, "ref('stg_orders')")].replace(/\s+--.*$/, "").replace(/\s{2,}AS /, " AS ");
   const fctLines = [LISTING.fctOrders[0], fctFrom];
-  // The alias was aligned for the longer ref call; one space before it once
-  // the shorter name is in.
-  const hardLine = fctFrom.replace("{{ ref('stg_orders') }}", "analytics.stg_orders").replace(/\s{2,}AS /, " AS ");
+  const hardLine = fctFrom.replace("{{ ref('stg_orders') }}", "analytics.stg_orders");
   const swapped = frame >= hardAt + 4;
   const codeOut = q3At - 2;
 
   // ── The build order, Question 2 ──
   const orderY = y(690);
   const ORDER_X = X0 + 170;
-  const SLOT = 250;
+  const SLOT = 270;
   const swap = ease(frame, beforeAt + 2, 18);
   const orderIdx = { stg_orders: swap, fct_orders: 1 - swap };
 
@@ -189,10 +191,9 @@ export const RefScene: React.FC = () => {
           size={SIZE}
           at={factAt + 4}
           out={codeOut}
-          ink={swapped ? { 1: ACCENT_INK } : {}}
           marks={swapped ? [{ line: "analytics.stg_orders", text: "analytics.stg_orders", at: hardAt + 6, color: MARK_RED }] : [{ line: "ref(", text: "{{ ref('stg_orders') }}", at: throughRefAt + 2 }]}
         />
-        <Note at={refAt} x={slice.fct_orders.x} y={codeTop + h(132)} out={codeOut}>
+        <Note at={refAt} x={slice.fct_orders.x} y={codeTop + h(118)} out={codeOut}>
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
             <Code>ref</Code>: another model · <Code>source</Code>: a raw table
           </span>
@@ -218,7 +219,7 @@ export const RefScene: React.FC = () => {
 
         {/* ── Question 3 ── */}
         <Note at={namesAt} x={slice.stg_orders.x + BIG.w + 18} y={top - h(40)} out={bothAt - 4}>
-          <span style={{ fontFamily: SANS, whiteSpace: "nowrap", fontSize: 20 }}>
+          <span style={{ fontFamily: SANS, whiteSpace: "nowrap", fontSize: 22 }}>
             <Code color={INK_SOFT}>{"{{ ref('stg_orders') }}"}</Code>
           </span>
         </Note>

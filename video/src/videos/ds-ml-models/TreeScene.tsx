@@ -40,6 +40,11 @@ const GINI_TOP = 722;
 const GINI_H = 136;
 const COL = 1180;
 const COL_W = 640;
+/** The split as a tree: the root box, and the top of the two boxes below it. */
+const ROOT = { x: COL + 185, top: 330, w: 270, h: 120 };
+const KIDS_TOP = 572;
+/** The height of the line the question is set on. */
+const ASK_H = 34;
 
 /** Each flower's column (its width to one decimal) and its height in the stack. */
 const STACK = (() => {
@@ -71,10 +76,11 @@ const NodeBox: React.FC<{
   x: number;
   y: number;
   w: number;
+  h?: number;
   at: number;
   lines: React.ReactNode[];
   lit?: number;
-}> = ({ x, y, w, at: from, lines, lit = 0 }) => {
+}> = ({ x, y, w, h, at: from, lines, lit = 0 }) => {
   const frame = useCurrentFrame();
   const p = ease(frame, from, 14);
   if (p <= 0) return null;
@@ -85,6 +91,7 @@ const NodeBox: React.FC<{
         left: x,
         top: y,
         width: w,
+        height: h,
         boxSizing: "border-box",
         padding: "12px 16px",
         border: `2px solid ${lit > 0 ? `color-mix(in srgb, ${OK} ${100 * lit}%, ${HAIRLINE})` : HAIRLINE}`,
@@ -181,6 +188,9 @@ export const TreeScene: React.FC = () => {
   const cutTo =
     base + h(24) + (y(GINI_TOP) + h(GINI_H) - base - h(24)) * ease(frame, slideAt, 14);
 
+  // The root's question sits between the box and the two sides it leads to.
+  const askTop = y(ROOT.top) + ROOT.h + 34;
+
   return (
     <AbsoluteFill>
       <Sfx name="el-sprinkle" at={triesAt} level={-36} />
@@ -268,13 +278,13 @@ export const TreeScene: React.FC = () => {
           align="right"
           from="up"
         >
-          <span style={{ ...label(21, INK), ...TABULAR, whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK), ...TABULAR, whiteSpace: "nowrap" }}>
             <b style={{ color: C0 }}>{counts.left[0]}</b> ·{" "}
             <b style={{ color: C1 }}>{counts.left[1]}</b>
           </span>
         </Note>
         <Note at={triesAt + 6} x={at(sx, cut) + 14} y={y(366)} from="up">
-          <span style={{ ...label(21, INK), ...TABULAR, whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK), ...TABULAR, whiteSpace: "nowrap" }}>
             <b style={{ color: C0 }}>{counts.right[0]}</b> ·{" "}
             <b style={{ color: C1 }}>{counts.right[1]}</b>
           </span>
@@ -289,7 +299,6 @@ export const TreeScene: React.FC = () => {
           yFormat={(v) => fmt(v, 2)}
           yTitle="weighted Gini of the two sides"
           at={slideAt}
-          size={19}
         />
         <Svg opacity={ease(frame, slideAt, 10)}>
           <defs>
@@ -374,9 +383,10 @@ export const TreeScene: React.FC = () => {
 
         {/* ── The split, as a tree ── */}
         <NodeBox
-          x={COL + 160}
-          y={y(330)}
-          w={320}
+          x={ROOT.x}
+          y={y(ROOT.top)}
+          w={ROOT.w}
+          h={ROOT.h}
           at={giniAt}
           lines={[
             `${TREE.width.length} flowers`,
@@ -386,49 +396,63 @@ export const TreeScene: React.FC = () => {
             </Mark>,
           ]}
         />
-        <Note at={chanceAt} x={COL + 160} y={y(330) + h(128)} width={320}>
-          <span style={{ ...label(19, INK_SOFT), whiteSpace: "nowrap" }}>
-            chance two random flowers differ
-          </span>
+        {/* What the 0.50 is, beside it. */}
+        <Note at={chanceAt} x={ROOT.x + ROOT.w + 16} y={y(ROOT.top) + ROOT.h - 100}>
+          <div style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap", lineHeight: 1.35 }}>
+            Chance two
+            <br />
+            random flowers
+            <br />
+            differ
+          </div>
         </Note>
+        {/* The root box, down to its question, and on to the two sides. */}
         <Svg opacity={ease(frame, bestAt, 12)}>
           <path
-            d={`M${COL + 320},${y(330) + h(168)} L${COL + 150},${y(560)}`}
+            d={[
+              `M${COL + 320},${y(ROOT.top) + ROOT.h} L${COL + 320},${askTop - 4}`,
+              `M${COL + 320},${askTop + ASK_H + 2} L${COL + 150},${y(KIDS_TOP)}`,
+              `M${COL + 320},${askTop + ASK_H + 2} L${COL + 490},${y(KIDS_TOP)}`,
+            ].join(" ")}
             stroke={INK}
-            strokeWidth={1.6}
-            fill="none"
-          />
-          <path
-            d={`M${COL + 320},${y(330) + h(168)} L${COL + 490},${y(560)}`}
-            stroke={INK}
-            strokeWidth={1.6}
+            strokeWidth={1.8}
             fill="none"
           />
         </Svg>
         <Note
           at={bestAt}
-          x={COL + 320}
-          y={y(330) + h(176)}
-          align="left"
+          x={COL}
+          y={askTop}
+          width={COL_W}
           from="up"
-          style={{ transform: "translateX(-50%)" }}
+          style={{ textAlign: "center" }}
         >
           <span
             style={{
-              ...note(23, INK),
+              ...note(24, INK),
               fontWeight: 500,
               whiteSpace: "nowrap",
               ...TABULAR,
-              background: PAPER,
-              padding: "2px 8px",
             }}
           >
             petal width ≤ {fmt(best, 2)}?
           </span>
         </Note>
+        {(["yes", "no"] as const).map((t, i) => (
+          <Note
+            key={t}
+            at={i ? otherAt : bestAt + 6}
+            x={COL + 320 + (i ? 118 : -168)}
+            y={askTop + ASK_H - 4}
+            width={50}
+            style={{ textAlign: "center" }}
+          >
+            <span style={{ ...label(22, INK_SOFT) }}>{t}</span>
+          </Note>
+        ))}
         <NodeBox
           x={COL}
-          y={y(560)}
+          y={y(KIDS_TOP)}
           w={300}
           at={bestAt + 6}
           lit={okLit}
@@ -442,7 +466,7 @@ export const TreeScene: React.FC = () => {
         />
         <NodeBox
           x={COL + 340}
-          y={y(560)}
+          y={y(KIDS_TOP)}
           w={300}
           at={otherAt}
           lit={okLit}
@@ -460,7 +484,7 @@ export const TreeScene: React.FC = () => {
           at={fallsAt}
           x={COL + 320 - 140}
           width={280}
-          y={y(560) + h(104)}
+          y={y(KIDS_TOP) + h(100)}
           style={{ textAlign: "center" }}
         >
           <span
@@ -479,7 +503,7 @@ export const TreeScene: React.FC = () => {
             [-70, 70].map((dx) => (
               <path
                 key={`${cx}${dx}`}
-                d={`M${cx},${y(560) + h(92)} L${cx + dx},${y(760)}`}
+                d={`M${cx},${y(KIDS_TOP) + h(84)} L${cx + dx},${y(760)}`}
                 stroke={INK_SOFT}
                 strokeWidth={1.4}
                 strokeDasharray="4 6"
@@ -509,7 +533,7 @@ export const TreeScene: React.FC = () => {
         <Svg opacity={pulse(frame, overAt, 26)}>
           <rect
             x={COL - 8}
-            y={y(552)}
+            y={y(KIDS_TOP) - h(8)}
             width={COL_W + 16}
             height={h(110)}
             rx={12}

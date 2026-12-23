@@ -5,6 +5,7 @@ import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, headline, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { Ink } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { ILLUSTRATIONS, VIDEO } from "./data";
@@ -12,14 +13,14 @@ import { ILLUSTRATIONS, VIDEO } from "./data";
 /**
  * The unit's color roles. Raw outcomes (flips, users, people) in the kit's
  * data blue or set back in a soft ink; whatever the narration is pointing at,
- * an estimate or the answer, in the red accent; the truth (a probability the
+ * an estimate or a second group, in orange; the truth (a probability the
  * process really has) in dashed ink. Part 3 keeps the BaseRate video's pair:
  * people who have it in blue, false alarms in red.
  */
 export const DATA = BAR;
 export const DATA_INK = BLUE_INK;
-export const STAT = ACCENT;
-export const STAT_INK = ACCENT_INK;
+export const STAT = ds("orange", 500);
+export const STAT_INK = inkOf.orange;
 export const SOFT = `color-mix(in srgb, ${INK_SOFT} 42%, transparent)`;
 /** Part 4's car, in the brand's "look here" yellow. */
 export const GOLD = ds("yellow", 500);
@@ -99,7 +100,8 @@ export const Held: React.FC<{
 
 /**
  * A highlighter stroke that sweeps under the words it wraps on `at`, the way
- * the narration's stress falls on them. Sized in em, so it fits any face.
+ * the narration's stress falls on them. As tall as the words, so it reads as
+ * a highlight and never as a line through them; sized in em, for any face.
  */
 export const Sweep: React.FC<{ at: number; dur?: number; color?: string; out?: number; children: React.ReactNode }> = ({
   at,
@@ -119,8 +121,8 @@ export const Sweep: React.FC<{ at: number; dur?: number; color?: string; out?: n
         style={{
           position: "absolute",
           left: "-0.08em",
-          top: "0.52em",
-          height: "0.4em",
+          top: "calc(50% - 0.56em)",
+          height: "1.12em",
           width: `calc((100% + 0.16em) * ${p})`,
           background: color,
           borderRadius: "0.08em",
@@ -128,7 +130,7 @@ export const Sweep: React.FC<{ at: number; dur?: number; color?: string; out?: n
         }}
       />
       {/* The words lift a touch as the stroke passes under them. */}
-      <span style={{ position: "relative", display: "inline-block", transform: p > 0 && p < 1 ? `scale(${1 + 0.07 * Math.sin(Math.PI * p)})` : undefined }}>
+      <span style={{ position: "relative", display: "inline-block", transform: p > 0 && p < 1 ? `scale(${1 + 0.07 * Math.sin(Math.PI * p)})` : undefined, color: onTint("currentColor", p * (1 - o)) }}>
         {children}
       </span>
     </span>

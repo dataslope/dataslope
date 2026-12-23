@@ -29,6 +29,7 @@ export const OneManyScene: React.FC = () => {
     x: 200,
     y: y(440),
     width: 380,
+    text: 24,
     name: "customers",
     columns: [
       { name: "id", type: "serial", key: "PK" },
@@ -40,6 +41,7 @@ export const OneManyScene: React.FC = () => {
     x: 1060,
     y: y(440),
     width: 420,
+    text: 24,
     name: "orders",
     columns: [
       { name: "id", type: "serial", key: "PK" },

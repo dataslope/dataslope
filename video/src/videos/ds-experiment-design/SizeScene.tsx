@@ -101,7 +101,7 @@ export const SizeScene: React.FC = () => {
 
         {/* The four inputs, and where each comes from. */}
         <Note at={inputsAt - 2} x={X0} y={y(282)}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Four inputs</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Four inputs</span>
         </Note>
         {inputs.map((c, i) => {
           const p = ease(frame, inputAts[i] - 2, 10);
@@ -132,10 +132,10 @@ export const SizeScene: React.FC = () => {
                 {c.name}
               </div>
               <Note at={c.valueAt} x={lefts[i]} y={y(372)} width={widths[i]} style={{ textAlign: "center" }}>
-                <span style={{ ...note(30, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>{c.value}</span>
+                <span style={{ ...note(30, INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>{c.value}</span>
               </Note>
               <Note at={tagAt} x={lefts[i]} y={y(418)} width={widths[i]} style={{ textAlign: "center" }}>
-                <span style={{ ...label(20, c.data ? BLUE_INK : INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
+                <span style={{ ...label(22, c.data ? BLUE_INK : INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
                   {c.data ? "from data" : "a choice"}
                 </span>
               </Note>
@@ -171,7 +171,7 @@ export const SizeScene: React.FC = () => {
 
         {/* The formula, its terms as the narration names them, and its two answers. */}
         <Note at={formulaAt} x={COL_X} y={y(486)}>
-          <span style={{ ...label(20, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>The formula</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>The formula</span>
           <div style={{ ...note(27, INK), fontWeight: 500, marginTop: 6, whiteSpace: "nowrap" }}>
             <MathRun>
               <I>n</I> = (<I>z</I>

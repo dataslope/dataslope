@@ -92,7 +92,7 @@ export const SimpsonScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={14} at={qAt - 4} textAt={textAt - 4} out={out14} size={60}>
-          What is Simpson&apos;s paradox?
+          What is Simpson’s paradox?
         </QuestionCard>
         <QuestionCard n={15} at={q15At} textAt={q15TextAt - 2} size={60}>
           How do you avoid a misleading ratio metric?
@@ -100,7 +100,7 @@ export const SimpsonScene: React.FC = () => {
 
         {/* ── Question 14: the kidney-stone study ── */}
         <TableName g={sg} at={asked - 6} out={out14}>
-          stones, by size
+          Successful treatments, by stone size
         </TableName>
         <DataTable
           g={sg}
@@ -136,11 +136,11 @@ export const SimpsonScene: React.FC = () => {
           ]}
         />
         <Note at={losesAt + 6} x={POOLED_X} y={pg.rowTop(Pd.rows.length) + h(26)} out={out14}>
-          <span style={{ ...note(26, ACCENT_INK), whiteSpace: "nowrap" }}>and loses overall</span>
+          <span style={{ ...note(26, ACCENT_INK), whiteSpace: "nowrap" }}>But A loses overall</span>
         </Note>
         <Note at={givenAt + 4} x={POOLED_X} y={pg.rowTop(Pd.rows.length) + h(80)} out={out14} width={720}>
           <span style={{ ...note(25, INK), ...TABULAR }}>
-            {largeA} of A&apos;s {totalA} patients had large stones, the hard cases
+            {largeA} of A’s {totalA} patients had large stones, the hard cases
           </span>
         </Note>
         <Note at={testAt - 2} x={POOLED_X} y={pg.rowTop(Pd.rows.length) + h(160)} out={out14} width={720}>
@@ -169,20 +169,20 @@ export const SimpsonScene: React.FC = () => {
           marks={R.rows.map((_, r) => ({ row: r, col: 1, at: sixtyEightAt - 8 + r * 2, out: perAt }))}
         />
         <Note at={sixtyEightAt - 2} x={resultX} y={rg.rowTop(0)}>
-          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>average of the five averages</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Average of the five averages</span>
           <div style={{ ...note(44, ACCENT_INK), fontWeight: 500, ...TABULAR }}>{fmt(RATIO.averaged, 0)}</div>
         </Note>
         <Note at={perAt - 2} x={resultX} y={rg.rowTop(2) + h(10)}>
-          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>per customer, weighted by customers</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Per customer, weighted by customers</span>
           <div style={{ ...note(44, OK_INK), fontWeight: 500, ...TABULAR }}>{fmt(RATIO.weighted, 1)}</div>
         </Note>
         <Note at={fortyAt + 4} x={resultX} y={rg.rowTop(4) + h(20)}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap", ...TABULAR }}>
-            The Islands&apos; {R.rows[islands][1]} counts as much as North&apos;s {R.rows[0][1]}, for {R.rows[islands][2]} customers
+            The Islands’ {R.rows[islands][1]} counts as much as North’s {R.rows[0][1]}, for {R.rows[islands][2]} customers
           </span>
         </Note>
         <Note at={sumAt - 2} x={resultX} y={rg.rowTop(4) + h(70)}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Sum, then divide once:{" "}
             <span style={{ opacity: ease(frame, onceAt - 4, 10) }}>
               <Num>{RATIO.revenue.toLocaleString("en-US")}</Num> revenue / <Num>{RATIO.customers.toLocaleString("en-US")}</Num> customers ={" "}

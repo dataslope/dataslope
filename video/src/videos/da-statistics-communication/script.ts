@@ -38,7 +38,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     ice cream and drownings with temperature held fixed (the correlation of
  *     the two residuals after a straight-line fit on temperature), 0.08.
  *   - "coef", 41 points from -3 to 3: y = x² has Pearson r = 0.00 (Spearman
- *     -0.01); y = eˣ has r = 0.81 and Spearman 1.00.
+ *     0.00); y = eˣ has r = 0.81 and Spearman 1.00.
  *   - "bias", the video's own 100,000 users (seed 21): average satisfaction
  *     5.98; 22.6% churned, the unhappiest likeliest to; those who stayed
  *     average 6.56; thirty surveys of 20 stayers range 5.84 to 7.43, of 2,000

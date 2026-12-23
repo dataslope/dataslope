@@ -3,17 +3,22 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { normalPdf, sx, type XScale } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
-import { body, fmt, halo, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { body, fmt, HAIRLINE, halo, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { OVERLAP } from "./data";
-import { Bracket, Drift, GROUP_COLOR, Headline, lerp, Marker, MathVar, Ring, Spot, STAT, STAT_INK, Svg } from "./parts";
+import { Bracket, Drift, GROUP_COLOR, Headline, lerp, Marker, MathVar, Ring, Spot, Svg } from "./parts";
 
 /** Standard deviations: group A sits at 0, group B at d. */
 const X: XScale = { lo: -3.5, hi: 4.5, x0: 160, x1: 1180 };
 const BASE = 800;
 const PEAK = 360;
+/** The shared label's line, this far under the peaks, and how many standard
+ *  deviations right of B's average B's curve is there: the label clears it. */
+const SHARED_DROP = 165;
+const SHARED_AT = Math.sqrt(-2 * Math.log(1 - SHARED_DROP / PEAK));
 const TABLE_X = 1330;
 const TABLE_Y = 330;
 const ROW = 74;
@@ -102,7 +107,7 @@ export const DScene: React.FC = () => {
         top={y(150)}
         size={72}
         parts={[
-          { text: "Cohen's d:", at: from - 6 },
+          { text: "Cohen’s d:", at: from - 6 },
           { text: "the gap, in standard deviations.", at: sdAt - 8, italic: true },
         ]}
       />
@@ -135,7 +140,7 @@ export const DScene: React.FC = () => {
             return t > 0 ? <line key={v} x1={sx(X, v)} x2={sx(X, v)} y1={base} y2={base + 12 * t} stroke={INK} strokeWidth={1.4} /> : null;
           })}
           {oneBold > 0 ? (
-            <rect x={sx(X, 0)} y={base + 2} width={(sx(X, 1) - sx(X, 0)) * Math.min(1, oneBold * 1.4)} height={14} fill={STAT} opacity={0.8 * oneBold} />
+            <rect x={sx(X, 0)} y={base + 2} width={(sx(X, 1) - sx(X, 0)) * Math.min(1, oneBold * 1.4)} height={14} fill={INK} opacity={0.8 * oneBold} />
           ) : null}
         </Svg>
         {[-3, -2, -1, 0, 1, 2, 3, 4].map((v, i) => (
@@ -147,14 +152,14 @@ export const DScene: React.FC = () => {
               top: base + 18,
               transform: "translateX(-50%)",
               opacity: ease(frame, sdAt + i * 1.5, 8),
-              ...note(20, INK_SOFT),
+              ...note(22, INK_SOFT),
             }}
           >
             {v === 0 ? "0" : `${v > 0 ? "+" : "−"}${Math.abs(v)}`}
           </div>
         ))}
         <Note at={sdAt + 10} x={X.x1} y={base + 52} align="right">
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>standard deviations from group A&apos;s average</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>standard deviations from group A’s average</span>
         </Note>
 
         <Ring x={(sx(X, 0) + sx(X, d)) / 2} y={peakY - 18} at={apartAt - 2} r0={20} r1={80} />
@@ -181,7 +186,7 @@ export const DScene: React.FC = () => {
             top: peakY - 64,
             transform: "translateX(-50%)",
             opacity: ease(frame, oneAt - 4, 10),
-            ...note(26, STAT_INK),
+            ...note(26, INK),
             fontWeight: 500,
             whiteSpace: "nowrap",
             ...halo,
@@ -197,8 +202,8 @@ export const DScene: React.FC = () => {
         <div
           style={{
             position: "absolute",
-            left: sx(X, d) + 70,
-            top: peakY + h(150),
+            left: sx(X, d + SHARED_AT) + 22,
+            top: peakY + h(SHARED_DROP) - 15,
             opacity: shade,
             ...note(24, INK),
             fontWeight: 500,
@@ -219,7 +224,7 @@ export const DScene: React.FC = () => {
       </Note>
 
       {/* ── Cohen's guideposts, row by row ── */}
-      {["d", "Cohen's label", "shared"].map((t, i) => (
+      {["d", "Cohen’s label", "Shared"].map((t, i) => (
         <div
           key={t}
           style={{
@@ -228,7 +233,7 @@ export const DScene: React.FC = () => {
             top: y(TABLE_Y),
             whiteSpace: "nowrap",
             opacity: ease(frame, i === 2 ? overlapAt - 4 : at[0] - 10, 12),
-            ...label(21, INK_SOFT),
+            ...label(22, INK_SOFT),
           }}
         >
           {t}
@@ -272,7 +277,7 @@ export const DScene: React.FC = () => {
               dur={12}
               style={{ left: TABLE_X + COLS[2], top: rowY + 6, whiteSpace: "nowrap" }}
             >
-              <span style={{ ...note(30, i === 2 ? STAT_INK : INK), fontWeight: 500 }}>
+              <span style={{ ...note(30, i === 2 ? onTint(INK, lit) : INK), fontWeight: 500 }}>
                 {i === 2 ? <Marker at={thirdsAt - 2}>{Math.round(o.shared * 100)}%</Marker> : `${Math.round(o.shared * 100)}%`}
               </span>
             </Ink>
@@ -294,7 +299,7 @@ export const DScene: React.FC = () => {
       <Ring x={TABLE_X + COLS[1] + 50} y={y(TABLE_Y) + 56 + 2 * ROW + 24} at={evenAt - 2} r1={70} />
       <Note at={startAt - 2} x={TABLE_X} y={y(TABLE_Y) + 56 + 3 * ROW + 6}>
         <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
-          Only a start: <Marker at={stakeAt - 2}>what&apos;s at stake</Marker> decides big
+          Only a start: <Marker at={stakeAt - 2}>what’s at stake</Marker> decides big
         </span>
       </Note>
       <Spot id="interpreting-results-caliper" at={bigAt - 4} left={1600} top={y(662)} width={100} height={258} />
@@ -302,7 +307,7 @@ export const DScene: React.FC = () => {
       <Ring x={TABLE_X + 200} y={y(TABLE_Y) + 56 + 3 * ROW + 60} at={haveAt - 2} r0={30} r1={120} />
       <Note at={unlikeAt - 2} x={TABLE_X} y={y(TABLE_Y) + 56 + 3 * ROW + 46}>
         <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-          and no <Marker at={dataAt - 2}>sample size</Marker> in the formula
+          No <Marker at={dataAt - 2}>sample size</Marker> in the formula
         </span>
       </Note>
     </AbsoluteFill>

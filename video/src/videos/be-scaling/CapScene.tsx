@@ -4,7 +4,7 @@ import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HIGHLIGHT, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
-import { Ink, outlineInk } from "../../editorial/ui";
+import { Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { Illustration } from "../../components/Illustration";
@@ -133,7 +133,7 @@ export const CapScene: React.FC = () => {
         ].map(([t, sub, at], i) => (
           <Ink key={i} at={(at as number) - 6} dur={14} style={{ left: G.col[i], top: y(G.top) - h(84), width: G.colW, textAlign: "center" }}>
             <div style={{ ...label(23, INK), fontWeight: 500 }}>{t as string}</div>
-            <div style={{ ...note(20, INK_SOFT), marginTop: 4, whiteSpace: "nowrap" }}>{sub as string}</div>
+            <div style={{ ...note(22, INK_SOFT), marginTop: 4, whiteSpace: "nowrap" }}>{sub as string}</div>
           </Ink>
         ))}
         {["Network healthy", "During a partition"].map((t, r) => (
@@ -145,7 +145,7 @@ export const CapScene: React.FC = () => {
           <span>
             {waiting > 0.5 ? (
               <>
-                Waiting on replicas:<span style={{ color: BLUE_INK, opacity: ease(frame, tradesAt, 10) }}> latency or consistency</span>
+                Waiting on replicas:<span style={{ opacity: ease(frame, tradesAt, 10) }}> latency or consistency</span>
               </>
             ) : (
               "Consistent and available"
@@ -163,42 +163,42 @@ export const CapScene: React.FC = () => {
         <Line at={choiceAt} x={G.head} y={opsTop} size={22} weight={500}>
           A choice per operation
         </Line>
-        <Line at={labelAt} x={G.head} y={opsTop + h(36)} size={20} color={INK_SOFT}>
+        <Line at={labelAt} x={G.head} y={opsTop + h(36)} size={22} color={INK_SOFT}>
           not a label for the database
         </Line>
         {/* Available: the redirect and the new key, each with its notes under it. */}
-        <Line at={redirectAt} x={apX} y={opsTop} size={22} weight={500} color={BLUE_INK}>
+        <Line at={redirectAt} x={apX} y={opsTop} size={22} weight={500}>
           Redirect
         </Line>
-        <Line at={notFoundAt} x={apX} y={opsTop + h(34)} size={20} color={INK_SOFT}>
+        <Line at={notFoundAt} x={apX} y={opsTop + h(34)} size={22} color={INK_SOFT}>
           At worst, a new link not found yet,
         </Line>
-        <Line at={takenAt} x={apX} y={opsTop + h(62)} size={20} color={INK_SOFT}>
+        <Line at={takenAt} x={apX} y={opsTop + h(62)} size={22} color={INK_SOFT}>
           a taken-down link still working
         </Line>
-        <Line at={mintAt} x={apX} y={opsTop + h(124)} size={22} weight={500} color={BLUE_INK}>
+        <Line at={mintAt} x={apX} y={opsTop + h(124)} size={22} weight={500}>
           New key
         </Line>
-        <Line at={blockAt} x={apX} y={opsTop + h(158)} size={20} color={INK_SOFT}>
-          Each server mints from
+        <Line at={blockAt} x={apX} y={opsTop + h(158)} size={22} color={INK_SOFT}>
+          Each server draws from its own block
         </Line>
-        <Line at={blockAt + 4} x={apX} y={opsTop + h(186)} size={20} color={INK_SOFT}>
-          its own block of IDs
+        <Line at={blockAt + 4} x={apX} y={opsTop + h(186)} size={22} color={INK_SOFT}>
+          of IDs, handed to it in advance
         </Line>
         {/* Consistent: the custom alias. */}
-        <Line at={aliasAt} x={cpX} y={opsTop + h(124)} size={22} weight={500} color={BLUE_INK}>
+        <Line at={aliasAt} x={cpX} y={opsTop + h(124)} size={22} weight={500}>
           Custom alias
         </Line>
-        <Line at={aliasAt + 6} x={cpX} y={opsTop + h(158)} size={20} color={INK_SOFT}>
+        <Line at={aliasAt + 6} x={cpX} y={opsTop + h(158)} size={22} color={INK_SOFT}>
           Must be unique, so
         </Line>
-        <Line at={majorityAt} x={cpX} y={opsTop + h(186)} size={20} color={ACCENT_INK} weight={500}>
+        <Line at={majorityAt} x={cpX} y={opsTop + h(186)} size={22} color={INK_SOFT}>
           the minority side refuses it
         </Line>
         <VRule x={1225} top={y(316)} bottom={y(900)} at={choiceAt + 2} />
 
         {/* ── The design, split by a partition ── */}
-        <Line at={choiceAt + 2} x={P.left} y={pTop - h(60)} size={21} weight={500} color={INK_SOFT}>
+        <Line at={choiceAt + 2} x={P.left} y={pTop - h(60)} size={22} weight={500} color={INK_SOFT}>
           The shortener, split by a partition
         </Line>
         {[
@@ -206,7 +206,7 @@ export const CapScene: React.FC = () => {
           [P.left, 1, "node B"],
           [P.right, 0, "node C"],
         ].map(([x, r, t], i) => (
-          <Node key={i} x={x as number} y={pTop + (r as number) * h(96)} w={170} h={68} at={choiceAt + 4 + i * 3} tone="data" bare title={t as string} size={21} />
+          <Node key={i} x={x as number} y={pTop + (r as number) * h(96)} w={170} h={68} at={choiceAt + 4 + i * 3} tone="data" bare title={t as string} size={22} />
         ))}
         {/* The partition: a watercolor crack between the two sides, wiped
             in from the top as the dashed line it replaces drew on. */}
@@ -223,19 +223,19 @@ export const CapScene: React.FC = () => {
             clipPath: `inset(0 0 ${(1 - cutP) * 100}% 0)`,
           }}
         />
-        <Line at={choiceAt + 10} x={P.left} y={pTop + h(190)} size={20} color={INK_SOFT}>
+        <Line at={choiceAt + 10} x={P.left} y={pTop + h(190)} size={22} color={INK_SOFT}>
           majority side
         </Line>
-        <Line at={choiceAt + 12} x={P.right} y={pTop + h(190)} size={20} color={INK_SOFT}>
+        <Line at={choiceAt + 12} x={P.right} y={pTop + h(190)} size={22} color={INK_SOFT}>
           minority side
         </Line>
-        <Line at={majorityAt + 4} x={P.right} y={pTop + h(96)} size={20} color={ACCENT_INK} weight={500}>
+        <Line at={majorityAt + 4} x={P.right} y={pTop + h(96)} size={22} color={ACCENT_INK} weight={500}>
           alias: refused
         </Line>
 
         {/* ── PACELC ── */}
         <Ink at={healthyAt} dur={14} style={{ left: P.pacelc, top: y(700), whiteSpace: "nowrap" }}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500 }}>and on a healthy network</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>And on a healthy network</span>
         </Ink>
         <Ink at={pacelcAt} dur={16} style={{ left: P.pacelc, top: y(744), whiteSpace: "nowrap" }}>
           <span style={{ ...label(40, INK), fontWeight: 500, letterSpacing: "0.02em" }}>
@@ -243,15 +243,11 @@ export const CapScene: React.FC = () => {
             <span style={{ color: BLUE_INK }}>ELC</span>
           </span>
         </Ink>
-        <Line at={pacelcAt + 6} x={P.pacelc} y={y(744) + h(62)} size={20} color={INK_SOFT}>
+        <Line at={pacelcAt + 6} x={P.pacelc} y={y(744) + h(62)} size={22} color={INK_SOFT}>
           Partition: availability or consistency
         </Line>
-        <Line at={pacelcAt + 10} x={P.pacelc} y={y(744) + h(96)} size={20} color={INK}>
-          {/* The yellow mark's word in yellow ink (the owner, 2026-11-13: text
-              in the hue of its background, "including yellow badges"). */}
-          <Mark at={pacelcAt + 14}>
-            <span style={{ color: outlineInk("yellow") }}>Else:</span>
-          </Mark>{" "}
+        <Line at={pacelcAt + 10} x={P.pacelc} y={y(744) + h(96)} size={22} color={INK}>
+          <Mark at={pacelcAt + 14}>Else:</Mark>{" "}
           latency or consistency
         </Line>
       </Drift>

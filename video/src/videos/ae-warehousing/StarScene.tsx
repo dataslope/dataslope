@@ -10,7 +10,7 @@ import { Sfx } from "../../sound/Sfx";
 import { inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
 import { kb, mb, SELECT_STAR, TABLE } from "./data";
-import { COLUMN_TINT, Drift, FileBar, Listing, MARK_BAD, MARK_OK, Mark, OK_INK, READ, READ_BAD, READ_OK, ReadMark, SmallMono, X0, KindTag } from "./parts";
+import { COLUMN_TINT, Drift, FileBar, Listing, listingHeight, MARK_BAD, MARK_OK, Mark, OK_INK, READ, READ_BAD, READ_OK, ReadMark, SmallMono, X0, KindTag } from "./parts";
 
 const MODEL_Y = 396;
 const STRIP_W = 5;
@@ -24,7 +24,11 @@ const BAR_X = 330;
 const PX_PER_MB = 130;
 const Q_X = 1150;
 const Q_W = 650;
-const DBT_Y = 742;
+const DBT_Y = 734;
+const SIZE = 24;
+/** The two dbt models, side by side: the second line is the longer one. */
+const BAD_W = 670;
+const GOOD = { x: X0 + BAD_W + 60, w: 860 };
 
 /**
  * Question 5. First a model: a 200-column table whose columns are
@@ -90,7 +94,7 @@ export const StarScene: React.FC = () => {
     amount: lines(SELECT_STAR.regionAmount.sql),
   };
   const qTop = y(BARS_Y) - h(6);
-  const readTop = qTop + h(156);
+  const readTop = qTop + listingHeight(3, SIZE) + h(26);
   const dim = projectAt - 2;
 
   const marks = (names: readonly string[], at: number, out: number | undefined, color: string) =>
@@ -101,7 +105,7 @@ export const StarScene: React.FC = () => {
   const dbtGood = ["{{ config(materialized='table') }}", "SELECT region, amount FROM {{ source('shop', 'sales') }}"];
   // The tally of what each query read: it grows, so the two two-column
   // queries end up side by side.
-  const tally = (i: number) => readTop + i * h(44);
+  const tally = (i: number) => readTop + i * h(42);
 
   return (
     <AbsoluteFill>
@@ -155,8 +159,11 @@ export const StarScene: React.FC = () => {
           </span>
         </Note>
         <Note at={allAt + 4} x={X0} y={modelTop + stripH + h(70)} out={runOut}>
-          <span style={{ ...note(26, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            <SmallMono>SELECT *</SmallMono>: all <Num>{model.columns}</Num>
+          <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            <SmallMono>SELECT *</SmallMono>:{" "}
+            <span style={{ color: ACCENT_INK }}>
+              all <Num>{model.columns}</Num>
+            </span>
             <span style={{ opacity: ease(frame, byteAt, 10) }}>, and per-byte billing charges every byte</span>
           </span>
         </Note>
@@ -176,9 +183,9 @@ export const StarScene: React.FC = () => {
               style={{
                 position: "absolute",
                 left: X0,
-                top: barTop(i) + barH / 2 - 14,
+                top: barTop(i) + barH / 2 - 15,
                 fontFamily: MONO,
-                fontSize: 22,
+                fontSize: 24,
                 fontWeight: 500,
                 color: INK,
                 opacity: ease(frame, measuredAt + 4 + i * 2, 10) * (1 - 0.55 * ease(frame, dim, 14)),
@@ -193,7 +200,7 @@ export const StarScene: React.FC = () => {
                 position: "absolute",
                 left: BAR_X + w(c.bytes) + 18,
                 top: barTop(i) + barH / 2 - 14,
-                ...note(21, INK_SOFT),
+                ...note(22, INK_SOFT),
                 whiteSpace: "nowrap",
                 opacity: ease(frame, measuredAt + 10 + i * 2, 10) * (1 - 0.55 * ease(frame, dim, 14)),
               }}
@@ -215,9 +222,9 @@ export const StarScene: React.FC = () => {
         </Note>
 
         {/* The query beside the bars, and what DuckDB read for it. */}
-        <Listing lines={q.star} x={Q_X} top={qTop} width={Q_W} size={21} at={starAt} out={unitsAt - 2} />
-        <Listing lines={q.units} x={Q_X} top={qTop} width={Q_W} size={21} at={unitsAt} out={revenueAt - 2} marks={[{ line: "SELECT", text: "region, SUM(units)", at: twoColsAt, color: MARK_OK }]} />
-        <Listing lines={q.amount} x={Q_X} top={qTop} width={Q_W} size={21} at={revenueAt} dim={dim} marks={[{ line: "SELECT", text: "region, SUM(amount)", at: revenueAt + 6 }]} />
+        <Listing lines={q.star} x={Q_X} top={qTop} width={Q_W} size={SIZE} at={starAt} out={unitsAt - 2} />
+        <Listing lines={q.units} x={Q_X} top={qTop} width={Q_W} size={SIZE} at={unitsAt} out={revenueAt - 2} marks={[{ line: "SELECT", text: "region, SUM(units)", at: twoColsAt, color: MARK_OK }]} />
+        <Listing lines={q.amount} x={Q_X} top={qTop} width={Q_W} size={SIZE} at={revenueAt} dim={dim} marks={[{ line: "SELECT", text: "region, SUM(amount)", at: revenueAt + 6 }]} />
         <Note at={nineAt} x={Q_X} y={tally(0)} dim={dim}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             <SmallMono>SELECT *</SmallMono>: <b style={{ color: ACCENT_INK }}>{mb(SELECT_STAR.star.read)}</b>
@@ -244,7 +251,7 @@ export const StarScene: React.FC = () => {
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             <SmallMono>LIMIT</SmallMono> on BigQuery
             <span style={{ opacity: ease(frame, fullAt, 10) }}>
-              : <b style={{ color: ACCENT_INK }}>the same scan</b>
+              : <b>the same scan</b>
             </span>
             <span style={{ opacity: ease(frame, fullAt + 10, 10) }}>, unless clustered</span>
           </span>
@@ -254,14 +261,14 @@ export const StarScene: React.FC = () => {
         <Note at={projectAt} x={X0} y={y(DBT_Y) - h(40)}>
           <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>In a dbt model, name the columns</span>
         </Note>
-        <Listing lines={dbtBad} x={X0} top={y(DBT_Y)} width={760} size={21} at={tableAt - 4} marks={[{ line: "SELECT *", text: "SELECT *", at: everyAt + 4, color: MARK_BAD }]} />
-        <Listing lines={dbtGood} x={960} top={y(DBT_Y)} width={840} size={21} at={projectAt + 6} marks={[{ line: "SELECT", text: "region, amount", at: projectAt + 14, color: MARK_OK }]} />
-        <Note at={everyAt + 2} x={X0} y={y(DBT_Y) + h(110)}>
+        <Listing lines={dbtBad} x={X0} top={y(DBT_Y)} width={BAD_W} size={SIZE} at={tableAt - 4} marks={[{ line: "SELECT *", text: "SELECT *", at: everyAt + 4, color: MARK_BAD }]} />
+        <Listing lines={dbtGood} x={GOOD.x} top={y(DBT_Y)} width={GOOD.w} size={SIZE} at={projectAt + 6} marks={[{ line: "SELECT", text: "region, amount", at: projectAt + 14, color: MARK_OK }]} />
+        <Note at={everyAt + 2} x={X0} y={y(DBT_Y) + listingHeight(2, SIZE) + h(12)}>
           <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Every column of its source<span style={{ opacity: ease(frame, buildAt, 10) }}>, on every build</span>
           </span>
         </Note>
-        <Note at={projectAt + 14} x={960} y={y(DBT_Y) + h(110)}>
+        <Note at={projectAt + 14} x={GOOD.x} y={y(DBT_Y) + listingHeight(2, SIZE) + h(12)}>
           <span style={{ ...note(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Only the columns it uses</span>
         </Note>
       </Drift>

@@ -4,31 +4,34 @@ import { ease } from "../../components/motion";
 import { Entity, Relation, useEntityLayout } from "../../editorial/erd";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { BLUE_INK, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { BLUE_INK, INK, INK_SOFT, note } from "../../editorial/style";
 import { Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { SNOW } from "./data";
 import { Caption, colsOf, DataTable, Drift, geoOf, KeyArrow, Listing, listingHeight, listingWidth, Mono, OK_INK, TableName, X0 } from "./parts";
 
-const ROWS = { headH: 42, rowH: 38, bodySize: 22, headSize: 20 } as const;
-const RESULT = { headH: 40, rowH: 35, bodySize: 22, headSize: 20 } as const;
+const ROWS = { headH: 42, rowH: 41, bodySize: 24, headSize: 22 } as const;
+const RESULT = { headH: 40, rowH: 37, bodySize: 24, headSize: 22 } as const;
 const TOP = 300;
 const CAT_X = 640;
 /** The small schema on the right: the fact and what it joins. */
 const CHIP_FACT_X = 1100;
 const CHIP_DIM_X = 1480;
 const CHIP_W = 300;
-const LIST_SIZE = 20;
+/** Where the two reads start: above the tables they replace, so both
+ *  listings and the result under them fit the page. */
+const READ_TOP = 290;
 
 /**
  * Question 3. A star keeps each dimension flat: the challenge's twelve
  * products carry their category as text, Books three times. Snowflaked,
  * category moves to a table of its own, six names stored once, and the small
  * schema on the right grows a second join. Then the two reads side by side,
- * the challenge's solutionSql with one JOIN and the snowflaked one with two,
- * over the one result both return, and the verdict: a star by default,
- * snowflake only when a dimension is huge or genuinely shared.
+ * the challenge's solutionSql with one JOIN and the snowflaked one with two;
+ * the result both return under the first, and under the second the verdict:
+ * a star by default, snowflake only when a dimension is huge or genuinely
+ * shared.
  */
 export const StarScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -78,13 +81,13 @@ export const StarScene: React.FC = () => {
   // ── Phase two: the two reads, and what both return ──
   const starL = SNOW.star.lines;
   const snowL = SNOW.snow.lines;
-  const starW = listingWidth(starL, LIST_SIZE);
+  const starW = listingWidth(starL, 24);
   const snowX = X0 + starW + 60;
-  const listTop = y(TOP + 10);
-  const resTop = listTop + listingHeight(snowL.length, LIST_SIZE) + h(60);
+  const listTop = y(READ_TOP);
+  const resTop = listTop + listingHeight(starL.length, 24) + h(52);
   const R = SNOW.snow;
   const rg = geoOf(R, X0, resTop, h, RESULT);
-  const VERDICT_X = rg.right + 120;
+  if (SNOW.differ !== 0) throw new Error("the two reads must return the same rows");
   const joins = snowL.filter((l) => l.startsWith("JOIN"));
 
   return (
@@ -184,7 +187,7 @@ export const StarScene: React.FC = () => {
         <Caption at={revAt} x={X0} y={listTop - h(40)} color={INK}>
           Star: one join
         </Caption>
-        <Listing lines={starL} x={X0} top={listTop} size={LIST_SIZE} at={revAt} marks={[{ line: "JOIN", at: oneAt }]} />
+        <Listing lines={starL} x={X0} top={listTop} at={revAt} marks={[{ line: "JOIN", at: oneAt }]} />
         <Caption at={revAt + 6} x={snowX} y={listTop - h(40)} color={INK}>
           Snowflake: two joins
         </Caption>
@@ -192,32 +195,25 @@ export const StarScene: React.FC = () => {
           lines={snowL}
           x={snowX}
           top={listTop}
-          size={LIST_SIZE}
           at={revAt + 6}
           marks={[{ line: joins[1], at: twoAt }]}
         />
         <TableName g={rg} at={sameAt - 4}>
-          Both return these six rows
+          The same six rows, either way
         </TableName>
         <DataTable g={rg} cols={colsOf(R)} at={sameAt - 4} rows={R.rows.map((cells, i) => ({ cells, at: sameAt + i * 2 }))} />
-        {/* On the caption's line, clear of the verdict, so it stays up. */}
-        <Note at={sameAt + 14} x={rg.right + 40} y={rg.top - 38}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
-            Rows one read has and the other lacks: <Num>{SNOW.differ}</Num>
-          </span>
-        </Note>
 
-        {/* ── The verdict ── */}
-        <Note at={defaultAt} x={VERDICT_X} y={rg.rowTop(0)}>
+        {/* ── The verdict, in the right column ── */}
+        <Note at={defaultAt} x={snowX} y={rg.rowTop(0)}>
           <span style={{ ...note(32, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Default: a star</span>
         </Note>
-        <Note at={fewerAt} x={VERDICT_X} y={rg.rowTop(0) + h(62)}>
+        <Note at={fewerAt} x={snowX} y={rg.rowTop(0) + h(62)}>
           <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>Fewer joins to get wrong</span>
         </Note>
-        <Note at={costsAt} x={VERDICT_X} y={rg.rowTop(0) + h(104)}>
+        <Note at={costsAt} x={snowX} y={rg.rowTop(0) + h(104)}>
           <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>The repeated text costs little</span>
         </Note>
-        <Note at={onlyAt} x={VERDICT_X} y={rg.rowTop(0) + h(170)}>
+        <Note at={onlyAt} x={snowX} y={rg.rowTop(0) + h(170)}>
           <span style={{ ...note(25, INK_SOFT), whiteSpace: "nowrap" }}>
             Snowflake: only when huge
             <span style={{ opacity: ease(frame, sharedAt, 10) }}>, or shared by several dimensions</span>

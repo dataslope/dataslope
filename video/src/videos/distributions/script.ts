@@ -255,7 +255,12 @@ export const script: NarrationScript = {
     },
     {
       id: "position",
-      text: "But a z of two isn't a two percent chance. It's a position. Look up the area to its left, and ninety-seven point seven percent of scores fall below it.",
+      text: "But a z isn't a probability.",
+      pauseAfter: 0.3,
+    },
+    {
+      id: "lookup",
+      text: "It's a position. Look up the area to its left, and ninety-seven point seven percent of scores fall below it.",
       pauseAfter: 0.5,
     },
     { id: "skew-in", text: "That only works when the data really is normal, though." },
@@ -284,7 +289,7 @@ export const script: NarrationScript = {
     },
     {
       id: "use",
-      text: "Now the model answers questions the raw data can't, like a ninety-fifth percentile of eighty-one point four.",
+      text: "Now two numbers stand in for all five hundred. Ask them for a ninety-fifth percentile, and they give eighty-one point four.",
       pauseAfter: 0.45,
     },
     {

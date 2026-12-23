@@ -528,7 +528,7 @@ fact(R.ce.ceSteps < R.ce.mseSteps / 5, "cross-entropy is not far quicker than sq
 fact(R.knn.raw === R.knn.incomeOnly, `"exactly what income alone scores": ${R.knn.raw} against ${R.knn.incomeOnly}`);
 fact(R.scale.times100.steps > 70000 && R.scale.times100.steps < 80000, `"nearly eighty thousand": ${R.scale.times100.steps}`);
 fact(R.pca.trap.first < 0.6, `"barely better than a coin flip": ${R.pca.trap.first}`);
-fact(R.svm.doubling.every((x) => x > 3), `"doubling the rows more than tripled the fit time": ${R.svm.doubling} (timings; rerun if this machine was busy)`);
+fact(R.svm.doubling.every((x) => x > 4), `"doubling the rows more than quadrupled the fit time": ${R.svm.doubling} (timings; rerun if this machine was busy)`);
 fact(B01.bestValidation < B1.bestValidation / 2, `"less than half the error": ${B01.bestValidation} against ${B1.bestValidation}`);
 fact(B1.atEnd > B1.bestValidation, "a rate of one does not overfit past its best");
 fact(E.forestCurve["1"] < E.baggedCurve["1"] && E.forest > E.bagged, "the forest does not start below bagging and finish above it");

@@ -5,6 +5,7 @@ import { OK, OK_INK, QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { BAR, HIGHLIGHT, INK, INK_SOFT, TABULAR, fmt, headline, label, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
+import { ds } from "../../theme/brand";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ANNOTATION, STORY } from "./data";
@@ -18,8 +19,8 @@ const STEPS_X = 1380;
  * month", a dataset, struck for "Revenue fell 12% the month after the price
  * rise", a claim, with the July bar marked in the highlight (it is what the
  * title points at, not a wrong answer). Then the page's signups, which
- * look like steady growth until the June pricing change is marked and the
- * slopes either side of it, 1.1 and 4.3 a month, about four times apart.
+ * look like steady growth until the June pricing change is marked and a slope
+ * triangle under each side of it, 1.1 and 4.3 a month, about four times apart.
  */
 export const StoryScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -64,6 +65,18 @@ export const StoryScene: React.FC = () => {
   const ay = (v: number) => base - ((v - aLo) / (aHi - aLo)) * (base - top);
   const shipX = ax(A.ship);
   const marked = ease(frame, markAt, 14);
+  // The triangles hang from the fitted slope, a little under the drawn line.
+  const slope = (from: number, base0: number, perMonth: number) => ({
+    from,
+    x0: ax(from),
+    x1: ax(from + 3),
+    y0: ay(base0) + 14,
+    y1: ay(base0 + 3 * perMonth) + 14,
+  });
+  const slopes = [
+    { ...slope(1, A.values[0] + A.beforeSlope, A.beforeSlope), fill: ds("gray", 200), stroke: INK_SOFT, at: fourAt - 6 },
+    { ...slope(7, A.values[A.ship] + 2 * A.afterSlope, A.afterSlope), fill: ds("green", 200), stroke: OK, at: fourAt - 2 },
+  ];
 
   const steps = [
     { at: leadAt, text: "The takeaway, first", strong: true },
@@ -116,7 +129,7 @@ export const StoryScene: React.FC = () => {
           </div>
         </div>
         <div style={{ position: "absolute", left: CHART.x0, top: top - h(64), opacity: ease(frame, fellAt, 14) * (1 - ease(frame, out13, 10)) }}>
-          <div style={{ ...headline(38), color: OK_INK, whiteSpace: "nowrap" }}>
+          <div style={{ ...headline(38), color: INK, whiteSpace: "nowrap" }}>
             Revenue fell {S.dropPct}% the month after the price rise
           </div>
         </div>
@@ -143,10 +156,10 @@ export const StoryScene: React.FC = () => {
           <line x1={riseX} x2={riseX} y1={top - 10} y2={base} stroke={INK} strokeWidth={1.6} strokeDasharray="5 5" />
         </svg>
         <Note at={fellAt + 6} x={riseX + 10} y={top - h(14)} out={out13}>
-          <span style={{ ...label(19, INK), whiteSpace: "nowrap" }}>price rise</span>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>price rise</span>
         </Note>
         <Note at={fellAt + 10} x={fellX - 24} y={yRev(S.revenue[S.rise]) - h(36)} out={out13}>
-          <span style={{ ...label(21, INK), whiteSpace: "nowrap", ...TABULAR }}>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap", ...TABULAR }}>
             <Mark at={fellAt + 12}>−{S.dropPct}%</Mark>
           </span>
         </Note>
@@ -165,35 +178,20 @@ export const StoryScene: React.FC = () => {
         </Note>
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: marked }}>
           <line x1={shipX} x2={shipX} y1={top - 6} y2={base} stroke={INK} strokeWidth={1.8} strokeDasharray="6 5" />
-          <line
-            x1={ax(0)}
-            y1={ay(A.values[0])}
-            x2={shipX}
-            y2={ay(A.values[A.ship])}
-            stroke={INK_SOFT}
-            strokeWidth={2}
-            strokeDasharray="2 6"
-            opacity={ease(frame, fourAt - 6, 12)}
-          />
-          <line
-            x1={shipX}
-            y1={ay(A.values[A.ship])}
-            x2={ax(A.values.length - 1)}
-            y2={ay(A.values.at(-1)!)}
-            stroke={OK}
-            strokeWidth={2.4}
-            strokeDasharray="2 6"
-            opacity={ease(frame, fourAt - 2, 12)}
-          />
+          {/* A slope triangle under each half, both three months wide, so
+              their upright sides compare as the two slopes do. */}
+          {slopes.map((s) => (
+            <path key={s.from} d={`M${s.x0},${s.y0} H${s.x1} V${s.y1} Z`} fill={s.fill} stroke={s.stroke} strokeWidth={2.4} strokeLinejoin="round" opacity={ease(frame, s.at, 12)} />
+          ))}
         </svg>
         <Note at={markAt + 6} x={shipX + 12} y={top - h(6)}>
-          <span style={{ ...label(21, INK), whiteSpace: "nowrap" }}>June pricing change</span>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>June pricing change</span>
         </Note>
-        <Note at={fourAt - 4} x={ax(1)} y={ay(A.values[1]) - h(70)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>+{fmt(A.beforeSlope, 1)} a month</span>
+        <Note at={fourAt - 4} x={slopes[0].x0} y={slopes[0].y0 + 12}>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap", ...TABULAR }}>+{fmt(A.beforeSlope, 1)} a month</span>
         </Note>
-        <Note at={fourAt} x={ax(9) - 40} y={ay(A.values[9]) - h(80)}>
-          <span style={{ ...label(23, OK_INK), whiteSpace: "nowrap", ...TABULAR }}>
+        <Note at={fourAt} x={slopes[1].x0} y={slopes[1].y0 + 12}>
+          <span style={{ ...label(22, OK_INK), whiteSpace: "nowrap", ...TABULAR }}>
             +{fmt(A.afterSlope, 1)} a month: about {A.multiple}×
           </span>
         </Note>

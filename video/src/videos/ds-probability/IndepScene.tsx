@@ -4,7 +4,7 @@ import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { MathRun } from "../../editorial/math";
-import { ACCENT, ACCENT_INK, HIGHLIGHT, INK, INK_SOFT, PAPER, TABULAR, label, note } from "../../editorial/style";
+import { ACCENT, HIGHLIGHT, INK, INK_SOFT, PAPER, TABULAR, label, note } from "../../editorial/style";
 import { Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -59,7 +59,7 @@ export const IndepScene: React.FC = () => {
   const toZeroAt = n.word("excl-die", "to zero");
   const farAt = n.word("excl-die", "as far from independent");
   const neverAt = n.word("excl-never", "never independent");
-  const clearAt = n.word("expect-in", "random variable");
+  const clearAt = n.pageEnd("expect-in") - 10;
   const end = n.beat("expect-in").to;
 
   const out4 = q5At - 4;
@@ -153,10 +153,10 @@ export const IndepScene: React.FC = () => {
           <span style={{ ...note(30, INK), fontWeight: 500, whiteSpace: "nowrap" }}>A claim to justify. These break it:</span>
         </Note>
         <Note at={visitsAt} x={X0 + 24} y={y(656)} out={out4}>
-          <span style={{ ...note(28, ACCENT_INK), whiteSpace: "nowrap" }}>Repeat visits by the same user</span>
+          <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>Repeat visits by the same user</span>
         </Note>
         <Note at={networkAt} x={X0 + 24} y={y(706)} out={out4}>
-          <span style={{ ...note(28, ACCENT_INK), whiteSpace: "nowrap" }}>Network effects</span>
+          <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>Network effects</span>
         </Note>
 
         {/* A thousand users, split by plan, as area. */}
@@ -197,7 +197,7 @@ export const IndepScene: React.FC = () => {
           </Note>
         ))}
         <Note at={splitAt + 12} x={BARS.xs[1] + BARS.w + 20} y={barTop + 4} out={out4}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
             <span style={{ color: DATA }}>■</span> churned
           </span>
         </Note>

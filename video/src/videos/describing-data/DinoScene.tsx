@@ -2,13 +2,13 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { fmt, halo, headline, HAIRLINE, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
+import { fmt, halo, headline, HAIRLINE, INK, INK_SOFT, label, note, PAPER, TABULAR, BAR, BLUE_INK } from "../../editorial/style";
 import { M } from "../../editorial/math";
 import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { DINO, type DinoStats } from "./data";
-import { DATA, Drift, Kicker, lerp, Mark, Pulse, Spot, STAT, STAT_INK, Svg, Tag } from "./parts";
+import { DATA, Drift, Kicker, lerp, Mark, Pulse, Spot, Svg, Tag } from "./parts";
 
 /** The scatter's frame, in data units and page pixels. */
 const SX = { lo: 10, hi: 100, x0: 200, x1: 860 };
@@ -148,14 +148,14 @@ export const DinoScene: React.FC = () => {
           <line x1={SX.x0 - 16} x2={SX.x1 + 16} y1={y(SY.bottom) + 16} y2={y(SY.bottom) + 16} stroke={HAIRLINE} strokeWidth={1.4} />
           <line x1={SX.x0 - 16} x2={SX.x0 - 16} y1={y(SY.top) - 16} y2={y(SY.bottom) + 16} stroke={HAIRLINE} strokeWidth={1.4} />
         </Svg>
-        <Tag x={SX.x1 + 16} y={y(SY.bottom) + 26} opacity={ease(frame, thirteenAt, 12) * big} color={INK_SOFT} size={20} align="right">
+        <Tag x={SX.x1 + 16} y={y(SY.bottom) + 26} opacity={ease(frame, thirteenAt, 12) * big} color={INK_SOFT} size={22} align="right">
           x
         </Tag>
-        <Tag x={SX.x0 - 40} y={y(SY.top) - 26} opacity={ease(frame, thirteenAt, 12) * big} color={INK_SOFT} size={20} align="left">
+        <Tag x={SX.x0 - 40} y={y(SY.top) - 26} opacity={ease(frame, thirteenAt, 12) * big} color={INK_SOFT} size={22} align="left">
           y
         </Tag>
         <Tag x={cx} y={cy - 14} opacity={ease(frame, thirteenAt + 4, 12) * (1 - reveal)} color={INK_SOFT} size={24}>
-          not plotted yet
+          Not plotted yet
         </Tag>
 
         {/* The thirteen panels: a frame, the points, a name. */}
@@ -170,10 +170,10 @@ export const DinoScene: React.FC = () => {
                 <line x1={c.x0 - 4} x2={c.x0 + c.w + 4} y1={c.y0 + c.h + 4} y2={c.y0 + c.h + 4} stroke={HAIRLINE} strokeWidth={1.2} />
                 <line x1={c.x0 - 4} x2={c.x0 - 4} y1={c.y0 - 4} y2={c.y0 + c.h + 4} stroke={HAIRLINE} strokeWidth={1.2} />
                 {lit > 0 ? (
-                  <rect x={c.x0 - 7} y={c.y0 - 7} width={c.w + 14} height={c.h + 14} rx={6} fill="none" stroke={STAT} strokeWidth={2.6} opacity={lit} />
+                  <rect x={c.x0 - 7} y={c.y0 - 7} width={c.w + 14} height={c.h + 14} rx={6} fill="none" stroke={BAR} strokeWidth={2.6} opacity={lit} />
                 ) : null}
               </Svg>
-              <Tag x={c.x0 + c.w / 2} y={c.y0 + c.h + 12} opacity={a} color={lit > 0.5 ? STAT_INK : INK_SOFT} size={20} bold={lit > 0.5}>
+              <Tag x={c.x0 + c.w / 2} y={c.y0 + c.h + 12} opacity={a} color={lit > 0.5 ? BLUE_INK : INK_SOFT} size={22} bold={lit > 0.5}>
                 {NAMES[key] ?? key}
               </Tag>
             </React.Fragment>
@@ -251,8 +251,8 @@ export const DinoScene: React.FC = () => {
             );
           })}
         </Svg>
-        <Tag x={1000} y={y(760) + 26} opacity={ease(frame, hundredthAt - 2, 12)} color={STAT_INK} size={21} align="left">
-          all thirteen agree to within 0.01
+        <Tag x={1000} y={y(760) + 26} opacity={ease(frame, hundredthAt - 2, 12)} color={INK} size={22} align="left">
+          All thirteen agree to within 0.01
         </Tag>
       </div>
 
@@ -261,10 +261,10 @@ export const DinoScene: React.FC = () => {
 
       {/* The credit. */}
       <Ink at={cairoAt - 2} dur={16} style={{ left: 1000, top: y(860), whiteSpace: "nowrap" }}>
-        <span style={{ ...note(21, INK_SOFT), ...halo }}>The dinosaur: Alberto Cairo.</span>
+        <span style={{ ...note(22, INK_SOFT), ...halo }}>The dinosaur: Alberto Cairo.</span>
       </Ink>
       <Ink at={yearAt - 2} dur={16} style={{ left: 1000, top: y(860) + 32, whiteSpace: "nowrap" }}>
-        <span style={{ ...note(21, INK_SOFT), ...halo }}>
+        <span style={{ ...note(22, INK_SOFT), ...halo }}>
           The other twelve, 2017: <span style={{ opacity: ease(frame, justinAt - 4, 12) }}>Justin Matejka and George Fitzmaurice.</span>
         </span>
       </Ink>

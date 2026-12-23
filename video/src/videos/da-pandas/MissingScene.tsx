@@ -25,7 +25,7 @@ import { QMono } from "./mono";
 const TOP = 340;
 const MID_X = 640;
 const RIGHT_X = 1240;
-const SIZE = 22;
+const SIZE = 24;
 
 /**
  * Questions 9 and 10. The page's frame with its gaps: isna().sum() finds
@@ -123,7 +123,7 @@ export const MissingScene: React.FC = () => {
           rows={MISSING.isnaSum.rows.map((cells, i) => ({ cells, at: oneRegionAt - 4 + i * 6 }))}
         />
         <Listing lines={MISSING.equalsNan.lines} x={MID_X} top={eqTop} width={640} size={SIZE} at={equalsAt - 2} out={dropAt - 4} marks={[{ line: 0, at: equalsAt + 8, color: MARK_BAD }]} />
-        <Console lines={[MISSING.equalsNan.value]} x={MID_X} top={eqTop + lineH + h(12)} width={120} at={zeroAt - 4} out={dropAt - 4} marks={[{ line: 0, at: zeroAt + 2, color: MARK_BAD }]} />
+        <Console size={SIZE} lines={[MISSING.equalsNan.value]} x={MID_X} top={eqTop + lineH + h(12)} width={120} at={zeroAt - 4} out={dropAt - 4} marks={[{ line: 0, at: zeroAt + 2, color: MARK_BAD }]} />
 
         {/* ── Drop, or fill ── */}
         <Listing lines={MISSING.dropna.lines} x={MID_X} top={y(TOP)} width={560} size={SIZE} at={dropAt - 2} out={out9} />
@@ -173,7 +173,7 @@ export const MissingScene: React.FC = () => {
           color={ACCENT}
         />
         <Note at={futureAt + 8} x={arrowX + 64} y={pg.rowMid(bfilled[0]) + h(10)}>
-          <span style={{ ...note(28, ACCENT_INK), whiteSpace: "nowrap", fontWeight: 500 }}>from the future</span>
+          <span style={{ ...note(28, ACCENT_INK), whiteSpace: "nowrap", fontWeight: 500 }}>From the future</span>
         </Note>
         <Note at={chartAt - 2} x={arrowX + 64} y={pg.rowTop(F.rows.length) - h(60)}>
           <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>Fine for a chart</span>

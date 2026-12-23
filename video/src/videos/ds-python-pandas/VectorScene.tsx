@@ -25,7 +25,7 @@ import {
 } from "./parts";
 
 const TOP = 340;
-const SIZE = 22;
+const SIZE = 24;
 const TABLE_X = 1080;
 const BARS_Y = 750;
 /** The loop's bar, and the room for a bar's name before it. */
@@ -124,7 +124,7 @@ export const VectorScene: React.FC = () => {
           at={vecAt - 2}
           marks={[{ line: 0, at: oneAt, color: MARK_OK }]}
         />
-        <Note at={numpyAt + 4} x={X0 + 700} y={vecTop + 20}>
+        <Note at={numpyAt + 4} x={X0 + 700} y={vecTop + listingHeight(1, SIZE) / 2 - 15}>
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>One call into NumPy</span>
         </Note>
 
@@ -143,7 +143,7 @@ export const VectorScene: React.FC = () => {
 
         {/* ── apply with a lambda, in the table's place: the same loop ── */}
         <Note at={applyAt - 2} x={TABLE_X} y={y(TOP) - h(40)} dim={onlyAt + 4}>
-          <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>apply with a lambda</span>
+          <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>apply with a lambda</span>
         </Note>
         <Listing
           lines={A.lines}
@@ -156,7 +156,7 @@ export const VectorScene: React.FC = () => {
           dim={onlyAt + 4}
         />
         <Note at={stillAt} x={TABLE_X} y={y(TOP) + applyH + h(20)} dim={onlyAt + 4}>
-          <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             A Python call per row: still a loop
           </span>
         </Note>

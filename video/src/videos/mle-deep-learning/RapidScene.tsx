@@ -9,7 +9,7 @@ import { Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { DOUBLE_SOFTMAX } from "./data";
-import { ACCENT, ACCENT_INK, BAR, Box, Drift, Fade, Flow, GREY_FILL, Headline, INK, INK_SOFT, Kicker, Line, Mark, OK_INK, Svg, X0 } from "./parts";
+import { ACCENT, ACCENT_INK, BAR, Box, Drift, Fade, Flow, GREY_FILL, Headline, INK, INK_SOFT, Kicker, Line, Mark, Svg, X0 } from "./parts";
 
 const R_X = 800;
 const BLOCK_W = 66;
@@ -117,7 +117,7 @@ const Transfer: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line at={manyAt + 6} x={NOTE_X} y={rows[2] + H / 2 - 6} size={24}>
         One frozen backbone, many heads
       </Line>
-      <Line at={cutsAt} x={R_X} y={c.y(830)} size={24} color={OK_INK}>
+      <Line at={cutsAt} x={R_X} y={c.y(830)} size={24}>
         Less data and compute than training from scratch
       </Line>
     </>
@@ -132,10 +132,10 @@ const Softmax: React.FC<{ c: Ctx }> = ({ c }) => {
   const gradAt = c.w("r-softmax", "prediction minus target");
   const wrongAt = c.w("r-softmax", "confidently wrong");
   const fuseAt = c.w("r-twice", "Libraries fuse them");
-  const firstAt = c.w("r-twice", "doesn't apply softmax first");
+  const firstAt = c.w("r-twice", "doesn’t apply softmax first");
   const twiceAt = c.w("r-twice", "Applied twice over ten classes");
   const topsAt = c.w("r-twice", "tops out at twenty-three percent");
-  const lossAt = c.w("r-twice", "can't drop below");
+  const lossAt = c.w("r-twice", "can’t drop below");
   const rowA = c.y(352);
   const rowB = c.y(626);
   const BH = c.h(50);
@@ -202,13 +202,13 @@ const Softmax: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line at={wrongAt} x={R_X} y={rowA + c.h(92)} size={22} color={INK_SOFT}>
         Largest when the model is confidently wrong
       </Line>
-      <Line at={fuseAt} x={R_X} y={rowA + c.h(136)} size={24} color={OK_INK}>
+      <Line at={fuseAt} x={R_X} y={rowA + c.h(136)} size={24}>
         <Mark at={fuseAt + 4}>Libraries fuse the two, on raw logits</Mark>
         <span style={{ opacity: ease(frame, fuseAt + 16, 10) }}>, for numerical stability</span>
       </Line>
 
-      <Line at={firstAt} x={R_X} y={rowB - c.h(62)} size={22} color={ACCENT_INK}>
-        Softmax applied first, so twice
+      <Line at={firstAt} x={R_X} y={rowB - c.h(62)} size={22}>
+        Softmax applied first, so <span style={{ color: ACCENT_INK }}>twice</span>
       </Line>
       {pipe(rowB, firstAt + 4, true)}
       <Svg>
@@ -222,11 +222,11 @@ const Softmax: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line at={twiceAt + 4} x={R_X} y={barTop + BAR_MAX + c.h(14)} size={22} color={INK_SOFT}>
         <Num>10</Num> classes, the right one first
       </Line>
-      <Line at={topsAt} x={R_X + 380} y={barTop + c.h(20)} size={26} color={ACCENT_INK}>
-        Right class tops out at <Num>{Math.round(best * 100)}</Num>%
+      <Line at={topsAt} x={R_X + 380} y={barTop + c.h(20)} size={26}>
+        Right class tops out at <span style={{ color: ACCENT_INK }}><Num>{Math.round(best * 100)}</Num>%</span>
       </Line>
-      <Line at={lossAt} x={R_X + 380} y={barTop + c.h(70)} size={26} color={ACCENT_INK}>
-        Loss never below <Num>{DOUBLE_SOFTMAX.lossFloor}</Num>
+      <Line at={lossAt} x={R_X + 380} y={barTop + c.h(70)} size={26}>
+        Loss never below <span style={{ color: ACCENT_INK }}><Num>{DOUBLE_SOFTMAX.lossFloor}</Num></span>
       </Line>
     </>
   );

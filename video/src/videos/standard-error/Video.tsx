@@ -17,7 +17,7 @@ const OVERLAP = 6;
  * "Standard error and the square-root-of-n law" (16:9), Unit 5's last video,
  * on the editorial page CentralLimitTheorem set and in its colors: the data
  * in blue, every statistic (an average, a pile of averages, an estimate's
- * spread) in the red accent. Every number comes from the lesson's own code,
+ * spread) in orange. Every number comes from the lesson's own code,
  * re-run in measure.py (data.ts).
  *
  * Every scene boundary is a narration cue, so new audio re-times the cuts

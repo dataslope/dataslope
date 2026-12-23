@@ -9,7 +9,7 @@ import { Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { TOPK } from "./data";
-import { ACCENT_INK, Arrow, BAR, Bars, BLUE_FILL, Cell, Drift, GRAY_FILL, INK, INK_SOFT, int, Line, Listing, Mark, OK, OK_INK, seeded, VRule, X0 } from "./parts";
+import { Arrow, BAR, Bars, BLUE_FILL, Cell, Drift, GRAY_FILL, INK, INK_SOFT, int, Line, Listing, Mark, OK, OK_INK, seeded, VRule, X0 } from "./parts";
 
 /** The million scores, drawn as a strip of a few: a picture, not data. */
 const STRIP_N = 96;
@@ -139,11 +139,11 @@ export const TopkScene: React.FC = () => {
             />
           );
         })}
-        <Line at={wastedAt + 4} x={X0} y={stripBottom + h(12)} size={23} color={ACCENT_INK}>
-          most of the order is never used
+        <Line at={wastedAt + 4} x={X0} y={stripBottom + h(12)} size={23}>
+          Most of the order is never used
         </Line>
         <Line at={wastedAt + 8} x={STRIP_X + STRIP_W - 4} width={300} align="right" y={stripBottom + h(12)} size={23} color={BAR}>
-          the top few
+          The top few
         </Line>
 
         {/* ── argpartition, on the page's five scores ── */}
@@ -162,7 +162,7 @@ export const TopkScene: React.FC = () => {
               <Cell x={slotX(slot)} y={cellTop - lift} w={CELL_W} h={h(56)} size={26} radius={5} tone={tone} opacity={ease(frame, argAt - 2 + i * 2, 10) * dim}>
                 {v.toFixed(1)}
               </Cell>
-              <div style={{ position: "absolute", left: slotX(slot), width: CELL_W, top: cellTop + h(64), textAlign: "center", ...label(20, INK_SOFT), opacity: ease(frame, argAt + i * 2, 10) * dim }}>
+              <div style={{ position: "absolute", left: slotX(slot), width: CELL_W, top: cellTop + h(64), textAlign: "center", ...label(22, INK_SOFT), opacity: ease(frame, argAt + i * 2, 10) * dim }}>
                 <Num>{i}</Num>
               </div>
             </React.Fragment>
@@ -172,13 +172,13 @@ export const TopkScene: React.FC = () => {
           <M>O(n)</M>: the rest, in no set order
         </Line>
         <Line at={unorderedAt} x={slotX(S.length - k)} y={cellTop - h(46)} size={22} color={BAR}>
-          the {k} largest, unordered
+          The {k} largest, unordered
         </Line>
         <Line at={onlyAt + 6} x={X0} y={y(784)} size={24}>
           Then sort only those <M>k</M>: <M>O(k log k)</M>
         </Line>
-        <Line at={onlyAt + 14} x={X0} y={y(784) + h(46)} size={24} color={OK_INK} weight={600}>
-          Indices {top.join(" and ")}: scores {TOPK.topScores.map((v) => v.toFixed(1)).join(" and ")}
+        <Line at={onlyAt + 14} x={X0} y={y(784) + h(46)} size={24} weight={600}>
+          Indices <span style={{ color: OK_INK }}>{top.join(" and ")}</span>: scores {TOPK.topScores.map((v) => v.toFixed(1)).join(" and ")}
         </Line>
 
         <VRule x={R_X - 50} top={y(452)} bottom={y(890)} at={millionAt} />
@@ -236,10 +236,10 @@ export const TopkScene: React.FC = () => {
         {/* Which heap: a min-heap, so the weakest of the k kept sits at the
             root and is the one a better score replaces (review 2026-11-26). */}
         <Line at={heapAt + 6} x={1606} y={y(690) - 36} size={22} color={INK}>
-          min-heap of <M>k</M>
+          Min-heap of <M>k</M>
         </Line>
         <Line at={heapAt + 12} x={1606} y={y(690) + 6} size={22} color={INK_SOFT}>
-          smallest on top
+          Smallest on top
         </Line>
         <Line at={nlogkAt} x={R_X} y={y(846)} size={24}>
           <M>O(n log k)</M> time<span style={{ opacity: ease(frame, memAt, 10) }}>, <M>O(k)</M> memory</span>

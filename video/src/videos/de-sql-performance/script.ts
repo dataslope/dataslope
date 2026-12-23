@@ -44,7 +44,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * rows, 20 for each of 50,000 customers, dates spread over 2024;
  * customers, 50,000; employees, 10,000 in ten departments. Plans are shown as
  * Postgres prints them under EXPLAIN (ANALYZE, TIMING OFF), with each node's
- * "cost=…" and "width=…" trimmed (its estimated rows kept); no milliseconds
+ * "cost=…" and "width=…" trimmed (its estimated rows kept where the
+ * narration reads them); no milliseconds
  * are shown, since timings in WebAssembly are not a server's.
  *   - "slow": WHERE customer_id = 42 is a Seq Scan, 20 rows kept, "Rows
  *     Removed by Filter: 999980".

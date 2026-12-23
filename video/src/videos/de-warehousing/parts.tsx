@@ -209,7 +209,7 @@ export const PlanBox: React.FC<{
   dim?: number;
   size?: number;
   title?: string;
-}> = ({ x, top, width, lines, at, out, dim, size = 21, title = "EXPLAIN ANALYZE, the scan" }) => {
+}> = ({ x, top, width, lines, at, out, dim, size = 24, title = "EXPLAIN ANALYZE, the scan" }) => {
   const frame = useCurrentFrame();
   const p = ease(frame, at, 14);
   const o = out === undefined ? 0 : ease(frame, out, 10);
@@ -218,7 +218,7 @@ export const PlanBox: React.FC<{
   const lineH = Math.round(size * 1.7);
   return (
     <div style={{ position: "absolute", left: x, top, width, opacity: p * (1 - o) * (1 - d) }}>
-      <div style={{ ...label(19, INK_SOFT), marginBottom: 10, whiteSpace: "nowrap" }}>{title}</div>
+      <div style={{ ...label(22, INK_SOFT), marginBottom: 10, whiteSpace: "nowrap" }}>{title}</div>
       <div
         style={{
           background: ds("gray", 50),
@@ -283,7 +283,7 @@ export const VRule: React.FC<{ x: number; top: number; height: number; at: numbe
  * mono space brought back to about a sans space.
  */
 export const QCode: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <span style={{ fontFamily: MONO, fontSize: "max(19px, 0.92em)", fontStyle: "normal", fontWeight: 500, fontVariantLigatures: "none", wordSpacing: "-0.3em" }}>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontStyle: "normal", fontWeight: 500, fontVariantLigatures: "none", wordSpacing: "-0.3em" }}>
     {children}
   </span>
 );

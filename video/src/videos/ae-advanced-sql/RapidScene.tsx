@@ -10,6 +10,7 @@ import { Sfx } from "../../sound/Sfx";
 import { RAPID } from "./data";
 import {
   Chip,
+  asBelow,
   colsOf,
   DataTable,
   Drift,
@@ -36,16 +37,16 @@ import {
 
 /** Where the answers go: right of the list. */
 const R_X = 720;
-const TOP = 300;
-const LIST_TOP = 300;
+const TOP = 262;
+const LIST_TOP = 262;
 const ROW = 52;
-const SIZE = 19;
+const SIZE = 24;
 
 type Ctx = { w: (beat: string, phrase: string, o?: { nth?: number }) => number; y: Layout["y"]; h: Layout["h"]; T: number };
 
 /** A result in the round's compact rows. */
 const geo = (c: Ctx, t: { cols: readonly string[]; rows: readonly (readonly string[])[] }, x: number, top: number, rowH = 40) =>
-  geoOf(t, x, top, c.h, { headH: 40, rowH, bodySize: 21, headSize: 20 });
+  geoOf(t, x, top, c.h, { headH: 42, rowH });
 
 /**
  * The question as it is read, in the page's words, inking in across the
@@ -80,7 +81,10 @@ const Zero: React.FC<{ c: Ctx }> = ({ c }) => {
   const nullAt = c.w("r-zero", "a day with no orders gives null");
   const stopAt = c.w("r-zero", "instead of stopping the query");
   const coalesceAt = c.w("r-zero", "coalesce can turn that into zero");
-  const Z = RAPID.zeroNullif;
+  const Q = RAPID.zeroNullif;
+  // The two plain columns on the SELECT's own line; the text is the query that ran.
+  const from = Q.lines.findIndex((l) => l.includes("ROUND("));
+  const Z = { ...Q, lines: [Q.lines.slice(0, from).map((l) => l.trim()).join(" "), ...Q.lines.slice(from)] };
   const top = body(c);
   const g = geo(c, Z, R_X, top + listingHeight(Z.lines.length, SIZE) + c.h(18));
   const av = Z.cols.indexOf("avg_order_value");
@@ -113,9 +117,9 @@ const Zero: React.FC<{ c: Ctx }> = ({ c }) => {
           Without <QMono>NULLIF</QMono>:
         </span>
       </Note>
-      <ErrorBox x={errX} top={g.top + c.h(64)} width={400} at={stopAt} kind={RAPID.zeroBare.kind} message={RAPID.zeroBare.message} size={20} />
+      <ErrorBox x={errX} top={g.top + c.h(64)} width={400} at={stopAt} kind={RAPID.zeroBare.kind} message={RAPID.zeroBare.message} size={22} />
       <Note at={coalesceAt + 8} x={R_X} y={g.rowTop(Z.rows.length) + c.h(20)}>
-        <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
           <QMono>COALESCE(…, 0)</QMono> turns the null into {coalesced}
         </span>
       </Note>
@@ -165,12 +169,12 @@ const Rank: React.FC<{ c: Ctx }> = ({ c }) => {
       />
       <Spot art="books" at={booksAt} left={g.right + 100} top={body(c) + c.h(10)} width={200} />
       <Note at={pickAt} x={R_X} y={notesY}>
-        <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
           <QMono>ROW_NUMBER</QMono>: exactly one per key
         </span>
       </Note>
       <Note at={boardAt} x={R_X} y={notesY + c.h(42)}>
-        <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
           <QMono>RANK</QMono>, <QMono>DENSE_RANK</QMono>: leaderboards
         </span>
       </Note>
@@ -225,7 +229,7 @@ const TopN: React.FC<{ c: Ctx }> = ({ c }) => {
         ]}
       />
       <Note at={exactlyAt - 4} x={R_X} y={tTop - c.h(40)}>
-        <span style={{ ...label(21, INK), whiteSpace: "nowrap", ...TABULAR }}>
+        <span style={{ ...label(22, INK), whiteSpace: "nowrap", ...TABULAR }}>
           <QMono>ROW_NUMBER</QMono>: {RN.rows.length} rows
         </span>
       </Note>
@@ -241,7 +245,7 @@ const TopN: React.FC<{ c: Ctx }> = ({ c }) => {
       />
       <ColumnRule x={rg.right + 45} top={tTop - c.h(40)} height={c.h(40) + rg.headH + RK.rows.length * rg.rowH} at={pairAt - 4} />
       <Note at={pairAt - 4} x={kg.x} y={tTop - c.h(40)}>
-        <span style={{ ...label(21, INK), whiteSpace: "nowrap", ...TABULAR }}>
+        <span style={{ ...label(22, INK), whiteSpace: "nowrap", ...TABULAR }}>
           <QMono>RANK</QMono>: {RK.rows.length} rows
           <span style={{ opacity: ease(frame, fiveAt + 4, 10) }}>, the tie kept</span>
         </span>
@@ -269,7 +273,7 @@ const Cte: React.FC<{ c: Ctx }> = ({ c }) => {
   const usedAt = c.w("r-cte", "used like a table");
   const preferAt = c.w("r-cte", "Prefer it when steps are reused or nested");
   const readerAt = c.w("r-cte", "it helps the reader");
-  const promiseAt = c.w("r-cte", "doesn't promise the step runs once");
+  const promiseAt = c.w("r-cte", "doesn’t promise the step runs once");
   const parts: SynPart[] = [
     { text: "WITH" },
     { text: "recent", label: "the name you choose", at: namedAt, row: 1 },
@@ -278,7 +282,7 @@ const Cte: React.FC<{ c: Ctx }> = ({ c }) => {
   ];
   const C = RAPID.cte;
   const rTop = body(c) + c.h(170);
-  const g = geo(c, C, R_X, rTop, 36);
+  const g = geo(c, C, R_X, rTop);
   return (
     <>
       <Asked c={c} beat="r-cte" from="What is a CTE" until="A common table expression">
@@ -289,7 +293,7 @@ const Cte: React.FC<{ c: Ctx }> = ({ c }) => {
       <Fact c={c} at={cteAt - 2}>
         A named result, declared up front
       </Fact>
-      <SyntaxBreak parts={parts} x={R_X} top={body(c)} at={namedAt - 4} size={26} labelSize={21} pitch={40} />
+      <SyntaxBreak parts={parts} x={R_X} top={body(c)} at={namedAt - 4} size={26} labelSize={22} pitch={40} />
       <DataTable g={g} cols={colsOf(C)} at={usedAt + 4} rows={rowsAt(C.rows, usedAt + 8, 2)} />
       <Note at={usedAt + 10} x={g.right + 30} y={rTop + c.h(4)}>
         <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>
@@ -297,13 +301,15 @@ const Cte: React.FC<{ c: Ctx }> = ({ c }) => {
         </span>
       </Note>
       <Note at={preferAt} x={g.right + 30} y={rTop + c.h(70)}>
-        <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>For steps reused or nested</span>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>For steps reused or nested</span>
       </Note>
       <Note at={readerAt} x={g.right + 30} y={rTop + c.h(116)}>
-        <span style={{ ...note(23, OK_INK), whiteSpace: "nowrap" }}>Helps the reader</span>
+        <span style={{ ...note(24, OK_INK), whiteSpace: "nowrap" }}>Helps the reader</span>
       </Note>
       <Note at={promiseAt} x={g.right + 30} y={rTop + c.h(162)}>
-        <span style={{ ...note(23, ACCENT_INK), whiteSpace: "nowrap" }}>No promise it runs once, or faster</span>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+          <span style={{ color: ACCENT_INK }}>No promise</span> it runs once, or faster
+        </span>
       </Note>
     </>
   );
@@ -317,7 +323,7 @@ const Recursive: React.FC<{ c: Ctx }> = ({ c }) => {
   const passAt = c.w("r-recursive", "a recursive one adds rows");
   const noneAt = c.w("r-recursive", "until a pass adds none");
   const fiveAt = c.w("r-depth", "Here it counts to five");
-  const depthAt = c.w("r-depth", "the depth isn't known in advance");
+  const depthAt = c.w("r-depth", "the depth isn’t known in advance");
   const orgAt = c.w("r-depth", "on an org chart");
   const levelsAt = c.w("r-depth", "down five levels");
   const R = RAPID.recursive;
@@ -325,9 +331,9 @@ const Recursive: React.FC<{ c: Ctx }> = ({ c }) => {
   const lw = listingWidth(R.lines, SIZE);
   const L = RAPID.orgLevels;
   const people = L.rows.reduce((s, r) => s + Number(r[1]), 0);
-  const rTop = top + listingHeight(R.lines.length, SIZE) + c.h(24);
-  const ng = geo(c, R, R_X, rTop, 36);
-  const lg = geo(c, L, R_X + 260, rTop, 36);
+  const rTop = top + listingHeight(R.lines.length, SIZE) + c.h(18);
+  const ng = geo(c, R, R_X, rTop, 39);
+  const lg = geo(c, L, R_X + 260, rTop, 39);
   return (
     <>
       <Asked c={c} beat="r-recursive" from="What is a recursive CTE" until="It refers to itself">
@@ -351,10 +357,10 @@ const Recursive: React.FC<{ c: Ctx }> = ({ c }) => {
         ]}
       />
       <Note at={anchorAt + 4} x={R_X + lw + 30} y={listingLineMid(top, 1, SIZE) - 16}>
-        <span style={{ ...note(22, BLUE_INK), whiteSpace: "nowrap" }}>anchor: seeds it</span>
+        <span style={{ ...note(22, BLUE_INK), whiteSpace: "nowrap" }}>Anchor: seeds it</span>
       </Note>
       <Note at={passAt + 4} x={R_X + lw + 30} y={listingLineMid(top, 3, SIZE) - 16}>
-        <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>recursive: adds rows from the last pass</span>
+        <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>Recursive: adds rows from the last pass</span>
       </Note>
       <Note at={noneAt + 4} x={R_X + lw + 30} y={listingLineMid(top, 3, SIZE) + 22}>
         <span style={{ ...note(22, OK_INK), whiteSpace: "nowrap" }}>until a pass adds none</span>
@@ -362,13 +368,13 @@ const Recursive: React.FC<{ c: Ctx }> = ({ c }) => {
       <DataTable g={ng} cols={colsOf(R)} at={fiveAt - 4} rows={rowsAt(R.rows, fiveAt, 3)} />
       <DataTable g={lg} cols={colsOf(L, { people: { ink: BLUE_INK } })} at={orgAt} rows={rowsAt(L.rows, orgAt + 4, 3)} />
       <Note at={depthAt} x={lg.right + 30} y={rTop + c.h(4)}>
-        <span style={{ ...note(23, OK_INK), whiteSpace: "nowrap" }}>When the depth isn&rsquo;t known in advance</span>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>When the depth isn&rsquo;t known in advance</span>
       </Note>
       <Note at={levelsAt - 2} x={lg.right + 30} y={rTop + c.h(44)}>
-        <span style={{ ...note(23, INK), whiteSpace: "nowrap", ...TABULAR }}>Org chart: {people} people,</span>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap", ...TABULAR }}>Org chart: {people} people,</span>
       </Note>
       <Note at={levelsAt + 4} x={lg.right + 30} y={rTop + c.h(84)}>
-        <span style={{ ...note(23, INK), whiteSpace: "nowrap", ...TABULAR }}>{L.rows.length} levels down</span>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap", ...TABULAR }}>{L.rows.length} levels down</span>
       </Note>
     </>
   );
@@ -381,14 +387,15 @@ const Pivot: React.FC<{ c: Ctx }> = ({ c }) => {
   const caseAt = c.w("r-pivot", "Sum a case expression");
   const rowAt = c.w("r-pivot", "grouped by the row");
   const clauseAt = c.w("r-pivot", "have a pivot clause");
-  const notAt = c.w("r-pivot", "Postgres doesn't");
+  const notAt = c.w("r-pivot", "Postgres doesn’t");
   const everyAt = c.w("r-pivot", "the case form runs everywhere");
   const spellsAt = c.w("r-pivot", "spells out each output column");
   const P = RAPID.pivotCase;
   const top = body(c);
-  const lw = listingWidth(P.lines, SIZE);
-  const g = geo(c, P, R_X + lw + 50, top, 44);
-  const under = top + listingHeight(P.lines.length, SIZE) + c.h(26);
+  // The result under its query; what has PIVOT, and what doesn't, beside it.
+  const g = geo(c, P, R_X, top + listingHeight(P.lines.length, SIZE) + c.h(22), 44);
+  const SIDE = g.right + 50;
+  const under = g.top + c.h(4);
   return (
     <>
       <Asked c={c} beat="r-pivot" from="How do you pivot" until="Sum a case expression">
@@ -412,7 +419,7 @@ const Pivot: React.FC<{ c: Ctx }> = ({ c }) => {
         ]}
       />
       <DataTable g={g} cols={colsOf(P)} at={rowAt + 2} rows={rowsAt(P.rows, rowAt + 6)} />
-      <div style={{ position: "absolute", left: R_X, top: under, display: "flex", alignItems: "center", gap: 12, fontSize: 22, whiteSpace: "nowrap" }}>
+      <div style={{ position: "absolute", left: SIDE, top: under, display: "flex", alignItems: "center", gap: 12, fontSize: 22, whiteSpace: "nowrap" }}>
         <span style={{ ...note(22, INK_SOFT), opacity: ease(frame, clauseAt - 2, 10) }}>
           <QMono>PIVOT</QMono> clause:
         </span>
@@ -424,13 +431,13 @@ const Pivot: React.FC<{ c: Ctx }> = ({ c }) => {
           </span>
         ))}
       </div>
-      <Note at={notAt - 2} x={R_X} y={under + c.h(56)}>
+      <Note at={notAt - 2} x={SIDE} y={under + c.h(66)}>
         <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>In Postgres:</span>
       </Note>
-      <ErrorBox x={R_X + 150} top={under + c.h(46)} width={500} at={notAt} kind={RAPID.pivotClause.kind} message={RAPID.pivotClause.message} size={20} />
-      <Note at={everyAt} x={R_X} y={under + c.h(130)}>
-        <span style={{ ...note(24, OK_INK), whiteSpace: "nowrap" }}>
-          <QMono>CASE</QMono> runs everywhere, each output column spelled out
+      <ErrorBox x={SIDE + 150} top={under + c.h(56)} width={540} at={notAt} kind={RAPID.pivotClause.kind} message={RAPID.pivotClause.message} size={22} />
+      <Note at={everyAt} x={SIDE} y={under + c.h(140)}>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+          <QMono>CASE</QMono> <span style={{ color: OK_INK }}>runs everywhere</span>, each output column spelled out
         </span>
       </Note>
     </>
@@ -448,12 +455,13 @@ const Unpivot: React.FC<{ c: Ctx }> = ({ c }) => {
   const longAt = c.w("r-unpivot", "models want them long");
   const U = RAPID.unpivot;
   const from = U.lines.findIndex((l) => l.startsWith("SELECT region, u.quarter"));
-  const lines = U.lines.slice(from);
+  const lines = asBelow(U.lines.slice(from), "u(");
   const top = body(c);
-  const tTop = top + listingHeight(lines.length, SIZE) + c.h(72);
+  // The query clears once it has been read, and the eight rows take its place.
+  const tTop = top + c.h(40);
   const P = RAPID.pivotCase;
-  const wg = geo(c, P, R_X, tTop, 38);
-  const lg = geo(c, U, wg.right + 130, tTop, 32);
+  const wg = geo(c, P, R_X, tTop, 44);
+  const lg = geo(c, U, wg.right + 130, tTop, 44);
   return (
     <>
       <Asked c={c} beat="r-unpivot" from="How do you unpivot" until="Union all one select per column">
@@ -462,9 +470,9 @@ const Unpivot: React.FC<{ c: Ctx }> = ({ c }) => {
       <Fact c={c} at={unionAt - 2}>
         <QMono>UNION ALL</QMono> a select per column, or one <QMono>VALUES</QMono> list
       </Fact>
-      <Listing lines={lines} x={R_X} top={top} size={SIZE} at={unionAt + 8} marks={[{ line: "CROSS JOIN LATERAL", text: "CROSS JOIN LATERAL (VALUES ('Q1', q1), ('Q2', q2))", at: lateralAt + 4 }]} />
+      <Listing lines={lines} x={R_X} top={top} size={SIZE} at={unionAt + 8} out={fourAt - 10} marks={[{ line: "CROSS JOIN LATERAL", text: "CROSS JOIN LATERAL (VALUES ('Q1', q1), ('Q2', q2))", at: lateralAt + 4 }]} />
       <Note at={fourAt - 4} x={R_X} y={tTop - c.h(36)}>
-        <span style={{ ...label(21, INK), whiteSpace: "nowrap" }}>
+        <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>
           <QMono>wide</QMono>: the pivot
         </span>
       </Note>
@@ -472,10 +480,10 @@ const Unpivot: React.FC<{ c: Ctx }> = ({ c }) => {
       <Flow points={[[wg.right + 24, wg.top + wg.headH + wg.rowH * 2], [lg.x - 24, wg.top + wg.headH + wg.rowH * 2]]} at={eightAt - 4} color={BAR} width={2.6} head={13} />
       <DataTable g={lg} cols={colsOf(U, { amt: { ink: BLUE_INK } })} at={eightAt - 2} rows={rowsAt(U.rows, eightAt, 2)} />
       <Note at={wideAt} x={lg.right + 40} y={tTop + c.h(4)}>
-        <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>Sources arrive wide</span>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Sources arrive wide</span>
       </Note>
       <Note at={longAt} x={lg.right + 40} y={tTop + c.h(48)}>
-        <span style={{ ...note(23, OK_INK), whiteSpace: "nowrap" }}>Models want them long</span>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Models want them long</span>
       </Note>
     </>
   );

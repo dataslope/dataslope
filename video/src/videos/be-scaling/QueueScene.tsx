@@ -17,7 +17,7 @@ const WORKER = { x: 1110, w: 170, h: 58, mids: [400, 500] };
 const STORE = { x: 1380, w: 320 };
 const TOKEN = { w: 40, h: 34, step: 46 };
 /** A click's ID, as a small solid chip. */
-const chip = (fill: string): React.CSSProperties => ({ ...label(20, PAPER), fontWeight: 500, padding: "4px 8px", borderRadius: 7, background: fill });
+const chip = (fill: string): React.CSSProperties => ({ ...label(22, PAPER), fontWeight: 500, padding: "4px 8px", borderRadius: 7, background: fill });
 
 /**
  * Question 8: a click counted in the database inside the redirect, and a
@@ -105,7 +105,7 @@ export const QueueScene: React.FC = () => {
         </QuestionCard>
         <MiniMap at={qAt} stage={6} lit={[["store", qAt], ["queue", queueAt]]} grow={{ queue: queueAt }} />
         <Line at={insideAt} x={X0} y={y(334)} size={22} weight={500} color={INK_SOFT}>
-          When work doesn&apos;t need to finish inside the request
+          When work doesn’t need to finish inside the request
         </Line>
 
         {/* ── The request path ── */}
@@ -115,7 +115,7 @@ export const QueueScene: React.FC = () => {
         {/* Before: the count is written inside the request. */}
         <Flow points={[[REDIRECT.x + REDIRECT.w + 6, mid], [STORE.x - 8, mid]]} at={countingAt + 6} color={ACCENT} dur={20} out={oldOut} />
         <Ink at={waitAt} dur={12} out={oldOut} style={{ left: REDIRECT.x + REDIRECT.w + 60, top: mid - 46, whiteSpace: "nowrap" }}>
-          <span style={{ ...label(21, ACCENT_INK), fontWeight: 500 }}>count +1, and the redirect waits for it</span>
+          <span style={{ ...label(22, ACCENT_INK), fontWeight: 500 }}>count +1, and the redirect waits for it</span>
         </Ink>
         <Node
           x={STORE.x}
@@ -133,7 +133,7 @@ export const QueueScene: React.FC = () => {
           <div style={{ position: "absolute", top: 58, left: 22, ...note(22, INK), whiteSpace: "nowrap" }}>
             clicks: <b><Num>{1203 + (recorded > 0.5 ? 1 : 0)}</Num></b>
           </div>
-          <div style={{ position: "absolute", top: 104, left: 22, ...note(21, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, idAt, 10) }}>
+          <div style={{ position: "absolute", top: 104, left: 22, ...note(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, idAt, 10) }}>
             seen IDs: <Num>45 46</Num>
             <span style={{ color: OK_INK, fontWeight: 500, opacity: recorded }}> 47</span>
           </div>
@@ -150,8 +150,8 @@ export const QueueScene: React.FC = () => {
             strokeDasharray={`${ease(frame, spikeAt, 20)} 1`}
           />
         </Svg>
-        <Line at={spikeAt + 6} x={STORE.x} y={storeTop + storeH + 124} size={20} color={ACCENT_INK} weight={500} out={oldOut}>
-          a viral link&apos;s whole spike
+        <Line at={spikeAt + 6} x={STORE.x} y={storeTop + storeH + 124} size={22} color={ACCENT_INK} weight={500} out={oldOut}>
+          A viral link’s whole spike
         </Line>
 
         {/* ── After: the click is queued; workers drain it. ── */}
@@ -191,26 +191,28 @@ export const QueueScene: React.FC = () => {
                 at={drainAt + i * 4}
                 tone={dead > 0.5 ? "bad" : "plain"}
                 title={dead > 0.5 ? "crashed" : "worker"}
-                size={21}
+                size={22}
               />
               <Flow points={[[WORKER.x + WORKER.w + 6, y(m)], [STORE.x - 8, y(m)]]} at={drainAt + 6 + i * 4} color={BAR} width={2.2} head={12} out={i === 0 ? crashAt : undefined} />
               <Flow points={[[right + 14, mid + (i ? 10 : -10)], [right + 30, mid + (i ? 10 : -10)], [right + 30, y(m)], [WORKER.x - 8, y(m)]]} at={drainAt + 4 + i * 4} color={BAR} width={2} head={11} />
             </React.Fragment>
           );
         })}
-        <Line at={drainAt + 8} x={WORKER.x} y={y(WORKER.mids[0]) - WORKER.h / 2 - 38} size={20} color={INK_SOFT}>
-          workers, at their own pace
+        <Line at={drainAt + 8} x={WORKER.x} y={y(WORKER.mids[0]) - WORKER.h / 2 - 68} size={22} color={INK_SOFT}>
+          Workers,
+          <br />
+          at their own pace
         </Line>
         <Flow points={[[REDIRECT.x + REDIRECT.w / 2, mid + REDIRECT.h / 2 + 6], [REDIRECT.x + REDIRECT.w / 2, mid + 110], [CLIENT.x + CLIENT.w / 2, mid + 110], [CLIENT.x + CLIENT.w / 2, mid + CLIENT.h / 2 + 8]]} at={returnsAt} color={OK} width={2.6} />
         <Ink at={returnsAt + 8} dur={12} style={{ left: CLIENT.x + CLIENT.w / 2 + 16, top: mid + 122, whiteSpace: "nowrap" }}>
-          <span style={{ ...label(21, OK_INK), fontWeight: 500 }}>returns at once</span>
+          <span style={{ ...label(22, OK_INK), fontWeight: 500 }}>returns at once</span>
         </Ink>
         <Ink at={burstAt} dur={12} style={{ left: QUEUE.x, top: mid + QUEUE.h / 2 + 18, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(21, INK), fontWeight: 500 }}>
-            <Mark at={burstAt + 2}>a burst only makes it longer</Mark>
+          <span style={{ ...note(22, INK), fontWeight: 500 }}>
+            <Mark at={burstAt + 2}>A burst only makes it longer</Mark>
           </span>
         </Ink>
-        <Line at={slowAt} x={QUEUE.x} y={mid + QUEUE.h / 2 + h(66)} size={21} color={INK_SOFT}>
+        <Line at={slowAt} x={QUEUE.x} y={mid + QUEUE.h / 2 + h(66)} size={22} color={INK_SOFT}>
           Slow work goes the same way
           <span style={{ color: INK, fontWeight: 500, opacity: ease(frame, emailAt, 10) }}>: email, video transcoding</span>
         </Line>
@@ -241,13 +243,13 @@ export const QueueScene: React.FC = () => {
           <span style={{ fontWeight: 500, color: INK_SOFT, opacity: ease(frame, crashAt, 10) }}>: a worker that crashes before its ack</span>
           <span style={{ fontWeight: 500, color: ACCENT_INK, opacity: ease(frame, againAt, 10) }}> gets the click again</span>
         </Line>
-        <Line at={idemAt} x={X0} y={y(712) + h(46)} size={22} weight={500} color={OK_INK}>
+        <Line at={idemAt} x={X0} y={y(712) + h(46)} size={22} weight={500}>
           An idempotent consumer
           <span style={{ fontWeight: 500, color: INK, opacity: ease(frame, idAt, 10) }}>: each click has an ID,</span>
           <span style={{ fontWeight: 500, color: INK, opacity: ease(frame, txAt, 10) }}> recorded in the same transaction as the count</span>
         </Line>
-        <Line at={repeatAt} x={X0} y={y(712) + h(92)} size={22} weight={500} color={OK_INK}>
-          A repeat of 47 changes nothing
+        <Line at={repeatAt} x={X0} y={y(712) + h(92)} size={22} weight={500}>
+          A repeat of 47 <span style={{ color: OK_INK }}>changes nothing</span>
         </Line>
         <Line at={behindAt} x={X0} y={y(712) + h(138)} size={22} color={INK_SOFT}>
           The totals run a little behind
@@ -258,7 +260,7 @@ export const QueueScene: React.FC = () => {
               position: "absolute",
               left: STORE.x + 30,
               top: storeTop + storeH - 52,
-              ...label(20, OK_INK),
+              ...label(22, OK_INK),
               fontWeight: 500,
               whiteSpace: "nowrap",
               opacity: repeat,

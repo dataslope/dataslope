@@ -63,7 +63,8 @@
         "lo": 9877000001,
         "hi": 9878000000
       }
-    ]
+    ],
+    "blockHours": 4.8
   },
   "ladder": {
     "levels": [
@@ -860,6 +861,11 @@
       "beat": "q2-cache",
       "words": "five gigabytes",
       "means": 5000000000
+    },
+    {
+      "beat": "q4-counter",
+      "words": "for hours",
+      "means": 5
     },
     {
       "beat": "q4-retry-sim",

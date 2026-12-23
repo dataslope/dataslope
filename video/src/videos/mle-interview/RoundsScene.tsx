@@ -96,31 +96,31 @@ export const RoundsScene: React.FC = () => {
 
   const topics: Topic[][] = [
     [
-      { text: "supervised vs unsupervised", at: n.word("rounds-probe", "supervised and unsupervised learning") },
+      { text: "Supervised vs unsupervised", at: n.word("rounds-probe", "supervised and unsupervised learning") },
       { text: "over/underfitting", at: n.word("rounds-probe", "over- and underfitting") },
       { text: "regularization", at: n.word("rounds-probe", "regularization") },
       { text: "metrics", at: n.word("rounds-probe", "metrics and leakage") },
       { text: "leakage", at: n.word("rounds-probe", "leakage") },
     ],
     [
-      { text: "data structures and algorithms", at: n.word("rounds-coding", "data structures and algorithms") },
+      { text: "Data structures and algorithms", at: n.word("rounds-coding", "data structures and algorithms") },
       { text: "NumPy", at: n.word("rounds-coding", "NumPy") },
     ],
     [
-      { text: "training and serving pipelines", at: n.word("rounds-ops", "training and serving pipelines") },
+      { text: "Training and serving pipelines", at: n.word("rounds-ops", "training and serving pipelines") },
       { text: "feature stores", at: n.word("rounds-ops", "feature stores") },
       { text: "batch vs online inference", at: n.word("rounds-ops", "batch or online inference") },
       { text: "monitoring and drift", at: n.word("rounds-ops", "monitoring and drift") },
     ],
     [
-      { text: "reproducibility", at: n.word("rounds-ops", "reproducibility") },
+      { text: "Reproducibility", at: n.word("rounds-ops", "reproducibility") },
       { text: "versioning data and models", at: n.word("rounds-ops", "versioning data and models") },
       { text: "CI/CD", at: n.word("rounds-ops", "CI CD") },
       { text: "latency and cost", at: n.word("rounds-ops", "latency and cost") },
     ],
   ];
   const more: Topic[] = [
-    { text: "statistics", at: n.word("rounds-more", "statistics") },
+    { text: "Statistics", at: n.word("rounds-more", "statistics") },
     { text: "deep learning", at: n.word("rounds-more", "deep learning") },
     { text: "NLP and LLMs", at: n.word("rounds-more", "NLP and LLMs") },
   ];

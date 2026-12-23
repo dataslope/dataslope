@@ -73,9 +73,9 @@ export const MethodsScene: React.FC = () => {
     ) : (
       <Note key={key} at={at} x={x} y={top + 2} width={PROP_W} style={{ textAlign: "center" }}>
         {c === "no" ? (
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>No</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>No</span>
         ) : (
-          <span style={{ ...note(21, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             <Mark at={at + 6}>Not necessarily</Mark>
           </span>
         )}
@@ -84,8 +84,8 @@ export const MethodsScene: React.FC = () => {
 
   // The follow-ups, on the right.
   const delTop = (i: number) => y(340) + i * h(76);
-  const oneH = msgHeight(1, 22);
-  const respX = R_X + 360;
+  const oneH = msgHeight(1);
+  const respX = R_X + 390;
   const patchTop = (i: number) => y(640) + i * h(122);
   // The view count climbs once a second while it is on screen.
   const views = 101 + Math.max(0, Math.min(2, Math.floor((frame - viewAt - 24) / 16)));
@@ -110,11 +110,11 @@ export const MethodsScene: React.FC = () => {
         {/* The grid's head: the two properties, each with what it means. */}
         <Note at={safeAt} x={COL.safe} y={head} width={PROP_W} style={{ textAlign: "center" }}>
           <div style={{ ...label(24, INK), fontWeight: 500 }}>Safe</div>
-          <div style={{ ...note(19, INK_SOFT), marginTop: 4, whiteSpace: "nowrap" }}>State unchanged</div>
+          <div style={{ ...note(22, INK_SOFT), marginTop: 4, whiteSpace: "nowrap" }}>No change</div>
         </Note>
         <Note at={idemAt} x={COL.idem} y={head} width={PROP_W + 30} style={{ textAlign: "center" }}>
           <div style={{ ...label(24, INK), fontWeight: 500 }}>Idempotent</div>
-          <div style={{ ...note(19, INK_SOFT), marginTop: 4, whiteSpace: "nowrap" }}>Twice = once</div>
+          <div style={{ ...note(22, INK_SOFT), marginTop: 4, whiteSpace: "nowrap" }}>Twice = once</div>
         </Note>
         <div style={{ position: "absolute", left: X0, top: head + h(70), width: COL.idem + PROP_W + 30 - X0, height: 1, background: HAIRLINE, opacity: ease(frame, sortAt, 12) }} />
 
@@ -140,8 +140,8 @@ export const MethodsScene: React.FC = () => {
           const respAt = i === 0 ? secondAt + 14 : notFoundAt;
           return (
             <React.Fragment key={i}>
-              <Msg x={R_X} y={delTop(i)} w={300} at={at} lines={[{ t: "DELETE /articles/42" }]} />
-              <Flow points={[[R_X + 308, delTop(i) + oneH / 2], [respX - 8, delTop(i) + oneH / 2]]} at={respAt - 6} color={INK_SOFT} width={2.2} head={11} />
+              <Msg x={R_X} y={delTop(i)} w={326} at={at} lines={[{ t: "DELETE /articles/42" }]} />
+              <Flow points={[[R_X + 334, delTop(i) + oneH / 2], [respX - 8, delTop(i) + oneH / 2]]} at={respAt - 6} color={INK_SOFT} width={2.2} head={11} />
               <Msg
                 x={respX}
                 y={delTop(i)}
@@ -156,7 +156,7 @@ export const MethodsScene: React.FC = () => {
         })}
         <Note at={goneAt} x={R_X} y={delTop(2) + h(4)}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-            Article 42 gone after either: <b style={{ color: OK_INK }}>same state</b>
+            Article 42 gone after either: <b>same state</b>
           </span>
         </Note>
         <Note at={stillAt} x={R_X} y={delTop(2) + h(46)}>
@@ -180,7 +180,7 @@ export const MethodsScene: React.FC = () => {
         />
         <Note at={isIdemAt} x={R_X + 430} y={patchTop(0) + h(10)}>
           <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Still published</span>
-          <div style={{ ...note(21, INK_SOFT), marginTop: 2, whiteSpace: "nowrap" }}>nothing changes</div>
+          <div style={{ ...note(22, INK_SOFT), marginTop: 2, whiteSpace: "nowrap" }}>nothing changes</div>
         </Note>
         <Msg
           x={R_X}
@@ -195,11 +195,11 @@ export const MethodsScene: React.FC = () => {
           <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             views: <Num>{views}</Num>
           </span>
-          <div style={{ ...note(21, INK_SOFT), marginTop: 2, whiteSpace: "nowrap" }}>climbs every time</div>
+          <div style={{ ...note(22, INK_SOFT), marginTop: 2, whiteSpace: "nowrap" }}>climbs every time</div>
         </Note>
 
         {/* A hairline between the grid and the follow-ups. */}
-        <VRule x={1015} top={delTop(0) - h(46)} bottom={patchTop(1) + msgHeight(2, 22)} at={secondAt} />
+        <VRule x={1015} top={delTop(0) - h(46)} bottom={patchTop(1) + msgHeight(2)} at={secondAt} />
       </Drift>
     </AbsoluteFill>
   );

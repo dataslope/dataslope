@@ -148,7 +148,7 @@ export const PresentScene: React.FC = () => {
               transform: `translate(${(1 - ease(frame, appendixAt - 4, 14)) * -24}px, ${(1 - ease(frame, appendixAt - 4, 14)) * -24}px)`,
             }}
           >
-            <div style={{ position: "absolute", right: 22, bottom: 14, ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>Appendix: the method</div>
+            <div style={{ position: "absolute", right: 22, bottom: 14, ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Appendix: the method</div>
           </div>
         <div
           style={{
@@ -180,7 +180,7 @@ export const PresentScene: React.FC = () => {
                 x={at(axis, t)}
                 y={chartY + 70}
                 textAnchor="middle"
-                style={{ fontFamily: SANS, fontSize: 19, fontWeight: 500, fill: INK_SOFT, fontVariantNumeric: "tabular-nums" }}
+                style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT, fontVariantNumeric: "tabular-nums" }}
               >
                 {t}%
               </text>
@@ -199,7 +199,7 @@ export const PresentScene: React.FC = () => {
           <circle cx={at(axis, LIFT.point)} cy={chartY} r={13 * Math.min(1, rangeP * 1.4)} fill={BAR} />
         </Svg>
         <Note at={chartAt + 12} x={at(axis, LIFT.point) - 200} width={400} y={chartY - h(56)} from="up" style={{ textAlign: "center" }}>
-          <span style={{ ...label(21, INK), whiteSpace: "nowrap", ...TABULAR }}>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap", ...TABULAR }}>
             lift in purchases: {LIFT.lo}% to {LIFT.hi}%
           </span>
         </Note>
@@ -261,13 +261,17 @@ export const PresentScene: React.FC = () => {
           </span>
         </Note>
         <Note at={sayAt - 2} x={X0} y={y(LIST_Y) + h(200)} out={out9} width={860}>
-          <span style={{ ...note(30, OK_INK), fontWeight: 500, display: "block", textWrap: "balance" }}>
-            <span style={{ color: INK_SOFT, fontWeight: 500 }}>Say: </span>
-            &ldquo;We&apos;re highly confident the true lift is between {LIFT.lo}% and {LIFT.hi}%.&rdquo;
+          <span style={{ ...note(30, INK), display: "block", textWrap: "balance" }}>
+            <span style={{ color: INK_SOFT }}>Say: </span>
+            &ldquo;We’re highly confident the true lift is{" "}
+            <span style={{ color: OK_INK, fontWeight: 500 }}>
+              between {LIFT.lo}% and {LIFT.hi}%
+            </span>
+            .&rdquo;
           </span>
         </Note>
         <Note at={tieAt - 2} x={X0} y={y(LIST_Y) + h(330)} out={out9}>
-          <span style={{ ...note(26, INK_SOFT), whiteSpace: "nowrap" }}>then tie it to the decision →</span>
+          <span style={{ ...note(26, INK_SOFT), whiteSpace: "nowrap" }}>Then tie it to the decision →</span>
         </Note>
 
         {/* ── Question 10: what it rests on, and no false precision ── */}

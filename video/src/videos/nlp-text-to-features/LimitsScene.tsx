@@ -81,7 +81,7 @@ export const LimitsScene: React.FC = () => {
       {rowLabel("Sarcasm", sarcasmAt - 2, ROW_Y.sarcasm)}
       <TraceRow trace={SARCASM} top={y(ROW_Y.sarcasm)} at={ohAt - 2} verdictAt={scoresAt} struck={winkAt} />
       <Note at={winkAt + 4} x={VERDICT_X} y={y(ROW_Y.sarcasm) + 48}>
-        <span style={{ ...note(21, LOST_INK), fontWeight: 500, whiteSpace: "nowrap" }}>It can’t see the wink</span>
+        <span style={{ ...note(22, LOST_INK), fontWeight: 500, whiteSpace: "nowrap" }}>It can’t see the wink</span>
       </Note>
 
       {/* Context: one word, two senses. Put "unpredictable" in the negative
@@ -96,19 +96,19 @@ export const LimitsScene: React.FC = () => {
         struck={thrillerAt + 10}
       />
       <Note at={brakesAt + 2} x={CHIPS_X} y={y(ROW_Y.context) + 86}>
-        <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
           With <i>{CONTEXT.added}</i> added to the negative list, as brakes would want
         </span>
       </Note>
       <Note at={thrillerAt + 14} x={VERDICT_X} y={y(ROW_Y.context) + 48}>
-        <span style={{ ...note(21, LOST_INK), fontWeight: 500, whiteSpace: "nowrap" }}>A good thriller</span>
+        <span style={{ ...note(22, LOST_INK), fontWeight: 500, whiteSpace: "nowrap" }}>A good thriller</span>
       </Note>
 
       {/* Missing words: in neither list, so worth nothing. */}
       {rowLabel("Missing words", missingAt - 4, ROW_Y.missing)}
       <TraceRow trace={UNKNOWN} top={y(ROW_Y.missing)} at={missingAt - 2} verdictAt={nothingAt} />
       <Note at={nothingAt + 4} x={CHIPS_X} y={y(ROW_Y.missing) + 46}>
-        <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
           In the two lists, <i>unpredictable</i> is in neither
         </span>
       </Note>

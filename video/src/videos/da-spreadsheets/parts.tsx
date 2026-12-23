@@ -3,6 +3,7 @@ import { useCurrentFrame, useVideoConfig } from "remotion";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { ACCENT_INK, BLUE_INK, HAIRLINE, INK, INK_SOFT, PAPER, TABULAR, label } from "../../editorial/style";
+import { cellInk, cellInked, onTint } from "../../editorial/tint";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO, SANS } from "../../theme/fonts";
 import { ILLUSTRATIONS, VIDEO } from "./data";
@@ -39,7 +40,7 @@ export {
  *  a line's sizes may differ by (`check:frames`), where the 0.88em of the
  *  Mono this video used to take from Parts 1 and 2 is not. */
 export const Mono: React.FC<{ children: React.ReactNode; color?: string; weight?: number }> = ({ children, color, weight }) => (
-  <span style={{ fontFamily: MONO, fontSize: "0.92em", fontStyle: "normal", fontWeight: weight ?? 500, color, fontVariantLigatures: "none", wordSpacing: "-0.3em" }}>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontStyle: "normal", fontWeight: weight ?? 500, color, fontVariantLigatures: "none", wordSpacing: "-0.3em" }}>
     {children}
   </span>
 );
@@ -122,7 +123,7 @@ const NUMERIC = /^[−-]?[$]?\d[\d,]*(\.\d+)?%?$/;
  * row numbers down the side, light gridlines, text left and numbers right.
  * `values[i][c]` is row `firstRow + i`. Each cell inks in on `cellAt`, can be
  * filled (a highlight, the conditional-format fill), swap its value, or take
- * its own ink. `insert` opens a new column at `c`, and every column from
+ * its own ink, which turns black under a fill. `insert` opens a new column at `c`, and every column from
  * there on moves right and takes the next letter, as Excel's insert does.
  */
 export const Sheet: React.FC<{
@@ -140,7 +141,7 @@ export const Sheet: React.FC<{
   size?: number;
   dim?: number;
   out?: number;
-}> = ({ g, values, at, cellAt, fills = [], swaps = [], ink, bold, align, insert, size = 22, dim, out }) => {
+}> = ({ g, values, at, cellAt, fills = [], swaps = [], ink, bold, align, insert, size = 24, dim, out }) => {
   const frame = useCurrentFrame();
   const p = ease(frame, at, 16);
   const d = dim === undefined ? 0 : ease(frame, dim, 14) * 0.6;
@@ -154,8 +155,8 @@ export const Sheet: React.FC<{
   const letter = (c: number) => colLetter(g.firstCol + (insert && c >= insert.c && ins > 0.5 ? c + 1 : c));
   const rowNums = Array.from({ length: g.rows }, (_, i) => g.firstRow + i);
   // The chrome's letters and numbers, within the 12% a line allows of the
-  // cells beside them (check:frames), and never under 19px.
-  const chrome = Math.max(19, Math.round(size * 0.9));
+  // cells beside them (check:frames), and never under 20px.
+  const chrome = Math.max(22, Math.round(size * 0.9));
   const cellStyle = (left: number, width: number, top: number): React.CSSProperties => ({
     position: "absolute",
     left,
@@ -241,6 +242,7 @@ export const Sheet: React.FC<{
           if (text === null || text === "") return null;
           const vp = ease(frame, cellAt ? cellAt(r, c) : at, 10);
           if (vp <= 0) return null;
+          const over = fills.filter((f) => f.r === r && f.c === c && !f.inserted);
           const side = align?.(r, c) ?? (NUMERIC.test(text) ? "right" : "left");
           return (
             <div
@@ -251,7 +253,8 @@ export const Sheet: React.FC<{
                 fontFamily: SANS,
                 fontSize: size,
                 fontWeight: bold?.(r, c) ? 650 : 450,
-                color: swap?.color ?? ink?.(r, c) ?? INK,
+                color: cellInk(frame, swap?.color ?? ink?.(r, c) ?? INK, over),
+                ...cellInked(over),
                 opacity: vp * (swap ? ease(frame, swap.at, 10) : 1),
                 // Tabular figures only on a number: over "P-101" or a date
                 // they set the hyphen a digit wide.
@@ -264,22 +267,26 @@ export const Sheet: React.FC<{
         }),
       )}
       {insert && ins > 0
-        ? insert.values.map((v, i) => (
-            <div
-              key={`ins-${i}`}
-              style={{
-                ...cellStyle(g.xs[insert.c], insert.width, g.rowTop(g.firstRow + i)),
-                fontFamily: SANS,
-                fontSize: size,
-                fontWeight: i === 0 ? 500 : 450,
-                color: INK,
-                // A replayed insert takes its values with it as it closes.
-                opacity: ease(frame, insert.at + 10 + i * 2, 10) * ins,
-              }}
-            >
-              {v}
-            </div>
-          ))
+        ? insert.values.map((v, i) => {
+            const over = fills.filter((f) => f.inserted && f.r === g.firstRow + i);
+            return (
+              <div
+                key={`ins-${i}`}
+                style={{
+                  ...cellStyle(g.xs[insert.c], insert.width, g.rowTop(g.firstRow + i)),
+                  fontFamily: SANS,
+                  fontSize: size,
+                  fontWeight: i === 0 ? 500 : 450,
+                  color: cellInk(frame, INK, over),
+                  ...cellInked(over),
+                  // A replayed insert takes its values with it as it closes.
+                  opacity: ease(frame, insert.at + 10 + i * 2, 10) * ins,
+                }}
+              >
+                {v}
+              </div>
+            );
+          })
         : null}
     </div>
   );
@@ -350,13 +357,14 @@ export const FormulaText: React.FC<{ formula: string; upto?: number; size?: numb
   for (const m of shown.matchAll(TOKEN)) {
     const [text, str, ref, fn, name, number] = m;
     const mark = marks.find((k) => k.text === text);
+    // A marked token turns black with its band.
     const mp = mark === undefined ? 0 : mark.at === undefined ? 1 : ease(frame, mark.at, 10);
     const bg = mark && mp > 0 ? (mp >= 1 ? mark.color : `color-mix(in srgb, ${mark.color} ${Math.round(mp * 100)}%, transparent)`) : undefined;
-    if (str) parts.push({ text, color: inkOf.green, weight: 500, bg });
-    else if (ref) parts.push({ text, color: BLUE_INK, weight: 500, bg });
+    if (str) parts.push({ text, color: onTint(inkOf.green, mp), weight: 500, bg });
+    else if (ref) parts.push({ text, color: onTint(BLUE_INK, mp), weight: 500, bg });
     else if (fn) parts.push({ text, color: INK, weight: 500, bg });
-    else if (name) parts.push({ text, color: inkOf.purple, weight: 500, bg });
-    else if (number) parts.push({ text, color: inkOf.orange, weight: 500, bg });
+    else if (name) parts.push({ text, color: onTint(inkOf.purple, mp), weight: 500, bg });
+    else if (number) parts.push({ text, color: onTint(inkOf.orange, mp), weight: 500, bg });
     else parts.push({ text, color: INK_SOFT, weight: 500 });
   }
   return (
@@ -394,7 +402,7 @@ export const FormulaBar: React.FC<{
   size?: number;
   dim?: number;
   out?: number;
-}> = ({ x, top, width, cell, formula, at: from, typeDur, result, resultAt, tone = "plain", marks, rewrite, size = 22, dim, out }) => {
+}> = ({ x, top, width, cell, formula, at: from, typeDur, result, resultAt, tone = "plain", marks, rewrite, size = 24, dim, out }) => {
   const frame = useCurrentFrame();
   const p = ease(frame, from - 4, 10);
   const d = dim === undefined ? 0 : ease(frame, dim, 14) * 0.55;
@@ -431,8 +439,8 @@ export const FormulaBar: React.FC<{
         opacity: p * (1 - d) * (1 - o),
       }}
     >
-      {cell ? <span style={{ ...label(19, INK_SOFT), minWidth: 34 }}>{cell}</span> : null}
-      <span style={{ fontFamily: SANS, fontStyle: "italic", fontSize: Math.max(19, Math.round(size * 0.9)), color: INK_SOFT, fontWeight: 500 }}>fx</span>
+      {cell ? <span style={{ ...label(Math.max(22, Math.round(size * 0.9)), INK_SOFT), minWidth: 34 }}>{cell}</span> : null}
+      <span style={{ fontFamily: SANS, fontStyle: "italic", fontSize: Math.max(22, Math.round(size * 0.9)), color: INK_SOFT, fontWeight: 500 }}>fx</span>
       <span style={{ flex: "0 1 auto", overflow: "hidden", display: "grid" }}>
         <span style={{ ...layer, opacity: 1 - rw }}>
           <FormulaText formula={formula} upto={typed} size={size} marks={marks} />
@@ -471,7 +479,7 @@ export const FormulaBar: React.FC<{
 };
 
 /** The height of a formula bar at `size`. */
-export const barHeight = (size = 22) => Math.round(size * 2);
+export const barHeight = (size = 24) => Math.round(size * 2);
 
 /** A vertical hairline between two columns of text set side by side:
  *  centred in their gap, as tall as their text, inking in with the column

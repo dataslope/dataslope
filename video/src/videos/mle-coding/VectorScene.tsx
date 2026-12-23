@@ -159,7 +159,7 @@ export const VectorScene: React.FC = () => {
                 <span style={{ ...note(26, OK_INK), fontWeight: 600 }}>
                   ×1
                   <span style={{ ...note(24, INK_SOFT), fontWeight: 500, marginLeft: 22, opacity: ease(frame, sameAt, 10) }}>
-                    the same scores as the loop: largest difference {VECTOR.maxDiff}
+                    The same scores as the loop: largest difference {VECTOR.maxDiff}
                   </span>
                 </span>
               ),
@@ -218,7 +218,7 @@ export const VectorScene: React.FC = () => {
           Interpreter
         </Cell>
         <Line at={everyAt} x={OUT_X + N_CELLS * PITCH + 34} y={lane1 + chipH / 2 - 15} size={22} color={INK_SOFT}>
-          bytecode for every multiply
+          Bytecode for every multiply
         </Line>
 
         {/* ── Why: the product's lane ── */}
@@ -246,12 +246,12 @@ export const VectorScene: React.FC = () => {
         </div>
         <div style={{ position: "absolute", left: Q_X + STRIP * STRIP_W + 40, top: lane2 - h(52), display: "flex", flexDirection: "column", gap: h(10) }}>
           <span style={{ ...note(22, INK), opacity: ease(frame, callAt + 4, 10), whiteSpace: "nowrap" }}>One call into precompiled C</span>
-          <span style={{ ...note(22, INK_SOFT), opacity: ease(frame, bufferAt, 10), whiteSpace: "nowrap" }}>over a contiguous, typed buffer</span>
+          <span style={{ ...note(22, INK_SOFT), opacity: ease(frame, bufferAt, 10), whiteSpace: "nowrap" }}>Over a contiguous, typed buffer</span>
           <span style={{ ...note(22, INK_SOFT), opacity: ease(frame, severalAt - 2, 10), whiteSpace: "nowrap" }}>SIMD: several numbers per instruction</span>
         </div>
 
         {/* ── The rule ── */}
-        <Line at={oneOpAt} x={X0} y={y(824)} size={27} color={OK_INK} weight={600}>
+        <Line at={oneOpAt} x={X0} y={y(824)} size={27} weight={600}>
           One array operation per step
         </Line>
         <Line at={loopsAt} x={X0} y={y(824) + h(46)} size={25} color={INK_SOFT}>

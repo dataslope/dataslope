@@ -40,7 +40,8 @@ export const KeyScene: React.FC = () => {
   const otherAt = n.word("q3", "the other takes the key");
   const redirAt = n.word("q3", "and redirects");
   const keyAt = n.word("q3-key", "The key is base sixty-two");
-  const groupAt = ["lowercase", "uppercase", "digits"].map((w) => n.word("q3-key", w));
+  // In the order the encoding counts in, digits first; each on its own word.
+  const groupAt = ["digits", "lowercase", "uppercase"].map((w) => n.word("q3-key", w));
   const idAt = n.word("q3-key", "Encode an auto-incrementing ID");
   const sixAt = n.word("q3-key", "six characters");
   const billionAt = n.word("q3-key", "fifty-seven billion links");
@@ -59,7 +60,7 @@ export const KeyScene: React.FC = () => {
   const secY = y(462);
   const six = KEY.keyLengths.find((k) => k.len === 6)!;
   const id = KEY.counted[0];
-  const groups = ["a–z", "A–Z", "0–9"];
+  const groups = ["0–9", "a–z", "A–Z"];
   const cellsY = y(600);
   const cell = 46;
   const cellsX = X0 + 330;
@@ -88,8 +89,8 @@ export const KeyScene: React.FC = () => {
 
         {/* The API, in words. */}
         {[
-          { x: X0, at: createAt, name: "create", body: <>Long URL in, short key out</>, sub: keyOutAt },
-          { x: X0 + CARD_W + 60, at: otherAt, name: "redirect", body: <>Short key in, redirect out</>, sub: redirAt },
+          { x: X0, at: createAt, name: "Create", body: <>Long URL in, short key out</>, sub: keyOutAt },
+          { x: X0 + CARD_W + 60, at: otherAt, name: "Redirect", body: <>Short key in, redirect out</>, sub: redirAt },
         ].map((c) => {
           const p = ease(frame, c.at - 2, 14);
           return (
@@ -121,8 +122,8 @@ export const KeyScene: React.FC = () => {
         <Line x={TX} y={cardY + 40} at={tempAt + 6} size={30} color={OK_INK}>
           Temporary (<Num>302</Num>)
         </Line>
-        <Line x={TX} y={cardY + 90} at={permAt} size={23} color={ACCENT_INK}>
-          Permanent (<Num>301</Num>): browsers keep it
+        <Line x={TX} y={cardY + 90} at={permAt} size={23}>
+          <span style={{ color: ACCENT_INK }}>Permanent (<Num>301</Num>)</span>: browsers keep it
         </Line>
         <Line x={X0} y={cardY - 52} at={apiAt} size={22} weight={500} color={INK_SOFT}>
           The API, in two calls
@@ -175,7 +176,7 @@ export const KeyScene: React.FC = () => {
         <Line x={cellsX} y={cellsY + cell + 30} at={sixAt} size={22} color={INK_SOFT}>
           <Num>{six.len}</Num> characters
         </Line>
-        <Line x={X0} y={y(732)} at={billionAt} size={30} weight={500} color={BLUE_INK}>
+        <Line x={X0} y={y(732)} at={billionAt} size={30} weight={500} color={INK}>
           <Num>{KEY.alphabet.length}</Num>
           <sup style={{ fontSize: "0.6em" }}>{six.len}</sup> ≈ <Num>{Math.round(six.keys / 1e9)}</Num> billion keys
         </Line>
@@ -189,11 +190,11 @@ export const KeyScene: React.FC = () => {
           Or a hash of the long URL
         </Line>
         <div style={{ position: "absolute", left: RX, top: secY + 60, display: "flex", alignItems: "center", gap: 16, fontSize: 27 }}>
-          <span style={{ ...note(27, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, hashAt + 4, 10) }}>Long URL</span>
+          <span style={{ ...note(27, INK), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, hashAt + 4, 10) }}>Long URL</span>
           <InlineArrow at={hashAt + 10} w={40} />
           <span style={{ ...note(27, INK), fontWeight: 500, opacity: ease(frame, hashAt + 14, 10) }}>Hash</span>
           <InlineArrow at={fewAt - 4} w={40} />
-          <span style={{ ...note(27, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, fewAt, 10) }}>A few characters</span>
+          <span style={{ ...note(27, INK), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, fewAt, 10) }}>A few characters</span>
         </div>
         {/* The follow-up: a key that is taken, and two servers racing for one. */}
         <div style={{ position: "absolute", left: RX, top: secY + 124, display: "flex", alignItems: "center", gap: 16, fontSize: 27 }}>
@@ -205,12 +206,12 @@ export const KeyScene: React.FC = () => {
           <InlineArrow at={saltAt - 4} w={40} />
           <span style={{ ...note(27, INK), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, saltAt, 10) }}>Add a salt, hash again</span>
         </div>
-        <Line x={RX} y={secY + 188} at={condAt} size={26} color={OK_INK}>
+        <Line x={RX} y={secY + 188} at={condAt} size={26} color={INK}>
           Store only if absent
           <span style={{ color: INK_SOFT, fontWeight: 500, opacity: ease(frame, claimAt, 10) }}>: no two servers claim one key</span>
         </Line>
         <Line x={RX} y={secY + 240} at={claimAt + 24} size={23} weight={400} color={INK_SOFT}>
-          and the same long URL always gets the same key
+          And the same long URL usually gets the same key
         </Line>
       </Drift>
     </AbsoluteFill>

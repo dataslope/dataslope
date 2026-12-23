@@ -9,7 +9,7 @@ import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { COIN } from "./data";
-import { at, Axes, Drift, Mark, noteText, OK_INK, type Scale, Strike, VLine, X0 } from "./parts";
+import { at, Axes, Drift, Mark, noteText, type Scale, Strike, VLine, X0 } from "./parts";
 
 const XS: Scale = { lo: 24.5, hi: 75.5, a: X0, b: 1180 };
 const BASE = 820;
@@ -84,7 +84,7 @@ export const PvalueScene: React.FC = () => {
           xTicks={[30, 40, 50, 60, 70]}
           xTitle="heads in 100 flips"
           at={coinAt - 2}
-          size={19}
+          size={22}
         />
         <Bars
           counts={COIN.counts}
@@ -112,7 +112,7 @@ export const PvalueScene: React.FC = () => {
           label={<span style={{ ...noteText(26, INK), ...TABULAR }}>62 heads</span>}
         />
         <Note at={fairAt + 6} x={X0 + 10} y={base - h(HEIGHT) + h(10)}>
-          <span style={{ ...noteText(24, INK_SOFT), ...TABULAR }}>a fair coin, over and over</span>
+          <span style={{ ...noteText(24, INK_SOFT), ...TABULAR }}>A fair coin, over and over</span>
         </Note>
         <Note at={upperAt + 6} x={at(XS, 66)} y={base - h(110)}>
           <span style={{ ...noteText(24, BLUE_INK), ...TABULAR }}>62 or more</span>
@@ -145,11 +145,11 @@ export const PvalueScene: React.FC = () => {
         </Note>
         <Note at={flukeAt} x={SIDE_X} y={y(636)}>
           <div style={{ ...body(28, true), color: ACCENT_INK, whiteSpace: "nowrap" }}>
-            Not <Strike at={flukeAt + 12}>“the chance it&apos;s a fluke”</Strike>
+            Not <Strike at={flukeAt + 12}>“the chance it’s a fluke”</Strike>
           </div>
         </Note>
         <Note at={assumingAt} x={SIDE_X} y={y(720)}>
-          <span style={{ ...noteText(26, OK_INK) }}>
+          <span style={{ ...noteText(26, INK) }}>
             Computed <Mark at={assumingAt + 4}>assuming</Mark> the null holds
           </span>
         </Note>

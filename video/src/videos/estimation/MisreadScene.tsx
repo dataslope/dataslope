@@ -54,7 +54,8 @@ export const MisreadScene: React.FC = () => {
   const personAt = n.word("eleven", "person");
   const saferFrom = n.beat("safer").from;
   const isntAt = n.word("safer", "isn't");
-  const preciseAt = n.word("safer", "precise");
+  const missesAt = n.word("safer", "misses");
+  const lessAt = n.word("safer", "tells you less");
 
   const quote = (at: number, strike: number, text: React.ReactNode, top: number) => (
     <Ink at={at} dur={20} style={{ left: LEFT, top: y(top), whiteSpace: "nowrap" }}>
@@ -81,7 +82,7 @@ export const MisreadScene: React.FC = () => {
 
       {/* ── 1. "A 95% chance the true mean is in this interval" ── */}
       <Ink at={misreadFrom - 8} dur={12} style={{ left: LEFT, top: y(ROWS[0] - 40) }}>
-        <span style={label(21, INK_SOFT)}>Misreading 1</span>
+        <span style={label(22, INK_SOFT)}>Misreading 1</span>
       </Ink>
       {quote(
         misreadFrom - 4,
@@ -116,21 +117,21 @@ export const MisreadScene: React.FC = () => {
       <Rule x={muX} y0={y(ROWS[0] + 130)} y1={y(ROWS[0] + 20)} at={neverAt} dur={16} color={INK} width={2.4} dash="7 6" />
       <Note at={movesAt} x={muX - 12} y={y(ROWS[0] + 2)} align="right" from="right">
         <span style={{ ...note(22, INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>
-          the true mean, <Mu /> = ${USERS.mu}: fixed
+          The true mean, <Mu /> = ${USERS.mu}: fixed
         </span>
       </Note>
       <Note at={randomAt - 2} x={sx(NARROW, USERS.hi) + 18} y={y(ROWS[0] + 56)}>
-        <span style={{ ...note(22, INK_SOFT), ...halo, whiteSpace: "nowrap" }}>nothing random left</span>
+        <span style={{ ...note(22, INK_SOFT), ...halo, whiteSpace: "nowrap" }}>Nothing random left</span>
       </Note>
       <Note at={inAt - 2} x={muX + 12} y={y(ROWS[0] + 84)}>
-        <span style={{ ...note(22, INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>in</span>
+        <span style={{ ...note(22, INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>In</span>
       </Note>
 
       <div style={{ position: "absolute", left: LEFT, right: 160, top: y(ROWS[1] - 50), height: 1, background: HAIRLINE, opacity: 0.6 * ease(frame, dataFrom - 6, 12) }} />
 
       {/* ── 2. "95% of the data falls inside" ── */}
       <Ink at={dataFrom - 6} dur={12} style={{ left: LEFT, top: y(ROWS[1] - 26) }}>
-        <span style={label(21, INK_SOFT)}>Misreading 2</span>
+        <span style={label(22, INK_SOFT)}>Misreading 2</span>
       </Ink>
       {quote(dataFrom - 2, onlyAt - 2, <>“95% of the {<Marked at={dataAt - 2} color={HIGHLIGHT} out={onlyAt}>data</Marked>} falls inside.”</>, ROWS[1] + 6)}
       <Note at={elevenAt - 2} x={LEFT} y={y(ROWS[1] + 70)}>
@@ -143,7 +144,7 @@ export const MisreadScene: React.FC = () => {
       </Note>
       <Axis scale={WIDE} base={y(ROWS[1] + 140)} ticks={[10, 30, 50, 70, 90]} format={(v) => `$${v}`} at={dataAt - 6} />
       <Note at={backAt} x={WIDE.x0} y={y(ROWS[1] + 30)}>
-        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>the same {USERS.n} users</span>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>The same {USERS.n} users</span>
       </Note>
       <Svg>
         <rect
@@ -175,7 +176,7 @@ export const MisreadScene: React.FC = () => {
           const ring = inside(v) ? pulse(frame, spendInsideAt - 4 + j * 0.3, 18) : 0;
           if (ring <= 0) return null;
           return (
-            <circle key={`r${j}`} cx={sx(WIDE, v)} cy={y(ROWS[1] + 90) + (JIT[j] - 0.5) * 50} r={12} fill="none" stroke={EST} strokeWidth={2.2} opacity={ring} />
+            <circle key={`r${j}`} cx={sx(WIDE, v)} cy={y(ROWS[1] + 90) + (JIT[j] - 0.5) * 50} r={12} fill="none" stroke={INK} strokeWidth={2.2} opacity={ring} />
           );
         })}
       </Svg>
@@ -190,37 +191,39 @@ export const MisreadScene: React.FC = () => {
       />
       <Note at={elevenAt} x={sx(WIDE, USERS.hi) + 16} y={y(ROWS[1] + 20)}>
         <span style={{ ...note(22, INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>
-          the interval: {USERS.insideCi} of {USERS.n} inside
+          The interval: {USERS.insideCi} of {USERS.n} inside
         </span>
       </Note>
       <Bracket x0={sx(WIDE, USERS.twoSdLo)} x1={sx(WIDE, USERS.twoSdHi)} y={y(ROWS[1] + 186)} at={averageAt} color={DATA} up width={2.4} />
       <Note at={personAt - 4} x={(sx(WIDE, USERS.twoSdLo) + sx(WIDE, USERS.twoSdHi)) / 2} y={y(ROWS[1] + 194)} from="up">
-        <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
-          where the people are: {USERS.insideTwoSd} of {USERS.n} within two spreads of the average
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
+          Where the people are: {USERS.insideTwoSd} of {USERS.n} within two spreads of the average
         </span>
       </Note>
 
       <div style={{ position: "absolute", left: LEFT, right: 160, top: y(ROWS[2] - 26), height: 1, background: HAIRLINE, opacity: 0.6 * ease(frame, saferFrom - 6, 12) }} />
 
-      {/* ── 3. "A wider interval is safer" ── */}
+      {/* ── 3. "A wider interval is better" ── */}
       <Ink at={saferFrom - 6} dur={12} style={{ left: LEFT, top: y(ROWS[2] - 2) }}>
-        <span style={label(21, INK_SOFT)}>Misreading 3</span>
+        <span style={label(22, INK_SOFT)}>Misreading 3</span>
       </Ink>
-      {quote(saferFrom - 2, isntAt - 2, <>“A wider interval is safer.”</>, ROWS[2] + 30)}
-      <Note at={preciseAt - 6} x={LEFT} y={y(ROWS[2] + 92)}>
-        <span style={{ ...note(25, INK) }}>Wider just means less precise.</span>
+      {quote(saferFrom - 2, isntAt - 2, <>“A wider interval is better.”</>, ROWS[2] + 30)}
+      <Note at={missesAt - 6} x={LEFT} y={y(ROWS[2] + 92)}>
+        <span style={{ ...note(25, INK) }}>
+          It misses less often<span style={{ opacity: ease(frame, lessAt - 4, 12) }}>, and tells you less.</span>
+        </span>
       </Note>
       <Axis scale={NARROW} base={y(ROWS[2] + 140)} ticks={[40, 45, 50, 55, 60]} format={(v) => `$${v}`} at={saferFrom} />
       <IntervalBar x0={sx(NARROW, USERS.lo)} x1={sx(NARROW, USERS.hi)} y={y(ROWS[2] + 56)} at={saferFrom + 2} color={INK} width={3.4} tick={10} />
       <Note at={saferFrom + 6} x={sx(NARROW, USERS.lo) - 14} y={y(ROWS[2] + 56) - 14} align="right">
-        <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>95%</span>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>95%</span>
       </Note>
-      <IntervalBar x0={sx(NARROW, USERS.vagueLo)} x1={sx(NARROW, USERS.vagueHi)} y={y(ROWS[2] + 100)} at={isntAt} dur={20} color={EST} width={3.4} tick={10} />
+      <IntervalBar x0={sx(NARROW, USERS.vagueLo)} x1={sx(NARROW, USERS.vagueHi)} y={y(ROWS[2] + 100)} at={isntAt} dur={20} color={INK} width={3.4} tick={10} />
       <Note at={isntAt + 6} x={sx(NARROW, USERS.vagueLo) - 14} y={y(ROWS[2] + 100) - 14} align="right">
-        <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>99.99%</span>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>99.99%</span>
       </Note>
-      <Note at={preciseAt - 2} x={sx(NARROW, USERS.vagueHi) + 14} y={y(ROWS[2] + 100) - 14}>
-        <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
+      <Note at={missesAt - 2} x={sx(NARROW, USERS.vagueHi) + 14} y={y(ROWS[2] + 100) - 14}>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
           {money(USERS.vagueLo)} to {money(USERS.vagueHi)}
         </span>
       </Note>

@@ -5,6 +5,7 @@ import { ds, inkOf } from "../theme/brand";
 import { MONO } from "../theme/fonts";
 import { useLayout, LayoutContext, layoutFor } from "./layout";
 import { ACCENT_INK, headline, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER, TABULAR } from "./style";
+import { onTint } from "./tint";
 import { Ink } from "./ui";
 
 /**
@@ -38,9 +39,9 @@ export const OK_INK = inkOf.green;
  * spacing brings it back to about a sans space.
  */
 export const QMono: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  // 0.84em of a 21px label is 17.6px, under the house floor, so it never
-  // drops below 19px (the Data Engineer review's fixers found it twice).
-  <span style={{ fontFamily: MONO, fontSize: "max(19px, 0.84em)", fontStyle: "normal", fontWeight: 500, fontVariantLigatures: "none", wordSpacing: "-0.3em" }}>
+  // 0.84em of a 24px label is 20px, under the house floor, so it never
+  // drops below 22px (the Data Engineer review's fixers found it twice).
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.84em)", fontStyle: "normal", fontWeight: 500, fontVariantLigatures: "none", wordSpacing: "-0.3em" }}>
     {children}
   </span>
 );
@@ -64,8 +65,10 @@ const keepHyphenated = (children: React.ReactNode) =>
 
 /**
  * "Question 3" over the question itself. The number inks in on `at` (the
- * word "Question"), the question on `textAt` (its first word). A question too
- * long for one line wraps within `width`.
+ * word "Question") and the question right behind it, ahead of its first word
+ * (`textAt`): waiting for that word left the page blank but for its number
+ * while the narrator said it. A question too long for one line wraps within
+ * `width`.
  */
 export const QuestionCard: React.FC<{
   n: number;
@@ -86,7 +89,7 @@ export const QuestionCard: React.FC<{
       </Ink>
       {/* Balanced, so a question that wraps breaks into even lines rather than
           leaving one word on the last; the line count is the same either way. */}
-      <Ink at={textAt ?? at + 8} dur={20} out={out} style={{ left: 92, top: y(150), width, ...headline(size), textWrap: "balance" }}>
+      <Ink at={Math.min(textAt ?? at + 8, at + 8)} dur={20} out={out} style={{ left: 92, top: y(150), width, ...headline(size), textWrap: "balance" }}>
         {keepHyphenated(children)}
       </Ink>
     </>
@@ -168,7 +171,7 @@ export const RapidFire: React.FC<{
               <span
                 style={{
                   position: "relative",
-                  ...label(21, current > 0.5 ? ACCENT_INK : INK_SOFT),
+                  ...label(22, onTint(INK_SOFT, current)),
                   ...TABULAR,
                   width: 30,
                   textAlign: "right",
@@ -229,13 +232,13 @@ export const InterviewKit: React.FC = () => {
     <LayoutContext.Provider value={layoutFor(false)}>
       <AbsoluteFill style={{ background: PAPER }}>
         <QuestionCard n={1} at={4}>
-          What&apos;s the difference between <QMono>WHERE</QMono> and <QMono>HAVING</QMono>?
+          What’s the difference between <QMono>WHERE</QMono> and <QMono>HAVING</QMono>?
         </QuestionCard>
         <RapidFire items={items} x={120} top={380} rowH={46} width={520} at={24} end={150} />
-        <div style={{ position: "absolute", left: 760, top: 360, ...note(21, INK_SOFT) }}>
+        <div style={{ position: "absolute", left: 760, top: 360, ...note(22, INK_SOFT) }}>
           The current answer appears here
         </div>
-        <div style={{ position: "absolute", left: 120, top: 330, ...label(21, INK) }}>Rapid fire</div>
+        <div style={{ position: "absolute", left: 120, top: 330, ...label(22, INK) }}>Rapid fire</div>
       </AbsoluteFill>
     </LayoutContext.Provider>
   );

@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, HAIRLINE, INK, INK_SOFT, headline, label, note } from "../../editorial/style";
+import { HAIRLINE, INK, INK_SOFT, headline, label, note } from "../../editorial/style";
 import { Ink, NextLine, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -93,10 +93,10 @@ export const CloseScene: React.FC = () => {
                 />
               )}
               <Ink at={at + 4} dur={12} style={{ left: x + 6, top: y(ROW_V) + ART_H + h(16), width: COL_W - 12, textAlign: "center" }}>
-                <div style={{ ...label(20, i === ours ? ACCENT_INK : INK_SOFT) }}>
+                <div style={{ ...label(22, i === ours ? INK : INK_SOFT) }}>
                   <Num>{p.n}</Num>
                 </div>
-                <div style={{ ...note(20, INK), fontWeight: 500, marginTop: 2, lineHeight: 1.2, textWrap: "balance" }}>
+                <div style={{ ...note(22, INK), fontWeight: 500, marginTop: 2, lineHeight: 1.2, textWrap: "balance" }}>
                   {i === ours ? <Mark at={literallyAt}>{p.title}</Mark> : p.title}
                 </div>
               </Ink>
@@ -118,7 +118,7 @@ export const CloseScene: React.FC = () => {
         </div>
         <Ink at={eitherAt} dur={16} style={{ left: X0, top: y(ASK_V) + h(146) }}>
           <span style={line(30, INK)}>
-            An assistant can&apos;t decide either.{" "}
+            An assistant can’t decide either.{" "}
             <span style={{ opacity: ease(frame, readAt - 2, 10) }}>
               It reads what you wrote down, <Mark at={literallyAt + 2}>literally.</Mark>
             </span>

@@ -95,13 +95,13 @@ export const LoopScene: React.FC = () => {
           { t: "a confirmed fraud", at: fraudAt },
         ].map((k, i) => (
           <Ink key={k.t} at={k.at} dur={10} style={{ left: OUT.x + OUT.w + 40, top: top - 14 + i * 44, whiteSpace: "nowrap" }}>
-            <Tag size={20}>{k.t}</Tag>
+            <Tag size={22}>{k.t}</Tag>
           </Ink>
         ))}
         {/* Logged beside the prediction, and into training. */}
         <Flow points={[[OUT.x + OUT.w - 60, bottom + 3], [OUT.x + OUT.w - 60, back - 64]]} at={loggingAt} color={INK} />
         <Node x={OUT.x} y={back - 61} w={OUT.w} h={122} at={loggingAt + 4} icon={NotebookText} title="Log" sub="prediction and outcome">
-          <span style={{ ...note(20, OK_INK), fontWeight: 500, opacity: ease(frame, decidedAt, 12) }}>and the decision</span>
+          <span style={{ ...note(22, OK_INK), fontWeight: 500, opacity: ease(frame, decidedAt, 12) }}>and the decision</span>
         </Node>
         <Flow points={[[OUT.x - 3, back], [MODEL.x + MODEL.w + 3, back]]} at={closesAt} dur={20} color={INK} />
         <Node x={MODEL.x} y={back - BH / 2} w={MODEL.w} h={BH} at={closesAt + 8} title="Training" />
@@ -111,7 +111,7 @@ export const LoopScene: React.FC = () => {
         <Ink at={lateAt} dur={12} style={{ left: PRED.x + PRED.w + 26, top: mid - 54, whiteSpace: "nowrap" }}>
           <span style={{ ...label(22, INK), fontWeight: 500, display: "inline-flex", alignItems: "center", gap: 8, fontSize: 22 }}>
             <Clock size={22} color={INK} strokeWidth={2} />
-            {frame < daysAt ? "late" : "days later"}
+            {frame < daysAt ? "Late" : "Days later"}
           </span>
         </Ink>
         <Flow points={[[PRED.x + PRED.w / 2, bottom + 3], [PRED.x + PRED.w / 2, blockMid - 33]]} at={letAt} color={INK} />
@@ -121,7 +121,7 @@ export const LoopScene: React.FC = () => {
           <Cross at={neverAt} size={26} />
         </div>
         <Line at={neverAt + 4} x={PRED.x + PRED.w + 140} y={blockMid - 16} size={22} color={ACCENT_INK}>
-          never seen
+          Never seen
         </Line>
         {/* Its actions change what it sees next. */}
         <Flow
@@ -155,12 +155,12 @@ export const LoopScene: React.FC = () => {
           width={3}
         />
         <Line at={sliceAt + 14} x={(reqX + OUT.x) / 2} y={lane - 44} size={22} color={OK_INK} align="center" width={700}>
-          Random holdout: the model doesn&apos;t decide
+          Random holdout: the model doesn’t decide
         </Line>
         <Ink at={onlyAt} dur={12} style={{ left: X0, top: y(892), whiteSpace: "nowrap" }}>
-          <span style={{ ...note(22, OK_INK), fontWeight: 500, display: "inline-flex", alignItems: "center", gap: 10, fontSize: 22 }}>
+          <span style={{ ...note(22, INK), fontWeight: 500, display: "inline-flex", alignItems: "center", gap: 10, fontSize: 22 }}>
             <Tick at={onlyAt + 4} size={24} color={OK} />
-            The only outcomes the model didn&apos;t choose
+            The only outcomes the model didn’t choose
           </span>
         </Ink>
         <Line at={bendAt} x={X0} y={y(632) - 16} size={22} out={decidedAt}>

@@ -8,7 +8,7 @@ import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MONO } from "../../theme/fonts";
 import { ZIPS } from "./data";
-import { lerp, Mark, pulse, RAW, STAT_INK, Svg } from "./parts";
+import { lerp, Mark, pulse, RAW, Svg } from "./parts";
 
 const PARENT_Y = 310;
 const RULE_Y = 446;
@@ -312,10 +312,10 @@ export const KindsScene: React.FC = () => {
               fontFamily: MONO,
             }}
           >
-            {ZIPS.zip}
+            {ZIPS.zips[ZIPS.gapRows[0]]}
           </span>
           {/* The size of the code beside it: emphasis is the color and the weight. */}
-          <span style={{ ...label(30, STAT_INK), fontWeight: 500, opacity: ease(frame, dontAt - 2, 10) }}>?</span>
+          <span style={{ ...label(30, INK), fontWeight: 500, opacity: ease(frame, dontAt - 2, 10) }}>?</span>
         </div>
       ) : null}
     </AbsoluteFill>

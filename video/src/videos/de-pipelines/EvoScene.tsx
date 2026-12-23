@@ -35,8 +35,8 @@ const FileRow: React.FC<{
   if (p <= 0 || o >= 1) return null;
   return (
     <div style={{ position: "absolute", left: X0, top: y, display: "flex", alignItems: "center", gap: 18, opacity: p * (1 - o), transform: `translateX(${(1 - p) * -14}px)` }}>
-      <span style={{ ...badgeStyle("gray", 22), fontFamily: MONO, fontVariantLigatures: "none" }}>{name}</span>
-      <span style={{ position: "relative", display: "flex", gap: 14, fontFamily: MONO, fontSize: 21, whiteSpace: "nowrap" }}>
+      <span style={{ ...badgeStyle("gray", 24), fontFamily: MONO, fontVariantLigatures: "none" }}>{name}</span>
+      <span style={{ position: "relative", display: "flex", gap: 14, fontFamily: MONO, fontSize: 24, whiteSpace: "nowrap" }}>
         <span style={{ position: "absolute", inset: "-4px -8px", background: HIGHLIGHT, borderRadius: 4, opacity: m, clipPath: `inset(0 ${(1 - m) * 100}% 0 0)` }} />
         {cols.map((c) => (
           <span key={c} style={{ position: "relative", color: inks[c] ?? INK_SOFT, fontWeight: inks[c] ? 500 : 500 }}>
@@ -117,7 +117,7 @@ export const EvoScene: React.FC = () => {
   if (!same(EVO.plain.rows, R.rows, 3) || !same(EVO.byName.rows, R.rows, 4) || R.cols.join() !== "order_id,status,amount,coupon,total")
     throw new Error("the schema figure no longer matches the reads");
   const tTop = y(FILE_Y);
-  const g = geoOf(R, TABLE_X, tTop, h, { bodySize: 23 });
+  const g = geoOf(R, TABLE_X, tTop, h, { bodySize: 24 });
   const cols: Col[] = R.cols.map((name) => ({
     name,
     numeric: name === "order_id",
@@ -139,7 +139,7 @@ export const EvoScene: React.FC = () => {
   const AY = y(380);
   const resolve = [
     { text: "fields match by name", at: matchAt },
-    { text: "a missing field: the reader's default", at: defaultAt },
+    { text: "a missing field: the reader’s default", at: defaultAt },
     { text: "a rename: an alias", at: aliasAt },
   ];
   const reg = { x: 690, y: AY + h(190), w: 330, h: 110 };
@@ -147,9 +147,9 @@ export const EvoScene: React.FC = () => {
   const RULE_X = 1130;
   const ruleY = (i: number) => AY + h(150 + i * 85);
   const rules = [
-    { name: "Backward", at: backAt, text: "new readers read old data", reader: "v2", data: "v1" },
-    { name: "Forward", at: fwdAt, text: "old readers read new data", reader: "v1", data: "v2" },
-    { name: "Full", at: fullAt, text: "both", reader: "", data: "" },
+    { name: "Backward", at: backAt, text: "New readers read old data", reader: "v2", data: "v1" },
+    { name: "Forward", at: fwdAt, text: "Old readers read new data", reader: "v1", data: "v2" },
+    { name: "Full", at: fullAt, text: "Both", reader: "", data: "" },
   ];
 
   return (
@@ -209,7 +209,7 @@ export const EvoScene: React.FC = () => {
         </Note>
 
         {reads.map((r, i) => (
-          <Listing key={i} lines={r.lines} x={X0} top={listTop} width={720} size={21} at={r.at} out={r.out} marks={i === 1 ? [{ line: 2, at: nameAt + 4 }] : []} />
+          <Listing key={i} lines={r.lines} x={X0} top={listTop} width={780} size={24} at={r.at} out={r.out} marks={i === 1 ? [{ line: 2, at: nameAt + 4 }] : []} />
         ))}
 
         {/* What DuckDB returned. */}
@@ -232,21 +232,21 @@ export const EvoScene: React.FC = () => {
           ]}
         />
         <Note at={goneAt} x={TABLE_X} y={tableBottom + h(24)} out={nameAt + 4}>
-          <span style={{ ...note(25, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>By default: coupon dropped, and no error</span>
+          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>By default: <span style={{ color: ACCENT_INK }}>coupon dropped</span>, and no error</span>
         </Note>
         <Note at={failsAt} x={TABLE_X} y={tableBottom + h(70)} out={nameAt + 4}>
-          <span style={{ ...note(24, ACCENT_INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             Day 2 first: <b>{reversed.kind}</b>, {mismatch}
           </span>
         </Note>
         <Note at={appearsAt + 4} x={TABLE_X} y={tableBottom + h(24)} out={breakAt}>
-          <span style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>By name: coupon kept, null for day 1</span>
+          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>By name: <span style={{ color: OK_INK }}>coupon kept</span>, null for day 1</span>
         </Note>
         <Note at={breakAt} x={TABLE_X} y={tableBottom + h(76)} out={gone}>
-          <span style={{ ...note(25, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Renames and type changes break readers</span>
+          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Renames and type changes <span style={{ color: ACCENT_INK }}>break readers</span></span>
         </Note>
         <Note at={endAt + 4} x={TABLE_X} y={tableBottom + h(120)} out={gone}>
-          <span style={{ ...note(24, ACCENT_INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             <span style={{ fontFamily: MONO }}>amount</span> ends
             <span style={{ opacity: ease(frame, beginAt + 4, 10) }}>
               , <span style={{ fontFamily: MONO }}>total</span> begins: each half empty
@@ -262,12 +262,12 @@ export const EvoScene: React.FC = () => {
         {/* Avro: a reader resolves each record against its own schema. */}
         <Note at={avroAt + 4} x={X0} y={AY - 40}>
           <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            Avro, a row format for messages<span style={{ color: OK_INK, opacity: ease(frame, contractAt, 10) }}>: evolution as a contract</span>
+            Avro, a row format for messages<span style={{ opacity: ease(frame, contractAt, 10) }}>: evolution as a contract</span>
           </span>
         </Note>
         <Note at={resolveAt} x={X0} y={AY + h(16)}>
           <span style={{ display: "flex", alignItems: "center", gap: 14, whiteSpace: "nowrap" }}>
-            <span style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>A reader resolves the writer's schema:</span>
+            <span style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>A reader resolves the writer’s schema:</span>
             {resolve.map((r) => (
               <Badge key={r.text} tone="gray" size={22} style={{ fontFamily: SANS, opacity: ease(frame, r.at, 10) }}>
                 {r.text}
@@ -277,30 +277,31 @@ export const EvoScene: React.FC = () => {
         </Note>
 
         {/* The registry holds v2 to one rule. */}
-        <Node x={X0} y={AY + h(90)} w={420} h={h(80)} at={contractAt} tone="data" align="left" title="schema v1" size={22} sub={<span style={{ fontFamily: MONO }}>order_id, status, amount</span>} />
+        <Node x={X0} y={AY + h(90)} w={440} h={h(80)} at={contractAt} tone="data" align="left" title="schema v1" size={24} subSize={24} sub={<span style={{ fontFamily: MONO }}>order_id, status, amount</span>} />
         <Node
           x={X0}
           y={AY + h(210)}
-          w={420}
+          w={440}
           h={h(80)}
           at={registryAt + 2}
           tone="data"
           align="left"
           title="schema v2, new"
-          size={22}
+          size={24}
+          subSize={24}
           sub={
             <span>
               <span style={{ fontFamily: MONO }}>…, amount, coupon</span>
-              <span style={{ color: OK_INK, fontWeight: 500, opacity: ease(frame, withAt, 10) }}> default null</span>
+              <span style={{ color: INK, fontWeight: 500, opacity: ease(frame, withAt, 10) }}> default null</span>
             </span>
           }
         />
-        <Flow points={[[X0 + 426, AY + h(250)], [reg.x - 8, AY + h(250)]]} at={registryAt + 8} color={BAR} />
-        <Flow points={[[X0 + 426, AY + h(130)], [reg.x - 60, AY + h(130)], [reg.x - 60, AY + h(220)], [reg.x - 8, AY + h(220)]]} at={registryAt + 10} color={INK_SOFT} width={2} head={12} />
+        <Flow points={[[X0 + 446, AY + h(250)], [reg.x - 8, AY + h(250)]]} at={registryAt + 8} color={BAR} />
+        <Flow points={[[X0 + 446, AY + h(130)], [reg.x - 60, AY + h(130)], [reg.x - 60, AY + h(220)], [reg.x - 8, AY + h(220)]]} at={registryAt + 10} color={INK_SOFT} width={2} head={12} />
         <Node x={reg.x} y={reg.y} w={reg.w} h={h(reg.h)} at={registryAt + 4} tone="plain" title="schema registry" sub="checks v2 against v1" />
         <Flow points={[[reg.x + reg.w + 6, regMid], [RULE_X - 30, regMid]]} at={backAt - 6} color={INK} width={2.2} head={12} />
         <Note at={backAt - 6} x={RULE_X - 14} y={AY + h(108)}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>One rule, set in the registry:</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>One rule, set in the registry:</span>
         </Note>
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: ease(frame, backAt - 6, 10) }}>
           {/* A bracket that gathers the three rules, for the arrow to land on. */}
@@ -317,7 +318,7 @@ export const EvoScene: React.FC = () => {
             <div style={{ ...note(23, INK), whiteSpace: "nowrap", marginTop: 2 }}>
               {r.text}
               {r.reader ? (
-                <span style={{ ...label(21, INK_SOFT), marginLeft: 14 }}>
+                <span style={{ ...label(22, INK_SOFT), marginLeft: 14 }}>
                   ({r.reader} reader, {r.data} data)
                 </span>
               ) : null}
@@ -330,10 +331,10 @@ export const EvoScene: React.FC = () => {
           coupon with a default: passes all three
         </Pill>
         <Note at={failsBackAt} x={X0} y={AY + h(382)}>
-          <span style={{ ...note(23, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>No default: fails backward, so fails full</span>
+          <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>No default: <span style={{ color: ACCENT_INK }}>fails backward</span>, so fails full</span>
         </Note>
         <Pill x={X0} y={AY + h(438)} at={suitsAt} tone="ok" size={23} solid>
-          many services that must agree on one schema
+          Many services that must agree on one schema
         </Pill>
       </Drift>
     </AbsoluteFill>

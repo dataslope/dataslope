@@ -4,19 +4,7 @@ import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { Axis, sx, type XScale } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
-import {
-  ACCENT,
-  ACCENT_INK,
-  BAR,
-  fmt,
-  HAIRLINE,
-  halo,
-  headline,
-  INK_SOFT,
-  label,
-  note,
-  PAPER,
-  TABULAR, INK } from "../../editorial/style";
+import { BAR, fmt, HAIRLINE, halo, headline, INK_SOFT, label, note, PAPER, TABULAR, INK } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -24,6 +12,7 @@ import { SANS } from "../../theme/fonts";
 import { ILLUSTRATIONS, LAW, seAt, VIDEO } from "./data";
 import { Rule } from "./parts";
 import { useFigNumber } from "../sampling/merged";
+import { EST, EST_INK } from "../sampling/emphasis";
 
 const X: XScale = { lo: 0, hi: 1600, x0: 200, x1: 1100 };
 const TICKS = [0, 400, 800, 1200, 1600];
@@ -131,7 +120,7 @@ export const CostScene: React.FC = () => {
               x={X.x0 - 16}
               y={y(sy(g)) + 7}
               textAnchor="end"
-              style={{ fontFamily: SANS, fontSize: 21, fontWeight: 500, fill: INK_SOFT }}
+              style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}
             >
               {g}
             </text>
@@ -143,7 +132,7 @@ export const CostScene: React.FC = () => {
         <path
           d={d}
           fill="none"
-          stroke={ACCENT}
+          stroke={EST}
           strokeWidth={3}
           strokeLinejoin="round"
           pathLength={1}
@@ -154,7 +143,7 @@ export const CostScene: React.FC = () => {
           const at = curveFrom - 4 + 34 * ((sx(X, p.n) - X.x0) / (X.x1 - X.x0)) ** 0.6 + i;
           const s = pop(frame, at, fps, 15);
           if (s <= 0.01) return null;
-          return <circle key={p.n} cx={sx(X, p.n)} cy={y(sy(p.se))} r={5.5 * s} fill={ACCENT} stroke={PAPER} strokeWidth={1.5} />;
+          return <circle key={p.n} cx={sx(X, p.n)} cy={y(sy(p.se))} r={5.5 * s} fill={EST} stroke={PAPER} strokeWidth={1.5} />;
         })}
       </svg>
 
@@ -168,7 +157,7 @@ export const CostScene: React.FC = () => {
             <Rule x={px} y0={y(BASE)} y1={py} at={mk.at - 2} dur={10} color={INK_SOFT} width={1.4} dash="4 5" />
             {ring > 0.01 ? (
               <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
-                <circle cx={px} cy={py} r={10 * ring} fill="none" stroke={ACCENT_INK} strokeWidth={2.4} />
+                <circle cx={px} cy={py} r={10 * ring} fill="none" stroke={EST_INK} strokeWidth={2.4} />
               </svg>
             ) : null}
             <Note
@@ -178,23 +167,23 @@ export const CostScene: React.FC = () => {
               align={mk.align}
               from={mk.align === "left" ? "left" : "right"}
             >
-              <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, ...halo }}>{fmt(se, 1)}</span>
+              <span style={{ ...note(24, EST_INK), fontWeight: 500, ...halo }}>{fmt(se, 1)}</span>
             </Note>
             {mk.n % 400 !== 0 ? (
               <Note at={mk.at} x={px - 60} width={120} y={y(BASE) + 34} from="up" style={{ textAlign: "center" }}>
-                <span style={{ ...note(21, ACCENT_INK), fontWeight: 500 }}>{thousands(mk.n)}</span>
+                <span style={{ ...note(22, EST_INK), fontWeight: 500 }}>{thousands(mk.n)}</span>
               </Note>
             ) : null}
           </React.Fragment>
         );
       })}
       <Note at={curveFrom + 10} x={X.x1} y={y(BASE) + 62} align="right">
-        <span style={label(19, INK_SOFT)}>people in the sample</span>
+        <span style={label(22, INK_SOFT)}>people in the sample</span>
       </Note>
 
       {/* ── The squares ── */}
       <Ink at={hundredAt - 4} dur={14} style={{ left: groups[0].x, top: y(484) }}>
-        <span style={label(20, INK_SOFT)}>Each square is {PEOPLE} people</span>
+        <span style={label(22, INK_SOFT)}>Each square is {PEOPLE} people</span>
       </Ink>
       {groups.map((g) => (
         <Squares key={g.side} side={g.side} at={g.at} x={g.x} />
@@ -206,7 +195,7 @@ export const CostScene: React.FC = () => {
         return (
           <Note key={g.side} at={at} x={g.x} y={y(SQ_BASE) + 14}>
             <div style={{ ...headline(30), ...TABULAR }}>{thousands(people)}</div>
-            <div style={{ ...note(20, ACCENT_INK), fontWeight: 500, marginTop: 2 }}>error {fmt(se, 1)}</div>
+            <div style={{ ...note(22, EST_INK), fontWeight: 500, marginTop: 2 }}>Error {fmt(se, 1)}</div>
           </Note>
         );
       })}

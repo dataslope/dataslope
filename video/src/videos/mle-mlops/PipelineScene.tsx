@@ -44,8 +44,8 @@ const CAND = ds("blue", 500);
 
 /**
  * Questions 4 and 5: the pipeline the page draws, box by box as it is named;
- * the three things that trigger it; the gate that must be beaten on a fixed
- * holdout, stopping a regression a retrain would otherwise ship. Then what
+ * the three things that trigger it, pointing at its start; the gate that
+ * must be beaten on a fixed holdout, stopping a regression a retrain would otherwise ship. Then what
  * "beat" has to mean: a simulated retrain on last month's data wins overall,
  * 77% to 75%, and falls from 79% to 46% on one customer in twenty, worse
  * than a coin flip. So the gate also sets a floor on every slice.
@@ -89,10 +89,10 @@ export const PipelineScene: React.FC = () => {
   const top = y(PIPE_TOP) + h(96) * (1 - rise);
   const ph = h(PIPE_H);
   const mid = top + ph / 2;
-  const trainX = XS[TRAIN] + STAGES[TRAIN].w / 2;
+  const startX = XS[0] + STAGES[0].w / 2;
   const gateX = XS[GATE_I];
   const trigTop = top - h(86);
-  const trigXs = [trainX - 110, trainX - 4, trainX + 116];
+  const trigXs = [startX - 70, startX + 38, startX + 162];
   const clearA = simAt - 6;
 
   const rowY = (i: number) => y(i < 2 ? 648 : 806) + (i % 2) * h(44);
@@ -161,11 +161,11 @@ export const PipelineScene: React.FC = () => {
           {["code", "data", "schedule"].map((t, i) => (
             <React.Fragment key={t}>
               <div style={{ position: "absolute", left: trigXs[i] - 60, top: trigTop, width: 120, display: "flex", justifyContent: "center", opacity: ease(frame, trigAt[i] - 2, 10) }}>
-                <OutlineBadge size={21} style={{ fontFamily: SANS }}>
+                <OutlineBadge size={22} style={{ fontFamily: SANS }}>
                   {t}
                 </OutlineBadge>
               </div>
-              <Flow points={[[trigXs[i], trigTop + 40], [trainX + (i - 1) * 64, top - 3]]} at={trigAt[i] + 2} dur={10} head={11} width={2} />
+              <Flow points={[[trigXs[i], trigTop + 40], [startX + (i - 1) * 62, top - 3]]} at={trigAt[i] + 2} dur={10} head={11} width={2} />
             </React.Fragment>
           ))}
           {/* A retrain's regression, stopped at the gate. */}
@@ -173,8 +173,8 @@ export const PipelineScene: React.FC = () => {
           <Svg opacity={ease(frame, shipAt + 16, 6)}>
             <line x1={gateX - 10} x2={gateX - 10} y1={mid - 14} y2={mid + 14} stroke={ACCENT} strokeWidth={4} strokeLinecap="round" />
           </Svg>
-          <Line at={shipAt + 4} x={XS[TRAIN] + 6} y={top + ph + h(28)} size={22} color={ACCENT_INK}>
-            a regression, stopped
+          <Line at={shipAt + 4} x={XS[TRAIN] + 6} y={top + ph + h(28)} size={22} color={INK}>
+            <span style={{ color: ACCENT_INK }}>A regression</span>, stopped
           </Line>
         </Phase>
         <Line at={beatAt - 2} x={gateX + 4} y={top + ph + h(28)} size={22} color={INK}>
@@ -186,7 +186,7 @@ export const PipelineScene: React.FC = () => {
         <Line at={failsAt - 2} x={gateX + 4} y={top + ph + h(28) + 64} size={22} color={INK_SOFT}>
           or the build fails
         </Line>
-        <Line at={floorAt - 2} x={gateX + 4} y={top + ph + h(28) + 104} size={22} color={OK_INK}>
+        <Line at={floorAt - 2} x={gateX + 4} y={top + ph + h(28) + 104} size={22} color={INK}>
           <Mark at={floorAt + 4}>and a floor on every slice</Mark>
         </Line>
 
@@ -206,7 +206,7 @@ export const PipelineScene: React.FC = () => {
             if (p <= 0) return null;
             return (
               <div key={i} style={{ position: "absolute", left: X0, top: rowY(i), height: BAR_H, display: "flex", alignItems: "center", opacity: Math.min(1, p * 3) }}>
-                <span style={{ ...note(21, INK_SOFT), width: BAR_X - X0 - 16, textAlign: "right", marginRight: 16, whiteSpace: "nowrap" }}>{b.name}</span>
+                <span style={{ ...note(22, INK_SOFT), width: BAR_X - X0 - 16, textAlign: "right", marginRight: 16, whiteSpace: "nowrap" }}>{b.name}</span>
                 {/* The group's 46% sits inside its bar, in the page's white:
                     beside it, the coin flip's line would run through it. */}
                 <span style={{ width: BAR_W * b.v * p, height: BAR_H, background: b.color, borderRadius: 4, display: "flex", alignItems: "center", justifyContent: "flex-end", boxSizing: "border-box", paddingRight: 12 }}>
@@ -234,8 +234,8 @@ export const PipelineScene: React.FC = () => {
                   </span>
                 ) : null}
                 {i === 1 ? (
-                  <span style={{ ...note(21, stop > 0.5 ? ACCENT_INK : OK_INK), marginLeft: 10, whiteSpace: "nowrap", opacity: ease(frame, winsAt + 18, 10) }}>
-                    {stop > 0.5 ? "stopped by the floor" : "passes the gate"}
+                  <span style={{ ...note(22, stop > 0.5 ? ACCENT_INK : OK_INK), marginLeft: 10, whiteSpace: "nowrap", opacity: ease(frame, winsAt + 18, 10) }}>
+                    {stop > 0.5 ? "Stopped by the floor" : "Passes the gate"}
                   </span>
                 ) : null}
               </div>
@@ -245,8 +245,8 @@ export const PipelineScene: React.FC = () => {
           <Svg opacity={ease(frame, coinAt, 12)}>
             <line x1={coinX} x2={coinX} y1={rowY(2) - h(10)} y2={rowY(3) + BAR_H + h(10)} stroke={INK} strokeWidth={2} strokeDasharray="6 6" />
           </Svg>
-          <Line at={coinAt} x={coinX} width={200} align="center" y={rowY(2) - h(46)} size={21} color={INK}>
-            coin flip
+          <Line at={coinAt} x={coinX} width={200} align="center" y={rowY(2) - h(46)} size={22} color={INK}>
+            Coin flip
           </Line>
         </Phase>
       </Drift>

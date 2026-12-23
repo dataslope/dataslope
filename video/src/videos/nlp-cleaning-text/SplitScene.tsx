@@ -174,17 +174,17 @@ export const SplitScene: React.FC = () => {
         />
       ))}
       <Tag at={commaAt} x={row1[p.work].mid} y={tag1} align="center">
-        comma stuck on
+        Comma stuck on
       </Tag>
       <Tag at={exclAt} x={row1[p.see].mid} y={tag1} align="center">
-        mark stuck on
+        Mark stuck on
       </Tag>
       <Tag at={negHidAt} x={row1[p.dont].mid} y={tag1} align="center">
-        negation hidden
+        Negation hidden
       </Tag>
 
       {/* Fig. 2: the same sentence through word_tokenize. */}
-      <FigLabel n="2" title="Cut by NLTK's tokenizer" at={nltkAt - 4} x={X0} y={y(FIG2_Y)} />
+      <FigLabel n="2" title="Cut by NLTK’s tokenizer" at={nltkAt - 4} x={X0} y={y(FIG2_Y)} />
       <LabelEnd
         at={wordAt}
         x={figRight}
@@ -209,10 +209,10 @@ export const SplitScene: React.FC = () => {
         />
       ))}
       <Tag at={negAt} x={row2[t.nt].mid} y={tag2} align="center" color={BLUE_INK}>
-        negation, a token
+        Negation, a token
       </Tag>
       <Tag at={periodAt} x={row2[t.mr].mid} y={tag2} align="center" color={BLUE_INK}>
-        period kept
+        Period kept
       </Tag>
 
       {/* A large language model's tokens: one word, in pieces, under a line

@@ -3,6 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { BAR, BLUE_INK, INK, INK_SOFT, PAPER, TABULAR, headline, label, note } from "../../editorial/style";
+import { KEY_BAND } from "../../editorial/tint";
 import { badgeStyle } from "../../editorial/ui";
 import { MONO } from "../../theme/fonts";
 import { useNarration } from "../../narration/NarrationContext";
@@ -11,8 +12,9 @@ import { VIDEO } from "./data";
 import { Drift, Headline, Hero, Kicker } from "./parts";
 
 const ROUTE_Y = 590;
-const FIRST = 210;
-const STEP = 380;
+/** The first stop is as far in as its name needs to start at the title's left edge. */
+const FIRST = 252;
+const STEP = 372;
 const TITLE_W = 300;
 /** The modeling case's question sits on one line, wider than a stop's title. */
 const QUOTE_W = 420;
@@ -179,13 +181,13 @@ export const LoopScene: React.FC = () => {
                 width: 108,
                 height: h(78),
                 borderRadius: 12,
-                background: `color-mix(in srgb, ${BAR} 22%, ${PAPER})`,
+                background: KEY_BAND,
                 border: `2px solid ${BAR}`,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 ...headline(40),
-                color: BLUE_INK,
+                color: INK,
                 opacity: ease(frame, abAt - 2 + k * 6, 12),
                 transform: `translateY(${(1 - ease(frame, abAt - 2 + k * 6, 12)) * 10}px)`,
               }}
@@ -195,10 +197,12 @@ export const LoopScene: React.FC = () => {
           ))}
         </Stop>
         <Stop i={3} at={stops[3]} title="A coding screen">
-          <div style={{ position: "absolute", left: cx(3) - 150, top: below + h(4), lineHeight: 1.7 }}>
-            <div style={{ ...mono, opacity: ease(frame, pandasAt - 2, 12) }}>df.groupby(…)</div>
-            <div style={{ ...mono, opacity: ease(frame, sqlAt - 2, 12) }}>
-              <span style={{ color: BLUE_INK, fontWeight: 500 }}>SELECT</span> …
+          <div style={{ position: "absolute", left: cx(3) - 150, width: 300, top: below + h(4), lineHeight: 1.7, display: "flex", justifyContent: "center" }}>
+            <div>
+              <div style={{ ...mono, opacity: ease(frame, pandasAt - 2, 12) }}>df.groupby(…)</div>
+              <div style={{ ...mono, opacity: ease(frame, sqlAt - 2, 12) }}>
+                <span style={{ color: BLUE_INK, fontWeight: 500 }}>SELECT</span> …
+              </div>
             </div>
           </div>
         </Stop>

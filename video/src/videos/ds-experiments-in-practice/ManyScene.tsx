@@ -11,16 +11,24 @@ import { Sfx } from "../../sound/Sfx";
 import { FAMILY, METRICS } from "./data";
 import { at, Axes, CONTROL, Curve, Drift, OK, OK_INK, PanelTitle, type Scale, TREAT, WARM, WARM_INK, X0 } from "./parts";
 
-const LEFT = { x0: 190, x1: 720, top: 420, base: 800 };
-const RIGHT = { x0: 900, x1: 1370, top: 420, base: 800 };
-const LEGEND_X = 1420;
+/** The curve and the ten metrics take the same place, one after the other. */
+const CURVE = { x0: 200, x1: 960, top: 420, base: 770 };
+const TEN = { x0: 200, x1: 960, top: 420, base: 770 };
+/** The cut-offs beside the metrics: each one's line sample, then its text. */
+const LEGEND_X = 1060;
+const TEXT_X = LEGEND_X + 60;
+const LEGEND_Y = [0, 72, 160];
+/** What follows the cut-offs: the rule and the ranks that decide it. */
+const RULE_Y = 288;
+const RANK_Y = 334;
+const RANK_H = 42;
 
 /** log10, for the p-value axis. */
 const lg = (v: number) => Math.log10(v);
 
 /**
- * Question 6. Left, the page's curve: the chance of at least one false alarm
- * in k tests at 5%, 64% at twenty. Right, ten simulated metrics (three with a
+ * Question 6. First the page's curve: the chance of at least one false alarm
+ * in k tests at 5%, 64% at twenty. In its place, ten simulated metrics (three with a
  * real effect) by rank against three cut-offs on a log scale: 0.05 keeps five,
  * two of them false; Bonferroni's 0.005 keeps two and drops a real one;
  * Benjamini-Hochberg's staircase (rank k's bar is k/10 of 0.05) keeps every
@@ -56,15 +64,15 @@ export const ManyScene: React.FC = () => {
   const primaryAt = n.word("many-end", "name one primary metric");
   const end = n.beat("many-end").to;
 
-  // Left: 1 - 0.95^k.
-  const kx: Scale = { lo: 0, hi: 20.5, a: LEFT.x0, b: LEFT.x1 };
-  const ky: Scale = { lo: 0, hi: 0.7, a: y(LEFT.base), b: y(LEFT.top) };
+  // The curve: 1 - 0.95^k.
+  const kx: Scale = { lo: 0, hi: 20.5, a: CURVE.x0, b: CURVE.x1 };
+  const ky: Scale = { lo: 0, hi: 0.7, a: y(CURVE.base), b: y(CURVE.top) };
   const fam = FAMILY.k.map((k, i) => [k, FAMILY.p[i]] as [number, number]);
 
-  // Right: p by rank, log scale.
-  const rx: Scale = { lo: 0.4, hi: 10.6, a: RIGHT.x0, b: RIGHT.x1 };
+  // The ten metrics: p by rank, log scale.
+  const rx: Scale = { lo: 0.4, hi: 10.6, a: TEN.x0, b: TEN.x1 };
   // Headroom above p = 1 holds the key, clear of that row's gridline.
-  const ry: Scale = { lo: lg(0.0003), hi: lg(4), a: y(RIGHT.base), b: y(RIGHT.top) };
+  const ry: Scale = { lo: lg(0.0003), hi: lg(4), a: y(TEN.base), b: y(TEN.top) };
   const py = (p: number) => at(ry, lg(p));
   const m = METRICS.m;
   const cut = 0.05;
@@ -84,10 +92,11 @@ export const ManyScene: React.FC = () => {
   const lastKept = Math.max(0, ...METRICS.rows.filter((r) => r.p <= r.bar).map((r) => r.rank));
   const fenceX = (at(rx, lastKept) + at(rx, lastKept + 1)) / 2;
   const fence = ease(frame, keepAt + 4, 14);
-  const fenceTop = py(METRICS.rows[lastKept - 1]?.p ?? cut) + 36;
+  const fenceTop = py(METRICS.rows[lastKept - 1]?.p ?? cut) + 40;
+  const topY = y(CURVE.top) - 4;
   const deciding = METRICS.rows.filter((r) => r.rank >= lastKept && r.rank <= lastKept + 2);
   const rightIn = ease(frame, tenAt - 4, 12);
-  const leftDim = ease(frame, tenAt, 14) * 0.55;
+  const curveOut = ease(frame, tenAt - 16, 10);
 
   const legend = [
     { color: INK, dash: "6 5", text: `Under 0.05: keeps ${METRICS.counts.raw}, ${METRICS.counts.rawFalse} false`, at: fiveAt + 4, ink: INK },
@@ -118,9 +127,9 @@ export const ManyScene: React.FC = () => {
           </span>
         </Note>
 
-        {/* Left: how fast "at least one" climbs. */}
-        <div style={{ opacity: 1 - leftDim }}>
-          <PanelTitle x={LEFT.x0 - 20} y={y(LEFT.top) - 54} at={twentyAt - 6}>
+        {/* How fast "at least one" climbs; it leaves for the ten metrics. */}
+        <div style={{ opacity: 1 - curveOut }}>
+          <PanelTitle x={CURVE.x0 - 20} y={y(CURVE.top) - 54} at={twentyAt - 6}>
             Chance of at least one false alarm
           </PanelTitle>
           <Axes x={kx} y={ky} xTicks={[1, 5, 10, 15, 20]} yTicks={[0, 0.2, 0.4, 0.6]} yFormat={(v) => `${Math.round(v * 100)}%`} xTitle="independent metrics read, none really moved" at={twentyAt - 8} />
@@ -130,40 +139,40 @@ export const ManyScene: React.FC = () => {
             <circle cx={at(kx, 20)} cy={at(ky, FAMILY.at20)} r={9 * ease(frame, sixtyAt, 8)} fill={ACCENT} />
           </svg>
           <Note at={twentyAt + 2} x={at(kx, 1) + 16} y={at(ky, FAMILY.p[0]) - 6}>
-            <span style={{ ...label(21, ACCENT_INK), fontWeight: 500, ...TABULAR }}>5%</span>
+            <span style={{ ...label(22, ACCENT_INK), fontWeight: 500, ...TABULAR }}>5%</span>
           </Note>
           <Note at={sixtyAt} x={at(kx, 20) - 90} y={at(ky, FAMILY.at20) - 48}>
             <span style={{ ...note(28, ACCENT_INK), fontWeight: 500, ...TABULAR }}>{Math.round(FAMILY.at20 * 100)}%</span>
           </Note>
         </div>
 
-        {/* Right: ten metrics against three cut-offs. */}
+        {/* Ten metrics against three cut-offs. */}
         <div style={{ opacity: rightIn }}>
-          <PanelTitle x={RIGHT.x0 - 20} y={y(RIGHT.top) - 54} at={tenAt}>
+          <PanelTitle x={TEN.x0 - 20} y={y(TEN.top) - 54} at={tenAt}>
             Ten simulated metrics, by p-value
           </PanelTitle>
           <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
-            <line x1={RIGHT.x0} x2={RIGHT.x1} y1={y(RIGHT.base)} y2={y(RIGHT.base)} stroke={INK} strokeWidth={1.6} />
+            <line x1={TEN.x0} x2={TEN.x1} y1={y(TEN.base)} y2={y(TEN.base)} stroke={INK} strokeWidth={1.6} />
             {[0.001, 0.01, 0.1, 1].map((v) => (
               <g key={v}>
-                <line x1={RIGHT.x0} x2={RIGHT.x1} y1={py(v)} y2={py(v)} stroke={INK_SOFT} strokeWidth={1} strokeDasharray="2 6" opacity={0.45} />
-                <text x={RIGHT.x0 - 12} y={py(v) + 7} textAnchor="end" style={{ fontFamily: SANS, fontSize: 19, fill: INK_SOFT, fontVariantNumeric: "tabular-nums" }}>
+                <line x1={TEN.x0} x2={TEN.x1} y1={py(v)} y2={py(v)} stroke={INK_SOFT} strokeWidth={1} strokeDasharray="2 6" opacity={0.45} />
+                <text x={TEN.x0 - 12} y={py(v) + 7} textAnchor="end" style={{ fontFamily: SANS, fontSize: 22, fill: INK_SOFT, fontVariantNumeric: "tabular-nums" }}>
                   {v}
                 </text>
               </g>
             ))}
             {METRICS.rows.map((r) => (
-              <text key={r.rank} x={at(rx, r.rank)} y={y(RIGHT.base) + 28} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 19, fill: INK_SOFT, fontVariantNumeric: "tabular-nums" }}>
+              <text key={r.rank} x={at(rx, r.rank)} y={y(TEN.base) + 30} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 22, fill: INK_SOFT, fontVariantNumeric: "tabular-nums" }}>
                 {r.rank}
               </text>
             ))}
-            <text x={RIGHT.x1} y={y(RIGHT.base) + 56} textAnchor="end" style={{ fontFamily: SANS, fontSize: 19, fontWeight: 500, fill: INK_SOFT }}>
+            <text x={TEN.x1} y={y(TEN.base) + 62} textAnchor="end" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
               rank, smallest p first
             </text>
 
             {/* The three cut-offs. */}
-            <line x1={RIGHT.x0} x2={RIGHT.x0 + (RIGHT.x1 - RIGHT.x0) * cutP} y1={py(cut)} y2={py(cut)} stroke={INK} strokeWidth={2} strokeDasharray="6 5" />
-            <line x1={RIGHT.x0} x2={RIGHT.x0 + (RIGHT.x1 - RIGHT.x0) * bonfP} y1={py(bonf)} y2={py(bonf)} stroke={WARM} strokeWidth={3} />
+            <line x1={TEN.x0} x2={TEN.x0 + (TEN.x1 - TEN.x0) * cutP} y1={py(cut)} y2={py(cut)} stroke={INK} strokeWidth={2} strokeDasharray="6 5" />
+            <line x1={TEN.x0} x2={TEN.x0 + (TEN.x1 - TEN.x0) * bonfP} y1={py(bonf)} y2={py(bonf)} stroke={WARM} strokeWidth={3} />
             <path d={stairPath} fill="none" stroke={OK} strokeWidth={3} pathLength={1} strokeDasharray={`${bhP} 1`} />
 
             {/* The metrics. */}
@@ -175,64 +184,68 @@ export const ManyScene: React.FC = () => {
               const fill = r.real && real > 0.5 ? TREAT : CONTROL;
               return (
                 <g key={r.rank}>
-                  <circle cx={at(rx, r.rank)} cy={py(r.p)} r={11 * s} fill={fill} />
-                  {fa > 0 ? <circle cx={at(rx, r.rank)} cy={py(r.p)} r={19} fill="none" stroke={ACCENT} strokeWidth={3} opacity={fa} /> : null}
-                  {dropped > 0 ? <circle cx={at(rx, r.rank)} cy={py(r.p)} r={19} fill="none" stroke={WARM} strokeWidth={3} strokeDasharray="4 4" opacity={dropped} /> : null}
-                  {r.bh ? <circle cx={at(rx, r.rank)} cy={py(r.p)} r={22} fill="none" stroke={OK} strokeWidth={3} opacity={ease(frame, keepAt + 4 + r.rank * 2, 10)} /> : null}
+                  <circle cx={at(rx, r.rank)} cy={py(r.p)} r={13 * s} fill={fill} />
+                  {fa > 0 ? <circle cx={at(rx, r.rank)} cy={py(r.p)} r={22} fill="none" stroke={ACCENT} strokeWidth={3} opacity={fa} /> : null}
+                  {dropped > 0 ? <circle cx={at(rx, r.rank)} cy={py(r.p)} r={22} fill="none" stroke={WARM} strokeWidth={3} strokeDasharray="4 4" opacity={dropped} /> : null}
+                  {r.bh ? <circle cx={at(rx, r.rank)} cy={py(r.p)} r={26} fill="none" stroke={OK} strokeWidth={3} opacity={ease(frame, keepAt + 4 + r.rank * 2, 10)} /> : null}
                 </g>
               );
             })}
 
             {/* What Benjamini-Hochberg keeps: everything left of the fence,
                 drawn below the rings and down between the rank labels. */}
-            <line x1={fenceX} x2={fenceX} y1={fenceTop} y2={fenceTop + (y(RIGHT.base) + 40 - fenceTop) * fence} stroke={OK} strokeWidth={2.5} strokeDasharray="7 6" />
+            <line x1={fenceX} x2={fenceX} y1={fenceTop} y2={fenceTop + (y(TEN.base) + 40 - fenceTop) * fence} stroke={OK} strokeWidth={2.5} strokeDasharray="7 6" />
           </svg>
-          <Note at={keepAt + 12} x={fenceX + 12} y={y(RIGHT.base) - h(86)}>
-            <span style={{ ...label(21, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>← keeps ranks 1–{lastKept}</span>
+          <Note at={keepAt + 12} x={fenceX + 12} y={y(TEN.base) - h(86)}>
+            <span style={{ ...label(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>← keeps ranks 1–{lastKept}</span>
           </Note>
-          <Note at={realAt + 2} x={RIGHT.x0 + 10} y={y(RIGHT.top) + 4}>
-            <span style={{ ...label(20, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <Note at={realAt + 2} x={TEN.x0 + 10} y={y(TEN.top) + 4}>
+            <span style={{ ...label(22, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
               <span style={{ display: "inline-block", width: 14, height: 14, borderRadius: 7, background: TREAT, marginRight: 8 }} />
               really moved
               <span style={{ display: "inline-block", width: 14, height: 14, borderRadius: 7, background: CONTROL, margin: "0 8px 0 22px" }} />
-              didn't
+              didn’t
             </span>
           </Note>
         </div>
 
         {/* What each cut-off keeps. */}
         {legend.map((l, i) => (
-          <Note key={l.text} at={l.at} x={LEGEND_X} y={y(440) + i * 76}>
-            <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <Note key={l.text} at={l.at} x={LEGEND_X} y={topY + LEGEND_Y[i]}>
+            <span style={{ display: "flex", alignItems: "center", gap: TEXT_X - LEGEND_X - 44 }}>
               <svg width={44} height={10} style={{ overflow: "visible", flexShrink: 0 }}>
                 <line x1={0} x2={44} y1={5} y2={5} stroke={l.color} strokeWidth={l.dash ? 2 : 3} strokeDasharray={l.dash} />
               </svg>
               {/* No TABULAR: it spaces out the hyphen in "Benjamini-Hochberg". */}
-              <span style={{ ...note(22, l.ink), fontWeight: 500, whiteSpace: "nowrap" }}>
+              <span style={{ ...note(26, l.ink), fontWeight: 500, whiteSpace: "nowrap" }}>
                 {l.text}
                 {"tail" in l ? <span style={{ opacity: ease(frame, l.tailAt ?? l.at, 10) }}>{l.tail}</span> : null}
               </span>
             </span>
           </Note>
         ))}
-        <Note at={dropsAt + 2} x={LEGEND_X + 56} y={y(440) + 76 + 34}>
-          <span style={{ ...label(19, WARM_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Safe, but it drops a real one</span>
+        <Note at={dropsAt + 2} x={TEXT_X} y={topY + LEGEND_Y[1] + 40}>
+          <span style={{ ...label(23, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Safe, but it drops a real one</span>
         </Note>
-        <Note at={fdrAt + 2} x={LEGEND_X + 56} y={y(440) + 152 + 34} width={370}>
-          <span style={{ ...label(19, OK_INK), fontWeight: 500 }}>Controls the false discovery rate: the expected share of false hits</span>
+        <Note at={fdrAt + 2} x={TEXT_X} y={topY + LEGEND_Y[2] + 40}>
+          <div style={{ ...label(23, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap", lineHeight: 1.3 }}>
+            Controls the false discovery rate:
+            <br />
+            the expected share of false hits
+          </div>
         </Note>
 
         {/* The rule, and the three ranks that decide it. */}
-        <Note at={ruleAt + 4} x={LEGEND_X + 56} y={y(440) + 152 + 104}>
-          <span style={{ ...label(20, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            Rank <i>k</i>'s bar: <i>k</i>/{m} × {cut}
+        <Note at={ruleAt + 4} x={TEXT_X} y={topY + RULE_Y}>
+          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            Rank <i>k</i>’s bar: <i>k</i>/{m} × {cut}
           </span>
         </Note>
         {deciding.map((r, i) => {
           const under = r.p <= r.bar;
           return (
-            <Note key={r.rank} at={keepAt - 6 + i * 4} x={LEGEND_X + 56} y={y(440) + 152 + 138 + i * 30}>
-              <span style={{ display: "grid", gridTemplateColumns: "80px 84px 28px 74px auto", alignItems: "baseline", ...label(20, under ? OK_INK : INK_SOFT), fontWeight: under ? 500 : 500, whiteSpace: "nowrap" }}>
+            <Note key={r.rank} at={keepAt - 6 + i * 4} x={TEXT_X} y={topY + RANK_Y + i * RANK_H}>
+              <span style={{ display: "grid", gridTemplateColumns: "112px 116px 40px 104px auto", alignItems: "baseline", ...note(26, under ? INK : INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
                 <span>rank {r.rank}</span>
                 <span style={TABULAR}>{r.p.toFixed(4)}</span>
                 <span style={{ textAlign: "center" }}>{under ? "≤" : ">"}</span>
@@ -242,8 +255,8 @@ export const ManyScene: React.FC = () => {
             </Note>
           );
         })}
-        <Note at={primaryAt - 2} x={LEGEND_X} y={y(788)} width={380}>
-          <span style={{ ...note(26, OK_INK), fontWeight: 500 }}>Better still: name one primary metric before the test starts.</span>
+        <Note at={primaryAt - 2} x={X0} y={y(TEN.base) + 88}>
+          <span style={{ ...note(30, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Better still: name one primary metric before the test starts.</span>
         </Note>
       </Drift>
     </AbsoluteFill>

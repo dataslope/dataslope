@@ -85,6 +85,13 @@ const scalar = (figure: string, id: string): string => {
   return v.str;
 };
 
+/** A frame's column types, as pandas names them. */
+const columnTypes = (figure: string, id: string): string[] => {
+  const v = step(figure, id).value;
+  if (!v || v.kind !== "frame") throw new Error(`${figure}.${id} is not a DataFrame`);
+  return v.dtypes;
+};
+
 /**
  * A snippet as it is printed, one string per line. A last line that is only a
  * name (`df`, `north`) is there to display the result, which the table beside
@@ -244,7 +251,13 @@ export const RAPID = {
     clean: { lines: code("duplicates", "clean"), ...frame("duplicates", "clean") },
   },
   rename: { lines: code("rename", "after"), before: scalar("rename", "before"), after: scalar("rename", "after") },
-  dtypes: { lines: code("dtypes", "numeric"), value: scalar("dtypes", "numeric") },
+  dtypes: {
+    frame: frame("dtypes", "frame"),
+    /** The frame's column types, in column order. */
+    types: columnTypes("dtypes", "frame"),
+    lines: code("dtypes", "numeric"),
+    value: scalar("dtypes", "numeric"),
+  },
   case: { where: code("case", "where"), lines: code("case", "sized"), ...frame("case", "sized") },
   // Each write's listing is its first line: the second only reads the file
   // back, for the console that shows what the file holds.

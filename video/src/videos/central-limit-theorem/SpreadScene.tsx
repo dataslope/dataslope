@@ -4,27 +4,12 @@ import { ease } from "../../components/motion";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { useFigNumber, useMergedPart } from "../sampling/merged";
-import { Marker, swell } from "../sampling/emphasis";
+import { Marker, swell, EST, EST_INK } from "../sampling/emphasis";
 import { Axis, Bars, sx, type XScale } from "../../editorial/charts";
 import { histogram, SPREADS, WAIT_SD } from "./data";
 import { useLayout } from "../../editorial/layout";
 import { I, MathRun } from "../../editorial/math";
-import {
-  ACCENT,
-  ACCENT_INK,
-  body,
-  fmt,
-  HAIRLINE,
-  headline,
-  halo,
-  HIGHLIGHT,
-  INK,
-  INK_SOFT,
-  note,
-  label,
-  PAPER,
-  TABULAR,
-} from "../../editorial/style";
+import { body, fmt, HAIRLINE, headline, halo, HIGHLIGHT, INK, INK_SOFT, note, label, PAPER, TABULAR } from "../../editorial/style";
 import { FigLabel, Ink, Leader, NextLine, Note } from "../../editorial/ui";
 
 const X: XScale = { lo: 0, hi: 25, x0: 120, x1: 1160 };
@@ -123,7 +108,7 @@ export const SpreadScene: React.FC = () => {
               scale={X}
               base={Y(r.base)}
               unit={h(r.unit)}
-              color={ACCENT}
+              color={EST}
               grow={(k) => ease(frame, at + Math.abs(k * BIN - 10) * 0.9, 12)}
             />
             <Axis
@@ -132,12 +117,12 @@ export const SpreadScene: React.FC = () => {
               ticks={i === 2 ? TICKS : []}
               format={(v) => (v === 25 ? "25 min" : String(v))}
               at={at - 2}
-              size={20}
+              size={22}
             />
             {b > 0 ? (
               <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
                 {/* A paper underlay, so the bracket reads across the pile. */}
-                {[PAPER, said > 0 ? ACCENT_INK : INK].map((stroke, k) => (
+                {[PAPER, said > 0 ? EST_INK : INK].map((stroke, k) => (
                   <g key={k} stroke={stroke} strokeWidth={2 + said * 1.2 + (k === 0 ? 5 : 0)} strokeLinecap="round">
                     <line x1={x0} x2={x0 + (x1 - x0) * b} y1={Y(y)} y2={Y(y)} />
                     <line x1={x0} x2={x0} y1={Y(y) - 8} y2={Y(y) + 8} />
@@ -147,7 +132,7 @@ export const SpreadScene: React.FC = () => {
               </svg>
             ) : null}
             <Note at={bracketAt + 8} x={x1 + 12} y={Y(y) - 13}>
-              <span style={{ ...note(22, said > 0 ? ACCENT_INK : INK_SOFT), ...halo }}>± {fmt(r.spread)}</span>
+              <span style={{ ...note(22, said > 0 ? EST_INK : INK_SOFT), ...halo }}>± {fmt(r.spread)}</span>
             </Note>
           </React.Fragment>
         );
@@ -166,14 +151,14 @@ export const SpreadScene: React.FC = () => {
         dash="7 6"
       />
       <Note at={tenAt + 2} x={sx(X, 10) + 10} y={Y(BASES[0] - ROW_H - 22)}>
-        <span style={note(21, ACCENT_INK)}>10 min</span>
+        <span style={note(22, INK)}>10 min</span>
       </Note>
 
       {/* The table: simulated spread beside the theorem's prediction. */}
       <Ink at={start + 14} dur={16} style={{ left: TABLE_X, top: Y(TABLE_TOP), width: 530 }}>
         <div style={{ position: "relative", height: 34 }}>
-          <span style={{ ...label(19, INK_SOFT), position: "absolute", left: 0 }}>Sample size</span>
-          <span style={{ ...label(19, INK_SOFT), position: "absolute", left: COLS[1] - TABLE_X }}>
+          <span style={{ ...label(22, INK_SOFT), position: "absolute", left: 0 }}>Sample size</span>
+          <span style={{ ...label(22, INK_SOFT), position: "absolute", left: COLS[1] - TABLE_X }}>
             Simulated spread
           </span>
           {/* σ is defined by the rule below: its column heading waits for
@@ -182,8 +167,8 @@ export const SpreadScene: React.FC = () => {
             style={{
               position: "absolute",
               left: COLS[2] - TABLE_X,
-              top: -10,
-              ...body(28),
+              top: -1.5,
+              ...body(22),
               color: INK,
               whiteSpace: "nowrap",
               opacity: ease(frame, rootAt - 4, 12),
@@ -251,7 +236,7 @@ export const SpreadScene: React.FC = () => {
                 opacity: theory,
                 transform: `translateX(${(1 - theory) * 14}px)`,
                 ...headline(40),
-                color: ACCENT_INK,
+                color: INK,
                 ...TABULAR,
               }}
             >
@@ -261,7 +246,7 @@ export const SpreadScene: React.FC = () => {
         );
       })}
       <Note at={numbersFrom + 10} x={TABLE_X} y={Y(TABLE_TOP + 44 + 3 * ROW_STEP + 12)} width={530}>
-        <span style={note(20, INK_SOFT)}>
+        <span style={note(22, INK_SOFT)}>
           Standard deviation of 2,000 averages, in minutes.
         </span>
       </Note>
@@ -270,7 +255,7 @@ export const SpreadScene: React.FC = () => {
       <Ink at={ruleFrom - 4} dur={18} style={{ left: TABLE_X, top: Y(548), width: 530 }}>
         {/* 28px under the rule: room under a rule. */}
         <div style={{ height: 1, background: INK, marginBottom: 28 }} />
-        <div style={label(20, ACCENT_INK)}>The rule</div>
+        <div style={label(22, INK_SOFT)}>The rule</div>
         <div style={{ ...body(30), color: INK, marginTop: 10 }}>
           <Marker at={thatSpreadAt - 2}>Spread of the average</Marker>
         </div>
@@ -281,7 +266,7 @@ export const SpreadScene: React.FC = () => {
         </div>
         <div
           style={{
-            ...note(21, INK_SOFT),
+            ...note(22, INK_SOFT),
             marginTop: 8,
             transformOrigin: "left center",
             // A slow swell, held through the end of the closing sentence.
@@ -292,12 +277,12 @@ export const SpreadScene: React.FC = () => {
             <MathRun>
               <I>σ</I>
             </MathRun>
-            , the population&apos;s spread
+            , the population’s spread
           </Marker>, is {fmt(WAIT_SD)} min.
         </div>
       </Ink>
       <Ink at={fourAt - 2} dur={16} style={{ left: TABLE_X, top: Y(800), width: 530 }}>
-        <span style={{ ...body(30, true), color: ACCENT_INK }}>Four times the data, half the spread.</span>
+        <span style={{ ...body(30, true), color: INK }}>Four times the data, half the spread.</span>
       </Ink>
       {merged ? (
         // Where the standalone video says "Next", the merged one names it.

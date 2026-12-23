@@ -61,7 +61,7 @@ export const geoOf = (
   x: number,
   top: number,
   h: (v: number) => number,
-  opts: { headH?: number; rowH?: number; bodySize?: number; headSize?: number; extra?: readonly (readonly string[])[] } = {},
+  opts: { headH?: number; rowH?: number; bodySize?: number; headSize?: number; pad?: number; extra?: readonly (readonly string[])[] } = {},
 ) =>
   tableGeometry({
     x,
@@ -72,7 +72,8 @@ export const geoOf = (
     headH: h(opts.headH ?? 46),
     rowH: h(opts.rowH ?? 50),
     bodySize: opts.bodySize ?? 24,
-    headSize: opts.headSize ?? 21,
+    headSize: opts.headSize ?? 22,
+    pad: opts.pad,
   });
 
 /** Rows inking in one after another from `at`. */

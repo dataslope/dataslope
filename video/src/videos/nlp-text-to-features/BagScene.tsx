@@ -128,7 +128,7 @@ export const BagScene: React.FC = () => {
         })}
       </ChipRow>
       <Note at={whichAt - 4} x={BAG_X} y={y(TALLY_Y) - 40}>
-        <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>What the bag keeps</span>
+        <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>What the bag keeps</span>
       </Note>
       <div style={{ position: "absolute", left: BAG_X, top: y(TALLY_Y), display: "flex", gap: 14 }}>
         {TALLY.map((t, k) => (
@@ -146,12 +146,12 @@ export const BagScene: React.FC = () => {
         <Ink key={i} at={docsAt - 2 + i * 5} dur={16} style={{ left: FIG7_X, top: y(DOC_Y0 + i * DOC_STEP), display: "flex", alignItems: "baseline", gap: 40, whiteSpace: "nowrap" }}>
           {/* The name stands more than 1.2em clear of its sentence, so it
               reads as a column of names, not as part of the line. */}
-          <span style={{ ...label(21, INK_SOFT), width: 60 }}>doc{i + 1}</span>
+          <span style={{ ...label(22, INK_SOFT), width: 60 }}>doc{i + 1}</span>
           <span style={{ ...body(32), color: INK }}>{d}</span>
         </Ink>
       ))}
       <Note at={vocabAt - 2} x={COL_X0} y={y(VOCAB_NOTE_Y)}>
-        <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>
+        <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
           Vocabulary, sorted<span style={{ opacity: ease(frame, nineAt - 2, 10) }}>: {BOW.vocab.length} words</span>
         </span>
       </Note>

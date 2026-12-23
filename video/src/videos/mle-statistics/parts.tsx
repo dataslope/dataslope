@@ -248,7 +248,7 @@ export const Baseline: React.FC<{
   out?: number;
   size?: number;
   title?: React.ReactNode;
-}> = ({ x0, x1, base, ticks, at: from, out, size = 20, title }) => {
+}> = ({ x0, x1, base, ticks, at: from, out, size = 22, title }) => {
   const frame = useCurrentFrame();
   const p = ease(frame, from, 16);
   const t = ease(frame, from + 6, 12);
@@ -283,7 +283,7 @@ export const Baseline: React.FC<{
         </div>
       ))}
       {title ? (
-        <div style={{ position: "absolute", right: 1920 - x1, top: base + 44, ...label(19, INK_SOFT), whiteSpace: "nowrap", opacity: t * (1 - o) }}>{title}</div>
+        <div style={{ position: "absolute", right: 1920 - x1, top: base + 44, ...label(22, INK_SOFT), whiteSpace: "nowrap", opacity: t * (1 - o) }}>{title}</div>
       ) : null}
     </>
   );

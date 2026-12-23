@@ -78,6 +78,24 @@ const plan = (figure: string, id: string): string[] => {
  *  ANALYZE over the query (the run's other options only drop lines). */
 const explained = (figure: string, id: string) => ["EXPLAIN ANALYZE", ...lines(figure, id).slice(1)];
 
+/**
+ * A plan with the lines longer than `max` characters broken in two, as a page
+ * at reading size needs them: a node before its row counts, a condition before
+ * its AND. Only white space changes.
+ */
+const wrapPlan = (planLines: readonly string[], max: number): string[] =>
+  planLines.flatMap((l) => {
+    if (l.length <= max) return [l];
+    const node = l.match(/^(\s*(?:->\s+)?)(\S.*?)\s\s(\(rows=.*)$/);
+    if (node) return [node[1] + node[2], " ".repeat(node[1].length + 2) + node[3]];
+    const both = l.match(/^(\s*[A-Za-z ]+: \()(.*?) (AND .*)$/);
+    if (both) return [both[1] + both[2], " ".repeat(both[1].length) + both[3]];
+    return [l];
+  });
+
+/** The characters a line of a plan has room for, by the page it is on. */
+const ROOM = { index: 60, hurt: 52, composite: 68, plan: 70 };
+
 /** The number after `key=` (or `key: `) on the plan line that holds `on`. */
 export const planNumber = (planLines: readonly string[], on: string, key: string) => {
   const line = planLines.find((l) => l.includes(on));
@@ -133,7 +151,7 @@ export const INDEX = {
   /** The users table, in 8 kB pages. */
   pages: scalar("index", "table", "pages"),
   size: cell("index", "table", "size"),
-  seqPlan,
+  seqPlan: wrapPlan(seqPlan, ROOM.index),
   /** Every page of the table, for one row. */
   seqPages: pagesTouched(seqPlan, "Seq Scan"),
   seqBuffers: buffersOf(seqPlan, "Seq Scan"),
@@ -142,14 +160,14 @@ export const INDEX = {
   /** The B-tree's height: bt_metap's root level plus one. */
   levels: scalar("index", "levels"),
   indexPages: scalar("index", "indexPages", "pages"),
-  btreePlan,
+  btreePlan: wrapPlan(btreePlan, ROOM.index),
   /** Three index pages on the way down, one table page. */
   btreePages: pagesTouched(btreePlan, "Index Scan"),
   /** The hash index on the same column (the B-tree is dropped beside it). */
-  hashCreate: lines("index", "hash").slice(0, 1),
-  hashEqPlan: plan("index", "hashEq"),
+  hashCreate: lines("index", "hash")[0].split(/ (?=ON )/).map((l, i) => (i === 0 ? l : `  ${l}`)),
+  hashEqPlan: wrapPlan(plan("index", "hashEq"), ROOM.index),
   hashRangeQuery: lines("index", "hashRange").slice(1),
-  hashRangePlan: plan("index", "hashRange"),
+  hashRangePlan: wrapPlan(plan("index", "hashRange"), ROOM.index),
 };
 
 // ── 3. When an index hurts ──────────────────────────────────────────────────
@@ -164,7 +182,7 @@ const indexNames = ["users_email_idx", "users_pkey", "users_active_idx"];
 export const HURT = {
   active: scalar("hurt", "active"),
   activeQuery: lines("hurt", "activePlan").slice(1),
-  activePlan: plan("hurt", "activePlan"),
+  activePlan: wrapPlan(plan("hurt", "activePlan"), ROOM.hurt),
   table: sizeOf("users"),
   /** The users table's three indexes, largest first. */
   indexes: indexNames.map((name) => ({ name, ...sizeOf(name) })),
@@ -183,18 +201,18 @@ export const COMPOSITE = {
   create: lines("composite", "create").slice(0, 2),
   query: explained("composite", "latestPlan"),
   latest: table("composite", "latest"),
-  latestPlan,
+  latestPlan: wrapPlan(latestPlan, ROOM.composite),
   latestPages: pagesTouched(latestPlan, "Limit"),
   /** No Sort node: the index hands the rows over in order. */
   sorted: !latestPlan.some((l) => l.includes("Sort")),
   dayQuery: explained("composite", "dayPlan"),
   dayCount: scalar("composite", "dayCount"),
-  dayPlan: plan("composite", "dayPlan"),
+  dayPlan: wrapPlan(plan("composite", "dayPlan"), ROOM.composite),
   reverse: lines("composite", "reverse").slice(1, 3),
-  reversePlan,
+  reversePlan: wrapPlan(reversePlan, ROOM.composite),
   reversePages: pagesTouched(reversePlan, "Limit"),
   skip: lines("composite", "skip").slice(1, 3),
-  skipPlan,
+  skipPlan: wrapPlan(skipPlan, ROOM.composite),
   skipSearches: planNumber(skipPlan, "Index Searches", "Index Searches"),
   skipHeapFetches: planNumber(skipPlan, "Heap Fetches", "Heap Fetches"),
 };
@@ -206,12 +224,12 @@ const fnPlan = plan("plan", "fnPlan");
 const rangePlan = plan("plan", "rangePlan");
 export const PLAN = {
   fn: explained("plan", "fnPlan"),
-  fnPlan,
+  fnPlan: wrapPlan(fnPlan, ROOM.plan),
   fnEstimate: planNumber(fnPlan, "Seq Scan", "rows"),
   fnActual: planNumber(fnPlan, "Seq Scan", "actual rows"),
   fnRemoved: planNumber(fnPlan, "Rows Removed", "Filter"),
   range: explained("plan", "rangePlan"),
-  rangePlan,
+  rangePlan: wrapPlan(rangePlan, ROOM.plan),
   rangeEstimate: planNumber(rangePlan, "Index Only Scan", "rows"),
   rangeActual: planNumber(rangePlan, "Index Only Scan", "actual rows"),
   count: scalar("plan", "fn"),
@@ -313,7 +331,8 @@ export const LOCK = {
   refused: refused("locking", "refused"),
   otherRow: row("locking", "otherRow"),
   granted: row("locking", "granted"),
-  write: lines("locking", "writeA"),
+  /** The UPDATE's SET on its own line; only white space changes. */
+  write: lines("locking", "writeA").flatMap((l) => l.split(/ (?=SET )/)),
   readA: row("locking", "readA"),
   writeB: row("locking", "writeB"),
   /** A's write, expecting version 3 after B made it 4: no row comes back. */

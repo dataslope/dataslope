@@ -363,8 +363,31 @@ Every video follows these rules.
   B") and for a line that continues the one above it ("so the rare cases
   are in it" under "Sample real traffic"). Never recase code, identifiers,
   file names, units or a product's own casing (pandas, iPhone, p95).
-- **Nothing under 19px** on the 1080p layout, which is about the smallest that
-  still reads on a phone. Running text and notes sit at 20px and up.
+- **Words at 22px and up** on the 1080p layout, notes, axis labels and badges
+  included (the owner, 2026-12-23). On a phone held sideways, 22px comes out
+  at about 9.
+- **Code and tables at 24 to 26px, never under 22.** They are the first thing
+  a phone loses: held sideways, 19px comes out at about 8. When a listing will
+  not fit, put its result under it instead of beside it, take away what the
+  page has finished with, or show only the lines being talked about. Shrinking
+  the type comes last. A table's column titles may be 2px smaller than its
+  cells (22 over 24). The one exception is a dense figure whose point is its
+  shape, such as a long listing nobody is asked to read: 20px.
+- **Text on a band is black, except a right or a wrong table cell.** A mark, a
+  highlighted row or a tinted cell already carries the color, and a hue on a
+  tint reads at 2.4 to 2.9:1. `onTint()` (`src/editorial/tint.ts`) turns the
+  text as the band comes in; the shared `Listing` and `DataTable` do it
+  already. The owner's exception is a single table cell: red text under the red
+  band, green under the green one (`cellInk()`). A whole washed row stays black.
+  A badge keeps its hue.
+- **Three band colors, defined once.** `RIGHT_BAND`, `WRONG_BAND` and
+  `KEY_BAND` in `src/editorial/tint.ts` are the owner's picks (2026-12-23), and
+  yellow is `HIGHLIGHT`. Never write a band's percentage in a scene. A line of
+  code and the cells it produces share the green, so a viewer can match them.
+- **Apostrophes are curly** (What’s) in anything a page shows. The narration
+  in `script.ts` keeps the straight one, and so does code. `npm test` fails on
+  a straight one (`scripts/lib/apostrophes.mjs`, which says how to exempt a
+  string that is about the character itself).
 - **Room between neighbours.** A figure label, the heading under it and an
   illustration beside them each get clear space: about 25px between rows of
   text, more between text and a chart. Figure labels are one line of Inter at
@@ -488,7 +511,9 @@ Every video follows these rules.
   mask comes off. Give a masked wrapper some padding with a matching negative
   margin, and set `box-sizing: content-box` so a `width` on it still means
   the width of the text.
-- **An arrowhead sits on a straight end.** Build every head with
+- **An arrowhead is open, and sits on a straight end.** Every head is two
+  strokes in the line's own color and weight: a filled head on one page and
+  an open one on the next read as two meanings. Build every head with
   `arrowHead()` from `src/components/arrow.ts`, passing the drawn line
   sampled densely (`sampleCubic`, `roundedPolyline`). It aims the head along
   the last head-length of the line, the stretch the eye reads it against,
@@ -1273,8 +1298,8 @@ npm run check:design -- <Id>    # a list to look at: arrow ends, small type, wea
 `check:design` (`src/editorial/designAudit.ts`) measures a frame a second and
 writes no pixels. For every arrow it says what the tip points at and how far
 short of it the tip stops, what the start leaves, and any words the line runs
-through; for text, the sizes under 20px and the contrast under 3:1. It is not
-a gate. An arrow may well point at a gap in a row or the edge of a chart, so
+through; for text, the sizes under 22px, the
+contrast under 3:1 and any colored text on a tint. It is not a gate. An arrow may well point at a gap in a row or the edge of a chart, so
 look at the frame before changing the scene. `--every 3` samples less often,
 and `--json <file>` keeps every measurement.
 

@@ -27,7 +27,7 @@ import { Drift, pulse, Reply, Spot, Tick } from "./parts";
 const RIGHT = 1250;
 const CHECKS_Y = 650;
 const LISTING_Y = 496;
-const LISTING_SIZE = 22;
+const LISTING_SIZE = 24;
 const SCAN = `color-mix(in srgb, ${BAR} 16%, transparent)`;
 
 /** How many rows hold a value in a column. */
@@ -104,12 +104,13 @@ export const OpenScene: React.FC = () => {
         at={open - 6}
         turnAt={closerAt - 2}
         underlineAt={placesAt}
+        bad
       />
       <Spot id="db-normalization-drawer" at={twiceAt - 6} left={1500} top={36} width={300} height={298} />
 
       <Drift from={closerAt} to={end + 40} amount={0.015} origin="30% 45%">
         <Fig n="1" at={tableAt - 6} y={y(FIG_Y)}>
-          <Mono>orders_flat</Mono>, the shop&apos;s only table
+          <Mono>orders_flat</Mono>, the shop’s only table
         </Fig>
         <DbTable
           g={g}
@@ -124,7 +125,7 @@ export const OpenScene: React.FC = () => {
             { row: 0, col: F.name, at: changesAt, out: rushedAt },
             ...emailRows.map((row, k) => ({ row, col: F.email, at: twoAt + k * 6, color: MARK_BAD })),
           ]}
-          swaps={[{ row: 0, col: F.email, at: orderOneAt + 4, value: NEW_EMAIL, color: ACCENT_INK }]}
+          swaps={[{ row: 0, col: F.email, at: orderOneAt + 4, value: NEW_EMAIL }]}
           // "look closer": a pale wash runs down the rows before the copies are marked.
           bands={FLAT.rows.map((_, i) => ({ row: i, at: closerAt + i * 5, out: closerAt + 18 + i * 5, color: SCAN }))}
         />
@@ -136,7 +137,7 @@ export const OpenScene: React.FC = () => {
         {/* The constraints the table carries, ticked one by one. */}
         {checks.map((c, k) => (
           <Ink key={k} at={c.at - 2} dur={14} style={{ left: X0 + k * 360, top: y(CHECKS_Y), whiteSpace: "nowrap" }}>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 12, ...note(22, INK) }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 12, ...note(24, INK) }}>
               <svg width={24} height={24} style={{ overflow: "visible", transform: `scale(${1 + recheck * 0.25})` }}>
                 <path d="M1,12.5 L9,20.5 L23,2" fill="none" stroke={BLUE_INK} strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" />
               </svg>
@@ -149,12 +150,12 @@ export const OpenScene: React.FC = () => {
             false (one row is new), and the price's steps back as the talk
             moves to the update. */}
         <Note at={twiceAt} out={orderOneAt + 4} x={RIGHT} y={g.rowMid(0) - 18}>
-          <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             <Mono>{email ?? ""}</Mono>, on {copies(F.email, email)} rows
           </span>
         </Note>
         <Note at={priceAt + 4} dim={rushedAt} x={RIGHT} y={g.rowMid(0) + 22}>
-          <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             {FLAT.rows[0][F.product]} at <Mono>{price ?? ""}</Mono>, on {priceRows.length} rows
           </span>
         </Note>

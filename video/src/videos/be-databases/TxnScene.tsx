@@ -11,8 +11,10 @@ import { MONO } from "../../theme/fonts";
 import { TXN } from "./data";
 import { ColumnRule, DataTable, Drift, Listing, listingHeight, MARK_GREEN, MARK_OK, PgError, Strike, TableName, tableGeometry, X0 } from "./parts";
 
-const TOP = 300;
-const SIZE = 20;
+const TOP = 286;
+const SIZE = 24;
+/** An error's box over two lines: its padding and its lines (parts.tsx). */
+const ERR_H = 26 + 2 * 1.45 * SIZE;
 const LIST_W = 900;
 const R_X = 1250;
 
@@ -56,11 +58,11 @@ export const TxnScene: React.FC = () => {
   // ── The statements, as run ──
   const l1 = ["BEGIN;", ...TXN.debit];
   const top1 = y(TOP);
-  const top2 = top1 + listingHeight(l1.length, SIZE) + h(14);
+  const top2 = top1 + listingHeight(l1.length, SIZE) + h(12);
   const err1 = top2 + listingHeight(TXN.record.length, SIZE) + h(8);
-  const top3 = err1 + h(96);
+  const top3 = err1 + ERR_H + h(14);
   const err2 = top3 + listingHeight(TXN.next.length, SIZE) + h(8);
-  const top4 = err2 + h(96);
+  const top4 = err2 + ERR_H + h(14);
 
   // ── The schematic, then the table ──
   const schemOut = transferAt - 4;
@@ -103,8 +105,8 @@ export const TxnScene: React.FC = () => {
         <div style={{ opacity: 1 - ease(frame, schemOut, 10) }}>
           {[
             { at: beginAt - 2, i: 0, body: <span style={{ fontFamily: MONO, fontSize: 26, fontWeight: 500, color: INK }}>BEGIN</span> },
-            { at: runAt, i: 1, body: <span style={{ ...note(26, BLUE_INK) }}>a statement</span> },
-            { at: runAt + 4, i: 2, body: <span style={{ ...note(26, BLUE_INK) }}>another statement</span> },
+            { at: runAt, i: 1, body: <span style={{ ...note(26, INK) }}>a statement</span> },
+            { at: runAt + 4, i: 2, body: <span style={{ ...note(26, INK) }}>another statement</span> },
           ].map((r) => (
             <Note key={r.i} at={r.at} x={X0 + 50} y={sTop + r.i * step + h(8)}>
               <span style={{ whiteSpace: "nowrap" }}>{r.body}</span>
@@ -130,9 +132,9 @@ export const TxnScene: React.FC = () => {
         {/* ── The transfer, as Postgres ran it ── */}
         <Listing lines={l1} x={X0} top={top1} width={LIST_W} size={SIZE} at={transferAt} lineAt={[transferAt + 2, debitAt, debitAt + 3]} marks={[{ line: "SET balance", text: "balance - 30", at: debitAt + 8 }]} />
         <Listing lines={TXN.record} x={X0} top={top2} width={LIST_W} size={SIZE} at={recordAt - 2} marks={[{ line: "VALUES", text: "99", at: ninetyAt }]} />
-        <PgError x={X0} top={err1} width={LIST_W - 36} at={fkAt} message={TXN.recordError} size={19} />
+        <PgError x={X0} top={err1} width={LIST_W - 36} at={fkAt} message={TXN.recordError} size={SIZE} />
         <Listing lines={TXN.next} x={X0} top={top3} width={LIST_W} size={SIZE} at={refusesAt - 2} />
-        <PgError x={X0} top={err2} width={LIST_W - 36} at={refusesAt + 6} message={TXN.afterError} size={19} />
+        <PgError x={X0} top={err2} width={LIST_W - 36} at={refusesAt + 6} message={TXN.afterError} size={SIZE} />
         <Listing lines={["ROLLBACK;"]} x={X0} top={top4} width={LIST_W} size={SIZE} at={rollbackAt - 2} marks={[{ line: "ROLLBACK", at: rollbackAt + 6, color: MARK_GREEN }]} />
 
         {/* ── The accounts ── */}
@@ -165,7 +167,7 @@ export const TxnScene: React.FC = () => {
           </div>
         </Note>
         <Note at={hundredAt + 4} x={R_X} y={g.rowTop(1) + h(24)}>
-          <span style={{ ...note(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The debit is undone</span>
+          <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>The debit is undone</span>
         </Note>
 
         {/* ── What the application does ── */}
@@ -179,7 +181,7 @@ export const TxnScene: React.FC = () => {
         ].map((s, i) => (
           <Note key={s.text} at={s.at} x={R_X} y={y(640) + h(44) + i * h(48)}>
             <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-              <span style={{ color: OK_INK, fontWeight: 500 }}>{i + 1}</span>&nbsp;&nbsp;{s.text}
+              <span style={{ color: INK_SOFT, fontWeight: 500 }}>{i + 1}</span>&nbsp;&nbsp;{s.text}
             </span>
           </Note>
         ))}

@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, headline, INK, INK_SOFT, label } from "../../editorial/style";
+import { headline, INK, INK_SOFT, label } from "../../editorial/style";
 import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -74,7 +74,7 @@ const JudgeLabel: React.FC<{ x: number; top: number; at: number }> = ({ x, top, 
   const box = judgeBox(x, top);
   return (
     <div style={{ position: "absolute", left: x, width: JUDGE_COL, top: box.top + JUDGE_H + 30, textAlign: "center", opacity: p, ...label(26, INK) }}>
-      the judge
+      The judge
     </div>
   );
 };
@@ -165,7 +165,7 @@ export const TuringScene: React.FC = () => {
       {/* Turing himself, painted from photographs of him, while the question is
           his; the judge takes his place when the game begins. */}
       <Spot id="turing" at={from} out={judgeAt - 10} left={330} top={y(330)} width={380} height={451} />
-      <FigLabel n="6" title="Turing's imitation game" at={testAt - 4} x={96} y={y(290)} />
+      <FigLabel n="6" title="Turing’s imitation game" at={testAt - 4} x={96} y={y(290)} />
       <div style={{ opacity: 1 - settle * 0.3 }}>
         <Spot id="booths" at={from + 2} left={BX} top={BTOP} width={BW} height={BH} />
         <Spot id="judge" at={judgeAt - 4} left={jb.left} top={jb.top} width={JUDGE_W} height={JUDGE_H} />
@@ -178,14 +178,14 @@ export const TuringScene: React.FC = () => {
         <Slip pts={wireA} at={typedAt + 6} period={46} />
         <Slip pts={wireB} at={typedAt + 14} period={52} offset={0.6} />
         <Tag x={doorA[0]} y={floor + 18} at={personAt} align="center" size={25} color={INK} weight={500}>
-          a hidden person
+          A hidden person
         </Tag>
         <Tag x={doorB[0]} y={floor + 18} at={machineAt} align="center" size={25} color={INK} weight={500}>
-          a hidden machine
+          A hidden machine
         </Tag>
         {[doorA, doorB].map(([x], i) => (
           <Ink key={i} at={whichAt + i * 4} style={{ left: x - 24, top: BTOP - 96, width: 48, textAlign: "center" }}>
-            <span style={{ ...headline(76), color: ACCENT_INK }}>?</span>
+            <span style={{ ...headline(76), color: INK }}>?</span>
           </Ink>
         ))}
         <Tick x={doorB[0] + 150} y={floor + 34} at={passesAt} />

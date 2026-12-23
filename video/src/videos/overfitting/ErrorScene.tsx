@@ -108,7 +108,7 @@ export const ErrorScene: React.FC = () => {
           display: "flex",
           alignItems: "center",
           gap: 12,
-          ...note(21, INK_SOFT),
+          ...note(22, INK_SOFT),
           whiteSpace: "nowrap",
         }}
       >
@@ -131,7 +131,7 @@ export const ErrorScene: React.FC = () => {
         at={start - 4}
       />
       <Ink at={start + 4} dur={14} style={{ left: X.x0, top: box.base + 52, width: X.x1 - X.x0, textAlign: "center" }}>
-        <span style={label(20, INK_SOFT)}>Polynomial degree</span>
+        <span style={label(22, INK_SOFT)}>Polynomial degree</span>
       </Ink>
 
       <Curve id="of-err-test" pts={testPts} box={box} reveal={testReveal} color={NEW_COLOR} width={4} />
@@ -177,13 +177,13 @@ export const ErrorScene: React.FC = () => {
         <div style={{ ...note(24, NEW_INK), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>
           {fmt(last.test, 1)} at degree {last.degree}, off the chart
         </div>
-        <div style={{ ...note(21, INK_SOFT), marginTop: 6, whiteSpace: "nowrap", ...halo }}>
+        <div style={{ ...note(22, INK_SOFT), marginTop: 6, whiteSpace: "nowrap", ...halo }}>
           {Math.round(RATIO)} times its lowest
         </div>
       </Note>
 
       <Note at={newAt + 10} x={1500} y={y(560)} width={310}>
-        <span style={prose(20)}>
+        <span style={prose(22)}>
           The new points are {N_TEST.toLocaleString("en-US")} more draws from the same curve and noise. No fit saw
           them.
         </span>

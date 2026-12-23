@@ -136,9 +136,10 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   cv-when: two short lines, "Scarce data, model comparison" (green) and
  *     "A training run that takes days: one hold-out" (green too: both are
  *     right, each in its case).
- *   cv-groups: sixty users as sixty short columns of eight dots; shuffled
- *     folds colour a user's dots both train and validation (red), "97%";
- *     grouped folds keep each column whole (green), "50%".
+ *   cv-groups: sixty users as sixty short columns of eight dots.
+ *     cv-shuffled: a dot held out for validation is hollow, a user on both
+ *     sides gets a red dash, "97%". cv-grouped:
+ *     each column whole, a green dash, "50%".
  *   cv-keep: a time series with forward folds (train left, validate to its
  *     right), under "User, session, patient: one fold each".
  *   score-in: the plan's third group lit.
@@ -494,7 +495,15 @@ export const script: NarrationScript = {
     },
     {
       id: "cv-groups",
-      text: "The follow-up is what a fold must not split. Simulate sixty users, eight rows each, the label belonging to the user. Shuffled folds put every user on both sides, and a random forest scores ninety-seven percent by recognizing them. Grouped by user, it scores fifty.",
+      text: "The follow-up is what a fold must not split. Simulate sixty users, eight rows each, the label belonging to the user.",
+    },
+    {
+      id: "cv-shuffled",
+      text: "Shuffled folds put most users on both sides, and a random forest scores ninety-seven percent by recognizing them.",
+    },
+    {
+      id: "cv-grouped",
+      text: "Grouped by user, it scores fifty.",
       pauseAfter: 0.7,
     },
     {

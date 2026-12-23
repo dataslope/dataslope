@@ -6,11 +6,13 @@ import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, body, HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
 import { Ink, Note } from "../../editorial/ui";
+import { onTint } from "../../editorial/tint";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
 import { HASH } from "./data";
+import { Mono } from "./mono";
 import { Bars, Code, Drift, lineOf, Listing, listingHeight, Mark, MARK_BAD, MARK_OK, OK, OK_INK, Source, Title, X0 } from "./parts";
 
 /**
@@ -36,7 +38,7 @@ const STEP = 154;
 const ELLIPSIS = 104;
 const CELL_H = 74;
 const CODE = 30;
-const SIZE = 22;
+const SIZE = 24;
 
 type Slot = { kind: "cell"; value: number | null; index: number; x: number } | { kind: "gap"; x: number };
 const lay = (runs: readonly (readonly { value: number | null; index: number }[])[]): Slot[] => {
@@ -231,7 +233,7 @@ export const HashScene: React.FC = () => {
           >
             <span style={{ ...body(30, true), color: INK }}>bucket 999,999</span>
             <span style={{ ...body(30, true), color: INK_SOFT }}>of</span>
-            <span style={{ position: "relative", ...headline(32), color: SET_INK, fontVariantNumeric: "tabular-nums lining-nums", marginLeft: "0.15em" }}>
+            <span style={{ position: "relative", ...headline(32), color: onTint(SET_INK, ease(frame, twoMillionAt - 2, 12)), fontVariantNumeric: "tabular-nums lining-nums", marginLeft: "0.15em" }}>
               {/* The highlight reaches 0.1em past the number, so the number
                   keeps 0.15em of margin: a full space between it and "of". */}
               <span
@@ -255,7 +257,7 @@ export const HashScene: React.FC = () => {
             return (
               <React.Fragment key={i}>
                 <Ink at={at} dur={12} style={{ left: s.x, top: y(B_CELLS) - 32, width: CELL_W, textAlign: "center" }}>
-                  <span style={{ ...note(19, isTarget && landed > 0 ? SET_INK : INK_SOFT), fontWeight: isTarget ? 500 : 500 }}>
+                  <span style={{ ...note(22, isTarget && landed > 0 ? SET_INK : INK_SOFT), fontWeight: isTarget ? 500 : 500 }}>
                     {commas(s.index)}
                   </span>
                 </Ink>
@@ -294,10 +296,10 @@ export const HashScene: React.FC = () => {
           <Note at={timedAt} x={LEFT} y={y(TIME_Y)}>
             <span style={{ display: "flex", gap: 40, alignItems: "baseline", whiteSpace: "nowrap" }}>
               <span style={{ ...note(30, LIST_INK), fontWeight: 500, opacity: ease(frame, msAt - 2, 10) }}>
-                list <span style={{ fontVariantNumeric: "tabular-nums" }}>{HASH.listMs.toFixed(2)}</span> ms
+                List <span style={{ fontVariantNumeric: "tabular-nums" }}>{HASH.listMs.toFixed(2)}</span> ms
               </span>
               <span style={{ ...note(30, SET_INK), fontWeight: 500, opacity: ease(frame, nsAt - 2, 10) }}>
-                set <span style={{ fontVariantNumeric: "tabular-nums" }}>{HASH.setNs.toFixed(1)}</span> ns
+                Set <span style={{ fontVariantNumeric: "tabular-nums" }}>{HASH.setNs.toFixed(1)}</span> ns
               </span>
               <Source>A million numbers, timed in CPython 3.13</Source>
             </span>
@@ -306,7 +308,7 @@ export const HashScene: React.FC = () => {
 
         {/* ── When it matters: "have I seen this?" inside a loop ── */}
         <Note at={loopAt} x={X0} y={y(330) - h(40)}>
-          <Title color={LIST_INK}>seen as a list</Title>
+          <Title color={LIST_INK}><Mono>seen</Mono> as a list</Title>
         </Note>
         <Listing
           lines={DL}
@@ -318,7 +320,7 @@ export const HashScene: React.FC = () => {
           marks={[{ line: lineOf(DL, "not in seen"), at: dedupAt + 4, color: MARK_BAD }]}
         />
         <Note at={setAt - 4} x={1000} y={y(330) - h(40)}>
-          <Title color={SET_INK}>seen as a set</Title>
+          <Title color={SET_INK}><Mono>seen</Mono> as a set</Title>
         </Note>
         <Listing
           lines={DS}
@@ -345,7 +347,7 @@ export const HashScene: React.FC = () => {
           ]}
         />
         <Note at={fourAt} x={X0 + 330 + 860 * (HASH.list5k / HASH.list10k) + 260} y={barsY + h(58) + h(10)}>
-          <span style={{ ...note(28, LIST_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(28, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Twice the keys, four times the work:{" "}
             <Mark at={squaredAt}>
               <span style={{ fontStyle: "italic" }}>O</span>(<span style={{ fontStyle: "italic" }}>n</span>²)
@@ -353,7 +355,7 @@ export const HashScene: React.FC = () => {
           </span>
         </Note>
         <Note at={setAt + 10} x={X0 + 330 + 160} y={barsY + 2 * h(58) + h(10)}>
-          <span style={{ ...note(26, SET_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             One hash lookup each; every key is new, so nothing to compare
           </span>
         </Note>
@@ -374,7 +376,7 @@ const RowTitle: React.FC<{ at: number; y: number; letter: string; color: string;
 const Counter: React.FC<{ at: number; y: number; value: number; color: string }> = ({ at, y, value, color }) => (
   <Note at={at} x={RIGHT} y={y - 8} align="right" from="right">
     <div style={{ display: "flex", alignItems: "baseline", gap: 58, justifyContent: "flex-end" }}>
-      <span style={label(21, INK_SOFT)}>Comparisons</span>
+      <span style={label(22, INK_SOFT)}>Comparisons</span>
       <span style={{ ...headline(46), color, fontVariantNumeric: "tabular-nums lining-nums", minWidth: "4.6em", textAlign: "right" }}>
         {commas(value)}
       </span>
@@ -419,7 +421,8 @@ const Cell: React.FC<{ x: number; y: number; at: number; value: number | null; t
         justifyContent: "center",
         fontFamily: MONO,
         fontSize: 26,
-        color: inkOf.orange,
+        // Black once the list or the set has tinted its cell.
+        color: onTint(inkOf.orange, Math.min(1, tint * 7)),
       }}
     >
       {value === null ? "" : literal(value)}

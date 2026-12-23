@@ -55,7 +55,7 @@ export const SaveScene: React.FC = () => {
   const interactionAt = n.word("save-not", "That measures the interaction");
   const valueAt = n.word("save-not", "not the value");
   const loopAt = n.word("drop-in", "almost every loop");
-  const includesAt = n.word("drop-in", "includes");
+  const clearAt = n.pageEnd("drop-in") - 12;
   const end = n.beat("drop-in").to;
 
   const btn = ease(frame, textAt + 4, 14);
@@ -81,7 +81,7 @@ export const SaveScene: React.FC = () => {
           How would you define success metrics for a “Save for later” button?
         </QuestionCard>
 
-        <Clear at={includesAt}>
+        <Clear at={clearAt}>
           {/* The button, and what it saves. */}
           <div
             style={{
@@ -119,7 +119,7 @@ export const SaveScene: React.FC = () => {
             );
           })}
           <Note at={weekAt + 14} x={X0} y={y(ROWS.job) + h(110) + 4 * h(64) + h(6)}>
-            <span style={{ ...label(21, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>cooked within a week</span>
+            <span style={{ ...label(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Cooked within a week</span>
           </Note>
           <Note at={backAt + 4} x={X0} y={y(ROWS.not) + h(70)}>
             <span style={madeUp()}>Made-up recipes</span>
@@ -171,7 +171,7 @@ export const SaveScene: React.FC = () => {
           </Tag>
           <Note at={interactionAt} x={TREE_X + ROW_LABEL_W + 330} y={y(ROWS.not) + h(10)}>
             <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
-              <span style={{ color: ACCENT_INK, fontWeight: 500 }}>The interaction</span>
+              <span style={{ fontWeight: 600 }}>The interaction</span>
               <span style={{ opacity: ease(frame, valueAt, 10) }}>, not the value</span>
             </span>
           </Note>

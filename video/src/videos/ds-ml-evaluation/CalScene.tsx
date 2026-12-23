@@ -45,7 +45,7 @@ export const CalScene: React.FC = () => {
   const diagramAt = n.word("cal-measure", "a reliability diagram");
   const brierAt = n.word("cal-measure", "the Brier score");
   const squaredAt = n.word("cal-measure", "the mean squared error");
-  const end = n.beat("cal-measure").to;
+  const end = n.pageEnd("cal-measure");
 
   const xs: Scale = { lo: 0, hi: 1, a: PLOT.left, b: PLOT.right };
   const ys: Scale = { lo: 0, hi: 1, a: y(PLOT.bottom), b: y(PLOT.top) };
@@ -91,18 +91,18 @@ export const CalScene: React.FC = () => {
           />
           {[0, 0.5, 1].map((v) => (
             <React.Fragment key={v}>
-              <text x={at(xs, v)} y={y(PLOT.bottom) + 30} textAnchor="middle" style={svgText({ ...label(19, INK_SOFT), fontVariantNumeric: "tabular-nums" })}>
+              <text x={at(xs, v)} y={y(PLOT.bottom) + 30} textAnchor="middle" style={svgText({ ...label(22, INK_SOFT), fontVariantNumeric: "tabular-nums" })}>
                 {v}
               </text>
-              <text x={PLOT.left - 12} y={at(ys, v) + 6} textAnchor="end" style={svgText({ ...label(19, INK_SOFT), fontVariantNumeric: "tabular-nums" })}>
+              <text x={PLOT.left - 12} y={at(ys, v) + 6} textAnchor="end" style={svgText({ ...label(22, INK_SOFT), fontVariantNumeric: "tabular-nums" })}>
                 {v * 100}%
               </text>
             </React.Fragment>
           ))}
-          <text x={PLOT.right} y={y(PLOT.bottom) + 60} textAnchor="end" style={svgText({ ...label(20, INK_SOFT), fontWeight: 500 })}>
-            the model&apos;s score
+          <text x={PLOT.right} y={y(PLOT.bottom) + 60} textAnchor="end" style={svgText({ ...label(22, INK_SOFT), fontWeight: 500 })}>
+            the model’s score
           </text>
-          <text x={PLOT.left} y={y(PLOT.top) - 18} textAnchor="start" style={svgText({ ...label(20, INK_SOFT), fontWeight: 500 })}>
+          <text x={PLOT.left} y={y(PLOT.top) - 18} textAnchor="start" style={svgText({ ...label(22, INK_SOFT), fontWeight: 500 })}>
             share actually positive
           </text>
         </Svg>
@@ -111,8 +111,13 @@ export const CalScene: React.FC = () => {
           <circle cx={at(xs, 0.8)} cy={at(ys, 0.8)} r={16 * ptr} fill={HIGHLIGHT} />
           <circle cx={at(xs, 0.8)} cy={at(ys, 0.8)} r={5} fill={INK} />
         </Svg>
-        <Note at={eightyAt - 2} x={at(xs, 0.8) - 24} y={at(ys, 0.8) - h(64)} align="right" out={weightedAt}>
-          <span style={{ ...note(24, INK), whiteSpace: "nowrap", ...TABULAR }}>scored 0.8: about 80% positive</span>
+        {/* Under the diagonal, against its dot. */}
+        <Note at={eightyAt - 2} x={at(xs, 0.8) + 24} y={at(ys, 0.8) + 10} out={weightedAt - 8}>
+          <div style={{ ...note(24, INK), whiteSpace: "nowrap", lineHeight: 1.3, ...TABULAR }}>
+            Scored 0.8:
+            <br />
+            about 80% positive
+          </div>
         </Note>
 
         {/* ── Three models ── */}
@@ -134,8 +139,8 @@ export const CalScene: React.FC = () => {
           </span>
         </Note>
         <Note at={nineAt} x={NOTE_X} y={y(512)}>
-          <span style={{ ...note(24, ACCENT_INK), whiteSpace: "nowrap", ...TABULAR }}>
-            scored {fmt(w.pred[k])}: {fmt(w.obs[k] * 100, 1)}% positive
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>
+            Scored {fmt(w.pred[k])}: {fmt(w.obs[k] * 100, 1)}% positive
           </span>
         </Note>
         <Note at={boughtAt - 2} x={NOTE_X} y={y(586)}>
@@ -157,7 +162,7 @@ export const CalScene: React.FC = () => {
           </span>
         </Note>
         <Note at={lineAt - 2} x={NOTE_X} y={y(792)}>
-          <span style={{ ...note(30, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(30, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             <Mark at={lineAt + 4}>Back on the line</Mark>
           </span>
         </Note>
@@ -170,7 +175,7 @@ export const CalScene: React.FC = () => {
         </Note>
         <Note at={brierAt - 2} x={NOTE_X} y={y(850)}>
           <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>
-            or the <b>Brier score</b>
+            Or the <b>Brier score</b>
             <span style={{ opacity: ease(frame, squaredAt - 2, 10) }}>: the mean squared error of the probabilities</span>
           </span>
         </Note>

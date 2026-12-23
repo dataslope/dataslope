@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease, map } from "../../components/motion";
-import { OK_INK, QuestionCard } from "../../editorial/interview";
+import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT_INK, HAIRLINE, INK, INK_SOFT, body, label, note } from "../../editorial/style";
 import { Ink, Note, Num } from "../../editorial/ui";
@@ -130,7 +130,7 @@ export const DailyScene: React.FC = () => {
         {c.items.map((it) => (
           <div
             key={it.text}
-            style={{ ...note(25, green ? OK_INK : INK), fontWeight: green ? 500 : undefined, marginBottom: 6, whiteSpace: "nowrap", opacity: ease(frame, it.at - 2, 10) }}
+            style={{ ...note(25, INK), fontWeight: green ? 500 : undefined, marginBottom: 6, whiteSpace: "nowrap", opacity: ease(frame, it.at - 2, 10) }}
           >
             {it.text}
           </div>
@@ -169,7 +169,7 @@ export const DailyScene: React.FC = () => {
               <span style={{ opacity: ease(frame, quoteAt - 2, 10) }}>
                 <Strike at={poorlyAt}>&ldquo;I use Claude Code a lot.&rdquo;</Strike>
               </span>
-              <span style={{ color: ACCENT_INK, fontWeight: 500, marginLeft: "0.45em", opacity: ease(frame, poorlyAt, 10) }}> A vague answer scores poorly.</span>
+              <span style={{ fontWeight: 500, marginLeft: "0.45em", opacity: ease(frame, poorlyAt, 10) }}> A vague answer <span style={{ color: ACCENT_INK }}>scores poorly</span>.</span>
             </span>
           </Note>
 
@@ -216,7 +216,7 @@ export const DailyScene: React.FC = () => {
         </Note>
         {[0, 1, 2].map((i) => (
           <Note key={i} at={timeAt + 4 + i * 4} x={X0 + TASK_X + i * TASK_STEP} y={logTop - 34}>
-            <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>
+            <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
               Task <Num>{i + 1}</Num>
             </span>
           </Note>

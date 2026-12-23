@@ -39,6 +39,8 @@ import {
   type Scale,
   scales,
   Svg,
+  WARM,
+  WARM_INK,
   X0,
 } from "./parts";
 
@@ -86,7 +88,7 @@ const pct1 = (v: number) => `${(v * 100).toFixed(1)}%`;
  * Questions 5 and 6. A forest's thirty features with a different handful
  * lit at each split, and the three scores on held-out tumors, as dots on a
  * zoomed axis (a bar from 85% would double the gap). Then gradient boosting
- * on question 4's sine wave: the fit after one tree, and in red what the next
+ * on question 4's sine wave: the fit after one tree, and in orange what the next
  * tree is fitted to. Then AdaBoost by hand on twenty-four moons in the same
  * box: each round's stump, the points it got wrong ringed, and every point
  * drawn at its weight, so the hard ones swell.
@@ -124,7 +126,7 @@ export const ForestScene: React.FC = () => {
   const thisAt = n.word("adaboost", "this point carries");
   const expAt = n.word("adaboost", "an exponential loss");
   const backAt = n.word("knn-in", "Back to the border");
-  const clearAt = n.word("knn-in", "the data");
+  const clearAt = n.pageEnd("knn-in") - 10;
   const end = n.beat("knn-in").to;
   const out5 = q6At - 4;
 
@@ -139,8 +141,8 @@ export const ForestScene: React.FC = () => {
       name: "one tree",
       v: FOREST.tree,
       at: oneAt,
-      color: ACCENT,
-      ink: ACCENT_INK,
+      color: INK_SOFT,
+      ink: INK,
     },
     {
       name: "300 bagged trees",
@@ -200,7 +202,7 @@ export const ForestScene: React.FC = () => {
       <Sfx name="el-whoosh" at={countAt + 4} level={-36} />
       <Sfx name="el-chime" at={thisAt} level={-36} />
 
-      <AbsoluteFill style={{ opacity: 1 - ease(frame, clearAt + 6, 10) }}>
+      <AbsoluteFill style={{ opacity: 1 - ease(frame, clearAt, 10) }}>
         <Drift from={from} to={end + 40}>
           <QuestionCard
             n={5}
@@ -227,7 +229,7 @@ export const ForestScene: React.FC = () => {
               whiteSpace: "nowrap",
             }}
           >
-            The tumor data&apos;s {FOREST.features} features
+            The tumor data’s {FOREST.features} features
           </div>
           {Array.from({ length: FOREST.features }, (_, i) => {
             const on = lit.has(i) ? subsetOn : 0;
@@ -337,7 +339,7 @@ export const ForestScene: React.FC = () => {
                   x={at(xb, v)}
                   y={y(GRID_TOP) + h(300) + 26}
                   textAnchor="middle"
-                  style={svgText({ ...label(19, INK_SOFT), ...TABULAR })}
+                  style={svgText({ ...label(22, INK_SOFT), ...TABULAR })}
                 >
                   {v}%
                 </text>
@@ -398,12 +400,12 @@ export const ForestScene: React.FC = () => {
           <Note at={gbAt} x={box.left} y={box.top - h(40)} out={gbOut}>
             <span
               style={{
-                ...label(21, INK),
+                ...label(22, INK),
                 fontWeight: 500,
                 whiteSpace: "nowrap",
               }}
             >
-              Question 4&apos;s sine wave: the fit after one tree
+              Question 4’s sine wave: the fit after one tree
             </span>
           </Note>
           <Points
@@ -436,7 +438,7 @@ export const ForestScene: React.FC = () => {
                 x2={at(gx, x)}
                 y1={at(gy, ENS.y[i])}
                 y2={at(gy, ENS.fit1[i])}
-                stroke={ACCENT}
+                stroke={WARM}
                 strokeWidth={2}
                 opacity={0.8}
               />
@@ -448,8 +450,8 @@ export const ForestScene: React.FC = () => {
             y={box.top + box.height + h(14)}
             out={gbOut}
           >
-            <span style={{ ...label(21, ACCENT_INK), whiteSpace: "nowrap" }}>
-              red: the negative gradient, what the next tree is fitted to
+            <span style={{ ...label(22, WARM_INK), whiteSpace: "nowrap" }}>
+              Orange: the negative gradient, what the next tree is fitted to
             </span>
           </Note>
 
@@ -530,12 +532,12 @@ export const ForestScene: React.FC = () => {
           <Note at={reweightAt + 2} x={box.left} y={box.top - h(40)}>
             <span
               style={{
-                ...label(21, INK),
+                ...label(22, INK),
                 fontWeight: 500,
                 whiteSpace: "nowrap",
               }}
             >
-              24 points, each drawn at its weight; dashed: each round&apos;s
+              24 points, each drawn at its weight; dashed: each round’s
               one-split tree
             </span>
           </Note>
@@ -553,7 +555,7 @@ export const ForestScene: React.FC = () => {
                 whiteSpace: "nowrap",
               }}
             >
-              ringed: <span style={TABULAR}>{Math.round(MAX_W / lightest)}×</span>{" "}
+              Ringed: <span style={TABULAR}>{Math.round(MAX_W / lightest)}×</span>{" "}
               the weight of the lightest point
             </span>
           </Note>
@@ -603,16 +605,16 @@ export const ForestScene: React.FC = () => {
             <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
               Re-weights the data:{" "}
               <span
-                style={{ color: ACCENT_INK, opacity: ease(frame, wrongAt, 10) }}
+                style={{ opacity: ease(frame, wrongAt, 10) }}
               >
-                the misses count for more
+                <span style={{ color: ACCENT_INK }}>the misses</span> count for more
               </span>
             </span>
           </Note>
           <Note at={expAt} x={COL} y={y(590) + h(100)}>
             <span
               style={{
-                ...note(24, OK_INK),
+                ...note(24, INK),
                 fontWeight: 500,
                 whiteSpace: "nowrap",
               }}

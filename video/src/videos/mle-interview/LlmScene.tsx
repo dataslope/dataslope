@@ -117,7 +117,7 @@ export const LlmScene: React.FC = () => {
   ];
   const topics: Topic[][] = [
     [
-      { text: "retrieval", at: n.word("llm-design", "retrieval") },
+      { text: "Retrieval", at: n.word("llm-design", "retrieval") },
       { text: "prompting", at: n.word("llm-design", "prompting") },
       { text: "tool use", at: n.word("llm-design", "tool use") },
       { text: "guardrails and fallbacks", at: n.word("llm-design", "guardrails and fallbacks") },
@@ -127,17 +127,17 @@ export const LlmScene: React.FC = () => {
     // page's "which lever buys what" leaves to the follow-up: where the
     // memory goes, and the three levers.
     [
-      { text: "why generation is slow", at: n.word("llm-econ", "why generation is slow") },
+      { text: "Why generation is slow", at: n.word("llm-econ", "why generation is slow") },
       { text: "where GPU memory goes (the KV cache)", at: n.word("llm-econ", "where the GPU memory goes") },
       { text: "what batching, quantization and speculative decoding buy", at: n.word("llm-econ", "which lever buys what") },
     ],
     [
-      { text: "building a test set", at: n.word("llm-eval", "building a test set") },
+      { text: "Building a test set", at: n.word("llm-eval", "building a test set") },
       { text: "trusting or distrusting an automated judge", at: n.word("llm-eval", "trusting or distrusting") },
       { text: "tying offline scores to online outcomes", at: n.word("llm-eval", "tying offline scores") },
     ],
     // The LLM page's answer in one line; Part 10 gives the cases.
-    [{ text: "when a smaller model or a rule does the job better", at: n.word("llm-not", "at all") }],
+    [{ text: "When a smaller model or a rule does the job better", at: n.word("llm-not", "at all") }],
   ];
   // The four names take the slots the still-asked rows leave, on "four
   // things", so the page is not bare while they are announced.

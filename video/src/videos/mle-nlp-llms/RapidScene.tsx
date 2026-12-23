@@ -45,13 +45,13 @@ const Beyond: React.FC<{ c: Ctx }> = ({ c }) => {
   return (
     <>
       {[
-        { I: FileText, t: "documents" },
-        { I: Package, t: "products" },
-        { I: User, t: "users" },
+        { I: FileText, t: "Documents" },
+        { I: Package, t: "Products" },
+        { I: User, t: "Users" },
       ].map(({ I: Icon, t }, i) => (
         <div key={t} style={{ position: "absolute", left: R_X, top: c.y(370) + i * c.h(70), display: "flex", alignItems: "center", gap: 12, opacity: ease(frame, encodeAt + i * 4, 12) }}>
           <Icon size={30} color={INK} strokeWidth={1.8} />
-          <span style={{ ...label(22, INK), fontWeight: 500 }}>{t}</span>
+          <span style={{ ...label(24, INK), fontWeight: 500 }}>{t}</span>
         </div>
       ))}
       <Svg>
@@ -70,18 +70,20 @@ const Beyond: React.FC<{ c: Ctx }> = ({ c }) => {
         })}
         {ease(frame, neighAt, 10) > 0 ? <circle cx={qx} cy={qy} r={12} fill={GOLD} opacity={ease(frame, neighAt, 10)} /> : null}
       </Svg>
-      <Line at={neighAt + 4} x={qx + 20} y={qy - c.h(44)} size={21} color={INK}>
-        query
+      <Line at={neighAt + 4} x={qx + 20} y={qy - c.h(44)} size={24} color={INK}>
+        Query
       </Line>
-      <Line at={cosineAt} x={S.x} y={S.y + S.h + c.h(28)} size={22} color={INK_SOFT}>
+      <Line at={cosineAt} x={S.x} y={S.y + S.h + c.h(26)} size={24} color={INK_SOFT}>
         Nearest by cosine similarity
       </Line>
-      {uses.map((u, i) => (
-        <Chip key={u.t} x={R_X + [0, 130, 300, 500][i]} y={c.y(700)} at={u.at} tone="ink" size={22}>
-          {u.t}
-        </Chip>
-      ))}
-      <Line at={labelsAt} x={R_X} y={c.y(770)} size={24} weight={600}>
+      <div style={{ position: "absolute", left: R_X, top: c.y(700), display: "flex", gap: 20 }}>
+        {uses.map((u) => (
+          <Chip key={u.t} x={0} y={0} at={u.at} tone="ink" size={24} style={{ position: "relative" }}>
+            {u.t}
+          </Chip>
+        ))}
+      </div>
+      <Line at={labelsAt} x={R_X} y={c.y(774)} size={28} weight={600}>
         No labels needed
       </Line>
     </>
@@ -107,10 +109,10 @@ const Halluc: React.FC<{ c: Ctx }> = ({ c }) => {
     <>
       <Line at={probAt - 4} x={R_X} y={c.y(340)} size={30} weight={600}>
         Trained for probable text
-        <span style={{ opacity: ease(frame, trueAt, 10), color: ACCENT_INK }}>, not true text</span>
+        <span style={{ opacity: ease(frame, trueAt, 10) }}>, not true text</span>
       </Line>
-      <Line at={inventsAt} x={R_X} y={c.y(400)} size={24} color={ACCENT_INK}>
-        So it invents fluently<span style={{ opacity: ease(frame, nicheAt, 10) }}>, most of all on niche facts</span>
+      <Line at={inventsAt} x={R_X} y={c.y(400)} size={24}>
+        So it <span style={{ color: ACCENT_INK }}>invents fluently</span><span style={{ opacity: ease(frame, nicheAt, 10) }}>, most of all on niche facts</span>
       </Line>
       {fixes.map((f, i) => {
         const p = ease(frame, f.at, 12);
@@ -142,7 +144,7 @@ const Prompting: React.FC<{ c: Ctx }> = ({ c }) => {
   const latencyAt = c.w("r-prompt-kinds", "tokens and latency");
   const cheapAt = c.w("r-prompt-cheap", "the cheapest lever");
   const beforeAt = c.w("r-prompt-cheap", "try it before fine-tuning");
-  const CX = [R_X, R_X + 330, R_X + 660];
+  const CX = [R_X, R_X + 300, R_X + 620];
   const top = c.y(500);
   const bar = (x: number, yy: number, w: number, fill: string, at: number, key: string) => {
     const p = ease(frame, at, 10);
@@ -154,18 +156,18 @@ const Prompting: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line at={steersAt} x={R_X} y={c.y(340)} size={28}>
         Steers a frozen model with text alone
       </Line>
-      <ColumnRule x={CX[1] - 34} top={c.y(430)} height={c.h(260)} at={fewAt} />
-      <ColumnRule x={CX[2] - 34} top={c.y(430)} height={c.h(260)} at={cotAt} />
+      <ColumnRule x={CX[1] - 34} top={c.y(430)} height={c.h(320)} at={fewAt} />
+      <ColumnRule x={CX[2] - 34} top={c.y(430)} height={c.h(320)} at={cotAt} />
       {[
         { t: "Zero-shot", at: zeroAt, sub: "the task" },
         { t: "Few-shot", at: fewAt, sub: "plus worked examples" },
         { t: "Chain-of-thought", at: cotAt, sub: "plus step by step" },
       ].map((col, i) => (
         <React.Fragment key={col.t}>
-          <Line at={col.at} x={CX[i]} y={c.y(430)} size={24} weight={600}>
+          <Line at={col.at} x={CX[i]} y={c.y(430)} size={26} weight={600}>
             {col.t}
           </Line>
-          <Line at={col.at + 10} x={CX[i]} y={top + 4 * step + c.h(10)} size={21} color={INK_SOFT}>
+          <Line at={col.at + 10} x={CX[i]} y={top + 4 * step + c.h(12)} size={24} color={INK_SOFT}>
             {col.sub}
           </Line>
         </React.Fragment>
@@ -185,7 +187,7 @@ const Prompting: React.FC<{ c: Ctx }> = ({ c }) => {
           background: HIGHLIGHT,
           borderRadius: 5,
           fontFamily: MONO,
-          fontSize: 20,
+          fontSize: 24,
           fontWeight: 500,
           color: INK,
           whiteSpace: "nowrap",
@@ -194,16 +196,16 @@ const Prompting: React.FC<{ c: Ctx }> = ({ c }) => {
       >
         Think step by step.
       </div>
-      <Line at={multiAt} x={CX[2]} y={top + 4 * step + c.h(46)} size={21} color={OK_INK}>
-        Helps on multi-step problems
+      <Line at={multiAt} x={CX[2]} y={top + 4 * step + c.h(50)} size={24}>
+        <span style={{ color: OK_INK }}>Helps</span> on multi-step problems
       </Line>
-      <Line at={reasonsAt} x={CX[2]} y={top + 4 * step + c.h(80)} size={21} color={ACCENT_INK}>
-        Reasoning models: little gain,
+      <Line at={reasonsAt} x={CX[2]} y={top + 4 * step + c.h(88)} size={24}>
+        Reasoning models: <span style={{ color: ACCENT_INK }}>little gain</span>,
       </Line>
-      <Line at={latencyAt} x={CX[2]} y={top + 4 * step + c.h(110)} size={21} color={ACCENT_INK}>
+      <Line at={latencyAt} x={CX[2]} y={top + 4 * step + c.h(118)} size={24}>
         just tokens and latency
       </Line>
-      <Line at={cheapAt} x={R_X} y={c.y(780)} size={26} weight={600}>
+      <Line at={cheapAt} x={R_X} y={c.y(790)} size={28} weight={600}>
         <Mark at={cheapAt + 6}>The cheapest lever:</Mark>
         <span style={{ opacity: ease(frame, beforeAt, 10) }}>{" "}try it before fine-tuning</span>
       </Line>
@@ -263,16 +265,16 @@ const Randomness: React.FC<{ c: Ctx }> = ({ c }) => {
         {kCut > 0 ? <line x1={cutX(L.topK)} x2={cutX(L.topK)} y1={base - MAXH - c.h(10)} y2={base + 6} stroke={GOLD} strokeWidth={2.4} strokeDasharray="6 5" opacity={kCut} /> : null}
         {pCut > 0 ? <line x1={cutX(L.topPCount)} x2={cutX(L.topPCount)} y1={base - MAXH + c.h(40)} y2={base + 6} stroke={GOLD} strokeWidth={2.4} strokeDasharray="6 5" opacity={pCut} /> : null}
       </Svg>
-      <Line at={topkAt + 6} x={cutX(L.topK) + 12} y={base - MAXH - c.h(10)} size={22}>
+      <Line at={topkAt + 6} x={cutX(L.topK) + 12} y={base - MAXH - c.h(10)} size={24}>
         top-k, <MathRun><I>k</I> = {L.topK}</MathRun>
       </Line>
-      <Line at={toppAt + 6} x={cutX(L.topPCount) + 12} y={base - MAXH + c.h(40)} size={22}>
+      <Line at={toppAt + 6} x={cutX(L.topPCount) + 12} y={base - MAXH + c.h(40)} size={24}>
         top-p, <MathRun><I>p</I> = {L.topP}</MathRun>
       </Line>
-      <Line at={tempAt + 10} x={R_X + 20} y={base + c.h(14)} size={20} color={INK_SOFT}>
+      <Line at={tempAt + 10} x={R_X + 20} y={base + c.h(14)} size={22} color={INK_SOFT}>
         Next-token candidates, from illustrative scores
       </Line>
-      <Line at={lowAt} x={R_X} y={c.y(770)} size={26}>
+      <Line at={lowAt} x={R_X} y={c.y(770)} size={28}>
         Low for extraction<span style={{ opacity: ease(frame, brainAt, 10) }}>, higher for brainstorming</span>
       </Line>
     </>
@@ -288,7 +290,7 @@ const Evaluation: React.FC<{ c: Ctx }> = ({ c }) => {
   const oneAt = c.w("r-eval", "one right answer");
   const humanAt = c.w("r-eval", "human ratings");
   const judgeAt = c.w("r-eval", "a checked LLM judge");
-  const isntAt = c.w("r-eval", "where there isn't");
+  const isntAt = c.w("r-eval", "where there isn’t");
   const overlapAt = c.w("r-eval", "Word-overlap scores");
   const missAt = c.w("r-eval", "miss meaning");
   const tenAt = c.w("r-eval", "Part ten");
@@ -315,8 +317,8 @@ const Evaluation: React.FC<{ c: Ctx }> = ({ c }) => {
       <Chip x={RX} y={top + c.h(108)} at={judgeAt} tone="green" size={24}>
         LLM judge, checked against people
       </Chip>
-      <Line at={overlapAt} x={R_X} y={c.y(660)} size={24} color={ACCENT_INK} weight={600}>
-        BLEU, ROUGE: shared words<span style={{ opacity: ease(frame, missAt, 10) }}>, not meaning</span>
+      <Line at={overlapAt} x={R_X} y={c.y(660)} size={24} weight={600}>
+        BLEU, ROUGE: shared words<span style={{ opacity: ease(frame, missAt, 10) }}>, <span style={{ color: ACCENT_INK }}>not meaning</span></span>
       </Line>
       <Line at={tenAt} x={R_X} y={c.y(740)} size={24} color={INK_SOFT}>
         In full: Part <Num>10</Num>, evaluating LLM systems

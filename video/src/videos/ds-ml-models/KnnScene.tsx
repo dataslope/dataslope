@@ -5,7 +5,6 @@ import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import {
   ACCENT_INK,
-  BLUE_INK,
   INK,
   INK_SOFT,
   PAPER,
@@ -256,8 +255,8 @@ export const KnnScene: React.FC = () => {
           </span>
         </Note>
         <Note at={slowAt} x={COL} y={y(700)} out={out1}>
-          <span style={{ ...note(25, ACCENT_INK), whiteSpace: "nowrap" }}>
-            but slow to predict on large data
+          <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
+            but <span style={{ color: ACCENT_INK }}>slow to predict</span> on large data
           </span>
         </Note>
 
@@ -315,7 +314,7 @@ export const KnnScene: React.FC = () => {
               >
                 <span
                   style={{
-                    ...note(25, BLUE_INK),
+                    ...note(25, INK),
                     fontWeight: 500,
                     whiteSpace: "nowrap",
                     ...TABULAR,
@@ -350,7 +349,7 @@ export const KnnScene: React.FC = () => {
         <Note at={patchAt} x={LEFTS[0] + 14} y={y(TOP) + h(10)} out={fifteenAt}>
           <span
             style={{
-              ...label(19, INK),
+              ...label(22, INK),
               whiteSpace: "nowrap",
               background: PAPER,
               padding: "0 6px",

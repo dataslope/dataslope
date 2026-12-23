@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, headline, HIGHLIGHT, INK, INK_SOFT, label, note, TABULAR } from "../../editorial/style";
+import { BAR, BLUE_INK, headline, HIGHLIGHT, INK, INK_SOFT, label, note, TABULAR } from "../../editorial/style";
 import { FigLabel, Ink, outlineInk } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -44,10 +44,7 @@ const PaperPage: React.FC<{ x: number; top: number; width: number; height: numbe
         boxSizing: "border-box",
       }}
     >
-      <div style={{ position: "absolute", left: pad, right: pad, top: 20, display: "flex", justifyContent: "space-between", ...note(19, INK_SOFT), whiteSpace: "nowrap" }}>
-        <span>{SHANNON_PAPER.journal}</span>
-        <span style={{ color: ACCENT_INK, fontWeight: 500, opacity: ease(frame, at + 10, 10) }}>{SHANNON_PAPER.date}</span>
-      </div>
+      <div style={{ position: "absolute", left: pad, right: pad, top: 20, ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>{SHANNON_PAPER.journal}</div>
       {/* The masthead rule; what follows it starts 28px below. */}
       <div style={{ position: "absolute", left: pad, right: pad, top: 52, height: 1.5, background: INK }} />
       <Ink at={at + 4} dur={20} style={{ left: pad, top: 82, width: width - 2 * pad }}>
@@ -55,8 +52,11 @@ const PaperPage: React.FC<{ x: number; top: number; width: number; height: numbe
           <Mark at={markAt}>{SHANNON_PAPER.title}</Mark>
         </div>
       </Ink>
-      <Ink at={at + 14} dur={14} style={{ left: pad, top: 180, whiteSpace: "nowrap" }}>
-        <div style={label(21, INK)}>{SHANNON_PAPER.author}</div>
+      <Ink at={at + 14} dur={14} style={{ left: pad, top: 180, width: width - 2 * pad, whiteSpace: "nowrap" }}>
+        <div style={{ ...label(22, INK), display: "flex", justifyContent: "space-between" }}>
+          <span>{SHANNON_PAPER.author}</span>
+          <span>{SHANNON_PAPER.date}</span>
+        </div>
       </Ink>
       {Array.from({ length: lines }, (_, i) => {
         const w = ease(frame, at + 20 + i * 6, 12);
@@ -123,9 +123,9 @@ const ContentsPage: React.FC<{ x: number; top: number; width: number; height: nu
         boxSizing: "border-box",
       }}
     >
-      <div style={{ position: "absolute", left: pad, right: pad, top: 20, display: "flex", justifyContent: "space-between", ...note(19, INK_SOFT), whiteSpace: "nowrap" }}>
+      <div style={{ position: "absolute", left: pad, right: pad, top: 20, display: "flex", justifyContent: "space-between", ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
         <span>Contents</span>
-        <span style={{ color: ACCENT_INK, fontWeight: 500, opacity: ease(frame, at + 8, 10) }}>Part I: Discrete Noiseless Systems</span>
+        <span style={{ color: INK, fontWeight: 500, opacity: ease(frame, at + 8, 10) }}>Part I: Discrete Noiseless Systems</span>
       </div>
       {/* The masthead rule; what follows it starts 28px below. */}
       <div style={{ position: "absolute", left: pad, right: pad, top: 52, height: 1.5, background: INK }} />
@@ -330,7 +330,7 @@ export const ShannonScene: React.FC = () => {
       <Spot id="shannon" at={from + 4} out={guessAt - 12} left={1510} top={y(370)} width={320} height={360} />
 
       {/* ── Fig. 4, Shannon's sample, word by word ── */}
-      <FigLabel n="4" title="Shannon's sample, one word at a time, 1948" at={guessAt - 6} x={SX} y={y(290)} out={sampleOut} />
+      <FigLabel n="4" title="Shannon’s sample, one word at a time, 1948" at={guessAt - 6} x={SX} y={y(290)} out={sampleOut} />
       <div
         style={{
           position: "absolute",
@@ -347,7 +347,7 @@ export const ShannonScene: React.FC = () => {
         <span style={{ position: "relative" }}>
           <Mark at={headAt - 4} out={nothingAt}>
             {read.split(" ").map((w, i) => (
-              <span key={i} style={{ opacity: ease(frame, wordAt(i), 6), color: frame < wordAt(i) + 12 && i < 10 ? ACCENT_INK : INK }}>
+              <span key={i} style={{ opacity: ease(frame, wordAt(i), 6), color: frame < wordAt(i) + 12 && i < 10 ? BLUE_INK : INK }}>
                 {w}{" "}
               </span>
             ))}
@@ -374,22 +374,22 @@ export const ShannonScene: React.FC = () => {
           at={h.at}
           dur={12}
           out={h.out}
-          color={ACCENT}
+          color={BAR}
           width={2.4}
         />
       ))}
       <Ink at={englishAt - 2} out={sampleOut} style={{ left: SX, top: y(720), whiteSpace: "nowrap" }}>
         <div style={{ ...headline(42, true), color: INK }}>
-          Reads like English, <span style={{ color: ACCENT_INK }}>says nothing.</span>
+          Reads like English, says nothing.
         </div>
       </Ink>
       <Ink at={writerAt + 6} out={sampleOut} style={{ left: SX, top: y(640), whiteSpace: "nowrap" }}>
-        <div style={{ ...note(21, INK_SOFT) }}>Second-order word approximation, &ldquo;A Mathematical Theory of Communication&rdquo;, Part I</div>
+        <div style={{ ...note(22, INK_SOFT) }}>Second-order word approximation, &ldquo;A Mathematical Theory of Communication&rdquo;, Part I</div>
       </Ink>
 
       {/* ── Fig. 5, the course's next-word counts, settling back on the turn ── */}
       <AbsoluteFill style={{ opacity: 1 - ease(frame, butAt - 2, 16) * 0.35 }}>
-      <FigLabel n="5" title="The course's next-word counts" at={demoAt - 2} x={96} y={y(290)} />
+      <FigLabel n="5" title="Next-word counts in a tiny text" at={demoAt - 2} x={96} y={y(290)} />
       {text.map((w, i) => {
         const isThe = theIdx.includes(i);
         const isNext = theIdx.includes(i - 1);
@@ -426,7 +426,7 @@ export const ShannonScene: React.FC = () => {
       <Ink at={afterAt - 2} style={{ left: 96, top: TALLY_Y + 8, whiteSpace: "nowrap" }}>
         <div style={{ ...label(26, INK), display: "flex", alignItems: "center", gap: 14 }}>
           {/* The yellow badge's text in the yellow ink (the owner, 2026-11-13). */}
-          After <span style={{ fontFamily: MONO, fontSize: "0.92em", fontWeight: 500, color: outlineInk("yellow"), background: `color-mix(in srgb, ${ds("yellow", 500)} 30%, transparent)`, padding: "2px 10px", borderRadius: 4 }}>the</span>
+          After <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontWeight: 500, color: outlineInk("yellow"), background: `color-mix(in srgb, ${ds("yellow", 500)} 30%, transparent)`, padding: "2px 10px", borderRadius: 4 }}>the</span>
         </div>
       </Ink>
       {tallyOrder.map((w, r) => {
@@ -459,7 +459,7 @@ export const ShannonScene: React.FC = () => {
       <Ink at={guessesAt - 2} style={{ left: 900, top: TALLY_Y + 30, whiteSpace: "nowrap" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 16, ...label(28, INK) }}>
           <InlineArrow at={guessesAt - 2} length={70} />
-          guess:
+          Guess:
           <span style={{ fontFamily: MONO, fontWeight: 500, color: DATA_INK, fontSize: 30 }}>{BIGRAM.guess.the}</span>
         </div>
       </Ink>
@@ -469,7 +469,7 @@ export const ShannonScene: React.FC = () => {
         <Ink at={todayAt - 2} style={{ position: "relative" }}>
           Today&rsquo;s language models make the same guess,
         </Ink>
-        <Ink at={countsAt - 2} style={{ position: "relative", color: ACCENT_INK }}>
+        <Ink at={countsAt - 2} style={{ position: "relative", color: INK }}>
           with far more than counts.
         </Ink>
       </div>

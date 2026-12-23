@@ -35,7 +35,7 @@ const Line: React.FC<{ at: number; x?: number; top: number; size?: number; color
 const Rdd: React.FC<{ c: Ctx }> = ({ c }) => {
   const frame = useCurrentFrame();
   const objAt = c.w("r-rdd", "a low-level collection of objects");
-  const seeAt = c.w("r-rdd", "can't see inside");
+  const seeAt = c.w("r-rdd", "can’t see inside");
   const dfAt = c.w("r-rdd", "A DataFrame has a schema");
   const catAt = c.w("r-rdd", "the Catalyst optimizer");
   const pushAt = c.w("r-rdd", "push filters down");
@@ -63,7 +63,7 @@ const Rdd: React.FC<{ c: Ctx }> = ({ c }) => {
             width: 62,
             height: c.h(40),
             borderRadius: 6,
-            background: ds("gray", 300),
+            background: ds("gray", 500),
             opacity: ease(frame, objAt + k * 2, 10),
             display: "flex",
             alignItems: "center",
@@ -76,7 +76,7 @@ const Rdd: React.FC<{ c: Ctx }> = ({ c }) => {
         </div>
       ))}
       <Line at={seeAt - 2} x={R_X + 410} top={c.y(352)} color={INK_SOFT} size={23}>
-        Objects Spark can&apos;t see inside
+        Objects Spark can’t see inside
       </Line>
       <Line at={dfAt - 2} top={c.y(436)} size={27} weight={500}>
         DataFrame
@@ -84,7 +84,7 @@ const Rdd: React.FC<{ c: Ctx }> = ({ c }) => {
       <Note at={dfAt + 4} x={R_X + 180} y={c.y(434)}>
         <span style={{ display: "flex", gap: 8 }}>
           {cols.map(([name, type]) => (
-            <Chip key={name} mono size={20}>
+            <Chip key={name} mono size={22}>
               {name}: <span style={{ color: INK_SOFT }}>{type}</span>
             </Chip>
           ))}
@@ -98,7 +98,7 @@ const Rdd: React.FC<{ c: Ctx }> = ({ c }) => {
       </Line>
       <Line at={preferAt - 2} top={c.y(580)} size={26} color={OK_INK} weight={500}>
         Prefer DataFrames
-        <span style={{ opacity: ease(frame, onlyAt, 10), color: INK, fontWeight: 500 }}>; RDDs only for what they can&apos;t express</span>
+        <span style={{ opacity: ease(frame, onlyAt, 10), color: INK, fontWeight: 500 }}>; RDDs only for what they can’t express</span>
       </Line>
     </>
   );
@@ -122,8 +122,8 @@ const Collect: React.FC<{ c: Ctx }> = ({ c }) => {
       {[0, 1, 2, 3].map((k) => (
         <React.Fragment key={k}>
           <Machine x={R_X} top={exTop(k)} width={200} height={c.h(52)} at={pullAt - 6 + k * 2} />
-          <div style={{ position: "absolute", left: R_X + 14, top: exTop(k) + c.h(26) - 13, ...label(20, INK_SOFT), opacity: ease(frame, pullAt - 4 + k * 2, 10) }}>executor {k + 1}</div>
-          <Arrow from={[R_X + 208, exTop(k) + c.h(26)]} to={[DRIVER_X - 10, drvTop + c.h(70)]} at={pullAt + 4 + k * 3} dur={12} color={ACCENT} width={1.8} head={10} />
+          <div style={{ position: "absolute", left: R_X + 14, top: exTop(k) + c.h(26) - 13, ...label(22, INK_SOFT), opacity: ease(frame, pullAt - 4 + k * 2, 10) }}>executor {k + 1}</div>
+          <Arrow from={[R_X + 208, exTop(k) + c.h(26)]} to={[DRIVER_X - 10, drvTop + c.h(70 + (k - 1.5) * 24)]} at={pullAt + 4 + k * 3} dur={12} color={ACCENT} width={1.8} head={10} />
         </React.Fragment>
       ))}
       <Machine x={DRIVER_X} top={drvTop} width={240} height={c.h(140)} at={pullAt + 2} tone="bad" toneAt={oomAt} name="driver" />
@@ -133,14 +133,14 @@ const Collect: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line at={oomAt} x={DRIVER_X + 16} top={drvTop + c.h(84)} size={23} color={ACCENT_INK} weight={500}>
         <span style={{ opacity: oom }}>out of memory</span>
       </Line>
-      <Line at={undoAt - 2} top={c.y(630)} size={23} color={ACCENT_INK}>
-        and the work is no longer distributed
+      <Line at={undoAt - 2} top={c.y(630)} size={23} color={INK}>
+        And the work is no longer distributed
       </Line>
-      <Line at={lookAt - 2} top={c.y(700)} size={24} color={OK_INK} weight={500}>
-        To look: <span style={{ fontFamily: MONO, fontSize: 22 }}>show(n)</span>, <span style={{ fontFamily: MONO, fontSize: 22 }}>take(n)</span>
+      <Line at={lookAt - 2} top={c.y(700)} size={24}>
+        To look: <span style={{ fontFamily: MONO, fontSize: 24 }}>show(n)</span>, <span style={{ fontFamily: MONO, fontSize: 24 }}>take(n)</span>
       </Line>
-      <Line at={saveAt - 2} top={c.y(746)} size={24} color={OK_INK} weight={500}>
-        To save: <span style={{ fontFamily: MONO, fontSize: 22 }}>write</span>, from the executors in parallel
+      <Line at={saveAt - 2} top={c.y(746)} size={24}>
+        To save: <span style={{ fontFamily: MONO, fontSize: 24 }}>write</span>, from the executors in parallel
       </Line>
     </>
   );
@@ -161,7 +161,7 @@ const Push: React.FC<{ c: Ctx }> = ({ c }) => {
   const predAt = c.w("r-push", "Predicate pushdown filters at the file scan");
   const parquetAt = c.w("r-push", "Parquet, a columnar file format");
   const minAt = c.w("r-push", "minimum and maximum");
-  const skipAt = c.w("r-push", "skips groups that can't match");
+  const skipAt = c.w("r-push", "skips groups that can’t match");
   const projAt = c.w("r-push", "Projection pushdown reads only the columns");
   const freeAt = c.w("r-push", "DataFrames get both for free");
   const skip = ease(frame, skipAt, 12);
@@ -170,12 +170,12 @@ const Push: React.FC<{ c: Ctx }> = ({ c }) => {
     <>
       <Line at={predAt - 2} top={c.y(342)} size={25} weight={500}>
         Predicate pushdown:{" "}
-        <span style={{ fontFamily: MONO, fontSize: 23, fontWeight: 500 }}>
+        <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500 }}>
           SELECT region, amount … WHERE amount &gt; {CUT}
         </span>
       </Line>
       <Line at={parquetAt} top={c.y(392)} size={22} color={INK_SOFT}>
-        A Parquet file&apos;s row groups
+        A Parquet file’s row groups
       </Line>
       {GROUPS.map((g, k) => {
         const can = g.max > CUT;
@@ -198,14 +198,14 @@ const Push: React.FC<{ c: Ctx }> = ({ c }) => {
               alignItems: "center",
               padding: "0 14px",
               gap: 10,
-              ...note(21, INK),
+              ...note(22, INK),
               whiteSpace: "nowrap",
             }}
           >
             <span style={{ opacity: ease(frame, minAt, 10) }}>
               min {g.min} · max {g.max}
             </span>
-            <span style={{ marginLeft: "auto", ...label(20, can ? OK_INK : INK_SOFT), opacity: skip }}>{can ? "read" : "skipped"}</span>
+            <span style={{ marginLeft: "auto", ...label(22, can ? INK : INK_SOFT), opacity: skip }}>{can ? "read" : "skipped"}</span>
           </div>
         );
       })}
@@ -216,15 +216,15 @@ const Push: React.FC<{ c: Ctx }> = ({ c }) => {
         <span style={{ display: "flex", gap: 8 }}>
           {COLUMNS.map((col) => (
             <span key={col} style={{ opacity: NAMED.has(col) ? 1 : 1 - 0.72 * prune }}>
-              <Chip mono size={20} tone={NAMED.has(col) && prune > 0.5 ? "green" : "gray"}>
+              <Chip mono size={22} tone={NAMED.has(col) && prune > 0.5 ? "green" : "gray"}>
                 {col}
               </Chip>
             </span>
           ))}
         </span>
       </Note>
-      <Line at={freeAt - 2} top={c.y(668)} size={26} color={OK_INK} weight={500}>
-        DataFrames get both for free
+      <Line at={freeAt - 2} top={c.y(668)} size={26}>
+        DataFrames get both <span style={{ color: OK_INK }}>for free</span>
       </Line>
     </>
   );

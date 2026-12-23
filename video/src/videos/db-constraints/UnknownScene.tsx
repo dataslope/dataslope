@@ -61,9 +61,10 @@ export const UnknownScene: React.FC = () => {
     x: X0,
     y: y(CARD_Y),
     width: 380,
+    text: 24,
     name: "products",
     columns: [
-      { name: "id", type: "serial", key: "PK" },
+      { name: "id", type: "integer", key: "PK" },
       { name: "name", type: "text" },
       { name: "price", type: "numeric" },
     ],
@@ -132,8 +133,8 @@ export const UnknownScene: React.FC = () => {
       </Note>
       {/* Where Pen was: the same insert, against a price that is NOT NULL too. */}
       <Note at={notNullAt + 2} x={g.x + g.width + 18} y={g.rowMid(1) - 15}>
-        <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-          same insert, with <Mono>NOT NULL</Mono>
+        <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          Same insert, with <Mono>NOT NULL</Mono>
         </span>
       </Note>
 
@@ -145,7 +146,7 @@ export const UnknownScene: React.FC = () => {
       </Ink>
       <Arrow from={[TABLE_X + 420, below + 22]} to={[TABLE_X + 490, below + 22]} at={unknownAt - 6} dur={10} color={INK_SOFT} out={testOut} />
       <Ink at={unknownAt - 2} dur={14} out={testOut} style={{ left: TABLE_X + 510, top: below, whiteSpace: "nowrap" }}>
-        <span style={{ fontFamily: MONO, fontSize: 25, fontWeight: 500, color: ACCENT_INK }}>{String(CHECK_ONLY.test)}</span>
+        <span style={{ fontFamily: MONO, fontSize: 25, fontWeight: 500, color: INK }}>{String(CHECK_ONLY.test)}</span>
         <span style={{ ...note(23, INK), marginLeft: 16 }}>unknown, not false</span>
       </Ink>
 

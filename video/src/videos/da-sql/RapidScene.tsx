@@ -45,8 +45,8 @@ const geo = (c: Ctx, x: number, top: number, cols: readonly string[], rows: read
 
 /** A query's name over a result table, set as code. */
 const CodeName: React.FC<{ g: TableGeometry; at: number; children: React.ReactNode }> = ({ g, at, children }) => (
-  <Ink at={at} dur={12} style={{ left: g.x, top: g.top - 38, whiteSpace: "nowrap" }}>
-    <span style={{ fontFamily: MONO, fontSize: 21, fontWeight: 500, color: INK, fontVariantLigatures: "none" }}>{children}</span>
+  <Ink at={at} dur={12} style={{ left: g.x, top: g.top - 42, whiteSpace: "nowrap" }}>
+    <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK, fontVariantLigatures: "none" }}>{children}</span>
   </Ink>
 );
 
@@ -61,7 +61,7 @@ const SelfJoin: React.FC<{ c: Ctx }> = ({ c }) => {
   const managerAt = c.w("r-self", "their manager");
   const eg = geo(c, R_X, c.T, RAPID.employees.cols, RAPID.employees.rows);
   const listX = 1150;
-  const listH = listingHeight(RAPID.selfJoin.lines.length, 22);
+  const listH = listingHeight(RAPID.selfJoin.lines.length, 24);
   const rg = geo(c, listX, c.T + listH + c.h(70), RAPID.selfJoin.cols, RAPID.selfJoin.rows);
   return (
     <>
@@ -69,7 +69,7 @@ const SelfJoin: React.FC<{ c: Ctx }> = ({ c }) => {
         employees
       </TableName>
       <DataTable g={eg} cols={numeric(RAPID.employees.cols, ["id", "manager_id"])} at={at} rows={RAPID.employees.rows.map((cells, i) => ({ cells, at: at + 4 + i * 2 }))} />
-      <Listing lines={RAPID.selfJoin.lines} x={listX} top={c.T} width={640} size={22} at={itselfAt - 2} marks={[{ line: 2, at: itselfAt + 8 }]} />
+      <Listing lines={RAPID.selfJoin.lines} x={listX} top={c.T} width={674} size={24} at={itselfAt - 2} marks={[{ line: 2, at: itselfAt + 8 }]} />
       <DataTable g={rg} cols={numeric(RAPID.selfJoin.cols)} at={managerAt - 4} rows={RAPID.selfJoin.rows.map((cells, i) => ({ cells, at: managerAt + i * 3 }))} />
     </>
   );
@@ -108,7 +108,7 @@ const Union: React.FC<{ c: Ctx }> = ({ c }) => {
       </CodeName>
       <DataTable g={ag2} cols={numeric(RAPID.unionAll.cols)} at={allAt} rows={RAPID.unionAll.rows.map((cells, i) => ({ cells, at: allAt + 4 + i * 3 }))} bands={dup(RAPID.unionAll.rows).map((row, k) => ({ row, at: allAt + 18 + k * 4 }))} />
       <Note at={fasterAt - 4} x={ag2.right + 40} y={ag2.top + c.h(60)}>
-        <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>Keeps every row, and it&apos;s faster:</span>
+        <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>Keeps every row, and it’s faster:</span>
       </Note>
       <Note at={checkAt - 2} x={ag2.right + 40} y={ag2.top + c.h(100)}>
         <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>it skips the duplicate check</span>
@@ -155,7 +155,7 @@ const Case: React.FC<{ c: Ctx }> = ({ c }) => {
   const at = c.w("r-case", "CASE");
   const cues = [c.w("r-case", "Six twenty"), c.w("r-case", "one twenty"), c.w("r-case", "fifty is small")];
   const lines = RAPID.caseSizes.lines;
-  const listH = listingHeight(lines.length, 22);
+  const listH = listingHeight(lines.length, 24);
   const rg = geo(c, R_X, c.T + listH + c.h(70), RAPID.caseSizes.cols, RAPID.caseSizes.rows);
   // The branch each row takes: the WHEN lines in order, then ELSE.
   const branch = [1, 2, 3];
@@ -165,8 +165,8 @@ const Case: React.FC<{ c: Ctx }> = ({ c }) => {
         lines={lines}
         x={R_X}
         top={c.T}
-        width={820}
-        size={22}
+        width={850}
+        size={24}
         at={at - 4}
         marks={branch.map((line, i) => ({ line, at: cues[i], out: cues[i + 1] }))}
       />
@@ -182,15 +182,15 @@ const CaseNull: React.FC<{ c: Ctx }> = ({ c }) => {
   const eqAt = c.w("r-casenull", "when score equals null");
   const benAt = c.w("r-casenull", "Ben falls through");
   const isAt = c.w("r-casenull", "when score IS NULL");
-  const listH = listingHeight(RAPID.caseEquals.lines.length, 22);
+  const listH = listingHeight(RAPID.caseEquals.lines.length, 24);
   const top = c.T + listH + c.h(84);
   const eg = geo(c, R_X, top, RAPID.caseEquals.cols, RAPID.caseEquals.rows);
   const ig = geo(c, R_X + 420, top, RAPID.caseIs.cols, RAPID.caseIs.rows);
   const ben = RAPID.caseEquals.rows.findIndex((r) => r[0] === "Ben");
   return (
     <>
-      <Listing lines={RAPID.caseEquals.lines} x={R_X} top={c.T} width={760} size={22} at={at - 4} marks={[{ line: 1, at: eqAt + 4, color: MARK_BAD }]} out={isAt - 2} />
-      <Listing lines={RAPID.caseIs.lines} x={R_X} top={c.T} width={760} size={22} at={isAt + 2} marks={[{ line: 1, at: isAt + 10, color: MARK_OK }]} />
+      <Listing lines={RAPID.caseEquals.lines} x={R_X} top={c.T} width={760} size={24} at={at - 4} marks={[{ line: 1, at: eqAt + 4, color: MARK_BAD }]} out={isAt - 2} />
+      <Listing lines={RAPID.caseIs.lines} x={R_X} top={c.T} width={760} size={24} at={isAt + 2} marks={[{ line: 1, at: isAt + 10, color: MARK_OK }]} />
       <CodeName g={eg} at={eqAt}>
         WHEN score = NULL
       </CodeName>
@@ -225,7 +225,7 @@ const Coalesce: React.FC<{ c: Ctx }> = ({ c }) => {
   const errorAt = c.w("r-divide", "dividing by zero");
   const byNullAt = c.w("r-divide", "Dividing by null");
   const lines = RAPID.coalesce.lines;
-  const listH = listingHeight(lines.length, 22);
+  const listH = listingHeight(lines.length, 24);
   const rg = geo(c, R_X, c.T + listH + c.h(70), RAPID.coalesce.cols, RAPID.coalesce.rows);
   const coalesceLine = lines.findIndex((l) => l.includes("COALESCE"));
   const nullifLine = lines.findIndex((l) => l.includes("NULLIF"));
@@ -237,7 +237,7 @@ const Coalesce: React.FC<{ c: Ctx }> = ({ c }) => {
         x={R_X}
         top={c.T}
         width={760}
-        size={22}
+        size={24}
         at={at - 4}
         marks={[
           { line: coalesceLine, at: firstAt, out: nullifAt },
@@ -265,7 +265,7 @@ const Coalesce: React.FC<{ c: Ctx }> = ({ c }) => {
       {/* The engine these ran in is one of the strict ones: its own words for
           the same division without NULLIF. */}
       <Note at={byNullAt + 12} x={R_X} y={rg.rowTop(RAPID.coalesce.rows.length) + c.h(122)}>
-        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
+        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
           Postgres, which ran these:{" "}
           <Mono color={ACCENT_INK}>
             {RAPID.divideByZero.kind}: {RAPID.divideByZero.message}
@@ -283,11 +283,11 @@ const Dates: React.FC<{ c: Ctx }> = ({ c }) => {
   const cues = [c.w("r-dates", "extract"), c.w("r-dates", "truncate"), c.w("r-dates", "add an interval")];
   const namesAt = c.w("r-dates", "The names change");
   const lines = RAPID.dates.lines;
-  const listH = listingHeight(lines.length, 22);
+  const listH = listingHeight(lines.length, 24);
   const rg = geo(c, R_X, c.T + listH + c.h(70), RAPID.dates.cols, RAPID.dates.rows);
   return (
     <>
-      <Listing lines={lines} x={R_X} top={c.T} width={880} size={22} at={at - 2} marks={lines.map((_, i) => ({ line: i, at: cues[i], out: cues[i + 1] }))} />
+      <Listing lines={lines} x={R_X} top={c.T} width={900} size={24} at={at - 2} marks={lines.map((_, i) => ({ line: i, at: cues[i], out: cues[i + 1] }))} />
       <DataTable
         g={rg}
         cols={RAPID.dates.cols.map((name, j) => ({ name, at: cues[j] + 2 }))}
@@ -295,7 +295,7 @@ const Dates: React.FC<{ c: Ctx }> = ({ c }) => {
         rows={RAPID.dates.rows.map((cells) => ({ cells, at: cues[0] + 4 }))}
       />
       <Note at={namesAt - 2} x={R_X} y={rg.rowTop(1) + c.h(44)}>
-        <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>The names change between databases. The ideas don&apos;t.</span>
+        <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>The names change between databases. The ideas don’t.</span>
       </Note>
     </>
   );
@@ -310,12 +310,12 @@ const Strings: React.FC<{ c: Ctx }> = ({ c }) => {
   const lengthAt = c.w("r-strings", "length");
   const likeAt = c.w("r-strings", "joining two together");
   const lines = RAPID.strings.lines;
-  const listH = listingHeight(lines.length, 22);
+  const listH = listingHeight(lines.length, 24);
   const rg = geo(c, R_X, c.T + listH + c.h(70), RAPID.strings.cols, RAPID.strings.rows);
   const colAt = [trimAt, lengthAt, substrAt, likeAt];
   return (
     <>
-      <Listing lines={lines} x={R_X} top={c.T} width={940} size={22} at={at - 2} marks={lines.map((_, i) => ({ line: i, at: colAt[i] }))} />
+      <Listing lines={lines} x={R_X} top={c.T} width={980} size={24} at={at - 2} marks={lines.map((_, i) => ({ line: i, at: colAt[i] }))} />
       <DataTable
         g={rg}
         cols={RAPID.strings.cols.map((name, j) => ({ name, at: colAt[j] + 2 }))}
@@ -450,7 +450,7 @@ const Rollup: React.FC<{ c: Ctx }> = ({ c }) => {
   // The first region's rows and its subtotal, a gap, and the grand total.
   const firstRegion = rows.filter((r) => r[0] === rows[0][0]);
   const shownRows = [...firstRegion, ["…", "", ""], rows[rows.length - 1]];
-  const listH = listingHeight(lines.length, 22);
+  const listH = listingHeight(lines.length, 24);
   // Six rows, so they are set a little closer than the round's other tables.
   const rg = tableGeometry({
     x: R_X,
@@ -462,11 +462,11 @@ const Rollup: React.FC<{ c: Ctx }> = ({ c }) => {
     bodySize: 24,
   });
   const sub = firstRegion.length - 1;
-  const allH = listingHeight(RAPID.groupByAll.lines.length, 22);
+  const allH = listingHeight(RAPID.groupByAll.lines.length, 24);
   const allLine = RAPID.groupByAll.lines.findIndex((l) => l.startsWith("GROUP BY ALL"));
   return (
     <>
-      <Listing lines={lines} x={R_X} top={c.T} width={760} size={22} at={at - 4} marks={[{ line: 2, at: at + 8 }]} out={allAt - 4} />
+      <Listing lines={lines} x={R_X} top={c.T} width={760} size={24} at={at - 4} marks={[{ line: 2, at: at + 8 }]} out={allAt - 4} />
       <DataTable
         g={rg}
         cols={numeric(cols, ["revenue"])}
@@ -498,12 +498,19 @@ const Rollup: React.FC<{ c: Ctx }> = ({ c }) => {
           </Term>
         </span>
       </Note>
+      {/* What a null stands for in the rows ROLLUP adds. */}
+      <Note at={fourAt} x={rg.right + 40} y={rg.rowMid(sub) - 17} out={allAt - 4}>
+        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Null here: all categories</span>
+      </Note>
+      <Note at={oneAt} x={rg.right + 40} y={rg.rowMid(shownRows.length - 1) - 17} out={allAt - 4}>
+        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>The grand total</span>
+      </Note>
       {/* Not every database has GROUP BY ALL, so it is shown without a
           result: the listing, what it means, and the advice to check. */}
-      <Listing lines={RAPID.groupByAll.lines} x={R_X} top={c.T} width={760} size={22} at={allAt - 2} marks={[{ line: allLine, at: allAt + 8 }]} />
+      <Listing lines={RAPID.groupByAll.lines} x={R_X} top={c.T} width={760} size={24} at={allAt - 2} marks={[{ line: allLine, at: allAt + 8 }]} />
       <Note at={everyAt - 2} x={R_X} y={c.T + allH + c.h(50)}>
         <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
-          = <Mono>GROUP BY region</Mono>: every selected column you didn&apos;t aggregate
+          = <Mono>GROUP BY region</Mono>: every selected column you didn’t aggregate
         </span>
       </Note>
       <Note at={everyAt + 16} x={R_X} y={c.T + allH + c.h(100)}>
@@ -524,7 +531,7 @@ const Dupes: React.FC<{ c: Ctx }> = ({ c }) => {
   const ug = tableGeometry({ x: R_X, top: c.T, cols: [{ name: "id" }, { name: "email" }], rows: RAPID.users.rows, headH: c.h(HEAD_H), rowH: c.h(ROW_H), bodySize: 24 });
   const listX = R_X + 480;
   const lines = RAPID.duplicates.lines;
-  const listH = listingHeight(lines.length, 22);
+  const listH = listingHeight(lines.length, 24);
   const rg = geo(c, listX, c.T + listH + c.h(70), RAPID.duplicates.cols, RAPID.duplicates.rows, 24);
   const dupEmails = new Set(RAPID.duplicates.rows.map((r) => r[0]));
   return (
@@ -543,8 +550,8 @@ const Dupes: React.FC<{ c: Ctx }> = ({ c }) => {
         lines={lines}
         x={listX}
         top={c.T}
-        width={600}
-        size={22}
+        width={620}
+        size={24}
         at={at}
         marks={[
           { line: lines.findIndex((l) => l.startsWith("GROUP BY")), at: groupAt },
@@ -569,11 +576,11 @@ const Dedupe: React.FC<{ c: Ctx }> = ({ c }) => {
   const tg = tableGeometry({ x: R_X, top: c.T, cols: cols.map((name) => ({ name })), rows, headH: c.h(HEAD_H), rowH: c.h(ROW_H), bodySize: 24 });
   const listX = 1170;
   const lines = RAPID.dedupe.lines;
-  const listH = listingHeight(lines.length, 20);
+  const listH = listingHeight(lines.length, 24);
   const cg = geo(c, listX, c.T + listH + c.h(70), RAPID.dedupe.cols, RAPID.dedupe.rows, 24);
   const rowNumberLine = lines.findIndex((l) => l.includes("ROW_NUMBER()"));
   const partitionLine = lines.findIndex((l) => l.includes("PARTITION BY"));
-  const deleteLine = lines.findIndex((l) => l.includes("rn > 1"));
+  const deleteLine = lines.findIndex((l) => l.startsWith("WHERE id IN"));
   return (
     <>
       <TableName g={tg} at={at - 4}>
@@ -591,8 +598,8 @@ const Dedupe: React.FC<{ c: Ctx }> = ({ c }) => {
           ...rows.flatMap((r, i) => (Number(r[2]) > 1 ? [{ row: i, col: 2, at: afterAt, color: MARK_BAD }] : [])),
         ]}
       />
-      <Ink at={rowNumberAt} dur={12} style={{ left: listX, top: c.T - 38, whiteSpace: "nowrap" }}>
-        <span style={{ ...note(22, INK_SOFT) }}>
+      <Ink at={rowNumberAt} dur={12} style={{ left: listX, top: c.T - 42, whiteSpace: "nowrap" }}>
+        <span style={{ ...note(24, INK_SOFT) }}>
           <span style={{ fontFamily: MONO, fontWeight: 500, fontVariantLigatures: "none" }}>ROW_NUMBER()</span>: a window function, Part 4
         </span>
       </Ink>
@@ -600,13 +607,13 @@ const Dedupe: React.FC<{ c: Ctx }> = ({ c }) => {
         lines={lines}
         x={listX}
         top={c.T}
-        width={630}
-        size={20}
+        width={640}
+        size={24}
         at={numberAt - 6}
         marks={[
           { line: rowNumberLine, at: rowNumberAt + 2 },
           { line: partitionLine, at: emailAt },
-          { line: deleteLine, at: afterAt + 2, color: MARK_BAD },
+          ...lines.slice(deleteLine).map((_, i) => ({ line: deleteLine + i, at: afterAt + 2 + i * 3, color: MARK_BAD })),
         ]}
       />
       <DataTable g={cg} cols={numeric(RAPID.dedupe.cols, RAPID.dedupe.cols)} at={afterAt + 8} rows={RAPID.dedupe.rows.map((cells) => ({ cells, at: afterAt + 12 }))} />
@@ -632,12 +639,12 @@ const Cross: React.FC<{ c: Ctx }> = ({ c }) => {
     <>
       {regions.map((r, j) => (
         <Ink key={r} at={at + j * 2} dur={10} style={{ left: gx + j * cw, top: c.T, width: cw, textAlign: "center" }}>
-          <span style={{ fontFamily: MONO, fontSize: 22, fontWeight: 500, color: INK }}>{r}</span>
+          <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK }}>{r}</span>
         </Ink>
       ))}
       {products.map((p, i) => (
         <Ink key={p} at={at + 4 + i * 2} dur={10} style={{ left: R_X, top: gy + i * ch + ch / 2 - 16 }}>
-          <span style={{ fontFamily: MONO, fontSize: 22, fontWeight: 500, color: INK }}>{p}</span>
+          <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK }}>{p}</span>
         </Ink>
       ))}
       {products.flatMap((_, i) =>

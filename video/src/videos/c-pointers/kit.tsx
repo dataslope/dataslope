@@ -16,6 +16,7 @@ import {
   label,
   note,
 } from "../../editorial/style";
+import { type LineBand, onTint, underBands } from "../../editorial/tint";
 import { Ink, W, H } from "../../editorial/ui";
 
 /**
@@ -68,15 +69,18 @@ export const tokenize = (line: string): Token[] => {
 };
 
 /** One line of code, colored. */
-export const Code: React.FC<{ line: string; size?: number; style?: React.CSSProperties }> = ({ line, size, style }) => (
-  <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none", ...style }}>
-    {tokenize(line).map((t, i) => (
-      <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
-        {t.text}
-      </span>
-    ))}
-  </span>
-);
+export const Code: React.FC<{ line: string; size?: number; style?: React.CSSProperties; bands?: readonly LineBand[] }> = ({ line, size, style, bands = [] }) => {
+  const frame = useCurrentFrame();
+  return (
+    <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none", ...style }}>
+      {underBands(frame, line, tokenize(line), bands).map((t, i) => (
+        <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
+          {t.text}
+        </span>
+      ))}
+    </span>
+  );
+};
 
 /** A highlighter stroke behind one listing line, wiped in from the left. By
  *  default it spans the line's code, from its first non-blank character. */
@@ -191,7 +195,7 @@ export const Listing: React.FC<{
                 alignItems: "center",
                 justifyContent: "flex-end",
                 fontFamily: MONO,
-                fontSize: Math.max(20, size * 0.68),
+                fontSize: Math.max(22, size * 0.68),
                 color: INK_SOFT,
                 opacity: ease(frame, lineAt[i] - 4, 10),
               }}
@@ -210,7 +214,7 @@ export const Listing: React.FC<{
               alignItems: "center",
             }}
           >
-            <Code line={line} size={size} />
+            <Code line={line} size={size} bands={marks.filter((m) => m.line === i).map((m) => ({ ...m, start: m.col }))} />
           </Ink>
         </React.Fragment>
       ))}
@@ -236,7 +240,7 @@ export const Fig: React.FC<{ n: string; at: number; x: number; y: number; childr
 /** Code set inside running text or a label, at the text's own size. */
 export const Mono: React.FC<{ children: string; color?: string; weight?: number }> = ({ children, color, weight }) => (
   <span
-    style={{ fontFamily: MONO, fontSize: "0.94em", fontWeight: weight ?? 500, color, fontVariantLigatures: "none" }}
+    style={{ fontFamily: MONO, fontSize: "max(22px, 0.94em)", fontWeight: weight ?? 500, color, fontVariantLigatures: "none" }}
   >
     {children}
   </span>
@@ -346,18 +350,20 @@ export const MemBox: React.FC<{
   );
 };
 
-/** A value inside a box: an int in the number ink, an address in the address ink. */
-export const Val: React.FC<{ children: string; kind?: "int" | "addr"; size?: number }> = ({
+/** A value inside a box: an int in the number ink, an address in the address
+ *  ink, and either in black while a band or a wash is behind it (`under`). */
+export const Val: React.FC<{ children: string; kind?: "int" | "addr"; size?: number; under?: number }> = ({
   children,
   kind = "int",
   size,
+  under = 0,
 }) => (
   <span
     style={{
       fontFamily: MONO,
       fontSize: size ?? (kind === "int" ? 40 : 24),
       fontWeight: kind === "int" ? 500 : 500,
-      color: kind === "int" ? VALUE_INK : ADDR_INK,
+      color: onTint(kind === "int" ? VALUE_INK : ADDR_INK, under),
       fontVariantLigatures: "none",
       whiteSpace: "nowrap",
     }}
@@ -407,7 +413,7 @@ export const AddrLabel: React.FC<{
       </span>
       <Ink at={at} dur={14} style={{ position: "relative" }}>
         <span style={{ position: "relative", display: "inline-block" }}>
-          <span style={{ ...note(22, ADDR_INK), fontWeight: 500 }}>
+          <span style={{ ...note(22, onTint(ADDR_INK, mark)), fontWeight: 500 }}>
             <Marked p={mark}>{addr}</Marked>
           </span>
           {tagP > 0 ? (

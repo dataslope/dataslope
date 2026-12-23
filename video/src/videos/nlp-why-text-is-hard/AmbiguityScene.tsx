@@ -164,7 +164,7 @@ export const AmbiguityScene: React.FC = () => {
       <RowName name="Referential" gist="what does it point to?" nameAt={referentialAt} gistAt={refFrom - 2} top={row(2)} />
       <Ink at={trophyAt - 6} dur={24} style={{ left: EX_X, top: row(2) - 6, whiteSpace: "nowrap" }}>
         <span style={{ ...body(38), color: INK }}>
-          The trophy didn't fit in the case because <Mark at={whatAt}>it</Mark> was too big.
+          The trophy didn’t fit in the case because <Mark at={whatAt}>it</Mark> was too big.
         </span>
       </Ink>
       <Readings

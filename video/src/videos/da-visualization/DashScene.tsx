@@ -3,10 +3,11 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HIGHLIGHT, INK, INK_SOFT, PAPER, TABULAR, headline, label, note } from "../../editorial/style";
+import { BAR, BLUE_INK, HIGHLIGHT, INK, INK_SOFT, PAPER, TABULAR, headline, label, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
+import { ds, inkOf } from "../../theme/brand";
 import { DASHBOARD } from "./data";
 import { ColumnRule, Drift, LineSet, PanelTitle, Spot, Verdict, YTicks } from "./parts";
 
@@ -106,7 +107,7 @@ export const DashScene: React.FC = () => {
           What makes a dashboard effective?
         </QuestionCard>
         <QuestionCard n={12} at={q12At} textAt={q12TextAt - 2} size={60}>
-          What&apos;s the difference between a dashboard and a report?
+          What’s the difference between a dashboard and a report?
         </QuestionCard>
 
         {/* ── Question 11: the key metric biggest and top left, then the model's shape ── */}
@@ -131,7 +132,7 @@ export const DashScene: React.FC = () => {
                 height: h(GRID.hgt),
                 boxSizing: "border-box",
                 borderRadius: 8,
-                background: `color-mix(in srgb, ${BAR} ${8 + 70 * share * shade}%, ${PAPER})`,
+                background: `color-mix(in srgb, ${BAR} ${8 + 70 * (lead ? 1 : share * shade)}%, ${PAPER})`,
                 boxShadow: lead && ring > 0 ? `0 0 0 ${5 * ring}px ${HIGHLIGHT}` : undefined,
                 opacity: p,
                 display: "flex",
@@ -162,16 +163,16 @@ export const DashScene: React.FC = () => {
           Panels over {D.months} months
         </PanelTitle>
         <YTicks ticks={[0, 15, 30, 45]} x={CREEP.x0} base={cBase} top={cTop} lo={0} hi={CREEP.hi} at={addedAt - 4} out={out11} />
-        <LineSet values={D.added} x0={CREEP.x0} x1={CREEP.x1} base={cBase} top={cTop} lo={0} hi={CREEP.hi} at={addedAt - 2} color={ACCENT} dots={false} labels={months} out={out11} edges />
+        <LineSet values={D.added} x0={CREEP.x0} x1={CREEP.x1} base={cBase} top={cTop} lo={0} hi={CREEP.hi} at={addedAt - 2} color={ds("orange", 500)} dots={false} labels={months} out={out11} edges />
         <LineSet values={D.used} x0={CREEP.x0} x1={CREEP.x1} base={cBase} top={cTop} lo={0} hi={CREEP.hi} at={fortyAt} color={BAR} dots={false} axis={false} out={out11} edges />
         <Note at={fortyAt + 4} x={CREEP.x1 + 14} y={lastY(D.added.at(-1)!) - 14} out={out11}>
-          <span style={{ ...label(21, ACCENT_INK), whiteSpace: "nowrap", ...TABULAR }}>{D.added.at(-1)} added</span>
+          <span style={{ ...label(22, inkOf.orange), whiteSpace: "nowrap", ...TABULAR }}>{D.added.at(-1)} added</span>
         </Note>
         <Note at={sixAt} x={CREEP.x1 + 14} y={lastY(D.used.at(-1)!) - 14} out={out11}>
-          <span style={{ ...label(21, BLUE_INK), whiteSpace: "nowrap", ...TABULAR }}>{D.used.at(-1)} opened</span>
+          <span style={{ ...label(22, BLUE_INK), whiteSpace: "nowrap", ...TABULAR }}>{D.used.at(-1)} opened</span>
         </Note>
         <Verdict ok x={CREEP.x0} y={vBase + h(50)} at={cutAt} out={out11} mark={21}>
-          Cut what doesn&apos;t earn its place
+          Cut what doesn’t earn its place
         </Verdict>
         {/* The page's last point for Question 11, level with the left column's last note. */}
         <Verdict ok x={CREEP.x0} y={vBase + h(90)} at={audienceAt} out={out11} mark={21}>
@@ -188,7 +189,7 @@ export const DashScene: React.FC = () => {
             at: dashAt,
             lines: [
               { at: dashAt + 6, text: "A living view, for monitoring" },
-              { at: nowAt, text: "“What's happening now?”" },
+              { at: nowAt, text: "“What’s happening now?”" },
               { at: decisionsAt + 4, text: "Drives day-to-day decisions", strong: true },
             ],
           },

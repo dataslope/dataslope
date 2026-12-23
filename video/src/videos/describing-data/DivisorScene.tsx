@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { sx, type XScale } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
-import { BLUE_INK, fmt, HAIRLINE, halo, headline, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
+import { BLUE_INK, fmt, HAIRLINE, halo, headline, INK, INK_SOFT, label, note, PAPER, TABULAR, ACCENT, ACCENT_INK } from "../../editorial/style";
 import { M } from "../../editorial/math";
 import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
@@ -81,7 +81,7 @@ export const DivisorScene: React.FC = () => {
   const cx = sx(X, c);
   const meanX = sx(X, DIVISOR.fiveMean);
   const base = y(AXIS);
-  /** How far the center has left the sample's mean: red there, ink anywhere else. */
+  /** How far the center has left the sample's mean: orange there, ink anywhere else. */
   const away = Math.max(wig, toTruth);
   const centerColor = `color-mix(in srgb, ${INK} ${(away * 100).toFixed(1)}%, ${STAT})`;
   const centerName = toTruth > 0.5 ? "the true mean" : wig > 0.05 ? "another center" : "the sample mean";
@@ -122,7 +122,7 @@ export const DivisorScene: React.FC = () => {
 
       {/* The two divisors the headline asks about: one size, the right one in weight and color. */}
       <div style={{ position: "absolute", left: 1330, top: y(330), opacity: (1 - phaseB) * (1 - ease(frame, fiveAt - 4, 12)), whiteSpace: "nowrap", display: "flex", gap: 22, alignItems: "baseline" }}>
-        <span style={{ ...note(28, STAT_INK), fontWeight: 500, opacity: ease(frame, nineAt - 4, 12) }}>12 ÷ 9</span>
+        <span style={{ ...note(28, INK), fontWeight: 500, opacity: ease(frame, nineAt - 4, 12) }}>12 ÷ 9</span>
         <span style={{ ...note(28, INK_SOFT), opacity: ease(frame, tenAt - 4, 12) }}>not 12 ÷ 10</span>
       </div>
 
@@ -172,8 +172,8 @@ export const DivisorScene: React.FC = () => {
             </Svg>
           ) : null}
 
-          <Tag x={sx(X, 8)} y={base - h(120)} opacity={ease(frame, populationAt + 6, 12)} color={INK_SOFT} size={20} align="left">
-            the population
+          <Tag x={sx(X, 10)} y={base - h(135)} opacity={ease(frame, populationAt + 6, 12)} color={INK_SOFT} size={22} align="left">
+            The population
           </Tag>
 
           {/* The truth, dashed. */}
@@ -182,12 +182,12 @@ export const DivisorScene: React.FC = () => {
               <line x1={sx(X, 0)} x2={sx(X, 0)} y1={base} y2={base - (base - y(420)) * truthIn} stroke={INK} strokeWidth={2.2} strokeDasharray="8 6" />
             </Svg>
           ) : null}
-          <Tag x={sx(X, 0) + 10} y={y(420) - 8} opacity={truthIn} size={21} align="left">
-            true mean 0
+          <Tag x={sx(X, 0) + 10} y={y(420) - 8} opacity={truthIn} size={22} align="left">
+            True mean 0
           </Tag>
 
           {/* Where the distances are measured from: the sample's mean stays
-              marked in red; the center they are measured from moves in ink. */}
+              marked in orange; the center they are measured from moves in ink. */}
           {sticks > 0 ? (
             <Svg>
               <line x1={meanX} x2={meanX} y1={base + 18} y2={base - (base - y(470)) * sticks} stroke={STAT} strokeWidth={3.4} strokeLinecap="round" />
@@ -199,11 +199,11 @@ export const DivisorScene: React.FC = () => {
               ))}
             </Svg>
           ) : null}
-          <Tag x={meanX - 10} y={y(470) - 8} opacity={sticks} color={STAT_INK} size={21} bold align="right" knockout>
-            sample mean <span style={TABULAR}>{signed(DIVISOR.fiveMean)}</span>
+          <Tag x={meanX - 10} y={y(470) - 8} opacity={sticks} color={STAT_INK} size={22} bold align="right" knockout>
+            Sample mean <span style={TABULAR}>{signed(DIVISOR.fiveMean)}</span>
           </Tag>
-          <Tag x={cx} y={y(430) - 34} opacity={wig} size={21} bold>
-            another center
+          <Tag x={cx} y={y(430) - 34} opacity={wig} size={22} bold>
+            Another center
           </Tag>
 
           <Svg>
@@ -215,7 +215,7 @@ export const DivisorScene: React.FC = () => {
             })}
           </Svg>
           {[-20, -10, 0, 10].map((v) => (
-            <Tag key={v} x={sx(X, v)} y={base + 12} opacity={ease(frame, distancesAt, 14)} color={INK_SOFT} size={20}>
+            <Tag key={v} x={sx(X, v)} y={base + 12} opacity={ease(frame, distancesAt, 14)} color={INK_SOFT} size={22}>
               {v < 0 ? `−${-v}` : v}
             </Tag>
           ))}
@@ -237,10 +237,10 @@ export const DivisorScene: React.FC = () => {
           >
             {fmt(ss, 1)}
           </div>
-          <div style={{ ...note(22, INK_SOFT), marginTop: 2 }}>measured from {centerName}</div>
+          <div style={{ ...note(22, INK_SOFT), marginTop: 2 }}>Measured from {centerName}</div>
           <div
             style={{
-              ...note(22, STAT_INK),
+              ...note(22, INK),
               fontWeight: 500,
               marginTop: 8,
               opacity: ease(frame, otherAt - 4, 12) * (1 - ease(frame, aroundAt + 22, 12)),
@@ -254,18 +254,18 @@ export const DivisorScene: React.FC = () => {
             Around its own mean, the <Mark at={smallAt + 2}>smallest</Mark> it can be.
           </span>
         </Ink>
-        <div style={{ position: "absolute", left: 1330, top: y(750), display: "flex", gap: "0.26em", whiteSpace: "nowrap", ...note(23, STAT_INK), fontWeight: 500 }}>
+        <div style={{ position: "absolute", left: 1330, top: y(750), display: "flex", gap: "0.26em", whiteSpace: "nowrap", ...note(23, INK), fontWeight: 500 }}>
           <Ink at={divideByAt - 4} dur={14} style={{ position: "relative" }}>
             <span style={halo}>
               Divided by <M>n</M>,
             </span>
           </Ink>
           <Ink at={underAt - 4} dur={14} style={{ position: "relative" }}>
-            <span style={halo}>too small.</span>
+            <span style={{ ...halo, color: ACCENT_INK }}>too small.</span>
           </Ink>
         </div>
         <Ink at={numberAt - 4} dur={16} style={{ left: 1330, top: y(750) + 38, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(21, INK_SOFT), ...halo }}>
+          <span style={{ ...note(22, INK_SOFT), ...halo }}>
             <M>n</M>, the number of values: here, {DIVISOR.five.length}
           </span>
         </Ink>
@@ -285,7 +285,7 @@ export const DivisorScene: React.FC = () => {
             <div style={{ position: "absolute", inset: 0, opacity: 1 - 0.55 * ease(frame, wildAt - 2, 14) }}>
             <Svg>
               {[
-                [BAR_N, DIVISOR.byN, nGrow, STAT],
+                [BAR_N, DIVISOR.byN, nGrow, ACCENT],
                 [BAR_N1, DIVISOR.byN1, n1Grow, DATA],
               ].map(([top, v, g, color]) =>
                 (g as number) > 0 ? (
@@ -311,8 +311,8 @@ export const DivisorScene: React.FC = () => {
                 strokeDasharray="8 6"
               />
             </Svg>
-            <Tag x={sx(V, DIVISOR.sigma2)} y={y(BAR_N) - h(80) - 36} opacity={ease(frame, fourAt + 8, 12)} size={21}>
-              true variance {DIVISOR.sigma2}
+            <Tag x={sx(V, DIVISOR.sigma2)} y={y(BAR_N) - h(80) - 36} opacity={ease(frame, fourAt + 8, 12)} size={22}>
+              True variance {DIVISOR.sigma2}
             </Tag>
             <Tag x={V.x0 - 18} y={y(BAR_N) - 15} opacity={ease(frame, byNAt - 4, 12)} size={23} bold align="right">
               Divide by <M>n</M>
@@ -320,12 +320,12 @@ export const DivisorScene: React.FC = () => {
             <Tag x={V.x0 - 18} y={y(BAR_N1) - 15} opacity={ease(frame, byN1At - 4, 12)} size={23} bold align="right">
               by <M>n − 1</M>
             </Tag>
-            <Tag x={sx(V, DIVISOR.byN * nGrow) + 16} y={y(BAR_N) - 15} opacity={ease(frame, byNAt, 10)} color={STAT_INK} size={24} bold align="left" knockout>
+            <Tag x={sx(V, DIVISOR.byN * nGrow) + 16} y={y(BAR_N) - 15} opacity={ease(frame, byNAt, 10)} color={ACCENT_INK} size={24} bold align="left" knockout>
               <span style={TABULAR}>{counted(frame, byNAt - 2, 0, DIVISOR.byN, 1, 22)}</span>
             </Tag>
-            <Bracket x0={sx(V, DIVISOR.byN)} x1={sx(V, DIVISOR.sigma2)} y={y(BAR_N) - h(34) - 12} at={lowAt - 6} color={STAT} />
-            <Tag x={sx(V, DIVISOR.sigma2) + 14} y={y(BAR_N) - h(34) - 26} opacity={ease(frame, lowAt - 2, 10)} color={STAT_INK} size={23} bold align="left">
-              about {Math.round(DIVISOR.lowPct)}% low
+            <Bracket x0={sx(V, DIVISOR.byN)} x1={sx(V, DIVISOR.sigma2)} y={y(BAR_N) - h(34) - 12} at={lowAt - 6} color={ACCENT} />
+            <Tag x={sx(V, DIVISOR.sigma2) + 14} y={y(BAR_N) - h(34) - 26} opacity={ease(frame, lowAt - 2, 10)} color={ACCENT_INK} size={23} bold align="left">
+              About {Math.round(DIVISOR.lowPct)}% low
             </Tag>
             <Tag x={sx(V, DIVISOR.byN1 * n1Grow) + 16} y={y(BAR_N1) - 15} opacity={ease(frame, byN1At + 2, 10)} color={BLUE_INK} size={24} bold align="left">
               <span style={TABULAR}>{counted(frame, byN1At, 0, DIVISOR.byN1, 1, 22)}</span>
@@ -356,9 +356,9 @@ export const DivisorScene: React.FC = () => {
                   gap: 16,
                 }}
               >
-                {/* One size across the line: the code in mono, the value in weight and color. */}
+                {/* One size across the line: the code in mono, the value in weight. */}
                 <span style={{ fontFamily: MONO, fontSize: 26, fontWeight: 500, color: INK }}>{c.code}</span>
-                <span style={{ ...note(26, STAT_INK), fontWeight: 500 }}>{fmt(c.value, 2)}</span>
+                <span style={{ ...note(26, INK), fontWeight: 500 }}>{fmt(c.value, 2)}</span>
                 <span style={{ ...note(26, INK_SOFT), opacity: ease(frame, c.noteAt - 4, 12) }}>
                   {i === 1 ? <Mark at={minusOneAt - 2}>{c.note}</Mark> : c.note}
                 </span>

@@ -90,7 +90,7 @@ export const KmeansScene: React.FC = () => {
   const startsAt = n.word("kmeans-starts", "run several starts");
   const wrongAt = n.word("kmeans-starts", "settle in the wrong place");
   const troubleAt = n.word("pca-in", "More features");
-  const clearAt = n.word("pca-in", "their own");
+  const clearAt = n.pageEnd("pca-in") - 10;
   const end = n.beat("pca-in").to;
 
   const box: Box = {
@@ -143,7 +143,7 @@ export const KmeansScene: React.FC = () => {
       <Sfx name="el-pop" at={threeAt} level={-33} />
       <Sfx name="el-pop" at={peaksAt} level={-34} />
 
-      <AbsoluteFill style={{ opacity: 1 - ease(frame, clearAt + 4, 10) }}>
+      <AbsoluteFill style={{ opacity: 1 - ease(frame, clearAt, 10) }}>
         <Drift from={from} to={end + 40}>
           <QuestionCard n={8} at={qAt - 4} textAt={textAt - 4} size={60}>
             What is k-means clustering?
@@ -250,13 +250,13 @@ export const KmeansScene: React.FC = () => {
           >
             <span
               style={{
-                ...label(21, INK),
+                ...label(22, INK),
                 whiteSpace: "nowrap",
                 background: PAPER,
                 padding: "0 6px",
               }}
             >
-              all three start here
+              All three start here
             </span>
           </Note>
           <Svg opacity={ease(frame, placeAt, 10)}>
@@ -288,14 +288,14 @@ export const KmeansScene: React.FC = () => {
           <Note at={placeAt + 2} x={box.left} y={box.top - h(40)}>
             <span
               style={{
-                ...label(21, INK_SOFT),
+                ...label(22, INK_SOFT),
                 ...TABULAR,
                 whiteSpace: "nowrap",
               }}
             >
               {KMEANS.x.length} points · pass {pass}
               <span
-                style={{ color: OK_INK, fontWeight: 500, opacity: settled }}
+                style={{ color: INK, fontWeight: 500, opacity: settled }}
               >
                 {" "}
                 · settled
@@ -343,7 +343,7 @@ export const KmeansScene: React.FC = () => {
             yFormat={(v) => (v ? `${v / 1000}k` : "0")}
             xTitle="k, the number of clusters"
             at={ssAt}
-            size={19}
+            size={22}
           />
           <Svg opacity={ease(frame, fallsAt - 2, 8)}>
             <defs>
@@ -413,7 +413,7 @@ export const KmeansScene: React.FC = () => {
             x={at(ex, 5.6)}
             y={at(ey, KMEANS.elbow[5].inertia) - h(76)}
           >
-            <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>
+            <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
               then barely moves
             </span>
           </Note>
@@ -424,7 +424,7 @@ export const KmeansScene: React.FC = () => {
             align="right"
             from="right"
           >
-            <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>
+            <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
               Always falls: look for the bend
             </span>
           </Note>
@@ -451,8 +451,8 @@ export const KmeansScene: React.FC = () => {
             align="right"
             from="right"
           >
-            <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>
-              how much nearer a point sits to its own cluster
+            <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
+              How much nearer a point sits to its own cluster
             </span>
           </Note>
           {KMEANS.elbow
@@ -487,7 +487,7 @@ export const KmeansScene: React.FC = () => {
                       textAlign: "center",
                       top: at(silY, 0) + 6,
                       opacity: p,
-                      ...label(19, INK_SOFT),
+                      ...label(22, INK_SOFT),
                       ...TABULAR,
                     }}
                   >

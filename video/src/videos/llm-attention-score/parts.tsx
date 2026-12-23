@@ -4,7 +4,8 @@ import { arrowHead, type Pt, roundedPolyline } from "../../components/arrow";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, headline, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
+import { ACCENT_INK, BAR, headline, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
+import { KEY_BAND, onTint } from "../../editorial/tint";
 import { Ink } from "../../editorial/ui";
 import { colors, ds, inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
@@ -28,16 +29,16 @@ export const FIG_Y = 300;
 
 // ── Colors: brand tokens and the editorial palette only ──────────────────────
 //
-// One meaning per color, all video long: blue is data (vectors, bars, points);
-// red is what the narration is pointing at; the highlighter is the spoken
-// phrase. Query, key and value keep a hue each wherever they appear (purple,
-// teal, orange: the non-semantic accents).
+// One meaning per color, all video long: blue is data (vectors, bars, points)
+// and the answer being read; the highlighter is the spoken phrase; red is only
+// for what goes wrong. Query, key and value keep a hue each wherever they
+// appear (purple, teal, orange: the non-semantic accents).
 
 export const DATA = BAR;
 export const DATA_SOFT = ds("blue", 200);
 export const DATA_TINT = `color-mix(in srgb, ${ds("blue", 500)} 12%, ${PAPER})`;
-export const POINT = ACCENT;
-export const POINT_INK = ACCENT_INK;
+export const POINT = BAR;
+export const POINT_INK = inkOf.blue;
 export const MARK = HIGHLIGHT;
 export const QUERY = ds("purple", 500);
 export const QUERY_INK = inkOf.purple;
@@ -136,7 +137,7 @@ export const Mark: React.FC<{ at: number; out?: number; dur?: number; color?: st
           opacity: p > 0 ? 1 - o : 0,
         }}
       />
-      <span style={{ position: "relative" }}>{children}</span>
+      <span style={{ position: "relative", color: onTint("currentColor", p * (1 - o)) }}>{children}</span>
     </span>
   );
 };
@@ -380,7 +381,7 @@ export const VectorCells: React.FC<{
 /** A small label in the soft ink, over or beside a figure part. */
 export const Tag: React.FC<{ children: React.ReactNode; size?: number; color?: string; style?: React.CSSProperties }> = ({
   children,
-  size = 20,
+  size = 22,
   color = INK_SOFT,
   style,
 }) => <span style={{ ...label(size, color), whiteSpace: "nowrap", ...style }}>{children}</span>;
@@ -395,7 +396,7 @@ export const Say: React.FC<{ children: React.ReactNode; size?: number; color?: s
 
 /** Text in the mono face, inside running text, at the text's own size. */
 export const Mono: React.FC<{ children: React.ReactNode; color?: string; weight?: number }> = ({ children, color, weight = 500 }) => (
-  <span style={{ fontFamily: MONO, fontSize: "0.92em", fontWeight: weight, color, fontVariantLigatures: "none" }}>{children}</span>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontWeight: weight, color, fontVariantLigatures: "none" }}>{children}</span>
 );
 
 /** Fades its children in on `at` (and out on `out`), sliding up a little. */
@@ -473,17 +474,16 @@ export const VecArrow: React.FC<{
           strokeLinecap="round"
         />
       ) : null}
-      {/* The shaft stops short of the tip, so it never pokes through the head. */}
       <line
         x1={o[0]}
         y1={o[1]}
-        x2={lerp(o[0], end[0], 1 - (head * 0.6) / len)}
-        y2={lerp(o[1], end[1], 1 - (head * 0.6) / len)}
+        x2={end[0]}
+        y2={end[1]}
         stroke={color}
         strokeWidth={width}
         strokeLinecap="round"
       />
-      <path d={arrowHead([o, end], head, head * 0.55, { filled: true })} fill={color} stroke={color} strokeWidth={1.5} strokeLinejoin="round" />
+      <path d={arrowHead([o, end], head, head * 0.55)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );
 };
@@ -503,7 +503,7 @@ export const Swap: React.FC<{
     <span
       style={{
         borderRadius: 4,
-        background: flash > 0 ? `color-mix(in srgb, ${POINT} ${Math.round(flash * 22)}%, transparent)` : undefined,
+        background: flash > 0 ? `color-mix(in srgb, ${KEY_BAND} ${Math.round(flash * 100)}%, transparent)` : undefined,
         ...style,
       }}
     >

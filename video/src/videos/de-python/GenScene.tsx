@@ -28,7 +28,7 @@ import {
 } from "./parts";
 
 const TOP = 322;
-const SIZE = 22;
+const SIZE = 24;
 const RIGHT_X = 1000;
 const BARS_Y = 676;
 /** Where the notes on the 100,000-row bars start: past the longer one's value. */
@@ -142,7 +142,7 @@ export const GenScene: React.FC = () => {
   const PG = PIPE.gens.lines;
   const stages = ["lines = ", "rows = ", "qtys = "];
   const pipeH = listingHeight(PL.length, SIZE);
-  const pBarsY = lTop + pipeH + h(72);
+  const pBarsY = lTop + pipeH + h(62);
   const lp = bytes(PIPE.lists.peak);
   const gp = bytes(PIPE.gens.peak);
   // One row steps through the generator's three stages, over and over.
@@ -176,11 +176,15 @@ export const GenScene: React.FC = () => {
 
         {/* ── 1. A list against a generator, as blocks ── */}
         <Note at={listAt - 2} x={RIGHT_X} y={lTop - h(6)} out={millionAt - 6}>
-          <Title color={ACCENT_INK}>A list: every element at once</Title>
+          <Title>
+            <span style={{ color: ACCENT_INK }}>A list</span>: every element at once
+          </Title>
         </Note>
         <Blocks x={RIGHT_X} top={lTop + h(36)} at={listAt + 2} out={millionAt - 6} color={ACCENT} />
         <Note at={genAt - 2} x={RIGHT_X} y={lTop + h(126)} out={millionAt - 6}>
-          <Title color={OK_INK}>A generator: one at a time, on demand</Title>
+          <Title>
+            <span style={{ color: OK_INK }}>A generator</span>: one at a time, on demand
+          </Title>
         </Note>
         <Blocks x={RIGHT_X} top={lTop + h(168)} at={genAt + 4} out={millionAt - 6} one color={OK} />
 
@@ -252,8 +256,8 @@ export const GenScene: React.FC = () => {
           ]}
         />
         <Note at={moveAt + 10} x={NOTE_X} y={y(BARS_Y) + 3 * h(54) + h(8)} out={fig1Out}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            <Mark at={moveAt + 16}>The same, whatever the input&apos;s size</Mark>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            <Mark at={moveAt + 16}>The same, whatever the input’s size</Mark>
           </span>
         </Note>
         <Note at={soAt + 6} x={NOTE_X} y={y(BARS_Y) + 2 * h(54) + h(8)} out={fig1Out}>
@@ -262,7 +266,9 @@ export const GenScene: React.FC = () => {
 
         {/* ── 2. The pipeline, in square brackets and in round ones ── */}
         <Note at={squareAt - 4} x={X0} y={lTop - h(40)} dim={placeAt}>
-          <Title color={ACCENT_INK}>Square brackets: three lists</Title>
+          <Title>
+            Square brackets: <span style={{ color: ACCENT_INK }}>three lists</span>
+          </Title>
         </Note>
         <Listing
           lines={PL}
@@ -275,7 +281,9 @@ export const GenScene: React.FC = () => {
           marks={stages.map((s, i) => ({ line: lineOf(PL, s), at: aliveAt + i * 2, color: MARK_BAD }))}
         />
         <Note at={roundAt - 4} x={RIGHT_X} y={lTop - h(40)} dim={placeAt}>
-          <Title color={OK_INK}>Round brackets: three generators</Title>
+          <Title>
+            Round brackets: <span style={{ color: OK_INK }}>three generators</span>
+          </Title>
         </Note>
         <Listing lines={PG} x={RIGHT_X} top={lTop} width={800} size={SIZE} at={roundAt - 2} dim={placeAt} marks={stepMarks} />
 
@@ -316,6 +324,7 @@ export const GenScene: React.FC = () => {
           x={X0}
           top={againTop + againH + h(16)}
           width={420}
+          size={24}
           at={zeroAt - 4}
           marks={[{ line: 0, at: zeroAt + 2, color: MARK_BAD }]}
         />
@@ -328,7 +337,7 @@ export const GenScene: React.FC = () => {
           </span>
         </Note>
         <Note at={largeAt} x={RIGHT_X} y={againTop + h(122)}>
-          <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             <Mark at={largeAt + 4} color={MARK_OK}>Large or endless data:</Mark> generators
           </span>
         </Note>

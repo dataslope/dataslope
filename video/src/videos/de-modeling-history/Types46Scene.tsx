@@ -10,10 +10,10 @@ import { Sfx } from "../../sound/Sfx";
 import { TYPES46 } from "./data";
 import { AUSTIN_WASH, BOSTON_WASH, colsOf, DataTable, Drift, geoOf, TableName, X0 } from "./parts";
 
-const BAND4 = 320;
-const BAND6 = 540;
+const BAND4 = 300;
+const BAND6 = 524;
 const TABLE_X = 420;
-const ROWS = { headH: 38, rowH: 42, bodySize: 21, headSize: 19 } as const;
+const ROWS = { headH: 38, rowH: 42, bodySize: 24, headSize: 22 } as const;
 
 /**
  * Question 4, built from the page's Type 2 table. Type 4: the main table
@@ -65,7 +65,7 @@ export const Types46Scene: React.FC = () => {
   const R = TYPES46.t6Rows;
   const O = TYPES46.t6Orders;
   const gr = geoOf(R, TABLE_X, y(BAND6) + h(44), h, ROWS);
-  const go = geoOf(O, TABLE_X, gr.rowTop(R.rows.length) + h(70), h, ROWS);
+  const go = geoOf(O, TABLE_X, gr.rowTop(R.rows.length) + h(66), h, ROWS);
   const rCur = R.cols.indexOf("current_city");
   const oCity = O.cols.indexOf("city");
   const oCur = O.cols.indexOf("current_city");
@@ -86,7 +86,7 @@ export const Types46Scene: React.FC = () => {
     const p = ease(frame, at, 12);
     return (
       <div style={{ position: "absolute", left, top: gr.top - h(40), width: right - left, opacity: p, textAlign: "center" }}>
-        <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>{text}</span>
+        <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>{text}</span>
         <div style={{ height: 0, borderTop: `2px solid ${HAIRLINE}`, marginTop: 2, transform: `scaleX(${p})` }} />
       </div>
     );
@@ -112,11 +112,15 @@ export const Types46Scene: React.FC = () => {
           {bandLabel(
             splitsAt - 2,
             "Type 4",
-            "split the table",
+            "Split the table",
             y(BAND4),
             <div style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap", marginTop: 14 }}>
               <div style={{ opacity: ease(frame, kimballAt, 10) }}>Kimball&rsquo;s Type 4:</div>
-              <div style={{ color: INK, fontWeight: 500, marginTop: 4, opacity: ease(frame, miniAt, 10) }}>a mini-dimension (13)</div>
+              <div style={{ color: INK, fontWeight: 500, marginTop: 4, opacity: ease(frame, miniAt, 10) }}>
+                a mini-dimension
+                <br />
+                (question 13)
+              </div>
             </div>,
           )}
           <TableName g={gm} at={mainAt}>
@@ -124,7 +128,7 @@ export const Types46Scene: React.FC = () => {
           </TableName>
           <DataTable g={gm} cols={colsOf(M)} at={mainAt} rows={[{ cells: M.rows[0], at: mainAt + 6 }]} />
           <Note at={fifteenAt - 2} x={gm.x} y={gm.rowTop(1) + h(12)}>
-            <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
+            <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
               Current only: <b><Num>{TYPES46.mainRows}</Num></b> rows
             </span>
           </Note>
@@ -133,12 +137,12 @@ export const Types46Scene: React.FC = () => {
           </TableName>
           <DataTable g={gh} cols={colsOf(H)} at={historyAt} rows={[{ cells: H.rows[0], at: historyAt + 6 }, { cells: H.rows[1], at: historyAt + 10 }]} />
           <Note at={twentyFourAt - 2} x={gh.x} y={gh.rowTop(2) + h(12)}>
-            <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
+            <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
               Every version: <b><Num>{TYPES46.historyRows}</Num></b> rows
             </span>
           </Note>
           <Note at={useAt} x={gh.right + 36} y={gh.rowTop(0)}>
-            <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>
+            <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
               For history that is
               <br />
               large and rarely read
@@ -189,19 +193,19 @@ export const Types46Scene: React.FC = () => {
           ]}
         />
         <Note at={o101At + 12} x={go.right + 30} y={go.rowTop(0) + h(4)}>
-          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             Boston as it was
             <span style={{ opacity: ease(frame, nowAt + 4, 10) }}>, Austin as it is now</span>
           </span>
         </Note>
         <Note at={joinAt} x={go.right + 30} y={go.rowTop(0) + h(40)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>No second join</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>No second join</span>
         </Note>
         <Note at={part1At} x={gr.right + 30} y={gr.rowTop(0) - h(34)}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Type 1: overwriting it</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Type 1: overwriting it</span>
         </Note>
         <Note at={priceAt} x={gr.right + 30} y={gr.rowTop(0) + h(2)}>
-          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             The price:
             <span style={{ opacity: ease(frame, rewritesAt, 10) }}>
               {" "}a move rewrites

@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { BLUE_INK, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { ds } from "../../theme/brand";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -60,7 +60,7 @@ export const ChangedScene: React.FC = () => {
   const aroundAt = n.word("changed-around", "Around it");
   const ring = [
     { at: n.word("changed-around", "verifying a query"), title: "Verifying a query", sub: "An assistant wrote this; is it right?" },
-    { at: n.word("changed-around", "what you would and wouldn't share"), title: "Responsible use", sub: "What you'd share with a tool, and saying so" },
+    { at: n.word("changed-around", "what you would and wouldn't share"), title: "Responsible use", sub: "What you’d share with a tool, and saying so" },
     { at: n.word("changed-around", "the AI features in BI tools"), title: "AI in BI tools", sub: "Power BI, Tableau, Looker" },
     { at: n.word("changed-around", "deeper follow-ups on take-homes"), title: "Take-home follow-ups", sub: "Why this filter, why this grain" },
   ];
@@ -136,7 +136,7 @@ export const ChangedScene: React.FC = () => {
             sub={r.sub}
             extra={
               i === 2 ? (
-                <div style={{ ...label(19, BLUE_INK), lineHeight: "25px", marginTop: 10, whiteSpace: "nowrap", opacity: ease(frame, biAt + 2, 14) }}>BI: business intelligence</div>
+                <div style={{ ...label(22, INK_SOFT), lineHeight: "27px", marginTop: 10, whiteSpace: "nowrap", opacity: ease(frame, biAt + 2, 14) }}>BI: business intelligence</div>
               ) : undefined
             }
           />

@@ -161,9 +161,13 @@ export const script: NarrationScript = {
     { id: "wrong", text: "If a sentence sounds wrong to the business, the diagram needs work.", pauseAfter: 0.5 },
     {
       id: "joins",
-      text: "Then follow the keys. Each one is a join, so the diagram maps out the query. Ada, her order, its lines, their products.",
-      pauseAfter: 0.8,
+      text: "Then follow the keys.",
     },
+    {
+      id: "join",
+      text: "Each one is a join, which matches rows from two tables on that key, so the diagram maps out the query.",
+    },
+    { id: "path", text: "Ada, her order, its lines, their products.", pauseAfter: 0.8 },
     { id: "result", text: "Two notebooks and three pens.", pauseAfter: 0.7 },
     {
       id: "next",

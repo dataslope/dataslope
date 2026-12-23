@@ -7,7 +7,8 @@ import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { QUOTED, usd } from "./data";
-import { A, A_INK, Arrow, Check, Drift, FAINT, Headline, Marked, OK, pulse, Svg, Tag, track, TRAP, TRAP_INK, X0 } from "./parts";
+import { A, A_INK, Arrow, Check, Drift, FAINT, Headline, Marked, OK, pulse, Svg, Tag, track, X0 } from "./parts";
+import { ds, inkOf } from "../../theme/brand";
 
 const BX0 = 440;
 const BX1 = 1440;
@@ -23,6 +24,10 @@ const ICON_H = 124;
  * hidden reasoning between moves, for less money. Same model, same test,
  * same week; only the first number compares.
  */
+/** The vendor's run, beside the standard one in blue. */
+const SECOND = ds("orange", 500);
+const SECOND_INK = inkOf.orange;
+
 export const ReportingScene: React.FC = () => {
   const frame = useCurrentFrame();
   const n = useNarration();
@@ -55,8 +60,8 @@ export const ReportingScene: React.FC = () => {
 
   const X = track(BX0, BX1);
   const runs = [
-    { name: "ARC's standard harness", v: QUOTED.astraStandard, usd: QUOTED.astraStandardUsd, nameAt: standardAt - 4, at: stdScoreAt - 6 },
-    { name: "OpenAI's own harness", v: QUOTED.astraVendor, usd: QUOTED.astraVendorUsd, nameAt: openaiAt - 4, at: vendorScoreAt - 6 },
+    { name: "ARC’s standard harness", v: QUOTED.astraStandard, usd: QUOTED.astraStandardUsd, nameAt: standardAt - 4, at: stdScoreAt - 6 },
+    { name: "OpenAI’s own harness", v: QUOTED.astraVendor, usd: QUOTED.astraVendorUsd, nameAt: openaiAt - 4, at: vendorScoreAt - 6 },
   ];
   const vendorDim = ease(frame, elseAt - 2, 14) * 0.55;
   const picks = [
@@ -114,7 +119,7 @@ export const ReportingScene: React.FC = () => {
                   height={ICON_H}
                   rx={8}
                   fill="none"
-                  stroke={i === 1 ? TRAP : INK}
+                  stroke={i === 1 ? SECOND : INK}
                   strokeWidth={2.2 + swell * 1.6}
                   strokeDasharray="7 5"
                 />
@@ -136,9 +141,9 @@ export const ReportingScene: React.FC = () => {
                     width={i === 0 ? 68 : 184}
                     height={30}
                     rx={4}
-                    fill={i === 1 ? `color-mix(in srgb, ${TRAP} 18%, ${PAPER})` : `color-mix(in srgb, ${INK_SOFT} 16%, ${PAPER})`}
+                    fill={i === 1 ? `color-mix(in srgb, ${SECOND} 18%, ${PAPER})` : `color-mix(in srgb, ${INK_SOFT} 16%, ${PAPER})`}
                   />
-                  <text x={ICON_X + ICON_W / 2} y={ry + 28} textAnchor="middle" style={{ ...label(19, i === 1 ? TRAP_INK : INK_SOFT), fill: i === 1 ? TRAP_INK : INK_SOFT }}>
+                  <text x={ICON_X + ICON_W / 2} y={ry + 28} textAnchor="middle" style={{ ...label(22, i === 1 ? SECOND_INK : INK_SOFT), fill: i === 1 ? SECOND_INK : INK_SOFT }}>
                     {i === 0 ? "notes" : "all its reasoning"}
                   </text>
                 </g>
@@ -146,14 +151,14 @@ export const ReportingScene: React.FC = () => {
                   x={ICON_X + ICON_W / 2}
                   y={ry - 21}
                   textAnchor="middle"
-                  style={{ ...label(21, PAPER), fontWeight: 500, fill: PAPER }}
+                  style={{ ...label(22, PAPER), fontWeight: 500, fill: PAPER }}
                   opacity={ease(frame, modelAt + 2 + i * 3, 10)}
                 >
                   model
                 </text>
               </Svg>
               <Ink at={harnessesAt + i * 5} dur={12} style={{ left: ICON_X, top: ry + ICON_H / 2 + 4, whiteSpace: "nowrap", opacity: 1 - dim }}>
-                <span style={note(21, INK_SOFT)}>harness</span>
+                <span style={note(22, INK_SOFT)}>Harness</span>
               </Ink>
 
               {/* The run's score. */}
@@ -162,34 +167,34 @@ export const ReportingScene: React.FC = () => {
               </Ink>
               <Svg opacity={(1 - dim)}>
                 <rect x={BX0} y={ry - 16} width={(BX1 - BX0) * ease(frame, arcAt - 4 + i * 6, 18)} height={32} rx={3} fill={FAINT} opacity={0.6} />
-                <rect x={BX0} y={ry - 16} width={(X(r.v) - BX0) * grow} height={32} rx={3} fill={i === 1 ? TRAP : A} />
+                <rect x={BX0} y={ry - 16} width={(X(r.v) - BX0) * grow} height={32} rx={3} fill={i === 1 ? SECOND : A} />
               </Svg>
               <Ink at={r.at + 6} dur={10} style={{ left: X(100) + 16, top: ry - 18, whiteSpace: "nowrap", opacity: 1 - dim }}>
-                <span style={{ ...note(30, i === 1 ? TRAP_INK : A_INK), fontWeight: 500, ...TABULAR }}>
+                <span style={{ ...note(30, i === 1 ? SECOND_INK : A_INK), fontWeight: 500, ...TABULAR }}>
                   {i === 0 ? <Marked at={firstAt - 2}>{fmt(r.v, 1)}%</Marked> : `${fmt(r.v, 1)}%`}
                 </span>
               </Ink>
               <Ink at={lessAt - 4 + i * 6} dur={12} style={{ left: BX0, top: ry + 26, whiteSpace: "nowrap", opacity: 1 - dim }}>
                 <span style={note(22, INK_SOFT)}>
-                  run cost <span style={{ ...TABULAR, color: INK, fontWeight: 500 }}>{usd(r.usd)}</span>
+                  Run cost <span style={{ ...TABULAR, color: INK, fontWeight: 500 }}>{usd(r.usd)}</span>
                 </span>
               </Ink>
             </React.Fragment>
           );
         })}
         <Ink at={hiddenAt - 2} dur={12} style={{ left: BX0 + 330, top: y(ROW_Y[1]) - 56, whiteSpace: "nowrap", opacity: 1 - vendorDim }}>
-          <span style={note(22, TRAP_INK)}>keeps its hidden reasoning between moves</span>
+          <span style={note(22, INK)}>Keeps its hidden reasoning between moves</span>
         </Ink>
         <Ink at={hiddenAt + 4} dur={12} style={{ left: BX0 + 330, top: y(ROW_Y[0]) - 56, whiteSpace: "nowrap" }}>
-          <span style={note(22, INK_SOFT)}>keeps only the notes the model chooses</span>
+          <span style={note(22, INK_SOFT)}>Keeps only the notes the model chooses</span>
         </Ink>
 
         {/* Same model, same test, same week. */}
         <div style={{ position: "absolute", left: BX0, top: y(840), display: "flex", gap: 48, whiteSpace: "nowrap" }}>
           {[
-            { text: "same model", at: sameModelAt },
-            { text: "same test", at: sameTestAt },
-            { text: "same week", at: sameWeekAt },
+            { text: "Same model", at: sameModelAt },
+            { text: "Same test", at: sameTestAt },
+            { text: "Same week", at: sameWeekAt },
           ].map((s) => (
             <span key={s.text} style={{ display: "inline-flex", alignItems: "center", gap: 10, opacity: ease(frame, s.at, 10) }}>
               <svg width={30} height={30} style={{ overflow: "visible" }}>

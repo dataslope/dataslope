@@ -118,8 +118,8 @@ export const OrderScene: React.FC = () => {
         />
       ))}
       <Note at={differAt - 2} x={X0} y={rowA + tileH(SIZE) + 14}>
-        <div style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
-          As sets of single words, the only difference: <Mono size={22} color={ACCENT_INK} weight={500}>not</Mono>
+        <div style={{ ...label(24, INK_SOFT), whiteSpace: "nowrap" }}>
+          As sets of single words, the only difference: <Mono size={24} color={ACCENT_INK} weight={500}>not</Mono>
         </div>
       </Note>
       <Ink at={bigramsAt - 4} dur={12} style={{ left: GRAMS_X, top: rowB - 42, whiteSpace: "nowrap" }}>
@@ -144,7 +144,9 @@ export const OrderScene: React.FC = () => {
       <Tile text="not bad" x={aGrams[notGood].x} y={rowA + tileH(SIZE) + 12} size={CHIP} at={praiseAt - 2} marks={[{ at: notBadAt - 2 }]} />
       <Note at={notBadAt + 2} x={aGrams[notGood].x + tileW("not bad", CHIP) + 14} y={rowA + tileH(SIZE) + 12}>
         <div style={{ height: tileH(CHIP), display: "flex", alignItems: "center", ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
-          Praise has a lone not too
+          <span>
+            Praise has a <Mono size={22} color={INK}>not</Mono> on its own too
+          </span>
         </div>
       </Note>
       <Note at={pairAt - 2} x={aGrams[notGood].x} y={rowA + tileH(SIZE) + tileH(CHIP) + 28}>
@@ -153,8 +155,10 @@ export const OrderScene: React.FC = () => {
         </div>
       </Note>
       <Note at={hasAt + 4} x={bGrams[bGrams.length - 1].x + bGrams[bGrams.length - 1].w + 16} y={rowB}>
-        <div style={{ height: tileH(CHIP), display: "flex", alignItems: "center", ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
-          No <Mono size={22} color={INK_SOFT}>&nbsp;not good&nbsp;</Mono> here
+        <div style={{ height: tileH(CHIP), display: "flex", alignItems: "center", ...label(24, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span>
+            No <Mono size={24} color={INK}>not good</Mono> here
+          </span>
         </div>
       </Note>
 
@@ -167,8 +171,8 @@ export const OrderScene: React.FC = () => {
       </Ink>
       {/* The three lines themselves, then what counting their bigrams finds. */}
       {PHRASES.sentences.map((line, k) => (
-        <Ink key={line} at={linesAt + 4 + k * 6} dur={12} style={{ left: T1, top: rowY(0) + k * 28, whiteSpace: "nowrap" }}>
-          <Mono size={20} color={INK_SOFT}>
+        <Ink key={line} at={linesAt + 4 + k * 6} dur={12} style={{ left: T1, top: rowY(0) + k * 32, whiteSpace: "nowrap" }}>
+          <Mono size={22} color={INK_SOFT}>
             {line}
           </Mono>
         </Ink>
@@ -179,7 +183,7 @@ export const OrderScene: React.FC = () => {
           <React.Fragment key={p}>
             <Tile text={p} x={x} y={rowY(2) - 6} size={CHIP} at={mlAts[i] - 2} marks={i === 0 ? [{ at: topPairAt - 2 }] : []} border={i === 0 ? subtleRing("yellow") : undefined} />
             <Note at={mlAts[i] + 4} x={x + tileW(p, CHIP) + 8} y={rowY(2) - 6}>
-              <div style={{ height: tileH(CHIP), display: "flex", alignItems: "center", ...numStyle(22, i === 0 ? ACCENT_INK : INK) }}>
+              <div style={{ height: tileH(CHIP), display: "flex", alignItems: "center", ...numStyle(22, INK) }}>
                 {i === 0 ? <Marked at={timesAt - 2}>×{c}</Marked> : `×${c}`}
               </div>
             </Note>
@@ -194,7 +198,7 @@ export const OrderScene: React.FC = () => {
       {cast.map(([p, c], i) => (
         <React.Fragment key={p}>
           <Ink at={castAts[i] - 2} dur={12} style={{ left: T2, width: WORD_W - 40, top: rowY(i), height: rowH, display: "flex", alignItems: "center", justifyContent: "flex-end" }}>
-            <Mono size={23} color={INK}>
+            <Mono size={24} color={INK}>
               {p}
             </Mono>
           </Ink>
@@ -207,7 +211,7 @@ export const OrderScene: React.FC = () => {
       <Spot id="nlp-counting-words-hats" at={castAt - 4} left={1530} top={y(580)} width={280} height={179} />
       <Note at={fiveAt - 4} x={T1} y={rowY(3) + 24}>
         <div style={{ ...body(32, true), color: INK, whiteSpace: "nowrap" }}>
-          Two words in a row help. <span style={{ color: ACCENT_INK }}>Would five help more?</span>
+          Two words in a row help. Would five help more?
         </div>
       </Note>
     </AbsoluteFill>

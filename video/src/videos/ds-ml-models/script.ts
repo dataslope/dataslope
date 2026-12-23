@@ -125,8 +125,12 @@ export const script: NarrationScript = {
       pauseAfter: 0.6,
     },
     {
+      id: "logit-data",
+      text: "Here are five hundred sixty-nine tumors, and one feature: the mean radius of their cell nuclei.",
+    },
+    {
       id: "logit-fit",
-      text: "Here are five hundred sixty-nine tumors, and one feature: the mean radius of their cells. The score is minus fifteen point two five, plus one point oh three for each unit of radius. At a radius of fifteen, the score is point two six, and the sigmoid turns it into a probability of fifty-six percent. Each extra unit multiplies the odds of malignancy by two point eight.",
+      text: "The score is minus fifteen point two five, plus one point oh three for each unit of radius. At a radius of fifteen, the score is point two six, and the sigmoid turns it into a probability of fifty-six percent. Each extra unit multiplies the odds of malignancy by two point eight.",
       pauseAfter: 0.7,
     },
     {
@@ -255,7 +259,15 @@ export const script: NarrationScript = {
       id: "pca",
       quick: ["PCA"],
       scene: true,
-      text: "Question nine. What is PCA? Principal component analysis finds the directions in which the data varies most, each at right angles to the last, and projects the data onto the first few. On the four iris measurements, scaled first, one component holds seventy-three percent of the variance, and two hold ninety-six. Four columns become two, and the species still separate. It needs centered data, and it only finds straight-line structure.",
+      text: "Question nine. What is PCA? Principal component analysis finds the directions in which the data varies most, each at right angles to the last, and projects the data onto the first few. On the four iris measurements, scaled first, one component holds seventy-three percent of the variance, and two hold ninety-six.",
+    },
+    {
+      id: "pca-two",
+      text: "Four columns become two, and one species still stands apart; the other two overlap a little.",
+    },
+    {
+      id: "pca-needs",
+      text: "It needs centered data, and it only finds straight-line structure.",
       pauseAfter: 0.7,
     },
     {

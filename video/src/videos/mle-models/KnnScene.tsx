@@ -8,7 +8,7 @@ import { I, MathRun } from "../../editorial/math";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { KNN } from "./data";
-import { ACCENT_INK, at, type Box, int, C0, C1, CLASS, Dots, Drift, Frame, Line, Mark, MARK_OK, OK_INK, Q_SIZE, scales, Svg, X0 } from "./parts";
+import { ACCENT_INK, at, type Box, int, C0, C1, CLASS, Dots, Drift, Frame, Line, Mark, MARK_OK, Q_SIZE, scales, Svg, X0 } from "./parts";
 
 const ClassDot: React.FC<{ color: string }> = ({ color }) => (
   <svg width={20} height={20} style={{ display: "inline-block", verticalAlign: "-2px", margin: "0 6px 0 2px" }}>
@@ -73,20 +73,20 @@ export const KnnScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={7} at={qAt - 4} textAt={textAt - 4} size={Q_SIZE}>
-          How does k-nearest neighbours (kNN) work?
+          How does k-nearest neighbors (kNN) work?
         </QuestionCard>
 
         {/* ── The customers, and one new point ── */}
         <Frame box={box} at={from + 6} />
         <Dots dots={dots} r={3.4} opacity={0.85} />
-        <Line at={from + 14} x={box.left} y={box.top + box.height + 14} size={21} color={INK_SOFT}>
+        <Line at={from + 14} x={box.left} y={box.top + box.height + 14} size={22} color={INK_SOFT}>
           Age, standardized
         </Line>
-        <Line at={from + 14} x={box.left + box.width} y={box.top + box.height + 14} size={21} color={INK_SOFT} align="right" width={400}>
+        <Line at={from + 14} x={box.left + box.width} y={box.top + box.height + 14} size={22} color={INK_SOFT} align="right" width={400}>
           {int(KNN.rows)} simulated customers
         </Line>
         <Svg opacity={ease(frame, from + 14, 10)}>
-          <text x={box.left - 18} y={box.top + box.height / 2} textAnchor="middle" transform={`rotate(-90 ${box.left - 18} ${box.top + box.height / 2})`} style={svgText(label(21, INK_SOFT))}>
+          <text x={box.left - 18} y={box.top + box.height / 2} textAnchor="middle" transform={`rotate(-90 ${box.left - 18} ${box.top + box.height / 2})`} style={svgText(label(22, INK_SOFT))}>
             Income, standardized
           </text>
         </Svg>
@@ -102,7 +102,7 @@ export const KnnScene: React.FC = () => {
           <circle cx={qx} cy={qy} r={3.5} fill={INK} />
         </Svg>
         <Line at={newAt} x={qx - 130} y={qy - rpx - 58} size={22}>
-          New point
+          <span style={{ background: PAPER, borderRadius: 4, padding: "0 5px", marginLeft: -5 }}>New point</span>
         </Line>
 
         {/* ── How it predicts ── */}
@@ -117,7 +117,7 @@ export const KnnScene: React.FC = () => {
           <span style={{ opacity: ease(frame, meanAt, 10) }}>, or their mean</span>
         </Line>
         <Line at={voteAt - 4} x={R} y={y(500)} size={32}>
-          <span style={{ color: INK_SOFT }}>15 neighbours:</span> <ClassDot color={C0} />
+          <span style={{ color: INK_SOFT }}>15 neighbors:</span> <ClassDot color={C0} />
           {KNN.vote.zeros} <span style={{ color: INK_SOFT }}>to</span> <ClassDot color={C1} />
           {KNN.vote.ones}
         </Line>
@@ -126,20 +126,20 @@ export const KnnScene: React.FC = () => {
         <Line at={noTrainAt - 2} x={R} y={y(600)} size={26}>
           No training step
         </Line>
-        <Line at={slowAt - 2} x={R} y={y(646)} size={26} color={ACCENT_INK}>
-          Slow inference
+        <Line at={slowAt - 2} x={R} y={y(646)} size={26}>
+          <span style={{ color: ACCENT_INK }}>Slow</span> inference
         </Line>
-        <Line at={highAt - 2} x={R} y={y(692)} size={26} color={ACCENT_INK}>
+        <Line at={highAt - 2} x={R} y={y(692)} size={26}>
           High dimensions
           <span style={{ opacity: ease(frame, farAt - 2, 10) }}>: every point about equally far</span>
         </Line>
-        <Line at={cvAt - 2} x={R} y={y(770)} size={26} color={OK_INK}>
+        <Line at={cvAt - 2} x={R} y={y(770)} size={26}>
           <Mark at={cvAt + 4} color={MARK_OK}>
             Pick <MathRun><I>k</I></MathRun> by cross-validation
           </Mark>
         </Line>
-        <Line at={annAt - 2} x={R} y={y(820)} size={26} color={OK_INK}>
-          At scale: an approximate nearest-neighbour index
+        <Line at={annAt - 2} x={R} y={y(820)} size={26}>
+          At scale: an approximate nearest-neighbor index
         </Line>
         <Line at={speedAt - 4} x={R} y={y(864)} size={23} color={INK_SOFT}>
           A little accuracy for a lot of speed

@@ -3,10 +3,10 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, INK_SOFT, label, note } from "../../editorial/style";
+import { ACCENT, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { ACCENT_INK, Box, Drift, Flow, lerp, Line, Mark, OK_INK, toneAt, VRule, X0 } from "./parts";
+import { ACCENT_INK, Box, Drift, Flow, lerp, Line, Mark, OK_INK, VRule, X0 } from "./parts";
 
 const COL_X = [X0, 700, 1280];
 const COL_W = 440;
@@ -85,15 +85,11 @@ export const OverScene: React.FC = () => {
           const struck = ease(frame, eachAt + 6 + i * 6, 12);
           const keep = i === 1 ? earned : 0;
           const dim = i === 1 ? undefined : triggerAt;
-          const c2 = toneAt(frame, "plain", [
-            [eachAt + 6 + i * 6, "bad"],
-            ...(i === 1 ? ([[earnsAt, "ok"]] as const) : []),
-          ]);
           const thingW = i === 1 ? lerp(COL_W, (COL_W - 20) / 2, second) : COL_W;
           return (
             <React.Fragment key={c.layer}>
               <Box x={x} y={layerTop} w={COL_W} h={LAYER.h} at={c.at} dashed tone="plain" tones={[[eachAt + 6 + i * 6, "bad"], ...(i === 1 ? ([[earnsAt, "ok"]] as const) : [])]} dim={dim}>
-                <span style={{ position: "relative", ...label(27, c2.ink), fontWeight: 500, whiteSpace: "nowrap" }}>
+                <span style={{ position: "relative", ...label(27, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
                   {c.layer}
                   <span
                     style={{
@@ -142,7 +138,7 @@ export const OverScene: React.FC = () => {
           <span style={{ color: INK_SOFT, opacity: ease(frame, specAt, 10) }}>; added speculatively, they break</span>
         </Line>
         <Line x={X0} y={y(NOTES) + 116} at={yagniAt} size={30} weight={500} out={notesOut}>
-          YAGNI: <Mark at={gonnaAt}>you aren&apos;t gonna need it</Mark>
+          YAGNI: <Mark at={gonnaAt}>you aren’t gonna need it</Mark>
         </Line>
 
         <Line x={X0} y={y(NOTES)} at={triggerAt} size={28} weight={500}>

@@ -17,6 +17,8 @@ import {
   diffWidth,
   Drift,
   FileTab,
+  lerp,
+  lineOf,
   Mark,
   MARK_BAD,
   OK_INK,
@@ -27,10 +29,12 @@ import {
 } from "./parts";
 
 const CARD_W = 370;
-const CARD_H = 230;
+const CARD_H = 268;
 const COL = 430;
-const ROW_GAP = 28;
-const SIZE = 20;
+const ROW_GAP = 24;
+const SIZE = 24;
+/** Code in a card. */
+const CODE = 24;
 
 /** A row of a card: words at the card's own size, set as running text.
  *  `icon` puts a tick or a cross before it. */
@@ -38,7 +42,7 @@ const Line: React.FC<{ at: number; children: React.ReactNode; color?: string; si
   at,
   children,
   color = INK,
-  size = 21,
+  size = 22,
   icon,
 }) => {
   const frame = useCurrentFrame();
@@ -56,9 +60,18 @@ const Op: React.FC<{ color: string; children: React.ReactNode }> = ({ color, chi
 );
 
 /** The rule between two columns of text: 1px, centred in the gap, drawn
- *  down on `at` (with the column to its right), gone on `out`. */
-const ColumnRule: React.FC<{ x: number; top: number; height: number; at: number; out?: number }> = ({ x, top, height, at, out }) => {
+ *  down on `at` (with the column to its right), gone on `out`; `then` gives
+ *  it the height of the shorter text that takes its column over. */
+const ColumnRule: React.FC<{ x: number; top: number; height: number; at: number; out?: number; then?: { at: number; height: number } }> = ({
+  x,
+  top,
+  height: full,
+  at,
+  out,
+  then,
+}) => {
   const frame = useCurrentFrame();
+  const height = then ? lerp(full, then.height, ease(frame, then.at, 16)) : full;
   const p = ease(frame, at, 14);
   const o = out === undefined ? 0 : ease(frame, out, 10);
   if (p <= 0 || o >= 1) return null;
@@ -76,14 +89,14 @@ const Assumed: React.FC<{ at: number; first?: boolean; children: React.ReactNode
   );
 };
 
-/** One line the diff adds: its sign, then what the line does, the asked-for
- *  change in green and what slipped in beside it in red. */
+/** One line the diff adds: its sign, green for the asked-for change and
+ *  red for what slipped in beside it, then what the line does. */
 const DiffRow: React.FC<{ at: number; add: boolean; children: React.ReactNode }> = ({ at, add, children }) => {
   const frame = useCurrentFrame();
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 12, opacity: ease(frame, at, 10), whiteSpace: "nowrap", fontSize: 22 }}>
       <span style={{ fontFamily: MONO, fontSize: 22, fontWeight: 500, color: add ? OK_INK : ACCENT_INK }}>+</span>
-      <span style={note(22, add ? INK : ACCENT_INK)}>{children}</span>
+      <span style={note(22, INK)}>{children}</span>
     </div>
   );
 };
@@ -141,12 +154,14 @@ export const BugsScene: React.FC = () => {
   const diffAt = n.word("bugs-past", "Three of them are in our diff");
   const end = n.beat("bugs-past").to;
 
-  const R1 = y(330);
+  const R1 = y(322);
   const R2 = R1 + CARD_H + ROW_GAP;
   const cx = (i: number) => X0 + i * COL;
   /** The rule left of column i, centred in the gap before it. */
   const rule = (i: number) => Math.round(cx(i) - (COL - CARD_W) / 2);
-  const ruleH = CARD_H - 44;
+  const ruleH = CARD_H - 34;
+  /** The second row's text, and the three cards that stay, are shorter. */
+  const shortH = 170;
 
   // The answer in five words, gone when the cards arrive.
   const almostOut = suspectsAt - 8;
@@ -157,13 +172,16 @@ export const BugsScene: React.FC = () => {
   const lift = diffAt + 2;
 
   const [kind, ...rest] = (LOUD.error ?? "").split(": ");
-  const message = rest.join(": ");
+  // The message on two lines, broken after "unexpected".
+  const message = rest.join(": ").replace("unexpected ", "unexpected\n");
   const glow = pulse(frame, failsAt + 4, 24);
 
   const fn = DIFFS.arrived["intervals.py"];
   const tests = DIFFS.arrived["test_intervals.py"];
+  /** The test that agrees with the bug, under the card about such tests. */
+  const agrees = tests.slice(lineOf(tests, "def test_adjacent"));
   const fnW = diffWidth(fn, SIZE);
-  const diffTop = R2 + 44;
+  const diffTop = R1 + 262;
 
   return (
     <AbsoluteFill>
@@ -216,17 +234,17 @@ export const BugsScene: React.FC = () => {
         <Card x={cx(2)} y={R1} w={COL + CARD_W} h={CARD_H} at={apiAt - 4} title="Invented APIs" dim={quietAt} undim={failsAt} alarm={failsAt + 2} out={gone}>
           <div style={{ display: "flex", flexDirection: "column", gap: 4, opacity: ease(frame, paramAt - 4, 10) }}>
             {LOUD.code.map((l, i) => (
-              <div key={i} style={{ fontSize: 21, whiteSpace: "pre" }}>
+              <div key={i} style={{ fontSize: CODE, whiteSpace: "pre" }}>
                 {l.includes("inplace") ? (
                   <>
-                    <Code line={l.slice(0, l.indexOf("inplace"))} size={21} />
+                    <Code line={l.slice(0, l.indexOf("inplace"))} size={CODE} />
                     <Mark at={paramAt + 4} color={MARK_BAD}>
-                      <Code line="inplace=True" size={21} />
+                      <Code line="inplace=True" size={CODE} marked={ease(frame, paramAt + 4, 12)} />
                     </Mark>
-                    <Code line={l.slice(l.indexOf("inplace") + "inplace=True".length)} size={21} />
+                    <Code line={l.slice(l.indexOf("inplace") + "inplace=True".length)} size={CODE} />
                   </>
                 ) : (
-                  <Code line={l} size={21} />
+                  <Code line={l} size={CODE} />
                 )}
               </div>
             ))}
@@ -237,16 +255,17 @@ export const BugsScene: React.FC = () => {
               background: `color-mix(in srgb, ${ACCENT} ${9 + 14 * glow}%, ${PAPER})`,
               padding: "6px 14px 8px",
               fontFamily: MONO,
-              fontSize: 19,
+              fontSize: CODE,
+              lineHeight: 1.35,
               color: INK,
-              whiteSpace: "nowrap",
+              whiteSpace: "pre",
               fontVariantLigatures: "none",
               opacity: ease(frame, sigAt + 4, 10),
             }}
           >
-            <span style={{ color: ACCENT_INK, fontWeight: 500 }}>{kind}:</span> {message}
+            <span style={{ fontWeight: 600 }}>{kind}:</span> {message}
           </div>
-          <Line at={packageAt} color={ACCENT_INK}>
+          <Line at={packageAt}>
             An invented package name:{" "}
             <span style={{ opacity: ease(frame, registerAt - 2, 10), marginLeft: "-0.14em" }}>
               <Mark at={registeredAt} color={MARK_BAD}>
@@ -258,18 +277,18 @@ export const BugsScene: React.FC = () => {
 
         <Card x={cx(0)} y={R2} w={CARD_W} h={CARD_H} at={swallowAt - 4} title="Swallowed errors" dim={quietAt} out={gone}>
           <div style={{ display: "flex", flexDirection: "column", gap: 2, opacity: ease(frame, broadAt - 2, 10) }}>
-            <Code line="except Exception:" size={21} />
-            <Code line="    pass" size={21} />
+            <Code line="except Exception:" size={CODE} />
+            <Code line="    pass" size={CODE} />
           </div>
-          <Line at={hidesAt} color={ACCENT_INK}>
+          <Line at={hidesAt}>
             Hides the failure from the caller
           </Line>
         </Card>
 
         <Card x={cx(1)} y={R2} w={CARD_W} h={CARD_H} at={secAt - 4} title="Security" dim={quietAt} out={gone}>
-          <div style={{ opacity: ease(frame, sqlAt - 2, 10), fontSize: 20 }}>
+          <div style={{ opacity: ease(frame, sqlAt - 2, 10), fontSize: CODE }}>
             <Mark at={sqlAt + 8} color={MARK_BAD}>
-              <Code line={'f"... WHERE id = {user_id}"'} size={20} />
+              <Code line={'f"... WHERE id = {uid}"'} size={CODE} marked={ease(frame, sqlAt + 8, 12)} />
             </Mark>
           </div>
           <Line at={secretsAt}>A secret pasted into the code</Line>
@@ -287,10 +306,10 @@ export const BugsScene: React.FC = () => {
           undim={lift - 4}
           to={{ x: cx(2), y: R1, at: lift }}
         >
-          <Line at={assertAt} color={ACCENT_INK} icon={<Cross at={assertAt + 4} size={20} />}>
+          <Line at={assertAt} icon={<Cross at={assertAt + 4} size={20} />}>
             Asserts what the code does
           </Line>
-          <Line at={proveAt - 10} color={OK_INK} icon={<Tick at={proveAt - 6} size={22} />}>
+          <Line at={proveAt - 10} icon={<Tick at={proveAt - 6} size={22} />}>
             Passes, <Mark at={proveAt}>and proves nothing</Mark>
           </Line>
         </Card>
@@ -313,21 +332,21 @@ export const BugsScene: React.FC = () => {
         </Card>
 
         {/* ── Rules between the columns, each with the column to its right ── */}
-        <ColumnRule x={rule(1)} top={R1 + 14} height={ruleH} at={assumeAt - 4} />
-        <ColumnRule x={rule(2)} top={R1 + 14} height={ruleH} at={apiAt - 4} />
-        <ColumnRule x={rule(1)} top={R2 + 14} height={ruleH} at={secAt - 4} out={gone} />
-        <ColumnRule x={rule(2)} top={R2 + 14} height={ruleH} at={agreeAt - 4} out={gone} />
-        <ColumnRule x={rule(3)} top={R2 + 14} height={ruleH} at={creepAt - 4} out={gone} />
+        <ColumnRule x={rule(1)} top={R1 + 14} height={ruleH} at={assumeAt - 4} then={{ at: gone, height: shortH }} />
+        <ColumnRule x={rule(2)} top={R1 + 14} height={ruleH} at={apiAt - 4} then={{ at: gone, height: shortH }} />
+        <ColumnRule x={rule(1)} top={R2 + 14} height={shortH} at={secAt - 4} out={gone} />
+        <ColumnRule x={rule(2)} top={R2 + 14} height={shortH} at={agreeAt - 4} out={gone} />
+        <ColumnRule x={rule(3)} top={R2 + 14} height={shortH} at={creepAt - 4} out={gone} />
 
         {/* ── Three of them are in our diff ── */}
-        <FileTab x={X0} top={diffTop - 44} at={lift + 10} name="intervals.py">
+        <FileTab x={X0} top={diffTop - 46} at={lift + 10} name="intervals.py">
           +{LINES} lines
         </FileTab>
         <DiffListing lines={fn} x={X0} top={diffTop} width={fnW} size={SIZE} at={lift + 10} />
-        <FileTab x={X0 + fnW + 48} top={diffTop - 44} at={lift + 16} name="test_intervals.py">
-          +{tests.length} lines
+        <FileTab x={X0 + fnW + 64} top={diffTop - 46} at={lift + 16} name="test_intervals.py">
+          its second test
         </FileTab>
-        <DiffListing lines={tests} x={X0 + fnW + 48} top={diffTop} width={diffWidth(tests, SIZE)} size={SIZE} at={lift + 16} />
+        <DiffListing lines={agrees} x={X0 + fnW + 64} top={diffTop} width={diffWidth(agrees, SIZE)} size={SIZE} at={lift + 16} />
       </Drift>
     </AbsoluteFill>
   );

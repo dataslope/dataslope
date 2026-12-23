@@ -227,7 +227,7 @@ export const TrapScene: React.FC = () => {
             marksOut={curateAt}
           />
           <Tag at={readsAt - 4} x={flippedRow[flippedRow.length - 1].right + 26} y={y(REVIEW_Y) + 14} size={24}>
-            now reads like praise
+            Now reads like praise
           </Tag>
         </div>
 
@@ -247,7 +247,7 @@ export const TrapScene: React.FC = () => {
           {/* One line, one size: the list's name and the operators at the
               28px of the chips between them. */}
           <Op at={startAt}>
-            <span style={{ ...label(SMALL, INK), fontWeight: 500 }}>NLTK&apos;s list</span>
+            <span style={{ ...label(SMALL, INK), fontWeight: 500 }}>NLTK’s list</span>
           </Op>
           <Op at={takeAt} style={{ ...label(SMALL, INK), fontWeight: 500, margin: "0 6px" }}>
             −
@@ -280,7 +280,7 @@ export const TrapScene: React.FC = () => {
           marksOut={leftAt}
         />
         <Tag at={meaningAt - 4} x={keptRow[keptRow.length - 1].right + 26} y={y(KEPT_Y) + 14} size={24} color={BLUE_INK}>
-          the meaning made it through
+          The meaning made it through
         </Tag>
       </div>
     </AbsoluteFill>

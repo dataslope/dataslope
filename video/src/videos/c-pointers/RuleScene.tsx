@@ -53,7 +53,7 @@ export const RuleScene: React.FC = () => {
       backAt: thereAt + 4,
       back: (
         <>
-          In Fig. 1, n&apos;s box: read <span style={{ color: VALUE_INK, fontWeight: 500 }}>42</span>, then wrote{" "}
+          In Fig. 1, n’s box: read <span style={{ color: VALUE_INK, fontWeight: 500 }}>42</span>, then wrote{" "}
           <span style={{ color: VALUE_INK, fontWeight: 500 }}>100</span>
         </>
       ),
@@ -116,7 +116,7 @@ export const RuleScene: React.FC = () => {
             <span style={{ ...body(58, true), color: INK }}>{r.text}</span>
           </Ink>
           <Note at={r.backAt} x={RIGHT} y={y(ROWS[i]) + 34} align="right" from="right">
-            <span style={note(21, INK_SOFT)}>{r.back}</span>
+            <span style={note(24, INK_SOFT)}>{r.back}</span>
           </Note>
         </React.Fragment>
       ))}
@@ -133,7 +133,7 @@ export const RuleScene: React.FC = () => {
         }}
       />
       <Note at={thereAt + 12} x={LEFT} y={y(FOOT)} from="up" width={1500}>
-        <span style={note(21, INK_SOFT)}>
+        <span style={note(24, INK_SOFT)}>
           In a declaration the star only names the type: <Mono color={INK}>int *p</Mono> says <Mono color={INK}>p</Mono>{" "}
           is a pointer to an int. In an expression, <Mono color={INK}>*p</Mono> follows it.
         </span>

@@ -27,9 +27,9 @@ import {
 /** Fig. 1's request: estimating-cost's thinking block at its 2,000-token
  *  budget, which Fig. 9 grows. */
 const ROWS = [
-  { verb: "reads", what: "your prompt", tokens: THINKING.in, fill: INPUT, ink: INPUT_INK },
-  { verb: "writes", what: "the answer", tokens: THINKING.visible, fill: OUTPUT, ink: OUTPUT_INK },
-  { verb: "thinks", what: "its reasoning", tokens: THINKING.rows[2].thinking, fill: THINK_FILL, ink: OUTPUT_INK },
+  { verb: "Reads", what: "your prompt", tokens: THINKING.in, fill: INPUT, ink: INPUT_INK },
+  { verb: "Writes", what: "the answer", tokens: THINKING.visible, fill: OUTPUT, ink: OUTPUT_INK },
+  { verb: "Thinks", what: "its reasoning", tokens: THINKING.rows[2].thinking, fill: THINK_FILL, ink: OUTPUT_INK },
 ] as const;
 const ROW_Y = [404, 520, 636];
 const BAR_X = 430;
@@ -133,7 +133,7 @@ export const HookScene: React.FC = () => {
         right={false}
       />
       <Note at={writtenAt + 2} x={BAR_X + w(ROWS[2].tokens) + 206} y={(y(ROW_Y[1]) + y(ROW_Y[2])) / 2 + h(BAR_H) / 2 - 12}>
-        <span style={{ ...note(24, OUTPUT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>both written</span>
+        <span style={{ ...note(24, OUTPUT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Both written</span>
       </Note>
       {/* …though only one of them reaches you. */}
       <div
@@ -149,7 +149,7 @@ export const HookScene: React.FC = () => {
         }}
       />
       <Note at={neverAt + 2} x={BAR_X} y={y(ROW_Y[2]) + h(BAR_H) + 30}>
-        <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>never shown to you</span>
+        <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>Never shown to you</span>
       </Note>
     </AbsoluteFill>
   );

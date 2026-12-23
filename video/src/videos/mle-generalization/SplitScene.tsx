@@ -162,15 +162,15 @@ export const SplitScene: React.FC = () => {
           </Svg>
           {[0.3, 0.4, 0.5, 0.6, 0.7].map((v) => (
             <Say key={v} at={coinAt + 4} x={at(HX, v)} y={dotBase + h(14)} width={80} align="center">
-              <span style={{ ...label(21, INK_SOFT), ...TABULAR }}>{pct(v)}</span>
+              <span style={{ ...label(22, INK_SOFT), ...TABULAR }}>{pct(v)}</span>
             </Say>
           ))}
           <Say at={worthAt} x={halfX + 14} y={dotBase - h(196)}>
-            <span style={line(23, INK_SOFT)}>every model’s true worth</span>
+            <span style={line(23, INK_SOFT)}>Every model’s true worth</span>
           </Say>
           <Say at={bestAt + 4} x={best.x + 22} y={best.y - h(44)}>
             <span style={line(24, LIT_INK)}>
-              best: <span style={TABULAR}>{pct(SPLIT.shown.winnerVal, 1)}</span>
+              Best: <span style={TABULAR}>{pct(SPLIT.shown.winnerVal, 1)}</span>
             </span>
           </Say>
           <Say at={coinAt + 6} x={HX.b + 30} y={dotBase - 14}>
@@ -206,7 +206,7 @@ export const SplitScene: React.FC = () => {
                 </Svg>
                 <Say at={r.meanAt} x={at(HX, r.mean) + 12} y={r.base - h(150)}>
                   <span style={line(26, r.ink)}>
-                    average <span style={TABULAR}>{pct(r.mean)}</span>
+                    Average <span style={TABULAR}>{pct(r.mean)}</span>
                   </span>
                 </Say>
                 <Say at={r.prodAt} x={HX.b + 50} y={r.base - h(70)}>
@@ -219,7 +219,7 @@ export const SplitScene: React.FC = () => {
           })}
           {[0.3, 0.4, 0.5, 0.6, 0.7].map((v) => (
             <Say key={v} at={testFiftyAt} x={at(HX, v)} y={rows[1].base + h(12)} width={80} align="center">
-              <span style={{ ...label(21, INK_SOFT), ...TABULAR }}>{pct(v)}</span>
+              <span style={{ ...label(22, INK_SOFT), ...TABULAR }}>{pct(v)}</span>
             </Say>
           ))}
           <Say at={tuneAt - 2} x={HX.b + 50} y={rows[0].base - h(150)}>

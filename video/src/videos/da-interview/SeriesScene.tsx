@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { BLUE_INK, HAIRLINE, INK, INK_SOFT, TABULAR, label, note } from "../../editorial/style";
+import { HAIRLINE, INK, INK_SOFT, TABULAR, label, note } from "../../editorial/style";
 import { NextLine } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -23,11 +23,11 @@ const GRID_Y = 296;
 const ROW_H = 152;
 const ROW_GAP = 14;
 /** The text's top in a row, and where its count sits: under a title of two
- *  lines (label 20, gap 6, two title lines of 31, gap 8), so every count in a
+ *  lines (label 22, gap 6, two title lines of 31, gap 8), so every count in a
  *  row shares a baseline. The hairlines run from the text's top to the
  *  count's foot. */
 const TEXT_TOP = 26;
-const COUNT_TOP = 126;
+const COUNT_TOP = 128;
 const TEXT_H = COUNT_TOP + 29 - TEXT_TOP;
 
 /**
@@ -108,7 +108,7 @@ export const SeriesScene: React.FC = () => {
                 }}
               >
                 <div style={{ position: "absolute", left: 0, top: TEXT_TOP, width: TEXT_W }}>
-                  <div style={{ ...label(20, BLUE_INK), ...TABULAR }}>Part {p.n}</div>
+                  <div style={{ ...label(22, INK_SOFT), ...TABULAR }}>Part {p.n}</div>
                   {/* Part 1's highlight reaches 0.14em left of its title,
                       and takes it back, so the title stays under its label. */}
                   <div style={{ ...note(27, INK), fontWeight: 500, marginTop: 6, lineHeight: 1.15, marginLeft: i === 0 ? "-0.14em" : 0 }}>
@@ -175,7 +175,7 @@ export const SeriesScene: React.FC = () => {
             transform: `translateY(${(1 - caseIn) * 14}px)`,
           }}
         >
-          <div style={{ ...label(20, BLUE_INK), ...TABULAR }}>Part {CASE.n}</div>
+          <div style={{ ...label(22, INK_SOFT), ...TABULAR }}>Part {CASE.n}</div>
           <div style={{ ...note(27, INK), fontWeight: 500, marginTop: 6, lineHeight: 1.15 }}>{CASE.title}</div>
           <div style={{ ...note(22, INK_SOFT), marginTop: 8, opacity: ease(frame, startAt - 2, 12) }}>One question, start to finish</div>
         </div>

@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, body, headline, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { ACCENT_INK, BAR, body, headline, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { FIG1, ILLUSTRATIONS, JAVA_MAJOR, VIDEO } from "./data";
@@ -100,7 +100,7 @@ export const CodeScene: React.FC = () => {
             <path
               d="M4,16 C90,8 220,6 394,13"
               fill="none"
-              stroke={ACCENT}
+              stroke={BAR}
               strokeWidth={5}
               strokeLinecap="round"
               pathLength={1}
@@ -169,10 +169,10 @@ export const CodeScene: React.FC = () => {
 
       {/* What each println printed, and the question behind it. */}
       <Ink at={falseAt - 8} dur={12} style={{ ...row(HEAD_LINE), left: OUT_X }}>
-        <span style={label(21, INK_SOFT)}>Prints</span>
+        <span style={label(22, INK_SOFT)}>Prints</span>
       </Ink>
       <Ink at={questionsAt - 2} dur={14} style={{ ...row(HEAD_LINE), left: ASK_X }}>
-        <span style={label(21, INK_SOFT)}>The question it asks</span>
+        <span style={label(22, INK_SOFT)}>The question it asks</span>
       </Ink>
       {FIG1.prints.map((v, i) =>
         v === null ? null : (
@@ -183,19 +183,19 @@ export const CodeScene: React.FC = () => {
       )}
       <Ink at={sameObjectAt - 2} dur={18} style={{ ...row(SAME_LINE), left: ASK_X }}>
         <span style={{ ...body(36, true), color: INK }}>
-          is this the <Marked p={markP(frame, objectAt)}>same object</Marked>
+          Is this the <Marked p={markP(frame, objectAt)}>same object</Marked>
           <After>?</After>
         </span>
       </Ink>
       <Ink at={contentsAskAt - 2} dur={18} style={{ ...row(EQUALS_LINE), left: ASK_X }}>
         <span style={{ ...body(36, true), color: INK }}>
-          do they hold the <Marked p={markP(frame, contentsAt)}>same contents</Marked>
+          Do they hold the <Marked p={markP(frame, contentsAt)}>same contents</Marked>
           <After>?</After>
         </span>
       </Ink>
 
       <Ink at={trueAt + 8} dur={14} style={{ left: LEFT, top: top + listingHeight(L.length, SIZE) + 28 }}>
-        <span style={note(20, INK_SOFT)}>Printed by this code, run on OpenJDK {JAVA_MAJOR}.</span>
+        <span style={note(22, INK_SOFT)}>Printed by this code, run on OpenJDK {JAVA_MAJOR}.</span>
       </Ink>
     </AbsoluteFill>
   );

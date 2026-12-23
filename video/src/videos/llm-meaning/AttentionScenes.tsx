@@ -4,6 +4,7 @@ import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { BLUE_INK, body, halo, headline, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
 import { M } from "../../editorial/math";
+import { KEY_BAND, onTint } from "../../editorial/tint";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -46,8 +47,8 @@ import {
 
 // ═══ Scene 7: the trophy and the suitcase ══════════════════════════════════
 
-const S1 = "The trophy didn't fit in the suitcase because it was too big.";
-const S2 = "The trophy didn't fit in the suitcase because it was too small.";
+const S1 = "The trophy didn’t fit in the suitcase because it was too big.";
+const S2 = "The trophy didn’t fit in the suitcase because it was too small.";
 const SIZE = 30;
 /** JetBrains Mono advances 0.6 em per character, so a word's place in the
  *  sentence is its character index times this, in any page face. */
@@ -113,10 +114,10 @@ export const TrophyScene: React.FC = () => {
 
       <FigLabel n="11" title="Two sentences, one word changed" at={from} x={X0} y={y(FIG_Y)} />
       <Fade at={from} style={{ left: X0, top: R1 }}>
-        <Sentence s={S1} marks={[{ word: "big", at: bigAt }, { word: "it", at: itAt, color: `color-mix(in srgb, ${POINT} 26%, transparent)` }]} />
+        <Sentence s={S1} marks={[{ word: "big", at: bigAt }, { word: "it", at: itAt, color: KEY_BAND }]} />
       </Fade>
       <Fade at={smallAt - 6} style={{ left: X0, top: R2 }}>
-        <Sentence s={S2} marks={[{ word: "small", at: smallAt }, { word: "it", at: smallAt + 6, color: `color-mix(in srgb, ${POINT} 26%, transparent)` }]} />
+        <Sentence s={S2} marks={[{ word: "small", at: smallAt }, { word: "it", at: smallAt + 6, color: KEY_BAND }]} />
       </Fade>
       {/* "The pronoun never changed": the same token in both. */}
       <Svg opacity={ring}>
@@ -171,7 +172,7 @@ export const TrophyScene: React.FC = () => {
 const QKV_ROWS = [
   { name: "Query", ask: "What am I looking for?", color: QUERY, ink: QUERY_INK },
   { name: "Key", ask: "What do I offer?", color: KEY, ink: KEY_INK },
-  { name: "Value", ask: "What I hand over when I'm picked.", color: VALUE, ink: VALUE_INK },
+  { name: "Value", ask: "What I hand over when I’m picked.", color: VALUE, ink: VALUE_INK },
 ];
 const STRIP_X = 220;
 const STRIP_CELLS = 9;
@@ -242,12 +243,12 @@ export const QkvScene: React.FC = () => {
         ))}
       </Fade>
       <Note at={embeddingAt - 2} x={STRIP_X} y={stripTop - 40}>
-        <Tag size={21} color={BLUE_INK}>
+        <Tag size={22} color={BLUE_INK}>
           Its embedding
         </Tag>
       </Note>
       <Fade at={threeAt} style={{ left: VX, top: y(352) }}>
-        <Tag size={20}>Example numbers for “it”</Tag>
+        <Tag size={22}>Example numbers for “it”</Tag>
       </Fade>
       {QKV_ROWS.map((r, i) => {
         const top = rowTop(i);
@@ -271,7 +272,7 @@ export const QkvScene: React.FC = () => {
               <div style={{ ...body(34, true), color: INK, marginTop: 6, whiteSpace: "nowrap" }}>
                 {i === 2 ? (
                   <>
-                    What I <Mark at={handAt}>hand over</Mark> when I&apos;m <Mark at={pickedAt}>picked.</Mark>
+                    What I <Mark at={handAt}>hand over</Mark> when I’m <Mark at={pickedAt}>picked.</Mark>
                   </>
                 ) : (
                   r.ask
@@ -311,7 +312,7 @@ const Steps: React.FC<{ steps: readonly { at: number; value: number; digits: num
         fontSize: size,
         color,
         opacity: p,
-        background: flash > 0 ? `color-mix(in srgb, ${POINT} ${Math.round(flash * 22)}%, transparent)` : undefined,
+        background: flash > 0 ? `color-mix(in srgb, ${KEY_BAND} ${Math.round(flash * 100)}%, transparent)` : undefined,
         borderRadius: 4,
         ...TABULAR,
       }}
@@ -361,7 +362,7 @@ const WorkedScore: React.FC<{
             textAlign: "center",
           }}
         >
-          <span style={{ ...label(20, POINT_INK) }}>a dot product</span>
+          <span style={{ ...label(22, POINT_INK) }}>A dot product</span>
         </span>
       </span>
       <span style={step(rootAt)}>
@@ -468,19 +469,19 @@ export const BlendScene: React.FC = () => {
         >
           <VectorCells values={frame < swapQ + 5 ? A.query : B.query} size={26} border={QUERY} fill={PAPER} />
         </span>
-        <span style={{ opacity: ease(frame, swapQ + 4, 10), ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>pointed at suitcase</span>
+        <span style={{ opacity: ease(frame, swapQ + 4, 10), ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Pointed at suitcase</span>
       </Fade>
       <Fade at={from + 6} style={{ left: 0, top: HY, width: 1100 }}>
-        <span style={{ position: "absolute", left: T_X.tok, ...label(21, INK_SOFT) }}>Token</span>
-        <span style={{ position: "absolute", left: T_X.key, ...label(21, KEY_INK) }}>Key</span>
-        <span style={{ position: "absolute", left: T_X.value, ...label(21, VALUE_INK) }}>Value</span>
-        <span style={{ position: "absolute", left: T_X.score, ...label(21, INK_SOFT), opacity: ease(frame, scoreWordAt - 2, 10) }}>
+        <span style={{ position: "absolute", left: T_X.tok, ...label(22, INK_SOFT) }}>Token</span>
+        <span style={{ position: "absolute", left: T_X.key, ...label(22, KEY_INK) }}>Key</span>
+        <span style={{ position: "absolute", left: T_X.value, ...label(24, VALUE_INK) }}>Value</span>
+        <span style={{ position: "absolute", left: T_X.score, ...label(22, INK_SOFT), opacity: ease(frame, scoreWordAt - 2, 10) }}>
           Score
           <span style={{ marginLeft: 10, color: POINT_INK, opacity: ease(frame, dividedAt, 10) }}>
             <M>{`÷ √${QKV.dim}`}</M>
           </span>
         </span>
-        <span style={{ position: "absolute", left: T_X.weight, ...label(21, INK_SOFT), opacity: ease(frame, weightsWordAt - 2, 10) }}>Weight</span>
+        <span style={{ position: "absolute", left: T_X.weight, ...label(22, INK_SOFT), opacity: ease(frame, weightsWordAt - 2, 10) }}>Weight</span>
       </Fade>
       <Svg opacity={ease(frame, from + 6, 12)}>
         <line x1={X0} x2={1010} y1={HY + 36} y2={HY + 36} stroke={INK} strokeWidth={1.6} />
@@ -501,6 +502,8 @@ export const BlendScene: React.FC = () => {
         const p = ease(frame, from + 8 + i * 4, 12);
         if (p <= 0) return null;
         const keyGlow = pulse(frame, everyKeyAt + i * 4, 22) + pulse(frame, scaleVectorAt + i * 3, 26);
+        // The trophy row, washed while its weight is the biggest: black text on it.
+        const rowWash = i === 0 ? ease(frame, weightsPronounAt - 2, 12) * (1 - ease(frame, swapW, 12)) : 0;
         const weightHot = i === 0 ? ease(frame, pointAt - 2, 10) * (1 - ease(frame, swapW, 10)) : i === 1 ? ease(frame, swapW + 4, 10) : 0;
         return (
           <div key={t} style={{ position: "absolute", left: 0, top: rowTop(i), width: 1100, height: T_ROW, opacity: p }}>
@@ -513,7 +516,7 @@ export const BlendScene: React.FC = () => {
                   width: 1010 - X0 + 24,
                   height: T_ROW - 10,
                   borderRadius: 8,
-                  background: `color-mix(in srgb, ${POINT} ${Math.round(10 * ease(frame, weightsPronounAt - 2, 12) * (1 - ease(frame, swapW, 12)))}%, transparent)`,
+                  background: `color-mix(in srgb, ${KEY_BAND} ${Math.round(100 * rowWash)}%, transparent)`,
                 }}
               />
             ) : null}
@@ -530,10 +533,10 @@ export const BlendScene: React.FC = () => {
                 boxShadow: keyGlow > 0 ? `0 0 0 ${4 * keyGlow}px color-mix(in srgb, ${KEY} 45%, transparent)` : undefined,
               }}
             >
-              <VectorCells values={QKV.keys[i]} size={23} border={KEY} fill={PAPER} />
+              <VectorCells values={QKV.keys[i]} size={24} border={KEY} fill={PAPER} />
             </div>
             <div style={{ position: "absolute", left: T_X.value, top: 6 }}>
-              <VectorCells values={QKV.values[i]} size={23} cell={70} border={VALUE} fill={PAPER} />
+              <VectorCells values={QKV.values[i]} size={24} cell={70} border={VALUE} fill={PAPER} />
             </div>
             <span style={{ position: "absolute", left: T_X.score, top: 14 }}>
               <Steps
@@ -558,7 +561,7 @@ export const BlendScene: React.FC = () => {
                   { at: weightsWordAt + i * 4, value: A.weights[i], digits: 3 },
                   { at: swapW + i * 3, value: B.weights[i], digits: 3 },
                 ]}
-                color={weightHot > 0.5 ? POINT_INK : INK}
+                color={weightHot > 0.5 ? (i === 0 ? onTint(POINT_INK, rowWash) : POINT_INK) : INK}
               />
             </span>
           </div>
@@ -618,7 +621,7 @@ export const BlendScene: React.FC = () => {
       <Note at={cosineAt - 2} out={blendPronounsAt - 8} x={1100} y={y(400)} width={640}>
         <div style={{ ...body(34), color: INK }}>
           Cosine similarity is this <Mark at={cosineAt + 4}>dot product</Mark>,{" "}
-          <Mark at={dividingAt}>divided by both vectors&apos; lengths.</Mark>
+          <Mark at={dividingAt}>divided by both vectors’ lengths.</Mark>
         </div>
       </Note>
       <Note at={thatAt - 2} out={blendPronounsAt - 8} x={1100} y={y(560)} width={640}>
@@ -634,11 +637,11 @@ export const BlendScene: React.FC = () => {
         <line x1={PX0} x2={PX0} y1={PY0} y2={PY0 - 10.6 * PU} stroke={LINE} strokeWidth={1.6} />
         {[0, 5, 10].map((v) => (
           <g key={v}>
-            <text x={PX0 + v * PU} y={PY0 + 30} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 20, fontWeight: 500, fill: INK_SOFT }}>
+            <text x={PX0 + v * PU} y={PY0 + 30} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
               {v}
             </text>
             {v ? (
-              <text x={PX0 - 14} y={PY0 - v * PU + 7} textAnchor="end" style={{ fontFamily: SANS, fontSize: 20, fontWeight: 500, fill: INK_SOFT }}>
+              <text x={PX0 - 24} y={PY0 - v * PU + 7} textAnchor="end" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
                 {v}
               </text>
             ) : null}
@@ -683,17 +686,17 @@ export const BlendScene: React.FC = () => {
               left: i === 0 ? vx + 18 : right ? vx + 16 : vx + 22,
               top: i === 0 ? vy - 46 : right ? vy + 14 : vy - 16,
               opacity: ease(frame, valuesAt - 2 + i * 3, 10),
-              ...label(21, VALUE_INK),
+              ...label(24, VALUE_INK),
               whiteSpace: "nowrap",
               ...halo,
             }}
           >
-            value of <Mono>{t}</Mono>
+            Value of <Mono>{t}</Mono>
           </div>
         );
       })}
       <div style={{ position: "absolute", left: ox + 44, top: oy - 64, opacity: blendP, ...label(22, POINT_INK), whiteSpace: "nowrap", ...halo }}>
-        new vector
+        New vector
       </div>
     </AbsoluteFill>
   );
@@ -759,6 +762,12 @@ export const HeadsScene: React.FC = () => {
   const itselfAt = n.word("square", "itself");
   const beforeAt = n.word("square", "before");
   const laterAt = n.word("square", "later");
+  const sentenceAt = n.word("later", "our sentence");
+  const pronounAt = n.word("later", "the pronoun");
+  const neverSeesAt = n.word("later", "never sees");
+  const bigAt = n.word("later", "big");
+  const laterTokenAt = n.word("later", "A later token");
+  const togetherAt = n.word("later", "together");
   const tenAt = n.word("ten", "Ten", { nth: 1 });
   const fiftyAt = n.word("ten", "fifty-five");
   const doubleAt = n.word("ten", "Double");
@@ -784,6 +793,18 @@ export const HeadsScene: React.FC = () => {
   const CELL = 27;
   const GX = 1120;
   const GY = y(400);
+  // Under the square, until the bigger one needs the room: the end of the
+  // trophy sentence, where "big" comes too late for "it" to score.
+  const WORDS = ["it", "was", "too", "big"] as const;
+  const WY = GY + 10 * CELL + 84;
+  const chipW = (t: string) => t.length * 14.4 + 32;
+  const wordX = WORDS.map((_, i) => GX + WORDS.slice(0, i).reduce((s, w) => s + chipW(w) + 10, 0));
+  const laterX = wordX[3] + chipW("big") + 26;
+  const LATER = "a later token";
+  const mid = (i: number) => wordX[i] + chipW(WORDS[i]) / 2;
+  const laterMid = laterX + chipW(LATER) / 2;
+  const chipBottom = WY + 46;
+  const sentenceOut = doubleAt - 10;
   const fillBefore = ease(frame, beforeAt - 2, 22);
   const fill20 = ease(frame, doubleAt - 2, 30);
 
@@ -822,10 +843,10 @@ export const HeadsScene: React.FC = () => {
       </Svg>
       {/* How to read a head: rows are the token doing the looking, columns the token looked at. */}
       <Fade at={sideAt + 6} style={{ left: HX, top: baseY + 4 }}>
-        <Tag size={20}>to →</Tag>
+        <Tag size={22}>to →</Tag>
       </Fade>
       <Fade at={sideAt + 6} style={{ left: HX - 34, top: baseY - HH / 2 - 14, transform: "rotate(-90deg)", transformOrigin: "50% 50%" }}>
-        <Tag size={20}>from</Tag>
+        <Tag size={22}>from</Tag>
       </Fade>
       <Fade at={headsAt} style={{ left: HX, top: baseY + 38, width: 4 * HW + 3 * GAP, textAlign: "center" }}>
         <Tag size={22}>Heads, side by side</Tag>
@@ -878,7 +899,7 @@ export const HeadsScene: React.FC = () => {
             height={CELL - 3}
             rx={2}
             fill="none"
-            stroke={POINT}
+            stroke={INK}
             strokeWidth={2.4}
             opacity={ease(frame, itselfAt - 2 + k * 1.5, 8)}
           />
@@ -892,11 +913,51 @@ export const HeadsScene: React.FC = () => {
         at={laterAt - 2}
         style={{ left: GX + small.n * CELL - 14, top: GY + 12, transform: "translateX(-100%)", textAlign: "right" }}
       >
-        <div style={{ ...label(21, INK_SOFT), lineHeight: 1.25, whiteSpace: "nowrap" }}>
+        <div style={{ ...label(22, INK_SOFT), lineHeight: 1.25, whiteSpace: "nowrap" }}>
           Later tokens:
           <br />
           never scored
         </div>
+      </Fade>
+      {/* "it" never sees "big"; a later token sees them both. */}
+      {WORDS.map((w, i) => (
+        <Fade key={w} at={sentenceAt - 4 + i * 2} out={sentenceOut} style={{ left: wordX[i], top: WY }}>
+          <TokenChip
+            text={w}
+            size={24}
+            outline={w === "it" || w === "big"}
+            border={(w === "it" && frame >= pronounAt - 2) || (w === "big" && frame >= bigAt - 2) ? POINT : INK}
+          />
+        </Fade>
+      ))}
+      <Fade at={neverSeesAt - 2} out={laterTokenAt - 6} style={{ left: GX, top: WY + 62 }}>
+        <Tag size={24}>
+          <Mono>it</Mono> never sees <Mono>big</Mono>, which comes after
+        </Tag>
+      </Fade>
+      <Fade at={laterTokenAt - 4} out={sentenceOut} style={{ left: laterX, top: WY }}>
+        <TokenChip text={LATER} size={24} outline border={QUERY} />
+      </Fade>
+      {[3, 0].map((i, k) => (
+        <PathArrow
+          key={i}
+          points={[
+            [laterMid + (k ? 14 : -14), chipBottom],
+            [laterMid + (k ? 14 : -14), chipBottom + (k ? 74 : 44)],
+            [mid(i), chipBottom + (k ? 74 : 44)],
+            [mid(i), chipBottom + 6],
+          ]}
+          radius={14}
+          at={laterTokenAt + 4 + k * 8}
+          out={sentenceOut}
+          color={QUERY}
+          width={2.4}
+        />
+      ))}
+      <Fade at={togetherAt - 4} out={sentenceOut} style={{ left: mid(0) + 16, top: chipBottom + 84 }}>
+        <Tag size={24} color={INK}>
+          Sees both, and puts them together
+        </Tag>
       </Fade>
       <div style={{ position: "absolute", left: GX, top: GY - 52, opacity: ease(frame, tenAt - 2, 10) }}>
         <span style={{ ...note(28, INK), fontWeight: 500, ...TABULAR }}>
@@ -905,7 +966,7 @@ export const HeadsScene: React.FC = () => {
       </div>
       <div style={{ position: "absolute", left: GX + big.n * CELL + 24, top: GY + big.n * CELL - 70, opacity: ease(frame, twentyAt - 2, 10) }}>
         <div style={{ ...note(28, INK), fontWeight: 500, ...TABULAR, whiteSpace: "nowrap" }}>{big.n} tokens:</div>
-        <div style={{ ...note(28, POINT_INK), fontWeight: 500, ...TABULAR, whiteSpace: "nowrap", opacity: ease(frame, hundredAt - 2, 10) }}>
+        <div style={{ ...note(28, INK), fontWeight: 500, ...TABULAR, whiteSpace: "nowrap", opacity: ease(frame, hundredAt - 2, 10) }}>
           <Mark at={hundredAt + 4}>{big.scores} scores</Mark>
         </div>
       </div>

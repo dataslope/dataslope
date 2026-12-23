@@ -21,8 +21,8 @@ import {
 } from "./parts";
 import { Mono } from "./mono";
 
-const TOP = 340;
-const ITEMS_Y = 620;
+const TOP = 316;
+const ITEMS_Y = 598;
 const JOINED_X = 570;
 const LIST_X = 1040;
 const LIST_W = 720;
@@ -86,7 +86,7 @@ export const FanoutScene: React.FC = () => {
     rowH: h(ROW_H),
   });
   const inflatedH = listingHeight(FANOUT.inflated.lines.length, 24);
-  const fixedH = listingHeight(FANOUT.fixed.lines.length, 22);
+  const fixedH = listingHeight(FANOUT.fixed.lines.length, 24);
   const sumG = tableGeometry({
     x: LIST_X,
     top: y(TOP) + inflatedH + h(70),
@@ -97,7 +97,7 @@ export const FanoutScene: React.FC = () => {
   });
   const fixG = tableGeometry({
     x: LIST_X,
-    top: y(TOP) + fixedH + h(128),
+    top: y(TOP) + fixedH + h(124),
     cols: [{ name: "revenue" }, { name: "items" }],
     rows: FANOUT.fixed.rows,
     headH: h(HEAD_H),
@@ -134,7 +134,7 @@ export const FanoutScene: React.FC = () => {
           dim={fixAt + 4}
         />
         <Note at={worthAt} x={X0} y={og.rowTop(FANOUT.orders.rows.length) + 14} dim={fixAt + 4}>
-          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
             <Mono>SUM(amount)</Mono> = {FANOUT.revenue}
           </span>
         </Note>
@@ -190,7 +190,7 @@ export const FanoutScene: React.FC = () => {
           x={LIST_X}
           top={y(TOP)}
           width={LIST_W}
-          size={22}
+          size={24}
           at={fixAt + 2}
           marks={[
             { line: selectLine, at: wantAt, out: countAt },
@@ -199,13 +199,13 @@ export const FanoutScene: React.FC = () => {
           ]}
         />
         <Note at={grainAt - 2} x={LIST_X} y={y(TOP) + fixedH + 12}>
-          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
             <span style={{ fontWeight: 500 }}>The grain:</span> what one row stands for.
           </span>
         </Note>
         <Note at={oneRowAt - 2} x={LIST_X} y={y(TOP) + fixedH + 54}>
-          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-            <Mono>items</Mono>: one row per order, the orders&apos; grain. Then the join.
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
+            <Mono>items</Mono>: one row per order, the orders’ grain. Then the join.
           </span>
         </Note>
         <DataTable

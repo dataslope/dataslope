@@ -23,9 +23,9 @@ const val = (r: number, c: number) => {
 const TABLE = { x: 660, ids: 5, cells: 8, cell: 34, gap: 3 };
 const LIT = 2;
 /** The 2-D space at the right: items as dots, two similar ones close together. */
-const SPACE = { x: 1240, w: 520 };
+const SPACE = { x: 1190, w: 520 };
 const DOTS: readonly [number, number][] = [
-  [0.08, 0.2], [0.2, 0.62], [0.33, 0.3], [0.47, 0.82], [0.58, 0.18], [0.7, 0.55], [0.86, 0.3], [0.92, 0.78], [0.14, 0.9], [0.4, 0.55],
+  [0.08, 0.2], [0.2, 0.62], [0.33, 0.3], [0.47, 0.82], [0.58, 0.18], [0.6, 0.74], [0.86, 0.04], [0.92, 0.78], [0.14, 0.9], [0.4, 0.55],
 ];
 const PAIR: readonly [number, number][] = [
   [0.66, 0.42],
@@ -35,6 +35,8 @@ const PAIR: readonly [number, number][] = [
 /** The word2vec panel's sentence, its centre word, and the window around it. */
 const SENT = ["the", "storm", "made", "the", "river", "rise", "fast"];
 const CENTRE = 4;
+/** The sentence's words, in the mono face so every width is known. */
+const CHIP = 26;
 
 /**
  * Question 2. What an embedding is: a learned dense vector (a row of cells)
@@ -85,11 +87,11 @@ export const EmbedScene: React.FC = () => {
   const sy = (v: number) => spaceTop + v * spaceH;
 
   // ── word2vec ──
-  const panelTop = y(586);
+  const panelTop = y(560);
   // Low enough that the arcs over the sentence clear the heading's rule by 28px.
   const chipY = panelTop + h(136);
-  const ADV = 22 * 0.6;
-  const widths = SENT.map((w) => w.length * ADV + 24);
+  const ADV = CHIP * 0.6;
+  const widths = SENT.map((w) => w.length * ADV + 26);
   const xs = widths.map((_, i) => X0 + widths.slice(0, i).reduce((a, b) => a + b + 12, 0));
   const mid = (i: number) => xs[i] + widths[i] / 2;
   const slide = ease(frame, w2vAt + 4, 26);
@@ -98,7 +100,7 @@ export const EmbedScene: React.FC = () => {
   const centreLit = ease(frame, givenAt, 10);
 
   // ── GloVe ──
-  const G = { x: 1010, y: panelTop + h(96), n: 6, size: 168 };
+  const G = { x: 1010, y: panelTop + h(96), n: 6, size: 186 };
   const gc = (G.size - 5 * 3) / 6;
   const fact = ease(frame, factAt, 16);
 
@@ -124,9 +126,9 @@ export const EmbedScene: React.FC = () => {
 
         {/* Something discrete: a word, a user, a product. */}
         {[
-          { Icon: WholeWord, text: "a word", at: wordAt },
-          { Icon: User, text: "a user", at: userAt },
-          { Icon: Package, text: "a product", at: productAt },
+          { Icon: WholeWord, text: "A word", at: wordAt },
+          { Icon: User, text: "A user", at: userAt },
+          { Icon: Package, text: "A product", at: productAt },
         ].map(({ Icon, text, at }, i) => {
           const p = pop(frame, at, fps, 14);
           if (p <= 0.001) return null;
@@ -135,7 +137,7 @@ export const EmbedScene: React.FC = () => {
               key={text}
               style={{
                 position: "absolute",
-                left: X0 - 10 + i * 125,
+                left: X0 - 14 + i * 136,
                 top: top + h(30),
                 width: 120,
                 display: "flex",
@@ -147,7 +149,7 @@ export const EmbedScene: React.FC = () => {
               }}
             >
               <Icon size={46} color={INK} strokeWidth={1.8} />
-              <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{text}</span>
+              <span style={{ ...label(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{text}</span>
             </div>
           );
         })}
@@ -174,11 +176,11 @@ export const EmbedScene: React.FC = () => {
             style={{
               position: "absolute",
               left: TABLE.x,
-              top: rowY(r) + 4,
+              top: rowY(r) + 1,
               width: 64,
               textAlign: "right",
               fontFamily: MONO,
-              fontSize: 21,
+              fontSize: 24,
               fontWeight: 500,
               color: r === LIT ? INK : INK_SOFT,
               opacity: grow,
@@ -187,20 +189,20 @@ export const EmbedScene: React.FC = () => {
             {r}
           </div>
         ))}
-        <Line at={tableAt + 6} x={TABLE.x} y={rowY(TABLE.ids) + h(14)} size={21} color={INK_SOFT}>
-          id, then its learned vector
+        <Line at={tableAt + 6} x={TABLE.x} y={rowY(TABLE.ids) + h(14)} size={24} color={INK_SOFT}>
+          ID, then its learned vector
         </Line>
         <div
           style={{
             position: "absolute",
-            left: lerp(TABLE.x - 150, TABLE.x - 104, idIn),
-            top: rowY(LIT) + 1,
+            left: lerp(TABLE.x - 156, TABLE.x - 112, idIn),
+            top: rowY(LIT) - 2,
             opacity: idIn,
             padding: "2px 10px",
             border: `2px solid ${INK}`,
             borderRadius: 7,
             fontFamily: MONO,
-            fontSize: 21,
+            fontSize: 24,
             fontWeight: 500,
             color: INK,
             whiteSpace: "nowrap",
@@ -233,8 +235,8 @@ export const EmbedScene: React.FC = () => {
             />
           ) : null}
         </Svg>
-        <Line at={nearAt + 14} x={sx(PAIR[1][0]) + 60} y={sy(PAIR[1][1]) - 20} size={21}>
-          similar, so near
+        <Line at={nearAt + 14} x={sx(PAIR[1][0]) + 60} y={sy(PAIR[1][1]) - 24} size={24}>
+          Similar, so near
         </Line>
 
         {/* ── How word2vec and GloVe learn them ── */}
@@ -246,7 +248,6 @@ export const EmbedScene: React.FC = () => {
           if (p <= 0) return null;
           const centre = i === CENTRE;
           const inWin = Math.abs(i - CENTRE) <= 2;
-          const ink = centre ? INK : INK;
           return (
             <div
               key={i}
@@ -262,10 +263,10 @@ export const EmbedScene: React.FC = () => {
                 background: centre ? `color-mix(in srgb, ${HIGHLIGHT} ${centreLit * 100}%, transparent)` : undefined,
                 borderRadius: 7,
                 fontFamily: MONO,
-                fontSize: 22,
+                fontSize: CHIP,
                 fontWeight: 500,
                 lineHeight: 1.15,
-                color: ink,
+                color: INK,
                 opacity: p * (inWin || slide < 1 ? 1 : 0.45),
               }}
             >
@@ -276,14 +277,14 @@ export const EmbedScene: React.FC = () => {
         {/* The window, sliding into place. */}
         <Svg opacity={ease(frame, w2vAt + 4, 10)}>
           <path
-            d={`M${winFrom},${chipY + h(48)} L${winFrom},${chipY + h(58)} L${winTo},${chipY + h(58)} L${winTo},${chipY + h(48)}`}
+            d={`M${winFrom},${chipY + 52} L${winFrom},${chipY + 64} L${winTo},${chipY + 64} L${winTo},${chipY + 52}`}
             fill="none"
             stroke={INK_SOFT}
             strokeWidth={2}
           />
         </Svg>
-        <Line at={w2vAt + 30} x={(xs[CENTRE - 2] + xs[CENTRE + 2] + widths[CENTRE + 2]) / 2} y={chipY + h(70)} size={21} color={INK_SOFT} align="center" width={240}>
-          a sliding window
+        <Line at={w2vAt + 30} x={(xs[CENTRE - 2] + xs[CENTRE + 2] + widths[CENTRE + 2]) / 2} y={chipY + 72} size={24} color={INK_SOFT} align="center" width={240}>
+          A sliding window
         </Line>
         {/* The centre word predicts its neighbours. */}
         {[CENTRE - 2, CENTRE - 1, CENTRE + 1, CENTRE + 2].map((j, k) => {
@@ -339,18 +340,18 @@ export const EmbedScene: React.FC = () => {
             </g>
           ) : null}
         </Svg>
-        <Line at={gloveAt + 10} x={G.x} y={G.y + G.size + h(20)} size={21} color={INK_SOFT}>
-          word by word, whole corpus
+        <Line at={gloveAt + 10} x={G.x} y={G.y + G.size + 18} size={24} color={INK_SOFT}>
+          Word by word, whole corpus
         </Line>
-        <Line at={factAt + 8} x={G.x + G.size + 74 + 2 * (gc + 3) + 20} y={G.y + 2 * (gc + 3) + h(22)} size={21} color={INK_SOFT}>
-          two thin matrices
+        <Line at={factAt + 8} x={G.x + G.size + 74 + 2 * (gc + 3) + 20} y={G.y + 2 * (gc + 3) + 20} size={24} color={INK_SOFT}>
+          Two thin matrices
         </Line>
 
-        <Line at={neighAt + 30} x={X0} y={chipY + h(112)} size={21} color={INK_SOFT}>
+        <Line at={neighAt + 30} x={X0} y={chipY + 118} size={24} color={INK_SOFT}>
           CBOW, the other variant: the neighbors predict the word
         </Line>
 
-        <Line at={bothAt} x={X0} y={y(884)} size={26} weight={500}>
+        <Line at={bothAt} x={X0} y={chipY + 176} size={28}>
           Both give each word <Mark at={fixedAt + 4}>one fixed vector</Mark>
         </Line>
       </Drift>

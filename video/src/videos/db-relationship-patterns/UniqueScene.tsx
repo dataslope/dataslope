@@ -3,7 +3,6 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { Entity, Relation, useEntityLayout } from "../../editorial/erd";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK } from "../../editorial/style";
 import { FigLabel, type Pt } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -35,8 +34,8 @@ const LIST_W = 760;
 const LIST_SIZE = 24;
 /** The next shape, glimpsed under the error: one table, its line coming back. */
 const PREVIEW_X = 860;
-const PREVIEW_Y = 760;
-const LOOP = 72;
+const PREVIEW_Y = 776;
+const LOOP = 60;
 
 /**
  * What makes it one to one: the foreign key alone takes a second profile for
@@ -106,14 +105,14 @@ export const UniqueScene: React.FC = () => {
       <Drift from={from} to={lastAt + 30} scale={0.016} origin={[960, y(600)]}>
       <Drift from={lastAt} to={n.beat("self").from} scale={0.03} origin={[960, y(600)]}>
         <div style={{ position: "absolute", inset: 0, opacity: fade }}>
-          <FigLabel n="15" title="Ada's two profile rows" at={from - 4} x={g.x} y={figY} />
+          <FigLabel n="15" title="Ada’s two profile rows" at={from - 4} x={g.x} y={figY} />
           <Caption at={from - 2} x={g.x} y={nameY}>
             user_profiles
           </Caption>
           <ColTag g={g} col={U} at={fkAt} out={uniqueAt - 12}>
             FK
           </ColTag>
-          <ColTag g={g} col={U} at={uniqueAt} color={ACCENT_INK}>
+          <ColTag g={g} col={U} at={uniqueAt}>
             FK, unique
           </ColTag>
           <DbTable
@@ -144,11 +143,11 @@ export const UniqueScene: React.FC = () => {
           </Caption>
           <Listing lines={OTO.secondSql} x={LIST_X} top={listTop} width={LIST_W} size={LIST_SIZE} at={secondAt - 10} lineAt={lineAt} />
           <Reply x={LIST_X} y={listTop + listH + 20} at={secondAt + 10} text={OTO.secondLoose} out={uniqueAt - 4}>
-            with only the foreign key: {OTO.looseAda} profiles for Ada
+            With only the foreign key: {OTO.looseAda} profiles for Ada
           </Reply>
           <ErrorBox
             x={LIST_X}
-            top={listTop + listH + 20}
+            top={listTop + listH + 14}
             width={1180}
             at={bouncesAt}
             message={OTO.second.message}

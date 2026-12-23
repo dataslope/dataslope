@@ -133,7 +133,7 @@ export const RepeatScene: React.FC = () => {
           ...halo,
         }}
       >
-        <span style={note(21, INK_SOFT)}>true average </span>
+        <span style={note(22, INK_SOFT)}>True average </span>
         <span style={{ ...note(22, INK), fontWeight: 500 }}>{fmt(TRUE_MEAN)}</span>
       </div>
 
@@ -148,21 +148,21 @@ export const RepeatScene: React.FC = () => {
         <span style={{ ...note(24, RANDOM_INK), fontWeight: 500, ...halo }}>{RANDOM_ABOVE} above</span>
       </Note>
       <Note at={bothFrom} x={160} y={y(700)}>
-        <div style={{ ...label(21, RANDOM_INK) }}>At random</div>
-        <div style={{ ...body(30, true), color: INK, marginTop: 4 }}>a miss either way</div>
+        <div style={{ ...label(22, RANDOM_INK) }}>At random</div>
+        <div style={{ ...body(30, true), color: INK, marginTop: 4 }}>A miss either way</div>
       </Note>
 
       {/* "Near eighty, every single time." */}
       <Bracket x0={sx(X, EASY_MIN)} x1={sx(X, EASY_MAX)} y={y(EASY_TOP - 30)} at={timeAt - 4} color={EASY} />
       <Note at={timeAt} x={sx(X, EASY_MAX) + 22} y={y(EASY_TOP - 52)}>
         <div style={{ ...note(24, EASY_INK), fontWeight: 500, ...halo }}>
-          all {REPEAT_COUNT} from {fmt(EASY_MIN)}
+          All {REPEAT_COUNT} from {fmt(EASY_MIN)}
         </div>
         <div style={{ ...note(24, EASY_INK), fontWeight: 500, ...halo }}>to {fmt(EASY_MAX)}</div>
       </Note>
       <Note at={everyFrom} x={860} y={y(700)}>
-        <div style={{ ...label(21, EASY_INK) }}>The easy way</div>
-        <div style={{ ...body(30, true), color: INK, marginTop: 4 }}>a miss one way, every time</div>
+        <div style={{ ...label(22, EASY_INK) }}>The easy way</div>
+        <div style={{ ...body(30, true), color: INK, marginTop: 4 }}>A miss one way, every time</div>
       </Note>
 
       {/* The name for it. */}

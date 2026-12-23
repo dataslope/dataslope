@@ -6,6 +6,22 @@ Eight reviewers watched every video as newcomers: all of the narration, and the 
 
 The full list, video by video, is in [findings.md](20261223-video-design-and-newcomer-review/findings.md).
 
+## Done since
+
+This page describes the videos as they were released on 2026-12-23. These parts of it are now fixed:
+
+- **Statements:** all 28 in section 1, on the page and in the narration, along with the lessons that made the same mistakes.
+- **Words:** terms a newcomer would not know get a short explanation, and the videos no longer carry any mention of "the lesson", "the course" or a unit number.
+- **Pages:** the seven broken ones.
+- **Type:** words are at least 22 px, and code and tables are larger. Code under 22 px went from 51% to none. Superscripts, subscripts and one kind of table badge stay smaller.
+- **Color:** text on a colored band is black, and the bands are lighter. Text below 3:1 contrast went from 4.6% to 1.7%. Red only means wrong. A page colors a few key words, not whole sentences.
+- **Arrows:** one open arrowhead everywhere.
+- **Page turns:** a page stays up until the next one arrives, and a question shows together with its number. Some turns used to be blank for two to three seconds.
+- **Stillness:** no re-recorded video holds the same picture for three seconds or more.
+- **Pictures:** one was added, for the opening of the Data Analyst series, the only series without one. The rest of the pages were looked at and left as they are, since more pictures would crowd them.
+
+Still open: most of the polish findings in the full list, and the choice of which interview questions to reframe or cut.
+
 ## The short answer
 
 | Question | Answer |

@@ -49,8 +49,8 @@ const scalar = (figure: string, id: string) => table(figure, id).rows[0][0];
 export const BOUNDARY = {
   /** The page's nine orders, each with whether each filter keeps it. */
   kept: table("boundary", "kept"),
-  /** The page's query (each WHERE broken after its column, to fit the
-   *  panel), and its two totals. */
+  /** The page's query (the half-open range on two lines, to fit
+   *  the panel), and its two totals. */
   page: query("boundary", "page"),
   /** The assistant's query alone, as the page's concept check describes it. */
   assistant: query("boundary", "assistant"),
@@ -78,6 +78,6 @@ export const NULLS = {
   withoutNull: Number(scalar("nulls", "withoutNull")),
 };
 
-/** The engine and version the figures ran on ("PostgreSQL 18.3 (PGlite
- *  0.5.8)"), for reference: no version goes on screen. */
+/** The engine and version the figures ran on ("PostgreSQL 19.0 (PGlite
+ *  0.6.3)"), for reference: no version goes on screen. */
 export const RUNTIME = FIGURES.boundary.version;

@@ -13,13 +13,15 @@ import { ADDITIVE, RAPID, type Table } from "./data";
 import { Caption, colsOf, DataTable, Drift, geoOf, Headline, Kicker, MARK, MARK_KEY, MARK_OK, Mono, OK_INK, SERIES, TableName, Verdict, type CellSwap } from "./parts";
 import { LIST_W, LIST_X, Q, R_X, ROW, RULE_X, type Ctx } from "./rapid";
 
-const ROWS = { headH: 40, rowH: 40, bodySize: 22, headSize: 20 } as const;
+const ROWS = { headH: 40, rowH: 41, bodySize: 24, headSize: 22 } as const;
 const LIST_TOP = 300;
 
-/** Rows of a table whose first column matches `value`. */
+/** The rows of a table whose column `col` holds `value`, without that column:
+ *  the table's name says whose they are. */
 const where = (t: Table, col: string, value: string): Table => {
   const j = t.cols.indexOf(col);
-  return { cols: t.cols, rows: t.rows.filter((r) => r[j] === value) };
+  const rest = (r: string[]) => r.filter((_, i) => i !== j);
+  return { cols: rest(t.cols), rows: t.rows.filter((r) => r[j] === value).map(rest) };
 };
 
 // ── 10. The three types of fact tables ─────────────────────────────────────
@@ -35,7 +37,7 @@ const Types: React.FC<{ c: Ctx }> = ({ c }) => {
   const loanAt = c.w("r-types", "like a loan application");
   const placeAt = c.w("r-types", "updated in place");
   const milestoneAt = c.w("r-types", "as each milestone lands");
-  const T = { cols: RAPID.transactions.cols, rows: RAPID.transactions.rows.slice(0, 3) };
+  const T = { cols: RAPID.transactions.cols, rows: RAPID.transactions.rows.slice(0, 2) };
   const tg = geoOf(T, R_X, c.top + c.h(40), c.h, ROWS);
   const B = { cols: ADDITIVE.balance.cols, rows: ADDITIVE.balance.rows.slice(0, 2) };
   const bg = geoOf(B, R_X, tg.rowTop(T.rows.length) + c.h(84), c.h, ROWS);
@@ -102,28 +104,27 @@ const Periodic: React.FC<{ c: Ctx }> = ({ c }) => {
   const rowAt = c.w("r-periodic", "is still a row");
   const T = where(RAPID.transactions, "account", "Ben");
   const B = where(ADDITIVE.balance, "account", "Ben");
-  const opts = { headH: 40, rowH: 42, bodySize: 21, headSize: 19 } as const;
-  const tg = geoOf(T, R_X, c.top + c.h(40), c.h, opts);
-  const bg = geoOf(B, tg.right + 50, c.top + c.h(40), c.h, opts);
+  const tg = geoOf(T, R_X, c.top + c.h(40), c.h, { ...ROWS, rowH: 44 });
+  const bg = geoOf(B, tg.right + 90, c.top + c.h(40), c.h, { ...ROWS, rowH: 44 });
   const feb = B.rows.findIndex((r) => r[0].startsWith("2024-02"));
   const [txns, balance] = RAPID.benFebruary.rows[0];
   return (
     <>
       <TableName g={tg} at={askTxAt}>
-        Ben&apos;s transactions
+        Ben’s transactions
       </TableName>
       <DataTable g={tg} cols={colsOf(T)} at={askTxAt} rows={T.rows.map((cells, i) => ({ cells, at: benAt - 2 + i * 4 }))} />
       <TableName g={bg} at={askSnapAt}>
-        Ben&apos;s month-ends
+        Ben’s month-ends
       </TableName>
       <DataTable
         g={bg}
         cols={colsOf(B)}
         at={askSnapAt}
         rows={B.rows.map((cells, i) => ({ cells, at: stoodAt + 4 + i * 3 }))}
-        marks={[{ row: feb, col: 2, at: balAt + 2 }]}
+        marks={[{ row: feb, col: B.cols.indexOf("balance"), at: balAt + 2 }]}
       />
-      <Verdict at={benAt + 6} x={R_X} y={bg.rowTop(B.rows.length) + c.h(50)} label="Ben's transactions in February" value={txns} size={25} />
+      <Verdict at={benAt + 6} x={R_X} y={bg.rowTop(B.rows.length) + c.h(50)} label="Ben’s transactions in February" value={txns} size={25} />
       <Verdict at={rowAt} x={R_X} y={bg.rowTop(B.rows.length) + c.h(102)} label="His February balance, still a row" value={balance} tone="ok" size={25} />
     </>
   );
@@ -141,10 +142,10 @@ const Factless: React.FC<{ c: Ctx }> = ({ c }) => {
   const keysAt = c.w("r-factless", "Keys and no measures");
   const whichAt = c.w("r-factless", "which products were on promotion");
   const countAt = c.w("r-factless", "Count rows to answer it");
-  const askedAt = c.w("r-factless", "count what's asked");
+  const askedAt = c.w("r-factless", "count what’s asked");
   const threeAt = c.w("r-factless", "promoted three products last week");
   const elevenAt = c.w("r-factless", "in eleven rows");
-  const e = useEntityLayout({ x: R_X, y: c.top + c.h(40), width: 380, name: "fact_promotion_coverage", columns: COVERAGE });
+  const e = useEntityLayout({ x: R_X, y: c.top + c.h(40), width: 380, text: 24, name: "fact_promotion_coverage", columns: COVERAGE });
   const S = RAPID.factlessByProduct;
   const sg = geoOf(S, e.right + 80, c.top + c.h(40), c.h, ROWS);
   const days = S.rows.map((r) => r[1]);
@@ -232,17 +233,17 @@ const Junk: React.FC<{ c: Ctx }> = ({ c }) => {
   const oneAt = c.w("r-junk", "one key on the fact instead of three flags");
   const J = RAPID.junk;
   const flags = J.cols.slice(1);
-  const jg = geoOf(J, R_X, c.top + c.h(110), c.h, { headH: 40, rowH: 36, bodySize: 21, headSize: 19 });
+  const jg = geoOf(J, R_X, c.top + c.h(110), c.h, { headH: 42, rowH: 41, bodySize: 24, headSize: 22 });
   return (
     <>
       <Caption at={askAt} x={R_X} y={c.top}>
         Three flags on the fact
       </Caption>
-      <div style={{ position: "absolute", left: R_X, top: c.top + c.h(36), display: "flex", gap: 14, fontSize: 22 }}>
+      <div style={{ position: "absolute", left: R_X, top: c.top + c.h(36), display: "flex", gap: 14, fontSize: 24 }}>
         {flags.map((f, i) => {
           const p = Math.min(1, pop(frame, flagAt[i], fps, 14));
           return (
-            <span key={f} style={{ ...badgeStyle("gray", 22), fontFamily: MONO, fontWeight: 500, opacity: p, transform: `scale(${0.8 + 0.2 * p})` }}>
+            <span key={f} style={{ ...badgeStyle("gray", 24), fontFamily: MONO, fontWeight: 500, opacity: p, transform: `scale(${0.8 + 0.2 * p})` }}>
               {f}
             </span>
           );
@@ -285,11 +286,11 @@ const DateDim: React.FC<{ c: Ctx }> = ({ c }) => {
   const fiscalAt = c.w("r-date", "the fiscal calendar");
   const R = RAPID.dateRow;
   const T: Table = { cols: ["column", "value"], rows: R.cols.map((col, j) => [col, R.rows[0][j]]) };
-  const tg = geoOf(T, R_X, c.top + c.h(40), c.h, { headH: 38, rowH: 34, bodySize: 21, headSize: 19 });
+  const tg = geoOf(T, R_X, c.top + c.h(40), c.h, { headH: 42, rowH: 42, bodySize: 24, headSize: 22 });
   const at = (col: string) => T.rows.findIndex((r) => r[0] === col);
   const workedCols = ["year", "quarter", "month", "week_of_year", "is_weekend"];
   const [days] = RAPID.dateCount.rows[0];
-  const NOTE_X = tg.right + 70;
+  const NOTE_X = tg.right + 50;
   return (
     <>
       <TableName g={tg} at={askAt}>
@@ -318,7 +319,7 @@ const DateDim: React.FC<{ c: Ctx }> = ({ c }) => {
       </Note>
       <Note at={holidayAt} x={NOTE_X} y={tg.rowTop(at("is_holiday")) - c.h(30)}>
         <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
-          <Mono>is_holiday</Mono>, from the business&apos;s list
+          <Mono>is_holiday</Mono>, from the business’s list
         </span>
       </Note>
       <Note at={fiscalAt} x={NOTE_X} y={tg.rowTop(at("is_holiday")) + c.h(14)}>

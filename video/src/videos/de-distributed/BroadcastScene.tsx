@@ -139,7 +139,7 @@ export const BroadcastScene: React.FC = () => {
           <span style={{ ...label(27, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Broadcast join</span>
         </Note>
         <Note at={shipAt} x={SRC_X} y={y(SRC_TOP) - h(34)}>
-          <span style={{ ...label(20, inkOf.purple), whiteSpace: "nowrap" }}>small lookup</span>
+          <span style={{ ...label(22, inkOf.purple), whiteSpace: "nowrap" }}>small lookup</span>
         </Note>
         <div
           style={{
@@ -159,7 +159,7 @@ export const BroadcastScene: React.FC = () => {
           const joined = ease(frame, joinAt + 4 + k * 3, 10);
           return (
             <React.Fragment key={k}>
-              <Machine x={EX_X} top={y(EX_TOPS[k])} width={EX_W} height={h(EX_H)} at={shipAt + 2 + k * 2} tone="ok" toneAt={noShuffleAt} name={`executor ${k + 1}`} nameSize={19} />
+              <Machine x={EX_X} top={y(EX_TOPS[k])} width={EX_W} height={h(EX_H)} at={shipAt + 2 + k * 2} tone="ok" toneAt={noShuffleAt} name={`executor ${k + 1}`} nameSize={22} />
               <div style={{ position: "absolute", left: LOOK_X + LOOK_W + 10, top: factTop(k) + blockH / 2 - 17, ...label(26, OK_INK), fontWeight: 500, opacity: joined }}>✓</div>
               <div
                 style={{
@@ -175,7 +175,7 @@ export const BroadcastScene: React.FC = () => {
                   alignItems: "center",
                   paddingLeft: 10,
                   boxSizing: "border-box",
-                  ...label(19, INK),
+                  ...label(22, INK),
                   whiteSpace: "nowrap",
                   overflow: "hidden",
                   opacity: ease(frame, shipAt + 4 + k * 2, 8),
@@ -215,7 +215,7 @@ export const BroadcastScene: React.FC = () => {
           );
         })}
         <Note at={noShuffleAt - 2} x={EX_X} y={y(EX_TOPS[3]) + h(EX_H) + h(12)}>
-          <span style={{ ...note(23, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Joined where it sits: no shuffle</span>
+          <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Joined where it sits: <span style={{ color: OK_INK }}>no shuffle</span></span>
         </Note>
         <Note at={fitsAt - 2} x={NOTE_X} y={y(436)} out={caseAt}>
           <span style={{ ...note(23, INK), display: "block", lineHeight: 1.35, whiteSpace: "nowrap" }}>
@@ -228,7 +228,7 @@ export const BroadcastScene: React.FC = () => {
         </Note>
         <Note at={caseAt} x={NOTE_X} y={y(436)}>
           <span style={{ ...note(23, INK), display: "block", lineHeight: 1.4, whiteSpace: "nowrap" }}>
-            <span style={{ ...label(20, INK_SOFT) }}>An example</span>
+            <span style={{ ...label(22, INK_SOFT) }}>An example</span>
             <br />
             <span style={{ opacity: ease(frame, tbAt, 10) }}>
               <Num>{BROADCAST.factTB}</Num> TB fact table
@@ -241,7 +241,7 @@ export const BroadcastScene: React.FC = () => {
             <span style={{ opacity: ease(frame, fiftyAt, 10) }}>
               × <Num>{BROADCAST.executors}</Num> executors
             </span>
-            <span style={{ opacity: ease(frame, gbAt, 10), color: OK_INK, fontWeight: 500 }}>
+            <span style={{ opacity: ease(frame, gbAt, 10), fontWeight: 500 }}>
               {" = "}
               <span style={{ position: "relative", padding: "0 4px", borderRadius: 4, background: ease(frame, oneGbAt, 10) > 0 ? HIGHLIGHT : undefined }}>
                 <Num>{BROADCAST.broadcastMB / 1000}</Num> GB
@@ -249,14 +249,16 @@ export const BroadcastScene: React.FC = () => {
             </span>
           </span>
         </Note>
-        <Note at={thresholdAt - 2} x={NOTE_X} y={y(640)}>
-          <span style={{ ...label(20, INK_SOFT), display: "block", whiteSpace: "nowrap" }}>Automatic below</span>
-          <span style={{ fontFamily: MONO, fontSize: 19, fontWeight: 500, color: INK, fontVariantLigatures: "none", whiteSpace: "nowrap" }}>
-            spark.sql.autoBroadcastJoinThreshold
+        <Note at={thresholdAt - 2} x={NOTE_X} y={y(630)}>
+          <span style={{ ...label(22, INK_SOFT), display: "block", whiteSpace: "nowrap" }}>Automatic below</span>
+          <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK, fontVariantLigatures: "none", whiteSpace: "nowrap", display: "block", lineHeight: 1.3 }}>
+            spark.sql.
+            <br />
+            autoBroadcastJoinThreshold
           </span>
         </Note>
-        <Note at={thresholdAt + 10} x={NOTE_X} y={y(694)}>
-          <span style={{ ...label(20, INK_SOFT), display: "block", lineHeight: 1.3, whiteSpace: "nowrap" }}>
+        <Note at={thresholdAt + 10} x={NOTE_X} y={y(716)}>
+          <span style={{ ...label(22, INK_SOFT), display: "block", lineHeight: 1.3, whiteSpace: "nowrap" }}>
             Default <Num>{BROADCAST.autoThresholdMB}</Num> MB
             {BROADCAST.dimOverThreshold ? (
               <span style={{ opacity: ease(frame, hintAt - 2, 10) }}>
@@ -267,9 +269,9 @@ export const BroadcastScene: React.FC = () => {
             ) : null}
           </span>
         </Note>
-        <Note at={hintAt - 2} x={NOTE_X} y={y(778)}>
-          <span style={{ ...label(20, INK_SOFT), display: "block", whiteSpace: "nowrap" }}>or hint it</span>
-          <span style={{ fontFamily: MONO, fontSize: 20, fontWeight: 500, color: INK, fontVariantLigatures: "none", whiteSpace: "nowrap" }}>
+        <Note at={hintAt - 2} x={NOTE_X} y={y(786)}>
+          <span style={{ ...label(22, INK_SOFT), display: "block", whiteSpace: "nowrap" }}>Or hint it</span>
+          <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK, fontVariantLigatures: "none", whiteSpace: "nowrap" }}>
             broadcast(small_dim)
           </span>
         </Note>
@@ -304,7 +306,7 @@ export const BroadcastScene: React.FC = () => {
                 }}
               >
                 {keys.map((k) => (
-                  <span key={k} style={{ width: CHIP, textAlign: "center", ...note(21, INK), fontWeight: 500 }}>
+                  <span key={k} style={{ width: CHIP, textAlign: "center", ...note(22, INK), fontWeight: 500 }}>
                     {k}
                   </span>
                 ))}
@@ -331,10 +333,10 @@ export const BroadcastScene: React.FC = () => {
           );
         })}
         <Note at={defaultAt} x={R0} y={y(SRC_TOPS[0]) - h(36)}>
-          <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>Both sides large</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Both sides large</span>
         </Note>
         <Note at={bothAt + 4} x={R0} y={y(SRC_TOPS[3]) + h(66)}>
-          <span style={{ ...label(21, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Both shuffled</span>
+          <span style={{ ...label(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Both shuffled</span>
         </Note>
         {co.map((c, r) => {
           const p = ease(frame, bothAt + 10 + r * 3, 12);
@@ -342,7 +344,7 @@ export const BroadcastScene: React.FC = () => {
             <React.Fragment key={r}>
               <Machine x={CO_X} top={y(CO_TOPS[r])} width={CO_W} height={h(CO_H)} at={bothAt + 6 + r * 3} />
               <Note at={bothAt + 8 + r * 3} x={CO_X + CO_W + 14} y={y(CO_TOPS[r]) + h(CO_H) / 2 - 14}>
-                <span style={{ ...label(19, INK_SOFT), whiteSpace: "nowrap" }}>{RANGES[r]}</span>
+                <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>{RANGES[r]}</span>
               </Note>
               {/* The pointer that walks both sorted rows once. */}
               {merged > 0 && merged < 1 ? (
@@ -386,8 +388,8 @@ export const BroadcastScene: React.FC = () => {
           );
         })}
         <Note at={sortAt} x={CO_X} y={y(CO_TOPS[0]) - h(40)}>
-          <span style={{ ...label(21, INK), whiteSpace: "nowrap" }}>
-            Sort each<span style={{ opacity: ease(frame, mergeAt, 10), color: OK_INK }}>, merge in one pass</span>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>
+            Sort each<span style={{ opacity: ease(frame, mergeAt, 10) }}>, merge in one pass</span>
           </span>
         </Note>
 
@@ -395,16 +397,19 @@ export const BroadcastScene: React.FC = () => {
         <Note at={anyAt} x={R0} y={y(790)}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
             Any size
-            <span style={{ opacity: ease(frame, twoTbAt, 10), color: ACCENT_INK, fontWeight: 500 }}>
-              , but here about <Num>{BROADCAST.factTB}</Num> TB shuffled
+            <span style={{ opacity: ease(frame, twoTbAt, 10) }}>
+              , but here about{" "}
+              <span style={{ color: ACCENT_INK }}>
+                <Num>{BROADCAST.factTB}</Num> TB shuffled
+              </span>
             </span>
           </span>
         </Note>
         <Note at={smallAt - 2} x={EX_X} y={y(850)}>
-          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            One side small: <span style={{ color: OK_INK }}>broadcast</span>
+          <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
+            One side small: <b>broadcast</b>
             <span style={{ opacity: ease(frame, largeAt, 10) }}>
-              {" · "}both large: <span style={{ color: OK_INK }}>sort-merge</span>
+              {" · "}both large: <b>sort-merge</b>
             </span>
           </span>
         </Note>
@@ -428,7 +433,7 @@ const Key: React.FC<{ k: number; color: string; x: number; top: number; h: numbe
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
-      ...note(21, INK),
+      ...note(22, INK),
       fontWeight: 500,
       opacity: o,
     }}

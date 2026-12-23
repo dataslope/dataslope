@@ -24,7 +24,7 @@ import { Mono, QMono } from "./mono";
 
 const TOP = 340;
 const LIST_X = 820;
-const SIZE = 22;
+const SIZE = 24;
 
 /**
  * Questions 16 and 17. The page's melt call turns two customers' quarterly
@@ -107,7 +107,7 @@ export const ReshapeScene: React.FC = () => {
           rows={RESHAPE.wide.rows.map((cells, i) => ({ cells, at: asked - 2 + i * 3 }))}
           marks={quarters.flatMap((_, q) => RESHAPE.wide.rows.map((__, i) => ({ row: i, col: 2 + q, at: turnsAt + q * 12 + i * 3 })))}
         />
-        <Listing lines={RESHAPE.melted.lines} x={LIST_X} top={y(TOP)} width={600} size={SIZE} at={meltAt - 4} out={out16} />
+        <Listing lines={RESHAPE.melted.lines} x={LIST_X} top={y(TOP)} width={650} size={SIZE} at={meltAt - 4} out={out16} />
         <TableName g={mg} at={turnsAt + 4} out={out16}>
           long
         </TableName>
@@ -143,7 +143,7 @@ export const ReshapeScene: React.FC = () => {
           ]}
         />
         <Listing lines={RESHAPE.pivot.lines} x={LIST_X} top={y(TOP)} width={1000} size={SIZE} at={onlyAt - 4} />
-        <ErrorBox x={LIST_X} top={errTop} width={1000} at={dupAt - 4} kind={RESHAPE.pivot.kind} message={RESHAPE.pivot.message} />
+        <ErrorBox size={SIZE} x={LIST_X} top={errTop} width={1000} at={dupAt - 4} kind={RESHAPE.pivot.kind} message={RESHAPE.pivot.message} />
         <Listing
           lines={PT.lines}
           x={LIST_X}
@@ -164,7 +164,7 @@ export const ReshapeScene: React.FC = () => {
           ]}
         />
         <Note at={meanAt - 2} x={pg.x} y={pg.rowTop(PT.rows.length) + h(30)}>
-          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(26, INK_SOFT), whiteSpace: "nowrap" }}>
             With no <Mono>aggfunc</Mono>, the mean:
             <br />
             {dupRegion} and {dupCat} would be <Num>{meanValue}</Num>

@@ -55,7 +55,7 @@ export const BayesScene: React.FC = () => {
   const healthyW = BARS.x1 - BARS.x0;
   const bars = [
     { key: "has", name: "Have it", count: COUNT.sick, w: Math.max(4, (healthyW * COUNT.sick) / COUNT.healthy), color: COLOR.hasIt, ink: COLOR_INK.hasIt },
-    { key: "not", name: "Don't have it", count: COUNT.healthy, w: healthyW, color: COLOR.crowd, ink: INK_SOFT },
+    { key: "not", name: "Don’t have it", count: COUNT.healthy, w: healthyW, color: COLOR.crowd, ink: INK_SOFT },
   ];
   const rates = `${SENSITIVITY} × ${PREVALENCE} ÷ (${SENSITIVITY} × ${PREVALENCE} + ${(1 - SPECIFICITY).toFixed(2)} × ${1 - PREVALENCE}) = ${BAYES.toFixed(3)}`;
 
@@ -68,7 +68,7 @@ export const BayesScene: React.FC = () => {
         firstAt={start - 6}
         secondAt={shareAt - 2}
       />
-      <FigLabel n="3" title="Bayes' rule, as a count" at={start + 4} x={160} y={y(196)} />
+      <FigLabel n="3" title="Bayes’ rule, as a count" at={start + 4} x={160} y={y(196)} />
 
       {/* The fraction and the answer at one size, as one line of math; the
           two readings in a column of their own, well clear of the big
@@ -87,7 +87,7 @@ export const BayesScene: React.FC = () => {
         <Held at={numAt - 2} style={{ justifySelf: "center", ...headline(104), color: COLOR_INK.hasIt }}>
           {num(COUNT.tp)}
         </Held>
-        <Held at={resultAt} style={{ gridRow: "1 / 4", gridColumn: 2, ...headline(104, true), color: COLOR_INK.falseAlarm }}>
+        <Held at={resultAt} style={{ gridRow: "1 / 4", gridColumn: 2, ...headline(104, true), color: INK }}>
           ≈ {pct(PPV)}
         </Held>
         <Held at={shareAt + 4} style={{ gridColumn: 3, marginLeft: READINGS_GAP }}>
@@ -119,12 +119,12 @@ export const BayesScene: React.FC = () => {
         <Held at={everyoneAt + 4} style={{ gridColumn: 3, marginLeft: READINGS_GAP }}>
           <div style={label(24, INK)}>Everyone who tests positive</div>
           <div style={{ ...note(22, INK_SOFT), marginTop: 4 }}>
-            plus {pct(1 - SPECIFICITY)} of the {num(COUNT.healthy)} who don&apos;t
+            plus {pct(1 - SPECIFICITY)} of the {num(COUNT.healthy)} who don’t
           </div>
         </Held>
       </div>
       <Note at={resultAt + 14} x={160} y={y(520)}>
-        <span style={note(20, INK_SOFT)}>The same in rates: {rates}</span>
+        <span style={note(22, INK_SOFT)}>The same in rates: {rates}</span>
       </Note>
 
       {ILLUSTRATIONS ? (

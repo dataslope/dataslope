@@ -9,7 +9,7 @@ import { MONO } from "../../theme/fonts";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { CONDITIONS, type Cell, PIVOT, printed, REFERENCES, TEXT } from "./data";
-import { Drift, type FormulaMark, FormulaBar, Headline, Kicker, MARK, MARK_BAD, MARK_OK, Mono, Sheet, sheetGeometry, Spot, X0 } from "./parts";
+import { Drift, type FormulaMark, FormulaBar, Headline, Kicker, MARK, MARK_BAD, MARK_OK, Mono, RangeBox, Sheet, sheetGeometry, Spot, X0 } from "./parts";
 
 /** Where the answers go: right of the list. */
 const R_X = 760;
@@ -43,16 +43,14 @@ const Slot: React.FC<{ c: Ctx; k: number; cell: Cell; at: number; resultAt: numb
     resultAt={resultAt}
     tone="ok"
     marks={marks}
-    // A long formula sets a little smaller, so it fits the bar.
-    size={(cell.formula ?? "").length > 54 ? 20 : 21}
   />
 );
 
 /** The ten orders, small, under the formulas that read them. */
 const Orders: React.FC<{ c: Ctx; at: number; fills: { r: number; c: number; at: number; color: string }[] }> = ({ c, at, fills }) => {
-  const g = sheetGeometry({ x: R_X, top: c.y(TOP) + c.h(140), widths: [48, 88, 104, 100], rows: 11, rowH: c.h(34) });
+  const g = sheetGeometry({ x: R_X, top: c.y(TOP) + c.h(140), widths: [58, 104, 126, 118], rows: 11, rowH: c.h(34) });
   return (
-    <Sheet g={g} values={PIVOT.orders.map((r) => r.map(String))} at={at} bold={(r) => r === 1} size={19} fills={fills} />
+    <Sheet g={g} values={PIVOT.orders.map((r) => r.map(String))} at={at} bold={(r) => r === 1} fills={fills} />
   );
 };
 
@@ -134,11 +132,15 @@ const Split: React.FC<{ c: Ctx }> = ({ c }) => {
   const userAt = c.w("r-split", "the username");
   const joinAt = c.w("r-split", "Text join");
   const blanksAt = c.w("r-split", "skips the blanks");
+  // The address the formula splits, in its cell.
+  const g = sheetGeometry({ x: R_X, top: c.y(TOP), widths: [330], rows: 2, rowH: c.h(44) });
   return (
     <>
-      <Slot c={c} k={0} cell={TEXT.username} at={at} resultAt={userAt - 2} />
-      <Slot c={c} k={1} cell={TEXT.join} at={joinAt} resultAt={blanksAt - 4} marks={[{ text: "TRUE", color: MARK, at: blanksAt - 4 }]} />
-      <Note at={joinAt + 12} x={R_X} y={c.y(TOP) + c.h(140)}>
+      <Sheet g={g} values={TEXT.contact.map((v) => [v])} at={at - 6} bold={(r) => r === 1} />
+      <RangeBox g={g} r0={2} r1={2} c0={0} c1={0} at={at + 8} out={joinAt} />
+      <Slot c={c} k={2.35} cell={TEXT.username} at={at} resultAt={userAt - 2} />
+      <Slot c={c} k={3.7} cell={TEXT.join} at={joinAt} resultAt={blanksAt - 4} marks={[{ text: "TRUE", color: MARK, at: blanksAt - 4 }]} />
+      <Note at={joinAt + 12} x={R_X} y={c.y(TOP) + 3.7 * c.h(62) + c.h(58)}>
         <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
           <Mono color={INK}>TRUE</Mono> skips the empty <Mono color={INK}>&quot;&quot;</Mono>: no double space
         </span>
@@ -175,7 +177,7 @@ const Format: React.FC<{ c: Ctx }> = ({ c }) => {
   const at = c.w("r-format", "Conditional formatting colors");
   const overAt = c.w("r-format", "Over a hundred fifty");
   const lit = CONDITIONS.over150.flatMap((cell, i) => (cell.value === true ? [i + 2] : []));
-  const g = sheetGeometry({ x: R_X, top: c.y(TOP) + c.h(70), widths: [48, 88, 104, 100], rows: 11, rowH: c.h(34) });
+  const g = sheetGeometry({ x: R_X, top: c.y(TOP) + c.h(70), widths: [58, 104, 126, 118], rows: 11, rowH: c.h(34) });
   return (
     <>
       <div
@@ -195,7 +197,6 @@ const Format: React.FC<{ c: Ctx }> = ({ c }) => {
         values={PIVOT.orders.map((r) => r.map(String))}
         at={at - 2}
         bold={(r) => r === 1}
-        size={19}
         fills={lit.map((r, i) => ({ r, c: 3, at: overAt + 4 + i * 4, color: MARK }))}
       />
     </>
@@ -228,7 +229,7 @@ const Dupes: React.FC<{ c: Ctx }> = ({ c }) => {
   const flagAt = c.w("r-dupes", "flags the repeated email");
   const bothAt = c.w("r-dupes-both", "It flags both copies");
   const firstAt = c.w("r-dupes-both", "keeps the first");
-  const g = sheetGeometry({ x: R_X, top: c.y(TOP) + c.h(140), widths: [250, 120, 130], rows: 5, rowH: c.h(44) });
+  const g = sheetGeometry({ x: R_X, top: c.y(TOP) + c.h(140), widths: [262, 130, 146], rows: 5, rowH: c.h(44) });
   const values = TEXT.emails.map((e, i) =>
     i === 0 ? [e, "repeated", "later copy"] : [e, printed(TEXT.repeated[i - 1].value), printed(TEXT.later[i - 1].value)],
   );
@@ -236,7 +237,7 @@ const Dupes: React.FC<{ c: Ctx }> = ({ c }) => {
   const later = TEXT.later.flatMap((cell, i) => (cell.value === true ? [i + 2] : []));
   return (
     <>
-      <FormulaBar x={R_X} top={c.y(TOP)} width={640} cell={TEXT.repeated[0].ref} formula={TEXT.repeated[0].formula ?? ""} at={at} typeDur={12} size={21} />
+      <FormulaBar x={R_X} top={c.y(TOP)} width={640} cell={TEXT.repeated[0].ref} formula={TEXT.repeated[0].formula ?? ""} at={at} typeDur={12} />
       {/* Counting only down to its own row flags the later copy alone. */}
       <FormulaBar
         x={R_X}
@@ -246,7 +247,6 @@ const Dupes: React.FC<{ c: Ctx }> = ({ c }) => {
         formula={TEXT.later[0].formula ?? ""}
         at={firstAt - 4}
         typeDur={12}
-        size={21}
         marks={[{ text: "$A$2:A2", color: MARK, at: firstAt + 8 }]}
       />
       <Sheet
@@ -255,7 +255,6 @@ const Dupes: React.FC<{ c: Ctx }> = ({ c }) => {
         at={at - 2}
         cellAt={(r, col) => (col === 2 ? firstAt + 8 + r * 2 : col === 1 && r > 1 ? at + 14 + r * 2 : at)}
         bold={(r) => r === 1}
-        size={20}
         fills={[
           ...flagged.flatMap((r, i) => [0, 1].map((col) => ({ r, c: col, at: flagAt + i * 4, out: bothAt, color: MARK }))),
           ...flagged.map((r, i) => ({ r, c: 1, at: bothAt + i * 4, color: MARK_BAD })),
@@ -264,11 +263,11 @@ const Dupes: React.FC<{ c: Ctx }> = ({ c }) => {
       />
       <Note at={bothAt + 6} x={R_X} y={g.bottom + c.h(20)}>
         <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-          <b style={{ color: ACCENT_INK }}>Both copies flag</b>; Remove Duplicates keeps the first
+          <b>Both copies flag</b>; Remove Duplicates keeps the first
         </span>
       </Note>
       <Note at={firstAt + 14} x={R_X} y={g.bottom + c.h(62)}>
-        <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>
+        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
           <Mono color={INK}>$A$2:A2</Mono> stops at its own row, so only the later copy flags
         </span>
       </Note>

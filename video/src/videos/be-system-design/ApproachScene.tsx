@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, BLUE_INK, HIGHLIGHT, INK, INK_SOFT, note } from "../../editorial/style";
+import { ACCENT, HIGHLIGHT, INK, INK_SOFT, note } from "../../editorial/style";
 import { Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -153,7 +153,7 @@ export const ApproachScene: React.FC = () => {
         </div>
 
         {/* The two lists. */}
-        <Line x={X0} y={headY} at={listsAt} size={30} weight={500} color={BLUE_INK}>
+        <Line x={X0} y={headY} at={listsAt} size={30} weight={500} color={INK}>
           Functional
           <span style={{ color: INK_SOFT, fontWeight: 500, opacity: ease(frame, mustAt, 10) }}>: what the system must do</span>
         </Line>
@@ -162,7 +162,7 @@ export const ApproachScene: React.FC = () => {
             {it.text}
           </Line>
         ))}
-        <Line x={NF_X} y={headY} at={listsAt + 6} size={30} weight={500} color={BLUE_INK}>
+        <Line x={NF_X} y={headY} at={listsAt + 6} size={30} weight={500} color={INK}>
           <Mark at={shapesAt} color={HIGHLIGHT}>
             Non-functional
           </Mark>
@@ -214,7 +214,7 @@ export const ApproachScene: React.FC = () => {
           { x: X0 + 620, at: billionAt, n: ESTIMATE.readsPerDay, unit: "redirects a day", system: "Many servers, caches" },
         ].map((f) => (
           <React.Fragment key={f.unit}>
-            <Line x={f.x} y={figY} at={f.at} size={27} weight={500} color={BLUE_INK}>
+            <Line x={f.x} y={figY} at={f.at} size={27} weight={500} color={INK}>
               <Num>{int(f.n)}</Num> {f.unit}
             </Line>
             <Line x={f.x} y={figY + 48} at={Math.max(f.at, sameAt)} size={22} weight={500} color={INK}>
@@ -231,7 +231,7 @@ export const ApproachScene: React.FC = () => {
               color={INK_SOFT}
             />
             {/* What each scale takes, named rather than counted. */}
-            <Line x={f.x + 280} y={figY + 48} at={differentAt + 4} size={22} weight={500} color={BLUE_INK}>
+            <Line x={f.x + 280} y={figY + 48} at={differentAt + 4} size={22} weight={500} color={INK_SOFT}>
               {f.system}
             </Line>
           </React.Fragment>

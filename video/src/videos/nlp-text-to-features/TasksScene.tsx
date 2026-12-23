@@ -93,7 +93,7 @@ export const TasksScene: React.FC = () => {
         {/* ── Fig. 4: the lesson's table, row by row ── */}
         <FigLabel n="4" title="Task by task" at={start - 2} x={X0} y={y(FIG_Y)} />
         {COLS.map((col) => (
-          <Ink key={col.head} at={start + 2} dur={14} style={{ left: col.x, top: y(HEAD_ROW_Y), ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>
+          <Ink key={col.head} at={start + 2} dur={14} style={{ left: col.x, top: y(HEAD_ROW_Y), ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
             {col.head}
           </Ink>
         ))}
@@ -120,7 +120,7 @@ export const TasksScene: React.FC = () => {
 
         {/* The authorship row's reason, from the lesson: the rate of function words. */}
         <Note at={wordsAt - 2} x={COLS[1].x} y={rowTop(3) + 40}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
             How often <i>the</i>, <i>of</i>, <i>that</i> appear: <Reveal at={fingerprintAt - 2}>a fingerprint</Reveal>
           </span>
         </Note>

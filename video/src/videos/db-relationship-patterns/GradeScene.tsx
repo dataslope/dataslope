@@ -3,12 +3,12 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { Entity, Relation, useEntityLayout } from "../../editorial/erd";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK } from "../../editorial/style";
 import { FigLabel } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { courseId, JT, studentId } from "./data";
 import { Caption, DbTable, Drift, FIG_ABOVE, HEAD_H, Head, KEY_INK, Kicker, MARK, MARK_BAD, ROW_H, Tag, tableGeometry } from "./parts";
+import { INK } from "../../editorial/style";
 
 const LEFT_X = 120;
 const RIGHT_X = 820;
@@ -135,10 +135,10 @@ export const GradeScene: React.FC = () => {
                 { row: 0, col: 2, at: bMathAt },
                 { row: 0, col: 2, at: cHistAt + 4, color: MARK_BAD },
               ]}
-              swaps={[{ row: 0, col: 2, at: cHistAt + 4, value: adaGrades, color: ACCENT_INK }]}
+              swaps={[{ row: 0, col: 2, at: cHistAt + 4, value: adaGrades }]}
             />
-            <Tag at={cHistAt + 10} x={sg.x} y={sg.rowTop(1) + 14} color={ACCENT_INK} size={22}>
-              one cell, two grades
+            <Tag at={cHistAt + 10} x={sg.x} y={sg.rowTop(1) + 14} color={INK} size={22}>
+              One cell, two grades
             </Tag>
 
             {/* ── Nor on courses ── */}
@@ -156,10 +156,10 @@ export const GradeScene: React.FC = () => {
                 { row: 0, col: 2, at: adaBAt },
                 { row: 0, col: 2, at: graceCAt + 4, color: MARK_BAD },
               ]}
-              swaps={[{ row: 0, col: 2, at: graceCAt + 4, value: mathGrades, color: ACCENT_INK }]}
+              swaps={[{ row: 0, col: 2, at: graceCAt + 4, value: mathGrades }]}
             />
-            <Tag at={graceCAt + 10} x={cg.x} y={cg.rowTop(1) + 14} color={ACCENT_INK} size={22}>
-              one cell, two grades
+            <Tag at={graceCAt + 10} x={cg.x} y={cg.rowTop(1) + 14} color={INK} size={22}>
+              One cell, two grades
             </Tag>
           </div>
         </div>

@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, TABULAR, note } from "../../editorial/style";
+import { BAR, BLUE_INK, INK, INK_SOFT, TABULAR, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -63,7 +63,7 @@ export const OptScene: React.FC = () => {
   const unitY = (y(BOX.bottom) - y(BOX.top)) / (DOM.y1 - DOM.y0);
 
   const runs: Run[] = [
-    { key: "sgd", color: ACCENT, ink: ACCENT_INK, name: "SGD", what: "Stochastic gradient descent", at: valleyAt },
+    { key: "sgd", color: INK, ink: INK, name: "SGD", what: "Stochastic gradient descent", at: valleyAt },
     { key: "momentum", color: BAR, ink: BLUE_INK, name: "Momentum", what: "A running velocity", at: momAt },
     { key: "rmsprop", color: WARM, ink: WARM_INK, name: "RMSProp", what: "Root mean square propagation", at: rmsAt },
     { key: "adam", color: OK, ink: OK_INK, name: "Adam", what: "Adaptive moment estimation: both", at: adamAt },
@@ -152,15 +152,15 @@ export const OptScene: React.FC = () => {
             {/* SGD's distance to the bottom, measured off above the valley. */}
             <g opacity={ease(frame, threeAt + 2, 10)}>
               {[px(sgdEnd[0]), px(0)].map((x, i) => (
-                <line key={i} x1={x} x2={x} y1={py(BRACKET_Y - 0.1)} y2={py(0) - 15} stroke={ACCENT} strokeWidth={1.6} strokeDasharray="4 5" opacity={0.75} />
+                <line key={i} x1={x} x2={x} y1={py(BRACKET_Y - 0.1)} y2={py(0) - 15} stroke={INK} strokeWidth={1.6} strokeDasharray="4 5" opacity={0.75} />
               ))}
               <path
                 d={`M${px(sgdEnd[0])},${py(BRACKET_Y - 0.1)} L${px(sgdEnd[0])},${py(BRACKET_Y)} L${px(sgdEnd[0]) + (px(0) - px(sgdEnd[0])) * ease(frame, threeAt + 4, 14)},${py(BRACKET_Y)}`}
                 fill="none"
-                stroke={ACCENT}
+                stroke={INK}
                 strokeWidth={2.6}
               />
-              <line x1={px(0)} x2={px(0)} y1={py(BRACKET_Y - 0.1)} y2={py(BRACKET_Y)} stroke={ACCENT} strokeWidth={2.6} opacity={ease(frame, threeAt + 16, 6)} />
+              <line x1={px(0)} x2={px(0)} y1={py(BRACKET_Y - 0.1)} y2={py(BRACKET_Y)} stroke={INK} strokeWidth={2.6} opacity={ease(frame, threeAt + 16, 6)} />
             </g>
 
             {/* Each run's last point, ringed on top of all four paths. */}
@@ -176,24 +176,24 @@ export const OptScene: React.FC = () => {
               );
             })}
           </svg>
-          <Tagline x={(px(sgdEnd[0]) + px(0)) / 2} y={py(BRACKET_Y) - h(36)} width={260} align="center" at={threeAt + 10} size={22} color={ACCENT_INK}>
+          <Tagline x={(px(sgdEnd[0]) + px(0)) / 2} y={py(BRACKET_Y) - h(36)} width={260} align="center" at={threeAt + 10} size={22} color={INK}>
             {OPT.dist.sgd.toFixed(2)} to the bottom
           </Tagline>
-          <Tagline x={px(OPT.start[0]) - 30} y={py(OPT.start[1]) - h(44)} at={valleyAt + 2} size={21} color={INK}>
+          <Tagline x={px(OPT.start[0]) - 30} y={py(OPT.start[1]) - h(44)} at={valleyAt + 2} size={22} color={INK}>
             start
           </Tagline>
-          <Tagline x={px(0) - 50} y={py(0) + h(58)} at={valleyAt + 6} size={21} color={INK}>
+          <Tagline x={px(0) - 50} y={py(0) + h(58)} at={valleyAt + 6} size={22} color={INK}>
             the bottom
           </Tagline>
           <Note at={zigAt - 2} x={BOX.left} y={y(BOX.top) - h(48)}>
-            <span style={{ ...note(24, ACCENT_INK), whiteSpace: "nowrap" }}>
+            <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
               Plain steps: <Mark at={zigAt + 2}>zigzag across</Mark>, <span style={{ opacity: ease(frame, creepAt - 2, 10) }}>creep along</span>
             </span>
           </Note>
           <Note at={paceAt - 2} x={BOX.left + 560} y={y(BOX.top) - h(48)}>
-            <span style={{ ...note(24, WARM_INK), whiteSpace: "nowrap" }}>RMSProp: both directions at a similar pace</span>
+            <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}><span style={{ color: WARM_INK }}>RMSProp</span>: both directions at a similar pace</span>
           </Note>
-          <Tagline x={BOX.left} y={y(BOX.bottom) + h(14)} at={valleyAt + 8} size={19}>
+          <Tagline x={BOX.left} y={y(BOX.bottom) + h(14)} at={valleyAt + 8} size={22}>
             {/* Tagline sets tabular figures, which would set this hyphen a digit wide. */}
             A <span style={{ fontVariantNumeric: "normal" }}>made-up</span> valley; 50 steps each, each at a learning rate that suits it
           </Tagline>
@@ -233,12 +233,12 @@ export const OptScene: React.FC = () => {
               </React.Fragment>
             );
           })}
-          <Tagline x={1720} y={y(LEG_Y) - h(40)} width={330} align="right" at={fiftyAt} size={20}>
+          <Tagline x={1720} y={y(LEG_Y) - h(40)} width={330} align="right" at={fiftyAt} size={22}>
             Distance after {OPT.steps} steps
           </Tagline>
           <Note at={needAt - 2} x={LEG_X} y={y(LEG_Y) + 4 * h(LEG_ROW) + h(4)}>
             <span style={{ ...note(24, INK), whiteSpace: "nowrap", ...TABULAR }}>
-              Plain steps need <b style={{ color: ACCENT_INK }}>{OPT.sgdStepsToAdam}</b> to get as close as Adam
+              Plain steps need <b>{OPT.sgdStepsToAdam}</b> to get as close as Adam
             </span>
           </Note>
         </Fade>

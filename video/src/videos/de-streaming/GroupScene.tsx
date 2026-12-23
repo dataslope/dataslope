@@ -157,7 +157,7 @@ export const GroupScene: React.FC = () => {
           {null}
         </Box>
         <Note at={setAt + 2} x={GA.x + 4} y={y(GA_TOP) - h(36)}>
-          <span style={{ ...label(21, INK), fontWeight: 500, whiteSpace: "nowrap" }}>consumer group A</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Consumer group A</span>
         </Note>
         {[0, 1, 2, 3].map((c) => {
           const at = c < 2 ? setAt + 6 + c * 4 : c === 2 ? thirdAt : fourthAt;
@@ -175,7 +175,7 @@ export const GroupScene: React.FC = () => {
               color={idle ? QUIET : INK}
               ink={idle ? INK_SOFT : INK}
               dashed={idle}
-              size={21}
+              size={22}
               dim={down > 0 ? crashAt + 4 : undefined}
             >
               <span>
@@ -206,7 +206,7 @@ export const GroupScene: React.FC = () => {
           }}
         />
         <Note at={rebalanceAt} x={GA.x + 210} y={y(GA_TOP) - h(36)} out={q4At - 4}>
-          <span style={{ ...label(21, INK), fontWeight: 500, whiteSpace: "nowrap", background: HIGHLIGHT, borderRadius: 4, padding: "0 6px" }}>rebalance</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap", background: HIGHLIGHT, borderRadius: 4, padding: "0 6px" }}>Rebalance</span>
         </Note>
         <Crash x={GA.cx + GA.cw - 6} y={cTop(1) + 4} at={crashAt + 2} />
 
@@ -215,9 +215,9 @@ export const GroupScene: React.FC = () => {
           {null}
         </Box>
         <Note at={secondAt + 2} x={GB.x + 4} y={mid(1) - h(70) - h(36)} out={fanOut}>
-          <span style={{ ...label(21, INK), fontWeight: 500, whiteSpace: "nowrap" }}>consumer group B</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Consumer group B</span>
         </Note>
-        <Box x={GB.cx} y={mid(1) - cH / 2} w={GB.cw} h={cH} at={secondAt + 4} out={fanOut} size={21}>
+        <Box x={GB.cx} y={mid(1) - cH / 2} w={GB.cw} h={cH} at={secondAt + 4} out={fanOut} size={22}>
           consumer
         </Box>
         {[0, 1, 2].map((p) => (
@@ -240,22 +240,21 @@ export const GroupScene: React.FC = () => {
           <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>Each partition goes to exactly one consumer in the group: the work is split, not copied</span>
         </Note>
         <Note at={stopsAt} x={X0} y={y(818)} out={fanOut}>
-          <span style={{ ...note(26, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Parallelism stops at the partition count: a fourth consumer has nothing to read
           </span>
         </Note>
         <Note at={feedsAt} x={X0} y={y(866)} out={fanOut}>
-          <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Each group reads every message: one stream feeds several pipelines</span>
+          <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Each group reads <span style={{ color: OK_INK }}>every message</span>: one stream feeds several pipelines</span>
         </Note>
         {[
-          { at: twoAt, text: "2 consumers: one has two partitions" },
-          { at: eachAt, text: "3 consumers: one partition each" },
-          { at: idleAt, text: "4 consumers: one sits idle" },
+          { at: twoAt, n: 2, text: "one has two partitions" },
+          { at: eachAt, n: 3, text: "one partition each" },
+          { at: idleAt, n: 4, text: "one sits idle" },
         ].map((r, i) => (
           <Note key={r.text} at={r.at} x={GB.x} y={y(340) + i * h(44)} out={secondAt - 2}>
-            <span style={{ ...note(24, i === 2 ? ACCENT_INK : INK), whiteSpace: "nowrap" }}>
-              <Num>{r.text.slice(0, 1)}</Num>
-              {r.text.slice(1)}
+            <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+              <Num>{r.n}</Num> consumers: <span style={i === 2 ? { color: ACCENT_INK } : undefined}>{r.text}</span>
             </span>
           </Note>
         ))}
@@ -267,20 +266,20 @@ export const GroupScene: React.FC = () => {
         <Note at={recordsAt + 10} x={X0} y={mid(0) - h(16)}>
           <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
             <Bar color={INK} />
-            <b>commit</b>: how far group A got
+            <b>Commit</b>: how far group A got
           </span>
         </Note>
         <Note at={storesAt} x={X0} y={mid(0) + h(26)}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>one per partition, stored in Kafka</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>One per partition, stored in Kafka</span>
         </Note>
         {/* Under partition 1, its arrow on the first offset after the commit, clear of the commit bars: where the new owner picks up. */}
         <Note at={ownerAt + 4} x={cellX(COMMITTED[1] + 1) + 8} y={laneTop(1) + laneH + h(10)}>
-          <span style={{ ...label(21, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>↑ consumer 1 resumes here</span>
+          <span style={{ ...label(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>↑ Consumer 1 resumes</span>
         </Note>
         {/* The wrong alternative, struck: the start of the partition. */}
         <Note at={startAt - 2} x={LANE_X - 24} y={mid(1) - h(16)} align="right">
           <span style={{ ...note(25, INK_SOFT), whiteSpace: "nowrap" }}>
-            <Strike at={startAt + 4}>from offset 0</Strike>
+            <Strike at={startAt + 4}>From offset 0</Strike>
           </span>
         </Note>
         <Note at={costAt} x={LANE_X - 280} y={y(770)}>

@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { Entity, Relation, useEntityLayout } from "../../editorial/erd";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK } from "../../editorial/style";
+import { INK } from "../../editorial/style";
 import { FigLabel } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -76,9 +76,10 @@ export const WideScene: React.FC = () => {
     x: 160,
     y: y(ERD_Y),
     width: 380,
+    text: 24,
     name: "users",
     columns: [
-      { name: "id", type: "serial", key: "PK" },
+      { name: "id", type: "integer", key: "PK" },
       { name: "email", type: "text" },
     ],
   });
@@ -86,9 +87,10 @@ export const WideScene: React.FC = () => {
     x: 980,
     y: y(ERD_Y),
     width: 460,
+    text: 24,
     name: "user_profiles",
     columns: [
-      { name: "id", type: "serial", key: "PK" },
+      { name: "id", type: "integer", key: "PK" },
       { name: "user_id", type: "integer", key: "FK" },
       { name: "display_name", type: "text" },
       { name: "bio", type: "text" },
@@ -162,7 +164,7 @@ export const WideScene: React.FC = () => {
         {empty.map((row) => (
           <Pulse key={row} x={pg.x + pg.widths[0] / 2} y={pg.rowMid(row)} at={neverAt + 2} r={18} />
         ))}
-        <Tag at={neverAt + 4} x={ug.x} y={ug.rowTop(OTO.wideRows.length) + 18} color={ACCENT_INK} size={22}>
+        <Tag at={neverAt + 4} x={ug.x} y={ug.rowTop(OTO.wideRows.length) + 18} color={INK} size={22}>
           {OTO.without} of {OTO.users} users have no profile
         </Tag>
       </div>

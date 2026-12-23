@@ -1,10 +1,10 @@
 import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
-import { arrowHead, lineLength, type Pt, roundedPolyline } from "../../components/arrow";
+import { arrowHead, type Pt, roundedPolyline } from "../../components/arrow";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { OK, OK_INK } from "../../editorial/interview";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, PAPER, note } from "../../editorial/style";
+import { ACCENT, BAR, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, PAPER, note } from "../../editorial/style";
 import { badgeStyle, type BadgeTone } from "../../editorial/ui";
 import { MONO, SANS } from "../../theme/fonts";
 import { ILLUSTRATIONS, VIDEO } from "./data";
@@ -91,15 +91,16 @@ export const Spot: React.FC<{
  * A task's state, each a meaning the series keeps: plain ink before it runs,
  * data blue while it runs or holds data, green once it succeeded, red when it
  * failed or is the trap, yellow while the narration points at it, and quiet
- * (dashed, faded) when it never runs.
+ * (dashed, faded) when it never runs. The border and the tint carry the
+ * state; the name on the tint stays black.
  */
 export type Tone = "plain" | "data" | "ok" | "bad" | "lit" | "quiet";
 
 const TONES: Record<Tone, { border: string; fill: string; ink: string }> = {
   plain: { border: INK, fill: PAPER, ink: INK },
-  data: { border: BAR, fill: `color-mix(in srgb, ${BAR} 12%, ${PAPER})`, ink: BLUE_INK },
-  ok: { border: OK, fill: `color-mix(in srgb, ${OK} 14%, ${PAPER})`, ink: OK_INK },
-  bad: { border: ACCENT, fill: `color-mix(in srgb, ${ACCENT} 12%, ${PAPER})`, ink: ACCENT_INK },
+  data: { border: BAR, fill: `color-mix(in srgb, ${BAR} 12%, ${PAPER})`, ink: INK },
+  ok: { border: OK, fill: `color-mix(in srgb, ${OK} 14%, ${PAPER})`, ink: INK },
+  bad: { border: ACCENT, fill: `color-mix(in srgb, ${ACCENT} 12%, ${PAPER})`, ink: INK },
   lit: { border: INK, fill: HIGHLIGHT, ink: INK },
   quiet: { border: INK_SOFT, fill: PAPER, ink: INK_SOFT },
 };
@@ -180,7 +181,7 @@ export const TaskBox: React.FC<{
         style={{
           position: "relative",
           ...(mono
-            ? { fontFamily: MONO, fontSize: size * 0.92, fontWeight: 500, fontVariantLigatures: "none", color: t.ink }
+            ? { fontFamily: MONO, fontSize: size, fontWeight: 500, fontVariantLigatures: "none", color: t.ink }
             : { ...note(size, t.ink), fontWeight: 500 }),
           whiteSpace: "nowrap",
         }}
@@ -214,8 +215,6 @@ export const Edge: React.FC<{
   const d = dim === undefined ? 0 : ease(frame, dim, 12) * 0.6;
   if (p <= 0 || o >= 1) return null;
   const { d: path, samples } = roundedPolyline(points, 18);
-  const len = lineLength(samples);
-  const reach = (len - head + 1) / len;
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: (1 - o) * (1 - d) }}>
       {dash ? (
@@ -229,9 +228,9 @@ export const Edge: React.FC<{
           style={{ clipPath: `inset(-20px ${(1 - p) * 100}% -20px -20px)` }}
         />
       ) : (
-        <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinejoin="round" pathLength={1} strokeDasharray={`${p * reach} 1`} />
+        <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinejoin="round" pathLength={1} strokeDasharray={`${p} 1`} />
       )}
-      <path d={arrowHead(samples, head, 7, { filled: true })} fill={color} opacity={ease(frame, from + dur - 4, 5)} />
+      <path d={arrowHead(samples, head, 7)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, from + dur - 4, 5)} />
     </svg>
   );
 };
@@ -249,10 +248,10 @@ export const Cross: React.FC<{ at: number; size?: number; color?: string }> = ({
   );
 };
 
-/** Code inside a sentence, at a set pixel size (never under the 19px floor):
+/** Code inside a sentence, at a set pixel size (never under the 22px floor):
  *  QMono's 0.84em took 21px labels down to 17.6px. */
-export const CodeSpan: React.FC<{ size?: number; color?: string; children: React.ReactNode }> = ({ size = 20, color, children }) => (
-  <span style={{ fontFamily: MONO, fontSize: Math.max(19, size), fontWeight: 500, color, fontVariantLigatures: "none", wordSpacing: "-0.3em" }}>{children}</span>
+export const CodeSpan: React.FC<{ size?: number; color?: string; children: React.ReactNode }> = ({ size = 22, color, children }) => (
+  <span style={{ fontFamily: MONO, fontSize: Math.max(22, size), fontWeight: 500, color, fontVariantLigatures: "none", wordSpacing: "-0.3em" }}>{children}</span>
 );
 
 /** A small tag on the page (a check's name, a setting, a state) as the

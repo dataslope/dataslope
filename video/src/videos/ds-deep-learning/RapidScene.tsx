@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { RapidFire, type RapidItem } from "../../editorial/interview";
 import { type Layout, useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, TABULAR, label, note } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, BAR, INK, INK_SOFT, TABULAR, label, note } from "../../editorial/style";
 import { NextLine, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -33,7 +33,7 @@ const Loss: React.FC<{ c: Ctx }> = ({ c }) => {
   return (
     <>
       {["Task", "Output layer", "Loss"].map((t, i) => (
-        <Tagline key={t} x={COLS[i]} y={c.y(380)} at={rows[0].at - 6} size={21}>
+        <Tagline key={t} x={COLS[i]} y={c.y(380)} at={rows[0].at - 6} size={22}>
           {t}
         </Tagline>
       ))}
@@ -41,16 +41,16 @@ const Loss: React.FC<{ c: Ctx }> = ({ c }) => {
         <Note key={r.task} at={r.at - 2} x={COLS[0]} y={c.y(430) + i * c.h(66)}>
           <div style={{ position: "relative", width: 900, ...note(28, INK), whiteSpace: "nowrap" }}>
             <span>{r.task}</span>
-            <span style={{ position: "absolute", left: COLS[1] - COLS[0], color: BLUE_INK, fontWeight: 500 }}>{r.out}</span>
-            <span style={{ position: "absolute", left: COLS[2] - COLS[0], color: OK_INK, fontWeight: 500 }}>{r.loss}</span>
+            <span style={{ position: "absolute", left: COLS[1] - COLS[0], fontWeight: 500 }}>{r.out}</span>
+            <span style={{ position: "absolute", left: COLS[2] - COLS[0], fontWeight: 500 }}>{r.loss}</span>
           </div>
         </Note>
       ))}
       <Note at={robustAt - 2} x={COLS[2]} y={c.y(430) + 3 * c.h(66) - c.h(16)}>
-        <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>or a robust loss, for outliers</span>
+        <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>Or a robust loss, for outliers</span>
       </Note>
       <Note at={stallsAt - 2} x={COLS[0]} y={c.y(730)}>
-        <span style={{ ...note(26, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+        <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
           Squared error on a sigmoid output: <Mark at={stallsAt + 6}>stalls once it saturates</Mark>
         </span>
       </Note>
@@ -90,10 +90,10 @@ const Init: React.FC<{ c: Ctx }> = ({ c }) => {
           Every weight equal: <span style={{ color: ACCENT_INK, fontWeight: 500 }}>the units stay copies</span>
         </span>
       </Note>
-      <Axes x={xs} y={ys} xTicks={[0, 2, 4, 6, 8, 10]} xTitle={`ReLU layers, ${INIT.width} wide`} yTitle="the signal's spread" at={scaleAt - 4} />
+      <Axes x={xs} y={ys} xTicks={[0, 2, 4, 6, 8, 10]} xTitle={`ReLU layers, ${INIT.width} wide`} yTitle="the signal’s spread" at={scaleAt - 4} />
       {/* The y ticks are powers of ten, set in HTML so the exponent is a
           real <sup>: the Unicode ones (10¹⁰) came out about 10 px, and an SVG
-          tspan at 15 px sat under the 19 px floor. */}
+          tspan at 15 px sat under the 20 px floor. */}
       <Svg opacity={ease(frame, scaleAt + 2, 12)}>
         {[-10, -5, 0, 5, 10].map((v) => (
           <line key={v} x1={xs.a} x2={xs.b} y1={at(ys, v)} y2={at(ys, v)} stroke={INK_SOFT} strokeWidth={1} strokeDasharray="2 6" opacity={0.5} />
@@ -110,7 +110,7 @@ const Init: React.FC<{ c: Ctx }> = ({ c }) => {
             lineHeight: "28px",
             textAlign: "right",
             fontFamily: SANS,
-            fontSize: 21,
+            fontSize: 22,
             fontWeight: 500,
             color: INK_SOFT,
             whiteSpace: "nowrap",
@@ -122,7 +122,7 @@ const Init: React.FC<{ c: Ctx }> = ({ c }) => {
             "1"
           ) : (
             <>
-              10<sup style={{ fontSize: 19, lineHeight: 0 }}>{v < 0 ? `−${-v}` : v}</sup>
+              10<sup style={{ fontSize: 22, lineHeight: 0 }}>{v < 0 ? `−${-v}` : v}</sup>
             </>
           )}
         </div>
@@ -145,11 +145,11 @@ const Init: React.FC<{ c: Ctx }> = ({ c }) => {
         )}
       </Svg>
       {series.map((s) => (
-        <Tagline key={s.key} x={px(10) + 16} y={py(INIT.sd[s.key][10]) - c.h(14)} at={s.at + 16} size={21} color={s.ink}>
+        <Tagline key={s.key} x={px(10) + 16} y={py(INIT.sd[s.key][10]) - c.h(14)} at={s.at + 16} size={22} color={s.ink}>
           {s.text}
         </Tagline>
       ))}
-      <Tagline x={px(10) + 16} y={py(INIT.sd.he[10]) + c.h(16)} at={xavierAt} size={19}>
+      <Tagline x={px(10) + 16} y={py(INIT.sd.he[10]) + c.h(16)} at={xavierAt} size={22}>
         Xavier: the same, for tanh
       </Tagline>
     </>
@@ -188,10 +188,10 @@ const Epoch: React.FC<{ c: Ctx }> = ({ c }) => {
         <rect x={bar.x} y={bar.y - 8} width={seg} height={bar.h + 16} fill={OK} opacity={ease(frame, batchAt, 10)} />
       </Svg>
       <Note at={batchAt + 2} x={bar.x} y={bar.y + bar.h + c.h(14)}>
-        <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>One batch → one update: an iteration</span>
+        <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>One batch → one update: an iteration</span>
       </Note>
       <Note at={iterAt + 6} x={bar.x} y={bar.y + bar.h + c.h(54)}>
-        <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>Batch: the examples behind one update; iteration: the update</span>
+        <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Batch: the examples behind one update; iteration: the update</span>
       </Note>
       <Note at={tenAt - 2} x={bar.x} y={c.y(760)}>
         <span style={{ ...note(28, INK), whiteSpace: "nowrap", ...TABULAR }}>

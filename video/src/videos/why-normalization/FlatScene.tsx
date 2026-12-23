@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { Illustration } from "../../components/Illustration";
 import { bob, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, body, INK, INK_SOFT, note } from "../../editorial/style";
+import { body, INK, INK_SOFT, note } from "../../editorial/style";
 import { Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { F, FLAT_COLS, FLAT_ROWS, ILLUSTRATIONS, VIDEO } from "./data";
@@ -66,7 +66,7 @@ export const FlatScene: React.FC = () => {
 
   return (
     <AbsoluteFill>
-      <Headline kicker="Database design" lead="One fact," turn="stored twice." at={open} underlineAt={twiceAt} />
+      <Headline kicker="Database design" lead="One fact," turn="stored twice." at={open} underlineAt={twiceAt} bad />
       {ILLUSTRATIONS ? (
         <Illustration
           video={VIDEO}
@@ -84,7 +84,7 @@ export const FlatScene: React.FC = () => {
       ) : null}
 
       <Fig n="1" at={tableAt - 6} y={y(FIG_Y)}>
-        <Mono>orders_flat</Mono>, the shop&apos;s only table
+        <Mono>orders_flat</Mono>, the shop’s only table
       </Fig>
       <DbTable
         g={g}
@@ -99,7 +99,7 @@ export const FlatScene: React.FC = () => {
       />
       <Bracket x={right + 18} y0={g.rowTop(0) + 10} y1={g.rowTop(2) - 10} at={twiceAt} />
       <Note at={twiceAt + 6} x={RIGHT_X} y={g.rowTop(1) - 16}>
-        <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>Ada&apos;s email, on orders 1 and 2</span>
+        <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>Ada’s email, on orders 1 and 2</span>
       </Note>
 
       {/* The three anomalies, side by side on an even step. Each column's
@@ -114,7 +114,7 @@ export const FlatScene: React.FC = () => {
         >
           <div style={{ height: 2, width: 56, background: INK, marginBottom: RULE_GAP }} />
           <div style={{ display: "flex", alignItems: "baseline", gap: 14 }}>
-            <span style={{ ...body(38), color: ACCENT_INK }}>{k + 1}</span>
+            <span style={{ ...body(38), color: INK_SOFT }}>{k + 1}</span>
             <span style={{ ...body(38), color: INK }}>{a.name}</span>
           </div>
           <div style={{ ...note(22, INK_SOFT), marginTop: 12 }}>{a.gist}</div>

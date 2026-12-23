@@ -184,7 +184,7 @@ export const TwentyScene: React.FC = () => {
         </span>
       </Note>
 
-      {/* ── The rows: raw values, each sample's average in red ── */}
+      {/* ── The rows: raw values, each sample's average in orange ── */}
       <Svg>
         {ROWS.map((r, i) => {
           const at = rowAt(i);
@@ -248,7 +248,7 @@ export const TwentyScene: React.FC = () => {
       </Ink>
       {/* The name the narration gives what the panel shows. */}
       <Ink at={variableAt - 4} dur={16} style={{ left: X2.x0, top: y(318), whiteSpace: "nowrap" }}>
-        <span style={{ ...body(34, true), color: STAT_INK }}>
+        <span style={{ ...body(34, true), color: INK }}>
           <XBar /> is a <Mark at={variableAt} out={thinkAt}>
             random variable
           </Mark>
@@ -283,7 +283,7 @@ export const TwentyScene: React.FC = () => {
           );
         })}
       </Svg>
-      {/* "a center": the averages' own, a red tick like each row's, at the
+      {/* "a center": the averages' own, an orange tick like each row's, at the
           middle of the bracket that "a spread" then opens around it. */}
       {centerIn > 0 ? (
         <Svg opacity={centerIn}>
@@ -310,7 +310,7 @@ export const TwentyScene: React.FC = () => {
           fontWeight: 500,
         }}
       >
-        <span style={{ opacity: centerIn }}>center {fmt(CENTER)}</span>
+        <span style={{ opacity: centerIn }}>Center {fmt(CENTER)}</span>
         <span style={{ opacity: ease(frame, spreadAt, 12) }}>
           , from {fmt(LO)} to {fmt(HI)}
         </span>
@@ -324,8 +324,8 @@ export const TwentyScene: React.FC = () => {
         dur={10}
       />
       <Note at={drawAt} x={MINE_X} y={y(BASE2 - (SLOTS[0].k + 1) * BLOCK - 86)} from="up">
-        <span style={{ ...note(21, INK), fontWeight: 500, whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
-          one draw
+        <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
+          One draw
         </span>
       </Note>
       </AbsoluteFill>

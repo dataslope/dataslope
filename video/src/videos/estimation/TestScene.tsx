@@ -10,7 +10,7 @@ import { useNarration } from "../../narration/NarrationContext";
 import { ds } from "../../theme/brand";
 import { Sfx } from "../../sound/Sfx";
 import { DIFFERENCE } from "./data";
-import { Bracket, EST, EST_INK, Headline, IntervalBar, Marked, pulse, Rule, Svg } from "./parts";
+import { Bracket, EST, Headline, IntervalBar, Marked, pulse, Rule, Svg } from "./parts";
 
 const X: XScale = { lo: -4, hi: 22, x0: 160, x1: 1760 };
 const ROW1 = 440;
@@ -85,13 +85,13 @@ export const TestScene: React.FC = () => {
 
       {/* Zero, and eight, lit where the second interval holds them. */}
       <Svg>
-        <rect x={zeroX - 16} y={y(330)} width={32} height={y(AXIS) - y(330)} fill={ds("red", 100)} opacity={ease(frame, includesAt - 4, 12) * (1 - 0.6 * ease(frame, eightAgainAt, 12))} />
+        <rect x={zeroX - 16} y={y(330)} width={32} height={y(AXIS) - y(330)} fill={ds("yellow", 200)} opacity={ease(frame, includesAt - 4, 12) * (1 - 0.6 * ease(frame, eightAgainAt, 12))} />
         <rect
           x={sx(X, straddle.hi) - 16}
           y={y(ROW2) - 60}
           width={32}
           height={120}
-          fill={ds("red", 100)}
+          fill={ds("yellow", 200)}
           opacity={ease(frame, butIncludesAt - 2, 12)}
         />
       </Svg>
@@ -110,7 +110,7 @@ export const TestScene: React.FC = () => {
       />
       <Note at={leavesAt} x={zeroX + 12} y={y(318)}>
         <span style={{ ...note(22, INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>
-          zero: no difference
+          Zero: no difference
           <span style={{ color: INK_SOFT, fontWeight: 500, opacity: ease(frame, viewsAt + 8, 12) }}>. The test asks: is it inside?</span>
         </span>
       </Note>
@@ -137,7 +137,7 @@ export const TestScene: React.FC = () => {
       </Note>
       <Note at={significantAt - 4} x={sx(X, clear.lo)} y={y(ROW1) + 26}>
         <span style={{ ...note(23, INK), ...halo, whiteSpace: "nowrap" }}>
-          leaves out zero: significant at the{" "}
+          Leaves out zero: significant at the{" "}
           <Marked at={fiveAt - 2} color={HIGHLIGHT}>
             5% level
           </Marked>
@@ -145,7 +145,7 @@ export const TestScene: React.FC = () => {
       </Note>
       {/* Why 5% goes with 95%: the test and the interval draw the same line. */}
       <Note at={togetherAt - 4} x={sx(X, clear.lo)} y={y(ROW1) + 60}>
-        <span style={{ ...note(21, INK_SOFT), ...halo, whiteSpace: "nowrap" }}>
+        <span style={{ ...note(22, INK_SOFT), ...halo, whiteSpace: "nowrap" }}>
           A{" "}
           <Marked at={pairTestAt - 2} color={HIGHLIGHT}>
             5% test
@@ -194,23 +194,23 @@ export const TestScene: React.FC = () => {
         <span style={{ ...note(24, INK), fontWeight: 500, ...halo }}>{signed(straddle.hi)}</span>
       </Note>
       <Note at={noEffectAt - 6} x={zeroX + 26} y={y(ROW2) + 30}>
-        <span style={{ ...note(23, EST_INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>includes zero: can’t rule out no effect</span>
+        <span style={{ ...note(23, INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>Includes zero: can’t rule out no effect</span>
       </Note>
       <Note at={bigAt - 2} x={zeroX + 26} y={y(ROW2) + 64}>
-        <span style={{ ...note(23, EST_INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>includes eight: can’t rule out a big one</span>
+        <span style={{ ...note(23, INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>Includes eight: can’t rule out a big one</span>
       </Note>
       <Note at={proofAt - 4} x={sx(X, 12)} y={y(ROW2) - 80}>
         <span style={{ ...body(30, true), color: INK, whiteSpace: "nowrap" }}>Not proof of nothing:</span>
       </Note>
       <Note at={moreDataAt - 4} x={sx(X, 12)} y={y(ROW2) - 42}>
-        <span style={{ ...body(30, true), color: EST_INK, whiteSpace: "nowrap" }}>a call for more data.</span>
+        <span style={{ ...body(30, true), color: INK, whiteSpace: "nowrap" }}>A call for more data.</span>
       </Note>
 
       {/* ── What only the interval shows: how big ── */}
       <Bracket x0={sx(X, clear.lo)} x1={sx(X, clear.hi)} y={y(ROW1) - 40} at={howBigAt - 4} color={EST} />
       <Note at={howBigAt} x={sx(X, clear.estimate)} y={y(ROW1) - 84} from="up">
-        <span style={{ ...note(22, EST_INK), fontWeight: 500, ...halo, whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
-          and how big it might be
+        <span style={{ ...note(22, INK), fontWeight: 500, ...halo, whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
+          And how big it might be
         </span>
       </Note>
       <Svg opacity={pulse(frame, onlyAt - 2, 20)}>

@@ -178,7 +178,7 @@ export const FixScene: React.FC = () => {
         );
       })}
       <Note at={limitsAt - 2} x={RIGHT_X + 64} y={y(ITEM_Y(5)) + 6} width={760}>
-        <div style={{ ...body(30, true), color: ACCENT_INK }}>And the window has limits of its own.</div>
+        <div style={{ ...body(30, true), color: INK }}>And the window has limits of its own.</div>
       </Note>
       </Drift>
     </AbsoluteFill>

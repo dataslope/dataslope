@@ -26,16 +26,16 @@ type Ctx = { w: (beat: string, phrase: string) => number; y: Layout["y"]; h: Lay
 
 const Deps: React.FC<{ c: Ctx }> = ({ c }) => {
   const frame = useCurrentFrame();
-  const offsetAt = c.w("r-deps", "don't guess with a cron offset");
+  const offsetAt = c.w("r-deps", "don’t guess with a cron offset");
   const breaksAt = c.w("r-deps", "it breaks the first night");
   const lateAt = c.w("r-deps", "the upstream runs late");
   const opts = [
-    { text: "a sensor on its output", at: c.w("r-deps", "Use a sensor on its output") },
-    { text: "a trigger on the dataset it publishes", at: c.w("r-deps", "a trigger on the dataset it publishes") },
-    { text: "one DAG, if tightly coupled", at: c.w("r-deps", "or one DAG") },
+    { text: "A sensor on its output", at: c.w("r-deps", "Use a sensor on its output") },
+    { text: "A trigger on the dataset it publishes", at: c.w("r-deps", "a trigger on the dataset it publishes") },
+    { text: "One DAG, if tightly coupled", at: c.w("r-deps", "or one DAG") },
   ];
   const T0 = 1010;
-  const PH = 130;
+  const PH = 122;
   const tx = (hr: number) => T0 + hr * PH;
   const aY = c.y(400);
   const bY = c.y(468);
@@ -48,7 +48,7 @@ const Deps: React.FC<{ c: Ctx }> = ({ c }) => {
       <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
         <line x1={tx(0)} x2={tx(6)} y1={axisY} y2={axisY} stroke={INK} strokeWidth={1.6} />
         {[0, 2, 4, 6].map((hr) => (
-          <text key={hr} x={tx(hr)} y={axisY + 30} textAnchor="middle" style={svgText({ ...label(19, INK_SOFT), fontWeight: 500 })}>
+          <text key={hr} x={tx(hr)} y={axisY + 30} textAnchor="middle" style={svgText({ ...label(22, INK_SOFT), fontWeight: 500 })}>
             {`0${hr}:00`}
           </text>
         ))}
@@ -65,19 +65,19 @@ const Deps: React.FC<{ c: Ctx }> = ({ c }) => {
         />
         <line x1={tx(4)} x2={tx(4)} y1={aY - c.h(40)} y2={axisY} stroke={INK} strokeWidth={2} strokeDasharray="6 5" opacity={ease(frame, offsetAt, 10)} />
       </svg>
-      <div style={{ position: "absolute", left: R_X, top: aY - 15, ...note(23, INK), fontWeight: 500 }}>pipeline A</div>
-      <div style={{ position: "absolute", left: R_X, top: bY - 15, ...note(23, INK), fontWeight: 500, opacity: ease(frame, offsetAt, 10) }}>pipeline B</div>
+      <div style={{ position: "absolute", left: R_X, top: aY - 15, ...note(23, INK), fontWeight: 500 }}>Pipeline A</div>
+      <div style={{ position: "absolute", left: R_X, top: bY - 15, ...note(23, INK), fontWeight: 500, opacity: ease(frame, offsetAt, 10) }}>Pipeline B</div>
       <Note at={offsetAt + 4} x={tx(4) + 10} y={aY - c.h(64)}>
-        <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>B at 04:00: a cron offset</span>
+        <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>B at 04:00: a cron offset</span>
       </Note>
       <Note at={lateAt + 20} x={tx(4) + 0.9 * PH + 12} y={bY - 14}>
-        <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>reads A half-done</span>
+        <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Reads A half-done</span>
       </Note>
       <Note at={breaksAt} x={R_X} y={c.y(580)}>
-        <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Breaks the first night A runs late</span>
+        <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Breaks the first night A runs late</span>
       </Note>
       <Note at={opts[0].at - 4} x={R_X} y={c.y(640)}>
-        <span style={{ ...label(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Instead, wait on the data:</span>
+        <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Instead, wait on the data:</span>
       </Note>
       {opts.map((o, i) => (
         <Pill key={o.text} x={R_X} y={c.y(684) + i * c.h(54)} at={o.at - 2} tone="green" size={23}>
@@ -108,7 +108,7 @@ const Alerts: React.FC<{ c: Ctx }> = ({ c }) => {
     { k: "Partition", v: FRESH.stale.now.slice(0, 10), at: c.w("r-alerts", "partition and check") },
     { k: "Check", v: "freshness", at: c.w("r-alerts", "and check") + 4 },
   ];
-  const pageAt = c.w("r-alerts", "don't page on retries");
+  const pageAt = c.w("r-alerts", "don’t page on retries");
   const healAt = c.w("r-alerts", "heal themselves");
   const cardX = R_X;
   const cardTop = c.y(560);
@@ -142,18 +142,18 @@ const Alerts: React.FC<{ c: Ctx }> = ({ c }) => {
           </div>
         );
       })}
-      {/* One alert, actionable: its line in the trap's red over a hairline,
+      {/* One alert, actionable: its line over a hairline,
           then its fields. No frame. */}
       <div style={{ position: "absolute", left: cardX, top: cardTop, opacity: ease(frame, alertAt, 12) }}>
-        <div style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap", borderBottom: `1px solid ${HAIRLINE}`, paddingBottom: 10 }}>
-          One alert<span style={{ color: INK, opacity: ease(frame, teamAt, 10) }}> → orders team</span>
+        <div style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap", borderBottom: `1px solid ${HAIRLINE}`, paddingBottom: 10 }}>
+          One alert<span style={{ opacity: ease(frame, teamAt, 10) }}> → orders team</span>
         </div>
         {fields.map((f, i) => {
           const p = ease(frame, f.at - 2, 10);
           return (
             <div key={f.k} style={{ display: "flex", gap: 14, marginTop: i ? 10 : 28, opacity: p, alignItems: "baseline" }}>
-              <span style={{ ...label(21, INK_SOFT), width: 110 }}>{f.k}</span>
-              <span style={{ fontFamily: MONO, fontSize: 22, fontWeight: 500, color: INK, fontVariantLigatures: "none", background: p > 0.5 ? HIGHLIGHT : undefined, padding: "0 6px", borderRadius: 3 }}>{f.v}</span>
+              <span style={{ ...label(22, INK_SOFT), width: 110 }}>{f.k}</span>
+              <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK, fontVariantLigatures: "none", background: p > 0.5 ? HIGHLIGHT : undefined, padding: "0 6px", borderRadius: 3 }}>{f.v}</span>
             </div>
           );
         })}
@@ -174,7 +174,7 @@ const Alerts: React.FC<{ c: Ctx }> = ({ c }) => {
       {/* A retry that healed: no page. */}
       <div style={{ position: "absolute", left: cardX + HEALED_DX, top: cardTop, opacity: ease(frame, pageAt, 12) }}>
         <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Try 1 failed, try 2 ran</div>
-        <div style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap", marginTop: 10, opacity: ease(frame, healAt, 10) }}>Healed itself: no page</div>
+        <div style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap", marginTop: 10, opacity: ease(frame, healAt, 10) }}>Healed itself: <span style={{ color: OK_INK }}>no page</span></div>
       </div>
     </>
   );
@@ -203,7 +203,7 @@ const Observe: React.FC<{ c: Ctx }> = ({ c }) => {
     ` "task": "load", "rows": 0, "status": "success"}`,
   ];
   const lin = ["source", "raw_orders", "daily_orders", "dashboard"];
-  const linY = c.y(520);
+  const linY = c.y(532);
   const linX = (i: number) => R_X + 110 + i * 250;
   const sliceY = c.y(760);
   const bad = 4;
@@ -222,7 +222,7 @@ const Observe: React.FC<{ c: Ctx }> = ({ c }) => {
         }}
       >
         {LOG.map((l, i) => (
-          <div key={i} style={{ fontFamily: MONO, fontSize: 20, color: INK, whiteSpace: "pre", fontVariantLigatures: "none", lineHeight: 1.6 }}>
+          <div key={i} style={{ fontFamily: MONO, fontSize: 24, color: INK, whiteSpace: "pre", fontVariantLigatures: "none", lineHeight: 1.6 }}>
             {i === 0 ? (
               <>
                 {"{"}
@@ -238,10 +238,10 @@ const Observe: React.FC<{ c: Ctx }> = ({ c }) => {
         ))}
       </div>
       <Note at={logsAt} x={R_X} y={c.y(306)}>
-        <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Structured logs</span>
+        <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Structured logs</span>
       </Note>
       {lin.map((name, i) => (
-        <TaskBox key={name} cx={linX(i)} cy={linY} w={210} h={c.h(48)} at={linAt + i * 4} mono={i === 1 || i === 2} size={21}>
+        <TaskBox key={name} cx={linX(i)} cy={linY} w={210} h={c.h(48)} at={linAt + i * 4} mono={i === 1 || i === 2} size={24}>
           {name}
         </TaskBox>
       ))}
@@ -258,12 +258,12 @@ const Observe: React.FC<{ c: Ctx }> = ({ c }) => {
         />
       ))}
       <Note at={linAt} x={R_X} y={linY - c.h(66)}>
-        <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Lineage</span>
+        <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Lineage</span>
       </Note>
-      <Note at={metaAt} x={R_X} y={c.y(616)}>
-        <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Run metadata</span>
+      <Note at={metaAt} x={R_X} y={c.y(624)}>
+        <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Run metadata</span>
       </Note>
-      <div style={{ position: "absolute", left: R_X + 160, top: c.y(606), display: "flex", alignItems: "center", gap: 14 }}>
+      <div style={{ position: "absolute", left: R_X + 160, top: c.y(614), display: "flex", alignItems: "center", gap: 14 }}>
         {metas.map((m) => {
           const p = ease(frame, m.at - 2, 10);
           return (
@@ -272,7 +272,7 @@ const Observe: React.FC<{ c: Ctx }> = ({ c }) => {
             </Badge>
           );
         })}
-        <span style={{ ...label(21, BLUE_INK), whiteSpace: "nowrap", opacity: ease(frame, dataAt, 10) }}>kept as data</span>
+        <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, dataAt, 10) }}>Kept as data</span>
       </div>
       {/* One failed slice, rerun alone. */}
       <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}>

@@ -101,8 +101,13 @@ export const script: NarrationScript = {
       pauseAfter: 0.4,
     },
     {
+      id: "critical",
+      text: "How many standard errors do you need, to be ninety-five percent confident? Here, two point oh one. That's the critical value.",
+      pauseAfter: 0.4,
+    },
+    {
       id: "margin",
-      text: "Multiply it by a critical value, two point oh one, and you get the margin of error: three dollars and six cents.",
+      text: "Multiply the two, and you get the margin of error: three dollars and six cents.",
       pauseAfter: 0.35,
     },
     {
@@ -110,7 +115,7 @@ export const script: NarrationScript = {
       text: "Step that far either way, and the interval runs from forty-six twenty-two to fifty-two thirty-three.",
       pauseAfter: 0.45,
     },
-    { id: "why", text: "Why not the usual one point nine six?", pauseAfter: 0.8 },
+    { id: "why", text: "On a normal curve, it would be one point nine six. So why a little more here?", pauseAfter: 0.8 },
     {
       id: "why-t",
       text: "The spread was estimated from the same fifty people, and the t-distribution widens the band a little to pay for that.",
@@ -158,7 +163,7 @@ export const script: NarrationScript = {
       text: "Only eleven of the fifty spend inside it. The interval pins down their average, not any one person.",
       pauseAfter: 0.45,
     },
-    { id: "safer", text: "And a wider interval isn't safer. It's just less precise." },
+    { id: "safer", text: "And a wider interval isn't simply better. It misses less often... but it tells you less." },
 
     // ── Part 2. What makes an interval wide ───────────────────────────────
     { id: "wide", scene: true, text: "So what makes an interval wide? Three things.", pauseAfter: 0.3 },
@@ -187,9 +192,10 @@ export const script: NarrationScript = {
     {
       id: "rate",
       scene: true,
-      text: "Say five hundred and forty of three thousand visitors convert. That's eighteen percent.",
-      pauseAfter: 0.35,
+      text: "Say five hundred and forty of three thousand visitors convert, that is, buy.",
+      pauseAfter: 0.3,
     },
+    { id: "rate-pct", text: "That's eighteen percent.", pauseAfter: 0.35 },
     {
       id: "rate-se",
       text: "[slowly] A rate's standard error comes from the rate itself, and here it's seven tenths of a point.",

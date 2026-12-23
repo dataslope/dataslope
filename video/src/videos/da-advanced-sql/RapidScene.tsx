@@ -27,16 +27,16 @@ import { QMono } from "./mono";
 
 /** Where the answers go: right of the list. */
 const R_X = 740;
-const TOP = 320;
-const LIST_TOP = 300;
+const TOP = 300;
+const LIST_TOP = 280;
 const ROW = 46;
-const SIZE = 19;
+const SIZE = 24;
 
 type Ctx = { w: (beat: string, phrase: string) => number; y: Layout["y"]; h: Layout["h"]; T: number };
 
-/** A result in the round's compact rows. */
-const geo = (c: Ctx, t: { cols: readonly string[]; rows: readonly (readonly string[])[] }, x: number, top: number, rowH = 42) =>
-  geoOf(t, x, top, c.h, { headH: 42, rowH, bodySize: 22, headSize: 20 });
+/** A result in the round's rows, a little closer than a worked question's. */
+const geo = (c: Ctx, t: { cols: readonly string[]; rows: readonly (readonly string[])[] }, x: number, top: number, rowH = 40) =>
+  geoOf(t, x, top, c.h, { headH: 42, rowH });
 
 /** Below a listing of `lines` lines. */
 const under = (c: Ctx, lines: number) => c.T + listingHeight(lines, SIZE) + c.h(18);
@@ -56,7 +56,7 @@ const Lag: React.FC<{ c: Ctx }> = ({ c }) => {
   const ch = t.cols.indexOf("change");
   return (
     <>
-      <Listing lines={RAPID.lag.lines} x={R_X} top={c.T} width={680} size={SIZE} at={at - 4} marks={[{ line: 2, at: changeAt }]} />
+      <Listing lines={RAPID.lag.lines} x={R_X} top={c.T} width={790} size={SIZE} at={at - 4} marks={[{ line: 2, at: changeAt }]} />
       <DataTable
         g={g}
         cols={colsOf(t, { prev_day: { ink: BLUE_INK }, change: { ink: BLUE_INK } })}
@@ -75,11 +75,11 @@ const Lag: React.FC<{ c: Ctx }> = ({ c }) => {
       <Note at={fillAt - 2} x={R_X} y={g.rowTop(t.rows.length) + c.h(58)}>
         <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Fill in any missing dates first</span>
       </Note>
-      <Note at={nullAt + 4} x={g.right + 24} y={g.rowTop(0)}>
-        <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>Nothing before day 1</span>
+      <Note at={nullAt + 4} x={g.right + 30} y={g.rowTop(0) + 4}>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Nothing before day 1</span>
       </Note>
-      <Note at={defaultAt} x={g.right + 24} y={g.rowTop(0) + c.h(36)}>
-        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
+      <Note at={defaultAt} x={g.right + 30} y={g.rowTop(0) + 4 + c.h(36)}>
+        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
           null, unless <QMono>LAG</QMono> gets a default
         </span>
       </Note>
@@ -98,19 +98,19 @@ const Ntile: React.FC<{ c: Ctx }> = ({ c }) => {
   const q = RAPID.quartileSizes;
   const f = RAPID.fifthSizes;
   const qg = geo(c, q, R_X, top);
-  const fg = geo(c, f, R_X + 420, top);
+  const fg = geo(c, f, R_X + 460, top);
   const extra = f.rows.flatMap((r, i) => (r[1] === f.rows[0][1] && r[1] !== f.rows[f.rows.length - 1][1] ? [i] : []));
   return (
     <>
-      <Listing lines={RAPID.quartiles.lines} x={R_X} top={c.T} width={720} size={SIZE} at={at - 4} marks={[{ line: 1, at: at + 8 }]} />
-      <Note at={fourAt - 4} x={R_X} y={top - c.h(36)}>
-        <span style={{ ...label(21, INK), whiteSpace: "nowrap" }}>
+      <Listing lines={RAPID.quartiles.lines} x={R_X} top={c.T} width={840} size={SIZE} at={at - 4} marks={[{ line: 1, at: at + 8 }]} />
+      <Note at={fourAt - 4} x={R_X} y={top - c.h(40)}>
+        <span style={{ ...label(24, INK), whiteSpace: "nowrap" }}>
           <QMono>NTILE(4)</QMono>: customers per bucket
         </span>
       </Note>
       <DataTable g={qg} cols={colsOf(q)} at={fourAt - 2} rows={rowsAt(q.rows, fourAt + 2)} />
-      <Note at={fiveAt - 4} x={R_X + 420} y={top - c.h(36)}>
-        <span style={{ ...label(21, INK), whiteSpace: "nowrap" }}>
+      <Note at={fiveAt - 4} x={R_X + 460} y={top - c.h(40)}>
+        <span style={{ ...label(24, INK), whiteSpace: "nowrap" }}>
           <QMono>NTILE(5)</QMono>: customers per bucket
         </span>
       </Note>
@@ -136,17 +136,17 @@ const Where: React.FC<{ c: Ctx }> = ({ c }) => {
   const errTop = under(c, e.lines.length);
   return (
     <>
-      <Listing lines={e.lines} x={R_X} top={c.T} width={700} size={SIZE} at={at - 4} marks={[{ line: 2, at: at + 12 }]} />
-      <ErrorBox x={R_X} top={errTop} width={700} at={noAt - 4} kind={e.kind} message={e.message} size={21} />
-      <Note at={outerAt - 2} x={R_X} y={errTop + c.h(100)}>
+      <Listing lines={e.lines} x={R_X} top={c.T} width={820} size={SIZE} at={at - 4} marks={[{ line: 2, at: at + 12 }]} />
+      <ErrorBox x={R_X} top={errTop} width={820} at={noAt - 4} kind={e.kind} message={e.message} size={24} />
+      <Note at={outerAt - 2} x={R_X} y={errTop + c.h(92)}>
         <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
           Windows run after <QMono>WHERE</QMono> and <QMono>HAVING</QMono>: filter outside
         </span>
       </Note>
       {/* Question 5 said Postgres has no QUALIFY. */}
-      <Note at={qualifyAt - 2} x={R_X} y={errTop + c.h(146)}>
-        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
-          or with <QMono>QUALIFY</QMono>, where the engine has it
+      <Note at={qualifyAt - 2} x={R_X} y={errTop + c.h(136)}>
+        <span style={{ ...note(26, INK_SOFT), whiteSpace: "nowrap" }}>
+          Or with <QMono>QUALIFY</QMono>, where the engine has it
         </span>
       </Note>
     </>
@@ -162,14 +162,14 @@ const Recursive: React.FC<{ c: Ctx }> = ({ c }) => {
   const levelsAt = c.w("r-recursive", "walks an org chart");
   // The CTE counted by level, so the table is this listing's own result.
   const L = RAPID.levels;
-  const g = geo(c, L, R_X + 660, c.T);
+  const g = geo(c, L, R_X + 800, c.T);
   return (
     <>
       <Listing
         lines={L.lines}
         x={R_X}
         top={c.T}
-        width={620}
+        width={740}
         size={SIZE}
         at={at - 4}
         marks={[
@@ -178,8 +178,8 @@ const Recursive: React.FC<{ c: Ctx }> = ({ c }) => {
         ]}
       />
       <DataTable g={g} cols={colsOf(L)} at={levelsAt - 4} rows={rowsAt(L.rows, levelsAt, 3)} />
-      <Note at={levelsAt + 6} x={R_X + 660} y={g.rowTop(L.rows.length) + c.h(16)}>
-        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>CEO down, {L.rows.length} levels</span>
+      <Note at={levelsAt + 6} x={R_X + 800} y={g.rowTop(L.rows.length) + c.h(16)}>
+        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>CEO down, {L.rows.length} levels</span>
       </Note>
     </>
   );
@@ -188,24 +188,20 @@ const Recursive: React.FC<{ c: Ctx }> = ({ c }) => {
 // ── 17. Bucketing timestamps ────────────────────────────────────────────────
 
 /** The weeks. DATE_TRUNC on a date gives Postgres's timestamptz, so the
- *  listing casts it back to a date ("2024-01-01"), the usual Postgres idiom.
- *  The listing fits its longest line (45 characters) and the table sits 80px
- *  clear of it. */
-const WEEKS_LIST_W = 560;
-const WEEKS_X = R_X + WEEKS_LIST_W + 80;
+ *  listing casts it back to a date ("2024-01-01"), the usual Postgres idiom. */
 
 const Bucket: React.FC<{ c: Ctx }> = ({ c }) => {
   const at = c.w("r-bucket", "Date trunc snaps");
-  const weeksAt = c.w("r-bucket", "January's twenty-four days");
+  const weeksAt = c.w("r-bucket", "January’s twenty-four days");
   const mondayAt = c.w("r-bucket-last", "Weeks start on Monday");
   const shortAt = c.w("r-bucket-last", "only three days");
   const W = RAPID.weeks;
-  const g = geo(c, W, WEEKS_X, c.T);
+  const g = geo(c, W, R_X, under(c, W.lines.length), 42);
   const last = W.rows.length - 1;
   const days = W.cols.indexOf("days");
   return (
     <>
-      <Listing lines={W.lines} x={R_X} top={c.T} width={WEEKS_LIST_W} size={SIZE} at={at - 4} marks={[{ line: 0, at: at + 10 }]} />
+      <Listing lines={W.lines} x={R_X} top={c.T} width={700} size={SIZE} at={at - 4} marks={[{ line: 0, at: at + 10 }]} />
       <DataTable
         g={g}
         cols={colsOf(W)}
@@ -216,11 +212,11 @@ const Bucket: React.FC<{ c: Ctx }> = ({ c }) => {
           { row: last, col: days, at: shortAt + 2 },
         ]}
       />
-      <Note at={mondayAt + 6} x={WEEKS_X} y={g.rowTop(W.rows.length) + c.h(16)}>
-        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Each a Monday</span>
+      <Note at={mondayAt + 6} x={g.right + 30} y={g.rowTop(0) + 5}>
+        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Each a Monday</span>
       </Note>
-      <Note at={shortAt + 4} x={WEEKS_X} y={g.rowTop(W.rows.length) + c.h(50)}>
-        <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>The last week is partial</span>
+      <Note at={shortAt + 4} x={g.right + 30} y={g.rowTop(last) + 5}>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>The last week is partial</span>
       </Note>
     </>
   );
@@ -232,14 +228,14 @@ const Pivot: React.FC<{ c: Ctx }> = ({ c }) => {
   const at = c.w("r-pivot", "To pivot");
   const sideAt = c.w("r-pivot", "one row per region");
   const P = RAPID.pivot;
-  const g = geo(c, P, R_X + 760, c.T);
+  const g = geo(c, P, R_X, under(c, P.lines.length), 42);
   return (
     <>
       <Listing
         lines={P.lines}
         x={R_X}
         top={c.T}
-        width={740}
+        width={930}
         size={SIZE}
         at={at - 4}
         marks={[
@@ -260,12 +256,12 @@ const Unpivot: React.FC<{ c: Ctx }> = ({ c }) => {
   const longAt = c.w("r-unpivot", "one select per column");
   const U = RAPID.unpivot;
   const lines = U.lines.slice(UNPIVOT_FROM);
-  const g = geo(c, U, R_X, under(c, lines.length), 36);
+  const g = geo(c, U, R_X, under(c, lines.length), 39);
   return (
     <>
-      <Listing lines={lines} x={R_X} top={c.T} width={760} size={SIZE} at={at - 4} marks={[{ line: 1, at: at + 10 }]} />
-      <Note at={at + 4} x={R_X + 780} y={c.T + 8}>
-        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
+      <Listing lines={lines} x={R_X} top={c.T} width={820} size={SIZE} at={at - 4} marks={[{ line: 1, at: at + 10 }]} />
+      <Note at={at + 4} x={R_X + 850} y={c.T + 14}>
+        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
           <QMono>wide</QMono>: the pivot
         </span>
       </Note>
@@ -289,7 +285,7 @@ const Percent: React.FC<{ c: Ctx }> = ({ c }) => {
   const lastRow = S.rows.length - 1;
   return (
     <>
-      <Listing lines={S.lines} x={R_X} top={c.T} width={720} size={SIZE} at={at - 6} />
+      <Listing lines={S.lines} x={R_X} top={c.T} width={780} size={SIZE} at={at - 6} />
       <DataTable
         g={g}
         cols={colsOf(S, { pct_rank: { ink: BLUE_INK }, cume_dist: { ink: BLUE_INK } })}
@@ -301,13 +297,13 @@ const Percent: React.FC<{ c: Ctx }> = ({ c }) => {
           { row: 0, col: cd, at: neverAt },
         ]}
       />
-      <Note at={at + 6} x={g.right + 24} y={g.rowTop(0)}>
-        <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
+      <Note at={at + 6} x={g.right + 30} y={g.rowTop(0) + 4}>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
           <QMono>pct_rank</QMono> = (rank − 1) / (rows − 1)
         </span>
       </Note>
-      <Note at={cumeAt} x={g.right + 24} y={g.rowTop(1) + c.h(10)}>
-        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
+      <Note at={cumeAt} x={g.right + 30} y={g.rowTop(1) + 4}>
+        <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
           <QMono>cume_dist</QMono>: the share at or below
         </span>
       </Note>

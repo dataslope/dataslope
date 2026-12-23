@@ -3,11 +3,12 @@ import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { I, M, MathRun } from "../../editorial/math";
-import { ACCENT, ACCENT_INK, headline, HIGHLIGHT, INK_SOFT, label, note, INK } from "../../editorial/style";
+import { headline, HIGHLIGHT, INK_SOFT, label, note, INK } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { DRAWS, ROWS, SEED, TOKENS, UNIFORMS } from "./data";
-import { Legend, Marked, TEXT, TINT } from "./kit";
+import { FILL, Legend, pulse, TEXT, TINT } from "./kit";
 
 /** Rows of tiles, in layout y, and the tiles' columns. */
 const ROW_Y = (k: number) => 344 + k * 112;
@@ -36,10 +37,10 @@ export const DrawScene: React.FC = () => {
   const rowsAt = n.word("draw", "twenty tokens");
   const sameAt = n.word("draw", "same twenty");
   const lowAt = n.beat("draw-low").from;
-  const allAt = n.word("draw-low", "all twenty");
   const highAt = n.beat("draw-high").from;
-  const elevenAt = n.word("draw-high", "only eleven");
   const rockAt = n.word("draw-high", "even rock");
+  // In the hottest row, each token swells as it is named.
+  const namedAt = [undefined, n.word("draw-high", "Dog"), n.word("draw-high", "bird"), undefined];
   const rowAt = (k: number) => rowsAt + k * 14;
   const tileAt = (k: number, j: number) => rowAt(k) + j * 1.4;
   const numbersBand = ease(frame, sameAt - 2, 10) * (1 - ease(frame, lowAt - 6, 10));
@@ -78,7 +79,7 @@ export const DrawScene: React.FC = () => {
         }}
       />
       <Ink at={start - 4} dur={12} style={{ right: 1920 - (X0 - 24), top: y(268) }}>
-        <span style={{ ...label(20), whiteSpace: "nowrap" }}>Random number</span>
+        <span style={{ ...label(22), whiteSpace: "nowrap" }}>Random number</span>
       </Ink>
       {UNIFORMS.map((u, j) => (
         <div
@@ -90,14 +91,14 @@ export const DrawScene: React.FC = () => {
             top: y(268),
             textAlign: "center",
             opacity: ease(frame, start - 2 + j * 0.8, 10),
-            ...note(20, INK_SOFT),
+            ...note(22, INK_SOFT),
           }}
         >
           {u.toFixed(2).replace(/^0/, "")}
         </div>
       ))}
       <Ink at={start - 2} dur={12} style={{ left: COUNT_X, top: y(268) }}>
-        <span style={{ ...label(20), whiteSpace: "nowrap" }}>Cat picked</span>
+        <span style={{ ...label(22), whiteSpace: "nowrap" }}>Cat picked</span>
       </Ink>
 
       {ROWS.map((r, k) => {
@@ -126,6 +127,8 @@ export const DrawScene: React.FC = () => {
             {r.draws.map((tok, j) => {
               const s = pop(frame, tileAt(k, j), fps, 16);
               if (s <= 0.001) return null;
+              const named = k === HOT ? namedAt[tok] : undefined;
+              const swell = named === undefined ? 0 : pulse(frame, named, 18);
               return (
                 <div
                   key={j}
@@ -141,8 +144,8 @@ export const DrawScene: React.FC = () => {
                     alignItems: "center",
                     justifyContent: "center",
                     opacity: Math.min(1, s),
-                    transform: `scale(${0.6 + 0.4 * s})`,
-                    ...note(20, TEXT[tok]),
+                    transform: `scale(${0.6 + 0.4 * s + 0.14 * swell})`,
+                    ...note(22, INK),
                     fontWeight: 500,
                   }}
                 >
@@ -155,24 +158,11 @@ export const DrawScene: React.FC = () => {
             <Note at={tileAt(k, DRAWS - 1) + 4} x={COUNT_X} y={top + h(TILE_H) / 2 - 41}>
               <span style={{ display: "block", whiteSpace: "nowrap" }}>
                 <span
-                  style={{ display: "block", ...headline(44), color: TEXT[0], fontVariantNumeric: "tabular-nums lining-nums" }}
+                  style={{ display: "block", ...headline(44), color: onTint(TEXT[0], band), fontVariantNumeric: "tabular-nums lining-nums" }}
                 >
-                  {/* The count the narration reads, all twenty then only
-                      eleven, under the highlighter; the negative margin gives
-                      back the room the stroke takes, so every row's count
-                      keeps one left edge. */}
-                  {k === 0 || k === HOT ? (
-                    <span style={{ margin: "0 -0.18em" }}>
-                      <Marked at={k === 0 ? allAt - 2 : elevenAt - 2} out={k === 0 ? highAt - 4 : undefined}>
-                        {r.counts[0]}
-                      </Marked>
-                    </span>
-                  ) : (
-                    r.counts[0]
-                  )}
+                  {r.counts[0]}
                 </span>
-                {/* Clear of the highlighter, which reaches below the number's line. */}
-                <span style={{ display: "block", marginTop: 10, ...note(20, INK_SOFT) }}>of {DRAWS}</span>
+                <span style={{ display: "block", marginTop: 6, ...note(22, INK_SOFT) }}>of {DRAWS}</span>
               </span>
             </Note>
           </React.Fragment>
@@ -189,12 +179,12 @@ export const DrawScene: React.FC = () => {
               width={TILE_W + 8}
               height={h(TILE_H) + 8}
               fill="none"
-              stroke={ACCENT}
+              stroke={FILL[ROCK]}
               strokeWidth={3}
             />
           </svg>
           <Note at={rockAt + 2} x={tileX(ROCK_AT) + TILE_W / 2} y={y(ROW_Y(HOT)) + h(TILE_H) + 22} from="up" style={{ transform: "translateX(-50%)" }}>
-            <span style={{ ...note(21, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            <span style={{ ...note(22, TEXT[ROCK]), fontWeight: 500, whiteSpace: "nowrap" }}>
               Rock, at {(ROWS[HOT].probs[ROCK] * 100).toFixed(1)}%, picked{" "}
               {ROWS[HOT].counts[ROCK] === 1 ? "once" : `${ROWS[HOT].counts[ROCK]} times`}
             </span>
@@ -203,7 +193,7 @@ export const DrawScene: React.FC = () => {
       ) : null}
 
       <Note at={highAt + 10} x={120} y={y(830)}>
-        <span style={note(20, INK_SOFT)}>
+        <span style={note(22, INK_SOFT)}>
           Every row reuses the same twenty numbers, so as <M>T</M> rises a column can only stay put or move to a less
           likely token.
         </span>

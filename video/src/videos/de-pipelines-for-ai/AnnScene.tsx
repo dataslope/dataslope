@@ -150,7 +150,7 @@ export const AnnScene: React.FC = () => {
         </Note>
         <Note at={fineAt - 2} x={X0} y={y(244) + 40} dim={tradeAt}>
           <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>
-            fine into the hundreds of thousands
+            Fine into the hundreds of thousands
             <span style={{ opacity: ease(frame, filterAt - 2, 10) }}>, more so after a filter</span>
           </span>
         </Note>
@@ -236,14 +236,16 @@ export const AnnScene: React.FC = () => {
             />
           ))}
         </svg>
-        <Note at={seventyAt + 4} x={px(missBox.x) + 18} y={py(missBox.y) - 16}>
-          <span style={{ ...label(21, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap", background: PAPER, padding: "0 6px" }}>
-            missed: across the border
+        <Note at={seventyAt + 4} x={px(missBox.x) + 28} y={py(missBox.y) - 14}>
+          <span style={{ ...label(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap", lineHeight: 1.2, display: "block" }}>
+            Missed: over
+            <br />
+            the border
           </span>
         </Note>
         <QueryMark x={qx} y={qy} at={everyAt - 4} />
         <Note at={everyAt + 2} x={qx + 26} y={qy - 15} dim={hnswAt}>
-          <span style={{ ...label(20, INK), fontWeight: 500, whiteSpace: "nowrap", background: PAPER, padding: "0 4px" }}>query</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap", background: PAPER, padding: "0 4px" }}>query</span>
         </Note>
 
         {/* Approximate, under exact; the two indexes under the space. */}
@@ -266,7 +268,7 @@ export const AnnScene: React.FC = () => {
           </span>
         </Note>
         <Note at={lessAt - 2} x={X0} y={top + SC.h + 100}>
-          <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>less memory and faster builds than HNSW; often with product quantization</span>
+          <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>Less memory and faster builds than HNSW</span>
         </Note>
 
         {/* The simulation. */}
@@ -279,7 +281,7 @@ export const AnnScene: React.FC = () => {
           </span>
         </Note>
         <Note at={sizeAt + 4} x={CH.x0 - 70} y={y(CH.top) - 100}>
-          <span style={madeUp(19)}>A seeded simulation, not a vector database</span>
+          <span style={madeUp(22)}>A seeded simulation, not a vector database</span>
         </Note>
         {/* The chart's frame, up from "Beyond that", so the right half is never bare. */}
         <Note at={tradeAt + 4} x={CH.x0 - 70} y={y(CH.top) - 62}>
@@ -292,7 +294,7 @@ export const AnnScene: React.FC = () => {
             {[0.6, 0.7, 0.8, 0.9, 1.0].map((v) => (
               <g key={v}>
                 <line x1={CH.x0 - 20} x2={CH.x1 + 20} y1={at(ys, v)} y2={at(ys, v)} stroke={INK_SOFT} strokeWidth={1} strokeDasharray="2 6" opacity={0.5} />
-                <text x={CH.x0 - 34} y={at(ys, v) + 7} textAnchor="end" style={svgText({ ...label(20, INK_SOFT), ...TABULAR })}>
+                <text x={CH.x0 - 34} y={at(ys, v) + 7} textAnchor="end" style={svgText({ ...label(22, INK_SOFT), ...TABULAR })}>
                   {pct(v)}
                 </text>
               </g>
@@ -301,7 +303,7 @@ export const AnnScene: React.FC = () => {
           </g>
           <g opacity={ease(frame, nearestAt, 14)}>
             {probes.map((p) => (
-              <text key={p.probe} x={xOf(p.probe)} y={y(CH.bottom) + 56} textAnchor="middle" style={svgText({ ...label(20, INK_SOFT), ...TABULAR })}>
+              <text key={p.probe} x={xOf(p.probe)} y={y(CH.bottom) + 56} textAnchor="middle" style={svgText({ ...label(22, INK_SOFT), ...TABULAR })}>
                 {p.probe}
               </text>
             ))}
@@ -330,27 +332,27 @@ export const AnnScene: React.FC = () => {
           })}
         </svg>
         <Note at={nearestAt + 4} x={CH.x1 - 520} y={y(CH.bottom) + 84}>
-          <span style={{ ...label(20, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
             <Mark at={knobAt + 2}>clusters probed: the knob</Mark>
             <span style={{ opacity: ease(frame, breadthAt - 2, 10), fontWeight: 500 }}> (in HNSW, search breadth)</span>
           </span>
         </Note>
         <Note at={onePctAt - 2} x={xOf(1) + 18} y={at(ys, one.recall) + 14}>
           <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
-            compares {pct(one.work)} of the vectors
+            Compares {pct(one.work)} of the vectors
             <br />
-            <span style={{ opacity: ease(frame, seventyAt - 2, 10), color: BLUE_INK, fontWeight: 500 }}>finds {pct(one.recall)}</span>
+            <span style={{ opacity: ease(frame, seventyAt - 2, 10), color: BLUE_INK, fontWeight: 500 }}>Finds {pct(one.recall)}</span>
           </span>
         </Note>
         <Note at={sixteenAt + 2} x={xOf(16) + 18} y={at(ys, sixteen.recall) + 18}>
           <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
-            compares {pct(sixteen.work)}
+            Compares {pct(sixteen.work)}
             <br />
-            <span style={{ opacity: ease(frame, ninetySixAt - 2, 10), color: BLUE_INK, fontWeight: 500 }}>finds {pct(sixteen.recall)}</span>
+            <span style={{ opacity: ease(frame, ninetySixAt - 2, 10), color: BLUE_INK, fontWeight: 500 }}>Finds {pct(sixteen.recall)}</span>
           </span>
         </Note>
         <Note at={measureAt - 2} x={CH.x0 - 70} y={y(CH.bottom) + 132}>
-          <span style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             <Mark at={measureAt + 6} color={MARK_OK}>
               Measure recall against exact search
             </Mark>

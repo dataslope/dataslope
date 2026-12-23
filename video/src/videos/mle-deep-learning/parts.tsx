@@ -1,11 +1,12 @@
 import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
-import { arrowHead, lineLength, roundedPolyline, type Pt } from "../../components/arrow";
+import { arrowHead, roundedPolyline, type Pt } from "../../components/arrow";
 import { Illustration } from "../../components/Illustration";
 import { bob, drift, ease, pop } from "../../components/motion";
 import { OK, OK_INK } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
+import { onTint, RIGHT_BAND, WRONG_BAND } from "../../editorial/tint";
 import { Ink, OutlineBadge, type OutlineTone, outlineInk } from "../../editorial/ui";
 import { ds } from "../../theme/brand";
 import { MONO, SANS } from "../../theme/fonts";
@@ -38,8 +39,8 @@ export const BLUE_FILL = ds("blue", 200);
 export const GREY_FILL = ds("gray", 300);
 export const GREY_INK = ds("gray", 600);
 
-export const MARK_BAD = `color-mix(in srgb, ${ACCENT} 26%, transparent)`;
-export const MARK_OK = `color-mix(in srgb, ${OK} 24%, transparent)`;
+export const MARK_BAD = WRONG_BAND;
+export const MARK_OK = RIGHT_BAND;
 
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
@@ -130,7 +131,7 @@ export const Headline: React.FC<{ lead: string; turn?: string; at: number; turnA
 
 /** Code inside running text, at the text's own size (QMono's spacing). */
 export const Mono: React.FC<{ children: React.ReactNode; color?: string }> = ({ children, color }) => (
-  <span style={{ fontFamily: MONO, fontSize: "max(19px, 0.92em)", fontStyle: "normal", fontWeight: 500, color, fontVariantLigatures: "none", wordSpacing: "-0.3em" }}>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontStyle: "normal", fontWeight: 500, color, fontVariantLigatures: "none", wordSpacing: "-0.3em" }}>
     {children}
   </span>
 );
@@ -164,7 +165,7 @@ export const Mark: React.FC<{ at: number; out?: number; dur?: number; color?: st
           opacity: p > 0 ? 1 - o : 0,
         }}
       />
-      <span style={{ position: "relative" }}>{children}</span>
+      <span style={{ position: "relative", color: onTint("currentColor", p * (1 - o)) }}>{children}</span>
     </span>
   );
 };
@@ -339,12 +340,10 @@ export const Flow: React.FC<{
     samples.length > 2
       ? samples
       : Array.from({ length: 41 }, (_, i) => [points[0][0] + ((points[1][0] - points[0][0]) * i) / 40, points[0][1] + ((points[1][1] - points[0][1]) * i) / 40] as Pt);
-  const len = lineLength(line);
-  const reach = noHead ? 1 : Math.max(0, (len - head + 1) / len);
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: (1 - o) * (1 - d) * opacity }}>
-      <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p * reach} 1`} />
-      {noHead ? null : <path d={arrowHead(line, head, head * 0.47, { filled: true })} fill={color} opacity={ease(frame, at + dur - 4, 5)} />}
+      <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p} 1`} />
+      {noHead ? null : <path d={arrowHead(line, head, head * 0.47)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, at + dur - 4, 5)} />}
     </svg>
   );
 };
@@ -485,7 +484,7 @@ export const at = (s: Scale, v: number) => s.a + ((v - s.lo) / (s.hi - s.lo)) * 
 export const atLog = (s: Scale, v: number) => s.a + ((Math.log10(v) - Math.log10(s.lo)) / (Math.log10(s.hi) - Math.log10(s.lo))) * (s.b - s.a);
 
 /** The tick text of a chart, in the chart face and tabular figures. */
-export const tickStyle = (size = 20, color: string = INK_SOFT): React.CSSProperties => ({
+export const tickStyle = (size = 22, color: string = INK_SOFT): React.CSSProperties => ({
   ...label(size, color),
   fill: color,
   fontWeight: 500,

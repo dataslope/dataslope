@@ -6,9 +6,10 @@ import { bob, ease, pop } from "../../components/motion";
 import { useNarration } from "../../narration/NarrationContext";
 import { useLayout } from "../../editorial/layout";
 import { body, HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT, note, PAPER } from "../../editorial/style";
+import { onTint, tinted } from "../../editorial/tint";
 import { Ink, Note } from "../../editorial/ui";
-import { inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
+import { inkOf } from "../../theme/brand";
 import { ILLUSTRATIONS, TABLE_SLOTS, VIDEO } from "./data";
 import { Code, commas, Fig, LIST, LIST_INK, Mono, SET, SET_INK } from "./kit";
 
@@ -212,7 +213,7 @@ export const MechanismScene: React.FC = () => {
 
       {/* ── b: the set ── */}
       <RowTitle at={tableAt - 8} y={y(B_TITLE)} letter="b" color={SET_INK} title="The set hashes the value, then jumps" />
-      <Counter at={oneAt - 4} y={y(B_TITLE)} value={frame >= oneAt - 2 ? 1 : 0} color={SET_INK} hot={ease(frame, oneAt, 8)} />
+      <Counter at={oneAt - 4} y={y(B_TITLE)} value={1} color={SET_INK} hot={ease(frame, oneAt, 8)} />
 
       {/* hash(999_999) → 999999 → bucket 999,999 of 2,097,152 */}
       <Ink at={functionAt - 2} dur={16} style={{ left: LEFT, top: pipeY, height: 52, display: "flex", alignItems: "center" }}>
@@ -229,7 +230,7 @@ export const MechanismScene: React.FC = () => {
       >
         <span style={{ ...body(30, true), color: INK }}>bucket 999,999</span>
         <span style={{ ...body(30, true), color: INK_SOFT }}>of</span>
-        <span style={{ position: "relative", ...headline(31), color: SET_INK, fontVariantNumeric: "tabular-nums lining-nums", marginLeft: "0.15em" }}>
+        <span style={{ position: "relative", ...headline(31), color: onTint(SET_INK, tinted(frame, [{ at: twoMillionAt - 2 }])), fontVariantNumeric: "tabular-nums lining-nums", marginLeft: "0.15em" }}>
           {/* The highlight reaches 0.1em past the number, so the number keeps
               0.15em of margin: a full space between the highlight and "of". */}
           <span
@@ -254,7 +255,7 @@ export const MechanismScene: React.FC = () => {
         return (
           <React.Fragment key={i}>
             <Ink at={at} dur={12} style={{ left: s.x, top: y(B_CELLS) - 34, width: CELL_W, textAlign: "center" }}>
-              <span style={{ ...note(19, isTarget && landed > 0 ? SET_INK : INK_SOFT), fontWeight: isTarget ? 500 : 500 }}>
+              <span style={{ ...note(22, isTarget && landed > 0 ? SET_INK : INK_SOFT), fontWeight: isTarget ? 500 : 500 }}>
                 {commas(s.index)}
               </span>
             </Ink>
@@ -293,7 +294,7 @@ export const MechanismScene: React.FC = () => {
         </svg>
       ) : null}
       <Note at={thatBucketAt + 10} x={LEFT} y={y(FOOT)}>
-        <span style={note(21, INK_SOFT)}>
+        <span style={note(22, INK_SOFT)}>
           A whole number hashes to itself, so here every value sits in the bucket of the same number.
         </span>
       </Note>
@@ -307,9 +308,10 @@ export const MechanismScene: React.FC = () => {
             // Clear of panel b's counter, which now runs the number and its
             // word along the title line.
             left: 1540,
-            top: y(560),
-            width: 234,
-            height: 130,
+            // Between the title line and the bucket numbers over the cells.
+            top: y(546),
+            width: 220,
+            height: 122,
             opacity: catalog,
             transform: `translateY(${bob(frame + 20, 4, 96) + (1 - catalog) * 24}px)`,
           }}
@@ -358,7 +360,9 @@ const Counter: React.FC<{ at: number; y: number; value: number; color: string; h
       >
         {commas(value)}
       </span>
-      <span style={{ ...body(40, true), color: INK_SOFT }}>comparisons</span>
+      <span style={{ ...body(40, true), color: INK_SOFT }}>
+        comparison{value === 1 ? "" : "s"}
+      </span>
     </div>
   </Note>
 );
@@ -402,7 +406,7 @@ const Cell: React.FC<{
         justifyContent: "center",
         fontFamily: MONO,
         fontSize: 26,
-        color: inkOf.orange,
+        color: INK,
       }}
     >
       {value === null ? "" : literal(value)}

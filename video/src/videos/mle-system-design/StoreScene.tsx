@@ -5,6 +5,7 @@ import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { Ink, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -75,14 +76,14 @@ export const StoreScene: React.FC = () => {
   const storeMid = top;
   const useMid = [y(352), y(448)];
   const storeBottom = storeMid + 42;
-  const fork = y(548);
-  const titleTop = y(586);
-  const rowY = (i: number) => y(690) + i * h(36);
-  const onRowY = (i: number) => y(690) + i * h(36);
+  const fork = y(536);
+  const titleTop = y(570);
+  const headTop = y(634);
+  const rowY = (i: number) => y(674) + i * h(38.6);
   const cols = { card: OFF.x + 14, v: OFF.x + 150, at: OFF.x + 380 };
   const chipMid = y(408);
   const tableRight = OFF.x + OFF.w;
-  const rowMid = (i: number) => rowY(i) + 14;
+  const rowMid = (i: number) => rowY(i) + 15;
 
   return (
     <AbsoluteFill>
@@ -133,14 +134,14 @@ export const StoreScene: React.FC = () => {
               <Node x={USE.x} y={useMid[i] - 30} w={USE.w} h={60} at={bothAt + 4 + i * 6} title={i ? "Serving" : "Training"} size={22} />
             </React.Fragment>
           ))}
-          <Line at={reuseAt} x={1320} y={useMid[0] - 16} size={21} color={INK_SOFT}>
+          <Line at={reuseAt} x={1320} y={useMid[0] - 16} size={22} color={INK_SOFT}>
             Reused, not rewritten
           </Line>
-          <Ink at={reuseAt + 6} dur={12} style={{ left: 1320, top: useMid[0] + h(30), whiteSpace: "nowrap", display: "flex", gap: 12, fontSize: 21 }}>
-            <Tag size={21}>fraud team</Tag>
-            <Tag size={21}>search team</Tag>
+          <Ink at={reuseAt + 6} dur={12} style={{ left: 1320, top: useMid[0] + h(30), whiteSpace: "nowrap", display: "flex", gap: 12, fontSize: 22 }}>
+            <Tag size={22}>fraud team</Tag>
+            <Tag size={22}>search team</Tag>
           </Ink>
-          <Line at={cureAt} x={USE.x} y={useMid[1] + h(56)} size={22} color={OK_INK}>
+          <Line at={cureAt} x={USE.x} y={useMid[1] + h(42)} size={22}>
             The cure for question 2
           </Line>
           {/* Each value goes to two stores. */}
@@ -165,14 +166,14 @@ export const StoreScene: React.FC = () => {
 
         {/* ── The offline store: the full history ── */}
         <Node x={OFF.x + 15} y={titleTop} w={300} h={60} at={offlineAt} icon={Database} title="Offline Store" size={22} />
-        <Ink at={offlineAt + 6} dur={12} style={{ left: OFF.x, top: y(654), whiteSpace: "nowrap", fontSize: 20 }}>
+        <Ink at={offlineAt + 6} dur={12} style={{ left: OFF.x, top: headTop, whiteSpace: "nowrap", fontSize: 22 }}>
           <Rel w={OFF.w - 120} h={28}>
-            <span style={{ ...label(20, INK_SOFT), position: "absolute", left: cols.card - OFF.x }}>card</span>
-            <span style={{ ...label(20, INK_SOFT), position: "absolute", left: cols.v - OFF.x, fontFamily: MONO, fontSize: 19 }}>txn_count_1h</span>
-            <span style={{ ...label(20, INK_SOFT), position: "absolute", left: cols.at - OFF.x }}>as of</span>
+            <span style={{ ...label(22, INK_SOFT), position: "absolute", left: cols.card - OFF.x }}>card</span>
+            <span style={{ ...label(22, INK_SOFT), position: "absolute", left: cols.v - OFF.x, fontFamily: MONO, fontSize: 22 }}>txn_count_1h</span>
+            <span style={{ ...label(22, INK_SOFT), position: "absolute", left: cols.at - OFF.x }}>as of</span>
           </Rel>
         </Ink>
-        <div style={{ position: "absolute", left: OFF.x, top: y(654) + 30, width: OFF.w - 120, height: 1, background: HAIRLINE, opacity: ease(frame, offlineAt + 8, 12) }} />
+        <div style={{ position: "absolute", left: OFF.x, top: headTop + 34, width: OFF.w - 120, height: 1, background: HAIRLINE, opacity: ease(frame, offlineAt + 8, 12) }} />
         {HISTORY.map((r, i) => {
           const good = i === 1 ? ease(frame, lastAt, 12) : 0;
           const bad = i === 3 ? ease(frame, todayAt + 10, 12) * (1 - ease(frame, pitAt, 14) * 0.6) : 0;
@@ -180,46 +181,46 @@ export const StoreScene: React.FC = () => {
             <Ink key={i} at={historyAt + i * 5} dur={12} style={{ left: OFF.x, top: rowY(i) }}>
               <Rel w={OFF.w - 120} h={30}>
                 <div style={{ position: "absolute", inset: "-4px -8px", borderRadius: 5, background: good > 0 ? MARK_OK : MARK_BAD, opacity: Math.max(good, bad) }} />
-                <span style={{ ...note(21, INK), position: "absolute", left: cols.card - OFF.x }}>4417</span>
-                <span style={{ ...note(21, BLUE_INK), position: "absolute", left: cols.v - OFF.x + 40 }}>
+                <span style={{ ...note(24, INK), position: "absolute", left: cols.card - OFF.x }}>4417</span>
+                <span style={{ ...note(24, onTint(BLUE_INK, Math.max(good, bad))), position: "absolute", left: cols.v - OFF.x + 40 }}>
                   <Num>{r.v}</Num>
                 </span>
-                <span style={{ ...note(21, INK), position: "absolute", left: cols.at - OFF.x, whiteSpace: "nowrap" }}>{r.at}</span>
+                <span style={{ ...note(24, INK), position: "absolute", left: cols.at - OFF.x, whiteSpace: "nowrap" }}>{r.at}</span>
               </Rel>
             </Ink>
           );
         })}
-        <Line at={lakeAt} x={OFF.x} y={y(846)} size={21} color={INK_SOFT} dim={timeAt}>
+        <Line at={lakeAt} x={OFF.x} y={y(836)} size={22} color={INK_SOFT} dim={timeAt}>
           A warehouse or a lake of files
         </Line>
-        <Line at={historyAt + 10} x={OFF.x} y={y(846) + h(34)} size={21} color={BLUE_INK} dim={timeAt}>
+        <Line at={historyAt + 10} x={OFF.x} y={y(836) + h(31)} size={22} dim={timeAt}>
           Full history, to build training sets
         </Line>
 
         {/* ── The online store: one row per key, the latest value ── */}
         <Fade dim={timeAt}>
           <Node x={ON.x + 30} y={titleTop} w={290} h={60} at={onlineAt} icon={Database} title="Online Store" size={22} />
-          <Ink at={onlineAt + 6} dur={12} style={{ left: ON.x, top: y(654), whiteSpace: "nowrap" }}>
+          <Ink at={onlineAt + 6} dur={12} style={{ left: ON.x, top: headTop, whiteSpace: "nowrap" }}>
             <Rel w={340} h={28}>
-              <span style={{ ...label(20, INK_SOFT), position: "absolute", left: 14 }}>card</span>
-              <span style={{ ...label(20, INK_SOFT), position: "absolute", left: 150, fontFamily: MONO, fontSize: 19 }}>txn_count_1h</span>
+              <span style={{ ...label(22, INK_SOFT), position: "absolute", left: 14 }}>card</span>
+              <span style={{ ...label(22, INK_SOFT), position: "absolute", left: 150, fontFamily: MONO, fontSize: 22 }}>txn_count_1h</span>
             </Rel>
           </Ink>
-          <div style={{ position: "absolute", left: ON.x, top: y(654) + 30, width: 340, height: 1, background: HAIRLINE, opacity: ease(frame, onlineAt + 8, 12) }} />
+          <div style={{ position: "absolute", left: ON.x, top: headTop + 34, width: 340, height: 1, background: HAIRLINE, opacity: ease(frame, onlineAt + 8, 12) }} />
           {LATEST.map((r, i) => (
-            <Ink key={r.card} at={latestAt + i * 4} dur={12} style={{ left: ON.x, top: onRowY(i) }}>
+            <Ink key={r.card} at={latestAt + i * 4} dur={12} style={{ left: ON.x, top: rowY(i) }}>
               <Rel w={340} h={30}>
-                <span style={{ ...note(21, INK), position: "absolute", left: 14 }}>{r.card}</span>
-                <span style={{ ...note(21, BLUE_INK), position: "absolute", left: 190 }}>
+                <span style={{ ...note(24, INK), position: "absolute", left: 14 }}>{r.card}</span>
+                <span style={{ ...note(24, BLUE_INK), position: "absolute", left: 190 }}>
                   <Num>{r.v}</Num>
                 </span>
               </Rel>
             </Ink>
           ))}
-          <Line at={redisAt} x={ON.x} y={y(846)} size={21} color={INK_SOFT}>
+          <Line at={redisAt} x={ON.x} y={y(836)} size={22} color={INK_SOFT}>
             Key-value, like Redis
           </Line>
-          <Line at={msAt} x={ON.x} y={y(846) + h(34)} size={21} color={BLUE_INK}>
+          <Line at={msAt} x={ON.x} y={y(836) + h(31)} size={22}>
             Latest value, served in milliseconds
           </Line>
         </Fade>
@@ -250,7 +251,7 @@ export const StoreScene: React.FC = () => {
           dim={pitAt}
         />
         <Line at={futureAt} x={tableRight + 14} y={rowMid(3) - 15} size={22} color={ACCENT_INK} dim={pitAt}>
-          Today&apos;s value: the future
+          Today’s value: the future
         </Line>
         {/* The last value before the row's timestamp. */}
         <Flow
@@ -267,7 +268,7 @@ export const StoreScene: React.FC = () => {
         <Line at={pitAt} x={tableRight + 60} y={rowMid(1) - 30} size={22} color={OK_INK}>
           Point-in-time lookup
         </Line>
-        <Line at={lastAt + 6} x={tableRight + 60} y={rowMid(1) + 2} size={21} color={INK_SOFT}>
+        <Line at={lastAt + 6} x={tableRight + 60} y={rowMid(1) + 2} size={22} color={INK_SOFT}>
           the last value before 10:00 on Mar 12
         </Line>
       </Drift>

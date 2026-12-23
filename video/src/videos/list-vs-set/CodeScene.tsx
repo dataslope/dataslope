@@ -4,7 +4,7 @@ import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useNarration } from "../../narration/NarrationContext";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, body, fmt, HAIRLINE, headline, INK_SOFT, label, note } from "../../editorial/style";
+import { ACCENT_INK, body, fmt, HAIRLINE, headline, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { Ink, Note } from "../../editorial/ui";
 import { ILLUSTRATIONS, MILLION, RATIO, VIDEO } from "./data";
 import { Code, Fig, LIST_INK, Listing, lineTop, listingGeometry, SET_INK } from "./kit";
@@ -61,7 +61,7 @@ export const CodeScene: React.FC = () => {
   });
   const listingBottom = lineTop(top, LINES.length, SIZE) + g.padY;
   const watch = pop(frame, fiveAt - 8, fps, 15);
-  const ratio = Math.round(RATIO / 1000) * 1000;
+  const ratio = Math.round(RATIO / 10_000) * 10_000;
 
   return (
     <AbsoluteFill>
@@ -87,7 +87,7 @@ export const CodeScene: React.FC = () => {
             <path
               d="M4,16 C90,8 220,6 394,13"
               fill="none"
-              stroke={ACCENT}
+              stroke={INK}
               strokeWidth={5}
               strokeLinecap="round"
               pathLength={1}
@@ -115,7 +115,7 @@ export const CodeScene: React.FC = () => {
       ) : null}
 
       <Fig n="1" at={open + 6} x={LIST_X} y={y(276)}>
-        The lesson&apos;s lookup, on a million numbers
+        One lookup, on a million numbers
       </Fig>
       <Listing
         lines={LINES}
@@ -145,7 +145,7 @@ export const CodeScene: React.FC = () => {
               fontSize: SIZE,
               height: 4,
               borderRadius: 2,
-              background: ACCENT,
+              background: INK,
             }}
           />
         );
@@ -153,8 +153,8 @@ export const CodeScene: React.FC = () => {
 
       {/* The side table: what each line answered, and how long it took. */}
       <Ink at={bothAt - 4} dur={14} style={{ ...row(2), left: ANSWER_X, width: RIGHT - ANSWER_X, gap: 0 }}>
-        <span style={{ ...label(21, INK_SOFT), width: TIME_X - ANSWER_X }}>Answer</span>
-        <span style={{ ...label(21, INK_SOFT), opacity: ease(frame, listAt - 6, 10) }}>Time per lookup</span>
+        <span style={{ ...label(22, INK_SOFT), width: TIME_X - ANSWER_X }}>Answer</span>
+        <span style={{ ...label(22, INK_SOFT), opacity: ease(frame, listAt - 6, 10) }}>Time per lookup</span>
       </Ink>
       <div
         style={{
@@ -182,7 +182,7 @@ export const CodeScene: React.FC = () => {
         </span>
       </Ink>
       <Note at={twentyAt + 10} x={TIME_X} y={listingBottom + 8} from="up">
-        <span style={note(20, INK_SOFT)}>timeit, best of 30 runs, CPython 3.13</span>
+        <span style={note(22, INK_SOFT)}>timeit, best of 30 runs, CPython 3.13</span>
       </Note>
 
       {/* The ratio on a line of its own, then what it means: a hero number
@@ -190,7 +190,7 @@ export const CodeScene: React.FC = () => {
       <div style={{ position: "absolute", left: LIST_X, top: y(704), display: "flex", flexDirection: "column", gap: 4 }}>
         <Ink at={timesAt - 4} dur={18} style={{ position: "relative" }}>
           <span style={{ ...headline(116), fontVariantNumeric: "tabular-nums lining-nums" }}>
-            {ratio.toLocaleString("en-US")}×
+            About {ratio.toLocaleString("en-US")}×
           </span>
         </Ink>
         <div style={{ display: "flex", alignItems: "baseline", gap: "0.3em", whiteSpace: "nowrap", fontSize: 40 }}>
@@ -202,8 +202,8 @@ export const CodeScene: React.FC = () => {
           </Ink>
         </div>
         <Ink at={timesAt + 8} dur={14} style={{ position: "relative", marginTop: 18 }}>
-          <span style={note(21, INK_SOFT)}>
-            {fmt(MILLION.listMs)} ms ÷ {fmt(MILLION.setNs, 1)} ns, rounded to the nearest thousand
+          <span style={note(24, INK_SOFT)}>
+            {fmt(MILLION.listMs)} ms ÷ {fmt(MILLION.setNs, 1)} ns
           </span>
         </Ink>
       </div>

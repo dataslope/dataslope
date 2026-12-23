@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BAR, BLUE_INK, HIGHLIGHT, INK, INK_SOFT, note } from "../../editorial/style";
+import { BAR, BLUE_INK, HIGHLIGHT, INK, INK_SOFT, note } from "../../editorial/style";
 import { Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -55,7 +55,7 @@ const Boxes: React.FC<{ x: number; y: number; at: number; whyAt?: number }> = ({
               }}
             >
               {whyAt === undefined ? null : (
-                <span style={{ ...note(24, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, whyAt + i * 6, 10) }}>why?</span>
+                <span style={{ ...note(24, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, whyAt + i * 6, 10) }}>why?</span>
               )}
             </div>
           </React.Fragment>
@@ -180,7 +180,7 @@ export const HookScene: React.FC = () => {
                     opacity: lit,
                   }}
                 />
-                <span style={{ position: "relative", ...note(30, ACCENT_INK), fontWeight: 500 }}>{c.n}</span>
+                <span style={{ position: "relative", ...note(30, INK_SOFT), fontWeight: 500 }}>{c.n}</span>
                 <span style={{ position: "relative", ...note(30, INK), fontWeight: 500 }}> {c.word}</span>
               </span>
             </div>

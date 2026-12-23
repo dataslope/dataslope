@@ -3,13 +3,13 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, TABULAR, label, note } from "../../editorial/style";
+import { HAIRLINE, HIGHLIGHT, INK, INK_SOFT, TABULAR, label, note } from "../../editorial/style";
 import { badgeStyle, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MONO } from "../../theme/fonts";
 import { HYBRID } from "./data";
-import { Drift, head, madeUp, Mark, MARK_OK, math, OK_INK, QUIET, X0 } from "./parts";
+import { Drift, head, madeUp, Mark, MARK_OK, math, QUIET, X0 } from "./parts";
 
 const COLS = [X0, 700, 1290];
 const COL_W = 540;
@@ -57,8 +57,8 @@ const Row: React.FC<{ x: number; y: number; rank: number; id: string; at: number
         transform: `translateX(${(1 - p) * -10}px)`,
       }}
     >
-      <span style={{ ...label(21, INK_SOFT), ...TABULAR, fontWeight: 500, width: 22, textAlign: "right" }}>{rank}</span>
-      <span style={{ fontFamily: MONO, fontSize: 21, fontWeight: 500, color: INK, fontVariantLigatures: "none" }}>{id}</span>
+      <span style={{ ...label(22, INK_SOFT), ...TABULAR, fontWeight: 500, width: 22, textAlign: "right" }}>{rank}</span>
+      <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK, fontVariantLigatures: "none" }}>{id}</span>
       <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>{children ?? tickets[id]}</span>
     </div>
   );
@@ -156,7 +156,7 @@ export const HybridScene: React.FC = () => {
               style={{
                 ...badgeStyle("gray", 25),
                 fontFamily: MONO,
-                fontSize: 23,
+                fontSize: 24,
                 fontVariantLigatures: "none",
                 background: `color-mix(in srgb, ${HIGHLIGHT} ${100 * ease(frame, searchAt, 10) * (1 - ease(frame, fourthAt, 12))}%, ${badgeStyle("gray").background})`,
               }}
@@ -169,12 +169,12 @@ export const HybridScene: React.FC = () => {
         {/* Where the figure's data comes from, set apart at the right
             margin rather than run on from the search in a smaller size. */}
         <Note at={setupAt} x={COLS[2] - 8 + COL_W} y={y(312) + 4} align="right">
-          <span style={madeUp(19)}>Tickets and the vector ranking made up; BM25 run on them</span>
+          <span style={madeUp(22)}>Tickets and the vector ranking made up; BM25 run on them</span>
         </Note>
 
         {/* The vector side. */}
         <Note at={setupAt + 4} x={COLS[0]} y={y(LIST_TOP) - 44}>
-          <span style={head(22, headInk(BLUE_INK, vectorAt))}>
+          <span style={head(22, headInk(INK, vectorAt))}>
             Vector search<span style={{ opacity: ease(frame, vectorAt - 2, 10) }}>, by meaning</span>
           </span>
         </Note>
@@ -214,8 +214,8 @@ export const HybridScene: React.FC = () => {
           <Row key={id} x={COLS[1]} y={rowY(i)} rank={i + 1} id={id} at={bm25At + 2 + i * 3} lit={id === CODE ? oneAt : undefined} />
         ))}
         <Note at={tfidfAt - 2} x={COLS[1]} y={rowY(5) + 24}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
-            like TF-IDF&apos;s{" "}
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
+            Like TF-IDF’s{" "}
             {/* The formula in the line's own face and size: one line, one face. */}
             <span style={{ ...note(22, INK), fontWeight: 500 }}>
               idf = ln(<i>N</i> / <i>df</i>)
@@ -237,7 +237,7 @@ export const HybridScene: React.FC = () => {
 
         {/* Fused. */}
         <Note at={setupAt + 12} x={COLS[2]} y={y(LIST_TOP) - 44}>
-          <span style={head(22, headInk(OK_INK, fuseAt))}>
+          <span style={head(22, headInk(INK, fuseAt))}>
             Fused<span style={{ opacity: ease(frame, rrfAt - 2, 10) }}>: reciprocal rank fusion</span>
           </span>
         </Note>
@@ -245,7 +245,7 @@ export const HybridScene: React.FC = () => {
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", lineHeight: 1.45 }}>
             <b style={{ color: INK }}>Ranks, not scores</b>: a BM25 score
             <br />
-            and a similarity aren&apos;t on one scale
+            and a similarity aren’t on one scale
           </span>
         </Note>
         {fusedTop.map((f, i) => {
@@ -268,7 +268,7 @@ export const HybridScene: React.FC = () => {
           </span>
         </Note>
         <Note at={bothAt} x={COLS[2]} y={rowY(3) + 52}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             <Mark at={winsAt + 4} color={MARK_OK}>
               4th by meaning, 1st by keyword: it wins
             </Mark>

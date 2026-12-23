@@ -120,7 +120,7 @@ export const script: NarrationScript = {
     {
       id: "hook",
       scene: true,
-      text: "Every table in this course, every key, every join... none of it was obvious once.",
+      text: "Every table, every key, every join... none of it was obvious once.",
       pauseAfter: 0.35,
     },
     { id: "paper", text: "It all started with one paper, in nineteen seventy. So what came before it?" },

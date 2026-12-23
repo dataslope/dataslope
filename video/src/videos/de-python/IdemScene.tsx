@@ -12,7 +12,7 @@ import { Code, Console, Drift, FadeIn, lineOf, Mark, MARK_BAD, MARK_OK, OK_INK, 
 import { Mono } from "./mono";
 
 const TOP = 322;
-const CODE = 22;
+const CODE = 24;
 const OUT_X = 1000;
 const ROW = 138;
 
@@ -22,20 +22,19 @@ const Way: React.FC<{
   top: number;
   at: number;
   title: string;
-  color: string;
   line: string;
   out: readonly string[];
   outAt: number;
   mark: string;
   h: (v: number) => number;
-}> = ({ top, at, title, color, line, out, outAt, mark, h }) => (
+}> = ({ top, at, title, line, out, outAt, mark, h }) => (
   <>
     <Note at={at} x={X0} y={top}>
-      {/* The title and its condition as the house's badge, at 21px: within
-          12% of the 23px title it shares the line with. */}
+      {/* The title and its condition as the house's badge, at 22px beside
+          the 23px title it shares the line with. */}
       <span style={{ display: "flex", gap: 16, alignItems: "baseline", whiteSpace: "nowrap" }}>
-        <Title color={color}>{title}</Title>
-        <Badge tone="gray" size={21} style={{ fontFamily: SANS }}>
+        <Title>{title}</Title>
+        <Badge tone="gray" size={22} style={{ fontFamily: SANS }}>
           run twice
         </Badge>
       </span>
@@ -43,7 +42,7 @@ const Way: React.FC<{
     <Note at={at + 4} x={X0} y={top + h(44)}>
       <Code line={line} size={CODE} />
     </Note>
-    <Console lines={out} x={OUT_X} top={top + h(30)} width={560} size={22} at={outAt - 4} marks={[{ line: 0, at: outAt + 4, color: mark }]} />
+    <Console lines={out} x={OUT_X} top={top + h(30)} width={560} size={CODE} at={outAt - 4} marks={[{ line: 0, at: outAt + 4, color: mark }]} />
   </>
 );
 
@@ -102,14 +101,13 @@ export const IdemScene: React.FC = () => {
           </span>
         </Note>
         <Note at={safeAt} x={X0} y={top + h(48)}>
-          <span style={{ ...note(24, OK_INK), whiteSpace: "nowrap" }}>so a retry or a backfill is safe</span>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>So a retry or a backfill is safe</span>
         </Note>
 
         <Way
           top={rows}
           at={appendAt}
           title="A blind append"
-          color={ACCENT_INK}
           line={A[lineOf(A, "log.append")].trim()}
           out={IDEM.append.out}
           outAt={fourAt}
@@ -117,14 +115,13 @@ export const IdemScene: React.FC = () => {
           h={h}
         />
         <Note at={rerunAt} x={OUT_X} y={rows - h(4)}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>The same two events, sent twice</span>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>The same two events, sent twice</span>
         </Note>
 
         <Way
           top={rows + h(ROW)}
           at={keyAt}
           title="A keyed upsert"
-          color={OK_INK}
           line={U[lineOf(U, 'state[e["id"]] =')].trim()}
           out={IDEM.upsert.out}
           outAt={nothingAt}
@@ -132,7 +129,7 @@ export const IdemScene: React.FC = () => {
           h={h}
         />
         <Note at={upsertAt + 6} x={OUT_X} y={rows + h(ROW) - h(4)}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
             An upsert: update the row if its key exists, insert it if not
           </span>
         </Note>
@@ -141,7 +138,6 @@ export const IdemScene: React.FC = () => {
           top={rows + 2 * h(ROW)}
           at={enoughAt}
           title="Keyed, but adding"
-          color={ACCENT_INK}
           line={addLine}
           out={IDEM.adds.out}
           outAt={doublesAt}
@@ -149,7 +145,7 @@ export const IdemScene: React.FC = () => {
           h={h}
         />
         <Note at={addAt} x={OUT_X} y={rows + 2 * h(ROW) - h(4)}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Payments of {IDEM.amounts.join(" and ")}</span>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Payments of {IDEM.amounts.join(" and ")}</span>
         </Note>
         <Note at={setAt} x={X0} y={rows + 3 * h(ROW) - h(10)}>
           <span style={{ ...note(28, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
@@ -162,8 +158,8 @@ export const IdemScene: React.FC = () => {
         {/* The same rule at warehouse scale (no narration: the line is the
             data engineer's form of the answer). */}
         <Note at={setAt + 30} x={OUT_X} y={rows + 3 * h(ROW) - h(4)}>
-          <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>
-            In a warehouse: overwrite the day&apos;s partition, or <Mono>MERGE</Mono> on the key
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
+            In a warehouse: overwrite the day’s partition, or <Mono>MERGE</Mono> on the key
           </span>
         </Note>
       </Drift>

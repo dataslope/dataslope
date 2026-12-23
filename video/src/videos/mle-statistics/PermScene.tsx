@@ -150,7 +150,7 @@ export const PermScene: React.FC = () => {
             One shuffle of the labels
           </Line>
           <Line at={interAt} x={X0} y={y(604)} size={24} color={INK_SOFT}>
-            Interchangeable if there&apos;s no effect
+            Interchangeable if there’s no effect
           </Line>
 
           <ColumnRule x={(L_X1 + R_X0) / 2 - 20} top={y(320)} height={y(760) - y(320)} at={tenKAt} />
@@ -188,7 +188,7 @@ export const PermScene: React.FC = () => {
           Pool <Num>4,000</Num> answers, shuffle
         </Heading>
         <Line at={poolAt + 8} x={X0} y={y(344)} size={22} color={INK_SOFT}>
-          As if the two models&apos; answers were independent
+          As if the two models’ answers were independent
         </Line>
         <Hist
           counts={PERM_MODELS.unpairedNull.counts}

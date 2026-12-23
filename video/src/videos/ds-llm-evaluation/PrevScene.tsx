@@ -30,7 +30,7 @@ const Named: React.FC<{ name: string; below?: boolean; children: React.ReactNode
         left: "50%",
         transform: "translateX(-50%)",
         ...(below ? { top: "100%", paddingTop: 4 } : { bottom: "100%", paddingBottom: 4 }),
-        ...label(19, INK_SOFT),
+        ...label(22, INK_SOFT),
         fontStyle: "normal",
         whiteSpace: "nowrap",
       }}
@@ -134,7 +134,7 @@ export const PrevScene: React.FC = () => {
 
         {/* What the classifier reports. */}
         <Note at={twentyAt - 2} x={X0} y={y(ROW_LABEL) - h(36)}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500 }}>What the LLM labels complaints, out of {num(PREV.tickets)}</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>What the LLM labels complaints, out of {num(PREV.tickets)}</span>
         </Note>
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: labelBar }}>
           <rect x={BAR.x0} y={y(ROW_LABEL)} width={W} height={BAR.h} fill="none" stroke={INK_SOFT} strokeWidth={1.4} strokeDasharray="3 6" />
@@ -152,14 +152,14 @@ export const PrevScene: React.FC = () => {
           <span style={{ ...note(28, BLUE_INK), fontWeight: 500, ...TABULAR, whiteSpace: "nowrap" }}>
             labeled complaints: {pct(PREV.obs)}
             <span style={{ ...note(26, INK_SOFT), fontWeight: 500 }}> {num(PREV.flagged)}</span>
-            <span style={{ ...note(26, BLUE_INK), fontWeight: 500, opacity: counted, marginLeft: 22 }}>
+            <span style={{ ...note(26, INK), fontWeight: 500, opacity: counted, marginLeft: 22 }}>
               caught: {pct(PREV.sens)} of {num(PREV.trueComplaints)} = {num(PREV.caught)}
             </span>
           </span>
         </Note>
         <Note at={majorityAt} x={BAR.x0 + px(PREV.flagged) + 20} y={y(ROW_LABEL) + h(10)}>
           <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            {pct(1 - PREV.spec)} of every ticket that isn&apos;t a complaint
+            {pct(1 - PREV.spec)} of every ticket that isn’t a complaint
             <span style={{ opacity: counted, ...TABULAR }}>
               {" "}
               ({num(PREV.notComplaints)}) = {num(PREV.falseAlarms)} false alarms
@@ -169,7 +169,7 @@ export const PrevScene: React.FC = () => {
 
         {/* The truth, revealed by the correction. */}
         <Note at={correctAt} x={X0} y={y(ROW_TRUTH) - h(36)}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500 }}>Corrected: what the tickets really are</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>Corrected: what the tickets really are</span>
         </Note>
         {truth > 0 ? (
           <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: truth }}>
@@ -192,7 +192,7 @@ export const PrevScene: React.FC = () => {
           </span>
         </Note>
         <Note at={correctAt + 10} x={BAR.x0 + px(PREV.trueComplaints) + 20} y={y(ROW_TRUTH) + h(12)}>
-          <span style={{ ...label(20, INK), ...TABULAR, whiteSpace: "nowrap" }}>not complaints: {num(PREV.notComplaints)}</span>
+          <span style={{ ...label(22, INK), ...TABULAR, whiteSpace: "nowrap" }}>not complaints: {num(PREV.notComplaints)}</span>
         </Note>
 
         {/* What the 20% is made of, then the same equation solved: Rogan-Gladen, in the page's numbers. */}
@@ -250,7 +250,7 @@ export const PrevScene: React.FC = () => {
           </div>
         </Note>
         <Note at={rgAt - 4} x={1370} y={y(ROW_FORMULA) + h(30)}>
-          <div style={{ ...label(21, INK_SOFT), fontWeight: 500 }}>The Rogan-Gladen estimator</div>
+          <div style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>The Rogan-Gladen estimator</div>
           <div style={{ ...note(24, INK), whiteSpace: "nowrap", marginTop: 12, opacity: ease(frame, intervalAt, 12) }}>
             <Mark at={intervalAt + 6} out={lastAt}>
               + its interval: both rates

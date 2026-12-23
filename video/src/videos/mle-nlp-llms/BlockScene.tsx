@@ -44,6 +44,8 @@ const Disc: React.FC<{ x: number; y: number; k: number; at: number }> = ({ x, y,
 /** The block, in the layout's coordinates: boxes from the top down. */
 const BX = 220;
 const BW = 340;
+/** The dashed frame around the block: the residual lines and their name inside it. */
+const FRAME_W = BW + 250;
 const COLS = [910, 1222, 1534];
 const COL_W = 270;
 
@@ -128,13 +130,13 @@ export const BlockScene: React.FC = () => {
         <Svg opacity={ease(frame, stackAt, 14)}>
           {[2, 1].map((k) => {
             const x0 = BX - 50 + k * 12;
-            const x1 = x0 + BW + 200;
+            const x1 = x0 + FRAME_W;
             const y0 = B.group[0] - k * 12;
             const y1 = B.group[1] - k * 12;
             return (
               <path
                 key={k}
-                d={`M${x0},${B.group[0]} L${x0},${y0 + 10} Q${x0},${y0} ${x0 + 10},${y0} L${x1 - 10},${y0} Q${x1},${y0} ${x1},${y0 + 10} L${x1},${y1 - 10} Q${x1},${y1} ${x1 - 10},${y1} L${Math.min(x1 - 10, BX - 50 + BW + 200)},${y1}`}
+                d={`M${x0},${B.group[0]} L${x0},${y0 + 10} Q${x0},${y0} ${x0 + 10},${y0} L${x1 - 10},${y0} Q${x1},${y0} ${x1},${y0 + 10} L${x1},${y1 - 10} Q${x1},${y1} ${x1 - 10},${y1} L${Math.min(x1 - 10, BX - 50 + FRAME_W)},${y1}`}
                 fill="none"
                 stroke={INK_SOFT}
                 strokeWidth={1.5}
@@ -142,9 +144,9 @@ export const BlockScene: React.FC = () => {
               />
             );
           })}
-          <rect x={BX - 50} y={B.group[0]} width={BW + 200} height={B.group[1] - B.group[0]} rx={10} fill="none" stroke={INK} strokeWidth={2} strokeDasharray="7 6" />
+          <rect x={BX - 50} y={B.group[0]} width={FRAME_W} height={B.group[1] - B.group[0]} rx={10} fill="none" stroke={INK} strokeWidth={2} strokeDasharray="7 6" />
         </Svg>
-        <Line at={stackAt + 8} x={BX + BW + 196} y={(B.group[0] + B.group[1]) / 2 - 18} size={28}>
+        <Line at={stackAt + 8} x={BX - 50 + FRAME_W + 40} y={(B.group[0] + B.group[1]) / 2 - 18} size={28}>
           <M>× N</M>
         </Line>
 
@@ -194,8 +196,8 @@ export const BlockScene: React.FC = () => {
           width={2}
           head={12}
         />
-        <Line at={resAt + 10} x={rx + 18} y={B.ff + h(8)} size={21} color={INK_SOFT}>
-          residual
+        <Line at={resAt + 10} x={rx + 20} y={B.ff + h(8)} size={24} color={INK_SOFT}>
+          Residual
         </Line>
 
         {/* Order goes in at the bottom. */}
@@ -225,30 +227,30 @@ export const BlockScene: React.FC = () => {
             <Line at={k.at} x={COLS[i]} y={y(330)} size={26} weight={600}>
               {k.title}
             </Line>
-            <Chip x={COLS[i]} y={y(388)} at={k.modelAt} tone="ink" size={22}>
+            <Chip x={COLS[i]} y={y(388)} at={k.modelAt} tone="ink" size={24}>
               {k.model}
             </Chip>
-            <Line at={k.at + 10} x={COLS[i]} y={mTop + MASK + h(34)} size={22}>
+            <Line at={k.at + 10} x={COLS[i]} y={mTop + MASK + h(30)} size={24}>
               {k.lines[0]}
             </Line>
-            <Line at={k.at + 14} x={COLS[i]} y={mTop + MASK + h(34) + 34} size={22}>
+            <Line at={k.at + 14} x={COLS[i]} y={mTop + MASK + h(30) + 35} size={24}>
               {k.lines[1]}
             </Line>
           </React.Fragment>
         ))}
         <Grid x={COLS[0]} y={mTop} n={5} size={MASK} gap={4} at={bothAt} />
         <Grid x={COLS[1]} y={mTop} n={5} size={MASK} gap={4} at={maskAt} on={(r, c) => c <= r} />
-        <Grid x={COLS[2]} y={mTop + 45} n={5} size={88} gap={3} at={seqAt} />
-        <Grid x={COLS[2] + 100} y={mTop + 45} n={5} size={88} gap={3} at={seqAt + 8} on={(r, c) => c <= r} color={DATA_DEEP} />
-        <Line at={seqAt + 4} x={COLS[2] + 44} y={mTop + 145} size={20} color={INK_SOFT} align="center" width={100}>
-          encoder
+        <Grid x={COLS[2]} y={mTop + 12} n={5} size={124} gap={3} at={seqAt} />
+        <Grid x={COLS[2] + 144} y={mTop + 12} n={5} size={124} gap={3} at={seqAt + 8} on={(r, c) => c <= r} color={DATA_DEEP} />
+        <Line at={seqAt + 4} x={COLS[2] + 62} y={mTop + 146} size={24} color={INK_SOFT} align="center" width={120}>
+          Encoder
         </Line>
-        <Line at={seqAt + 12} x={COLS[2] + 144} y={mTop + 145} size={20} color={INK_SOFT} align="center" width={100}>
-          decoder
+        <Line at={seqAt + 12} x={COLS[2] + 206} y={mTop + 146} size={24} color={INK_SOFT} align="center" width={120}>
+          Decoder
         </Line>
 
         {/* Later LLMs: the same skeleton, three parts swapped, each numbered on the block. */}
-        <Line at={modernAt} x={COLS[0]} y={y(732)} size={24} weight={600}>
+        <Line at={modernAt} x={COLS[0]} y={y(732)} size={26} weight={600}>
           Later LLMs keep the skeleton and swap parts
         </Line>
         {[
@@ -258,7 +260,7 @@ export const BlockScene: React.FC = () => {
         ].map((c, i) => (
           <React.Fragment key={c.k}>
             <Disc x={COLS[0] + 16} y={y(732) + h(52) + i * h(40) + 15} k={c.k} at={c.at} />
-            <Line at={c.at + 2} x={COLS[0] + 44} y={y(732) + h(52) + i * h(40)} size={23}>
+            <Line at={c.at + 2} x={COLS[0] + 44} y={y(732) + h(52) + i * h(40) - 1} size={24}>
               {c.t}
             </Line>
           </React.Fragment>

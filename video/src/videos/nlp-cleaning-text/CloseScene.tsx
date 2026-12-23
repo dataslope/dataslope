@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, body, INK, INK_SOFT, label, SERIF_ITALIC } from "../../editorial/style";
+import { body, INK, INK_SOFT, label, SERIF_ITALIC } from "../../editorial/style";
 import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -87,7 +87,7 @@ export const CloseScene: React.FC = () => {
             <Ink at={lostAt[i] - 2} dur={16} style={{ left: x, top: top + LOST_TOP, ...line }}>
               {/* The name's own face and size, a step lighter. */}
               <div style={{ ...label(28, INK_SOFT), fontWeight: 500, lineHeight: 1.2 }}>threw away</div>
-              <div style={{ ...label(28, ACCENT_INK), fontWeight: 500, lineHeight: 1.2, marginTop: LINE_PITCH - LINE_H }}>{s.lost}</div>
+              <div style={{ ...label(28, INK), fontWeight: 500, lineHeight: 1.2, marginTop: LINE_PITCH - LINE_H }}>{s.lost}</div>
             </Ink>
           </React.Fragment>
         );

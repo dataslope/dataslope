@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
+import { INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
 import { FigLabel, Note, outlineInk } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -60,7 +60,7 @@ const Sym: React.FC<{ text: string; size?: number; color?: string }> = ({ text, 
       {body}
       {/* Softer, and a little smaller: within 12% of the symbol it ends. */}
       {end ? (
-        <span style={{ fontSize: Math.max(20, Math.round(size * 0.9)), color: color ? `color-mix(in srgb, ${color} 70%, transparent)` : INK_SOFT }}>
+        <span style={{ fontSize: Math.max(22, Math.round(size * 0.9)), color: color ? `color-mix(in srgb, ${color} 70%, transparent)` : INK_SOFT }}>
           {END}
         </span>
       ) : null}
@@ -68,10 +68,9 @@ const Sym: React.FC<{ text: string; size?: number; color?: string }> = ({ text, 
   );
 };
 
-/** A tile's text: the blue of its ground, or red as `focus` turns it red (the
- *  owner, 2026-11-13: "a blue text color for blue boxes and red text color
- *  for red boxes"). */
-const tileInk = (focus: number) => `color-mix(in srgb, ${outlineInk("red")} ${Math.round(100 * clamp01(focus))}%, ${outlineInk("blue")})`;
+/** A tile's text: the blue of its ground (the owner, 2026-11-13: "a blue text
+ *  color for blue boxes"), or black as `focus` turns the ground yellow. */
+const tileInk = (focus: number) => `color-mix(in srgb, ${outlineInk("ink")} ${Math.round(100 * clamp01(focus))}%, ${outlineInk("blue")})`;
 
 /** The lone end marker's extra width, so its four characters have room at
  *  each side (the owner, 2026-11-13: more horizontal padding on "</w>"). */
@@ -223,7 +222,8 @@ export const BpeScene: React.FC = () => {
             left: X0,
             top: y(CORPUS_Y),
             fontFamily: MONO,
-            fontSize: 21,
+            // 22, so the line ends well before the list in the right column.
+            fontSize: 22,
             fontWeight: 500,
             color: INK_SOFT,
             whiteSpace: "nowrap",
@@ -231,7 +231,7 @@ export const BpeScene: React.FC = () => {
             // While it is the only thing on the page it is set large in the
             // middle; on "training text" it moves up to its line over the rows.
             transformOrigin: "0 0",
-            transform: `translateY(${(1 - lift) * h(150)}px) scale(${1 + 0.6 * (1 - lift)})`,
+            transform: `translateY(${(1 - lift) * h(150)}px) scale(${1 + 0.5 * (1 - lift)})`,
           }}
         >
           {/* The training text writes itself out word by word, up to "training text". */}
@@ -251,7 +251,7 @@ export const BpeScene: React.FC = () => {
           const now = tilesOf(STEPS[k].splits[w]);
           const before = k > 0 ? tilesOf(STEPS[k - 1].splits[w]) : now;
           const fresh = (t: Tile) => !before.some((b) => same(b, t));
-          // Newly merged tiles stay red for about a second.
+          // Newly merged tiles stay yellow for about a second.
           const hot = k > 0 ? 1 - ease(frame, mergeCue[k - 1] + 26, 18) : 0;
           // Tiles named in the narration.
           const named = (t: Tile) =>
@@ -316,11 +316,11 @@ export const BpeScene: React.FC = () => {
           color={INK_SOFT}
         />
         <Note at={fourAt} x={tileX(0)} y={rowY(3) + TILE_H + 20}>
-          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>four pieces: wid never earned a merge</span>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>Four pieces: wid never earned a merge</span>
         </Note>
 
         {/* Fig. 9: the first count of neighbouring pairs, the lesson's top five. */}
-        <FigLabel n="9" title={`Neighbouring pairs: the top five of ${PAIR_TOTAL}`} at={countAt - 4} x={RX} y={y(FIG_Y)} out={writeAt - 2} />
+        <FigLabel n="9" title={`Neighboring pairs: the top five of ${PAIR_TOTAL}`} at={countAt - 4} x={RX} y={y(FIG_Y)} out={writeAt - 2} />
         {FIRST_PAIRS.map((p, i) => {
           const on = ease(frame, countAt + 4 + i * 4, 10) * (1 - ease(frame, writeAt - 2, 10));
           if (on <= 0) return null;
@@ -349,13 +349,13 @@ export const BpeScene: React.FC = () => {
           );
         })}
         <Note at={sevenAt} x={RX} y={y(LIST_Y) + 5 * h(LIST_STEP + 6) + 4} out={writeAt - 2}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>Five lows and two lowers: seven</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Five lows and two lowers: seven</span>
         </Note>
 
         {/* Fig. 10: the merges, in the order learned. That list is the tokenizer. */}
         <FigLabel n="10" title="Merges, in the order learned" at={writeAt + 4} x={RX} y={y(FIG_Y)} />
         <Note at={tokenizerAt - 2} x={1800} y={y(FIG_Y) + 2} align="right">
-          <span style={{ ...label(24, ACCENT_INK), whiteSpace: "nowrap" }}>= the tokenizer</span>
+          <span style={{ ...label(24, INK), whiteSpace: "nowrap" }}>= the tokenizer</span>
         </Note>
         {MERGES.map((m, i) => {
           const at = i === 0 ? Math.max(mergeCue[0], writeAt + 6) : mergeCue[i];
@@ -377,17 +377,17 @@ export const BpeScene: React.FC = () => {
                 transform: `translateX(${(1 - p) * -14}px)`,
               }}
             >
-              <span style={{ ...label(22, lit > 0.3 ? FOCUS_INK : ACCENT_INK), width: 30, textAlign: "right", ...TABULAR }}>{i + 1}</span>
+              <span style={{ ...label(22, lit > 0.3 ? FOCUS_INK : INK_SOFT), width: 30, textAlign: "right", ...TABULAR }}>{i + 1}</span>
               <span style={{ width: 190, display: "inline-flex", gap: 8, alignItems: "baseline", justifyContent: "flex-end" }}>
                 <Sym text={m.a} size={24} />
                 <span style={{ ...note(22, INK_SOFT) }}>+</span>
                 <Sym text={m.b} size={24} />
               </span>
               <InlineArrow width={34} size={24} />
-              <ChipFace text={m.a + m.b} size={22} focus={Math.max(clamp01(hot), lit)} tinted />
-              <span style={{ ...note(21, INK_SOFT), marginLeft: 6, ...TABULAR }}>×{m.count}</span>
+              <ChipFace text={m.a + m.b} size={24} focus={Math.max(clamp01(hot), lit)} tinted />
+              <span style={{ ...note(22, INK_SOFT), marginLeft: 6, ...TABULAR }}>×{m.count}</span>
               {i === 0 ? (
-                <span style={{ ...note(21, INK_SOFT), marginLeft: 14, whiteSpace: "nowrap", opacity: ease(frame, firstAt + 4, 12) }}>
+                <span style={{ ...note(22, INK_SOFT), marginLeft: 14, whiteSpace: "nowrap", opacity: ease(frame, firstAt + 4, 12) }}>
                   o w tied: first counted wins
                 </span>
               ) : null}
@@ -395,7 +395,7 @@ export const BpeScene: React.FC = () => {
           );
         })}
         <Note at={orderAt - 2} x={RX + 42} y={y(LIST_Y) + MERGES.length * h(LIST_STEP) + 2}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>New text: split, then replay these in order</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>New text: split, then replay these in order</span>
         </Note>
       </Drift>
     </AbsoluteFill>

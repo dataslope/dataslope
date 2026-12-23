@@ -27,7 +27,6 @@ import {
   OK,
   OK_INK,
   Spot,
-  Strike,
   TitleCode,
   X0,
 } from "./parts";
@@ -37,7 +36,7 @@ import { Mono } from "./mono";
 const R_X = 800;
 const LIST_TOP = 360;
 const ROW = 64;
-const SIZE = 21;
+const SIZE = 24;
 
 type Ctx = {
   w: (beat: string, phrase: string) => number;
@@ -76,8 +75,8 @@ const StreamBody: React.FC<{ c: Ctx }> = ({ c }) => {
         at={at - 6}
         marks={[{ line: lineOf(S.lines, "running[region] += n"), at: at + 6, color: MARK_OK }]}
       />
-      <Console lines={S.out} x={R_X} top={top + lH + c.h(16)} width={360} at={c.w("r-stream", "Memory grows with the groups")} />
-      <Line at={c.w("r-stream", "not the rows")} top={top + lH + c.h(96)}>
+      <Console lines={S.out} x={R_X} top={top + lH + c.h(16)} width={400} size={SIZE} at={c.w("r-stream", "Memory grows with the groups")} />
+      <Line at={c.w("r-stream", "not the rows")} top={top + lH + c.h(104)}>
         Five rows in, <Mark at={c.w("r-stream", "here, two")}>two groups held</Mark>
       </Line>
     </>
@@ -98,10 +97,10 @@ const PandasBody: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line at={fits} top={c.y(372)}>
         <Mono color={BLUE_INK}>pandas</Mono>: fits in memory; vectorized columns, <Mono>groupby</Mono>, joins
       </Line>
-      <Line at={gens} top={c.y(432)} color={OK_INK}>
-        Generators: it streams, or it won&apos;t fit
+      <Line at={gens} top={c.y(432)}>
+        <span style={{ color: OK_INK }}>Generators</span>: it streams, or it won’t fit
       </Line>
-      <Line at={fits + 6} top={c.y(520)} color={INK_SOFT} size={22}>
+      <Line at={fits + 6} top={c.y(520)} color={INK_SOFT} size={24}>
         The same totals by name, 1,000,000 rows: peak memory in Pyodide
       </Line>
       <Bars
@@ -109,7 +108,7 @@ const PandasBody: React.FC<{ c: Ctx }> = ({ c }) => {
         top={c.y(556)}
         width={480}
         rowH={c.h(60)}
-        nameW={300}
+        nameW={330}
         bars={[
           { name: <TitleCode>read_csv, groupby</TitleCode>, value: FILE.whole.peak, ...wh, color: BAR, ink: BLUE_INK, at: fits + 10 },
           { name: <TitleCode>a dict, line by line</TitleCode>, value: FILE.streamGroup.peak, ...st, color: OK, ink: OK_INK, at: gens + 10 },
@@ -133,7 +132,7 @@ const GroupbyBody: React.FC<{ c: Ctx }> = ({ c }) => {
         lines={G.lines}
         x={R_X}
         top={top}
-        width={760}
+        width={820}
         size={SIZE}
         at={at - 4}
         marks={[
@@ -148,14 +147,14 @@ const GroupbyBody: React.FC<{ c: Ctx }> = ({ c }) => {
         rows={G.rows.map((cells, i) => ({ cells, at: c.w("r-groupby", "combines the answers") + 4 + i * 3 }))}
         marks={G.rows.map((_, row) => ({ row, col: G.cols.indexOf("amount"), at: said[row], color: MARK }))}
       />
-      <Line at={keepsAt + 4} x={g.right + 30} top={g.rowMid(0) - c.h(16)} color={INK_SOFT} size={22}>
+      <Line at={keepsAt + 4} x={g.right + 30} top={g.rowMid(0) - c.h(16)} color={INK_SOFT} size={24}>
         <Mono>region</Mono> stays a column
       </Line>
     </>
   );
 };
 
-/** 18. The page's five pitfalls, each struck, with its fix. */
+/** 18. The page's five pitfalls, each marked with a cross, and its fix. */
 const PitfallsBody: React.FC<{ c: Ctx }> = ({ c }) => {
   const items: { bad: React.ReactNode; fix: React.ReactNode; at: number }[] = [
     { bad: <><Mono>x in a_list</Mono> in a loop</>, fix: <>A set</>, at: c.w("r-pitfalls", "membership tests against a list") },
@@ -169,18 +168,19 @@ const PitfallsBody: React.FC<{ c: Ctx }> = ({ c }) => {
       {items.map((it, i) => (
         <Note key={i} at={it.at} x={R_X} y={c.y(372) + i * c.h(66)}>
           <span style={{ display: "flex", alignItems: "baseline", gap: 26, whiteSpace: "nowrap" }}>
-            {/* Red at once, so it reads as the wrong way; struck only once it
-                has been read, with its fix right after. */}
-            <span style={{ display: "inline-block", width: 420, ...note(26, ACCENT_INK) }}>
-              <Strike at={it.at + 36}>{it.bad}</Strike>
+            {/* A red cross marks the wrong way at once; the fix follows once
+                it has been read. */}
+            <span style={{ display: "inline-flex", alignItems: "baseline", gap: 16, width: 450, ...note(26, INK) }}>
+              <span style={{ color: ACCENT_INK, fontWeight: 500 }}>×</span>
+              <span>{it.bad}</span>
             </span>
-            <span style={{ ...note(26, OK_INK), fontWeight: 500 }}>
+            <span style={{ ...note(26, INK), fontWeight: 500 }}>
               <FadeIn at={it.at + 40}>{it.fix}</FadeIn>
             </span>
           </span>
         </Note>
       ))}
-      <Line at={c.w("r-pitfalls", "iter rows") + 20} top={c.y(372) + 5 * c.h(66) + c.h(8)} color={INK_SOFT} size={22}>
+      <Line at={c.w("r-pitfalls", "iter rows") + 20} top={c.y(372) + 5 * c.h(66) + c.h(8)} color={INK_SOFT} size={24}>
         As a rule of thumb, a column operation is 10–100× faster than <Mono>iterrows</Mono>
       </Line>
     </>
@@ -190,7 +190,7 @@ const PitfallsBody: React.FC<{ c: Ctx }> = ({ c }) => {
 /**
  * Questions 15 to 18 beside a numbered list: the page's running dict; pandas
  * against generators, with question 4's measured memory; the page's groupby;
- * the page's five pitfalls, each struck beside its fix, which stay up under
+ * the page's five pitfalls, each crossed beside its fix, which stay up under
  * the next part's name.
  */
 export const RapidScene: React.FC = () => {

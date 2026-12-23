@@ -5,6 +5,7 @@ import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { I, M, MathRun } from "../../editorial/math";
 import { label, note } from "../../editorial/style";
+import { cellInk, cellInked } from "../../editorial/tint";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { COSINE } from "./data";
@@ -153,7 +154,7 @@ export const CosineScene: React.FC = () => {
         })}
         <Arrow points={[[OX, oy], tip(COSINE.user)]} at={catalogAt} dur={16} color={BAR} width={4.5} head={18} />
         <div style={{ position: "absolute", left: tip(COSINE.user)[0] + 18, top: tip(COSINE.user)[1] - 18, ...label(23, BLUE_INK), opacity: ease(frame, catalogAt + 8, 10), whiteSpace: "nowrap" }}>
-          user
+          User
         </div>
         {/* The new item, all zeros: a dot at the origin. */}
         <div
@@ -169,7 +170,7 @@ export const CosineScene: React.FC = () => {
           }}
         />
         <div style={{ position: "absolute", right: 1920 - (OX - 22), top: oy + 10, textAlign: "right", opacity: ease(frame, newAt, 12), whiteSpace: "nowrap", ...note(23, INK), fontWeight: 500 }}>
-          new item<Fade at={zerosAt}>: all zeros</Fade>
+          New item<Fade at={zerosAt}>: all zeros</Fade>
         </div>
         {/* The new item's score: 0 / 0 is nan; with the guard the
             denominator is 0 + 10^-12, never 0 / 0 (review 2026-11-26). */}
@@ -189,12 +190,12 @@ export const CosineScene: React.FC = () => {
           <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap", marginRight: 6 }}>Sorted by NumPy:</span>
           {COSINE.sortedWithNan.map((v, i) => (
             <div key={i} style={{ position: "relative", width: 76, height: h(44) }}>
-              <Cell x={0} y={0} w={76} h={h(44)} size={22} radius={5} tone={v === null ? "bad" : "ink"} opacity={ease(frame, sortsAt + 2 + i * 3, 8)}>
+              <Cell x={0} y={0} w={76} h={h(44)} size={24} radius={5} tone={v === null ? "bad" : "ink"} opacity={ease(frame, sortsAt + 2 + i * 3, 8)}>
                 {v === null ? "nan" : v.toFixed(1)}
               </Cell>
             </div>
           ))}
-          <span style={{ ...note(22, ACCENT_INK), whiteSpace: "nowrap", marginLeft: 6, opacity: ease(frame, sortsAt + 16, 10) }}>last of all</span>
+          <span style={{ ...note(22, INK), whiteSpace: "nowrap", marginLeft: 6, opacity: ease(frame, sortsAt + 16, 10) }}>last of all</span>
         </div>
 
         <Line at={topAt} x={X0} y={y(736) - h(48)} size={23} color={INK}>
@@ -211,26 +212,27 @@ export const CosineScene: React.FC = () => {
           const o = r0 < 0 ? reRank : r1 < 0 ? 1 - leave : 1;
           const isEmpty = i === empty;
           const shown = ease(frame, topAt + 4 + (r0 < 0 ? 0 : r0) * 3, 10);
-          const ink = isEmpty && !fixed ? (frame >= firstAt ? ACCENT_INK : INK) : reRank > 0.5 ? OK_INK : INK;
+          const ink = !(isEmpty && !fixed) && reRank > 0.5 ? OK_INK : INK;
+          const bands = [{ at: firstAt, color: MARK_BAD }];
           return (
             <div key={i} style={{ position: "absolute", left: X0, top: yy, display: "flex", alignItems: "baseline", gap: 18, fontSize: 24, opacity: shown * o, whiteSpace: "nowrap" }}>
               <span style={{ ...note(24, INK_SOFT), width: 22, fontVariantNumeric: "tabular-nums lining-nums" }}>{(r0 < 0 ? r1 : r1 < 0 ? r0 : reRank > 0.5 ? r1 : r0) + 1}</span>
               {isEmpty && !fixed && frame >= firstAt ? (
                 <Mark at={firstAt} color={MARK_BAD}>
-                  <span style={{ ...note(24, ink), fontWeight: 600 }}>nan</span>
+                  <span style={{ ...note(24, cellInk(frame, ink, bands)), fontWeight: 600, ...cellInked(bands) }}>nan</span>
                 </Mark>
               ) : (
                 <span style={{ ...note(24, ink), fontWeight: 600, fontVariantNumeric: "tabular-nums lining-nums" }}>{isEmpty ? (fixed ? "0" : "nan") : scoreText(i)}</span>
               )}
-              <span style={{ ...note(23, isEmpty && !fixed ? ACCENT_INK : INK_SOFT) }}>{isEmpty ? "the new item" : ""}</span>
+              <span style={note(23, INK_SOFT)}>{isEmpty ? "The new item" : ""}</span>
             </div>
           );
         })}
-        <Line at={everyAt} x={X0 + 340} y={rowY(0)} size={24} color={ACCENT_INK} out={zeroAt}>
-          for every single user
+        <Line at={everyAt} x={X0 + 340} y={rowY(0)} size={24} out={zeroAt}>
+          For every single user
         </Line>
-        <Line at={zeroAt + 6} x={X0 + 340} y={rowY(1)} size={24} color={OK_INK} weight={600}>
-          With the guard, it scores 0
+        <Line at={zeroAt + 6} x={X0 + 340} y={rowY(1)} size={24} weight={600}>
+          With the guard, it scores <span style={{ color: OK_INK }}>0</span>
         </Line>
       </Drift>
     </AbsoluteFill>

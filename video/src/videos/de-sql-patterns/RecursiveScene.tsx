@@ -1,25 +1,26 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
-import { OK_INK, QuestionCard } from "../../editorial/interview";
+import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { BAR, BLUE_INK, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
-import { Ink, Note, Num } from "../../editorial/ui";
+import { BLUE_INK, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { badgeStyle, Ink, Note, Num } from "../../editorial/ui";
+import { SANS } from "../../theme/fonts";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { RECURSIVE } from "./data";
 import { Drift, lineOf, Listing, listingHeight, MARK_OK, QMono, Svg, X0 } from "./parts";
 
 const TOP = 310;
-const SIZE = 19;
-const LIST_W = 724;
+const SIZE = 24;
+const LIST_W = 920;
 /** The tree: one row per depth, nodes spread across the right of the page. */
-const TREE_X0 = 920;
-const TREE_X1 = 1640;
+const TREE_X0 = 1096;
+const TREE_X1 = 1672;
 const LEVEL_Y = [340, 490, 640];
 const NODE_W = 116;
 const NODE_H = 54;
-const LEVEL_LABEL_X = 1690;
+const LEVEL_LABEL_X = 1712;
 
 /**
  * Question 11: the page's recursive CTE, as the page prints it, on the
@@ -110,7 +111,7 @@ export const RecursiveScene: React.FC = () => {
           ]}
         />
         <Note at={halvesAt} x={X0} y={y(TOP) + listingHeight(L.lines.length, SIZE) + h(24)}>
-          <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
             Anchor <QMono>UNION ALL</QMono> recursive half, run until a pass adds no rows
           </span>
         </Note>
@@ -140,17 +141,16 @@ export const RecursiveScene: React.FC = () => {
                 top: pl.y,
                 width: NODE_W,
                 height: h(NODE_H),
+                // The house's blue badge (the owner, 2026-11-13: "Remove
+                // borders around every blue badge. Then, use a blue text"),
+                // all nodes one size so the tree's lines meet them.
+                ...badgeStyle("blue", 24),
                 boxSizing: "border-box",
-                borderRadius: 8,
-                // The tint alone, its name in blue (the owner, 2026-11-13:
-                // "Remove borders around every blue badge. Then, use a blue
-                // text"). Border-box, so each node keeps its size and the
-                // tree's lines still meet it.
-                background: `color-mix(in srgb, ${BAR} ${pl.level === 0 ? 30 : 16}%, ${PAPER})`,
+                padding: 0,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                ...label(23, BLUE_INK),
+                fontFamily: SANS,
                 opacity: p,
                 transform: `scale(${0.85 + 0.15 * p})`,
               }}
@@ -161,27 +161,27 @@ export const RecursiveScene: React.FC = () => {
         })}
         {depths.map((d, level) => (
           <Ink key={d} at={levelAt[level] + 4} dur={12} style={{ left: LEVEL_LABEL_X, top: y(LEVEL_Y[level]) + h(4), whiteSpace: "nowrap" }}>
-            <div style={{ ...label(20, BLUE_INK) }}>depth {d}</div>
-            <div style={{ ...note(20, INK_SOFT) }}>{passLabels[level]}</div>
+            <div style={{ ...label(22, BLUE_INK) }}>depth {d}</div>
+            <div style={{ ...note(22, INK_SOFT) }}>{passLabels[level]}</div>
           </Ink>
         ))}
         <Note at={noManagerAt + 8} x={place.get(L.rows[0][id])!.x + NODE_W / 2 + 20} y={y(LEVEL_Y[0]) + h(12)}>
-          <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
             <QMono>manager_id</QMono> is null
           </span>
         </Note>
 
         {/* ── The pass that adds nothing, and the cap ── */}
         <Note at={nothingAt} x={TREE_X0} y={bottom + h(28)}>
-          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Pass 3 adds no rows: done</span>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>Pass 3 adds no rows: done</span>
         </Note>
         <Note at={sevenAt} x={TREE_X0} y={bottom + h(70)}>
-          <span style={{ ...note(24, OK_INK), whiteSpace: "nowrap", fontWeight: 500 }}>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
             <Num>{people}</Num> people, <Num>{depths.length}</Num> levels
           </span>
         </Note>
         <Note at={loopAt} x={TREE_X0} y={bottom + h(128)}>
-          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             A loop in the data never runs dry:{" "}
             {/* The cap arrives before it is named, so it and its run can
                 both be read before the cut. */}
@@ -191,8 +191,8 @@ export const RecursiveScene: React.FC = () => {
           </span>
         </Note>
         <Note at={capAt - 2} x={TREE_X0} y={bottom + h(170)}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
-            on a three-node loop, it stops at depth <Num>{RECURSIVE.capped}</Num>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
+            On a three-node loop, it stops at depth <Num>{RECURSIVE.capped}</Num>
           </span>
         </Note>
       </Drift>

@@ -1,10 +1,11 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { arrowHead, type Pt, sampleCubic } from "../../components/arrow";
-import { during, ease } from "../../components/motion";
+import { ease } from "../../components/motion";
 import { OK, OK_INK, QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, label, note, svgText } from "../../editorial/style";
+import { cellInk, cellInked, RIGHT_BAND, tinted, WRONG_BAND } from "../../editorial/tint";
+import { ACCENT_INK, BAR, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, label, note, svgText } from "../../editorial/style";
 import { Badge, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -13,22 +14,22 @@ import { ISOLATION } from "./data";
 import { DataTable, Drift, Listing, Spot, Svg, tableGeometry, X0 } from "./parts";
 
 const GRID_HIGH = 318;
-const GRID_LOW = 566;
-const LEVEL_W = 300;
-const COL_W = 270;
-const R_X = 1290;
-const LANE_A = 326;
-const LANE_B = 446;
+const GRID_LOW = 584;
+const LEVEL_W = 312;
+const COL_W = 274;
+const R_X = 1288;
+const LANE_A = 350;
+const LANE_B = 462;
 const T0 = 470;
 const T1 = 1760;
 
 const LEVELS = ["read uncommitted", "read committed", "repeatable read", "serializable"];
-/** The highlight behind "Read committed" (23px, weight 650, about 184px
- *  wide): 8px of yellow on either side of the words, not cut off at the d. */
-const DEFAULT_MARK_W = 201;
+/** The highlight behind "Read committed" (24px, about 193px wide): 8px of
+ *  yellow on either side of the words, not cut off at the d. */
+const DEFAULT_MARK_W = 209;
 const ANOMALIES = ["Dirty read", "Non-repeatable", "Phantom"];
-/** "Possible" at 22px (Inter, weight 400): about 92px. */
-const POSSIBLE_W = 93;
+/** "Possible" at 24px (Inter, weight 400): about 100px. */
+const POSSIBLE_W = 101;
 /** The SQL standard's table: which anomaly each level allows. */
 const ALLOWS = [
   [true, true, true],
@@ -47,7 +48,7 @@ const Event: React.FC<{ x: number; y: number; at: number; out: number; text: str
   return (
     <g opacity={p}>
       <circle cx={x} cy={y} r={7} fill={color} />
-      <text x={x} y={y - 26} textAnchor="middle" style={mono(19, color)}>
+      <text x={x} y={y - 26} textAnchor="middle" style={mono(24, color)}>
         {text}
       </text>
     </g>
@@ -61,7 +62,7 @@ const Value: React.FC<{ x: number; y: number; at: number; out: number; value: st
   if (p <= 0) return null;
   return (
     <g opacity={p}>
-      <text x={x} y={y + 38} textAnchor="middle" style={mono(22, color)}>
+      <text x={x} y={y + 38} textAnchor="middle" style={mono(24, color)}>
         {value}
       </text>
     </g>
@@ -135,7 +136,7 @@ export const IsoScene: React.FC = () => {
   const exchangeAt = n.word("anomalies-abort", "In exchange");
   const failureAt = n.word("anomalies-abort", "a serialization failure");
   const retriedAt = n.word("anomalies-abort", "to be retried");
-  const end = n.beat("anomalies-abort").to;
+  const end = n.pageEnd("anomalies-abort");
 
   // ── The grid: high for question 8, low once the lanes need the top ──
   const move = ease(frame, q9At - 2, 24);
@@ -159,26 +160,34 @@ export const IsoScene: React.FC = () => {
     phantom: { in: phantomAt, out: serialAt - 4 },
     serial: { in: serialAt, out: end + 60 },
   };
-  const readsX = [0.34, 0.5, 0.66, 0.82].map(tx);
+  const readsX = [0.27, 0.465, 0.66, 0.84].map(tx);
 
   // Postgres's default, from SHOW.
-  const showG = tableGeometry({ x: R_X, top: y(540) + h(10), cols: [{ name: "default_transaction_isolation" }], rows: [[ISOLATION.default]], headH: h(44), rowH: h(50), headSize: 20, bodySize: 24 });
+  const showG = tableGeometry({ x: R_X, top: y(540) + h(10), cols: [{ name: "default_transaction_isolation" }], rows: [[ISOLATION.default]], headH: h(44), rowH: h(50), headSize: 22, bodySize: 26 });
 
   // Serializable's retry: a curve from the failed commit back to the start,
   // landing above BEGIN's label rather than on it.
   const beginX = tx(0.04);
   const failX = tx(0.76);
   const retry: Pt[] = sampleCubic([
-    [failX - 10, laneA - 48],
-    [failX - 160, laneA - 96],
-    [beginX + 150, laneA - 96],
-    [beginX + 30, laneA - 62],
+    [failX - 10, laneA - 56],
+    [failX - 160, laneA - 100],
+    [beginX + 150, laneA - 100],
+    [beginX + 30, laneA - 66],
   ]);
 
   // Where Postgres is stricter than the standard: a badge beside the
   // standard's "possible", which stays as the standard has it.
   const pgRu = ease(frame, evenAt + 4, 12);
   const pgRr = ease(frame, pgRrAt + 2, 12);
+  // The cells the narration is on, in turn.
+  const lit = [
+    { i: 1, j: 1, at: rcAllowsAt, out: rrPreventsAt, color: WRONG_BAND },
+    { i: 2, j: 1, at: rrPreventsAt, out: phantomAt, color: RIGHT_BAND },
+    { i: 3, j: 2, at: stdAt, out: pgRrAt, color: RIGHT_BAND },
+  ];
+  // Write skew: repeatable read lets it through.
+  const skew = { at: rrAllowsAt, out: exchangeAt, color: WRONG_BAND };
   // Question 8: the anomalies a level is defined by, named early and grey.
   const defined = ease(frame, definedAt, 14);
   const ruleW = LEVEL_W + 120 + (3 * COL_W - 120) * Math.max(move, defined);
@@ -217,24 +226,19 @@ export const IsoScene: React.FC = () => {
         <Svg>
           <g opacity={Math.max(0.5 * defined, ease(frame, threeAt - 4, 12))}>
             {ANOMALIES.map((a, j) => (
-              <text key={a} x={colX(j)} y={gridTop + headH - 14} style={svgText(label(21, INK_SOFT))}>
+              <text key={a} x={colX(j)} y={gridTop + headH - 14} style={svgText(label(22, INK_SOFT))}>
                 {a}
               </text>
             ))}
           </g>
           <line x1={X0} y1={gridTop + headH} x2={X0 + ruleW * ease(frame, fourAt, 14)} y2={gridTop + headH} stroke={INK} strokeWidth={2} opacity={ease(frame, fourAt, 8)} />
           {/* The cell the narration is on, banded behind its word. */}
-          {[
-            { i: 1, j: 1, from: rcAllowsAt, to: rrPreventsAt, color: ACCENT },
-            { i: 2, j: 1, from: rrPreventsAt, to: phantomAt, color: OK },
-            { i: 3, j: 2, from: stdAt, to: pgRrAt, color: OK },
-          ].map((r, k) => {
-            const p = during(frame, r.from, r.to, 8);
+          {lit.map((r, k) => {
+            const p = tinted(frame, [r]);
             if (p <= 0) return null;
-            return <rect key={k} x={colX(r.j) - 8} y={rowY(r.i) + 10} width={COL_W - 90} height={rowH - 20} rx={3} fill={`color-mix(in srgb, ${r.color} 22%, transparent)`} opacity={p} />;
+            return <rect key={k} x={colX(r.j) - 8} y={rowY(r.i) + 10} width={COL_W - 90} height={rowH - 20} rx={3} fill={r.color} opacity={p} />;
           })}
-          {/* Write skew: repeatable read lets it through. */}
-          <rect x={X0 - 8} y={rowY(2) + 8} width={LEVEL_W - 70} height={rowH - 16} rx={4} fill={`color-mix(in srgb, ${ACCENT} 22%, transparent)`} opacity={during(frame, rrAllowsAt, exchangeAt, 8)} />
+          <rect x={X0 - 8} y={rowY(2) + 8} width={LEVEL_W - 70} height={rowH - 16} rx={4} fill={skew.color} opacity={tinted(frame, [skew])} />
           {LEVELS.map((lv, i) => {
             const p = ease(frame, levelAt[i], 12);
             if (p <= 0) return null;
@@ -243,10 +247,10 @@ export const IsoScene: React.FC = () => {
             const serial = i === 3 ? ease(frame, serialAt, 12) * (1 - ease(frame, exchangeAt, 12)) : 0;
             return (
               <g key={lv} opacity={p}>
-                {serial > 0 ? <rect x={X0 - 10} y={yy + 6} width={gridW + 10} height={rowH - 12} rx={5} fill={`color-mix(in srgb, ${OK} ${20 * serial}%, transparent)`} /> : null}
+                {serial > 0 ? <rect x={X0 - 10} y={yy + 6} width={gridW + 10} height={rowH - 12} rx={5} fill={RIGHT_BAND} opacity={serial} /> : null}
                 {isDefault > 0 ? <rect x={X0 - 8} y={yy + 8} width={DEFAULT_MARK_W} height={rowH - 16} rx={4} fill={HIGHLIGHT} opacity={isDefault} /> : null}
                 <line x1={X0} y1={yy + rowH} x2={X0 + ruleW} y2={yy + rowH} stroke={HAIRLINE} strokeWidth={1} opacity={0.5} />
-                <text x={X0} y={yy + rowH / 2 + 8} style={svgText({ ...note(23, INK), fontWeight: 500 })}>
+                <text x={X0} y={yy + rowH / 2 + 8} style={svgText({ ...note(24, i === 2 ? cellInk(frame, INK, [skew]) : INK), fontWeight: 500, ...(i === 2 ? cellInked([skew]) : {}) })}>
                   {lv.charAt(0).toUpperCase() + lv.slice(1)}
                 </text>
                 {i === 1 ? (
@@ -258,9 +262,10 @@ export const IsoScene: React.FC = () => {
                   const cp = ease(frame, colAt[j] + 6 + i * 3, 10);
                   if (cp <= 0) return null;
                   const word = allowed ? "Possible" : "Prevented";
+                  const on = lit.filter((r) => r.i === i && r.j === j);
                   return (
                     <g key={j} opacity={cp}>
-                      <text x={colX(j)} y={yy + rowH / 2 + 8} style={svgText(note(22, allowed ? ACCENT_INK : OK_INK))}>
+                      <text x={colX(j)} y={yy + rowH / 2 + 8} style={svgText({ ...note(24, cellInk(frame, allowed ? ACCENT_INK : OK_INK, on, serial)), ...cellInked(on) })}>
                         {word}
                       </text>
                     </g>
@@ -278,9 +283,9 @@ export const IsoScene: React.FC = () => {
           b.p > 0 ? (
             <div
               key={`${b.i}-${b.j}`}
-              style={{ position: "absolute", left: colX(b.j) + POSSIBLE_W + 12, top: rowY(b.i), height: rowH, display: "flex", alignItems: "center", opacity: b.p }}
+              style={{ position: "absolute", left: colX(b.j) + POSSIBLE_W + 6, top: rowY(b.i), height: rowH, display: "flex", alignItems: "center", opacity: b.p }}
             >
-              <Badge tone="yellow" size={20} style={{ fontFamily: SANS }}>
+              <Badge tone="yellow" size={22} style={{ fontFamily: SANS }}>
                 Postgres: no
               </Badge>
             </div>
@@ -289,14 +294,14 @@ export const IsoScene: React.FC = () => {
 
         {/* ── Question 8's notes: what defines a level, and the default ── */}
         <Note at={definedAt} x={R_X} y={y(GRID_HIGH) + h(8)} out={q9At - 6}>
-          <div style={{ ...note(24, INK), width: 520 }}>
+          <div style={{ ...note(24, INK), width: 520, textWrap: "balance" }}>
             Each level is defined by the anomalies it rules out<span style={{ opacity: ease(frame, builtAt, 10) }}>, not by how it&rsquo;s built.</span>
           </div>
         </Note>
         <Note at={differAt} x={R_X} y={y(430)} out={q9At - 6}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Defaults differ. Postgres:</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Defaults differ. Postgres:</span>
         </Note>
-        <Listing lines={ISOLATION.showDefault} x={R_X} top={y(470)} width={520} size={20} at={differAt + 4} out={q9At - 6} />
+        <Listing lines={ISOLATION.showDefault} x={R_X} top={y(470)} width={536} size={24} at={differAt + 4} out={q9At - 6} />
         <DataTable g={showG} cols={[{ name: "default_transaction_isolation" }]} rows={[{ cells: [ISOLATION.default], at: pgDefaultAt }]} at={pgDefaultAt - 4} marks={[{ row: 0, col: 0, at: pgDefaultAt + 4 }]} out={q9At - 6} />
 
         {/* ── The lanes ── */}
@@ -325,7 +330,7 @@ export const IsoScene: React.FC = () => {
             strokeDasharray="8 7"
             opacity={1 - ease(frame, phase.dirty.out, 8)}
           />
-          <text x={T1} y={laneB + 40} textAnchor="end" style={svgText(note(21, INK_SOFT))} opacity={ease(frame, uncommittedAt + 6, 10) * (1 - ease(frame, phase.dirty.out, 8))}>
+          <text x={T1} y={laneB + 40} textAnchor="end" style={svgText(note(22, INK_SOFT))} opacity={ease(frame, uncommittedAt + 6, 10) * (1 - ease(frame, phase.dirty.out, 8))}>
             still uncommitted
           </text>
           {LEVELS.map((lv, k) => (
@@ -353,7 +358,7 @@ export const IsoScene: React.FC = () => {
 
           {/* Serializable: write skew. Both check the rule, each takes a
               different doctor off call; Postgres aborts one, which retries. */}
-          <text x={X0} y={laneA - 74} style={svgText(note(21, INK_SOFT))} opacity={ease(frame, checkAt - 4, 10) * (1 - ease(frame, phase.serial.out, 8))}>
+          <text x={X0} y={laneA - 74} style={svgText(note(22, INK_SOFT))} opacity={ease(frame, checkAt - 4, 10) * (1 - ease(frame, phase.serial.out, 8))}>
             Rule: one doctor stays on call
           </text>
           <Event x={beginX} y={laneA} at={serialAt + 4} out={phase.serial.out} text="BEGIN" color={INK} />
@@ -362,15 +367,15 @@ export const IsoScene: React.FC = () => {
           <Event x={tx(0.25)} y={laneB} at={checkAt + 4} out={phase.serial.out} text="SELECT → 2 on call" color={BLUE_INK} />
           <Event x={tx(0.44)} y={laneA} at={changeAt} out={phase.serial.out} text="UPDATE doctor A" color={BLUE_INK} />
           <Event x={tx(0.49)} y={laneB} at={changeAt + 4} out={phase.serial.out} text="UPDATE doctor B" color={BLUE_INK} />
-          <text x={T1} y={laneB + 44} textAnchor="end" style={svgText({ ...note(21, ACCENT_INK), fontWeight: 500 })} opacity={ease(frame, breakAt, 10) * (1 - ease(frame, exchangeAt, 10))}>
+          <text x={T1} y={laneB + 44} textAnchor="end" style={svgText({ ...note(22, ACCENT_INK), fontWeight: 500 })} opacity={ease(frame, breakAt, 10) * (1 - ease(frame, exchangeAt, 10))}>
             Under repeatable read, both commit: nobody on call
           </text>
-          <Event x={tx(0.62)} y={laneB} at={exchangeAt} out={phase.serial.out} text="COMMIT" color={OK_INK} />
+          <Event x={tx(0.65)} y={laneB} at={exchangeAt} out={phase.serial.out} text="COMMIT" color={OK_INK} />
           <Event x={failX} y={laneA} at={failureAt - 2} out={phase.serial.out} text="serialization failure" color={ACCENT_INK} />
           <g opacity={ease(frame, retriedAt, 10)}>
             <path d={`M${retry.map(([a, b]) => `${a},${b}`).join(" L")}`} fill="none" stroke={OK} strokeWidth={2.6} pathLength={1} strokeDasharray={`${ease(frame, retriedAt, 18)} 1`} />
-            <path d={arrowHead(retry, 13, 7, { filled: true })} fill={OK} opacity={ease(frame, retriedAt + 14, 5)} />
-            <text x={(failX + beginX) / 2} y={laneA - 106} textAnchor="middle" style={svgText({ ...label(21, OK_INK), fontWeight: 500 })}>
+            <path d={arrowHead(retry, 13, 7)} fill="none" stroke={OK} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, retriedAt + 14, 5)} />
+            <text x={(failX + beginX) / 2} y={laneA - 102} textAnchor="middle" style={svgText({ ...label(22, OK_INK), fontWeight: 500 })}>
               retry
             </text>
           </g>
@@ -378,25 +383,22 @@ export const IsoScene: React.FC = () => {
 
         {/* ── Each anomaly, defined, right of the grid ── */}
         {[
-          { at: dirtyAt, out: phase.dirty.out, head: "Dirty read", body: "Sees another transaction's change before it commits", foot: { at: neverAt, text: "Postgres never shows one: its read uncommitted acts as read committed" } },
+          { at: dirtyAt, out: phase.dirty.out, head: "Dirty read", body: "Sees another transaction’s change before it commits", foot: { at: neverAt, text: "Postgres never shows one: its read uncommitted acts as read committed" } },
           { at: nonrepAt, out: phase.nonrep.out, head: "Non-repeatable read", body: "The same row, read twice, differs: a commit landed in between" },
-          { at: phantomAt, out: phase.phantom.out, head: "Phantom", body: "A rerun query matches new rows another transaction inserted", foot: { at: pgRrAt, text: "Postgres's repeatable read already stops phantoms" } },
-          { at: serialAt, out: phase.serial.out, head: "Serializable", body: "The outcome of some one-at-a-time order", mid: { at: skewAt, text: "also stops write skew, which repeatable read allows" }, foot: { at: exchangeAt, text: "May abort: catch it and retry" } },
+          { at: phantomAt, out: phase.phantom.out, head: "Phantom", body: "A rerun query matches new rows another transaction inserted", foot: { at: pgRrAt, text: "Postgres’s repeatable read already stops phantoms" } },
+          { at: serialAt, out: phase.serial.out, head: "Serializable", body: "The outcome of some one-at-a-time order", mid: { at: skewAt, text: "Also stops write skew, which repeatable read allows" }, foot: { at: exchangeAt, text: "May abort: catch it and retry" } },
         ].map((d) => (
           <Note key={d.head} at={d.at} x={R_X} y={y(GRID_LOW) + h(14)} out={d.out}>
-            <div style={{ width: 520 }}>
+            <div style={{ width: 520, textWrap: "balance" }}>
               <div style={{ ...note(24, INK), fontWeight: 500 }}>{d.head}</div>
               <div style={{ ...note(23, INK), marginTop: h(8) }}>{d.body}</div>
               {"mid" in d && d.mid ? <div style={{ ...note(23, INK), marginTop: h(8), opacity: ease(frame, d.mid.at, 10) }}>{d.mid.text}</div> : null}
-              {d.foot ? <div style={{ ...note(22, OK_INK), fontWeight: 500, marginTop: h(14), opacity: ease(frame, d.foot.at, 10) }}>{d.foot.text}</div> : null}
+              {d.foot ? <div style={{ ...note(22, INK), fontWeight: 500, marginTop: h(14), opacity: ease(frame, d.foot.at, 10) }}>{d.foot.text}</div> : null}
             </div>
           </Note>
         ))}
         <Note at={beforeAt} x={R_X} y={y(GRID_LOW) - h(40)} out={phase.dirty.out}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>This read ran in Postgres</span>
-        </Note>
-        <Note at={nonrepAt + 4} x={R_X} y={y(GRID_LOW) - h(40)} out={phase.phantom.out}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>Drawn: it needs two sessions at once</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>This read ran in Postgres</span>
         </Note>
       </Drift>
     </AbsoluteFill>

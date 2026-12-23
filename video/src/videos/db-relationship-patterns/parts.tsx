@@ -1,10 +1,11 @@
 import React from "react";
 import { Easing, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
-import { arrowHead, type Cubic, cubicPath, lineLength, sampleCubic } from "../../components/arrow";
+import { arrowHead, type Cubic, cubicPath, sampleCubic } from "../../components/arrow";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
+import { cellInk, cellInked, KEY_BAND, onTint, RIGHT_BAND, tinted, underLater, WRONG_BAND } from "../../editorial/tint";
 import { Ink, type Pt } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO, SANS } from "../../theme/fonts";
@@ -38,12 +39,12 @@ export const FIG_ABOVE = 62;
 // ── Colors: inkOf (theme/brand.ts) and the editorial palette only ────────────
 
 export const MARK = HIGHLIGHT;
-export const MARK_BAD = `color-mix(in srgb, ${ACCENT} 26%, transparent)`;
+export const MARK_BAD = WRONG_BAND;
 export const KEY = BAR;
 export const KEY_INK = BLUE_INK;
-export const MARK_KEY = `color-mix(in srgb, ${BAR} 18%, transparent)`;
+export const MARK_KEY = KEY_BAND;
 export const OK_INK = inkOf.green;
-export const MARK_OK = `color-mix(in srgb, ${ds("green", 500)} 20%, transparent)`;
+export const MARK_OK = RIGHT_BAND;
 
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
@@ -121,7 +122,7 @@ export const Caption: React.FC<{ at: number; x: number; y: number; out?: number;
 
 /** Code set inside running text or a label, at the text's own size. */
 export const Mono: React.FC<{ children: React.ReactNode; color?: string; weight?: number }> = ({ children, color, weight }) => (
-  <span style={{ fontFamily: MONO, fontSize: "0.94em", fontWeight: weight ?? 500, color }}>{children}</span>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.94em)", fontWeight: weight ?? 500, color }}>{children}</span>
 );
 
 // ── Motion ───────────────────────────────────────────────────────────────────
@@ -222,7 +223,7 @@ export const Tag: React.FC<{
   italic?: boolean;
   align?: "left" | "center" | "right";
   children: React.ReactNode;
-}> = ({ at, x, y, out, dim, color = INK_SOFT, size = 21, italic = false, align = "left", children }) => {
+}> = ({ at, x, y, out, dim, color = INK_SOFT, size = 22, italic = false, align = "left", children }) => {
   const frame = useCurrentFrame();
   const p = ease(frame, at, 12);
   const o = out === undefined ? 0 : ease(frame, out, 10);
@@ -319,7 +320,7 @@ export const Chip: React.FC<{
   if (p <= 0 || o >= 1) return null;
   const t = tone ? ease(frame, tone.at, 10) * (1 - (tone.out === undefined ? 0 : ease(frame, tone.out, 10))) : 0;
   const moved = fromX === undefined ? x : lerp(fromX, x, ease(frame, at, travel));
-  const height = sub ? CHIP_H + 26 : CHIP_H;
+  const height = sub ? CHIP_H + 30 : CHIP_H;
   const base = dashed ? PAPER : ds("gray", 100);
   const toward = (from: string) => (t > 0 ? `color-mix(in srgb, ${tone!.color} ${Math.round(t * 100)}%, ${from})` : from);
   return (
@@ -346,7 +347,7 @@ export const Chip: React.FC<{
       }}
     >
       <span style={{ fontFamily: SANS, fontWeight: 500, fontSize: 24, color: outline ? toward(INK) : INK, whiteSpace: "nowrap" }}>{name}</span>
-      {sub ? <span style={{ fontFamily: MONO, fontSize: 19, color: INK_SOFT, whiteSpace: "nowrap" }}>{sub}</span> : null}
+      {sub ? <span style={{ fontFamily: MONO, fontSize: 22, color: INK_SOFT, whiteSpace: "nowrap" }}>{sub}</span> : null}
     </div>
   );
 };
@@ -429,11 +430,12 @@ const tokenize = (line: string): Token[] => {
   return out;
 };
 
-/** One line of SQL in the mono face, colored as the listings color it. */
-export const Code: React.FC<{ line: string; size?: number }> = ({ line, size }) => (
+/** One line of SQL in the mono face, colored as the listings color it; black as
+ *  far as a mark covers it (`marked`, 0 to 1). */
+export const Code: React.FC<{ line: string; size?: number; marked?: number }> = ({ line, size, marked = 0 }) => (
   <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
     {tokenize(line).map((t, i) => (
-      <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
+      <span key={i} style={{ color: onTint(t.color, marked), fontWeight: t.weight ?? 400 }}>
         {t.text}
       </span>
     ))}
@@ -519,7 +521,7 @@ export const Listing: React.FC<{
               alignItems: "center",
               justifyContent: "flex-end",
               fontFamily: MONO,
-              fontSize: Math.max(19, Math.round(size * 0.8)),
+              fontSize: Math.max(22, Math.round(size * 0.8)),
               color: INK_SOFT,
               opacity: ease(frame, lineAt[i] - 4, 10),
             }}
@@ -531,7 +533,7 @@ export const Listing: React.FC<{
             dur={14}
             style={{ left: g.gutter + size * 0.77, top: g.padY + i * g.lineH, height: g.lineH, display: "flex", alignItems: "center" }}
           >
-            <Code line={line} size={size} />
+            <Code line={line} size={size} marked={tinted(frame, marks.filter((m) => m.line === i))} />
           </Ink>
         </React.Fragment>
       ))}
@@ -559,7 +561,7 @@ export const ErrorBox: React.FC<{
         background: `color-mix(in srgb, ${ACCENT} 9%, ${PAPER})`,
         padding: "14px 22px 16px",
         fontFamily: MONO,
-        fontSize: 20,
+        fontSize: 24,
         lineHeight: 1.5,
         whiteSpace: "pre-wrap",
         color: INK,
@@ -690,7 +692,13 @@ const wipe = (p: number): React.CSSProperties => {
   return { WebkitMaskImage: mask, maskImage: mask, filter: `blur(${(1 - p) * 1.4}px)` };
 };
 
-const CellText: React.FC<{ value: Cell; color: string; marks: readonly CellMark[]; swap?: CellSwap }> = ({ value, color, marks, swap }) => {
+const CellText: React.FC<{
+  value: Cell;
+  color: string;
+  marks: readonly CellMark[];
+  bands: readonly RowBand[];
+  swap?: CellSwap;
+}> = ({ value, color, marks, bands, swap }) => {
   const frame = useCurrentFrame();
   const swapped = swap !== undefined && frame >= swap.at;
   const text = swapped ? swap.value : shown(value);
@@ -709,7 +717,7 @@ const CellText: React.FC<{ value: Cell; color: string; marks: readonly CellMark[
               inset: "0.02em -0.28em",
               background: mark.color ?? MARK,
               clipPath: `inset(0 ${(1 - w) * 100}% 0 0)`,
-              opacity: 1 - gone,
+              opacity: (1 - gone) * underLater(frame, marks, k),
             }}
           />
         );
@@ -720,7 +728,8 @@ const CellText: React.FC<{ value: Cell; color: string; marks: readonly CellMark[
           display: "inline-block",
           padding: "0.12em 0.1em",
           margin: "-0.12em -0.1em",
-          color: swapped ? (swap?.color ?? color) : color,
+          color: cellInk(frame, swapped ? (swap?.color ?? color) : color, marks, tinted(frame, bands)),
+          ...cellInked(marks),
           opacity: fade,
           ...(swapped ? wipe(ease(frame, swap.at, 14)) : {}),
         }}
@@ -879,14 +888,15 @@ export const DbTable: React.FC<{
               }}
             >
               {r.note !== undefined ? (
-                <div style={{ padding: `0 ${PAD}px`, ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>{r.note}</div>
+                <div style={{ padding: `0 ${PAD}px`, ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>{r.note}</div>
               ) : (
                 r.cells.map((v, j) => (
                   <div key={j} style={cellBox(j)}>
                     <CellText
                       value={v}
-                      color={v === null ? ACCENT_INK : (colInk[j] ?? INK)}
+                      color={v === null ? INK_SOFT : (colInk[j] ?? INK)}
                       marks={marks.filter((m) => m.row === i && m.col === j)}
+                      bands={bands.filter((b) => b.row === i)}
                       swap={swaps.find((s) => s.row === i && s.col === j)}
                     />
                   </div>
@@ -924,7 +934,7 @@ export const ColTag: React.FC<{ g: TableGeometry; col: number; at: number; color
   children,
 }) => (
   <Ink at={at} dur={12} out={out} style={{ left: g.xs[col] + PAD, top: g.top - 36, whiteSpace: "nowrap" }}>
-    <span style={{ ...label(20, color), fontWeight: 500 }}>{children}</span>
+    <span style={{ ...label(22, color), fontWeight: 500 }}>{children}</span>
   </Ink>
 );
 
@@ -956,12 +966,11 @@ export const KeyArrow: React.FC<{ from: Pt; to: Pt; at: number; out?: number; di
   const bend = Math.max(40, Math.abs(tx - fx) * 0.5) * dir;
   const curve: Cubic = [from, [fx + bend, fy], [tx - head * dir - bend, ty], to];
   const line = sampleCubic(curve);
-  const reach = (lineLength(line) - head + 1) / lineLength(line);
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: (1 - o) * (1 - d) }}>
       <circle cx={fx} cy={fy} r={4} fill={color} />
-      <path d={cubicPath(curve)} fill="none" stroke={color} strokeWidth={2.5} pathLength={1} strokeDasharray={`${p * reach} 1`} />
-      <path d={arrowHead(line, head, 7, { filled: true })} fill={color} opacity={ease(frame, at + 12, 5)} />
+      <path d={cubicPath(curve)} fill="none" stroke={color} strokeWidth={2.5} pathLength={1} strokeDasharray={`${p} 1`} />
+      <path d={arrowHead(line, head, 7)} fill="none" stroke={color} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, at + 12, 5)} />
     </svg>
   );
 };

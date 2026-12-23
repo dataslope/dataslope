@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { BLUE_INK, note } from "../../editorial/style";
+import { INK, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -16,7 +16,7 @@ const TOP_TABLES = 372;
  *  its `y`) keeps its old distance from the tables above it. */
 const ACC_HEAD = 654;
 const ACC_TABLE = 756;
-const OPTS = { headH: 46, rowH: 50, bodySize: 24, headSize: 21 } as const;
+const OPTS = { headH: 46, rowH: 50, bodySize: 24, headSize: 22 } as const;
 
 /** A span under two cells, drawn on `at`, with how long it was. */
 const Lag: React.FC<{ x0: number; x1: number; y: number; at: number; days: number }> = ({ x0, x1, y, at, days }) => {
@@ -119,7 +119,7 @@ export const TypesScene: React.FC = () => {
           width={760}
           sub={
             <>
-              one row per event · <Mono>fact_transactions</Mono>
+              One row per event · <Mono>fact_transactions</Mono>
             </>
           }
           subAt={eventAt}
@@ -134,7 +134,7 @@ export const TypesScene: React.FC = () => {
           marks={TRANSACTIONS.rows.map((_, i) => ({ row: i, col: amount, at: happenedAt + i * 2, color: MARK_OK }))}
         />
         <Note at={happenedAt} x={tg.right + 34} y={tg.rowTop(TRANSACTIONS.rows.length - 1) + h(8)}>
-          <span style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>What happened</span>
+          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>What happened</span>
         </Note>
 
         {/* ── Periodic snapshot ── */}
@@ -145,7 +145,7 @@ export const TypesScene: React.FC = () => {
           width={800}
           sub={
             <>
-              one row per account per period · <Mono>fact_balance</Mono>
+              One row per account per period · <Mono>fact_balance</Mono>
             </>
           }
           subAt={perPeriodAt}
@@ -163,7 +163,7 @@ export const TypesScene: React.FC = () => {
           ]}
         />
         <Note at={stoodAt} x={R_X} y={sg.rowTop(SNAPSHOT_ADA.rows.length) + h(16)}>
-          <span style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Where things stood</span>
+          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Where things stood</span>
         </Note>
 
         {/* ── Accumulating snapshot ── */}
@@ -174,7 +174,7 @@ export const TypesScene: React.FC = () => {
           width={1700}
           sub={
             <>
-              one row per process, a date per stage · <Mono>fact_loan_application</Mono>
+              One row per process, a date per stage · <Mono>fact_loan_application</Mono>
             </>
           }
           subAt={processAt}
@@ -198,12 +198,12 @@ export const TypesScene: React.FC = () => {
           bands={[{ row: 0, at: updatedAt, out: updatedAt + 26 }]}
         />
         <Note at={updatedAt} x={ag.right + 40} y={ag.rowTop(0) + 8}>
-          <span style={{ ...note(24, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Updated in place, stage by stage</span>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Updated in place, stage by stage</span>
         </Note>
         <Lag x0={ag.colMid(cApplied)} x1={ag.colMid(cApproved)} y={lagY} at={swapApprove + 6} days={STAGES.approve} />
         <Lag x0={ag.colMid(cApproved)} x1={ag.colMid(cFunded)} y={lagY} at={swapFund + 6} days={STAGES.fund} />
         <Note at={longAt} x={ag.right + 40} y={ag.rowTop(1) + h(6)}>
-          <span style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>How long each step took</span>
+          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>How long each step took</span>
         </Note>
       </Drift>
     </AbsoluteFill>

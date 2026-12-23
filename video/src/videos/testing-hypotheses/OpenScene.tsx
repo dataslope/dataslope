@@ -99,8 +99,8 @@ export const OpenScene: React.FC = () => {
           <line x1={E.x0} x2={E.x1} y1={y(E_BASE)} y2={y(E_BASE)} stroke={INK} strokeWidth={1.6} />
         </Svg>
         <Note at={hookFrom + 6} x={E.x1} y={y(E_BASE) + 18} align="right">
-          <Label size={21 + 3 * effectGlow} color={effectGlow > 0.1 ? INK : INK_SOFT}>
-            the effect
+          <Label size={22 + 2 * effectGlow} color={effectGlow > 0.1 ? INK : INK_SOFT}>
+            The effect
           </Label>
         </Note>
         {/* The interval: a band of plausible values. */}
@@ -117,7 +117,7 @@ export const OpenScene: React.FC = () => {
         <Note at={plausibleAt - 2} x={(sx(E, CI[0]) + sx(E, CI[1])) / 2} y={y(E_BASE) - h(92) - 50} from="up">
           <span style={{ display: "inline-block", transform: "translateX(-50%)" }}>
             <Label size={24} color={BLUE_INK}>
-              plausible values
+              Plausible values
             </Label>
           </span>
         </Note>
@@ -153,14 +153,14 @@ export const OpenScene: React.FC = () => {
           </Svg>
         ) : null}
         <Note at={zeroAt + 4} x={sx(E, 0) - 24} y={y(E_BASE) - h(150) - 18} align="right">
-          <Label size={24} color={STAT_INK}>
-            no effect at all?
+          <Label size={24} color={INK}>
+            No effect at all?
           </Label>
         </Note>
       </div>
 
       {/* ── Fig. 2: the checkout, old and new ── */}
-      <FigLabel n="2" title="Conversion rate, old checkout and new" at={checkoutFrom - 4} x={160} y={y(300)} />
+      <FigLabel n="2" title="Conversion rate, the share of visitors who buy: old checkout and new" at={checkoutFrom - 4} x={160} y={y(300)} />
       <Ink at={oldAt - 4} dur={12} style={{ left: 160, top: y(OLD_Y) - 16, whiteSpace: "nowrap" }}>
         <Label size={26}>Old checkout</Label>
       </Ink>
@@ -220,14 +220,14 @@ export const OpenScene: React.FC = () => {
       <Note at={bigAt + 2} x={(oldEnd + newEnd) / 2} y={y(NEW_Y) + h(BAR_H) / 2 + 40} from="up">
         <span style={{ display: "inline-block", transform: "translateX(-50%)" }}>
           <Label size={24} color={STAT_INK}>
-            a gap of {fmt(CHECKOUT.gap, 1)} points
+            A gap of {fmt(CHECKOUT.gap, 1)} points
           </Label>
         </span>
       </Note>
       <Note at={noDiffAt + 2} x={oldEnd} y={y(OLD_Y) - h(BAR_H) / 2 - 46} from="up">
         <span style={{ display: "inline-block", transform: "translateX(-50%)" }}>
-          <Label size={21} color={INK_SOFT}>
-            no difference
+          <Label size={22} color={INK_SOFT}>
+            No difference
           </Label>
         </span>
       </Note>
@@ -247,7 +247,7 @@ export const OpenScene: React.FC = () => {
       </Svg>
       <Note at={noiseAt + 20} x={SELF.x + SELF.long} y={y(SELF.y) + 112} align="right">
         <Label size={22} color={STAT_INK}>
-          a gap anyway
+          A gap anyway
         </Label>
       </Note>
 

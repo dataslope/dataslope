@@ -13,6 +13,7 @@ import {
   PAPER,
   label,
 } from "../../editorial/style";
+import { cellInk, cellInked, onTint, tinted, WRONG_BAND, KEY_BAND } from "../../editorial/tint";
 import { Ink } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
@@ -38,11 +39,11 @@ export const ROW_H = 62;
 
 /** A cell marked for attention: the page's yellow, or a wash of the accent. */
 export const MARK = HIGHLIGHT;
-export const MARK_BAD = `color-mix(in srgb, ${ACCENT} 26%, transparent)`;
+export const MARK_BAD = WRONG_BAND;
 /** The foreign key and the key it points at share the data blue. */
 export const KEY = BAR;
 export const KEY_INK = BLUE_INK;
-export const MARK_KEY = `color-mix(in srgb, ${BAR} 18%, transparent)`;
+export const MARK_KEY = KEY_BAND;
 
 /** The listing's tinted paper and the SQL token inks. */
 export const LISTING_PAPER = ds("gray", 50);
@@ -98,11 +99,11 @@ export const tokenize = (line: string): Token[] => {
   return out;
 };
 
-/** One line of SQL, colored. */
-export const Code: React.FC<{ line: string; size?: number }> = ({ line, size }) => (
+/** One line of SQL, colored; black as far as a mark covers it (`marked`, 0 to 1). */
+export const Code: React.FC<{ line: string; size?: number; marked?: number }> = ({ line, size, marked = 0 }) => (
   <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
     {tokenize(line).map((t, i) => (
-      <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
+      <span key={i} style={{ color: onTint(t.color, marked), fontWeight: t.weight ?? 400 }}>
         {t.text}
       </span>
     ))}
@@ -203,7 +204,7 @@ export const Listing: React.FC<{
                 alignItems: "center",
                 justifyContent: "flex-end",
                 fontFamily: MONO,
-                fontSize: Math.max(20, Math.round(size * 0.72)),
+                fontSize: Math.max(22, Math.round(size * 0.72)),
                 color: INK_SOFT,
                 opacity: ease(frame, lineAt[i] - 4, 10),
               }}
@@ -222,7 +223,7 @@ export const Listing: React.FC<{
               alignItems: "center",
             }}
           >
-            <Code line={line} size={size} />
+            <Code line={line} size={size} marked={tinted(frame, marks.filter((m) => m.line === i))} />
           </Ink>
         </React.Fragment>
       ))}
@@ -253,7 +254,7 @@ export const Fig: React.FC<{ n: string; at: number; out?: number; x?: number; y:
 
 /** Code set inside running text or a label, at the text's own size. */
 export const Mono: React.FC<{ children: string; color?: string; weight?: number }> = ({ children, color, weight }) => (
-  <span style={{ fontFamily: MONO, fontSize: "0.94em", fontWeight: weight ?? 500, color }}>{children}</span>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.94em)", fontWeight: weight ?? 500, color }}>{children}</span>
 );
 
 // ── The database table ───────────────────────────────────────────────────────
@@ -390,7 +391,8 @@ const CellText: React.FC<{
           // Room for descenders under the wipe's mask.
           padding: "0.12em 0.1em",
           margin: "-0.12em -0.1em",
-          color: swapped ? (swap?.color ?? color) : color,
+          color: cellInk(frame, swapped ? (swap?.color ?? color) : color, mark ? [mark] : []),
+          ...cellInked(mark ? [mark] : []),
           opacity: fade,
           ...(swapped ? wipe(ease(frame, swap.at, 14)) : {}),
         }}
@@ -558,7 +560,7 @@ export const DbTable: React.FC<{
                 <div key={j} style={cellBox(j)}>
                   <CellText
                     value={v}
-                    color={v === null ? ACCENT_INK : (colInk[j] ?? INK)}
+                    color={v === null ? INK_SOFT : (colInk[j] ?? INK)}
                     mark={marks.find((m) => m.row === i && m.col === j)}
                     swap={swaps.find((s) => s.row === i && s.col === j)}
                   />
@@ -588,6 +590,9 @@ export const DbTable: React.FC<{
 
 // ── Postgres's answers ───────────────────────────────────────────────────────
 
+/** Its letters, the size of the code it answers. */
+export const ERROR_SIZE = 24;
+
 /**
  * An error as psql prints it: the ERROR line, then its DETAIL when Postgres
  * gives one. `mark` washes one phrase of the message (the constraint's name)
@@ -615,7 +620,7 @@ export const ErrorBox: React.FC<{
           background: `color-mix(in srgb, ${ACCENT} 9%, ${PAPER})`,
           padding: "16px 22px 18px",
           fontFamily: MONO,
-          fontSize: 21,
+          fontSize: ERROR_SIZE,
           lineHeight: 1.5,
           whiteSpace: "pre-wrap",
           color: INK,

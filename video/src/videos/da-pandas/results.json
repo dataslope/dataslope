@@ -2589,6 +2589,43 @@
     "dtypes": {
       "setup": "df = pd.DataFrame({\"region\": [\"North\", \"South\"], \"amount\": [100, 200], \"score\": [0.8, 0.9]})",
       "steps": {
+        "frame": {
+          "code": "df",
+          "ok": true,
+          "value": {
+            "kind": "frame",
+            "index": [
+              "0",
+              "1"
+            ],
+            "indexName": null,
+            "columns": [
+              "region",
+              "amount",
+              "score"
+            ],
+            "rows": [
+              [
+                "North",
+                "100",
+                "0.8"
+              ],
+              [
+                "South",
+                "200",
+                "0.9"
+              ]
+            ],
+            "dtypes": [
+              "str",
+              "int64",
+              "float64"
+            ]
+          },
+          "stdout": "",
+          "displays": [],
+          "warnings": []
+        },
         "numeric": {
           "code": "df.select_dtypes(include=\"number\").columns.tolist()",
           "ok": true,

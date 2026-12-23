@@ -2,7 +2,8 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, body, HIGHLIGHT, INK, INK_SOFT, label } from "../../editorial/style";
+import { body, HIGHLIGHT, INK, INK_SOFT, label } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -78,6 +79,8 @@ export const CountScene: React.FC = () => {
   const tallyOf = (word: string) =>
     FOX.tokens.reduce((s, t, i) => (t === word ? s + ease(frame, countedAt(i), 5) : s), 0);
   const top5 = FOX.top5.length;
+  // What most_common(5) prints, wrapped to the panel's width.
+  const top5Text = FOX.top5.map(([w, c]) => `('${w}', ${c})`);
 
   return (
     <AbsoluteFill>
@@ -117,25 +120,22 @@ export const CountScene: React.FC = () => {
         x={LEFT_X}
         y={tilesBottom + 78}
         width={LEFT_MAX - LEFT_X + 40}
-        size={21}
+        size={24}
         at={askAt - 4}
         lines={[
           { text: "fd = FreqDist(tokens)", at: askAt - 2 },
           { text: `fd.most_common(${top5})`, at: fiveAt - 2 },
-          {
-            text: `[${FOX.top5.map(([w, c]) => `('${w}', ${c})`).join(", ")}]`,
-            at: highestAt - 4,
-            color: INK_SOFT,
-          },
+          { text: `[${top5Text.slice(0, 3).join(", ")},`, at: highestAt - 4, color: INK_SOFT },
+          { text: ` ${top5Text.slice(3).join(", ")}]`, at: highestAt - 1, color: INK_SOFT },
         ]}
       />
 
       {/* The FreqDist itself: a row for each word the moment it is first counted. */}
       <Ink at={freqAt - 4} dur={14} style={{ left: BAR_X, top: rowY(0) - 44, whiteSpace: "nowrap" }}>
-        <Mono size={21} color={INK_SOFT}>
+        <Mono size={24} color={INK_SOFT}>
           FreqDist
         </Mono>
-        <span style={{ ...label(20, INK_SOFT), marginLeft: 12 }}>each word and its count</span>
+        <span style={{ ...label(22, INK_SOFT), marginLeft: 12 }}>each word and its count</span>
       </Ink>
       {/* The five most common rows, banded as most_common(5) is asked for. */}
       <HBar x={WORD_RIGHT - 120} y={rowY(0) + 2} w={BAR_X + 8 * UNIT + 70 - (WORD_RIGHT - 120)} h={top5 * rowH - 4} at={fiveAt - 2} color={`color-mix(in srgb, ${HIGHLIGHT} 45%, transparent)`} dur={14} />
@@ -160,7 +160,7 @@ export const CountScene: React.FC = () => {
                 opacity: showing,
               }}
             >
-              <Mono size={22} color={INK}>
+              <Mono size={24} color={INK}>
                 {isThe ? <Marked at={theAt - 2}>{word}</Marked> : word}
               </Mono>
             </div>
@@ -184,7 +184,7 @@ export const CountScene: React.FC = () => {
                 display: "flex",
                 alignItems: "center",
                 opacity: showing,
-                ...numStyle(22, isThe && frame >= eightAt - 2 ? ACCENT_INK : INK),
+                ...numStyle(22, isThe && frame >= eightAt - 2 ? onTint(INK, ease(frame, fiveAt - 2, 14)) : INK),
                 fontWeight: isThe && frame >= eightAt - 2 ? 500 : 500,
               }}
             >
@@ -206,7 +206,7 @@ export const CountScene: React.FC = () => {
         </span>
       </Ink>
       <Note at={repeatsAt} x={NOTE_X} y={rowY(7) + 122}>
-        <span style={{ ...body(28, true), color: INK, whiteSpace: "nowrap" }}>so the text repeats itself</span>
+        <span style={{ ...body(28, true), color: INK, whiteSpace: "nowrap" }}>So the text repeats itself</span>
       </Note>
     </AbsoluteFill>
   );

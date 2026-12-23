@@ -5,21 +5,24 @@ import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, headline, HIGHLIGHT, INK, INK_SOFT, label, PAPER } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { I, MathRun } from "../../editorial/math";
 import { Ink } from "../../editorial/ui";
 import { ILLUSTRATIONS, VIDEO } from "./data";
+import { ds, inkOf } from "../../theme/brand";
 
 /**
  * The unit's color roles, as Unit 1 sets them: raw data (each bill, each
  * user) in neutral ink or the kit's data blue; a statistic computed from it
- * (an average, a lift, an interval) in the red accent; the line nothing may
+ * (an average, a lift, an interval) in orange, and red only for what is
+ * wrong (a dip in noise, a test on the data that suggested it); the line nothing may
  * cross (the wall, zero, the planned size) in ink.
  */
 export const DOT = `color-mix(in srgb, ${INK} 62%, transparent)`;
 /** Raw values set back from what the narration points at. */
 export const RAW = `color-mix(in srgb, ${INK_SOFT} 34%, ${PAPER})`;
-export const STAT = ACCENT;
-export const STAT_INK = ACCENT_INK;
+export const STAT = ds("orange", 500);
+export const STAT_INK = inkOf.orange;
 
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const clamp01 = (t: number) => Math.max(0, Math.min(1, t));
@@ -237,7 +240,7 @@ export const Marker: React.FC<{ at: number; off?: number; color?: string; childr
           borderRadius: "0.12em",
         }}
       />
-      <span style={{ position: "relative" }}>{children}</span>
+      <span style={{ position: "relative", color: onTint("currentColor", p * (1 - o)) }}>{children}</span>
     </span>
   );
 };
@@ -373,7 +376,7 @@ export const Cross: React.FC<{ x: number; y: number; at: number; size?: number; 
   y,
   at,
   size = 24,
-  color = STAT,
+  color = ACCENT,
 }) => {
   const frame = useCurrentFrame();
   const a = ease(frame, at, 8);

@@ -2,13 +2,13 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { body, fmt, HAIRLINE, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { body, fmt, HAIRLINE, INK, INK_SOFT, label, note, ACCENT_INK } from "../../editorial/style";
 import { Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { inkOf } from "../../theme/brand";
 import { num, pct, WARRANTY } from "./data";
-import { Count, Headline, Held, Spot, STAT_INK, Sweep, VBracket } from "./parts";
+import { Count, Headline, Held, Spot, Sweep, VBracket } from "./parts";
 
 const RIGHT = 1150;
 const OK_INK = inkOf.green;
@@ -46,6 +46,7 @@ export const WarrantyScene: React.FC = () => {
   const surviveAt = n.word("once", "couldn't survive");
   const moreAt = n.word("once", "MORE");
   const insuranceAt = n.word("once", "insurance");
+  const atAllAt = n.word("once", "at all");
   const rows = [
     { name: "Device fails", p: WARRANTY.pFail, pays: WARRANTY.payout, at: failsAt - 4, pAt: fifteenAt - 2 },
     { name: "Device works", p: 1 - WARRANTY.pFail, pays: 0, at: fifteenAt + 4, pAt: fifteenAt + 8 },
@@ -70,7 +71,7 @@ export const WarrantyScene: React.FC = () => {
         {/* A list of outcomes rather than a chart, so a plain label, not a
             numbered figure. */}
         <Ink at={eightyAt - 6} dur={14} style={{ left: 160, top: y(268), whiteSpace: "nowrap" }}>
-          <span style={label(24, INK_SOFT)}>One warranty, from the store&apos;s side</span>
+          <span style={label(24, INK_SOFT)}>One warranty, from the store’s side</span>
         </Ink>
 
         {/* ── The two outcomes ── */}
@@ -86,7 +87,7 @@ export const WarrantyScene: React.FC = () => {
             {/* One line, one size: the chance stands out by color and weight. */}
             <Ink at={r.at} dur={14} style={{ left: 220, top: y(400 + i * 90), whiteSpace: "nowrap", display: "flex", alignItems: "baseline", gap: 18, ...note(28, INK) }}>
               <span style={{ width: 210, display: "inline-block" }}>{r.name}</span>
-              <span style={{ color: i === 0 ? STAT_INK : INK_SOFT, fontWeight: 500, opacity: ease(frame, r.pAt, 10), width: 90, display: "inline-block" }}>
+              <span style={{ color: i === 0 ? INK : INK_SOFT, fontWeight: 500, opacity: ease(frame, r.pAt, 10), width: 90, display: "inline-block" }}>
                 {pct(r.p)}
               </span>
               <span style={{ color: INK_SOFT }}>
@@ -102,7 +103,7 @@ export const WarrantyScene: React.FC = () => {
             Expected payout = <span style={{ opacity: ease(frame, ofAt - 6, 10) }}>{WARRANTY.pFail} × ${WARRANTY.payout}</span>
             <span style={{ opacity: ease(frame, fortyFiveAt - 4, 10) }}>
               {" "}
-              = <b style={{ color: STAT_INK }}>${fmt(WARRANTY.ePayout, 0)}</b>
+              = <b style={{ color: INK }}>${fmt(WARRANTY.ePayout, 0)}</b>
             </span>
           </span>
         </Ink>
@@ -130,7 +131,7 @@ export const WarrantyScene: React.FC = () => {
           </span>
           <span style={{ ...note(26, INK), opacity: ease(frame, profitAt - 4, 10) }}>
             {" "}
-            average profit <b style={{ color: STAT_INK }}>${fmt(WARRANTY.simProfit)}</b>
+            average profit <b style={{ color: INK }}>${fmt(WARRANTY.simProfit)}</b>
           </span>
         </Ink>
         {/* Each side's average on one line at one size, the amount in its
@@ -142,7 +143,7 @@ export const WarrantyScene: React.FC = () => {
         </Ink>
         <Ink at={onAverageAt - 4} dur={14} style={{ left: RIGHT, top: y(448), whiteSpace: "nowrap", display: "flex", alignItems: "baseline", gap: 16, ...note(28, INK) }}>
           <span style={{ width: 140, display: "inline-block" }}>The buyer</span>
-          <span style={{ color: STAT_INK, fontWeight: 500, width: 76, display: "inline-block" }}>
+          <span style={{ color: ACCENT_INK, fontWeight: 500, width: 76, display: "inline-block" }}>
             <Sweep at={buyerAt - 2}>−${fmt(WARRANTY.eProfit, 0)}</Sweep>
           </span>
           <span style={{ color: INK_SOFT, opacity: ease(frame, buyerAt - 2, 10) }}>a losing bet</span>
@@ -155,7 +156,7 @@ export const WarrantyScene: React.FC = () => {
         <div style={{ position: "absolute", left: RIGHT, top: y(584), whiteSpace: "nowrap", ...body(34, true), color: INK }}>
           <Held at={oneLossAt - 4}>Faced once, and ruinous,</Held>{" "}
           <Held at={spreadAt - 4}>
-            <Sweep at={moreAt - 2}>the spread</Sweep> does.
+            <Sweep at={moreAt - 2} out={insuranceAt - 4}>the spread</Sweep> does.
           </Held>
         </div>
         {/* The spread itself, from the buyer's side: a 15% chance of paying
@@ -180,11 +181,11 @@ export const WarrantyScene: React.FC = () => {
           </Held>
           <Held at={oneLossAt + 6}>pay $0,</Held>
           <Held at={oneLossAt + 10}>
-            <b style={{ color: STAT_INK }}>{pct(WARRANTY.pFail)}</b>
+            <b style={{ color: INK }}>{pct(WARRANTY.pFail)}</b>
           </Held>
           <Held at={oneLossAt + 10}>
             pay{" "}
-            <b style={{ color: STAT_INK }}>
+            <b style={{ color: INK }}>
               <Sweep at={surviveAt - 2}>${WARRANTY.payout}</Sweep>
             </b>
           </Held>
@@ -195,7 +196,7 @@ export const WarrantyScene: React.FC = () => {
           <Held at={oneLossAt + 20}>pay ${WARRANTY.price}</Held>
         </div>
         <Note at={insuranceAt - 2} x={RIGHT} y={y(752)}>
-          <span style={{ ...body(28), color: INK_SOFT, whiteSpace: "nowrap" }}>Insurance is paying to avoid the spread.</span>
+          <span style={{ ...body(28), color: INK_SOFT, whiteSpace: "nowrap" }}>Insurance is paying to <Sweep at={atAllAt} dur={20}>avoid the spread</Sweep>.</span>
         </Note>
       </div>
 

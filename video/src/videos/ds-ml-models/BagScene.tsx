@@ -33,6 +33,8 @@ import {
   pulse,
   scales,
   Svg,
+  WARM,
+  WARM_INK,
 } from "./parts";
 
 const PW = 760;
@@ -108,7 +110,7 @@ export const BagScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={4} at={qAt - 4} textAt={textAt - 4} size={60}>
-          What&apos;s the difference between bagging and boosting?
+          What’s the difference between bagging and boosting?
         </QuestionCard>
 
         {/* ── Bagging ── */}
@@ -148,8 +150,8 @@ export const BagScene: React.FC = () => {
           align="right"
           from="right"
         >
-          <span style={{ ...label(19, INK_SOFT), whiteSpace: "nowrap" }}>
-            gray: trees on bootstrap samples
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
+            Gray: trees on bootstrap samples
           </span>
         </Note>
         <Curve
@@ -229,7 +231,7 @@ export const BagScene: React.FC = () => {
               x2={at(boost.x, x)}
               y1={at(boost.y, ENS.y[i])}
               y2={at(boost.y, ENS.fit1[i])}
-              stroke={ACCENT}
+              stroke={WARM}
               strokeWidth={1.6}
               opacity={0.7}
             />
@@ -275,8 +277,8 @@ export const BagScene: React.FC = () => {
           from="right"
           out={tenAt}
         >
-          <span style={{ ...label(19, ACCENT_INK), whiteSpace: "nowrap" }}>
-            red: what the next tree is fitted to
+          <span style={{ ...label(22, WARM_INK), whiteSpace: "nowrap" }}>
+            Orange: what the next tree is fitted to
           </span>
         </Note>
         {[
@@ -313,7 +315,7 @@ export const BagScene: React.FC = () => {
           </Note>
         ))}
         <Note at={hundredAt} x={LEFTS[1]} y={under + h(40)}>
-          <span style={{ ...label(20, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
             Test error (mean squared), on 2,000 new points; the noise
             alone costs {fmt(ENS.mse.noise, 3)}
           </span>
@@ -327,17 +329,17 @@ export const BagScene: React.FC = () => {
         </Note>
         <Note at={accurateAt} x={LEFTS[1] + 220} y={under + h(100)}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
-            often more accurate,{" "}
+            Often more accurate,{" "}
             <span
-              style={{ opacity: ease(frame, noisyAt, 10), color: ACCENT_INK }}
+              style={{ opacity: ease(frame, noisyAt, 10), whiteSpace: "nowrap" }}
             >
-              but can overfit noise
+              but can <span style={{ color: ACCENT_INK }}>overfit noise</span>
             </span>
           </span>
         </Note>
         <Note at={holdsAt} x={LEFTS[0] + 240} y={under + h(100)}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
-            holds up on noisy data
+            Holds up on noisy data
           </span>
         </Note>
       </Drift>

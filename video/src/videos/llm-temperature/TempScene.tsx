@@ -3,11 +3,12 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { I, M, MathRun } from "../../editorial/math";
-import { ACCENT, ACCENT_INK, body, HAIRLINE, headline, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
+import { body, HAIRLINE, halo, headline, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
 import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { LOGITS, pct, probsAt, signed, TOKENS } from "./data";
-import { FILL, Marked, Mono, TEXT, Tok } from "./kit";
+import { FILL, Marked, Mono, pulse, TEXT, Tok } from "./kit";
+import { onTint } from "../../editorial/tint";
 
 /** The bar chart, in layout y: its baseline and the height of 100%. */
 const BASE = 760;
@@ -45,6 +46,7 @@ export const TempScene: React.FC = () => {
   const greedyAt = n.word("greedy", "greedy decoding");
   const aboveAt = n.word("high", "Above one");
   const rockAt = n.word("high", "rock rises");
+  const almostFiveAt = n.word("high", "almost five percent");
 
   // The temperature, eased from stop to stop on the narration's words.
   const stops: { at: number; t: number; dur: number }[] = [
@@ -101,7 +103,7 @@ export const TempScene: React.FC = () => {
             right: 1920 - GRID_X[0] + 14,
             top: base - full * s - 13,
             opacity: chart,
-            ...note(20, INK_SOFT),
+            ...note(22, INK_SOFT),
           }}
         >
           {Math.round(s * 100)}%
@@ -123,8 +125,10 @@ export const TempScene: React.FC = () => {
                 top: base - full * p - 40,
                 textAlign: "center",
                 opacity: ease(frame, start + 8 + i * 3, 12),
-                ...note(24, TEXT[i]),
+                ...note(24, onTint(TEXT[i], markAt === undefined ? 0 : ease(frame, markAt - 2, 12) * (1 - (markOut === undefined ? 0 : ease(frame, markOut, 10))))),
                 fontWeight: 500,
+                ...halo,
+                transform: i === TOKENS.length - 1 ? `scale(${1 + 0.3 * pulse(frame, almostFiveAt, 26)})` : undefined,
               }}
             >
               {markAt === undefined ? pct(p) : <Marked at={markAt - 2} out={markOut}>{pct(p)}</Marked>}
@@ -156,7 +160,7 @@ export const TempScene: React.FC = () => {
           top: base + 62,
           whiteSpace: "nowrap",
           opacity: ease(frame, orderAt - 8, 12) * scaledIn,
-          ...label(20),
+          ...label(22),
         }}
       >
         Score ÷ <M>T</M>
@@ -169,7 +173,7 @@ export const TempScene: React.FC = () => {
         </span>
       </Ink>
       <Ink at={start + 4} dur={14} style={{ left: PANEL, top: y(368) }}>
-        <span style={label(21)}>Temperature</span>
+        <span style={label(22)}>Temperature</span>
       </Ink>
       <Ink at={start + 6} dur={16} style={{ left: PANEL - 4, top: y(404) }}>
         <span style={{ ...headline(104), fontVariantNumeric: "tabular-nums lining-nums", whiteSpace: "nowrap" }}>
@@ -183,7 +187,7 @@ export const TempScene: React.FC = () => {
         {TICKS.map((v) => (
           <line key={v} x1={tx(v)} x2={tx(v)} y1={y(600) - 8} y2={y(600) + 8} stroke={INK} strokeWidth={1.4} />
         ))}
-        <circle cx={tx(t)} cy={y(600)} r={14} fill={ACCENT} stroke={PAPER} strokeWidth={3} />
+        <circle cx={tx(t)} cy={y(600)} r={14} fill={INK} stroke={PAPER} strokeWidth={3} />
       </svg>
       {TICKS.map((v) => (
         <div
@@ -194,7 +198,7 @@ export const TempScene: React.FC = () => {
             top: y(600) + 22,
             transform: "translateX(-50%)",
             opacity: ease(frame, start + 10, 12),
-            ...note(20, INK_SOFT),
+            ...note(22, INK_SOFT),
           }}
         >
           {v}
@@ -211,7 +215,7 @@ export const TempScene: React.FC = () => {
       <Ink at={zeroAt + 2} out={aboveAt - 6} dur={16} style={{ left: PANEL, top: y(690), width: 570 }}>
         <div style={{ ...body(30), color: INK, textWrap: "balance" }}>
           At 0, there is no draw: always the top token.{" "}
-          <span style={{ color: ACCENT_INK, opacity: ease(frame, greedyAt - 4, 12) }}>Greedy decoding.</span>
+          <span style={{ fontWeight: 600, opacity: ease(frame, greedyAt - 4, 12) }}>Greedy decoding.</span>
         </div>
       </Ink>
       <Ink at={aboveAt + 2} dur={16} style={{ left: PANEL, top: y(690), width: 570 }}>

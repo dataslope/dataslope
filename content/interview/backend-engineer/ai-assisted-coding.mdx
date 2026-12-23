@@ -205,6 +205,7 @@ flowchart LR
   C["Client"] --> API["App server"]
   API --> Q{"Quota and rate limit"}
   Q --> Cache["Response cache"]
+  Cache -->|"hit"| API
   Cache -->|"miss"| LLM["LLM provider"]
   LLM --> V["Schema validation"]
   V -->|"invalid"| LLM

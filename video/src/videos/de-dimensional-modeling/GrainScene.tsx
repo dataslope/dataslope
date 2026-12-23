@@ -129,7 +129,7 @@ export const GrainScene: React.FC = () => {
         />
         {/* Each column tested against the grain, over its title. */}
         <Note at={everyAt} x={g.x} y={g.top - 84}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Does it make sense per line?</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Does it make sense per line?</span>
         </Note>
         {testRow(qty, qtyAt + 2, true)}
         {testRow(amt, qtyAt + 6, true)}
@@ -154,8 +154,8 @@ export const GrainScene: React.FC = () => {
 
         {/* Where it belongs: a fact at order grain. */}
         <Note at={orderGrainAt - 2} x={ORDERS_X} y={y(GRAIN_Y) + 6}>
-          <span style={{ ...label(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            Grain: <span style={{ opacity: ease(frame, perOrderAt, 10) }}>one row per order</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            Grain: <span style={{ color: OK_INK, opacity: ease(frame, perOrderAt, 10) }}>one row per order</span>
           </span>
         </Note>
         <TableName g={og} at={orderGrainAt}>
@@ -181,7 +181,7 @@ export const GrainScene: React.FC = () => {
           </span>
         </Note>
         <Note at={catchesAt} x={ORDERS_X} y={og.rowTop(1) + h(118)}>
-          <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Declared first,
             <br />
             the grain catches it.

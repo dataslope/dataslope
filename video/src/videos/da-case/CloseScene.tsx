@@ -66,7 +66,7 @@ export const CloseScene: React.FC = () => {
                 <div style={{ ...headline(100), color: a.ink, lineHeight: "104px" }}>{signed(a.v)}</div>
               </div>
               <Ink at={at[i] + 6} dur={16} style={{ left: x - 300, width: 600, top: lineTop, textAlign: "center", whiteSpace: "nowrap", opacity: 1 - dim }}>
-                <Code line={a.line} size={22} />
+                <Code line={a.line} size={24} />
               </Ink>
               {tick > 0 ? (
                 <div style={{ position: "absolute", left: x - 100, width: 200, top: tickTop, display: "flex", justifyContent: "center", alignItems: "center", gap: 10, ...label(24, OK_INK), opacity: tick * (1 - dim) }}>

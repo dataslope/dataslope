@@ -7,32 +7,36 @@ import { BLUE_INK, INK, INK_SOFT, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { CohortGrid } from "./CohortGrid";
+import { CohortGrid, cohortGridWidth } from "./CohortGrid";
 import { COHORT } from "./data";
-import { colsOf, DataTable, Drift, geoOf, lineOf, Listing, MARK_OK, QMono, rowsAt, TableName, X0 } from "./parts";
+import { CODE, colsOf, DataTable, Drift, geoOf, lineOf, Listing, listingHeight, MARK_OK, QMono, ROWS, rowsAt, TableName, X0 } from "./parts";
 
-const TOP = 350;
-const SQL_X = 640;
-const SIZE = 19;
-/** The page's query a point smaller, so its 20 lines leave room under it.
- *  The month offset is split over three lines (the page writes two) so the
- *  widest line is 72 characters and the note beside it has air. */
-const PAGE_SIZE = 18;
-const SQL_W = 880;
-/** Between the listing's box and the note beside it. */
-const NOTE_GAP = 64;
-const GRID_X = 640;
-const GRID_TOP = 420;
+const TOP = 300;
+/** The two CTEs, as wide as the month offset's first line (72 characters). */
+const CTE_X = 500;
+const CTE_W = 1090;
+/** Between a CTE and the note beside it. */
+const NOTE_GAP = 36;
+/** The final SELECT, right of the counts it returns. */
+const COUNT_X = 700;
+const COUNT_W = 990;
+/** The shares: the grid at the left margin, its SELECT beside it. */
+const CELL = 150;
+const CELL_H = 80;
+const GRID_TOP = 360;
+const SHARE_W = 870;
 
 /**
- * Question 4, on the video's own activity log. A few of its rows; the page's
- * cohort query, its first CTE marked as the cohort is named and the month
- * offset (built from the year and month parts: Postgres has no
- * month-difference function) as the months since; the counts per cohort and
- * offset, with January's 8, 6, 4, 3 picked out; then those counts as shares
- * of each cohort's month zero (the query's last SELECT, FIRST_VALUE picking
- * month 0, under the grid), which is the opening's chart again, its outline
- * drawn as the narration says why the newest cohorts are the shortest rows.
+ * Question 4, on the video's own activity log. A few of its rows; then the
+ * page's cohort query a step at a time, each step's lines up only while they
+ * are talked about: the CTE that finds each user's cohort, the CTE that
+ * labels every event with its month offset (built from the year and month
+ * parts: Postgres has no month-difference function), and the SELECT that
+ * counts per cohort and offset, beside what it returns, with January's 8, 6,
+ * 4, 3 picked out. Last, those counts as shares of each cohort's month zero
+ * (one more SELECT, FIRST_VALUE picking month 0), which is the opening's
+ * chart again, its outline drawn as the narration says why the newest
+ * cohorts are the shortest rows.
  */
 export const CohortScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -65,14 +69,22 @@ export const CohortScene: React.FC = () => {
   const sample = COHORT.sample;
   const sg = geoOf(sample, X0, y(TOP), h, { rowH: 44 });
   const P = COHORT.page;
-  const pg = geoOf(P, X0, y(TOP), h, { rowH: 40, headH: 42, bodySize: 22, headSize: 19 });
+  const pg = geoOf(P, X0, y(TOP), h, ROWS);
   const cohortCol = P.cols.indexOf("cohort");
   const retained = P.cols.indexOf("retained");
   const january = P.rows.flatMap((r, i) => (r[cohortCol] === P.rows[0][cohortCol] ? [i] : []));
+  // The page's query, cut where each step ends.
+  const firstEnd = lineOf(P.lines, "),") + 1;
+  const labelEnd = P.lines.indexOf(")") + 1;
+  const seenLines = P.lines.slice(0, firstEnd);
+  const labelLines = P.lines.slice(firstEnd, labelEnd);
+  const countLines = ["WITH first_seen AS (…), labeled AS (…)", ...P.lines.slice(labelEnd)];
+  const labelTop = y(TOP) + listingHeight(seenLines.length, CODE) + h(16);
   // The step that turns counts into shares, the last SELECT of the same
   // query carried one CTE further (counts): FIRST_VALUE is month 0.
   const S = COHORT.shares.lines;
   const shareLines = S.slice(lineOf(S, "SELECT cohort, month_offset, retained,"), lineOf(S, "FROM counts") + 1);
+  const shareX = X0 + cohortGridWidth(CELL) + 88;
   // The four counts are spoken in a row: eight, then six, four and three.
   const countMarkAt = (k: number) => (k === 0 ? eightAt + 2 : sixAt + 2 + (k - 1) * 9);
 
@@ -97,7 +109,7 @@ export const CohortScene: React.FC = () => {
         </TableName>
         <DataTable g={sg} cols={colsOf(sample, { user_id: { ink: BLUE_INK } })} at={logAt} out={countAt} rows={rowsAt(sample.rows, logAt + 4)} />
         <Note at={logAt + 10} x={X0} y={sg.rowTop(sample.rows.length) + h(14)} out={countAt}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
             The first 6 of {COHORT.events} events
             <br />
             from {COHORT.users} made-up users
@@ -106,26 +118,49 @@ export const CohortScene: React.FC = () => {
 
         {/* ── The page's query ── */}
         <Listing
-          lines={P.lines}
-          x={SQL_X}
+          lines={seenLines}
+          x={CTE_X}
           top={y(TOP)}
-          width={SQL_W}
-          size={PAGE_SIZE}
+          width={CTE_W}
+          size={CODE}
           at={earliestAt - 4}
-          out={divideAt}
-          marks={[
-            { line: lineOf(P.lines, "MIN(event_date)"), at: earliestAt + 4 },
-            ...P.lines.flatMap((l, i) => (l.includes("EXTRACT(") ? [i] : [])).map((line, k) => ({ line, at: labelAt + 4 + k * 4 })),
-            { line: lineOf(P.lines, "COUNT(DISTINCT user_id)"), at: countAt + 4, color: MARK_OK },
-          ]}
+          out={countAt}
+          marks={[{ line: lineOf(seenLines, "MIN(event_date)"), at: earliestAt + 4 }]}
         />
-        <Note at={cohortAt + 2} x={SQL_X + SQL_W + NOTE_GAP} y={y(TOP) + h(28)} out={divideAt}>
+        <Note at={cohortAt + 2} x={CTE_X + CTE_W + NOTE_GAP} y={y(TOP) + h(38)} out={countAt}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-            Each user&rsquo;s
+            Each user’s
             <br />
             cohort month
           </span>
         </Note>
+        <Listing
+          lines={labelLines}
+          x={CTE_X}
+          top={labelTop}
+          width={CTE_W}
+          size={CODE}
+          at={labelAt - 6}
+          out={countAt}
+          marks={labelLines.flatMap((l, i) => (l.includes("EXTRACT(") ? [i] : [])).map((line, k) => ({ line, at: labelAt + 12 + k * 4 }))}
+        />
+        <Note at={labelAt + 24} x={CTE_X + CTE_W + NOTE_GAP} y={labelTop + h(110)} out={countAt}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
+            Months since
+            <br />
+            that cohort
+          </span>
+        </Note>
+        <Listing
+          lines={countLines}
+          x={COUNT_X}
+          top={y(TOP)}
+          width={COUNT_W}
+          size={CODE}
+          at={countAt + 2}
+          out={divideAt}
+          marks={[{ line: lineOf(countLines, "COUNT(DISTINCT user_id)"), at: countAt + 10, color: MARK_OK }]}
+        />
 
         {/* ── Counts per cohort and offset ── */}
         <DataTable
@@ -142,8 +177,8 @@ export const CohortScene: React.FC = () => {
         <div
           style={{
             position: "absolute",
-            left: GRID_X,
-            top: y(GRID_TOP) - h(100),
+            left: shareX,
+            top: y(GRID_TOP) - h(46),
             ...note(26, INK),
             whiteSpace: "nowrap",
             opacity: ease(frame, divideAt + 2, 12),
@@ -152,10 +187,10 @@ export const CohortScene: React.FC = () => {
           <QMono>retained</QMono> ÷ the cohort&rsquo;s month 0
         </div>
         <CohortGrid
-          x={GRID_X}
+          x={X0}
           top={y(GRID_TOP)}
-          cell={128}
-          cellH={h(74)}
+          cell={CELL}
+          cellH={h(CELL_H)}
           at={divideAt + 4}
           fill={(r, c) => (r === 0 ? pctAt[c] : sharesAt + c * 6 + r * 3)}
           rowMark={{ row: 0, at: pctAt[0] - 4 }}
@@ -164,10 +199,10 @@ export const CohortScene: React.FC = () => {
         />
         <Listing
           lines={shareLines}
-          x={GRID_X}
-          top={y(GRID_TOP) + 4 * h(74) + h(36)}
-          width={720}
-          size={SIZE}
+          x={shareX}
+          top={y(GRID_TOP)}
+          width={SHARE_W}
+          size={CODE}
           at={divideAt + 6}
           marks={[{ line: lineOf(shareLines, "FIRST_VALUE(retained)"), at: zeroAt + 2 }]}
         />

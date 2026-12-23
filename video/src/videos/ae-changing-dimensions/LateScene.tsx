@@ -12,10 +12,10 @@ import { SANS } from "../../theme/fonts";
 import { LATE, money } from "./data";
 import { colsOf, DataTable, Drift, geoOf, lineOf, Listing, listingWidth, MARK_BAD, MARK_KEY, MARK_OK, OK_INK, TableName, X0 } from "./parts";
 
-const ROW1 = 300;
-const ROW2 = 580;
-const SIZE = 20;
-const ROWS = { headH: 40, rowH: 44, bodySize: 21, headSize: 19 } as const;
+const ROW1 = 285;
+const ROW2 = 545;
+const SIZE = 24;
+const ROWS = { headH: 42, rowH: 46, bodySize: 24, headSize: 22, pad: 16 } as const;
 
 /** A table's amounts with separators. */
 const withMoney = (t: { cols: string[]; rows: string[][] }, col = "amount") => ({
@@ -173,13 +173,13 @@ export const LateScene: React.FC = () => {
           ]}
         />
         <Note at={beforeAt + 8} x={sideX} y={top1 + h(4)} out={dropOut}>
-          <span style={{ ...note(25, ACCENT_INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
             No customer <Num>77</Num> yet
           </span>
         </Note>
         <Note at={neverAt} x={sideX} y={top1 + h(4)}>
-          <span style={{ ...note(25, OK_INK), whiteSpace: "nowrap" }}>
-            Never drop the fact
+          <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
+            <span style={{ color: OK_INK }}>Never drop the fact</span>
             <span style={{ opacity: ease(frame, happenedAt, 10) }}>: the sale happened</span>
           </span>
         </Note>
@@ -216,8 +216,10 @@ export const LateScene: React.FC = () => {
           ]}
         />
         <Note at={sevenAt} x={gl.x} y={gl.rowTop(3) + h(18)} out={dropOut}>
-          <span style={{ ...note(25, ACCENT_INK), whiteSpace: "nowrap" }}>
-            <Num>{money(loaded[0])}</Num> of <Num>{money(loaded[1])}</Num>
+          <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
+            <span style={{ color: ACCENT_INK }}>
+              <Num>{money(loaded[0])}</Num> of <Num>{money(loaded[1])}</Num>
+            </span>
             <span style={{ opacity: ease(frame, errAt, 10) }}>, and no error</span>
           </span>
         </Note>
@@ -251,12 +253,12 @@ export const LateScene: React.FC = () => {
           ]}
         />
         <Note at={againstAt + 20} x={gf.x} y={gf.rowTop(3) + h(18)} out={touchedAt - 4}>
-          <span style={{ ...note(25, OK_INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
             All <Num>{money(LATE.factsSum)}</Num> loaded
           </span>
         </Note>
         <Note at={touchedAt} x={gf.x} y={gf.rowTop(3) + h(18)}>
-          <span style={{ ...note(25, OK_INK), whiteSpace: "nowrap" }}>Not a row changed</span>
+          <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>Not a row changed</span>
         </Note>
         <TableName g={gr} at={againstAt + 16}>
           Revenue by region
@@ -300,7 +302,7 @@ export const LateScene: React.FC = () => {
             <text x={CH.x1 + 14} y={CH.top + 0.1 * (CH.bottom - CH.top)} style={svgText({ fontFamily: SANS, fontSize: 22, fontWeight: 500, color: ACCENT_INK })} opacity={ease(frame, brokenAt, 10)}>
               Broken feed
             </text>
-            <text x={CH.x0} y={CH.bottom + 32} style={svgText({ fontFamily: SANS, fontSize: 21, fontWeight: 500, color: INK_SOFT })} opacity={draw}>
+            <text x={CH.x0} y={CH.bottom + 32} style={svgText({ fontFamily: SANS, fontSize: 22, fontWeight: 500, color: INK_SOFT })} opacity={draw}>
               days
             </text>
           </svg>

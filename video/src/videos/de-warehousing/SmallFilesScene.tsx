@@ -9,7 +9,7 @@ import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ds } from "../../theme/brand";
 import { count, FILES, KB, MB, SMALL } from "./data";
-import { COLUMN_TINT, Drift, OK, OK_INK, X0 } from "./parts";
+import { COLUMN_TINT, Drift, QCode, OK, OK_INK, X0 } from "./parts";
 
 const GRID_Y = 312;
 const COLS = 30;
@@ -56,7 +56,10 @@ export const SmallFilesScene: React.FC = () => {
   const gbAt = n.word("sm-large", "to a gigabyte a file");
   const fixAt = n.word("sm-fix", "Fix them with compaction");
   const rewriteAt = n.word("sm-fix", "rewrites many small files into a few large ones");
-  const formatAt = n.word("sm-fix", "let a table format");
+  const formatAt = n.word("sm-fix", "A table format like Delta Lake");
+  const commandAt = n.word("sm-fix", "makes it one command");
+  const youAt = n.word("sm-fix", "which you run or schedule");
+  const safeAt = n.word("sm-fix", "safe while others read");
   const preventAt = n.word("sm-prevent", "prevent them");
   const keyAt = n.word("sm-prevent", "a coarser key");
   const writersAt = n.word("sm-prevent", "fewer writers");
@@ -88,7 +91,7 @@ export const SmallFilesScene: React.FC = () => {
             width: 300,
             top: y(RULER_Y) - h(46) - row * h(30),
             textAlign: "center",
-            ...note(21, INK),
+            ...note(22, INK),
             whiteSpace: "nowrap",
             opacity: p,
           }}
@@ -185,7 +188,7 @@ export const SmallFilesScene: React.FC = () => {
           </span>
         </Note>
         <Note at={footerAt + 12} x={PANEL_X + 20} y={gridY + h(90)} out={fixAt - 4}>
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>A footer: the file&apos;s schema and statistics, read before any data</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>A footer: the file’s schema and statistics, read before any data</span>
         </Note>
         <Note at={openAt + 4} x={PANEL_X} y={gridY + h(130)} out={fixAt - 4}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
@@ -197,33 +200,43 @@ export const SmallFilesScene: React.FC = () => {
           </span>
         </Note>
         <Note at={timeAt} x={PANEL_X} y={gridY + h(180)} out={fixAt - 4}>
-          <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Time on files, not data</span>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Time on files, not data</span>
         </Note>
 
         {/* ── Compaction ── */}
         <Note at={fixAt} x={PANEL_X} y={gridY}>
-          <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Compaction</span>
+          <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Compaction</span>
         </Note>
         <Note at={rewriteAt + 20} x={PANEL_X} y={gridY + h(48)}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-            rewrites the <Num>{SMALL.day.files}</Num> day files as <Num>{SMALL.month.files}</Num> of about <Num>{KB(SMALL.month.avg)}</Num>
+            Rewrites the <Num>{SMALL.day.files}</Num> day files as <Num>{SMALL.month.files}</Num> of about <Num>{KB(SMALL.month.avg)}</Num>
           </span>
         </Note>
-        {/* The format runs or schedules the rewrite and commits it atomically: readers never see it half done. */}
+        {/* A table format has a command for the rewrite. Someone still runs or
+            schedules it; the commit is atomic, so readers never see it half done. */}
         <Note at={formatAt} x={PANEL_X} y={gridY + h(98)}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-            or a table format, like Delta Lake or Iceberg, <span style={{ color: OK_INK, fontWeight: 500 }}>commits it atomically</span>
+            In Delta Lake or Iceberg<span style={{ opacity: ease(frame, commandAt, 10) }}>, one command</span>
+            <span style={{ fontWeight: 500, opacity: ease(frame, youAt, 10) }}> that you run or schedule</span>
           </span>
         </Note>
-        <Note at={formatAt + 12} x={PANEL_X + 20} y={gridY + h(132)}>
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>A table format: a log of which files make up the table (Question 9)</span>
+        <Note at={commandAt + 4} x={PANEL_X} y={gridY + h(134)}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
+            <QCode>OPTIMIZE</QCode> in Delta Lake, <QCode>rewrite_data_files</QCode> in Iceberg
+          </span>
+        </Note>
+        <Note at={safeAt} x={PANEL_X} y={gridY + h(170)}>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}><span style={{ color: OK_INK }}>Commits atomically</span>: readers never see it half done</span>
+        </Note>
+        <Note at={formatAt + 12} x={PANEL_X} y={gridY + h(204)}>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>A table format: a log of which files make up the table (Question 9)</span>
         </Note>
 
         {/* ── Prevention ── */}
-        <Note at={preventAt} x={PANEL_X} y={gridY + h(188)}>
-          <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Better, prevent them</span>
+        <Note at={preventAt} x={PANEL_X} y={gridY + h(250)}>
+          <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Better, prevent them</span>
         </Note>
-        <Note at={keyAt} x={PANEL_X} y={gridY + h(232)}>
+        <Note at={keyAt} x={PANEL_X} y={gridY + h(290)}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             A coarser key
             <span style={{ opacity: ease(frame, writersAt, 10) }}> · fewer writers per partition</span>
@@ -264,13 +277,13 @@ export const SmallFilesScene: React.FC = () => {
         ].map(({ b, t }) => (
           <div
             key={b}
-            style={{ position: "absolute", left: rx(b) - 60, width: 120, top: y(RULER_Y) + 14, textAlign: "center", ...label(19, INK_SOFT), opacity: ease(frame, largeAt - 4, 12) }}
+            style={{ position: "absolute", left: rx(b) - 60, width: 120, top: y(RULER_Y) + 14, textAlign: "center", ...label(22, INK_SOFT), opacity: ease(frame, largeAt - 4, 12) }}
           >
             {t}
           </div>
         ))}
-        {marker(SMALL.day.avg, largeAt - 2, <>a day&apos;s file, <Num>{KB(SMALL.day.avg)}</Num></>, ACCENT, 0)}
-        {marker(SMALL.month.avg, largeAt + 2, <>a month&apos;s, <Num>{KB(SMALL.month.avg)}</Num></>, ds("blue", 500), 0)}
+        {marker(SMALL.day.avg, largeAt - 2, <>a day’s file, <Num>{KB(SMALL.day.avg)}</Num></>, ACCENT, 0)}
+        {marker(SMALL.month.avg, largeAt + 2, <>a month’s, <Num>{KB(SMALL.month.avg)}</Num></>, ds("blue", 500), 0)}
         {marker(FILES.parquet, largeAt + 6, <>the whole year, <Num>{MB(FILES.parquet)}</Num></>, ds("blue", 700), 0)}
         <div
           style={{
@@ -279,7 +292,7 @@ export const SmallFilesScene: React.FC = () => {
             width: rx(SMALL.target.hi) - rx(SMALL.target.lo),
             top: y(RULER_Y) - h(46),
             textAlign: "center",
-            ...note(21, OK_INK),
+            ...note(22, OK_INK),
             fontWeight: 500,
             whiteSpace: "nowrap",
             opacity: ease(frame, targetAt + 4, 10),
@@ -290,9 +303,9 @@ export const SmallFilesScene: React.FC = () => {
         <div
           style={{
             position: "absolute",
-            left: rx(SMALL.target.hi) + 8,
+            left: rx(SMALL.target.hi) + 18,
             top: y(RULER_Y) - h(46),
-            ...note(21, ACCENT_INK),
+            ...note(22, ACCENT_INK),
             fontWeight: 500,
             whiteSpace: "nowrap",
             opacity: ease(frame, largeAt + 4, 10),
@@ -312,7 +325,7 @@ export const SmallFilesScene: React.FC = () => {
             opacity: ease(frame, workersAt, 10),
           }}
         >
-          fewer pieces to spread across workers
+          Fewer pieces to spread across workers
           <span style={{ opacity: ease(frame, pruneAt, 10) }}>, coarser pruning</span>
         </div>
         <div
@@ -320,7 +333,7 @@ export const SmallFilesScene: React.FC = () => {
             position: "absolute",
             left: X0,
             top: y(RULER_Y) + h(50),
-            ...note(20, INK_SOFT),
+            ...note(22, INK_SOFT),
             whiteSpace: "nowrap",
             opacity: ease(frame, gbAt + 10, 10),
           }}

@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, INK, INK_SOFT, note } from "../../editorial/style";
+import { INK, INK_SOFT, note } from "../../editorial/style";
 import { Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { FIRST, ILLUSTRATIONS, PARTITIONS, PAYOFF, PAYOFF_SQL, VIDEO } from "./data";
@@ -160,7 +160,7 @@ export const PayoffScene: React.FC = () => {
           dur={12}
           style={cellBox(g, ci, top + 2, g.headH - 2)}
         >
-          <HeadText color={ci === PCT || ci === RUN ? ACCENT_INK : undefined}>{c}</HeadText>
+          <HeadText color={ci === PCT || ci === RUN ? INK : undefined}>{c}</HeadText>
         </Ink>
       ))}
       {PAYOFF.rows.map((row, i) =>
@@ -171,7 +171,12 @@ export const PayoffScene: React.FC = () => {
             dur={12}
             style={cellBox(g, ci, g.rowTop(i), g.rowH)}
           >
-            <CellText col={PAYOFF.columns[ci]} value={v} weight={ci === PCT || ci === RUN ? 650 : undefined} />
+            <CellText
+              col={PAYOFF.columns[ci]}
+              value={v}
+              weight={ci === PCT || ci === RUN ? 650 : undefined}
+              under={[{ at: base }]}
+            />
           </Ink>
         )),
       )}
@@ -181,7 +186,7 @@ export const PayoffScene: React.FC = () => {
       <Ring g={g} from={0} to={0} col={PCT} at={thirdAt - 2} out={orderAt - 8} />
       <Note at={thirdAt} out={orderAt - 8} x={g.x} y={g.rowTop(rows) + h(22)} from="up">
         <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
-          <span style={{ color: INK, fontWeight: 500 }}>{FIRST.amount}</span> of North&apos;s {FIRST.total} is{" "}
+          <span style={{ color: INK, fontWeight: 500 }}>{FIRST.amount}</span> of North’s {FIRST.total} is{" "}
           <span style={{ color: INK, fontWeight: 500 }}>{FIRST.pct}%</span>, about a third
         </span>
       </Note>
@@ -191,7 +196,7 @@ export const PayoffScene: React.FC = () => {
       <Ring g={g} from={south.first} to={south.first} col={RUN} at={restartAt - 2} />
       <Note at={overAt + 2} x={g.x} y={g.rowTop(rows) + h(22)} from="up">
         <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
-          Each region&apos;s running total starts again at its first row
+          Each region’s running total starts again at its first row
         </span>
       </Note>
 

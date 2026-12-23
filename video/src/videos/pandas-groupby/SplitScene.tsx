@@ -49,10 +49,10 @@ const pieceTop = (k: number, s: number) => {
 const pieceBottom = (k: number) => pieceTop(k, PIECES[k].rows.length - 1) + RH - GAP;
 const pieceMid = (k: number) => (pieceTop(k, 0) + pieceBottom(k)) / 2;
 
-/** "1  Split": a step's number in the accent and its name in ink. */
+/** "1  Split": a step's number in gray and its name in ink. */
 const Step: React.FC<{ n: number; text: string; at: number; x: number; top: number }> = ({ n, text, at, x, top }) => (
   <Ink at={at} dur={14} style={{ left: x, top, display: "flex", alignItems: "baseline", gap: 12, whiteSpace: "nowrap" }}>
-    <span style={{ ...label(24, ACCENT_INK), fontWeight: 500 }}>{n}</span>
+    <span style={{ ...label(24, INK_SOFT), fontWeight: 500 }}>{n}</span>
     <span style={{ ...label(24, INK), fontWeight: 500 }}>{text}</span>
   </Ink>
 );
@@ -87,8 +87,11 @@ export const SplitScene: React.FC = () => {
   const outAt = n.word("combine", "Three came out");
 
   const cardH = h(RH - GAP);
-  /** The pieces and the apply column step back once their answers leave. */
+  /** The pieces step back once their answers leave. */
   const spent = 1 - 0.6 * ease(frame, stackedAt - 4, 14);
+  /** The three sums and their arrows go with the totals: what is left would
+   *  point at empty page. */
+  const summed = 1 - ease(frame, stackedAt - 4, 14);
   const panda = pop(frame, sevenAt - 6, fps, 16);
 
   return (
@@ -186,7 +189,7 @@ export const SplitScene: React.FC = () => {
           from="right"
           dim={stackedAt - 4}
         >
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>{pc.rows.length} rows</span>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>{pc.rows.length} rows</span>
         </Note>
       ))}
 
@@ -220,9 +223,9 @@ export const SplitScene: React.FC = () => {
               />
             </svg>
             <Note at={sumAt - 2 + k * 6} x={(ARROW_X0 + ARROW_X1) / 2} y={mid - 40} from="up" style={{ transform: "translateX(-50%)" }}>
-              <span style={{ fontFamily: MONO, fontSize: 22, fontWeight: 500, color: INK, opacity: spent }}>sum</span>
+              <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK, opacity: summed }}>sum</span>
             </Note>
-            <Arrow from={[ARROW_X0, mid]} to={[ARROW_X1, mid]} at={sumAt + k * 6} opacity={spent} />
+            <Arrow from={[ARROW_X0, mid]} to={[ARROW_X1, mid]} at={sumAt + k * 6} opacity={summed} />
             {/* Engineering's answer, while the narration reads it out. */}
             {engMark > 0 ? (
               <div

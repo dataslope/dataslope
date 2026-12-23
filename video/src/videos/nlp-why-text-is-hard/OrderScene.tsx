@@ -162,10 +162,10 @@ export const OrderScene: React.FC = () => {
             transform: `translateY(${(1 - list) * 10}px)`,
           }}
         >
-          <div style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>NLTK's stopwords, about {STOPWORDS.about} of them</div>
+          <div style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>NLTK’s stopwords, about {STOPWORDS.about} of them</div>
           <div style={{ fontFamily: MONO, fontSize: 24, color: INK, marginTop: 10, whiteSpace: "nowrap" }}>{LISTED.join(", ")}, …</div>
           <div style={{ ...note(22, INK), marginTop: 10, whiteSpace: "nowrap" }}>
-            <Mark at={lowercaseAt - 2}>all lowercase</Mark>
+            <Mark at={lowercaseAt - 2}>All lowercase</Mark>
           </div>
         </div>
       ) : null}
@@ -198,7 +198,7 @@ export const OrderScene: React.FC = () => {
         </span>
       </Ink>
       <Ink at={silentAt - 4} dur={14} style={{ left: ROW_RIGHT + 40, top: top(ROW_Y.b2) + 56, whiteSpace: "nowrap" }}>
-        <span style={{ ...note(22, INK_SOFT) }}>Order bugs are silent</span>
+        <span style={{ ...note(22, INK_SOFT) }}>Order bugs are <Mark at={silentAt + 8}>silent</Mark></span>
       </Ink>
 
     </AbsoluteFill>

@@ -8,13 +8,12 @@ import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { RETAIN } from "./data";
-import { colsOf, DataTable, Drift, geoOf, lineOf, Listing, listingHeight, MARK_BAD, MARK_OK, OK, OK_INK, QMono, rowsAt, TableName, X0 } from "./parts";
+import { CODE, colsOf, DataTable, Drift, geoOf, lineOf, Listing, listingHeight, MARK_BAD, MARK_OK, OK, OK_INK, QMono, rowsAt, TableName, X0 } from "./parts";
 
-const TOP = 350;
+const TOP = 330;
 const FEB_X = X0 + 230;
 const SQL_X = 600;
-const SIZE = 21;
-const CHIP_X = 1380;
+const CHIP_X = 1410;
 
 /** A big percentage with its label, for the retention each join counts. */
 const Chip: React.FC<{ at: number; out?: number; x: number; y: number; value: string; color: string; children: React.ReactNode }> = ({
@@ -32,7 +31,7 @@ const Chip: React.FC<{ at: number; out?: number; x: number; y: number; value: st
   if (p <= 0 || o >= 1) return null;
   return (
     <div style={{ position: "absolute", left: x, top: y, opacity: p * (1 - o), transform: `translateY(${(1 - p) * 14}px)` }}>
-      <div style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>{children}</div>
+      <div style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>{children}</div>
       <div style={{ ...headline(96), color, ...TABULAR, lineHeight: 1.1 }}>{value}</div>
     </div>
   );
@@ -72,7 +71,7 @@ export const JoinScene: React.FC = () => {
   const filterAt = n.word("churn", "filter where February's user ID is null");
   const usersAt = n.word("churn", "users one, four and six");
   const existsAt = n.word("churn", "Not exists returns the same three");
-  const end = n.beat("rate-in").to;
+  const end = n.pageEnd("rate-in");
 
   const jan = RETAIN.jan;
   const feb = RETAIN.feb;
@@ -82,7 +81,7 @@ export const JoinScene: React.FC = () => {
   const matched = jan.rows.flatMap((r, i) => (febIds.includes(r[0]) ? [i] : []));
   const missing = jan.rows.flatMap((r, i) => (febIds.includes(r[0]) ? [] : [i]));
 
-  const resTop = y(TOP) + listingHeight(RETAIN.inner.lines.length, SIZE) + h(22);
+  const resTop = y(TOP) + listingHeight(RETAIN.inner.lines.length, CODE) + h(22);
   const ig = geoOf(RETAIN.inner, SQL_X, resTop, h, { rowH: 44 });
   const lg = geoOf(RETAIN.left, SQL_X, resTop, h, { rowH: 44 });
   const leftNulls = RETAIN.left.rows.flatMap((r, i) => (r[1] === "null" ? [i] : []));
@@ -146,13 +145,13 @@ export const JoinScene: React.FC = () => {
         )}
 
         {/* ── 1. The inner join, then the left ── */}
-        <Listing lines={RETAIN.inner.lines} x={SQL_X} top={y(TOP)} width={700} size={SIZE} at={innerAt - 4} out={leftAt - 2} marks={[{ line: 2, at: innerAt + 2 }]} />
+        <Listing lines={RETAIN.inner.lines} x={SQL_X} top={y(TOP)} width={740} size={CODE} at={innerAt - 4} out={leftAt - 2} marks={[{ line: 2, at: innerAt + 2 }]} />
         <DataTable g={ig} cols={colsOf(RETAIN.inner, { feb: { ink: BLUE_INK } })} at={threeAt - 4} out={leftAt - 2} rows={rowsAt(RETAIN.inner.rows, threeAt, 3)} />
         <Chip at={countAt + 4} out={leftAt} x={CHIP_X} y={y(TOP) + h(40)} value={pct(RETAIN.innerRate)} color={ACCENT_INK}>
           Retention, counted over the inner join
         </Chip>
         <Note at={droppedAt + 4} x={CHIP_X} y={y(TOP) + h(210)} out={leftAt}>
-          <span style={{ ...note(24, ACCENT_INK), whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             Users 1, 4 and 6
             <br />
             were never counted
@@ -163,8 +162,8 @@ export const JoinScene: React.FC = () => {
           lines={RETAIN.left.lines}
           x={SQL_X}
           top={y(TOP)}
-          width={700}
-          size={SIZE}
+          width={740}
+          size={CODE}
           at={leftAt}
           out={q2At}
           marks={[{ line: 2, at: leftAt + 6, color: MARK_OK }]}
@@ -190,8 +189,8 @@ export const JoinScene: React.FC = () => {
           lines={RETAIN.churn.lines}
           x={SQL_X}
           top={y(TOP)}
-          width={760}
-          size={SIZE - 1}
+          width={870}
+          size={CODE}
           at={q2At + 6}
           // The WHERE inks in as it is named, so until then the table under
           // the listing is the left join its first three lines describe.
@@ -211,16 +210,16 @@ export const JoinScene: React.FC = () => {
         <div
           style={{
             position: "absolute",
-            left: cg.right + 36,
-            top: cg.top + (cg.headH - h(28)) / 2,
-            ...label(21, INK_SOFT),
+            left: cg.x,
+            top: cg.rowTop(RETAIN.churn.rows.length) + h(12),
+            ...label(22, INK_SOFT),
             whiteSpace: "nowrap",
             opacity: ease(frame, usersAt, 12),
           }}
         >
-          churned
+          Churned
         </div>
-        <Note at={existsAt} x={cg.right + 36} y={cg.rowTop(0) + h(6)}>
+        <Note at={existsAt} x={cg.right + 40} y={cg.top + h(6)}>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 10, ...note(24, INK), whiteSpace: "nowrap" }}>
             <span>
               <QMono>NOT EXISTS</QMono>: the same three
@@ -231,10 +230,10 @@ export const JoinScene: React.FC = () => {
         {/* The NOT EXISTS the note names, so it is shown, not only said. */}
         <Listing
           lines={RETAIN.notExists.lines}
-          x={cg.right + 36}
-          top={cg.rowTop(1) + h(8)}
-          width={720}
-          size={SIZE - 2}
+          x={cg.right + 40}
+          top={cg.rowTop(0)}
+          width={870}
+          size={CODE}
           at={existsAt + 2}
           marks={[{ line: lineOf(RETAIN.notExists.lines, "NOT EXISTS"), at: existsAt + 14, color: MARK_OK }]}
           out={end}

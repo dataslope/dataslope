@@ -79,11 +79,11 @@ export const SeriesScene: React.FC = () => {
                   transform: `translateY(${(1 - pIn) * 14}px)`,
                 }}
               >
-                <div style={{ ...label(19, BLUE_INK), ...TABULAR }}>Part {p.n}</div>
+                <div style={{ ...label(22, BLUE_INK), ...TABULAR }}>Part {p.n}</div>
                 <div style={{ ...note(22, INK), fontWeight: 500, marginTop: 4, lineHeight: 1.12, whiteSpace: "nowrap" }}>
                   {i === 0 ? <Mark at={nextAt - 2}>{p.title}</Mark> : i === PARTS.length ? <Mark at={caseAt} out={nextAt - 4}>{p.title}</Mark> : p.title}
                 </div>
-                <div style={{ ...note(20, INK_SOFT), marginTop: 6, ...TABULAR }}>{p.holds}</div>
+                <div style={{ ...note(22, INK_SOFT), marginTop: 6, ...TABULAR }}>{p.holds}</div>
               </div>
               <Hero
                 video={p.video}

@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { Entity, Relation, useEntityLayout } from "../../editorial/erd";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BLUE_INK, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { BLUE_INK, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { badgeStyle, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -69,6 +69,7 @@ export const HomeScene: React.FC = () => {
     x: CX,
     y: y(ENTITY_Y),
     width: 360,
+    text: 24,
     name: "customers",
     columns: [
       { name: "id", type: "integer", key: "PK" },
@@ -80,6 +81,7 @@ export const HomeScene: React.FC = () => {
     x: OX,
     y: y(ENTITY_Y),
     width: 400,
+    text: 24,
     name: "orders",
     columns: [
       { name: "id", type: "integer", key: "PK" },
@@ -91,6 +93,7 @@ export const HomeScene: React.FC = () => {
     x: PX,
     y: y(ENTITY_Y),
     width: 360,
+    text: 24,
     name: "products",
     columns: [
       { name: "id", type: "integer", key: "PK" },
@@ -203,7 +206,7 @@ export const HomeScene: React.FC = () => {
             numeric={[0]}
             colInk={{ 0: KEY_INK }}
             marks={[{ row: 0, col: 2, at: adaAt + 2 }]}
-            swaps={[{ row: 0, col: 2, at: changeAt, value: JOINED.rows[0][2] ?? "", color: ACCENT_INK }]}
+            swaps={[{ row: 0, col: 2, at: changeAt, value: JOINED.rows[0][2] ?? "" }]}
             bands={[{ row: grace, at: outlivesAt }]}
           />
           <DbTable
@@ -265,7 +268,7 @@ export const HomeScene: React.FC = () => {
         {/* The path the normal forms take, starting with one cell: the
             names only, since only the first is explained here. */}
         <Ink at={formsAt - 2} dur={14} style={{ left: X0, top: y(LADDER_Y) - 40, whiteSpace: "nowrap" }}>
-          <span style={label(21, INK_SOFT)}>The normal forms</span>
+          <span style={label(22, INK_SOFT)}>The normal forms</span>
         </Ink>
         <div style={{ position: "absolute", left: X0 - 12, top: y(LADDER_Y), display: "flex", alignItems: "center", gap: 16 }}>
           {LADDER.map((name, k) => (
@@ -305,7 +308,7 @@ const Step: React.FC<{ name: string; litAt?: number }> = ({ name, litAt }) => {
     >
       {name}
       {litAt !== undefined ? (
-        <span style={{ position: "absolute", left: 14, top: "100%", marginTop: 10, fontWeight: 400, ...note(21, INK_SOFT), whiteSpace: "nowrap", opacity: lit }}>
+        <span style={{ position: "absolute", left: 14, top: "100%", marginTop: 10, fontWeight: 400, ...note(22, INK_SOFT), whiteSpace: "nowrap", opacity: lit }}>
           One value per cell
         </span>
       ) : null}
@@ -333,7 +336,7 @@ const HomeBracket: React.FC<{ name: string; x0: number; x1: number; y: number; a
         />
       </Svg>
       <Ink at={at + 4} dur={12} style={{ left: x0, top: y - 40, whiteSpace: "nowrap" }}>
-        <span style={{ ...label(22, BLUE_INK) }}>
+        <span style={{ ...label(24, BLUE_INK) }}>
           <Mono>{name}</Mono>
         </span>
       </Ink>

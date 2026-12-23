@@ -93,7 +93,7 @@ export const AdmitScene: React.FC = () => {
       <Sfx name="el-pencil" at={dragsAt - 4} level={-34} />
       <Sfx name="el-chime" at={n.beat("ask").to + 6} level={-32} />
 
-      <Kicker at={from - 10}>Simpson&apos;s paradox and confounding</Kicker>
+      <Kicker at={from - 10}>Simpson’s paradox and confounding</Kicker>
 
       <Headline
         top={y(150)}
@@ -106,7 +106,7 @@ export const AdmitScene: React.FC = () => {
       <Headline
         top={y(150)}
         parts={[
-          { text: "Simpson's paradox:", at: nameAt - 4 },
+          { text: "Simpson’s paradox:", at: nameAt - 4 },
           { text: "a lurking variable.", at: lurkAt - 4, italic: true },
         ]}
       />
@@ -127,14 +127,14 @@ export const AdmitScene: React.FC = () => {
       <Drift from={totalAt} to={end + 30} amount={0.02} origin={[960, 600]}>
         <FigLabel n="6" title="Share admitted, two made-up departments" at={famousAt - 4} x={160} y={y(262)} />
         <Note at={admissionsAt - 2} x={1760} y={y(262) + 2} align="right" from="right">
-          <span style={{ ...note(21, INK_SOFT), display: "inline-flex", alignItems: "center", gap: 10, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(22, INK_SOFT), display: "inline-flex", alignItems: "center", gap: 10, whiteSpace: "nowrap" }}>
             {(["men", "women"] as const).map((g) => (
               <React.Fragment key={g}>
                 <span style={{ width: 16, height: 16, borderRadius: "50%", background: GROUP_COLOR[g], display: "inline-block" }} /> {NAME[g]}
                 <span style={{ width: 12 }} />
               </React.Fragment>
             ))}
-            dot area: applicants
+            Dot area: applicants
           </span>
         </Note>
 
@@ -163,12 +163,12 @@ export const AdmitScene: React.FC = () => {
           />
         </Svg>
         {[0, 0.25, 0.5, 0.75, 1].map((s) => (
-          <div key={s} style={{ position: "absolute", left: px(s), top: y(810), transform: "translateX(-50%)", opacity: grid, ...note(20, INK_SOFT) }}>
+          <div key={s} style={{ position: "absolute", left: px(s), top: y(810), transform: "translateX(-50%)", opacity: grid, ...note(22, INK_SOFT) }}>
             {Math.round(s * 100)}%
           </div>
         ))}
         <Ink at={bothAt - 6} dur={12} style={{ left: GAP_X, top: y(330) - 30 }}>
-          <span style={label(20, INK_SOFT)}>Women minus men</span>
+          <span style={label(22, INK_SOFT)}>Women minus men</span>
         </Ink>
 
         {/* A guide for each row, drawn as the narration names the departments. */}
@@ -217,7 +217,7 @@ export const AdmitScene: React.FC = () => {
                 <div style={{ ...body(38, true), color: INK }}>
                   <Marker at={i === 0 ? totalAt - 4 : deptAt - 4 + i * 4}>{r.name}</Marker>
                 </div>
-                <div style={note(20, INK_SOFT)}>{r.sub}</div>
+                <div style={note(22, INK_SOFT)}>{r.sub}</div>
               </Ink>
               {/* Where each group's applications went: the big dots. */}
               {i > 0
@@ -272,7 +272,7 @@ export const AdmitScene: React.FC = () => {
               <Note at={r.gapAt} x={GAP_X} y={cy - 19}>
                 <span
                   style={{
-                    ...note(26, GROUP_INK[lead]),
+                    ...note(26, lead === "women" ? INK : GROUP_INK[lead]),
                     fontWeight: 500,
                     padding: "0 8px",
                     marginLeft: -8,
@@ -304,7 +304,7 @@ export const AdmitScene: React.FC = () => {
         ))}
 
         <Note at={dragsAt + 2} x={px(0.72)} y={rowY(0) + 40}>
-          <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>Line width: share of each group&apos;s applicants</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Line width: share of each group’s applicants</span>
         </Note>
         <Ring x={px(DEPTS[1].women.rate)} y={rowY(2)} at={turnsAt - 2} color={GROUP_COLOR.women} r0={radius(600)} r1={radius(600) + 50} />
 
@@ -314,8 +314,8 @@ export const AdmitScene: React.FC = () => {
             {DEPTS[1].women.applied} of {POOLED.women.applied} women applied here
           </span>
         </Note>
-        <Note at={menMixAt - 2} x={px(DEPTS[0].men.rate) - radius(600) - 24} y={rowY(1) + 34} align="right">
-          <span style={{ ...note(22, GROUP_INK.men), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>
+        <Note at={menMixAt - 2} x={px(DEPTS[0].men.rate)} y={rowY(1) + radius(600) + 16}>
+          <span style={{ ...note(22, GROUP_INK.men), fontWeight: 500, whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)", ...halo }}>
             {DEPTS[0].men.applied} of {POOLED.men.applied} men applied here
           </span>
         </Note>

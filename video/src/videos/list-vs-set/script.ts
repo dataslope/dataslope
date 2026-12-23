@@ -14,7 +14,7 @@ import type { NarrationScript } from "../../narration/types";
  *   - both lookups return True;
  *   - on a million numbers, `999_999 in big_list` takes 5.53 ms and
  *     `999_999 in big_set` 22.8 ns (timeit, best of 30 interleaved rounds),
- *     a ratio of about 242,000, "over two hundred thousand";
+ *     a ratio of about 240,000, "over two hundred thousand";
  *   - the list compares items 0, 1, 2 and on, front to back, 1,000,000 times
  *     in all (counted with an `__eq__` that records its calls), and a value
  *     that is not there, such as -1, also costs 1,000,000 comparisons;

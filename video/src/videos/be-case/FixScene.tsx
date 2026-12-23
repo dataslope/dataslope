@@ -10,7 +10,7 @@ import { FIX_CODE, SAMPLE, SHOP } from "./data";
 import { DiffListing, diffWidth, Drift, FileTab, Headline, lerp, Line, MiniStair, OK_INK, Tick } from "./parts";
 
 const X = 96;
-const SIZE = 22;
+const SIZE = 24;
 const ADDED_LINE = FIX_CODE.findIndex((l) => l.startsWith("+"));
 const SX = 960;
 const SW = 840;

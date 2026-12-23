@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, body, headline, INK, INK_SOFT, label, SERIF_ITALIC } from "../../editorial/style";
+import { BAR, body, headline, INK, INK_SOFT, label, SERIF_ITALIC } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -126,7 +126,7 @@ export const WindowScene: React.FC = () => {
       {/* The phrases, each a pair. */}
       <div style={{ position: "absolute", left: 92, top: y(150), display: "flex", gap: "0.9em", whiteSpace: "nowrap", fontSize: headline(60).fontSize }}>
         {PAIRS.map((p, i) => (
-          <Ink key={p} at={pairAts[i] - 4} dur={16} style={{ position: "relative", ...headline(60, i === 2) , color: i === 2 ? ACCENT_INK : INK }}>
+          <Ink key={p} at={pairAts[i] - 4} dur={16} style={{ position: "relative", ...headline(60, i === 2) , color: INK }}>
             <Marked at={togetherAt - 2 + i * 4}>{p}</Marked>
           </Ink>
         ))}
@@ -146,7 +146,7 @@ export const WindowScene: React.FC = () => {
       </Ink>
       <Note at={bigramAt - 2} x={X0 + 640} y={y(280) + 4}>
         <div style={{ ...label(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-          bigram{" "}
+          Bigram{" "}
           <span style={{ ...numStyle(24, INK_SOFT) }}>
             <MathRun>
               <I>n</I> = 2
@@ -156,7 +156,7 @@ export const WindowScene: React.FC = () => {
       </Note>
       <Note at={trigramAt - 2} x={X0 + 900} y={y(280) + 4}>
         <div style={{ ...label(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-          trigram{" "}
+          Trigram{" "}
           <span style={{ ...numStyle(24, INK_SOFT) }}>
             <MathRun>
               <I>n</I> = 3
@@ -184,10 +184,10 @@ export const WindowScene: React.FC = () => {
       ))}
       <Svg>
         {biOn > 0 ? (
-          <rect x={bl} y={tiles[0].y - 9} width={br - bl} height={th + 18} rx={8} fill="none" stroke={ACCENT} strokeWidth={3.5} opacity={biOn} />
+          <rect x={bl} y={tiles[0].y - 9} width={br - bl} height={th + 18} rx={8} fill="none" stroke={BAR} strokeWidth={3.5} opacity={biOn} />
         ) : null}
         {triOn > 0 ? (
-          <rect x={tl} y={tiles[0].y - 9} width={tr - tl} height={th + 18} rx={8} fill="none" stroke={ACCENT} strokeWidth={3.5} opacity={triOn} />
+          <rect x={tl} y={tiles[0].y - 9} width={tr - tl} height={th + 18} rx={8} fill="none" stroke={BAR} strokeWidth={3.5} opacity={triOn} />
         ) : null}
       </Svg>
 
@@ -212,7 +212,7 @@ export const WindowScene: React.FC = () => {
         />
       ))}
       <Note at={fourAt - 2} x={biRight + 16} y={biY}>
-        <div style={{ height: tileH(CHIP), display: "flex", alignItems: "center", ...numStyle(26, ACCENT_INK) }}>
+        <div style={{ height: tileH(CHIP), display: "flex", alignItems: "center", ...numStyle(26, INK) }}>
           {WINDOW.bigrams.length}
           {/* The arithmetic in the math face, at the count's size. */}
           <span style={{ ...label(24, INK_SOFT), marginLeft: 10, fontWeight: 500, opacity: ease(frame, minusAt - 2, 10) }}>
@@ -225,7 +225,7 @@ export const WindowScene: React.FC = () => {
       </Ink>
       {chipList(WINDOW.trigrams, triSteps, triY)}
       <Note at={triSteps[2] + 6} x={triRight + 16} y={triY}>
-        <div style={{ height: tileH(CHIP), display: "flex", alignItems: "center", ...numStyle(26, ACCENT_INK) }}>
+        <div style={{ height: tileH(CHIP), display: "flex", alignItems: "center", ...numStyle(26, INK) }}>
           {WINDOW.trigrams.length}
           <span style={{ ...label(24, INK_SOFT), marginLeft: 10, fontWeight: 500, opacity: ease(frame, minusAt + 4, 10) }}>
             <MathRun>= {tokens.length} − 3 + 1</MathRun>

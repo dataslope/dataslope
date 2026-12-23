@@ -142,7 +142,7 @@ export const TurnScene: React.FC = () => {
           </React.Fragment>
         ))}
         <NightsTable job="merge" x={X0} top={y(640)} size={28} rowH={h(54)} rowAt={[runAt, runAt + 9, runAt + 18]} warehouseAt={runAt + 26} diffAt={shortAt - 8} out={phase1} />
-        <Ink at={runAt} out={phase1} style={{ left: X0, top: y(640) - 38, ...label(21, INK), whiteSpace: "nowrap" }}>
+        <Ink at={runAt} out={phase1} style={{ left: X0, top: y(640) - 38, ...label(22, INK), whiteSpace: "nowrap" }}>
           What customers paid
         </Ink>
         <TableName g={missG} at={threeAt} out={phase1}>
@@ -226,11 +226,11 @@ export const TurnScene: React.FC = () => {
         <Ink at={becameAt} out={lineOut} style={{ left: px(LOST.began), width: px(MARK_T) - px(LOST.began) - 14, top: axisY + h(48), ...note(26, BLUE_INK), textAlign: "right", whiteSpace: "nowrap" }}>
           Latest change
         </Ink>
-        <Ink at={everyAt + 14} out={lineOut} style={{ left: px(MARK_T) + 6, top: axisY + h(92), ...note(26, BLUE_INK), whiteSpace: "nowrap" }}>
+        <Ink at={everyAt + 14} out={lineOut} style={{ left: px(MARK_T) + 6, top: axisY + h(92), ...note(26, INK), whiteSpace: "nowrap" }}>
           Every later night reads from here on
         </Ink>
-        <Ink at={behindAt + 6} out={lineOut} style={{ left: X0, width: px(LOST.began) - X0 + 160, top: axisY + h(92), ...note(26, ACCENT_INK), textAlign: "right", whiteSpace: "nowrap" }}>
-          Behind it<span style={{ opacity: ease(frame, neverAt, 10) }}>: never read again</span>
+        <Ink at={behindAt + 6} out={lineOut} style={{ left: X0, width: px(LOST.began) - X0 + 160, top: axisY + h(92), ...note(26, INK), textAlign: "right", whiteSpace: "nowrap" }}>
+          Behind it<span style={{ opacity: ease(frame, neverAt, 10) }}>: <span style={{ color: ACCENT_INK }}>never read again</span></span>
         </Ink>
       </Drift>
 
@@ -255,8 +255,8 @@ export const TurnScene: React.FC = () => {
           {ask(String(LOST.id))}
         </Ink>
         <NoRows x={1140} top={y(470)} at={missingAt + 14} col="order_id" />
-        <Ink at={nothingAt} style={{ left: 1140, top: foundG.rowTop(2) + 24, ...note(28, ACCENT_INK), whiteSpace: "nowrap" }}>
-          Nothing there to look at
+        <Ink at={nothingAt} style={{ left: 1140, top: foundG.rowTop(2) + 24, ...note(28, INK), whiteSpace: "nowrap" }}>
+          <span style={{ color: ACCENT_INK }}>Nothing there</span> to look at
         </Ink>
         <Ink at={nothingAt + 14} style={{ left: 1140, top: foundG.rowTop(2) + 66, ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
           Yet the app has it, for {money(LOST.amount)}

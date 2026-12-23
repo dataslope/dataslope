@@ -29,21 +29,29 @@ import {
   OK_INK,
   PlanBox,
   planHeight,
-  VRule,
   X0,
 } from "./parts";
 
-const PLAN_SIZE = 19;
-const CODE_SIZE = 20;
-const PLAN_X = 590;
-const COUNT_X = 1240;
+const PLAN_SIZE = 24;
+const CODE_SIZE = 24;
+const PLAN_X = 510;
+const PLAN_W = 670;
+const COUNT_X = 1260;
 
-/** A materialization's name, on a line of its own. */
-const Name: React.FC<{ at: number; x: number; y: number; color?: string; children: React.ReactNode }> = ({ at, x, y, color = INK, children }) => (
-  <Line at={at} x={x} y={y} size={30} color={color} weight={600}>
-    {children}
-  </Line>
-);
+/** A materialization's name, read out with the question at `at`, and in full
+ *  ink from `from`, when its own turn comes. */
+const Name: React.FC<{ at: number; x: number; y: number; from: number; children: React.ReactNode }> = ({ at, x, y, from, children }) => {
+  const frame = useCurrentFrame();
+  return (
+    <Line at={at} x={x} y={y} size={30} weight={600}>
+      <span style={{ opacity: 0.42 + 0.58 * ease(frame, from, 10) }}>{children}</span>
+    </Line>
+  );
+};
+
+/** A plan's lines without its hash table's batches and memory, which nobody
+ *  names. */
+const spoken = (plan: readonly string[]) => plan.filter((l) => !/^\s*Batches:/.test(l));
 
 /**
  * Questions 5 and 6. Question 5: the page's dim_customer, one row per
@@ -52,7 +60,7 @@ const Name: React.FC<{ at: number; x: number; y: number; color?: string; childre
  * read, and a 25th, for a 13th customer, shows at once (12 to 13). A table
  * stores the result: one Seq Scan over 12 stored rows, which misses the new
  * customer (12, yellow) until the next run rebuilds it (13). Incremental and
- * ephemeral take a line each; then the warehousing page's rule, and the
+ * ephemeral take a row each under their names; then the warehousing page's rule, and the
  * concept check's case, which is a table. Question 6: the page's ephemeral
  * model, its config line marked; its SELECT moves into a CTE at the top of a
  * model that refs it, and nothing is created in the warehouse. Two models
@@ -67,6 +75,7 @@ export const MatScene: React.FC = () => {
   const from = n.beat("mat").from;
   const q5At = n.word("mat", "Question five");
   const text5At = n.word("mat", "Compare the materializations");
+  const nameAt = ["view", "table", "incremental", "ephemeral"].map((m) => n.word("mat", m));
   const dimAt = n.word("mat-view", "Take a customer dimension");
   const perAt = n.word("mat-view", "one row per customer");
   const twentyFourAt = n.word("mat-view", "grouped from twenty-four events");
@@ -115,34 +124,35 @@ export const MatScene: React.FC = () => {
   const q5 = 1 - ease(frame, q5Out, 10);
 
   // ── Question 5 ──
-  const headY = y(290);
-  const viewY = y(352);
+  const headY = y(262);
+  const viewY = y(318);
   const viewPlanTop = viewY + h(38);
-  const viewPlan = frame >= onceAt + 6 ? MATERIALIZE.viewPlanAfter : MATERIALIZE.viewPlan;
-  const tableY = viewPlanTop + planHeight(viewPlan.length, PLAN_SIZE) + h(34);
+  const viewPlan = spoken(frame >= onceAt + 6 ? MATERIALIZE.viewPlanAfter : MATERIALIZE.viewPlan);
+  const tableY = viewPlanTop + planHeight(viewPlan.length, PLAN_SIZE) + h(24);
   const tablePlanTop = tableY + h(38);
-  const restY = tablePlanTop + planHeight(MATERIALIZE.tablePlan.length, PLAN_SIZE) + h(32);
-  const pickY = restY + h(98);
+  const incrY = tablePlanTop + planHeight(MATERIALIZE.tablePlan.length, PLAN_SIZE) + h(26);
+  const ephY = incrY + h(48);
+  const pickY = ephY + h(68);
   const LINE = h(32);
   const rebuilt = frame >= nextRunAt + 16;
 
   // ── Question 6 ──
   const eph = LISTING.ephemeral;
-  const ephTop = y(300);
+  const ephTop = y(276);
   const ephW = listingWidth(eph, CODE_SIZE);
   const selectFrom = lineOf(eph, "SELECT");
   const moved = eph.slice(selectFrom).map((l) => l.replace("{{ source('raw', 'orders') }}", "raw.orders"));
   const inlined = ["WITH int_orders_cleaned AS (", ...moved.map((l) => `    ${l}`), ")", "SELECT * FROM int_orders_cleaned"];
-  const R_X = 860;
+  const R_X = 880;
   const inTop = ephTop + h(36);
   const fly = ease(frame, insideAt + 2, 22);
   const landAt = insideAt + 24;
   const inOut = useAt - 2;
-  const whY = inTop + listingHeight(inlined.length, CODE_SIZE) + h(64);
+  const whY = inTop + listingHeight(inlined.length, CODE_SIZE) + h(36);
 
   // Question 6, when: the models that ref it, each with a copy.
-  const modelsTop = y(318);
-  const MODEL_PITCH = h(84);
+  const modelsTop = y(312);
+  const MODEL_PITCH = h(86);
   const copies = [
     { at: twiceAt, bad: false },
     { at: twiceAt + 8, bad: false },
@@ -208,7 +218,7 @@ export const MatScene: React.FC = () => {
             </Line>
 
             {/* View. */}
-            <Name at={viewAt} x={X0} y={viewY}>
+            <Name at={nameAt[0]} from={viewAt} x={X0} y={viewY}>
               View
             </Name>
             <Line at={queryAt} x={X0} y={viewY + h(48)}>
@@ -217,7 +227,7 @@ export const MatScene: React.FC = () => {
             <Line at={cheapAt} x={X0} y={viewY + h(48) + LINE} color={INK_SOFT}>
               Cheap to build<span style={{ opacity: ease(frame, slowerAt, 10) }}>, slower to read</span>
             </Line>
-            <Line at={currentAt} x={X0} y={viewY + h(48) + 2 * LINE} color={OK_INK} weight={600}>
+            <Line at={currentAt} x={X0} y={viewY + h(48) + 2 * LINE} weight={600}>
               Always current
             </Line>
             <Line at={regroupAt - 6} x={PLAN_X} y={viewY + 4} size={22} color={INK_SOFT}>
@@ -227,7 +237,7 @@ export const MatScene: React.FC = () => {
               lines={viewPlan}
               x={PLAN_X}
               top={viewPlanTop}
-              width={590}
+              width={PLAN_W}
               size={PLAN_SIZE}
               at={regroupAt - 4}
               hot={
@@ -257,7 +267,7 @@ export const MatScene: React.FC = () => {
             </Line>
 
             {/* Table. */}
-            <Name at={tableAt} x={X0} y={tableY}>
+            <Name at={nameAt[1]} from={tableAt} x={X0} y={tableY}>
               Table
             </Name>
             <Line at={perRunAt} x={X0} y={tableY + h(48)}>
@@ -275,7 +285,7 @@ export const MatScene: React.FC = () => {
               lines={rebuilt ? MATERIALIZE.tablePlanRebuilt : MATERIALIZE.tablePlan}
               x={PLAN_X}
               top={tablePlanTop}
-              width={590}
+              width={PLAN_W}
               size={PLAN_SIZE}
               at={twelveAt - 4}
               hot={rebuilt ? [{ text: `rows=${MATERIALIZE.tableRebuilt}`, color: OK_INK }] : [{ text: `rows=${MATERIALIZE.customers}`, color: BLUE_INK }]}
@@ -296,16 +306,21 @@ export const MatScene: React.FC = () => {
               {rebuilt ? "After the next run" : "Until the next run"}
             </Line>
 
-            {/* Incremental and ephemeral, a line each. */}
-            <Line at={incrAt} x={X0} y={restY} size={24}>
-              <b>Incremental</b>: keeps the table<span style={{ opacity: ease(frame, onlyAt, 10) }}>, processes only new or changed rows</span>
+            {/* Incremental and ephemeral, a row each. */}
+            <Name at={nameAt[2]} from={incrAt} x={X0} y={incrY}>
+              Incremental
+            </Name>
+            <Line at={incrAt + 4} x={PLAN_X} y={incrY + 5} size={24}>
+              Keeps the table<span style={{ opacity: ease(frame, onlyAt, 10) }}>, processes only new or changed rows</span>
             </Line>
-            <Line at={appendAt} x={X0} y={restY + h(36)} color={INK_SOFT}>
+            <Line at={appendAt} x={COUNT_X} y={incrY + 6} color={INK_SOFT}>
               For large tables that mostly append
             </Line>
-            <VRule x={1180} top={restY} bottom={restY + h(64)} at={ephAt} />
-            <Line at={ephAt} x={COUNT_X} y={restY} size={24}>
-              <b>Ephemeral</b>: not stored at all
+            <Name at={nameAt[3]} from={ephAt} x={X0} y={ephY}>
+              Ephemeral
+            </Name>
+            <Line at={ephAt + 2} x={PLAN_X} y={ephY + 5} size={24}>
+              Not stored at all
             </Line>
 
             {/* The rule, and the concept check's case. */}
@@ -318,7 +333,7 @@ export const MatScene: React.FC = () => {
               Expensive<span style={{ opacity: ease(frame, allDayAt, 10) }}>, read all day</span>
               <span style={{ opacity: ease(frame, nightlyAt, 10) }}>, source changes nightly</span>
               <span style={{ opacity: ease(frame, shouldAt, 10) }}>
-                {" "}→ <Mark at={shouldAt + 4} color={MARK_GREEN}><b style={{ color: OK_INK }}>a table</b></Mark>
+                {" "}→ <Mark at={shouldAt + 4} color={MARK_GREEN}><b>a table</b></Mark>
               </span>
             </Line>
           </div>
@@ -366,10 +381,10 @@ export const MatScene: React.FC = () => {
           In the warehouse
         </Line>
         <Graph
-          nodes={[{ id: "int_orders_cleaned", slot: { x: R_X, cy: whY + h(40) + BOX_H / 2, w: 268 }, at: nothingAt + 4, base: "off", dashed: true, out: inOut }]}
+          nodes={[{ id: "int_orders_cleaned", slot: { x: R_X, cy: whY + h(40) + BOX_H / 2, w: 306 }, at: nothingAt + 4, base: "off", dashed: true, out: inOut }]}
           edges={[]}
         />
-        <Line at={nothingAt + 10} x={R_X + 296} y={whY + h(40) + BOX_H / 2 - 15} color={INK_SOFT} out={inOut}>
+        <Line at={nothingAt + 10} x={R_X + 334} y={whY + h(40) + BOX_H / 2 - 15} color={INK_SOFT} out={inOut}>
           Not created
         </Line>
 
@@ -388,7 +403,6 @@ export const MatScene: React.FC = () => {
                 size={CODE_SIZE}
                 at={c.at + 4}
                 rule={c.bad ? ACCENT : INK}
-                ink={c.bad ? { 0: ACCENT_INK } : {}}
               />
             </React.Fragment>
           );
@@ -396,8 +410,8 @@ export const MatScene: React.FC = () => {
         <Line at={useAt} x={R_X + 40} y={modelsTop - h(52)} size={22} color={INK_SOFT}>
           Models that ref it, each with its own copy
         </Line>
-        <Line at={copiedAt} x={R_X + 230} y={modelsTop + 4 * MODEL_PITCH - h(4)} color={ACCENT_INK} weight={600}>
-          The same CTE, copied into each
+        <Line at={copiedAt} x={R_X + 230} y={modelsTop + 4 * MODEL_PITCH - h(4)} weight={600}>
+          The same CTE, <span style={{ color: ACCENT_INK }}>copied into each</span>
         </Line>
         <div style={{ position: "absolute", left: X0, top: cantY + 4, opacity: ease(frame, openAt, 8) }}>
           <Cross at={openAt + 2} size={24} />

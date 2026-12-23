@@ -81,7 +81,7 @@ const Conformed: React.FC<{ c: Ctx }> = ({ c }) => {
         <span style={{ ...note(25, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Same keys, same values</span>
       </Note>
       <Note at={drillAt} x={R_X} y={c.y(830)}>
-        <span style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+        <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
           Drill across:
           <span style={{ opacity: ease(frame, lineAt, 10) }}> the days line up</span>
         </span>
@@ -114,9 +114,9 @@ const Wide: React.FC<{ c: Ctx }> = ({ c }) => {
   // The narrow design side by side: customers, then two attribute tables
   // keyed by customer_id, the second reached by a route under the first.
   const NARROW_Y = c.y(656);
-  const customers = useEntityLayout({ x: R_X, y: NARROW_Y, width: 290, name: "customers", columns: [{ name: "customer_id", key: "PK" }, { name: "name" }] });
-  const cityT = useEntityLayout({ x: R_X + 400, y: NARROW_Y, width: 260, name: "customer_city", columns: [{ name: "customer_id", key: "FK" }, { name: "city" }] });
-  const planT = useEntityLayout({ x: R_X + 720, y: NARROW_Y, width: 260, name: "customer_plan", columns: [{ name: "customer_id", key: "FK" }, { name: "plan" }] });
+  const customers = useEntityLayout({ x: R_X, y: NARROW_Y, width: 290, text: 24, name: "customers", columns: [{ name: "customer_id", key: "PK" }, { name: "name" }] });
+  const cityT = useEntityLayout({ x: R_X + 400, y: NARROW_Y, width: 260, text: 24, name: "customer_city", columns: [{ name: "customer_id", key: "FK" }, { name: "city" }] });
+  const planT = useEntityLayout({ x: R_X + 720, y: NARROW_Y, width: 260, text: 24, name: "customer_plan", columns: [{ name: "customer_id", key: "FK" }, { name: "plan" }] });
   const under = customers.bottom + c.h(50);
   const toPlan: Pt[] = [
     customers.anchor("bottom", undefined, 60),
@@ -126,17 +126,17 @@ const Wide: React.FC<{ c: Ctx }> = ({ c }) => {
   ];
   return (
     <>
-      <PanelHead at={wideAt} x={R_X} y={c.y(346)} width={960} sub="one row per customer, every attribute a column" subAt={everyAt - 4}>
+      <PanelHead at={wideAt} x={R_X} y={c.y(346)} width={960} sub="One row per customer, every attribute a column" subAt={everyAt - 4}>
         Wide
       </PanelHead>
       <DataTable g={wg} cols={wideCols} rows={[]} at={wideAt + 4} marks={[]} />
       <Note at={newAt + 8} x={wg.xs[6] - 6} y={wg.top + wg.headH + 10}>
-        <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>↑ a new column</span>
+        <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>↑ a new column</span>
       </Note>
       <Note at={fastAt} x={R_X} y={wg.top + wg.headH + 10}>
         <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>Fast, and easy in a dashboard</span>
       </Note>
-      <PanelHead at={narrowAt - 2} x={R_X} y={c.y(564)} width={960} sub="flexible, at the cost of joins" subAt={flexAt}>
+      <PanelHead at={narrowAt - 2} x={R_X} y={c.y(564)} width={960} sub="Flexible, at the cost of joins" subAt={flexAt}>
         Narrow
       </PanelHead>
       <Entity layout={customers} at={narrowAt} />
@@ -146,7 +146,7 @@ const Wide: React.FC<{ c: Ctx }> = ({ c }) => {
       <Relation name="narrow-city" points={[customers.anchor("right", "customer_id"), cityT.anchor("left", "customer_id")]} from="exactly-one" to="zero-or-one" at={joinsAt + 2} />
       <Relation name="narrow-plan" points={toPlan} from="exactly-one" to="zero-or-one" at={joinsAt + 8} />
       <Note at={colAt} x={R_X} y={c.y(896)}>
-        <span style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Columnar warehouses handle wide tables well.</span>
+        <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Columnar warehouses handle wide tables well.</span>
       </Note>
     </>
   );
@@ -205,8 +205,7 @@ const Bus: React.FC<{ c: Ctx }> = ({ c }) => {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            ...label(22, BLUE_INK),
-            fontWeight: 500,
+            ...label(22, INK),
             opacity: ease(frame, acrossAt + j * 3, 10),
           }}
         >
@@ -285,7 +284,7 @@ const Bus: React.FC<{ c: Ctx }> = ({ c }) => {
         <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>The slice of the warehouse for one domain: sales</span>
       </Note>
       <Note at={combinedAt} x={R_X} y={rowTop(PROCESSES.length) + c.h(130)}>
-        <span style={{ ...note(24, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Shared dimensions let two marts be combined</span>
+        <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}><span style={{ color: BLUE_INK }}>Shared dimensions</span> let two marts be combined</span>
       </Note>
     </>
   );
@@ -304,9 +303,9 @@ const DateDim: React.FC<{ c: Ctx }> = ({ c }) => {
   const oneJoinAt = c.w("r-date-here", "one join and no date math");
   const holidaysAt = c.w("r-date-here", "without holidays");
   const lines = linesOf(BY_QUARTER);
-  const SIZE = 22;
+  const SIZE = 24;
   const top = c.y(372);
-  const g = geoOf(BY_QUARTER, R_X, top + listingHeight(lines.length, SIZE) + c.h(52), c.h, { headH: 44, rowH: 46, bodySize: 23 });
+  const g = geoOf(BY_QUARTER, R_X, top + listingHeight(lines.length, SIZE) + c.h(52), c.h, { headH: 44, rowH: 46, bodySize: 24 });
   return (
     <>
       <Note at={whyAt} x={R_X} y={c.y(330) - 4}>
@@ -335,8 +334,8 @@ const DateDim: React.FC<{ c: Ctx }> = ({ c }) => {
         marks={[]}
       />
       <Note at={oneJoinAt + 4} x={g.right + 40} y={g.top + c.h(30)}>
-        <span style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-          One join,
+        <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ color: OK_INK }}>One join</span>,
           <br />
           no date math
         </span>
@@ -349,7 +348,7 @@ const DateDim: React.FC<{ c: Ctx }> = ({ c }) => {
           <br />
           the {HOLIDAYS} holidays.
         </span>
-        <div style={{ ...note(21, INK_SOFT), marginTop: 8, whiteSpace: "nowrap" }}>(Here, the fiscal quarters match the calendar.)</div>
+        <div style={{ ...note(22, INK_SOFT), marginTop: 8, whiteSpace: "nowrap" }}>(Here, the fiscal quarters match the calendar.)</div>
       </Note>
     </>
   );
@@ -375,7 +374,7 @@ const Metric: React.FC<{ c: Ctx }> = ({ c }) => {
   ];
   return (
     <>
-      <PanelHead at={measureAt} x={R_X} y={c.y(346)} width={900} sub={<>a raw number from one table</>} subAt={measureAt + 6}>
+      <PanelHead at={measureAt} x={R_X} y={c.y(346)} width={900} sub={<>A raw number from one table</>} subAt={measureAt + 6}>
         Measure
       </PanelHead>
       <Note at={revenueAt} x={R_X} y={c.y(438)}>
@@ -383,7 +382,7 @@ const Metric: React.FC<{ c: Ctx }> = ({ c }) => {
           <Mono>SUM(fact_orders.amount)</Mono> <span style={{ color: INK_SOFT }}>· total revenue</span>
         </span>
       </Note>
-      <PanelHead at={metricAt} x={R_X} y={c.y(510)} width={900} sub={<>a business definition, built from measures</>} subAt={metricAt + 6}>
+      <PanelHead at={metricAt} x={R_X} y={c.y(510)} width={900} sub={<>A business definition, built from measures</>} subAt={metricAt + 6}>
         Metric
       </PanelHead>
       <Note at={aovAt} x={R_X} y={c.y(602)}>
@@ -413,10 +412,10 @@ const Metric: React.FC<{ c: Ctx }> = ({ c }) => {
       {/* The two teams side by side, a hairline between them. */}
       <ColumnRule x={R_X + TEAM_RULE} top={c.y(680)} height={TEAM_H} at={teams[1].at} />
       <Note at={teamsAt} x={R_X} y={c.y(800)}>
-        <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>One name, two numbers</span>
+        <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>One name, <span style={{ color: ACCENT_INK }}>two numbers</span></span>
       </Note>
       <Note at={onceAt} x={R_X} y={c.y(850)}>
-        <span style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap", background: PAPER }}>Define each metric once, in the semantic layer.</span>
+        <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap", background: PAPER }}><span style={{ color: OK_INK }}>Define each metric once</span>, in the semantic layer.</span>
       </Note>
     </>
   );

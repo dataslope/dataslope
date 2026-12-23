@@ -1,11 +1,12 @@
 import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
-import { arrowHead, lineLength, roundedPolyline, type Pt } from "../../components/arrow";
+import { arrowHead, roundedPolyline, type Pt } from "../../components/arrow";
 import { Illustration } from "../../components/Illustration";
 import { bob, drift, ease, pop } from "../../components/motion";
 import { OK, OK_INK } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER, svgText } from "../../editorial/style";
+import { type LineBand, onTint, underBands, RIGHT_BAND, WRONG_BAND } from "../../editorial/tint";
 import { Ink } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
@@ -33,8 +34,8 @@ export const RIGHT = 1800;
 // ── Colors: brand tokens only ───────────────────────────────────────────────
 
 export const MARK = HIGHLIGHT;
-export const MARK_BAD = `color-mix(in srgb, ${ACCENT} 24%, transparent)`;
-export const MARK_OK = `color-mix(in srgb, ${OK} 22%, transparent)`;
+export const MARK_BAD = WRONG_BAND;
+export const MARK_OK = RIGHT_BAND;
 /** A filled block that must hold its shape on white: a step deeper than a tint. */
 export const BLUE_FILL = ds("blue", 200);
 export const RED_FILL = ds("red", 200);
@@ -125,10 +126,10 @@ export const Headline: React.FC<{ lead: string; turn?: string; at: number; turnA
 
 // ── Words ────────────────────────────────────────────────────────────────────
 
-/** Code inside a line of type, at 0.92em of the line and never under 19px
+/** Code inside a line of type, at 0.92em of the line and never under 22px
  *  (de-python/mono.tsx). */
 export const Mono: React.FC<{ children: React.ReactNode; color?: string; weight?: number }> = ({ children, color, weight }) => (
-  <span style={{ fontFamily: MONO, fontSize: "max(19px, 0.92em)", fontStyle: "normal", fontWeight: weight ?? 500, color, fontVariantLigatures: "none", wordSpacing: "-0.3em" }}>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontStyle: "normal", fontWeight: weight ?? 500, color, fontVariantLigatures: "none", wordSpacing: "-0.3em" }}>
     {children}
   </span>
 );
@@ -162,7 +163,7 @@ export const Mark: React.FC<{ at: number; out?: number; dur?: number; color?: st
           opacity: p > 0 ? 1 - o : 0,
         }}
       />
-      <span style={{ position: "relative" }}>{children}</span>
+      <span style={{ position: "relative", color: onTint("currentColor", p * (1 - o)) }}>{children}</span>
     </span>
   );
 };
@@ -277,16 +278,19 @@ const tokenize = (line: string): Token[] => {
   return out;
 };
 
-/** One line of Python, colored. */
-export const Code: React.FC<{ line: string; size?: number }> = ({ line, size }) => (
-  <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
-    {tokenize(line).map((t, i) => (
-      <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
-        {t.text}
-      </span>
-    ))}
-  </span>
-);
+/** One line of Python, colored, and black where a band covers it. */
+export const Code: React.FC<{ line: string; size?: number; bands?: readonly LineBand[] }> = ({ line, size, bands = [] }) => {
+  const frame = useCurrentFrame();
+  return (
+    <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
+      {underBands(frame, line, tokenize(line), bands).map((t, i) => (
+        <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
+          {t.text}
+        </span>
+      ))}
+    </span>
+  );
+};
 
 const listingGeometry = (size: number) => ({
   lineH: Math.round(size * 1.8),
@@ -368,7 +372,7 @@ export const Listing: React.FC<{
           dur={14}
           style={{ left: g.padX, top: g.padY + i * g.lineH, height: g.lineH, display: "flex", alignItems: "center" }}
         >
-          <Code line={line} size={size} />
+          <Code line={line} size={size} bands={marks.filter((m) => m.line === i)} />
         </Ink>
       ))}
     </div>
@@ -394,7 +398,8 @@ export const toneLine = (t: Tone) => TONE_LINE[t];
 /**
  * A cell of a diagram: no fill, a 2px near-black outline, black text (the
  * owner, 2026-11-12 and 2026-11-20). A highlight colors outline and text
- * together (`tone`); `band` lays the narration's yellow under the text only.
+ * together (`tone`); `band` lays the narration's yellow under the text only,
+ * and the text turns black with it.
  * Positioned by its top-left corner, in page pixels.
  */
 export const Cell: React.FC<{
@@ -430,7 +435,7 @@ export const Cell: React.FC<{
       ...style,
     }}
   >
-    <span style={{ ...note(size, TONE_INK[tone]), fontWeight: 500, whiteSpace: "nowrap", ...(mono ? { fontFamily: MONO, fontVariantLigatures: "none" } : {}) }}>
+    <span style={{ ...note(size, onTint(TONE_INK[tone], band)), fontWeight: 500, whiteSpace: "nowrap", ...(mono ? { fontFamily: MONO, fontVariantLigatures: "none" } : {}) }}>
       {children}
     </span>
   </div>
@@ -461,16 +466,14 @@ export const Arrow: React.FC<{
           d: `M${points[0][0]},${points[0][1]} L${points[1][0]},${points[1][1]}`,
           samples: Array.from({ length: 41 }, (_, i) => [points[0][0] + ((points[1][0] - points[0][0]) * i) / 40, points[0][1] + ((points[1][1] - points[0][1]) * i) / 40] as Pt),
         };
-  const len = lineLength(samples);
-  const reach = Math.max(0, (len - head + 1) / len);
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: (1 - o) * (1 - d) }}>
       {dash ? (
         <path d={path} fill="none" stroke={color} strokeWidth={width} strokeDasharray={dash} strokeLinecap="round" style={{ clipPath: `inset(0 ${(1 - p) * 100}% 0 0)` }} />
       ) : (
-        <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p * reach} 1`} />
+        <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p} 1`} />
       )}
-      <path d={arrowHead(samples, head, head * 0.48, { filled: true })} fill={color} opacity={ease(frame, at + dur - 4, 5)} />
+      <path d={arrowHead(samples, head, head * 0.48)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, at + dur - 4, 5)} />
     </svg>
   );
 };

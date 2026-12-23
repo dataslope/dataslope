@@ -2,6 +2,7 @@ import React from "react";
 import { useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { HIGHLIGHT, INK, note } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { Badge, type BadgeTone, badgeStyle } from "../../editorial/ui";
 
 /**
@@ -56,7 +57,7 @@ export const Tag: React.FC<{
       <Badge
         tone={tone}
         size={size}
-        style={{ ...note(size), fontWeight: base.fontWeight, lineHeight: base.lineHeight, color: ink, background: l > 0 ? `color-mix(in srgb, ${HIGHLIGHT} ${Math.round(l * 100)}%, ${tint})` : tint }}
+        style={{ ...note(size), fontWeight: base.fontWeight, lineHeight: base.lineHeight, color: onTint(ink ?? INK, l), background: l > 0 ? `color-mix(in srgb, ${HIGHLIGHT} ${Math.round(l * 100)}%, ${tint})` : tint }}
       >
         {children}
       </Badge>

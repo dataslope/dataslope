@@ -2,12 +2,12 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { body, HAIRLINE, INK, INK_SOFT, label } from "../../editorial/style";
+import { body, HAIRLINE, INK, INK_SOFT, label, ACCENT_INK } from "../../editorial/style";
 import { Ink } from "../../editorial/ui";
 import { I, MathRun } from "../../editorial/math";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { DATA_INK, Greek, H0, Head, Kicker, Label, Mark, STAT_INK, Tick } from "./parts";
+import { DATA_INK, Greek, H0, Head, Kicker, Label, Mark, Tick } from "./parts";
 
 const COL_X = [620, 1200];
 const COL_W = 560;
@@ -81,7 +81,7 @@ export const GridScene: React.FC = () => {
       {/* ── The axes: what's true, what you decide ── */}
       {/* On the column headers' baseline: 22px set 6px lower than their 28px. */}
       <Ink at={trueAt - 4} dur={14} style={{ left: ROW_LABEL_X, top: y(340) + 6, whiteSpace: "nowrap" }}>
-        <span style={label(22, INK_SOFT)}>What&apos;s true</span>
+        <span style={label(22, INK_SOFT)}>What’s true</span>
       </Ink>
       <Ink at={decideAt - 4} dur={14} style={{ left: COL_X[0] + 8, top: y(290), whiteSpace: "nowrap" }}>
         <span style={label(22, INK_SOFT)}>What you decide</span>
@@ -131,32 +131,32 @@ export const GridScene: React.FC = () => {
         }}
       />
 
-      {text(0, 1, 0, alarmAt - 4, <span style={{ ...body(40, true), color: STAT_INK }}>A false alarm</span>)}
+      {text(0, 1, 0, alarmAt - 4, <span style={{ ...body(40, true), color: ACCENT_INK }}>A false alarm</span>)}
       {text(0, 1, 1, typeOneAt - 4, <Label size={26}>Type I error</Label>)}
       {text(
         0,
         1,
         2,
         alphaAt - 4,
-        <Label size={26} color={STAT_INK}>
+        <Label size={26} color={INK}>
           its rate: <Greek>α</Greek>
         </Label>,
       )}
 
-      {text(1, 0, 0, missAt - 4, <span style={{ ...body(40, true), color: STAT_INK }}>A missed effect</span>)}
+      {text(1, 0, 0, missAt - 4, <span style={{ ...body(40, true), color: ACCENT_INK }}>A missed effect</span>)}
       {text(1, 0, 1, typeTwoAt - 4, <Label size={26}>Type II error</Label>)}
       {text(
         1,
         0,
         2,
         betaAt - 4,
-        <Label size={26} color={STAT_INK}>
+        <Label size={26} color={INK}>
           its rate: <Greek>β</Greek>
         </Label>,
       )}
 
       {text(1, 1, 0, powerAt - 4, <span style={{ ...body(40, true), color: DATA_INK }}>Power</span>)}
-      {text(1, 1, 1, catchingAt - 4, <Label size={26}>the chance of catching it</Label>)}
+      {text(1, 1, 1, catchingAt - 4, <Label size={26}>The chance of catching it</Label>)}
       {text(
         1,
         1,

@@ -74,9 +74,9 @@ export const FinishScene: React.FC = () => {
         <Kicker at={from} out={out}>
           The finishers
         </Kicker>
-        <Headline lead="Who finishes?" turn="Whoever hasn't left." at={from + 2} turnAt={hadntAt - 4} size={68} out={out} />
+        <Headline lead="Who finishes?" turn="Whoever hasn’t left." at={from + 2} turnAt={hadntAt - 4} size={68} out={out} />
         <Kicker at={cantAt + 4}>What Sales can choose</Kicker>
-        <Headline lead="Not who finishes." turn="Who's offered." at={cantAt + 4} turnAt={n.word("offer", "It can only choose")} size={68} />
+        <Headline lead="Not who finishes." turn="Who’s offered." at={cantAt + 4} turnAt={n.word("offer", "It can only choose")} size={68} />
 
         {/* ── Fourteen customers, thirty days ── */}
         {gone < 1 ? (
@@ -144,7 +144,7 @@ export const FinishScene: React.FC = () => {
               ) : null;
             })}
             <div style={{ position: "absolute", left: DAY30 + 58, top: groupY[0] + groupH[0] / 2 + 52, ...note(25, INK), whiteSpace: "nowrap", opacity: ease(frame, evenAt - 2, 14) }}>
-              They&apos;d renew more anyway
+              They’d renew more anyway
             </div>
             <div style={{ position: "absolute", left: dayX(30), top: y(TOP) + 34, width: 1, height: SAMPLE.length * ROW + 14 + GROUP_GAP * sort, background: HAIRLINE, opacity: ease(frame, from + 28, 10) }} />
           </div>

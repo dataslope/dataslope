@@ -28,7 +28,7 @@ import { Mono } from "./mono";
 const TOP = 380;
 const CUST_X = 620;
 const MERGED_X = 1120;
-const SIZE = 20;
+const SIZE = 24;
 
 /** A frame without one of its columns, for a figure that does not need it. */
 const without = (t: { cols: string[]; rows: string[][] }, col: string) => {
@@ -55,7 +55,6 @@ export const FanoutScene: React.FC = () => {
   const asked = n.beat("fanout").to;
   const backAt = n.word("fanout-why", "Back to the opening");
   const twoAt = n.word("fanout-why", "Customer two has two rows");
-  const osloAt = n.word("fanout-why", "Oslo and Bergen");
   const twiceAt = n.word("fanout-why", "each of their orders matches twice");
   const sixAt = n.word("fanout-why", "Four rows become six");
   const countedAt = n.word("fanout-why", "each counted twice");
@@ -93,11 +92,11 @@ export const FanoutScene: React.FC = () => {
   const U = FANOUT.unique;
   const V = FANOUT.validate;
   const uTop = y(TOP);
-  const vTop = uTop + listingHeight(1, SIZE) + h(84);
+  const vTop = uTop + listingHeight(1, SIZE) + h(60);
   const eTop = vTop + listingHeight(V.lines.length, SIZE) + h(16);
   const D = FANOUT.dedup;
-  const dTop = eTop + h(170);
-  const dW = 840;
+  const dTop = eTop + h(174);
+  const dW = 980;
   const [nFixed, sumFixed] = FANOUT.fixed;
 
   return (
@@ -139,7 +138,6 @@ export const FanoutScene: React.FC = () => {
           out={outInputs}
           rows={C.rows.map((cells, i) => ({ cells, at: backAt + 4 + i * 2 }))}
           bands={dupe.map((row, k) => ({ row, at: twoAt + 6 + k * 3, color: MARK_BAD }))}
-          marks={dupe.map((row) => ({ row, col: C.cols.indexOf("city"), at: osloAt + (row - dupe[0]) * 8 }))}
         />
         {matches.map((m, k) => {
           const doubled = dupe.includes(m.to);
@@ -177,15 +175,15 @@ export const FanoutScene: React.FC = () => {
         </Note>
 
         {/* ── The guards ── */}
-        <Listing lines={U.lines} x={X0} top={uTop} width={620} size={SIZE} at={uniqueAt} />
-        <Note at={uniqueAt + 10} x={X0 + 640} y={uTop + h(12)}>
+        <Listing lines={U.lines} x={X0} top={uTop} width={560} size={SIZE} at={uniqueAt} />
+        <Note at={uniqueAt + 10} x={X0 + 580} y={uTop + h(14)}>
           <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
             → <Mark at={uniqueAt + 16} color={MARK_BAD}><Mono>{U.value}</Mono></Mark>
           </span>
         </Note>
-        <Listing lines={V.lines} x={X0} top={vTop} width={880} size={SIZE} at={validateAt - 4} marks={[{ line: 1, at: validateAt + 6, color: MARK_OK }]} />
-        <ErrorBox x={X0} top={eTop} width={960} at={raisesAt} kind={V.kind} message={V.message} size={19} />
-        <Note at={afterAt} x={X0} y={eTop + h(96)}>
+        <Listing lines={V.lines} x={X0} top={vTop} width={840} size={SIZE} at={validateAt - 4} marks={[{ line: 1, at: validateAt + 6, color: MARK_OK }]} />
+        <ErrorBox x={X0} top={eTop} width={840} at={raisesAt} kind={V.kind} message={V.message} size={SIZE} />
+        <Note at={afterAt} x={X0} y={eTop + h(108)}>
           <span style={{ ...note(26, INK), whiteSpace: "nowrap", ...TABULAR }}>
             After a merge: <Mark at={afterAt + 8} out={fixAt}>{nAfter} rows, where you expected {nBefore}</Mark>
           </span>
@@ -193,7 +191,7 @@ export const FanoutScene: React.FC = () => {
 
         {/* ── The fix: one row per customer, then merge ── */}
         <Listing lines={D.lines} x={X0} top={dTop} width={dW} size={SIZE} at={fixAt - 2} marks={[{ line: 0, at: keepAt + 4, out: gapsAt + 4, color: MARK_OK }]} />
-        <Note at={thenAt} x={X0 + dW + 24} y={dTop + h(12)}>
+        <Note at={thenAt} x={X0 + dW + 24} y={dTop + h(16)}>
           <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>
             → then merge: {nFixed} rows, revenue {sumFixed}
           </span>

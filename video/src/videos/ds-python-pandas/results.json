@@ -824,7 +824,7 @@
           "warnings": []
         },
         "pct": {
-          "code": "df[\"pct_of_region\"] = (\n    df[\"amount\"] / df.groupby(\"region\")[\"amount\"].transform(\"sum\") * 100\n)\ndf.round(1)",
+          "code": "df[\"pct_of_region\"] = (\n    df[\"amount\"] / df.groupby(\"region\")[\"amount\"].transform(\"sum\") * 100\n)\ndf",
           "ok": true,
           "value": {
             "kind": "frame",

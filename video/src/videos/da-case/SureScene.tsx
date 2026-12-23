@@ -3,6 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { BAR, BLUE_INK, INK, INK_SOFT, note } from "../../editorial/style";
+import { KEY_BAND } from "../../editorial/tint";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -87,7 +88,7 @@ export const SureScene: React.FC = () => {
         {gone < 1 ? (
           <div style={{ position: "absolute", inset: 0, opacity: 1 - gone }}>
             {/* One to five, tinted behind the dots. */}
-            <div style={{ position: "absolute", left: zoomX(Z, lo), top: y(270), width: (zoomX(Z, hi) - zoomX(Z, lo)) * band, height: base - y(270), background: `color-mix(in srgb, ${BAR} 10%, transparent)` }} />
+            <div style={{ position: "absolute", left: zoomX(Z, lo), top: y(270), width: (zoomX(Z, hi) - zoomX(Z, lo)) * band, height: base - y(270), background: KEY_BAND }} />
             <ZoomAxis z={Z} y={base} top={y(270)} at={from + 6} needAt={from + 16} ticks={[0, 1, 2, 3, 4, 5, 6, 7]} title="The same scale, closer up" />
             {STACKED.map((d, i) => {
               const p = ease(frame, fallAt(i), 14);
@@ -144,7 +145,7 @@ export const SureScene: React.FC = () => {
           <div style={{ position: "absolute", left: calX(31), top: top(MONTHS[1].pct) - 2, width: (calX(151) - calX(31)) * level, height: 0, borderTop: `4px dashed ${INK}` }} />
         </Columns>
         <Note at={maybeAt - 2} x={calX(151) + 60} y={y(360)}>
-          <span style={{ ...note(34, BLUE_INK), whiteSpace: "nowrap" }}>Maybe the calls help</span>
+          <span style={{ ...note(34, INK), whiteSpace: "nowrap" }}>Maybe the calls help</span>
         </Note>
         <Note at={monthsAt - 2} x={calX(151) + 60} y={y(430)}>
           <div style={{ ...note(34, INK), lineHeight: 1.35 }}>

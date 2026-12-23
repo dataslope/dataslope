@@ -63,7 +63,7 @@ const Frame: React.FC<{ plot: Plot; from: number; ticks: number[] }> = ({ plot, 
       <line x1={plot.x.a} x2={plot.x.b} y1={at(plot.y, 0)} y2={at(plot.y, 0)} stroke={INK} strokeWidth={1.4} />
       <line x1={at(plot.x, 0)} x2={at(plot.x, 0)} y1={plot.y.b} y2={plot.y.a} stroke={INK_SOFT} strokeWidth={1} strokeDasharray="3 5" />
       {ticks.map((v) => (
-        <text key={v} x={plot.x.a - 10} y={at(plot.y, v) + 7} textAnchor="end" style={{ ...label(20, INK_SOFT), fill: INK_SOFT, ...TABULAR }}>
+        <text key={v} x={plot.x.a - 10} y={at(plot.y, v) + 7} textAnchor="end" style={{ ...label(22, INK_SOFT), fill: INK_SOFT, ...TABULAR }}>
           {v < 0 ? `−${-v}` : v}
         </text>
       ))}
@@ -136,7 +136,7 @@ export const ActScene: React.FC = () => {
 
   const page = ACTIVATIONS.page;
   const tableTop = y(706);
-  const valX = (k: number) => COL_X[0] + 150 + k * 68;
+  const valX = (k: number) => COL_X[0] + 142 + k * 87;
   const tanhDots = [
     { z: 0, v: ACTIVATIONS.tanhDeriv["0"], at: tanhPeakAt },
     { z: 2, v: ACTIVATIONS.tanhDeriv["2"], at: ohSevenAt },
@@ -220,7 +220,7 @@ export const ActScene: React.FC = () => {
                   x={at(pl.slope.x, z)}
                   y={slTop + slH + 28}
                   textAnchor="middle"
-                  style={{ ...label(20, INK_SOFT), fill: INK_SOFT, ...TABULAR, opacity: ease(frame, i === 2 ? reluAt : gradAt + i * 3, 10) }}
+                  style={{ ...label(22, INK_SOFT), fill: INK_SOFT, ...TABULAR, opacity: ease(frame, i === 2 ? reluAt : gradAt + i * 3, 10) }}
                 >
                   {z < 0 ? `−${-z}` : z}
                 </text>
@@ -267,24 +267,24 @@ export const ActScene: React.FC = () => {
 
         {/* ── Sigmoid's five slopes, from the page's own block ── */}
         <Line at={codeAt - 2} x={COL_X[0]} y={tableTop} size={22} color={INK_SOFT}>
-          Sigmoid&apos;s slope at five inputs
+          Sigmoid’s slope at five inputs
         </Line>
         {[
           { name: "z", vals: page.z.map((v) => (v < 0 ? `−${-v}` : String(v))), top: tableTop + h(40) },
-          { name: "slope", vals: page.sigmoidDeriv.map(String), top: tableTop + h(80) },
+          { name: "slope", vals: page.sigmoidDeriv.map(String), top: tableTop + h(84) },
         ].map((row, r) => (
           <React.Fragment key={row.name}>
-            <div style={{ position: "absolute", left: COL_X[0], top: row.top, ...note(22, INK_SOFT), opacity: ease(frame, codeAt + r * 3, 10) }}>{row.name}</div>
+            <div style={{ position: "absolute", left: COL_X[0], top: row.top, ...note(24, INK_SOFT), opacity: ease(frame, codeAt + r * 3, 10) }}>{row.name}</div>
             {row.vals.map((v, k) => (
               <div
                 key={k}
                 style={{
                   position: "absolute",
-                  left: valX(k) - 60,
-                  width: 60,
+                  left: valX(k) - 74,
+                  width: 74,
                   textAlign: "right",
                   top: row.top,
-                  ...note(22, INK),
+                  ...note(24, INK),
                   ...TABULAR,
                   opacity: ease(frame, codeAt + r * 3 + k * 2, 10),
                 }}

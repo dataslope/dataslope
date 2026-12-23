@@ -4,21 +4,7 @@ import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { Axis, sx, type XScale } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
-import {
-  ACCENT,
-  ACCENT_INK,
-  BAR,
-  body,
-  fmt,
-  HAIRLINE,
-  headline,
-  HIGHLIGHT,
-  INK,
-  INK_SOFT,
-  label,
-  note,
-  PAPER,
-} from "../../editorial/style";
+import { BAR, body, fmt, HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -27,6 +13,7 @@ import { SANS } from "../../theme/fonts";
 import { ILLUSTRATIONS, mulberry32, TIMES, VIDEO } from "./data";
 import { Rule, Span } from "./parts";
 import { useFigNumber } from "../sampling/merged";
+import { EST, EST_INK } from "../sampling/emphasis";
 
 /** The 120 times, on their own axis. */
 const X: XScale = { lo: 0, hi: 16, x0: 160, x1: 1760 };
@@ -52,7 +39,7 @@ const signed = (k: number) => (k === 0 ? "0" : k > 0 ? `+${k}` : `−${-k}`);
 
 /**
  * Act 5, "why does this number matter" to the end: the lesson's 120
- * conversion times, their average, and a ruler laid under it marked in
+ * checkout times, their average, and a ruler laid under it marked in
  * standard errors. Two of them either way is the rough interval; a test
  * reads the same ruler from a tested value.
  */
@@ -131,7 +118,7 @@ export const RulerScene: React.FC = () => {
       ) : null}
 
       {/* ── Fig. 6: the times ── */}
-      <FigLabel n={fig(6)} title={`${TIMES.n} conversion times, in seconds`} at={namedAt - 6} x={160} y={y(282)} />
+      <FigLabel n={fig(6)} title={`${TIMES.n} checkout times, in seconds`} at={namedAt - 6} x={160} y={y(282)} />
       <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
         <rect
           x={sx(X, ZOOM[0])}
@@ -150,9 +137,9 @@ export const RulerScene: React.FC = () => {
         })}
       </svg>
       <Axis scale={X} base={y(BASE)} ticks={TICKS} at={dotsAt - 4} format={seconds} />
-      <Rule x={mx} y0={y(BASE)} y1={y(STRIP_TOP - 22)} at={eightAt - 4} dur={12} color={ACCENT} width={2.8} />
+      <Rule x={mx} y0={y(BASE)} y1={y(STRIP_TOP - 22)} at={eightAt - 4} dur={12} color={EST} width={2.8} />
       <Note at={eightAt} x={mx + 14} y={y(STRIP_TOP - 40)}>
-        <span style={{ ...note(23, ACCENT_INK), fontWeight: 500 }}>average {fmt(TIMES.mean)} s</span>
+        <span style={{ ...note(23, EST_INK), fontWeight: 500 }}>Average {fmt(TIMES.mean)} s</span>
       </Note>
 
       {/* ── Fig. 7: the ruler ── */}
@@ -189,7 +176,7 @@ export const RulerScene: React.FC = () => {
                 x2={rx(v)}
                 y1={y(RULER_TOP)}
                 y2={y(RULER_TOP) + (major ? 26 : 13)}
-                stroke={lit > 0 ? ACCENT_INK : INK}
+                stroke={lit > 0 ? EST_INK : INK}
                 strokeWidth={major ? 2 + lit : 1.3}
               />
             );
@@ -207,7 +194,7 @@ export const RulerScene: React.FC = () => {
                   fontFamily: SANS,
                   fontSize: 22,
                   fontWeight: k === 0 || lit > 0 ? 500 : 500,
-                  fill: lit > 0 ? ACCENT_INK : k === 0 ? INK : INK_SOFT,
+                  fill: lit > 0 || k === 0 ? INK : INK_SOFT,
                   fontVariantNumeric: "tabular-nums",
                 }}
               >
@@ -218,7 +205,7 @@ export const RulerScene: React.FC = () => {
         </g>
       </svg>
       <Note at={seAt + 16} x={R.x1} y={y(RULER_TOP + RULER_H) + 14} align="right">
-        <span style={label(19, INK_SOFT)}>standard errors from the average</span>
+        <span style={label(22, INK_SOFT)}>standard errors from the average</span>
       </Note>
 
       {/* The interval, lit on the ruler when the bridge names it: in the
@@ -231,14 +218,14 @@ export const RulerScene: React.FC = () => {
             width: (rx(TIMES.hi) - rx(TIMES.lo)) * named,
             top: y(RULER_TOP) + 1,
             height: 30,
-            background: `color-mix(in srgb, ${ACCENT} 18%, transparent)`,
+            background: `color-mix(in srgb, ${EST} 18%, transparent)`,
           }}
         />
       ) : null}
       {/* The rough interval: about two standard errors either way. */}
-      <Span x0={rx(TIMES.lo)} x1={rx(TIMES.hi)} y={y(RULER_TOP - 22)} at={stepAt} dur={26} color={ACCENT} width={3.2} tick={10} />
+      <Span x0={rx(TIMES.lo)} x1={rx(TIMES.hi)} y={y(RULER_TOP - 22)} at={stepAt} dur={26} color={EST} width={3.2} tick={10} />
       <div style={{ position: "absolute", left: rx(TIMES.lo), top: y(RULER_TOP - 72), display: "flex", alignItems: "baseline", gap: "0.4em", whiteSpace: "nowrap" }}>
-        <Ink at={sevenAt - 2} dur={14} style={{ position: "relative", ...note(24, ACCENT_INK), fontWeight: 500 }}>
+        <Ink at={sevenAt - 2} dur={14} style={{ position: "relative", ...note(24, EST_INK), fontWeight: 500 }}>
           {fmt(TIMES.lo)} to {fmt(TIMES.hi)} s,
         </Ink>
         {/* One line, one size, one face: the range is set apart by weight
@@ -271,10 +258,10 @@ export const RulerScene: React.FC = () => {
         tick={8}
       />
       <Note at={testAt + 4} x={rx(TIMES.tested) - 16} y={y(RULER_TOP + RULER_H + 26)} align="right" from="right">
-        <span style={note(22, INK)}>tested value, {fmt(TIMES.tested, 1)} s</span>
+        <span style={note(22, INK)}>Tested value, {fmt(TIMES.tested, 1)} s</span>
       </Note>
       <Note at={lessAt - 2} x={rx(TIMES.mean) + 16} y={y(RULER_TOP + RULER_H + 26)}>
-        <span style={{ ...note(22, ACCENT_INK), fontWeight: 500 }}>{fmt(TIMES.gapInSe)} standard errors away</span>
+        <span style={{ ...note(22, EST_INK), fontWeight: 500 }}>{fmt(TIMES.gapInSe)} standard errors away</span>
       </Note>
 
       <div style={{ position: "absolute", left: R.x0, right: 1920 - R.x1, top: y(856) - 29, height: 1, background: HAIRLINE, opacity: ease(frame, nextAt - 6, 12) }} />

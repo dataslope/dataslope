@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { ease, pop } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { badgeStyle, ColumnRule, Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -14,7 +14,7 @@ import { colsOf, DataTable, Drift, geoOf, MARK_BAD, MARK_OK, money, Mono, OK_INK
 const R_X = 680;
 /** The remedy's column, right of the visitors. */
 const FIX_X = 1360;
-const OPTS = { headH: 46, rowH: 50, bodySize: 24, headSize: 21 } as const;
+const OPTS = { headH: 46, rowH: 50, bodySize: 24, headSize: 22 } as const;
 /** Who visited on each day: Data Engineer Part 3's rows, counted in Postgres. */
 const WHO: Record<string, readonly string[]> = { Mon: ["Ada", "Ben", "Cy"], Tue: ["Ben", "Cy", "Di"] };
 
@@ -162,7 +162,7 @@ export const AdditiveScene: React.FC = () => {
             name="Additive"
             eg="revenue"
             noteAt={everyAt}
-            note={<span style={{ ...note(22, OK_INK), fontWeight: 500 }}>Sums across every dimension</span>}
+            note={<span style={{ ...note(22, INK), fontWeight: 500 }}>Sums across every dimension</span>}
           />
           <Gap at={kindAt[1]} />
           <Kind
@@ -208,7 +208,7 @@ export const AdditiveScene: React.FC = () => {
           y={y(502)}
           label={
             <>
-              The quarter&apos;s month-ends,{" "}
+              The quarter’s month-ends,{" "}
               {monthEnds.map((v, i) => (
                 <React.Fragment key={v + i}>
                   {i ? " + " : ""}
@@ -222,7 +222,7 @@ export const AdditiveScene: React.FC = () => {
           tone="bad"
         />
         <Note at={nobodyAt} x={R_X} y={y(552)}>
-          <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Money nobody ever had</span>
+          <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Money nobody ever had</span>
         </Note>
         <Verdict
           at={closingAt}
@@ -275,7 +275,7 @@ export const AdditiveScene: React.FC = () => {
           </span>
           {/* The sum is right; reading it as people is the trap, so it is
               set beside the count as what the count is not, never struck. */}
-          <span style={{ ...note(25, ACCENT_INK), marginLeft: 18, whiteSpace: "nowrap", opacity: ease(frame, fourAt + 6, 10) }}>
+          <span style={{ ...note(25, INK_SOFT), marginLeft: 18, whiteSpace: "nowrap", opacity: ease(frame, fourAt + 6, 10) }}>
             not{" "}
             <Num>
               {perDay.Mon} + {perDay.Tue} = {sumOfDays}
@@ -283,7 +283,7 @@ export const AdditiveScene: React.FC = () => {
           </span>
         </div>
         <Note at={recountAt} x={FIX_X} y={y(742) - h(6)}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Recount them
             <br />
             from the rows at the grain

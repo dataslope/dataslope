@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { body, fmt, halo, HAIRLINE, INK, INK_SOFT, label, note, PAPER, TABULAR, svgText } from "../../editorial/style";
+import { body, fmt, HAIRLINE, halo, INK, INK_SOFT, label, note, PAPER, svgText, TABULAR } from "../../editorial/style";
 import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -90,15 +90,15 @@ export const ScaleScene: React.FC = () => {
         </Ink>
         <Track x0={TX0} x1={TX1} y={my} at={from + 2} />
         <Svg opacity={ease(frame, labelAt - 2, 12)}>
-          <line x1={X(MMLU.ceiling)} x2={X(MMLU.ceiling)} y1={my - 34} y2={my + 16} stroke={TRAP} strokeWidth={2.6} strokeDasharray="6 5" />
+          <line x1={X(MMLU.ceiling)} x2={X(MMLU.ceiling)} y1={my - 34} y2={my + 16} stroke={INK} strokeWidth={2.6} strokeDasharray="6 5" />
         </Svg>
         <Svg>
           <Dot x={X(MMLU.b)} y={my} at={bAt} r={9} color={B} />
           <Dot x={X(MMLU.a)} y={my} at={aAt} r={9} color={A} />
         </Svg>
         <Ink at={capAt - 2} dur={14} style={{ left: X(MMLU.ceiling) - 6, top: my - 78, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(22, TRAP_INK), fontWeight: 500, display: "inline-block", transform: "translateX(-100%)" }}>
-            wrong answer keys cap it near {MMLU.ceiling}
+          <span style={{ ...note(22, INK), fontWeight: 500, display: "inline-block", transform: "translateX(-100%)" }}>
+            Wrong answer keys cap it near {MMLU.ceiling}
           </span>
         </Ink>
 
@@ -116,19 +116,19 @@ export const ScaleScene: React.FC = () => {
           {[90, 92, 94, 96].map((v) => (
             <g key={v}>
               <line x1={zx(v)} x2={zx(v)} y1={zy + 2} y2={zy + 9} stroke={INK_SOFT} strokeWidth={1.4} />
-              <text x={zx(v)} y={zy + 32} textAnchor="middle" style={svgText({ ...label(20, INK_SOFT), fontWeight: 500, ...TABULAR })}>
+              <text x={zx(v)} y={zy + 32} textAnchor="middle" style={svgText({ ...label(22, INK_SOFT), fontWeight: 500, ...TABULAR })}>
                 {v}
               </text>
             </g>
           ))}
           {/* "That crowded ceiling": the strip between the leader and the cap. */}
-          <rect x={zx(MMLU.a)} y={zy - 16} width={(zx(MMLU.ceiling) - zx(MMLU.a)) * crowd} height={32} fill={TRAP} opacity={0.14 + pulse(frame, crowdedAt + 8, 20) * 0.12} />
+          <rect x={zx(MMLU.a)} y={zy - 16} width={(zx(MMLU.ceiling) - zx(MMLU.a)) * crowd} height={32} fill={INK_SOFT} opacity={0.14 + pulse(frame, crowdedAt + 8, 20) * 0.12} />
         </Svg>
         <Svg opacity={ease(frame, labelAt - 2, 12)}>
-          <line x1={zx(MMLU.ceiling)} x2={zx(MMLU.ceiling)} y1={zy - 110} y2={zy + 16} stroke={TRAP} strokeWidth={2.6} strokeDasharray="6 5" />
+          <line x1={zx(MMLU.ceiling)} x2={zx(MMLU.ceiling)} y1={zy - 110} y2={zy + 16} stroke={INK} strokeWidth={2.6} strokeDasharray="6 5" />
         </Svg>
         <Ink at={ninetyFiveAt - 2} dur={12} style={{ left: zx(MMLU.ceiling) + 12, top: zy - 116, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(22, TRAP_INK), fontWeight: 500 }}>ceiling</span>
+          <span style={{ ...note(22, INK), fontWeight: 500 }}>Ceiling</span>
         </Ink>
         <Svg>
           <Dot x={zx(MMLU.b)} y={zy} at={bAt} r={12} color={B} />
@@ -150,15 +150,15 @@ export const ScaleScene: React.FC = () => {
             {fmt(MMLU.gap, 1)}
           </span>
         </Ink>
-        <Bracket x0={zx(MMLU.a) + 16} x1={zx(MMLU.ceiling) - 4} y={zy - 76} at={ceilingAt - 4} color={TRAP} />
+        <Bracket x0={zx(MMLU.a) + 16} x1={zx(MMLU.ceiling) - 4} y={zy - 76} at={ceilingAt - 4} color={INK} />
         <Ink at={ceilingAt - 2} dur={12} style={{ left: (zx(MMLU.a) + zx(MMLU.ceiling)) / 2, top: zy - 116, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(22, TRAP_INK), fontWeight: 500, ...TABULAR, display: "inline-block", transform: "translateX(-50%)" }}>
+          <span style={{ ...note(22, INK), fontWeight: 500, ...TABULAR, display: "inline-block", transform: "translateX(-50%)" }}>
             {fmt(MMLU.ceiling - MMLU.a, 1)} to the ceiling
           </span>
         </Ink>
         {/* The verdict, under the gap it judges. */}
         <Ink at={noiseAt - 4} dur={18} style={{ left: (zx(MMLU.b) + zx(MMLU.a)) / 2, top: zy + 50, whiteSpace: "nowrap" }}>
-          <span style={{ ...body(46, true), color: TRAP_INK, display: "inline-block", transform: "translateX(-50%)" }}>Noise.</span>
+          <span style={{ ...body(46, true), color: INK, display: "inline-block", transform: "translateX(-50%)" }}>Noise.</span>
         </Ink>
 
         {/* "The first of four ways": the part ahead, one mark per pitfall. */}
@@ -172,7 +172,7 @@ export const ScaleScene: React.FC = () => {
               <g key={k} opacity={p}>
                 {/* A tinted disc, no ring (the house badge); the current one fills. */}
                 <circle cx={cx} cy={cy} r={17} fill={`color-mix(in srgb, ${TRAP} ${Math.round(22 + 78 * lit)}%, ${PAPER})`} />
-                <text x={cx} y={cy + 7} textAnchor="middle" style={{ ...label(20, TRAP_INK), fill: lit > 0.5 ? PAPER : TRAP_INK, fontWeight: 500 }}>
+                <text x={cx} y={cy + 7} textAnchor="middle" style={{ ...label(22, TRAP_INK), fill: lit > 0.5 ? PAPER : TRAP_INK, fontWeight: 500 }}>
                   {k + 1}
                 </text>
               </g>
@@ -201,7 +201,7 @@ export const ScaleScene: React.FC = () => {
         </Ink>
         <Bracket x0={X(ARC3.a) + 16} x1={X(100)} y={ay - 76} at={roomAt - 4} color={INK_SOFT} />
         <Ink at={roomAt - 2} dur={12} style={{ left: (X(ARC3.a) + X(100)) / 2, top: ay - 116, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(22, INK_SOFT), fontWeight: 500, display: "inline-block", transform: "translateX(-50%)" }}>room above</span>
+          <span style={{ ...note(22, INK_SOFT), fontWeight: 500, display: "inline-block", transform: "translateX(-50%)" }}>Room above</span>
         </Ink>
         <Bracket x0={X(ARC3.b)} x1={X(ARC3.a)} y={ay - 76} at={realAt - 4} color={A} width={2.6} />
         <Ink at={realAt - 2} dur={14} style={{ left: (X(ARC3.b) + X(ARC3.a)) / 2, top: ay - 118, whiteSpace: "nowrap" }}>

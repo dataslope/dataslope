@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 
 import { useLayout } from "../../editorial/layout";
-import { BAR, BLUE_INK, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
+import { BAR, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
 import { Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -70,7 +70,7 @@ export const HookScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <Kicker at={from}>Data engineer interview questions · Warehousing &amp; storage</Kicker>
-        <Headline lead="A million sales, written twice." turn="Only how they're stored differs." at={salesAt - 4} turnAt={storedAt} size={60} />
+        <Headline lead="A million sales, written twice." turn="Only how they’re stored differs." at={salesAt - 4} turnAt={storedAt} size={60} />
         <div style={{ position: "absolute", left: X0, top: y(238), ...note(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, salesAt + 10, 12) * (1 - ease(frame, dim, 14) * 0.55) }}>
           <Num>{count(TABLE.rows)}</Num> made-up rows, six columns each
         </div>
@@ -137,7 +137,7 @@ export const HookScene: React.FC = () => {
             opacity: ease(frame, everyAt + 10, 12) * (1 - ease(frame, dim, 14) * 0.55),
           }}
         >
-          read: all <Num>{MB(QUERY.csv.read)}</Num>
+          Read: all <Num>{MB(QUERY.csv.read)}</Num>
         </div>
         <div
           style={{
@@ -150,7 +150,7 @@ export const HookScene: React.FC = () => {
             opacity: ease(frame, fiveAt + 6, 12) * (1 - ease(frame, dim, 14) * 0.55),
           }}
         >
-          read: <Num>{MB(QUERY.parquet.read)}</Num>
+          Read: <Num>{MB(QUERY.parquet.read)}</Num>
           <span style={{ ...note(22, INK_SOFT), fontWeight: 500 }}> of it, the columns category, units and amount</span>
         </div>
 
@@ -180,7 +180,7 @@ export const HookScene: React.FC = () => {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                ...label(21, tone > 0.5 ? PAPER : INK),
+                ...label(22, tone > 0.5 ? PAPER : INK),
                 fontWeight: 500,
                 opacity: p,
                 transform: `scale(${p * (1 + 0.12 * pulse(frame, sevenAt + 4 + (q - 2) * 2, 14))})`,
@@ -195,7 +195,7 @@ export const HookScene: React.FC = () => {
             position: "absolute",
             left: X0 + (CHIP + GAP),
             top: y(CHIPS_Y) + CHIP + 18,
-            ...note(24, BLUE_INK),
+            ...note(24, INK),
             fontWeight: 500,
             whiteSpace: "nowrap",
             opacity: ease(frame, sevenAt + 6, 12),

@@ -17,7 +17,7 @@ import {
   DATA_LIGHT,
   Drift,
   Fade,
-  GOOD_INK,
+  
   Line,
   Mark,
   MARK_BAD,
@@ -193,7 +193,7 @@ export const JudgeScene: React.FC = () => {
         <Spot id="mle-llm-evals-balance" at={judgeAt} left={1590} top={y(146)} width={180} height={171} />
 
         <Line x={X0} y={y(290)} at={onlyAt} size={30} weight={600} style={{ marginLeft: "-0.14em" }}>
-          <Mark at={onlyAt + 6}>Only after you&apos;ve measured it</Mark>
+          <Mark at={onlyAt + 6}>Only after you’ve measured it</Mark>
         </Line>
 
         {/* The three biases, each named as said. */}
@@ -221,7 +221,7 @@ export const JudgeScene: React.FC = () => {
             </Line>
           );
         })}
-        <Line x={X0} y={ry(2) + 44} at={zhengAt + 4} size={20} color={INK_SOFT} weight={500}>
+        <Line x={X0} y={ry(2) + 44} at={zhengAt + 4} size={22} color={INK_SOFT} weight={500}>
           {SOURCES.judge}
         </Line>
 
@@ -264,14 +264,14 @@ export const JudgeScene: React.FC = () => {
             </Mark>
           </Line>
           <Line x={BAR_X} y={y(668) + 160} at={flipAt + 14} size={22} color={INK_SOFT}>
-            A&apos;s wins, shown first less shown second: {pct(POSITION.aWinsAFirst)} − {pct(POSITION.aWinsBFirst)} = {pct(POSITION.flippedAtLeast)}
+            A’s wins, shown first less shown second: {pct(POSITION.aWinsAFirst)} − {pct(POSITION.aWinsBFirst)} = {pct(POSITION.flippedAtLeast)}
           </Line>
         </Clear>
 
         {/* Each bias's fix, beside it. */}
         <ColumnRule x={FIX_X - 60} top={ry(0) - 20} height={ry(2) - ry(0) + 40} at={fixes[0].at} />
         {fixes.map((f, i) => (
-          <Line key={f.text} x={FIX_X} y={ry(i) - 17} at={f.at} size={26} color={GOOD_INK}>
+          <Line key={f.text} x={FIX_X} y={ry(i) - 17} at={f.at} size={26}>
             {f.text}
           </Line>
         ))}
@@ -280,7 +280,7 @@ export const JudgeScene: React.FC = () => {
         <Line x={X0} y={calY} at={calAt} size={28}>
           Calibrate against experts: <Fade at={chanceAt}>agreement corrected for chance,</Fade>{" "}
           <Fade at={kappaAt}>
-            Cohen&apos;s{" "}
+            Cohen’s{" "}
             <MathRun>
               <I>κ</I>
             </MathRun>

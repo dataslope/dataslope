@@ -5,10 +5,11 @@ import { bob, ease, pop } from "../../components/motion";
 import { useNarration } from "../../narration/NarrationContext";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT_INK, HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { KEY_BAND } from "../../editorial/tint";
 import { Ink, Note } from "../../editorial/ui";
 import { MONO } from "../../theme/fonts";
 import { ILLUSTRATIONS, MEMO_TABLE, MEMO_WRITES, TREE_N, VIDEO } from "./data";
-import { Fig, Listing, listingHeight, MEMO, MEMO_INK, Mono } from "./kit";
+import { Fig, Listing, listingHeight, MEMO_INK, Mono } from "./kit";
 
 export const MEMO_LINES = [
   "long long fibMemo(int n, std::vector<long long> &memo) {",
@@ -77,7 +78,7 @@ export const MemoScene: React.FC = () => {
       ) : null}
 
       <Fig n="4" at={start - 6} x={LIST_X} y={y(296)}>
-        The lesson&apos;s <Mono>fibMemo</Mono>: the same recursion, with a table
+        <Mono>fibMemo</Mono>: the same recursion, with a table
       </Fig>
       <Listing
         lines={MEMO_LINES}
@@ -90,18 +91,18 @@ export const MemoScene: React.FC = () => {
         marks={[
           { line: 3, at: checkAt - 2 },
           { line: 4, at: checkAt + 4 },
-          { line: 5, at: storeAt - 2, from: 9, chars: 9, color: `color-mix(in srgb, ${MEMO} 26%, transparent)` },
+          { line: 5, at: storeAt - 2, from: 9, chars: 9, color: KEY_BAND },
         ]}
       />
       <Note at={checkAt + 8} x={LIST_X} y={listingBottom + 22} from="up">
-        <span style={note(21, INK_SOFT)}>
+        <span style={note(24, INK_SOFT)}>
           Lines 4 and 5 check the table before computing. Line 6 stores the result after.
         </span>
       </Note>
 
       {/* The memo vector after fibMemo(5): -1 means nothing stored yet. */}
       <Ink at={tableAt - 6} dur={14} style={{ left: TABLE_X, top: top, whiteSpace: "nowrap" }}>
-        <span style={label(22, INK_SOFT)}>
+        <span style={label(24, INK_SOFT)}>
           <Mono color={MEMO_INK}>memo</Mono> during <Mono color={INK}>{`fibMemo(${TREE_N})`}</Mono>
         </span>
       </Ink>
@@ -116,7 +117,7 @@ export const MemoScene: React.FC = () => {
         const cellInk = `color-mix(in srgb, ${MEMO_INK} ${Math.round(100 * written)}%, ${INK})`;
         return (
           <div key={i} style={{ position: "absolute", left: TABLE_X, top: rowTop, height: cellH, display: "flex", alignItems: "center", opacity: appear }}>
-            <span style={{ fontFamily: MONO, fontSize: 22, color: INK_SOFT, width: INDEX_W }}>memo[{i}]</span>
+            <span style={{ fontFamily: MONO, fontSize: 24, color: INK_SOFT, width: INDEX_W }}>memo[{i}]</span>
             <div
               style={{
                 width: CELL_W,
@@ -148,7 +149,7 @@ export const MemoScene: React.FC = () => {
         );
       })}
       <Note at={afterAt + 8} x={TABLE_X} y={tableTop + MEMO_TABLE.length * (cellH + 6) + 14} from="up" width={380}>
-        <span style={note(20, INK_SOFT)}>0 and 1 never go in: line 2 answers them first.</span>
+        <span style={note(24, INK_SOFT)}>0 and 1 never go in: line 2 answers them first.</span>
       </Note>
     </AbsoluteFill>
   );

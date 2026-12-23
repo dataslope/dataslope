@@ -279,7 +279,7 @@ export const AiScene: React.FC = () => {
           }}
         >
           <Mark at={workAt + 4} out={fourAt}>
-            An analytics engineer&apos;s work
+            An analytics engineer’s work
           </Mark>
         </div>
       </Drift>

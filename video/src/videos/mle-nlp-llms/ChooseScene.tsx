@@ -79,12 +79,12 @@ export const ChooseScene: React.FC = () => {
               {c.head}
             </ColHead>
             {c.items.map((it, i) => (
-              <Line key={it.t} at={it.at} x={COLS[ci]} y={itemY(i)} size={26}>
+              <Line key={it.t} at={it.at} x={COLS[ci]} y={itemY(i)} size={28}>
                 {it.t}
               </Line>
             ))}
             {c.note ? (
-              <Line at={c.note.at} x={COLS[ci]} y={itemY(3) + h(6)} size={22} color={INK_SOFT}>
+              <Line at={c.note.at} x={COLS[ci]} y={itemY(3) + h(6)} size={24} color={INK_SOFT}>
                 {c.note.t}
               </Line>
             ) : null}
@@ -92,9 +92,9 @@ export const ChooseScene: React.FC = () => {
         ))}
 
         {/* They compose. */}
-        <Line at={composeAt} x={X0} y={y(676)} size={30} color={OK_INK} weight={600}>
+        <Line at={composeAt} x={X0} y={y(676)} size={32} weight={600}>
           They compose:{" "}
-          <span style={{ opacity: ease(frame, ruleAt - 2, 10) }}>
+          <span style={{ opacity: ease(frame, ruleAt - 2, 10), color: OK_INK }}>
             <Mark at={ruleAt + 6} color={MARK_OK}>
               fine-tune for behavior, retrieve for facts
             </Mark>
@@ -102,7 +102,7 @@ export const ChooseScene: React.FC = () => {
         </Line>
 
         {/* The bill. */}
-        <Line at={billAt} x={X0} y={billY - h(48)} size={22} color={INK_SOFT}>
+        <Line at={billAt} x={X0} y={billY - h(48)} size={24} color={INK_SOFT}>
           The bill
         </Line>
         <div style={{ position: "absolute", left: COLS[0], top: billY, display: "flex", alignItems: "center", gap: 12, fontSize: 26, opacity: ease(frame, everyAt, 12) }}>

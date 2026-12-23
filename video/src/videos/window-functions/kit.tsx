@@ -2,7 +2,19 @@ import React from "react";
 import { useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BLUE_INK, HAIRLINE, headline, HIGHLIGHT, INK, INK_SOFT, label } from "../../editorial/style";
+import {
+  ACCENT,
+  ACCENT_INK,
+  BAR,
+  BLUE_INK,
+  HAIRLINE,
+  headline,
+  HIGHLIGHT,
+  INK,
+  INK_SOFT,
+  label,
+} from "../../editorial/style";
+import { type LineBand, onTint, type Tint, tinted, underBands } from "../../editorial/tint";
 import { Ink } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
@@ -89,15 +101,18 @@ export const tokenize = (line: string): Token[] => {
 };
 
 /** One line of SQL, colored. */
-export const Code: React.FC<{ line: string; size?: number }> = ({ line, size }) => (
-  <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
-    {tokenize(line).map((t, i) => (
-      <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
-        {t.text}
-      </span>
-    ))}
-  </span>
-);
+export const Code: React.FC<{ line: string; size?: number; bands?: readonly LineBand[] }> = ({ line, size, bands = [] }) => {
+  const frame = useCurrentFrame();
+  return (
+    <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
+      {underBands(frame, line, tokenize(line), bands).map((t, i) => (
+        <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
+          {t.text}
+        </span>
+      ))}
+    </span>
+  );
+};
 
 // ── The printed listing ──────────────────────────────────────────────────────
 
@@ -209,7 +224,7 @@ export const Listing: React.FC<{
               alignItems: "center",
               justifyContent: "flex-end",
               fontFamily: MONO,
-              fontSize: Math.max(20, Math.round(size * 0.76)),
+              fontSize: Math.max(22, Math.round(size * 0.76)),
               color: INK_SOFT,
               opacity: ease(frame, lineAt[i] - 4, 10),
             }}
@@ -227,7 +242,7 @@ export const Listing: React.FC<{
               alignItems: "center",
             }}
           >
-            <Code line={line} size={size} />
+            <Code line={line} size={size} bands={marks.filter((m) => m.line === i)} />
           </Ink>
         </React.Fragment>
       ))}
@@ -264,13 +279,13 @@ export const Mono: React.FC<{ children: React.ReactNode; color?: string; weight?
   color,
   weight = 500,
 }) => (
-  <span style={{ fontFamily: MONO, fontSize: "0.92em", fontWeight: weight, color, fontVariantLigatures: "none" }}>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontWeight: weight, color, fontVariantLigatures: "none" }}>
     {children}
   </span>
 );
 
-/** A red stroke through (`strike`) or under (`under`) the words it wraps,
- *  drawn in from the left. Its box is the words' own (an inline-block one line
+/** A red stroke through (`strike`) or a blue one under (`under`) the words it
+ *  wraps, drawn in from the left. Its box is the words' own (an inline-block one line
  *  high), and every offset is in em, so it follows them in any face. */
 export const Stroke: React.FC<{ kind: "strike" | "under"; at: number; children: React.ReactNode }> = ({
   kind,
@@ -290,7 +305,7 @@ export const Stroke: React.FC<{ kind: "strike" | "under"; at: number; children: 
           top: kind === "strike" ? "0.6em" : "0.98em",
           height: "0.06em",
           borderRadius: "0.03em",
-          background: ACCENT,
+          background: kind === "strike" ? ACCENT : BAR,
           transformOrigin: "0 50%",
           transform: `rotate(${kind === "strike" ? -1.2 : -0.6}deg) scaleX(${p})`,
           opacity: p > 0 ? 1 : 0,
@@ -427,31 +442,36 @@ export const HeadText: React.FC<{ children: React.ReactNode; color?: string }> =
   </span>
 );
 
-/** A value, as Postgres printed it. Region names take their region's ink. */
-export const CellText: React.FC<{ col: string; value: string; weight?: number; color?: string }> = ({
-  col,
-  value,
-  weight,
-  color,
-}) => (
-  <span
-    style={{
-      fontFamily: MONO,
-      fontSize: TABLE_SIZE,
-      whiteSpace: "nowrap",
-      fontVariantLigatures: "none",
-      fontVariantNumeric: "tabular-nums",
-      fontWeight: weight ?? (col === "region" ? 500 : 400),
-      color: color ?? (col === "region" ? REGION_INK[value as Region] : INK),
-    }}
-  >
-    {value}
-  </span>
-);
+/** A value, as Postgres printed it. Region names take their region's ink on white. */
+export const CellText: React.FC<{
+  col: string;
+  value: string;
+  weight?: number;
+  color?: string;
+  /** The washes behind it: on one, it prints black. */
+  under?: readonly Tint[];
+}> = ({ col, value, weight, color, under = [] }) => {
+  const frame = useCurrentFrame();
+  return (
+    <span
+      style={{
+        fontFamily: MONO,
+        fontSize: TABLE_SIZE,
+        whiteSpace: "nowrap",
+        fontVariantLigatures: "none",
+        fontVariantNumeric: "tabular-nums",
+        fontWeight: weight ?? (col === "region" ? 500 : 400),
+        color: onTint(color ?? (col === "region" ? REGION_INK[value as Region] : INK), tinted(frame, under)),
+      }}
+    >
+      {value}
+    </span>
+  );
+};
 
 /** "(6 rows)", the way psql closes a result. */
 export const RowCount: React.FC<{ n: number }> = ({ n }) => (
-  <span style={{ fontFamily: MONO, fontSize: 22, color: INK_SOFT, whiteSpace: "nowrap" }}>
+  <span style={{ fontFamily: MONO, fontSize: 24, color: INK_SOFT, whiteSpace: "nowrap" }}>
     ({n} rows)
   </span>
 );
@@ -503,7 +523,7 @@ export const Ring: React.FC<{
   at: number;
   out?: number;
   color?: string;
-}> = ({ g, from, to, col, at, out, color = ACCENT }) => {
+}> = ({ g, from, to, col, at, out, color = INK }) => {
   const frame = useCurrentFrame();
   const p = ease(frame, at, 12);
   const o = out === undefined ? 0 : ease(frame, out, 10);

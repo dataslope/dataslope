@@ -110,21 +110,21 @@ export const CeScene: React.FC = () => {
           <Svg opacity={ease(frame, wrongAt - 2, 12)}>
             <rect x={right.left} y={right.top} width={at(G.x, -3) - right.left} height={right.height} fill={MARK_BAD} opacity={0.6} />
           </Svg>
-          <Line at={wrongAt} x={right.left + 12} y={right.top + h(12)} size={21} color={ACCENT_INK}>
+          <Line at={wrongAt} x={right.left + 12} y={right.top + h(12)} size={22}>
             Confidently wrong
           </Line>
           <Axes x={G.x} y={G.y} xTicks={[-8, -4, 0, 4]} yTicks={[-1, -0.5, 0]} xTitle="Score, true label 1" yTitle="Gradient on the score" at={behindAt - 4} />
           <Curve points={mseGrad} x={G.x} y={G.y} at={slopeAt} dur={26} color={ACCENT} width={3.4} clip={right} />
           <Curve points={ceGrad} x={G.x} y={G.y} at={ceAt} dur={26} color={OK} width={3.4} clip={right} />
-          <Line at={slopeAt} x={right.left} y={y(296)} size={26} color={ACCENT_INK}>
-            Squared error:{" "}
+          <Line at={slopeAt} x={right.left} y={y(296)} size={26}>
+            <span style={{ color: ACCENT_INK }}>Squared error:</span>{" "}
             <MathRun>
               2(<I>p</I> − 1) <Mark at={slopeAt + 8} color={MARK_BAD}><I>σ</I>′(<I>z</I>)</Mark>
             </MathRun>
             <span style={{ opacity: ease(frame, zeroAt, 10) }}> → 0</span>
           </Line>
-          <Line at={ceAt} x={right.left} y={y(342)} size={26} color={OK_INK}>
-            Cross-entropy:{" "}
+          <Line at={ceAt} x={right.left} y={y(342)} size={26}>
+            <span style={{ color: OK_INK }}>Cross-entropy:</span>{" "}
             <MathRun>
               <I>p</I> − 1
             </MathRun>
@@ -135,7 +135,7 @@ export const CeScene: React.FC = () => {
         {/* ── From a confidently wrong start ── */}
         <Fade at={runFrom - 4}>
           <Line at={startAt} x={X0} y={y(300)} size={26} color={INK_SOFT}>
-            Question 4&apos;s model, started confidently wrong; full-batch steps at rate {CE.rate}
+            Question 4’s model, started confidently wrong; full-batch steps at rate {CE.rate}
           </Line>
           <Axes
             x={T.x}
@@ -156,7 +156,7 @@ export const CeScene: React.FC = () => {
           <Svg opacity={ease(frame, fourteenAt - 2, 10)}>
             <circle cx={at(T.x, 0)} cy={at(T.y, CE.start)} r={8} fill={INK} />
           </Svg>
-          <Line at={fourteenAt - 2} x={at(T.x, 0) + 18} y={at(T.y, CE.start) + 6} size={22}>
+          <Line at={fourteenAt - 2} x={at(T.x, 0) + 18} y={at(T.y, CE.start) + 6} size={22} out={twentyFourAt - 6}>
             {pct(CE.start)} right
           </Line>
           <Curve points={acc(CE.ceAccuracy)} x={T.x} y={T.y} at={ceRunAt} dur={30} color={OK} width={3.6} clip={run} />

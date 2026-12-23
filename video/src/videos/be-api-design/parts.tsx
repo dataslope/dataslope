@@ -1,11 +1,12 @@
 import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
-import { arrowHead, lineLength, roundedPolyline, type Pt } from "../../components/arrow";
+import { arrowHead, roundedPolyline, type Pt } from "../../components/arrow";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { OK, OK_INK } from "../../editorial/interview";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
 import { Ink } from "../../editorial/ui";
+import { onTint, tinted } from "../../editorial/tint";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
 import { ILLUSTRATIONS, VIDEO } from "./data";
@@ -112,11 +113,12 @@ const tokens = (line: string, statusInk: string): Tok[] => {
   return out;
 };
 
-/** One line of HTTP, colored, in the mono face. */
-export const Http: React.FC<{ line: string; size?: number; statusInk?: string; color?: string }> = ({ line, size, statusInk = INK, color }) => (
+/** One line of HTTP, colored, in the mono face; black under a highlight
+ *  (`band`: how far in it is, 0 to 1). */
+export const Http: React.FC<{ line: string; size?: number; statusInk?: string; color?: string; band?: number }> = ({ line, size, statusInk = INK, color, band = 0 }) => (
   <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
     {tokens(line, statusInk).map((t, i) => (
-      <span key={i} style={{ color: color ?? t.color, fontWeight: t.weight ?? 500 }}>
+      <span key={i} style={{ color: onTint(color ?? t.color, band), fontWeight: t.weight ?? 500 }}>
         {t.text}
       </span>
     ))}
@@ -139,16 +141,18 @@ export type MsgLine = {
   dim?: number;
 };
 
+/** A message card's type, the same in every scene. */
+const MSG_SIZE = 24;
 const msgGeometry = (size: number) => ({ lineH: Math.round(size * 1.6), padY: Math.round(size * 0.55), padX: Math.round(size * 0.8) });
 
 /** A message card's full height. */
-export const msgHeight = (lines: number, size = 22) => {
+export const msgHeight = (lines: number, size = MSG_SIZE) => {
   const g = msgGeometry(size);
   return 2 * g.padY + lines * g.lineH;
 };
 
 /** The middle of a card's line `i`, in page pixels. */
-export const msgLineMid = (top: number, i: number, size = 22) => {
+export const msgLineMid = (top: number, i: number, size = MSG_SIZE) => {
   const g = msgGeometry(size);
   return top + g.padY + i * g.lineH + g.lineH / 2;
 };
@@ -174,7 +178,7 @@ export const Msg: React.FC<{
   out?: number;
   dim?: number;
   lit?: number;
-}> = ({ x, y, w, at, lines, tone = "plain", size = 22, statusInk, out, dim, lit = 0 }) => {
+}> = ({ x, y, w, at, lines, tone = "plain", size = MSG_SIZE, statusInk, out, dim, lit = 0 }) => {
   const frame = useCurrentFrame();
   const g = msgGeometry(size);
   const p = ease(frame, at, 14);
@@ -213,7 +217,7 @@ export const Msg: React.FC<{
         // A highlight starts at the code, not at the indent before it.
         const text = l.t.trimStart();
         const indent = l.t.slice(0, l.t.length - text.length);
-        const body = <Http line={text} size={size} statusInk={statusInk ?? t.ink} color={l.color} />;
+        const body = <Http line={text} size={size} statusInk={statusInk ?? t.ink} color={l.color} band={l.mark ? tinted(frame, [l.mark]) : 0} />;
         const marked = (
           <>
             {indent ? <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre" }}>{indent}</span> : null}
@@ -273,7 +277,7 @@ export const Node: React.FC<{
   dashed?: boolean;
   mono?: boolean;
   children?: React.ReactNode;
-}> = ({ x, y, w, h, at, title, sub, tone = "data", fill, titleInk, size = 26, subSize = 21, dim, out, lit = 0, dashed, mono, children }) => {
+}> = ({ x, y, w, h, at, title, sub, tone = "data", fill, titleInk, size = 26, subSize = 22, dim, out, lit = 0, dashed, mono, children }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const p = pop(frame, at, fps, 16);
@@ -304,7 +308,7 @@ export const Node: React.FC<{
         transformOrigin: "50% 50%",
       }}
     >
-      <span style={{ ...label(size, titleInk ?? t.ink), fontWeight: 500, whiteSpace: "nowrap", ...(mono ? { fontFamily: MONO, fontWeight: 500 } : {}) }}>{title}</span>
+      <span style={{ ...label(size, titleInk ?? INK), fontWeight: 500, whiteSpace: "nowrap", ...(mono ? { fontFamily: MONO, fontWeight: 500 } : {}) }}>{title}</span>
       {sub ? <span style={{ ...note(subSize, INK_SOFT), whiteSpace: "nowrap" }}>{sub}</span> : null}
       {children}
     </div>
@@ -340,8 +344,6 @@ export const Flow: React.FC<{
     samples.length > 2
       ? samples
       : Array.from({ length: 41 }, (_, i) => [points[0][0] + ((points[1][0] - points[0][0]) * i) / 40, points[0][1] + ((points[1][1] - points[0][1]) * i) / 40] as Pt);
-  const len = lineLength(line);
-  const reach = cut === undefined ? Math.max(0, (len - head + 1) / len) : 1;
   const [sx, sy] = points[0];
   const [tx, ty] = points[points.length - 1];
   const across = Math.abs(tx - sx) >= Math.abs(ty - sy);
@@ -360,9 +362,9 @@ export const Flow: React.FC<{
           <path d={path} fill="none" stroke={color} strokeWidth={width} strokeDasharray={dash} />
         </g>
       ) : (
-        <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p * reach} 1`} />
+        <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p} 1`} />
       )}
-      {cut === undefined ? <path d={arrowHead(line, head, 8, { filled: true })} fill={color} opacity={ease(frame, at + dur - 4, 5)} /> : null}
+      {cut === undefined ? <path d={arrowHead(line, head, 8)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, at + dur - 4, 5)} /> : null}
     </svg>
   );
 };

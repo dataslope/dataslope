@@ -25,7 +25,7 @@ export const LessonScene: React.FC = () => {
         <span style={label(22, ACCENT_INK)}>The name for it</span>
       </Ink>
       <Ink at={start - 10} dur={22} style={{ left: 114, top: y(194), ...headline(112), whiteSpace: "nowrap" }}>
-        Simpson&apos;s paradox
+        Simpson’s paradox
       </Ink>
       <Ink at={comparisonAt - 4} dur={22} style={{ left: 120, top: y(348), width: 1000 }}>
         <div style={{ ...body(40), color: INK, lineHeight: 1.3 }}>

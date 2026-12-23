@@ -1,11 +1,12 @@
 import type { LucideIcon } from "lucide-react";
 import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
-import { arrowHead, lineLength, roundedPolyline, type Pt } from "../../components/arrow";
+import { arrowHead, roundedPolyline, type Pt } from "../../components/arrow";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { OK, OK_INK } from "../../editorial/interview";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { underBands } from "../../editorial/tint";
 import { Ink, OutlineBadge } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
@@ -85,7 +86,7 @@ export const lineOf = (lines: readonly string[], text: string): number => {
  * about a sans space.
  */
 export const SmallMono: React.FC<{ children: React.ReactNode; color?: string }> = ({ children, color }) => (
-  <span style={{ fontFamily: MONO, fontSize: "max(19px, 0.92em)", fontStyle: "normal", fontWeight: 500, fontVariantLigatures: "none", wordSpacing: "-0.3em", color }}>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontStyle: "normal", fontWeight: 500, fontVariantLigatures: "none", wordSpacing: "-0.3em", color }}>
     {children}
   </span>
 );
@@ -115,15 +116,19 @@ const tokenize = (line: string): Token[] => {
   return out;
 };
 
-const Code: React.FC<{ line: string; size: number }> = ({ line, size }) => (
-  <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
-    {tokenize(line).map((t, i) => (
-      <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
-        {t.text}
-      </span>
-    ))}
-  </span>
-);
+/** One line of code, colored; what a mark covers goes black as it comes in. */
+const Code: React.FC<{ line: string; size: number; marks?: readonly LineMark[] }> = ({ line, size, marks = [] }) => {
+  const frame = useCurrentFrame();
+  return (
+    <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
+      {underBands(frame, line, tokenize(line), marks).map((t, i) => (
+        <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
+          {t.text}
+        </span>
+      ))}
+    </span>
+  );
+};
 
 const geometry = (size: number) => ({ lineH: Math.round(size * 1.8), padY: Math.round(size * 0.66), padX: Math.round(size * 0.8) });
 
@@ -153,8 +158,9 @@ const Band: React.FC<{ lines: readonly string[]; mark: LineMark; size: number; p
   const line = lines[i];
   const start = mark.text === undefined ? line.length - line.trimStart().length : line.indexOf(mark.text);
   if (start < 0) throw new Error(`line ${JSON.stringify(line)} has no ${JSON.stringify(mark.text)}`);
-  const marked = mark.text === undefined ? line.length - start : mark.text.length;
-  const chars = /[;,]/.test(line[start + marked] ?? "") ? marked + 1 : marked;
+  // The band ends at the span's last character: a comma or a semicolon after
+  // it belongs to the line, not to what is marked.
+  const chars = mark.text === undefined ? line.length - start : mark.text.length;
   const open = (c: string | undefined) => c === undefined || c === " ";
   const padL = open(line[start - 1]) ? 0.32 : 0.04;
   const padR = open(line[start + chars]) ? 0.32 : 0.04;
@@ -214,7 +220,7 @@ export const Listing: React.FC<{
       {lines.map((line, i) =>
         frame >= at + 3 + i * 3 ? (
           <Ink key={i} at={at + 4 + i * 3} dur={14} style={{ left: g.padX, top: g.padY + i * g.lineH, height: g.lineH, display: "flex", alignItems: "center" }}>
-            <Code line={line} size={size} />
+            <Code line={line} size={size} marks={marks.filter((m) => lineOf(lines, m.line) === i)} />
           </Ink>
         ) : null,
       )}
@@ -287,7 +293,7 @@ export const Box: React.FC<{
   /** The title at the top of the box, not its middle: a box that holds
    *  something drawn under its name. */
   titleTop?: boolean;
-}> = ({ x, y, w, h, at, title, sub, tone = "plain", tones = [], icon: Icon, size = 23, subSize = 20, mono, dim, out, dashed, scale = 1, titleTop }) => {
+}> = ({ x, y, w, h, at, title, sub, tone = "plain", tones = [], icon: Icon, size = 23, subSize = 22, mono, dim, out, dashed, scale = 1, titleTop }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const p = pop(frame, at, fps, 16);
@@ -368,8 +374,6 @@ export const Flow: React.FC<{
     samples.length > 2
       ? samples
       : Array.from({ length: 41 }, (_, i) => [points[0][0] + ((points[1][0] - points[0][0]) * i) / 40, points[0][1] + ((points[1][1] - points[0][1]) * i) / 40] as Pt);
-  const len = lineLength(line);
-  const reach = Math.max(0, (len - head + 1) / len);
   const [sx, sy] = points[0];
   const [tx, ty] = points[points.length - 1];
   const across = Math.abs(tx - sx) >= Math.abs(ty - sy);
@@ -388,9 +392,9 @@ export const Flow: React.FC<{
           <path d={path} fill="none" stroke={color} strokeWidth={width} strokeDasharray={dash} />
         </g>
       ) : (
-        <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p * reach} 1`} />
+        <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p} 1`} />
       )}
-      <path d={arrowHead(line, head, 8, { filled: true })} fill={color} opacity={ease(frame, at + dur - 4, 5)} />
+      <path d={arrowHead(line, head, 8)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, at + dur - 4, 5)} />
     </svg>
   );
 };
@@ -456,7 +460,7 @@ export const Cylinder: React.FC<{
       </svg>
       <div style={{ position: "absolute", left: 0, right: 0, top: ry * 2, bottom: ry * 0.6, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4 }}>
         <span style={{ ...label(size, color), fontWeight: 500, whiteSpace: "nowrap" }}>{title}</span>
-        {sub ? <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>{sub}</span> : null}
+        {sub ? <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>{sub}</span> : null}
       </div>
     </div>
   );

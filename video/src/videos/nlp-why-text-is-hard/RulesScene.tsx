@@ -13,13 +13,13 @@ import { Drift, FIG_Y, Headline, Kicker, Mark, X0 } from "./parts";
 const COL_X = [560, 1220];
 const COL_W = 600;
 const HEAD_Y = 340;
-const ROW_Y = [430, 560, 670];
+const ROW_Y = [430, 580, 690];
 
 /**
  * Part 2, rules against learning, briefly: the lesson's table, two columns,
  * each cell inked as the narration reaches it, a real rule (NLTK's stopword
- * list, its first words and its length) under "rules", and the course's side
- * marked at the end.
+ * list, its first words and its length) under "rules", and the rules'
+ * side marked at the end.
  */
 export const RulesScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -37,8 +37,8 @@ export const RulesScene: React.FC = () => {
   const examplesAt = n.word("learning", "labeled examples");
   const plainAt = n.word("learning", "plain text");
   const powerfulAt = n.word("opaque", "powerful");
-  const courseAt = n.word("course", "This course");
-  const countsAt = n.word("course", "rules and counts");
+  const countsAt = n.word("counts", "Rules and counts");
+  const intuitionAt = n.word("counts", "the intuition");
   const pipelineAt = n.word("pipe-in", "pipeline");
   const end = n.beat("pipeline").from;
 
@@ -54,7 +54,7 @@ export const RulesScene: React.FC = () => {
       <Sfx name="el-tap" at={rulesAt - 2} level={-30} />
       <Sfx name="el-pop" at={stopAt} level={-32} />
       <Sfx name="el-tap" at={learnedAt - 2} level={-30} />
-      <Sfx name="el-pencil" at={courseAt} level={-34} />
+      <Sfx name="el-pencil" at={countsAt} level={-34} />
 
       <Kicker at={from - 10}>Rules or learning</Kicker>
       <Headline lead="Write the rules," turn="or learn them." at={from - 6} turnAt={learnedAt - 6} />
@@ -62,16 +62,18 @@ export const RulesScene: React.FC = () => {
       <Drift from={from} to={end} amount={0.012} origin="50% 50%">
         <FigLabel n="8" title="Two ways to build a step" at={from + 2} x={X0} y={y(FIG_Y)} />
 
-        {/* The course's side: the highlighter on its column's head, where a
+        {/* The side these videos take: the highlighter on its column's head, where a
             wash behind the whole column once sat as a card. */}
         <Ink at={countsAt} dur={14} style={{ left: COL_X[0], top: y(ROW_Y[2] + 92), whiteSpace: "nowrap" }}>
-          <span style={{ ...label(24, INK), fontWeight: 500 }}>This course: rules and counts</span>
+          <span style={{ ...label(24, INK), fontWeight: 500 }}>
+            Rules and counts<span style={{ opacity: ease(frame, intuitionAt - 4, 12) }}>: where the intuition lives</span>
+          </span>
         </Ink>
 
         {/* Column heads */}
         <Ink at={rulesAt - 4} dur={14} style={{ left: COL_X[0], top: y(HEAD_Y), whiteSpace: "nowrap" }}>
           <span style={{ ...body(44), color: INK, fontWeight: 500 }}>
-            <Mark at={courseAt}>Rules</Mark>
+            <Mark at={countsAt}>Rules</Mark>
           </span>
         </Ink>
         <Ink at={learnedAt - 4} dur={14} style={{ left: COL_X[1], top: y(HEAD_Y), whiteSpace: "nowrap" }}>
@@ -116,10 +118,10 @@ export const RulesScene: React.FC = () => {
 
         {/* A real rule: NLTK's stopword list. */}
         <Ink at={stopAt - 2} dur={16} style={{ left: COL_X[0], top: y(ROW_Y[0]) + 52, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(22, INK_SOFT) }}>like NLTK's stopword list, about {STOPWORDS.about} words:</span>
+          <span style={{ ...note(24, INK_SOFT) }}>like NLTK’s stopword list, about {STOPWORDS.about} words:</span>
         </Ink>
-        <Ink at={stopAt + 4} dur={16} style={{ left: COL_X[0], top: y(ROW_Y[0]) + 84, whiteSpace: "nowrap" }}>
-          <span style={{ fontFamily: MONO, fontSize: 21, color: INK }}>{STOPWORDS.first.slice(0, 4).join(", ")}, …</span>
+        <Ink at={stopAt + 4} dur={16} style={{ left: COL_X[0], top: y(ROW_Y[0]) + 86, whiteSpace: "nowrap" }}>
+          <span style={{ fontFamily: MONO, fontSize: 24, color: INK }}>{STOPWORDS.first.slice(0, 4).join(", ")}, …</span>
         </Ink>
         {/* The other way to learn: from text nobody labeled. */}
         <Ink at={plainAt - 2} dur={16} style={{ left: COL_X[1], top: y(ROW_Y[0]) + 48, whiteSpace: "nowrap" }}>

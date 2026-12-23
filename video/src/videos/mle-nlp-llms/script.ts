@@ -89,12 +89,12 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     pages, said as "seven chapters of technical writing", then the NLP
  *     page, "chapter eight"); "7 chapters: 3,090 words" under the first; a few of the
  *     NLP page's unseen words fly out (hallucination, autoregressive, few-shot,
- *     RLHF, LoRA, bank: results.json tokens.unseenExamples) and each turns
- *     into the same red "unknown" chip on "unknown token" (not struck
- *     through: the words are right, the vocabulary can't hold them);
+ *     RLHF, LoRA, bank: results.json tokens.unseenExamples) into a list, and
+ *     each gets an arrow to the same red "unknown" chip on "unknown token"
+ *     (the words stay black: they are right, the vocabulary can't hold them);
  *     "15% of words never seen" in red.
- *   q1-char: the same page as characters: a bar "13,161 characters" beside
- *     "2,630 tokens", "5x the positions", then a square grid growing to
+ *   q1-char: the same page as characters: a bar "13,159 characters" over
+ *     "2,631 subword tokens", "5x the positions", then a square grid growing to
  *     "25x the pairs" (red), the grid a square of positions.
  *   q1-sub: "hallucination" split into two chips, " halluc" and "ination"
  *     (results.json tokens.pieces, o200k_base), green; "1.4 tokens a word
@@ -234,8 +234,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     the website holds. A word-level model
  *     maps every word outside its vocabulary to one shared unknown token
  *     (the page's "no way to handle out-of-vocabulary words").
- *   - "q1-char", "q1-sub": the NLP page's prose is 13,161 characters and
- *     2,630 o200k_base tokens, 5.0 characters a token ("five times as many
+ *   - "q1-char", "q1-sub": the NLP page's prose is 13,159 characters and
+ *     2,631 o200k_base tokens, 5.0 characters a token ("five times as many
  *     positions", said "five times as long as subword tokens"), so 25
  *     times the pairs; 1.35 tokens a word on it ("one point four");
  *     o200k_base has 200,019 tokens ("two hundred thousand pieces",

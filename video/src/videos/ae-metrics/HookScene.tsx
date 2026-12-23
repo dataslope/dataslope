@@ -25,7 +25,7 @@ const TILE_W = 400;
 const TILE_H = 160;
 const TILE_B = 860;
 const DIALS = { x: 600, w: 180 };
-const HERO = { x: 1530, w: 290 };
+const HERO = { x: 1550, w: 270 };
 const SQUARES_Y = 800;
 const SQ = 48;
 const SMALL = 36;
@@ -36,7 +36,7 @@ const QUICK = 11;
  * The opening, the plan's bridge from Part 7: every test on the page's two
  * tables passes (four checks, each "pass" in neutral ink, since passing is
  * not the right answer here), and two dashboards titled "Revenue" read
- * 1,949.25 and 4,555.25. Under them, the two queries, small and unmarked as
+ * 1,949.25 and 4,555.25. Under them, the two queries, unmarked as
  * wrong: orders alone, and the page's join. Then the promise, counted from
  * what the video does: eight numbered squares and eleven smaller ones. The
  * pelican, the hero, holds its one catch on the right.
@@ -59,7 +59,7 @@ export const HookScene: React.FC = () => {
   const eightAt = n.word("plan", "Eight are worked through");
   const pageAt = n.word("plan", "the same twelve orders in Postgres");
   const tenAt = n.word("plan", "eleven come quickly");
-  const end = n.beat("plan").to;
+  const end = n.pageEnd("plan");
 
   const testsTop = y(TESTS_Y);
   const tileTop = y(TILE_Y);
@@ -95,13 +95,13 @@ export const HookScene: React.FC = () => {
             <React.Fragment key={t.id}>
               {i > 0 ? <ColumnRule x={x - 30} top={testsTop + 4} height={h(64)} at={at} /> : null}
               <Ink at={at} dur={12} style={{ left: x, top: testsTop }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "0.5em", fontSize: 22, whiteSpace: "nowrap" }}>
-                  <span style={{ fontFamily: MONO, fontSize: 22, fontWeight: 500, color: INK }}>{TESTS[t.id].test}</span>
+                <div style={{ display: "flex", alignItems: "center", gap: "0.5em", fontSize: 24, whiteSpace: "nowrap" }}>
+                  <span style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, color: INK }}>{TESTS[t.id].test}</span>
                   <Badge tone="gray" size={22} style={{ fontFamily: SANS, opacity: ease(frame, at + 6, 8) }}>
                     pass
                   </Badge>
                 </div>
-                <div style={{ fontFamily: MONO, fontSize: 20, color: INK_SOFT, marginTop: 12, whiteSpace: "nowrap" }}>{TESTS[t.id].on}</div>
+                <div style={{ fontFamily: MONO, fontSize: 22, color: INK_SOFT, marginTop: 12, whiteSpace: "nowrap" }}>{TESTS[t.id].on}</div>
               </Ink>
             </React.Fragment>
           );
@@ -129,14 +129,13 @@ export const HookScene: React.FC = () => {
           />
         ))}
 
-        {/* ── Their queries, small: neither errors ── */}
-        <Listing lines={DASHBOARDS.a.sql} x={X0} top={listTop} width={TILE_W} size={19} at={errorsAt - 2} />
+        {/* ── Their queries: neither errors ── */}
+        <Listing lines={DASHBOARDS.a.sql} x={X0} top={listTop} width={470} at={errorsAt - 2} />
         <Listing
           lines={DASHBOARDS.b.sql}
           x={TILE_B}
           top={listTop}
-          width={560}
-          size={19}
+          width={710}
           at={errorsAt + 4}
           marks={[{ line: "JOIN", text: "JOIN", at: joinsAt + 4, out: end }]}
         />
@@ -166,7 +165,7 @@ export const HookScene: React.FC = () => {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                ...label(deep ? 21 : 19, tone > 0.5 ? PAPER : BLUE_INK),
+                ...label(22, tone > 0.5 ? PAPER : BLUE_INK),
                 fontWeight: 500,
                 ...TABULAR,
                 opacity: p,
@@ -188,7 +187,7 @@ export const HookScene: React.FC = () => {
           </span>
         </Note>
         <Note at={pageAt} x={squaresEnd + 34} y={sqTop + h(44)}>
-          <span style={noteLine(21, INK_SOFT)}>Most on the same twelve orders, in Postgres</span>
+          <span style={noteLine(22, INK_SOFT)}>Most on the same twelve orders, in Postgres</span>
         </Note>
       </Drift>
     </AbsoluteFill>

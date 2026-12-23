@@ -135,7 +135,7 @@ export const DistinctScene: React.FC = () => {
         />
 
         {/* ── DISTINCT makes three rows again ── */}
-        <Caption at={addsAt - 4} x={LIST_X} top={y(TOP) - 40} out={totalAt - 4}>
+        <Caption at={addsAt - 4} x={LIST_X} top={y(TOP) - 42} out={totalAt - 4}>
           The rows: <Mono>SELECT DISTINCT</Mono>
         </Caption>
         <Listing lines={DISTINCT.rows.lines} x={LIST_X} top={y(TOP)} width={LIST_W} size={24} at={addsAt - 4} marks={[{ line: 0, at: addsAt + 6 }]} out={totalAt - 4} />
@@ -148,7 +148,7 @@ export const DistinctScene: React.FC = () => {
         />
 
         {/* ── Then the total: SUM(DISTINCT amount) counts 50.00 once ── */}
-        <Caption at={totalAt + 2} x={LIST_X} top={y(TOP) - 40}>
+        <Caption at={totalAt + 2} x={LIST_X} top={y(TOP) - 42}>
           Then the total: <Mono>DISTINCT</Mono> inside <Mono>SUM</Mono>
         </Caption>
         <Listing lines={DISTINCT.sum.lines} x={LIST_X} top={y(TOP)} width={LIST_W} size={24} at={totalAt + 4} marks={[{ line: 0, at: sumAt + 8, color: MARK_BAD }]} />
@@ -186,6 +186,6 @@ export const DistinctScene: React.FC = () => {
 /** A listing's small title, over its top rule. */
 const Caption: React.FC<{ at: number; out?: number; x: number; top: number; children: React.ReactNode }> = ({ at, out, x, top, children }) => (
   <Ink at={at} dur={12} out={out} style={{ left: x, top, whiteSpace: "nowrap" }}>
-    <span style={label(22, INK_SOFT)}>{children}</span>
+    <span style={label(24, INK_SOFT)}>{children}</span>
   </Ink>
 );

@@ -41,6 +41,7 @@ export const PointScene: React.FC = () => {
     x: 200,
     y: y(ERD_Y),
     width: 380,
+    text: 24,
     name: "customers",
     columns: [
       { name: "customer_id", type: "integer", key: "PK" },
@@ -52,6 +53,7 @@ export const PointScene: React.FC = () => {
     x: 1180,
     y: y(ERD_Y),
     width: 420,
+    text: 24,
     name: "orders",
     columns: [
       { name: "order_id", type: "integer", key: "PK" },
@@ -81,9 +83,9 @@ export const PointScene: React.FC = () => {
 
       <Kicker at={from - 10}>Foreign keys</Kicker>
       <Drift from={from} to={end + 50}>
-        <Headline lead="Another table's key," turn="stored here." at={from - 6} turnAt={storesAt - 2} />
+        <Headline lead="Another table’s key," turn="stored here." at={from - 6} turnAt={storesAt - 2} />
 
-        <FigLabel n="9" title="Customers and orders, linked by the customer's key" at={orderAt - 6} x={customers.x} y={y(FIG_Y)} />
+        <FigLabel n="9" title="Customers and orders, linked by the customer’s key" at={orderAt - 6} x={customers.x} y={y(FIG_Y)} />
         <Entity
           layout={orders}
           at={orderAt - 4}
@@ -95,21 +97,21 @@ export const PointScene: React.FC = () => {
 
         {/* Parent and child, over each box. */}
         <Note at={parentAt - 2} x={customers.x} y={customers.y - 50} from="up">
-          <Tag color={INK} size={21}>
+          <Tag color={INK} size={22}>
             parent
           </Tag>
-          <span style={{ ...note(21, INK_SOFT), marginLeft: 12 }}>the table pointed at</span>
+          <span style={{ ...note(22, INK_SOFT), marginLeft: 12 }}>the table pointed at</span>
         </Note>
         <Note at={childAt - 2} x={orders.x} y={orders.y - 50} from="up">
-          <Tag color={KEY_INK} size={21}>
+          <Tag color={KEY_INK} size={22}>
             child
           </Tag>
-          <span style={{ ...note(21, INK_SOFT), marginLeft: 12 }}>holds the pointer</span>
+          <span style={{ ...note(22, INK_SOFT), marginLeft: 12 }}>holds the pointer</span>
         </Note>
 
         {/* The many side: the crow's foot swells as it is named. */}
         <Svg opacity={manySwell}>
-          <circle cx={o[0] - 22} cy={o[1]} r={34} fill="none" stroke={ACCENT} strokeWidth={2.4} />
+          <circle cx={o[0] - 22} cy={o[1]} r={34} fill="none" stroke={BAR} strokeWidth={2.4} />
         </Svg>
         <Note at={manyAt - 2} x={midX + 16} y={o[1] + 18}>
           <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
@@ -140,13 +142,13 @@ export const PointScene: React.FC = () => {
                 background: PAPER,
                 display: "flex",
                 alignItems: "center",
-                // Level with the entity's column names: its pad, its PK/FK badge, the gap.
-                paddingLeft: ENTITY.pad + 32 + ENTITY.gap,
+                // Level with the entity's column names, inside its own 2px border.
+                paddingLeft: orders.nameX - orders.x - 2,
                 opacity: p,
                 transform: `translateY(${(1 - p) * -10}px)`,
               }}
             >
-              <span style={{ fontFamily: MONO, fontSize: 21, color: INK_SOFT }}>
+              <span style={{ fontFamily: MONO, fontSize: 24, color: INK_SOFT }}>
                 <Strike at={copiesAt + 4 + i * 4}>{name}</Strike>
               </span>
             </div>
@@ -157,7 +159,7 @@ export const PointScene: React.FC = () => {
             <div>
               Just <Mono color={KEY_INK}>customer_id</Mono>.
             </div>
-            <div style={{ color: INK_SOFT }}>The customer&apos;s details live in one place.</div>
+            <div style={{ color: INK_SOFT }}>The customer’s details live in one place.</div>
           </div>
         </Note>
         <Spot id="db-keys-tag" at={customerAt + 4} left={285} top={y(680) + 25} width={200} height={200} />

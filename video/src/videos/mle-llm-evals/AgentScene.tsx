@@ -84,7 +84,7 @@ const Chain: React.FC<{
             width: 52,
             top: y + 28,
             textAlign: "center",
-            ...label(19, INK_SOFT),
+            ...label(22, INK_SOFT),
             opacity: ease(frame, at + 6 + i * 2, 8),
           }}
         >
@@ -178,7 +178,7 @@ export const AgentScene: React.FC = () => {
   // over the top and the result under it.
   const model: Rect = { cx: 300, cy: y(470), w: 230, h: 76 };
   const app: Rect = { cx: 1030, cy: y(470), w: 270, h: 76 };
-  const call: Rect = { cx: 665, cy: y(350), w: 500, h: 62 };
+  const call: Rect = { cx: 665, cy: y(350), w: 550, h: 62 };
   const result: Rect = { cx: 665, cy: y(590), w: 340, h: 62 };
   const g = 8;
   const up: Pt[] = [
@@ -261,22 +261,22 @@ export const AgentScene: React.FC = () => {
             r={call}
             at={callAt}
             mono
-            size={24}
+            size={27}
             title={
               <>
                 file_ticket(<span style={{ opacity: ease(frame, argsAt - 2, 10) }}>{'{"priority": "high"}'}</span>)
               </>
             }
           />
-          <Line x={call.cx} width={420} align="center" y={call.cy + 44} at={argsAt} size={21} color={INK_SOFT}>
-            tool name + JSON arguments
+          <Line x={call.cx} width={420} align="center" y={call.cy + 44} at={argsAt} size={22} color={INK_SOFT}>
+            Tool name + JSON arguments
           </Line>
           <Arrow points={over} at={appAt - 4} />
           <Box r={app} at={appAt} title="Application" icon={AppWindow} sub="runs it" />
           <Arrow points={down} at={backAt - 6} color={DATA} />
           <Box r={result} at={backAt} title="Ticket 4127 filed" tone="data" tones={[{ at: backInAt, tone: "lit" }]} size={24} />
-          <Line x={result.cx} width={420} align="center" y={result.cy - 74} at={backAt + 4} size={21} color={INK_SOFT}>
-            the result, back into the context
+          <Line x={result.cx} width={420} align="center" y={result.cy - 74} at={backAt + 4} size={22} color={INK_SOFT}>
+            The result, back into the context
           </Line>
           <Arrow points={home} at={backAt + 4} color={DATA} />
 
@@ -284,7 +284,7 @@ export const AgentScene: React.FC = () => {
           {riding && !inBox ? <Dot at={dotAt} color={DATA} r={8} /> : null}
           <Line x={(model.cx + app.cx) / 2} width={200} align="center" y={model.cy - 16} at={loopAt} size={24} weight={600}>
             {frame >= doneAt ? (
-              <span>done</span>
+              <span>Done</span>
             ) : (
               <>
                 step <Num>{step}</Num>
@@ -306,7 +306,7 @@ export const AgentScene: React.FC = () => {
 
           {/* An idempotent tool: two calls, one ticket. */}
           <div style={{ position: "absolute", left: X0, top: y(788), display: "flex", alignItems: "center", gap: 16, fontSize: 26 }}>
-            <span style={{ ...note(26, GOOD_INK), fontWeight: 600, width: LABEL_W, opacity: ease(frame, idemAt - 2, 10) }}>Idempotent tools</span>
+            <span style={{ ...note(26, INK), fontWeight: 600, width: LABEL_W, opacity: ease(frame, idemAt - 2, 10) }}>Idempotent tools</span>
             <Tag at={keyAt - 2} size={26}>
               <Code>file_ticket(key=&quot;7f3&quot;)</Code>
             </Tag>
@@ -316,7 +316,7 @@ export const AgentScene: React.FC = () => {
             <span style={{ opacity: ease(frame, oneAt - 6, 8) }}>
               <InlineArrow at={oneAt - 6} size={26} />
             </span>
-            <span style={{ display: "flex", alignItems: "center", gap: 10, ...note(26, GOOD_INK), fontWeight: 600, opacity: ease(frame, oneAt, 10) }}>
+            <span style={{ display: "flex", alignItems: "center", gap: 10, ...note(26, INK), fontWeight: 600, opacity: ease(frame, oneAt, 10) }}>
               <Tick at={oneAt + 2} size={26} />
               One ticket
             </span>

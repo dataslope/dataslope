@@ -3,9 +3,9 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { BAR, BLUE_INK, INK, INK_SOFT, PAPER, TABULAR, label, note } from "../../editorial/style";
+import { BAR, INK, INK_SOFT, PAPER, TABULAR, label, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
-import { ds } from "../../theme/brand";
+import { ds, inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
 import { I, MathRun } from "../../editorial/math";
 import { useNarration } from "../../narration/NarrationContext";
@@ -26,13 +26,27 @@ const BLEND_X = 1290;
 const PICK = 2;
 /** Query, key and value: three chips per token, in three inks. */
 const QKV = [
-  { name: "q", color: BAR },
-  { name: "k", color: WARM },
-  { name: "v", color: ds("purple", 500) },
+  { name: "q", color: BAR, long: "Query", says: "what a token looks for" },
+  { name: "k", color: WARM, long: "Key", says: "what it offers" },
+  { name: "v", color: ds("purple", 500), long: "Value", says: "what it passes on" },
 ];
+const CHIP_X = TOK_X + 110;
+const CHIP = 42;
+
+/** One of the three chips, its letter in black on the tint. */
+const Chip: React.FC<{ x: number; y: number; h: number; name: string; color: string }> = ({ x, y, h, name, color }) => (
+  <g>
+    <rect x={x} y={y} width={CHIP} height={h} rx={5} fill={`color-mix(in srgb, ${color} 30%, ${PAPER})`} stroke={color} strokeWidth={2} />
+    <text x={x + CHIP / 2} y={y + h / 2 + 8} textAnchor="middle" style={{ fontFamily: MONO, fontSize: 24, fontWeight: 500, fill: INK }}>
+      {name}
+    </text>
+  </g>
+);
 
 /**
- * Question 12: the formula, its parts marked as they are named, with where
+ * Question 12: first what it does, one token drawing on the others through
+ * lines as thick as their weights, and what a query, a key and a value are
+ * for. Then the formula, its parts marked as they are named, with where
  * Q, K and V come from (three learned matrices) and what d is; four tokens
  * each making a query, a key and a value; their dot-product scores, then the softmaxed
  * weights as a heat map whose rows each add to 1.00; and one row's output
@@ -48,6 +62,13 @@ export const AttnScene: React.FC = () => {
   const from = n.beat("attn").from;
   const qAt = n.word("attn", "Question twelve");
   const textAt = n.word("attn", "What is self-attention");
+  const drawAt = n.word("attn-why", "draw on the others");
+  const relevanceAt = n.word("attn-why", "weighted by relevance");
+  const forAt = [
+    n.word("attn-why", "A token's query"),
+    n.word("attn-why", "its key"),
+    n.word("attn-why", "its value"),
+  ];
   const makesAt = n.word("attn-qkv", "Three learned matrices");
   const scoreAt = n.word("attn-score", "Score every query against every key");
   const dotAt = n.word("attn-score", "with a dot product");
@@ -98,7 +119,7 @@ export const AttnScene: React.FC = () => {
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}><MathRun>
               <I>Q</I>, <I>K</I>, <I>V</I>
             </MathRun>
-            : each token&apos;s vector × three learned matrices</span>
+            : each token’s vector × three learned matrices</span>
         </Note>
         <Note at={entriesAt - 2} x={X0 + 560} y={y(326)}>
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>
@@ -125,28 +146,52 @@ export const AttnScene: React.FC = () => {
         {/* ── Four tokens, each with a query, a key and a value ── */}
         {A.tokens.map((t, i) => (
           <React.Fragment key={t}>
-            <Tagline x={TOK_X} y={rowY(i) + h(16)} at={makesAt - 4 + i * 2} size={26} color={INK} weight={500}>
+            <Tagline x={TOK_X} y={rowY(i) + h(16)} at={textAt + 14 + i * 2} size={26} color={INK} weight={500}>
               {t}
             </Tagline>
             <Svg opacity={ease(frame, makesAt + 4 + i * 2, 10)}>
               {QKV.map((c, k) => (
-                <g key={c.name}>
-                  <rect x={TOK_X + 110 + k * 46} y={rowY(i) + h(14)} width={38} height={h(38)} rx={5} fill={`color-mix(in srgb, ${c.color} 30%, ${PAPER})`} stroke={c.color} strokeWidth={2} />
-                  <text x={TOK_X + 110 + k * 46 + 19} y={rowY(i) + h(14) + h(38) / 2 + 7} textAnchor="middle" style={{ fontFamily: MONO, fontSize: 20, fontWeight: 500, fill: INK }}>
-                    {c.name}
-                  </text>
-                </g>
+                <Chip key={c.name} x={CHIP_X + k * (CHIP + 8)} y={rowY(i) + h(14)} h={h(38)} name={c.name} color={c.color} />
               ))}
             </Svg>
           </React.Fragment>
         ))}
-        <Tagline x={TOK_X + 110} y={rowY(0) - h(28)} at={makesAt + 4} size={19}>
+        <Tagline x={CHIP_X} y={rowY(0) - h(28)} at={makesAt + 4} size={22}>
           query, key, value
         </Tagline>
 
+        {/* ── What it does: one token taking from every other, by weight ── */}
+        <Svg opacity={1 - ease(frame, makesAt - 8, 10)}>
+          {A.tokens.map((t, j) => {
+            if (j === PICK) return null;
+            const p = ease(frame, drawAt + Math.abs(j - PICK) * 4, 16);
+            const y0 = rowY(j) + h(ROW_H) / 2;
+            const y1 = rowY(PICK) + h(ROW_H) / 2;
+            const bend = CHIP_X + 60 + 50 * Math.abs(j - PICK);
+            const w = 2.5 + 14 * A.weights[PICK][j] * ease(frame, relevanceAt, 14);
+            return (
+              <path key={t} d={`M${CHIP_X - 14},${y0} C${bend},${y0} ${bend},${y1} ${CHIP_X - 14},${y1}`} fill="none" stroke={OK} strokeWidth={w} opacity={0.8} strokeLinecap="round" pathLength={1} strokeDasharray={`${p} 1`} />
+            );
+          })}
+        </Svg>
+        {/* What the three are for: gone before the scores take their place. */}
+        {QKV.map((c, k) => (
+          <Note key={c.name} at={forAt[k] - 2} x={GX} y={rowY(k) + h(10)} out={scoreAt - 8}>
+            <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+              <svg width={CHIP + 4} height={h(38) + 4} style={{ overflow: "visible" }}>
+                <Chip x={2} y={2} h={h(38)} name={c.name} color={c.color} />
+              </svg>
+              <span style={{ ...note(28, INK), whiteSpace: "nowrap" }}>
+                <b style={{ display: "inline-block", width: 100 }}>{c.long}</b>
+                {c.says}
+              </span>
+            </div>
+          </Note>
+        ))}
+
         {/* ── The grid: scores, then weights ── */}
         {A.tokens.map((t, j) => (
-          <Tagline key={t} x={GX + j * GW + GW / 2} y={rowY(0) - h(34)} width={GW} align="center" at={scoreAt + j * 2} size={21} color={INK}>
+          <Tagline key={t} x={GX + j * GW + GW / 2} y={rowY(0) - h(34)} width={GW} align="center" at={scoreAt + j * 2} size={22} color={INK}>
             {t}
           </Tagline>
         ))}
@@ -165,18 +210,18 @@ export const AttnScene: React.FC = () => {
           format={(v) => v.toFixed(2)}
           fill={{ color: OK, at: softAt + 6, max: 0.8 }}
         />
-        <Tagline x={GX + 2 * GW} y={rowY(4) + h(10)} width={4 * GW} align="center" at={scoreAt + 6} out={softAt} size={19}>
+        <Tagline x={GX + 2 * GW} y={rowY(4) + h(10)} width={4 * GW} align="center" at={scoreAt + 6} out={softAt} size={22}>
           Each query against each key<span style={{ opacity: ease(frame, dotAt - 2, 10) }}>, by dot product</span>
         </Tagline>
-        <Tagline x={GX + 2 * GW} y={rowY(4) + h(10)} width={4 * GW} align="center" at={softAt + 6} size={19}>
+        <Tagline x={GX + 2 * GW} y={rowY(4) + h(10)} width={4 * GW} align="center" at={softAt + 6} size={22}>
           Weights: how much each token takes from each
         </Tagline>
         {A.roundedSums.map((s, i) => (
-          <Tagline key={i} x={SUM_X} y={rowY(i) + h(20)} at={rowAt + i * 3} size={24} color={OK_INK} weight={500}>
+          <Tagline key={i} x={SUM_X} y={rowY(i) + h(20)} at={rowAt + i * 3} size={24} color={INK} weight={500}>
             = {s.toFixed(2)}
           </Tagline>
         ))}
-        <Tagline x={SUM_X} y={rowY(0) - h(34)} at={rowAt} size={19}>
+        <Tagline x={SUM_X} y={rowY(0) - h(34)} at={rowAt} size={22}>
           row sum
         </Tagline>
         <Svg>
@@ -213,13 +258,13 @@ export const AttnScene: React.FC = () => {
           <Note key={t} at={blendAt + 2 + j * 3} x={BLEND_X + 30} y={rowY(0) + h(52) + j * h(46)}>
             <span style={{ ...note(25, INK), whiteSpace: "nowrap", ...TABULAR }}>
               <span style={{ display: "inline-block", width: 28 }}>{j > 0 ? "+" : ""}</span>
-              <b style={{ color: OK_INK }}>{A.weights[PICK][j].toFixed(2)}</b> × <span style={{ fontFamily: MONO, fontSize: 23, color: BLUE_INK }}>v</span>
+              <b style={{ color: OK_INK }}>{A.weights[PICK][j].toFixed(2)}</b> × <span style={{ fontFamily: MONO, fontSize: 24, color: inkOf.purple }}>v</span>
               <span style={{ ...label(23, INK_SOFT) }}>({t})</span>
             </span>
           </Note>
         ))}
         <Note at={onceAt + 2} x={BLEND_X} y={rowY(0) + h(52) + 4 * h(46) + h(20)}>
-          <span style={{ ...note(25, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             <Mark at={onceAt + 6}>All four rows at once</Mark>
           </span>
         </Note>

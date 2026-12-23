@@ -126,10 +126,10 @@ export const SolidScene: React.FC = () => {
         {/* L: the square, from question 3. */}
         <Box x={EX_X} y={exTop(2)} w={150} h={BOX_H} at={lAt + 8} title="Square" size={22} tone="bad" dim={dim} />
         <Flow points={[[EX_X + 156, mid(2)], [EX_X + 232, mid(2)]]} at={lAt + 12} dur={8} width={2.2} head={12} dim={dim} />
-        <Box x={EX_X + 240} y={exTop(2)} w={250} h={BOX_H} at={lAt + 14} title="where a rectangle fits" size={21} dashed dim={dim} />
+        <Box x={EX_X + 240} y={exTop(2)} w={250} h={BOX_H} at={lAt + 14} title="where a rectangle fits" size={22} dashed dim={dim} />
         <Mark2 at={couldntAt + 4} kind="cross" size={32} style={{ left: EX_X + 512, top: mid(2) - 16, opacity: 1 - ease(frame, dim, 14) * 0.6 }} />
-        <Line x={EX_X + 566} y={mid(2) - 16} at={couldntAt + 2} size={24} color={ACCENT_INK} weight={500} dim={dim}>
-          The square couldn&apos;t
+        <Line x={EX_X + 566} y={mid(2) - 16} at={couldntAt + 2} size={24} color={INK} weight={500} dim={dim}>
+          The square couldn’t
         </Line>
 
         {/* I: the stock screen, on a small interface. */}
@@ -137,7 +137,7 @@ export const SolidScene: React.FC = () => {
         <Flow points={[[EX_X + 196, mid(3)], [EX_X + 272, mid(3)]]} at={stockAt + 8} dur={8} width={2.2} head={12} dim={dim} />
         <Box x={EX_X + 280} y={exTop(3)} w={180} h={BOX_H} at={stockAt + 10} title="reads stock" size={22} tone="ok" dim={dim} />
         <Box x={EX_X + 520} y={exTop(3)} w={300} h={BOX_H} at={refundsAt} size={22} tone="bad" dashed dim={dim}>
-          <span style={{ ...label(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             <Strike at={refundsAt + 10}>stock and refunds</Strike>
           </span>
         </Box>
@@ -150,7 +150,7 @@ export const SolidScene: React.FC = () => {
         <Box x={EX_X + 270} y={exTop(4)} w={220} h={BOX_H} at={dAt + 12} title="sends a message" size={22} tone="ok" dashed dim={dim} lit={pulse(frame, nextAt, 24)} />
         <Flow points={[[EX_X + 572, mid(4)], [EX_X + 498, mid(4)]]} at={dAt + 22} dur={8} width={2.2} head={12} dim={dim} />
         <Box x={EX_X + 580} y={exTop(4)} w={190} h={BOX_H} at={dAt + 18} title="Email sender" size={22} dim={dim} />
-        <Line x={EX_X + 800} y={mid(4) - 16} at={nextAt} size={24} weight={500} color={BLUE_INK} dim={dim}>
+        <Line x={EX_X + 800} y={mid(4) - 16} at={nextAt} size={24} weight={500} color={INK_SOFT} dim={dim}>
           Question 5
         </Line>
 

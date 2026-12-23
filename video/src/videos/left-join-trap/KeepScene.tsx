@@ -69,7 +69,7 @@ export const KeepScene: React.FC = () => {
       ) : null}
 
       <Fig n="1" at={figAt - 6} x={CUST_X} y={y(380)}>
-        Four of the lesson&apos;s customers, and every order they placed
+        Four customers, and every order they placed
       </Fig>
       {[
         { x: CUST_X, name: "customers", at: custAt - 4 },
@@ -100,7 +100,7 @@ export const KeepScene: React.FC = () => {
       <Note at={neverAt + 4} x={NOTE_X} y={top + g.headH + 6} width={700}>
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <span style={noteText(24, INK)}>
-            Every order&apos;s <Mono>customer_id</Mono> is {ORDER_CUSTOMER_IDS.join(" or ")}.
+            Every order’s <Mono>customer_id</Mono> is {ORDER_CUSTOMER_IDS.join(" or ")}.
           </span>
           <span style={noteText(24)}>
             Nothing points at {NO_ORDER_IDS.join(" or ")}: {NO_ORDERS.join(" and ")} have no orders.

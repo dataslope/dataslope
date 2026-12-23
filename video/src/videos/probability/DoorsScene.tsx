@@ -138,12 +138,12 @@ export const DoorsScene: React.FC = () => {
       {/* High on the door, well clear of its knob. */}
       <Note at={pickAt + 4} x={DOOR.x[0] + DOOR.w / 2} y={top + dh * 0.28} from="up">
         <span style={{ ...label(24, STAT_INK), display: "inline-block", transform: "translateX(-50%)", whiteSpace: "nowrap", background: PAPER, padding: "2px 10px", borderRadius: 6 }}>
-          your pick
+          Your pick
         </span>
       </Note>
       {/* What the open door shows, in the middle of its dark doorway. */}
       <Note at={goatAt} x={DOOR.x[2] + DOOR.w / 2 + (DOORWAY_X - 0.5) * dh * DOOR_ASPECT} y={top + dh * 0.44} from="up">
-        <span style={{ ...label(28, PAPER), display: "inline-block", transform: "translateX(-50%)" }}>goat</span>
+        <span style={{ ...label(28, PAPER), display: "inline-block", transform: "translateX(-50%)" }}>Goat</span>
       </Note>
       <Ink at={hostAt - 2} dur={14} style={{ left: DOOR.x[0], top: top + dh + 94, whiteSpace: "nowrap" }}>
         <span style={{ ...note(26, INK_SOFT) }}>The host knows where the car is, and opens a door with a goat.</span>
@@ -161,7 +161,7 @@ export const DoorsScene: React.FC = () => {
         ) : null}
       </Svg>
       <Note at={switchAt} x={(x1 + x2) / 2} y={ay - 30} from="up">
-        <span style={{ ...body(32, true), color: DATA_INK, display: "inline-block", transform: "translateX(-50%)", whiteSpace: "nowrap" }}>switch?</span>
+        <span style={{ ...body(32, true), color: DATA_INK, display: "inline-block", transform: "translateX(-50%)", whiteSpace: "nowrap" }}>Switch?</span>
       </Note>
 
       {/* ── The column, and the letters ── */}
@@ -199,7 +199,7 @@ export const DoorsScene: React.FC = () => {
         );
       })}
       <Note at={wrongAt - 4} x={1250} y={y(860) + 18}>
-        <span style={{ ...note(23, STAT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Thousands of letters: she&apos;s wrong.</span>
+        <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Thousands of letters: she’s wrong.</span>
       </Note>
     </AbsoluteFill>
   );

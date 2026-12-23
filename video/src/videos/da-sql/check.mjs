@@ -1,5 +1,5 @@
 // Runs every statement the da-sql video shows on the site's Postgres engine
-// (PGlite, PostgreSQL 18), the engine the Data Analyst SQL page's blocks run
+// (PGlite, PostgreSQL 19), the engine the Data Analyst SQL page's blocks run
 // in the reader's browser, and writes what came back to results.json, which
 // data.ts reads. From the repo root:
 //
@@ -226,7 +226,7 @@ INSERT INTO products VALUES ('Mug'), ('Tee'), ('Cap');`,
     // The numbers the delete below gives each copy, before it runs.
     rowNumbers: "SELECT id, email, ROW_NUMBER() OVER (PARTITION BY email ORDER BY id) AS rn FROM users ORDER BY id;",
     dedupe:
-      "WITH dupes AS (\n  SELECT id, ROW_NUMBER() OVER (\n    PARTITION BY email ORDER BY id) AS rn\n  FROM users)\nDELETE FROM users\nWHERE id IN (SELECT id FROM dupes WHERE rn > 1);",
+      "WITH dupes AS (\n  SELECT id, ROW_NUMBER() OVER (\n    PARTITION BY email ORDER BY id) AS rn\n  FROM users)\nDELETE FROM users\nWHERE id IN (\n  SELECT id FROM dupes\n  WHERE rn > 1);",
     afterDedupe: "SELECT id, email FROM users ORDER BY id;",
     crossJoin: "SELECT COUNT(*) FROM products CROSS JOIN regions;",
     crossJoinThousand: "SELECT COUNT(*) FROM generate_series(1, 1000) a CROSS JOIN generate_series(1, 1000) b;",

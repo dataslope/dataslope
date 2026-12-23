@@ -100,7 +100,7 @@ export const LawScene: React.FC = () => {
   const head = linePts[linePts.length - 1];
   const d = linePts.map(([k, v], i) => `${i ? "L" : "M"}${fx(k).toFixed(1)},${fy(v).toFixed(1)}`).join(" ");
 
-  // The red retrace of everything after the streak, during "swamped".
+  // The bolder retrace of everything after the streak, during "swamped".
   const swamp = interpolate(frame, [swampedAt - 6, Math.max(swampedAt + 14, tableInFrom)], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -147,18 +147,18 @@ export const LawScene: React.FC = () => {
           {TICKS.map((k, ti) => (
             <g key={k} opacity={ease(frame, everyAt - 4 + ti * 5, 8)}>
               <line x1={fx(k)} x2={fx(k)} y1={y(CH.base) + 1} y2={y(CH.base) + 7} stroke={INK} strokeWidth={1.2} />
-              <text x={fx(k)} y={y(CH.base) + 32} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 21, fontWeight: 500, fill: INK_SOFT }}>
+              <text x={fx(k)} y={y(CH.base) + 32} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
                 {k.toLocaleString("en-US")}
               </text>
             </g>
           ))}
-          <text x={CH.x1} y={y(CH.base) + 64} textAnchor="end" style={{ fontFamily: SANS, fontSize: 21, fontWeight: 500, fill: INK_SOFT }}>
+          <text x={CH.x1} y={y(CH.base) + 64} textAnchor="end" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
             flips so far (log scale)
           </text>
           {[0, 0.25, 0.5, 0.75, 1].map((p) => (
             <g key={p}>
               <line x1={CH.x0 - 6} x2={CH.x0} y1={fy(p)} y2={fy(p)} stroke={INK} strokeWidth={1.2} />
-              <text x={CH.x0 - 14} y={fy(p) + 7} textAnchor="end" style={{ fontFamily: SANS, fontSize: 21, fontWeight: 500, fill: INK_SOFT }}>
+              <text x={CH.x0 - 14} y={fy(p) + 7} textAnchor="end" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
                 {pct(p)}
               </text>
             </g>
@@ -225,12 +225,12 @@ export const LawScene: React.FC = () => {
           }}
         >
           {/* One line, one size: the numbers stand out by weight and color. */}
-          after <span style={{ color: INK, fontWeight: 500, ...TABULAR }}>{Math.round(K).toLocaleString("en-US")}</span> flips:{" "}
+          After <span style={{ color: INK, fontWeight: 500, ...TABULAR }}>{Math.round(K).toLocaleString("en-US")}</span> flips:{" "}
           <span style={{ color: DATA_INK, fontWeight: 500, ...TABULAR }}>{head ? pct(head[1]) : ""}</span>
         </div>
       ) : null}
       <Note at={fiveAt} x={CH.x1 + 12} y={fy(0.5) - 15}>
-        <span style={{ ...note(21, INK), fontWeight: 500, whiteSpace: "nowrap" }}>true {pct(0.5)}</span>
+        <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>True {pct(0.5)}</span>
       </Note>
 
       {/* The early band's ends, said aloud. */}
@@ -243,19 +243,19 @@ export const LawScene: React.FC = () => {
       </Note>
       <Note at={pointAt} x={fx(1000)} y={fy(LATE.hi) - 74} from="up">
         <span style={{ ...note(22, STAT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-          within {fmt(LATE_BOUND, 1)} points of {pct(0.5)}
+          Within {fmt(LATE_BOUND, 1)} points of {pct(0.5)}
         </span>
       </Note>
 
       {/* Short run, long run. */}
       <Ink at={noisyAt - 4} dur={14} style={{ left: fx(1.6), top: fy(1) - 8, whiteSpace: "nowrap" }}>
         <span style={{ ...body(34, true), color: INK }}>
-          <Sweep at={noisyAt}>noisy</Sweep>
+          <Sweep at={noisyAt}>Noisy</Sweep>
         </span>
       </Ink>
       <Ink at={stableAt - 4} dur={14} style={{ left: fx(1400), top: fy(1) - 8, whiteSpace: "nowrap" }}>
         <span style={{ ...body(34, true), color: INK }}>
-          <Sweep at={stableAt}>stable</Sweep>
+          <Sweep at={stableAt}>Stable</Sweep>
         </span>
       </Ink>
 
@@ -292,8 +292,8 @@ export const LawScene: React.FC = () => {
       })}
       <Leader points={[[landX, landY + LANDED.r + 8], [landX, fy(llnAt(STREAK[2])) - 12]]} at={paidAt + 14} dur={10} color={STAT} />
       <Note at={paidAt + 16} x={landX + 2 * LANDED.pitch + LANDED.r + 14} y={landY - 15}>
-        <span style={{ ...note(21, STAT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-          flips {STREAK[0]} to {STREAK_END}
+        <span style={{ ...note(22, STAT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          Flips {STREAK[0]} to {STREAK_END}
         </span>
       </Note>
       {/* High enough that "still ½" clears the chart's "true 50%" row. */}
@@ -308,7 +308,7 @@ export const LawScene: React.FC = () => {
         <span style={{ ...note(22, INK), lineHeight: 1.35 }}>A streak is never paid back, only swamped.</span>
       </Note>
       <Note at={afterEnd - 6} x={fx(30)} y={y(CH.base) - h(60)}>
-        <span style={{ ...note(21, DATA), fontWeight: 500, whiteSpace: "nowrap" }}>everything after the streak</span>
+        <span style={{ ...note(22, DATA), fontWeight: 500, whiteSpace: "nowrap" }}>Everything after the streak</span>
       </Note>
     </AbsoluteFill>
   );

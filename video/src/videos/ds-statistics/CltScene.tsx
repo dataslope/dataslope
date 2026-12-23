@@ -10,7 +10,7 @@ import { I, MathRun } from "../../editorial/math";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { CLT } from "./data";
-import { at, Axes, Curve, Drift, Mark, noteText, OK_INK, type Scale, Svg, X0 } from "./parts";
+import { at, Axes, Curve, Drift, Mark, noteText, type Scale, Svg, X0 } from "./parts";
 
 const PANEL_W = 470;
 const PANEL_GAP = 100;
@@ -61,7 +61,7 @@ export const CltScene: React.FC = () => {
   const twoKAt = n.word("lln", "five point one one");
   const whereAt = n.word("lln", "The LLN says where");
   const shapeAt = n.word("lln", "The CLT says what shape");
-  const clearAt = n.word("estimate-in", "estimating from it") + 4;
+  const clearAt = n.pageEnd("estimate-in") - 10;
   const end = n.beat("estimate-in").to;
 
   const panelOut = q5At - 4;
@@ -153,10 +153,10 @@ export const CltScene: React.FC = () => {
           );
         })}
         <Note at={halfAt} x={X0 + PANEL_W + PANEL_GAP} y={base + h(58)} out={panelOut}>
-          <span style={{ ...noteText(24, BLUE_INK) }}>The skew falls by half</span>
+          <span style={{ ...noteText(24, INK_SOFT) }}>The skew falls by half</span>
         </Note>
         <Note at={againAt} x={X0 + 2 * (PANEL_W + PANEL_GAP)} y={base + h(58)} out={panelOut}>
-          <span style={{ ...noteText(24, OK_INK) }}>and halves again</span>
+          <span style={{ ...noteText(24, INK_SOFT) }}>The skew halves again</span>
         </Note>
 
         <Note at={formulaAt} x={X0} y={y(740)} out={panelOut}>
@@ -165,21 +165,21 @@ export const CltScene: React.FC = () => {
           </span>
         </Note>
         <Note at={freeAt} x={X0} y={y(800)} out={panelOut}>
-          <span style={{ ...noteText(26, ACCENT_INK) }}>
-            Not free:{" "}
+          <span style={{ ...noteText(26, INK) }}>
+            <span style={{ color: ACCENT_INK }}>Not free:</span>{" "}
             <span style={{ opacity: ease(frame, tailsAt - 2, 10) }}>heavy tails, dependence, rare extreme events</span>
           </span>
         </Note>
         <Note at={thumbAt - 4} x={X0} y={y(856)} out={panelOut}>
           <span style={{ ...noteText(26, INK), ...TABULAR }}>
             n ≥ 30 is a rule of thumb, not a{" "}
-            <span style={{ color: ACCENT_INK }}>theorem</span>
+            <b>theorem</b>
           </span>
         </Note>
 
         {/* ── Question 5: one running average, settling ── */}
         <Note at={settleAt} x={X0} y={y(300)} out={clearAt}>
-          <span style={{ ...noteText(26, INK) }}>As a sample grows, its mean settles on the population&apos;s</span>
+          <span style={{ ...noteText(26, INK) }}>As a sample grows, its mean settles on the population’s</span>
         </Note>
         <Axes
           x={RUN_X}
@@ -190,7 +190,7 @@ export const CltScene: React.FC = () => {
           xTitle="draws"
           at={runAt - 6}
           out={clearAt}
-          size={19}
+          size={22}
         />
         <Curve points={[[RUN_X.a, ry(CLT.mu)], [RUN_X.b, ry(CLT.mu)]]} at={runAt - 2} dur={16} out={clearAt} color={INK} width={2.2} dash="7 6" />
         <Note at={runAt + 4} x={RUN_X.b + 14} y={ry(CLT.mu) - 16} out={clearAt}>

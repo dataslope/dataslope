@@ -8,7 +8,7 @@ import { badgeStyle, Note, Num } from "../../editorial/ui";
 import { SANS } from "../../theme/fonts";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { CodeSpan, Cross, Drift, OK, OK_INK, pulse, X0 } from "./parts";
+import { CodeSpan, Cross, Drift, OK, pulse, X0 } from "./parts";
 
 const T0 = 300;
 const PER_HOUR = 175;
@@ -92,7 +92,7 @@ export const SlaScene: React.FC = () => {
           {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((hr) => (
             <g key={hr}>
               <line x1={tx(hr)} x2={tx(hr)} y1={axisY} y2={axisY + 7} stroke={INK} strokeWidth={1.4} />
-              <text x={tx(hr)} y={axisY + 31} textAnchor="middle" style={svgText({ ...label(19, hr === DEADLINE ? INK : INK_SOFT), fontWeight: hr === DEADLINE ? 500 : 500 })}>
+              <text x={tx(hr)} y={axisY + 31} textAnchor="middle" style={svgText({ ...label(22, hr === DEADLINE ? INK : INK_SOFT), fontWeight: hr === DEADLINE ? 500 : 500 })}>
                 {`0${hr}:00`}
               </text>
             </g>
@@ -145,7 +145,7 @@ export const SlaScene: React.FC = () => {
         ) : null}
         <Note at={ordersAt} x={tx(DEADLINE) + 14} y={y(334)}>
           <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            <CodeSpan size={22}>daily_orders</CodeSpan> fresh by 06:00 UTC
+            <CodeSpan size={24}>daily_orders</CodeSpan> fresh by 06:00 UTC
           </span>
         </Note>
         {/* The callback fires at the deadline, while the run is still going. */}
@@ -181,7 +181,7 @@ export const SlaScene: React.FC = () => {
               transform: `scale(${1 + 0.06 * ring})`,
             }}
           >
-            missed: alert
+            Missed: alert
           </span>
         </Note>
 
@@ -192,7 +192,7 @@ export const SlaScene: React.FC = () => {
         {ways.map((w, i) => (
           <Note key={i} at={w.at - 2} x={X0} y={y(650) + i * h(48)}>
             <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
-              <b style={{ color: OK_INK }}>{i + 1}</b> <b>{w.lead}</b> {w.text}
+              <b>{i + 1}</b> <b>{w.lead}</b> {w.text}
               {i === 1 ? (
                 <span style={{ ...label(24, INK_SOFT) }}>
                   {" "}

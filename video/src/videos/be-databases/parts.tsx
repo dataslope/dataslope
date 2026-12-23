@@ -1,10 +1,11 @@
 import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
-import { arrowHead, lineLength, roundedPolyline, type Pt } from "../../components/arrow";
+import { arrowHead, roundedPolyline, type Pt } from "../../components/arrow";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { OK, OK_INK } from "../../editorial/interview";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, PAPER, TABULAR, label, note } from "../../editorial/style";
+import { onTint, tinted, underBands, RIGHT_BAND, WRONG_BAND } from "../../editorial/tint";
 import { Ink } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
@@ -56,7 +57,7 @@ export const RIGHT = 1824;
  * by (check:frames' "one line, one size"), and never under 19px.
  */
 export const SmallMono: React.FC<{ children: React.ReactNode; color?: string }> = ({ children, color }) => (
-  <span style={{ fontFamily: MONO, fontSize: "max(19px, 0.92em)", fontStyle: "normal", fontWeight: 500, fontVariantLigatures: "none", wordSpacing: "-0.3em", color }}>
+  <span style={{ fontFamily: MONO, fontSize: "max(22px, 0.92em)", fontStyle: "normal", fontWeight: 500, fontVariantLigatures: "none", wordSpacing: "-0.3em", color }}>
     {children}
   </span>
 );
@@ -73,9 +74,9 @@ export const lineOf = (lines: readonly string[], text: string): number => {
 };
 
 /** A mark's red band: the trap or the error. */
-export const MARK_RED = `color-mix(in srgb, ${ds("red", 500)} 26%, transparent)`;
+export const MARK_RED = WRONG_BAND;
 /** A mark's green band: the right answer. */
-export const MARK_GREEN = `color-mix(in srgb, ${OK} 24%, transparent)`;
+export const MARK_GREEN = RIGHT_BAND;
 
 // ── SQL ──────────────────────────────────────────────────────────────────────
 
@@ -104,15 +105,27 @@ const tokenize = (line: string): Token[] => {
   return out;
 };
 
-const Code: React.FC<{ line: string; size: number }> = ({ line, size }) => (
-  <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
-    {tokenize(line).map((t, i) => (
-      <span key={i} style={{ color: t.color, fontWeight: t.weight ?? 400 }}>
-        {t.text}
-      </span>
-    ))}
-  </span>
-);
+/** A listing's line; what a mark covers goes black as the mark comes in. */
+const Code: React.FC<{ line: string; size: number; marks: readonly LineMark[] }> = ({ line, size, marks }) => {
+  const frame = useCurrentFrame();
+  const tokens = tokenize(line);
+  return (
+    <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
+      {tokens.map((t, i) => {
+        const from = tokens.slice(0, i).reduce((n, k) => n + k.text.length, 0);
+        const over = marks.filter((m) => {
+          const start = m.text === undefined ? 0 : line.indexOf(m.text);
+          return from < start + (m.text ?? line).length && from + t.text.length > start;
+        });
+        return (
+          <span key={i} style={{ color: onTint(t.color, tinted(frame, over)), fontWeight: t.weight ?? 400 }}>
+            {t.text}
+          </span>
+        );
+      })}
+    </span>
+  );
+};
 
 const geometry = (size: number) => ({ lineH: Math.round(size * 1.8), padY: Math.round(size * 0.66), padX: Math.round(size * 0.8) });
 
@@ -220,7 +233,7 @@ export const Listing: React.FC<{
       {lines.map((line, i) =>
         frame >= (lineAt?.[i] ?? at + 4 + i * 3) - 1 ? (
           <Ink key={i} at={lineAt?.[i] ?? at + 4 + i * 3} dur={14} style={{ left: g.padX, top: g.padY + i * g.lineH, height: g.lineH, display: "flex", alignItems: "center" }}>
-            <Code line={line} size={size} />
+            <Code line={line} size={size} marks={marks.filter((m) => lineOf(lines, m.line) === i)} />
           </Ink>
         ) : null,
       )}
@@ -234,31 +247,40 @@ export const Listing: React.FC<{
  *  first parenthesis, after the "->" that nests it. */
 const NODE = /^(\s*(?:->\s+)?)([A-Z][A-Za-z ]*?)(?=\s+on\s|\s+using\s|\s*\(|$)/;
 
-/** One plan line: a node's name in ink, the rest soft, a detail's key soft
- *  and its value in ink. */
-const PlanText: React.FC<{ line: string; size: number }> = ({ line, size }) => {
+/** One plan line in parts: a node's name in ink, the rest soft, a detail's key
+ *  soft and its value in ink. A wrapped condition's second line is value. */
+const planTokens = (line: string): Token[] => {
   const node = line.match(NODE);
   const detail = line.match(/^(\s*)([A-Za-z ]+:)(.*)$/);
-  const base: React.CSSProperties = { fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none", color: INK_SOFT };
-  if (detail && !line.includes("->")) {
-    return (
-      <span style={base}>
-        {detail[1]}
-        {detail[2]}
-        <span style={{ color: INK }}>{detail[3]}</span>
-      </span>
-    );
-  }
-  if (node && node[2].trim()) {
-    return (
-      <span style={base}>
-        {node[1]}
-        <span style={{ color: INK, fontWeight: 500 }}>{node[2]}</span>
-        {line.slice(node[0].length)}
-      </span>
-    );
-  }
-  return <span style={base}>{line}</span>;
+  if (detail && !line.includes("->")) return [{ text: detail[1] + detail[2], color: INK_SOFT }, { text: detail[3], color: INK }];
+  if (/^\s+AND /.test(line)) return [{ text: line, color: INK }];
+  if (node && node[2].trim())
+    return [
+      { text: node[1], color: INK_SOFT },
+      { text: node[2], color: INK, weight: 500 },
+      { text: line.slice(node[0].length), color: INK_SOFT },
+    ];
+  return [{ text: line, color: INK_SOFT }];
+};
+
+/** A plan line, word by word, so that what a mark covers goes black. */
+const PlanText: React.FC<{ line: string; size: number; marks: readonly LineMark[] }> = ({ line, size, marks }) => {
+  const frame = useCurrentFrame();
+  const words = planTokens(line).flatMap((t) =>
+    t.text
+      .split(/(\s+)/)
+      .filter(Boolean)
+      .map((text) => ({ ...t, text })),
+  );
+  return (
+    <span style={{ fontFamily: MONO, fontSize: size, whiteSpace: "pre", fontVariantLigatures: "none" }}>
+      {underBands(frame, line, words, marks).map((t, i) => (
+        <span key={i} style={{ color: t.color, fontWeight: t.weight }}>
+          {t.text}
+        </span>
+      ))}
+    </span>
+  );
 };
 
 const PLAN_HEAD = 1.7;
@@ -291,7 +313,7 @@ export const PlanBox: React.FC<{
   marks?: readonly LineMark[];
   dim?: number;
   out?: number;
-}> = ({ lines, x, top, width, size = 20, at, step = 3, marks = [], dim, out }) => {
+}> = ({ lines, x, top, width, size = 24, at, step = 3, marks = [], dim, out }) => {
   const frame = useCurrentFrame();
   const g = geometry(size);
   const head = Math.round(size * PLAN_HEAD);
@@ -305,7 +327,7 @@ export const PlanBox: React.FC<{
       <div style={{ position: "absolute", left: 0, top: head - 1, width: width * p, height: 1, background: HAIRLINE }} />
       <div style={{ position: "absolute", left: 0, bottom: 0, width: width * p, height: 1.5, background: INK }} />
       <Ink at={at + 2} dur={12} style={{ left: g.padX, top: 0, height: head, display: "flex", alignItems: "center" }}>
-        <span style={{ fontFamily: MONO, fontSize: size, fontWeight: 500, color: INK_SOFT }}>QUERY PLAN</span>
+        <span style={{ fontFamily: MONO, fontSize: Math.min(size, 22), fontWeight: 500, color: INK_SOFT }}>QUERY PLAN</span>
       </Ink>
       <div style={{ position: "absolute", left: 0, top: planBodyTop(size), right: 0, bottom: 0 }}>
         {marks.map((m, k) => (
@@ -314,7 +336,7 @@ export const PlanBox: React.FC<{
         {lines.map((line, i) =>
           frame >= at + 3 + i * step ? (
             <Ink key={i} at={at + 4 + i * step} dur={12} style={{ left: g.padX, top: g.padY + i * g.lineH, height: g.lineH, display: "flex", alignItems: "center" }}>
-              <PlanText line={line} size={size} />
+              <PlanText line={line} size={size} marks={marks.filter((m) => lineOf(lines, m.line) === i)} />
             </Ink>
           ) : null,
         )}
@@ -336,7 +358,7 @@ export const PgError: React.FC<{
   size?: number;
   dim?: number;
   out?: number;
-}> = ({ x, top, width, at, message, size = 20, dim, out }) => {
+}> = ({ x, top, width, at, message, size = 22, dim, out }) => {
   const frame = useCurrentFrame();
   const d = dim === undefined ? 0 : ease(frame, dim, 14) * 0.55;
   const text = message.replace(/^ERROR:\s*/, "");
@@ -355,7 +377,7 @@ export const PgError: React.FC<{
           fontVariantLigatures: "none",
         }}
       >
-        <span style={{ color: ACCENT_INK, fontWeight: 500 }}>ERROR:</span> {text}
+        <span style={{ fontWeight: 600 }}>ERROR:</span> {text}
       </div>
     </Ink>
   );
@@ -402,7 +424,7 @@ export const Node: React.FC<{
    *  drawn shapes are lines. */
   bare?: boolean;
   children?: React.ReactNode;
-}> = ({ x, y, w, h, at, title, sub, tone = "data", size = 24, subSize = 21, dim, out, lit = 0, dashed, bare, children }) => {
+}> = ({ x, y, w, h, at, title, sub, tone = "data", size = 24, subSize = 22, dim, out, lit = 0, dashed, bare, children }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const p = pop(frame, at, fps, 16);
@@ -467,8 +489,6 @@ export const Flow: React.FC<{
     samples.length > 2
       ? samples
       : Array.from({ length: 41 }, (_, i) => [points[0][0] + ((points[1][0] - points[0][0]) * i) / 40, points[0][1] + ((points[1][1] - points[0][1]) * i) / 40] as Pt);
-  const len = lineLength(line);
-  const reach = Math.max(0, (len - head + 1) / len);
   const [sx, sy] = points[0];
   const [tx, ty] = points[points.length - 1];
   const across = Math.abs(tx - sx) >= Math.abs(ty - sy);
@@ -487,9 +507,9 @@ export const Flow: React.FC<{
           <path d={path} fill="none" stroke={color} strokeWidth={width} strokeDasharray={dash} />
         </g>
       ) : (
-        <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p * reach} 1`} />
+        <path d={path} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${p} 1`} />
       )}
-      <path d={arrowHead(line, head, 8, { filled: true })} fill={color} opacity={ease(frame, at + dur - 4, 5)} />
+      <path d={arrowHead(line, head, 8)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, at + dur - 4, 5)} />
     </svg>
   );
 };

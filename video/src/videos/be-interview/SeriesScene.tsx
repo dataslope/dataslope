@@ -3,6 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { BAR, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, label, note } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { NextLine, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -168,7 +169,7 @@ export const SeriesScene: React.FC = () => {
                   transform: `translateY(${(1 - pIn) * 10}px)`,
                 }}
               >
-                <div style={label(20, BLUE_INK)}>
+                <div style={label(22, onTint(BLUE_INK, lit(i)))}>
                   Part <Num>{p.n}</Num>
                 </div>
                 <div style={{ ...note(22, INK), fontWeight: 500, marginTop: 2, lineHeight: 1.15, whiteSpace: "nowrap" }}>{p.title}</div>
@@ -201,7 +202,7 @@ export const SeriesScene: React.FC = () => {
             transform: `translateY(${(1 - casePop) * 10}px)`,
           }}
         >
-          <div style={label(20, BLUE_INK)}>
+          <div style={label(22, BLUE_INK)}>
             Part <Num>{CASE.n}</Num>
           </div>
           <div style={{ ...note(22, INK), fontWeight: 500, marginTop: 2, lineHeight: 1.15, whiteSpace: "nowrap" }}>{CASE.title}</div>

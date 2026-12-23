@@ -44,8 +44,10 @@ export const WhichScene: React.FC = () => {
   const ecdfAt = n.word("ecdf", "ECDF");
   const shareAt = n.word("ecdf", "at or below");
   const boxAt = n.word("box", "box plots");
-  const quartilesAt = n.word("box", "quartiles");
-  const secondAt = n.word("box", "second peak");
+  const middleAt = n.word("box", "middle half");
+  const lineAt = n.word("box", "median");
+  const quartilesAt = n.word("box-peak", "quartiles");
+  const secondAt = n.word("box-peak", "second peak");
   const violinAt = n.word("violin", "violin");
   const shapeAt = n.word("violin", "shape");
   const habitFrom = n.beat("habit").from;
@@ -166,14 +168,14 @@ export const WhichScene: React.FC = () => {
             </Svg>
           ) : null}
           <Pulse x={readX} y={readY} at={eachAt - 2} color={STAT} r={6} />
-          <Tag x={es.x0 - 8} y={readY - 14} opacity={read} color={STAT_INK} size={21} bold align="right">
-            half
+          <Tag x={es.x0 - 8} y={readY - 14} opacity={read} color={STAT_INK} size={22} bold align="right">
+            Half
           </Tag>
-          <Tag x={es.x0 - 8} y={base1 - h(ROW1_H) - 14} opacity={ease(frame, ecdfAt, 12)} color={INK_SOFT} size={20} align="right">
-            all
+          <Tag x={es.x0 - 8} y={base1 - h(ROW1_H) - 14} opacity={ease(frame, ecdfAt, 12)} color={INK_SOFT} size={22} align="right">
+            All
           </Tag>
-          <Tag x={readX + 10} y={base1 + 10} opacity={read} color={STAT_INK} size={21} align="left">
-            at or below {fmt(BINS.box.median, 1)}
+          <Tag x={readX + 10} y={base1 + 10} opacity={read} color={STAT_INK} size={22} align="left">
+            At or below {fmt(BINS.box.median, 1)}
           </Tag>
 
           </div>
@@ -191,6 +193,12 @@ export const WhichScene: React.FC = () => {
               <line x1={med} x2={med} y1={mid2 - h(BOX_H) / 2} y2={mid2 + h(BOX_H) / 2} stroke={INK} strokeWidth={3.2} />
             </Svg>
           ) : null}
+          {/* How to read one: the box is the middle half, the line the median. */}
+          <Bracket x0={q1} x1={q3} y={mid2 + h(BOX_H) / 2 + 14} at={middleAt - 4} out={secondAt - 10} color={INK} up />
+          <Tag x={(q1 + q3) / 2} y={mid2 + h(BOX_H) / 2 + 30} opacity={ease(frame, middleAt, 12) * (1 - ease(frame, secondAt - 10, 10))} size={22}>
+            The middle half<span style={{ opacity: ease(frame, lineAt - 4, 12) }}>, a line at the median</span>
+          </Tag>
+          <Pulse x={med} y={mid2} at={lineAt - 2} color={INK} r={6} />
           <Pulse x={q1} y={mid2 - h(BOX_H) / 2} at={quartilesAt - 2} color={INK} r={5} />
           <Pulse x={q3} y={mid2 - h(BOX_H) / 2} at={quartilesAt + 4} color={INK} r={5} />
           {ease(frame, secondAt - 4, 14) > 0 ? (
@@ -198,9 +206,9 @@ export const WhichScene: React.FC = () => {
               <rect x={sx(bs, 13)} y={mid2 - h(BOX_H) / 2 - 8} width={sx(bs, 17) - sx(bs, 13)} height={h(BOX_H) + 16} fill={HIGHLIGHT} opacity={0.45} />
             </Svg>
           ) : null}
-          <Bracket x0={sx(bs, 13)} x1={sx(bs, 17)} y={mid2 + h(BOX_H) / 2 + 14} at={secondAt - 2} color={STAT} />
-          <Tag x={sx(bs, 15)} y={mid2 + h(BOX_H) / 2 + 30} opacity={ease(frame, secondAt + 2, 12)} color={STAT_INK} size={21}>
-            the second peak is in here, unseen
+          <Bracket x0={sx(bs, 13)} x1={sx(bs, 17)} y={mid2 + h(BOX_H) / 2 + 14} at={secondAt - 2} color={INK} up />
+          <Tag x={sx(bs, 15)} y={mid2 + h(BOX_H) / 2 + 30} opacity={ease(frame, secondAt + 2, 12)} color={INK} size={22}>
+            The second peak is in here, unseen
           </Tag>
 
           </div>
@@ -219,17 +227,17 @@ export const WhichScene: React.FC = () => {
             x={sx(vs, BINS.kde.grid[secondPeakX])}
             y={mid2 - (BINS.kde.density[secondPeakX] / peak) * h(VIOLIN_H)}
             at={shapeAt - 2}
-            color={STAT}
+            color={INK}
             r={7}
           />
           <Tag
             x={sx(vs, BINS.kde.grid[secondPeakX])}
             y={mid2 - (BINS.kde.density[secondPeakX] / peak) * h(VIOLIN_H) - 40}
             opacity={ease(frame, shapeAt, 12)}
-            color={STAT_INK}
-            size={21}
+            color={INK}
+            size={22}
           >
-            the second peak
+            The second peak
           </Tag>
           </div>
 

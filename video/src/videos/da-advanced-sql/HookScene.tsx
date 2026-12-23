@@ -3,6 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { BAR, HIGHLIGHT, INK, INK_SOFT, TABULAR, label, note } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { ds } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
 import { useNarration } from "../../narration/NarrationContext";
@@ -110,7 +111,7 @@ export const HookScene: React.FC = () => {
                       clipPath: `inset(0 ${(1 - lit) * 100}% 0 0)`,
                     }}
                   />
-                  <span style={{ position: "relative", color: BAR }}>OVER (…)</span>
+                  <span style={{ position: "relative", color: onTint(BAR, lit) }}>OVER (…)</span>
                 </span>
               </div>
             </React.Fragment>

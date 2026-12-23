@@ -3,32 +3,42 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { Entity, Relation } from "../../editorial/erd";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, label } from "../../editorial/style";
-import { FigLabel } from "../../editorial/ui";
+import { ACCENT_INK, HIGHLIGHT, INK, INK_SOFT, label } from "../../editorial/style";
+import { cellInked } from "../../editorial/tint";
+import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
+import { ds } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
 import { Sfx } from "../../sound/Sfx";
 import { WIDE_COLUMNS, WIDE_ROWS } from "./data";
-import { Chip, clamp01, Drift, Head, Kicker, Mark, MARK_BAD, RowWash, Spot } from "./parts";
+import { Chip, Drift, Head, Kicker, Mark, MARK_BAD, RowWash, Spot, Svg } from "./parts";
 import { useStoreLayout } from "./StoreErd";
 
-const HEAD_SIZE = 21;
-const CELL_SIZE = 20;
-const PAD = 14;
-/** JetBrains Mono's advance, in em. */
-const ADVANCE = 0.6;
+const HEAD_SIZE = 24;
+const CELL_SIZE = 26;
 const shown = (v: string | null) => v ?? "null";
-/** The store's tables, in the order the wide table lays their columns out. */
+/** The store's tables, in the order the wide table lays their columns out,
+ *  each with the color its columns are drawn in. */
 const TABLES = [...new Set(WIDE_COLUMNS.map((c) => c.table))];
-/** Each column as wide as its name or its longest value. */
-const WIDTHS = WIDE_COLUMNS.map((c, i) =>
-  Math.ceil(Math.max(c.name.length * ADVANCE * HEAD_SIZE, ...WIDE_ROWS.map((r) => shown(r[i]).length * ADVANCE * CELL_SIZE)) + 2 * PAD),
-);
-const XS = WIDTHS.map((_, i) => WIDTHS.slice(0, i).reduce((a, b) => a + b, 0));
-const STRIP_W = WIDTHS.reduce((a, b) => a + b, 0);
-/** The strip's left edge at rest, and the widest it shows at once. */
-const STRIP_X = 120;
-const VIEW_W = 1700;
+const TABLE_COLORS = [ds("blue", 200), ds("green", 200), ds("gray", 300), ds("purple", 200), ds("teal", 200)];
+const tableColor = (table: string) => TABLE_COLORS[TABLES.indexOf(table) % TABLE_COLORS.length];
+
+/** Both pictures of the table keep to the page's margins. */
+const LEFT = 120;
+const RIGHT = 1824;
+
+// ── The whole table, too wide to read, as its shape: a block for every cell,
+//    each column as wide as its longest text ──
+const CHARS = WIDE_COLUMNS.map((c, i) => Math.max(c.name.length, ...WIDE_ROWS.map((r) => shown(r[i]).length)) + 3);
+const UNIT = (RIGHT - LEFT) / CHARS.reduce((a, c) => a + c, 0);
+const SHAPE = WIDE_COLUMNS.map((_, i) => ({
+  x: LEFT + CHARS.slice(0, i).reduce((a, c) => a + c, 0) * UNIT,
+  w: CHARS[i] * UNIT,
+}));
+const SHAPE_HEAD = 26;
+const SHAPE_ROW = 22;
+/** How far above the close-up its columns' "from orders" labels start. */
+const LED = 38;
 
 // What the one wide table does to the store, counted from its rows.
 const ID_COLUMNS = WIDE_COLUMNS.filter((c) => c.name === "id").length;
@@ -38,6 +48,13 @@ for (const r of WIDE_ROWS) if (r[EMAIL] !== null) emailCounts.set(r[EMAIL]!, (em
 /** The email copied onto most rows, and how many. */
 const [COPIED_EMAIL, EMAIL_ROWS] = [...emailCounts].sort((a, b) => b[1] - a[1])[0];
 const NULLS = WIDE_ROWS.flat().filter((v) => v === null).length;
+
+// ── The columns read closely: every id, and the email ──
+const PICKED = WIDE_COLUMNS.flatMap((c, i) => (c.name === "id" || i === EMAIL ? [i] : []));
+/** Each picked column's share of the width: the email is the long one. */
+const SHARES = PICKED.map((i) => (i === EMAIL ? 1.5 : 1));
+const PICKED_W = SHARES.map((v) => (v / SHARES.reduce((a, c) => a + c, 0)) * (RIGHT - LEFT));
+const PICKED_X = PICKED_W.map((_, k) => LEFT + PICKED_W.slice(0, k).reduce((a, c) => a + c, 0));
 
 /** The spread chips, then crammed together where the wide table's header goes.
  *  Crammed, they keep a gap (the owner, 2026-11-13: "increase spacing between
@@ -49,14 +66,16 @@ const CRAMMED_PITCH = 220;
 /**
  * The close, after design-and-scale: the store's tables, then the whole store
  * crammed into one wide table (every column of the five tables, and its rows
- * for Ana's order and for Ben, who has none, from one LEFT JOIN): one email
- * copied onto every line, four columns called id, and a row of nulls. Then
- * the same store kept apart and joined by keys, the diagram Part 2 built.
+ * for Ana's order and for Ben, who has none, from one LEFT JOIN). It is drawn
+ * twice: whole, as blocks in its source tables' colors, and close up, the four
+ * columns called id and the email. One email is copied onto every line, and
+ * Ben is a row of nulls. Then the same store kept apart and joined by keys,
+ * the diagram Part 2 built.
  */
 export const ScaleScene: React.FC = () => {
   const frame = useCurrentFrame();
   const n = useNarration();
-  const { y, h } = useLayout();
+  const { y } = useLayout();
   const L = useStoreLayout();
 
   const scaleFrom = n.beat("scale").from;
@@ -72,17 +91,25 @@ export const ScaleScene: React.FC = () => {
   const easyAt = n.word("rescue", "EASY");
   const clearAt = n.word("rescue", "clear one");
 
-  // ── The one wide table: it lands still, is marked, then pans past ──
-  const stripIn = ease(frame, wideAt - 6, 16);
-  const stripOut = ease(frame, apartFrom - 4, 14);
-  const panFrom = tangledAt + 4;
-  const pan = clamp01((frame - panFrom) / Math.max(1, apartFrom - 4 - panFrom));
-  const panX = STRIP_X - Math.max(0, STRIP_W - VIEW_W) * (pan * pan * (3 - 2 * pan));
-  const stripTop = y(400);
-  const headH = 52;
-  const rowH = h(42);
-  const rowTop = (r: number) => headH + 2 + r * rowH;
-  const bottom = rowTop(WIDE_ROWS.length);
+  // ── The one wide table: its shape, then five of its columns close up ──
+  const wideOut = ease(frame, apartFrom - 4, 14);
+  const closeAt = wideAt + 12;
+  const shapeTop = y(330);
+  const shapeRow = (r: number) => shapeTop + SHAPE_HEAD + 4 + r * SHAPE_ROW;
+  const shapeBottom = shapeRow(WIDE_ROWS.length);
+  const closeTop = shapeBottom + 104;
+  const headH = 54;
+  const rowH = 48;
+  const rowTop = (r: number) => closeTop + headH + r * rowH;
+  const closeBottom = rowTop(WIDE_ROWS.length);
+  /** "Every rule": the one email, on every line of the order. */
+  const copiedIn = (i: number, j: number) =>
+    i === EMAIL && WIDE_ROWS[j][i] === COPIED_EMAIL ? ease(frame, everyAt - 2 + j * 3, 10) : 0;
+  /** "Tangled": the nulls a customer with no order is made of. */
+  const emptyIn = (i: number, j: number) => (WIDE_ROWS[j][i] === null ? ease(frame, tangledAt + 2 + i, 10) : 0);
+  /** ...and the four columns called id. */
+  const idIn = (i: number) => (WIDE_COLUMNS[i].name === "id" ? ease(frame, tangledAt - 4 + (i % 5) * 2, 10) : 0);
+  const over = (from: string, to: string, p: number) => `color-mix(in srgb, ${to} ${Math.round(p * 100)}%, ${from})`;
 
   // ── The store, kept apart ──
   const box = (k: number) => apartFrom + 4 + k * 4;
@@ -115,7 +142,7 @@ export const ScaleScene: React.FC = () => {
       <Head at={rescueFrom - 2} second={easyAt - 4} italic="easy to improve.">
         A clear model is
       </Head>
-      <FigLabel n="6" title="The whole store as one wide table" at={wideAt - 6} x={STRIP_X} y={y(262)} out={apartFrom - 6} />
+      <FigLabel n="6" title="The whole store as one wide table" at={wideAt - 6} x={LEFT} y={y(262)} out={apartFrom - 6} />
       <FigLabel n="7" title="The same store, kept apart" at={apartFrom + 2} x={L.customers.left} y={y(262)} />
 
       {/* "As you grow": the store's tables, spread out; "Cram": pushed together into one row. */}
@@ -124,9 +151,9 @@ export const ScaleScene: React.FC = () => {
         const cram = ease(frame, crammAt - 2, 18);
         const gone = ease(frame, wideAt - 16, 10);
         if (inP <= 0 || gone >= 1) return null;
-        const x = STRIP_X + k * (CHIP_PITCH + (CRAMMED_PITCH - CHIP_PITCH) * cram);
+        const x = LEFT + k * (CHIP_PITCH + (CRAMMED_PITCH - CHIP_PITCH) * cram);
         return (
-          <div key={t} style={{ position: "absolute", left: x, top: stripTop + 5, opacity: inP * (1 - gone), transform: `translateY(${(1 - inP) * 12}px)` }}>
+          <div key={t} style={{ position: "absolute", left: x, top: shapeTop + 5, opacity: inP * (1 - gone), transform: `translateY(${(1 - inP) * 12}px)` }}>
             <Chip width={CHIP_W} outline="clear">
               {t}
             </Chip>
@@ -134,111 +161,113 @@ export const ScaleScene: React.FC = () => {
         );
       })}
 
-      {stripIn > 0 && stripOut < 1 ? (
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            top: 0,
-            width: 1920,
-            height: 1080,
-            opacity: stripIn * (1 - stripOut),
-            overflow: "hidden",
-            // Columns panning off either side fade at the margins rather than at the frame.
-            WebkitMaskImage: "linear-gradient(90deg, transparent 40px, black 104px, black 1824px, transparent 1888px)",
-            maskImage: "linear-gradient(90deg, transparent 40px, black 104px, black 1824px, transparent 1888px)",
-          }}
-        >
-          <div style={{ position: "absolute", left: panX, top: stripTop, width: STRIP_W, height: bottom }}>
-            <div style={{ position: "absolute", left: 0, top: 0, width: STRIP_W, height: 2, background: INK }} />
-            <div style={{ position: "absolute", left: 0, top: headH, width: STRIP_W, height: 1.5, background: INK }} />
-            <div style={{ position: "absolute", left: 0, top: bottom, width: STRIP_W, height: 1.5, background: INK }} />
+      {frame >= wideAt - 6 && wideOut < 1 ? (
+        <div style={{ position: "absolute", inset: 0, opacity: 1 - wideOut }}>
+          {/* Whole: a block for every cell, in its table's color. */}
+          <div style={{ position: "absolute", inset: 0, clipPath: `inset(0 ${(1 - ease(frame, wideAt - 6, 18)) * 100}% 0 0)` }}>
             {WIDE_COLUMNS.map((c, i) => {
-              const dup = c.name === "id";
-              const hot = dup ? ease(frame, tangledAt - 4 + (i % 5) * 2, 10) : 0;
-              const first = i === 0 || WIDE_COLUMNS[i - 1].table !== c.table;
+              const { x, w } = SHAPE[i];
+              const hue = tableColor(c.table);
+              const block = (top: number, height: number, background: string): React.CSSProperties => ({
+                position: "absolute",
+                left: x + 1.5,
+                top,
+                width: w - 3,
+                height,
+                borderRadius: 2,
+                background,
+              });
               return (
                 <React.Fragment key={i}>
-                  {/* Each table's columns under its name, a firmer rule between tables. */}
-                  {first ? (
-                    <div style={{ position: "absolute", left: XS[i] + 6, top: -36, ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>from {c.table}</div>
+                  {i === 0 || WIDE_COLUMNS[i - 1].table !== c.table ? (
+                    <div style={{ position: "absolute", left: x + 2, top: shapeTop - 34, ...label(22, INK), whiteSpace: "nowrap" }}>{c.table}</div>
                   ) : null}
-                  {i > 0 ? (
+                  <div style={block(shapeTop, SHAPE_HEAD, over(`color-mix(in srgb, ${hue} 76%, ${INK})`, ds("red", 400), idIn(i)))} />
+                  {WIDE_ROWS.map((r, j) => (
                     <div
-                      style={{
-                        position: "absolute",
-                        left: XS[i],
-                        top: first ? -8 : 2,
-                        width: first ? 1.5 : 1,
-                        height: (first ? bottom + 8 : bottom - 2),
-                        background: first ? HAIRLINE : `color-mix(in srgb, ${INK} 12%, transparent)`,
-                      }}
+                      key={j}
+                      style={block(
+                        shapeRow(j),
+                        SHAPE_ROW - 3,
+                        r[i] === null ? over(ds("gray", 100), ds("red", 300), emptyIn(i, j)) : over(hue, ds("yellow", 500), copiedIn(i, j)),
+                      )}
                     />
-                  ) : null}
-                  <div
-                    style={{
-                      position: "absolute",
-                      left: XS[i],
-                      top: 2,
-                      width: WIDTHS[i],
-                      height: headH - 2,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      background: hot > 0 ? `color-mix(in srgb, ${MARK_BAD} ${Math.round(hot * 100)}%, transparent)` : undefined,
-                      fontFamily: MONO,
-                      fontSize: HEAD_SIZE,
-                      fontWeight: 500,
-                      color: INK,
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    {c.name}
-                  </div>
+                  ))}
+                </React.Fragment>
+              );
+            })}
+          </div>
+
+          {/* Close up: the email and every id, each led down from its place in the whole. */}
+          <Svg>
+            {PICKED.map((i, k) => {
+              const p = ease(frame, closeAt - 6 + k * 2, 14);
+              if (p <= 0) return null;
+              const x0 = SHAPE[i].x + SHAPE[i].w / 2;
+              const x1 = PICKED_X[k] + PICKED_W[k] / 2;
+              return (
+                <path
+                  key={i}
+                  d={`M${x0},${shapeBottom + 6} L${x0},${shapeBottom + 16} L${x1},${closeTop - LED - 14} L${x1},${closeTop - LED - 4}`}
+                  fill="none"
+                  stroke={INK_SOFT}
+                  strokeWidth={1.6}
+                  pathLength={1}
+                  strokeDasharray={`${p} 1`}
+                />
+              );
+            })}
+          </Svg>
+          {PICKED.map((i, k) => {
+            const c = WIDE_COLUMNS[i];
+            const cell: React.CSSProperties = {
+              position: "absolute",
+              left: 0,
+              width: PICKED_W[k],
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontFamily: MONO,
+              whiteSpace: "nowrap",
+            };
+            return (
+              <Ink key={i} at={closeAt + k * 2} dur={12} style={{ left: PICKED_X[k], top: closeTop - LED, width: PICKED_W[k], height: closeBottom - closeTop + LED }}>
+                <div style={{ position: "relative" }}>
+                  <div style={{ ...cell, top: 0, height: 30, ...label(22, INK_SOFT) }}>from {c.table}</div>
+                  <div style={{ ...cell, top: LED, height: headH, fontSize: HEAD_SIZE, fontWeight: 500, color: INK, background: over("transparent", MARK_BAD, idIn(i)) }}>{c.name}</div>
                   {WIDE_ROWS.map((r, j) => {
                     const v = r[i];
-                    const rowIn = ease(frame, wideAt + 2 + j * 4, 10);
-                    // "Every rule": the one email, on every line of the order.
-                    const copied = i === EMAIL && v === COPIED_EMAIL ? ease(frame, everyAt - 2 + j * 3, 10) : 0;
-                    // "Tangled": the nulls a customer with no order is made of.
-                    const empty = v === null ? ease(frame, tangledAt + 2 + i, 10) : 0;
+                    const copied = copiedIn(i, j);
+                    const empty = emptyIn(i, j);
                     return (
                       <div
                         key={j}
                         style={{
-                          position: "absolute",
-                          left: XS[i],
-                          top: rowTop(j),
-                          width: WIDTHS[i],
+                          ...cell,
+                          top: rowTop(j) - closeTop + LED,
                           height: rowH,
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          borderTop: j ? `1px solid color-mix(in srgb, ${INK} 10%, transparent)` : undefined,
-                          background:
-                            copied > 0
-                              ? `color-mix(in srgb, ${HIGHLIGHT} ${Math.round(copied * 100)}%, transparent)`
-                              : empty > 0
-                                ? `color-mix(in srgb, ${MARK_BAD} ${Math.round(empty * 100)}%, transparent)`
-                                : undefined,
-                          opacity: rowIn,
-                          fontFamily: MONO,
+                          borderTop: `1px solid color-mix(in srgb, ${INK} ${j ? 12 : 60}%, transparent)`,
+                          boxSizing: "border-box",
+                          background: copied > 0 ? over("transparent", HIGHLIGHT, copied) : empty > 0 ? over("transparent", MARK_BAD, empty) : undefined,
                           fontSize: CELL_SIZE,
                           fontStyle: v === null ? "italic" : undefined,
-                          color: v === null ? ACCENT_INK : INK,
-                          whiteSpace: "nowrap",
+                          // Red on its red band, as in every table (editorial/tint).
+                          color: v === null ? (empty > 0 ? ACCENT_INK : INK_SOFT) : INK,
+                          ...(v === null ? cellInked([{ at: 0, color: MARK_BAD }]) : {}),
                         }}
                       >
                         {shown(v)}
                       </div>
                     );
                   })}
-                </React.Fragment>
-              );
-            })}
-          </div>
+                </div>
+              </Ink>
+            );
+          })}
+          <Rule y={closeTop} at={closeAt} />
+          <Rule y={closeBottom} at={closeAt + 6} />
           {/* What it costs, as it is marked. */}
-          <div style={{ position: "absolute", left: STRIP_X, top: stripTop + bottom + 30, display: "flex", gap: "0.4em", ...label(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <div style={{ position: "absolute", left: LEFT, top: closeBottom + 24, display: "flex", gap: "0.4em", ...label(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             <span style={{ opacity: ease(frame, everyAt, 12) }}>
               One email on <Mark at={everyAt + 4}>{EMAIL_ROWS} rows</Mark>,
             </span>
@@ -291,4 +320,10 @@ export const ScaleScene: React.FC = () => {
       <Spot id="db-designing-schemas-blueprint" at={clearAt - 4} left={1480} top={y(330)} width={330} height={330} />
     </AbsoluteFill>
   );
+};
+
+/** A rule across the close-up, drawn from the left. */
+const Rule: React.FC<{ y: number; at: number }> = ({ y, at }) => {
+  const frame = useCurrentFrame();
+  return <div style={{ position: "absolute", left: LEFT, top: y, width: (RIGHT - LEFT) * ease(frame, at, 16), height: 2, background: INK }} />;
 };

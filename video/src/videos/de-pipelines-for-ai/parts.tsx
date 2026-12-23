@@ -4,6 +4,7 @@ import { arrowHead, type Pt } from "../../components/arrow";
 import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { ACCENT, BLUE_INK, HIGHLIGHT, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { badgeStyle, type BadgeTone } from "../../editorial/ui";
 import { ds } from "../../theme/brand";
 import { MONO, SANS } from "../../theme/fonts";
@@ -97,9 +98,9 @@ export const Spot: React.FC<{
 /**
  * A step in a pipeline, or any named thing in a diagram: a rounded box with
  * its name centred, inking in on `at`. `lit` washes it in the highlighter
- * while the narration is on it (until `litOut`); `tone` colors its border and
- * text (the data blue for a store, green for the answer that works, red for
- * the trap); `dim` sets it back; `dashed` draws a box that is planned or
+ * while the narration is on it (until `litOut`); `tone` colors its border (the
+ * data blue for a store, green for the answer that works, red for the trap),
+ * and its text where the box has no `fill`; `dim` sets it back; `dashed` draws a box that is planned or
  * gone.
  */
 export const Box: React.FC<{
@@ -126,7 +127,8 @@ export const Box: React.FC<{
   const d = dim === undefined ? 0 : ease(frame, dim, 12) * 0.6;
   const o = out === undefined ? 0 : ease(frame, out, 10);
   if (p <= 0 || o >= 1) return null;
-  const ink = tone === INK_SOFT ? INK : tone;
+  // Black on a tint; on plain paper the box's own color.
+  const ink = fill || tone === INK_SOFT ? INK : onTint(tone, l);
   return (
     <div
       style={{
@@ -373,7 +375,7 @@ export const TRAP = ACCENT;
 /**
  * A short tag (a step, a habit, a fix, a field) as the house badge
  * (`badgeStyle`): a light tint of its hue in that hue's ink, no border. `lit`
- * lays the highlighter's yellow over the tint. The props are those of the
+ * lays the highlighter's yellow over the tint and turns the text black. The props are those of the
  * outlined product-sense `Chip` it stands in for here, with a hue for an ink.
  */
 export const Chip: React.FC<{
@@ -404,6 +406,7 @@ export const Chip: React.FC<{
         top: y,
         fontFamily: SANS,
         ...(weight === undefined ? {} : { fontWeight: weight }),
+        color: onTint(b.color ?? INK, l),
         background: l > 0 ? `color-mix(in srgb, ${HIGHLIGHT} ${l * 100}%, ${b.background})` : b.background,
         opacity: p * (1 - d) * (1 - o),
         transform: `translateY(${(1 - p) * 12}px)`,

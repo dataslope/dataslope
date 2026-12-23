@@ -141,7 +141,7 @@ export const ResampleScene: React.FC = () => {
           doesn't exist. */}
       <Ink at={formulaWordAt - 4} dur={14} out={treatAt - 8} style={{ left: 1100, top: y(262), whiteSpace: "nowrap", display: "flex", gap: 32 }}>
         <div>
-          <div style={label(20, INK_SOFT)}>A mean’s standard error</div>
+          <div style={label(22, INK_SOFT)}>A mean’s standard error</div>
           <div style={{ fontSize: 48, lineHeight: 1.02, color: INK, marginTop: 6 }}>
             <MathRun>
               <I>s</I> ÷ √<I>n</I>
@@ -151,8 +151,8 @@ export const ResampleScene: React.FC = () => {
         {/* Two columns side by side: a hairline between them (README). */}
         <div style={{ width: 1, alignSelf: "stretch", background: HAIRLINE, opacity: ease(frame, uglyAt - 4, 12) }} />
         <div style={{ opacity: ease(frame, uglyAt - 4, 12) }}>
-          <div style={label(20, INK_SOFT)}>A median’s</div>
-          <div style={{ ...headline(48), marginTop: 6, color: EST_INK, opacity: ease(frame, existAt - 4, 12) }}>?</div>
+          <div style={label(22, INK_SOFT)}>A median’s</div>
+          <div style={{ ...headline(48), marginTop: 6, color: INK, opacity: ease(frame, existAt - 4, 12) }}>?</div>
         </div>
       </Ink>
 
@@ -181,12 +181,12 @@ export const ResampleScene: React.FC = () => {
       <Axis scale={X} base={y(AXIS1)} ticks={[0, 5, 10, 15, 20]} at={yourSampleAt - 6} />
       {/* Above the tail's dots, clear of the 15.2-minute wait under it. */}
       <Note at={skewedAt - 2} x={sx(X, 14)} y={y(STRIP) - 80}>
-        <span style={{ ...note(22, INK_SOFT), ...halo, whiteSpace: "nowrap" }}>a long tail to the right</span>
+        <span style={{ ...note(22, INK_SOFT), ...halo, whiteSpace: "nowrap" }}>A long tail to the right</span>
       </Note>
 
       {active >= 0 ? <Resample index={active} draw={draws[active]} /> : null}
       <Ink at={drawAt - 6} dur={12} out={fastFrom} style={{ left: 160, top: y(RES_BASE) - 64, whiteSpace: "nowrap" }}>
-        <span style={label(21, INK_SOFT)}>
+        <span style={label(22, INK_SOFT)}>
           Resample {active >= 0 ? active + 1 : 1}: {BOOT.n} draws
           <span style={{ opacity: ease(frame, replacementAt - 4, 10) }}>, with replacement</span>
         </span>
@@ -194,12 +194,12 @@ export const ResampleScene: React.FC = () => {
       {/* Right of the 15.2-minute stack, over a stretch resample 1 leaves empty. */}
       <Note at={twiceAt - 2} x={1420} y={y(RES_BASE) - 64} out={averageAt}>
         <span style={{ ...note(22, INK), ...halo, whiteSpace: "nowrap" }}>
-          drawn twice: {BOOT.timesDrawn.filter((t) => t === 2).length}
+          Drawn twice: {BOOT.timesDrawn.filter((t) => t === 2).length}
           <span style={{ opacity: ease(frame, threeAt - 2, 10) }}>, three times: {BOOT.timesDrawn.filter((t) => t === 3).length}</span>
         </span>
       </Note>
       <Note at={notAt - 2} x={1420} y={y(RES_BASE) - 30} out={averageAt}>
-        <span style={{ ...note(22, INK_SOFT), ...halo, whiteSpace: "nowrap" }}>never drawn: {BOOT.neverDrawn}, hollow above</span>
+        <span style={{ ...note(22, INK_SOFT), ...halo, whiteSpace: "nowrap" }}>Never drawn: {BOOT.neverDrawn}, hollow above</span>
       </Note>
 
       {/* ── Fig. 8: the averages ── */}
@@ -227,7 +227,7 @@ export const ResampleScene: React.FC = () => {
           scale={XZ}
           base={y(HIST_BASE)}
           unit={h(UNIT)}
-          color={ds("red", 200)}
+          color={ds("orange", 200)}
           gap={1}
           opacity={tails}
         />
@@ -236,39 +236,39 @@ export const ResampleScene: React.FC = () => {
         <FallingAverage key={i} index={i} at={d.fall} />
       ))}
       <Ink at={distributionAt - 4} dur={14} style={{ left: sx(XZ, 8.12), top: y(HIST_BASE) - h(HIST_H * 0.55), whiteSpace: "nowrap" }}>
-        <span style={{ ...note(22, EST_INK), fontWeight: 500 }}>the bootstrap distribution</span>
+        <span style={{ ...note(22, EST_INK), fontWeight: 500 }}>The bootstrap distribution</span>
       </Ink>
       {/* The spread the narration reads out: one standard error either side of
           the middle, under the axis where it can be seen. */}
       <Bracket x0={sx(XZ, center - BOOT.bootSe)} x1={sx(XZ, center + BOOT.bootSe)} y={seY} at={spreadAt - 2} color={INK} width={2.4} up />
       <Note at={fourEightAt - 2} x={sx(XZ, center + BOOT.bootSe) + 10} y={seY - 14}>
-        <span style={{ ...note(21, INK), fontWeight: 500, whiteSpace: "nowrap" }}>±1 SE</span>
+        <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>±1 SE</span>
       </Note>
       <Rule x={sx(XZ, BOOT.lo)} y0={y(HIST_BASE)} y1={y(HIST_BASE) - h(HIST_H) - 56} at={sixOneAt - 4} color={INK} width={2.2} />
       <Rule x={sx(XZ, BOOT.hi)} y0={y(HIST_BASE)} y1={y(HIST_BASE) - h(HIST_H) - 56} at={eightOhAt - 4} color={INK} width={2.2} />
       <IntervalBar x0={sx(XZ, BOOT.lo)} x1={sx(XZ, BOOT.hi)} y={y(HIST_BASE) - h(HIST_H) - 50} at={sixOneAt} dur={18} color={INK} width={4} tick={10} />
       <Note at={eightOhAt} x={sx(XZ, BOOT.hi) + 14} y={y(HIST_BASE) - h(HIST_H) - 66}>
         <span style={{ ...note(22, INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>
-          middle 95%: {fmt(BOOT.lo)} to {fmt(BOOT.hi)}
+          Middle 95%: {fmt(BOOT.lo)} to {fmt(BOOT.hi)}
         </span>
       </Note>
       <IntervalBar x0={sx(XZ, BOOT.tLo)} x1={sx(XZ, BOOT.tHi)} y={y(HIST_BASE) - h(HIST_H) - 18} at={tAt - 4} dur={16} color={INK_SOFT} width={2.4} tick={8} dash="6 5" />
       <Note at={tAt} x={sx(XZ, BOOT.tHi) + 14} y={y(HIST_BASE) - h(HIST_H) - 32}>
-        <span style={{ ...note(21, INK_SOFT), ...halo, whiteSpace: "nowrap" }}>
+        <span style={{ ...note(22, INK_SOFT), ...halo, whiteSpace: "nowrap" }}>
           t-interval: {fmt(BOOT.tLo)} to {fmt(BOOT.tHi)}
         </span>
       </Note>
 
       {/* ── Right column: the count, and the two standard errors ── */}
       <div style={{ position: "absolute", left: COL, top: y(560), opacity: ease(frame, averageAt - 4, 12) }}>
-        <div style={label(21, INK_SOFT)}>Resamples</div>
+        <div style={label(22, INK_SOFT)}>Resamples</div>
         <div style={{ ...headline(72), ...TABULAR, marginTop: 4, color: k >= BOOT.B ? INK : EST_INK }}>
           {k.toLocaleString("en-US")}
         </div>
       </div>
       <Ink at={spreadAt - 4} dur={14} style={{ left: COL, top: y(690), width: 420 }}>
         <div style={{ height: 1, background: HAIRLINE, marginBottom: 12 }} />
-        <div style={label(21, INK_SOFT)}>Standard error</div>
+        <div style={label(22, INK_SOFT)}>Standard error</div>
       </Ink>
       {/* Each value and its gloss on one line at one size. */}
       <Ink at={fourEightAt - 4} dur={14} style={{ left: COL, top: y(738), whiteSpace: "nowrap", display: "flex", alignItems: "baseline", gap: "0.3em", fontSize: 30 }}>
@@ -288,7 +288,7 @@ export const ResampleScene: React.FC = () => {
         <span style={{ ...body(28, true), color: INK, whiteSpace: "nowrap" }}>For a mean, the long way round.</span>
       </Note>
       <Note at={payoffAt - 4} x={COL} y={y(880)}>
-        <span style={{ ...body(28, true), color: EST_INK, whiteSpace: "nowrap" }}>
+        <span style={{ ...body(28, true), color: INK, whiteSpace: "nowrap" }}>
           The payoff:{" "}
           <Marked at={elseAt - 2} color={HIGHLIGHT}>
             everything else.

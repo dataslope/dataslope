@@ -27,6 +27,10 @@ content/courses/how-llms-work/:
   also draws the 2,000 pairs of scores at n = 20 that the same run produces
   (they are the draws behind the page's 81.3%), and the lesson's own
   follow-up, "Change true_b to 0.78 and rerun", run the same way.
+- "thirty" is the video's own, exact: how often a model that is truly 80%
+  right and one that is truly 70% right finish within two answers of each
+  other on 30 examples each. Two that look close after thirty can be ten
+  points apart.
 - "harness" is evaluating-for-your-task.mdx, "Building the harness": the two
   stand-in models over the lesson's ten tickets.
 - "cost" is evaluating-for-your-task.mdx, "Comparing on cost as well as
@@ -42,6 +46,7 @@ Printed checks go to stderr; the JSON goes to stdout.
 
 import io
 import json
+import math
 import platform
 import sys
 from contextlib import redirect_stdout
@@ -182,6 +187,24 @@ def sizes_block(true_b=0.65, keep_n=20):
     return {"trueA": true_a, "trueB": true_b, "trials": 2000, "rates": rates, "keptN": keep_n, "kept": kept}
 
 
+def thirty_block(n=30, true_a=0.80, true_b=0.70, within=2):
+    """Two models a real ten points apart on `n` examples each, by the exact
+    binomial: how often their scores land within `within` answers."""
+    right = lambda p: [math.comb(n, k) * p**k * (1 - p) ** (n - k) for k in range(n + 1)]
+    a, b = right(true_a), right(true_b)
+    share = lambda keep: sum(a[i] * b[j] for i in range(n + 1) for j in range(n + 1) if keep(i - j))
+    return {
+        "n": n,
+        "trueA": true_a,
+        "trueB": true_b,
+        "within": within,
+        "share": round(share(lambda d: abs(d) <= within), 4),
+        "aheadA": round(share(lambda d: d > 0), 4),
+        "tied": round(share(lambda d: d == 0), 4),
+        "aheadB": round(share(lambda d: d < 0), 4),
+    }
+
+
 # ── evaluating-for-your-task.mdx, "Building the harness" ────────────────────
 
 
@@ -285,6 +308,8 @@ page_says("benchmark-pitfalls", printed)
 printed, sizes = run(sizes_block)
 page_says("evaluating-for-your-task", printed)
 _, close = run(lambda: sizes_block(true_b=0.78, keep_n=0))
+thirty = thirty_block()
+print(f"[thirty] {thirty}", file=sys.stderr)
 printed, harness = run(harness_block)
 page_says("evaluating-for-your-task", printed)
 printed, cost = run(cost_block)
@@ -394,6 +419,7 @@ sys.stdout.write(dumps(
         "checklist": checklist,
         "sizes": sizes,
         "sizesClose": close,
+        "thirty": thirty,
         "harness": harness,
         "cost": cost,
         "quoted": quoted,

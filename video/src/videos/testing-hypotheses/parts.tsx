@@ -5,6 +5,7 @@ import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, fmt, headline, INK, INK_SOFT, label, PAPER, TABULAR } from "../../editorial/style";
+import { onTint } from "../../editorial/tint";
 import { I, MathRun } from "../../editorial/math";
 import { Ink } from "../../editorial/ui";
 import { ds, inkOf } from "../../theme/brand";
@@ -19,19 +20,19 @@ waitForFonts("Greek for alpha and beta", [`500 48px ${SANS}`, `650 48px ${SANS}`
 /**
  * The unit's color roles, as the earlier units set them: raw data in ink or
  * the kit's data blue; whatever the narration points at (an observed value, a
- * rejection, an error) in the red accent; the null, the claim, the truth in
+ * rejection) in orange, an error in red; the null, the claim, the truth in
  * dashed ink; power and detections in blue.
  */
 export const DOT = `color-mix(in srgb, ${INK} 62%, transparent)`;
 /** A crowd set back from what the narration points at. */
 export const RAW = `color-mix(in srgb, ${INK_SOFT} 34%, ${PAPER})`;
-export const STAT = ACCENT;
-export const STAT_INK = ACCENT_INK;
+export const STAT = ds("orange", 500);
+export const STAT_INK = inkOf.orange;
 export const DATA = BAR;
 export const DATA_INK = BLUE_INK;
 /** A pale wash of the data blue, for cells and bands. */
 export const DATA_WASH = `color-mix(in srgb, ${ds("blue", 200)} 55%, transparent)`;
-export const STAT_WASH = `color-mix(in srgb, ${ds("red", 200)} 60%, transparent)`;
+export const STAT_WASH = `color-mix(in srgb, ${ds("orange", 200)} 60%, transparent)`;
 export const OK_INK = inkOf.green;
 /** The highlighter: the brand yellow, strong enough to read as a mark. */
 export const MARK = `color-mix(in srgb, ${ds("yellow", 300)} 55%, transparent)`;
@@ -173,7 +174,7 @@ export const Mark: React.FC<{ at: number; out?: number; color?: string; children
           zIndex: 0,
         }}
       />
-      <span style={{ position: "relative", zIndex: 1 }}>{children}</span>
+      <span style={{ position: "relative", zIndex: 1, color: onTint("currentColor", p * (1 - o)) }}>{children}</span>
     </span>
   );
 };

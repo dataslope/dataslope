@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BLUE_INK, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
 import { Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -112,7 +112,7 @@ export const BackfillScene: React.FC = () => {
             <span style={{ opacity: ease(frame, fourHAt - 2, 10) }}>
               {" "}× <Num>{BACKFILL.tokensPerChunk}</Num> tokens
             </span>
-            <span style={{ opacity: ease(frame, billionAt - 2, 10), color: BLUE_INK, fontWeight: 500 }}>
+            <span style={{ opacity: ease(frame, billionAt - 2, 10), fontWeight: 500 }}>
               {" "}= <Mark at={billionAt + 4}><Num>{num(BACKFILL.tokens)}</Num> tokens</Mark>
             </span>
           </span>
@@ -135,7 +135,7 @@ export const BackfillScene: React.FC = () => {
             <span style={{ opacity: ease(frame, minutesAt - 2, 10) }}>
               {" "}<Num>{num(BACKFILL.minutes)}</Num> minutes
             </span>
-            <span style={{ opacity: ease(frame, daysAt - 2, 10), color: BLUE_INK, fontWeight: 500 }}>
+            <span style={{ opacity: ease(frame, daysAt - 2, 10), fontWeight: 500 }}>
               {" "}
               <Mark at={realAt + 4}>
                 ≈ <Num>{BACKFILL.days.toFixed(1)}</Num> days
@@ -144,7 +144,7 @@ export const BackfillScene: React.FC = () => {
           </span>
         </Note>
         <Note at={rateAt + 6} x={X0} y={eqY + 170}>
-          <span style={madeUp(19)}>Example numbers; the rate is for scale, not a provider&apos;s limit</span>
+          <span style={madeUp(22)}>Example numbers; the rate is for scale, not a provider’s limit</span>
         </Note>
 
         {/* The run, designed to fail partway. */}
@@ -154,8 +154,8 @@ export const BackfillScene: React.FC = () => {
           </span>
         </Note>
         {/* The key, on a line of its own just over the squares it names. */}
-        <div style={{ position: "absolute", left: X0, top: barTop - 44, ...label(21, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, failAt, 14) * ease(frame, batchAt - 2, 10) }}>
-          each square, one batch of requests
+        <div style={{ position: "absolute", left: X0, top: barTop - 44, ...label(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, failAt, 14) * ease(frame, batchAt - 2, 10) }}>
+          Each square, one batch of requests
         </div>
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
           {/* The first run, up to the crash. */}
@@ -210,13 +210,13 @@ export const BackfillScene: React.FC = () => {
           })}
         </svg>
         <Note at={retryAt} x={cellX(FAIL) - 60} y={barTop - 52} dim={checkAt}>
-          <span style={{ ...label(20, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>rate-limited: retry, wait longer</span>
+          <span style={{ ...label(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Rate-limited: retry, wait longer</span>
         </Note>
         <Note at={crashAt} x={cellX(CRASH) + 4} y={barTop - 52}>
-          <span style={{ ...label(20, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap", opacity: crash }}>the run dies</span>
+          <span style={{ ...label(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap", opacity: crash }}>The run dies</span>
         </Note>
         <Note at={checkAt + 2} x={cellX(CHECKPOINTS[0]) - 4} y={barTop + CELL + 14}>
-          <span style={{ ...label(20, INK), fontWeight: 500, whiteSpace: "nowrap" }}>checkpoints</span>
+          <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Checkpoints</span>
         </Note>
         {/* The restart: a second row, from the last checkpoint, not from zero. */}
         <div style={{ opacity: restart }}>
@@ -229,7 +229,7 @@ export const BackfillScene: React.FC = () => {
           />
         </div>
         <Note at={resumeAt + 2} x={cellX(RESUME) - 76} y={row2Top + 2} align="right" width={360}>
-          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>a restart resumes here</span>
+          <span style={{ ...note(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>A restart resumes here</span>
         </Note>
         <Note at={overAt - 2} x={cellX(RESUME) - 76} y={row2Top + 36} align="right" width={360}>
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>not from batch one</span>
@@ -242,9 +242,9 @@ export const BackfillScene: React.FC = () => {
           </span>
         </Note>
         <Note at={hashAt - 2} x={X0} y={row2Top + CELL + 64}>
-          <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             <span style={{ display: "inline-block", width: 18, height: 18, borderRadius: 4, background: QUIET, marginRight: 10, verticalAlign: "-2px" }} />
-            already embedded, hash unchanged:{" "}
+            Already embedded, hash unchanged:{" "}
             <Mark at={neverAt + 4} color={MARK_OK}>
               never embedded twice
             </Mark>

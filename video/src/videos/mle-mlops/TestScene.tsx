@@ -9,7 +9,7 @@ import { ColumnRule } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ds } from "../../theme/brand";
-import { BadgeRow, BLOCK, Box, CornerLoop, Drift, lerp, Line, Mark, OK_INK, Q_SIZE, Q_W, X0, YELLOW_INK } from "./parts";
+import { BadgeRow, BLOCK, Box, CornerLoop, Drift, lerp, Line, Mark, Q_SIZE, Q_W, X0 } from "./parts";
 
 const PANEL_B = 1000;
 const RULE_X = 930;
@@ -136,12 +136,12 @@ export const TestScene: React.FC = () => {
         </Line>
         <Line at={parityAt + 2} x={X0} y={y(356)} size={22} color={INK_SOFT}>
           <Users size={21} strokeWidth={2.2} color={INK_SOFT} style={{ verticalAlign: "-0.15em", marginRight: 8 }} />
-          users <Mark at={onlyAt}>only</Mark> see the current model&apos;s
+          Users <Mark at={onlyAt}>only</Mark> see the current model’s
         </Line>
         <List x={X0} y={listTop} rowH={rowH} at={parityAt + 4} color={SHOWN} />
         <Line at={parityAt + 8} x={X0 + 450} y={y(356)} size={22} color={INK_SOFT}>
           <ScrollText size={21} strokeWidth={2.2} color={INK_SOFT} style={{ verticalAlign: "-0.15em", marginRight: 8 }} />
-          the new model&apos;s, to a log
+          The new model’s, to a log
         </Line>
         {/* The new model's pick nobody saw: lit while it is named. The names
             champion and challenger wait for q12-champ, which defines them. */}
@@ -168,10 +168,10 @@ export const TestScene: React.FC = () => {
             { text: "impact: never", at: neverAt - 2, tone: "red" },
           ]}
         />
-        <Line at={nobodyAt + 4} x={X0 + 450 + LIST_W + 20} y={listTop + rowH + 10 - 4} size={22} color={YELLOW_INK}>
-          never shown,
+        <Line at={nobodyAt + 4} x={X0 + 450 + LIST_W + 20} y={listTop + rowH + 10 - 4} size={22} color={INK}>
+          Never shown,
         </Line>
-        <Line at={nobodyAt + 10} x={X0 + 450 + LIST_W + 20} y={listTop + rowH + 10 + 26} size={22} color={YELLOW_INK}>
+        <Line at={nobodyAt + 10} x={X0 + 450 + LIST_W + 20} y={listTop + rowH + 10 + 26} size={22} color={INK}>
           so never clicked
         </Line>
 
@@ -182,12 +182,12 @@ export const TestScene: React.FC = () => {
         </Line>
         <Line at={realAt - 2} x={PANEL_B} y={y(356)} size={22} color={INK_SOFT}>
           <Users size={21} strokeWidth={2.2} color={INK_SOFT} style={{ verticalAlign: "-0.15em", marginRight: 8 }} />
-          half the users: current
+          Half the users: current
         </Line>
         <List x={PANEL_B} y={listTop} rowH={rowH} at={realAt} color={SHOWN} clicks={[0, 2]} clickAt={clickAt} />
         <Line at={realAt + 6} x={PANEL_B + 340} y={y(356)} size={22} color={INK_SOFT}>
           <Users size={21} strokeWidth={2.2} color={INK_SOFT} style={{ verticalAlign: "-0.15em", marginRight: 8 }} />
-          half: new
+          Half: new
         </Line>
         <List x={PANEL_B + 340} y={listTop} rowH={rowH} at={realAt + 6} color={SHOWN} clicks={[1]} clickAt={clickAt + 6} />
         <Line at={metricsAt - 2} x={PANEL_B} y={listsBottom + h(34)} size={22} color={INK}>
@@ -216,7 +216,7 @@ export const TestScene: React.FC = () => {
             <Crown size={36} strokeWidth={2.2} color={ds("yellow", 700)} fill={ds("yellow", 300)} />
           </div>
         ) : null}
-        <Line at={takesAt - 2} x={C[2].x + C[2].w + 70} y={champTop + h(4)} size={24} color={OK_INK}>
+        <Line at={takesAt - 2} x={C[2].x + C[2].w + 70} y={champTop + h(4)} size={24} color={INK}>
           Takes over by beating it on live traffic
         </Line>
         <Line at={offlineAt - 2} x={C[2].x + C[2].w + 70} y={champTop + h(4) + 38} size={22} color={INK_SOFT}>
