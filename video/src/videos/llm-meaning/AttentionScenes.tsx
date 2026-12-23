@@ -841,14 +841,7 @@ export const HeadsScene: React.FC = () => {
           )),
         )}
       </Svg>
-      {/* How to read a head: rows are the token doing the looking, columns the token looked at. */}
-      <Fade at={sideAt + 6} style={{ left: HX, top: baseY + 4 }}>
-        <Tag size={22}>to →</Tag>
-      </Fade>
-      <Fade at={sideAt + 6} style={{ left: HX - 34, top: baseY - HH / 2 - 14, transform: "rotate(-90deg)", transformOrigin: "50% 50%" }}>
-        <Tag size={22}>from</Tag>
-      </Fade>
-      <Fade at={headsAt} style={{ left: HX, top: baseY + 38, width: 4 * HW + 3 * GAP, textAlign: "center" }}>
+      <Fade at={headsAt} style={{ left: HX, top: baseY + 14, width: 4 * HW + 3 * GAP, textAlign: "center" }}>
         <Tag size={22}>Heads, side by side</Tag>
       </Fade>
       <Fade at={dozensAt - 2} style={{ left: HX + 4 * (HW + GAP) + 6, top: baseY - 4 * (HH + GAP) + 10 }}>
@@ -858,7 +851,7 @@ export const HeadsScene: React.FC = () => {
         <Tag size={22}>Dozens of layers</Tag>
       </Fade>
       <Note at={ownAt - 2} x={HX} y={baseY - 4 * (HH + GAP) - 40}>
-        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Each head, its own idea of relevant</span>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Dark squares: what each head finds relevant</span>
       </Note>
 
       {/* ── Fig. 16: each token against itself and every token before it ── */}

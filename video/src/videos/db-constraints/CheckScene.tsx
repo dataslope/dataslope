@@ -109,7 +109,7 @@ export const CheckScene: React.FC = () => {
       <Head lead="It can compare columns, too." at={compareAt - 6} />
 
       {/* ── products: a price range and a list of statuses ── */}
-      <FigLabel n="9" title="Checks on a price and a status" at={checkAt - 4} x={X0} y={y(FIG_Y)} out={outA} />
+      <FigLabel n="9" title="Checks on a product’s price and status" at={checkAt - 4} x={X0} y={y(FIG_Y)} out={outA} />
       <Entity layout={card} at={checkAt - 2} out={outA} />
       {/* Outlined, syntax colors kept (the owner, 2026-11-13). */}
       <RuleTags layout={card} row="price" chips={[{ code: "CHECK (price >= 0)", at: priceAt - 2, pulses: [oneAt] }]} out={outA} />

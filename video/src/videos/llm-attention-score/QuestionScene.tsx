@@ -307,7 +307,7 @@ export const QuestionScene: React.FC = () => {
       ))}
       <Fade at={twoAt + 24} style={{ left: VX, top: rowY(3) - 8 }}>
         <Tag size={24}>
-          Example numbers for <Mono>it</Mono>, two in each
+          Example numbers for <Mono>it</Mono>: a real model learns its own in training
         </Tag>
       </Fade>
     </AbsoluteFill>

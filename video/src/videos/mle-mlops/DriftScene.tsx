@@ -49,7 +49,8 @@ const boundary = (rule: ReturnType<typeof turnRule>, X: (v: number) => number, Y
 };
 /** The model's boundary once the world's has turned away from it: pale. */
 const MODEL_LINE = ds("gray", 400);
-const GHOST = ds("gray", 200);
+/** Where the points stood before the shift: hollow rings. */
+const GHOST = ds("gray", 400);
 
 /**
  * A small scatter of the two features, the true boundary drawn across; each
@@ -91,7 +92,7 @@ const Scatter: React.FC<{ x: number; y: number; w: number; h: number; at: number
           const pos = rule.nx * ax + rule.ny * b + rule.off > 0;
           return (
             <React.Fragment key={i}>
-              {shift > 0 ? <circle cx={X(a)} cy={Y(b)} r={6} fill={GHOST} /> : null}
+              {shift > 0 ? <circle cx={X(a)} cy={Y(b)} r={6} fill="none" stroke={GHOST} strokeWidth={2} /> : null}
               <circle cx={X(ax)} cy={Y(b)} r={7} fill={pos ? BAR : NEG} />
             </React.Fragment>
           );
@@ -107,12 +108,12 @@ const Scatter: React.FC<{ x: number; y: number; w: number; h: number; at: number
 };
 
 /** A scatter's key: a dot of each color and what it is, inking in on `at`. */
-const Key: React.FC<{ x: number; y: number; at: number; items: readonly { color: string; text: React.ReactNode }[] }> = ({ x, y, at, items }) => (
+const Key: React.FC<{ x: number; y: number; at: number; items: readonly { color: string; text: React.ReactNode; ring?: boolean }[] }> = ({ x, y, at, items }) => (
   <Line at={at} x={x} y={y} size={22} color={INK_SOFT}>
     {items.map((it, i) => (
       <span key={i} style={{ display: "inline-flex", alignItems: "center", marginLeft: i ? 24 : 0 }}>
         <svg width={14} height={14} style={{ marginRight: 8, flex: "none" }}>
-          <circle cx={7} cy={7} r={7} fill={it.color} />
+          {it.ring ? <circle cx={7} cy={7} r={6} fill="none" stroke={it.color} strokeWidth={2} /> : <circle cx={7} cy={7} r={7} fill={it.color} />}
         </svg>
         {it.text}
       </span>
@@ -252,17 +253,15 @@ export const DriftScene: React.FC = () => {
           <Line at={dataDefAt + 40} x={X0 + 20 + sc.w + 30} y={sc.top + sc.h * 0.3 + 30} size={22} color={INK_SOFT}>
             the boundary stays
           </Line>
-          {/* What the colors are: each point's label under the true rule. */}
+          {/* What the colors are: each point's label under the true rule. After
+              the shift every point here is y = 1, so the key names no other. */}
           <Key
             x={X0 + 20 + sc.w + 30}
             y={sc.top + sc.h * 0.3 + 120}
             at={dataDefAt + 48}
-            items={[
-              { color: BAR, text: <M>y = 1</M> },
-              { color: NEG, text: <M>y = 0</M> },
-            ]}
+            items={[{ color: BAR, text: <M>y = 1</M> }]}
           />
-          <Key x={X0 + 20 + sc.w + 30} y={sc.top + sc.h * 0.3 + 150} at={dataDefAt + 54} items={[{ color: GHOST, text: "Before the shift" }]} />
+          <Key x={X0 + 20 + sc.w + 30} y={sc.top + sc.h * 0.3 + 150} at={dataDefAt + 54} items={[{ color: GHOST, text: "Before the shift", ring: true }]} />
           <Line at={conceptDefAt + 40} x={PANEL_B + 20 + sc.w + 30} y={sc.top + sc.h * 0.3} size={22} color={INK_SOFT}>
             The points stay,
           </Line>
@@ -376,6 +375,12 @@ export const DriftScene: React.FC = () => {
           <Line at={trackAt - 2} x={X0} y={grid.top + 2 * grid.ch + grid.gap + h(98)} size={25} color={INK}>
             <Mark at={trackAt + 6}>accuracy and calibration over time</Mark>
             <span style={{ color: INK_SOFT, opacity: ease(frame, cohortsAt - 2, 10) }}>, against stable cohorts</span>
+          </Line>
+          <Line at={trackAt + 24} x={X0} y={grid.top + 2 * grid.ch + grid.gap + h(152)} size={22} color={INK_SOFT}>
+            Calibration: do predicted probabilities match what happens?
+          </Line>
+          <Line at={cohortsAt + 6} x={X0} y={grid.top + 2 * grid.ch + grid.gap + h(152) + 34} size={22} color={INK_SOFT}>
+            A stable cohort: a group of customers that hasn’t changed
           </Line>
 
           <ColumnRule x={RULE_X + 50} top={grid.top - h(44)} height={2 * grid.ch + grid.gap + h(44)} at={proportionAt} />

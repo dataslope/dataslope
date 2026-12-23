@@ -501,7 +501,11 @@ export const script: NarrationScript = {
     },
     {
       id: "r-starve",
-      text: "Starvation is a thread that never gets the resource, because others keep getting priority, like a low-priority thread that never wins a lock. Fair locks help, and so does not handing out shared resources by priority.",
+      text: "Starvation is a thread that never gets the resource, because others keep getting priority, like a low-priority thread that never wins a lock.",
+    },
+    {
+      id: "r-starve-fair",
+      text: "Fair locks help. And don't hand out shared resources by priority alone.",
       pauseAfter: 0.6,
     },
     {

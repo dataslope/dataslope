@@ -19,8 +19,9 @@ This page describes the videos as they were released on 2026-12-23. These parts 
 - **Page turns:** a page stays up until the next one arrives, and a question shows together with its number. Some turns used to be blank for two to three seconds.
 - **Stillness:** no re-recorded video holds the same picture for three seconds or more.
 - **Pictures:** one was added, for the opening of the Data Analyst series, the only series without one. The rest of the pages were looked at and left as they are, since more pictures would crowd them.
+- **The full list:** all 369 findings have been checked against the current pages. The earlier rounds had already fixed 212 of them, and the last round fixed the other 157. None are left.
 
-Still open: most of the polish findings in the full list, and the choice of which interview questions to reframe or cut.
+Still open: the choice of which interview questions to reframe or cut.
 
 ## The short answer
 

@@ -24,8 +24,8 @@ import {
   X0,
 } from "./parts";
 
-/** The ladder: each rung's centre (layout units, through y()), cheapest at
- *  the bottom. */
+/** The ladder: each rung's centre (layout units, through y()), offline at
+ *  the bottom, online at the top. */
 const RUNG = [790, 680, 570, 460, 350] as const;
 const DISC_X = 150;
 const TITLE_X = 222;
@@ -38,8 +38,8 @@ const CHIP_X = [DET + CHIP_W / 2, DET + CHIP_W * 1.5 + 30, DET + CHIP_W * 2.5 + 
 const BACK_X = 790;
 
 /**
- * Question 1. The answer is a ladder of five layers, cheap at the bottom and
- * expensive at the top, drawn empty on "in layers" and filled rung by rung
+ * Question 1. The answer is a ladder of five layers, offline at the bottom and
+ * online at the top, drawn empty on "in layers" and filled rung by rung
  * as each is said. Only the rung being said keeps its notes: the eval set
  * and where it grows from; the three ways of scoring (and the assistant's
  * own two outputs, led to the one that grades each); human review, pointing
@@ -57,9 +57,9 @@ export const LayersScene: React.FC = () => {
   const from = n.beat("q1").from;
   const qAt = n.word("q1", "Question one");
   const textAt = n.word("q1", "How do you evaluate");
-  const layersAt = n.word("q1", "In layers");
-  const cheapAt = n.word("q1", "from cheap");
-  const expAt = n.word("q1", "to expensive");
+  const layersAt = n.word("q1-layers", "In layers");
+  const offlineAt = n.word("q1-layers", "from offline");
+  const toOnlineAt = n.word("q1-layers", "to online");
 
   const setAt = n.word("q1-set", "an offline eval set");
   const realAt = n.word("q1-set", "realistic inputs");
@@ -158,13 +158,13 @@ export const LayersScene: React.FC = () => {
           How do you evaluate an LLM application?
         </QuestionCard>
 
-        {/* The empty ladder: five numbered rungs, cheap to expensive. */}
-        <Arrow points={[[X0 - 18, ry(0) + 20], [X0 - 18, ry(4) - 20]]} at={cheapAt} dur={24} width={2} head={11} />
-        <Line x={X0 - 30} y={ry(0) + 34} at={cheapAt} size={22} color={INK_SOFT}>
-          Cheap
+        {/* The empty ladder: five numbered rungs, offline to online. */}
+        <Arrow points={[[X0 - 18, ry(0) + 20], [X0 - 18, ry(4) - 20]]} at={offlineAt} dur={24} width={2} head={11} />
+        <Line x={X0 - 30} y={ry(0) + 34} at={offlineAt} size={22} color={INK_SOFT}>
+          Offline
         </Line>
-        <Line x={X0 - 30} y={ry(4) - 70} at={expAt} size={22} color={INK_SOFT}>
-          Expensive
+        <Line x={X0 - 30} y={ry(4) - 70} at={toOnlineAt} size={22} color={INK_SOFT}>
+          Online
         </Line>
         {RUNG.map((_, i) => {
           const lit = during(frame, starts[i] - 4, starts[i + 1] - 4, 8);
@@ -250,17 +250,22 @@ export const LayersScene: React.FC = () => {
             const o = ease(frame, onlineAt - 4, 10);
             if (p <= 0 || o >= 1) return null;
             return (
-              <span key={c.text} style={{ display: "flex", alignItems: "center", gap: 10, opacity: p * (1 - o), marginRight: 22 }}>
+              <span key={c.text} style={{ position: "relative", display: "flex", alignItems: "center", gap: 10, opacity: p * (1 - o), marginRight: 22 }}>
                 <Tag at={c.at - 2} tone={!c.ok && frame >= blockAt ? "red" : "ink"} size={24}>
                   {c.text} change
                 </Tag>
                 {c.ok ? <Tick at={c.at + 8} size={24} /> : <Cross at={c.at + 8} size={22} />}
+                {/* The verdict hangs under the change that failed. */}
+                {c.ok ? null : (
+                  <span style={{ position: "absolute", left: 0, top: 50 }}>
+                    <Tag at={blockAt + 4} tone="red" tinted size={24}>
+                      Blocked
+                    </Tag>
+                  </span>
+                )}
               </span>
             );
           })}
-          <Tag at={blockAt + 4} out={onlineAt - 4} tone="red" tinted size={24}>
-            blocked
-          </Tag>
         </div>
 
         {/* Rung 5: online tests, with guardrails. */}

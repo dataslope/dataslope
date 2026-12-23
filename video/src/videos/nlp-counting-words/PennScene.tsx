@@ -14,8 +14,9 @@ const SIZE = 28;
 const ESIZE = 24;
 /** The legend of first letters, on the right. */
 const LX = 1240;
-/** The page's right margin, where Fig. 10's sentence ends. */
-const RIGHT = 1800;
+/** Where the words start in Fig. 10, right of the rows' names: the sentence
+ *  and each row it sorts into. */
+const WORDS_X = X0 + 200;
 /** Frames a sorted copy takes to drop into its row. */
 const DROP = 12;
 
@@ -69,7 +70,7 @@ export const PennScene: React.FC = () => {
   const jAt = n.word("adjectives", "J gives");
   const vAt = n.word("adjectives", "V gives");
   const rAt = n.word("adjectives", "R");
-  const oneAt = n.word("pairs-in", "looks at");
+  const oneAt = n.word("pairs-in", "every step");
   const timeAt = n.word("pairs-in", "time", { edge: "end" });
 
   const stepAt = (i: number) => oneAt - 2 + (i * (timeAt - oneAt)) / tagAts.length;
@@ -84,11 +85,10 @@ export const PennScene: React.FC = () => {
 
   // ── Fig. 10: the engineer, and the rows it sorts into ──
   const eWords = ENGINEER.tagged.map(([w]) => w);
-  // The sentence ends at the right margin, so every word's column lies to the
-  // right of every row's packed words: a copy dropping into its row never
-  // crosses a word that has already landed (see the glide below).
-  const eWidth = eWords.reduce((s, w) => s + tileW(w, ESIZE) + 10, -10);
-  const eTiles = flow(eWords, RIGHT - eWidth, y(546), RIGHT + 1, ESIZE, 10, 0);
+  // The sentence and the rows start on one edge, so every word's column lies
+  // at or to the right of its row's packed words: a copy dropping into its row
+  // never crosses a word that has already landed (see the glide below).
+  const eTiles = flow(eWords, WORDS_X, y(546), 1800, ESIZE, 10, 0);
   const eChipY = y(546) + tileH(ESIZE) + 8;
   // The rows stand in the legend's order (N, V, J, R); each fills as it is named.
   const ROW_ORDER: { fam: Family; prefix: string; name: string }[] = [
@@ -99,7 +99,6 @@ export const PennScene: React.FC = () => {
   ];
   const rowLabelAt = [startAt - 4, vAt - 4, jAt - 4, rAt - 4];
   const sortedY = (k: number) => y(668) + k * 56;
-  const rowX = X0 + 250;
   // Each word of the sentence arrives as it is read out.
   const wordAt = eWords.map((w, i) =>
     i === 0 ? tagAt - 2 : w === "." ? n.word("extract", eWords[i - 1]) + 6 : n.word("extract", w) - 4,
@@ -110,7 +109,7 @@ export const PennScene: React.FC = () => {
     const k = ROW_ORDER.findIndex((r) => r.fam === fam);
     if (k < 0) return null;
     const before = eWords.slice(0, i).filter((_, j) => familyOf(ENGINEER.tagged[j][1]) === fam);
-    const x = rowX + before.reduce((s, b) => s + tileW(b, ESIZE) + 10, 0);
+    const x = WORDS_X + before.reduce((s, b) => s + tileW(b, ESIZE) + 10, 0);
     // Each word leaves the sentence as the narration names it.
     const beat = fam === "noun" ? "nouns" : "adjectives";
     return { k, x, y: sortedY(k), at: n.word(beat, w) - 6, fall: DROP };
@@ -211,6 +210,11 @@ export const PennScene: React.FC = () => {
 
       {/* Fig. 10: filter by tag. */}
       <FigLabel n="10" title="Sort the words by their tag’s first letter" at={patternsAt - 4} x={X0} y={y(490)} />
+      <Note at={tagAt - 4} x={X0} y={y(546)}>
+        <div style={{ ...label(24, INK), fontWeight: 500, height: tileH(ESIZE), display: "flex", alignItems: "center", whiteSpace: "nowrap" }}>
+          The sentence
+        </div>
+      </Note>
       {eTiles.map((t, i) => {
         const land = landing[i];
         return (

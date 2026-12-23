@@ -136,7 +136,9 @@ export const ActScene: React.FC = () => {
 
   const page = ACTIVATIONS.page;
   const tableTop = y(706);
-  const valX = (k: number) => COL_X[0] + 142 + k * 87;
+  /** Three of the block's five inputs, evenly spaced, each slope under its own. */
+  const PICK = [0, 2, 4];
+  const valX = (k: number) => COL_X[0] + 170 + k * 130;
   const tanhDots = [
     { z: 0, v: ACTIVATIONS.tanhDeriv["0"], at: tanhPeakAt },
     { z: 2, v: ACTIVATIONS.tanhDeriv["2"], at: ohSevenAt },
@@ -265,31 +267,31 @@ export const ActScene: React.FC = () => {
           </MathRun>
         </Line>
 
-        {/* ── Sigmoid's five slopes, from the page's own block ── */}
+        {/* ── Three of sigmoid's five slopes, from the page's own block ── */}
         <Line at={codeAt - 2} x={COL_X[0]} y={tableTop} size={22} color={INK_SOFT}>
-          Sigmoid’s slope at five inputs
+          Sigmoid’s slope at three inputs
         </Line>
         {[
           { name: "z", vals: page.z.map((v) => (v < 0 ? `−${-v}` : String(v))), top: tableTop + h(40) },
-          { name: "slope", vals: page.sigmoidDeriv.map(String), top: tableTop + h(84) },
+          { name: "Slope", vals: page.sigmoidDeriv.map(String), top: tableTop + h(84) },
         ].map((row, r) => (
           <React.Fragment key={row.name}>
             <div style={{ position: "absolute", left: COL_X[0], top: row.top, ...note(24, INK_SOFT), opacity: ease(frame, codeAt + r * 3, 10) }}>{row.name}</div>
-            {row.vals.map((v, k) => (
+            {PICK.map((i) => row.vals[i]).map((v, k) => (
               <div
                 key={k}
                 style={{
                   position: "absolute",
-                  left: valX(k) - 74,
-                  width: 74,
-                  textAlign: "right",
+                  left: valX(k) - 60,
+                  width: 120,
+                  textAlign: "center",
                   top: row.top,
                   ...note(24, INK),
                   ...TABULAR,
                   opacity: ease(frame, codeAt + r * 3 + k * 2, 10),
                 }}
               >
-                {r === 1 && k === 2 ? <Mark at={quarterAt}>{v}</Mark> : v}
+                {r === 1 && k === 1 ? <Mark at={quarterAt}>{v}</Mark> : v}
               </div>
             ))}
           </React.Fragment>

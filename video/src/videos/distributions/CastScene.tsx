@@ -378,9 +378,14 @@ export const CastScene: React.FC = () => {
         {/* ── Fig. 2: two hundred visitors ── */}
         <FigLabel n="2" title={`Yeses among ${BINOMIAL.n} visitors, each with a chance of ${BINOMIAL.p}`} at={hundredAt - 4} x={740} y={y(300)} />
         <Note at={inHundredAt} x={1740} y={y(346)} align="right">
+          {/* The first shape written in code, so in full: the later figures
+              give theirs by its short name. */}
           <span style={{ ...code(24, INK_SOFT) }}>
-            binom({BINOMIAL.n}, {BINOMIAL.p})
+            scipy.stats.binom({BINOMIAL.n}, {BINOMIAL.p})
           </span>
+        </Note>
+        <Note at={countAt} x={1740} y={y(384)} align="right">
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>SciPy, a Python library, has all of these shapes</span>
         </Note>
         <Axis scale={X} base={base} ticks={[0, 5, 10, 15, 20]} at={hundredAt} opacity={1 - dimBinomial * 0.5} />
         <KBars

@@ -9,7 +9,7 @@ import { ColumnRule, Ink, Num, OutlineBadge } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { POWER } from "./data";
-import { Area, BAD, BAD_FILL, BAD_INK, Baseline, Curve, DATA, Drift, Line, Mark, normalPoints, OK_FILL, OK_INK, POINT, pulse, Svg, X0, QMark } from "./parts";
+import { ALPHA, ALPHA_INK, Area, BAD, BAD_FILL, BAD_INK, Baseline, Curve, DATA, Drift, Line, Mark, normalPoints, OK_FILL, OK_INK, POINT, pulse, Svg, X0 } from "./parts";
 
 const L_X1 = 1000;
 const R_X0 = 1100;
@@ -128,15 +128,14 @@ export const PowerScene: React.FC = () => {
       <Drift from={from} to={end + 40}>
         <div style={{ position: "absolute", inset: 0, opacity: 1 - 0.5 * ease(frame, trustedAt, Math.max(60, rightOneAt + 20 - trustedAt)) }}>
         <QuestionCard n={9} at={qAt - 4} textAt={textAt - 4} size={60}>
-          What are <QMark at={n.word("q9", "type one and type two errors")} after=",">Type I and Type II errors</QMark> and what is{" "}
-          <QMark at={n.word("q9", "what is power?")} after="?">power</QMark>
+          What are Type I and Type II errors, and what is power?
         </QuestionCard>
 
         {/* ── The two worlds ── */}
         <div style={{ position: "absolute", inset: 0, opacity: 1 - ease(frame, worldsOut, 12) }}>
           <Area points={altPts} x0={cx} x1={zx(Z_HI)} base={base} at={powerAt} color={OK_FILL} opacity={0.75} />
           <Area points={altPts} x0={zx(Z_LO)} x1={cx} base={base} at={betaAt} color={BAD_FILL} opacity={0.6} />
-          <Area points={nullPts} x0={cx} x1={zx(Z_HI)} base={base} at={alphaAt} color={BAD} opacity={0.75} />
+          <Area points={nullPts} x0={cx} x1={zx(Z_HI)} base={base} at={alphaAt} color={ALPHA} opacity={0.9} />
           <Curve points={nullPts} at={oneAt - 8} dur={22} color={INK} width={2.6} />
           <Curve points={altPts} at={twoAt - 8} dur={22} color={DATA} width={2.6} />
           <Svg opacity={ease(frame, oneAt, 12)}>
@@ -149,18 +148,15 @@ export const PowerScene: React.FC = () => {
           <Line at={twoAt - 6} x={zx(ALT) + 150} y={base - height - h(46)} size={22} color={DATA} align="center" width={360}>
             If the effect is real
           </Line>
-          <Line at={alphaAt + 4} x={zx(-1.2)} y={base + h(16)} size={24} color={BAD_INK} align="center" width={200}>
+          <Line at={betaAt + 4} x={zx(1.44)} y={base - h(56)} size={24} align="center" width={60}>
             {betaM}
           </Line>
           <Line at={powerAt + 4} x={zx(3.6)} y={base - h(70)} size={24} align="center" width={200}>
             Power
           </Line>
-          <Line at={alphaAt + 4} x={cx + 16} y={base + h(16)} size={24} color={BAD_INK}>
+          <Line at={alphaAt + 4} x={cx + 16} y={base + h(16)} size={24} color={ALPHA_INK}>
             {alphaM}
           </Line>
-          <Svg opacity={ease(frame, betaAt + 4, 10)}>
-            <line x1={zx(-0.9)} x2={zx(1.3)} y1={base + h(30)} y2={base - h(26)} stroke={BAD_INK} strokeWidth={1.4} />
-          </Svg>
           <Line at={loweringAt} x={X0} y={y(640)} size={24}>
             Lower{" "}
             <MathRun>
@@ -176,13 +172,13 @@ export const PowerScene: React.FC = () => {
           <b>Type I</b>: a false positive
         </Line>
         <Line at={oneAt + 10} x={R_X0} y={y(342)} size={24} color={INK_SOFT}>
-          Rejecting a true null, at rate {alphaM}
+          Rejecting a true null, at rate <span style={{ color: ALPHA_INK }}>{alphaM}</span>
         </Line>
         <Line at={twoAt} x={R_X0} y={y(404)} size={28}>
           <b>Type II</b>: a false negative
         </Line>
         <Line at={twoAt + 10} x={R_X0} y={y(446)} size={24} color={INK_SOFT}>
-          Missing a real effect, at rate {betaM}
+          Missing a real effect, at rate <span style={{ color: BAD_INK }}>{betaM}</span>
         </Line>
         <Line at={powerAt} x={R_X0} y={y(508)} size={28} color={OK_INK} weight={600}>
           Power = <M>1 - β</M>

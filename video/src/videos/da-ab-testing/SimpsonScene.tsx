@@ -100,7 +100,7 @@ export const SimpsonScene: React.FC = () => {
 
         {/* ── Question 14: the kidney-stone study ── */}
         <TableName g={sg} at={asked - 6} out={out14}>
-          Successful treatments, by stone size
+          A 1986 kidney stone study: successes, by stone size
         </TableName>
         <DataTable
           g={sg}

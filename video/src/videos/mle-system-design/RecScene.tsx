@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard, Tick } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BAR, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { ACCENT_INK, BAR, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
 import { Ink, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -20,6 +20,11 @@ const TEXT_X = 790;
 /** The interaction grid: past users by items, a new user and a new item. */
 const GRID = { x: 290, users: 8, items: 10, cell: 34, step: 41 };
 const RIGHT_X = 860;
+/** The two bars of work, to one scale: 500 candidates, and ten million items
+ *  cut off at the margin. */
+const CAND_W = 4;
+const LONG_W = 1640;
+const MORE_PAGES = Math.round((CAND_W * FUNNEL.ratio - LONG_W) / 1920 / 10) * 10;
 
 /**
  * Questions 10 and 11. A recommender is a funnel: retrieval narrows millions
@@ -206,11 +211,20 @@ export const RecScene: React.FC = () => {
           <Line at={tenAt} x={X0} y={y(732)} size={22}>
             <Num>{commas(FUNNEL.items)}</Num> items
           </Line>
-          <div style={{ position: "absolute", left: X0, top: y(732) + 36, width: 2000 * ease(frame, tenAt, 26), height: 26, background: BAR, borderRadius: 4 }} />
+          <div style={{ position: "absolute", left: X0, top: y(732) + 36, width: LONG_W * ease(frame, tenAt, 26), height: 26, background: BAR, borderRadius: 4 }} />
+          {/* The bar is cut: two slanted gaps, and how much is left out. */}
+          <Svg opacity={ease(frame, tenAt + 20, 10)}>
+            {[0, 16].map((dx) => (
+              <line key={dx} x1={X0 + LONG_W - 88 + dx} x2={X0 + LONG_W - 72 + dx} y1={y(732) + 68} y2={y(732) + 30} stroke={PAPER} strokeWidth={6} />
+            ))}
+          </Svg>
+          <Line at={tenAt + 22} x={X0 + LONG_W} width={700} y={y(732)} size={22} color={INK_SOFT} align="right">
+            At this scale, about <Num>{MORE_PAGES}</Num> more pages like this
+          </Line>
           <Line at={candAt} x={X0} y={y(732) + h(84)} size={22}>
             <Num>{FUNNEL.candidates}</Num> candidates
           </Line>
-          <div style={{ position: "absolute", left: X0, top: y(732) + h(84) + 36, width: 4 * ease(frame, candAt, 8), height: 26, background: BAR, borderRadius: 2 }} />
+          <div style={{ position: "absolute", left: X0, top: y(732) + h(84) + 36, width: CAND_W * ease(frame, candAt, 8), height: 26, background: BAR, borderRadius: 2 }} />
           <Ink at={timesAt} dur={12} style={{ left: X0 + 240, top: y(732) + h(84), whiteSpace: "nowrap" }}>
             <span style={{ ...note(22, INK), fontWeight: 500 }}>
               <Mark at={timesAt + 4}>
@@ -279,11 +293,14 @@ export const RecScene: React.FC = () => {
             New item
           </Line>
 
-          <Line at={nothingAt} x={RIGHT_X} y={y(360)} size={24}>
+          <Line at={nothingAt} x={RIGHT_X} y={y(350)} size={24}>
             No history
           </Line>
-          <Line at={nothingAt + 4} x={RIGHT_X} y={y(360) + h(40)} size={22} color={INK_SOFT}>
-            Collaborative filtering has nothing to embed
+          <Line at={nothingAt + 4} x={RIGHT_X} y={y(350) + h(38)} size={22} color={INK_SOFT}>
+            Collaborative filtering learns from who clicked what,
+          </Line>
+          <Line at={nothingAt + 10} x={RIGHT_X} y={y(350) + h(38) + 32} size={22} color={INK_SOFT}>
+            so it has nothing to embed
           </Line>
           <Line at={contentAt} x={RIGHT_X} y={y(470)} size={22}>
             Fall back to content, or to what’s popular

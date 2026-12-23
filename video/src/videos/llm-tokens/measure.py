@@ -295,6 +295,7 @@ for lang, word, roman in GREETINGS:
     greetings.append(
         {
             "language": lang,
+            "word": word,
             "romanized": roman,
             "chars": len(word),
             "bytes": len(word.encode("utf-8")),

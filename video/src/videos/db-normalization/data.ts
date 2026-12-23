@@ -40,6 +40,9 @@ const table = (k: string) => ({ cols: ok(k).fields as readonly string[], rows: o
 const lines = (k: string) => SQL[k].split("\n") as readonly string[];
 /** The command tag psql prints for a statement that changed rows. */
 const tag = (k: string) => `${SQL[k].trim().split(/\s/)[0].toUpperCase()}${SQL[k].startsWith("INSERT") ? " 0" : ""} ${ok(k).affected}`;
+/** What a statement did, in words: "2 rows added". An INSERT's tag, "INSERT 0
+ *  2", carries a leading 0 that only a Postgres user can read. */
+const did = (k: string, verb: "changed" | "added" | "deleted") => `${ok(k).affected} row${ok(k).affected === 1 ? "" : "s"} ${verb}`;
 /** An error as psql prints it. */
 const error = (k: string) => {
   const e = failed(k);
@@ -79,10 +82,10 @@ export const CUSTOMERS = table("splitCustomers");
 export const PRODUCTS = table("splitProducts");
 export const ORDERS = table("splitOrders");
 export const ADA_EMAIL_ROWS = Number(ok("adaEmailRows").rows[0][0]);
-export const SPLIT_TAGS = {
-  update: tag("splitUpdate"),
-  insert: tag("splitInsertProduct"),
-  delete: tag("splitDeleteGrace"),
+export const SPLIT_DID = {
+  update: did("splitUpdate", "changed"),
+  insert: did("splitInsertProduct", "added"),
+  delete: did("splitDeleteGrace", "deleted"),
 };
 /** The mug, inserted into products with no order at all. */
 export const MUG: readonly Cell[] = SQL.splitInsertProduct.match(/VALUES \((.*)\)/)![1].split(", ").map((v) => v.replace(/'/g, ""));
@@ -137,11 +140,11 @@ export const CITY_JOIN = table("cityJoin");
 
 export const SUM_ORDERS = table("sumOrders");
 export const SUM_ITEMS = table("sumItems");
-export const SUM_BUILD_TAG = tag("sumBuild");
+export const SUM_BUILD_DID = did("sumBuild", "added");
 export const SUMMARY = table("summary");
 export const LATE = {
   lines: lines("sumLate"),
-  tag: tag("sumLate"),
+  did: did("sumLate", "added"),
   row: SQL.sumLate.match(/\((.*)\)/)![1].split(", ") as readonly Cell[],
 };
 /** The summary against a live SUM after the late line: stored and live. */

@@ -48,7 +48,8 @@ const TOTALS_X = 1340;
  * prints "pipeline built" before "opening events.csv". Question 4: the page's
  * chunked read_csv (ten chunks of 100,000 rows, each folded into a Counter),
  * its totals identical to the whole read's, 7.5 MB against 54.2; and why a
- * sum folds and a mean does not.
+ * sum folds and a mean does not, on the file's first 250,000 rows: the column
+ * of chunks shrinks to those three, the last one half as long.
  */
 export const FileScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -290,35 +291,52 @@ export const FileScene: React.FC = () => {
           </span>
         </Note>
 
-        <Note at={tenAt - 4} x={CHUNK_X} y={chunkTop - h(46)}>
+        <Note at={tenAt - 4} x={CHUNK_X} y={chunkTop - h(46)} out={sumsAt - 6}>
           <Title>{FILE.nChunks} chunks</Title>
+        </Note>
+        <Note at={sumsAt + 2} x={CHUNK_X} y={chunkTop - h(46)}>
+          <Title>{FILE.meanSizes.length} chunks</Title>
         </Note>
         {Array.from({ length: FILE.nChunks }, (_, i) => {
           const p = ease(frame, tenAt + i * 2, 10);
           if (p <= 0) return null;
           const lit = i === foldK && frame < totalsAt;
           const done = foldK >= i && foldK >= 0;
+          // The mean's own chunks: the first few stay, the last of them only
+          // as long as the rows it holds, its count beside it.
+          const size = FILE.meanSizes[i];
+          const cut = ease(frame, sumsAt - 2, 14);
+          const part = size === undefined ? 1 : size / FILE.meanSizes[0];
+          const o = p * (size === undefined ? 1 - cut : 1);
+          if (o <= 0) return null;
           return (
-            <div
-              key={i}
-              style={{
-                position: "absolute",
-                left: CHUNK_X,
-                top: chunkTop + i * chunkH,
-                width: 150,
-                height: chunkH - 5,
-                borderRadius: 3,
-                background: lit ? OK : done ? `color-mix(in srgb, ${BAR} 30%, ${PAPER})` : BAR,
-                opacity: p,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                ...note(22, done && !lit ? INK : PAPER),
-                fontWeight: 500,
-              }}
-            >
-              100,000 rows
-            </div>
+            <React.Fragment key={i}>
+              <div
+                style={{
+                  position: "absolute",
+                  left: CHUNK_X,
+                  top: chunkTop + i * chunkH,
+                  width: 150 * (1 - (1 - part) * cut),
+                  height: chunkH - 5,
+                  borderRadius: 3,
+                  background: lit ? OK : done ? `color-mix(in srgb, ${BAR} 30%, ${PAPER})` : BAR,
+                  opacity: o,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  ...note(22, done && !lit ? INK : PAPER),
+                  fontWeight: 500,
+                  whiteSpace: "nowrap",
+                }}
+              >
+                <span style={{ opacity: part < 1 ? 1 - ease(frame, sumsAt - 6, 6) : 1 }}>100,000 rows</span>
+              </div>
+              {part < 1 ? (
+                <div style={{ position: "absolute", left: CHUNK_X + 150 * part + 8, top: chunkTop + i * chunkH, height: chunkH - 5, display: "flex", alignItems: "center", ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, sumsAt + 8, 10) }}>
+                  {size.toLocaleString("en-US")}
+                </div>
+              ) : null}
+            </React.Fragment>
           );
         })}
         <TableName g={tg} at={foldAt}>

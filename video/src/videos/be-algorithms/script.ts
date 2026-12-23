@@ -53,7 +53,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *      queue's two wrong verdicts in red.
  *   5. "Walk me through BFS vs DFS, when do you choose each?" ("bfs"), with
  *      "What is a deque, and when should you prefer it over a list?" in
- *      "bfs-deque". The page's graph (A to B and C, both to D), the two
+ *      "bfs-deque" to "bfs-ends". The page's graph (A to B and C, both to D), the two
  *      visiting orders numbered on the nodes; then a twenty-level binary
  *      tree drawn as a triangle, BFS's frontier a band across its widest
  *      level (524,288), DFS's a single path down it (20); then a queue as a
@@ -151,7 +151,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   - "bfs-graph": the page's bfs prints ['A', 'B', 'C', 'D']; a DFS of the
  *     same graph visits A, B, D, C. "bfs-memory": a complete binary tree of
  *     2^20 - 1 = 1,048,575 nodes ("a million"): the BFS queue peaks at
- *     524,288, an explicit DFS stack at 20. "bfs-deque": that BFS with a
+ *     524,288, an explicit DFS stack at 20. "bfs-shift": that BFS with a
  *     list popped from the front would shift 274,876,858,369 elements, each
  *     pop moving the len - 1 behind it. "bfs-chain": a chain of a million,
  *     each node pointing at the next: the BFS queue peaks at 1, the path DFS
@@ -368,7 +368,15 @@ export const script: NarrationScript = {
     },
     {
       id: "bfs-deque",
-      text: "And make the queue a deque, a double-ended queue. Popping a Python list's front shifts everything behind it: two hundred seventy-five billion moves here. A deque pops either end in constant time.",
+      text: "And make the queue a deque, a double-ended queue.",
+    },
+    {
+      id: "bfs-shift",
+      text: "Popping a Python list's front shifts everything behind it: two hundred seventy-five billion moves on that million-node tree.",
+    },
+    {
+      id: "bfs-ends",
+      text: "A deque pops either end in constant time.",
       pauseAfter: 0.8,
     },
 

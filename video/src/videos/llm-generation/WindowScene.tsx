@@ -18,14 +18,14 @@ const BAR_Y = 330;
 const BAR_H = 70;
 /** One color per part of the request; the room left for the answer is orange. */
 const PARTS = [
-  { name: "System prompt", color: ds("purple", 500), ink: inkOf.purple },
-  { name: "Document", color: BAR, ink: inkOf.blue },
-  { name: "History", color: ds("teal", 500), ink: inkOf.teal },
-  { name: "Question", color: ds("yellow", 600), ink: inkOf.yellow },
+  { name: "System prompt", means: "the app’s standing instructions", color: ds("purple", 500), ink: inkOf.purple },
+  { name: "Document", means: "", color: BAR, ink: inkOf.blue },
+  { name: "History", means: "", color: ds("teal", 500), ink: inkOf.teal },
+  { name: "Question", means: "", color: ds("yellow", 600), ink: inkOf.yellow },
 ] as const;
-const ANSWER = { name: "Room for the answer", color: ds("orange", 500), ink: inkOf.orange };
+const ANSWER = { name: "Room for the answer", means: "", color: ds("orange", 500), ink: inkOf.orange };
 const LEG_Y = (k: number) => 440 + k * 44;
-const LEG_NUM_X = 700;
+const LEG_NUM_X = 790;
 
 /** Fig. 13: twelve turns of a chat, the window over the newest eight. */
 const TURNS = 14;
@@ -123,7 +123,10 @@ export const WindowScene: React.FC = () => {
           <React.Fragment key={p.name}>
             <Ink at={at - 2} dur={12} style={{ left: X0, top: y(LEG_Y(k)), display: "flex", alignItems: "center", gap: 14, whiteSpace: "nowrap" }}>
               <span style={{ width: 18, height: 18, background: p.color, flex: "none" }} />
-              <span style={{ ...note(23, p.ink), fontWeight: 500 }}>{p.name}</span>
+              <span style={{ ...note(23, p.ink), fontWeight: 500 }}>
+                {p.name}
+                {p.means ? <span style={{ ...note(22, INK_SOFT), opacity: ease(frame, at + 8, 12) }}>: {p.means}</span> : null}
+              </span>
             </Ink>
             <Note at={(k === 1 ? docAt : k === PARTS.length ? sixAt : twoAt + 4) + k * 2} x={LEG_NUM_X} y={y(LEG_Y(k))} align="right">
               <span style={{ ...note(23, k === PARTS.length ? ANSWER.ink : INK), fontWeight: 500, ...TABULAR }}>{count(tokens)}</span>

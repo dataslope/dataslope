@@ -29,8 +29,12 @@ const FLOW_X = 370;
  * Boxes outlined in ink (the house's diagram box), the arrow black, each part
  * arriving on its cue.
  */
-const RunFlow: React.FC<{ name: React.ReactNode; top: number; at: number; arrowAt: number; endAt: number; arrow: string; end: React.ReactNode }> = ({ name, top, at, arrowAt, endAt, arrow, end }) => {
+const RunFlow: React.FC<{ name: React.ReactNode; top: number; bigTop: number; upAt: number; at: number; arrowAt: number; endAt: number; arrow: string; end: React.ReactNode }> = ({ name, top, bigTop, upAt, at, arrowAt, endAt, arrow, end }) => {
   const frame = useCurrentFrame();
+  // Alone on the page the two runs are drawn large; the follow-up needs the
+  // room, so they shrink into place over it. The parts are laid out at
+  // `top`, and the whole flow grows from its left end.
+  const big = 1 - ease(frame, upAt, 18);
   const x = FLOW_X;
   const H = 54;
   const srcW = 186;
@@ -61,7 +65,7 @@ const RunFlow: React.FC<{ name: React.ReactNode; top: number; at: number; arrowA
     </div>
   );
   return (
-    <>
+    <div style={{ position: "absolute", inset: 0, transformOrigin: `${X0}px ${top}px`, transform: `translateY(${(bigTop - top) * big}px) scale(${1 + 0.32 * big})` }}>
       <Note at={at - 2} x={X0} y={top + 11}>
         <div style={{ ...note(26, INK), fontWeight: 600, whiteSpace: "nowrap" }}>{name}</div>
       </Note>
@@ -71,7 +75,7 @@ const RunFlow: React.FC<{ name: React.ReactNode; top: number; at: number; arrowA
         {arrow}
       </div>
       {box(x + srcW + gap, ease(frame, endAt, 12), end)}
-    </>
+    </div>
   );
 };
 
@@ -190,6 +194,8 @@ export const RefreshScene: React.FC = () => {
           <RunFlow
             name="A normal run"
             top={row("flow")}
+            bigTop={y(370)}
+            upAt={whyAt - 14}
             at={normalAt}
             arrowAt={filtersAt}
             endAt={mergesAt}
@@ -203,6 +209,8 @@ export const RefreshScene: React.FC = () => {
           <RunFlow
             name={<SmallMono>--full-refresh</SmallMono>}
             top={row("flow2")}
+            bigTop={y(510)}
+            upAt={whyAt - 14}
             at={fullAt}
             arrowAt={ignoresAt}
             endAt={rebuildsAt}

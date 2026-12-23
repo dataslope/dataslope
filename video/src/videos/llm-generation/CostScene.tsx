@@ -102,7 +102,7 @@ export const CostScene: React.FC = () => {
         <Note at={cacheAt - 2} x={X0} y={y(BILL_Y) + 190}>
           <span style={{ ...note(26, INK) }}>Unless a cache steps in</span>
           <div style={{ ...note(22, INK_SOFT), marginTop: 6 }}>
-            A cache bills a repeated prefix at a tenth of the input price or less.
+            A cache keeps the provider’s work from last time, so a repeated start costs far less.
           </div>
         </Note>
       </Drift>

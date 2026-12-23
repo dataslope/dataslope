@@ -127,16 +127,18 @@ export const ResultScene: React.FC = () => {
     { name: "Lift", value: `+${fmt(lift)} points`, extra: `+${Math.round(EXPERIMENT.relLift * 100)}% relative`, extraAt: fifthAt - 4, at: liftAt, mark: theLiftAt },
     { name: "95% interval", value: `${fmt(pp(EXPERIMENT.ciLow))} to ${fmt(pp(EXPERIMENT.ciHigh))} points`, extra: "", extraAt: 0, at: oneAt, mark: itsIntervalAt },
     { name: "p-value", value: fmt(EXPERIMENT.p, 4), extra: "", extraAt: 0, at: pAt, mark: thePAt },
-    // Cohen's h is Unit 8's d for two rates; by the scale that unit gave (0.2
-    // small), 0.07 is very small, however much "a fifth more sales" sounds.
-    { name: "Effect size", value: (
+    // Cohen's h is Unit 8's d for two rates: the lift again, on a scale that
+    // any two studies share. By that unit's yardstick (0.2 small) 0.07 is
+    // small, which doesn't unsay "a fifth more sales": the next scene asks
+    // whether that matters.
+    { name: "Effect size, on a standard scale", value: (
         <>
           Cohen’s <MathVar>h</MathVar> = {fmt(EXPERIMENT.h)}
         </>
       ),
       extra: (
         <>
-          Like <MathVar>d</MathVar>, for rates: under 0.2, very small
+          <MathVar>d</MathVar> for two rates: under 0.2 is small
         </>
       ), extraAt: effectAt + 8, at: effectAt - 6, mark: effectAt },
   ];
@@ -155,6 +157,13 @@ export const ResultScene: React.FC = () => {
       <Headline lead="A lift of two points," turn="with an interval." at={liftAt - 2} turnAt={ninetyFiveAt - 6} />
 
       <FigLabel n="4" title="Every user in the test, one square each, the buyers lit" at={resultFrom - 2} x={160} y={y(300)} />
+
+      {/* The test before this one planned other numbers, so this one's plan is
+          said: it ran to it, and no further. Gone when the report arrives. */}
+      <Note at={eachAt + 4} x={CARD_X} y={y(GRID_TOP) - 4} out={liftAt - 10}>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Planned: {num(EXPERIMENT.n)} users per arm</span>
+        <div style={{ ...note(24, INK), whiteSpace: "nowrap", marginTop: 8 }}>Reached, and stopped there</div>
+      </Note>
 
       {/* ── The users ── */}
       {arms.map((a) => (

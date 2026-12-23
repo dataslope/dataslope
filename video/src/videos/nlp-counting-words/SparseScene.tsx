@@ -51,6 +51,7 @@ export const SparseScene: React.FC = () => {
   const plentyAt = n.word("sweet", "plenty");
   const orderAt = n.word("sweet", "enough order");
   const commonAt = n.word("sweet", "common enough");
+  const countAt = n.word("sweet", "to count");
   const biSaid = n.word("sweet", "bigrams");
   const triSaid = n.word("sweet", "trigrams");
 
@@ -179,7 +180,7 @@ export const SparseScene: React.FC = () => {
             </div>
             <div style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap", marginTop: 6, opacity: ease(frame, orderAt - 2, 10) }}>Enough order to help,</div>
             <div style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap", marginTop: 4, opacity: ease(frame, commonAt - 2, 10) }}>
-              still common enough to count
+              still <Marked at={countAt - 2}>common enough to count</Marked>
             </div>
           </Note>
         </div>

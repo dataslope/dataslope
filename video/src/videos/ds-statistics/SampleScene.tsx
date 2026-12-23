@@ -104,6 +104,8 @@ export const SampleScene: React.FC = () => {
   };
 
   const panelOut = q3At - 4;
+  const stripEnd = stripY + h(26);
+  const muBottom = stripEnd + (pileBase - stripEnd) * ease(frame, drawAt - 2, 16);
   const seX0 = x(S.meanOfMeans - S.seSimulated);
   const seX1 = x(S.meanOfMeans + S.seSimulated);
 
@@ -150,7 +152,8 @@ export const SampleScene: React.FC = () => {
           <span style={{ ...partLabel(22, INK_SOFT) }}>The population, simulated</span>
         </Note>
         {/* The parameter's line runs through everything, in two pieces so
-            it skips the population axis's "5" rather than striking it. */}
+            it skips the population axis's "5" rather than striking it. The
+            lower piece ends under the sample until the pile's axis comes. */}
         <VLine
           x={x(S.mu)}
           top={popBase - h(POP_H) - h(14)}
@@ -169,7 +172,7 @@ export const SampleScene: React.FC = () => {
           }
           labelY={popBase - h(POP_H) - h(30)}
         />
-        <VLine x={x(S.mu)} top={popBase + h(36)} bottom={pileBase} at={trueAt + 10} color={INK} dash="7 6" width={2.4} />
+        <VLine x={x(S.mu)} top={popBase + h(36)} bottom={muBottom} at={trueAt + 10} color={INK} dash="7 6" width={2.4} />
 
         {/* ── One sample of 50, and its mean: the statistic ── */}
         <Svg>

@@ -266,7 +266,7 @@ JOIN dim_promotion p          ON p.promo_key  = b.promo_key;
 
 ### What is the difference between a wide table and a narrow table approach in analytics?
 
-A **wide table** (one row per entity, many columns) is fully denormalized, fast to query, easy to understand in a BI tool, but adds columns for every new attribute and can become unwieldy. A **narrow table** keeps fewer columns per row and uses keys to join to attribute tables, more normalized and flexible but requiring more joins. Modern cloud warehouses with columnar storage and cheap compute tolerate wide tables well; the trade-off is schema evolution vs query simplicity.
+A **wide table** has one row per entity and one column per attribute. It is fast to query and easy to understand in a BI tool, but every new attribute is a new column, so it can become unwieldy. A **narrow table** has one row per entity and attribute, holding the attribute's name and its value. A new attribute is just new rows, with no schema change, but showing attributes side by side takes a pivot, and one value column has to hold every type. Modern cloud warehouses with columnar storage and cheap compute tolerate wide tables well; the trade-off is schema evolution vs query simplicity.
 
 ### What is a data vault, and when would you choose it over a star schema?
 

@@ -97,7 +97,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   under-fix: the remedies; then the line's error as two bars, 6.9 → 4.6
  *     (green), labelled "+ x1·x2, + x3²".
  *   reg: question card. reg-data, reg-run: the page's block, twenty coefficients as two
- *     rows of bars: ridge (twenty bars, the five informative tall in blue, the
+ *     rows of bars: ridge (twenty bars, the five informative in blue, each
+ *     with its weight, the
  *     fifteen useless as slivers under 0.25, grey) and lasso (the same five
  *     blue, fifteen "0" marks). reg-why: two small penalty curves, |w| and w²,
  *     with the pull at a small weight drawn as an arrow: L2's shrinking to

@@ -230,20 +230,24 @@ export const BreakerScene: React.FC = () => {
           never recovers
         </Line>
 
-        {/* How to retry, and what callers do while it is open. */}
-        <Line x={HOW_X} y={reqBot + 8} at={howAt} size={23} weight={500} color={INK}>
+        {/* How to retry, each term with what it means under it, and what
+            callers do while it is open. */}
+        <Line x={HOW_X} y={reqBot - 14} at={howAt} size={23} weight={500} color={INK}>
           Retry with backoff and jitter:
         </Line>
-        <Line x={HOW_X} y={reqBot + 42} at={howAt + 8} size={22} weight={500} color={INK_SOFT}>
+        <Line x={HOW_X} y={reqBot + 16} at={howAt + 8} size={22} weight={500} color={INK_SOFT}>
           longer waits, each a bit random,
         </Line>
-        <Line x={HOW_X} y={reqBot + 74} at={budgetAt} size={23} weight={500} color={INK}>
-          under a small retry budget
+        <Line x={HOW_X} y={reqBot + 46} at={budgetAt} size={23} weight={500} color={INK}>
+          under a small retry budget:
         </Line>
-        <Line x={HOW_X} y={reqBot + 118} at={openAt} size={23} weight={500} color={INK}>
+        <Line x={HOW_X} y={reqBot + 76} at={budgetAt + 8} size={22} weight={500} color={INK_SOFT}>
+          a cap on how many retries are sent
+        </Line>
+        <Line x={HOW_X} y={reqBot + 114} at={openAt} size={23} weight={500} color={INK}>
           While it’s open: fail fast,
         </Line>
-        <Line x={HOW_X} y={reqBot + 152} at={fastAt + 6} size={23} weight={500} color={INK}>
+        <Line x={HOW_X} y={reqBot + 144} at={fastAt + 6} size={23} weight={500} color={INK}>
           or serve a cached answer
         </Line>
       </Drift>

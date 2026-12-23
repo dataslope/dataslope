@@ -8,6 +8,7 @@ import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ds } from "../../theme/brand";
 import { ENCODING, GREETINGS } from "./data";
+import { HELLO_FACE } from "./helloFont";
 import { BYTE, Drift, FIG_Y, Headline, Kicker, pulse, TOKEN, X0 } from "./parts";
 
 const CELL = 32;
@@ -15,8 +16,8 @@ const CELL_GAP = 9;
 /** Extra room between one character's bytes and the next one's. */
 const CHAR_GAP = 8;
 const BX = 470;
-const ROW0 = 420;
-const ROW_STEP = 104;
+const ROW0 = 396;
+const ROW_STEP = 112;
 const COUNT_X = 1330;
 const KEY_Y = 846;
 /** A token's pad: a stronger tint than a chip's, since it sits under gray squares. */
@@ -100,9 +101,13 @@ export const BytesScene: React.FC = () => {
           });
           return (
             <React.Fragment key={g.language}>
-              <div style={{ position: "absolute", left: X0, top: top + 2, opacity: p }}>
-                <div style={{ ...label(24, INK), whiteSpace: "nowrap" }}>{g.language}</div>
-                <div style={{ ...body(24, true), color: INK_SOFT, whiteSpace: "nowrap", marginTop: 2 }}>{g.romanized}</div>
+              <div style={{ position: "absolute", left: X0, top: top - 8, opacity: p }}>
+                {/* The word itself, in its own script, and how it sounds. */}
+                <div style={{ fontFamily: HELLO_FACE, fontSize: 40, lineHeight: "46px", color: INK, whiteSpace: "nowrap" }}>{g.word}</div>
+                <div style={{ ...label(22, INK), whiteSpace: "nowrap" }}>
+                  {g.language}
+                  {i > 0 ? <span style={{ ...body(24, true), color: INK_SOFT }}>, {g.romanized}</span> : null}
+                </div>
                 {/* What the gaps between the squares mean: one character each. */}
                 <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", marginTop: 2, opacity: ease(frame, perCharAt[i], 12), ...TABULAR }}>
                   {g.chars} {i === 0 ? "letters" : "characters"} × {perChar} {perChar === 1 ? "byte" : "bytes"}

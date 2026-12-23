@@ -552,8 +552,10 @@ export const Table: React.FC<{
 export const Underline: React.FC<{
   at: number;
   color: string;
+  /** How far down the stroke starts, in em: more for a word with a tail. */
+  top?: number;
   children: React.ReactNode;
-}> = ({ at, color, children }) => {
+}> = ({ at, color, top = 1.04, children }) => {
   const frame = useCurrentFrame();
   return (
     <span style={{ position: "relative" }}>
@@ -563,7 +565,7 @@ export const Underline: React.FC<{
         style={{
           position: "absolute",
           left: -4,
-          top: "1.04em",
+          top: `${top}em`,
           width: "calc(100% + 8px)",
           height: "auto",
           overflow: "visible",

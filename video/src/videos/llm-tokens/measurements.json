@@ -1494,6 +1494,7 @@
   "greetings": [
    {
     "language": "English",
+    "word": "hello",
     "romanized": "hello",
     "chars": 5,
     "bytes": 5,
@@ -1507,6 +1508,7 @@
    },
    {
     "language": "Japanese",
+    "word": "こんにちは",
     "romanized": "konnichiwa",
     "chars": 5,
     "bytes": 15,
@@ -1520,6 +1522,7 @@
    },
    {
     "language": "Hindi",
+    "word": "नमस्ते",
     "romanized": "namaste",
     "chars": 6,
     "bytes": 18,
@@ -1536,6 +1539,7 @@
    },
    {
     "language": "Tifinagh",
+    "word": "ⴰⵣⵓⵍ",
     "romanized": "azul",
     "chars": 4,
     "bytes": 12,

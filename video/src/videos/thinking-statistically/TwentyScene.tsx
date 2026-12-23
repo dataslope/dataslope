@@ -79,6 +79,7 @@ export const TwentyScene: React.FC = () => {
   const parameterAt = n.word("moves", "parameter");
   const statisticAt = n.word("moves", "statistic");
   const variableAt = n.word("variable", "random variable");
+  const variableEnd = n.word("variable", "random variable", { edge: "end" });
   const spreadAt = n.word("variable", "spread");
   const thinkAt = n.word("points", "think");
   const drawAt = n.word("points", "single draw");
@@ -253,6 +254,10 @@ export const TwentyScene: React.FC = () => {
             random variable
           </Mark>
         </span>
+      </Ink>
+      {/* The term is new here: what it means, in its few words. */}
+      <Ink at={variableEnd} dur={14} style={{ left: X2.x0, top: y(376), whiteSpace: "nowrap" }}>
+        <span style={{ ...note(24, INK_SOFT) }}>A number that chance decides</span>
       </Ink>
       <Axis scale={X2} base={y(BASE2)} ticks={[94, 96, 98, 100, 102, 104]} at={variableAt - 16} opacity={panel} />
       <TruthLine x={sx(X2, KNOWN.mu)} bottom={y(BASE2)} top={y(BASE2 - TALLEST * BLOCK - 20)} at={variableAt - 12} />

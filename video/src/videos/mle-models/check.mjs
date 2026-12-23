@@ -268,6 +268,18 @@ R["svm"] = {
     "doubling": [r2(times["8000"] / times["4000"]), r2(times["16000"] / times["8000"])],
 }
 
+# The margin itself, on two clouds a straight line separates: the boundary
+# w1 x + w2 y + b = 0, its margin at -1 and +1, and the points that fix it.
+rs = np.random.default_rng(19)
+Xs = np.vstack([rs.normal([-1.05, 0.3], [0.34, 0.42], (45, 2)), rs.normal([1.05, -0.3], [0.34, 0.42], (45, 2))])
+ys = np.repeat([0, 1], 45)
+sep = SVC(kernel="linear", C=1000).fit(Xs, ys)
+R["margin"] = {
+    "x": [r3(v) for v in Xs[:, 0]], "y": [r3(v) for v in Xs[:, 1]], "label": [int(v) for v in ys],
+    "w": [r4(v) for v in sep.coef_[0]], "b": r4(sep.intercept_[0]), "support": [int(i) for i in sep.support_],
+    "errors": int((sep.predict(Xs) != ys).sum()),
+}
+
 # ── Question nine: one column a hundred times larger, under gradient descent ──
 def steps_at_best(X):
     ev = np.linalg.eigvalsh(X.T @ X / len(yg))

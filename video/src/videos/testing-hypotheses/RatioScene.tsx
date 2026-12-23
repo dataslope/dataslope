@@ -186,6 +186,12 @@ export const RatioScene: React.FC = () => {
           Three designs
         </Label>
       </Ink>
+      {/* What every one of them leans on (the lesson's assumptions table). */}
+      <Note at={targetAt + 8} x={160 + 190} y={y(DESIGN_Y) - 46}>
+        <Label size={22} color={INK}>
+          All three need independent observations, and averages that follow a bell: a fair-sized sample
+        </Label>
+      </Note>
       {design(
         0,
         targetAt,

@@ -40,7 +40,7 @@ const GAP = 12;
 /** The labels right of the figure, 80px clear of the bubble. */
 const SIDE_X = FIG_X + FIG_W + 44;
 
-type Topic = { n: number; title: string; at: number; sub: string; subAt: number };
+type Topic = { n: number; title: string; at: number; sub: string; subAt: number; more?: string; moreAt?: number };
 
 /**
  * What AI adds to the interview, answering the page's "How has the Analytics
@@ -87,8 +87,11 @@ export const AiScene: React.FC = () => {
       n: 1,
       title: "Text-to-SQL or a semantic layer",
       at: n.word("ai-sql", "Why text-to-SQL"),
-      sub: "Confident wrong answers from raw tables",
-      subAt: n.word("ai-sql", "confident wrong answers"),
+      // What each of the two is, in a few words: the voice only names them.
+      sub: "AI writes the SQL,",
+      subAt: n.word("ai-sql", "text-to-SQL"),
+      more: " or picks a defined metric",
+      moreAt: semanticAt,
     },
     {
       n: 2,
@@ -191,6 +194,7 @@ export const AiScene: React.FC = () => {
               </div>
               <div style={{ ...note(24, INK_SOFT), marginTop: 8, marginLeft: ITEM_TEXT_X - COL_X, whiteSpace: "nowrap", opacity: ease(frame, t.subAt - 2, 12) }}>
                 {t.sub}
+                {t.more ? <span style={{ opacity: ease(frame, (t.moreAt ?? t.subAt) - 2, 12) }}>{t.more}</span> : null}
               </div>
             </div>
           );

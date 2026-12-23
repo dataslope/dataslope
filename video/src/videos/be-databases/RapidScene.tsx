@@ -379,7 +379,7 @@ export const RapidScene: React.FC = () => {
   // painting keeps a 2.5% margin), and the sentence they draw under them.
   const db = { x: 1010, top: y(490) };
   const dbH = cylinderH(DB_W);
-  const reach = db.x + DB_W * 0.025 - 6;
+  const reach = db.x + DB_W * 0.025 - 10;
 
   return (
     <AbsoluteFill>
@@ -410,7 +410,7 @@ export const RapidScene: React.FC = () => {
           </span>
         </Note>
         {Array.from({ length: 5 }, (_, i) => (
-          <Flow key={i} points={[[R_X, db.top + dbH * 0.08 + i * dbH * 0.22], [reach, db.top + dbH * (0.32 + i * 0.12)]]} at={manyAt + i * 2} color={BAR} width={2.4} head={12} out={end + 400} />
+          <Flow key={i} points={[[R_X, db.top + dbH * 0.08 + i * dbH * 0.22], [reach, db.top + dbH * (0.17 + i * 0.165)]]} at={manyAt + i * 2} color={BAR} width={2.4} head={12} out={end + 400} />
         ))}
         <Cylinder x={db.x} y={db.top} w={DB_W} at={manyAt - 2} />
         <NextLine at={nextAt} x={X0} y={y(820)} width={900}>

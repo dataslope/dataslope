@@ -59,6 +59,9 @@ export const KnnScene: React.FC = () => {
     at: from + 10 + (i / KNN.z.length) * 20,
     color: CLASS[KNN.label[i]],
   }));
+  // The rows under the new point's label step aside as it comes in.
+  const tag = { left: qx - 130, top: qy - rpx - 58, width: 112, height: 34 };
+  const under = (d: { x: number; y: number }) => d.x > tag.left - 10 && d.x < tag.left + tag.width + 6 && d.y > tag.top - 4 && d.y < tag.top + tag.height + 4;
   const ring = ease(frame, hereAt, 14);
   const R = 900;
 
@@ -78,7 +81,8 @@ export const KnnScene: React.FC = () => {
 
         {/* ── The customers, and one new point ── */}
         <Frame box={box} at={from + 6} />
-        <Dots dots={dots} r={3.4} opacity={0.85} />
+        <Dots dots={dots.filter((d) => !under(d))} r={3.4} opacity={0.85} />
+        <Dots dots={dots.filter(under)} r={3.4} opacity={0.85} out={newAt - 4} />
         <Line at={from + 14} x={box.left} y={box.top + box.height + 14} size={22} color={INK_SOFT}>
           Age, standardized
         </Line>
@@ -101,8 +105,8 @@ export const KnnScene: React.FC = () => {
           <circle cx={qx} cy={qy} r={10} fill={PAPER} stroke={INK} strokeWidth={3} />
           <circle cx={qx} cy={qy} r={3.5} fill={INK} />
         </Svg>
-        <Line at={newAt} x={qx - 130} y={qy - rpx - 58} size={22}>
-          <span style={{ background: PAPER, borderRadius: 4, padding: "0 5px", marginLeft: -5 }}>New point</span>
+        <Line at={newAt} x={tag.left} y={tag.top} size={22}>
+          New point
         </Line>
 
         {/* ── How it predicts ── */}

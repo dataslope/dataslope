@@ -66,7 +66,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     printing beside it. hook-bill: the receipt's two lines, "bytes scanned" and
  *     "compute time", inked in turn. plan: ten numbered squares and three
  *     smaller ones, then a line under them: "Measured: DuckDB, 1,000,000
- *     sales (made up)" and "Model: stated assumptions", two small badges.
+ *     sales (made up)" and "estimate: anything bigger, from stated assumptions", two small badges.
  *   split: QuestionCard 1; one storage cylinder ("object storage") with
  *     three compute boxes over it (loading, dashboards, ad hoc), each drawing
  *     its own line to the one copy. split-old: beside it, the traditional
@@ -95,7 +95,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     cols-rows: one row lifted out whole from the row layout (green) beside
  *     a sum down one strip (green): "row stores: one row at a time; column
  *     stores: aggregations".
- *   star: QuestionCard 5; a model first (star-picture): 200 thin column strips,
+ *   star: QuestionCard 5; an estimate first (star-picture): 200 thin column strips,
  *     3 lit, "3 / 200 = 1.5%" and "SELECT *: all 200" (red). star-run: the
  *     million sales in Parquet, six strips drawn to their measured widths
  *     (amount and sale_id wide, the other four thin); SELECT * fills them
@@ -110,7 +110,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   prune: QuestionCard 6; the page's chart (charts/partition-pruning-scan:
  *     gigabytes scanned against days filtered, flat at 876 GB unpartitioned,
  *     rising from zero partitioned), the 7-day point marked "16.8 GB", and a
- *     "model" badge with the assumption, "365 days x 2.4 GB". prune-run:
+ *     "estimate" badge with the assumption, "365 days x 2.4 GB". prune-run:
  *     de-warehousing's twelve month folders as twelve file icons (the file
  *     boxes spot beside them); March lit,
  *     "Scanning Files: 1/12" from DuckDB's plan; a region filter lights all
@@ -139,7 +139,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     the rate: the same bill only at twice the speed". compute-query:
  *     "Billed by query", the bytes it scans or the compute it uses, with
  *     BigQuery on demand as its example.
- *     compute-model: a model badge; one hour as sixty minute ticks,
+ *     compute-estimate: an estimate badge. compute-model: one hour as sixty minute ticks,
  *     two of them busy (ink: compute time, not data); billed by time and
  *     left running, all sixty
  *     lit (red); compute-suspend: suspended when idle, the two (green)
@@ -212,7 +212,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *       - "obt-cost": renaming 'Home' updates 1 dimension row in the star and
  *         199,786 rows in the wide table ("almost two hundred thousand"),
  *         in all 9 of the file's row groups.
- *   - Models, said aloud as models:
+ *   - Estimates, said aloud as estimates:
  *       - "star": the page's own "On a 200-column table, selecting 3
  *         columns reads roughly 3/200 of the data": 1.5%, every column the
  *         same width.
@@ -292,7 +292,7 @@ export const script: NarrationScript = {
     },
     {
       id: "plan-sizes",
-      text: "Sizes are measured in DuckDB, an analytics database, on a million made-up sales, and anything bigger is a model, said as one.",
+      text: "Sizes are measured in DuckDB, an analytics database, on a million made-up sales, and anything bigger is an estimate, and labeled as one.",
       pauseAfter: 0.7,
     },
 
@@ -531,8 +531,13 @@ export const script: NarrationScript = {
       pauseAfter: 0.7,
     },
     {
+      id: "compute-estimate",
+      text: "Here's an estimate, not a measurement.",
+      pauseAfter: 0.4,
+    },
+    {
       id: "compute-model",
-      text: "Here's a model, not a measurement. Say a dashboard keeps a cluster busy for two minutes an hour. Billed by time and left running, you pay for sixty minutes.",
+      text: "Say a dashboard keeps a cluster busy for two minutes an hour. Billed by time and left running, you pay for sixty minutes.",
       pauseAfter: 0.5,
     },
     {

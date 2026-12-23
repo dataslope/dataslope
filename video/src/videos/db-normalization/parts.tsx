@@ -5,7 +5,7 @@ import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { BLUE_INK, INK, INK_SOFT, note } from "../../editorial/style";
 import { badgeStyle, H, Ink, W } from "../../editorial/ui";
-import { MONO } from "../../theme/fonts";
+import { MONO, SANS } from "../../theme/fonts";
 import { ILLUSTRATIONS, VIDEO } from "./data";
 
 /**
@@ -113,7 +113,8 @@ export const Spot: React.FC<{
 
 /**
  * Postgres's command tag (`UPDATE 1`, `INSERT 0 1`), the way psql answers a
- * statement that worked: set in mono, in the key blue, as a reply.
+ * statement that worked: set in mono, in the key blue, as a reply. `words` is
+ * for what a statement did said in words ("2 rows added"), in the sans.
  */
 export const Reply: React.FC<{
   at: number;
@@ -123,11 +124,12 @@ export const Reply: React.FC<{
   children: React.ReactNode;
   color?: string;
   size?: number;
-}> = ({ at, out, x, y, children, color = BLUE_INK, size = 24 }) => (
+  words?: boolean;
+}> = ({ at, out, x, y, children, color = BLUE_INK, size = 24, words = false }) => (
   // The house badge (editorial/ui): blue for the key blue, gray for the
   // plain ink, red otherwise.
   <Ink at={at} dur={12} out={out} style={{ left: x, top: y, whiteSpace: "nowrap" }}>
-    <span style={{ ...badgeStyle(color === BLUE_INK ? "blue" : color === INK ? "gray" : "red", size), fontFamily: MONO, fontWeight: 500 }}>
+    <span style={{ ...badgeStyle(color === BLUE_INK ? "blue" : color === INK ? "gray" : "red", size), fontFamily: words ? SANS : MONO, fontWeight: 500 }}>
       {children}
     </span>
   </Ink>

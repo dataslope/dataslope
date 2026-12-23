@@ -170,7 +170,7 @@ export const ChangedScene: React.FC = () => {
         {/* Beside the layers: what to check in code an assistant wrote. */}
         <Note at={wroteAt} x={SIDE} y={layerTop(2) + LAYER_TEXT - 68} from="right" dim={pipeAt}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
-            If an assistant writes the code,
+            If a coding assistant writes the code,
             <br />
             <Mark at={checkAt + 4}>check what a quick read misses:</Mark>
           </span>

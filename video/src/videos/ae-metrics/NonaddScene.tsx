@@ -133,6 +133,7 @@ export const NonaddScene: React.FC = () => {
         {/* The answer heads the grid, where the first example is drawn. */}
         <Note at={becauseAt} x={X0} y={gridTop - h(100)} out={phaseOut}>
           <span style={{ ...label(26, INK), fontWeight: 600, whiteSpace: "nowrap" }}>Non-additive</span>
+          <span style={{ ...note(26, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, becauseAt + 14, 12) }}>: the parts don&rsquo;t add up to the whole</span>
         </Note>
 
         {/* ── Distinct products per order, summed ── */}

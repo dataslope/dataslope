@@ -92,7 +92,7 @@ export const HookScene: React.FC = () => {
       <Sfx name="el-tap" at={fiveAt} level={-34} />
 
       <Drift from={from} to={end + 40}>
-        <Kicker at={from}>Machine learning engineer interview questions</Kicker>
+        <Kicker at={from}>Machine learning engineer interview questions · Coding</Kicker>
         <Headline lead={`One user, ${int(VECTOR.items)} items,`} turn="the ten closest." at={userAt - 4} turnAt={closestAt - 4} size={64} />
 
         {/* ── The user's vector ── */}

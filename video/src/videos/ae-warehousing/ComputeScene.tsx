@@ -31,7 +31,7 @@ const TICK_W = 11;
 const TICK_H = 30;
 const RESULT_X = TICK_X + 60 * TICK_PITCH + 26;
 const LEVER_Y = 874;
-/** The bill as an area, in the lower half until the model takes it: a bar a
+/** The bill as an area, in the lower half until the estimate takes it: a bar a
  *  size, its height the rate and its width the minutes a query runs. */
 const BILL = { x: [120, 700], bottom: 800, minute: 42, rate: 78, minutes: 10 };
 /** The wait before a suspend: billed like the busy minutes, drawn lighter. */
@@ -44,7 +44,7 @@ const BUSY = [14, 44];
  * second it runs (and, under it, what a size up does to that rate: doubles
  * it, so the bill holds only if the query runs twice as fast: two bars whose
  * area is the bill, the second twice as high, then half as long), and by query,
- * the bytes it scans or the compute it uses. Then the video's own model:
+ * the bytes it scans or the compute it uses. Then the video's own estimate:
  * an hour as sixty minute ticks, two of them busy. Billed by time and left
  * running, all sixty count, in red; suspended when idle, the two, in green,
  * and the wait before each suspend, billed too, a lighter tick after each;
@@ -69,7 +69,7 @@ export const ComputeScene: React.FC = () => {
   const byQueryAt = n.word("compute-query", "Other warehouses bill each query");
   const readAt = n.word("compute-query", "by the bytes it scans");
   const usesAt = n.word("compute-query", "the compute it uses");
-  const modelAt = n.word("compute-model", "Here's a model, not a measurement");
+  const estimateAt = n.word("compute-estimate", "Here's an estimate, not a measurement");
   const busyAt = n.word("compute-model", "busy for two minutes an hour");
   const leftAt = n.word("compute-model", "Billed by time and left running");
   const sixtyAt = n.word("compute-model", "sixty minutes");
@@ -87,7 +87,7 @@ export const ComputeScene: React.FC = () => {
   // The two bars of the bill: size L, twice the rate, for as long as M until
   // the voice gets to "twice as fast".
   const faster = ease(frame, fastAt + 20, 24);
-  const billOut = modelAt - 4;
+  const billOut = estimateAt - 4;
   const billBase = y(BILL.bottom);
   const bills = [
     { name: "Size M", rate: 1, minutes: BILL.minutes, at: pickAt },
@@ -155,7 +155,7 @@ export const ComputeScene: React.FC = () => {
       <Sfx name="el-tap" at={byTimeAt} level={-34} />
       <Sfx name="el-tap" at={sizeAt} level={-35} />
       <Sfx name="el-tap" at={byQueryAt} level={-34} />
-      <Sfx name="el-tap" at={modelAt} level={-33} />
+      <Sfx name="el-tap" at={estimateAt} level={-33} />
       <Sfx name="el-tap" at={busyAt + 6} level={-34} />
       <Sfx name="el-sprinkle" at={leftAt + 6} level={-33} />
       <Sfx name="el-tap" at={suspendAt + 6} level={-34} />
@@ -243,10 +243,10 @@ export const ComputeScene: React.FC = () => {
           <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The same area, the same bill</span>
         </Note>
 
-        {/* ── A model: one hour, two busy minutes ── */}
-        <Note at={modelAt} x={X0} y={y(BADGE_Y)}>
+        {/* ── An estimate: one hour, two busy minutes ── */}
+        <Note at={estimateAt} x={X0} y={y(BADGE_Y)}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: "0.6em", fontSize: 23 }}>
-            <KindTag kind="model" />
+            <KindTag kind="estimate" />
             <span style={{ opacity: ease(frame, busyAt - 4, 10) }}>
               A dashboard keeps a cluster busy <Num>{m.busyMinutes}</Num> minutes in an hour
             </span>

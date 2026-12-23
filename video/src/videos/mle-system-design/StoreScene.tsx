@@ -176,7 +176,7 @@ export const StoreScene: React.FC = () => {
         <div style={{ position: "absolute", left: OFF.x, top: headTop + 34, width: OFF.w - 120, height: 1, background: HAIRLINE, opacity: ease(frame, offlineAt + 8, 12) }} />
         {HISTORY.map((r, i) => {
           const good = i === 1 ? ease(frame, lastAt, 12) : 0;
-          const bad = i === 3 ? ease(frame, todayAt + 10, 12) * (1 - ease(frame, pitAt, 14) * 0.6) : 0;
+          const bad = i === 3 ? ease(frame, todayAt + 10, 12) : 0;
           return (
             <Ink key={i} at={historyAt + i * 5} dur={12} style={{ left: OFF.x, top: rowY(i) }}>
               <Rel w={OFF.w - 120} h={30}>
@@ -197,8 +197,9 @@ export const StoreScene: React.FC = () => {
           Full history, to build training sets
         </Line>
 
-        {/* ── The online store: one row per key, the latest value ── */}
-        <Fade dim={timeAt}>
+        {/* ── The online store: one row per key, the latest value; gone for
+            the follow-up, which only the offline store answers ── */}
+        <Fade out={timeAt}>
           <Node x={ON.x + 30} y={titleTop} w={290} h={60} at={onlineAt} icon={Database} title="Online Store" size={22} />
           <Ink at={onlineAt + 6} dur={12} style={{ left: ON.x, top: headTop, whiteSpace: "nowrap" }}>
             <Rel w={340} h={28}>
@@ -248,9 +249,8 @@ export const StoreScene: React.FC = () => {
           at={todayAt}
           dur={20}
           color={ACCENT}
-          dim={pitAt}
         />
-        <Line at={futureAt} x={tableRight + 14} y={rowMid(3) - 15} size={22} color={ACCENT_INK} dim={pitAt}>
+        <Line at={futureAt} x={tableRight + 14} y={rowMid(3) - 15} size={22} color={ACCENT_INK}>
           Today’s value: the future
         </Line>
         {/* The last value before the row's timestamp. */}

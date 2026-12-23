@@ -30,13 +30,16 @@ const HEAD_H = 50;
 const ROW_H = 62;
 const RIGHT_X = 700;
 const SIZE = 24;
-const FIRST_Y = 352;
-const SECOND_Y = 604;
+const FIRST_Y = 372;
+const SECOND_Y = 648;
+/** Each rule stands this far over the insert that breaks it. */
+const RULE_UP = 48;
 
 /**
  * The key's two rules, as the lesson's block shows them: Ada is customer 1;
  * Grace as customer 1 is refused (unique), and Grace with no id is refused
- * (not null). The table keeps one row, so customer 1 names exactly one.
+ * (not null). Each rule is said in plain words over its insert, before the
+ * insert comes. The table keeps one row, so customer 1 names exactly one.
  */
 export const RulesScene: React.FC = () => {
   const n = useNarration();
@@ -102,7 +105,17 @@ export const RulesScene: React.FC = () => {
           ]}
         />
 
-        {/* ── The two statements and Postgres's answers ── */}
+        {/* ── The two rules, each over the statement it refuses and Postgres's answer ── */}
+        <Note at={uniqueAt} x={RIGHT_X} y={y(FIRST_Y) - RULE_UP} dim={leaveAt}>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
+            <span style={{ fontWeight: 600 }}>Unique:</span> no two rows share it
+          </span>
+        </Note>
+        <Note at={neverAt} x={RIGHT_X} y={y(SECOND_Y) - RULE_UP}>
+          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
+            <span style={{ fontWeight: 600 }}>Never null:</span> never left empty
+          </span>
+        </Note>
         <Listing lines={DUPLICATE.same.lines} x={RIGHT_X} top={y(FIRST_Y)} width={errW} size={SIZE} at={graceAt - 6} dim={leaveAt} />
         <ErrorBox
           x={RIGHT_X}

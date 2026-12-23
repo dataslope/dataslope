@@ -72,7 +72,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     the benchmark. Whether that transfers to your task depends entirely on
  *     whether your task resembles it") and "Reading a launch table well", its
  *     seven checks grouped under the four pitfalls. "Tasks like SWE-bench
- *     still predict agentic coding" is what-benchmarks-measure's "the task
+ *     still predict how well a model fixes code on its own" is what-benchmarks-measure's "the task
  *     shape is still the right one", after the single public set lost trust.
  *   - How many examples (Figs. 10 to 12) is evaluating-for-your-task's simulation
  *     (seed 7, 2,000 sets per size): true rates 80% and 65%; 20 examples
@@ -246,9 +246,10 @@ export const script: NarrationScript = {
     },
     {
       id: "transfer",
-      text: "Tasks like SWE-bench still predict agentic coding, because they look like the job. They say almost nothing about reading your invoices.",
-      pauseAfter: 0.6,
+      text: "Tasks like SWE-bench still predict how well a model fixes code on its own, because they look like the job.",
+      pauseAfter: 0.3,
     },
+    { id: "invoices", text: "They say almost nothing about reading your invoices.", pauseAfter: 0.6 },
     {
       id: "third",
       text: "So a model that ranks third everywhere can still be the best one for you, and no leaderboard will say so.",

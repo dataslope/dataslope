@@ -153,6 +153,18 @@ export const SVM = results.svm as {
   doubling: [number, number];
 };
 
+/** Question eight, the margin itself: two clouds a straight line separates,
+ *  the boundary w·x + b = 0, and the points on its margin (±1). */
+export const MARGIN = results.margin as {
+  x: number[];
+  y: number[];
+  label: number[];
+  w: [number, number];
+  b: number;
+  support: number[];
+  errors: number;
+};
+
 type Settle = { steps: number; rate: number; limit: number; condition: number };
 
 /** Question nine: steps to settle at the best rate, the page's rows as they

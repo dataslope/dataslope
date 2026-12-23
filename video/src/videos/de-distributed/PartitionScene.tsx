@@ -18,7 +18,7 @@ const CELL_GAP = 14;
 const CELL_TOP = 440;
 const CELL_PITCH = 98;
 const CELL_H = 84;
-const R_X = 796;
+const R_X = 836;
 const ROW0 = 410;
 const ROW_PITCH = 92;
 /** Each row of four cores is one executor: its bracket and name, right of the grid. */
@@ -265,7 +265,7 @@ export const PartitionScene: React.FC = () => {
         ].map((b) => {
           const o = band(b.at, b.out);
           return o > 0 ? (
-            <div key={b.k} style={{ position: "absolute", left: R_X - 14, top: caseRow(b.k) - 8, width: 1000, height: h(80), background: HIGHLIGHT, opacity: o * 0.5, borderRadius: 6 }} />
+            <div key={b.k} style={{ position: "absolute", left: R_X - 14, top: caseRow(b.k) - 8, width: 960, height: h(80), background: HIGHLIGHT, opacity: o * 0.5, borderRadius: 6 }} />
           ) : null;
         })}
         <Note at={fewAt - 2} x={R_X} y={caseRow(0)}>
@@ -302,8 +302,8 @@ export const PartitionScene: React.FC = () => {
 
         {/* Changing the count. */}
         <Repartition x={R_X} top={y(702)} at={repAt} labelAt={repAt} h={h} />
-        <Coalesce x={R_X + 460} top={y(702)} at={coalAt} labelAt={noShuffleAt} writeAt={writeAt} h={h} />
-        <Note at={oneAt - 2} x={R_X + 460} y={y(880)}>
+        <Coalesce x={R_X + 440} top={y(702)} at={coalAt} labelAt={noShuffleAt} writeAt={writeAt} h={h} />
+        <Note at={oneAt - 2} x={R_X + 440} y={y(880)}>
           <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             <span style={{ fontFamily: MONO, fontSize: 22, fontWeight: 500 }}>coalesce(1)</span>
             <span style={{ opacity: ease(frame, singleAt - 2, 10) }}>: the steps before it run as one task</span>

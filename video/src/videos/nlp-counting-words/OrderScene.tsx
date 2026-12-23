@@ -145,7 +145,7 @@ export const OrderScene: React.FC = () => {
       <Note at={notBadAt + 2} x={aGrams[notGood].x + tileW("not bad", CHIP) + 14} y={rowA + tileH(SIZE) + 12}>
         <div style={{ height: tileH(CHIP), display: "flex", alignItems: "center", ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
           <span>
-            Praise has a <Mono size={22} color={INK}>not</Mono> on its own too
+            On its own, <Mono size={22} color={INK}>not</Mono> turns up in praise too
           </span>
         </div>
       </Note>

@@ -256,7 +256,12 @@ export const LeversScene: React.FC = () => {
 
       {/* ── Fig. 12: one workload routed ── */}
       <div style={{ position: "absolute", inset: 0, opacity: 1 - ease(frame, figsOut, 12) }}>
-        <FigLabel n="12" title={`${int(ROUTE.perDay)} classifications a day, per month`} at={cheapestAt - 2} x={RX} y={y(FIG_Y)} />
+        <FigLabel n="12" title={`${int(ROUTE.perDay)} classifications a day`} at={cheapestAt - 2} x={RX} y={y(FIG_Y)} />
+        <Note at={fiftyAt - 4} x={RX} y={y(FIG_Y) + 32}>
+          <span style={{ ...note(22, INK_SOFT), ...TABULAR, whiteSpace: "nowrap" }}>
+            Cost per month, at {ROUTE.in} tokens in and {ROUTE.out} out each
+          </span>
+        </Note>
         {ROUTE.tiers.map((t, i) => {
           const ry = f12Y(i);
           const w = Math.max(3, (t.month / maxRoute) * F12_MAX);

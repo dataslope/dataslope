@@ -205,7 +205,7 @@ export const HookScene: React.FC = () => {
       <Sfx name="el-pop" at={twelveAt} level={-30} />
 
       <Drift from={from} to={end + 40} scale={0.018}>
-        <Kicker at={from + 2}>Machine learning engineer interview questions</Kicker>
+        <Kicker at={from + 2}>Machine learning engineer interview questions · Generalization and evaluation</Kicker>
 
         {/* ── A: random numbers, a coin-flip label, 85% ── */}
         <Say at={rowsAt - 2} x={BX} y={y(256)} out={goneA}>

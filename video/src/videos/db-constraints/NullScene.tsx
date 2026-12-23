@@ -30,13 +30,15 @@ import {
 /** Null is the absence of a value; zero and the empty string are values.
  *  Null comes first, on "missing", so the scene opens on what it defines. */
 const KINDS = [
-  { show: "", says: "no value", word: "missing" },
-  { show: "0", says: "a number", word: "zero" },
-  { show: "''", says: "a string, empty", word: "empty string" },
+  { show: "", name: "Null", says: "no value", word: "missing" },
+  { show: "0", name: "Zero", says: "a number", word: "zero" },
+  { show: "''", name: "Empty string", says: "a string", word: "empty string" },
 ] as const;
 const NULL_KIND = 0;
-/** The three cells' columns start here; each 200px cell is centred in 240. */
-const KINDS_X = 470;
+/** The three cells, spread over the page from the left margin. */
+const KIND_W = 480;
+const KIND_H = 200;
+const KIND_STEP = 612;
 
 /**
  * Part 3: null is no value; must every row know this? A default fills in an
@@ -109,7 +111,7 @@ export const NullScene: React.FC = () => {
       <Head lead="Must every row know this?" at={askFrom + 2} />
 
       {/* ── Three things that look empty, only one of which is ── */}
-      <FigLabel n="6" title="Null, zero and the empty string" at={kindAt[NULL_KIND] - 6} x={KINDS_X + 20} y={y(FIG_Y)} out={chipsOut} />
+      <FigLabel n="6" title="Null, zero and the empty string" at={kindAt[NULL_KIND] - 6} x={X0} y={y(FIG_Y)} out={chipsOut} />
       {KINDS.map((k, i) => {
         const at = kindAt[i] - 4;
         const p = ease(frame, at, 12);
@@ -117,7 +119,7 @@ export const NullScene: React.FC = () => {
         const isNull = i === NULL_KIND;
         const dim = isNull ? 0 : ease(frame, noValueAt, 14) * 0.6;
         if (p <= 0 || o >= 1) return null;
-        const x = KINDS_X + i * 360;
+        const x = X0 + i * KIND_STEP;
         return (
           <div
             key={k.word}
@@ -125,19 +127,19 @@ export const NullScene: React.FC = () => {
               position: "absolute",
               left: x,
               top: y(420),
-              width: 240,
+              width: KIND_W,
               opacity: p * (1 - o) * (1 - dim),
               transform: `translateY(${(1 - p) * 14 - o * 16}px)`,
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
-              gap: 20,
+              gap: 24,
             }}
           >
             <div
               style={{
-                width: 200,
-                height: 96,
+                width: KIND_W,
+                height: h(KIND_H),
                 boxSizing: "border-box",
                 // A value is a filled cell; null is the empty slot, its dashed
                 // outline the only thing there.
@@ -148,15 +150,15 @@ export const NullScene: React.FC = () => {
                 alignItems: "center",
                 justifyContent: "center",
                 fontFamily: MONO,
-                fontSize: 44,
+                fontSize: 84,
                 fontWeight: 500,
                 color: INK,
               }}
             >
               {k.show}
             </div>
-            <span style={{ ...note(26, isNull ? INK : INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
-              {k.says}
+            <span style={{ ...note(32, isNull ? INK : INK_SOFT), whiteSpace: "nowrap" }}>
+              <span style={{ fontWeight: 600 }}>{k.name}:</span> {k.says}
             </span>
           </div>
         );

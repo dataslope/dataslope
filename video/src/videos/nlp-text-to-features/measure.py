@@ -368,7 +368,7 @@ agreed.append(
 # The limits list, run through the negation-aware classifier: sarcasm scores
 # on its words, and a word outside the lexicon scores nothing.
 sarcasm = negation_trace("Oh great, another delay.")
-unknown = negation_trace("The brakes were unpredictable")
+unknown = negation_trace("The dialogue was clunky")
 
 
 # The lesson's quiz says the RESET set "stops 'not great, but terrible' from

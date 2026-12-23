@@ -143,10 +143,13 @@ export const BayesScene: React.FC = () => {
         </Ink>
 
         {/* Bayes' rule takes you from one to the other. */}
-        <Arrow from={[200, y(490)]} to={[1080, y(490)]} at={oneAt - 4} dur={18} color={INK} width={3.4} />
+        <Arrow from={[200, y(480)]} to={[1080, y(480)]} at={oneAt - 4} dur={18} color={INK} width={3.4} />
+        <Note at={oneAt} x={200} y={y(494)}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Bayes’ rule turns one into the other</span>
+        </Note>
         {/* ── Bayes' rule, and the base rate. "One" is the test's own rate,
              what the arrow starts from; "the other" is the one you want. ── */}
-        <Ink at={bayesAt - 4} dur={18} style={{ left: 160, top: y(540), whiteSpace: "nowrap" }}>
+        <Ink at={bayesAt - 4} dur={18} style={{ left: 160, top: y(552), whiteSpace: "nowrap" }}>
           {/* Bayes' rule in the math face, as the site's KaTeX sets it. */}
           <MathRun style={{ fontSize: 32, color: INK }}>
             <Sweep at={Math.max(otherAt - 2, oneAt + 10)}>
@@ -174,13 +177,14 @@ export const BayesScene: React.FC = () => {
                   opacity: ease(frame, baseAt + 2, 12),
                 }}
               >
-                the base rate, 1 in {num(TEST.oneIn)}
+                The base rate, 1 in {num(TEST.oneIn)}
               </span>
             </span>{" "}
             ÷ <I>P</I>(positive)
           </MathRun>
         </Ink>
-        <Note at={beforeAt} x={160} y={y(600)}>
+        {/* Read, then cleared for the false alarms and the bars. */}
+        <Note at={beforeAt} x={160} y={y(600)} out={healthyAt - 8}>
           <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
             <MathRun>
               = {TEST.sensitivity} × {TEST.baseRate} ÷ {fmt(TEST.pPos, 5)} ={" "}
@@ -191,7 +195,7 @@ export const BayesScene: React.FC = () => {
           </span>
         </Note>
         {/* Where the 0.01098 comes from: the tree's positives, sick or not. */}
-        <Note at={beforeAt + 12} x={160} y={y(654)}>
+        <Note at={beforeAt + 12} x={160} y={y(654)} out={healthyAt - 8}>
           <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
             <MathRun>
               <I>P</I>(positive) = {num(TEST.positives)} / {num(TEST.population)}

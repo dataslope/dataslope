@@ -6,7 +6,7 @@ import { ACCENT_INK, BLUE_INK, INK, INK_SOFT, label, note } from "../../editoria
 import { Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { LATE, STALE, SUM_BUILD_TAG, SUM_ITEMS, SUM_ORDERS, SUMMARY } from "./data";
+import { LATE, STALE, SUM_BUILD_DID, SUM_ITEMS, SUM_ORDERS, SUMMARY } from "./data";
 import { DbTable, Fig, FIG_Y, HEAD_H, Headline, KEY, KEY_INK, MARK, MARK_BAD, MARK_KEY, Mono, ROW_H, tableGeometry, X0 } from "./kit";
 import { Drift, Reply, SmallArrow, Svg } from "./parts";
 
@@ -120,8 +120,8 @@ export const SummaryScene: React.FC = () => {
           marks={[...m0.items, ...m1.items, { row: late, col: 2, at: fourAt + 8 }]}
           bands={[{ row: late, at: fourAt + 4, out: planAt, color: MARK_KEY }]}
         />
-        <Reply at={fourAt + 10} x={ig.x + ig.width + 20} y={ig.rowMid(late) - 20}>
-          {LATE.tag}
+        <Reply words at={fourAt + 10} x={ig.x + ig.width + 20} y={ig.rowMid(late) - 20}>
+          {LATE.did}
         </Reply>
 
         {/* The derived copy. */}
@@ -146,8 +146,8 @@ export const SummaryScene: React.FC = () => {
             { row: 1, at: eleventhAt, out: denormAt, color: MARK },
           ]}
         />
-        <Reply at={tableAt + 8} x={ig.x + ig.width + 34} y={arrowY + 16}>
-          {SUM_BUILD_TAG}
+        <Reply words at={tableAt + 8} x={ig.x + ig.width + 34} y={arrowY + 16}>
+          {SUM_BUILD_DID}
         </Reply>
 
         <Note at={purposeAt - 6} x={sg.x} y={sg.bottom(SUMMARY.rows.length) + 22}>

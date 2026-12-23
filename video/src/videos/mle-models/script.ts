@@ -137,12 +137,13 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   knn-trade: "No training", "Slow inference", "High dimensions: every point
  *     about equally far" as a short list; then "k: by cross-validation" and
  *     "At scale: approximate nearest-neighbour index" in green.
- *   svm: question card; the rings (svm.x, svm.y) with the RBF boundary
- *     (svm.gridRbf) and its margin, support vectors (svm.support, on and
- *     inside the margin, since the rings overlap) ringed in yellow on
- *     "support vectors".
- *   svm-kernel: the linear boundary (svm.gridLinear), "54%" in red, beside
- *     the RBF boundary, "89%" in green.
+ *   svm: question card; two clouds a straight line separates (margin.x,
+ *     margin.y), the boundary, its margin dashed with the width marked across
+ *     it, the support vectors (margin.support) ringed in yellow on "support
+ *     vectors".
+ *   svm-kernel: the rings (svm.x, svm.y) with the RBF boundary (svm.gridRbf),
+ *     then the linear boundary (svm.gridLinear), "54%" in red, beside it, and
+ *     "89%" in green.
  *   svm-cost: support vectors against rows: 90 of 200, 590 of 2,000, 5,308 of
  *     20,000 (svm.supportVectors) as three bars, the last lit. svm-time: the
  *     three fit times as bars, the ratios ("× 3.x" from svm.doubling) over

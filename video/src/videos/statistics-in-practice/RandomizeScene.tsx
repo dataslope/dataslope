@@ -130,7 +130,7 @@ export const RandomizeScene: React.FC = () => {
             <line key={i} x1={X.x0} x2={X.x1} y1={y(rowY(i))} y2={y(rowY(i))} stroke={HAIRLINE} strokeWidth={1} opacity={0.25} />
           ))}
         </Svg>
-        <Ink at={shrinksAt + 6} dur={14} style={{ left: sx(X, BALANCE.threshold) + 10, top: y(AXIS) - 34, whiteSpace: "nowrap" }}>
+        <Ink at={apartAt - 4} dur={14} style={{ left: sx(X, BALANCE.threshold) + 10, top: y(AXIS) - 34, whiteSpace: "nowrap" }}>
           <span style={{ ...note(22, INK_SOFT), ...halo }}>{fmt(BALANCE.threshold, 1)}: the usual balance line</span>
         </Ink>
         {/* Age's coin-flipped gap lands a hair past that line: noise as well.

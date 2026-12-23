@@ -20,8 +20,8 @@ const RATE_MAX = 0.4;
 /**
  * Question 9. Data Analyst Part 7's peeking chart (charts/ab-test-peeking):
  * identical arms, the p-value every hundred visitors, drawn as the
- * narration walks along it: under 0.05 at 800 and again at 2,000, and 0.19
- * at the planned 8,000. Then the video's own 10,000 A/A tests on four
+ * narration walks along it: under 0.05 at 800 and again at 2,000, where it
+ * stays until 4,600 (marked in red on the line), and 0.19 at the planned 8,000. Then the video's own 10,000 A/A tests on four
  * schedules, against the 5% a single look promises, and why: every look is
  * another chance at a false positive, so fix n or test sequentially.
  */
@@ -76,6 +76,11 @@ export const PeekScene: React.FC = () => {
   ];
   const pOf = (v: number) => PEEK.rows.find(([x]) => x === v)?.[1] ?? 0;
   const thr = ease(frame, dipAt - 4, 12);
+  // The long dip: every look from 2,000 to the last one under the line. Its
+  // label comes as the pen reaches that end.
+  const longEnd = Math.max(...PEEK.under);
+  const longAt = Math.round(twoThousandAt + ((longEnd - 2000) / (PEEK.planned - 2000)) * (plannedAt + 4 - twoThousandAt));
+  const long = ease(frame, longAt - 8, 12);
 
   const rates = [
     { text: "once, at the end", r: PEEK_RATES.once },
@@ -111,8 +116,9 @@ export const PeekScene: React.FC = () => {
           yTitle="p-value"
           at={asked - 4}
         />
-        <Note at={everyAt - 2} x={BOX.left + 20} y={y(BOX.top) - h(4)}>
-          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Both arms identical · recomputed every 100 visitors</span>
+        {/* On the baseline of the axis's name, above the 0.6 rule. */}
+        <Note at={everyAt - 2} x={BOX.left + 92} y={y(BOX.top) - 45}>
+          <div style={{ ...label(22, INK_SOFT), lineHeight: 1, whiteSpace: "nowrap" }}>Both arms identical · recomputed every 100 visitors</div>
         </Note>
         <Svg>
           <line
@@ -125,6 +131,15 @@ export const PeekScene: React.FC = () => {
             strokeDasharray="7 6"
           />
           <path d={path} fill="none" stroke={BAR} strokeWidth={3} strokeLinejoin="round" />
+          <line
+            x1={at(xs, 2000)}
+            x2={at(xs, 2000) + (at(xs, longEnd) - at(xs, 2000)) * long}
+            y1={at(ys, 0.05)}
+            y2={at(ys, 0.05)}
+            stroke={ACCENT}
+            strokeWidth={3}
+            opacity={long > 0 ? 1 : 0}
+          />
           {/* The pen's tip, only once the line has started from it. */}
           {head && frame >= asked + 6 ? <circle cx={at(xs, head[0])} cy={at(ys, Math.min(head[1], P_MAX))} r={6} fill={BAR} /> : null}
           {crossings.map((c) => {
@@ -141,14 +156,19 @@ export const PeekScene: React.FC = () => {
             <M>p = 0.05</M>
           </span>
         </Note>
+        <Note at={longAt} x={(at(xs, 2000) + at(xs, longEnd)) / 2 - 130} y={at(ys, 0.05) - h(36)} width={260} from="up" style={{ textAlign: "center" }}>
+          <span style={{ ...label(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            under it until {longEnd.toLocaleString("en-US")}
+          </span>
+        </Note>
         {/* The two crossings are named in the open space above the dip, where
             no part of the line runs through them. */}
-        <Note at={eightHundredAt} x={at(xs, 800) + 20} y={y(426)}>
+        <Note at={eightHundredAt} x={at(xs, 800) + 20} y={y(410)}>
           <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Under 0.05 at 800<span style={{ opacity: ease(frame, twoThousandAt, 8) }}>, and again at 2,000</span>
           </span>
         </Note>
-        <Note at={stopAt} x={at(xs, 800) + 20} y={y(470)}>
+        <Note at={stopAt} x={at(xs, 800) + 20} y={y(452)}>
           <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Stop at either<span style={{ opacity: ease(frame, noiseAt, 8) }}>: you’ve shipped <span style={{ color: ACCENT_INK }}>noise</span></span>
           </span>

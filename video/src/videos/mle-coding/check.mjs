@@ -116,7 +116,7 @@ R["cosine"] = {
     "argmax": int(np.argmax(s_bad)),
     "guardedScores": [r3(v) for v in s_ok],
     "guardedTop": [int(i) for i in part_ok[np.argsort(s_ok[part_ok])[::-1]]],
-    "sortedWithNan": [None if np.isnan(v) else r1 for v, r1 in [(v, r2(v)) for v in np.sort(np.array([0.5, np.nan, 0.9, 0.2]))]],
+    "sortedWithNan": [None if np.isnan(v) else r1 for v, r1 in [(v, r3(v)) for v in np.sort(s_bad)]],
 }
 
 # ── 3. Top-k: the page's five scores, and a million to time ──

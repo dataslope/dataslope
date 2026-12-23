@@ -99,11 +99,11 @@ const Locks: React.FC<{ c: Ctx }> = ({ c }) => {
         </span>
       </Note>
       <ThreadName t={0} x={R_X} y={c.y(750) - 15} at={reAt + 4} />
-      <Flow points={[[R_X + 160, c.y(750)], [R_X + 232, c.y(750)]]} at={reAt + 8} color={THREAD[0].fill} width={2.6} head={13} />
+      <Flow points={[[R_X + 114, c.y(750)], [R_X + 240, c.y(750)]]} at={reAt + 8} color={THREAD[0].fill} width={2.6} head={13} />
       <Note at={reAt + 10} x={R_X + 244} y={c.y(736)}>
         <LockGlyph size={34} color={INK} />
       </Note>
-      <Flow points={[[R_X + 300, c.y(758)], [R_X + 340, c.y(758)], [R_X + 340, c.y(706)], [R_X + 261, c.y(706)], [R_X + 261, c.y(736) - 2]]} at={reAt + 16} color={THREAD[0].fill} width={2.6} head={12} />
+      <Flow points={[[R_X + 284, c.y(758)], [R_X + 340, c.y(758)], [R_X + 340, c.y(706)], [R_X + 261, c.y(706)], [R_X + 261, c.y(736) - 5]]} at={reAt + 16} color={THREAD[0].fill} width={2.6} head={12} />
       <Note at={recAt} x={R_X + 380} y={c.y(734)}>
         <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Again, from a recursive call: no self-deadlock</span>
       </Note>
@@ -370,8 +370,9 @@ const Starve: React.FC<{ c: Ctx }> = ({ c }) => {
   const isAt = c.w("r-starve", "Starvation is a thread that never gets the resource");
   const priorityAt = c.w("r-starve", "others keep getting priority");
   const lowAt = c.w("r-starve", "a low-priority thread that never wins a lock");
-  const fairAt = c.w("r-starve", "Fair locks help");
-  const notByAt = c.w("r-starve", "not handing out shared resources by priority");
+  const fairAt = c.w("r-starve-fair", "Fair locks help");
+  const notByAt = c.w("r-starve-fair", "don’t hand out shared resources");
+  const aloneAt = c.w("r-starve-fair", "by priority alone");
   const rowY = c.y(470);
   const rowH = c.h(52);
   const LOCK_X = 1640;
@@ -449,7 +450,7 @@ const Starve: React.FC<{ c: Ctx }> = ({ c }) => {
         </span>
       </Note>
       <Note at={notByAt} x={R_X} y={c.y(688)}>
-        <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>And don’t hand shared resources out by priority</span>
+        <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>And don’t hand out shared resources <Band at={aloneAt}>by priority alone</Band></span>
       </Note>
     </>
   );

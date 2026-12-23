@@ -46,6 +46,8 @@ const RIGHT_X = 1026;
 const AFTER_ARROW = 38;
 const RIGHT_ROW = 492;
 const COUNT_Y = 646;
+/** "Memory", under the model and its name, in screen pixels. */
+const MEMORY_Y = 790;
 const METER_W = 240;
 
 /**
@@ -72,9 +74,10 @@ export const WhyScene: React.FC = () => {
   const ownAt = n.word("serial", "own pass");
   const modelAt = n.word("serial", "model");
   const weightAt = n.word("weights", "every weight");
+  const memoryAt = n.word("weights", "from memory");
   const elevenAt = n.word("weights", "eleven tokens");
   const oneTokAt = n.word("weights", "or one");
-  const waitsAt = n.word("weights", "waits");
+  const waitsAt = n.word("weights", "waits on memory");
   const fiveAt = n.word("gap", "Five");
   const gapAt = n.word("gap", "gap");
 
@@ -195,12 +198,20 @@ export const WhyScene: React.FC = () => {
         <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>each through the whole model</span>
       </Note>
 
-      {/* What a pass costs: every weight moved, for eleven tokens of work or one. */}
+      {/* What a pass costs: every weight fetched from memory, for eleven tokens of work or one. */}
       <Note at={weightAt - 2} x={X0} y={y(COUNT_Y) + 44}>
-        <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Every weight moved once</span>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Every weight fetched once</span>
       </Note>
       <Note at={weightAt + 4} x={RIGHT_X} y={y(COUNT_Y) + 44}>
-        <span style={{ ...note(24, INK), ...TABULAR, whiteSpace: "nowrap" }}>Every weight moved {answer.length} times</span>
+        <span style={{ ...note(24, INK), ...TABULAR, whiteSpace: "nowrap" }}>Every weight fetched {answer.length} times</span>
+      </Note>
+      {/* Where the weights come from: the memory under the model. */}
+      <Ink at={memoryAt - 4} dur={12} style={{ left: MODEL.x, top: MEMORY_Y, width: MODEL.w, textAlign: "center", whiteSpace: "nowrap" }}>
+        <span style={label(30, INK)}>Memory</span>
+      </Ink>
+      <Arrow from={[MODEL.x + MODEL.w / 2, MEMORY_Y - 8]} to={[MODEL.x + MODEL.w / 2, MEMORY_Y - 78]} at={memoryAt} dur={14} color={INK} width={3} />
+      <Note at={memoryAt + 6} x={MODEL.x + MODEL.w / 2 + 18} y={MEMORY_Y - 60}>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Every weight</span>
       </Note>
       {[
         { x: X0, share: 1, color: INPUT, at: elevenAt - 4, value: `${prompt.length} tokens` },
@@ -231,7 +242,7 @@ export const WhyScene: React.FC = () => {
         </React.Fragment>
       ))}
       <Note at={waitsAt - 4} x={RIGHT_X + 160 + METER_W + 110} y={y(COUNT_Y) + 88}>
-        <span style={{ ...note(22, OUTPUT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The rest waits</span>
+        <span style={{ ...note(22, OUTPUT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The rest waits on memory</span>
       </Note>
 
       {/* The gap the price reflects. */}

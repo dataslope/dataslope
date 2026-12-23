@@ -390,8 +390,6 @@ const DOOR_SHUT: Art = { id: "probability-door", w: 672, h: 1008, box: [32, 21, 
 const DOOR_OPEN: Art = { id: "probability-door-open", w: 692, h: 1015, box: [32, 7, 660, 995] };
 /** Width over height of the door's frame, which sets a door's width. */
 export const DOOR_ASPECT = (DOOR_SHUT.box[2] - DOOR_SHUT.box[0]) / (DOOR_SHUT.box[3] - DOOR_SHUT.box[1]);
-/** The middle of the open doorway, as a fraction of the frame's width. */
-export const DOORWAY_X = 0.58;
 
 /** Places a painting so its drawn content fills the box given. */
 const fitArt = (art: Art, left: number, top: number, width: number, height: number): React.CSSProperties => {
@@ -465,6 +463,43 @@ export const PaintedDoor: React.FC<{
       ) : null}
       {open > 0 ? <Illustration video={VIDEO} id={DOOR_OPEN.id} style={{ ...fitArt(DOOR_OPEN, left, top, width, height), opacity: opacity * open }} /> : null}
     </>
+  );
+};
+
+/** The goat of Data Scientist Part 2's painted door (ds-probability-door-goat,
+ *  653x1024), cut to its own dark doorway, and where that cut stands in the
+ *  open door here: both in the pictures' own pixels, both rooms the same dark
+ *  green, so the soft edges leave no seam. */
+const GOAT = { w: 653, h: 1024, cut: [236, 330, 530, 948], at: [252, 960], scale: 1.08 } as const;
+
+/** A goat standing in the doorway of a PaintedDoor given the same place. */
+export const GoatInDoorway: React.FC<{ cx: number; top: number; height: number; opacity: number }> = ({ cx, top, height, opacity }) => {
+  if (opacity <= 0) return null;
+  const [bx0, by0, bx1, by1] = DOOR_OPEN.box;
+  const width = height * DOOR_ASPECT;
+  const sx = width / (bx1 - bx0);
+  const sy = height / (by1 - by0);
+  const s = sy * GOAT.scale;
+  const [x0, y0, x1, y1] = GOAT.cut;
+  const w = (x1 - x0) * s;
+  const h = (y1 - y0) * s;
+  const fade = "linear-gradient(to right, transparent, black 14%, black 97%, transparent), linear-gradient(to bottom, transparent, black 16%, black 98%, transparent)";
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: cx - width / 2 + (GOAT.at[0] - bx0) * sx,
+        top: top + (GOAT.at[1] - by0) * sy - h,
+        width: w,
+        height: h,
+        overflow: "hidden",
+        opacity,
+        maskImage: fade,
+        maskComposite: "intersect",
+      }}
+    >
+      <Illustration video="ds-probability" id="ds-probability-door-goat" style={{ position: "absolute", left: -x0 * s, top: -y0 * s, width: GOAT.w * s, height: GOAT.h * s }} />
+    </div>
   );
 };
 

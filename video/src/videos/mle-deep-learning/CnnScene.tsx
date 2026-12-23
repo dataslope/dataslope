@@ -7,8 +7,9 @@ import { label, note, TABULAR } from "../../editorial/style";
 import { Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
+import { ds, inkOf } from "../../theme/brand";
 import { CNN } from "./data";
-import { Art, BAR, Box, Drift, Fade, Flow, INK, INK_SOFT, int, Line, LOOK, Mark, OK_INK, pixelFill, Pow10, Svg } from "./parts";
+import { Art, BAR, BLUE_INK, Box, Drift, Fade, Flow, INK, INK_SOFT, int, Line, LOOK, Mark, OK_INK, pixelFill, Pow10, Svg } from "./parts";
 
 const CELL = 40;
 const IMG_X = 120;
@@ -18,8 +19,10 @@ const MAP_X = 720;
 const PROPS_X = 1130;
 const MAP_MAX = Math.max(...CNN.map.flat().map(Math.abs));
 
-/** A feature map's cell: blue for magnitude, the sign written in it (blue
- *  against red would read as right against wrong). */
+/** A feature map's cell: blue where the filter answers plus, orange where it
+ *  answers minus, the sign written in it (red would read as wrong). */
+const mapFill = (v: number) => pixelFill(Math.abs(v) / MAP_MAX, v < 0 ? ds("orange", 500) : BAR);
+
 const MapGrid: React.FC<{ map: number[][]; x: number; top: number; cell: number; shown: (r: number, c: number) => number; dx?: number; opacity?: number; signs?: boolean }> = ({
   map,
   x,
@@ -35,7 +38,7 @@ const MapGrid: React.FC<{ map: number[][]; x: number; top: number; cell: number;
       {map.map((row, r) =>
         row.map((v, c) => {
           const s = shown(r, c);
-          return s > 0 ? <rect key={`${r}-${c}`} x={x + c * cell + dx} y={top + r * cell} width={cell - 2} height={cell - 2} rx={3} fill={pixelFill(Math.abs(v) / MAP_MAX)} opacity={s} /> : null;
+          return s > 0 ? <rect key={`${r}-${c}`} x={x + c * cell + dx} y={top + r * cell} width={cell - 2} height={cell - 2} rx={3} fill={mapFill(v)} opacity={s} /> : null;
         }),
       )}
     </Svg>
@@ -224,6 +227,12 @@ export const CnnScene: React.FC = () => {
           </Svg>
           <Line at={edgesAt} x={MAP_X} y={top + 8 * CELL + h(22)} size={24} color={INK}>
             <Mark at={edgesAt + 2}>Strong on the vertical edges</Mark>
+          </Line>
+          <Line at={edgesAt + 14} x={MAP_X} y={top + 8 * CELL + h(66)} size={22} color={INK_SOFT}>
+            <span style={{ color: BLUE_INK }}>+</span> more ink on the right
+          </Line>
+          <Line at={edgesAt + 18} x={MAP_X} y={top + 8 * CELL + h(100)} size={22} color={INK_SOFT}>
+            <span style={{ color: inkOf.orange }}>−</span> more ink on the left
           </Line>
 
           {/* What a convolution assumes, and what it buys. */}

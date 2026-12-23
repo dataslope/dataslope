@@ -92,61 +92,81 @@ const Conformed: React.FC<{ c: Ctx }> = ({ c }) => {
 
 // ── 12. Wide against narrow ────────────────────────────────────────────────
 
+/** Customer 1 both ways: a column for each attribute, or a row for each. The
+ *  last one is the attribute added later. */
+const ATTRS = [
+  ["city", "Boston"],
+  ["segment", "retail"],
+  ["plan", "pro"],
+  ["signup_date", "2024-01-05"],
+  ["loyalty_tier", "gold"],
+] as const;
+const WIDE = { cols: ["customer_id", ...ATTRS.map((a) => a[0])], rows: [["1", ...ATTRS.map((a) => a[1])]] };
+const NARROW = { cols: ["customer_id", "attribute", "value"], rows: ATTRS.map((a) => ["1", ...a]) };
+
 const Wide: React.FC<{ c: Ctx }> = ({ c }) => {
+  const frame = useCurrentFrame();
   const wideAt = c.w("r-wide", "A wide table puts one entity on each row");
   const everyAt = c.w("r-wide", "every attribute a column");
   const fastAt = c.w("r-wide", "fast, and easy in a dashboard");
-  const newAt = c.w("r-wide", "each new attribute is a new column");
-  const narrowAt = c.w("r-wide", "A narrow table keeps few columns");
-  const joinsAt = c.w("r-wide", "joins to the rest");
-  const flexAt = c.w("r-wide", "flexible, at the cost of joins");
-  const colAt = c.w("r-wide", "Columnar warehouses handle wide tables well");
-  const wideCols = [
-    { name: "customer_id" },
-    { name: "name", at: everyAt },
-    { name: "city", at: everyAt + 3 },
-    { name: "segment", at: everyAt + 6 },
-    { name: "plan", at: everyAt + 9 },
-    { name: "signup_date", at: everyAt + 12 },
-    { name: "loyalty_tier", at: newAt + 4 },
-  ];
-  const wg = geoOf({ cols: wideCols.map((x) => x.name), rows: [] }, R_X, c.y(436), c.h, { headH: 50 });
-  // The narrow design side by side: customers, then two attribute tables
-  // keyed by customer_id, the second reached by a route under the first.
-  const NARROW_Y = c.y(656);
-  const customers = useEntityLayout({ x: R_X, y: NARROW_Y, width: 290, text: 24, name: "customers", columns: [{ name: "customer_id", key: "PK" }, { name: "name" }] });
-  const cityT = useEntityLayout({ x: R_X + 400, y: NARROW_Y, width: 260, text: 24, name: "customer_city", columns: [{ name: "customer_id", key: "FK" }, { name: "city" }] });
-  const planT = useEntityLayout({ x: R_X + 720, y: NARROW_Y, width: 260, text: 24, name: "customer_plan", columns: [{ name: "customer_id", key: "FK" }, { name: "plan" }] });
-  const under = customers.bottom + c.h(50);
-  const toPlan: Pt[] = [
-    customers.anchor("bottom", undefined, 60),
-    [customers.left + customers.width / 2 + 60, under],
-    [planT.left + planT.width / 2, under],
-    planT.anchor("bottom"),
-  ];
+  const newColAt = c.w("r-wide", "each new attribute is a new column");
+  const narrowAt = c.w("r-narrow", "A narrow table has one row per attribute");
+  const nameAt = c.w("r-narrow", "its name and value");
+  const newRowAt = c.w("r-narrow", "a new attribute is just new rows");
+  const sideAt = c.w("r-narrow", "reading them side by side");
+  const pivotAt = c.w("r-narrow", "takes a pivot");
+  const colAt = c.w("r-wide-col", "Columnar warehouses handle wide tables well");
+  const last = ATTRS.length - 1;
+  const wg = geoOf(WIDE, R_X, c.y(434), c.h, { headH: 40, rowH: 40 });
+  const ng = geoOf(NARROW, R_X, c.y(661), c.h, { headH: 40, rowH: 37 });
+  const NOTE_X = ng.right + 40;
   return (
     <>
       <PanelHead at={wideAt} x={R_X} y={c.y(346)} width={960} sub="One row per customer, every attribute a column" subAt={everyAt - 4}>
         Wide
       </PanelHead>
-      <DataTable g={wg} cols={wideCols} rows={[]} at={wideAt + 4} marks={[]} />
-      <Note at={newAt + 8} x={wg.xs[6] - 6} y={wg.top + wg.headH + 10}>
-        <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>↑ a new column</span>
-      </Note>
-      <Note at={fastAt} x={R_X} y={wg.top + wg.headH + 10}>
+      <DataTable
+        g={wg}
+        cols={colsOf(WIDE, Object.fromEntries(ATTRS.map((a, i) => [a[0], { at: i === last ? newColAt + 4 : everyAt + i * 3 }])))}
+        rows={[{ cells: WIDE.rows[0], at: wideAt + 8 }]}
+        at={wideAt + 4}
+        marks={[{ row: 0, col: last + 1, at: newColAt + 8 }]}
+      />
+      <Note at={fastAt} x={R_X} y={wg.rowTop(1) + 10}>
         <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>Fast, and easy in a dashboard</span>
       </Note>
-      <PanelHead at={narrowAt - 2} x={R_X} y={c.y(564)} width={960} sub="Flexible, at the cost of joins" subAt={flexAt}>
+      <Note at={newColAt + 8} x={wg.xs[last + 1]} y={wg.rowTop(1) + 10}>
+        <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>↑ a new column</span>
+      </Note>
+      <Note at={colAt} x={R_X} y={wg.rowTop(1) + 40}>
+        <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Columnar warehouses handle wide tables well</span>
+      </Note>
+      <PanelHead at={narrowAt - 2} x={R_X} y={c.y(610)} width={960}>
         Narrow
       </PanelHead>
-      <Entity layout={customers} at={narrowAt} />
-      <Entity layout={cityT} at={joinsAt} />
-      <Entity layout={planT} at={joinsAt + 6} />
-      {/* One attribute moved into its own table: at most one row per customer, not many. */}
-      <Relation name="narrow-city" points={[customers.anchor("right", "customer_id"), cityT.anchor("left", "customer_id")]} from="exactly-one" to="zero-or-one" at={joinsAt + 2} />
-      <Relation name="narrow-plan" points={toPlan} from="exactly-one" to="zero-or-one" at={joinsAt + 8} />
-      <Note at={colAt} x={R_X} y={c.y(896)}>
-        <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Columnar warehouses handle wide tables well.</span>
+      <DataTable
+        g={ng}
+        cols={colsOf(NARROW)}
+        rows={NARROW.rows.map((cells, i) => ({ cells, at: i === last ? newRowAt + 4 : narrowAt + 4 + i * 4 }))}
+        at={narrowAt}
+        marks={[0, 1, 2].map((col) => ({ row: last, col, at: newRowAt + 8 }))}
+      />
+      <Note at={narrowAt + 10} x={NOTE_X} y={ng.rowTop(0) + 4}>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
+          One row per attribute:
+          <br />
+          <span style={{ opacity: ease(frame, nameAt, 10) }}>its name and its value</span>
+        </span>
+      </Note>
+      <Note at={sideAt} x={NOTE_X} y={ng.rowTop(2) + 4}>
+        <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
+          Reading them side by side
+          <br />
+          <span style={{ opacity: ease(frame, pivotAt, 10) }}>takes a pivot</span>
+        </span>
+      </Note>
+      <Note at={newRowAt + 8} x={NOTE_X} y={ng.rowTop(last) + 4}>
+        <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>← a new row</span>
       </Note>
     </>
   );

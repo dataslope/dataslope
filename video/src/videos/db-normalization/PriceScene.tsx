@@ -29,9 +29,9 @@ export const PriceScene: React.FC = () => {
 
   const from = n.beat("prices").from;
   const copiesAt = n.word("prices", "aren't copies");
-  const northwindAt = n.word("prices", "Northwind");
-  const productAt = n.word("prices", "each product");
-  const lineAt = n.word("prices", "every order line");
+  const northwindAt = n.word("northwind", "Northwind");
+  const productAt = n.word("northwind", "each product");
+  const lineAt = n.word("northwind", "every order line");
   const countAt = n.word("history", "Six hundred");
   const rightAt = n.word("history", "RIGHT");
   const roseAt = n.word("history", "Prices rose");
@@ -61,7 +61,7 @@ export const PriceScene: React.FC = () => {
 
       <Drift from={from} to={end + 40} amount={0.012} origin="35% 50%">
         <Fig n="11" at={copiesAt - 4} y={y(FIG_Y)}>
-          Northwind, Microsoft’s demo store: catalog price now against price charged
+          Northwind, Microsoft’s sample database: catalog price now against price charged
         </Fig>
         <DbTable
           g={g}

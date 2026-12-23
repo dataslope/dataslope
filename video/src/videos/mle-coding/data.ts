@@ -47,7 +47,7 @@ export const COSINE = results.cosine as {
   /** With + 1e-12 in the denominator: the empty item scores 0. */
   guardedScores: number[];
   guardedTop: number[];
-  /** np.sort of [0.5, nan, 0.9, 0.2]: nan (null) last. */
+  /** np.sort of `scores`: nan (null) last. */
   sortedWithNan: (number | null)[];
 };
 

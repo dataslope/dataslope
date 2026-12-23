@@ -66,8 +66,10 @@ export const CeScene: React.FC = () => {
 
   // ── Training from a confidently wrong start ──
   const run: Box = { left: X0 + 70, top: y(410), width: 1240, height: h(380) };
-  const T = scales(run, [0, 300], [0, 1]);
-  const acc = (a: readonly number[]) => [[0, CE.start] as const, ...a.slice(0, 300).map((v, i) => [i + 1, v] as const)];
+  // To just past squared error's 234 steps, where the comparison ends.
+  const LAST = 240;
+  const T = scales(run, [0, LAST], [0, 1]);
+  const acc = (a: readonly number[]) => [[0, CE.start] as const, ...a.slice(0, LAST).map((v, i) => [i + 1, v] as const)];
 
   return (
     <AbsoluteFill>
@@ -140,7 +142,7 @@ export const CeScene: React.FC = () => {
           <Axes
             x={T.x}
             y={T.y}
-            xTicks={[0, 50, 100, 150, 200, 250, 300]}
+            xTicks={[0, 50, 100, 150, 200]}
             yTicks={[0, 0.25, 0.5, 0.75, 1]}
             yFormat={(v) => pct(v)}
             xTitle="Step"

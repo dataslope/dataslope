@@ -178,10 +178,10 @@ export const HookScene: React.FC = () => {
         <Spot
           id="ds-ml-models-raccoon"
           at={from + 6}
-          left={1548}
-          top={y(336)}
-          width={340}
-          height={266}
+          left={1546}
+          top={y(354)}
+          width={290}
+          height={227}
         />
 
         {/* ── The round, in one line ── */}

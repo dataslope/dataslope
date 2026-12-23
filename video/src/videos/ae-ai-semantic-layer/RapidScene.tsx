@@ -94,6 +94,12 @@ export const RapidScene: React.FC = () => {
           dur={18}
         />
         <Box x={MCP.x} y={mcpTop} w={MCP.w} h={boxH} at={mcpAt} title="MCP" sub="Model Context Protocol" size={24} subSize={22} />
+        {/* What the box in the middle is, over it: the voice names only what
+            stands on either side. */}
+        <Ink at={mcpAt + 8} dur={12} style={{ left: MCP.x, top: mcpTop - 78 }}>
+          <div style={{ ...note(22, INK_SOFT), lineHeight: "30px", whiteSpace: "nowrap" }}>A standard way to give</div>
+          <div style={{ ...note(22, INK_SOFT), lineHeight: "30px", whiteSpace: "nowrap" }}>an assistant tools and data</div>
+        </Ink>
         <Flow points={[[ASST.x + ASST.w + 8, mid], [MCP.x - 8, mid]]} at={mcpAt + 6} />
         <Flow points={[[MCP.x + MCP.w + 8, mid - h(14)], [MCP.x + MCP.w + 24, mid - h(14)], [MCP.x + MCP.w + 24, apiTop + boxH / 2], [IFACE.x - 8, apiTop + boxH / 2]]} at={apiAt + 4} />
         <Flow points={[[MCP.x + MCP.w + 8, mid + h(14)], [MCP.x + MCP.w + 24, mid + h(14)], [MCP.x + MCP.w + 24, catTop + boxH / 2], [IFACE.x - 8, catTop + boxH / 2]]} at={catalogAt + 4} />

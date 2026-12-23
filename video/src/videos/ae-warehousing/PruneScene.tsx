@@ -32,7 +32,7 @@ const SEVEN_X = 470;
 
 /**
  * Question 6. Right, a table split into a folder per month; a filter on the
- * month reads one and skips the rest: pruning. Left, a model drawn
+ * month reads one and skips the rest: pruning. Left, an estimate drawn
  * from the lesson's chart, its own constants: gigabytes scanned against the days a query
  * filters to, flat at 876 GB unpartitioned and rising from nothing
  * partitioned by day, the 7-day tile at 16.8 GB. Then the measured run on
@@ -166,10 +166,10 @@ export const PruneScene: React.FC = () => {
           </span>
         </Note>
 
-        {/* ── The model ── */}
+        {/* ── The estimate ── */}
         <Note at={modelAt} x={X0} y={y(BADGE_Y)}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: "0.6em", fontSize: 23 }}>
-            <KindTag kind="model" />
+            <KindTag kind="estimate" />
             <span style={{ opacity: ease(frame, yearAt, 10) }}>
               <Num>{m.days}</Num> days × <Num>{m.gbPerDay}</Num> GB a day
             </span>

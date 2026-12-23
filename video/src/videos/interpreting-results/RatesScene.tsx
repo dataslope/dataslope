@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
-import { normalPdf, sx, type XScale } from "../../editorial/charts";
+import { sx, type XScale } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
 import { body, fmt, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
@@ -20,10 +20,10 @@ const SAY_X = 1480;
 const DX: XScale = { lo: -1, hi: 3, x0: 420, x1: 1300 };
 const DX_TICKS = [-1, 0, 1, 2, 3];
 const CI_Y = 744;
-/** The curve of plausible lifts: its peak, and the markers' height. */
-const CURVE_TOP = 88;
-const HIST_TOP = 96;
-const RAW_BAR = `color-mix(in srgb, ${INK_SOFT} 38%, ${PAPER})`;
+/** The interval's bar, this far over the axis, and the "no lift" line's
+ *  height. */
+const BAR_UP = 64;
+const LINE_UP = 96;
 const TRIO_Y = 838;
 /** Fig. 4 sits this far down the page until Fig. 5 needs the room. */
 const LOWER = 110;
@@ -31,7 +31,6 @@ const LOWER = 110;
 const LIFT = RATES.difference * 100;
 const LO = RATES.lo * 100;
 const HI = RATES.hi * 100;
-const SE = RATES.se * 100;
 const pts = (v: number) => `${v < 0 ? "−" : "+"}${fmt(Math.abs(v), 1)}`;
 
 /**
@@ -81,17 +80,10 @@ export const RatesScene: React.FC = () => {
   ];
   // Fig. 4 rises into place as Fig. 5 arrives under it.
   const lower = h(LOWER) * (1 - ease(frame, everyAt - 12, 24));
-  // The curve of plausible lifts, and the middle 95% of it.
-  const curvePath = (a: number, b: number, k: number) => {
-    const steps = 80;
-    const line = Array.from({ length: steps + 1 }, (_, i) => {
-      const v = a + ((b - a) * i) / steps;
-      const yy = ciY - CURVE_TOP * k * (normalPdf(v, LIFT, SE) / normalPdf(LIFT, LIFT, SE));
-      return `L${sx(DX, v).toFixed(1)},${yy.toFixed(1)}`;
-    });
-    return `M${sx(DX, a).toFixed(1)},${ciY} ${line.join(" ")} L${sx(DX, b).toFixed(1)},${ciY} Z`;
-  };
-  const rise = ease(frame, plausiblyAt - 6, 16);
+  // The interval: a plain bar, reaching from the lift to each end as the end
+  // is said. No curve over it: a mound of "likely" lifts would draw the
+  // misreading Unit 6 struck out.
+  const barY = ciY - BAR_UP;
   const leftLit = ease(frame, oneAt - 6, 14);
   const rightLit = ease(frame, sixAt - 6, 14);
 
@@ -254,55 +246,47 @@ export const RatesScene: React.FC = () => {
         <Ink at={intervalAt} dur={12} style={{ left: 160, top: ciY - 22, whiteSpace: "nowrap" }}>
           <span style={label(24, INK)}>Lift, in points</span>
         </Ink>
-        {/* The plausible lifts, and the interval read off their middle 95%. */}
-        {rise > 0 ? (
-          <Svg>
-            <path d={curvePath(DX.lo, DX.hi, rise)} fill={RAW_BAR} />
-            {leftLit > 0 ? <path d={curvePath(LO, LIFT, rise)} fill={STAT} opacity={0.7 * leftLit} /> : null}
-            {rightLit > 0 ? <path d={curvePath(LIFT, HI, rise)} fill={STAT} opacity={0.7 * rightLit} /> : null}
-          </Svg>
-        ) : null}
         <Svg>
           {[
-            { v: LO, at: oneAt },
-            { v: HI, at: sixAt },
+            { v: LO, p: leftLit },
+            { v: HI, p: rightLit },
           ].map((e) => {
-            const p = ease(frame, e.at - 6, 12);
-            return p > 0 ? (
-              <line key={e.v} x1={sx(DX, e.v)} x2={sx(DX, e.v)} y1={ciY} y2={ciY - HIST_TOP * p} stroke={STAT} strokeWidth={3} strokeDasharray="6 5" />
+            const x = sx(DX, LIFT) + (sx(DX, e.v) - sx(DX, LIFT)) * e.p;
+            return e.p > 0 ? (
+              <g key={e.v} stroke={STAT} strokeLinecap="round">
+                <line x1={sx(DX, LIFT)} x2={x} y1={barY} y2={barY} strokeWidth={6} />
+                <line x1={x} x2={x} y1={barY - 13} y2={barY + 13} strokeWidth={3.5} />
+              </g>
             ) : null;
           })}
           {ease(frame, dAt - 4, 12) > 0 ? (
-            <line x1={sx(DX, LIFT)} x2={sx(DX, LIFT)} y1={ciY} y2={ciY - HIST_TOP * ease(frame, dAt - 4, 12)} stroke={STAT} strokeWidth={4} />
+            <circle cx={sx(DX, LIFT)} cy={barY} r={(9 + 4 * ease(frame, plausiblyAt - 2, 8) * (1 - ease(frame, plausiblyAt + 10, 14))) * ease(frame, dAt - 4, 12)} fill={STAT} stroke={PAPER} strokeWidth={2} />
           ) : null}
         </Svg>
-        <Note at={dAt} x={sx(DX, LIFT)} y={ciY - HIST_TOP - 34} from="up">
+        <Note at={dAt} x={sx(DX, LIFT)} y={barY - 54} from="up">
           <span style={{ ...note(24, STAT_INK), fontWeight: 500, whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
             {pts(LIFT)} points
           </span>
         </Note>
-        <Note at={plausiblyAt + 4} x={DX.x1 + 30} y={ciY - 70}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Plausible lifts</span>
-          <div style={{ ...note(22, STAT_INK), fontWeight: 500, whiteSpace: "nowrap", marginTop: 6, opacity: ease(frame, sixAt, 10) }}>
-            the middle 95%
-          </div>
+        <Note at={plausiblyAt + 4} x={DX.x1 + 30} y={barY - 15}>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Plausible lifts<span style={{ opacity: ease(frame, sixAt, 10) }}>: anywhere on the bar</span></span>
         </Note>
         {[
           { v: LO, at: oneAt },
           { v: HI, at: sixAt },
         ].map((e) => (
-          <Note key={e.v} at={e.at} x={sx(DX, e.v)} y={ciY + 40} from="up">
-            <span style={{ ...note(22, STAT_INK), fontWeight: 500, whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)", background: PAPER, padding: "0 6px" }}>
+          <Note key={e.v} at={e.at} x={sx(DX, e.v)} y={barY + 20} from="up">
+            <span style={{ ...note(22, STAT_INK), fontWeight: 500, whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
               {pts(e.v)}
             </span>
           </Note>
         ))}
         {/* No lift at all: outside the interval, which is what the p-value says. */}
-        <Dashed x0={sx(DX, 0)} y0={ciY} x1={sx(DX, 0)} y1={ciY - HIST_TOP} at={allAt - 6} dur={12} color={INK} width={2.4} />
-        <Note at={allAt - 2} x={sx(DX, 0)} y={ciY - HIST_TOP - 34} from="up">
+        <Dashed x0={sx(DX, 0)} y0={ciY} x1={sx(DX, 0)} y1={ciY - LINE_UP} at={allAt - 6} dur={12} color={INK} width={2.4} />
+        <Note at={allAt - 2} x={sx(DX, 0)} y={ciY - LINE_UP - 34} from="up">
           <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>No lift</span>
         </Note>
-        <Ring x={sx(DX, 0)} y={ciY - HIST_TOP / 2} at={allAt + 2} r0={20} r1={64} />
+        <Ring x={sx(DX, 0)} y={ciY - LINE_UP / 2} at={allAt + 2} r0={20} r1={64} />
 
         {/* ── The three to report ── */}
         {trio.map((t, i) => (

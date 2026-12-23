@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { arrowHead, type Cubic, cubicPath, sampleCubic } from "../../components/arrow";
+import { arrowHead, type Cubic, cubicPath, roundedPolyline, sampleCubic } from "../../components/arrow";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
@@ -21,8 +21,9 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 const monthName = (iso: string) => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
 
 /** An arc from one point to another over the chart, drawn from its tail,
- *  its head on the straight drop into the later month. */
-const Arc: React.FC<{ from: readonly [number, number]; to: readonly [number, number]; peak: number; at: number; color: string; width?: number; out?: number; opacity?: number }> = ({
+ *  its head on the straight drop into the later month. `square` runs it up,
+ *  across at `peak` and down, so it clears every point in between. */
+const Arc: React.FC<{ from: readonly [number, number]; to: readonly [number, number]; peak: number; at: number; color: string; width?: number; out?: number; opacity?: number; square?: boolean }> = ({
   from,
   to,
   peak,
@@ -31,6 +32,7 @@ const Arc: React.FC<{ from: readonly [number, number]; to: readonly [number, num
   width = 2.6,
   out,
   opacity = 1,
+  square = false,
 }) => {
   const frame = useCurrentFrame();
   const p = ease(frame, at, 16);
@@ -42,10 +44,11 @@ const Arc: React.FC<{ from: readonly [number, number]; to: readonly [number, num
   const RUN = 26;
   const end: readonly [number, number] = [to[0], to[1] - RUN];
   const curve: Cubic = [from, [from[0], peak], [to[0], peak], end];
-  const line = [...sampleCubic(curve), to];
+  const over = roundedPolyline([from, [from[0], peak], [to[0], peak], to], 34);
+  const line = square ? over.samples : [...sampleCubic(curve), to];
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: (1 - o) * opacity }}>
-      <path d={`${cubicPath(curve)} L${to[0]},${to[1]}`} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" pathLength={1} strokeDasharray={`${p} 1`} />
+      <path d={square ? over.d : `${cubicPath(curve)} L${to[0]},${to[1]}`} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" pathLength={1} strokeDasharray={`${p} 1`} />
       <path d={arrowHead(line, head, 7)} fill="none" stroke={color} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" opacity={ease(frame, at + 12, 5)} />
     </svg>
   );
@@ -105,12 +108,9 @@ export const LagScene: React.FC = () => {
   if (!wrongMarch) throw new Error("no wrong comparison for March 2024");
   const rightMarch = M.rows[mar24][M.cols.indexOf("yoy_change")];
   const top = (i: number): [number, number] => [px(i), py(rev[i]) - 12];
-  /** Where an arc from month a to month b is highest, for its label. */
-  const apex = (a: number, b: number, pk: number) => {
-    const pts = sampleCubic([top(a), [px(a), pk], [px(b), pk], top(b)], 60);
-    return pts.reduce((m, p) => (p[1] < m[1] ? p : m), pts[0]);
-  };
-  const yearApex = apex(jan23, jan24, peak);
+  /** The height a year's line crosses at: over December's peak and its value,
+   *  so it touches the revenue line at its two ends only. */
+  const overAll = py(rev[dec23]) - 66;
 
   // The line with every month, and the line once March 2023 is gone.
   const all = rev.map((_, i) => pt(i));
@@ -201,8 +201,8 @@ export const LagScene: React.FC = () => {
         {value(dec23, -64, -34, fallsAt)}
         {value(jan24, -62, 4, fallsAt + 4)}
         {value(jan23, -20, 14, twelveAt + 6)}
-        <Arc from={top(jan23)} to={top(jan24)} peak={peak} at={twelveAt + 2} color={INK} out={takeAt} />
-        <Note at={downAt - 2} x={yearApex[0] - 24} y={yearApex[1] - 42} out={takeAt}>
+        <Arc from={top(jan23)} to={top(jan24)} peak={overAll} square at={twelveAt + 2} color={INK} out={takeAt} />
+        <Note at={downAt - 2} x={(px(jan23) + px(jan24)) / 2 - 24} y={overAll - 42} out={takeAt}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>{LAG.january.yoy}</span>
         </Note>
         <Note at={twelveAt + 6} x={NOTE_X} y={y(330)} out={takeAt}>
@@ -221,7 +221,8 @@ export const LagScene: React.FC = () => {
               key={w.month}
               from={top(a)}
               to={top(b)}
-              peak={peak + (LAG_WRONG.length - 1 - k) * 6}
+              peak={isMarch ? overAll : peak + (LAG_WRONG.length - 1 - k) * 6}
+              square={isMarch}
               at={isMarch ? marchAt : eightAt + k * 3}
               color={ACCENT}
               width={isMarch ? 3.2 : 1.8}

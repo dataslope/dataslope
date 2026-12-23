@@ -73,7 +73,7 @@ export const RecScene: React.FC = () => {
     {
       text: "difference-in-differences",
       at: n.word("cant-baseline", "difference-in-differences"),
-      gloss: "Treated regions’ change − untreated regions’",
+      gloss: "The change, minus an untreated region’s",
       glossAt: n.word("cant-baseline", "difference-in-differences") + 10,
     },
     {
@@ -283,7 +283,7 @@ export const RecScene: React.FC = () => {
                 {m.text}
               </Tag>
               <Note at={m.glossAt} x={ALT_X + 386} y={y(526) + i * h(62) + h(9)}>
-                <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>{m.gloss}</span>
+                <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>{m.gloss}</span>
               </Note>
             </React.Fragment>
           ))}

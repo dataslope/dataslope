@@ -134,28 +134,33 @@ export const Mono: React.FC<{ children: React.ReactNode; color?: string; weight?
 /**
  * A highlighter stroke laid under the words it wraps, swept left to right on
  * `at` and lifted on `out`: the phrase the narrator is reading, made visible.
+ * `tight` is for a headline whose mark comes and goes: the band reaches only
+ * 0.05em past the words and takes no margin, so the line is spaced as plain
+ * type before and after it, a question mark included.
  */
-export const Mark: React.FC<{ at: number; out?: number; dur?: number; color?: string; children: React.ReactNode }> = ({
+export const Mark: React.FC<{ at: number; out?: number; dur?: number; color?: string; tight?: boolean; children: React.ReactNode }> = ({
   at,
   out,
   dur = 12,
   color = HIGHLIGHT,
+  tight = false,
   children,
 }) => {
   const frame = useCurrentFrame();
   const p = ease(frame, at, dur);
   const o = out === undefined ? 0 : ease(frame, out, 14);
+  const reach = tight ? 0.05 : 0.14;
   return (
     // The highlight reaches 0.14em past the words on each side; the
     // margin gives that back, so a neighbour keeps a full space.
-    <span style={{ position: "relative", display: "inline-block", margin: "0 0.14em" }}>
+    <span style={{ position: "relative", display: "inline-block", margin: tight ? 0 : "0 0.14em" }}>
       <span
         style={{
           position: "absolute",
-          left: "-0.14em",
+          left: `${-reach}em`,
           top: "0.04em",
           bottom: "-0.06em",
-          width: `calc((100% + 0.28em) * ${p})`,
+          width: `calc((100% + ${2 * reach}em) * ${p})`,
           background: color,
           borderRadius: "0.14em",
           opacity: p > 0 ? 1 - o : 0,

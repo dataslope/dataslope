@@ -256,7 +256,7 @@ export const ReviewScene: React.FC = () => {
           +{tests.length}
         </FileTab>
         <Note at={caughtAt} x={R_X} y={tabTop} out={testsIn}>
-          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Before it shipped</span>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>A review finds all three bugs</span>
         </Note>
         <DiffListing
           lines={fn}

@@ -56,8 +56,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     10"; when not to use an LLM, "Part 10", with the page's answer in one
  *     line (its cases, and why the question matters, are how Part 10 ends).
  *     "llm-ask" sets "Ask the recruiter about each round" under the list,
- *     with "AI-on coding rounds at some companies" above it.
- *   - "series" to "next": "Decisions, and how you'd know" as the headline,
+ *     with "Some coding rounds allow an AI assistant" above it.
+ *   - "series" to "next": "The questions they answer" as the headline,
  *     with the four phrases of "series-why" one to a line under it, each lit as
  *     said; then the ten parts as a bar chart of the questions each answers
  *     (data.ts PARTS, 12 to 19 a bar, 4 and 6 for the LLM parts), each bar

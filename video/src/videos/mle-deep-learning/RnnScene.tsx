@@ -47,6 +47,32 @@ const Stepper: React.FC<{ x: number; top: number; at: number; size: number; n?: 
   );
 };
 
+/** An operator on a line: × scales what passes, + adds to it. */
+const Op: React.FC<{ x: number; y: number; at: number; children: string }> = ({ x, y, at, children }) => (
+  <div
+    style={{
+      position: "absolute",
+      left: x - 20,
+      top: y - 20,
+      width: 40,
+      height: 40,
+      boxSizing: "border-box",
+      borderRadius: "50%",
+      border: `2px solid ${INK}`,
+      background: "var(--ds-white)",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontSize: 26,
+      fontWeight: 600,
+      color: INK,
+      opacity: ease(useCurrentFrame(), at, 10),
+    }}
+  >
+    {children}
+  </div>
+);
+
 /**
  * Questions 14 and 15, then the bridge. An RNN unrolled over fifty steps,
  * the same weights in every cell and the hidden state passed along; the
@@ -121,6 +147,11 @@ export const RnnScene: React.FC = () => {
   const lineY = pTop + h(50);
   const gateTop = pTop + pH - h(86);
   const GH = h(52);
+  /** Between the cell state and the gates, where the output leaves. */
+  const outY = lineY + h(62);
+  /** The GRU's one line, and the new content under it. */
+  const gruY = pTop + h(126);
+  const newY = pTop + h(204);
 
   // ── Attention: every token joined to every other, at once ──
   const tokTop = y(640);
@@ -243,45 +274,23 @@ export const RnnScene: React.FC = () => {
             Cell state
           </Line>
           {[
-            { name: "forget", x: LSTM_X + 60, op: "×" },
-            { name: "input", x: LSTM_X + 260, op: "+" },
-            { name: "output", x: LSTM_X + 460, op: "" },
+            { name: "forget", x: LSTM_X + 60, op: "×", at: gatesAt + 4, y: lineY },
+            { name: "input", x: LSTM_X + 260, op: "+", at: additionAt, y: lineY },
+            { name: "output", x: LSTM_X + 460, op: "×", at: gatesAt + 14, y: outY },
           ].map((g, k) => (
             <React.Fragment key={g.name}>
               <Box x={g.x} y={gateTop} w={150} h={GH} at={gatesAt + k * 4} size={22} hue={g.name === "forget" ? "yellow" : undefined} hueAt={forgetAt}>
                 {g.name}
               </Box>
-              {g.op ? (
-                <>
-                  <Flow points={[[g.x + 75, gateTop - 4], [g.x + 75, lineY + 24]]} at={gatesAt + k * 4 + 4} width={2.2} head={12} />
-                  <div
-                    style={{
-                      position: "absolute",
-                      left: g.x + 75 - 20,
-                      top: lineY - 20,
-                      width: 40,
-                      height: 40,
-                      boxSizing: "border-box",
-                      borderRadius: "50%",
-                      border: `2px solid ${INK}`,
-                      background: "var(--ds-white)",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      fontSize: 26,
-                      fontWeight: 600,
-                      color: INK,
-                      opacity: ease(frame, g.op === "+" ? additionAt : gatesAt + 4, 10),
-                    }}
-                  >
-                    {g.op}
-                  </div>
-                </>
-              ) : (
-                <Flow points={[[g.x + 155, gateTop + GH / 2], [LSTM_X + PANEL_W + 44, gateTop + GH / 2]]} at={gatesAt + k * 4 + 4} width={2.2} head={12} />
-              )}
+              <Flow points={[[g.x + 75, gateTop - 4], [g.x + 75, g.y + 24]]} at={gatesAt + k * 4 + 4} width={2.2} head={12} />
+              <Op x={g.x + 75} y={g.y} at={g.at}>
+                {g.op}
+              </Op>
             </React.Fragment>
           ))}
+          {/* The output gate lets part of the cell state out. */}
+          <Flow points={[[LSTM_X + 535, lineY + 4], [LSTM_X + 535, outY - 24]]} at={gatesAt + 10} width={2.2} head={12} />
+          <Flow points={[[LSTM_X + 535 + 22, outY], [LSTM_X + PANEL_W + 44, outY]]} at={gatesAt + 18} width={2.2} head={12} />
           {/* The gradient back along the cell line meets one gate. */}
           <Flow points={[[LSTM_X + PANEL_W - 30, lineY - h(30)], [LSTM_X + 30, lineY - h(30)]]} at={alongAt} dur={24} color={LOOK} width={4} head={14} />
           <Line at={ninetyAt} x={LSTM_X} y={pTop + pH + h(30)} size={30} color={OK_INK}>
@@ -304,18 +313,33 @@ export const RnnScene: React.FC = () => {
           <Box x={GRU_X} y={pTop} w={PANEL_W - 40} h={pH} at={gruAt}>
             {null}
           </Box>
-          <Flow points={[[GRU_X - 26, lineY], [GRU_X + PANEL_W - 10, lineY]]} at={gruAt + 6} dur={18} color={INK} width={2.4} head={13} />
+          <Flow points={[[GRU_X - 26, gruY], [GRU_X + PANEL_W - 10, gruY]]} at={gruAt + 6} dur={18} color={INK} width={2.4} head={13} />
           <Line at={gruAt + 8} x={GRU_X} y={pTop + pH + h(30)} size={24} color={INK}>
             Hidden state only: no separate cell
           </Line>
-          {["reset", "update"].map((g, k) => (
-            <React.Fragment key={g}>
-              <Box x={GRU_X + 80 + k * 220} y={gateTop} w={150} h={GH} at={twoGatesAt + k * 4} size={22}>
-                {g}
-              </Box>
-              <Flow points={[[GRU_X + 155 + k * 220, gateTop - 4], [GRU_X + 155 + k * 220, lineY + 6]]} at={twoGatesAt + k * 4 + 4} width={2.2} head={12} />
-            </React.Fragment>
+          {/* The update gate scales the old state and adds the new; the reset
+              gate sets how much of the old goes into the new. */}
+          <Box x={GRU_X + 300} y={pTop + h(16)} w={220} h={GH - 6} at={twoGatesAt} size={22}>
+            update
+          </Box>
+          <Box x={GRU_X + 36} y={newY - (GH - 6) / 2} w={130} h={GH - 6} at={twoGatesAt + 4} size={22}>
+            reset
+          </Box>
+          {[330, 490].map((x, k) => (
+            <Flow key={x} points={[[GRU_X + x, pTop + h(16) + GH - 2], [GRU_X + x, gruY - 24]]} at={twoGatesAt + 6 + k * 3} width={2.2} head={12} />
           ))}
+          <Flow points={[[GRU_X + 240, gruY + 3], [GRU_X + 240, newY - 24]]} at={twoGatesAt + 8} width={2.2} head={12} />
+          <Flow points={[[GRU_X + 170, newY], [GRU_X + 216, newY]]} at={twoGatesAt + 10} width={2.2} head={12} />
+          <Flow points={[[GRU_X + 262, newY], [GRU_X + 490, newY], [GRU_X + 490, gruY + 24]]} at={twoGatesAt + 14} width={2.2} head={12} />
+          <Op x={GRU_X + 330} y={gruY} at={twoGatesAt + 6}>
+            ×
+          </Op>
+          <Op x={GRU_X + 490} y={gruY} at={twoGatesAt + 9}>
+            +
+          </Op>
+          <Op x={GRU_X + 240} y={newY} at={twoGatesAt + 10}>
+            ×
+          </Op>
           <Line at={threeAt} x={GRU_X} y={pTop + pH + h(124)} size={24}>
             <Num>{RNN.gruBlocks}</Num> blocks
             <span style={{ opacity: ease(frame, similarAt, 10) }}>, similar results</span>

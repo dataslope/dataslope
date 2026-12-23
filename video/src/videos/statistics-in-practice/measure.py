@@ -230,7 +230,7 @@ COVARIATES = [
     ("Tenure", 0.58, False),
     ("Support tickets", 0.36, False),
     ("Motivation", 0.79, True),
-    ("Health literacy", 0.66, True),
+    ("Patience", 0.66, True),  # the chart's "Health literacy", renamed for a checkout button
 ]
 NOISE = normal_samples(len(COVARIATES), 0, 0.055, 5_711)
 THRESHOLD = 0.1

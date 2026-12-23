@@ -23,7 +23,7 @@ const BAR_STEP = 126;
 
 /**
  * The opening: last night's three jobs, each reporting success, and the
- * dashboard at six still showing yesterday's numbers. The bars are the
+ * dashboard at six on June 4 with no bar for the day before. The bars are the
  * video's own daily_orders (Question ten runs its freshness check on them):
  * June 1 and 2 full, June 3 never loaded. Then the round: fourteen
  * questions, eleven with a figure.
@@ -35,10 +35,10 @@ export const HookScene: React.FC = () => {
 
   const startAt = n.word("hook", "Every job ran last night");
   const successAt = n.word("hook", "every one reported success");
-  const sixAt = n.word("hook", "At six");
-  const yestAt = n.word("hook", "yesterday's numbers");
-  const failedAt = n.word("hook", "Nothing failed");
-  const readyAt = n.word("hook", "Nothing was ready");
+  const sixAt = n.word("hook-six", "At six");
+  const missingAt = n.word("hook-six", "still missing");
+  const failedAt = n.word("hook-ready", "Nothing failed");
+  const readyAt = n.word("hook-ready", "Nothing was ready");
   const roundAt = n.word("plan", "keeping data on time");
   const orderAt = n.word("plan", "tasks in order");
   const recoverAt = n.word("plan", "recovery from failure");
@@ -75,7 +75,7 @@ export const HookScene: React.FC = () => {
         <Sfx key={j.name} name="el-tap" at={successAt + 4 + i * 5} level={-36} />
       ))}
       <Sfx name="el-pop" at={sixAt + 2} level={-34} />
-      <Sfx name="el-pencil" at={yestAt} level={-36} />
+      <Sfx name="el-pencil" at={missingAt} level={-36} />
       <Sfx name="el-chime" at={fourteenAt} level={-36} />
 
       <Drift from={0} to={end + 20}>
@@ -156,7 +156,7 @@ export const HookScene: React.FC = () => {
             transform: `translateY(${(1 - dashP) * 16}px)`,
           }}
         >
-          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Orders dashboard · 06:00</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Orders dashboard · Jun 4, 06:00</span>
         </div>
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: dashP * (1 - dim) }}>
           {DAYS.map((d, i) => {
@@ -175,7 +175,7 @@ export const HookScene: React.FC = () => {
                   stroke={ACCENT}
                   strokeWidth={2.2}
                   strokeDasharray="7 6"
-                  opacity={ease(frame, yestAt, 12)}
+                  opacity={ease(frame, missingAt, 12)}
                 />
               );
             }
@@ -199,8 +199,8 @@ export const HookScene: React.FC = () => {
             {d.name}
           </div>
         ))}
-        <Note at={yestAt + 2} x={DASH_X} y={top + cardH + h(22)} out={roundAt}>
-          <span style={{ ...note(27, INK), fontWeight: 500, whiteSpace: "nowrap" }}>June 3 <span style={{ color: ACCENT_INK }}>never loaded</span>: still yesterday’s numbers</span>
+        <Note at={missingAt + 2} x={DASH_X} y={top + cardH + h(22)} out={roundAt}>
+          <span style={{ ...note(27, INK), fontWeight: 500, whiteSpace: "nowrap" }}>June 3 <span style={{ color: ACCENT_INK }}>never loaded</span></span>
         </Note>
 
         {/* The round. */}

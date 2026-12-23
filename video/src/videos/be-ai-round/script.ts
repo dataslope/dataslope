@@ -63,7 +63,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     (the screen says what it does; Part 1 explains it);
  *     structured output lights the "invalid" loop; cost lights the quota box,
  *     now counting tokens; caching lights the cache; quality adds an eval set
- *     and a log under the provider. "design-jitter" opens its own scene
+ *     and a log under the provider. "design-order" shows both ways back:
+ *     text for a person straight from the provider, a reply for code through
+ *     the check first. "design-jitter" opens its own scene
  *     (marked, so the finished flowchart holds before the cut): two
  *     histograms of the simulation's first retry wave, labelled a simulation:
  *     a single bar of 1,000 at one second, and the jittered wave spread over
@@ -126,8 +128,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     1), said to be one: 1,000 requests rejected together, retrying after a
  *     backoff of 1, 2 and 4 seconds. Without jitter all 1,000 retry in the
  *     same tenth of a second, every wave; with full jitter the busiest tenth
- *     of the first wave holds 115 (60 and 35 in the next two, on screen
- *     only), a peak 1,000 / 115 = 8.7 times lower ("nearly nine times").
+ *     of the first wave holds 115, a peak 1,000 / 115 = 8.7 times lower ("nearly nine times").
  *     No provider, model or client runs.
  *   - "cost": the page's block, run as written: input 2,000 USD/day, output
  *     1,500, total 3,500, about 105,000 a month, at the page's illustrative
@@ -246,7 +247,7 @@ export const script: NarrationScript = {
     },
     {
       id: "hour-past",
-      text: "That's fifty to fifty-five minutes, and building is only half of it.",
+      text: "That's fifty to fifty-five minutes, and building is only half the hour.",
     },
     {
       // Added in the review fixes (2026-11-11): what the rest of the hour is for.
@@ -315,6 +316,10 @@ export const script: NarrationScript = {
       text: "Structured output: validate every response against a schema, and retry or repair when it fails. Never trust the shape.",
     },
     {
+      id: "design-order",
+      text: "Validating needs the whole reply, so stream text a person will read, and validate first when code will read it.",
+    },
+    {
       id: "design-cost",
       text: "Cost and abuse: per-user quotas and rate limits counted in tokens, not just requests, and an alert on spend. Caching: exact-match caching for repeated deterministic prompts, and the provider's prompt caching for a long shared prefix.",
     },
@@ -326,7 +331,15 @@ export const script: NarrationScript = {
     {
       id: "design-jitter",
       scene: true,
-      text: "Expect the follow-up: why jitter? Model it with a seeded simulation: a thousand requests rejected at once, each retrying after a second. Without jitter, all thousand come back in the same instant, and can be rejected together again. With a random wait of up to that second, no tenth of it gets more than a hundred and fifteen.",
+      text: "Expect the follow-up: why jitter?",
+    },
+    {
+      id: "design-sim",
+      text: "Model it with a small simulation: a thousand requests rejected at once, each retrying after a second.",
+    },
+    {
+      id: "design-waves",
+      text: "Without jitter, all thousand come back in the same instant, and can be rejected together again. With a random wait of up to that second, no tenth of it gets more than a hundred and fifteen.",
     },
     {
       // Added in the review fixes: what the 115 means, and the name.

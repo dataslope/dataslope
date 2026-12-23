@@ -241,6 +241,12 @@ export const ChiScene: React.FC = () => {
             Device and churn are related
           </Label>
         </Note>
+        {/* The lesson's rule of thumb: below about five, the p-value can be off. */}
+        <Note at={pAt + 16} x={1720} y={y(830) + 8} align="right">
+          <Label size={22} color={INK}>
+            Reliable when each cell expects 5 or more
+          </Label>
+        </Note>
       </div>
       <Ink at={bothAt - 4} dur={18} style={{ left: 160, top: y(892), whiteSpace: "nowrap" }}>
         <span style={{ ...body(36, true), color: INK }}>

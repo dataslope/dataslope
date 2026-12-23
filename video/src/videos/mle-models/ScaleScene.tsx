@@ -57,7 +57,6 @@ export const ScaleScene: React.FC = () => {
   const inc = { lo: 20000, hi: 150000, a: left.left + 20, b: left.left + PW - 20 };
   const pxPerUnit = (inc.b - inc.a) / (inc.hi - inc.lo);
   const base = top + ph - 24;
-  const ageSpan = 50 * pxPerUnit;
   // Right: standardized.
   const right: Box = { left: 1000, top, width: PW, height: ph };
   const S = scales(right, [-1.9, 1.9], [-1.9, 1.9]);
@@ -124,7 +123,7 @@ export const ScaleScene: React.FC = () => {
             Age, 20 to 70 years, at the same scale:
           </Line>
           <Line at={incomeAt + 10} x={left.left + 24} y={top + h(66)} size={24}>
-            {ageSpan.toFixed(1)} px tall
+            too small to see
           </Line>
 
           {/* ── Standardized ── */}

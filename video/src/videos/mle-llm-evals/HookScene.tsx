@@ -61,9 +61,9 @@ export const HookScene: React.FC = () => {
   const assistantAt = n.word("hook", "an assistant that answers");
   const docsAt = n.word("hook", "company's documents");
   const ticketAt = n.word("hook", "file a support ticket");
-  const fastAt = n.word("hook", "fast now");
-  const cheapAt = n.word("hook", "cheap");
-  const goodAt = n.word("hook", "Is it any good");
+  const fastAt = n.word("hook-good", "already fast");
+  const cheapAt = n.word("hook-good", "cheap");
+  const goodAt = n.word("hook-good", "Is it any good");
   const classAt = n.word("hook-hard", "A classifier");
   const labelAt = n.word("hook-hard", "one right label");
   const thisAt = n.word("hook-hard", "This has many good answers");
@@ -100,7 +100,7 @@ export const HookScene: React.FC = () => {
       <Drift from={0} to={end + 40}>
         {/* Inked before frame 0, so the first frame (the poster) is not a
             blank page. */}
-        <Kicker at={-14}>Machine learning engineer interview questions</Kicker>
+        <Kicker at={-14}>Machine learning engineer interview questions · Evaluating LLM systems</Kicker>
         <Headline lead="Design an assistant" turn="over our documents." at={promptAt - 4} turnAt={promptAt + 10} size={64} />
         <Spot id="mle-llm-evals-pelican" at={-24} left={BIRD.left} top={y(BIRD.top)} width={BIRD.w} height={BIRD.h} amp={4} />
 

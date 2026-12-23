@@ -146,10 +146,10 @@ export const OptScene: React.FC = () => {
 
         {/* ── Two parameters, gradients a hundred times apart ── */}
         <Line at={giveAt} x={PANEL_X} y={y(318)} size={22} color={INK_SOFT}>
-          Average step, two parameters
+          Average step of two parameters,
         </Line>
         <Line at={giveAt + 6} x={PANEL_X} y={y(350)} size={22} color={INK_SOFT}>
-          with gradients <Num>{OPTIM.gradientScale[0]}</Num> and <Num>{OPTIM.gradientScale[1]}</Num>
+          noisy gradients near <Num>{OPTIM.gradientScale[0]}</Num> and <Num>{OPTIM.gradientScale[1]}</Num>
         </Line>
         {groups.map((g) => {
           const p = ease(frame, g.at, 18);

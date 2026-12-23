@@ -58,7 +58,7 @@ export const HookScene: React.FC = () => {
       <Sfx name="el-tap" at={firstAt} level={-30} />
 
       <Drift from={from} to={end + 40}>
-        <Kicker at={from}>Machine learning engineer interview questions</Kicker>
+        <Kicker at={from}>Machine learning engineer interview questions · Models and how they learn</Kicker>
         <Headline lead="Eleven numbers," turn="or every row." at={elevenAt - 4} turnAt={rowsAt - 4} />
 
         {/* ── Two trained models ── */}

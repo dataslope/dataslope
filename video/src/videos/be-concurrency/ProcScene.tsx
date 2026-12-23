@@ -157,8 +157,8 @@ export const ProcScene: React.FC = () => {
         {/* Which runtime the parallel claim is about. */}
         <Note at={cpythonAt} x={L.x} y={y(L.top + L.h + 76)}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
-            <b>In CPython</b>
-            <span style={{ opacity: ease(frame, turnsAt, 10) }}>, these threads take turns (question 4)</span>
+            <b>In CPython</b>, the standard Python
+            <span style={{ opacity: ease(frame, turnsAt, 10) }}>, threads take turns (question 4)</span>
           </span>
         </Note>
         <Note at={parallelAt} x={L.x} y={y(L.top + L.h + 116)}>

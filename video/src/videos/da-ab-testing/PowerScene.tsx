@@ -113,11 +113,11 @@ export const PowerScene: React.FC = () => {
       <Drift from={from} to={end + 40}>
         <QuestionCard n={10} at={qAt - 4} textAt={textAt - 4} out={out10} size={60}>
           Why does{" "}
-          <Mark at={sizeAt} out={answerAt}>
+          <Mark at={sizeAt} out={answerAt} tight>
             sample size
           </Mark>{" "}
           matter, and what is a{" "}
-          <Mark at={askedMdeAt} out={answerAt}>
+          <Mark at={askedMdeAt} out={answerAt} tight>
             minimum detectable effect
           </Mark>
           ?

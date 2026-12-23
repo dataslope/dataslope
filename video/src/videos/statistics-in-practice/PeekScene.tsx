@@ -127,6 +127,9 @@ export const PeekScene: React.FC = () => {
         <Ink at={perArmAt - 4} dur={14} style={{ left: 684, top: y(388), whiteSpace: "nowrap" }}>
           <span style={{ ...note(22, INK) }}>users in each arm</span>
         </Ink>
+        <Ink at={perArmAt + 6} dur={14} style={{ left: 684, top: y(388) + 32, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(22, INK_SOFT) }}>An arm: one of the two groups</span>
+        </Ink>
         {(["A", "B"] as const).map((g, i) => (
           <React.Fragment key={g}>
             <div

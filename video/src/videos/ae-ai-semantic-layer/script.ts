@@ -111,7 +111,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     "refuse stale data". "ready-caution" and "ready-input" (one beat
  *     until the review: the second sentence was re-voiced, the first is cut
  *     from the take): back on the YAML, "and test
- *     accounts" struck through on "Drop the words and test accounts" (here the
+ *     accounts" struck through on "Delete the words" (here the
  *     strike is the edit being made, not a verdict on the words). The arrow
  *     from the description to "Net revenue, in SQL written from the
  *     description" and its green 440.00 (READY.asWritten) come in on
@@ -414,7 +414,7 @@ export const script: NarrationScript = {
     },
     {
       id: "ready-input",
-      text: "Drop the words and test accounts from the end of this description, and an assistant writing its own SQL from it reports eleven hundred ninety.",
+      text: "Delete the words about test accounts from the end of this description, and an assistant writing its own SQL from it reports eleven hundred ninety.",
       pauseAfter: 0.6,
     },
     {

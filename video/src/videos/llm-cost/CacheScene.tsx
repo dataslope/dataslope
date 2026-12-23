@@ -55,8 +55,9 @@ export const CacheScene: React.FC = () => {
   const everyAt = n.word("reuse", "every turn");
   const keepAt = n.word("reuse", "keep");
   const readAt = n.word("reuse", "read");
-  const workAt = n.word("tenth", "a tenth of the work");
+  const workAt = n.word("tenth", "most of the work");
   const tenthAt = n.word("tenth", "a tenth of the price");
+  const lessAt = n.word("tenth", "sometimes less");
   const sayAt = n.word("twentieth", "Say");
   const twoDollarsAt = n.word("twentieth", "two dollars");
   const twentiethAt = n.word("twentieth", "a twentieth");
@@ -210,12 +211,12 @@ export const CacheScene: React.FC = () => {
       </Ink>
       {[
         { name: "Full price", w: FULL_W, fill: INPUT, ink: INPUT_INK, at: workAt - 4, value: PREFIX.full, valueAt: tenCentsAt, digits: 2 },
-        { name: "Cache hit", w: FULL_W * CACHE_FRACTION.mid, fill: CACHED, ink: CACHED_INK, at: twentiethAt - 4, value: PREFIX.cached, valueAt: halfAt, digits: 3 },
+        { name: "Cache hit", w: FULL_W * CACHE_FRACTION.mid, fill: CACHED, ink: CACHED_INK, at: twentiethAt - 4, nameAt: lessAt - 4, value: PREFIX.cached, valueAt: halfAt, digits: 3 },
       ].map((r, i) => {
         const ry = y(PRICE_ROW_Y[i]);
         return (
           <React.Fragment key={r.name}>
-            <Ink at={r.at} dur={12} style={{ left: X0, top: ry - 2, whiteSpace: "nowrap" }}>
+            <Ink at={r.nameAt ?? r.at} dur={12} style={{ left: X0, top: ry - 2, whiteSpace: "nowrap" }}>
               <span style={{ ...label(25, r.ink), fontWeight: 500 }}>{r.name}</span>
             </Ink>
             <HBar x={PRICE_X} y={ry} w={r.w} h={h(32)} at={r.at + 2} dur={16} fill={r.fill} />
@@ -225,7 +226,7 @@ export const CacheScene: React.FC = () => {
           </React.Fragment>
         );
       })}
-      {/* A tenth of the work: the usual cache rate, ticked on the full bar. */}
+      {/* A tenth of the price: the usual cache rate, ticked on the full bar. */}
       <div
         style={{
           position: "absolute",
@@ -255,6 +256,25 @@ export const CacheScene: React.FC = () => {
       >
         {/* Blue text on its blue tint (the owner, 2026-11-13). */}
         <span style={{ ...label(22, outlineInk("blue")), whiteSpace: "nowrap" }}>a tenth</span>
+      </div>
+      {/* Sometimes less: a cache hit's tenth, open, until the example's rate fills it. */}
+      <div style={{ position: "absolute", inset: 0, opacity: 1 - ease(frame, twentiethAt - 10, 8) }}>
+        <div
+          style={{
+            position: "absolute",
+            left: PRICE_X,
+            top: y(PRICE_ROW_Y[1]),
+            width: FULL_W * CACHE_FRACTION.small * ease(frame, lessAt - 2, 14),
+            height: h(32),
+            boxSizing: "border-box",
+            borderRadius: 3,
+            border: `2px dashed ${CACHED}`,
+            opacity: ease(frame, lessAt - 2, 8),
+          }}
+        />
+        <Note at={lessAt + 2} x={PRICE_X + FULL_W * CACHE_FRACTION.small + 16} y={y(PRICE_ROW_Y[1]) + h(16) - 16}>
+          <span style={{ ...note(25, CACHED_INK), fontWeight: 500, whiteSpace: "nowrap" }}>A tenth, or less</span>
+        </Note>
       </div>
       <Note at={twentiethAt + 2} x={PRICE_X + FULL_W * CACHE_FRACTION.mid + 130} y={y(PRICE_ROW_Y[1]) + h(16) - 16}>
         <span style={{ ...note(25, CACHED_INK), fontWeight: 500, whiteSpace: "nowrap" }}>a twentieth</span>

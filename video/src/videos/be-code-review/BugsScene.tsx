@@ -4,7 +4,7 @@ import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, HAIRLINE, INK, INK_SOFT, PAPER, body, note } from "../../editorial/style";
-import { Ink } from "../../editorial/ui";
+import { Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MONO } from "../../theme/fonts";
@@ -338,7 +338,11 @@ export const BugsScene: React.FC = () => {
         <ColumnRule x={rule(2)} top={R2 + 14} height={shortH} at={agreeAt - 4} out={gone} />
         <ColumnRule x={rule(3)} top={R2 + 14} height={shortH} at={creepAt - 4} out={gone} />
 
-        {/* ── Three of them are in our diff ── */}
+        {/* ── Three of them are in our diff: kinds of bug, not bugs ── */}
+        <Note at={diffAt + 8} x={cx(3)} y={R1 + 14}>
+          <div style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Three of the seven kinds</div>
+          <div style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap", marginTop: 6 }}>are in our diff</div>
+        </Note>
         <FileTab x={X0} top={diffTop - 46} at={lift + 10} name="intervals.py">
           +{LINES} lines
         </FileTab>

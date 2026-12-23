@@ -33,6 +33,13 @@ const TRI_TO = 100;
 /** A label set over a gridline keeps a paper halo, so the line stops at it. */
 const HALO: React.CSSProperties = { background: PAPER, padding: "0 6px" };
 
+/** A piece of a line, before the words that name it. */
+const Swatch: React.FC<{ color: string; dash?: boolean }> = ({ color, dash = false }) => (
+  <svg width={46} height={10} style={{ display: "inline-block", verticalAlign: "middle", marginRight: 6 }}>
+    <line x1={0} x2={46} y1={5} y2={5} stroke={color} strokeWidth={2.4} strokeDasharray={dash ? "10 8" : undefined} />
+  </svg>
+);
+
 type Run = readonly [number, number, number];
 
 /** The curve as runs of equal counts: [first rank, last rank, count]. */
@@ -51,6 +58,17 @@ const RUNS: Run[] = (() => {
   return runs;
 })();
 
+/** The least-squares line through ranks 1 to fitRanks, on log axes:
+ *  log count = a + slope * log rank. It runs through the mean of the logs,
+ *  and lineC is ten to the sum of those two means. */
+const FIT = (() => {
+  let s = 0;
+  for (let r = 1; r <= EMMA.fitRanks; r++) s += Math.log10(r);
+  const meanRank = s / EMMA.fitRanks;
+  const a = Math.log10(EMMA.lineC) - (1 + EMMA.slope) * meanRank;
+  return { count: (rank: number) => 10 ** (a + EMMA.slope * Math.log10(rank)), rankOf: (logCount: number) => 10 ** ((logCount - a) / EMMA.slope) };
+})();
+
 const niceRank = (v: number) => fmt(v, 0);
 
 /**
@@ -63,7 +81,7 @@ const niceRank = (v: number) => fmt(v, 0);
  * triangle shows ten times the rank for a tenth the count (one grid step
  * along, one step down: slope minus one, counted in steps, since a step is
  * 362px across and 114px down), and the top thousand ranks are picked out
- * with their fitted slope.
+ * with the line fitted to them, solid, its slope beside the law's.
  */
 export const CurveScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -98,6 +116,7 @@ export const CurveScene: React.FC = () => {
   const thousandAt = n.word("fit", "top thousand");
   const itsSlopeAt = n.word("fit", "its slope");
   const pointAt = n.word("fit", "point one four");
+  const saidAt = n.word("fit", "point one four", { edge: "end" });
 
   const CY0 = y(400);
   const CY1 = y(830);
@@ -177,9 +196,16 @@ export const CurveScene: React.FC = () => {
 
   /** The two "Zipf's law" lines, centred in the row from 1,000 down to 100. */
   const zipfY = (logY(1000) + logY(100)) / 2 - 31;
+  /** Just right of the curve in that row. */
+  const LAW_X = logX(230);
 
   // The top thousand ranks, picked out under the curve.
   const fitP = ease(frame, thousandAt - 2, 24);
+  // The fitted line is drawn once they are, from where it enters the chart.
+  const fitLineP = ease(frame, itsSlopeAt - 18, 22);
+  const fitFrom = FIT.rankOf(HI);
+  const fitA: readonly [number, number] = [logX(fitFrom), logY(FIT.count(fitFrom))];
+  const fitB: readonly [number, number] = [logX(EMMA.fitRanks), logY(FIT.count(EMMA.fitRanks))];
   const fitTop: string[] = [];
   for (const [a, b, c] of RUNS) {
     if (a > EMMA.fitRanks) break;
@@ -271,6 +297,17 @@ export const CurveScene: React.FC = () => {
         ) : null}
         {fitP > 0 ? (
           <path d={`M${fitTop.join(" L")}`} fill="none" stroke={DATA} strokeWidth={3.2} strokeLinejoin="round" style={{ clipPath: `inset(0 ${(1 - fitP) * 100}% 0 0)` }} />
+        ) : null}
+
+        {fitLineP > 0 ? (
+          <line
+            x1={fitA[0]}
+            y1={fitA[1]}
+            x2={lerp(fitA[0], fitB[0], fitLineP)}
+            y2={lerp(fitA[1], fitB[1], fitLineP)}
+            stroke={INK}
+            strokeWidth={2.4}
+          />
         ) : null}
 
         {/* Axes. */}
@@ -438,10 +475,10 @@ export const CurveScene: React.FC = () => {
 
       {/* ── The law, on log axes ── */}
       {/* In the grid row between 1,000 and 100, clear of both gridlines. */}
-      <Tag x={logX(900)} y={zipfY} at={zipfAt - 2} size={24} color={INK} weight={500} style={HALO}>
-        Zipf’s law
+      <Tag x={LAW_X} y={zipfY} at={zipfAt - 2} size={24} color={INK} weight={500} style={HALO}>
+        <Swatch color={LAW} dash /> Zipf’s law
       </Tag>
-      <Tag x={logX(900)} y={zipfY + 34} at={overAt - 2} size={22} color={INK_SOFT} weight={500} style={HALO}>
+      <Tag x={LAW_X} y={zipfY + 34} at={overAt - 2} size={22} color={INK_SOFT} weight={500} style={HALO}>
         Count falls as one over the rank
         {/* Mounted only once it shows, so the halo never runs on past the
             visible words over the 10,000 gridline. */}
@@ -451,20 +488,25 @@ export const CurveScene: React.FC = () => {
           </span>
         ) : null}
       </Tag>
-      {/* The run's label sits on the 100 gridline under it, haloed. */}
-      <Tag x={(D[0] + C[0]) / 2} y={logY(100) - 14} at={furtherAt + 10} align="center" size={22} color={INK} weight={500} style={HALO}>
+      {/* Each leg's label clears the gridline above it. */}
+      <Tag x={(D[0] + C[0]) / 2} y={logY(100) + 8} at={furtherAt + 10} align="center" size={22} color={INK} weight={500}>
         <Mark at={stepAlongAt} out={thousandAt - 6}>One step along</Mark>: <Mark at={furtherAt + 8} out={slopeAt}>10×</Mark> the rank
       </Tag>
-      <Tag x={A[0] - 14} y={(A[1] + D[1]) / 2 - 30} at={tenthAt + 2} align="right" size={22} color={INK} weight={500} style={{ ...HALO, textAlign: "right", lineHeight: 1.35 }}>
+      <Tag x={A[0] - 14} y={logY(1000) + 8} at={tenthAt + 2} align="right" size={22} color={INK} weight={500} style={{ textAlign: "right", lineHeight: 1.35 }}>
         <Mark at={stepDownAt} out={thousandAt - 6}>One step down</Mark>:
         <br />
         <Mark at={tenthAt + 2} out={slopeAt}>a tenth</Mark> the count
       </Tag>
-      <Tag x={logX(24)} y={logY(10000) + 8} at={thousandAt} size={22} color={DATA_INK} weight={500} style={HALO}>
-        Emma, ranks 1 to <span style={TABULAR}>{fmt(EMMA.fitRanks, 0)}</span>
+      <Tag x={logX(9)} y={logY(10000) + 8} at={thousandAt} size={22} color={INK} weight={500} style={HALO}>
+        <Swatch color={INK} /> Fit to Emma’s top <span style={TABULAR}>{fmt(EMMA.fitRanks, 0)}</span> words
         <span style={{ opacity: ease(frame, itsSlopeAt, 12) }}>
           : slope <Mark at={pointAt}>{EMMA.slope.toFixed(2).replace("-", "−")}</Mark>
         </span>
+        {frame >= saidAt ? (
+          <span style={{ opacity: ease(frame, saidAt, 12) }}>
+            , close to the law’s <span style={TABULAR}>−1</span>
+          </span>
+        ) : null}
       </Tag>
     </AbsoluteFill>
   );

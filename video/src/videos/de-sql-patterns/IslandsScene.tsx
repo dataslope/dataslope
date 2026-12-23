@@ -11,6 +11,7 @@ import { ISLANDS } from "./data";
 import { colsOf, DataTable, Drift, geoOf, lineOf, Listing, MARK, MARK_BAD, MARK_OK, QMono, rowsAt, TableName, X0 } from "./parts";
 
 const TOP = 320;
+/** The nested step's listing, clear of the "gap" labels beside the logins. */
 const LIST_X = 596;
 /** The nested step, then the query around it, which leaves the result room
  *  for every column it returns. */
@@ -80,6 +81,8 @@ export const IslandsScene: React.FC = () => {
   const fixed = ISLANDS.dedupedIslands;
   const W = ISLANDS.dupIslands;
   const rg = geoOf(R, RESULT_X, y(TOP), h, { rowH: 50, pad: PAD, extra: W.rows });
+  // The outer query stands midway between the logins and its result.
+  const outerX = Math.round((kg.right + RESULT_X - OUTER_W) / 2);
   // The fix's result goes under the wrong one, which stays up to compare.
   const dg = geoOf(fixed, RESULT_X, rg.rowTop(3) + h(108), h, { rowH: 50, pad: PAD });
   const wrong = W.rows.flatMap((r, i) => (R.rows.some((s) => s.join() === r.join()) ? [] : [i]));
@@ -131,11 +134,12 @@ export const IslandsScene: React.FC = () => {
               ...K.rows.map((_, row) => ({ row, col: 0, at: insideAt + row, out: stillAt })),
             ]}
           />
-          {/* The breaks are labelled once the key's column is open beside them. */}
-          <Note at={stillAt + 12} x={kg.right + 12} y={kg.rowTop(3) - h(18)} out={out}>
+          {/* The breaks are labelled once the key's column is open beside them,
+              until the outer query takes that space. */}
+          <Note at={stillAt + 12} x={kg.right + 12} y={kg.rowTop(3) - h(18)} out={keyAt}>
             <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>gap</span>
           </Note>
-          <Note at={stillAt + 16} x={kg.right + 12} y={kg.rowTop(5) - h(18)} out={out}>
+          <Note at={stillAt + 16} x={kg.right + 12} y={kg.rowTop(5) - h(18)} out={keyAt}>
             <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>gap</span>
           </Note>
 
@@ -171,7 +175,7 @@ export const IslandsScene: React.FC = () => {
           />
           <Listing
             lines={ISLANDS.outer}
-            x={LIST_X}
+            x={outerX}
             top={y(TOP)}
             width={OUTER_W}
             size={SIZE}

@@ -114,7 +114,8 @@ export const HarnessScene: React.FC = () => {
           const at = rowAt(i);
           const rowY = ry(i);
           return (
-            <React.Fragment key={t.text}>
+            // The three it got right step back once the misses are read.
+            <div key={t.text} style={{ opacity: cheapOk ? 1 - 0.55 * missTint : 1 }}>
               {/* A miss of the cheap model, tinted once the misses are read. */}
               <Svg opacity={cheapOk ? 0 : missTint * (0.1 + pulse(frame, queueEndAt + i * 2, 18) * 0.1)}>
                 <rect x={X0 - 10} y={rowY - h(STEP) / 2} width={TABLE_X1 - X0 + 20} height={h(STEP) - 2} fill={TRAP} />
@@ -138,7 +139,7 @@ export const HarnessScene: React.FC = () => {
                 {goodOk ? <Check x={COL.good + MARK_DX} y={rowY} at={goodMark(i)} size={20} /> : <Cross x={COL.good + MARK_DX} y={rowY} at={goodMark(i)} size={16} />}
                 <line x1={X0} x2={TABLE_X1} y1={rowY + h(STEP) / 2 - 1} y2={rowY + h(STEP) / 2 - 1} stroke={HAIRLINE} strokeWidth={0.8} opacity={ease(frame, at + 4, 10) * 0.6} />
               </Svg>
-            </React.Fragment>
+            </div>
           );
         })}
 

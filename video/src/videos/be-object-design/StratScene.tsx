@@ -9,7 +9,7 @@ import { Sfx } from "../../sound/Sfx";
 import { SHIPPING } from "./data";
 import { ACCENT_INK, ArtSpot, Box, Drift, Flow, lerp, Line, Mark, OK_INK, Pill, pulse, Strike, X0 } from "./parts";
 
-const SHIP = { x: 400, w: 400, top: 420, h: 190 };
+const SHIP = { x: 400, w: 400, h: 190 };
 const CARD = { x: 990, w: 370, h: 62 };
 const CARD_TOPS = [392, 482, 572];
 const COST_X = 1420;
@@ -54,10 +54,11 @@ export const StratScene: React.FC = () => {
   const secondAt = n.word("strat-one", "until a second rule really arrives");
   const end = n.beat("strat-one").to;
 
-  const shipTop = y(SHIP.top);
-  const shipMid = shipTop + SHIP.h / 2;
   const cardTop = (i: number) => y(CARD_TOPS[i]);
   const cardMid = (i: number) => cardTop(i) + CARD.h / 2;
+  // The shipment sits level with the middle card, so its arrow runs straight.
+  const shipMid = cardMid(1);
+  const shipTop = shipMid - SHIP.h / 2;
   const active = frame >= thirdAt ? 2 : frame >= weightAt ? 1 : 0;
   const fold = oneAt + 4;
   const cards = [

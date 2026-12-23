@@ -250,6 +250,10 @@ export const HashScene: React.FC = () => {
           size={22}
           barH={22}
         />
+        {/* Why the count is above the 499,500 pairs: probing meets some keys twice. */}
+        <Line at={nearlyAt + 12} x={AX} y={y(858)} size={22} color={INK_SOFT}>
+          Each insert passes every key already in, some of them twice
+        </Line>
 
         {/* The hash set, answered: the page's own question, asked inside this one. */}
         <div style={{ position: "absolute", left: BX, top: y(704), opacity: ease(frame, worstAt, 12) }}>

@@ -63,7 +63,10 @@ export const PathScene: React.FC = () => {
   const frame = useCurrentFrame();
   const { y } = useLayout();
 
-  const from = n.beat("path").from;
+  const from = n.beat("design").from;
+  const togetherAt = n.word("design", "Together");
+  const transformerAt = n.word("design", "transformer");
+  const pathAt = n.beat("path").from;
   const textAt = n.word("path", "text");
   const idsAt = n.word("path", "token ids");
   const embeddingAt = n.word("path", "embedding");
@@ -103,23 +106,28 @@ export const PathScene: React.FC = () => {
       <Sfx name="el-whoosh" at={repeatsAt} level={-33} />
       <Sfx name="el-tap" at={thirtyAt} level={-24} />
 
-      <Kicker at={from - 10}>The shape of a transformer</Kicker>
-      <Headline lead="The full path" turn="of a prompt." at={from} turnAt={from + 14} />
+      <Kicker at={transformerAt - 4}>The shape of a transformer</Kicker>
+      <Headline lead="The pieces in order:" turn="a transformer." at={from} turnAt={transformerAt - 4} out={pathAt - 8} />
+      <Headline lead="The full path" turn="of a prompt." at={pathAt - 2} turnAt={pathAt + 12} />
 
-      <FigLabel n="17" title="One block of a transformer, and the steps before it" at={from} x={X0} y={y(FIG_Y)} />
-      {/* Column titles. */}
+      <FigLabel n="17" title="One block of a transformer, and the steps before it" at={pathAt} x={X0} y={y(FIG_Y)} />
+      {/* Column titles, in order as the pieces are put together; each column
+          fills as its step is said. */}
       {(
         [
-          [X.text, "Text", textAt, ""],
-          [X.ids, "Token ids", idsAt, "o200k_base"],
-          [X.emb, "Embedding + position", embeddingAt, ""],
-          [X.att + 10, "Attention", mixesAt - 4, ""],
-          [X.ff + 10, "Feed-forward", ffAt - 2, ""],
+          [X.text, "Text", ""],
+          [X.ids, "Token ids", "o200k_base"],
+          [X.emb, "Embedding + position", ""],
+          [X.att + 10, "Attention", ""],
+          [X.ff + 10, "Feed-forward", ""],
         ] as const
-      ).map(([x, t, at, sub]) => (
-        <Fade key={t} at={at - 2} style={{ left: x, top: top0 - 84 }}>
-          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>{t}</span>
-          {sub ? <div style={{ ...note(22, INK_SOFT), marginTop: 2, whiteSpace: "nowrap" }}>{sub}</div> : null}
+      ).map(([x, t, sub], i) => (
+        <Fade key={t} at={togetherAt - 2 + i * 9} style={{ left: x, top: top0 - 84 }}>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
+            {t}
+            {t === "Feed-forward" ? <span style={{ opacity: ease(frame, ffAt - 2, 10) }}>: a small network</span> : null}
+          </span>
+          {sub ? <div style={{ ...note(22, INK_SOFT), marginTop: 2, whiteSpace: "nowrap", opacity: ease(frame, idsAt - 2, 10) }}>{sub}</div> : null}
         </Fade>
       ))}
       {toks.map((t, i) => (
@@ -325,6 +333,9 @@ export const ParamsScene: React.FC = () => {
 
       {/* ── Fig. 19: the lesson's sums, as one bar ── */}
       <FigLabel n="18" title="Where a mid-sized model keeps its parameters" at={from} x={X0} y={y(FIG_Y)} />
+      <Note at={parametersAt} x={X0} y={y(FIG_Y) + 38}>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Parameters: the numbers a model learns in training</span>
+      </Note>
       <Fade at={sevenAt - 2} style={{ left: BAR_X1, top: y(FIG_Y) + 2, transform: "translateX(-100%)" }}>
         <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>
           <Mark at={wholeAt}>Total: {PARAMS.total.toFixed(2)} billion</Mark>
@@ -598,7 +609,9 @@ export const TopScene: React.FC = () => {
 
       <FigLabel n="22" title="At the top: a score for every token in the vocabulary" at={from} x={X0} y={y(FIG_Y)} />
       <Fade at={lastAt - 4} style={{ left: X0, top: VY - 64 }}>
-        <span style={{ ...label(22, INK_SOFT) }}>The last position’s vector, after every block</span>
+        <span style={{ ...label(22, INK_SOFT) }}>
+          The last token’s vector, after “her new pet is <span style={{ color: INK }}>a</span>”
+        </span>
       </Fade>
       <Fade at={lastAt - 2} style={{ left: X0, top: VY, display: "flex", alignItems: "center", gap: 16 }}>
         <Strip cells={14} w={26} h={34} at={lastAt} frame={frame} strong />

@@ -71,9 +71,11 @@ export const CloseScene: React.FC = () => {
   const tierTop = (tier: number) => AXIS - 22 - tier * 44;
   const dotAt = (i: number) => lineAt - 4 + i * 5;
 
-  // Each list line, the story it points back to, and when it is said.
+  // Each list line, the story it points back to, and when it is said. Zipf's
+  // year is for the counting: word2vec's first pass over a text counts its
+  // tokens, and those counts pick its vocabulary.
   const still = [
-    { story: "zipf", at: vectorsAt, mark: tokensAt, text: "word2vec still starts from tokens", markText: "tokens" },
+    { story: "zipf", at: vectorsAt, mark: tokensAt, text: "word2vec still starts by counting tokens", markText: "counting tokens" },
     { story: "sparck", at: searchAt, mark: idfAt, text: "Search still leans on IDF", markText: "IDF" },
     { story: "shannon", at: modelsAt, mark: nextAt, text: "Language models still guess the next word", markText: "the next word" },
   ];

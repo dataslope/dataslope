@@ -14,10 +14,17 @@ const PX = 1010;
 const PW = 740;
 /** Where both sentences end, so their wires leave from one edge. */
 const END_X = 800;
-/** Each neighbor's place around its bank: [right, down] in px. */
+/** Each neighbor's place around its bank: [right, down] in px. The river's
+ *  first sits over the arrow coming in and the money's both sit under theirs. */
 const NEAR = [
-  [-150, -48],
-  [96, 44],
+  [
+    [-150, -48],
+    [70, 46],
+  ],
+  [
+    [-150, 32],
+    [50, 50],
+  ],
 ] as const;
 
 /**
@@ -112,7 +119,7 @@ export const TransformerScene: React.FC = () => {
       <Svg>
         {BANKS.map((b, i) => (
           <g key={b.clue}>
-            {NEAR.map(([dx, dy], k) => (
+            {NEAR[i].map(([dx, dy], k) => (
               <circle key={k} cx={apart[i][0] + dx} cy={apart[i][1] + dy} r={7} fill={SOFT} opacity={ease(frame, stopAt + 8 + k * 5, 12)} />
             ))}
             <circle cx={point(i)[0]} cy={point(i)[1]} r={13 * shown} fill={DATA} stroke={PAPER} strokeWidth={2.5} />
@@ -128,7 +135,7 @@ export const TransformerScene: React.FC = () => {
               <Mono>bank</Mono>
             </Tag>
             {b.near.map((w, k) => (
-              <Tag key={w} x={apart[i][0] + NEAR[k][0] + 14} y={apart[i][1] + NEAR[k][1] - 16} at={stopAt + 10 + k * 5} size={24}>
+              <Tag key={w} x={apart[i][0] + NEAR[i][k][0] + 14} y={apart[i][1] + NEAR[i][k][1] - 16} at={stopAt + 10 + k * 5} size={24}>
                 <Mono>{w}</Mono>
               </Tag>
             ))}

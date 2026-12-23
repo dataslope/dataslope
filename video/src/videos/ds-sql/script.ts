@@ -281,7 +281,7 @@ export const script: NarrationScript = {
       id: "next",
       text: "Every query here measured what users did.",
     },
-    { id: "next-llm", text: "The last part asks you to measure what an LLM writes." },
+    { id: "next-llm", text: "The last questions ask you to measure what an LLM writes." },
     {
       id: "next-part",
       text: "Next: LLM evaluation.",

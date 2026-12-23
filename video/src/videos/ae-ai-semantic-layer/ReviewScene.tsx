@@ -137,7 +137,7 @@ export const ReviewScene: React.FC = () => {
     { t: "Grain", why: "no unique test", at: grainAt, markAt: uniqueAt },
     { t: "References", why: "a hard-coded schema", at: refsAt, markAt: hardAt },
     { t: "Incremental logic", why: "no lookback, no key", at: incrAt, markAt: incrAt + 10 },
-    { t: "Duplication", why: "does it exist already?", at: dupAt, markAt: undefined },
+    { t: "Duplication", why: "a second revenue", at: dupAt, markAt: secondAt },
     { t: "Tests and docs", why: "", at: testsAt, markAt: undefined },
   ];
   const itemTop = top + h(46);
