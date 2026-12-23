@@ -6,22 +6,31 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * Scientist interview prep videos
  * (agent-outputs/20261022-0445-data-scientist-interview-video-plan.md), after
  * content/interview/data-scientist/index.mdx: the four kinds of round, the
- * five things interviewers probe across the loop, what AI has brought in, and
- * how the series runs, then the bridge into Part 1.
+ * five things interviewers probe across the loop, why each of them is about
+ * telling when an answer is wrong, and what the eleven parts hold, then the
+ * bridge into Part 1.
  *
- * Its own opening, unlike the Data Analyst overview's three cards: the loop
- * as a route with four stops, then the five things as columns, the AI
- * questions as four panels, and the eleven topic videos as a strip of their
- * own watercolor heroes, with the otter as this video's own.
+ * It opens the track's one merged video and is embedded alone on the role
+ * page, so it speaks of parts, never of videos or pages, and counts nothing
+ * but its own questions. What it says about AI is kept to what lasts: an
+ * assistant can write the work, and the interview asks whether you can judge
+ * it. Part 11 answers the rest.
  *
- * Facts: the page's own wording for the loop, the probes and the AI changes;
- * the eleven videos and their 158 questions from the plan's table, which the
- * built videos answer (data.ts); the practice, counted on the track's pages by
- * check.mjs (results.json): concept checks on all 9 topic pages, challenges
- * on 4 of them, and a bank of 110 multiple-choice questions.
+ * Its own opening, unlike the Data Analyst overview's three columns: the loop
+ * as a route with four stops, then the five things as columns, a query and a
+ * model that both report a perfect hundred and are both wrong, and the eleven
+ * parts as a strip of their own watercolor heroes, with the otter as this
+ * part's own.
  *
- * Written for Drew's ear: initialisms in plain caps, AI and LLM expanded the
- * first time, and no sentence opens with "A" before an initialism.
+ * Facts: the page's own wording for the loop and the probes; the query is
+ * Part 10's inner join over January's users (100%, where the left join gives
+ * 50%), and the model is Part 3's unpruned tree (100% on its training rows,
+ * 84% on the others), both read from those parts' results.json; the eleven
+ * parts and their 158 questions, counted from the parts themselves by
+ * check.mjs.
+ *
+ * Written for Drew's ear: initialisms in plain caps, and no sentence opens
+ * with "A" before an initialism.
  */
 export const script: NarrationScript = {
   id: "ds-interview",
@@ -48,23 +57,8 @@ export const script: NarrationScript = {
     {
       id: "ai",
       scene: true,
-      text: "AI has brought in new questions.",
-      pauseAfter: 0.6,
-    },
-    {
-      id: "ai-eval",
-      text: "Evaluating a feature built on an LLM is now treated as a measurement problem: an eval set of test prompts, a confidence interval on the share of them it passes, and a check that an LLM judge, a model grading the answers, agrees with human experts.",
-      pauseAfter: 0.6,
-    },
-    {
-      id: "ai-exp",
-      text: "Experiments on AI features, where the output changes from one run to the next, and the provider can change the model in the middle of a test.",
-      pauseAfter: 0.6,
-    },
-    {
-      id: "ai-check",
-      text: "Checking code or an analysis an assistant wrote.",
-      pauseAfter: 0.6,
+      text: "An assistant can write the query and fit the model. These rounds test whether you can tell when it's wrong.",
+      pauseAfter: 0.7,
     },
     {
       id: "ai-rounds",
@@ -74,14 +68,13 @@ export const script: NarrationScript = {
     {
       id: "series",
       scene: true,
-      text: "The series runs in the track's order: eleven videos, from statistics to LLM evaluation, and a hundred and fifty-eight questions. Machine learning and experimentation each get two videos. In every one, the questions worth a figure come first, and the one-line answers close it.",
-      pauseAfter: 0.6,
+      text: "There are a hundred and fifty-eight questions here, from statistics to LLM evaluation.",
     },
     {
-      id: "practice",
-      text: "Each page carries practice too. Every one has concept checks, four add challenges that run in your browser, and a bank of a hundred and ten multiple-choice questions covers the whole track.",
+      id: "series-how",
+      text: "In every part, the questions worth a figure come first, and the one-line answers close it.",
       pauseAfter: 0.8,
     },
-    { id: "next", text: "The track opens with statistics and probability, and so does this series. Next: Statistics." },
+    { id: "next", text: "Next: Statistics." },
   ],
 };

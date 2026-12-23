@@ -15,8 +15,7 @@ const PX_PER_GB = 1000 / 640;
 /**
  * The close: the node from question 2, small, with the two things every
  * lever came down to lit as they are said (the weights each step reads, the
- * cache each request holds), the kingfisher back, and the bridge into Part
- * 10.
+ * cache each request holds), the kingfisher back, and the Next line.
  */
 export const CloseScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -27,8 +26,6 @@ export const CloseScene: React.FC = () => {
   const bytesAt = n.word("close", "come down to bytes");
   const weightsAt = n.word("close", "the weights each step reads");
   const cacheAt = n.word("close", "the cache each request holds");
-  const butAt = n.word("next", "fast and cheap isn't enough");
-  const goodAt = n.word("next", "whether the answers are good");
   const nextAt = n.word("next", "Next");
   const end = n.durationInFrames;
 
@@ -73,11 +70,7 @@ export const CloseScene: React.FC = () => {
           <MarkAt amount={ease(frame, cacheAt + 4, 12)}>Cache held per request</MarkAt>
         </Line>
 
-        <Line at={butAt} x={X0} y={y(660)} size={30} color={INK}>
-          Fast and cheap
-          <span style={{ opacity: ease(frame, goodAt - 4, 12) }}>, but are the answers good?</span>
-        </Line>
-        <NextLine at={nextAt} x={X0} y={y(760)} width={1000}>
+        <NextLine at={nextAt} x={X0} y={y(720)} width={1000}>
           evaluating LLM systems
         </NextLine>
 

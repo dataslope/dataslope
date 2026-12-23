@@ -119,14 +119,6 @@ export const EXPERIMENT = {
   h: m.experiment.h,
 };
 
-/** The lesson's quiz case: significant, and too small to matter. */
-export const TINY = {
-  pA: m.tiny.pA,
-  pB: m.tiny.pB,
-  ciLow: m.tiny.ciLow,
-  ciHigh: m.tiny.ciHigh,
-};
-
 // ── Close. The course's first example (why-statistics-matters, seed 0) ──────
 
 export const CALLBACK = {

@@ -283,19 +283,14 @@ same("the batches without iter()", JSON.parse(BATCH.noIter), [[0, 1, 2], [0, 1, 
 
 // ── 11: retries ─────────────────────────────────────────────────────────────
 
-const lists = (figure: string, id: string): number[][] => JSON.parse(scalar(figure, id).replace(/\(/g, "[").replace(/\)/g, "]"));
 export const RETRY = {
   fn: setupLines("retry", "def with_retries", "time.sleep(delay)"),
   page: { lines: code("retry", "page"), out: printed("retry", "page") },
   permanent: refused("retry", "permanent"),
   permanentCalls: int("retry", "permanentCalls"),
-  plain: lists("retry", "plain"),
-  jittered: lists("retry", "jittered"),
-  /** The model's own code, as it ran. */
+  /** A backoff schedule with and without full jitter, as it ran. */
   schedule: setupLines("retry", "def schedule", "return times"),
-  jitterLines: code("retry", "jittered"),
 };
-same("plain backoff's retry times", RETRY.plain[0], [1, 3, 7, 15]);
 if (RETRY.permanentCalls !== 1) throw new Error("the bad request was retried");
 
 // ── 12: idempotency ─────────────────────────────────────────────────────────

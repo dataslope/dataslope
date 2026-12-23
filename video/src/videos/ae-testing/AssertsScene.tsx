@@ -70,7 +70,7 @@ export const AssertsScene: React.FC = () => {
   const roughlyAt = n.word("surface", "compiles to roughly this");
   const groupAt = n.word("surface", "group by the key");
   const havingAt = n.word("surface", "keep any key that appears more than once");
-  const pageRowsAt = n.word("surface-run", "the page's twenty-four rows");
+  const pageRowsAt = n.word("surface-run", "these twenty-four rows");
   const twoAt = n.word("surface-run", "orders two");
   const elevenAt = n.word("surface-run", "eleven");
   const nineteenAt = n.word("surface-run", "nineteen");
@@ -147,7 +147,7 @@ export const AssertsScene: React.FC = () => {
           What does it mean that a dbt test &ldquo;asserts&rdquo;?
         </QuestionCard>
         <Ink at={q1TextAt + 10} dur={14} out={q1Out} style={{ left: 96, top: y(226), whiteSpace: "nowrap" }}>
-          <span style={{ ...label(22, INK_SOFT) }}>Also on the dbt page: How do dbt tests work?</span>
+          <span style={{ ...label(22, INK_SOFT) }}>Or: How do dbt tests work?</span>
         </Ink>
         <QuestionCard n={2} at={q2At - 2} textAt={q2TextAt - 4} size={58}>
           What does a failing uniqueness test actually surface?
@@ -176,7 +176,7 @@ export const AssertsScene: React.FC = () => {
             { line: "HAVING", at: havingAt },
           ]}
         />
-        <Note at={breakAt + 2} x={X0} y={top + 268} out={zeroAt - 2}>
+        <Note at={breakAt + 2} x={X0} y={top + 286} out={zeroAt - 2}>
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>It returns the rows that break the assumption</span>
         </Note>
 

@@ -52,7 +52,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     2,000; the experiment's lift 2.05 points, 95% interval 0.95 to 3.15,
  *     standard error 0.56; charts/ci-coverage.mjs, 4 of 100 intervals miss.
  *   - "power": the course's sample-size block, 3,841 per arm for 10% to 12%
- *     and 14,751 for 10% to 11%, 3.84 times; charts/power-vs-n.mjs; a 5%
+ *     and 14,751 for 10% to 11%, 3.84 times, both said and shown to the
+ *     nearest ten; charts/power-vs-n.mjs; a 5%
  *     two-sided test with an alternative placed for 80% power (the video's
  *     own picture), beta 0.20.
  *   - "peek": charts/ab-test-peeking.mjs, identical arms, under 0.05 at 800
@@ -252,7 +253,7 @@ export const script: NarrationScript = {
     },
     {
       id: "power-n",
-      text: "To catch ten percent rising to twelve, with eighty percent power at five percent significance, takes three thousand eight hundred forty-one users in each arm. Halve the lift, and it's fourteen thousand seven hundred fifty-one: nearly four times as many.",
+      text: "To catch ten percent rising to twelve, with eighty percent power at five percent significance, takes about three thousand eight hundred forty users in each arm. Halve the lift, and it's about fourteen thousand seven hundred fifty: nearly four times as many.",
       pauseAfter: 0.8,
     },
     {
@@ -321,7 +322,7 @@ export const script: NarrationScript = {
     },
     {
       id: "simpson-segment",
-      text: "So segment before you conclude.",
+      text: "In a randomized test, check that both arms have the same mix before you trust the overall number.",
       pauseAfter: 0.8,
     },
     {
@@ -368,7 +369,7 @@ export const script: NarrationScript = {
     },
     {
       id: "next",
-      text: "An assistant can now draft every one of these answers in seconds. Knowing which drafts to trust is the last round. Next: AI-assisted analysis.",
+      text: "Next: AI-assisted analysis.",
     },
   ],
 };

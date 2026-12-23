@@ -45,7 +45,7 @@ export const AntiScene: React.FC = () => {
   const edgesAt = n.word("anti", "the edges between them");
   const cyclesAt = n.word("anti", "with no cycles");
   const fourAt = n.word("anti", "Four anti-patterns come up");
-  const everyAt = n.word("anti-parse", "about every thirty seconds");
+  const everyAt = n.word("anti-parse", "over and over");
   const sameAt = n.word("anti-idem", "that don't end the same");
   const corruptAt = n.word("anti-idem", "corrupt state when they rerun");
   const rows = [
@@ -55,7 +55,7 @@ export const AntiScene: React.FC = () => {
         <>
           an API call in the DAG file, re-run on every parse
           <span style={{ opacity: ease(frame, everyAt, 10) }}>
-            : every <Num>{PARSE.everySeconds}</Num> s, <Num>{count(PARSE.perDay)}</Num> times a day
+            : <Num>{count(PARSE.perDay)}</Num> times a day at Airflow&apos;s default
           </span>
         </>
       ),

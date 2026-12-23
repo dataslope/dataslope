@@ -12,7 +12,7 @@
 // assistant's query are the page's own (content/interview/data-analyst/
 // ai-assisted-analysis.mdx); the daily conversion table is the video's own.
 /* global console, URL */
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { figure } from "../../../scripts/lib/pg-figure.mjs";
@@ -108,11 +108,6 @@ results.figures.nulls = await figure(NULLS, {
     "SELECT COUNT(*) AS never_ordered\nFROM customers\nWHERE customer_id NOT IN (\n  SELECT customer_id FROM orders WHERE customer_id IS NOT NULL\n);",
 });
 
-// The closing line's count: the track's question bank, counted rather than
-// copied from its description.
-const BANK = new URL("../../../../content/interview/data-analyst/multiple-choice-questions.mdx", import.meta.url);
-results.bank = (readFileSync(BANK, "utf8").match(/<MultipleChoice\b/g) ?? []).length;
-
 const out = new URL("./results.json", import.meta.url);
 writeFileSync(out, `${JSON.stringify(results, null, 2)}\n`);
 const failed = Object.entries(results.figures).flatMap(([f, fig]) =>
@@ -120,5 +115,5 @@ const failed = Object.entries(results.figures).flatMap(([f, fig]) =>
     .filter(([, s]) => !s.ok)
     .map(([id, s]) => `${f}.${id}: ${s.error}`),
 );
-console.log(`wrote ${fileURLToPath(out)} (${results.figures.boundary.version}; question bank: ${results.bank})`);
+console.log(`wrote ${fileURLToPath(out)} (${results.figures.boundary.version})`);
 console.log(failed.length ? `errors:\n  ${failed.join("\n  ")}` : "no errors");

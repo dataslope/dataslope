@@ -249,7 +249,7 @@ export const SizeScene: React.FC = () => {
           </span>
         </Note>
         <Note at={reachAt} x={X0} y={y(AXIS.y) + h(150)}>
-          <span style={madeUp()}>Made up for this video</span>
+          <span style={madeUp()}>Made-up numbers</span>
         </Note>
       </Drift>
     </AbsoluteFill>

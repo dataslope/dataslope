@@ -69,9 +69,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     subquery, as the page's block now keeps them. The video's own tie, a
  *     second event for user 3 at 2024-01-12 10:30: RANK keeps both (11 rows),
  *     ROW_NUMBER one (10).
- *   - QUALIFY's engines are the page's own list. Postgres has no QUALIFY
- *     (it refuses the listing with a syntax error), so its listing is shown
- *     without a result, and the screen says where it runs.
+ *   - QUALIFY's engines are the page's own list of those that have it; no
+ *     engine is said to lack it. Postgres refuses the listing with a syntax
+ *     error, so it is shown without a result.
  *   - The video's own daily metric on user 1's nine login days (January 1
  *     to 13, the 4th and the 7th to the 9th missing): on the 13th, ROWS 6
  *     PRECEDING reaches back to the 3rd (eleven days) and averages 152.1;
@@ -92,12 +92,10 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     and 4 people at depths 1 to 3, and a capped walk of a three-node loop
  *     stops at depth 10.
  *   - At speed: the page's orders, totals over the video's own threshold of
- *     700 (none passes the page's 1000): users 1, 2 and 6 either way; the
+ *     700: users 1, 2 and 6 either way; the
  *     page's LAG query on the DA advanced page's first four amounts; the page's
  *     own 10, 20, 20, 30 (PERCENT_RANK 0.33 and CUME_DIST 0.75 for the 20s);
- *     the page's COALESCE on the video's own three users. Snowflake, SQL
- *     Server and DuckDB have a PIVOT clause; Postgres refuses one (check.mjs
- *     runs DuckDB's on ds-sql's traffic), and nothing of it is shown.
+ *     the page's COALESCE on the video's own three users.
  *
  * Written for Drew's ear: SQL is said "sequel" (the series rule; MySQL is
  * "my sequel", SQL Server "Sequel Server", as in Part 2), keywords
@@ -124,7 +122,7 @@ export const script: NarrationScript = {
       text: "Which days are missing? How long is each streak? Which login is the latest? Questions like these fill the sequel round of a data engineering interview.",
       pauseAfter: 0.6,
     },
-    { id: "plan", text: "This video answers twenty-two of them." },
+    { id: "plan", text: "Here are twenty-two of them." },
     { id: "plan-worked", text: "Eleven get worked through on real queries in Postgres." },
     { id: "plan-quick", text: "The other eleven come quickly, at the end.", pauseAfter: 0.7 },
     { id: "rank-in", text: "Most of them start by numbering rows." },
@@ -137,8 +135,12 @@ export const script: NarrationScript = {
       pauseAfter: 0.6,
     },
     {
+      id: "rank-players",
+      text: "Take twenty-four players, ordered by score.",
+    },
+    {
       id: "rank-ties",
-      text: "Here are the page's twenty-four players, ordered by score. Four of them tie at eighty.",
+      text: "Four of them tie at eighty.",
       pauseAfter: 0.6,
     },
     {
@@ -170,7 +172,11 @@ export const script: NarrationScript = {
     { id: "qualify-goes", text: "The subquery goes, and the filter sits in the query itself.", pauseAfter: 0.6 },
     {
       id: "qualify-where",
-      text: "DuckDB, BigQuery, Snowflake and Databricks support it. Postgres and my sequel don't, so there you keep the subquery.",
+      text: "DuckDB, BigQuery, Snowflake and Databricks support it.",
+    },
+    {
+      id: "qualify-else",
+      text: "Where your engine doesn't, keep the subquery.",
       pauseAfter: 0.7,
     },
     { id: "order-in", text: "So why can't that filter just go in WHERE? Because of the order a query runs in." },
@@ -395,8 +401,7 @@ export const script: NarrationScript = {
       pauseAfter: 0.9,
     },
     { id: "r-pivot", text: "To pivot, sum a case expression for each new column, grouped by the row." },
-    { id: "r-pivot-clause", text: "Snowflake, Sequel Server and DuckDB also have a pivot clause. Postgres doesn't." },
-    { id: "r-pivot-dyn", text: "If the values aren't known in advance, the case version takes dynamic sequel." },
+    { id: "r-pivot-dyn", text: "If the values aren't known in advance, that takes dynamic sequel." },
     {
       id: "r-joins",
       text: "An inner join keeps only matches: six rows. Left keeps every customer, so Di comes back with nulls. Right keeps every order, the stray one too. Full keeps both: eight.",
@@ -425,7 +430,8 @@ export const script: NarrationScript = {
     },
     {
       id: "next",
-      text: "Every table here held a few dozen rows. The same queries get harder when the table is too big to scan. Next: sequel performance.",
+      text: "Every table here held a few dozen rows.",
     },
+    { id: "next-topic", text: "Next: sequel performance." },
   ],
 };

@@ -1,18 +1,21 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
-import type { Pt } from "../../components/arrow";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BAR, BLUE_INK, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { ACCENT_INK, BAR, BLUE_INK, HIGHLIGHT, INK, INK_SOFT, note } from "../../editorial/style";
 import { Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ART, Arrow, Drift, Headline, Kicker, Mark, Spot, VRule, X0 } from "./parts";
 
-/** The two changes the prompt stands for (index.mdx, "How AI has changed this
- *  interview"): fewer take-homes, more live design with "why?" follow-ups. */
-const CARD_W = 520;
-const CARD_H = 112;
+/** The two columns under the prompt, either side of a hairline: what gets
+ *  drawn, and what gets asked about it. */
+const COL_X = [X0, X0 + 600] as const;
+const RULE_X = X0 + 530;
+/** The sketch under each: three boxes joined by arrows, in px. */
+const BOX_W = 104;
+const BOX_H = 52;
+const BOX_GAP = 52;
 const CHIPS = [
   { n: 1, word: "Start", cue: "how to start" },
   { n: 2, word: "Estimate", cue: "what to estimate" },
@@ -23,18 +26,49 @@ const CHIPS = [
 const CHIP_W = 236;
 const CHIP_GAP = 58;
 
-/** An up or down arrow, drawn on `at`. */
-const Trend: React.FC<{ x: number; y: number; up: boolean; at: number; color: string }> = ({ x, y, up, at, color }) => {
-  const half = 28;
-  const pts: Pt[] = up ? [[x, y + half], [x, y - half]] : [[x, y - half], [x, y + half]];
-  return <Arrow points={pts} at={at} dur={12} color={color} width={4} head={18} />;
+/** Three boxes and two arrows, drawn in from `at`; `whyAt` writes "why?" in
+ *  each, one after the other. */
+const Boxes: React.FC<{ x: number; y: number; at: number; whyAt?: number }> = ({ x, y, at, whyAt }) => {
+  const frame = useCurrentFrame();
+  return (
+    <>
+      {[0, 1, 2].map((i) => {
+        const p = ease(frame, at + i * 5, 12);
+        const left = x + i * (BOX_W + BOX_GAP);
+        return (
+          <React.Fragment key={i}>
+            {i ? <Arrow points={[[left - BOX_GAP + 6, y + BOX_H / 2], [left - 6, y + BOX_H / 2]]} at={at + i * 5 + 4} dur={8} head={10} width={2} color={INK_SOFT} /> : null}
+            <div
+              style={{
+                position: "absolute",
+                left,
+                top: y,
+                width: BOX_W,
+                height: BOX_H,
+                boxSizing: "border-box",
+                border: `2.2px solid ${INK_SOFT}`,
+                borderRadius: 8,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                opacity: p,
+              }}
+            >
+              {whyAt === undefined ? null : (
+                <span style={{ ...note(24, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, whyAt + i * 6, 10) }}>why?</span>
+              )}
+            </div>
+          </React.Fragment>
+        );
+      })}
+    </>
+  );
 };
 
 /**
  * The opening: the prompt itself as the headline, and the crow on its
- * signpost. Prompts like it are where interviews have grown (index.mdx):
- * fewer take-home projects, more live design discussion with "why?" after
- * every choice. Then the plan: five questions, one design carried through
+ * signpost. Under it, the easy part and the interview: three boxes drawn, and
+ * the same three with "why?" asked of each. Then the plan: five questions, one design carried through
  * all of them, each named in a word on a chip as it is said.
  */
 export const HookScene: React.FC = () => {
@@ -43,19 +77,19 @@ export const HookScene: React.FC = () => {
   const { y } = useLayout();
 
   const designAt = n.word("hook", "Design a URL shortener");
-  const promptsAt = n.word("hook", "Prompts like this one");
-  const grownAt = n.word("hook", "where interviews have grown");
-  const fewerAt = n.word("hook", "fewer take-home projects");
-  const moreAt = n.word("hook", "more live design discussion");
-  const whyAt = n.word("hook", "asked why");
+  const drawAt = n.word("hook-why", "Drawing the boxes");
+  const easyAt = n.word("hook-why", "the easy part");
+  const defendAt = n.word("hook-why", "Defending every choice");
+  const roundAt = n.word("hook-why", "is the interview");
   const fiveAt = n.word("plan", "Five questions");
   const oneAt = n.word("plan", "one design");
   const carriedAt = n.word("plan", "carried through all of them");
   const chipAt = CHIPS.map((c) => n.word("plan", c.cue));
   const end = n.beat("plan").to;
 
-  const cardsTop = y(392);
-  const dimCards = ease(frame, fiveAt, 14) * 0.5;
+  const colTop = y(340);
+  const boxTop = colTop + 122;
+  const dimCols = 1 - ease(frame, fiveAt, 14) * 0.5;
   const chipY = y(748);
   const chipH = 58;
   const chipX = (i: number) => X0 + i * (CHIP_W + CHIP_GAP);
@@ -67,9 +101,9 @@ export const HookScene: React.FC = () => {
   return (
     <AbsoluteFill>
       <Sfx name="el-pencil" at={designAt} level={-36} />
-      <Sfx name="el-tap" at={fewerAt} level={-34} />
-      <Sfx name="el-tap" at={moreAt} level={-34} />
-      <Sfx name="el-pencil" at={whyAt} level={-37} />
+      <Sfx name="el-tap" at={drawAt} level={-34} />
+      <Sfx name="el-tap" at={defendAt} level={-34} />
+      <Sfx name="el-pencil" at={roundAt} level={-37} />
       <Sfx name="el-pencil" at={carriedAt} level={-37} />
       {chipAt.map((a, i) => (
         <Sfx key={i} name="el-tap" at={a} level={-35} />
@@ -80,58 +114,27 @@ export const HookScene: React.FC = () => {
         <Headline lead="Design a URL shortener." at={designAt} size={84} />
         <Spot id="crow" at={designAt + 6} left={1316} top={y(250)} width={crowW} height={crowH} />
 
-        <Ink at={grownAt} dur={14} style={{ left: X0, top: y(330) }}>
-          <span style={{ ...note(25, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap", opacity: 1 - dimCards }}>
-            Where interviews have grown
-          </span>
-        </Ink>
-
-        {/* Fewer take-homes, more live design. */}
-        {[
-          { x: X0, at: fewerAt, up: false, text: <>Take-home projects</>, color: INK_SOFT, ink: INK_SOFT, trend: "fewer", trendInk: INK_SOFT },
-          {
-            x: X0 + CARD_W + 50,
-            at: moreAt,
-            up: true,
-            text: (
-              <>
-                Live design, with{" "}
-                <Mark at={whyAt} color={HIGHLIGHT}>
-                  &ldquo;why?&rdquo;
-                </Mark>
-              </>
-            ),
-            color: BAR,
-            ink: INK,
-            trend: "more",
-            trendInk: BLUE_INK,
-          },
-        ].map((c, i) => {
-          const p = ease(frame, (i === 0 ? promptsAt : grownAt) + 4, 14);
-          return (
-            <React.Fragment key={i}>
+        {/* What gets drawn, and what gets asked about it. */}
+        <div style={{ position: "absolute", inset: 0, opacity: dimCols }}>
+          {[
+            { at: drawAt, text: "Drawing the boxes", subAt: easyAt, sub: <>The easy part</>, ink: INK_SOFT },
+            { at: defendAt, text: "Defending every choice", subAt: roundAt, sub: <Mark at={roundAt + 4}>The interview</Mark>, ink: INK },
+          ].map((c, i) => {
+            const p = ease(frame, c.at - 2, 14);
+            return (
               <div
-                style={{
-                  position: "absolute",
-                  left: c.x + 64,
-                  top: cardsTop + CARD_H / 2 - 40,
-                  opacity: p * (1 - dimCards),
-                  transform: `translateY(${(1 - p) * 14}px)`,
-                }}
+                key={c.text}
+                style={{ position: "absolute", left: COL_X[i], top: colTop, whiteSpace: "nowrap", opacity: p, transform: `translateY(${(1 - p) * 14}px)` }}
               >
-                <span style={{ ...note(31, c.ink), fontWeight: 500, whiteSpace: "nowrap" }}>{c.text}</span>
+                <div style={{ ...note(34, INK), fontWeight: 500 }}>{c.text}</div>
+                <div style={{ ...note(28, c.ink), marginTop: 10, opacity: ease(frame, c.subAt - 2, 12) }}>{c.sub}</div>
               </div>
-              <Ink at={c.at + 2} dur={12} style={{ left: c.x + 64, top: cardsTop + CARD_H / 2 + 12 }}>
-                <span style={{ ...label(22, c.trendInk), whiteSpace: "nowrap", opacity: 1 - dimCards }}>{c.trend}</span>
-              </Ink>
-              <div style={{ position: "absolute", inset: 0, opacity: 1 - dimCards }}>
-                <Trend x={c.x + 22} y={cardsTop + CARD_H / 2} up={c.up} at={c.at} color={c.color} />
-              </div>
-            </React.Fragment>
-          );
-        })}
-
-        <VRule x={582} top={cardsTop + 16} bottom={cardsTop + CARD_H / 2 + 42} at={grownAt + 4} dim={fiveAt} />
+            );
+          })}
+          <Boxes x={COL_X[0]} y={boxTop} at={drawAt + 4} />
+          <Boxes x={COL_X[1]} y={boxTop} at={defendAt + 4} whyAt={defendAt + 16} />
+        </div>
+        <VRule x={RULE_X} top={colTop + 4} bottom={boxTop + BOX_H} at={defendAt - 2} dim={fiveAt} />
 
         {/* The plan: five questions on one design. */}
         <Ink at={fiveAt} dur={14} style={{ left: X0, top: chipY - 76 }}>

@@ -156,7 +156,7 @@ export const PrivacyScene: React.FC = () => {
         </Note>
         <TextPanel lines={schema} x={INSTEAD_X} top={top} width={INSTEAD_W} size={20} mono at={schemaAt - 4} lineAt={[schemaAt, madeUpAt, madeUpAt + 6]} out={out5} />
         <Note at={madeUpAt + 8} x={INSTEAD_X} y={top + h(160)} out={out5}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Made up for this video: no real customer in it</span>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Made up: no real customer in it</span>
         </Note>
         <Note at={breachAt - 2} x={X0} y={top + 4 * pitch + h(40)} out={out5}>
           <span style={{ ...note(28, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>One careless paste can be a reportable data breach</span>

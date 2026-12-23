@@ -36,15 +36,15 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * Reuse: none. No Data Analyst or Data Scientist page asks these questions and
  * no course video teaches them, so every figure is new.
  *
- * Opening and bridge: Part 7 hands over on "the data never stops arriving",
- * and this one opens on it; the bridge goes to Part 9, where it all lands and
- * how it is stored.
+ * Opening and close: it opens on "The data never stops arriving", after Part
+ * 7's answers assumed it had. It ends on Part 9's name alone, whose opening
+ * says that every pipeline ends by writing data somewhere.
  *
  * Facts. No Kafka runs here, and no number is Kafka's output. The page has no
  * runnable code, so every number is from check.mjs, a small seeded model in
  * Pyodide 314.0.7 (Python and NumPy), into results.json, which data.ts reads;
  * the narration says "model it" or "in the model", and the screen says
- * "model" or "the video's own stream":
+ * "model" or "an example stream":
  *   - the stream: twelve clicks from ava, ben, cam and dee, each with an event
  *     time and a processing time (the video's own, written by hand).
  *     Hashed (CRC-32 of the name, standing in for the producer's key hash)
@@ -96,7 +96,7 @@ export const script: NarrationScript = {
     },
     {
       id: "plan",
-      text: "Fifteen questions: twelve worked through, most on one small stream of the video's own, twelve clicks from four users, then three quick ones.",
+      text: "Fifteen questions. Twelve are worked through, most on one small example stream: twelve clicks from four users. Then three quick ones.",
       pauseAfter: 0.7,
     },
 
@@ -161,7 +161,13 @@ export const script: NarrationScript = {
     },
     {
       id: "group-scale",
-      text: "Two consumers share three partitions. Add a third, and the group rebalances: one partition each. Add a fourth, and it sits idle. Parallelism stops at the partition count.",
+      text: "Two consumers share three partitions. Add a third, and the group rebalances: one partition each. Add a fourth, and it sits idle.",
+    },
+    {
+      // "In a consumer group": Kafka's share groups lift the limit and give up
+      // order inside a partition.
+      id: "group-limit",
+      text: "In a consumer group, parallelism stops at the partition count.",
       pauseAfter: 0.6,
     },
     {
@@ -428,7 +434,7 @@ export const script: NarrationScript = {
     },
     {
       id: "next",
-      text: "Every one of these streams lands somewhere, and how it's stored decides what reading it costs. Next: data warehousing and storage.",
+      text: "Next: data warehousing and storage.",
     },
   ],
 };

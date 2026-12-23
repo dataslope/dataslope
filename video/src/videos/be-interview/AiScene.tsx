@@ -2,56 +2,47 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { during, ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { BAR, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
-import { Num } from "../../editorial/ui";
+import { BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { ds } from "../../theme/brand";
-import { KARAT, partOf } from "./data";
+import { partOf } from "./data";
 import { Drift, Flow, Headline, Kicker, Mark, Spot } from "./parts";
 
 /** The fork: the coding round's heading at the top centre, and the two
  *  columns it splits into, each centred under its head. Layout units for
  *  positions (through y()), px across. Every group on this page is plain
  *  text held together by spacing: no cards, boxes or pills. */
-const ROOT_Y = 262;
+const ROOT_Y = 288;
 /** The heading's line, in px: the fork starts under it. */
-const ROOT_LINE = 42;
-const FORK_Y = 342;
-const HEAD_Y = 392;
-const CAPTION_Y = 434;
+const ROOT_LINE = 46;
+const FORK_Y = 376;
+const HEAD_Y = 432;
+const CAPTION_Y = 480;
 const COL_L = 120;
 const COL_W = 760;
 const COL_GAP = 160;
 const colX = (c: number) => COL_L + c * (COL_W + COL_GAP);
 const colCx = (c: number) => colX(c) + COL_W / 2;
 /** The formats under each head, one centred line each. */
-const ROWS_Y = 500;
-const ROW_STEP = 64;
-/** The take-home and the survey, under the fork once the cards go. The
- *  envelope (1024 by 868) is the scene's one spot, 180 by 153, with the
- *  take-home's two lines a clear 90px to its right. */
-const PANEL_Y = 500;
-const ENVELOPE_W = 180;
-const ENVELOPE_H = 153;
-const TAKE_X = COL_L + ENVELOPE_W + 90;
-/** The take-home's lines run about 450px at 26px. The survey's block, its
- *  source to its second bar, in px: the caveat sits 10px under the title,
- *  each stat 40px under what comes before it, each label 12px over its own
- *  bar, so the space between groups is clearly larger than inside one. */
-const TAKE_W = 450;
-const SURVEY_X = 1080;
-const STAT_1 = 146;
-const STAT_2 = 266;
-const SURVEY_H = 344;
-const TRACK_W = 560;
-/** Where the time went: three columns of text under the fork, spread
- *  across the page's width with a hairline centred in each gap. */
+const ROWS_Y = 580;
+const ROW_STEP = 78;
+/** The take-home, under the fork once the formats go: its envelope (1024 by
+ *  868, the scene's one spot, 240 by 203) and its two lines (about 520px at
+ *  30px), 80px apart, the pair centred on the page under the fork's stem. */
+const PANEL_Y = 590;
+const ENVELOPE_W = 240;
+const ENVELOPE_H = 203;
+const TAKE_GAP = 80;
+const TAKE_W = 520;
+const ENVELOPE_X = 960 - (ENVELOPE_W + TAKE_GAP + TAKE_W) / 2;
+const TAKE_X = ENVELOPE_X + ENVELOPE_W + TAKE_GAP;
+/** What a live round asks: three equal columns of text under the fork, a
+ *  hairline before the second and the third. */
 const MOVED_R = 1800;
 /** How far the three blocks, and the LLM row under them, sit below the
  *  sentence that introduces them, in px. */
-const MOVED_DROP = 76;
-const LLM_DROP = 196;
+const MOVED_DROP = 88;
+const LLM_DROP = 236;
 
 /** A format, and the part that answers it where one does. */
 type Format = { text: string; at: number; part?: number };
@@ -73,7 +64,7 @@ const FormatRow: React.FC<{ c: number; i: number; format: Format; out: number }>
         top: y(ROWS_Y) + i * h(ROW_STEP),
         width: COL_W,
         textAlign: "center",
-        ...note(28, INK),
+        ...note(30, INK),
         whiteSpace: "nowrap",
         opacity: p,
         transform: `translateY(${(1 - p) * 12}px)`,
@@ -82,7 +73,7 @@ const FormatRow: React.FC<{ c: number; i: number; format: Format; out: number }>
       {format.text}
       {/* The part that answers this format, a tag set apart from the line
           (40px, so it reads as a label rather than a word in another
-          size), in the style the "where the time went" blocks use. */}
+          size), in the style the three live rounds' blocks use. */}
       {format.part ? (
         <span style={{ ...label(22, BLUE_INK), marginLeft: 40, opacity: ease(frame, format.at + 12, 12) }}>Part {format.part}</span>
       ) : null}
@@ -90,48 +81,15 @@ const FormatRow: React.FC<{ c: number; i: number; format: Format; out: number }>
   );
 };
 
-/** A bar of the survey: its claim on a line of its own, then a blue bar on a
- *  pale track (the whole 100%) with its percentage at the end. */
-const SurveyBar: React.FC<{ top: number; pct: number; at: number; children: React.ReactNode }> = ({ top, pct, at, children }) => {
-  const frame = useCurrentFrame();
-  const p = ease(frame, at - 2, 12);
-  const grow = ease(frame, at + 4, 22);
-  if (p <= 0) return null;
-  const w = (TRACK_W * pct) / 100;
-  return (
-    <div style={{ position: "absolute", left: SURVEY_X, top, opacity: p }}>
-      <div style={{ ...note(24, INK), whiteSpace: "nowrap" }}>{children}</div>
-      <div style={{ position: "relative", marginTop: 12, width: TRACK_W + 120, height: 36 }}>
-        <div style={{ position: "absolute", left: 0, top: 0, width: TRACK_W, height: 36, borderRadius: 6, background: ds("gray", 100) }} />
-        <div style={{ position: "absolute", left: 0, top: 0, width: w * grow, height: 36, borderRadius: 6, background: BAR }} />
-        <div
-          style={{
-            position: "absolute",
-            left: w * grow + 14,
-            top: -1,
-            ...note(30, BLUE_INK),
-            fontWeight: 500,
-            lineHeight: "38px",
-            whiteSpace: "nowrap",
-            opacity: ease(frame, at + 16, 10),
-          }}
-        >
-          <Num>{pct}</Num>%
-        </div>
-      </div>
-    </div>
-  );
-};
-
-/** One of the three places the time went: its name and the part that
+/** One of the three things a live round asks: its name and the part that
  *  answers it, as a block of text in the row's flow. It holds its place
  *  before it inks, so the row never reflows. */
-const Moved: React.FC<{ at: number; title: string; part: React.ReactNode }> = ({ at, title, part }) => {
+const Moved: React.FC<{ at: number; title: string; part: React.ReactNode; first?: boolean }> = ({ at, title, part, first }) => {
   const frame = useCurrentFrame();
   const p = ease(frame, at - 2, 14);
   return (
-    <div style={{ opacity: p, transform: `translateY(${(1 - p) * 10}px)` }}>
-      <div style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{title}</div>
+    <div style={{ flex: 1, paddingLeft: first ? 0 : 40, opacity: p, transform: `translateY(${(1 - p) * 10}px)` }}>
+      <div style={{ ...note(30, INK), fontWeight: 500, whiteSpace: "nowrap" }}>{title}</div>
       <div style={{ ...label(22, BLUE_INK), marginTop: 10, whiteSpace: "nowrap", opacity: ease(frame, at + 12, 12) }}>{part}</div>
     </div>
   );
@@ -145,20 +103,19 @@ const Divider: React.FC<{ at: number }> = ({ at }) => {
 };
 
 /**
- * What AI has changed, answering the AI page's "How have coding interviews
- * changed since AI assistants became standard?". The coding round as one
+ * The coding round, answering the AI page's "How have coding interviews
+ * changed since AI assistants became standard?". The round as one
  * heading that forks into two columns, AI allowed and AI banned, each filling
  * with the two formats the page's table describes as they are said (formats,
  * not companies, so the video does not date), each allowed one with the part
  * that answers it (Part 9 the multi-file project, Part 7 the code
  * comprehension round). Then, under the fork, why: a take-home an assistant
- * finishes unseen, its envelope (the scene's one spot) fading, beside
- * Karat's two figures with its caveat; then where the time went, three live
- * rounds with the parts that answer them, and the four LLM topics system
- * design now takes in. "Ask the recruiter" is written
- * across the fork at the end, algorithm practice under the banned head and
- * practising with the assistant under the allowed one. The fork recedes
- * while the take-home and the survey are up under it.
+ * finishes unseen, its envelope (the scene's one spot) fading; then the live
+ * rounds, where the interviewer watches you reason, three things they ask
+ * with the parts that answer them, and the four LLM topics system design
+ * also takes in. "Ask the recruiter" is written across the fork at the end,
+ * algorithm practice under the banned head and practising with the assistant
+ * under the allowed one. The fork recedes while the take-home is up under it.
  */
 export const AiScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -166,7 +123,7 @@ export const AiScene: React.FC = () => {
   const { y } = useLayout();
 
   const from = n.beat("ai").from;
-  const roundAt = n.word("ai", "the coding round");
+  const roundAt = n.word("ai", "The coding round");
   const splitAt = n.word("ai", "two kinds");
   const someAt = n.word("ai-allowed", "Some rounds hand you");
   const gradeAt = n.word("ai-allowed", "grade how you drive");
@@ -175,19 +132,13 @@ export const AiScene: React.FC = () => {
   const finishAt = n.word("ai-why", "an assistant can finish");
   const takeAt = n.word("ai-why", "a take-home");
   const unseenAt = n.word("ai-why", "nobody sees how");
-  const karatAt = n.word("ai-survey", "Karat");
-  const sellsAt = n.word("ai-survey", "which sells interviewing services");
-  const leadersAt = n.word("ai-survey", "four hundred engineering leaders");
-  const vendorAt = n.word("ai-survey", "one vendor's");
-  const harderAt = n.word("ai-survey-data", "Seventy-one percent");
-  const bannedAt = n.word("ai-survey-data", "Sixty-two percent");
   const movedFrom = n.beat("ai-moved").from;
-  const movedAt = n.word("ai-moved", "the time has moved");
+  const movedAt = n.word("ai-moved", "live rounds matter");
   const watchAt = n.word("ai-moved", "watches you reason");
-  const extendAt = n.word("ai-moved", "extending a multi-file project");
-  const readAt = n.word("ai-moved", "reading and debugging unfamiliar code");
-  const designAt = n.word("ai-moved", "design discussions with follow-ups");
-  const llmAt = n.word("ai-llm", "system design now takes in");
+  const extendAt = n.word("ai-moved", "extending a project");
+  const readAt = n.word("ai-moved", "debugging unfamiliar code");
+  const designAt = n.word("ai-moved", "defending a design");
+  const llmAt = n.word("ai-llm", "System design also takes in");
   const llmTopics = [
     { text: "streaming", at: n.word("ai-llm", "streaming") },
     { text: "retries", at: n.word("ai-llm", "retries") },
@@ -213,12 +164,12 @@ export const AiScene: React.FC = () => {
     },
   ];
   const banned: Format[] = [
-    { text: "Unapproved AI can disqualify you", at: n.word("ai-banned", "Using one without permission") },
-    { text: "Some rounds back in person", at: n.word("ai-banned", "some rounds are back in person") },
+    { text: "Unapproved AI can disqualify you", at: n.word("ai-banned-rule", "Using one without permission") },
+    { text: "Some rounds are in person", at: n.word("ai-banned-rule", "some of these rounds are in person") },
   ];
 
-  // The formats give way to the take-home and the survey, and those to where
-  // the time went, each in the pause before its beat.
+  // The formats give way to the take-home, and that to the live rounds, each
+  // in the pause before its beat.
   const cardsOut = whyFrom - 10;
   const panel = during(frame, finishAt - 4, movedFrom - 6, 10);
 
@@ -234,12 +185,11 @@ export const AiScene: React.FC = () => {
     [colCx(c), headTop - 14],
   ];
   const headIn = (at: number) => ease(frame, at - 2, 12);
-  // The fork recedes while the take-home and the survey are up under it, so
-  // neither reads as belonging to the head above it, and returns as the
-  // time moves to the live rounds.
+  // The fork recedes while the take-home is up under it, so it does not read
+  // as belonging to the head above it, and returns with the live rounds.
   const recede = 1 - 0.6 * panel;
   const moved = ease(frame, movedAt - 2, 12);
-  const surveyTop = y(PANEL_Y);
+  const panelTop = y(PANEL_Y);
 
   return (
     <AbsoluteFill>
@@ -249,9 +199,6 @@ export const AiScene: React.FC = () => {
         <Sfx key={f.text} name="el-tap" at={f.at} level={-33} />
       ))}
       <Sfx name="el-pop" at={takeAt} level={-30} />
-      <Sfx name="el-tap" at={karatAt} level={-33} />
-      <Sfx name="el-whoosh" at={harderAt + 4} level={-36} />
-      <Sfx name="el-whoosh" at={bannedAt + 4} level={-36} />
       {[extendAt, readAt, designAt].map((at) => (
         <Sfx key={at} name="el-tap" at={at} level={-32} />
       ))}
@@ -261,7 +208,7 @@ export const AiScene: React.FC = () => {
       <Sfx name="el-pencil" at={roundByRoundAt} level={-35} />
 
       <Drift from={from} to={end + 40} scale={0.015}>
-        <Kicker at={from}>How AI has changed the interview</Kicker>
+        <Kicker at={from}>The coding round</Kicker>
         <Headline lead="One round," turn="two kinds." at={roundAt} turnAt={splitAt} size={62} />
 
         {/* The coding round, a plain heading, then the fork into its two
@@ -274,7 +221,7 @@ export const AiScene: React.FC = () => {
             top: rootTop,
             height: ROOT_LINE,
             textAlign: "center",
-            ...note(32, INK),
+            ...note(36, INK),
             fontWeight: 500,
             lineHeight: `${ROOT_LINE}px`,
             opacity: ease(frame, roundAt - 2, 12),
@@ -299,7 +246,7 @@ export const AiScene: React.FC = () => {
               width: COL_W,
               top: headTop,
               textAlign: "center",
-              ...note(30, INK),
+              ...note(34, INK),
               fontWeight: 500,
               opacity: headIn(head.at) * recede,
               transform: `translateY(${(1 - headIn(head.at)) * 8}px)`,
@@ -345,7 +292,7 @@ export const AiScene: React.FC = () => {
             opacity: ease(frame, drivingAt + 4, 12),
           }}
         >
-          Practise driving and checking the assistant: <span style={label(22, BLUE_INK)}>Part {partOf("be-ai-round")}</span>
+          Practice driving and checking the assistant: <span style={label(22, BLUE_INK)}>Part {partOf("be-ai-round")}</span>
         </div>
         <div
           style={{
@@ -368,28 +315,28 @@ export const AiScene: React.FC = () => {
         ))}
 
         {/* Why: the take-home an assistant finishes unseen, its envelope
-            fading as "nobody sees how" is said, and gone before the time
-            moves in under the fork. */}
+            fading as "nobody sees how" is said, and gone before the live
+            rounds come in under the fork. */}
         <Spot
           id="be-interview-envelope"
           at={takeAt}
           out={movedFrom - 18}
           dim={unseenAt}
           dimBy={0.5}
-          left={COL_L}
-          top={surveyTop + 96}
+          left={ENVELOPE_X}
+          top={panelTop + 30}
           width={ENVELOPE_W}
           height={ENVELOPE_H}
           phase={20}
           amp={3}
         />
-        {/* Level with the middle of the survey beside it. The online test
-            is the page's other format ("take-home projects and automated
-            code tests"), carried on screen only; the narration names the
+        {/* Level with the middle of the envelope. The online test is the
+            page's other format ("take-home projects and automated code
+            tests"), carried on screen only; the narration names the
             take-home. */}
-        <div style={{ position: "absolute", left: TAKE_X, top: surveyTop + 136, opacity: panel }}>
-          <div style={{ ...note(26, INK), whiteSpace: "nowrap", opacity: ease(frame, finishAt - 2, 12) }}>An assistant can finish a take-home</div>
-          <div style={{ ...note(26, INK), marginTop: 10, whiteSpace: "nowrap" }}>
+        <div style={{ position: "absolute", left: TAKE_X, top: panelTop + 30 + ENVELOPE_H / 2 - 48, opacity: panel }}>
+          <div style={{ ...note(30, INK), whiteSpace: "nowrap", opacity: ease(frame, finishAt - 2, 12) }}>An assistant can finish a take-home</div>
+          <div style={{ ...note(30, INK), marginTop: 12, whiteSpace: "nowrap" }}>
             <span style={{ opacity: ease(frame, takeAt + 10, 12) }}>or an online test,</span>{" "}
             <span style={{ opacity: ease(frame, unseenAt - 2, 12) }}>
               and <Mark at={unseenAt + 2}>nobody sees how.</Mark>
@@ -397,52 +344,11 @@ export const AiScene: React.FC = () => {
           </div>
         </div>
 
-        {/* A hairline between the take-home and the survey, as tall as the
-            survey, centred in the gap between the two, inking in with the
-            survey on its right. */}
-        <div
-          style={{
-            position: "absolute",
-            left: (TAKE_X + TAKE_W + SURVEY_X) / 2,
-            top: surveyTop + 4,
-            width: 1,
-            height: SURVEY_H,
-            background: HAIRLINE,
-            opacity: panel * ease(frame, karatAt - 2, 14),
-          }}
-        />
-
-        {/* Karat's survey, sourced, with the page's caveat. */}
-        <div style={{ position: "absolute", left: SURVEY_X, top: surveyTop, opacity: panel }}>
-          <div style={{ ...note(26, INK), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, karatAt - 2, 12) }}>
-            Karat, <i>Engineering Interview Trends {KARAT.year}</i>
-          </div>
-          <div style={{ ...note(22, INK_SOFT), marginTop: 10, whiteSpace: "nowrap" }}>
-            <span style={{ opacity: ease(frame, leadersAt - 2, 12) }}>
-              <Num>{KARAT.leaders}</Num> engineering leaders.
-            </span>{" "}
-            <span style={{ opacity: ease(frame, sellsAt - 2, 12) }}>Karat sells interviewing services,</span>
-          </div>
-          <div style={{ ...note(22, INK_SOFT), marginTop: 4, whiteSpace: "nowrap", opacity: ease(frame, vendorAt - 2, 12) }}>
-            so read these as <Mark at={vendorAt + 2}>one vendor&apos;s survey</Mark>
-          </div>
+        {/* The live rounds: three things they ask, each with the part that
+            answers it, and the LLM topics design also takes in. */}
+        <div style={{ position: "absolute", left: COL_L, top: panelTop, ...note(32, INK), whiteSpace: "nowrap", opacity: moved }}>
+          In a live round, the interviewer <Mark at={watchAt + 2}>watches you reason</Mark>
         </div>
-        <div style={{ opacity: panel }}>
-          <SurveyBar top={surveyTop + STAT_1} pct={KARAT.harderToAssess} at={harderAt}>
-            of leaders say AI makes technical skills harder to assess
-          </SurveyBar>
-          <SurveyBar top={surveyTop + STAT_2} pct={KARAT.stillProhibit} at={bannedAt}>
-            of organizations still banned AI in technical interviews
-          </SurveyBar>
-        </div>
-
-        {/* Where the time went: live rounds, three of them, each with the
-            part that answers it, and the LLM topics design now takes in. */}
-        <div style={{ position: "absolute", left: COL_L, top: surveyTop, ...note(28, INK), whiteSpace: "nowrap", opacity: moved }}>
-          The time moved to live rounds, where the interviewer <Mark at={watchAt + 2}>watches you reason</Mark>
-        </div>
-        {/* The three spread across the page, so each hairline sits centred
-            between the text either side of it (about 120px from each). */}
         <div
           style={{
             position: "absolute",
@@ -450,17 +356,16 @@ export const AiScene: React.FC = () => {
             width: MOVED_R - COL_L,
             top: y(PANEL_Y) + MOVED_DROP,
             display: "flex",
-            justifyContent: "space-between",
             alignItems: "stretch",
           }}
         >
-          <Moved at={extendAt} title="Extend a multi-file project" part={<>Part {partOf("be-ai-round")}</>} />
+          <Moved first at={extendAt} title="Extend a project" part={<>Part {partOf("be-ai-round")}</>} />
           <Divider at={readAt} />
-          <Moved at={readAt} title="Read and debug unfamiliar code" part={<>Part {partOf("be-code-review")}</>} />
+          <Moved at={readAt} title="Debug unfamiliar code" part={<>Part {partOf("be-code-review")}</>} />
           <Divider at={designAt} />
           <Moved
             at={designAt}
-            title="Design discussion, with follow-ups"
+            title="Defend a design"
             part={
               <>
                 Parts {partOf("be-system-design")} and {partOf("be-scaling")}
@@ -468,26 +373,26 @@ export const AiScene: React.FC = () => {
             }
           />
         </div>
-        {/* What system design now takes in: one line of words under the
+        {/* What system design also takes in: one line of words under the
             three blocks, its topics joined by middle dots, all at one size. */}
         <div
           style={{
             position: "absolute",
             left: COL_L,
             top: y(PANEL_Y) + LLM_DROP,
-            ...note(24, INK),
+            ...note(26, INK),
             whiteSpace: "nowrap",
             opacity: ease(frame, llmAt - 2, 12),
           }}
         >
-          System design now takes in features that call an LLM:{" "}
+          System design also takes in features that call an LLM:{" "}
           {llmTopics.map((t, k) => (
             <span key={t.text} style={{ fontWeight: 500, opacity: ease(frame, t.at - 2, 10) }}>
               {k ? <span style={{ fontWeight: 500, color: INK_SOFT }}> · </span> : null}
               {t.text}
             </span>
           ))}
-          <span style={{ ...label(24, BLUE_INK), marginLeft: 22, opacity: ease(frame, llmTopics[3].at + 12, 12) }}>
+          <span style={{ ...label(26, BLUE_INK), marginLeft: 22, opacity: ease(frame, llmTopics[3].at + 12, 12) }}>
             Part {partOf("be-ai-round")}
           </span>
         </div>
@@ -498,7 +403,8 @@ export const AiScene: React.FC = () => {
             position: "absolute",
             left: 960 - 300,
             width: 600,
-            top: headTop,
+            // On the heads' baseline, which their larger type sets lower.
+            top: headTop + 4,
             textAlign: "center",
             ...note(28, INK),
             whiteSpace: "nowrap",

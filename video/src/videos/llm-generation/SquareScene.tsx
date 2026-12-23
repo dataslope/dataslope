@@ -26,7 +26,7 @@ const X_TICKS = [8000, 32000, 128000, 1000000];
 const Y_TICKS = [1, 10, 100, 1000, 10000];
 
 /**
- * Square, square-num, reason-in: why long context took years. Every token
+ * Square, square-num: why long context took years. Every token
  * attends to every other, so the work is the square of the length: from
  * 8,000 tokens to 1,000,000 is 125 times the text and 15,625 times the
  * naive attention work (measure.py).
@@ -44,8 +44,6 @@ export const SquareScene: React.FC = () => {
   const millionAt = n.word("square-num", "a million");
   const textAt = n.word("square-num", "hundred and twenty-five");
   const fifteenAt = n.word("square-num", "fifteen thousand");
-  const reasonAt = n.beat("reason-in").from;
-  const purposeAt = n.word("reason-in", "on purpose");
 
   const lx = (v: number) => LX0 + ((LX1 - LX0) * Math.log10(v / ATTENTION.short)) / Math.log10(ATTENTION.long / ATTENTION.short);
   const ly = (w: number) => y(L_BASE) - ((y(L_BASE) - y(L_TOP)) * Math.log10(w)) / Math.log10(W_MAX);
@@ -61,14 +59,11 @@ export const SquareScene: React.FC = () => {
       <Sfx name="el-pencil" at={millionAt - 4} level={-35} />
       <Sfx name="el-whoosh" at={fifteenAt - 20} level={-34} />
 
-      <Drift from={start} to={n.beat("think").from} amount={0.012} origin="45% 60%">
+      <Drift from={start} to={n.beat("raw").from} amount={0.012} origin="45% 60%">
       <Kicker at={start - 6}>Context windows</Kicker>
       <Headline lead="Why did long context take years?" at={start - 4} out={everyAt - 8} />
-      <Headline lead="Every token attends to every other," turn="so the work is squared." at={everyAt - 4} turnAt={squareAt - 2} out={reasonAt - 8} size={52} />
-      <Headline lead="Reasoning models spend tokens" turn="on purpose." at={reasonAt - 4} turnAt={purposeAt - 2} />
+      <Headline lead="Every token attends to every other," turn="so the work is squared." at={everyAt - 4} turnAt={squareAt - 2} size={52} />
 
-      {/* The figures step back for the turn into reasoning models. */}
-      <div style={{ position: "absolute", inset: 0, opacity: 1 - ease(frame, reasonAt - 4, 14) * 0.55 }}>
       {/* Fig. 16: the pairs attention compares, at a length and at twice it. */}
       <FigLabel n="16" title="Every token compared with every other" at={buildAt - 6} x={X0} y={y(250)} />
       {GRIDS.map((g, k) => {
@@ -151,7 +146,6 @@ export const SquareScene: React.FC = () => {
       <Note at={fifteenAt + 10} x={LX0 + 14} y={ly(9000)}>
         <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>On log axes, a square is a line twice as steep.</span>
       </Note>
-      </div>
       </Drift>
     </AbsoluteFill>
   );

@@ -33,23 +33,20 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   non-additive metrics; 16 governance; 17 cumulative or time-window
  *   metrics; 18 a wide, pre-joined mart against querying through a semantic
  *   layer; 19 where else a semantic layer can live (in the warehouse:
- *   Snowflake's semantic views, Databricks' metric views; portability;
- *   Apache Ossie, begun as the Open Semantic Interchange).
+ *   Snowflake's semantic views, Databricks' metric views; portability).
  *   All 19 answered; none left out.
  *
- * After the page's review (#746): the MetricFlow listing is the current
- * spec (entities and dimensions on the model's columns, a simple metric with
- * its own agg, expr and filter; measures deprecated since dbt 1.12), so
- * r-metricflow says "declared in the YAML of the dbt model they describe"
- * (r-metricflow-yaml, voiced alone; its two neighbours cut from the take),
- * and entities-dbt adds the page's new clause: the entities, dimensions and
- * measures triad is LookML's and the original MetricFlow spec's, and dbt now
- * folds the measure into a simple metric.
+ * The MetricFlow listing is the page's (entities and dimensions on the
+ * model's columns, a simple metric with its own agg, expr and filter), so
+ * r-metricflow-yaml says "declared in the YAML of the dbt model they
+ * describe". Which spec keeps measures and which folds them into a simple
+ * metric is left to the page: question six teaches the three roles.
  *
  * Opening: the plan's bridge from Part 7 (every test passes and two
  * dashboards still disagree), on the page's own twelve orders: one dashboard
- * sums orders, the other the page's own fan-trap query. Close: the plan's
- * bridge into Part 9 (now the reader is a language model).
+ * sums orders, the other the page's own fan-trap query. Close: the next
+ * topic alone, since Part 9 opens on the language model that reads these
+ * definitions.
  *
  * On screen, beat by beat (what phase 2 builds; red the trap, green the
  * right answer, yellow what the narration points at, blue data):
@@ -121,12 +118,11 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     38 (green).
  *   nonadd: QuestionCard 7. nonadd-distinct: the order_summary table (twelve
  *     orders, distinct products each), its sum 24 (red) against COUNT(DISTINCT
- *     item) = 7 (green); product A lit in its five orders. nonadd-users: a
- *     week of days, one user's dot on two of them, counted twice; "recount,
- *     or merge sketches". nonadd-ratio: the two days, 5 of 10 (50.0%) and
- *     20 of 1,000 (2.0%); their average 26.0% (red); 25 of 1,010, 2.5%
- *     (green). nonadd-store: two columns kept, conversions and sessions; a
- *     stored rate column struck.
+ *     item) = 7 (green); product A lit in its five orders. nonadd-recount:
+ *     that COUNT(DISTINCT) over the rows and its 7, then "or merge
+ *     distinct-count sketches". nonadd-ratio: the two days, 5 of 10 (50.0%)
+ *     and 20 of 1,000 (2.0%); their average 26.0% (red); 25 of 1,010, 2.5%
+ *     (green). What to store instead is question eight's answer.
  *   ratio: QuestionCard 8. The metric as numerator and denominator boxes,
  *     the division after both. ratio-week: a week's days summed into the two
  *     boxes, then one division. ratio-limit: two parts with different
@@ -143,7 +139,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     it a month-to-date window from the 1st to today. r-governance: the
  *     five parts ticked, the rubber-stamp spot on "certification". r-where: Snowflake
  *     and Databricks as two boxes, a red arrow between them crossed out
- *     (portability), then Apache Ossie in green.
+ *     (portability).
  *   next: the list complete; the pelican back; NextLine "Next: AI and the
  *     semantic layer".
  *
@@ -248,7 +244,7 @@ export const script: NarrationScript = {
     },
     {
       id: "plan",
-      text: "Nineteen questions on metrics and the semantic layer. Eight are worked through, most on the page's own orders in Postgres, and eleven come quickly at the end.",
+      text: "Nineteen questions on metrics and the semantic layer. Eight are worked through, most on the same twelve orders in Postgres, and eleven come quickly at the end.",
       pauseAfter: 0.7,
     },
 
@@ -364,7 +360,11 @@ export const script: NarrationScript = {
     },
     {
       id: "layer-once",
-      text: "Take the page's completed revenue: the sum of amount, where status is completed. It's defined once. Every tool asks the layer for completed revenue by month or by region, and the layer writes the SQL: the joins, the aggregation, the filter.",
+      text: "Take completed revenue: the sum of amount, where status is completed.",
+    },
+    {
+      id: "layer-asks",
+      text: "It's defined once. Every tool asks the layer for completed revenue by month or by region, and the layer writes the SQL: the joins, the aggregation, the filter.",
       pauseAfter: 0.6,
     },
     {
@@ -379,13 +379,12 @@ export const script: NarrationScript = {
       pauseAfter: 0.6,
     },
     {
-      id: "entities-dbt",
-      text: "That triad is LookML's and the original MetricFlow spec's. In dbt's current spec, the measure is folded into a simple metric.",
-      pauseAfter: 0.6,
+      id: "entities-run",
+      text: "Declare them on these two tables, and the layer knows that revenue lives on orders and units on items.",
     },
     {
-      id: "entities-run",
-      text: "Declared on the page's two tables, they tell the layer that revenue lives on orders and units on items. Ask for both by order, and it sums each at its own grain before it joins: nineteen hundred forty-nine dollars and thirty-eight units, with no fan trap.",
+      id: "entities-ask",
+      text: "Ask for both by order, and it sums each at its own grain before it joins: nineteen hundred forty-nine dollars and thirty-eight units, with no fan trap.",
       pauseAfter: 0.8,
     },
 
@@ -402,19 +401,14 @@ export const script: NarrationScript = {
       pauseAfter: 0.7,
     },
     {
-      id: "nonadd-users",
-      text: "Daily active users summed into a month fail the same way: someone active on two days counts twice. Recount from the rows for the month, or merge distinct-count sketches, small summaries built to combine.",
+      id: "nonadd-recount",
+      text: "Recount from the rows, or merge distinct-count sketches, small summaries built to combine.",
       pauseAfter: 1.4,
     },
     {
       id: "nonadd-ratio",
       text: "Ratios break too. One day converts five of ten sessions, the next twenty of a thousand. Average the two rates, and you get twenty-six percent. Sum the conversions and the sessions, then divide: two point five percent.",
       pauseAfter: 0.7,
-    },
-    {
-      id: "nonadd-store",
-      text: "So store the numerator and the denominator, which do add up, and divide at the end.",
-      pauseAfter: 0.8,
     },
     {
       id: "ratio",
@@ -468,7 +462,15 @@ export const script: NarrationScript = {
     {
       id: "r-measure",
       take: true,
-      text: "Question thirteen. What is the difference between a measure and a metric? A measure is a raw aggregate on one table, like the sum of amount. A metric is the business number built from measures, with filters, ratios or time logic, like completed revenue.",
+      text: "Question thirteen. What is the difference between a measure and a metric?",
+    },
+    {
+      id: "r-measure-is",
+      text: "A measure is a number you add up from one table, like the sum of amount.",
+    },
+    {
+      id: "r-metric-is",
+      text: "A metric is the business number built from measures, with filters, ratios or time logic, like completed revenue.",
       pauseAfter: 1.8,
     },
     {
@@ -511,12 +513,12 @@ export const script: NarrationScript = {
     },
     {
       id: "r-where",
-      text: "Question nineteen. Where else can a semantic layer live? In the warehouse itself: Snowflake's semantic views, or Databricks' metric views, which many ask-your-data assistants query. The trade-off is portability: a definition written for one engine doesn't move to another. Apache Ossie, begun as the Open Semantic Interchange, is a vendor-neutral spec for exchanging them.",
+      text: "Question nineteen. Where else can a semantic layer live? In the warehouse itself: Snowflake's semantic views, or Databricks' metric views, which many ask-your-data assistants query. The trade-off is portability: a definition written for one engine doesn't move to another.",
       pauseAfter: 1.2,
     },
     {
       id: "next",
-      text: "All of these definitions were written for people reading dashboards. Now the reader is a language model. Next: AI and the semantic layer.",
+      text: "Next: AI and the semantic layer.",
     },
   ],
 };

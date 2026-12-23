@@ -11,7 +11,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * seventh, "How has the Analytics Engineer interview changed with AI?", is
  * Part 0's): five worked through and numbered aloud, in the page's order,
  * then one quick one. The series ends here, so there is no "Next:" bridge;
- * the close is a line for the series, then the track's practice.
+ * the close is a line for the series.
  *
  *   1. "Why does text-to-SQL over raw tables give confident wrong answers?"
  *      ("t2s")
@@ -44,7 +44,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * number is read from results.json through data.ts; no cards, diagram boxes
  * outlined in ink; red is the trap, green the right answer, yellow what the
  * narration points at, blue data):
- *   - "hook", "plan": the dolphin (the hero) on the right. On the left, a
+ *   - "hook", "hook-literal", "plan": the dolphin (the hero) on the right. On the left, a
  *     small lineage of three outlined model boxes (stg_orders,
  *     int_orders, fct_orders) with an outlined box "Assistant" above them
  *     and an arrow down into the models; "takes them literally" and
@@ -89,7 +89,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     granularity), and the right reply as three lines (Not defined; Closest governed metrics; An
  *     exploratory query, labeled unverified). "sem-drift": "Let the LLM
  *     define it" struck through in red, "metric drift by design" beside it.
- *     "sem-trade": a fork: "Modeled: through the layer" (green) and
+ *     "sem-trade", "sem-route": a fork: "Modeled: through the layer" (green) and
  *     "Exploratory: text-to-SQL, labeled" (neutral), under "Coverage".
  *   - "ready" to "ready-review": the question card. "ready-desc": the page's
  *     YAML listing (data.ts READY.yaml, read out of the page), "One row per
@@ -165,18 +165,18 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     without the change".
  *   - "rapid-in" to "r-connect-design": RapidFire, item 6 (the screen
  *     numbers it), with a small path: Assistant → MCP → Semantic layer API
- *     and Catalog → Warehouse, outlined boxes, MCP expanded under its box;
+ *     and Catalog → Warehouse, outlined boxes, MCP (on screen only, one way
+ *     in) expanded in its box;
  *     then four badges along the path on their words: "as the user",
  *     "read-only", "cost and timeout limits", "logged".
- *   - "close", "close-practice": the series' ten heroes in a row, from Part
+ *   - "close": the series' ten heroes in a row, from Part
  *     0's platypus to the dolphin (the ids are each folder's
  *     `<folder>-<creature>`, as ae-interview/data.ts PARTS lists them), and
- *     the two questions as the headline in the serif; then the track's
- *     practice, counted (results.json): concept checks on every topic page,
- *     challenges on three, and the bank of 110.
+ *     the two questions as the headline in the serif, with what an
+ *     assistant does with them under it.
  *
  * Facts. check.mjs reads the page's tables, query and YAML out of the page,
- * runs every statement on the site's Postgres (PGlite, PostgreSQL 18,
+ * runs every statement on the site's Postgres (PGlite, PostgreSQL 19,
  * through video/scripts/lib/pg-figure.mjs over scripts/lib/sql-engines.mjs'
  * package), and writes results.json, which data.ts reads; it fails if the
  * page stops saying a fact below in its own words, or a beat stops saying a
@@ -240,21 +240,16 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     orders. Merged on order_id (Postgres's MERGE), or deleted and
  *     re-inserted, as dbt does with one: 7 rows. "review-dup" is Question
  *     1's completed reading beside its governed one.
- *   - "r-connect": the page's answer, its interfaces, MCP, the MCP server
- *     dbt publishes (said "dbt Labs", the company, as voiced before the page
- *     said "dbt"), and its three design points, in its words.
- *   - "close-practice": counted by check.mjs over the track's pages:
- *     concept checks on all 7 topic pages, runnable challenges on 3
- *     (SqlChallengeCards), and a bank of 110 multiple-choice questions.
+ *   - "r-connect": the page's answer, its interfaces and its three design
+ *     points, in its words; MCP is the page's too.
  *
  * Reuse: no earlier video answers these questions. The nearest, Data
  * Analyst Part 8 (da-ai-assisted), checks one generated query by hand; it
  * shares no table or number with this page, so nothing is imported, and
  * nothing here refers to it.
  *
- * Written for Drew's ear: AI, SQL, API and MCP as people write them (SQL
- * is "sequel" by the lexicon; MCP and API letter by letter); MCP is
- * expanded once, where it is said; LLM is never said ("a language model"),
+ * Written for Drew's ear: AI, SQL and API as people write them (SQL is
+ * "sequel" by the lexicon; API letter by letter); LLM is never said ("a language model"),
  * though the screen may write it; "BI" is never said ("dashboard
  * tools"); dbt identifiers as words ("ref and source", "unique key", "net
  * revenue metric"); money as it is said ("fourteen hundred fifty dollars",
@@ -272,7 +267,11 @@ export const script: NarrationScript = {
     {
       id: "hook",
       scene: true,
-      text: "Every model in a dbt project now has one more reader: a language model, behind an ask-your-data assistant. It reads the same tables and definitions an analyst does, but it takes them literally, and it answers thousands of questions nobody reviews.",
+      text: "Every model in a dbt project has one more reader: a language model, behind an ask-your-data assistant.",
+    },
+    {
+      id: "hook-literal",
+      text: "It reads the same tables and definitions an analyst does, but it takes them literally, and it answers thousands of questions nobody reviews.",
       pauseAfter: 0.7,
     },
     {
@@ -370,7 +369,11 @@ export const script: NarrationScript = {
     },
     {
       id: "sem-trade",
-      text: "The price is coverage: the assistant can only answer what's been modeled. So many teams route modeled questions through the layer, and fall back to text-to-SQL, clearly labeled, for exploratory ones.",
+      text: "The price is coverage: the assistant can only answer what's been modeled.",
+    },
+    {
+      id: "sem-route",
+      text: "So route modeled questions through the layer, and fall back to text-to-SQL, clearly labeled, for exploratory ones.",
       pauseAfter: 0.8,
     },
 
@@ -508,7 +511,7 @@ export const script: NarrationScript = {
     { id: "rapid-in", scene: true, text: "One more, quickly.", pauseAfter: 0.5 },
     {
       id: "r-connect",
-      text: "Question six. How do AI assistants connect to the warehouse and to governed metrics? Through the interfaces dashboard tools use: a semantic layer API that takes metric and dimension names, and catalog metadata for discovery. The Model Context Protocol, or MCP, is a common way to expose them, and dbt Labs publishes an MCP server.",
+      text: "Question six. How do AI assistants connect to the warehouse and to governed metrics? Through the interfaces dashboard tools use: a semantic layer API that takes metric and dimension names, and catalog metadata for discovery.",
       pauseAfter: 0.6,
     },
     {
@@ -522,11 +525,6 @@ export const script: NarrationScript = {
       id: "close",
       scene: true,
       text: "Under every round in this series sit two questions: what does one row mean, and what does this number mean? An assistant can't decide either. It can only read what you wrote down, and it reads it literally.",
-      pauseAfter: 0.8,
-    },
-    {
-      id: "close-practice",
-      text: "That closes the series. Every topic page has concept checks, three have challenges that run in the browser, and a bank of a hundred and ten multiple-choice questions covers the whole track.",
     },
   ],
 };

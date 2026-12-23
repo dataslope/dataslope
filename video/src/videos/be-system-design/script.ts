@@ -23,11 +23,11 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * Part 2 (be-scaling) answers the page's other twelve questions except "SQL
  * or NoSQL at scale", which Part 4 answers with the databases page's twin.
  *
- * Opening and bridge. It opens on the prompt itself, and on the index page's
- * "more live design discussion with 'why?' follow-ups" (index.mdx, "How AI
- * has changed this interview"), the change that grew this round, without
- * pointing at Part 0, so it plays on its own. It closes on the plan's bridge
- * into Part 2: the first diagram works; now ten times the traffic.
+ * Opening and bridge. It opens on the prompt itself, and on what the round
+ * asks of it: every choice defended (the index page's "why?" follow-ups),
+ * without pointing at Part 0, so it plays on its own. It closes on the
+ * finished design and names Part 2, which opens by giving it ten times the
+ * traffic, so this part does not say that first.
  *
  * Reuse: none. No earlier interview video asks these questions. The
  * circuit-breaker figure is the page's chart, which Data Engineer Part 10
@@ -37,10 +37,11 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * On screen, beat by beat (for phase 2; nothing is built yet). Colors keep the
  * series' meanings (interview.tsx): red the trap, green the right answer,
  * yellow what the narration points at, blue data.
- *   hook: the prompt as the headline, "Design a URL shortener.", with the crow
- *     hero on its signpost at the right; under it, two small cards, "Take-home
- *     projects" with a down arrow and "Live design, with 'why?'" with an up
- *     arrow (index.mdx), inked on "fewer" and "more". The chain-link spot.
+ *   hook, hook-why: the prompt as the headline, "Design a URL shortener.",
+ *     with the crow hero on its signpost at the right; under it, two columns
+ *     of text either side of a hairline, "Drawing the boxes" over three
+ *     joined boxes, "the easy part", and "Defending every choice" over the
+ *     same boxes with "why?" in each, "the interview".
  *   plan: five numbered chips along the bottom, one per question in a few
  *     words ("Start", "Estimate", "Diagram", "Failure", "Edge"), each lit on
  *     its word.
@@ -123,7 +124,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     outlines. Rings turn green as each is answered.
  *   q4-goal: the green diagram holds, with the line "no single machine's
  *     death causes an outage".
- *   q4-retry, q4-states, q4-close: the page's circuit-breaker chart
+ *   q4-retry, q4-retry-sim, q4-states, q4-close: the page's circuit-breaker chart
  *     (circuit-breaker-states), redrawn from results.json: error rate on top,
  *     load reaching the dependency below, the open and half-open bands shaded
  *     as said; the retry line (dashed) climbing to 300 against the 100 that
@@ -243,7 +244,12 @@ export const script: NarrationScript = {
     {
       id: "hook",
       scene: true,
-      text: "Design a URL shortener. Prompts like this one are where interviews have grown: fewer take-home projects, and more live design discussion, where every choice gets asked why.",
+      text: "Design a URL shortener.",
+      pauseAfter: 0.6,
+    },
+    {
+      id: "hook-why",
+      text: "Drawing the boxes is the easy part. Defending every choice behind them is the interview.",
       pauseAfter: 0.7,
     },
     {
@@ -424,7 +430,11 @@ export const script: NarrationScript = {
     {
       id: "q4-retry",
       scene: true,
-      text: "That's half the job. The other half is not burying a dependency that's already failing. Retries add load at the worst moment: in the page's simulation, they push it to three hundred requests a second, against a service that was failing at a hundred.",
+      text: "That's half the job. The other half is not burying a dependency that's already failing.",
+    },
+    {
+      id: "q4-retry-sim",
+      text: "Retries add load at the worst moment: in this simulation, they push it to three hundred requests a second, against a service that was failing at a hundred.",
       pauseAfter: 0.6,
     },
     {
@@ -484,7 +494,7 @@ export const script: NarrationScript = {
     },
     {
       id: "next-10x",
-      text: "Now give it ten times the traffic. Next: scaling a design.",
+      text: "Next: scaling a design.",
     },
   ],
 };

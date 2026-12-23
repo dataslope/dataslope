@@ -73,10 +73,10 @@ export const LoopScene: React.FC = () => {
   const matAt = n.word("again", "mat");
   const doneAt = n.word("again", "done");
   const missingAt = n.word("plan", "missing");
-  const aPlanAt = n.word("plan", "a plan");
-  const eachStepAt = n.word("plan", "each step");
-  const reasonableAt = n.word("plan", "reasonable");
-  const advanceAt = n.word("plan", "advance");
+  const aPlanAt = n.word("plan", "a written plan");
+  const aheadAt = n.word("plan", "thinking");
+  const comesOutAt = n.word("plan", "comes out");
+  const nextTokenAt = n.word("plan", "next token");
   const databaseAt = n.word("weights", "database");
   const knowsAt = n.word("weights", "knows");
   const weightsAt = n.word("weights", "weights");
@@ -116,10 +116,10 @@ export const LoopScene: React.FC = () => {
       <Sfx name="el-pencil" at={citationAt - 4} level={-36} />
 
       <Headline lead="Pick one, add it," turn="run again." at={loopFrom - 6} turnAt={runsAt - 4} out={missingAt - 10} />
-      <Headline lead="No plan," turn="no database." at={aPlanAt - 2} turnAt={databaseAt - 4} />
+      <Headline lead="No written plan," turn="no database." at={aPlanAt - 2} turnAt={databaseAt - 4} />
 
       <Drift from={loopFrom} to={end} amount={0.012} origin="30% 55%">
-        <FigLabel n="3" title="The lesson's toy model, one step a row" at={theAt - 6} x={CTX_X - 50} y={y(FIG_Y)} />
+        <FigLabel n="3" title="A toy model, one step a row" at={theAt - 6} x={CTX_X - 50} y={y(FIG_Y)} />
 
         {LOOP.map((s, i) => {
           const g = geo[i];
@@ -142,7 +142,7 @@ export const LoopScene: React.FC = () => {
                   top: rowY(i) + 10,
                   ...label(21, INK_SOFT),
                   opacity: rowP,
-                  transform: `scale(${1 + 0.35 * pulse(frame, eachStepAt + i * 5, 16)})`,
+                  transform: `scale(${1 + 0.35 * pulse(frame, nextTokenAt - 12 + i * 5, 16)})`,
                 }}
               >
                 {i + 1}
@@ -179,7 +179,7 @@ export const LoopScene: React.FC = () => {
                   gap: 14,
                 }}
               >
-                <ChipFace text={s.next} size={SIZE} focus={Math.max(focusNext, named(i, "next"), pulse(frame, eachStepAt + i * 5, 16))} />
+                <ChipFace text={s.next} size={SIZE} focus={Math.max(focusNext, named(i, "next"), pulse(frame, nextTokenAt - 12 + i * 5, 16))} />
               </div>
               {done ? (
                 <div
@@ -268,11 +268,11 @@ export const LoopScene: React.FC = () => {
       {/* What the loop does not have. */}
       <Note at={aPlanAt - 2} x={LX} y={y(FIG_Y) - 4} dim={databaseAt}>
         <div style={{ ...body(32), color: INK, whiteSpace: "nowrap" }}>Each step sees only the row it is on.</div>
-        <div style={{ ...note(22, INK_SOFT), marginTop: 10, whiteSpace: "nowrap", opacity: ease(frame, reasonableAt, 12) }}>
-          The sentence comes from steps that were each reasonable,
+        <div style={{ ...note(22, INK_SOFT), marginTop: 10, whiteSpace: "nowrap", opacity: ease(frame, aheadAt - 2, 12) }}>
+          It may be thinking several words ahead,
         </div>
-        <div style={{ ...note(22, INK_SOFT), marginTop: 4, whiteSpace: "nowrap", opacity: ease(frame, advanceAt - 6, 12) }}>
-          not from anything that decided it in advance.
+        <div style={{ ...note(22, INK_SOFT), marginTop: 4, whiteSpace: "nowrap", opacity: ease(frame, comesOutAt - 6, 12) }}>
+          but all that comes out is one more token.
         </div>
       </Note>
 

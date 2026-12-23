@@ -84,7 +84,7 @@ export const FlagScene: React.FC = () => {
       </Headline>
 
       {/* ── Fig. 16: the rule ── */}
-      <FigLabel n="16" title="The lesson’s negation rule" at={negationAt - 4} x={X0} y={y(FIG_Y)} />
+      <FigLabel n="16" title="The negation rule" at={negationAt - 4} x={X0} y={y(FIG_Y)} />
       <Ink at={negationAt - 2} dur={14} style={{ left: X0, top: y(RULE_ON_Y) + 8, ...label(23, INK), whiteSpace: "nowrap" }}>
         <Mark at={onAt - 2}>Flag on</Mark>
       </Ink>
@@ -137,7 +137,7 @@ export const FlagScene: React.FC = () => {
       {/* ── Fig. 17: three reviews, token by token ── */}
       {/* The first review demonstrates the rule as the flag beat describes it,
           and gets its verdict in the "fixed" beat with the second. */}
-      <FigLabel n="17" title="Three of the lesson’s reviews, token by token" at={negationAt + 2} x={X0} y={y(FIG17_Y)} />
+      <FigLabel n="17" title="Three reviews, token by token" at={negationAt + 2} x={X0} y={y(FIG17_Y)} />
       {ROWS.map((r, i) => (
         <TraceRow
           key={r.text}

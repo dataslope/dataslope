@@ -6,7 +6,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * Data Scientist interview prep videos
  * (agent-outputs/20261022-0445-data-scientist-interview-video-plan.md), after
  * the first half of content/interview/data-scientist/experimentation.mdx. It
- * answers the fourteen questions the plan gives this video: eleven worked
+ * answers the fourteen questions the plan gives this part: eleven worked
  * through on simulated experiments, numbered aloud, then three quick ones
  * (numbered 12 to 14 on screen only).
  *
@@ -33,8 +33,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * statsmodels, by check.mjs into results.json, which data.ts reads:
  *   - the page's own code: NormalIndPower solves 392.44, so 393 per arm, for
  *     an effect of 0.2 at 80% power; the sample-size function gives 3,843 per
- *     arm for 10% and a 2-point MDE, and 14,752 for 1 point (statsmodels'
- *     arcsine version: 3,835), from z terms of 1.96 and 0.84 and a pooled
+ *     arm for 10% and a 2-point MDE ("about three thousand eight hundred
+ *     forty"), and 14,752 for 1 point ("about fourteen thousand seven hundred
+ *     fifty"; statsmodels' arcsine version of the first is 3,835), from z terms of 1.96 and 0.84 and a pooled
  *     rate of 11%; CUPED on 500 users takes the variance from
  *     8.09 to 3.52 with the mean unchanged, X and Y correlated at 0.75;
  *     1,000 A/A tests come out 5.0% significant.
@@ -128,7 +129,15 @@ export const script: NarrationScript = {
     },
     {
       id: "power",
-      text: "Question five. What is statistical power, and what drives it? Power is one minus beta: the chance of catching a real effect. The page's code sizes a test for an effect of point two standard deviations: three hundred ninety-three users per arm gives eighty percent. Double the users, and it's ninety-eight. A bigger effect, less variance, or a looser alpha each raise it too.",
+      text: "Question five. What is statistical power, and what drives it? Power is one minus beta: the chance of catching a real effect.",
+    },
+    {
+      id: "power-n",
+      text: "Take an effect of point two standard deviations: three hundred ninety-three users per arm gives eighty percent.",
+    },
+    {
+      id: "power-levers",
+      text: "Double the users, and it's ninety-eight. A bigger effect, less variance, or a looser alpha each raise it too.",
       pauseAfter: 0.7,
     },
     { id: "size-in", text: "So how many users does a test need?" },
@@ -142,7 +151,13 @@ export const script: NarrationScript = {
     },
     {
       id: "size-n",
-      text: "Ten percent convert today, and you want to catch a two-point lift. The page's formula says three thousand eight hundred forty-three users per arm.",
+      text: "Ten percent convert today, and you want to catch a two-point lift.",
+    },
+    {
+      // Rounded: the exact 3,843 depends on the formula's approximation
+      // (statsmodels' arcsine version gives 3,835), and so does 14,752 below.
+      id: "size-users",
+      text: "That takes about three thousand eight hundred forty users per arm.",
     },
     {
       id: "size-terms",
@@ -150,7 +165,11 @@ export const script: NarrationScript = {
     },
     {
       id: "size-half",
-      text: "Halve the lift to one point, and it's fourteen thousand seven hundred fifty-two, nearly four times as many. The sample grows with one over the MDE squared.",
+      text: "Halve the lift to one point, and it's about fourteen thousand seven hundred fifty, nearly four times as many.",
+    },
+    {
+      id: "size-square",
+      text: "The sample grows with one over the MDE squared.",
       pauseAfter: 0.7,
     },
     { id: "sides-in", text: "A test also has to say which direction counts." },
@@ -240,7 +259,11 @@ export const script: NarrationScript = {
     },
     {
       id: "cuped-var",
-      text: "On the page's five hundred users, the variance falls from eight point oh nine to three point five two. The average stays exactly where it was. Only the noise shrinks, so the same power needs less than half the users.",
+      text: "On these five hundred users, the variance falls from eight point oh nine to three point five two.",
+    },
+    {
+      id: "cuped-same",
+      text: "The average stays exactly where it was. Only the noise shrinks, so the same power needs less than half the users.",
     },
     {
       id: "cuped-r",
@@ -273,12 +296,20 @@ export const script: NarrationScript = {
     },
     {
       id: "r-aa",
-      text: "And an A A test gives both groups the same experience, to test the platform itself. The page's code runs a thousand of them, and five percent come out significant, as they should. Far more than that means a bug.",
+      text: "And an A A test gives both groups the same experience, to test the platform itself.",
+    },
+    {
+      id: "r-aa-run",
+      text: "Run a thousand of them, and five percent come out significant, as they should.",
+    },
+    {
+      id: "r-aa-bug",
+      text: "Far more than that means a bug.",
       pauseAfter: 0.9,
     },
     {
       id: "next",
-      text: "A test designed this carefully can still go wrong once it's live: the split comes back uneven, the effect fades, or ten metrics get read at once. Next: experiments in practice.",
+      text: "Next: experiments in practice.",
     },
   ],
 };

@@ -1,4 +1,4 @@
-import { AppWindow, Bot, BrainCircuit, MessageSquare, SquareTerminal, Ticket } from "lucide-react";
+import { AppWindow, BrainCircuit } from "lucide-react";
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import type { Pt } from "../../components/arrow";
@@ -119,8 +119,8 @@ const Chain: React.FC<{
 /**
  * Question 4. The loop drawn as it is said: the model emits a tool call (a
  * name and JSON arguments), the application runs it, and the result goes
- * back into the context. Then a request rides the loop, its steps counted,
- * and MCP beside it: one tool, many clients. The design around the loop as
+ * back into the context. Then a request rides the loop, its steps counted.
+ * The design around the loop as
  * four chips, an idempotent tool (one ticket from two calls that carry the
  * same idempotency key), and what a
  * tool brings back treated as untrusted input: a page's injected instruction
@@ -144,9 +144,6 @@ export const AgentScene: React.FC = () => {
 
   const loopAt = n.word("q4-loop", "An agent is that loop");
   const doneAt = n.word("q4-loop", "decides it's done");
-  const mcpAt = n.word("q4-loop", "The Model Context Protocol");
-  const openAt = n.word("q4-loop", "an open standard");
-  const manyAt = n.word("q4-loop", "serves many clients");
 
   const designAt = n.word("q4-design", "the design around the loop");
   const chips = [
@@ -225,13 +222,6 @@ export const AgentScene: React.FC = () => {
     (r) => Math.abs(dotAt[0] - r.cx) < r.w / 2 + 14 && Math.abs(dotAt[1] - r.cy) < r.h / 2 + 14,
   );
 
-  // MCP: one tool, three clients.
-  const tool: Rect = { cx: 1420, cy: y(500), w: 230, h: 64 };
-  const clients = [
-    { title: "Chat App", icon: MessageSquare, cy: y(410) },
-    { title: "IDE", icon: SquareTerminal, cy: y(500) },
-    { title: "Support Bot", icon: Bot, cy: y(590) },
-  ];
   const clearAt = relAt - 6;
 
   return (
@@ -241,7 +231,6 @@ export const AgentScene: React.FC = () => {
       <Sfx name="el-pop" at={appAt + 2} level={-31} />
       <Sfx name="el-pencil" at={backAt + 2} level={-36} />
       <Sfx name="el-whoosh" at={loopAt + 2} level={-37} />
-      <Sfx name="el-pop" at={mcpAt + 4} level={-32} />
       {chips.map((c) => (
         <Sfx key={c.text} name="el-tap" at={c.at} level={-31} />
       ))}
@@ -302,28 +291,6 @@ export const AgentScene: React.FC = () => {
               </>
             )}
           </Line>
-
-          {/* MCP: one integration serves many clients. */}
-          <Line x={tool.cx - tool.w / 2} y={y(330)} at={mcpAt} size={24} weight={600}>
-            MCP: <span style={{ fontWeight: 500 }}>one integration, many clients</span>
-          </Line>
-          <Box r={tool} at={openAt} title="Ticket Tool" icon={Ticket} size={24} />
-          {clients.map((c, i) => (
-            <React.Fragment key={c.title}>
-              <Arrow
-                points={[
-                  [tool.cx + tool.w / 2 + 8, tool.cy],
-                  [tool.cx + tool.w / 2 + 35, tool.cy],
-                  [tool.cx + tool.w / 2 + 35, c.cy],
-                  [1610 - 8, c.cy],
-                ]}
-                at={manyAt + i * 4}
-                head={0}
-                radius={12}
-              />
-              <Box r={{ cx: 1710, cy: c.cy, w: 200, h: 56 }} at={manyAt + 4 + i * 4} title={c.title} icon={c.icon} size={22} />
-            </React.Fragment>
-          ))}
 
           {/* The design around the loop. */}
           <Line x={X0} y={y(668)} at={designAt} size={22} color={INK_SOFT}>

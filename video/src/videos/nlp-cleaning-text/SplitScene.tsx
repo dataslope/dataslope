@@ -1,11 +1,12 @@
 import React from "react";
-import { AbsoluteFill } from "remotion";
+import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { BLUE_INK } from "../../editorial/style";
+import { BLUE_INK, INK } from "../../editorial/style";
 import { FigLabel } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { pieceOf, tokenOf, WORDS } from "./data";
+import { LLM_TOKENS, pieceOf, tokenOf, WORDS } from "./data";
 import { Chip, chipHeight, Headline, Kicker, LabelEnd, type MarkSpan, RawText, rowLayout, rowWidth, Spot, Tag, type ToneStep, wordSpans, X0 } from "./parts";
 
 const SIZE = 34;
@@ -14,15 +15,20 @@ const RAW_Y = 360;
 const ROW1_Y = 436;
 const FIG2_Y = 584;
 const ROW2_Y = 640;
+/** A large language model's tokens, at the foot: their line, then the row. */
+const LLM_LINE_Y = 794;
+const LLM_Y = 846;
 
 /**
  * Part 1 opens: the lesson's sentence split at the spaces (eleven pieces, two
  * with punctuation stuck on and one hiding its negation), then cut by
  * word_tokenize (sixteen tokens, each split piece lit with the tokens it
- * became), and the definition of a token.
+ * became), and the definition of a token. Last, one word in the smaller
+ * pieces a large language model uses.
  */
 export const SplitScene: React.FC = () => {
   const n = useNarration();
+  const frame = useCurrentFrame();
   const { y } = useLayout();
 
   // ── Cues ──
@@ -55,6 +61,8 @@ export const SplitScene: React.FC = () => {
   const meaningfulAt = n.word("token", "meaningful");
   const aWordAt = n.word("token-kinds", "word");
   const markAt = n.word("token-kinds", "punctuation");
+  const llmAt = n.beat("llm-tokens").from;
+  const piecesAt = n.word("llm-tokens", "pieces of a word");
   const levelAt = n.word("sent-in", "period");
 
   // ── Geometry ──
@@ -64,6 +72,7 @@ export const SplitScene: React.FC = () => {
   const chipH = chipHeight(SIZE);
   const tag1 = y(ROW1_Y) + chipH + 12;
   const tag2 = y(ROW2_Y) + chipH + 12;
+  const llm = rowLayout(LLM_TOKENS.pieces, X0, SIZE);
   const row1At = WORDS.split.map((_, i) => spacesAt + i * 3);
   const row2At = WORDS.tokens.map((_, i) => cutsAt + i * 3);
 
@@ -100,8 +109,8 @@ export const SplitScene: React.FC = () => {
   const marks1 = (i: number): MarkSpan[] => pairs.filter((q) => q.piece === i).map((q) => ({ at: q.at, out: q.out }));
   const marks2 = (j: number): MarkSpan[] => [
     ...pairs.filter((q) => q.tokens.includes(j)).map((q) => ({ at: q.at, out: q.out })),
-    ...(j === t.plan ? [{ at: aWordAt, out: levelAt }] : []),
-    ...(j === t.comma || j === t.bang ? [{ at: markAt, out: levelAt }] : []),
+    ...(j === t.plan ? [{ at: aWordAt, out: llmAt }] : []),
+    ...(j === t.comma || j === t.bang ? [{ at: markAt, out: llmAt }] : []),
   ];
   // The pieces a split broke go red as they are named; the units word_tokenize
   // exposed go blue.
@@ -127,6 +136,10 @@ export const SplitScene: React.FC = () => {
       <Headline lead="Where does one word end?" at={whereAt - 4} out={eachAt} />
       <Headline lead="A token:" turn="one meaningful unit of text." at={eachAt + 8} turnAt={meaningfulAt - 2} />
       <Spot id="nlp-cleaning-text-scissors" at={hookFrom + 4} left={1446} top={50} width={340} height={233} />
+
+      {LLM_TOKENS.pieces.map((w, i) => (
+        <Sfx key={`c${w}`} name="el-tap" at={piecesAt - 2 + i * 5} level={-29} />
+      ))}
 
       {/* Fig. 1: the sentence, split at the spaces. */}
       <FigLabel n="1" title="Split at the spaces" at={decisionAt - 4} x={X0} y={y(FIG1_Y)} />
@@ -201,6 +214,18 @@ export const SplitScene: React.FC = () => {
       <Tag at={periodAt} x={row2[t.mr].mid} y={tag2} align="center" color={BLUE_INK}>
         period kept
       </Tag>
+
+      {/* A large language model's tokens: one word, in pieces, under a line
+          that says so, as the two figures above are. */}
+      <Tag at={llmAt} x={X0} y={y(LLM_LINE_Y)} size={24} color={INK}>
+        In a large language model, <span style={{ fontWeight: 600 }}>{LLM_TOKENS.word}</span> is{" "}
+        <span style={{ opacity: ease(frame, piecesAt + 10, 12) }}>
+          {`${["no", "one", "two", "three"][LLM_TOKENS.pieces.length]} tokens`}
+        </span>
+      </Tag>
+      {LLM_TOKENS.pieces.map((w, i) => (
+        <Chip look="tinted" key={`llm${i}`} text={w} x={llm[i].x} y={y(LLM_Y)} at={piecesAt - 2 + i * 5} size={SIZE} tones={[{ at: piecesAt + 6 + i * 5, tone: "good" }]} />
+      ))}
     </AbsoluteFill>
   );
 };

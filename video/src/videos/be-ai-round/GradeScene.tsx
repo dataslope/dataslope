@@ -80,7 +80,7 @@ const Blocks: React.FC<{ x: number; y: number; at: number; built: number; fill: 
 
 /**
  * Question 1: what an AI-allowed round grades. Whether you drove (the steering
- * wheel), in Canva's words and in Google's three skills; then the page's
+ * wheel), in Canva's words and in three skills; then the page's
  * five signals, ticked in green as each is named, beside its four red flags;
  * then the prep guide's advice, drawn: part of a solution built by hand and
  * explained, beside a whole one that can't be, struck.
@@ -101,11 +101,11 @@ export const GradeScene: React.FC = () => {
   const struggledAt = n.word("grade-canva", "The ones who struggled");
   const steerAt = n.word("grade-canva", "the judgment to steer the tool");
   const abilityAt = n.word("grade-canva", "not the ability to code");
-  const googleAt = n.word("grade-canva", "Google's twenty twenty-six pilot rubric");
+  const skillsAt = n.word("grade-skills", "Three skills decide it");
   const skills = [
-    { text: "Writing prompts", at: n.word("grade-canva", "writing prompts") },
-    { text: "Validating the output", at: n.word("grade-canva", "validating the output") },
-    { text: "Debugging", at: n.word("grade-canva", "and debugging") },
+    { text: "Writing prompts", at: n.word("grade-skills", "writing prompts") },
+    { text: "Validating the output", at: n.word("grade-skills", "validating the output") },
+    { text: "Debugging", at: n.word("grade-skills", "and debugging") },
   ];
   const signalsAt = n.word("grade-signals", "What scores well");
   const signals = [
@@ -183,10 +183,8 @@ export const GradeScene: React.FC = () => {
               <span style={{ opacity: ease(frame, abilityAt - 2, 10) }}>, not the ability to code.</span>
             </span>
           </Note>
-          <Note at={googleAt} x={X0} y={y(636)}>
-            <span style={{ ...label(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-              Google pilot rubric, 2026: <span style={{ fontWeight: 500 }}>the same three skills</span>
-            </span>
+          <Note at={skillsAt} x={X0} y={y(636)}>
+            <span style={{ ...label(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Three skills decide it</span>
           </Note>
           <div style={{ position: "absolute", left: X0, top: y(676), display: "flex", alignItems: "baseline", gap: 18, fontSize: 28 }}>
             {skills.map((s, i) => {

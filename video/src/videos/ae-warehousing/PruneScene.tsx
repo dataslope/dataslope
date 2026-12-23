@@ -32,8 +32,8 @@ const SEVEN_X = 470;
 
 /**
  * Question 6. Right, a table split into a folder per month; a filter on the
- * month reads one and skips the rest: pruning. Left, the page's model, drawn
- * from its chart's own constants: gigabytes scanned against the days a query
+ * month reads one and skips the rest: pruning. Left, a model drawn
+ * from the lesson's chart, its own constants: gigabytes scanned against the days a query
  * filters to, flat at 876 GB unpartitioned and rising from nothing
  * partitioned by day, the 7-day tile at 16.8 GB. Then the measured run on
  * the million sales in twelve month folders, with DuckDB's own plan lines:
@@ -53,15 +53,15 @@ export const PruneScene: React.FC = () => {
   const matchAt = n.word("prune-def", "reads only the matching segments");
   const skipsAt = n.word("prune-def", "skips the rest");
   const pruningAt = n.word("prune-def", "That's pruning");
-  const modelAt = n.word("prune-model", "The page's model");
+  const modelAt = n.word("prune-model", "Say a table holds");
   const yearAt = n.word("prune-model", "a year of data");
-  const unpartAt = n.word("prune-model", "Unpartitioned");
-  const fullAt = n.word("prune-model", "eight hundred seventy-six gigabytes");
-  const dayAt = n.word("prune-model", "Partitioned by day");
-  const sevenAt = n.word("prune-model", "a seven-day dashboard tile");
-  const sixteenAt = n.word("prune-model", "sixteen point eight");
-  const fiftyAt = n.word("prune-model", "about fifty times less");
-  const billedAt = n.word("prune-model", "billed that way");
+  const unpartAt = n.word("prune-tile", "Unpartitioned");
+  const fullAt = n.word("prune-tile", "eight hundred seventy-six gigabytes");
+  const dayAt = n.word("prune-tile", "Partitioned by day");
+  const sevenAt = n.word("prune-tile", "a seven-day dashboard tile");
+  const sixteenAt = n.word("prune-tile", "sixteen point eight");
+  const fiftyAt = n.word("prune-tile", "about fifty times less");
+  const billedAt = n.word("prune-tile", "billed that way");
   const duckAt = n.word("prune-run", "In DuckDB");
   const monthAt = n.word("prune-run", "a folder per month");
   const marchAt = n.word("prune-run", "a query for March");
@@ -166,7 +166,7 @@ export const PruneScene: React.FC = () => {
           </span>
         </Note>
 
-        {/* ── The page's model ── */}
+        {/* ── The model ── */}
         <Note at={modelAt} x={X0} y={y(BADGE_Y)}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: "0.6em", fontSize: 23 }}>
             <KindTag kind="model" />

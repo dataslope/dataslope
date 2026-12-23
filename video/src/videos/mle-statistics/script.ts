@@ -47,7 +47,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * a model's number comes from (maximum likelihood), and a prior (Bayes,
  * with base rates in production). The quick round covers the definitions.
  * Opens fresh on the comparison, never on "the last video", and closes on
- * the plan's bridge into Part 5.
+ * Part 5's name alone: that part opens on the plan's bridge between them,
+ * maximum likelihood.
  *
  * Overlap with the Data Scientist series, checked: ds-statistics and
  * ds-probability use their own pages' exponential population (seed 42,
@@ -122,7 +123,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     "Simulation: two equally good models, 10,000 runs"; "Stop at the first
  *     p < 0.05: 19% false positives" (PEEK.everyLook) in red, "Decide once
  *     at 2,000: 5%" (PEEK.onceAtEnd) in green.
- *   q8: question card; the page's two groups as dots, the labels shuffled
+ *   q8, q8-groups: question card; the page's two groups as dots, the labels shuffled
  *     once; the null histogram (PERM_PAGE.null) with the observed 5.9 marked
  *     and the tails beyond it shaded, "p = 0.024".
  *   q8-models: the two models' 4,000 answers pooled and shuffled; the null
@@ -341,8 +342,12 @@ export const script: NarrationScript = {
       pauseAfter: 0.6,
     },
     {
+      id: "q2-draw",
+      text: "Draw three thousand samples of forty from a heavily skewed population.",
+    },
+    {
       id: "q2-sim",
-      text: "The page's simulation draws three thousand samples of forty from a heavily skewed population. Their means pile up in a bell, with a spread of point four seven five, against the formula's point four seven seven.",
+      text: "Their means pile up in a bell, with a spread of point four seven five, against the formula's point four seven seven.",
       pauseAfter: 0.7,
     },
     {
@@ -419,7 +424,11 @@ export const script: NarrationScript = {
     {
       id: "q8",
       scene: true,
-      text: "Question eight. What is a permutation test? It builds the null distribution by shuffling the group labels, which are interchangeable if there's no effect. On the page's two groups of fifty, the difference is five point nine, and ten thousand shuffles match or beat it two point four percent of the time.",
+      text: "Question eight. What is a permutation test? It builds the null distribution by shuffling the group labels, which are interchangeable if there's no effect.",
+    },
+    {
+      id: "q8-groups",
+      text: "Take two groups of fifty whose means differ by five point nine: ten thousand shuffles match or beat that two point four percent of the time.",
       pauseAfter: 0.6,
     },
     {
@@ -579,7 +588,7 @@ export const script: NarrationScript = {
     },
     {
       id: "next",
-      text: "Minimizing log loss is maximum likelihood, and a deep network does it with millions of weights. Next: deep learning.",
+      text: "Next: deep learning.",
     },
   ],
 };

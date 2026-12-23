@@ -16,14 +16,15 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   5. merge, join and concat ("merge").
  *   6. the merge that blows up the row count ("fanout").
  *   7. missing data ("missing").
- *   8. SettingWithCopyWarning ("copy").
+ *   8. a value set on filtered rows that didn't stick, chained assignment
+ *      ("copy").
  *   9. wide to long and back ("reshape").
  *   Quickly ("rapid-in"): map, apply and DataFrame.map; method chaining; a
  *   vectorized CASE; the category dtype; datetimes.
  *
  * DA Part 2 (da-pandas) answers most of these for the analyst track. This
  * video keeps its numbers where the question is the same (the share of a
- * region, the chained assignment, the category's bytes) and is otherwise
+ * region, the chained assignment) and is otherwise
  * written and drawn fresh: a different opening (the merge that runs and is
  * wrong, settled at question 6), a different line into the quick round, and a
  * different bridge out.
@@ -40,14 +41,11 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     validate="many_to_one" raises MergeError. Kept to one row per customer
  *     (drop_duplicates, keep="last"), the validated merge gives 4 rows, 265.
  *   - "vector", the page's frame (prices 1 to 5, quantities 5 to 1, revenues
- *     5, 8, 9, 8, 5), then the same product on a million rows of the video's
- *     own: the loop took 410 to 460 ms and the vectorized line 0.9 to 1.8 ms
- *     over several runs, in WebAssembly. Both move from run to run, so the
- *     script says "several hundred milliseconds", "about one" and "hundreds
- *     of times", and the bars print whatever the last run measured (data.ts
- *     refuses a run that no longer fits those words). On a laptop the video
- *     gives the page's "typically 10-100x". And .apply with a lambda gives
- *     the same revenues, a Python call per row.
+ *     5, 8, 9, 8, 5), and the same product on a million rows, which agrees
+ *     with the loop's. How much faster is the page's own "typically 10-100x",
+ *     said and drawn as a range, because a timing belongs to the machine it
+ *     ran on: 64-bit pandas took about 103 ms against 1.8 ms. And .apply with
+ *     a lambda gives the same revenues, a Python call per row.
  *   - "split", the page's six rows: East 50, North 240, South 150; groupby
  *     alone is a DataFrameGroupBy; one column gives a Series, named
  *     aggregates a DataFrame.
@@ -57,16 +55,18 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   - "merge", the page's orders and customers (Ava, Ben, Ben, Cy), joined on
  *     the index the same way; March's two orders are the video's own.
  *   - "missing", the page's frame: one region and two amounts missing;
- *     NaN == NaN is False; the mean fill is 90.
+ *     NaN == NaN is False; the mean fill is 90, and a fill at the mean always
+ *     lowers the standard deviation.
  *   - "copy", DA Part 2's frame: the chained assignment leaves it unchanged
- *     and warns ChainedAssignmentError; .loc sets both North amounts to 0.
+ *     and warns ChainedAssignmentError (SettingWithCopyWarning before pandas
+ *     3, a name the screen keeps for anyone searching for it); .loc sets both North amounts to 0.
  *   - "reshape", the page's two users by two quarters: four rows, and back.
  *   - quickly: the page's map, chaining and CASE blocks (tax East 4.0, North
  *     14.4, South 5.6; Small, Medium, Large, Small, Large); case_when keeps a
- *     row's old value unless started from the default; DA Part 2's 300
- *     rows of four regions take 8,900 bytes as strings and 418 as a
- *     category; the video's own five dates resample by week to 180, 170
- *     and 70.
+ *     row's old value unless started from the default; DA Part 2's
+ *     four regions as a category are codes 1, 2, 0 and 3 into East, North,
+ *     South and West (no byte counts: they depend on the build); the
+ *     video's own five dates resample by week to 180, 170 and 70.
  *
  * Written for Drew's ear, as in the Data Analyst series: "ag" for agg, "lock"
  * for loc, "is NA" for isna, "data type" for dtype, "DT" for the dt
@@ -107,11 +107,8 @@ export const script: NarrationScript = {
     },
     {
       id: "vector-time",
-      text: "On a million rows, timed in WebAssembly, the way this page runs Python, the loop takes several hundred milliseconds. The vectorized line takes about one millisecond.",
-    },
-    {
-      id: "vector-ratio",
-      text: "In the browser, that's hundreds of times faster. On a laptop, expect ten to a hundred times.",
+      text: "On a million rows, expect the vectorized line to be ten to a hundred times faster.",
+      pauseAfter: 0.6,
     },
     {
       id: "vector-why",
@@ -236,20 +233,32 @@ export const script: NarrationScript = {
     },
     {
       id: "missing-handle",
-      text: "Then drop the rows or fill them, depending on why they're missing. The page fills with the mean, ninety. A few gaps are routine. A column that's sixty percent empty is a modeling decision, not a line of code.",
+      text: "Then drop the rows or fill them, depending on why they're missing.",
+    },
+    {
+      id: "missing-fill",
+      text: "Here they're filled with the mean, ninety, which also makes the data look less spread out than it is.",
+    },
+    {
+      id: "missing-column",
+      text: "A few gaps are routine. A column that's sixty percent empty is a modeling decision, not a line of code.",
       pauseAfter: 0.7,
     },
 
-    // ── 8. SettingWithCopyWarning ─────────────────────────────────────────
+    // ── 8. The value that didn't stick ────────────────────────────────────
     {
       id: "copy",
       scene: true,
-      text: "Question eight. What is the setting with copy warning, and how do you avoid it?",
+      text: "Question eight. You set a value on some filtered rows, and the frame didn't change. Why?",
       pauseAfter: 0.6,
     },
     {
       id: "copy-chain",
-      text: "It warns about chained assignment: select the North rows, then set their amount, in two steps. The second step writes to the selection, which may be a copy, so the original may not change.",
+      text: "It's chained assignment: select the North rows, then set their amount, in two steps.",
+    },
+    {
+      id: "copy-second",
+      text: "The second step writes to the selection, which may be a copy, so the original may not change.",
       pauseAfter: 0.7,
     },
     {
@@ -258,7 +267,7 @@ export const script: NarrationScript = {
     },
     {
       id: "copy-error",
-      text: "The frame stays as it was, and the warning is now called chained assignment error. Older versions said setting with copy, and interviewers still ask about it.",
+      text: "All you get is a warning, chained assignment error.",
       pauseAfter: 0.8,
     },
     {
@@ -307,11 +316,7 @@ export const script: NarrationScript = {
       text: "For a CASE, use NumPy select, with a list of conditions and a default. Pandas has case when too. Start it from the default, or rows that match nothing keep their old value.",
       pauseAfter: 1.0,
     },
-    { id: "r-cat", text: "The category data type stores each distinct string once, and a small code per row." },
-    {
-      id: "r-cat-bytes",
-      text: "Three hundred rows of four region names drop from eight thousand nine hundred bytes to four hundred eighteen.",
-    },
+    { id: "r-cat", text: "The category data type stores each distinct string once, and a small code per row.", pauseAfter: 0.9 },
     {
       id: "r-dates",
       text: "And for dates, to datetime parses them, the DT accessor, short for datetime, reaches their parts, and resample groups them by time. By week, a hundred eighty, one seventy, and seventy.",

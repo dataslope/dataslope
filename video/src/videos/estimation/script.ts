@@ -16,10 +16,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *      confidence-intervals.mdx: the three levers, a CI for a proportion, and
  *      intervals and tests as two views of one thing, which carries the last
  *      misreading ("includes zero, so no effect").
- *   3. The bootstrap ("bootstrap" to "next"), after the-bootstrap.mdx:
+ *   3. The bootstrap ("bootstrap" to "precision"), after the-bootstrap.mdx:
  *      resampling with replacement, the bootstrap mean checked against the
- *      formula, the median that has no easy formula, and the two cautions. It
- *      ends on Unit 7's first question, the logic of a test.
+ *      formula, the median that has no easy formula, and the two cautions.
  *
  * Every animation in the scenes is cued to a word below, so edit freely: a cue
  * whose word disappears throws in the Studio rather than silently drifting.
@@ -290,10 +289,6 @@ export const script: NarrationScript = {
       text: "And it fails at the edges. A resample can never beat the largest value you saw, so it can't say much about a maximum.",
       pauseAfter: 0.4,
     },
-    { id: "precision", text: "It measures how much an estimate wobbles, not whether it's aimed at the truth.", pauseAfter: 0.7 },
-    {
-      id: "next",
-      text: "So an interval says which values are plausible. A test asks about one value in particular... could the effect be zero?",
-    },
+    { id: "precision", text: "It measures how much an estimate wobbles, not whether it's aimed at the truth." },
   ],
 };

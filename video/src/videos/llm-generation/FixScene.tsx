@@ -6,17 +6,19 @@ import { ACCENT, ACCENT_INK, BAR, body, INK, INK_SOFT, note, PAPER, SERIF_ITALIC
 import { badgeStyle, FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { Drift, GOOD, GOOD_INK, Headline, Kicker, Marked, Mono, pulse, Spot, Svg, X0 } from "./kit";
+import { Drift, GOOD, Headline, Kicker, Marked, Mono, pulse, Spot, Svg, X0 } from "./kit";
 
 const LEFT_W = 740;
 const RIGHT_X = 960;
 const ROW_Y = (k: number) => 340 + k * 120;
 const ITEM_Y = (k: number) => 330 + k * 96;
-/** The lesson's reason under each of the first three fixes ("What actually reduces it"). */
+/** The reason under each fix; the first three are the lesson's ("What actually reduces it"). */
 const GLOSS = [
   "The fact is in the context, not the weights",
   "A query you can run beats a number you must trust",
   "A schema leaves no field to invent",
+  "An easy, honest continuation to pick",
+  "It can look the answer up instead of guessing",
 ] as const;
 
 /** The house badge's blue tint and ink, for the numbered discs. */
@@ -52,9 +54,9 @@ const Badge: React.FC<{ kind: "yes" | "no" | number; at: number; x: number; y: n
 };
 
 /**
- * Hedge, hedge-why, works, exit, ctx-in: why "tell me if you don't know"
- * changes the phrasing and not what is wrong, and the lesson's four fixes in
- * its order, the last its own NOT_FOUND example.
+ * Hedge, hedge-why, works, exit, tools, ctx-in: why "tell me if you don't
+ * know" helps less than it sounds, the lesson's four fixes in its order, the
+ * last its own NOT_FOUND example, and the tools apps add as a fifth.
  */
 export const FixScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -62,10 +64,9 @@ export const FixScene: React.FC = () => {
   const { y, h } = useLayout();
   const start = n.beat("hedge").from;
   const hedgesAt = n.word("hedge-why", "more hedges");
-  const landAt = n.word("hedge-why", "land");
-  const alikeAt = n.word("hedge-why", "alike");
-  const wrongAt = n.word("hedge-why", "wrong answers");
-  const insideAt = n.word("hedge-why", "nothing inside");
+  const landAt = n.word("hedge-why", "land on right");
+  const wrongAt = n.word("hedge-why", "wrong ones");
+  const shakyAt = n.word("hedge-why", "sense of what");
   const worksAt = n.word("works", "What works");
   const taskAt = n.word("works", "changing the task");
   const itemAt = [
@@ -73,12 +74,17 @@ export const FixScene: React.FC = () => {
     n.word("works", "Ask for something"),
     n.word("works", "Constrain the shape"),
     n.word("works", "give it an exit"),
+    n.word("tools", "tools"),
   ];
   const eitherAt = n.word("exit", "either way");
   const easyAt = n.word("exit", "easy");
-  const pastingAt = n.word("ctx-in", "Pasting in the source");
+  const lookAt = n.word("tools", "look things up");
+  /** When each fix's reason appears: with it, or on the words that say it. */
+  const glossAt = [itemAt[0] + 8, itemAt[1] + 8, itemAt[2] + 8, easyAt - 2, lookAt - 2];
+  const pastingAt = n.word("ctx-in", "Everything you paste");
+  const looksUpAt = n.word("ctx-in", "everything it looks up");
   const windowAt = n.word("ctx-in", "context window");
-  const limitsAt = n.word("ctx-in", "limits");
+  const limitsAt = n.word("limits", "limits");
 
   const items = [
     <>Paste in the source.</>,
@@ -87,6 +93,7 @@ export const FixScene: React.FC = () => {
     <>
       Give it an exit: reply <Mono color={INK}>NOT_FOUND</Mono>.
     </>,
+    <>Give it tools: web search, a calculator.</>,
   ];
   const dimLeft = ease(frame, worksAt, 14) * 0.45;
 
@@ -103,7 +110,7 @@ export const FixScene: React.FC = () => {
       <Kicker at={start - 6}>Why models hallucinate</Kicker>
       <Headline lead="“Tell me if you don’t know.”" at={start - 4} out={worksAt - 8} />
       <Headline lead="What works:" turn="change the task." at={worksAt - 4} turnAt={taskAt - 2} out={pastingAt - 8} />
-      <Headline lead="Pasting in the source" turn="fills the context window." at={pastingAt - 4} turnAt={windowAt - 2} />
+      <Headline lead="All of that goes" turn="into the context window." at={pastingAt - 4} turnAt={windowAt - 2} />
 
       {/* Fig. 10: what the instruction changes, and what it can't. */}
       <div style={{ position: "absolute", inset: 0, opacity: 1 - dimLeft }}>
@@ -117,62 +124,59 @@ export const FixScene: React.FC = () => {
         <Badge kind="no" at={wrongAt - 2} x={X0 + 22} y={y(ROW_Y(1)) + 22} />
         <Ink at={landAt - 2} dur={14} style={{ left: X0 + 64, top: y(ROW_Y(1)), width: LEFT_W - 64 }}>
           <div style={{ ...body(34), color: INK }}>
-            Hedges that pick out the <span style={{ color: ACCENT_INK }}>wrong answers</span>.
+            Hedges only on the <span style={{ color: ACCENT_INK }}>wrong answers</span>.
           </div>
         </Ink>
-        <Note at={alikeAt - 2} x={X0 + 64} y={y(ROW_Y(1)) + 50} width={LEFT_W - 64}>
-          <div style={{ ...body(28, true), color: INK }}>They land on right and wrong answers alike.</div>
+        <Note at={wrongAt} x={X0 + 64} y={y(ROW_Y(1)) + 50} width={LEFT_W - 64}>
+          <div style={{ ...body(28, true), color: INK }}>Some right ones get hedged, some wrong ones don’t.</div>
         </Note>
-        <Note at={insideAt - 2} x={X0 + 64} y={y(ROW_Y(2)) + 4} width={LEFT_W - 64}>
-          <div style={{ ...body(30, true), color: INK_SOFT }}>Nothing inside knows which answers are wrong.</div>
+        <Note at={shakyAt - 2} x={X0 + 64} y={y(ROW_Y(2)) + 4} width={LEFT_W - 64}>
+          <div style={{ ...body(30, true), color: INK_SOFT }}>Its sense of what it knows is shaky.</div>
         </Note>
       </div>
 
       {/* The parrot again, hedging away, until the fixes take its place. */}
       <Spot id="llm-generation-parrot" at={start - 2} out={worksAt - 14} left={1380} top={y(300)} width={400} height={h(440)} />
 
-      {/* Fig. 11: what reduces it, the lesson's four in its order. */}
+      {/* Fig. 11: what reduces it: the lesson's four in its order, then tools. */}
       <FigLabel n="11" title="What reduces it" at={worksAt - 2} x={RIGHT_X} y={y(250)} />
       {items.map((it, k) => {
-        const swell = k === 0 ? pulse(frame, pastingAt - 2, 22) : 0;
+        const swell = k === 0 ? pulse(frame, pastingAt - 2, 22) : k === 4 ? pulse(frame, looksUpAt - 2, 22) : 0;
         return (
           <React.Fragment key={k}>
             <Badge kind={k + 1} at={itemAt[k] - 4} x={RIGHT_X + 17} y={y(ITEM_Y(k)) + 22} />
             <Ink at={itemAt[k] - 2} dur={14} style={{ left: RIGHT_X + 64, top: y(ITEM_Y(k)), width: 800 }}>
-              {/* A highlighted item gives back the 0.18em its Marked band adds on the left, so all four start on one edge. */}
+              {/* A highlighted item gives back the 0.18em its Marked band adds on the left, so all five start on one edge. */}
               <div
                 style={{
                   ...body(34),
                   color: INK,
                   whiteSpace: "nowrap",
-                  marginLeft: k === 0 || k === 3 ? "-0.18em" : 0,
+                  marginLeft: k === 0 || k >= 3 ? "-0.18em" : 0,
                   transform: `scale(${1 + swell * 0.05})`,
                   transformOrigin: "0 50%",
                 }}
               >
                 {k === 3 ? (
-                  <Marked at={eitherAt - 2} out={pastingAt - 4}>
+                  <Marked at={eitherAt - 2} out={itemAt[4] - 6}>
                     {it}
                   </Marked>
                 ) : k === 0 ? (
                   <Marked at={pastingAt}>{it}</Marked>
+                ) : k === 4 ? (
+                  <Marked at={looksUpAt}>{it}</Marked>
                 ) : (
                   it
                 )}
               </div>
             </Ink>
-            {/* The lesson's reason for each fix, held until the cut. */}
-            {k < GLOSS.length ? (
-              <Note at={itemAt[k] + 8} x={RIGHT_X + 64} y={y(ITEM_Y(k)) + 48}>
-                <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>{GLOSS[k]}</span>
-              </Note>
-            ) : null}
+            {/* The reason for each fix, held until the cut. */}
+            <Note at={glossAt[k]} x={RIGHT_X + 64} y={y(ITEM_Y(k)) + 48}>
+              <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>{GLOSS[k]}</span>
+            </Note>
           </React.Fragment>
         );
       })}
-      <Note at={easyAt - 2} x={RIGHT_X + 64} y={y(ITEM_Y(4)) + 6} width={760}>
-        <div style={{ ...body(30, true), color: GOOD_INK }}>An easy, honest continuation to pick instead.</div>
-      </Note>
       <Note at={limitsAt - 2} x={RIGHT_X + 64} y={y(ITEM_Y(5)) + 6} width={760}>
         <div style={{ ...body(30, true), color: ACCENT_INK }}>And the window has limits of its own.</div>
       </Note>

@@ -108,6 +108,8 @@ export const PartitionScene: React.FC = () => {
   const evenAt = n.word("part-key", "partitions even and not too small");
   const badAt = n.word("part-bad", "Not a customer ID");
   const tinyAt = n.word("part-bad", "millions of tiny folders");
+  const smallAt = n.word("part-small", "a million rows is too small to split");
+  const waitAt = n.word("part-small", "Wait until each folder");
   const fnAt = n.word("part-fn", "a function wrapped around the key");
   const appliedAt = n.word("part-duck", "DuckDB applied it");
   const stillAt = n.word("part-duck", "still read one file");
@@ -171,6 +173,8 @@ export const PartitionScene: React.FC = () => {
         <Note at={twelveAt + 2} x={X0} y={y(FOLDER_Y) + h(FOLDER_H) + h(14)}>
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
             <Num>{PARTITION.files}</Num> files, <Num>{count(fewest)}</Num> to <Num>{count(most)}</Num> rows each
+            <span style={{ color: INK, fontWeight: 500, opacity: ease(frame, smallAt, 10) }}>: too small to split outside a demo.</span>
+            <span style={{ color: OK_INK, fontWeight: 500, opacity: ease(frame, waitAt, 10) }}> Wait until each folder would hold about 1 GB.</span>
           </span>
         </Note>
 

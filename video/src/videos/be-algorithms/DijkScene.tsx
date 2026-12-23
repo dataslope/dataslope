@@ -159,7 +159,7 @@ export const DijkScene: React.FC = () => {
           />
         ))}
         <Line at={throughCAt + 6} x={140} y={y(700)} size={22} color={INK_SOFT} weight={500}>
-          The page prints
+          Its output
         </Line>
         <Line at={throughCAt + 8} x={320} y={y(700)} size={22} weight={500}>
           <span style={{ fontFamily: MONO, fontWeight: 500, color: OK_INK }}>{printed}</span>

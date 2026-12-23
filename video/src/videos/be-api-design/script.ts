@@ -29,9 +29,10 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   HATEOAS, and is it required for REST?"; 16. "What is content
  *   negotiation?"
  *
- * The opening takes up Part 2's bridge (every box talks to the others
- * through an API) without naming it, so it stands alone; the close bridges
- * into Part 4 (behind the API, the data has to live somewhere). The page's
+ * The opening draws a backend's boxes and calls every arrow an API, which
+ * follows Part 2's finished design without naming it, so it stands alone;
+ * the close names Part 4 and leaves its opening line (behind an API, the
+ * data has to live somewhere) to it. The page's
  * blog (articles and their comments) is the example throughout.
  *
  * On screen, beat by beat (what phase 2 builds; red the trap, green the right
@@ -110,8 +111,10 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     faded. styles-graphql: one query naming its fields, one response;
  *     a cache and a meter greyed. styles-grpc: two services joined by a
  *     binary stream. styles-mix: the edge with REST, the inside with gRPC.
- *   rapid-in: the RapidFire list, 11 to 16. r-naming: the page's three
- *     paths, and "PATCH /articles/42 {status: published}". r-blog: the
+ *   rapid-in: the RapidFire list, 11 to 16. r-naming-draft: an assistant's
+ *     "POST /createArticle", which "No verbs in paths" strikes for "POST
+ *     /articles" (the video's own, on the page's rule). r-naming: the page's
+ *     three paths, and "PATCH /articles/42 {status: published}". r-blog: the
  *     page's verb and path table, then "201 Created, Location:
  *     /articles/43". r-version: an article as v1 clients read it, a
  *     removed field (red) and a retyped one; r-version-path: "GET
@@ -211,7 +214,7 @@ export const script: NarrationScript = {
     },
     {
       id: "hook-blog",
-      text: "Most answers here use one example, the page's own: a blog, with articles and their comments.",
+      text: "Most answers here use one example: a blog, with articles and their comments.",
       pauseAfter: 0.6,
     },
     {
@@ -467,6 +470,11 @@ export const script: NarrationScript = {
       pauseAfter: 0.5,
     },
     {
+      id: "r-naming-draft",
+      text: "An assistant drafts an endpoint: POST to slash create article. What would you change?",
+      pauseAfter: 0.6,
+    },
+    {
       id: "r-naming",
       text: "Name resources with plural nouns for collections and IDs for members: articles, article forty-two, its comments beneath it. No verbs in paths: the method is the verb. An action like publish becomes a state change: patch the status to published.",
       pauseAfter: 0.6,
@@ -506,7 +514,7 @@ export const script: NarrationScript = {
     },
     {
       id: "next",
-      text: "Behind every one of these endpoints, the data has to live somewhere. Next: databases.",
+      text: "Next: databases.",
     },
   ],
 };

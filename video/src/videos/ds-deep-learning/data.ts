@@ -61,9 +61,6 @@ export const BACKPROP = results.backprop as {
   finiteDiff: number;
 };
 
-/** The page's own block: the sigmoid's slope at -2, 0 and 2, by formula and by finite difference. */
-export const PAGE_CHECK = results.pageCheck as { z: number[]; analytic: number[]; numeric: number[]; max: number };
-
 /** Ten layers of a factor below one and above one. */
 export const VANISH = results.vanish as {
   small: number;

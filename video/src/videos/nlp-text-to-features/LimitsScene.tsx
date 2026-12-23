@@ -3,11 +3,11 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { label, note, TABULAR } from "../../editorial/style";
-import { FigLabel, Ink, NextLine, Note } from "../../editorial/ui";
+import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { CONTEXT, SARCASM, signed, UNKNOWN, type Trace } from "./data";
-import { Chip, FIG_Y, Headline, INK, INK_SOFT, Kicker, LOST_INK, Mark, NEG, NEG_INK, POS, POS_INK, Reveal, Spot, Strike, TokenCol, TokenRow, X0 } from "./parts";
+import { Chip, FIG_Y, Headline, INK, INK_SOFT, Kicker, LOST_INK, NEG, NEG_INK, POS, POS_INK, Reveal, Spot, Strike, TokenCol, TokenRow, X0 } from "./parts";
 
 const ROW_Y = { sarcasm: 342, context: 456, missing: 594 } as const;
 const ROW_LABEL_W = 210;
@@ -15,10 +15,7 @@ const CHIPS_X = X0 + ROW_LABEL_W;
 const SUM_X = 1100;
 const VERDICT_X = 1200;
 const CHIP = 26;
-const BASELINE_Y = 690;
-const LEARN_Y = 748;
-const DATES_Y = 806;
-const NEXT_Y = 858;
+const BASELINE_Y = 726;
 /** A run-in label before 26px text: within 12% of it, so each is one line. */
 const LEAD_SIZE = 24;
 
@@ -28,8 +25,8 @@ const inkFor = (l: string) => (l === "positive" ? POS_INK : l === "negative" ? N
 /**
  * Where the rules run out, from the lesson's limits list: sarcasm scored on
  * its words, a word whose sense depends on context (put in the negative list
- * for brakes, it sinks a thriller), and a word in neither list. Then why a rule-based baseline is still worth building, what learned
- * models keep from this unit, and the bridge to Unit 5: these ideas are old.
+ * for brakes, it sinks a thriller), and a word in neither list. Then why a
+ * rule-based baseline is still worth building.
  */
 export const LimitsScene: React.FC = () => {
   const n = useNarration();
@@ -52,14 +49,6 @@ export const LimitsScene: React.FC = () => {
   const fastAt = n.word("baseline", "fast");
   const dataAt = n.word("baseline", "no training data");
   const beatAt = n.word("baseline", "score to beat");
-  const labeledAt = n.word("learn", "labeled examples");
-  const stillAt = n.word("learn", "still tokenize");
-  const cleanAt = n.word("learn", "clean");
-  const countAt = n.word("learn", "count");
-  const olderAt = n.word("next", "much older");
-  const idfAt = n.word("next", "IDF dates");
-  const pairsAt = n.word("next", "counting word pairs");
-  const nextEnd = n.beat("next").to;
 
   const rowLabel = (text: string, at: number, top: number) => (
     <Ink at={at} dur={12} style={{ left: X0, top: y(top) + 8, ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
@@ -69,7 +58,7 @@ export const LimitsScene: React.FC = () => {
 
   return (
     <AbsoluteFill>
-      {/* ── Sound: each case, the strike, the baseline's three points, the dates, the close ── */}
+      {/* ── Sound: each case, the strike, the baseline's three points ── */}
       <Sfx name="el-pencil" at={ohAt - 4} level={-36} />
       <Sfx name="el-scratch" at={winkAt} level={-32} />
       <Sfx name="el-tap" at={brakesAt - 2} level={-30} />
@@ -80,8 +69,6 @@ export const LimitsScene: React.FC = () => {
       {[fastAt, dataAt, beatAt].map((t, i) => (
         <Sfx key={i} name="el-tap" at={t - 2} level={-31} />
       ))}
-      <Sfx name="el-pencil" at={idfAt - 6} level={-36} />
-      <Sfx name="el-chime" at={nextEnd + 8} level={-33} />
 
       <Kicker at={start - 10}>Rule-based sentiment</Kicker>
       <Headline at={start - 4} second={ceilingsAt - 4} italic="ceilings.">
@@ -122,11 +109,11 @@ export const LimitsScene: React.FC = () => {
       <TraceRow trace={UNKNOWN} top={y(ROW_Y.missing)} at={missingAt - 2} verdictAt={nothingAt} />
       <Note at={nothingAt + 4} x={CHIPS_X} y={y(ROW_Y.missing) + 46}>
         <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
-          In the lesson’s lists, <i>unpredictable</i> is in neither
+          In the two lists, <i>unpredictable</i> is in neither
         </span>
       </Note>
 
-      {/* Why build one anyway, and what learned models keep. */}
+      {/* Why build one anyway. */}
       <Note at={baselineAt - 2} x={X0} y={y(BASELINE_Y)}>
         <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
           <span style={{ ...label(LEAD_SIZE, INK_SOFT), marginRight: 16 }}>A baseline first</span>
@@ -135,29 +122,6 @@ export const LimitsScene: React.FC = () => {
           <Reveal at={beatAt - 2}>{", a score to beat"}</Reveal>
         </span>
       </Note>
-      <Note at={labeledAt - 4} x={X0} y={y(LEARN_Y)}>
-        <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
-          <span style={{ ...label(LEAD_SIZE, INK_SOFT), marginRight: 16 }}>Learned models</span>
-          <Reveal at={stillAt - 2}>still </Reveal>
-          <Mark at={stillAt + 2}>tokenize</Mark>
-          <Reveal at={cleanAt - 2}>{", "}</Reveal>
-          <Mark at={cleanAt - 2}>clean</Mark>
-          <Reveal at={countAt - 2}>{" and "}</Reveal>
-          <Mark at={countAt - 2}>count</Mark>
-        </span>
-      </Note>
-
-      {/* The bridge: two dates, then the next video. */}
-      <Note at={olderAt} x={X0} y={y(DATES_Y)}>
-        <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
-          <span style={{ ...label(LEAD_SIZE, INK_SOFT), marginRight: 16 }}>Older than they look</span>
-          <Reveal at={idfAt - 2}>IDF, 1972</Reveal>
-          <Reveal at={pairsAt - 2}>{"  ·  Counting word pairs, 1948"}</Reveal>
-        </span>
-      </Note>
-      <NextLine at={pairsAt + 10} x={X0} y={y(NEXT_Y)} width={760}>
-        how the field got here
-      </NextLine>
     </AbsoluteFill>
   );
 };

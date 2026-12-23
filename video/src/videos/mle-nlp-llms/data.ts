@@ -37,7 +37,7 @@ export const TOKENS = results.tokens as {
   embeddingTable: number;
 };
 
-/** Question 13: the track's 167 answers searched by shared words. */
+/** Question 13: the track's answers searched by shared words. */
 export const RETRIEVAL = results.retrieval as {
   passages: number;
   query: string;

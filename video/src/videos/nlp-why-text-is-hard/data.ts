@@ -6,7 +6,7 @@ import m from "./measurements.json";
 // (no Remotion, no DOM).
 //
 //   HOOK      what-is-nlp.mdx's opening sentence: its characters and tokens
-//   SPLIT     what-is-nlp.mdx, "why .split() is not enough"
+//   WHY       the opening sentence's "can't" and the two tokens it becomes
 //   LAYERS    what-is-nlp.mdx's layers, on three words of the pipeline sentence
 //   PIPE      the-nlp-pipeline.mdx, "Watching a list flow through the pipeline"
 //   ORDER     the-nlp-pipeline.mdx, "Order matters: a concrete example"
@@ -46,11 +46,11 @@ export const HOOK = {
   pieces: m.hook.split,
 };
 
-export const SPLIT = {
-  text: m.split.text,
-  pieces: m.split.pieces,
-  tokens: m.split.tokens,
-  tokenPiece: m.split.tokenPiece,
+/** "can't" and the tokens word_tokenize cut it into, for Fig. 4. */
+const CANT = HOOK.pieces.indexOf("can't");
+export const WHY = {
+  word: HOOK.pieces[CANT],
+  tokens: HOOK.tokens.filter((_, j) => HOOK.tokenPiece[j] === CANT),
 };
 
 // ── Part 2 ──────────────────────────────────────────────────────────────────
@@ -108,15 +108,14 @@ export const ORDER = {
   },
 };
 
-export const STOPWORDS = m.stopwords;
+/** `about` is the count to the nearest ten: the list is revised now and then. */
+export const STOPWORDS = { ...m.stopwords, about: Math.round(m.stopwords.count / 10) * 10 };
 
 // ── What the narration says aloud ───────────────────────────────────────────
 // script.ts speaks these numbers as words; if a re-run of measure.py ever
 // changed one, the video would contradict itself, so it stops here instead.
 const SPOKEN: [string, number, number][] = [
   ["sixty-two characters", HOOK.chars, 62],
-  ["eight pieces", SPLIT.pieces.length, 8],
-  ["twelve tokens", SPLIT.tokens.length, 12],
   ["thirteen tokens", PIPE.stages[0].tokens.length, 13],
   ["eleven left", PIPE.stages[2].tokens.length, 11],
   ["five little words", dropped(3).length, 5],

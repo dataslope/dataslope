@@ -390,7 +390,6 @@ const Population: React.FC<{ c: Ctx }> = ({ c }) => {
  * list on the left, ticked as the round goes, and each answer on the right.
  */
 export const RapidScene: React.FC = () => {
-  const frame = useCurrentFrame();
   const n = useNarration();
   const { y, h } = useLayout();
   const c: Ctx = { w: (b, p) => n.word(b, p), y, h };
@@ -398,12 +397,7 @@ export const RapidScene: React.FC = () => {
   const from = n.beat("rapid-in").from;
   const fourAt = n.word("rapid-in", "four questions");
   const eachAt = n.word("rapid-in", "one answer each");
-  const backAt = n.word("next", "Back to SQL");
-  const bridge = [
-    { text: "rankings", at: n.word("next", "rankings") },
-    { text: "running totals", at: n.word("next", "running totals") },
-    { text: "the latest row per customer", at: n.word("next", "the latest row per customer") },
-  ];
+  const nextAt = n.word("next", "Next");
   const end = n.beat("next").from;
 
   const items: RapidItem[] = [
@@ -441,17 +435,9 @@ export const RapidScene: React.FC = () => {
           <Population c={c} />
         </Fade>
 
-        <NextLine at={backAt} x={R_X + 40} y={y(840)} width={960}>
+        <NextLine at={nextAt} x={R_X + 40} y={y(840)} width={960}>
           advanced SQL
         </NextLine>
-        <div style={{ position: "absolute", left: R_X + 360, top: y(840) + 30, ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
-          {bridge.map((b, i) => (
-            <span key={b.text} style={{ opacity: ease(frame, b.at - 2, 10) }}>
-              {i ? ", " : ""}
-              {b.text}
-            </span>
-          ))}
-        </div>
       </Drift>
     </AbsoluteFill>
   );

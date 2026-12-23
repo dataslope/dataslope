@@ -23,7 +23,7 @@ const ROW_C = { def: 236, why: 276, fig: 330, blindRows: 378, failLabel: 627, fa
  * Question 5. Idempotent: run it again, the same result; it matters because
  * pipelines retry. The page's customer_events loaded into dim_customer by a
  * blind INSERT, run twice: 12 rows, then 24. The page's rebuild instead, its
- * transaction marked (Postgres has no CREATE OR REPLACE TABLE), run twice:
+ * transaction marked, run twice:
  * two 12-row results, one fingerprint. A rebuild whose CREATE fails after
  * the DROP rolls back, and the old table is there, 12 rows. Then the two
  * routes, side by side: rebuild while small, merge on a key once it isn't.
@@ -41,18 +41,17 @@ export const IdemScene: React.FC = () => {
   const retryAt = n.word("idem", "pipelines retry");
   const crashAt = n.word("idem", "a job that crashes after writing");
 
-  const blindAt = n.word("idem-blind", "Load the page's customer dimension");
+  const blindAt = n.word("idem-blind", "Load a customer dimension");
   const insertAt = n.word("idem-blind", "with a blind insert");
   const doublesAt = n.word("idem-blind", "a retry doubles it");
   const twelveAt = n.word("idem-blind", "twelve customers");
   const twentyFourAt = n.word("idem-blind", "twenty-four rows");
 
   const rebuildAt = n.word("idem-rebuild", "Rebuild it from the source");
-  const noReplaceAt = n.word("idem-rebuild", "Postgres has no create or replace table");
-  const dropsAt = n.word("idem-rebuild", "drops and recreates it");
-  const txnAt = n.word("idem-rebuild", "inside one transaction");
-  const twiceAt = n.word("idem-rebuild", "Run it twice");
-  const identicalAt = n.word("idem-rebuild", "identical");
+  const dropsAt = n.word("idem-swap", "drop it and recreate it");
+  const txnAt = n.word("idem-swap", "inside one transaction");
+  const twiceAt = n.word("idem-twice", "Run it twice");
+  const identicalAt = n.word("idem-twice", "identical");
 
   const failAt = n.word("idem-fail", "if a rebuild fails after the drop");
   const rollsAt = n.word("idem-fail", "the transaction rolls back");
@@ -114,7 +113,7 @@ export const IdemScene: React.FC = () => {
         {/* ── A blind insert, retried ── */}
         <Note at={blindAt} x={X0} y={row("fig")} out={blindOut}>
           <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>
-            The page&apos;s <span style={{ fontFamily: MONO, fontSize: "0.92em", fontWeight: 500 }}>customer_events</span> into{" "}
+            <span style={{ fontFamily: MONO, fontSize: "0.92em", fontWeight: 500 }}>customer_events</span> into{" "}
             <span style={{ fontFamily: MONO, fontSize: "0.92em", fontWeight: 500 }}>dim_customer</span>
             <span style={{ opacity: ease(frame, insertAt, 10) }}>, by a blind INSERT</span>
           </span>
@@ -153,7 +152,7 @@ export const IdemScene: React.FC = () => {
         <Note at={rebuildAt} x={X0} y={row("fig")}>
           <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>
             Rebuilt from the source
-            <span style={{ color: INK_SOFT, opacity: ease(frame, noReplaceAt, 10) }}>, in one transaction</span>
+            <span style={{ color: INK_SOFT, opacity: ease(frame, txnAt, 10) }}>, in one transaction</span>
           </span>
         </Note>
         <SqlListing

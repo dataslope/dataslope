@@ -300,7 +300,7 @@
       }
     },
     "vector": {
-      "setup": "df = pd.DataFrame({\"price\": np.arange(1, 6), \"qty\": np.arange(5, 0, -1)})\nn = 1_000_000\nbig = pd.DataFrame({\"price\": np.arange(n) % 5 + 1, \"qty\": 5 - np.arange(n) % 5})\n\ndef _loop(frame):\n    revenue = []\n    for p, q in zip(frame[\"price\"], frame[\"qty\"]):\n        revenue.append(p * q)\n    return revenue\n\ndef _best(f, k):\n    ts = []\n    for _ in range(k):\n        t = time.perf_counter()\n        f()\n        ts.append(time.perf_counter() - t)\n    return min(ts)",
+      "setup": "df = pd.DataFrame({\"price\": np.arange(1, 6), \"qty\": np.arange(5, 0, -1)})\nn = 1_000_000\nbig = pd.DataFrame({\"price\": np.arange(n) % 5 + 1, \"qty\": 5 - np.arange(n) % 5})\n\ndef _loop(frame):\n    revenue = []\n    for p, q in zip(frame[\"price\"], frame[\"qty\"]):\n        revenue.append(p * q)\n    return revenue",
       "steps": {
         "frame": {
           "code": "df",
@@ -518,28 +518,6 @@
             "kind": "value",
             "repr": "True",
             "str": "True"
-          },
-          "stdout": "",
-          "warnings": []
-        },
-        "loopMs": {
-          "code": "round(_best(lambda: _loop(big), 3) * 1000, 1)",
-          "ok": true,
-          "value": {
-            "kind": "value",
-            "repr": "409.5",
-            "str": "409.5"
-          },
-          "stdout": "",
-          "warnings": []
-        },
-        "vecMs": {
-          "code": "round(_best(lambda: big[\"price\"] * big[\"qty\"], 30) * 1000, 2)",
-          "ok": true,
-          "value": {
-            "kind": "value",
-            "repr": "0.9",
-            "str": "0.9"
           },
           "stdout": "",
           "warnings": []
@@ -1879,24 +1857,74 @@
     "category": {
       "setup": "df = pd.DataFrame({\n    \"region\": [\"North\", \"South\", \"East\", \"West\", \"North\", \"South\"] * 50,\n    \"amount\": list(range(300)),\n})\nsize = pd.Series([\"high\", \"low\", \"medium\", \"low\"])",
       "steps": {
-        "before": {
-          "code": "int(df[\"region\"].memory_usage(deep=True, index=False))",
+        "strings": {
+          "code": "df[\"region\"].head(4)",
           "ok": true,
           "value": {
-            "kind": "value",
-            "repr": "8900",
-            "str": "8900"
+            "kind": "series",
+            "name": "region",
+            "index": [
+              "0",
+              "1",
+              "2",
+              "3"
+            ],
+            "indexName": null,
+            "values": [
+              "North",
+              "South",
+              "East",
+              "West"
+            ],
+            "dtype": "str"
           },
           "stdout": "",
           "warnings": []
         },
-        "after": {
-          "code": "df[\"region\"] = df[\"region\"].astype(\"category\")\nint(df[\"region\"].memory_usage(deep=True, index=False))",
+        "codes": {
+          "code": "df[\"region\"] = df[\"region\"].astype(\"category\")\ndf[\"region\"].cat.codes.rename(\"code\").head(4)",
           "ok": true,
           "value": {
-            "kind": "value",
-            "repr": "418",
-            "str": "418"
+            "kind": "series",
+            "name": "code",
+            "index": [
+              "0",
+              "1",
+              "2",
+              "3"
+            ],
+            "indexName": null,
+            "values": [
+              "1",
+              "2",
+              "0",
+              "3"
+            ],
+            "dtype": "int8"
+          },
+          "stdout": "",
+          "warnings": []
+        },
+        "lookup": {
+          "code": "pd.Series(df[\"region\"].cat.categories, name=\"region\")",
+          "ok": true,
+          "value": {
+            "kind": "series",
+            "name": "region",
+            "index": [
+              "0",
+              "1",
+              "2",
+              "3"
+            ],
+            "indexName": null,
+            "values": [
+              "East",
+              "North",
+              "South",
+              "West"
+            ],
+            "dtype": "str"
           },
           "stdout": "",
           "warnings": []

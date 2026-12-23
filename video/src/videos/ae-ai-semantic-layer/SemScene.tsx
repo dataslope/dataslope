@@ -118,9 +118,9 @@ export const SemScene: React.FC = () => {
   const tradeFrom = n.beat("sem-trade").from;
   const coverageAt = n.word("sem-trade", "The price is coverage");
   const onlyAt = n.word("sem-trade", "can only answer");
-  const routeAt = n.word("sem-trade", "route modeled questions");
-  const fallAt = n.word("sem-trade", "fall back to text-to-SQL");
-  const end = n.beat("sem-trade").to;
+  const routeAt = n.word("sem-route", "route modeled questions");
+  const fallAt = n.word("sem-route", "fall back to text-to-SQL");
+  const end = n.beat("sem-route").to;
 
   const top = y(286);
   const layerTop = top;

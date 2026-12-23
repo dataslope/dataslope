@@ -428,7 +428,7 @@ const Memo: React.FC<{ c: Ctx }> = ({ c }) => {
       </Line>
       <Row values={[...fibs.slice(0, 10), last]} x={R_X} y={c.T + c.h(102)} at={tabAt + 4} w={56} gap={6} size={21} />
       <Line at={tabAt + 26} x={R_X} y={c.T + c.h(166)} size={21} color={INK_SOFT}>
-        fib(0) to fib(10): the page prints <Num>{last}</Num>
+        From fib(0) to fib(10), <Num>{last}</Num>
       </Line>
       <Line at={naiveAt} x={R_X} y={c.T + c.h(226)} size={23} weight={500}>
         Calls to compute fib(30)

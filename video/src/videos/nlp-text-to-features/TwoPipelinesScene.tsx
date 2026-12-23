@@ -103,7 +103,7 @@ export const TwoPipelinesScene: React.FC = () => {
       <Headline at={start - 4} second={start + 10} italic="two pipelines.">
         One review,
       </Headline>
-      <FigLabel n="3" title="One review through two pipelines, from the lesson" at={start - 2} x={X0} y={y(FIG_Y)} />
+      <FigLabel n="3" title="One review through two pipelines" at={start - 2} x={X0} y={y(FIG_Y)} />
 
       {/* The review, as the lesson writes it, underlined as it is read. */}
       <Ink at={sentenceAt - 4} dur={22} style={{ left: X0, top: y(REVIEW_Y), ...body(42), color: INK, whiteSpace: "nowrap" }}>

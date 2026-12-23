@@ -18,10 +18,10 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *      shape-and-outliers.mdx: skew named for its tail, two peaks as two
  *      groups, heavy tails, and an outlier as a question rather than a
  *      verdict.
- *   4. Always plot first ("dino" to "next"), after visualizing-distributions
+ *   4. Always plot first ("dino" to "habit"), after visualizing-distributions
  *      .mdx and the "Trusting a summary without looking" section of
  *      statistical-fallacies.mdx: the Datasaurus Dozen, the bin trap, and
- *      which plot when. It ends on Unit 3's question, what a probability is.
+ *      which plot when. It ends on the habit: plot first.
  *
  * Every animation in the scenes is cued to a word below, so edit freely: a cue
  * whose word disappears throws in the Studio rather than silently drifting.
@@ -339,10 +339,6 @@ export const script: NarrationScript = {
       pauseAfter: 0.35,
     },
     { id: "violin", text: "A violin can. It draws the shape the box leaves out.", pauseAfter: 0.7 },
-    { id: "habit", text: "Whatever you pick, plot FIRST, and summarize second.", pauseAfter: 0.7 },
-    {
-      id: "next",
-      text: "A summary and a plot describe the data you have. To reason about data you haven't seen, you need probability... starting with what a probability even means.",
-    },
+    { id: "habit", text: "Whatever you pick, plot FIRST, and summarize second." },
   ],
 };

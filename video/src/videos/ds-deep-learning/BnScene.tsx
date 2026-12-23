@@ -21,6 +21,8 @@ const LINES = [
 const WHY_X = 1300;
 const WHY_Y = 380;
 const WHY_ROW = 64;
+/** The reason that answers the question. */
+const ANSWER = 4;
 
 /**
  * Question 10 on one unit's pre-activations across a batch of eight (mean
@@ -36,7 +38,8 @@ export const BnScene: React.FC = () => {
 
   const from = n.beat("bn").from;
   const qAt = n.word("bn", "Question ten");
-  const textAt = n.word("bn", "What is batch normalization");
+  const textAt = n.word("bn", "A network does well");
+  const couldAt = n.word("bn", "How could batch normalization");
   const eachAt = n.word("bn-each", "For each unit");
   const acrossAt = n.word("bn-each", "across the mini-batch");
   const scalesAt = n.word("bn-each", "shifts and scales the unit's inputs");
@@ -49,9 +52,9 @@ export const BnScene: React.FC = () => {
     { text: "Larger learning rates", at: n.word("bn-why", "tolerates larger learning rates") },
     { text: "The starting weights matter less", at: n.word("bn-why", "makes the starting weights matter less") },
     { text: "Inference: running averages", at: n.word("bn-why", "At inference it uses running averages") },
-    { text: "Transformers: layer norm, per example", at: n.word("bn-why", "Transformers use layer norm") },
+    { text: "If those are off, single examples go wrong", at: n.word("bn-off", "if those averages are off") },
+    { text: "Transformers: layer norm, per example", at: n.word("bn-layer", "Transformers use layer norm") },
   ];
-  const archInAt = n.word("arch-in", "The last two long ones");
   const end = n.beat("arch-in").to;
 
   const pos = (line: number, v: number) => LEFT + ((v - LINES[line].lo) / (LINES[line].hi - LINES[line].lo)) * (RIGHT - LEFT);
@@ -72,12 +75,12 @@ export const BnScene: React.FC = () => {
         {/* Held to the cut, as every other scene is: clearing on the bridge's
             last word left a blank page through the gap. */}
         <QuestionCard n={10} at={qAt - 4} textAt={textAt - 4} size={60}>
-          What is batch normalization, and why does it help?
+          A network does well on whole batches, and badly on one example at a time. How could batch normalization cause that?
         </QuestionCard>
 
         <Fade from={from}>
           {LINES.map((line, i) => {
-            const shown = [eachAt - 2, scalesAt, gammaAt - 2][i];
+            const shown = [couldAt, scalesAt, gammaAt - 2][i];
             const p = ease(frame, shown, 16);
             return (
               <React.Fragment key={i}>
@@ -95,11 +98,11 @@ export const BnScene: React.FC = () => {
               </React.Fragment>
             );
           })}
-          <Tagline x={X0} y={y(LINES[0].y) - h(62)} at={eachAt} size={22} color={INK}>
+          <Tagline x={X0} y={y(LINES[0].y) - h(62)} at={couldAt + 2} size={22} color={INK}>
             {/* Words, so not tabular: that sets the hyphen a digit wide. */}
             <span style={{ fontVariantNumeric: "normal" }}>
-              One unit&apos;s input,{" "}
-              <span style={{ opacity: ease(frame, acrossAt - 2, 10) }}>across a mini-batch of {BN.batch.length} examples</span>
+              One unit&apos;s input
+              <span style={{ opacity: ease(frame, acrossAt - 2, 10) }}>, across a mini-batch of {BN.batch.length} examples</span>
             </span>
           </Tagline>
           <Tagline x={X0} y={y(LINES[1].y) - h(62)} at={scalesAt + 2} size={22} color={INK}>
@@ -160,8 +163,8 @@ export const BnScene: React.FC = () => {
             <Note key={r.text} at={r.at - 2} x={WHY_X} y={y(WHY_Y) + i * h(WHY_ROW)}>
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                 <Tick at={r.at + 2} size={24} color={i < 3 ? OK : INK_SOFT} />
-                <span style={{ ...note(24, i < 3 ? INK : INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>
-                  {i === reasons.length - 1 ? <Mark at={archInAt}>{r.text}</Mark> : r.text}
+                <span style={{ ...note(24, i < 3 || i === ANSWER ? INK : INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>
+                  {i === ANSWER ? <Mark at={r.at + 4}>{r.text}</Mark> : r.text}
                 </span>
               </div>
             </Note>

@@ -33,9 +33,7 @@ export const RapidScene: React.FC = () => {
   const throughAt = n.word("r-connect", "Through the interfaces");
   const apiAt = n.word("r-connect", "a semantic layer API");
   const catalogAt = n.word("r-connect", "catalog metadata");
-  const mcpAt = n.word("r-connect", "The Model Context Protocol");
-  const exposeAt = n.word("r-connect", "a common way to expose them");
-  const dbtAt = n.word("r-connect", "dbt Labs publishes an MCP server");
+  const mcpAt = throughAt + 8;
   const userAt = n.word("r-connect-design", "Run the assistant as the user");
   const permsAt = n.word("r-connect-design", "row and column permissions");
   const superAt = n.word("r-connect-design", "never as a superuser");
@@ -64,7 +62,6 @@ export const RapidScene: React.FC = () => {
       <Sfx name="el-tap" at={apiAt} level={-32} />
       <Sfx name="el-tap" at={catalogAt} level={-32} />
       <Sfx name="el-tap" at={mcpAt} level={-31} />
-      <Sfx name="el-pencil" at={exposeAt} level={-35} />
       {[userAt, readOnlyAt, limitsAt, logAt].map((at, i) => (
         <Sfx key={i} name="el-pop" at={at + 4} level={-33} />
       ))}
@@ -98,12 +95,8 @@ export const RapidScene: React.FC = () => {
         />
         <Box x={MCP.x} y={mcpTop} w={MCP.w} h={boxH} at={mcpAt} title="MCP" sub="Model Context Protocol" size={24} subSize={20} />
         <Flow points={[[ASST.x + ASST.w + 8, mid], [MCP.x - 8, mid]]} at={mcpAt + 6} />
-        <Flow points={[[MCP.x + MCP.w + 8, mid - h(14)], [MCP.x + MCP.w + 24, mid - h(14)], [MCP.x + MCP.w + 24, apiTop + boxH / 2], [IFACE.x - 8, apiTop + boxH / 2]]} at={exposeAt} />
-        <Flow points={[[MCP.x + MCP.w + 8, mid + h(14)], [MCP.x + MCP.w + 24, mid + h(14)], [MCP.x + MCP.w + 24, catTop + boxH / 2], [IFACE.x - 8, catTop + boxH / 2]]} at={exposeAt + 6} />
-        <Ink at={dbtAt} dur={14} style={{ left: MCP.x, top: mcpTop + boxH + h(18) }}>
-          <div style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>dbt Labs publishes</div>
-          <div style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>an MCP server</div>
-        </Ink>
+        <Flow points={[[MCP.x + MCP.w + 8, mid - h(14)], [MCP.x + MCP.w + 24, mid - h(14)], [MCP.x + MCP.w + 24, apiTop + boxH / 2], [IFACE.x - 8, apiTop + boxH / 2]]} at={apiAt + 4} />
+        <Flow points={[[MCP.x + MCP.w + 8, mid + h(14)], [MCP.x + MCP.w + 24, mid + h(14)], [MCP.x + MCP.w + 24, catTop + boxH / 2], [IFACE.x - 8, catTop + boxH / 2]]} at={catalogAt + 4} />
 
         {/* The design points, on the parts of the path they govern. */}
         <Ink at={userAt + 4} dur={12} style={{ left: ASST.x, top: mid + asstH / 2 + h(26) }}>
@@ -131,12 +124,12 @@ export const RapidScene: React.FC = () => {
           </Ink>
         </div>
         {/* Logged where every request passes: under MCP. */}
-        <Ink at={logAt + 4} dur={12} style={{ left: MCP.x, top: mcpTop + boxH + h(100) }}>
+        <Ink at={logAt + 4} dur={12} style={{ left: MCP.x, top: mcpTop + boxH + h(19) }}>
           <Chip tone="green" size={22}>
             logged
           </Chip>
         </Ink>
-        <Ink at={auditAt} dur={12} style={{ left: MCP.x, top: mcpTop + boxH + h(150) }}>
+        <Ink at={auditAt} dur={12} style={{ left: MCP.x, top: mcpTop + boxH + h(69) }}>
           <span style={{ ...note(21, INK), whiteSpace: "nowrap" }}>For audit, and the golden set</span>
         </Ink>
       </Drift>

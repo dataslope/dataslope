@@ -256,7 +256,7 @@ export const LeadScene: React.FC = () => {
             <span style={{ ...note(25, INK_SOFT), whiteSpace: "nowrap" }}>that catches it</span>
           </Note>
           <Note at={closeAt} x={X0} y={base + h(56)}>
-            <span style={madeUp()}>Made up for this video</span>
+            <span style={madeUp()}>Made-up numbers</span>
           </Note>
         </Clear>
       </Drift>

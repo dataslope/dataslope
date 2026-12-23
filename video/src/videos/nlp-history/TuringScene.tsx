@@ -6,7 +6,8 @@ import { ACCENT_INK, headline, INK, INK_SOFT, label } from "../../editorial/styl
 import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { Headline, Kicker, Spot, Strike, Svg, Tag, Tick } from "./parts";
+import { PASSED } from "./data";
+import { Headline, Kicker, Mark, Spot, Strike, Svg, Tag, Tick } from "./parts";
 
 const segLen = (a: readonly [number, number], b: readonly [number, number]) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 
@@ -83,7 +84,7 @@ const JudgeLabel: React.FC<{ x: number; top: number; at: number }> = ({ x, top, 
  * and puts a test in its place. The imitation game (Fig. 6): a judge at a
  * terminal, typed slips going back and forth to two sealed booths, a person
  * in one and a machine in the other. If the judge cannot tell which is
- * which, the machine passes. Then its two names.
+ * which, the machine passes. Then its two names, and a study that ran it.
  */
 export const TuringScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -102,9 +103,11 @@ export const TuringScene: React.FC = () => {
   const whichAt = n.word("game", "which is which");
   const passesAt = n.word("game", "passes");
   const imitationAt = n.word("name", "imitation game");
-  const turingTestAt = n.word("name", "Turing test");
-  const chatbotAt = n.word("name", "every chatbot");
-  const fourAt = n.word("turing-out", "Four years later");
+  const turingTestAt = n.word("passed", "Turing test");
+  const studyAt = n.word("passed", "study");
+  const pickedAt = n.word("passed", "judges picked");
+  const shareAt = n.word("passed", "seventy-three");
+  const fourAt = n.word("turing-out", "four years");
 
   // ── The figure ──
   // Two booths standing apart (nlp-history-booths, 1303x879): no channel
@@ -146,6 +149,8 @@ export const TuringScene: React.FC = () => {
       <Sfx name="el-tap" at={whichAt} level={-29} />
       <Sfx name="el-pencil" at={passesAt} level={-34} />
       <Sfx name="el-tap" at={turingTestAt} level={-28} />
+      <Sfx name="el-pencil" at={studyAt - 2} level={-34} />
+      <Sfx name="el-tap" at={shareAt} level={-28} />
 
       <Kicker at={from - 6}>1950: Alan Turing</Kicker>
       <Headline
@@ -186,13 +191,16 @@ export const TuringScene: React.FC = () => {
         <Tick x={doorB[0] + 150} y={floor + 34} at={passesAt} />
       </div>
       <div style={{ position: "absolute", left: 96, top: y(820), display: "flex", gap: "0.3em", ...headline(38, true), whiteSpace: "nowrap" }}>
-        <Ink at={chatbotAt - 2} style={{ position: "relative" }}>
-          Every chatbot since has been
+        <Ink at={pickedAt - 2} style={{ position: "relative" }}>
+          Judges picked one chatbot over the person
         </Ink>
-        <Ink at={chatbotAt + 10} style={{ position: "relative" }}>
-          chasing it.
+        <Ink at={shareAt - 4} style={{ position: "relative" }}>
+          <Mark at={shareAt}>{PASSED.share}% of the time.</Mark>
         </Ink>
       </div>
+      <Tag x={96} y={y(820) + 58} at={studyAt} size={22}>
+        {PASSED.by}
+      </Tag>
     </AbsoluteFill>
   );
 };

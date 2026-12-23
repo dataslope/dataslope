@@ -122,7 +122,7 @@ export const SaveScene: React.FC = () => {
             <span style={{ ...label(21, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>cooked within a week</span>
           </Note>
           <Note at={backAt + 4} x={X0} y={y(ROWS.not) + h(70)}>
-            <span style={madeUp()}>Recipes made up for this video</span>
+            <span style={madeUp()}>Made-up recipes</span>
           </Note>
 
           {/* The tree, from the button's job. */}

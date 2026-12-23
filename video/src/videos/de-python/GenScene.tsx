@@ -94,10 +94,10 @@ export const GenScene: React.FC = () => {
   const textAt = n.word("gen", "Why prefer a generator");
   const listAt = n.word("gen-yield", "A list holds every element at once");
   const genAt = n.word("gen-yield", "A generator yields one at a time");
-  const parserAt = n.word("gen-yield", "The page's parser");
-  const readsAt = n.word("gen-yield", "reads a line");
-  const splitsAt = n.word("gen-yield", "splits it");
-  const yieldsAt = n.word("gen-yield", "yields a name and a quantity");
+  const parserAt = n.word("gen-parser", "This parser");
+  const readsAt = n.word("gen-parser", "reads a line");
+  const splitsAt = n.word("gen-parser", "splits it");
+  const yieldsAt = n.word("gen-parser", "yields a name and a quantity");
   const millionAt = n.word("gen-million", "On a file of a million orders");
   const collectAt = n.word("gen-million", "collecting the rows in a list");
   const sixtyAt = n.word("gen-million", "sixty-three megabytes");
@@ -186,7 +186,7 @@ export const GenScene: React.FC = () => {
 
         {/* ── The page's parser ── */}
         <Note at={parserAt - 4} x={X0} y={lTop - h(40)} out={fig1Out}>
-          <Title>The page&apos;s parser</Title>
+          <Title>A parser that yields</Title>
         </Note>
         <Listing
           lines={P}

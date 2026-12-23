@@ -161,8 +161,8 @@ export const PairScene: React.FC = () => {
           </span>
         </Ink>
 
-        {/* ── The lesson's challenge, run twice ── */}
-        <FigLabel n="10" title="The lesson's challenge, run twice" at={enrollAt - 8} x={LIST_X} y={figY} />
+        {/* ── One enrollment, inserted twice ── */}
+        <FigLabel n="10" title="One enrollment, inserted twice" at={enrollAt - 8} x={LIST_X} y={figY} />
         <Caption at={enrollAt - 6} x={LIST_X} y={listTop - 48}>
           Enroll Linus in Math
         </Caption>

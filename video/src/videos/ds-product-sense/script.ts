@@ -8,7 +8,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * answers the fourteen questions the plan gives this page: eleven worked
  * through on one made-up app, numbered aloud, then three in a sentence each
  * (12 to 14, numbered on screen only). The page's novelty-effect question is
- * answered in Part 7, Experimentation II; Experimentation's guardrail question
+ * answered in Part 7; Experimentation's guardrail question
  * is answered here, in question 2.
  *
  *   1. a north-star metric; 2. guardrail metrics ("north").
@@ -63,8 +63,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     of them becoming weekly cooks (an absolute lift, in points) gives 1,200
  *     to 3,600 extra weekly cooks, 18% of a 20,000 goal at best.
  *   - the ratio: 200,000 saves by 100,000 users (2.0 each) to 192,000 by
- *     80,000 (2.4 each): saves down 4%, users down a fifth. Simpson's paradox
- *     and the average of ratios are said in general, with no numbers.
+ *     80,000 (2.4 each): saves down 4%, users down a fifth. The average of
+ *     ratios is said in general, with no numbers. (Simpson's paradox is
+ *     Part 7's; difference-in-differences is named here and worked there.)
  *   - competing metrics: the page's own +5% sessions and +2% unsubscribes.
  *
  * Written for Drew's ear: initialisms in plain caps ("DAU"), "A B" as the one exception, and no sentence opening on "A" before an initialism.
@@ -84,7 +85,12 @@ export const script: NarrationScript = {
     },
     {
       id: "plan",
-      text: "Product sense is that judgment, and there's no code in this round. The numbers in this video all come from one made-up recipe app. Eleven questions get a figure, and three close the round in a sentence each.",
+      text: "Product sense is that judgment, and there's no code in this round.",
+    },
+    { id: "plan-app", text: "The numbers here all come from one made-up recipe app." },
+    {
+      id: "plan-count",
+      text: "Eleven questions get a figure, and three close the round in a sentence each.",
       pauseAfter: 0.7,
     },
     { id: "north-in", text: "Begin with the number a whole team steers by." },
@@ -215,7 +221,12 @@ export const script: NarrationScript = {
     },
     {
       id: "cant-instead",
-      text: "Then randomize whole regions, or switch the change on and off by time slot. Or compare against a baseline. Difference-in-differences takes how much the treated regions moved, minus how much the untreated ones did. A synthetic control weights untreated regions into a stand-in for the treated one. An interrupted time series looks for a break in the trend at the change.",
+      text: "Then randomize whole regions, or switch the change on and off by time slot.",
+    },
+    { id: "cant-baseline", text: "Or compare against a baseline, as difference-in-differences does." },
+    {
+      id: "cant-others",
+      text: "A synthetic control weights untreated regions into a stand-in for the treated one. An interrupted time series looks for a break in the trend at the change.",
       pauseAfter: 0.7,
     },
     { id: "cant-trade", text: "Each trades some rigor for something you can actually run.", pauseAfter: 0.7 },
@@ -267,7 +278,6 @@ export const script: NarrationScript = {
       text: "A vanity metric looks good and only goes up, like total signups. Ask: if it doubled, would you know what to do differently? Prefer rates and cohorts, like week-four retention.",
     },
     { id: "r-ratio", text: "And a ratio can move because of its top, its bottom, or the mix underneath." },
-    { id: "r-simpson", text: "Shift the mix, and a rate can fall in every group yet rise overall. That's Simpson's paradox." },
     { id: "r-ratio-ex", text: "Saves per user rose from two to two point four while saves fell, because a fifth of the users left." },
     { id: "r-ratio-rule", text: "Read both halves, and add up counts across groups rather than averaging their ratios." },
     {
@@ -277,7 +287,7 @@ export const script: NarrationScript = {
     },
     {
       id: "next",
-      text: "Every case in this round ends with someone pulling the numbers. In the next one, that's you, in Python. Next: Python and pandas.",
+      text: "Every case in this round ends with someone pulling the numbers. Next: Python and pandas.",
     },
   ],
 };

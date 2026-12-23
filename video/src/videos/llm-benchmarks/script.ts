@@ -7,9 +7,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * content/courses/how-llms-work/what-benchmarks-measure.mdx,
  * benchmark-pitfalls.mdx and evaluating-for-your-task.mdx:
  *
- *   1. What benchmarks measure ("hook" to "read-in"): it opens on the last
- *      lever of Unit 4, "route to the cheapest model that passes", which needs
- *      a test to pass; a benchmark as a fixed set of questions with known
+ *   1. What benchmarks measure ("hook" to "read-in"): it opens on
+ *      "send every request to the cheapest model that passes", which needs a
+ *      test to pass; a benchmark as a fixed set of questions with known
  *      answers; the four families the lesson names; and reading a score by
  *      where it sits on the scale.
  *   2. Four pitfalls ("saturation" to "own-in"): saturation, contamination,
@@ -31,9 +31,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * (lib/generated/block-outputs.json). Scores the lessons quote in prose are
  * kept in measurements.json's "quoted", each with its line in the lesson.
  *   - The four tiers and their prices (Fig. 1) are the cost block's in
- *     evaluating-for-your-task, October 2026, which agree with
- *     pricing-structure.mdx's table: input from $0.10 (haiku) to $10.00
- *     (fable) a million tokens. "The cheapest model that passes" is
+ *     evaluating-for-your-task, its example prices, which agree with
+ *     pricing-structure.mdx's table: input from $0.10 (small) to $10.00
+ *     (flagship) a million tokens. "The cheapest model that passes" is
  *     controlling-cost.mdx's first lever.
  *   - The launch table (Fig. 2) and the scale (Fig. 4) are
  *     what-benchmarks-measure's "How to read a score" block: MMLU 92.3
@@ -98,14 +98,12 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     point for twice the money" and "two and a half times the price" are
  *     its printed lines.
  *     The verdict prices each step up per error it avoids (measure.py), as
- *     the lesson's prose now does too (it once said a minute of triage made
- *     the cheap model win, which its own table contradicts). Haiku to
- *     Sonnet removes 30,000 errors a month (9% to 6% of a million) for
- *     $1,567.50 more, about 5.2 cents an error;
- *     Sonnet to Opus removes 10,000 for $1,650, 16.5 cents; Opus to Fable
- *     none. A minute of anyone's time costs more than 5 cents, so at a
- *     minute of triage the cheap model is the expensive one ("cost-error",
- *     "cost-verdict", re-voiced and added in the fix pass).
+ *     the lesson's prose does too. Small to mid-size removes 30,000 errors a
+ *     month (9% to 6% of a million) for $1,567.50 more, about 5.2 cents an
+ *     error; mid-size to large removes 10,000 for $1,650, 16.5 cents; large
+ *     to flagship none. A minute of anyone's time costs more than 5 cents, so
+ *     at a minute of triage the cheap model is the expensive one
+ *     ("cost-error", "cost-verdict").
  *   - The close is the lesson's callout "Build it once, use it forever":
  *     the harness outlives every model in it, and a new release is answered
  *     about your own task in an hour.
@@ -183,12 +181,13 @@ export const script: NarrationScript = {
     },
     {
       id: "sat-now",
-      text: "Every frontier model clears ninety-two on MMLU. GPQA Diamond, built to replace it, has its leaders around ninety-five.",
+      text: "By twenty twenty-six, every frontier model cleared ninety-two on MMLU. And GPQA Diamond, built to replace it, had its leaders around ninety-five.",
       pauseAfter: 0.7,
     },
+    { id: "sat-fast", text: "And tests fill up fast." },
     {
-      id: "sat-fast",
-      text: "And tests fill up fast. Humanity's Last Exam went from every model under ten percent to the best near sixty, in twenty months.",
+      id: "sat-exam",
+      text: "Humanity's Last Exam went from every model under ten percent to the best near sixty, in its first twenty months.",
       pauseAfter: 0.7,
     },
     { id: "sat-tell", text: "The tell: if every model in a row sits within three points, skip the row.", pauseAfter: 0.8 },
@@ -206,7 +205,7 @@ export const script: NarrationScript = {
     },
     {
       id: "swe-drop",
-      text: "That's why OpenAI stopped reporting SWE-bench Verified in February: models could recite some of its fixes.",
+      text: "That's why, in early twenty twenty-six, OpenAI stopped reporting SWE-bench Verified: models could recite some of its fixes.",
       pauseAfter: 0.6,
     },
     {
@@ -315,16 +314,16 @@ export const script: NarrationScript = {
     },
     {
       id: "cost-gaps",
-      text: "Opus buys one point over Sonnet, for twice the money. Fable buys nothing over Opus, at two and a half times the price.",
+      text: "The large model buys one point over the mid-size one, for twice the money. The flagship buys nothing more, at two and a half times the price.",
       pauseAfter: 0.8,
     },
+    { id: "price", text: "So price the errors." },
     {
       id: "cost-error",
-      text: "So price the errors. Sonnet's three points mean thirty thousand fewer a month, at about five cents each.",
+      text: "The mid-size model's three points over the small one mean thirty thousand fewer a month, at about five cents each.",
       pauseAfter: 0.8,
     },
-    // The lesson's own table, priced per error (see the header). Voiced in
-    // the fix pass.
+    // The lesson's own table, priced per error (see the header).
     {
       id: "cost-verdict",
       text: "If a mistake costs even a minute of someone's time, the cheap model is the expensive one.",

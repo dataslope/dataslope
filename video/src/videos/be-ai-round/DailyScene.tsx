@@ -1,43 +1,54 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { ease } from "../../components/motion";
+import { ease, map } from "../../components/motion";
 import { OK_INK, QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BAR, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
+import { ACCENT_INK, HAIRLINE, INK, INK_SOFT, body, label, note } from "../../editorial/style";
 import { Ink, Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { METR } from "./data";
 import { Clear, Drift, line, Mark, Spot, Strike, X0 } from "./parts";
 
-const BIN_Y = 372;
-/** The bins' spots, in bin order: hand it, keep it, verify, the time it was
- *  wrong. A clear 100px under the longest list, and as much again left free
- *  under them. */
-const BIN_ART = ["be-ai-round-robot-papers", "be-ai-round-padlock", "be-ai-round-magnifier", "be-ai-round-glass"];
-const BIN_ART_Y = 690;
-const BIN_ART_SIZE = 170;
-const BIN_W = 362;
-const BIN_GAP = 60;
-/** METR's two results, on one axis of time taken: zero, and a percent in px. */
-const ZERO = 800;
-const PCT = 18;
-const MEASURED_V = 452;
-const FELT_V = 552;
-const BAR_H = 64;
+/** The workflow, in two rows of columns: how the work is split (three), and
+ *  under a hairline how it is checked (two, on the first two columns' left
+ *  edges). Each column is a spot with its words to the right. */
+const COL_STEP = 590;
+const SPLIT_Y = 394;
+const CHECK_Y = 684;
+const ART_SIZE = 170;
+const ART_GAP = 28;
+const TEXT_X = ART_SIZE + ART_GAP;
 
-/** The page's two numbers, as it gives them: 19% longer, about 20% faster. */
-const MEASURED = METR.measured;
-const FELT = METR.felt;
+/** The log of tasks timed both ways: its first row, the step between rows,
+ *  and where its three task columns start. */
+const LOG_Y = 700;
+const LOG_ROW = 78;
+const TASK_X = 500;
+const TASK_STEP = 290;
+
+/** A small clock, its hand sweeping once from `at`. Every clock stops at the
+ *  same place, so none of them reads as a result. */
+const Clock: React.FC<{ x: number; y: number; at: number }> = ({ x, y, at }) => {
+  const frame = useCurrentFrame();
+  const p = ease(frame, at, 10);
+  const turn = map(frame, [at, at + 40], [0, 300]);
+  if (p <= 0) return null;
+  return (
+    <svg width={44} height={44} viewBox="0 0 44 44" style={{ position: "absolute", left: x, top: y, overflow: "visible", opacity: p }}>
+      <circle cx={22} cy={22} r={18} fill="none" stroke={INK_SOFT} strokeWidth={2.4} />
+      <line x1={22} y1={22} x2={22} y2={10} stroke={INK} strokeWidth={2.6} strokeLinecap="round" transform={`rotate(${turn} 22 22)`} />
+    </svg>
+  );
+};
 
 /**
  * Question 7, the behavioral one. A vague answer struck; then the concrete
- * workflow as four bins that fill as they are read (what you hand over, what
- * you keep, how you verify, the time it was wrong). Then measuring rather
- * than assuming: METR's 2025 trial as two bars on opposite sides of zero,
- * 19% longer measured and about 20% faster felt, the gap between them
- * bracketed as the lesson that lasts, with METR's caveat about early-2025
- * tools.
+ * workflow, how the work is split (hand over whole, specify closely, decide
+ * yourself) and how it is checked (verify, and the time it was wrong), with
+ * a worked answer in green under the last two. Then measuring rather than
+ * assuming: how fast a tool feels and how fast it is, set far apart, over a
+ * log of three tasks timed with the assistant and without it. The log holds
+ * no figures: it is what to do, not a result.
  */
 export const DailyScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -51,86 +62,100 @@ export const DailyScene: React.FC = () => {
   const quoteAt = n.word("daily-vague", "like I use Claude Code a lot");
   const poorlyAt = n.word("daily-vague", "scores poorly");
   const concreteAt = n.word("daily-concrete", "Give a concrete workflow");
-  const bins = [
+  const split = [
     {
-      title: "Hand it",
-      at: n.word("daily-concrete", "What you hand to the assistant"),
-      items: [
-        { text: "Boilerplate", at: n.word("daily-concrete", "boilerplate") },
-        { text: "Test scaffolding", at: n.word("daily-concrete", "test scaffolding") },
-        { text: "Unfamiliar APIs", at: n.word("daily-concrete", "unfamiliar APIs") },
-        { text: "First drafts", at: n.word("daily-concrete", "first drafts") },
-      ],
+      title: "Hand over whole",
+      art: "be-ai-round-robot-papers",
+      at: n.word("daily-split", "What you hand over whole"),
+      items: [{ text: "A mechanical refactor", at: n.word("daily-split", "a mechanical refactor") }],
     },
     {
-      title: "Keep it",
-      at: n.word("daily-concrete", "What you don't"),
-      items: [
-        { text: "Security-sensitive code", at: n.word("daily-concrete", "security-sensitive code") },
-        { text: "The core design", at: n.word("daily-concrete", "the core design") },
-      ],
+      title: "Specify closely",
+      art: "be-ai-round-steering-wheel",
+      at: n.word("daily-split", "What you specify closely"),
+      items: [{ text: "A new endpoint", at: n.word("daily-split", "a new endpoint") }],
     },
     {
-      title: "Verify",
-      at: n.word("daily-concrete", "How you verify what it writes"),
-      items: [{ text: "How you check what it writes", at: n.word("daily-concrete", "How you verify what it writes") + 8 }],
-      example: [
+      title: "Decide yourself",
+      art: "be-ai-round-padlock",
+      at: n.word("daily-split", "what you decide yourself"),
+      items: [
+        { text: "The core design", at: n.word("daily-split", "the core design") },
+        { text: "Anything touching security", at: n.word("daily-split", "anything touching security") },
+      ],
+    },
+  ];
+  const check = [
+    {
+      title: "How you verify it",
+      art: "be-ai-round-magnifier",
+      at: n.word("daily-verify", "How you verify what it writes"),
+      items: [
         { text: "Run the tests,", at: n.word("daily-example", "I run the tests") },
-        { text: "read the diff like a PR", at: n.word("daily-example", "read its diff like a pull request") },
+        { text: "read the diff like a pull request", at: n.word("daily-example", "read its diff like a pull request") },
       ],
     },
     {
-      title: "The time it was wrong",
-      at: n.word("daily-concrete", "one specific time it was wrong"),
+      title: "One time it was wrong, and how you caught it",
+      art: "be-ai-round-glass",
+      at: n.word("daily-verify", "one specific time it was wrong"),
       items: [
-        { text: "One specific time", at: n.word("daily-concrete", "one specific time it was wrong") + 6 },
-        { text: "and how you caught it", at: n.word("daily-concrete", "how you caught it") },
-      ],
-      example: [
-        { text: "Called our payments client", at: n.word("daily-example", "called our payments client") },
-        { text: "with a made-up parameter;", at: n.word("daily-example", "a parameter that doesn't exist") },
-        { text: "the integration test caught it", at: n.word("daily-example", "the integration test caught it") },
+        { text: "The tests all passed, but it retried a payment with no idempotency key:", at: n.word("daily-caught", "the tests all passed") },
+        { text: "caught in the diff", at: n.word("daily-caught", "I caught it in the diff") },
       ],
     },
   ];
   const exampleAt = n.word("daily-example", "For example");
   const measureAt = n.word("daily-metr", "you measure rather than assume");
-  const metrAt = n.word("daily-metr", "In METR's twenty twenty-five randomized trial");
-  const longerAt = n.word("daily-metr", "took nineteen percent longer");
-  const allowedAt = n.word("daily-metr", "on tasks where AI was allowed");
-  const estimatingAt = n.word("daily-metr", "while estimating afterward");
-  const fasterAt = n.word("daily-metr", "about twenty percent faster");
-  const sinceAt = n.word("daily-caveat", "METR has since said");
-  const speedupAt = n.word("daily-caveat", "points toward a speedup");
-  const lessonAt = n.word("daily-caveat", "The lesson that lasts");
-  const gapAt = n.word("daily-caveat", "the size of the gap");
-  const end = n.beat("daily-caveat").to;
+  const feelsAt = n.word("daily-gap", "How fast a tool feels");
+  const isAt = n.word("daily-gap", "how fast it is");
+  const apartAt = n.word("daily-gap", "far apart");
+  const timeAt = n.word("daily-gap", "time a few tasks");
+  const bothAt = n.word("daily-gap", "both ways");
+  const end = n.beat("daily-gap").to;
 
-  const binTop = y(BIN_Y);
-  const measuredTop = y(MEASURED_V);
-  const feltTop = y(FELT_V);
-  const barH = h(BAR_H);
-  const m = ease(frame, longerAt, 18);
-  const f = ease(frame, fasterAt, 18);
-  const axis = ease(frame, metrAt + 6, 14);
-  const gap = ease(frame, gapAt, 16);
-  const gapY = feltTop + barH + h(40);
+  const splitTop = y(SPLIT_Y);
+  const checkTop = y(CHECK_Y);
+  const apart = ease(frame, apartAt, 18);
+  const speedY = y(400);
+  const logTop = y(LOG_Y);
+  const logRow = h(LOG_ROW);
+
+  const column = (c: { title: string; art: string; at: number; items: { text: string; at: number }[] }, x: number, top: number, green: boolean) => {
+    const p = ease(frame, c.at - 2, 12);
+    if (p <= 0) return null;
+    return (
+      <div key={c.title} style={{ position: "absolute", left: x + TEXT_X, top: top + 22, opacity: p, transform: `translateY(${(1 - p) * 12}px)` }}>
+        <div style={{ ...note(30, INK), fontWeight: 500, marginBottom: 14, whiteSpace: "nowrap" }}>{c.title}</div>
+        {c.items.map((it) => (
+          <div
+            key={it.text}
+            style={{ ...note(25, green ? OK_INK : INK), fontWeight: green ? 500 : undefined, marginBottom: 6, whiteSpace: "nowrap", opacity: ease(frame, it.at - 2, 10) }}
+          >
+            {it.text}
+          </div>
+        ))}
+      </div>
+    );
+  };
 
   return (
     <AbsoluteFill>
       <Sfx name="el-scratch" at={poorlyAt} level={-32} />
-      {bins.map((b) => (
-        <Sfx key={b.title} name="el-pop" at={b.at} level={-34} />
+      {[...split, ...check].map((c) => (
+        <Sfx key={c.title} name="el-pop" at={c.at} level={-34} />
       ))}
-      {bins.flatMap((b) => b.items).map((it) => (
-        <Sfx key={it.text} name="el-tap" at={it.at} level={-37} />
-      ))}
+      {split
+        .flatMap((c) => c.items)
+        .map((it) => (
+          <Sfx key={it.text} name="el-tap" at={it.at} level={-37} />
+        ))}
       <Sfx name="el-pencil" at={exampleAt} level={-35} />
+      <Sfx name="el-chime" at={check[1].items[1].at} level={-34} />
       <Sfx name="el-whoosh" at={measureAt} level={-37} />
-      <Sfx name="el-tap" at={longerAt + 10} level={-30} />
-      <Sfx name="el-pop" at={fasterAt} level={-30} />
-      <Sfx name="el-pencil" at={gapAt} level={-34} />
-      <Sfx name="el-chime" at={gapAt + 30} level={-34} />
+      <Sfx name="el-pencil" at={apartAt} level={-34} />
+      <Sfx name="el-tap" at={timeAt} level={-33} />
+      <Sfx name="el-tap" at={bothAt} level={-33} />
 
       <Drift from={from} to={end + 30}>
         <QuestionCard n={7} at={qAt - 4} textAt={textAt - 4} kicker="Question 7, the behavioral one" size={58}>
@@ -148,147 +173,65 @@ export const DailyScene: React.FC = () => {
             </span>
           </Note>
 
-          {/* A concrete workflow, in four bins. */}
-          <Note at={concreteAt} x={X0} y={binTop - 46}>
+          {/* A concrete workflow: how the work is split, then how it is
+              checked, each column with its spot. */}
+          <Note at={concreteAt} x={X0} y={splitTop - 60}>
             <span style={{ ...label(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>A concrete workflow</span>
           </Note>
-          {bins.map((b, i) => {
-            const p = ease(frame, b.at - 2, 12);
-            if (p <= 0) return null;
-            return (
-              <div
-                key={b.title}
-                style={{
-                  position: "absolute",
-                  left: X0 + i * (BIN_W + BIN_GAP),
-                  top: binTop,
-                  width: BIN_W,
-                  boxSizing: "border-box",
-                  opacity: p,
-                  transform: `translateY(${(1 - p) * 12}px)`,
-                }}
-              >
-                <div style={{ ...note(28, INK), fontWeight: 500, marginBottom: 18, whiteSpace: "nowrap" }}>{b.title}</div>
-                {b.items.map((it) => (
-                  <div key={it.text} style={{ ...note(26, INK), marginBottom: 12, whiteSpace: "nowrap", opacity: ease(frame, it.at - 2, 10) }}>
-                    {it.text}
-                  </div>
-                ))}
-                {/* A worked example, in the right answer's green: what a
-                    strong answer actually says. */}
-                {"example" in b && b.example
-                  ? b.example.map((it) => (
-                      <div key={it.text} style={{ ...note(24, OK_INK), fontWeight: 500, marginBottom: 4, whiteSpace: "nowrap", opacity: ease(frame, it.at - 2, 10) }}>
-                        {it.text}
-                      </div>
-                    ))
-                  : null}
-              </div>
-            );
-          })}
-          {/* One spot per bin, well under the longest list, so the four
-              read as a row of their own. */}
-          {bins.map((b, i) => (
-            <Spot
-              key={b.title}
-              id={BIN_ART[i]}
-              at={b.at + 8}
-              left={X0 + i * (BIN_W + BIN_GAP)}
-              top={y(BIN_ART_Y)}
-              width={BIN_ART_SIZE}
-              height={BIN_ART_SIZE}
-              phase={i * 29}
-              amp={3}
-            />
+          {split.map((c, i) => column(c, X0 + i * COL_STEP, splitTop, false))}
+          <div style={{ position: "absolute", left: X0, top: y((SPLIT_Y + CHECK_Y) / 2) + ART_SIZE / 2, width: 1692 * ease(frame, check[0].at - 4, 18), height: 1, background: HAIRLINE }} />
+          {check.map((c, i) => column(c, X0 + i * COL_STEP, checkTop, true))}
+          {[...split.map((c, i) => ({ c, i, top: splitTop })), ...check.map((c, i) => ({ c, i, top: checkTop }))].map(({ c, i, top }) => (
+            <Spot key={c.art} id={c.art} at={c.at + 4} left={X0 + i * COL_STEP} top={top} width={ART_SIZE} height={ART_SIZE} phase={(top > splitTop ? 3 + i : i) * 29} amp={3} />
           ))}
         </Clear>
 
-        {/* Measure rather than assume: METR's trial. */}
+        {/* Measure rather than assume. */}
         <Note at={measureAt} x={X0} y={y(262)}>
           <span style={line(28, INK)}>
             <Mark at={measureAt + 8}>Measure rather than assume.</Mark>
           </span>
         </Note>
-        <Note at={metrAt} x={X0} y={y(318)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>
-            METR&apos;s 2025 randomized trial: <Num>{METR.developers}</Num> experienced open-source developers, <Num>{METR.tasks}</Num> tasks
-          </span>
-        </Note>
-        <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: axis }}>
-          <line x1={ZERO} x2={ZERO} y1={measuredTop - h(30)} y2={feltTop + barH + h(18)} stroke={INK} strokeWidth={2} />
-        </svg>
-        <Note at={metrAt + 10} x={ZERO} y={measuredTop - h(30) - 34} width={0}>
-          <div style={{ position: "absolute", left: -100, width: 200, ...note(20, INK_SOFT), textAlign: "center", whiteSpace: "nowrap" }}>no change</div>
-        </Note>
-        {/* The axis is time on task: left is less of it, right more. */}
-        <Note at={metrAt + 16} x={ZERO - 80} y={measuredTop - h(30) - 34} align="right">
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>← less time on a task</span>
-        </Note>
-        <Note at={metrAt + 16} x={ZERO + 80} y={measuredTop - h(30) - 34}>
-          <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>more time →</span>
-        </Note>
-        {/* Measured: took longer. */}
-        <div style={{ position: "absolute", left: ZERO, top: measuredTop, width: MEASURED * PCT * m, height: barH, background: BAR, borderRadius: "0 6px 6px 0" }} />
-        <Note at={longerAt + 8} x={ZERO + MEASURED * PCT + 18} y={measuredTop + barH / 2 - 17}>
-          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
-            <b>
-              <Num>{MEASURED}</Num>% longer
-            </b>
-            <span style={{ opacity: ease(frame, allowedAt, 10) }}>, measured, with AI allowed</span>
-          </span>
-        </Note>
-        {/* Felt: faster. */}
-        <div
-          style={{
-            position: "absolute",
-            left: ZERO - FELT * PCT * f,
-            top: feltTop,
-            width: FELT * PCT * f,
-            height: barH,
-            boxSizing: "border-box",
-            border: `2.5px dashed ${INK_SOFT}`,
-            borderRight: "none",
-            background: `color-mix(in srgb, ${INK_SOFT} 12%, ${PAPER})`,
-            borderRadius: "6px 0 0 6px",
-            opacity: f > 0 ? 1 : 0,
-          }}
-        />
-        <Note at={estimatingAt} x={ZERO - FELT * PCT - 18} y={feltTop + barH / 2 - 17} align="right">
-          <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
-            felt<span style={{ opacity: ease(frame, fasterAt - 2, 10) }}>
-              , <b>about <Num>{FELT}</Num>% faster</b>
-            </span>
-          </span>
-        </Note>
-        <Spot id="be-ai-round-speedometer" at={fasterAt} left={1570} top={y(590)} width={160} height={159} />
 
-        {/* The gap between the two, bracketed. */}
-        <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: gap }}>
-          <path
-            d={`M${ZERO - FELT * PCT},${gapY - 12} L${ZERO - FELT * PCT},${gapY} L${ZERO + MEASURED * PCT},${gapY} L${ZERO + MEASURED * PCT},${gapY - 12}`}
-            fill="none"
-            stroke={INK}
-            strokeWidth={2}
-            pathLength={1}
-            strokeDasharray={`${gap} 1`}
-          />
-        </svg>
-        <Note at={gapAt + 6} x={ZERO - 260} y={gapY + 12} width={520}>
-          <div style={{ ...note(24, INK), fontWeight: 500, textAlign: "center", whiteSpace: "nowrap" }}>
-            <Mark at={gapAt + 12}>The gap: felt faster, measured slower</Mark>
-          </div>
-        </Note>
-        <Note at={sinceAt} x={X0} y={y(800)}>
-          <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>
-            METR has since said the result reflects early-2025 tools
-            <span style={{ opacity: ease(frame, speedupAt - 2, 10) }}>; its later data points toward a speedup.</span>
-          </span>
-        </Note>
-        <Ink at={lessonAt} dur={14} style={{ left: X0, top: y(846) }}>
-          <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            The lesson that lasts: the gap between how fast a tool feels and how fast it is.
-          </span>
+        {/* The two speeds, far apart. */}
+        <Ink at={feelsAt - 2} dur={16} style={{ left: X0, top: speedY, whiteSpace: "nowrap", ...body(44, true), color: INK }}>
+          How fast it feels
         </Ink>
+        <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+          <line x1={X0 + 312} x2={X0 + 312 + 396 * apart} y1={speedY + 30} y2={speedY + 30} stroke={INK_SOFT} strokeWidth={2} strokeDasharray="8 8" opacity={apart > 0 ? 1 : 0} />
+        </svg>
+        <Note at={apartAt + 6} x={X0 + 312} y={speedY - 14} width={396}>
+          <div style={{ ...note(23, INK_SOFT), textAlign: "center", whiteSpace: "nowrap" }}>can be far apart</div>
+        </Note>
+        <Ink at={isAt - 2} dur={16} style={{ left: X0 + 736, top: speedY, whiteSpace: "nowrap", ...body(44, true), color: INK }}>
+          How fast it is
+        </Ink>
+        <Spot id="be-ai-round-speedometer" at={measureAt + 6} left={1440} top={y(330)} width={260} height={259} />
+
+        {/* So time a few tasks both ways: a log with no figures in it. */}
+        <Note at={timeAt} x={X0} y={logTop - 84}>
+          <span style={{ ...note(28, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+            Time a few tasks <span style={{ opacity: ease(frame, bothAt - 2, 10) }}>both ways</span>
+          </span>
+        </Note>
+        {[0, 1, 2].map((i) => (
+          <Note key={i} at={timeAt + 4 + i * 4} x={X0 + TASK_X + i * TASK_STEP} y={logTop - 34}>
+            <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>
+              Task <Num>{i + 1}</Num>
+            </span>
+          </Note>
+        ))}
+        {["With the assistant", "Without it"].map((row, r) => (
+          <React.Fragment key={row}>
+            <div style={{ position: "absolute", left: X0, top: logTop + r * logRow, width: (TASK_X + 2 * TASK_STEP + 130) * ease(frame, bothAt - 4 + r * 6, 18), height: 1, background: HAIRLINE }} />
+            <Note at={bothAt + r * 6} x={X0} y={logTop + r * logRow + logRow / 2 - 18}>
+              <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>{row}</span>
+            </Note>
+            {[0, 1, 2].map((i) => (
+              <Clock key={i} x={X0 + TASK_X + i * TASK_STEP + 6} y={logTop + r * logRow + logRow / 2 - 22} at={bothAt + 4 + r * 6 + i * 4} />
+            ))}
+          </React.Fragment>
+        ))}
       </Drift>
     </AbsoluteFill>
   );

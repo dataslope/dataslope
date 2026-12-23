@@ -42,9 +42,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   differ from Inmon's?
  *
  * Opening: the plan's 0 to 1 join, "every model from its grain", written
- * fresh: the grain as the one sentence a model starts from. Bridge: the plan's
- * 1 to 2, the star is drawn, then a customer moves; Question 4 already gave
- * customer 42 two rows, and the bridge says why that matters.
+ * fresh: the grain as the one sentence a model starts from. Close: the next
+ * topic alone, since Part 2 opens on the customer who moves.
  *
  * On screen, beat by beat (QuestionCard for each deep dive, RapidFire for the
  * round; every table and listing is the da-sql kit, every schema the ERD kit;
@@ -125,7 +124,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     "double-counting when joining at the wrong level"); the bank bridge with 0.50, 0.50, 1.00 and
  *     the balances 2,400.00 (red) and 900.00 plus 500.00 (green); product
  *     with category folded in; two arrows, bottom-up and top-down.
- *   - "next": the star again, customer 42's two rows lit, NextLine.
+ *   - "next": the round's last row ticked, the sparrow and NextLine on the
+ *     right, in the same scene.
  *
  * Facts. Every table, listing and number ran in Postgres (PGlite 0.5.16,
  * PostgreSQL 18.6, the engine of the page's <SqlCodeBlock dialect="postgres">
@@ -493,10 +493,6 @@ export const script: NarrationScript = {
       text: "Question twenty-two. How does Kimball's approach differ from Inmon's? Kimball is bottom-up: a star per business process, joined by conformed dimensions, so value comes fast. Inmon is top-down: a normalized enterprise warehouse first, then marts cut from it. It's more consistent, and slower to start.",
       pauseAfter: 1.2,
     },
-    {
-      id: "next",
-      scene: true,
-      text: "Every dimension here held still, except one: customer forty-two already has two rows, because Acme Corp moved. Next: dimensions that change.",
-    },
+    { id: "next", text: "Next: dimensions that change." },
   ],
 };

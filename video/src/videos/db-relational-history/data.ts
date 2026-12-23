@@ -60,14 +60,6 @@ const answer = (r: Result): AnswerRow[] => r.rows.map((x) => ({ orderId: Number(
 export const ANSWER = { before: answer(R.listing), after: answer(R.listingAgain), fields: R.listing.fields };
 export const SAME_ANSWER = results.sameAnswer && results.sameOrder && results.listingMatches;
 
-/** `SELECT version();` and the first part of its reply. */
-export const VERSION_SQL = results.sql.version;
-export const VERSION = results.version;
-/** "PostgreSQL 18.3": the reply up to the first parenthesis. */
-export const VERSION_SHORT = VERSION.split(" (")[0];
-/** "(PGlite 0.5.8) on wasm32-unknown-emscripten": the rest of the reply's first clause. */
-export const VERSION_REST = VERSION.slice(VERSION_SHORT.length + 1).split(",")[0];
-
 /** Fig. 6: one question in POSTGRES's own language and in SQL, Ada's orders by
  *  her customer number. The SQL ran in check.mjs. The POSTQUEL is the form
  *  of the POSTGRES design memo's own "retrieve (POLYGON.all) where

@@ -77,6 +77,29 @@ export const CONFOUND = {
   pooledPerHour: m.confound.pooledPerHour,
 };
 
+const mean = (xs: readonly number[]) => xs.reduce((s, v) => s + v, 0) / xs.length;
+/** Regression with the age band held fixed: one slope shared by the four
+ *  bands, each band keeping its own level (least squares on the deviations
+ *  from each band's means), as a line per band over that band's range. */
+const heldFixed = () => {
+  const groups = CONFOUND.fits.map((_, k) => CONFOUND.points.filter((p) => p[2] === k));
+  const centers = groups.map((g) => [mean(g.map((p) => p[0])), mean(g.map((p) => p[1]))] as const);
+  let sxy = 0;
+  let sxx = 0;
+  groups.forEach((g, k) =>
+    g.forEach(([x, y]) => {
+      sxy += (x - centers[k][0]) * (y - centers[k][1]);
+      sxx += (x - centers[k][0]) ** 2;
+    }),
+  );
+  const slope = sxy / sxx;
+  return {
+    perHour: slope * 60,
+    lines: CONFOUND.fits.map((f, k): Line => ({ slope, intercept: centers[k][1] - slope * centers[k][0], x0: f.x0, x1: f.x1 })),
+  };
+};
+export const HELD = heldFixed();
+
 // ── Part 3. Regression to the mean (statistical-fallacies, seed 3) ──────────
 
 export const RTM = {

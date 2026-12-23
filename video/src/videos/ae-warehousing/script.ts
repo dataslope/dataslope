@@ -8,7 +8,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * agent-outputs/20261120-1200-analytics-engineer-interview-video-plan.md,
  * "6, Warehouses and what they cost"), after
  * content/interview/analytics-engineer/data-warehousing.mdx. It answers the
- * thirteen questions the plan gives this video from that page, and
+ * thirteen questions the plan gives this part from that page, and
  * dimensional-modeling.mdx's "What is a wide (one-big-table) approach, and
  * when is it appropriate?", answered together with the warehousing page's
  * one-big-table question as the plan asks: fourteen headings, numbered
@@ -17,8 +17,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *
  *   1. What makes a modern cloud warehouse different from a traditional one?
  *      ("split")
- *   2. How do Snowflake, BigQuery, and Redshift differ architecturally?
- *      ("arch")
+ *   2. How do you tell one cloud warehouse from another? ("arch"; the page
+ *      asks how Snowflake, BigQuery and Redshift differ architecturally, and
+ *      the three are its examples on screen)
  *   3. What is the difference between OLTP and OLAP systems? ("oltp")
  *   4. What is columnar storage, and why does it matter for analytics?
  *      ("cols")
@@ -38,8 +39,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *       appropriate?".
  *   Quick ("rapid-in"): 11. How do you control warehouse cost in practice?
  *   ("r-cost"); 12. What is a result cache, and how does it help?
- *   ("r-cache"); 13. What are distribution and sort keys in Redshift?
- *   ("r-dist").
+ *   ("r-cache"); 13. When a warehouse spreads a table across machines, what
+ *   decides where a row goes? ("r-dist"; the page's "What are distribution
+ *   and sort keys in Redshift?", asked of any warehouse).
  *
  * Not here, by the plan: the materializations (Part 3), incremental builds,
  * the watermark filter, idempotent rebuilds, MERGE and full refreshes (Part
@@ -54,8 +56,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *
  * Opening and bridge, per the plan's "How the videos join up": it opens on
  * 5 → 6 ("where that SQL runs, and what it costs to scan") without naming
- * Part 5, so it stands alone, and closes on 6 → 7 ("a cheap model that is
- * wrong costs more: tests"): "Next: testing and data quality."
+ * Part 5, so it stands alone, and closes on the next topic alone: "Next:
+ * testing and data quality."
  *
  * On screen, beat by beat (what phase 2 builds; red the trap, green the right
  * answer, yellow what the narration points at, blue data):
@@ -72,12 +74,13 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     scale both (the added storage in red, "whether you need it or not").
  *     split-catch: one compute box left lit after its work is done, a meter
  *     running beside it (yellow), "billed per second while running".
- *   arch: QuestionCard 2; three columns with hairlines between, Snowflake,
- *     BigQuery, Redshift, each line inking on its words: "virtual
- *     warehouses you size", "micro-partitions, managed"; "serverless, no
- *     clusters", "bytes scanned or reserved slots"; "provisioned nodes",
- *     "distribution and sort keys", and under it, smaller, "Serverless, RA3:
- *     toward decoupled storage".
+ *   arch: QuestionCard 2; a comparison, the three things to ask down the
+ *     left (arch-ask), Snowflake, BigQuery and Redshift across the top.
+ *     arch-meter fills who sizes the compute, each with a small figure (three
+ *     warehouses of three sizes; a pool of slots lent to a query; three
+ *     nodes), and what the meter counts. arch-layout fills who lays out the
+ *     data. Under it, smaller: "Snowflake and Redshift also offer compute you
+ *     don't size".
  *   oltp: QuestionCard 3; two shapes side by side: an app's database (many
  *     short arrows, one row each, "row-stored") and a warehouse (one long
  *     arrow down a column, "column-stored"). oltp-flow: E and L arrows from
@@ -92,7 +95,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     cols-rows: one row lifted out whole from the row layout (green) beside
  *     a sum down one strip (green): "row stores: one row at a time; column
  *     stores: aggregations".
- *   star: QuestionCard 5; the page's model first: 200 thin column strips,
+ *   star: QuestionCard 5; a model first (star-picture): 200 thin column strips,
  *     3 lit, "3 / 200 = 1.5%" and "SELECT *: all 200" (red). star-run: the
  *     million sales in Parquet, six strips drawn to their measured widths
  *     (amount and sale_id wide, the other four thin); SELECT * fills them
@@ -100,8 +103,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     "0.77 MB read" (green). star-wide: SELECT region, SUM(amount) lights
  *     region and the wide amount strip, "4.6 MB" (yellow): bytes, not
  *     column counts. The three reads stay up as a tally, so the two
- *     two-column queries sit side by side. star-limit: "LIMIT 10 on
- *     BigQuery: the same scan" under the tally. star-dbt: a model's
+ *     two-column queries sit side by side. star-limit: "LIMIT on BigQuery:
+ *     the same scan, unless clustered" under the tally. star-dbt: a model's
  *     {{ config(materialized='table') }} over SELECT * FROM source, SELECT *
  *     banded red, and the same config over the named column list (green).
  *   prune: QuestionCard 6; the page's chart (charts/partition-pruning-scan:
@@ -118,8 +121,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     two (green), "1.13 MB read"; shuffled, every block spans the year,
  *     none skipped, "5.74 MB" (red). cluster-diff: "partition: few large
  *     segments, often a cap on count" against "cluster: sorted inside,
- *     high-cardinality keys". cluster-rule: "Partition by date, cluster by
- *     the keys filters use".
+ *     high-cardinality keys". cluster-rule: "Where you choose both:
+ *     partition by date, cluster by the keys filters use".
  *   hurt: QuestionCard 8; de-warehousing's 366 day files as a field of tiny
  *     squares, "about 27 kB each", against one 9.4 MB file; footers: "206
  *     kB" against "4.7 kB" (red), and the year's scan opening 366 files
@@ -129,14 +132,13 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     (about 780 kB each) beside the 366 day files, in neutral ink, not
  *     green. hurt-month: under them, "still far under the usual 128 MB to
  *     1 GB a file" (de-warehousing's small.target): at this size, one file.
- *   compute: QuestionCard 9, the stopwatch spot beside it; the three
- *     billing lines from "arch" again,
- *     each now with its lever: "credits per second while running",
- *     "bytes scanned, or reserved slots", "provisioned nodes, or Serverless
- *     capacity" (the page's "serverless RPUs", without the undefined
- *     initialism). compute-size: under Snowflake's line, "Each size up
- *     doubles the rate: the same bill only at twice the speed".
- *     compute-vendors: BigQuery's and Redshift's lines.
+ *   compute: QuestionCard 9, the stopwatch spot beside it; two columns, one
+ *     for each way compute is billed. compute-time: "Billed by time", every
+ *     second it runs, with Snowflake's sized warehouses and Redshift's nodes
+ *     as its examples. compute-size: under it, "Each size up usually doubles
+ *     the rate: the same bill only at twice the speed". compute-query:
+ *     "Billed by query", the bytes it scans or the compute it uses, with
+ *     BigQuery on demand as its example.
  *     compute-model: a model badge; one hour as sixty minute ticks,
  *     two of them busy (ink: compute time, not data); billed by time and
  *     left running, all sixty
@@ -171,12 +173,15 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * the separation of storage and compute; Snowflake's virtual warehouses,
  * micro-partitions and credits per second; BigQuery's serverless design,
  * bytes scanned and slots; Redshift's provisioned nodes, distribution and
- * sort keys, Redshift Serverless and RA3; the result cache, "often for free";
- * Snowflake and BigQuery hiding distribution). No price is given anywhere.
+ * sort keys, and Redshift Serverless; the result cache, "often for free"),
+ * except two, from the vendors' own documentation: on a clustered BigQuery
+ * table a LIMIT can reduce the bytes scanned (Google's cost best practices),
+ * and Snowflake also has warehouses with no size to pick, billed by query
+ * (its adaptive warehouses). No price is given anywhere.
  * Two kinds of number, by check.mjs into results.json (and
  * de-warehousing/results.json, imported by data.ts):
  *   - Measured in DuckDB-Wasm 1.32.0 (DuckDB v1.4.3), said aloud as DuckDB
- *     on a million sales made up for this video. The table is Data Engineer
+ *     on a million made-up sales. The table is Data Engineer
  *     Part 9's (de-warehousing), rebuilt here from its verbatim setup; the
  *     run fails unless its checksum (252235844.17) and Parquet size
  *     (9,355,298 bytes) match that video's results.json.
@@ -283,7 +288,11 @@ export const script: NarrationScript = {
     },
     {
       id: "plan",
-      text: "Ten questions get worked through, and three come quickly at the end. No vendor's warehouse runs here. Sizes are measured in DuckDB, an analytics database, on a million sales made up for this video, and anything bigger is a model, said as one.",
+      text: "Ten questions get worked through, and three come quickly at the end. No vendor's warehouse runs here.",
+    },
+    {
+      id: "plan-sizes",
+      text: "Sizes are measured in DuckDB, an analytics database, on a million made-up sales, and anything bigger is a model, said as one.",
       pauseAfter: 0.7,
     },
 
@@ -312,24 +321,22 @@ export const script: NarrationScript = {
     {
       id: "arch",
       scene: true,
-      text: "Question two. How do Snowflake, BigQuery, and Redshift differ architecturally?",
+      text: "Question two. How do you tell one cloud warehouse from another?",
       pauseAfter: 0.5,
     },
     {
-      id: "arch-snow",
-      text: "Snowflake keeps storage apart from compute clusters you define, called virtual warehouses, and manages its micro-partitions itself.",
+      id: "arch-ask",
+      text: "Ask three things: who sizes the compute, who lays out the data, and what the meter counts.",
       pauseAfter: 0.5,
     },
     {
-      id: "arch-bq",
-      text: "BigQuery is serverless: no clusters to size. You pay per byte scanned, or for reserved slots, and it partitions and clusters the tables you declare.",
+      id: "arch-meter",
+      text: "In some, you pick a cluster and pay for its time. In others, there's nothing to size, and you pay for what each query reads.",
       pauseAfter: 0.5,
     },
     {
-      // Re-voiced (2026-12-04): it said the keys are yours to choose. Both
-      // default to AUTO, which Redshift tunes itself, as the page now says.
-      id: "arch-rs",
-      text: "Redshift is cluster-based: provisioned nodes, with distribution and sort keys it picks automatically unless you set them, though Redshift Serverless and RA3 nodes have moved it toward separate storage.",
+      id: "arch-layout",
+      text: "And some lay out the data on their own, while others let you say how.",
       pauseAfter: 0.8,
     },
 
@@ -384,7 +391,15 @@ export const script: NarrationScript = {
     },
     {
       id: "star-model",
-      text: "Because the scan follows the columns you name. The page's model: on a two hundred column table, three columns are one and a half percent of the data, if every column is the same width. Select star is all of it, and on per-byte billing you pay for every byte.",
+      text: "Because the scan follows the columns you name.",
+    },
+    {
+      id: "star-picture",
+      text: "Picture a two hundred column table: three of its columns are one and a half percent of the data, if every column is the same width.",
+    },
+    {
+      id: "star-all",
+      text: "Select star is all of it, and on per-byte billing you pay for every byte.",
       pauseAfter: 0.7,
     },
     {
@@ -399,7 +414,7 @@ export const script: NarrationScript = {
     },
     {
       id: "star-limit",
-      text: "And on BigQuery, a limit doesn't help: it bills the columns scanned, not the rows returned.",
+      text: "And don't count on a limit to save money in BigQuery: unless the table is clustered, the full scan is billed anyway.",
       pauseAfter: 0.6,
     },
     {
@@ -422,7 +437,11 @@ export const script: NarrationScript = {
     },
     {
       id: "prune-model",
-      text: "The page's model: a year of data at two point four gigabytes a day. Unpartitioned, every query reads all eight hundred seventy-six gigabytes. Partitioned by day, a seven-day dashboard tile reads sixteen point eight: about fifty times less, and billed that way.",
+      text: "Say a table holds a year of data, at two point four gigabytes a day.",
+    },
+    {
+      id: "prune-tile",
+      text: "Unpartitioned, every query reads all eight hundred seventy-six gigabytes. Partitioned by day, a seven-day dashboard tile reads sixteen point eight: about fifty times less, and billed that way.",
       pauseAfter: 0.7,
     },
     {
@@ -453,7 +472,7 @@ export const script: NarrationScript = {
     },
     {
       id: "cluster-rule",
-      text: "So partition by date, and cluster by the high-cardinality keys your filters use.",
+      text: "Where you choose both, partition by date, and cluster by the high-cardinality keys your filters use.",
       pauseAfter: 0.8,
     },
 
@@ -494,17 +513,21 @@ export const script: NarrationScript = {
     },
     {
       id: "compute-def",
-      text: "It's the compute that runs the queries, sized apart from the storage. Snowflake bills credits per second while a warehouse runs.",
+      text: "It's the compute that runs the queries, sized apart from the storage.",
+    },
+    {
+      id: "compute-time",
+      text: "Where it's billed by time, you pay for every second it runs, busy or idle.",
       pauseAfter: 0.55,
     },
     {
       id: "compute-size",
-      text: "Each size up doubles that rate, so a bigger warehouse costs no more only if it finishes twice as fast.",
+      text: "Where you pick a size, each step up usually doubles that rate, so a bigger one costs no more only if it finishes twice as fast.",
       pauseAfter: 0.6,
     },
     {
-      id: "compute-vendors",
-      text: "BigQuery bills the bytes scanned, on demand, or reserved slots. Redshift bills its provisioned nodes.",
+      id: "compute-query",
+      text: "Other warehouses bill each query instead, by the bytes it scans or the compute it uses.",
       pauseAfter: 0.7,
     },
     {
@@ -575,12 +598,16 @@ export const script: NarrationScript = {
     },
     {
       id: "r-dist",
-      text: "Question thirteen. What are distribution and sort keys in Redshift? A distribution key decides which node holds each row: distribute on the join key, and matching rows meet without a shuffle across the network. A sort key orders rows on disk, so range filters skip blocks. Pick a key one value dominates, and one node does most of the work: skew.",
+      text: "Question thirteen. When a warehouse spreads a table across machines, what decides where a row goes?",
+    },
+    {
+      id: "r-dist-key",
+      text: "A distribution key decides which node holds each row: distribute on the join key, and matching rows meet without a shuffle across the network. A sort key orders rows on disk, so range filters skip blocks. Pick a key one value dominates, and one node does most of the work: skew.",
       pauseAfter: 1.0,
     },
     {
       id: "next",
-      text: "Every lever here makes a model cheaper. None of them makes it right, and a cheap model that's wrong costs more than any scan. Next: testing and data quality.",
+      text: "Next: testing and data quality.",
     },
   ],
 };

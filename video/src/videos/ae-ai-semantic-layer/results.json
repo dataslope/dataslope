@@ -1,5 +1,5 @@
 {
-  "version": "PostgreSQL 18.6 (PGlite 0.5.16)",
+  "version": "PostgreSQL 19.0 (PGlite 0.6.3)",
   "readings": {
     "initSql": "CREATE TABLE customers AS SELECT * FROM (VALUES\n  (1, FALSE), (2, FALSE), (3, FALSE), (4, TRUE), (5, FALSE)\n) AS t(customer_id, is_test);\n\nCREATE TABLE orders AS SELECT * FROM (VALUES\n  (101, 1, 120.00, 'completed'), (102, 2, 80.00, 'completed'),\n  (103, 3, 200.00, 'refunded'),  (104, 4, 500.00, 'completed'),\n  (105, 5, 60.00, 'cancelled'),  (106, 1, 150.00, 'completed'),\n  (107, 3, 90.00, 'completed'),  (108, 4, 250.00, 'completed')\n) AS t(order_id, customer_id, amount, status);",
     "query": "-- Three defensible readings of \"revenue\", from the same rows.\nSELECT\n  SUM(o.amount) AS every_order,\n  SUM(o.amount) FILTER (WHERE o.status = 'completed') AS completed_orders,\n  SUM(o.amount) FILTER (\n    WHERE o.status = 'completed' AND NOT c.is_test\n  ) AS governed_net_revenue\nFROM orders o\nJOIN customers c USING (customer_id);",
@@ -250,11 +250,5 @@
       "rows": 7,
       "orders": 7
     }
-  },
-  "practice": {
-    "topicPages": 7,
-    "conceptCheckPages": 7,
-    "challengePages": 3,
-    "bank": 110
   }
 }

@@ -9,7 +9,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * of the page's questions, each worked through and numbered aloud; there is
  * no quick round. No question is moved here from another page.
  *
- *   1. How have Data Engineer interviews changed with AI? ("changed")
+ *   1. What an AI system needs from a pipeline that a dashboard doesn't
+ *      ("changed"): the lasting half of the page's "How have Data Engineer
+ *      interviews changed with AI?"
  *   2. Walk through the ingestion pipeline for a RAG assistant. ("rag")
  *   3. How do you choose a chunking strategy? ("chunk")
  *   4. How do you keep embeddings fresh without re-embedding everything?
@@ -23,14 +25,13 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   11. How do you estimate the cost and time of an embedding backfill?
  *      ("backfill")
  *
- * It opens on Part 10's bridge (the newest pipelines feed AI systems) and,
- * as the last part, closes the series by pointing to the track's practice:
- * concept checks on every topic page and the 110-question bank. No "Next".
+ * It opens where Part 10 ends (its pipelines feed tables and dashboards;
+ * some don't) and, as the last part, closes on the habits its answers share.
+ * No "Next".
  *
- * Reuse. Question 1 is asked in nearly the same words on the Data Scientist
- * page ("How have data scientist interviews changed with AI?"), so its scene
- * is ds-llm-evaluation's ChangedScene, copied and re-cued: the core loop as
- * blocks, what is new laid on top. The course videos lend their measured
+ * Reuse. Question 1's scene is ds-llm-evaluation's ChangedScene, copied and
+ * re-cued: the core loop as blocks, what is added laid on top. The course
+ * videos lend their measured
  * numbers rather than scenes, since none asks one of these questions:
  * llm-meaning's five-word space (Question 5), llm-tokens' measured prose rate
  * (Question 3's chunk size in characters), and tf-idf's idf, ln(N / df)
@@ -66,13 +67,10 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     4 billion tokens = 4,000 x a million, so cost is 4,000 times the price
  *     per million. At a million tokens a minute, a rate the screen labels as
  *     one for scale and not a provider's, 4,000 minutes, 2.8 days ("nearly
- *     three"). For scale, a range of list prices, 2 to 20 cents per million
- *     tokens (checked November 2026, no provider named): $80 to $800, "tens
- *     to hundreds of dollars". No provider limit is quoted.
+ *     three"). No provider's price or limit is quoted.
  *   - Question 3: 400 tokens is about 1,800 characters of English prose, at
  *     llm-tokens' measured 4.48 characters a token.
- *   - The close: 110 questions in multiple-choice-questions.mdx, and a
- *     concept check on every topic page, counted.
+
  *   HNSW, the cluster index, pre- and post-filtering, hybrid search's lists,
  *   access filters and deletion are drawn as mechanisms; pgvector's query is
  *   shown as its syntax, not run.
@@ -87,15 +85,15 @@ export const script: NarrationScript = {
   voice: "drew",
   minPause: COURSE_MIN_PAUSE,
   tail: 2.6,
-  // The close is two short beats; this keeps them in the last take rather
-  // than a 278-character take of their own.
+  // The close is one short beat; this keeps it in the last take rather than
+  // in a take of its own.
   takeChars: 2050,
   beats: [
     // ── Opening ───────────────────────────────────────────────────────────
     {
       id: "hook",
       scene: true,
-      text: "The newest pipelines don't end in a dashboard.",
+      text: "Some pipelines don't end in a dashboard.",
     },
     {
       id: "hook-feed",
@@ -109,21 +107,21 @@ export const script: NarrationScript = {
     },
     { id: "plan", text: "Eleven questions, and every one gets worked through.", pauseAfter: 0.8 },
 
-    // ── 1. How the interview changed ──────────────────────────────────────
+    // ── 1. What an AI system asks of a pipeline ───────────────────────────
     {
       id: "changed",
       scene: true,
-      text: "Question one. How have Data Engineer interviews changed with AI? The core hasn't: sequel, modeling, and batch and streaming design.",
+      text: "Question one. What does an AI system need from your pipeline that a dashboard doesn't? The core is the same: sequel, modeling, and batch and streaming design.",
       pauseAfter: 0.6,
     },
     {
       id: "changed-layer",
-      text: "On top: system design for AI data. Unstructured data, PDFs and tickets parsed into clean text. Vector search trade-offs. And AI in your own workflow.",
+      text: "On top, it needs unstructured data, PDFs and tickets, parsed into clean text. A vector index, kept fresh as they change. And a filter on who may read what.",
       pauseAfter: 0.6,
     },
     {
       id: "changed-verify",
-      text: "Some coding rounds allow an assistant, and grade how you check its code: idempotency, partition overwrites, time zones, schema drift.",
+      text: "And if an assistant writes the pipeline code, check what a quick read misses: idempotency, partition overwrites, time zones, schema drift.",
       pauseAfter: 0.7,
     },
     { id: "rag-in", text: "Now the pipeline itself." },
@@ -190,7 +188,11 @@ export const script: NarrationScript = {
     },
     {
       id: "fresh-run",
-      text: "In the page's example, doc one, chunk one changed, and doc three is new: embed those two. Doc two is gone: delete it. Doc one, chunk zero costs nothing.",
+      text: "Here, doc one, chunk one changed, and doc three is new: embed those two.",
+    },
+    {
+      id: "fresh-gone",
+      text: "Doc two is gone: delete it. Doc one, chunk zero costs nothing.",
       pauseAfter: 0.6,
     },
     {
@@ -203,7 +205,11 @@ export const script: NarrationScript = {
     {
       id: "switch",
       scene: true,
-      text: "Question five. What changes when you switch embedding models? Everything gets re-embedded. Each model has its own space, so a new model's query can't be compared with old documents.",
+      text: "Question five. What changes when you switch embedding models?",
+    },
+    {
+      id: "switch-all",
+      text: "Everything gets re-embedded, unless both models are documented to share a space. Usually each has its own, so a new model's query can't be compared with old documents.",
       pauseAfter: 0.6,
     },
     {
@@ -258,7 +264,9 @@ export const script: NarrationScript = {
     },
     {
       id: "pg-caveat",
-      text: "With an approximate index, though, that filter runs after the search: the trap in question eight.",
+      // Not "the filter runs after": pgvector's HNSW index keeps scanning by
+      // default since 1.0.0, and its IVF index doesn't.
+      text: "With an approximate index, though, check when that filter runs. After the search, it can leave you short: the trap in question eight.",
       pauseAfter: 0.6,
     },
     {
@@ -357,7 +365,7 @@ export const script: NarrationScript = {
     },
     {
       id: "backfill-price",
-      text: "Embedding prices are cents per million tokens, so the bill is tens to hundreds of dollars; the days are the real constraint.",
+      text: "Check the price before you start, but the days are usually the real constraint.",
       pauseAfter: 0.6,
     },
     {
@@ -375,11 +383,6 @@ export const script: NarrationScript = {
       id: "close",
       scene: true,
       text: "Eleven questions, and the same habits under all of them: load incrementally, write idempotently, and make a delete really delete.",
-      pauseAfter: 0.8,
-    },
-    {
-      id: "close-practice",
-      text: "That closes the series. Every topic page has concept checks, and a bank of a hundred and ten multiple-choice questions shows which rounds need work.",
     },
   ],
 };

@@ -35,7 +35,7 @@ export const LogitScene: React.FC = () => {
   const probAt = n.word("logit", "into a probability");
   const trainAt = n.word("logit", "Training minimizes");
   const lossAt = n.word("logit", "or log loss");
-  const runAt = n.word("logit-run", "On the page's data");
+  const runAt = n.word("logit-run", "Trained on a hundred and sixty rows");
   const accAt = n.word("logit-run", "seventy-five percent");
   const probsAt = n.word("logit-run", "probabilities like");
   const p1At = n.word("logit-run", "point nine six");
@@ -124,7 +124,7 @@ export const LogitScene: React.FC = () => {
 
         {/* ── The page's block, as it prints ── */}
         <Line at={runAt - 2} x={R} y={y(300)} size={22} color={INK_SOFT}>
-          The page&apos;s block, {LOGIT.testRows} held-out rows
+          Scored on {LOGIT.testRows} held-out rows
         </Line>
         <div
           style={{

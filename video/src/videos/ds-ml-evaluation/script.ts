@@ -319,7 +319,7 @@ export const script: NarrationScript = {
     },
     {
       id: "r-values",
-      text: "On the page's five predictions, they come to point three four, point three, and point nine five.",
+      text: "On these five predictions, they come to point three four, point three, and point nine five.",
     },
     {
       id: "r-xent",
@@ -340,7 +340,7 @@ export const script: NarrationScript = {
     },
     {
       id: "next",
-      text: "You can now tell a good model from a lucky one. Which model to reach for, and why, is the next round. Next: models and features.",
+      text: "You can now tell a good model from a lucky one. Next: models and features.",
     },
   ],
 };

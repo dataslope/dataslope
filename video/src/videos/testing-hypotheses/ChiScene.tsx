@@ -89,7 +89,7 @@ export const ChiScene: React.FC = () => {
       <Head a="Categories:" b="compare counts." at={chiFrom - 6} bAt={countsAt - 6} />
 
       <div style={{ position: "absolute", inset: 0, opacity: dim * (1 - 0.6 * away), transform: `translateY(${-36 * away}px)` }}>
-        <FigLabel n="20" title={`Device and churn for ${fmt(CHI.n, 0)} users`} at={categoriesAt} x={LABEL_X} y={y(290)} />
+        <FigLabel n="18" title={`Device and churn for ${fmt(CHI.n, 0)} users`} at={categoriesAt} x={LABEL_X} y={y(290)} />
         <Ink at={usersAt - 2} dur={14} style={{ left: LABEL_X, top: y(290) + 40, whiteSpace: "nowrap" }}>
           <Label size={21} color={INK_SOFT} weight={520}>
             Bars: users counted; dashed boxes: expected if device made no difference

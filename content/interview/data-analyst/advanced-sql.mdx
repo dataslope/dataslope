@@ -179,7 +179,8 @@ clipped at the partition edge.
 `LAG(col, n)` reads `col` from `n` rows **before** the current row in the
 window order; `LEAD(col, n)` reads `n` rows **ahead**. They replace a
 self-join for period-over-period comparisons. Both take an optional
-default for when the offset falls off the edge.
+default for when the offset falls off the edge. Both count rows, not days, so
+fill in any missing dates before you call the previous row "yesterday".
 
 ```sql
 SELECT day, revenue,

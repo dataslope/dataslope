@@ -46,8 +46,8 @@ export const HookScene: React.FC = () => {
   const fewerAt = n.word("hook-cells", "fewer months to measure");
   const aroundAt = n.word("hook-sql", "the patterns around them");
   const fifteenAt = n.word("plan", "fifteen questions");
-  const sixAt = n.word("plan", "Six get a real query");
-  const nineAt = n.word("plan", "The other nine");
+  const sixAt = n.word("plan-six", "Six get a real query");
+  const nineAt = n.word("plan-nine", "The other nine");
   const firstAt = n.word("join-in", "The first piece");
   const end = n.beat("join-in").to;
 

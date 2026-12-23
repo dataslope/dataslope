@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { BLUE_INK, INK, INK_SOFT, TABULAR, note } from "../../editorial/style";
+import { BLUE_INK, INK, INK_SOFT, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -42,10 +42,10 @@ export const CohortScene: React.FC = () => {
   const from = n.beat("cohort").from;
   const qAt = n.word("cohort", "Question");
   const textAt = n.word("cohort", "How do you write a cohort retention query");
-  const logAt = n.word("cohort", "Here's an activity log");
-  const earliestAt = n.word("cohort", "Take each user's earliest month");
-  const cohortAt = n.word("cohort", "that's their cohort");
-  const labelAt = n.word("cohort", "label every event");
+  const logAt = n.word("cohort-log", "Here's a made-up activity log");
+  const earliestAt = n.word("cohort-month", "Take each user's earliest month");
+  const cohortAt = n.word("cohort-month", "that's their cohort");
+  const labelAt = n.word("cohort-month", "label every event");
   const countAt = n.word("cohort-count", "Count distinct users");
   const eightAt = n.word("cohort-count", "eight users");
   const sixAt = n.word("cohort-count", "then six");
@@ -97,10 +97,10 @@ export const CohortScene: React.FC = () => {
         </TableName>
         <DataTable g={sg} cols={colsOf(sample, { user_id: { ink: BLUE_INK } })} at={logAt} out={countAt} rows={rowsAt(sample.rows, logAt + 4)} />
         <Note at={logAt + 10} x={X0} y={sg.rowTop(sample.rows.length) + h(14)} out={countAt}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
             The first 6 of {COHORT.events} events
             <br />
-            from {COHORT.users} users, made up for this video
+            from {COHORT.users} made-up users
           </span>
         </Note>
 

@@ -1,12 +1,12 @@
-// The series this overview introduces: the eleven topic videos in the track's
-// order, each with the watercolor hero its own folder holds and the number of
-// questions it answers, under a short title that fits its tile on one line
-// ("Product sense" for "Product sense & metrics"). The counts are the plan's
-// table (agent-outputs/20261022-0445-data-scientist-interview-video-plan.md), and
-// each matches the built video's own script header (twelve worked plus three
-// quick in ML evaluation, and so on). The practice counts are the track's own
-// pages, counted by check.mjs into results.json. Pure.
+// The parts this overview introduces: the eleven topic parts in the track's
+// order, under the titles their own openers carry in the merged video, each
+// with the watercolor hero its own folder holds and the number of questions
+// it answers, counted from the parts by check.mjs into results.json. The two
+// perfect scores of the "tell when it's wrong" figure are Part 10's and Part
+// 3's. Pure.
 
+import { HOOK } from "../ds-ml-evaluation/data";
+import { RETAIN } from "../ds-sql/data";
 import results from "./results.json" with { type: "json" };
 
 export const VIDEO = "ds-interview";
@@ -16,26 +16,39 @@ export const ILLUSTRATIONS = true;
 
 export type Part = { n: number; title: string; questions: number; video: string; hero: string };
 
-export const PARTS: readonly Part[] = [
-  { n: 1, title: "Statistics", questions: 19, video: "ds-statistics", hero: "ds-statistics-hedgehog" },
-  { n: 2, title: "Probability", questions: 14, video: "ds-probability", hero: "ds-probability-rabbit" },
-  { n: 3, title: "Machine learning I", questions: 15, video: "ds-ml-evaluation", hero: "ds-ml-evaluation-beaver" },
-  { n: 4, title: "Machine learning II", questions: 15, video: "ds-ml-models", hero: "ds-ml-models-raccoon" },
-  { n: 5, title: "Deep learning", questions: 15, video: "ds-deep-learning", hero: "ds-deep-learning-octopus" },
-  { n: 6, title: "Experimentation I", questions: 14, video: "ds-experiment-design", hero: "ds-experiment-design-heron" },
-  { n: 7, title: "Experimentation II", questions: 14, video: "ds-experiments-in-practice", hero: "ds-experiments-in-practice-turtle" },
-  { n: 8, title: "Product sense", questions: 14, video: "ds-product-sense", hero: "ds-product-sense-squirrel" },
-  { n: 9, title: "Python & pandas", questions: 14, video: "ds-python-pandas", hero: "ds-python-pandas-badger" },
-  { n: 10, title: "SQL", questions: 15, video: "ds-sql", hero: "ds-sql-seal" },
-  { n: 11, title: "LLM evaluation", questions: 9, video: "ds-llm-evaluation", hero: "ds-llm-evaluation-parrot" },
+const HEROES: readonly { title: string; video: string; hero: string }[] = [
+  { title: "Statistics", video: "ds-statistics", hero: "ds-statistics-hedgehog" },
+  { title: "Probability", video: "ds-probability", hero: "ds-probability-rabbit" },
+  { title: "Evaluating models", video: "ds-ml-evaluation", hero: "ds-ml-evaluation-beaver" },
+  { title: "Machine learning models", video: "ds-ml-models", hero: "ds-ml-models-raccoon" },
+  { title: "Deep learning", video: "ds-deep-learning", hero: "ds-deep-learning-octopus" },
+  { title: "Experiment design", video: "ds-experiment-design", hero: "ds-experiment-design-heron" },
+  { title: "Experiments in practice", video: "ds-experiments-in-practice", hero: "ds-experiments-in-practice-turtle" },
+  { title: "Product sense and metrics", video: "ds-product-sense", hero: "ds-product-sense-squirrel" },
+  { title: "Python and pandas", video: "ds-python-pandas", hero: "ds-python-pandas-badger" },
+  { title: "SQL for data science", video: "ds-sql", hero: "ds-sql-seal" },
+  { title: "Evaluating LLMs", video: "ds-llm-evaluation", hero: "ds-llm-evaluation-parrot" },
 ];
 
+export const PARTS: readonly Part[] = HEROES.map((p, i) => {
+  const counted = results.parts[i];
+  if (counted?.part !== p.video) throw new Error(`results.json has ${counted?.part} where Part ${i + 1} is ${p.video}`);
+  return { n: i + 1, questions: counted.questions, ...p };
+});
+
 /** The track's questions, each answered once: the sum of the parts (158). */
-export const QUESTIONS = PARTS.reduce((a, p) => a + p.questions, 0);
+export const QUESTIONS: number = results.questions;
 
-/** multiple-choice-questions.mdx, counted: 110 MultipleChoice blocks. */
-export const BANK: number = results.bank;
+const pct = (v: number) => `${Math.round(v * 100)}%`;
 
-/** The topic pages with runnable challenges (ChallengeCard or
- *  SqlChallengeCard): 4 of the 9. Every one of the 9 has concept checks. */
-export const CHALLENGE_PAGES: number = results.challengePages;
+/** Two answers that look perfect, each beside what it should have said: Part
+ *  10's retention, counted over an inner join that dropped the users who
+ *  left, and Part 3's tree, scored on the rows it trained on. */
+export const WRONG = {
+  query: { lines: RETAIN.innerRate.lines, says: pct(Number(RETAIN.innerRate.rows[0][0])), really: pct(Number(RETAIN.leftRate.rows[0][0])) },
+  model: {
+    lines: ["tree = DecisionTreeClassifier()", "tree.fit(X_train, y_train)", "tree.score(X_train, y_train)"],
+    says: pct(HOOK.train),
+    really: pct(HOOK.test),
+  },
+};

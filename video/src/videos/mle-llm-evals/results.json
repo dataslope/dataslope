@@ -76,11 +76,6 @@
       0.1678
     ]
   },
-  "practice": {
-    "topicPages": 8,
-    "pagesWithConceptChecks": 8,
-    "bank": 110
-  },
   "said": [
     {
       "beat": "q2-case",
@@ -181,16 +176,6 @@
       "beat": "q5-which",
       "words": "at eight attempts, seventeen percent",
       "means": 17
-    },
-    {
-      "beat": "close-practice",
-      "words": "each page's concept checks",
-      "means": 1
-    },
-    {
-      "beat": "close-practice",
-      "words": "the hundred and ten multiple-choice questions that close the track",
-      "means": 110
     }
   ]
 }

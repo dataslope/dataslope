@@ -6,11 +6,11 @@ import { Entity, Relation, useEntityLayout, type EntityColumn } from "../../edit
 import { RapidFire, Tick, type RapidItem } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT_INK, BAR, INK, INK_SOFT, label, note } from "../../editorial/style";
-import { ColumnRule, Note, Num } from "../../editorial/ui";
+import { ColumnRule, NextLine, Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { RAPID, SNOW } from "./data";
-import { Box, Caption, colsOf, DataTable, Drift, Flow, geoOf, Headline, Kicker, KeyArrow, MARK_OK, money, Mono, OK_INK, SERIES, Strike, TableName, Verdict } from "./parts";
+import { Box, Caption, colsOf, DataTable, Drift, Flow, geoOf, Headline, Kicker, KeyArrow, MARK_OK, money, Mono, OK_INK, SERIES, Spot, Strike, TableName, Verdict } from "./parts";
 import { LIST_W, LIST_X, Q, R_X, ROW, RULE_X, type Ctx } from "./rapid";
 
 const ROWS = { headH: 40, rowH: 40, bodySize: 22, headSize: 20 } as const;
@@ -401,7 +401,9 @@ const Kimball: React.FC<{ c: Ctx }> = ({ c }) => {
  * the six-row mart; the bank's joint account counted twice unweighted
  * (2,400.00) and once weighted (900.00 + 500.00); third normal form against
  * a dimension with category folded in; and Kimball's bottom-up stars beside
- * Inmon's top-down warehouse.
+ * Inmon's top-down warehouse. Then the bridge: the last question is ticked,
+ * and the sparrow comes back on the right over "Next: dimensions that
+ * change".
  */
 export const RapidTwoScene: React.FC = () => {
   const n = useNarration();
@@ -409,8 +411,9 @@ export const RapidTwoScene: React.FC = () => {
   const c: Ctx = { w: (b, p, o) => n.word(b, p, o), y, h, top: y(BODY_TOP) };
 
   const from = n.beat("r-confirmed").from;
-  // The last answer holds until the page's own cross-fade (to + 40..46).
-  const end = n.beat("r-kimball").to + 44;
+  const nextAt = n.word("next", "Next:");
+  // The last answer holds until the bridge.
+  const end = nextAt - 8;
 
   const items: RapidItem[] = [
     { n: 17, label: <Q>What is the difference between a confirmed vs. a conformed dimension?</Q>, beat: "r-confirmed", body: <Confirmed c={c} /> },
@@ -437,13 +440,19 @@ export const RapidTwoScene: React.FC = () => {
       {items.map((item) => (
         <Sfx key={item.n} name="el-tap" at={item.at} level={-33} />
       ))}
+      <Sfx name="el-pop" at={nextAt - 4} level={-31} />
+      <Sfx name="el-pencil" at={nextAt} level={-35} />
 
-      <Drift from={from} to={end + 40} scale={0.02}>
+      <Drift from={from} to={n.beat("next").to + 40} scale={0.02}>
         <Kicker at={from - 8}>{SERIES} · Questions 17 to 22, quick</Kicker>
         {/* Page one's headline, already inked at the cut. */}
         <Headline lead="Thirteen quick ones," turn="a sentence or two each." at={from - 40} turnAt={from - 40} size={60} />
         <RapidFire items={items} x={LIST_X} top={y(LIST_TOP)} rowH={h(ROW)} width={LIST_W} at={from - 6} end={end} />
         <ColumnRule x={RULE_X} top={y(LIST_TOP)} height={items.length * h(ROW)} at={from} />
+        <Spot art="sparrow" at={nextAt - 4} left={R_X + 130} top={y(LIST_TOP)} width={520} />
+        <NextLine at={nextAt} x={R_X} y={y(772)} width={780}>
+          dimensions that change
+        </NextLine>
       </Drift>
     </AbsoluteFill>
   );

@@ -55,7 +55,7 @@ networks universal function approximators.
   saturates and kills gradients at the tails.
 - **Tanh**, zero-centered version squashing to $(-1, 1)$; still saturates.
 - **ReLU**, $\max(0, z)$, cheap, non-saturating for positive inputs, and the
-  default for hidden layers; can "die" if inputs stay negative.
+  usual first choice in a plain network; can "die" if inputs stay negative.
 - **Leaky ReLU / GELU**, variants that fix the dying-ReLU problem with a
   small negative slope or a smooth curve.
 - **Softmax**, turns a vector of logits into a probability distribution for

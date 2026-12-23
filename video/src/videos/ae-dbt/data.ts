@@ -4,7 +4,7 @@ import results from "./results.json" with { type: "json" };
 // results.json, which check.mjs wrote. dbt does not run here: the graph is the
 // page's own lineage slice and exposure, read out of dbt.mdx, with its build
 // order and selections worked out from those edges; the materializations ran
-// on the site's Postgres (PGlite, PostgreSQL 18) on the warehousing page's
+// on the site's Postgres (PGlite, PostgreSQL 19) on the warehousing page's
 // dim_customer; the listings are the page's, verbatim. Pure (no Remotion, no
 // DOM).
 
@@ -24,7 +24,6 @@ type Figure = { setup: string; version: string; steps: Record<string, Step> };
 type Selection = { selector: string; models: string[]; sources: string[]; exposures: string[] };
 
 const R = results as unknown as {
-  dbtV2: { language: string; engineName: string; generallyAvailable: string; coreLine: string; coreEndsAt: string; ossLicense: string; argumentsKey: string };
   graph: {
     sources: string[];
     models: string[];
@@ -134,11 +133,3 @@ export const MACRO = {
   expandedSql: lines(ok(R.macro, "expanded").sql),
   integerSql: lines(ok(R.macro, "integer").sql),
 };
-
-// ── 20. dbt v2 ──────────────────────────────────────────────────────────────
-
-/** The page's dbt v2 answer: the engine's language, the name it first shipped
- *  under ("Fusion", of the "Fusion engine"), when it became generally
- *  available, the Python line dbt Core names and the release it ends at, and
- *  the YAML key the page gives first among the 1.x deprecations. */
-export const DBT_V2 = R.dbtV2;

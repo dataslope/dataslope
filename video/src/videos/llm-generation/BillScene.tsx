@@ -3,32 +3,29 @@ import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
-import { FigLabel, Ink, NextLine, Note } from "../../editorial/ui";
+import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ANSWER_TOKENS, THINKING_TOKENS } from "./data";
-import { Drift, Headline, Kicker, lerp, Marked, pulse, Svg, Tag, THINK, THINK_INK, tint, X0 } from "./kit";
+import { Drift, Headline, Kicker, lerp, Marked, Svg, THINK, THINK_INK, tint, X0 } from "./kit";
 
-/** Fig. 20: tokens to pixels, so the bill's bar is the whole width. */
+/** Fig. 21: tokens to pixels, so the bill's bar is the whole width. */
 const B0 = 460;
 const B1 = 1700;
 const TOTAL = THINKING_TOKENS + ANSWER_TOKENS;
 const bw = (tokens: number) => ((B1 - B0) * tokens) / TOTAL;
-const READ_Y = 320;
-const PAY_Y = 430;
+const READ_Y = 330;
+const PAY_Y = 456;
 const BAR_H = 64;
-/** Fig. 21: the effort setting, low to high. */
+/** Fig. 22: the effort setting, low to high. */
 const LEVELS = ["low", "medium", "high"] as const;
 const DIAL = [560, 1360] as const;
-const DIAL_Y = 660;
-/** The closing row: every token the model touches, on the bill. */
-const CHIPS_Y = 772;
+const DIAL_Y = 740;
 
 /**
- * Bill, effort, next: thinking tokens are output tokens. In the lesson's
- * transcript you read 13 tokens and pay output prices for 119 (o200k_base,
- * measure.py), so the setting to choose is the lowest effort that passes;
- * and every token read, written or thought is on the bill, which is Unit 4.
+ * Bill, effort: thinking tokens are output tokens. In the lesson's transcript
+ * you read 13 tokens and pay output prices for 119 (o200k_base, measure.py),
+ * so the setting to choose is the lowest effort that passes your own tests.
  */
 export const BillScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -45,11 +42,6 @@ export const BillScene: React.FC = () => {
   const lowestAt = n.word("effort", "lowest effort");
   const passesAt = n.word("effort", "passes your own tests");
   const purposeAt = n.word("effort", "on purpose");
-  const readsAt = n.word("next", "reads");
-  const writesAt = n.word("next", "writes");
-  const thinksAt = n.word("next", "thinks");
-  const billAt = n.word("next", "bill");
-  const costAt = n.word("next", "token actually cost");
 
   const readY = y(READ_Y);
   const payY = y(PAY_Y);
@@ -60,8 +52,6 @@ export const BillScene: React.FC = () => {
   // The dial: from the middle to the bottom of the range, on "lowest effort".
   const knob = lerp(0.5, 0, ease(frame, lowestAt - 2, 24));
   const kx = DIAL[0] + (DIAL[1] - DIAL[0]) * knob;
-  const glowAnswer = pulse(frame, writesAt - 2, 20);
-  const glowThink = pulse(frame, thinksAt - 2, 20);
 
   return (
     <AbsoluteFill>
@@ -74,7 +64,7 @@ export const BillScene: React.FC = () => {
       <Drift from={start} to={durationInFrames} amount={0.012} origin="45% 60%">
       <Kicker at={start - 6}>Reasoning models</Kicker>
       <Headline lead="Thinking tokens are output tokens," turn="seen or not." at={start - 4} turnAt={seeAt - 2} size={56} />
-      <FigLabel n="20" title="That answer, counted in the course tokenizer's tokens (o200k_base)" at={start} x={X0} y={y(240)} />
+      <FigLabel n="21" title="That answer, counted in o200k_base tokens" at={start} x={X0} y={y(240)} />
 
       {/* What you read: the answer. */}
       <Ink at={readAt - 4} dur={12} style={{ left: X0, top: readY + bh / 2 - 16, whiteSpace: "nowrap" }}>
@@ -94,9 +84,9 @@ export const BillScene: React.FC = () => {
         </div>
       </Ink>
       <Svg opacity={ease(frame, outputAt - 4, 8)}>
-        <rect x={B0} y={payY} width={thinkW} height={bh} fill={tint(THINK, 28 + glowThink * 22)} />
+        <rect x={B0} y={payY} width={thinkW} height={bh} fill={tint(THINK, 28)} />
         <rect x={B0} y={payY + bh - 5} width={thinkW} height={5} fill={THINK} />
-        <rect x={B0 + thinkW} y={payY} width={answerW} height={bh} fill={tint(BAR, 30 + glowAnswer * 22)} />
+        <rect x={B0 + thinkW} y={payY} width={answerW} height={bh} fill={tint(BAR, 30)} />
         <rect x={B0 + thinkW} y={payY + bh - 5} width={answerW} height={5} fill={BAR} />
         <line x1={B0 + thinkW} x2={B0 + thinkW} y1={payY} y2={payY + bh} stroke={PAPER} strokeWidth={2} />
       </Svg>
@@ -109,8 +99,8 @@ export const BillScene: React.FC = () => {
         </span>
       </Ink>
 
-      {/* Fig. 21: the control that is left, set low on purpose. */}
-      <FigLabel n="21" title="Reasoning effort, the setting reasoning models expose" at={settingAt - 4} x={X0} y={y(DIAL_Y - 70)} />
+      {/* Fig. 22: the control that is left, set low on purpose. */}
+      <FigLabel n="22" title="Reasoning effort, a setting" at={settingAt - 4} x={X0} y={y(DIAL_Y - 70)} />
       <Svg opacity={ease(frame, settingAt, 12)}>
         <line x1={DIAL[0]} x2={DIAL[1]} y1={y(DIAL_Y)} y2={y(DIAL_Y)} stroke={INK} strokeWidth={1.6} />
         {LEVELS.map((_, k) => {
@@ -141,28 +131,6 @@ export const BillScene: React.FC = () => {
       <Note at={purposeAt - 2} x={DIAL[0]} y={y(DIAL_Y) + 54} from="up" style={{ transform: "translateX(-50%)" }}>
         <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>set on purpose</span>
       </Note>
-
-      {/* Every token read, written or thought ends up here. */}
-      {[
-        { at: readsAt, text: "reads", tone: "gray" as const },
-        { at: writesAt, text: "writes", tone: "blue" as const },
-        { at: thinksAt, text: "thinks", tone: "purple" as const },
-      ].map((c, k) => (
-        <Note key={c.text} at={c.at - 2} x={X0 + 260 + k * 150} y={y(CHIPS_Y)} from="up">
-          <Tag tone={c.tone} size={22}>
-            {c.text}
-          </Tag>
-        </Note>
-      ))}
-      <Ink at={readsAt - 6} dur={12} style={{ left: X0, top: y(CHIPS_Y) + 6, whiteSpace: "nowrap" }}>
-        <span style={{ ...label(22, INK), fontWeight: 500 }}>Every token it</span>
-      </Ink>
-      <Note at={billAt - 2} x={X0 + 260 + 450} y={y(CHIPS_Y) + 4}>
-        <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>all on the bill</span>
-      </Note>
-      <NextLine at={costAt - 4} x={X0} y={y(848)} width={1680}>
-        what a token costs
-      </NextLine>
       </Drift>
     </AbsoluteFill>
   );

@@ -554,6 +554,27 @@ measured on Drew with pitch tracking and speech-to-text, and
 A single take varies by a few tenths of a second. If one beat comes out slow,
 `npm run narrate -- <video> --only <beat>` records that beat again on its own.
 
+### Writing narration that lasts
+
+A video is recorded once and watched for years, alone in a lesson and inside
+a merged video, often by someone who has never seen the site. Most of what
+the December 2026 review had to re-voice broke one of these:
+
+- **No news.** Not "now", "newest", "has changed", "more and more". Say what is
+  true, or give the year and tell it as history.
+- **No model name, price or version number spoken as current.** Teach cost with
+  one example price and "small, mid-size, large". Put a version on screen when
+  it matters, where a change is free.
+- **No survey percentage standing in for an argument.** If the argument needs
+  the number, it isn't finished.
+- **No default of one library or vendor given as how the thing works.** Say
+  what to check: "ask how your engine filters", not "it filters afterwards".
+- **Never "the page", "this lesson" or "this video"**, spoken or on screen, and
+  no count of what the website holds. Say "here", "this run", "part seven".
+- **Ask from the symptom, not the term.** An assistant answers "what is
+  dropout?" in a second. "Validation loss is lower than training loss, is that
+  a bug?" still tests something.
+
 ### Time to take a scene in
 
 A beat that a scene opens on is marked `scene: true`. The timeline then
@@ -603,10 +624,17 @@ stay for a video that wants one:
 
 ### A video in a series leads into the next
 
-A course's videos play in order, so each one ends on the question the next
-one answers, and the next one opens on that idea. Statistics Unit 5 is the
-worked example: SamplingBias ends on data that only kept what survived, and
-SurvivorshipBias opens on the bombers that made it home.
+A course's videos play in order, joined into one released video with a
+numbered opener before each. Each one ends where the next can pick up, and the
+next one opens on that idea. Statistics Unit 5 is the worked example:
+SamplingBias ends on data that only kept what survived, and SurvivorshipBias
+opens on the bombers that made it home.
+
+- **Say the idea once.** In the merged video the bridge and the next opening
+  are seconds apart, so a sentence in both is heard twice. The opening has to
+  keep it, because it also plays alone in a lesson, so the bridge drops it: an
+  interview part closes on "Next: databases.", and a course unit whose next
+  unit opens on the idea closes on its own conclusion, with no bridge at all.
 
 - **The bridge is the script's last beat**, after a pause of about 0.7 s, so
   the video's own conclusion lands first.

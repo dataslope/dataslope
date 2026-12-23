@@ -12,7 +12,7 @@ const LEAD = 8;
 const OVERLAP = 6;
 
 /**
- * "The interview, now" (16:9), Part 0 of the Analytics Engineer interview
+ * "The interview" (16:9), Part 0 of the Analytics Engineer interview
  * videos, on the editorial page: the layer an analytics engineer owns, drawn
  * between raw tables and a dashboard with the platypus under it, and the four
  * things the rounds probe; what AI has added to that core, and why the

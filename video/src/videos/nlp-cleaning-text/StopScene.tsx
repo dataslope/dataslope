@@ -17,13 +17,16 @@ const ROW_Y = 604;
 const GHOST_Y = 694;
 const NOTE_Y = 800;
 const COUNT_X = 520;
+/** The list's size to the nearest hundred, as it is said: NLTK's list changes
+ *  a little between releases. */
+const ABOUT = Math.round(STOPLIST.count / 100) * 100;
 /** The list's size as a stat: the number on a line of its own, its words
  *  12px under it, the whole block a little below the figure label so the
  *  number never shares the label's line. Px under y(FIG9_Y). */
 const COUNT_DY = 50;
 
 /**
- * Part 3 opens: NLTK's English stopword list (198 words, the lesson's
+ * Part 3 opens: NLTK's English stopword list (about 200 words, the lesson's
  * examples first), and the lesson's fox sentence filtered against it: five
  * of twelve tokens drop out and the seven content words close ranks.
  */
@@ -36,7 +39,7 @@ export const StopScene: React.FC = () => {
   const from = n.beat("stop").from;
   const sampleAt = [n.word("stop", "the", { nth: 2 }), n.word("stop", "is"), n.word("stop", "of")];
   const stopwordsAt = n.word("define", "stopwords");
-  const countAt = n.word("define", "ninety-eight");
+  const countAt = n.word("count", "two hundred");
   const filterAt = n.word("fox", "Filter");
   const sentenceAt = n.word("fox", "sentence");
   const againstAt = n.word("fox", "against");
@@ -84,7 +87,7 @@ export const StopScene: React.FC = () => {
       ))}
       <Ink at={countAt - 2} dur={18} style={{ left: COUNT_X, top: y(FIG9_Y) + COUNT_DY, whiteSpace: "nowrap" }}>
         <div style={{ ...headline(104), ...TABULAR, color: INK }}>
-          <Mark at={elseAt}>{STOPLIST.count}</Mark>
+          <Mark at={elseAt}>About {ABOUT}</Mark>
         </div>
         <div style={{ ...body(32), color: INK_SOFT, marginTop: 12 }}>words on the list</div>
       </Ink>

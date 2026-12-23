@@ -65,7 +65,7 @@ export const RatesScene: React.FC = () => {
   const bigAt = n.word("trio", "How big");
   const preciseAt = n.word("trio", "how precise");
   const allAt = n.word("trio", "there at all");
-  const reportAt = n.word("trio", "all three");
+  const reportAt = n.word("together", "together");
   const butAt = n.word("part2-in", "But");
   const meanAt = n.word("part2-in", "mean");
   const seemsAt = n.word("part2-in", "seems");

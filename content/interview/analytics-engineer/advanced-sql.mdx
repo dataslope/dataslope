@@ -114,7 +114,8 @@ is the one to know for a warehouse.
 
 `QUALIFY` filters on the result of a **window function**, the way `WHERE`
 filters raw rows and `HAVING` filters aggregated groups. Logical order is
-`WHERE` → `GROUP BY`/`HAVING` → window functions → `QUALIFY`. Snowflake,
+`WHERE` → `GROUP BY`/`HAVING` → window functions → `QUALIFY`, and `DISTINCT`,
+`ORDER BY` and `LIMIT` come after it. Snowflake,
 BigQuery, Databricks and DuckDB support it, so it comes up often in analytics
 engineering. Postgres and MySQL do not: there you wrap the window function in
 a subquery or CTE and filter in an outer query, as in the block above.

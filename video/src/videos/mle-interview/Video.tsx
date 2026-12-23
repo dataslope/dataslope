@@ -13,7 +13,7 @@ const LEAD = 8;
 const OVERLAP = 6;
 
 /**
- * "The interview, now" (16:9), Part 0 of the Machine Learning Engineer
+ * "The interview" (16:9), Part 0 of the Machine Learning Engineer
  * interview videos, on the editorial page: the system design prompt then
  * and now, with the red panda beside it; the three rounds and the four areas
  * they probe, each with the parts that answer it; what LLMs added; and the

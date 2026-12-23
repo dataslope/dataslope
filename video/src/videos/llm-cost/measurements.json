@@ -1,81 +1,5 @@
 {
- "rates": [
-  {
-   "model": "Claude Fable 5.1",
-   "in": 10.0,
-   "out": 50.0,
-   "ratioPrinted": "5x",
-   "ratio": 5.0
-  },
-  {
-   "model": "Claude Opus 5.5",
-   "in": 4.0,
-   "out": 20.0,
-   "ratioPrinted": "5x",
-   "ratio": 5.0
-  },
-  {
-   "model": "Claude Sonnet 5.5",
-   "in": 2.0,
-   "out": 10.0,
-   "ratioPrinted": "5x",
-   "ratio": 5.0
-  },
-  {
-   "model": "Claude Haiku 5.5",
-   "in": 0.1,
-   "out": 0.5,
-   "ratioPrinted": "5x",
-   "ratio": 5.0
-  },
-  {
-   "model": "GPT-6 Astra",
-   "in": 10.0,
-   "out": 50.0,
-   "ratioPrinted": "5x",
-   "ratio": 5.0
-  },
-  {
-   "model": "GPT-6.1 Sol",
-   "in": 2.0,
-   "out": 10.0,
-   "ratioPrinted": "5x",
-   "ratio": 5.0
-  },
-  {
-   "model": "GPT-6 Luna",
-   "in": 0.1,
-   "out": 0.5,
-   "ratioPrinted": "5x",
-   "ratio": 5.0
-  },
-  {
-   "model": "Gemini 3.1 Pro (preview)",
-   "in": 2.0,
-   "out": 12.0,
-   "ratioPrinted": "6x",
-   "ratio": 6.0
-  },
-  {
-   "model": "Gemini 3.8 Flash",
-   "in": 0.75,
-   "out": 3.75,
-   "ratioPrinted": "5x",
-   "ratio": 5.0
-  },
-  {
-   "model": "Gemini 3.5 Flash-Lite",
-   "in": 0.3,
-   "out": 2.5,
-   "ratioPrinted": "8.3x",
-   "ratio": 8.3333
-  }
- ],
- "fives": 8,
- "minRatio": 5.0,
- "cheapest": "Claude Haiku 5.5",
- "dearest": "Claude Fable 5.1",
- "spread": 100.0,
+ "spread": 40.0,
  "sheet": [
   {
    "name": "Input",
@@ -104,63 +28,37 @@
   }
  ],
  "prices": {
-  "fable": {
-   "in": 10.0,
-   "out": 50.0,
-   "cached": 0.25
+  "small": {
+   "in": 0.1,
+   "out": 0.5,
+   "cached": 0.01
   },
-  "opus": {
-   "in": 4.0,
-   "out": 20.0,
-   "cached": 0.2
-  },
-  "sonnet": {
+  "mid": {
    "in": 2.0,
    "out": 10.0,
    "cached": 0.1
   },
-  "haiku": {
-   "in": 0.1,
-   "out": 0.5,
-   "cached": 0.01
+  "large": {
+   "in": 4.0,
+   "out": 20.0,
+   "cached": 0.2
   }
  },
  "cacheFraction": {
-  "fable": 0.025,
-  "opus": 0.05,
-  "sonnet": 0.05,
-  "haiku": 0.1
+  "small": 0.1,
+  "mid": 0.05,
+  "large": 0.05
  },
  "prefix": {
   "tokens": 50000,
-  "sonnetFull": 0.1,
-  "sonnetCached": 0.005
+  "full": 0.1,
+  "cached": 0.005
  },
- "thresholds": [
-  {
-   "model": "Claude Haiku 5.5",
-   "threshold": 100000,
-   "inMult": 5.0,
-   "outMult": 5.0
-  },
-  {
-   "model": "Gemini 3.1 Pro (preview)",
-   "threshold": 200000,
-   "inMult": 2.0,
-   "outMult": 1.5
-  },
-  {
-   "model": "OpenAI GPT-6 family",
-   "threshold": 272000,
-   "inMult": 2.0,
-   "outMult": 1.5
-  }
- ],
  "oversized": {
-  "model": "GPT-6.1 Sol",
+  "model": "mid",
   "tokens": 300000,
-  "threshold": 272000,
-  "past": 28000,
+  "threshold": 200000,
+  "inMult": 2.0,
   "headline": 0.6,
   "above": 1.2
  },
@@ -170,29 +68,24 @@
   "volume": 100000,
   "tiers": [
    {
-    "model": "fable",
-    "per": 0.027,
-    "perVolume": 2700.0
+    "model": "small",
+    "per": 0.00027,
+    "perVolume": 27.0
    },
    {
-    "model": "opus",
-    "per": 0.0108,
-    "perVolume": 1080.0
-   },
-   {
-    "model": "sonnet",
+    "model": "mid",
     "per": 0.0054,
     "perVolume": 540.0
    },
    {
-    "model": "haiku",
-    "per": 0.00027,
-    "perVolume": 27.0
+    "model": "large",
+    "per": 0.0108,
+    "perVolume": 1080.0
    }
   ]
  },
  "conversation": {
-  "model": "sonnet",
+  "model": "mid",
   "system": 2000,
   "user": 150,
   "reply": 400,
@@ -685,7 +578,7 @@
   "fortyOverTwenty": 3.1733
  },
  "thinking": {
-  "model": "sonnet",
+  "model": "mid",
   "in": 2000,
   "visible": 400,
   "rows": [
@@ -720,7 +613,7 @@
   "workloads": [
    {
     "name": "ticket classification",
-    "model": "haiku",
+    "model": "small",
     "in": 800,
     "out": 20,
     "perDay": 40000,
@@ -729,7 +622,7 @@
    },
    {
     "name": "support replies",
-    "model": "haiku",
+    "model": "small",
     "in": 2000,
     "out": 350,
     "perDay": 6000,
@@ -738,7 +631,7 @@
    },
    {
     "name": "document summaries",
-    "model": "sonnet",
+    "model": "mid",
     "in": 12000,
     "out": 800,
     "perDay": 900,
@@ -747,7 +640,7 @@
    },
    {
     "name": "code review",
-    "model": "opus",
+    "model": "large",
     "in": 20000,
     "out": 2000,
     "perDay": 200,
@@ -765,20 +658,16 @@
   "perDay": 50000,
   "tiers": [
    {
-    "model": "haiku",
+    "model": "small",
     "month": 101.25
    },
    {
-    "model": "sonnet",
+    "model": "mid",
     "month": 2025.0
    },
    {
-    "model": "opus",
+    "model": "large",
     "month": 4050.0
-   },
-   {
-    "model": "fable",
-    "month": 10125.0
    }
   ],
   "saving": 3948.75
@@ -791,10 +680,9 @@
  },
  "outputWorth": 5.0,
  "names": {
-  "fable": "Claude Fable 5.1",
-  "opus": "Claude Opus 5.5",
-  "sonnet": "Claude Sonnet 5.5",
-  "haiku": "Claude Haiku 5.5"
+  "small": "Small",
+  "mid": "Mid-size",
+  "large": "Large"
  },
  "tokens": {
   "prompt": [

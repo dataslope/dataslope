@@ -47,9 +47,8 @@ export const KindsScene: React.FC = () => {
   const rangeAt = n.word("kinds", "or a whole range again");
   const safeAt = n.word("kinds-safe", "All three are safe");
   const idemAt = n.word("kinds-safe", "only on idempotent tasks");
-  const sameAt = n.word("kinds-safe", "which end the same");
-  const partAt = n.word("kinds-safe", "Part six shows how");
-  const end = n.beat("kinds-safe").to;
+  const partAt = n.word("kinds-part", "Part six shows how");
+  const end = n.beat("kinds-part").to;
 
   const stripY = y(590);
   const boxH = h(74);
@@ -219,7 +218,7 @@ export const KindsScene: React.FC = () => {
         <Pill x={X_START} y={y(800)} at={safeAt} tone="green" size={26}>
           all three: safe only on idempotent tasks
         </Pill>
-        <Note at={sameAt} x={X_START + 640} y={y(806)}>
+        <Note at={idemAt + 10} x={X_START + 640} y={y(806)}>
           <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
             the same end state however often they run
             <span style={{ ...label(23, INK_SOFT), opacity: ease(frame, partAt, 10) }}> · Part 6</span>

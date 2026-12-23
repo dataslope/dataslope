@@ -57,7 +57,7 @@ const Name: React.FC<{ at: number; x: number; y: number; color?: string; childre
  * model, its config line marked; its SELECT moves into a CTE at the top of a
  * model that refs it, and nothing is created in the warehouse. Two models
  * that ref it each carry a copy; a third and a fourth copy it again, in red;
- * and it can be neither queried nor tested on its own.
+ * and there is no table to open when a number looks wrong.
  */
 export const MatScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -67,17 +67,17 @@ export const MatScene: React.FC = () => {
   const from = n.beat("mat").from;
   const q5At = n.word("mat", "Question five");
   const text5At = n.word("mat", "Compare the materializations");
-  const dimAt = n.word("mat-view", "Take the page's customer dimension");
+  const dimAt = n.word("mat-view", "Take a customer dimension");
   const perAt = n.word("mat-view", "one row per customer");
   const twentyFourAt = n.word("mat-view", "grouped from twenty-four events");
-  const viewAt = n.word("mat-view", "As a view");
-  const queryAt = n.word("mat-view", "only the query is stored");
-  const regroupAt = n.word("mat-view", "every read regroups all twenty-four");
-  const cheapAt = n.word("mat-view", "cheap to build");
-  const slowerAt = n.word("mat-view", "slower to read");
-  const currentAt = n.word("mat-view", "always current");
-  const newAt = n.word("mat-view", "a new customer's event shows up at once");
-  const onceAt = n.word("mat-view", "shows up at once");
+  const viewAt = n.word("mat-view-reads", "As a view");
+  const queryAt = n.word("mat-view-reads", "only the query is stored");
+  const regroupAt = n.word("mat-view-reads", "every read regroups all twenty-four");
+  const cheapAt = n.word("mat-view-reads", "cheap to build");
+  const slowerAt = n.word("mat-view-reads", "slower to read");
+  const currentAt = n.word("mat-view-reads", "always current");
+  const newAt = n.word("mat-view-reads", "a new customer's event shows up at once");
+  const onceAt = n.word("mat-view-reads", "shows up at once");
   const tableAt = n.word("mat-table", "As a table");
   const perRunAt = n.word("mat-table", "computed once per run");
   const twelveAt = n.word("mat-table", "A read is twelve stored rows");
@@ -107,9 +107,9 @@ export const MatScene: React.FC = () => {
   const twiceAt = n.word("eph-when", "referenced once or twice");
   const manyAt = n.word("eph-when", "Referenced by many models");
   const copiedAt = n.word("eph-when", "copied into each");
-  const queryItAt = n.word("eph-when", "you can't query it");
-  const testItAt = n.word("eph-when", "or test it on its own");
-  const end = n.beat("eph-when").to;
+  const wrongAt = n.word("eph-open", "when a number looks wrong");
+  const openAt = n.word("eph-open", "no table to open");
+  const end = n.beat("eph-open").to;
 
   const q5Out = q6At - 8;
   const q5 = 1 - ease(frame, q5Out, 10);
@@ -181,8 +181,7 @@ export const MatScene: React.FC = () => {
         <Sfx key={i} name="el-tap" at={c.at} level={-33} />
       ))}
       <Sfx name="el-scratch" at={copiedAt} level={-34} />
-      <Sfx name="el-tap" at={queryItAt + 4} level={-32} />
-      <Sfx name="el-tap" at={testItAt + 4} level={-32} />
+      <Sfx name="el-tap" at={openAt + 4} level={-32} />
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={5} at={q5At - 4} textAt={text5At - 4} out={q6At - 8} size={56}>
@@ -400,19 +399,12 @@ export const MatScene: React.FC = () => {
         <Line at={copiedAt} x={R_X + 230} y={modelsTop + 4 * MODEL_PITCH - h(4)} color={ACCENT_INK} weight={600}>
           The same CTE, copied into each
         </Line>
-        {[
-          { t: "Can't query it", at: queryItAt },
-          { t: "Can't test it on its own", at: testItAt },
-        ].map((c, i) => (
-          <React.Fragment key={c.t}>
-            <div style={{ position: "absolute", left: X0, top: cantY + i * h(44) + 4, opacity: ease(frame, c.at + 2, 8) }}>
-              <Cross at={c.at + 4} size={24} />
-            </div>
-            <Line at={c.at + 2} x={X0 + 40} y={cantY + i * h(44)} size={24}>
-              {c.t}
-            </Line>
-          </React.Fragment>
-        ))}
+        <div style={{ position: "absolute", left: X0, top: cantY + 4, opacity: ease(frame, openAt, 8) }}>
+          <Cross at={openAt + 2} size={24} />
+        </div>
+        <Line at={wrongAt} x={X0 + 40} y={cantY} size={24}>
+          A number looks wrong:<span style={{ opacity: ease(frame, openAt, 10) }}> no table to open</span>
+        </Line>
       </Drift>
     </AbsoluteFill>
   );

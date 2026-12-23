@@ -183,10 +183,12 @@ search) is correct but can defeat the approximate index. Good answers mention
 partitioning by tenant, indexes or engines that filter during the search, and
 testing with realistic, selective filters rather than none. pgvector is a
 post-filtering engine: with an approximate index the `WHERE` clause is applied
-after the index scan. By default an HNSW scan hands back at most
-`hnsw.ef_search` candidates (40), so a selective filter returns fewer than k
-rows. Iterative index scans, which you enable with `hnsw.iterative_scan`, keep
-scanning until enough rows pass the filter or a scan limit is reached.
+after the index scan. One HNSW scan hands back at most `hnsw.ef_search`
+candidates (40 by default), so on its own it can leave a selective filter with
+fewer than k rows. Iterative index scans fix that: they keep scanning until
+enough rows pass the filter or a scan limit is reached. They are on by default
+for HNSW since pgvector 1.0; before that, and still for IVFFlat, you turn them
+on yourself (`hnsw.iterative_scan`, `ivfflat.iterative_scan`).
 
 ### What is hybrid search, and when do embeddings alone fail?
 

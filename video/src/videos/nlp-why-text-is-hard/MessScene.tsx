@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { body, HAIRLINE, INK, INK_SOFT, label, PAPER } from "../../editorial/style";
+import { body, HAIRLINE, INK, INK_SOFT, label } from "../../editorial/style";
 import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -50,7 +50,7 @@ export const MessScene: React.FC = () => {
   const yorkAt = n.word("units", "New York");
   const placeAt = n.word("units", "one place");
   const twoAt = n.word("units", "two words");
-  const splitAt = n.word("split-in", "split");
+  const doesAt = n.word("do-in", "classic");
 
   const row = (i: number) => y(ROW_Y[i]);
   // Each tag inks as the narration reads it out.
@@ -63,14 +63,12 @@ export const MessScene: React.FC = () => {
     n.word("roots", "n-grams") - 4,
   ];
   const tagAt = (i: number) => TAG_AT[i];
-  // As the narration turns to splitting, the rows it is not about step back.
-  const back = ease(frame, splitAt - 2, 18);
   const TAGS = ["tokenize", "tokenize", "lowercase", "stem or lemmatize", "n-grams"];
   // Where "reasons" and "roots" name each kind again.
   const NAME_AGAIN = [
     n.word("reasons", "Contractions"),
     n.word("reasons", "punctuation"),
-    n.word("reasons", "casing"),
+    n.word("reasons", "Casing"),
     n.word("roots", "Word forms"),
     n.word("roots", "multi-word units"),
   ];
@@ -100,7 +98,7 @@ export const MessScene: React.FC = () => {
 
       <Kicker at={from - 10}>Text is messy</Kicker>
       <Headline lead="Real text is" turn="messy, too." at={from - 6} turnAt={hideAt - 4} size={68} />
-      <FigLabel n="5" title="Five kinds of mess, and the step each one needs" at={from - 2} x={X0} y={y(FIG_Y)} />
+      <FigLabel n="6" title="Five kinds of mess, and the step each one needs" at={from - 2} x={X0} y={y(FIG_Y)} />
 
       {ROW_Y.map((r, i) => (
         <div
@@ -240,21 +238,10 @@ export const MessScene: React.FC = () => {
       {TAGS.map((t, i) => (
         <Ink key={i} at={tagAt(i)} dur={14} style={{ right: 1920 - TAG_X, top: row(i) + 2, whiteSpace: "nowrap" }}>
           <span style={{ ...label(28, TOKEN_INK), fontWeight: 500 }}>
-            {i < 2 ? <Mark at={splitAt + i * 3}>{t}</Mark> : t}
+            <Mark at={doesAt + i * 4}>{t}</Mark>
           </span>
         </Ink>
       ))}
-      <div
-        style={{
-          position: "absolute",
-          left: X0 - 10,
-          top: row(2) - 30,
-          width: 1720,
-          height: row(4) - row(2) + 96,
-          background: PAPER,
-          opacity: 0.6 * back,
-        }}
-      />
     </AbsoluteFill>
   );
 };

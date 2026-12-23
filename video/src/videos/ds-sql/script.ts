@@ -6,8 +6,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * videos (agent-outputs/20261022-0445-data-scientist-interview-video-plan.md),
  * after content/interview/data-scientist/sql.mdx. It answers the page's
  * fifteen questions: six worked through on real queries, numbered aloud, then
- * nine at speed (numbered 7 to 15 on screen only), since Data Analyst Parts 1
- * and 4 take those nine apart in depth.
+ * nine at speed (numbered 7 to 15 on screen only); Data Analyst Parts 1 and 4
+ * take those nine apart in depth.
  *
  *   1. INNER or LEFT JOIN for retention; 2. churn as an anti-join ("join").
  *   3. a rate that can't divide by zero, and integer division ("rate").
@@ -90,7 +90,12 @@ export const script: NarrationScript = {
     },
     {
       id: "plan",
-      text: "The page asks fifteen questions. Six get a real query here. The other nine come quickly at the end, since the data analyst videos take them apart in depth.",
+      text: "There are fifteen questions.",
+    },
+    { id: "plan-six", text: "Six get a real query here." },
+    {
+      id: "plan-nine",
+      text: "The other nine come quickly at the end.",
       pauseAfter: 0.7,
     },
     { id: "join-in", text: "The first piece: who came back at all." },
@@ -123,7 +128,12 @@ export const script: NarrationScript = {
     {
       id: "rate",
       scene: true,
-      text: "Question three. How do you compute a rate without dividing by zero? Four variants in the page's funnel had no sessions at all. In Postgres, dividing by that zero is an error, and the whole query fails.",
+      text: "Question three. How do you compute a rate without dividing by zero?",
+    },
+    { id: "rate-none", text: "Four variants in this funnel had no sessions at all." },
+    {
+      id: "rate-error",
+      text: "In Postgres, dividing by that zero is an error, and the whole query fails.",
       pauseAfter: 0.6,
     },
     // Split at its sentence breaks when the video moved to Postgres: the
@@ -152,7 +162,12 @@ export const script: NarrationScript = {
     {
       id: "cohort",
       scene: true,
-      text: "Question four. How do you write a cohort retention query? Here's an activity log, made up for this video. Take each user's earliest month: that's their cohort. Then label every event with the months since that cohort.",
+      text: "Question four. How do you write a cohort retention query?",
+    },
+    { id: "cohort-log", text: "Here's a made-up activity log." },
+    {
+      id: "cohort-month",
+      text: "Take each user's earliest month: that's their cohort. Then label every event with the months since that cohort.",
       pauseAfter: 0.6,
     },
     {
@@ -198,7 +213,11 @@ export const script: NarrationScript = {
     {
       id: "pct",
       scene: true,
-      text: "Question six. How do you compute a median or a percentile in SQL? Here are twelve request times, made up for this video. Their average is four hundred seven milliseconds, slower than ten of the twelve requests.",
+      text: "Question six. How do you compute a median or a percentile in SQL? Here are twelve made-up request times.",
+    },
+    {
+      id: "pct-mean",
+      text: "Their average is four hundred seven milliseconds, slower than ten of the twelve requests.",
       pauseAfter: 0.6,
     },
     {
@@ -231,6 +250,7 @@ export const script: NarrationScript = {
       id: "r-dod",
       text: "For a day-over-day change, lag puts yesterday's amount on today's row, and you subtract. No self join needed.",
     },
+    { id: "r-dod-gap", text: "Fill in any missing days first, or lag takes the last day there was." },
     {
       id: "r-topn",
       text: "For the top N per group, number the rows inside each region by amount, then keep row numbers two or lower in an outer query.",
@@ -258,7 +278,12 @@ export const script: NarrationScript = {
     },
     {
       id: "next",
-      text: "Every query here measured what users did. The newest round asks you to measure what an LLM writes. Next: LLM evaluation.",
+      text: "Every query here measured what users did.",
+    },
+    { id: "next-llm", text: "The last part asks you to measure what an LLM writes." },
+    {
+      id: "next-part",
+      text: "Next: LLM evaluation.",
     },
   ],
 };

@@ -1,9 +1,8 @@
 import React from "react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { ease } from "../../components/motion";
+import { AbsoluteFill } from "remotion";
 import { RapidFire, type RapidItem } from "../../editorial/interview";
 import { type Layout, useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, PAPER, note } from "../../editorial/style";
+import { ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, note } from "../../editorial/style";
 import { NextLine, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -59,35 +58,6 @@ const Line: React.FC<{ at: number; top: number; x?: number; children: React.Reac
     <span style={{ ...note(size, color), whiteSpace: "nowrap" }}>{children}</span>
   </Note>
 );
-
-/** Seven nights, each run of the script filling in after the one before. */
-const Nights: React.FC<{ x: number; top: number; at: number }> = ({ x, top, at }) => {
-  const frame = useCurrentFrame();
-  return (
-    <>
-      {Array.from({ length: 7 }, (_, i) => {
-        const p = ease(frame, at + i * 6, 8);
-        return (
-          <div
-            key={i}
-            style={{
-              position: "absolute",
-              left: x + i * 44,
-              top,
-              width: 32,
-              height: 32,
-              borderRadius: 4,
-              boxSizing: "border-box",
-              border: `2px solid ${OK}`,
-              background: `color-mix(in srgb, ${OK} ${Math.round(p * 55)}%, ${PAPER})`,
-              opacity: ease(frame, at - 6, 8),
-            }}
-          />
-        );
-      })}
-    </>
-  );
-};
 
 /** 15. The page's running dict: five rows in, two groups held. */
 const StreamBody: React.FC<{ c: Ctx }> = ({ c }) => {
@@ -211,7 +181,7 @@ const PitfallsBody: React.FC<{ c: Ctx }> = ({ c }) => {
         </Note>
       ))}
       <Line at={c.w("r-pitfalls", "iter rows") + 20} top={c.y(372) + 5 * c.h(66) + c.h(8)} color={INK_SOFT} size={22}>
-        The page: a column operation is often 10–100× faster than <Mono>iterrows</Mono>
+        As a rule of thumb, a column operation is 10–100× faster than <Mono>iterrows</Mono>
       </Line>
     </>
   );
@@ -220,8 +190,8 @@ const PitfallsBody: React.FC<{ c: Ctx }> = ({ c }) => {
 /**
  * Questions 15 to 18 beside a numbered list: the page's running dict; pandas
  * against generators, with question 4's measured memory; the page's groupby;
- * the page's five pitfalls, each struck beside its fix. The bridge turns the
- * script into a pipeline that runs every night.
+ * the page's five pitfalls, each struck beside its fix, which stay up under
+ * the next part's name.
  */
 export const RapidScene: React.FC = () => {
   const n = useNarration();
@@ -231,10 +201,6 @@ export const RapidScene: React.FC = () => {
   const from = n.beat("rapid-in").from;
   const downAt = n.word("rapid-in", "Fourteen down");
   const quickAt = n.word("rapid-in", "Four more, quickly");
-  const nextFrom = n.beat("next").from;
-  const togetherAt = n.word("next", "Put these together");
-  const nightAt = n.word("next", "run them every night on a schedule");
-  const pipelineAt = n.word("next", "one script has become a pipeline");
   const nextAt = n.word("next", "Next: pipelines and systems");
   const end = n.beat("next").to;
 
@@ -242,7 +208,7 @@ export const RapidScene: React.FC = () => {
     { n: 15, label: "Aggregating a stream", at: n.beat("r-stream").from, body: <StreamBody c={c} /> },
     { n: 16, label: "pandas or plain Python", at: n.beat("r-pandas").from, body: <PandasBody c={c} /> },
     { n: 17, label: <>groupby in pandas</>, at: n.beat("r-groupby").from, body: <GroupbyBody c={c} /> },
-    { n: 18, label: "Performance pitfalls", at: n.beat("r-pitfalls").from, body: <PitfallsBody c={c} /> },
+    { n: 18, label: "Performance pitfalls", at: n.beat("r-pitfalls").from },
   ];
 
   return (
@@ -251,7 +217,6 @@ export const RapidScene: React.FC = () => {
       {items.map((it) => (
         <Sfx key={it.n} name="el-tap" at={it.at} level={-35} />
       ))}
-      <Sfx name="el-pencil" at={nightAt} level={-36} />
       <Sfx name="el-chime" at={nextAt} level={-35} />
 
       <Drift from={from} to={end + 40}>
@@ -259,20 +224,10 @@ export const RapidScene: React.FC = () => {
         <Headline lead="Fourteen down." turn="Four more, quickly." at={downAt - 4} turnAt={quickAt - 4} size={64} />
         <Spot id="da-sql-stopwatch" video="da-sql" at={from + 6} left={1640} top={y(112)} width={130} height={140} />
 
-        <RapidFire items={items} x={X0} top={y(LIST_TOP)} rowH={h(ROW)} width={600} at={downAt} end={nextFrom} />
+        <RapidFire items={items} x={X0} top={y(LIST_TOP)} rowH={h(ROW)} width={600} at={downAt} end={nextAt} />
+        <PitfallsBody c={c} />
 
-        {/* ── The bridge: the same script, every night ── */}
-        <Line at={togetherAt} top={y(400)}>
-          The script from these questions
-        </Line>
-        <Line at={nightAt} top={y(460)}>
-          <Mark at={nightAt + 6}>Every night, on a schedule</Mark>
-        </Line>
-        <Nights x={R_X + 400} top={y(460) + h(2)} at={nightAt + 8} />
-        <Line at={pipelineAt} top={y(520)} color={OK_INK}>
-          <span style={{ fontWeight: 500 }}>A pipeline</span>
-        </Line>
-        <NextLine at={nextAt} x={R_X} y={y(640)} width={900}>
+        <NextLine at={nextAt} x={R_X} y={y(810)} width={900}>
           pipelines and systems
         </NextLine>
       </Drift>

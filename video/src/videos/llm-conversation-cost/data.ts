@@ -12,10 +12,10 @@ export const VIDEO = "llm-conversation-cost";
  *  illustrations.json. Every frame is laid out with room for them either way. */
 export const ILLUSTRATIONS = true;
 
-/** "Claude Sonnet 5.5", the tier every bill is priced on. */
-export const NAME = m.name;
-/** Its rates, USD per million tokens. */
+/** The lessons' example rates for a mid-size model, USD per million tokens. */
 export const PRICE = m.price;
+/** "$2 in, $10 out per million tokens": the example price every bill uses. */
+export const RATE = `$${PRICE.in} in, $${PRICE.out} out per million tokens`;
 
 /** The conversation: `conversation_cost`'s defaults. */
 export const SYSTEM = m.system;

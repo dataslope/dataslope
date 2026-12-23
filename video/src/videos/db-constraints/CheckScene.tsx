@@ -107,7 +107,7 @@ export const CheckScene: React.FC = () => {
       <Head lead="It can compare columns, too." at={compareAt - 6} />
 
       {/* ── products: a price range and a list of statuses ── */}
-      <FigLabel n="11" title="Checks on a price and a status" at={checkAt - 4} x={X0} y={y(FIG_Y)} out={outA} />
+      <FigLabel n="9" title="Checks on a price and a status" at={checkAt - 4} x={X0} y={y(FIG_Y)} out={outA} />
       <Entity layout={card} at={checkAt - 2} out={outA} />
       {/* Outlined, syntax colors kept (the owner, 2026-11-13). */}
       <RuleTags layout={card} row="price" chips={[{ code: "CHECK (price >= 0)", at: priceAt - 2, pulses: [oneAt] }]} out={outA} />
@@ -154,7 +154,7 @@ export const CheckScene: React.FC = () => {
       {/* ── events: two columns, one test ── */}
       {/* The two date rows arrive on "columns", and the rule over them once
           both are drawn, so the bracket never spans empty paper. */}
-      <FigLabel n="12" title="A check that compares two dates" at={compareAt - 2} x={X0} y={y(FIG_Y)} />
+      <FigLabel n="10" title="A check that compares two dates" at={compareAt - 2} x={X0} y={y(FIG_Y)} />
       <Entity layout={events} at={compareAt - 2} rowAt={{ start_date: columnsAt - 2, end_date: columnsAt + 3 }} />
       <RuleTags
         layout={events}

@@ -142,24 +142,6 @@ export const UNIQUE = {
 };
 if (!step("unique", "dup").sql.includes("'ada@example.com', 'ada_2'")) throw new Error("check.mjs no longer sends ada_2");
 
-accepted("pair", "otherCourse");
-accepted("pair", "otherStudent");
-export const PAIR = {
-  cols: fields("pair", "after"),
-  rows: okRows("pair", "after"),
-  refusal: refused("pair", "dup"),
-  attempt: ["1", "10"] as Cell[],
-};
-
-/** Ada's profile, then a second one for user 1, which UNIQUE refuses. */
-export const ONE_TO_ONE = {
-  cols: fields("oneToOne", "after"),
-  rows: okRows("oneToOne", "after"),
-  refusal: refused("oneToOne", "second"),
-  attempt: ["", "1", "Ada again"] as Cell[],
-};
-if (!step("oneToOne", "second").sql.includes("(1, 'Ada again')")) throw new Error("check.mjs no longer sends 'Ada again'");
-
 // ── Part 5. CHECK (check-constraints) ───────────────────────────────────────
 
 export const STATUS = {

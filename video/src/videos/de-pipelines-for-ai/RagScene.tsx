@@ -202,7 +202,9 @@ export const RagScene: React.FC = () => {
           <span style={say(25, INK)}>
             <b>Extract</b> incrementally:{" "}
             <span style={{ opacity: ease(frame, cdcAt - 2, 10) }}>change data capture</span>
-            <span style={{ opacity: ease(frame, wmAt - 2, 10) }}>, or an updated-at watermark</span>
+            <span style={{ opacity: ease(frame, wmAt - 2, 10) }}>
+              , or an updated-at watermark <span style={{ color: INK_SOFT }}>(the latest time already loaded)</span>
+            </span>
           </span>
         </Note>
         <Note at={parseAt - 2} x={X0} y={noteY(1)}>

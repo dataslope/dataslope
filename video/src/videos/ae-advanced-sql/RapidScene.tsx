@@ -494,10 +494,8 @@ export const RapidScene: React.FC = () => {
   const from = n.beat("rapid-in").from;
   const sevenAt = n.word("rapid-in", "Seven quick ones");
   const finishAt = n.word("rapid-in", "to finish");
-  const dozenAt = n.word("small", "a few dozen rows at most");
-  const paysAt = n.word("next", "someone pays for the scan");
   const nextAt = n.word("next", "Next:");
-  const end = n.beat("small").from;
+  const end = nextAt - 8;
 
   const items: RapidItem[] = [
     { n: 13, label: "Avoiding divide-by-zero", beat: "r-zero", body: <Zero c={c} /> },
@@ -547,13 +545,7 @@ export const RapidScene: React.FC = () => {
           <Unpivot c={c} />
         </Fade>
 
-        <Note at={dozenAt} x={X0} y={listBottom + h(40)}>
-          <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>These tables: a few dozen rows at most</span>
-        </Note>
-        <Note at={paysAt} x={X0} y={listBottom + h(76)}>
-          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>A warehouse scans real ones, and bills it</span>
-        </Note>
-        <NextLine at={nextAt} x={X0} y={listBottom + h(128)} width={540}>
+        <NextLine at={nextAt} x={X0} y={listBottom + h(60)} width={540}>
           warehouses and what they cost
         </NextLine>
       </Drift>

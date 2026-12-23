@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
-import { RapidFire, Tick, type RapidItem } from "../../editorial/interview";
+import { RapidFire, type RapidItem } from "../../editorial/interview";
 import { type Layout, useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BAR, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { ColumnRule, NextLine, Note } from "../../editorial/ui";
@@ -146,14 +146,14 @@ const KEYS = [
 
 const Dist: React.FC<{ c: Ctx }> = ({ c }) => {
   const frame = useCurrentFrame();
-  const decidesAt = c.w("r-dist", "decides which node holds each row");
-  const joinAt = c.w("r-dist", "distribute on the join key");
-  const meetAt = c.w("r-dist", "matching rows meet without a shuffle");
-  const sortAt = c.w("r-dist", "A sort key orders rows on disk");
-  const rangeAt = c.w("r-dist", "range filters skip blocks");
-  const dominatesAt = c.w("r-dist", "a key one value dominates");
-  const mostAt = c.w("r-dist", "one node does most of the work");
-  const skewAt = c.w("r-dist", "skew");
+  const decidesAt = c.w("r-dist-key", "decides which node holds each row");
+  const joinAt = c.w("r-dist-key", "distribute on the join key");
+  const meetAt = c.w("r-dist-key", "matching rows meet without a shuffle");
+  const sortAt = c.w("r-dist-key", "A sort key orders rows on disk");
+  const rangeAt = c.w("r-dist-key", "range filters skip blocks");
+  const dominatesAt = c.w("r-dist-key", "a key one value dominates");
+  const mostAt = c.w("r-dist-key", "one node does most of the work");
+  const skewAt = c.w("r-dist-key", "skew");
   const top = c.y(R_TOP);
   const nodeH = c.h(150);
   const nodeX = (i: number) => R_X + i * (NODE_W + NODE_GAP);
@@ -270,11 +270,10 @@ const Dist: React.FC<{ c: Ctx }> = ({ c }) => {
 
 /**
  * The quick round: three questions down the left, each read aloud and its
- * answer drawn on the right while it is read, then the bridge into testing
- * with the camel back on the page.
+ * answer drawn on the right while it is read, then the next topic with the
+ * camel back over it.
  */
 export const RapidScene: React.FC = () => {
-  const frame = useCurrentFrame();
   const n = useNarration();
   const { y, h } = useLayout();
   const c: Ctx = { w: n.word, y, h };
@@ -282,21 +281,14 @@ export const RapidScene: React.FC = () => {
   const from = n.beat("rapid-in").from;
   const threeAt = n.word("rapid-in", "Three quick ones");
   const closeAt = n.word("rapid-in", "to close");
-  // The last answer stays up into the bridge's first sentence, so "skew",
-  // the round's last word, is on the page for two seconds.
-  const end = n.word("next", "None of them makes it right") - 4;
-  const leverAt = n.word("next", "Every lever here makes a model cheaper");
-  const rightAt = n.word("next", "None of them makes it right");
-  const wrongAt = n.word("next", "a cheap model that's wrong");
-  const scanAt = n.word("next", "costs more than any scan");
   const nextAt = n.word("next", "Next:");
+  const end = nextAt - 8;
 
   const items: RapidItem[] = [
     { n: 11, label: "How do you control warehouse cost in practice?", at: n.word("r-cost", "Question eleven"), body: <Cost c={c} /> },
     { n: 12, label: "What is a result cache, and how does it help?", at: n.word("r-cache", "Question twelve"), body: <Cache c={c} /> },
-    { n: 13, label: "What are distribution and sort keys in Redshift?", at: n.word("r-dist", "Question thirteen"), body: <Dist c={c} /> },
+    { n: 13, label: "What decides which machine holds a row?", at: n.word("r-dist", "Question thirteen"), body: <Dist c={c} /> },
   ];
-  const listBottom = y(LIST_TOP) + items.length * h(ROW);
 
   return (
     <AbsoluteFill>
@@ -304,8 +296,7 @@ export const RapidScene: React.FC = () => {
       {items.map((it) => (
         <Sfx key={it.n} name="el-tap" at={it.at} level={-32} />
       ))}
-      <Sfx name="el-pop" at={rightAt + 2} level={-30} />
-      <Sfx name="el-scratch" at={wrongAt + 4} level={-35} />
+      <Sfx name="el-pop" at={nextAt} level={-30} />
       <Sfx name="el-pencil" at={nextAt} level={-34} />
 
       <Drift from={from} to={n.beat("next").to + 40}>
@@ -314,20 +305,8 @@ export const RapidScene: React.FC = () => {
         <RapidFire items={items} x={X0} top={y(LIST_TOP)} rowH={h(ROW)} width={LIST_W} at={threeAt + 6} end={end} />
 
         {/* ── The bridge ── */}
-        <Spot art="camel" at={rightAt + 2} left={1310} top={y(330)} width={460} />
-        <div style={{ position: "absolute", left: X0, top: listBottom + h(60), display: "flex", alignItems: "center", gap: 12, ...note(26, INK), whiteSpace: "nowrap", opacity: ease(frame, leverAt - 2, 12) }}>
-          <Tick at={leverAt + 6} size={26} color={OK} />
-          <span>Every lever here makes a model cheaper</span>
-        </div>
-        <Note at={rightAt} x={X0} y={listBottom + h(110)}>
-          <span style={{ ...note(26, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>None of them makes it right</span>
-        </Note>
-        <Note at={wrongAt} x={X0} y={listBottom + h(156)}>
-          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
-            A cheap model that&rsquo;s wrong<span style={{ opacity: ease(frame, scanAt, 10) }}> costs more than any scan</span>
-          </span>
-        </Note>
-        <NextLine at={nextAt} x={X0} y={y(800)} width={900}>
+        <Spot art="camel" at={nextAt - 4} left={1060} top={y(300)} width={480} />
+        <NextLine at={nextAt} x={R_X} y={y(772)} width={780}>
           testing and data quality
         </NextLine>
       </Drift>

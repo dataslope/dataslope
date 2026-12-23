@@ -405,7 +405,7 @@ export const SpaceScene: React.FC = () => {
       <Headline lead="Real dimensions" turn="have no names." at={realAt - 4} turnAt={noNamesAt} />
 
       {/* ── Fig. 3: the lesson's table ── */}
-      <FigLabel n="4" title="The lesson's tiny embedding space" at={tinyAt - 6} x={X0} y={y(FIG_Y)} />
+      <FigLabel n="4" title="A tiny embedding space" at={tinyAt - 6} x={X0} y={y(FIG_Y)} />
       <Fade at={tinyAt - 2} style={{ left: 0, top: y(366), width: 1000 }}>
         <div style={{ position: "relative", height: 30, ...label(21, INK_SOFT) }}>
           {SPACE.axes.map((ax, i) => (

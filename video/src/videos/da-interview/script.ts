@@ -6,17 +6,23 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * Analyst interview prep videos
  * (agent-outputs/20261021-2314-data-analyst-interview-video-plan.md), after
  * content/interview/data-analyst/index.mdx: what the loop looks like, the four
- * things interviewers probe, what AI has changed, and how the series works,
- * then the bridge into Part 1.
+ * things interviewers probe, why checking a query is one of them, and what the
+ * eight parts cover, then the bridge into Part 1.
  *
- * Its own opening, as every part has had since Part 4: three cards for the
- * three parts of the loop, then the eight topic videos as a grid of their own
+ * It opens the track's one merged video and is embedded alone on the role
+ * page, so it speaks of parts, never of videos or pages, and counts nothing
+ * but its own questions. What it says about AI is kept to what lasts: a wrong
+ * query looks like a right one, and each round has its own rule. Part 8
+ * answers the rest.
+ *
+ * Its own opening, as every part has had since Part 4: three columns for the
+ * three parts of the loop, then the eight topic parts as a grid of their own
  * watercolor heroes.
  *
- * Facts: the page's own wording for the loop, the probes and the AI changes;
- * the eight videos and their 156 questions from the plan's table, which the
- * built videos answer, each once; 110 multiple-choice questions, and the 4 of
- * 8 topic pages with runnable challenges, counted by check.mjs.
+ * Facts: the page's own wording for the loop and the probes; the two queries
+ * and their totals are Part 8's date boundary (da-ai-assisted's results.json);
+ * the eight parts and their 156 questions, counted from the parts themselves
+ * by check.mjs.
  *
  * Written for Drew's ear: "AI" and "BI" are spelled out the first time.
  */
@@ -41,39 +47,24 @@ export const script: NarrationScript = {
     {
       id: "ai",
       scene: true,
-      text: "AI has changed some of it. Checking now matters more than writing, because a plausible query is cheap to produce. Expect to be handed one an assistant wrote, and asked: is it right?",
-      pauseAfter: 0.5,
+      text: "An AI assistant can write a plausible query in seconds, and a wrong one looks just like a right one. So expect to be handed one, and asked: is it right?",
+      pauseAfter: 0.7,
     },
     {
-      id: "ai-use",
-      text: "You'll be asked how you use these tools responsibly: what you'd paste into one, how you disclose using it, and how you keep hallucinated insights out of a report.",
-      pauseAfter: 0.5,
-    },
-    {
-      id: "ai-bi",
-      text: "BI tools now answer questions asked in plain language, but they only answer correctly on top of clean, well-defined metrics, and providing those is becoming the analyst's job.",
-      pauseAfter: 0.5,
-    },
-    {
-      id: "ai-off",
-      text: "And the live SQL round is usually AI-off, so fluency still matters. Ask the recruiter about each round.",
+      id: "ai-rounds",
+      text: "Some coding rounds allow an assistant, and others ban it. So practice without one, and ask the recruiter about each round.",
       pauseAfter: 0.8,
     },
     {
       id: "series",
       scene: true,
-      text: "This series follows the track, one video per topic page, from SQL to AI-assisted analysis: a hundred and fifty-six questions in all, each answered once, in the video of the page it belongs to.",
+      text: "Eight parts follow, with a hundred and fifty-six questions, from SQL to checking an assistant's work.",
     },
     {
       id: "series-how",
-      text: "Each video works through the questions that need a figure, then takes the rest quickly.",
-      pauseAfter: 0.6,
-    },
-    {
-      id: "practice",
-      text: "And every page has concept checks of its own, four of them add runnable challenges, and a bank of a hundred and ten multiple-choice questions covers the whole track.",
+      text: "Each part works through the questions that need a figure, then takes the rest quickly.",
       pauseAfter: 0.8,
     },
-    { id: "next", text: "Almost every interview has a SQL screen, so the series starts there. Next: SQL." },
+    { id: "next", text: "Next: SQL." },
   ],
 };

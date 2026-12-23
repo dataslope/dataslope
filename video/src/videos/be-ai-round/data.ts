@@ -4,10 +4,10 @@ import results from "./results.json" with { type: "json" };
 // what check.mjs read out of the page (ai-assisted-coding.mdx: the 60-minute
 // plan, the two prompts, the LLM feature's flowchart, the cost block), what
 // the cost block printed when Pyodide 314.0.7 (Python 3.14) ran it as
-// written, the arithmetic one step past it, a seeded retry simulation, and
-// the track's practice, counted. Nothing here is a real system's output: the
-// prices are the page's illustrative ones, and the retry waves are a
-// simulation, labelled so on screen. Pure (no Remotion, no DOM).
+// written, the arithmetic one step past it, and a seeded retry simulation.
+// Nothing here is a real system's output: the prices are the page's
+// illustrative ones, and the retry waves are a simulation, labelled so on
+// screen. Pure (no Remotion, no DOM).
 
 export const VIDEO = "be-ai-round";
 
@@ -89,14 +89,6 @@ export const RETRY = results.retry as {
   plain: Wave[];
   jitter: Wave[];
 };
-
-/** Question 7: METR's trial as the page reports it (19% longer measured,
- *  about 20% faster felt; 16 developers, 246 tasks). */
-export const METR = results.metr;
-
-/** The close: concept checks on every topic page, code that runs on most,
- *  and the bank. */
-export const PRACTICE = results.practice;
 
 /** "2,000". */
 export const thousands = (n: number) => n.toLocaleString("en-US");

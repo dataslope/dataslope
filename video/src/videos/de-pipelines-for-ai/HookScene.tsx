@@ -39,8 +39,8 @@ const STEPS = [
 ] as const;
 
 /**
- * The opening, on Part 10's bridge: a pipeline that used to end in a
- * dashboard now ends in an AI assistant, which knows your documents only
+ * The opening, after Part 10's bridge: a pipeline that ends not in a
+ * dashboard but in an AI assistant, which knows your documents only
  * from what is in its index. Then the pipeline's steps as chips, the fundamentals that
  * carry over, and the two new parts lit (the vector store, the embedding
  * bill), and how the eleven questions run. The llama stands at the right.
@@ -50,7 +50,7 @@ export const HookScene: React.FC = () => {
   const n = useNarration();
   const { y } = useLayout();
 
-  const newestAt = n.word("hook", "The newest pipelines");
+  const someAt = n.word("hook", "Some pipelines");
   const dashAt = n.word("hook", "end in a dashboard");
   const feedAt = n.word("hook-feed", "They feed an AI assistant");
   const onlyAt = n.word("hook-feed", "knows your documents only");
@@ -80,7 +80,7 @@ export const HookScene: React.FC = () => {
 
   return (
     <AbsoluteFill>
-      <Sfx name="el-pencil" at={newestAt + 6} level={-36} />
+      <Sfx name="el-pencil" at={someAt + 6} level={-36} />
       <Sfx name="el-pop" at={feedAt + 2} level={-32} />
       <Sfx name="el-pencil" at={indexAt + 6} level={-36} />
       {steps.map((s, i) => (
@@ -90,20 +90,20 @@ export const HookScene: React.FC = () => {
 
       <Drift from={0} to={end + 40}>
         <Kicker at={6}>Data engineer interview questions</Kicker>
-        <Headline lead="The newest pipelines" turn="feed an AI assistant." at={newestAt - 2} turnAt={feedAt - 2} size={68} />
+        <Headline lead="Some pipelines" turn="feed an AI assistant." at={someAt - 2} turnAt={feedAt - 2} size={68} />
 
         {/* Documents, a pipeline, the index, and what reads it. */}
         {[0, 1, 2].map((k) => (
-          <Doc key={k} x={X0 + k * FAN.dx} y={docTop + k * FAN.dy} w={DOC_W} rows={DOC_ROWS} at={newestAt + 4 + k * 4} />
+          <Doc key={k} x={X0 + k * FAN.dx} y={docTop + k * FAN.dy} w={DOC_W} rows={DOC_ROWS} at={someAt + 4 + k * 4} />
         ))}
-        <Note at={newestAt + 10} x={X0} y={docTop + 2 * FAN.dy + DOC_H + DOC_NOTE_GAP}>
+        <Note at={someAt + 10} x={X0} y={docTop + 2 * FAN.dy + DOC_H + DOC_NOTE_GAP}>
           <span style={say(22, INK_SOFT)}>documents</span>
         </Note>
-        <LineArrow from={[X0 + 205, midY]} to={[IDX.x - 14, midY]} at={newestAt + 14} />
-        <Note at={newestAt + 16} x={X0 + 214} y={midY - 40}>
+        <LineArrow from={[X0 + 205, midY]} to={[IDX.x - 14, midY]} at={someAt + 14} />
+        <Note at={someAt + 16} x={X0 + 214} y={midY - 40}>
           <span style={say(20, INK_SOFT)}>a pipeline</span>
         </Note>
-        <Box x={IDX.x} y={y(FIG_Y)} w={IDX.w} h={BOX_H} at={newestAt + 18} tone={DATA} fill={DATA_TINT} size={28}>
+        <Box x={IDX.x} y={y(FIG_Y)} w={IDX.w} h={BOX_H} at={someAt + 18} tone={DATA} fill={DATA_TINT} size={28}>
           <span style={{ color: BLUE_INK }}>vector index</span>
         </Box>
         <LineArrow from={[IDX.x + IDX.w + 14, midY]} to={[ASK.x - 14, midY]} at={dashAt - 4} />

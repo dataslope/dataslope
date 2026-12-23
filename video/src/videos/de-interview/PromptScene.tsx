@@ -75,7 +75,8 @@ const PartsLabel: React.FC<{ parts: number[] }> = ({ parts }) => {
  * carries the highlighter's yellow. Then the prompt comes back: a design
  * question draws on all four layers at once, so all four light and a bracket
  * takes them in, with the prompt beside it; each layer is labelled with the
- * parts that build it, and Part 11 as the one that walks a design through.
+ * parts that build it, and Part 11 as the one that walks through a design,
+ * the pipeline behind an AI assistant.
  */
 export const PromptScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -93,9 +94,10 @@ export const PromptScene: React.FC = () => {
   const designFrom = n.beat("probe-design").from;
   const designAt = n.word("probe-design", "Designing a pipeline for X");
   const allAt = n.word("probe-design", "all four layers");
-  const buildsAt = n.word("probe-design", "builds each layer");
-  const elevenAt = n.word("probe-design", "Part eleven walks");
-  const end = n.beat("probe-design").to;
+  const buildsAt = n.word("probe-parts", "builds each layer");
+  const elevenAt = n.word("probe-parts", "Part eleven walks");
+  const feedsAt = n.word("probe-parts", "a pipeline that feeds an AI assistant");
+  const end = n.beat("probe-parts").to;
 
   const layers: Layer[] = [
     {
@@ -346,7 +348,12 @@ export const PromptScene: React.FC = () => {
           {/* In ink and with the same air above as the layers' parts (the
               owner, 2026-11-13). */}
           <div style={{ ...label(21, INK), marginTop: 12, opacity: ease(frame, elevenAt - 2, 12) }}>
-            <PartsLabel parts={[partOf("de-pipelines-for-ai")]} /> walks one through
+            <PartsLabel parts={[partOf("de-pipelines-for-ai")]} /> walks through one:
+          </div>
+          <div style={{ ...label(21, INK), marginTop: 6, opacity: ease(frame, feedsAt - 2, 12) }}>
+            a pipeline that feeds
+            <br />
+            an AI assistant
           </div>
         </div>
       </Drift>

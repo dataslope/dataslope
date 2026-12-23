@@ -4,7 +4,6 @@ import { EditorialPage, type EditorialProps } from "../../editorial/Page";
 import { useNarration } from "../../narration/NarrationContext";
 import { AdditiveScene } from "./AdditiveScene";
 import { BridgeScene } from "./BridgeScene";
-import { ClosingScene } from "./ClosingScene";
 import { FactsScene } from "./FactsScene";
 import { GrainScene } from "./GrainScene";
 import { HashScene } from "./HashScene";
@@ -25,8 +24,8 @@ const OVERLAP = 6;
  * "Facts, dimensions and grain" (16:9), Part 1 of the Analytics Engineer
  * interview videos, on the editorial page. The dimensional-modeling page's
  * twenty-two questions for this part: nine worked through, a scene each,
- * then thirteen quick ones over two pages of the rapid round, and the
- * bridge to Part 2. Every table and number ran in Postgres (check.mjs,
+ * then thirteen quick ones over two pages of the rapid round, the second
+ * ending on the bridge to Part 2. Every table and number ran in Postgres (check.mjs,
  * results.json, data.ts); every schema is drawn with the ERD kit.
  *
  * Every scene boundary is a narration cue, so new audio re-times the cuts
@@ -45,7 +44,6 @@ const SCENES: [string, React.FC][] = [
   ["bridge", BridgeScene],
   ["rapid-in", RapidOneScene],
   ["r-confirmed", RapidTwoScene],
-  ["next", ClosingScene],
 ];
 
 const Scenes: React.FC = () => {

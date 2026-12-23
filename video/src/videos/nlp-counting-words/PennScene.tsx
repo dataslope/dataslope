@@ -69,6 +69,10 @@ export const PennScene: React.FC = () => {
   const jAt = n.word("adjectives", "J gives");
   const vAt = n.word("adjectives", "V gives");
   const rAt = n.word("adjectives", "R");
+  const oneAt = n.word("pairs-in", "looks at");
+  const timeAt = n.word("pairs-in", "time", { edge: "end" });
+
+  const stepAt = (i: number) => oneAt - 2 + (i * (timeAt - oneAt)) / tagAts.length;
 
   // The tags Fig. 8 just gave "fish", held over into this scene's opening.
   const fishTags = FISH.map((f) => f.tagged.find(([w]) => w.toLowerCase() === "fish")?.[1] ?? "");
@@ -146,7 +150,11 @@ export const PennScene: React.FC = () => {
           size={SIZE}
           at={tallAt - 6 + i * 4}
           // "for he, she or it": the third-person verb, picked out while it is glossed.
-          marks={TALL[i][1] === "VBZ" ? [{ at: heAt - 2, out: meanAts[4] - 2 }] : []}
+          // Then "one word at a time": the highlighter steps along the sentence.
+          marks={[
+            ...(TALL[i][1] === "VBZ" ? [{ at: heAt - 2, out: meanAts[4] - 2 }] : []),
+            ...(i < tagAts.length ? [{ at: stepAt(i), out: i < tagAts.length - 1 ? stepAt(i + 1) : undefined }] : []),
+          ]}
         />
       ))}
       {TALL.map(([, tag], i) => {

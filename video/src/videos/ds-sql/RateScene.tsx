@@ -32,9 +32,9 @@ export const RateScene: React.FC = () => {
   const from = n.beat("rate").from;
   const qAt = n.word("rate", "Question");
   const textAt = n.word("rate", "How do you compute a rate");
-  const fourAt = n.word("rate", "Four variants");
-  const pgAt = n.word("rate", "In Postgres, dividing by that zero");
-  const errorAt = n.word("rate", "is an error");
+  const fourAt = n.word("rate-none", "Four variants");
+  const pgAt = n.word("rate-error", "In Postgres, dividing by that zero");
+  const errorAt = n.word("rate-error", "is an error");
   const wrapAt = n.word("rate-nullif", "Wrap the denominator");
   const nullAt = n.word("rate-nullif", "turns a zero into a null");
   const cAt = n.word("rate-nullif", "variant C gets a null rate");
@@ -82,7 +82,7 @@ export const RateScene: React.FC = () => {
 
         {/* ── Right: the data ── */}
         <div style={{ position: "absolute", left: DATA_X, top: y(TOP), ...label(21, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, fourAt - 4, 12) }}>
-          The page&rsquo;s funnel: {RATE.noSessions} of {RATE.variants} variants have no sessions
+          The funnel: {RATE.noSessions} of {RATE.variants} variants have no sessions
         </div>
         <DataTable
           g={fg}

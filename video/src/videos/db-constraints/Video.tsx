@@ -7,7 +7,6 @@ import { CheckScene } from "./CheckScene";
 import { HookScene } from "./HookScene";
 import { MoneyScene } from "./MoneyScene";
 import { NullScene } from "./NullScene";
-import { PairScene } from "./PairScene";
 import { SchemaScene } from "./SchemaScene";
 import { TypeScene } from "./TypeScene";
 import { UniqueScene } from "./UniqueScene";
@@ -26,7 +25,7 @@ const OVERLAP = 6;
  *   1. Why constraints: HookScene, SchemaScene.
  *   2. The first constraint: TypeScene, MoneyScene.
  *   3. Required or optional: NullScene.
- *   4. No repeats: UniqueScene, PairScene.
+ *   4. No repeats: UniqueScene.
  *   5. Rules about values: CheckScene, UnknownScene.
  *   6. Where constraints stop, the bridge to normalization: BridgeScene.
  *
@@ -54,11 +53,8 @@ const Scenes: React.FC = () => {
       <Scene from={cut("null")} to={until(cut("unique"))} fade={6}>
         <NullScene />
       </Scene>
-      <Scene from={cut("unique")} to={until(cut("pair"))} fade={6}>
+      <Scene from={cut("unique")} to={until(cut("check"))} fade={6}>
         <UniqueScene />
-      </Scene>
-      <Scene from={cut("pair")} to={until(cut("check"))} fade={6}>
-        <PairScene />
       </Scene>
       <Scene from={cut("check")} to={until(cut("unknown"))} fade={6}>
         <CheckScene />

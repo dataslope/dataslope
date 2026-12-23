@@ -149,9 +149,9 @@ export const RoleScene: React.FC = () => {
           <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Three date keys on each order</span>
         </Note>
 
-        {/* ── The page's read: dim_date three times, under three aliases ── */}
+        {/* ── The query: dim_date three times, under three aliases ── */}
         <Caption at={joinedAt - 4} x={listX} y={listTop - h(40)}>
-          The page&apos;s read
+          The query
         </Caption>
         <Listing
           lines={L}

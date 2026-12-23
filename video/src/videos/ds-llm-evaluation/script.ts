@@ -8,7 +8,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * content/interview/data-scientist/llm-evaluation.mdx. It answers the page's
  * nine questions: seven worked through, numbered aloud, then two in a
  * sentence or two (8 and 9, numbered on screen only), and closes the series
- * by pointing to the practice on every page and the track's question bank.
+ * on the question every round of the track came back to.
  *
  *   1. how the interview changed ("changed").
  *   2. measuring an LLM feature's quality ("measure").
@@ -47,11 +47,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     1) = 17.6%; of a million tickets, 176,471 complaints, 158,824 caught,
  *     and 41,176 false alarms from the 823,529 that aren't.
  *   - the notebook (the video's own): a join takes 10,000 rows to 6,700, a
- *     third; twenty uncorrected tests at 5% give a 64% chance of at least one
- *     false alarm.
- *   - the question bank holds 110 questions (counted in
- *     multiple-choice-questions.mdx); concept checks are on every topic page,
- *     runnable code on all but product sense ("most").
+ *     third. The wrong-test example is question 3's own point, that the same
+ *     units measured twice are a pair, not two samples.
  *   Judge biases, contamination and a provider changing the model mid-test
  *   are drawn as mechanisms only: the page gives no rates, and none is made
  *   up.
@@ -75,8 +72,9 @@ export const script: NarrationScript = {
     },
     {
       id: "plan",
-      text: "The statistics are ones you already know: sampling error, agreement, power, bias. What's new is that the output is text, it changes from run to run, and another model often grades it. This page has nine questions.",
+      text: "The statistics are ones you already know: sampling error, agreement, power, bias. What's new is that the output is text, it changes from run to run, and another model often grades it.",
     },
+    { id: "plan-nine", text: "There are nine questions." },
     {
       id: "plan-seven",
       text: "Seven get worked through, four of them with real arithmetic, and two take a sentence each.",
@@ -92,7 +90,11 @@ export const script: NarrationScript = {
     },
     {
       id: "changed-layer",
-      text: "What's layered on top, mostly at mid and senior levels, is evaluating features built on an LLM. Experimenting on AI features, where the treatment is itself random. Checking code and analysis an assistant wrote. And rounds where AI is allowed, or banned. Ask the recruiter, round by round.",
+      text: "What's layered on top is evaluating features built on an LLM.",
+    },
+    {
+      id: "changed-rest",
+      text: "Experimenting on AI features, where the treatment is itself random. Checking code and analysis an assistant wrote. And rounds where AI is allowed, or banned. Ask the recruiter, round by round.",
       pauseAfter: 0.7,
     },
     { id: "measure-in", text: "Most of what follows is about the first of those. Questions five and seven take the next two." },
@@ -231,11 +233,11 @@ export const script: NarrationScript = {
     },
     {
       id: "check-test",
-      text: "The wrong test, like a t-test on skewed revenue, or twenty segments tested at five percent each with no correction, which gives a sixty-four percent chance of at least one false alarm.",
+      text: "The wrong test, like treating a before and after on the same users as two separate groups. Or twenty segments tested at five percent each, with no correction.",
     },
     {
       id: "check-rest",
-      text: "Columns or functions that don't exist. And causal claims the analysis can't support. Finally, reproduce the headline number another way.",
+      text: "And causal claims the analysis can't support. Finally, reproduce the headline number another way.",
       pauseAfter: 0.7,
     },
 
@@ -266,11 +268,6 @@ export const script: NarrationScript = {
     {
       id: "close",
       text: "Every round on this track came back to one question: how sure are you, and how would you know?",
-      pauseAfter: 0.8,
-    },
-    {
-      id: "close-practice",
-      text: "Each page has concept checks to try, most have code you can run, and a bank of a hundred and ten multiple-choice questions closes the track, so you can find the rounds that still need work.",
     },
   ],
 };

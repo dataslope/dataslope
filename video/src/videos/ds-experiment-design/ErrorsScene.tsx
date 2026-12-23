@@ -48,11 +48,11 @@ export const ErrorsScene: React.FC = () => {
   const q5At = n.word("power", "Question five");
   const q5TextAt = n.word("power", "What is statistical power");
   const oneMinusAt = n.word("power", "Power is one minus beta");
-  const codeAt = n.word("power", "The page's code sizes a test");
-  const eightyAt = n.word("power", "gives eighty percent");
-  const doubleAt = n.word("power", "Double the users");
-  const ninetyEightAt = n.word("power", "it's ninety-eight");
-  const leverAts = [ninetyEightAt, n.word("power", "A bigger effect"), n.word("power", "less variance"), n.word("power", "a looser alpha")];
+  const codeAt = n.word("power-n", "Take an effect of");
+  const eightyAt = n.word("power-n", "gives eighty percent");
+  const doubleAt = n.word("power-levers", "Double the users");
+  const ninetyEightAt = n.word("power-levers", "it's ninety-eight");
+  const leverAts = [ninetyEightAt, n.word("power-levers", "A bigger effect"), n.word("power-levers", "less variance"), n.word("power-levers", "a looser alpha")];
   const howManyAt = n.word("size-in", "how many users");
   // The page holds through the pause and clears into the cut, so the next
   // scene cross-fades in over it rather than over an empty page.
@@ -189,7 +189,7 @@ export const ErrorsScene: React.FC = () => {
         </Note>
         <Note at={codeAt} x={COL_X} y={y(644)}>
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>
-            The page&apos;s code: effect 0.2 SD, <Mark at={howManyAt - 4}>{POWER.n} per arm</Mark>
+            Effect 0.2 SD: <Mark at={howManyAt - 4}>{POWER.n} per arm</Mark>
             <span style={{ opacity: ease(frame, eightyAt, 10) }}> → {pct(POWER.base)}</span>
           </span>
         </Note>

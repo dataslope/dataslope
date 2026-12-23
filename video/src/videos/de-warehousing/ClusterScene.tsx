@@ -63,8 +63,8 @@ export const ClusterScene: React.FC = () => {
   const nothingAt = n.word("cl-shuffle", "Nothing can be skipped");
   const fiveAt = n.word("cl-shuffle", "five times the bytes");
   const noIndexAt = n.word("cl-shuffle", "no index needed");
-  const pairAt = n.word("cl-pair", "partition by date");
-  const nextColAt = n.word("cl-pair", "cluster by the next column");
+  const pairAt = n.word("cl-pair", "partitions by date");
+  const nextColAt = n.word("cl-pair", "clusters by the next column");
   const end = n.beat("cl-pair").to;
 
   const [lo, hi] = CLUSTER.range;
@@ -215,7 +215,7 @@ export const ClusterScene: React.FC = () => {
         <div style={{ position: "absolute", left: X0, top: y(894), display: "flex", alignItems: "center", gap: 12, ...note(24, INK), whiteSpace: "nowrap", opacity: ease(frame, pairAt - 2, 12) }}>
           <Tick at={pairAt + 4} size={24} color={OK} />
           <span>
-            <b style={{ color: OK_INK }}>In practice:</b> partition by date
+            <b style={{ color: OK_INK }}>A common layout:</b> partition by date
             <span style={{ opacity: ease(frame, nextColAt, 10) }}>
               , then cluster by the next column queries filter on, like <QCode>region</QCode>
             </span>

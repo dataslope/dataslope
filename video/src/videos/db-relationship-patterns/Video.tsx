@@ -30,7 +30,7 @@ const OVERLAP = 6;
  *   2. Many to many: CrossScene, JunctionScene.
  *   3. Junction tables: PairScene, GradeScene.
  *   4. One to one: WideScene, UniqueScene.
- *   5. Self-reference: SelfScene, GuardScene (which ends on the bridge).
+ *   5. Self-reference: SelfScene, GuardScene.
  *
  * Every scene boundary is a narration cue, so new audio re-times the cuts
  * along with every animation inside them.

@@ -1,19 +1,18 @@
 import React from "react";
-import { AbsoluteFill } from "remotion";
+import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, BLUE_INK, INK, INK_SOFT, TABULAR, note } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, BLUE_INK, INK, INK_SOFT, TABULAR, label, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { VECTOR } from "./data";
 import {
-  Bars,
   colsOf,
   DataTable,
   Drift,
   geoOf,
-  FadeIn,
   Listing,
   listingHeight,
   Mark,
@@ -21,7 +20,6 @@ import {
   MARK_OK,
   OK,
   OK_INK,
-  Source,
   TableName,
   X0,
 } from "./parts";
@@ -29,18 +27,22 @@ import {
 const TOP = 340;
 const SIZE = 22;
 const TABLE_X = 1080;
-const BARS_Y = 744;
+const BARS_Y = 750;
+/** The loop's bar, and the room for a bar's name before it. */
+const TIME_W = 900;
+const TIME_NAME = 160;
 
 /**
  * Question 1, on the page's five prices and quantities: the loop (four
  * lines, a multiplication per row in Python) against the vectorized line (one
  * call into NumPy), the same revenues either way. Then the same product on a
- * million rows, timed in Pyodide: two bars, a few hundred ms against ~1 ms,
- * the ratio printed beside the typical 10-100x. Then the follow-up: why the
- * loop is slow (marked on its lines), and .apply with a lambda, which takes
+ * million rows: the loop's time as a full bar, and the vectorized line's as
+ * the range it falls in, a hundredth to a tenth of that (no measured times: a
+ * time belongs to one machine). Then the follow-up: why the loop is slow (marked on its lines), and .apply with a lambda, which takes
  * the df table's place, as the same loop.
  */
 export const VectorScene: React.FC = () => {
+  const frame = useCurrentFrame();
   const n = useNarration();
   const { y, h } = useLayout();
 
@@ -56,11 +58,8 @@ export const VectorScene: React.FC = () => {
   const oneAt = n.word("vector-loop", "in one call");
   const sameAt = n.word("vector-loop", "The revenues are the same");
   const millionAt = n.word("vector-time", "On a million rows");
-  const wasmAt = n.word("vector-time", "timed in WebAssembly");
-  const loopTimeAt = n.word("vector-time", "several hundred milliseconds");
-  const msAt = n.word("vector-time", "takes about one");
-  const hundredsAt = n.word("vector-ratio", "hundreds of times faster");
-  const laptopAt = n.word("vector-ratio", "On a laptop");
+  const expectAt = n.word("vector-time", "expect the vectorized line");
+  const fasterAt = n.word("vector-time", "ten to a hundred times faster");
   const objectAt = n.word("vector-why", "each number becomes a Python object");
   const typeAt = n.word("vector-why", "its type is checked");
   const applyAt = n.word("vector-why", "Apply with a lambda");
@@ -71,6 +70,7 @@ export const VectorScene: React.FC = () => {
 
   const L = VECTOR.loop;
   const V = VECTOR.vectorized;
+  const { faster } = VECTOR;
   const loopH = listingHeight(L.lines.length, SIZE);
   const vecTop = y(TOP) + loopH + h(74);
   const g = geoOf(L, TABLE_X, y(TOP), h, { rowH: 52 });
@@ -83,8 +83,8 @@ export const VectorScene: React.FC = () => {
       <Sfx name="el-tap" at={pyAt + 4} level={-34} />
       <Sfx name="el-pencil" at={oneAt} level={-34} />
       <Sfx name="el-pop" at={sameAt + 4} level={-32} />
-      <Sfx name="el-whoosh" at={loopTimeAt} level={-36} />
-      <Sfx name="el-pop" at={hundredsAt} level={-32} />
+      <Sfx name="el-whoosh" at={millionAt} level={-36} />
+      <Sfx name="el-pop" at={fasterAt} level={-32} />
       <Sfx name="el-tap" at={applyAt} level={-35} />
 
       <Drift from={from} to={end + 40}>
@@ -161,48 +161,34 @@ export const VectorScene: React.FC = () => {
           </span>
         </Note>
 
-        {/* ── A million rows, timed ── */}
-        <Bars
-          x={X0}
-          top={y(BARS_Y)}
-          width={1060}
-          rowH={h(66)}
-          nameW={240}
-          bars={[
-            {
-              name: "the loop",
-              value: VECTOR.loopMs,
-              text: `${Math.round(VECTOR.loopMs)} ms`,
-              color: ACCENT,
-              ink: ACCENT_INK,
-              at: loopTimeAt - 6,
-            },
-            {
-              name: "vectorized",
-              value: VECTOR.vecMs,
-              text: `${VECTOR.vecMs.toFixed(1)} ms`,
-              color: OK,
-              ink: OK_INK,
-              at: msAt - 4,
-            },
-          ]}
-        />
+        {/* ── A million rows: the loop's time, and the range a vectorized line
+            falls in, from a hundredth of it to a tenth ── */}
         <Note at={millionAt} x={X0} y={y(BARS_Y) - h(46)}>
-          <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>1,000,000 rows</span>
+          <span style={{ ...note(24, INK), whiteSpace: "nowrap", ...TABULAR }}>
+            <b style={{ fontWeight: 500 }}>1,000,000 rows</b>, time taken
+          </span>
         </Note>
-        <Note at={wasmAt + 4} x={X0 + 240} y={y(BARS_Y) - h(44)}>
-          <Source>Timed in Pyodide, Python in WebAssembly; a laptop will differ</Source>
-        </Note>
-        <Note at={hundredsAt} x={X0 + 600} y={y(BARS_Y) + h(66) + h(16)}>
+        {[
+          { name: "the loop", at: millionAt + 6, solid: TIME_W, to: TIME_W, color: ACCENT },
+          { name: "vectorized", at: expectAt, solid: TIME_W / faster.high, to: TIME_W / faster.low, color: OK },
+        ].map((b, i) => {
+          const p = ease(frame, b.at, 22);
+          if (p <= 0) return null;
+          const top = y(BARS_Y) + i * h(66);
+          const bar: React.CSSProperties = { position: "absolute", left: X0 + TIME_NAME, top, height: h(30), borderRadius: 3 };
+          return (
+            <React.Fragment key={b.name}>
+              <div style={{ position: "absolute", left: X0, top: top + h(15) - 15, ...label(24, INK), whiteSpace: "nowrap", opacity: p }}>{b.name}</div>
+              <div style={{ ...bar, width: b.to * p, background: `color-mix(in srgb, ${b.color} 35%, transparent)` }} />
+              <div style={{ ...bar, width: b.solid * p, background: b.color }} />
+            </React.Fragment>
+          );
+        })}
+        <Note at={fasterAt - 2} x={X0 + TIME_NAME + TIME_W / faster.low + 26} y={y(BARS_Y) + h(66) + h(15) - 20}>
           <span style={{ ...note(30, INK), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>
-            <Mark at={hundredsAt + 6} out={patternAt + 4}>
-              About {VECTOR.ratio}× faster here
+            <Mark at={fasterAt + 4} out={patternAt + 4}>
+              {faster.low} to {faster.high}× faster
             </Mark>
-            <FadeIn at={laptopAt}>
-              <span style={{ ...note(28, INK_SOFT), fontWeight: 400, marginLeft: "0.8em" }}>
-                on a laptop, 10–100× is typical
-              </span>
-            </FadeIn>
           </span>
         </Note>
       </Drift>

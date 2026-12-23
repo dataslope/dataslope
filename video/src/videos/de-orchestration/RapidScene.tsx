@@ -311,8 +311,7 @@ export const RapidScene: React.FC = () => {
   const manyAt = n.word("rapid-in", "about many pipelines at once");
   const end = n.beat("next").from - 4;
   const feedAt = n.word("next", "All of these pipelines feed tables and dashboards");
-  const aiAt = n.word("next", "The newest ones feed AI systems");
-  const nextAt = n.word("next", "Next:");
+  const nextAt = n.word("next-topic", "Next:");
 
   const items: RapidItem[] = [
     { n: 12, label: "Dependencies between pipelines", at: n.word("r-deps", "Between pipelines"), body: <Deps c={c} /> },
@@ -328,7 +327,7 @@ export const RapidScene: React.FC = () => {
       ))}
       <Sfx name="el-pop" at={nextAt} level={-34} />
 
-      <Drift from={from} to={n.beat("next").to + 40}>
+      <Drift from={from} to={n.beat("next-topic").to + 40}>
         <Kicker at={threeAt}>Quick round</Kicker>
         <Headline lead="Three more." turn="Many pipelines at once." at={threeAt} turnAt={manyAt - 2} size={64} />
         <RapidFire items={items} x={X0} top={y(LIST_TOP)} rowH={h(ROW)} width={620} at={threeAt + 6} end={end} />
@@ -340,10 +339,7 @@ export const RapidScene: React.FC = () => {
             These pipelines feed <b style={{ color: BLUE_INK }}>tables and dashboards</b>.
           </span>
         </Note>
-        <Note at={aiAt} x={X0} y={y(LIST_TOP) + 3 * h(ROW) + h(112)}>
-          <span style={{ ...note(27, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>The newest ones feed AI systems.</span>
-        </Note>
-        <NextLine at={nextAt} x={X0} y={y(760)} width={900}>
+        <NextLine at={nextAt} x={X0} y={y(LIST_TOP) + 3 * h(ROW) + h(150)} width={900}>
           pipelines for AI
         </NextLine>
       </Drift>

@@ -87,8 +87,8 @@ const Row: React.FC<{ i: number; at: number; name: string; part: React.ReactNode
  * apart below them, its name under the highlighter's yellow and its four
  * topics as a line of words. Each row carries, small and right-aligned, the
  * part that answers it, so the map of the series starts here: Part 8 on the
- * first three, the Python page (which the series leaves out) on language
- * fundamentals, Parts 1 to 5 on the backend row.
+ * first three, "Not in this series" on language fundamentals, Parts 1 to 5
+ * on the backend row.
  */
 export const HookScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -99,7 +99,7 @@ export const HookScene: React.FC = () => {
   const whyAt = n.word("hook", "Why this approach");
   const breaksAt = n.word("hook", "what breaks under load");
   const backendAt = n.word("hook-more", "Backend interviews");
-  const moreAt = n.word("hook-more", "more than they used to");
+  const moreAt = n.word("hook-more", "turn on those follow-ups");
   const seriesAt = n.word("hook-more", "this series");
   const probeFrom = n.beat("probe").from;
   const groundAt = n.word("probe", "The ground");
@@ -154,7 +154,7 @@ export const HookScene: React.FC = () => {
           What breaks under load?
         </Ink>
         <Ink at={backendAt} dur={16} out={hookOut} style={{ left: 96, top: y(HOOK_Y) + 252, whiteSpace: "nowrap", ...note(30, INK) }}>
-          Backend interviews ask them <Mark at={moreAt + 2}>more than they used to.</Mark>
+          Backend interviews <Mark at={moreAt + 2}>turn on them.</Mark>
         </Ink>
         <Ink at={seriesAt} dur={16} out={hookOut} style={{ left: 96, top: y(HOOK_Y) + 316, whiteSpace: "nowrap", ...note(30, INK) }}>
           This series is about answering them.
@@ -178,7 +178,7 @@ export const HookScene: React.FC = () => {
                   Part <Num>{algorithms}</Num>
                 </>
               ) : (
-                "Python page: not in this series"
+                "Not in this series"
               )
             }
             partColor={i < 3 ? BLUE_INK : INK_SOFT}

@@ -11,7 +11,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * quick ones (numbered 15 to 17 on screen only).
  *
  *   1. What is the MapReduce mental model? ("mr").
- *   2. How is Spark different from classic Hadoop MapReduce? ("hadoop").
+ *   2. In a distributed job, what goes to disk, and what stays in memory?
+ *      ("hadoop"): the lasting half of the page's "How is Spark different from
+ *      classic Hadoop MapReduce?"
  *   3. What is the difference between a transformation and an action in
  *      Spark? 4. Why does Spark use lazy evaluation? ("lazy").
  *   5. What is a partition in Spark, and why does partition count matter?
@@ -46,7 +48,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * data outgrows one machine) without saying so, since it also plays on its
  * own, and promises the three things its answers turn on: how the work is
  * split, what crosses the network, and a machine that is slow or dies. It
- * ends on Part 8's subject, data that never stops arriving.
+ * ends on what every answer assumed: data that had finished arriving.
  *
  * Every animation in the scenes is cued to a word below, so edit freely: a cue
  * whose word disappears throws in the Studio rather than silently drifting.
@@ -151,21 +153,26 @@ export const script: NarrationScript = {
       pauseAfter: 0.7,
     },
 
-    // ── 2. Spark against Hadoop MapReduce ─────────────────────────────────
+    // ── 2. Disk and memory between steps ──────────────────────────────────
     {
       id: "hadoop",
       scene: true,
-      text: "Question two. How is Spark different from classic Hadoop MapReduce? Hadoop, the open-source MapReduce system, writes its results to disk between every map and reduce.",
+      text: "Question two. In a distributed job, what goes to disk, and what stays in memory?",
+      pauseAfter: 0.5,
+    },
+    {
+      id: "hadoop-disk",
+      text: "Early systems, like Hadoop, wrote every step's result to disk, and the next step read it back.",
       pauseAfter: 0.5,
     },
     {
       id: "hadoop-spark",
-      text: "Spark, a newer cluster engine, passes data between steps in memory; only a shuffle writes to local disk. Cache a dataset, and iterative work, like machine learning, reads it from memory on every pass.",
+      text: "Spark, the engine in the rest of these questions, passes data from step to step in memory. Only a shuffle still writes to local disk.",
       pauseAfter: 0.5,
     },
     {
-      id: "hadoop-api",
-      text: "It also adds DataFrames, sequel and streaming, and optimizes whole queries.",
+      id: "hadoop-cache",
+      text: "Cache a dataset, and iterative work, like machine learning, reads it from memory on every pass.",
       pauseAfter: 0.7,
     },
 
@@ -290,7 +297,7 @@ export const script: NarrationScript = {
     },
     {
       id: "stage-tail",
-      text: "From the page's fan-out chart: if each task has a one percent chance of being slow, a stage of sixty-nine tasks is slow half the time, and one of two hundred, eighty-seven percent of the time.",
+      text: "If each task has a one percent chance of being slow, a stage of sixty-nine tasks is slow half the time, and one of two hundred, eighty-seven percent of the time.",
       pauseAfter: 0.5,
     },
     {
@@ -341,7 +348,11 @@ export const script: NarrationScript = {
     },
     {
       id: "bc-model",
-      text: "The page's case: a two terabyte fact table and a twenty megabyte lookup. Broadcast to fifty executors, that's one gigabyte on the network. Below a size threshold, Spark broadcasts by itself, and a hint forces it.",
+      text: "Take a two terabyte fact table and a twenty megabyte lookup.",
+    },
+    {
+      id: "bc-send",
+      text: "Broadcast to fifty executors, that's one gigabyte on the network. Below a size threshold, Spark broadcasts by itself, and a hint forces it.",
       pauseAfter: 0.7,
     },
     {
@@ -438,7 +449,9 @@ export const script: NarrationScript = {
     },
     {
       id: "next",
-      text: "Every answer here assumed the data had finished arriving. In streaming, it never does. Next: streaming and messaging.",
+      text: "Every answer here assumed the data had finished arriving.",
+      pauseAfter: 0.6,
     },
+    { id: "next-topic", text: "Next: streaming and messaging." },
   ],
 };

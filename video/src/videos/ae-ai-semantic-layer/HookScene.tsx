@@ -40,10 +40,10 @@ export const HookScene: React.FC = () => {
   const everyAt = n.word("hook", "Every model in a dbt project");
   const readerAt = n.word("hook", "one more reader");
   const lmAt = n.word("hook", "a language model");
-  const readsAt = n.word("hook", "It reads the same tables");
-  const analystAt = n.word("hook", "an analyst does");
-  const literallyAt = n.word("hook", "takes them literally");
-  const thousandsAt = n.word("hook", "thousands of questions");
+  const readsAt = n.word("hook-literal", "It reads the same tables");
+  const analystAt = n.word("hook-literal", "an analyst does");
+  const literallyAt = n.word("hook-literal", "takes them literally");
+  const thousandsAt = n.word("hook-literal", "thousands of questions");
   const sixAt = n.word("plan", "Six questions");
   const fiveAt = n.word("plan", "Five are worked through");
   const quickAt = n.word("plan", "one quick one");

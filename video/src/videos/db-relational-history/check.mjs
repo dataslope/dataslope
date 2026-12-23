@@ -17,8 +17,6 @@
 //     query is run again: the rows moved, and the answer did not.
 //   - An order for a customer who does not exist, refused by the lesson's
 //     REFERENCES customers(id): the closing scene's "it says no".
-// version() is the from-ingres-to-postgresql lesson's "Ask the database who
-// it is".
 /* global console, URL */
 import { PGlite } from "@electric-sql/pglite";
 import { writeFileSync } from "node:fs";
@@ -92,8 +90,7 @@ INSERT INTO orders VALUES
 const db = new PGlite();
 await db.exec(SETUP);
 
-const VERSION = "SELECT version();";
-const version = (await db.query(VERSION)).rows[0].version;
+const version = (await db.query("SELECT version()")).rows[0].version;
 
 // The lesson's query, exactly as its starterCode prints it.
 const ADA = `-- No pointers, no navigation: rows connect because values match.
@@ -119,7 +116,7 @@ const rows = async (q) => {
 };
 
 const SHOWN = "WHERE customer_id IN (1, 2, 3)";
-const out = { version, setup: SETUP, sql: { version: VERSION }, results: {} };
+const out = { version, setup: SETUP, sql: {}, results: {} };
 const run = async (key, q) => {
   out.sql[key] = q;
   out.results[key] = await rows(q);

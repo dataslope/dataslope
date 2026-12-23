@@ -84,8 +84,8 @@ export const AmbiguityScene: React.FC = () => {
   const whatAt = n.word("referential", "What was");
   const bigAt = n.word("referential", "big", { nth: 2 });
   const knowAt = n.word("answer", "trophy");
-  const ideaAt = n.word("answer", "no idea");
-  const referentialAt = n.word("answer", "referential");
+  const ideaAt = n.word("answer-count", "no idea");
+  const referentialAt = n.word("answer-name", "referential");
 
   const row = (i: number) => y(ROW_Y[i]);
   // Each row's rule draws itself with that row's gist, as its kind begins.
@@ -123,7 +123,7 @@ export const AmbiguityScene: React.FC = () => {
         turnAt={noticeAt - 6}
         size={64}
       />
-      <FigLabel n="4" title="Three kinds of ambiguity" at={resolveAt - 4} x={X0} y={y(FIG_Y)} />
+      <FigLabel n="5" title="Three kinds of ambiguity" at={resolveAt - 4} x={X0} y={y(FIG_Y)} />
 
       {/* Row rules: each arrives with its own row. */}
       {ROW_Y.map((r, i) => (

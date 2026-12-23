@@ -49,11 +49,11 @@ export const VectorScene: React.FC = () => {
   // the question alone while it is read.
   const loopQAt = n.word("q1", "loop");
   const sixtyAt = n.word("q1-time", "sixty-four numbers each");
-  const timedAt = n.word("q1-time", "Timed once");
-  const loopAt = n.word("q1-time", "a plain loop");
-  const hundredAt = n.word("q1-time", "roughly a hundred times slower");
-  const productAt = n.word("q1-time", "one matrix product");
-  const sameAt = n.word("q1-time", "with the same answers");
+  const timedAt = n.word("q1-ratio", "Timed once");
+  const loopAt = n.word("q1-ratio", "a plain loop");
+  const hundredAt = n.word("q1-ratio", "roughly a hundred times slower");
+  const productAt = n.word("q1-ratio", "one matrix product");
+  const sameAt = n.word("q1-ratio", "with the same answers");
   const bytecodeAt = n.word("q1-why", "The loop runs interpreted bytecode");
   const everyAt = n.word("q1-why", "for every multiply");
   const callAt = n.word("q1-why", "The product is one call into precompiled C");
@@ -167,7 +167,7 @@ export const VectorScene: React.FC = () => {
           ]}
         />
         <Line at={timedAt} x={BAR_X} y={barsTop + 3 * rowH + h(10)} size={22} color={INK_SOFT}>
-          Timed once in Pyodide, the browser&apos;s Python: the ratio is the point
+          Timed once, in Pyodide: the ratio is the point
         </Line>
         <Spot id={ART.stopwatch.id} at={timedAt} out={bytecodeAt - 12} left={1600} top={y(452)} {...watch} />
 

@@ -165,7 +165,7 @@ export const WindowScene: React.FC = () => {
         </div>
       </Note>
 
-      <FigLabel n="12" title="A window, sliding one step at a time" at={windowAt - 6} x={X0} y={y(400)} />
+      <FigLabel n="11" title="A window, sliding one step at a time" at={windowAt - 6} x={X0} y={y(400)} />
       {tiles.map((t, i) => (
         <Tile
           key={i}

@@ -77,30 +77,7 @@ const Route: React.FC<{ c: Ctx }> = ({ c }) => {
   );
 };
 
-// ── 3. Distillation: a small model trained to imitate the large one ──
-const Distill: React.FC<{ c: Ctx }> = ({ c }) => {
-  const trainAt = c.w("r-distill", "train a small model");
-  const imitateAt = c.w("r-distill", "to imitate the large one");
-  const narrowAt = c.w("r-distill", "on a narrow task");
-  const mid = c.y(520);
-  const smallX = R_X;
-  const largeX = R_X + 560;
-  return (
-    <>
-      <Box x={smallX} y={mid - 34} w={220} h={68} at={trainAt} title="Small model" />
-      <Box x={largeX} y={mid - 50} w={320} h={100} at={trainAt + 4} title="Large model" />
-      <Flow points={[[smallX + 226, mid], [largeX - 6, mid]]} at={imitateAt} />
-      <Line at={imitateAt + 6} x={smallX + 226 + (largeX - smallX - 232) / 2} width={300} align="center" y={mid - 48} size={24} color={INK}>
-        imitates
-      </Line>
-      <Line at={narrowAt} x={smallX} y={mid + c.h(80)} size={26} color={INK}>
-        On a <Mark at={narrowAt + 4}>narrow task</Mark>
-      </Line>
-    </>
-  );
-};
-
-// ── 4. The reasoning budget: thinking tokens are decode steps before the first visible word ──
+// ── 3. The reasoning budget: thinking tokens are decode steps before the first visible word ──
 const THINK = 8;
 const SHOWN = 3;
 const Reason: React.FC<{ c: Ctx }> = ({ c }) => {
@@ -154,7 +131,7 @@ const Reason: React.FC<{ c: Ctx }> = ({ c }) => {
   );
 };
 
-// ── 5. Streaming: the reader starts on the first token ──
+// ── 4. Streaming: the reader starts on the first token ──
 const WORDS = ["The", "reader", "starts", "while", "the", "rest", "is", "still", "being", "written"];
 const Stream: React.FC<{ c: Ctx }> = ({ c }) => {
   const startAt = c.w("r-stream", "And streaming");
@@ -188,7 +165,7 @@ export const RapidScene: React.FC = () => {
   const c: Ctx = { w: (b, p) => n.word(b, p), y, h, frame };
 
   const from = n.beat("rapid-in").from;
-  const fiveAt = n.word("rapid-in", "Five more levers");
+  const fourAt = n.word("rapid-in", "Four more levers");
   const lineAt = n.word("rapid-in", "one line each");
   const end = n.beat("r-stream").to;
   /** The last lever stays current until the cut, so the page never empties. */
@@ -197,9 +174,8 @@ export const RapidScene: React.FC = () => {
   const items: RapidItem[] = [
     { n: 1, label: "Prefix caching", beat: "r-prefix", body: <Prefix c={c} /> },
     { n: 2, label: "Routing", beat: "r-route", body: <Route c={c} /> },
-    { n: 3, label: "Distillation", beat: "r-distill", body: <Distill c={c} /> },
-    { n: 4, label: "Reasoning budget", beat: "r-reason", body: <Reason c={c} /> },
-    { n: 5, label: "Streaming", beat: "r-stream", body: <Stream c={c} /> },
+    { n: 3, label: "Reasoning budget", beat: "r-reason", body: <Reason c={c} /> },
+    { n: 4, label: "Streaming", beat: "r-stream", body: <Stream c={c} /> },
   ].map(({ beat, ...item }) => ({ ...item, at: n.beat(beat).from }));
 
   return (
@@ -210,9 +186,9 @@ export const RapidScene: React.FC = () => {
       ))}
 
       <Drift from={from} to={end + 40}>
-        <Kicker at={fiveAt - 6}>Other levers worth naming</Kicker>
-        <Headline lead="Five more levers," turn="one line each" at={fiveAt - 4} turnAt={lineAt - 2} size={60} />
-        <RapidFire items={items} x={X0} top={y(LIST_TOP)} rowH={h(ROW)} width={560} at={fiveAt + 6} end={cutAt} />
+        <Kicker at={fourAt - 6}>Other levers worth naming</Kicker>
+        <Headline lead="Four more levers," turn="one line each" at={fourAt - 4} turnAt={lineAt - 2} size={60} />
+        <RapidFire items={items} x={X0} top={y(LIST_TOP)} rowH={h(ROW)} width={560} at={fourAt + 6} end={cutAt} />
       </Drift>
     </AbsoluteFill>
   );

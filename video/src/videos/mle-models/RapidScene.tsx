@@ -183,7 +183,7 @@ const OneHot: React.FC<{ c: Ctx }> = ({ c }) => {
   const thousandsAt = c.w("r-onehot", "For thousands of values");
   const mono = (size: number, color: string = INK): React.CSSProperties => ({ fontFamily: MONO, fontSize: size, fontWeight: 500, color, fontVariantLigatures: "none", whiteSpace: "nowrap" });
   const colW = 120;
-  const rows = [["colour", ...ONEHOT.categories], ...ONEHOT.rows.map((r, i) => [r, ...ONEHOT.encoded[i].map(String)])];
+  const rows = [["color", ...ONEHOT.categories], ...ONEHOT.rows.map((r, i) => [r, ...ONEHOT.encoded[i].map(String)])];
   return (
     <>
       <Line at={startAt - 2} x={R_X} y={c.y(380)} size={26}>
@@ -272,8 +272,6 @@ export const RapidScene: React.FC = () => {
   const from = n.beat("rapid-in").from;
   const fiveAt = n.word("rapid-in", "Five quick ones");
   const nextFrom = n.beat("next").from;
-  const numpyAt = n.word("next", "a few lines of NumPy");
-  const fastAt = n.word("next", "fast and safely");
   const nextAt = n.word("next", "Next: coding for machine learning");
   const end = n.beat("next").to;
 
@@ -291,7 +289,6 @@ export const RapidScene: React.FC = () => {
       {items.map((it) => (
         <Sfx key={it.n} name="el-tap" at={it.at} level={-33} />
       ))}
-      <Sfx name="el-tap" at={numpyAt} level={-31} />
       <Sfx name="el-chime" at={nextAt + 30} level={-33} />
 
       <Drift from={from} to={end + 40}>
@@ -301,12 +298,9 @@ export const RapidScene: React.FC = () => {
         <RapidFire items={items} x={X0} top={y(LIST_TOP)} rowH={h(ROW)} width={600} at={fiveAt} end={nextFrom} />
 
         {/* ── The bridge: every group done, and the next part ── */}
-        <PlanList x={R_X} top={y(380)} row={h(58)} width={640} at={nextFrom} quickAt={nextFrom + 20} doneAt={numpyAt} size={26} />
-        <Line at={fastAt - 4} x={R_X} y={y(760)} size={26} color={INK_SOFT}>
-          Each a few lines of NumPy, written fast and safely
-        </Line>
+        <PlanList x={R_X} top={y(380)} row={h(58)} width={640} at={nextFrom} quickAt={nextFrom + 20} doneAt={nextFrom + 10} size={26} />
         <Spot id="mle-models-toucan" at={nextFrom + 6} left={1560} top={y(400)} width={220} height={artH("toucan", 220)} />
-        <NextLine at={nextAt} x={R_X} y={y(830)} width={960}>
+        <NextLine at={nextAt} x={R_X} y={y(770)} width={960}>
           coding for machine learning
         </NextLine>
       </Drift>

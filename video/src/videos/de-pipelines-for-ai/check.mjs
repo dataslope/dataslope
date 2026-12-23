@@ -29,12 +29,10 @@
 //   fusion with its k = 60; and TF-IDF's idf, ln(N / df), as the tf-idf
 //   course video computes it, on the same tickets.
 // - Question 11: the page's arithmetic (10 million chunks at about 400
-//   tokens), a rate of a million tokens a minute, and a range of list prices
-//   (2 to 20 cents per million tokens, checked November 2026), all for scale
-//   only: no provider is named.
+//   tokens), and a rate of a million tokens a minute, for scale only: no
+//   provider is named, and no price is given.
 // - Question 3: 400 tokens in characters, at the prose rate llm-tokens
 //   measured (900 characters in 201 o200k tokens).
-// - The close: the track's bank and concept checks, counted in content/.
 /* global console, URL */
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -56,12 +54,6 @@ const block = blocks[0];
 const meaning = JSON.parse(readFileSync(join(here, "../llm-meaning/measurements.json"), "utf8"));
 const tokens = JSON.parse(readFileSync(join(here, "../llm-tokens/measurements.json"), "utf8"));
 const prose = tokens.counts.samples.find((s) => s.kind === "prose");
-
-// ── The track's practice, counted ────────────────────────────────────────────
-const bank = (readFileSync(join(track, "multiple-choice-questions.mdx"), "utf8").match(/<MultipleChoice/g) ?? []).length;
-const topics = JSON.parse(readFileSync(join(track, "meta.json"), "utf8"))
-  .pages.filter((p) => !["index", "multiple-choice-questions"].includes(p) && !p.startsWith("---"));
-const withChecks = topics.filter((p) => readFileSync(join(track, `${p}.mdx`), "utf8").includes("<MultipleChoice"));
 
 const py = await loadPyodide({ packages: ["numpy"] });
 py.globals.set("BLOCK", block);
@@ -232,16 +224,10 @@ total = chunks * per
 per_million = total // 1_000_000
 rate = 1_000_000  # tokens a minute, for scale only
 minutes = total / rate
-# A range of embedding list prices, US dollars per million tokens, for scale
-# only (checked November 2026; no provider named): the cheapest small model
-# to the dearest large one.
-price_low, price_high = 0.02, 0.20
 r["backfill"] = {
     "chunks": chunks, "tokensPerChunk": per, "tokens": total,
     "millions": per_million,
     "rate": rate, "minutes": round(minutes), "hours": round(minutes / 60, 1), "days": round(minutes / 60 / 24, 2),
-    "priceLow": price_low, "priceHigh": price_high,
-    "costLow": round(per_million * price_low), "costHigh": round(per_million * price_high),
 }
 
 # ── 3. 400 tokens in characters, at llm-tokens' measured prose rate ─────────
@@ -257,9 +243,7 @@ json.dumps(r)
 `);
 
 const results = JSON.parse(out);
-results.practice = { bank, topics: topics.length, withChecks: withChecks.length };
 // The block as the page prints it, for the listing on screen.
 results.fresh.block = block.split("\n");
-if (withChecks.length !== topics.length) throw new Error(`concept checks on ${withChecks.length} of ${topics.length} topic pages`);
 writeFileSync(new URL("./results.json", import.meta.url), JSON.stringify(results, null, 2) + "\n");
 console.log(JSON.stringify(results, null, 2));

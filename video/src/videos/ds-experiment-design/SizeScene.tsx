@@ -18,10 +18,14 @@ const N_MAX = 30000;
  *  keeps the key's (24px) at the 19px floor. */
 const SUB: React.CSSProperties = { fontSize: "0.8em", verticalAlign: "-0.28em", lineHeight: 0 };
 
+/** A sample size as it is said, to the nearest ten: the exact count moves
+ *  with the approximation the formula uses. */
+const round10 = (v: number) => (Math.round(v / 10) * 10).toLocaleString("en-US");
+
 /**
  * Question 6, on the page's own sample-size function: four inputs, only the
  * baseline from data. 10% converting, a 2-point lift, 5% alpha and 80% power
- * need 3,843 per arm; a 1-point lift needs 14,752, 3.84 times as many. The
+ * need about 3,840 per arm; a 1-point lift about 14,750, 3.84 times as many. The
  * curve is the same function across every MDE from 0.75 to 4 points. The
  * formula's terms are keyed under it as the narration names them: 1.96 and
  * 0.84 for alpha and power, and p, the average of the two rates, 11%.
@@ -45,16 +49,16 @@ export const SizeScene: React.FC = () => {
   const choicesAt = n.word("size", "The other three are choices");
   const tenAt = n.word("size-n", "Ten percent convert today");
   const liftAt = n.word("size-n", "a two-point lift");
-  const formulaAt = n.word("size-n", "The page's formula says");
-  const twoAt = n.word("size-n", "three thousand eight hundred forty-three");
+  const formulaAt = n.word("size-users", "That takes about");
+  const twoAt = n.word("size-users", "three thousand eight hundred forty");
   const zAlphaAt = n.word("size-terms", "one point nine six");
   const zBetaAt = n.word("size-terms", "point eight four");
   const varianceAt = n.word("size-terms", "p times one minus p");
   const pAt = n.word("size-terms", "eleven percent");
   const halveAt = n.word("size-half", "Halve the lift");
-  const oneAt = n.word("size-half", "fourteen thousand seven hundred fifty-two");
+  const oneAt = n.word("size-half", "fourteen thousand seven hundred fifty");
   const fourAt = n.word("size-half", "nearly four times as many");
-  const squaredAt = n.word("size-half", "one over the MDE squared");
+  const squaredAt = n.word("size-square", "one over the MDE squared");
   const directionAt = n.word("sides-in", "which direction counts");
   // The page holds through the pause and clears into the cut, so the next
   // scene cross-fades in over it rather than over an empty page.
@@ -167,7 +171,7 @@ export const SizeScene: React.FC = () => {
 
         {/* The formula, its terms as the narration names them, and its two answers. */}
         <Note at={formulaAt} x={COL_X} y={y(486)}>
-          <span style={{ ...label(20, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>The page&apos;s formula</span>
+          <span style={{ ...label(20, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>The formula</span>
           <div style={{ ...note(27, INK), fontWeight: 500, marginTop: 6, whiteSpace: "nowrap" }}>
             <MathRun>
               <I>n</I> = (<I>z</I>
@@ -216,12 +220,12 @@ export const SizeScene: React.FC = () => {
         </Note>
         <Note at={twoAt} x={COL_X} y={y(624)}>
           <span style={{ ...note(27, BLUE_INK), whiteSpace: "nowrap", ...TABULAR }}>
-            10% → 12%: <b>{SIZE.two.toLocaleString("en-US")}</b> per arm
+            10% → 12%: <b>about {round10(SIZE.two)}</b> per arm
           </span>
         </Note>
         <Note at={oneAt} x={COL_X} y={y(672)}>
           <span style={{ ...note(27, WARM_INK), whiteSpace: "nowrap", ...TABULAR }}>
-            <span style={{ opacity: ease(frame, halveAt, 8) }}>10% → 11%:</span> <b>{SIZE.one.toLocaleString("en-US")}</b> per arm
+            <span style={{ opacity: ease(frame, halveAt, 8) }}>10% → 11%:</span> <b>about {round10(SIZE.one)}</b> per arm
           </span>
         </Note>
         <Note at={fourAt} x={COL_X} y={y(720)}>

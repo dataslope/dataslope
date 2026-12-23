@@ -72,7 +72,6 @@ export const ObserveScene: React.FC = () => {
   ];
   const normalAt = n.word("observe-watch", "against what's normal");
   const surpriseAt = n.word("observe-watch", "flags the surprise");
-  const toolsAt = n.word("observe-watch", "Tools like Monte Carlo");
   const boundAt = n.word("observe-both", "A row-count bound");
   const writeAt = n.word("observe-both", "once someone thinks to write it");
   const expectedAt = n.word("observe-both", "Tests catch what you expected");
@@ -243,11 +242,6 @@ export const ObserveScene: React.FC = () => {
         </Note>
         <Note at={normalAt} x={MON.x0} y={monY(3) + mh + h(16)}>
           <span style={{ ...note(20, INK_SOFT), whiteSpace: "nowrap" }}>Gray: the usual range (drawn)</span>
-        </Note>
-        <Note at={toolsAt} x={RIGHT_X} y={monY(3) + mh + h(60)}>
-          <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
-            Tools: <b>Monte Carlo</b>, <b>Elementary</b>
-          </span>
         </Note>
       </Drift>
     </AbsoluteFill>

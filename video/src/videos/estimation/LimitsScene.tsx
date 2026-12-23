@@ -4,7 +4,7 @@ import { ease } from "../../components/motion";
 import { Axis, Bars, sx, type XScale } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
 import { body, fmt, halo, HIGHLIGHT, INK, INK_SOFT, note, PAPER } from "../../editorial/style";
-import { FigLabel, Ink, NextLine, Note } from "../../editorial/ui";
+import { FigLabel, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { BIASED, BOOT, histogram, jitter, MAXIMUM } from "./data";
@@ -29,8 +29,7 @@ const R_UNIT = R_H / Math.max(...MAXIMUM.spikes.map((s) => s.count));
 
 /**
  * Part 3's close, and the video's: the two cautions, each on a figure
- * measured from the lesson's own waits, then precision against accuracy, and
- * the bridge to the logic of a test.
+ * measured from the lesson's own waits, then precision against accuracy.
  */
 export const LimitsScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -52,18 +51,10 @@ export const LimitsScene: React.FC = () => {
   const maximumAt = n.word("edge", "maximum");
   const sayAt = n.word("edge", "say");
   const failsAt = n.word("edge", "fails");
-  const nextFrom = n.beat("next").from;
   const precisionFrom = n.beat("precision").from;
-  const whichAt = n.word("next", "which");
-  const particularAt = n.word("next", "particular");
-  const zeroEndAt = n.word("next", "zero", { edge: "end" });
   const wobblesAt = n.word("precision", "wobbles");
   const aimedAt = n.word("precision", "aimed");
   const truthAt = n.word("precision", "truth", { edge: "end" });
-  const plausibleAt = n.word("next", "plausible");
-  const testAt = n.word("next", "A test");
-  const oneValueAt = n.word("next", "one value");
-  const zeroAt = n.word("next", "zero");
 
   // The biased resamples pile up, from "carries" to "confident".
   const fill = Math.min(1, Math.max(0, (frame - (carriesAt - 4)) / Math.max(20, confidentAt - carriesAt)));
@@ -90,8 +81,7 @@ export const LimitsScene: React.FC = () => {
         :
       </Headline>
 
-      {/* The two figures step back once the bridge has asked its question. */}
-      <div style={{ position: "absolute", inset: 0, opacity: 1 - 0.65 * ease(frame, zeroEndAt + 4, 30) }}>
+      <div style={{ position: "absolute", inset: 0 }}>
       {/* ── Fig. 11: a biased sample ── */}
       <FigLabel n="11" title={`${BIASED.n} waits, kept only under ${BIASED.cutoff} minutes`} at={informationAt} x={160} y={y(272)} />
       <Svg>
@@ -202,46 +192,6 @@ export const LimitsScene: React.FC = () => {
           <div style={{ height: 3, marginTop: 2, background: EST, width: `${100 * ease(frame, truthAt - 10, 18)}%`, borderRadius: 2 }} />
         </Slot>
       </div>
-
-      {/* ── The bridge ── */}
-      <Ink at={nextFrom - 2} dur={18} style={{ left: 160, top: y(818), whiteSpace: "nowrap" }}>
-        <span style={{ ...note(26, INK_SOFT) }}>
-          An interval:{" "}
-          <span style={{ opacity: ease(frame, whichAt - 2, 12) }}>
-            which values are{" "}
-            <Marked at={plausibleAt - 2} color={HIGHLIGHT}>
-              plausible
-            </Marked>
-            .
-          </span>
-        </span>
-      </Ink>
-      <Ink at={oneValueAt - 4} dur={18} style={{ left: 160, top: y(862), whiteSpace: "nowrap" }}>
-        <span style={{ ...note(26, INK_SOFT) }}>
-          A test: one value
-          <span style={{ opacity: ease(frame, particularAt - 2, 12) }}> in particular.</span>
-          <span style={{ position: "relative", color: EST_INK, fontWeight: 500, opacity: ease(frame, zeroAt - 6, 12) }}>
-            {" "}
-            Could it be zero?
-            <span
-              style={{
-                position: "absolute",
-                left: "0.3em",
-                right: 0,
-                bottom: -6,
-                height: 3,
-                background: EST,
-                borderRadius: 2,
-                transformOrigin: "left center",
-                transform: `scaleX(${ease(frame, zeroEndAt + 10, 20)})`,
-              }}
-            />
-          </span>
-        </span>
-      </Ink>
-      <NextLine at={testAt - 2} x={1020} y={y(818)} width={600}>
-        the logic of a test.
-      </NextLine>
     </AbsoluteFill>
   );
 };

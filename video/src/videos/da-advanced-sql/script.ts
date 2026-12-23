@@ -43,8 +43,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     products, Emma and Ulysses tied at 310: ROW_NUMBER keeps four rows (one
  *     of the pair), RANK five. Postgres has no QUALIFY (it refuses the
  *     listing with a syntax error), so its listing is shown without a result
- *     and the screen says where it runs: DuckDB, Snowflake and BigQuery, as
- *     the page says (with Databricks), and not Postgres or SQL Server.
+ *     and both the voice and the screen say to wrap the query where a
+ *     database doesn't have it, naming none.
  *   - "frame", the video's own four payments (the page's first four amounts,
  *     the middle two on one day): ROWS, ordered by day and then id so the
  *     tie has one order, gives 100, 350, 425, 605; RANGE and the default
@@ -160,12 +160,12 @@ export const script: NarrationScript = {
     },
     {
       id: "qualify",
-      text: "Question five. What is qualify? It filters on a window function the way having filters on an aggregate, with no wrapping query. DuckDB, Snowflake and BigQuery support it.",
+      text: "Question five. What is qualify? It filters on a window function the way having filters on an aggregate, with no wrapping query.",
       pauseAfter: 0.6,
     },
     {
       id: "qualify-where",
-      text: "Postgres and SQL Server don't, so there you wrap the query.",
+      text: "Where your database doesn't have it, wrap the query.",
       pauseAfter: 0.7,
     },
     { id: "frame-in", text: "Now the part people most often get wrong: the frame." },
@@ -286,6 +286,10 @@ export const script: NarrationScript = {
     {
       id: "r-lag",
       text: "Lag reads a value from an earlier row, and lead from a later one. Day over day change is the amount minus its lag.",
+    },
+    {
+      id: "r-lag-gap",
+      text: "Like the moving average, lag counts rows, not days, so fill in any missing dates first.",
     },
     { id: "r-lag-null", text: "The first row gets null, unless you pass lag a default." },
     {

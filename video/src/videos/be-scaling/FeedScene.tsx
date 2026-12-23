@@ -34,7 +34,7 @@ const GROWN = {
  * write storm for a celebrity); pull assembles a feed from everyone followed
  * (cheap to post, three hundred reads a load); feeds are read far more than
  * posted, so push, mixed with pull for celebrities. Then the shortener grown
- * for ten times its traffic, every arrow between its boxes an API.
+ * for ten times its traffic.
  */
 export const FeedScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -71,7 +71,6 @@ export const FeedScene: React.FC = () => {
   const noPostAt = n.word("q12-hybrid", "no post costs fifty million writes");
   const designAt = n.word("next", "That's the design");
   const grownAt = n.word("next", "grown for ten times the traffic");
-  const apiAt = n.word("next-api", "through an API");
   const nextAt = n.word("next-api", "Next:");
   const end = n.beat("next-api").to;
 
@@ -97,7 +96,6 @@ export const FeedScene: React.FC = () => {
   const gm = y(G.mid);
   const appMid = (k: number) => y(G.app.first) + k * h(G.app.step);
   const lit = (k: number) => Math.min(ease(frame, designAt + k * 5, 8), 1 - ease(frame, designAt + k * 5 + 22, 10));
-  const api = ease(frame, apiAt, 12);
   const edge = BAR;
   const edgeW = 2.4;
   const tenfold = roundTo(TRAFFIC.peak, 2);
@@ -117,7 +115,6 @@ export const FeedScene: React.FC = () => {
       <Sfx name="el-chime" at={sixAt + 8} level={-33} />
       <Sfx name="el-whoosh" at={designAt - 4} level={-36} />
       <Sfx name="el-sprinkle" at={designAt + 6} level={-33} />
-      <Sfx name="el-pencil" at={apiAt} level={-34} />
       <Sfx name="el-pencil" at={nextAt} level={-34} />
 
       <Drift from={from} to={end + 30}>
@@ -300,8 +297,8 @@ export const FeedScene: React.FC = () => {
           <span style={{ ...label(20, BLUE_INK), fontWeight: 500 }}>8 shards, each with followers</span>
         </Ink>
         {/* Every arrow between them. */}
-        <Flow points={[[G.client.x + G.client.w + 6, gm], [G.limit.x - 8, gm]]} at={designAt + 4} color={edge} width={edgeW} glow={api} head={12} />
-        <Flow points={[[G.limit.x + G.limit.w + 6, gm], [G.lb.x - 8, gm]]} at={designAt + 6} color={edge} width={edgeW} glow={api} head={12} />
+        <Flow points={[[G.client.x + G.client.w + 6, gm], [G.limit.x - 8, gm]]} at={designAt + 4} color={edge} width={edgeW} head={12} />
+        <Flow points={[[G.limit.x + G.limit.w + 6, gm], [G.lb.x - 8, gm]]} at={designAt + 6} color={edge} width={edgeW} head={12} />
         {Array.from({ length: G.app.n }, (_, k) => (
           <Flow
             key={k}
@@ -313,19 +310,19 @@ export const FeedScene: React.FC = () => {
             ]}
             at={designAt + 8 + k}
             color={edge}
-            width={edgeW - 0.4} glow={api}
+            width={edgeW - 0.4}
             head={10}
           />
         ))}
         {/* Every app server reaches the cache, the queue and the shards: a short
             stub from each into one bracket, and the three arrows leave that. */}
         {Array.from({ length: G.app.n }, (_, k) => (
-          <Flow key={k} points={[[G.app.x + G.app.w + 6, appMid(k)], [BRACKET_X, appMid(k)]]} at={designAt + 12} dur={8} color={edge} width={edgeW - 0.4} glow={api} head={0} />
+          <Flow key={k} points={[[G.app.x + G.app.w + 6, appMid(k)], [BRACKET_X, appMid(k)]]} at={designAt + 12} dur={8} color={edge} width={edgeW - 0.4} head={0} />
         ))}
-        <Flow points={[[BRACKET_X, appMid(0)], [BRACKET_X, appMid(G.app.n - 1)]]} at={designAt + 13} color={edge} width={edgeW} glow={api} head={0} />
-        <Flow points={[[BRACKET_X, y(G.cache.mid)], [G.cache.x - 8, y(G.cache.mid)]]} at={designAt + 14} color={edge} width={edgeW} glow={api} head={12} />
-        <Flow points={[[BRACKET_X, y(G.queue.mid)], [G.queue.x - 8, y(G.queue.mid)]]} at={designAt + 16} color={edge} width={edgeW} glow={api} head={12} />
-        <Flow points={[[BRACKET_X, y(G.store.mid)], [G.store.x - 8, y(G.store.mid)]]} at={designAt + 18} color={edge} width={edgeW} glow={api} head={12} />
+        <Flow points={[[BRACKET_X, appMid(0)], [BRACKET_X, appMid(G.app.n - 1)]]} at={designAt + 13} color={edge} width={edgeW} head={0} />
+        <Flow points={[[BRACKET_X, y(G.cache.mid)], [G.cache.x - 8, y(G.cache.mid)]]} at={designAt + 14} color={edge} width={edgeW} head={12} />
+        <Flow points={[[BRACKET_X, y(G.queue.mid)], [G.queue.x - 8, y(G.queue.mid)]]} at={designAt + 16} color={edge} width={edgeW} head={12} />
+        <Flow points={[[BRACKET_X, y(G.store.mid)], [G.store.x - 8, y(G.store.mid)]]} at={designAt + 18} color={edge} width={edgeW} head={12} />
         <Flow
           points={[
             [G.queue.x + G.queue.w + 6, y(G.queue.mid)],
@@ -336,14 +333,9 @@ export const FeedScene: React.FC = () => {
           ]}
           at={designAt + 20}
           color={edge}
-          width={edgeW} glow={api}
+          width={edgeW}
           head={12}
         />
-        <Ink at={apiAt + 4} dur={14} style={{ left: G.cache.x + G.cache.w + 50, top: y(G.cache.mid) - 18, whiteSpace: "nowrap" }}>
-          <span style={{ ...note(22, INK), fontWeight: 500 }}>
-            Every arrow: <Mark at={apiAt + 6}>an API</Mark>
-          </span>
-        </Ink>
         <NextLine at={nextAt} x={X0} y={y(820)} width={900}>
           API design
         </NextLine>

@@ -49,7 +49,12 @@ export {
   Tag,
   X0,
 } from "../da-pandas/parts";
-export { FadeIn, Source } from "../ds-python-pandas/parts";
+export { FadeIn } from "../ds-python-pandas/parts";
+
+/** Where a measurement ran, small beside its figure. */
+export const Source: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>{children}</span>
+);
 
 /**
  * The index of the listing line that holds `text`. A highlight finds its line

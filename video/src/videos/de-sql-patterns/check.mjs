@@ -284,7 +284,6 @@ results.figures.recursive = await figure(STAFF, {
 // with the video's own threshold (no user's total passes the page's 1000).
 results.figures.cte = await figure(PAGE_ORDERS, {
   totals: "SELECT user_id, SUM(amount) AS total FROM orders GROUP BY user_id ORDER BY user_id;",
-  pageThreshold: "SELECT COUNT(*) AS over_1000 FROM (SELECT user_id, SUM(amount) AS total FROM orders GROUP BY user_id) WHERE total > 1000;",
   subquery: "SELECT user_id, total\nFROM (SELECT user_id, SUM(amount) AS total\n      FROM orders GROUP BY user_id) t\nWHERE t.total > 700\nORDER BY user_id;",
   cte: "WITH user_totals AS (\n  SELECT user_id, SUM(amount) AS total\n  FROM orders GROUP BY user_id\n)\nSELECT user_id, total FROM user_totals\nWHERE total > 700\nORDER BY user_id;",
   // The page's running total on its first user, in the round's width: the
@@ -312,20 +311,6 @@ results.figures.coalesce = await figure(CONTACTS, {
   page: "SELECT COALESCE(phone, email, 'no contact') AS contact\nFROM users;",
   nullif: "SELECT 500 / NULLIF(0, 0) AS per_unit;",
 });
-// Pivoting: the round shows ds-sql's conditional aggregation (imported) and
-// names the engines with a PIVOT clause. Postgres has none: this runs
-// DuckDB's PIVOT on ds-sql's traffic table only so that data.ts can check
-// Postgres refused it. Nothing of it is shown.
-results.figures.pivot = await figure(
-  `CREATE TABLE traffic AS SELECT * FROM (VALUES
-  ('North', 'mobile', 120), ('North', 'desktop', 80),
-  ('South', 'mobile', 95),  ('South', 'desktop', 140),
-  ('East', 'mobile', 60),   ('East', 'desktop', 70)
-) AS t(region, device, sessions);`,
-  {
-    pivot: "PIVOT traffic ON device USING SUM(sessions) GROUP BY region ORDER BY region;",
-  },
-);
 
 const out = new URL("./results.json", import.meta.url);
 writeFileSync(out, `${JSON.stringify(results, null, 2)}\n`);

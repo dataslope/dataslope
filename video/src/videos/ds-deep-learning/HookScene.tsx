@@ -46,8 +46,8 @@ export const HookScene: React.FC = () => {
   const backAt = n.word("hook", "the error travels back");
   const deepAt = n.word("hook", "in a deep enough stack");
   const fadesAt = n.word("hook", "fades to almost nothing");
-  const twelveAt = n.word("plan", "Of the fifteen questions");
-  const smallAt = n.word("plan", "twelve get worked through");
+  const twelveAt = n.word("plan", "There are fifteen questions");
+  const smallAt = n.word("plan", "Twelve get worked through");
   const numpyAt = n.word("plan", "computed by hand in NumPy");
   const quickAt = n.word("plan-quick", "Three quick ones");
   const firstAt = n.word("neuron-in", "The smallest piece first");

@@ -30,8 +30,7 @@ const CHIP_W = 120;
  * reduce's output to HDFS, replicated, which the next map reads back. Spark:
  * the same shuffle to local disk, but a reduce hands the next map its data in
  * memory. Then a cache() chip, where the iteration loop over Spark's lane
- * comes back to on every pass. Then what else Spark adds: DataFrames, SQL,
- * streaming, whole-query optimization.
+ * comes back to on every pass.
  */
 export const HadoopScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -40,21 +39,17 @@ export const HadoopScene: React.FC = () => {
 
   const from = n.beat("hadoop").from;
   const qAt = n.word("hadoop", "Question two");
-  const textAt = n.word("hadoop", "How is Spark different");
-  const hadoopAt = n.word("hadoop", "the open-source MapReduce system");
-  const diskAt = n.word("hadoop", "writes its results to disk");
-  const everyAt = n.word("hadoop", "between every map and reduce");
-  const sparkAt = n.word("hadoop-spark", "Spark, a newer cluster engine");
-  const memAt = n.word("hadoop-spark", "passes data between steps in memory");
-  const shuffleAt = n.word("hadoop-spark", "only a shuffle writes to local disk");
-  const cacheAt = n.word("hadoop-spark", "Cache a dataset");
-  const iterAt = n.word("hadoop-spark", "iterative work");
-  const passAt = n.word("hadoop-spark", "on every pass");
-  const addsAt = n.word("hadoop-api", "It also adds DataFrames");
-  const sqlAt = n.word("hadoop-api", "sequel");
-  const streamAt = n.word("hadoop-api", "streaming");
-  const optAt = n.word("hadoop-api", "optimizes whole queries");
-  const end = n.beat("hadoop-api").to;
+  const textAt = n.word("hadoop", "In a distributed job");
+  const hadoopAt = n.word("hadoop-disk", "like Hadoop");
+  const diskAt = n.word("hadoop-disk", "wrote every step's result to disk");
+  const everyAt = n.word("hadoop-disk", "the next step read it back");
+  const sparkAt = n.word("hadoop-spark", "Spark, the engine");
+  const memAt = n.word("hadoop-spark", "passes data from step to step in memory");
+  const shuffleAt = n.word("hadoop-spark", "Only a shuffle still writes to local disk");
+  const cacheAt = n.word("hadoop-cache", "Cache a dataset");
+  const iterAt = n.word("hadoop-cache", "iterative work");
+  const passAt = n.word("hadoop-cache", "on every pass");
+  const end = n.beat("hadoop-cache").to;
 
   const hMid = y(H_TOP) + h(BOX_H) / 2;
   const sMid = y(S_TOP) + h(BOX_H) / 2;
@@ -75,11 +70,10 @@ export const HadoopScene: React.FC = () => {
       <Sfx name="el-tap" at={shuffleAt + 4} level={-37} />
       <Sfx name="el-pop" at={cacheAt} level={-36} />
       <Sfx name="el-pencil" at={iterAt} level={-37} />
-      <Sfx name="el-pop" at={addsAt} level={-36} />
 
       <Drift from={from} to={end + 30}>
         <QuestionCard n={2} at={qAt - 4} textAt={textAt - 4} size={60}>
-          How is Spark different from classic Hadoop MapReduce?
+          In a distributed job, what goes to disk, and what stays in memory?
         </QuestionCard>
 
         {/* ── Hadoop: local disk for the shuffle, HDFS after every reduce ── */}
@@ -188,25 +182,6 @@ export const HadoopScene: React.FC = () => {
         <Note at={iterAt + 10} x={(BOX_X[1] + BOX_X[2] + BOX_W) / 2 - 260} y={loopY - 38} width={520} style={{ textAlign: "center" }}>
           <span style={{ ...label(22, OK_INK), fontWeight: 500, background: PAPER, padding: "0 10px", whiteSpace: "nowrap" }}>
             iterate<span style={{ opacity: ease(frame, passAt - 2, 10) }}>: every pass reads the cache</span>
-          </span>
-        </Note>
-
-        {/* What else Spark adds. */}
-        <Note at={addsAt} x={120} y={y(850)}>
-          <span style={{ display: "flex", gap: 14, alignItems: "center", whiteSpace: "nowrap" }}>
-            <span style={{ ...label(22, INK_SOFT) }}>Spark also adds</span>
-            <Chip>DataFrames</Chip>
-            <span style={{ opacity: ease(frame, sqlAt - 2, 10) }}>
-              <Chip>SQL</Chip>
-            </span>
-            <span style={{ opacity: ease(frame, streamAt - 2, 10) }}>
-              <Chip>streaming</Chip>
-            </span>
-            <span style={{ opacity: ease(frame, optAt - 2, 10) }}>
-              <Chip tone="green">
-                whole-query optimization
-              </Chip>
-            </span>
           </span>
         </Note>
       </Drift>

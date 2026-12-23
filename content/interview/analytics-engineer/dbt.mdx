@@ -399,7 +399,7 @@ On a pull request, CI runs `dbt build --select state:modified+`, building and te
 
 ### What is an ephemeral model, and when should you use it?
 
-An ephemeral model is **not materialized**, it is compiled as a CTE and injected into any model that references it. Use ephemeral models for intermediate logic that is referenced only once or twice and does not need to be queryable directly. Avoid them when the same logic is referenced by many downstream models (the CTE is duplicated each time) or when you need to test the intermediate result directly.
+An ephemeral model is **not materialized**, it is compiled as a CTE and injected into any model that references it. Use ephemeral models for intermediate logic that is referenced only once or twice and does not need to be queryable directly. Avoid them when the same logic is referenced by many downstream models (the CTE is duplicated each time) or when you need to open the intermediate result as a table in the warehouse.
 
 The `materialized='ephemeral'` config means `int_orders_cleaned` is
 never built as its own object; this cleanup SELECT is inlined as a CTE

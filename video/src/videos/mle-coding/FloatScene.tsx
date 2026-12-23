@@ -34,11 +34,11 @@ export const FloatScene: React.FC = () => {
   const from = n.beat("q6").from;
   const qAt = n.word("q6", "Question six");
   const textAt = n.word("q6", "Why do float thirty-two");
-  const halvesAt = n.word("q6", "halves memory and bandwidth");
-  const gpuAt = n.word("q6", "it's what GPUs run on");
-  const tenMAt = n.word("q6", "Ten million embeddings");
-  const fiveAt = n.word("q6", "about five gigabytes in float thirty-two");
-  const tenAt = n.word("q6", "and ten in float sixty-four");
+  const halvesAt = n.word("q6-gpu", "halves memory and bandwidth");
+  const gpuAt = n.word("q6-gpu", "GPUs go faster still");
+  const tenMAt = n.word("q6-size", "Ten million embeddings");
+  const fiveAt = n.word("q6-size", "about five gigabytes in float thirty-two");
+  const tenAt = n.word("q6-size", "and ten in float sixty-four");
   const priceAt = n.word("q6-cost", "The price is precision");
   const sevenAt = n.word("q6-cost", "about seven significant digits");
   const addAt = n.word("q6-cost", "Add point one to a float thirty-two running total");
@@ -98,7 +98,7 @@ export const FloatScene: React.FC = () => {
           <Mono>float32</Mono>: half the memory and bandwidth
         </Line>
         <Line at={gpuAt} x={X0} y={y(262) + h(42)} size={24} color={INK_SOFT}>
-          and what GPUs run on
+          GPUs go faster still at 16 bits or fewer
         </Line>
         <Line at={tenMAt} x={X0} y={y(366)} size={24} color={INK_SOFT}>
           <Num>{int(FLOATS.embeddings / 1e6)}</Num> million embeddings × <Num>{FLOATS.dims}</Num> numbers

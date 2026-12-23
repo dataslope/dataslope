@@ -177,7 +177,7 @@ export const QuestionScene: React.FC = () => {
       </div>
 
       {/* ── Fig. 1: the lesson's sentence ── */}
-      <FigLabel n="1" title="The lesson's example" at={from} x={X0} y={y(FIG_Y)} />
+      <FigLabel n="1" title="One sentence" at={from} x={X0} y={y(FIG_Y)} />
       <Fade at={from} style={{ left: X0, top: R }}>
         <Sentence
           dim={dim}
@@ -307,7 +307,7 @@ export const QuestionScene: React.FC = () => {
       ))}
       <Fade at={twoAt + 24} style={{ left: VX, top: rowY(3) - 8 }}>
         <Tag size={21}>
-          The lesson&apos;s numbers for <Mono>it</Mono>, two in each
+          Example numbers for <Mono>it</Mono>, two in each
         </Tag>
       </Fade>
     </AbsoluteFill>

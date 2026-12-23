@@ -31,7 +31,7 @@ const RIGHT_X = 1050;
  * right a dedicated database's. Left, pgvector, the Postgres extension: its
  * search as one SQL statement (`<=>` glossed beside it), with the join and
  * the access filter lit as the narration names them, and the four reasons
- * ticked; then the caveat that with an approximate index the filter runs
+ * ticked; then the caveat that with an approximate index the filter may run
  * after the search, Question 8's trap, the filter's line turned red. Right,
  * what a dedicated vector database earns its cost with. Last, the answer an
  * interviewer wants: a lean (pgvector), and the evidence that would move
@@ -64,7 +64,8 @@ export const PgScene: React.FC = () => {
     { text: "Hybrid search and multi-tenancy built in", at: n.word("pg-dedicated", "hybrid search and multi-tenancy built in") },
   ];
   const caveatAt = n.word("pg-caveat", "With an approximate index");
-  const afterAt = n.word("pg-caveat", "that filter runs after the search");
+  const whenAt = n.word("pg-caveat", "check when that filter runs");
+  const afterAt = n.word("pg-caveat", "After the search");
   const trapAt = n.word("pg-caveat", "the trap in question eight");
   const leanAt = n.word("pg-lean", "Say which way you'd lean");
   const herePgAt = n.word("pg-lean", "here pgvector");
@@ -192,11 +193,13 @@ export const PgScene: React.FC = () => {
 
         {/* The caveat: Question 8's trap. */}
         <Note at={caveatAt - 2} x={X0} y={listTop + sqlListingHeight(QUERY.length, 24) + 26 + reasons.length * 44 + 8}>
-          <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap", display: "block", lineHeight: 1.4 }}>
             With an approximate index,{" "}
-            <span style={{ opacity: ease(frame, afterAt - 2, 10) }}>
-              <span style={{ fontFamily: MONO, fontVariantLigatures: "none" }}>WHERE</span> runs after the search
+            <span style={{ opacity: ease(frame, whenAt - 2, 10) }}>
+              check when <span style={{ fontFamily: MONO, fontVariantLigatures: "none" }}>WHERE</span> runs:
             </span>
+            <br />
+            <span style={{ opacity: ease(frame, afterAt - 2, 10) }}>after the search, it can leave you short</span>
             <span style={{ opacity: ease(frame, trapAt - 2, 10), fontWeight: 500 }}> (question 8)</span>
           </span>
         </Note>

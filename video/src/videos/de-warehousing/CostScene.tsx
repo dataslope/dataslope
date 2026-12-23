@@ -35,10 +35,8 @@ export const CostScene: React.FC = () => {
   const from = n.beat("cost").from;
   const qAt = n.word("cost", "Question eight");
   const qTextAt = n.word("cost", "What drives cost");
-  const scansAt = n.word("cost", "the data a query scans");
-  const bqAt = n.word("cost", "like BigQuery");
-  const computeAt = n.word("cost", "the compute time it uses");
-  const sfAt = n.word("cost", "like Snowflake and Redshift");
+  const scansAt = n.word("cost-two", "the data your queries scan");
+  const computeAt = n.word("cost-two", "the compute time they use");
   const storeAt = n.word("cost-store", "Storage is billed too");
   const smallerAt = n.word("cost-store", "usually the smaller part");
   const lessAt = n.word("cost-read", "So read less");
@@ -55,8 +53,8 @@ export const CostScene: React.FC = () => {
 
   const w = (bytes: number) => Math.max(4, (BAR_W * bytes) / COST.csv.read);
   const bills = [
-    { at: scansAt, sub: bqAt, title: "Billed by the data a query scans", who: "BigQuery" },
-    { at: computeAt, sub: sfAt, title: "Billed by compute time", who: "Snowflake, Redshift" },
+    { at: scansAt, sub: scansAt + 12, title: "The data your queries scan", who: "like BigQuery on demand" },
+    { at: computeAt, sub: computeAt + 12, title: "The compute time they use", who: "like a running Redshift cluster" },
     { at: storeAt, sub: smallerAt, title: "and storage, billed too", who: "usually the smaller part" },
   ];
   const reads = [
@@ -104,7 +102,7 @@ export const CostScene: React.FC = () => {
 
         {/* ── Read less ── */}
         <div style={{ position: "absolute", left: X0, top: y(READ_Y) - h(44), ...label(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, lessAt, 12) }}>
-          Read less <span style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>· the page&apos;s query on the made-up million sales, bytes DuckDB read</span>
+          Read less <span style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>· the revenue query on the million sales, bytes DuckDB read</span>
         </div>
         {reads.map((r, i) => (
           <React.Fragment key={r.what}>

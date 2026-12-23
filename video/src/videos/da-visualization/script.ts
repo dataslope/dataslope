@@ -380,7 +380,7 @@ export const script: NarrationScript = {
     },
     {
       id: "r-tools",
-      text: "Tableau, Power BI and Looker are all BI tools, for business intelligence. Tableau is built for exploring, Power BI fits the Microsoft stack, and Looker defines metrics as code. What transfers is framing the question and checking the numbers.",
+      text: "Tableau, Power BI and Looker are all BI tools, for business intelligence. What transfers is framing the question and checking the numbers.",
     },
     {
       id: "r-scatter",

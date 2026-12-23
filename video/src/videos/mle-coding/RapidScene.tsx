@@ -47,7 +47,7 @@ const Hash: React.FC<{ c: Ctx }> = ({ c }) => {
         <M>O(1)</M> per lookup, on average
       </Line>
       <Line at={labelsAt} x={R_X} y={c.y(500)} size={24}>
-        The page&apos;s <Num>{total}</Num> labels, counted
+        <Num>{total}</Num> labels, counted
       </Line>
       <Bars
         x={R_X}

@@ -206,8 +206,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     followers, eight shards, a queue, a limiter ("shared count"), each lit
  *     as named; the app servers reach the cache, queue and shards through
  *     one bracket spanning all six.
- *   next-api: every arrow between them lit on "API"; <NextLine> "Next: API
- *     design".
+ *   next-api: <NextLine> "Next: API design" (Part 3 opens on the arrows
+ *     between the boxes, so nothing points at them here).
  *
  * Every animation in the scenes is cued to a word below, so edit freely: a cue
  * whose word disappears throws in the Studio rather than silently drifting.
@@ -624,7 +624,7 @@ export const script: NarrationScript = {
     },
     {
       id: "next-api",
-      text: "Every box in it talks to the others through an API. Next: API design.",
+      text: "Next: API design.",
     },
   ],
 };

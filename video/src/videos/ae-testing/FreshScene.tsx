@@ -61,11 +61,11 @@ export const FreshScene: React.FC = () => {
   const validAt = n.word("fresh-valid", "The rows that are there are valid");
   const justOldAt = n.word("fresh-valid", "they're just old");
   const beforeAt = n.word("fresh-two", "runs before the models build");
-  const twoThreshAt = n.word("fresh-two", "It has two thresholds");
-  const slippingAt = n.word("fresh-two", "a feed slipping later each day");
-  const catchesAt = n.word("fresh-two", "the warning catches the slip");
-  const outageAt = n.word("fresh-two", "before the outage");
-  const end = n.beat("fresh-two").to;
+  const twoThreshAt = n.word("fresh-thresholds", "It has two thresholds");
+  const slippingAt = n.word("fresh-thresholds", "a feed slipping later each day");
+  const catchesAt = n.word("fresh-thresholds", "the warning catches the slip");
+  const outageAt = n.word("fresh-thresholds", "before the outage");
+  const end = n.beat("fresh-thresholds").to;
 
   const colsTop = y(COLS_Y);
   const yamlTop = y(YAML_Y);
@@ -170,7 +170,7 @@ export const FreshScene: React.FC = () => {
 
         {/* ── The page's thresholds ── */}
         <ListingTitle x={X0} top={yamlTop} at={sourceAt} out={yamlOut}>
-          The page&rsquo;s sources YAML
+          The source&rsquo;s YAML
         </ListingTitle>
         <Listing
           lines={FRESHNESS.yaml}
@@ -258,7 +258,7 @@ export const FreshScene: React.FC = () => {
         </Note>
 
         {/* ── Freshness runs first ── */}
-        <Box x={X0} y={flowTop} w={300} h={h(58)} at={beforeAt - 2} title="dbt source freshness" mono size={21} />
+        <Box x={X0} y={flowTop} w={300} h={h(58)} at={beforeAt - 2} title="Freshness check" size={21} />
         <Flow points={[[X0 + 300 + 10, flowTop + h(29)], [X0 + 400, flowTop + h(29)]]} at={beforeAt + 6} />
         <Box x={X0 + 410} y={flowTop} w={190} h={h(58)} at={beforeAt + 12} title="dbt build" mono size={21} />
         <Note at={beforeAt + 16} x={X0} y={flowTop + h(74)}>

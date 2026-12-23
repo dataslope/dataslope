@@ -4,7 +4,7 @@ import { ease } from "../../components/motion";
 import { Entity, Relation } from "../../editorial/erd";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, label } from "../../editorial/style";
-import { FigLabel, NextLine } from "../../editorial/ui";
+import { FigLabel } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { MONO } from "../../theme/fonts";
 import { Sfx } from "../../sound/Sfx";
@@ -51,8 +51,7 @@ const CRAMMED_PITCH = 220;
  * crammed into one wide table (every column of the five tables, and its rows
  * for Ana's order and for Ben, who has none, from one LEFT JOIN): one email
  * copied onto every line, four columns called id, and a row of nulls. Then
- * the same store kept apart and joined by keys, the diagram Part 2 built; and
- * the bridge to where the relational model came from.
+ * the same store kept apart and joined by keys, the diagram Part 2 built.
  */
 export const ScaleScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -72,9 +71,6 @@ export const ScaleScene: React.FC = () => {
   const rescueFrom = n.beat("rescue").from;
   const easyAt = n.word("rescue", "EASY");
   const clearAt = n.word("rescue", "clear one");
-  const nextFrom = n.beat("next").from;
-  const paperAt = n.word("next", "paper");
-  const seventyAt = n.word("next", "nineteen seventy");
 
   // ── The one wide table: it lands still, is marked, then pans past ──
   const stripIn = ease(frame, wideAt - 6, 16);
@@ -103,8 +99,8 @@ export const ScaleScene: React.FC = () => {
       <Sfx name="el-scratch" at={tangledAt} level={-31} />
       <Sfx name="el-sprinkle" at={apartFrom + 4} level={-34} />
       <Sfx name="el-pencil" at={keysAt - 4} level={-34} />
-      <Sfx name="el-chime" at={nextFrom - 16} level={-32} />
-      <Sfx name="el-pop" at={paperAt - 4} level={-30} />
+      <Sfx name="el-pop" at={clearAt - 4} level={-31} />
+      <Sfx name="el-chime" at={n.beat("rescue").to + 8} level={-32} />
 
       <Kicker at={scaleFrom - 10}>Design and growth</Kicker>
       <Head at={scaleFrom - 6} second={growAt - 4} out={crammAt - 8} italic="as you grow.">
@@ -260,7 +256,7 @@ export const ScaleScene: React.FC = () => {
       ) : null}
 
       {/* ── The store, kept apart and joined by keys ── */}
-      <Drift from={rescueFrom - 10} to={nextFrom + 150} amount={0.02} origin={`${L.customers.left}px ${L.customers.top}px`}>
+      <Drift from={rescueFrom - 10} to={n.durationInFrames} amount={0.02} origin={`${L.customers.left}px ${L.customers.top}px`}>
         <Entity layout={L.customers} at={box(0)} rowGap={2} />
         <Entity layout={L.orders} at={box(1)} rowGap={2} />
         <Entity layout={L.orderItems} at={box(2)} rowGap={2} />
@@ -292,10 +288,7 @@ export const ScaleScene: React.FC = () => {
         />
       </Drift>
 
-      <Spot id="db-designing-schemas-blueprint" at={paperAt - 6} left={1480} top={y(330)} width={330} height={330} />
-      <NextLine at={seventyAt - 6} x={L.customers.left} y={y(846)} width={760}>
-        where relational databases came from
-      </NextLine>
+      <Spot id="db-designing-schemas-blueprint" at={clearAt - 4} left={1480} top={y(330)} width={330} height={330} />
     </AbsoluteFill>
   );
 };

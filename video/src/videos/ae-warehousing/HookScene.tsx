@@ -51,10 +51,10 @@ export const HookScene: React.FC = () => {
   const workedAt = n.word("plan", "worked through");
   const threeAt = n.word("plan", "three come quickly");
   const vendorAt = n.word("plan", "No vendor's warehouse");
-  const measuredAt = n.word("plan", "Sizes are measured in DuckDB");
-  const millionAt = n.word("plan", "a million sales");
-  const modelBadgeAt = n.word("plan", "anything bigger is a model");
-  const end = n.beat("plan").to;
+  const measuredAt = n.word("plan-sizes", "Sizes are measured in DuckDB");
+  const millionAt = n.word("plan-sizes", "a million made-up sales");
+  const modelBadgeAt = n.word("plan-sizes", "anything bigger is a model");
+  const end = n.beat("plan-sizes").to;
 
   const whTop = y(WH.top);
   const whH = h(WH.h);
@@ -176,7 +176,7 @@ export const HookScene: React.FC = () => {
             <span>
               in DuckDB
               <span style={{ opacity: ease(frame, millionAt, 10) }}>
-                , on <Num>{TABLE.rows.toLocaleString("en-US")}</Num> sales made up for this video
+                , on <Num>{TABLE.rows.toLocaleString("en-US")}</Num> made-up sales
               </span>
             </span>
           </span>

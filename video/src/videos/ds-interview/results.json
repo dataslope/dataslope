@@ -1,53 +1,49 @@
 {
-  "bank": 110,
-  "topicPages": 9,
-  "conceptCheckPages": 9,
-  "challengePages": 4,
-  "pages": [
+  "questions": 158,
+  "parts": [
     {
-      "page": "deep-learning",
-      "conceptChecks": 3,
-      "challenges": 0
+      "part": "ds-statistics",
+      "questions": 19
     },
     {
-      "page": "experimentation",
-      "conceptChecks": 1,
-      "challenges": 0
+      "part": "ds-probability",
+      "questions": 14
     },
     {
-      "page": "llm-evaluation",
-      "conceptChecks": 3,
-      "challenges": 0
+      "part": "ds-ml-evaluation",
+      "questions": 15
     },
     {
-      "page": "machine-learning",
-      "conceptChecks": 2,
-      "challenges": 1
+      "part": "ds-ml-models",
+      "questions": 15
     },
     {
-      "page": "probability",
-      "conceptChecks": 3,
-      "challenges": 1
+      "part": "ds-deep-learning",
+      "questions": 15
     },
     {
-      "page": "product-sense-and-metrics",
-      "conceptChecks": 3,
-      "challenges": 0
+      "part": "ds-experiment-design",
+      "questions": 14
     },
     {
-      "page": "python-and-pandas",
-      "conceptChecks": 2,
-      "challenges": 2
+      "part": "ds-experiments-in-practice",
+      "questions": 14
     },
     {
-      "page": "sql",
-      "conceptChecks": 2,
-      "challenges": 2
+      "part": "ds-product-sense",
+      "questions": 14
     },
     {
-      "page": "statistics",
-      "conceptChecks": 3,
-      "challenges": 0
+      "part": "ds-python-pandas",
+      "questions": 14
+    },
+    {
+      "part": "ds-sql",
+      "questions": 15
+    },
+    {
+      "part": "ds-llm-evaluation",
+      "questions": 9
     }
   ]
 }

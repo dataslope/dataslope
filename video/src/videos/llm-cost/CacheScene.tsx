@@ -7,7 +7,7 @@ import { FigLabel, Ink, Note, outlineInk } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MONO } from "../../theme/fonts";
-import { CACHE_FRACTION, int, NAME, PREFIX, usd } from "./data";
+import { CACHE_FRACTION, int, PREFIX, PRICES, usd } from "./data";
 import {
   CACHED,
   CACHED_INK,
@@ -39,7 +39,7 @@ const FULL_W = 900;
 /**
  * Why cached input is cheap, and what breaks it: the same 50,000-token prefix
  * sent every turn, computed once and then read back from the cache; what that
- * does to its price on Sonnet; and a timestamp at the top that sends the
+ * does to its price at the mid-size example rate; and a timestamp at the top that sends the
  * whole prefix back to full price.
  */
 export const CacheScene: React.FC = () => {
@@ -55,9 +55,11 @@ export const CacheScene: React.FC = () => {
   const everyAt = n.word("reuse", "every turn");
   const keepAt = n.word("reuse", "keep");
   const readAt = n.word("reuse", "read");
-  const tenthAt = n.word("twentieth", "tenth");
-  const twentiethAt = n.word("twentieth", "twentieth");
-  const sonnetAt = n.word("twentieth", "Sonnet");
+  const workAt = n.word("tenth", "a tenth of the work");
+  const tenthAt = n.word("tenth", "a tenth of the price");
+  const sayAt = n.word("twentieth", "Say");
+  const twoDollarsAt = n.word("twentieth", "two dollars");
+  const twentiethAt = n.word("twentieth", "a twentieth");
   const tenCentsAt = n.word("twentieth", "ten cents");
   const halfAt = n.word("twentieth", "half a cent");
   const catchAt = n.word("prefix", "catch");
@@ -195,15 +197,18 @@ export const CacheScene: React.FC = () => {
         }}
       />
 
-      {/* What the prefix costs a turn on Sonnet, full and cached. */}
-      <Ink at={sonnetAt - 6} dur={14} style={{ left: X0, top: y(PRICE_HEAD_Y), whiteSpace: "nowrap" }}>
+      {/* What the prefix costs a turn, full and cached, at the example rate. */}
+      <Ink at={workAt - 6} dur={14} style={{ left: X0, top: y(PRICE_HEAD_Y), whiteSpace: "nowrap" }}>
         <span style={label(23, INK_SOFT)}>
-          The prefix, per turn, on {NAME.sonnet}
+          The prefix, per turn
+          <span style={{ opacity: ease(frame, sayAt - 2, 12) }}>
+            , at an example price: <span style={{ color: INPUT_INK, fontWeight: 500, opacity: ease(frame, twoDollarsAt - 4, 12) }}>{usd(PRICES.mid.in)} per million tokens in</span>
+          </span>
         </span>
       </Ink>
       {[
-        { name: "full price", w: FULL_W, fill: INPUT, ink: INPUT_INK, at: tenthAt - 4, value: PREFIX.sonnetFull, valueAt: tenCentsAt, digits: 2 },
-        { name: "cache hit", w: FULL_W * CACHE_FRACTION.sonnet, fill: CACHED, ink: CACHED_INK, at: twentiethAt - 4, value: PREFIX.sonnetCached, valueAt: halfAt, digits: 3 },
+        { name: "full price", w: FULL_W, fill: INPUT, ink: INPUT_INK, at: workAt - 4, value: PREFIX.full, valueAt: tenCentsAt, digits: 2 },
+        { name: "cache hit", w: FULL_W * CACHE_FRACTION.mid, fill: CACHED, ink: CACHED_INK, at: twentiethAt - 4, value: PREFIX.cached, valueAt: halfAt, digits: 3 },
       ].map((r, i) => {
         const ry = y(PRICE_ROW_Y[i]);
         return (
@@ -222,7 +227,7 @@ export const CacheScene: React.FC = () => {
       <div
         style={{
           position: "absolute",
-          left: PRICE_X + FULL_W * CACHE_FRACTION.haiku - 1.5,
+          left: PRICE_X + FULL_W * CACHE_FRACTION.small - 1.5,
           top: y(PRICE_ROW_Y[0]) - 10,
           width: 3,
           height: h(32) + 20,
@@ -236,7 +241,7 @@ export const CacheScene: React.FC = () => {
           position: "absolute",
           left: PRICE_X,
           top: y(PRICE_ROW_Y[0]),
-          width: FULL_W * CACHE_FRACTION.haiku - 1.5,
+          width: FULL_W * CACHE_FRACTION.small - 1.5,
           height: h(32),
           borderRadius: "3px 0 0 3px",
           background: `color-mix(in srgb, ${INPUT} 30%, ${PAPER})`,
@@ -249,7 +254,7 @@ export const CacheScene: React.FC = () => {
         {/* Blue text on its blue tint (the owner, 2026-11-13). */}
         <span style={{ ...label(21, outlineInk("blue")), whiteSpace: "nowrap" }}>a tenth</span>
       </div>
-      <Note at={twentiethAt + 2} x={PRICE_X + FULL_W * CACHE_FRACTION.sonnet + 130} y={y(PRICE_ROW_Y[1]) + h(16) - 16}>
+      <Note at={twentiethAt + 2} x={PRICE_X + FULL_W * CACHE_FRACTION.mid + 130} y={y(PRICE_ROW_Y[1]) + h(16) - 16}>
         <span style={{ ...note(25, CACHED_INK), fontWeight: 500, whiteSpace: "nowrap" }}>a twentieth</span>
       </Note>
     </AbsoluteFill>

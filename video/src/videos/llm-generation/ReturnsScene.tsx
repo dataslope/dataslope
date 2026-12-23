@@ -6,10 +6,10 @@ import { ACCENT, ACCENT_INK, BAR, BLUE_INK, body, halo, HAIRLINE, HIGHLIGHT, INK
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { ACCURACY, BUDGETS, FIRST_500_SHARE, kTokens } from "./data";
+import { ACCURACY, BUDGETS, kTokens } from "./data";
 import { Drift, GOOD_INK, Headline, Illustrative, Kicker, Svg, X0 } from "./kit";
 
-/** Fig. 19: the budgets at even steps (each one past 250 doubles). */
+/** Fig. 20: the budgets at even steps (each one past 250 doubles). */
 const PX0 = 230;
 const PITCH = 152;
 const px = (k: number) => PX0 + k * PITCH;
@@ -21,10 +21,10 @@ const A_TICKS = [0.4, 0.5, 0.6, 0.7, 0.8];
 const RIGHT_X = 1420;
 
 /**
- * Returns, flat, where, overthink: the lesson's stylized accuracy against
- * thinking budget (labelled so), with the share of the gain the first 500
- * tokens buy and the doubling that buys nothing, then where thinking helps,
- * where it can't, and overthinking.
+ * Returns, gain, flat, where, overthink: a stylized accuracy against thinking
+ * budget (labelled so), with the steep first stretch and the late doubling
+ * that buys almost nothing, then where thinking helps, where it can't, and
+ * overthinking.
  */
 export const ReturnsScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -32,10 +32,10 @@ export const ReturnsScene: React.FC = () => {
   const { y } = useLayout();
   const start = n.beat("returns").from;
   const pointAt = n.word("returns", "up to a point");
-  const firstAt = n.word("returns", "first five hundred");
-  const thirdsAt = n.word("returns", "two thirds");
-  const pastAt = n.word("flat", "Past eight thousand");
-  const nothingAt = n.word("flat", "nothing at all");
+  const firstAt = n.word("gain", "first stretch");
+  const mostAt = n.word("gain", "most of the gain");
+  const doublingAt = n.word("flat", "doubling");
+  const nothingAt = n.word("flat", "almost nothing");
   const paysAt = n.word("where", "pays off");
   const itemAt = [n.word("where", "math"), n.word("where", "code"), n.word("where", "planning")];
   const butAt = n.word("where", "no amount");
@@ -54,7 +54,7 @@ export const ReturnsScene: React.FC = () => {
   return (
     <AbsoluteFill>
       <Sfx name="el-pencil" at={start} level={-35} />
-      <Sfx name="el-pop" at={thirdsAt - 2} level={-31} />
+      <Sfx name="el-pop" at={mostAt - 2} level={-31} />
       <Sfx name="el-scratch" at={nothingAt - 2} level={-35} />
       {itemAt.map((t, k) => (
         <Sfx key={k} name="el-tap" at={t - 2} level={-31} />
@@ -63,14 +63,14 @@ export const ReturnsScene: React.FC = () => {
       <Drift from={start} to={n.beat("bill").from} amount={0.012} origin="45% 60%">
       <Kicker at={start - 6}>Reasoning models</Kicker>
       <Headline lead="More thinking helps," turn="up to a point." at={start - 4} turnAt={pointAt - 2} />
-      <FigLabel n="19" title="Accuracy against thinking tokens (the lesson's stylized curve)" at={start} x={X0} y={y(240)} />
+      <FigLabel n="20" title="Accuracy against thinking tokens, a stylized curve" at={start} x={X0} y={y(240)} />
 
-      {/* The gain the first 500 tokens buy, shaded between the curve and its start. */}
+      {/* The first stretch's gain, shaded between the curve and its start. */}
       <Svg opacity={ease(frame, firstAt - 2, 14)}>
         <rect x={px(0)} y={ay(ACCURACY[k500])} width={px(k500) - px(0)} height={ay(ACCURACY[0]) - ay(ACCURACY[k500])} fill={HIGHLIGHT} opacity={0.55} />
       </Svg>
-      {/* The doubling that buys nothing. */}
-      <Svg opacity={ease(frame, pastAt - 2, 14)}>
+      {/* The doubling that buys almost nothing. */}
+      <Svg opacity={ease(frame, doublingAt - 2, 14)}>
         <rect x={px(k8k)} y={ay(ACCURACY[last]) - 24} width={px(last) - px(k8k)} height={48} fill={`color-mix(in srgb, ${ACCENT} 16%, transparent)`} />
       </Svg>
 
@@ -104,16 +104,16 @@ export const ReturnsScene: React.FC = () => {
       <Note at={start + 40} x={px(last)} y={pts[last][1] - 50} align="right">
         <span style={{ ...note(22, BLUE_INK), fontWeight: 500, ...halo }}>{Math.round(ACCURACY[last] * 100)}%</span>
       </Note>
-      <Note at={thirdsAt - 2} x={px(k500) + 16} y={ay((ACCURACY[0] + ACCURACY[k500]) / 2) + 4}>
+      <Note at={mostAt - 2} x={px(k500) + 16} y={ay((ACCURACY[0] + ACCURACY[k500]) / 2) + 4}>
         <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>
-          {Math.round(FIRST_500_SHARE * 100)}% of the whole gain
+          most of the gain
         </span>
       </Note>
       <Note at={nothingAt - 2} x={(px(k8k) + px(last)) / 2} y={ay(ACCURACY[last]) + 34} from="up" style={{ transform: "translateX(-50%)" }}>
-        <span style={{ ...note(23, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>+0 points</span>
+        <span style={{ ...note(23, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>almost no gain</span>
       </Note>
       <Note at={start + 50} x={X0} y={y(888)}>
-        <Illustrative>Stylized numbers, from the lesson. The saturating shape is what is consistently reported.</Illustrative>
+        <Illustrative>Stylized numbers. The flattening shape is what is consistently reported.</Illustrative>
       </Note>
 
       {/* Where it helps, where it can't, and where it hurts. */}

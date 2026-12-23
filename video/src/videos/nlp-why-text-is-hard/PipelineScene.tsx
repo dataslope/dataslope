@@ -110,7 +110,7 @@ export const PipelineScene: React.FC = () => {
       <Headline lead="Each step's output" turn="is the next one's input." at={from - 6} turnAt={inputAt - 8} size={68} />
 
       <Drift from={from} to={end} amount={0.01} origin="50% 50%">
-        <FigLabel n="9" title="The lesson's sentence, through five steps" at={from + 2} x={X0} y={y(FIG_Y)} />
+        <FigLabel n="9" title="One sentence, through five steps" at={from + 2} x={X0} y={y(FIG_Y)} />
 
         {/* The raw string. */}
         <Ink at={outputAt - 6} dur={14} style={{ left: X0, top: y(RAW_Y) + 4, whiteSpace: "nowrap" }}>

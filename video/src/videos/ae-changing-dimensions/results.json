@@ -547,7 +547,7 @@
           ]
         }
       },
-      "version": "PostgreSQL 18.6 (PGlite 0.5.16)"
+      "version": "PostgreSQL 19.0 (PGlite 0.6.3)"
     },
     "t1mix": {
       "setup": "CREATE TABLE dim_customer AS SELECT * FROM (VALUES\n  (1001, 42, 'Acme Corp', 'East', DATE '2020-01-01', DATE '2023-06-14', FALSE),\n  (1002, 42, 'Acme Corp', 'West', DATE '2023-06-15', DATE '9999-12-31', TRUE),\n  (1003, 99, 'Globex', 'North', DATE '2021-03-01', DATE '9999-12-31', TRUE),\n  (1004, 17, 'Initech', 'South', DATE '2019-04-01', DATE '2022-08-31', FALSE),\n  (1005, 17, 'Initech', 'East', DATE '2022-09-01', DATE '9999-12-31', TRUE),\n  (1006, 23, 'Umbrella', 'West', DATE '2020-06-15', DATE '2023-01-31', FALSE),\n  (1007, 23, 'Umbrella', 'North', DATE '2023-02-01', DATE '9999-12-31', TRUE),\n  (1008, 31, 'Hooli', 'East', DATE '2021-01-01', DATE '9999-12-31', TRUE),\n  (1009, 55, 'Stark Ind', 'South', DATE '2018-03-01', DATE '2021-11-30', FALSE),\n  (1010, 55, 'Stark Ind', 'West', DATE '2021-12-01', DATE '2023-09-30', FALSE),\n  (1011, 55, 'Stark Ind', 'North', DATE '2023-10-01', DATE '9999-12-31', TRUE),\n  (1012, 68, 'Wayne Ent', 'East', DATE '2020-02-01', DATE '9999-12-31', TRUE),\n  (1013, 74, 'Cyberdyne', 'West', DATE '2019-09-01', DATE '2022-04-30', FALSE),\n  (1014, 74, 'Cyberdyne', 'South', DATE '2022-05-01', DATE '9999-12-31', TRUE),\n  (1015, 86, 'Tyrell Corp', 'North', DATE '2021-07-01', DATE '9999-12-31', TRUE),\n  (1016, 91, 'Soylent', 'South', DATE '2020-10-01', DATE '2023-03-31', FALSE),\n  (1017, 91, 'Soylent', 'East', DATE '2023-04-01', DATE '9999-12-31', TRUE),\n  (1018, 12, 'Massive Dyn', 'West', DATE '2019-01-01', DATE '9999-12-31', TRUE),\n  (1019, 28, 'Aperture', 'North', DATE '2021-05-01', DATE '2022-12-31', FALSE),\n  (1020, 28, 'Aperture', 'South', DATE '2023-01-01', DATE '9999-12-31', TRUE),\n  (1021, 39, 'Vandelay', 'East', DATE '2020-08-01', DATE '9999-12-31', TRUE),\n  (1022, 47, 'Duff Beer', 'West', DATE '2018-11-01', DATE '2021-06-30', FALSE),\n  (1023, 47, 'Duff Beer', 'North', DATE '2021-07-01', DATE '9999-12-31', TRUE),\n  (1024, 63, 'Gringotts', 'South', DATE '2022-02-01', DATE '9999-12-31', TRUE)\n) AS t(customer_sk, customer_id, customer_name, region, valid_from, valid_to, is_current);\n\nCREATE TABLE fact_orders AS SELECT * FROM (VALUES\n  (5001, 42, DATE '2022-05-10', 1200.00), (5002, 42, DATE '2024-02-20', 850.00),\n  (5003, 99, DATE '2023-11-01', 320.00),  (5004, 17, DATE '2021-07-14', 640.00),\n  (5005, 17, DATE '2023-03-08', 415.00),  (5006, 23, DATE '2022-04-19', 980.00),\n  (5007, 23, DATE '2023-08-22', 275.00),  (5008, 31, DATE '2022-10-05', 1530.00),\n  (5009, 55, DATE '2020-06-11', 720.00),  (5010, 55, DATE '2022-09-27', 460.00),\n  (5011, 55, DATE '2024-01-16', 1105.00), (5012, 68, DATE '2023-05-30', 385.00),\n  (5013, 74, DATE '2021-03-24', 890.00),  (5014, 74, DATE '2023-12-09', 540.00),\n  (5015, 86, DATE '2022-11-18', 1250.00), (5016, 91, DATE '2021-12-02', 305.00),\n  (5017, 91, DATE '2024-03-15', 770.00),  (5018, 12, DATE '2022-06-07', 1420.00),\n  (5019, 28, DATE '2022-03-21', 195.00),  (5020, 28, DATE '2023-09-13', 660.00),\n  (5021, 39, DATE '2023-02-26', 1080.00), (5022, 47, DATE '2020-09-04', 425.00),\n  (5023, 47, DATE '2023-06-17', 935.00),  (5024, 63, DATE '2023-10-28', 580.00)\n) AS t(order_id, customer_id, order_date, amount);\nUPDATE dim_customer SET customer_name = 'Acme Crop' WHERE customer_id = 42;",
@@ -607,7 +607,7 @@
           ]
         }
       },
-      "version": "PostgreSQL 18.6 (PGlite 0.5.16)"
+      "version": "PostgreSQL 19.0 (PGlite 0.6.3)"
     },
     "type2": {
       "setup": "CREATE TABLE dim_customer AS SELECT * FROM (VALUES\n  (1001, 42, 'Acme Corp', 'East', DATE '2020-01-01', DATE '2023-06-14', FALSE),\n  (1002, 42, 'Acme Corp', 'West', DATE '2023-06-15', DATE '9999-12-31', TRUE),\n  (1003, 99, 'Globex', 'North', DATE '2021-03-01', DATE '9999-12-31', TRUE),\n  (1004, 17, 'Initech', 'South', DATE '2019-04-01', DATE '2022-08-31', FALSE),\n  (1005, 17, 'Initech', 'East', DATE '2022-09-01', DATE '9999-12-31', TRUE),\n  (1006, 23, 'Umbrella', 'West', DATE '2020-06-15', DATE '2023-01-31', FALSE),\n  (1007, 23, 'Umbrella', 'North', DATE '2023-02-01', DATE '9999-12-31', TRUE),\n  (1008, 31, 'Hooli', 'East', DATE '2021-01-01', DATE '9999-12-31', TRUE),\n  (1009, 55, 'Stark Ind', 'South', DATE '2018-03-01', DATE '2021-11-30', FALSE),\n  (1010, 55, 'Stark Ind', 'West', DATE '2021-12-01', DATE '2023-09-30', FALSE),\n  (1011, 55, 'Stark Ind', 'North', DATE '2023-10-01', DATE '9999-12-31', TRUE),\n  (1012, 68, 'Wayne Ent', 'East', DATE '2020-02-01', DATE '9999-12-31', TRUE),\n  (1013, 74, 'Cyberdyne', 'West', DATE '2019-09-01', DATE '2022-04-30', FALSE),\n  (1014, 74, 'Cyberdyne', 'South', DATE '2022-05-01', DATE '9999-12-31', TRUE),\n  (1015, 86, 'Tyrell Corp', 'North', DATE '2021-07-01', DATE '9999-12-31', TRUE),\n  (1016, 91, 'Soylent', 'South', DATE '2020-10-01', DATE '2023-03-31', FALSE),\n  (1017, 91, 'Soylent', 'East', DATE '2023-04-01', DATE '9999-12-31', TRUE),\n  (1018, 12, 'Massive Dyn', 'West', DATE '2019-01-01', DATE '9999-12-31', TRUE),\n  (1019, 28, 'Aperture', 'North', DATE '2021-05-01', DATE '2022-12-31', FALSE),\n  (1020, 28, 'Aperture', 'South', DATE '2023-01-01', DATE '9999-12-31', TRUE),\n  (1021, 39, 'Vandelay', 'East', DATE '2020-08-01', DATE '9999-12-31', TRUE),\n  (1022, 47, 'Duff Beer', 'West', DATE '2018-11-01', DATE '2021-06-30', FALSE),\n  (1023, 47, 'Duff Beer', 'North', DATE '2021-07-01', DATE '9999-12-31', TRUE),\n  (1024, 63, 'Gringotts', 'South', DATE '2022-02-01', DATE '9999-12-31', TRUE)\n) AS t(customer_sk, customer_id, customer_name, region, valid_from, valid_to, is_current);\n\nCREATE TABLE fact_orders AS SELECT * FROM (VALUES\n  (5001, 42, DATE '2022-05-10', 1200.00), (5002, 42, DATE '2024-02-20', 850.00),\n  (5003, 99, DATE '2023-11-01', 320.00),  (5004, 17, DATE '2021-07-14', 640.00),\n  (5005, 17, DATE '2023-03-08', 415.00),  (5006, 23, DATE '2022-04-19', 980.00),\n  (5007, 23, DATE '2023-08-22', 275.00),  (5008, 31, DATE '2022-10-05', 1530.00),\n  (5009, 55, DATE '2020-06-11', 720.00),  (5010, 55, DATE '2022-09-27', 460.00),\n  (5011, 55, DATE '2024-01-16', 1105.00), (5012, 68, DATE '2023-05-30', 385.00),\n  (5013, 74, DATE '2021-03-24', 890.00),  (5014, 74, DATE '2023-12-09', 540.00),\n  (5015, 86, DATE '2022-11-18', 1250.00), (5016, 91, DATE '2021-12-02', 305.00),\n  (5017, 91, DATE '2024-03-15', 770.00),  (5018, 12, DATE '2022-06-07', 1420.00),\n  (5019, 28, DATE '2022-03-21', 195.00),  (5020, 28, DATE '2023-09-13', 660.00),\n  (5021, 39, DATE '2023-02-26', 1080.00), (5022, 47, DATE '2020-09-04', 425.00),\n  (5023, 47, DATE '2023-06-17', 935.00),  (5024, 63, DATE '2023-10-28', 580.00)\n) AS t(order_id, customer_id, order_date, amount);\nCREATE TABLE page_dim AS SELECT * FROM dim_customer;\nDELETE FROM dim_customer WHERE customer_sk = 1002;\nUPDATE dim_customer SET valid_to = DATE '9999-12-31', is_current = TRUE WHERE customer_sk = 1001;",
@@ -696,7 +696,7 @@
           ]
         }
       },
-      "version": "PostgreSQL 18.6 (PGlite 0.5.16)"
+      "version": "PostgreSQL 19.0 (PGlite 0.6.3)"
     },
     "growth": {
       "setup": "SELECT 1;",
@@ -722,7 +722,7 @@
           ]
         }
       },
-      "version": "PostgreSQL 18.6 (PGlite 0.5.16)"
+      "version": "PostgreSQL 19.0 (PGlite 0.6.3)"
     },
     "type3": {
       "setup": "CREATE TABLE dim_customer_t3 (customer_id INTEGER, customer_name VARCHAR, region VARCHAR, prev_region VARCHAR);\nINSERT INTO dim_customer_t3 VALUES (42, 'Acme Corp', 'East', NULL);",
@@ -800,10 +800,10 @@
           ]
         }
       },
-      "version": "PostgreSQL 18.6 (PGlite 0.5.16)"
+      "version": "PostgreSQL 19.0 (PGlite 0.6.3)"
     },
     "late": {
-      "setup": "CREATE TABLE dim_customer (customer_sk INTEGER, customer_id INTEGER, customer_name VARCHAR, region VARCHAR, is_current BOOLEAN);\nINSERT INTO dim_customer VALUES\n  (-1,   NULL, 'Unknown',   'Unknown', TRUE),\n  (1001, 42,   'Acme Corp', 'East',    FALSE),\n  (1002, 42,   'Acme Corp', 'West',    TRUE),\n  (1003, 99,   'Globex',    'North',   TRUE);\nCREATE TABLE staged_orders (order_id INTEGER, customer_id INTEGER, amount DECIMAL(10,2));\nINSERT INTO staged_orders VALUES\n  (201, 42, 200.00), (202, 99, 500.00), (203, 77, 410.00);",
+      "setup": "CREATE TABLE dim_customer (customer_sk INTEGER, customer_id INTEGER, customer_name VARCHAR, region VARCHAR, is_current BOOLEAN);\nINSERT INTO dim_customer VALUES\n  (1001, 42,   'Acme Corp', 'East',    FALSE),\n  (1002, 42,   'Acme Corp', 'West',    TRUE),\n  (1003, 99,   'Globex',    'North',   TRUE);\nCREATE TABLE staged_orders (order_id INTEGER, customer_id INTEGER, amount DECIMAL(10,2));\nINSERT INTO staged_orders VALUES\n  (201, 42, 200.00), (202, 99, 500.00), (203, 77, 410.00);\nCREATE SEQUENCE key_seq START 1025;",
       "steps": {
         "staged": {
           "sql": "SELECT order_id, customer_id, amount FROM staged_orders ORDER BY order_id;",
@@ -840,11 +840,6 @@
             "region"
           ],
           "rows": [
-            [
-              -1,
-              null,
-              "Unknown"
-            ],
             [
               1002,
               42,
@@ -904,7 +899,217 @@
             ]
           ]
         },
-        "loadUnknown": {
+        "placeholder": {
+          "sql": "INSERT INTO dim_customer\nSELECT nextval('key_seq'), customer_id,\n       'Unknown', 'Unknown', TRUE\nFROM (SELECT DISTINCT customer_id\n      FROM staged_orders) o\nWHERE NOT EXISTS (\n  SELECT 1 FROM dim_customer d\n  WHERE d.customer_id = o.customer_id);",
+          "ok": true,
+          "columns": [
+            "rows affected"
+          ],
+          "rows": [
+            [
+              1
+            ]
+          ]
+        },
+        "dimMid": {
+          "sql": "SELECT customer_sk, customer_id, region FROM dim_customer WHERE is_current ORDER BY customer_sk;",
+          "ok": true,
+          "columns": [
+            "customer_sk",
+            "customer_id",
+            "region"
+          ],
+          "rows": [
+            [
+              1002,
+              42,
+              "West"
+            ],
+            [
+              1003,
+              99,
+              "North"
+            ],
+            [
+              1025,
+              77,
+              "Unknown"
+            ]
+          ]
+        },
+        "reload": {
+          "sql": "CREATE TABLE fact_orders AS\nSELECT o.order_id, o.customer_id,\n       d.customer_sk, o.amount\nFROM staged_orders o\nJOIN dim_customer d\n  ON d.customer_id = o.customer_id\n AND d.is_current;",
+          "ok": true,
+          "columns": [
+            "rows affected"
+          ],
+          "rows": [
+            [
+              0
+            ]
+          ]
+        },
+        "facts": {
+          "sql": "SELECT order_id, customer_id, customer_sk, amount FROM fact_orders ORDER BY order_id;",
+          "ok": true,
+          "columns": [
+            "order_id",
+            "customer_id",
+            "customer_sk",
+            "amount"
+          ],
+          "rows": [
+            [
+              201,
+              42,
+              1002,
+              "200.00"
+            ],
+            [
+              202,
+              99,
+              1003,
+              "500.00"
+            ],
+            [
+              203,
+              77,
+              1025,
+              "410.00"
+            ]
+          ]
+        },
+        "factsSum": {
+          "sql": "SELECT SUM(amount) AS loaded FROM fact_orders;",
+          "ok": true,
+          "columns": [
+            "loaded"
+          ],
+          "rows": [
+            [
+              "1110.00"
+            ]
+          ]
+        },
+        "reportBefore": {
+          "sql": "SELECT d.region, SUM(f.amount) AS revenue\nFROM fact_orders f\nJOIN dim_customer d USING (customer_sk)\nGROUP BY d.region\nORDER BY SUM(f.amount) DESC;",
+          "ok": true,
+          "columns": [
+            "region",
+            "revenue"
+          ],
+          "rows": [
+            [
+              "North",
+              "500.00"
+            ],
+            [
+              "Unknown",
+              "410.00"
+            ],
+            [
+              "West",
+              "200.00"
+            ]
+          ]
+        },
+        "arrive": {
+          "sql": "UPDATE dim_customer\nSET customer_name = 'Bluth Co',\n    region = 'South'\nWHERE customer_sk = 1025;",
+          "ok": true,
+          "columns": [
+            "rows affected"
+          ],
+          "rows": [
+            [
+              1
+            ]
+          ]
+        },
+        "dimAfter": {
+          "sql": "SELECT customer_sk, customer_id, region FROM dim_customer WHERE is_current ORDER BY customer_sk;",
+          "ok": true,
+          "columns": [
+            "customer_sk",
+            "customer_id",
+            "region"
+          ],
+          "rows": [
+            [
+              1002,
+              42,
+              "West"
+            ],
+            [
+              1003,
+              99,
+              "North"
+            ],
+            [
+              1025,
+              77,
+              "South"
+            ]
+          ]
+        },
+        "factsAfter": {
+          "sql": "SELECT order_id, customer_id, customer_sk, amount FROM fact_orders ORDER BY order_id;",
+          "ok": true,
+          "columns": [
+            "order_id",
+            "customer_id",
+            "customer_sk",
+            "amount"
+          ],
+          "rows": [
+            [
+              201,
+              42,
+              1002,
+              "200.00"
+            ],
+            [
+              202,
+              99,
+              1003,
+              "500.00"
+            ],
+            [
+              203,
+              77,
+              1025,
+              "410.00"
+            ]
+          ]
+        },
+        "reportAfter": {
+          "sql": "SELECT d.region, SUM(f.amount) AS revenue\nFROM fact_orders f\nJOIN dim_customer d USING (customer_sk)\nGROUP BY d.region\nORDER BY SUM(f.amount) DESC;",
+          "ok": true,
+          "columns": [
+            "region",
+            "revenue"
+          ],
+          "rows": [
+            [
+              "North",
+              "500.00"
+            ],
+            [
+              "South",
+              "410.00"
+            ],
+            [
+              "West",
+              "200.00"
+            ]
+          ]
+        }
+      },
+      "version": "PostgreSQL 19.0 (PGlite 0.6.3)"
+    },
+    "lateShared": {
+      "setup": "CREATE TABLE dim_customer (customer_sk INTEGER, customer_id INTEGER, customer_name VARCHAR, region VARCHAR, is_current BOOLEAN);\nINSERT INTO dim_customer VALUES\n  (1001, 42,   'Acme Corp', 'East',    FALSE),\n  (1002, 42,   'Acme Corp', 'West',    TRUE),\n  (1003, 99,   'Globex',    'North',   TRUE);\nCREATE TABLE staged_orders (order_id INTEGER, customer_id INTEGER, amount DECIMAL(10,2));\nINSERT INTO staged_orders VALUES\n  (201, 42, 200.00), (202, 99, 500.00), (203, 77, 410.00);\nINSERT INTO dim_customer VALUES (-1, NULL, 'Unknown', 'Unknown', TRUE);",
+      "steps": {
+        "load": {
           "sql": "CREATE TABLE fact_orders AS\nSELECT o.order_id, o.customer_id,\n       COALESCE(d.customer_sk, -1) AS customer_sk,\n       o.amount\nFROM staged_orders o\nLEFT JOIN dim_customer d\n  ON d.customer_id = o.customer_id\n AND d.is_current;",
           "ok": true,
           "columns": [
@@ -946,40 +1151,6 @@
             ]
           ]
         },
-        "factsSum": {
-          "sql": "SELECT SUM(amount) AS loaded FROM fact_orders;",
-          "ok": true,
-          "columns": [
-            "loaded"
-          ],
-          "rows": [
-            [
-              "1110.00"
-            ]
-          ]
-        },
-        "reportBefore": {
-          "sql": "SELECT d.region, SUM(f.amount) AS revenue\nFROM fact_orders f\nJOIN dim_customer d USING (customer_sk)\nGROUP BY d.region\nORDER BY d.region;",
-          "ok": true,
-          "columns": [
-            "region",
-            "revenue"
-          ],
-          "rows": [
-            [
-              "North",
-              "500.00"
-            ],
-            [
-              "Unknown",
-              "410.00"
-            ],
-            [
-              "West",
-              "200.00"
-            ]
-          ]
-        },
         "arrive": {
           "sql": "INSERT INTO dim_customer VALUES (1025, 77, 'Bluth Co', 'South', TRUE);",
           "ok": true,
@@ -992,38 +1163,7 @@
             ]
           ]
         },
-        "dimAfter": {
-          "sql": "SELECT customer_sk, customer_id, region FROM dim_customer WHERE is_current ORDER BY customer_sk;",
-          "ok": true,
-          "columns": [
-            "customer_sk",
-            "customer_id",
-            "region"
-          ],
-          "rows": [
-            [
-              -1,
-              null,
-              "Unknown"
-            ],
-            [
-              1002,
-              42,
-              "West"
-            ],
-            [
-              1003,
-              99,
-              "North"
-            ],
-            [
-              1025,
-              77,
-              "South"
-            ]
-          ]
-        },
-        "correct": {
+        "rekey": {
           "sql": "UPDATE fact_orders f\nSET customer_sk = d.customer_sk\nFROM dim_customer d\nWHERE f.customer_sk = -1\n  AND d.customer_id = f.customer_id\n  AND d.is_current;",
           "ok": true,
           "columns": [
@@ -1032,58 +1172,6 @@
           "rows": [
             [
               1
-            ]
-          ]
-        },
-        "factsAfter": {
-          "sql": "SELECT order_id, customer_id, customer_sk, amount FROM fact_orders ORDER BY order_id;",
-          "ok": true,
-          "columns": [
-            "order_id",
-            "customer_id",
-            "customer_sk",
-            "amount"
-          ],
-          "rows": [
-            [
-              201,
-              42,
-              1002,
-              "200.00"
-            ],
-            [
-              202,
-              99,
-              1003,
-              "500.00"
-            ],
-            [
-              203,
-              77,
-              1025,
-              "410.00"
-            ]
-          ]
-        },
-        "reportAfter": {
-          "sql": "SELECT d.region, SUM(f.amount) AS revenue\nFROM fact_orders f\nJOIN dim_customer d USING (customer_sk)\nGROUP BY d.region\nORDER BY d.region;",
-          "ok": true,
-          "columns": [
-            "region",
-            "revenue"
-          ],
-          "rows": [
-            [
-              "North",
-              "500.00"
-            ],
-            [
-              "South",
-              "410.00"
-            ],
-            [
-              "West",
-              "200.00"
             ]
           ]
         },
@@ -1100,7 +1188,7 @@
           ]
         }
       },
-      "version": "PostgreSQL 18.6 (PGlite 0.5.16)"
+      "version": "PostgreSQL 19.0 (PGlite 0.6.3)"
     },
     "measure": {
       "setup": "CREATE TABLE fact_sales (order_id INTEGER, amount DECIMAL(10,2), posted_on DATE, entry VARCHAR);\nINSERT INTO fact_sales VALUES (7001, 900.00, DATE '2024-03-01', 'original');\nCREATE TABLE fact_sales_overwritten AS SELECT * FROM fact_sales;",
@@ -1226,7 +1314,7 @@
           ]
         }
       },
-      "version": "PostgreSQL 18.6 (PGlite 0.5.16)"
+      "version": "PostgreSQL 19.0 (PGlite 0.6.3)"
     },
     "mini": {
       "setup": "SELECT 1;",
@@ -1244,7 +1332,7 @@
           ]
         }
       },
-      "version": "PostgreSQL 18.6 (PGlite 0.5.16)"
+      "version": "PostgreSQL 19.0 (PGlite 0.6.3)"
     }
   },
   "pages": {

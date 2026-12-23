@@ -2,12 +2,12 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { BAR, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, PAPER, headline, label, note } from "../../editorial/style";
-import { Ink, Num, NextLine } from "../../editorial/ui";
+import { BAR, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
+import { NextLine, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { BANK, CHALLENGE_PAGE_NAMES, PAGE_QUESTIONS, PARTS, QUESTIONS } from "./data";
-import { Drift, Kicker, Spot } from "./parts";
+import { PARTS } from "./data";
+import { Drift, Headline, Kicker, Spot } from "./parts";
 
 const COL_W = 148;
 const GAP = 8;
@@ -24,18 +24,15 @@ const LINE_Y = 834;
 const MOST = Math.max(...PARTS.map((p) => p.questions));
 
 /**
- * The series as a chart: the eleven topic videos in the track's order, each a
- * column with its hero, its part number and title under the baseline, and a
- * bar for the questions it answers. The names ink in along the baseline as
- * "This series follows the track" is said, the heroes on "eleven videos", and
- * the heroes ride up on their bars as the total is said. "Each answered once"
- * is glossed under the headline: the pages ask more, and a question two pages
- * share is answered in one video.
- * SQL's two videos and data modeling's two are marked as pairs, each its own
- * box; then how each video runs, the practice on the pages (concept checks on
- * every one, challenges on three, named, a bank of multiple-choice questions
- * for the whole track), and the bridge, which lights SQL's two parts on "hard
- * sequel" and then Part 1 alone, where the series starts.
+ * The series as a chart: its eleven parts in order, each a column with its
+ * hero, its part number and title under the baseline, and a bar for the
+ * questions it answers. The names ink in along the baseline as "This series"
+ * is said, the heroes on "eleven parts", and right after them the bars grow
+ * and carry the heroes up; the note under the headline says what a bar
+ * counts.
+ * SQL's two parts and data modeling's two are marked as pairs, each its own
+ * box; then how each part runs, and the bridge, which lights SQL's two parts
+ * on "hard sequel" and then Part 1 alone, where the series starts.
  */
 export const SeriesScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -44,16 +41,13 @@ export const SeriesScene: React.FC = () => {
 
   const from = n.beat("series").from;
   const trackAt = n.word("series", "This series");
-  const elevenAt = n.word("series", "eleven videos");
-  const totalAt = n.word("series", "a hundred and fifty-seven questions");
-  const onceAt = n.word("series", "each answered once");
+  const elevenAt = n.word("series", "eleven parts");
+  const barsAt = n.word("series", "eleven parts", { edge: "end" });
   const sqlAt = n.word("series", "Sequel and data modeling");
-  const modelAt = n.word("series", "data modeling take two videos");
+  const modelAt = n.word("series", "data modeling take two each");
   const figureAt = n.word("series-how", "the harder questions");
   const quickAt = n.word("series-how", "a quick round");
-  const everyAt = n.word("practice", "Every topic page has concept checks");
-  const browserAt = n.word("practice", "three add challenges");
-  const bankAt = n.word("practice", "a bank of a hundred and ten");
+
   const hardAt = n.word("next", "hard sequel");
   const startsAt = n.word("next", "the series starts there");
   const nextAt = n.word("next", "Next");
@@ -62,10 +56,10 @@ export const SeriesScene: React.FC = () => {
   const colX = (i: number) => LEFT + i * (COL_W + GAP);
   const base = y(BASE);
   // The parts' names ink in as the series is named, their heroes
-  // as "eleven videos" is said, and their bars as the total is.
+  // as "eleven parts" is said, and their bars right after it.
   const nameAt = (i: number) => trackAt + 2 + i * 3;
   const inAt = (i: number) => elevenAt + 3 + i * 3;
-  const growAt = (i: number) => totalAt + i * 2;
+  const growAt = (i: number) => barsAt + i * 2;
   const pairs = [
     { a: 0, b: 1, at: sqlAt },
     { a: 2, b: 3, at: modelAt },
@@ -80,28 +74,15 @@ export const SeriesScene: React.FC = () => {
       {PARTS.map((p, i) => (
         <Sfx key={p.n} name="el-tap" at={nameAt(i)} level={-37} />
       ))}
-      <Sfx name="el-whoosh" at={totalAt} level={-36} />
+      <Sfx name="el-whoosh" at={barsAt} level={-36} />
       <Sfx name="el-chime" at={nextAt} level={-34} />
 
       <Drift from={from} to={end + 40} scale={0.015}>
         <Kicker at={from}>The series</Kicker>
-        {/* The headline in three inks, each as it is said: Headline's lead and
-            turn, then the turn's last words in the same italic. */}
-        <div style={{ position: "absolute", left: 92, top: y(150), display: "flex", gap: "0.26em", ...headline(62) }}>
-          <Ink at={elevenAt - 4} dur={20} style={{ position: "relative", whiteSpace: "nowrap" }}>
-            Eleven videos,
-          </Ink>
-          <Ink at={totalAt} dur={18} style={{ position: "relative", ...headline(62, true), color: INK, whiteSpace: "nowrap" }}>
-            {QUESTIONS} questions,
-          </Ink>
-          <Ink at={onceAt} dur={18} style={{ position: "relative", ...headline(62, true), color: INK, whiteSpace: "nowrap" }}>
-            each answered once.
-          </Ink>
-        </div>
-        {/* Why "once": the pages ask more questions than the series answers,
-            because some are asked on two pages. */}
-        <div style={{ position: "absolute", left: 96, top: y(150) + h(84), ...note(24, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, onceAt + 8, 14) }}>
-          The topic pages ask <Num>{PAGE_QUESTIONS}</Num>; a question two pages share is answered once, in one video.
+        <Headline lead="All of it," turn="in eleven parts." at={trackAt} turnAt={elevenAt - 2} size={62} />
+        {/* What the bars count. */}
+        <div style={{ position: "absolute", left: 96, top: y(150) + h(84), ...note(24, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, barsAt + 8, 14) }}>
+          On each bar, the questions that part answers
         </div>
 
         {pairs.map((pr) => {
@@ -234,39 +215,11 @@ export const SeriesScene: React.FC = () => {
             top: y(LINE_Y),
             ...note(28, INK),
             whiteSpace: "nowrap",
-            opacity: ease(frame, figureAt - 2, 12) * (1 - ease(frame, everyAt - 12, 10)),
+            opacity: ease(frame, figureAt - 2, 12) * (1 - ease(frame, nextAt - 16, 10)),
           }}
         >
-          Each video: the harder questions, in figures,{" "}
+          Each part: the harder questions, in figures,{" "}
           <span style={{ opacity: ease(frame, quickAt - 2, 12) }}>then, in most, a quick round of one-line answers.</span>
-        </div>
-        <div
-          style={{
-            position: "absolute",
-            left: LEFT,
-            top: y(LINE_Y),
-            ...note(28, INK),
-            whiteSpace: "nowrap",
-            opacity: ease(frame, everyAt - 2, 12) * (1 - ease(frame, nextAt - 16, 10)),
-          }}
-        >
-          Every topic page: concept checks
-          <span style={{ opacity: ease(frame, browserAt - 2, 10) }}>
-            {" "}
-            · {CHALLENGE_PAGE_NAMES} pages: challenges that run in the browser
-          </span>
-        </div>
-        <div
-          style={{
-            position: "absolute",
-            left: LEFT,
-            top: y(LINE_Y + 44),
-            ...note(28, INK),
-            whiteSpace: "nowrap",
-            opacity: ease(frame, bankAt - 2, 10) * (1 - ease(frame, nextAt - 16, 10)),
-          }}
-        >
-          A bank of <span style={{ fontWeight: 500 }}>{BANK} multiple-choice questions</span>, for the whole track
         </div>
 
         <NextLine at={nextAt} x={LEFT} y={y(LINE_Y) + h(6)} width={1000}>

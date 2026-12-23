@@ -37,10 +37,10 @@ export const SaturationScene: React.FC = () => {
   const replaceAt = n.word("sat-now", "replace");
   const ninetyFiveAt = n.word("sat-now", "ninety-five");
   const fastAt = n.word("sat-fast", "fast");
-  const hleAt = n.word("sat-fast", "Humanity's Last Exam");
-  const underAt = n.word("sat-fast", "under ten percent");
-  const sixtyAt = n.word("sat-fast", "sixty");
-  const monthsAt = n.word("sat-fast", "twenty months");
+  const hleAt = n.word("sat-exam", "Humanity's Last Exam");
+  const underAt = n.word("sat-exam", "under ten percent");
+  const sixtyAt = n.word("sat-exam", "sixty");
+  const monthsAt = n.word("sat-exam", "twenty months");
   const tellAt = n.word("sat-tell", "tell");
   const threeAt = n.word("sat-tell", "three points");
   const skipAt = n.word("sat-tell", "skip");
@@ -73,7 +73,7 @@ export const SaturationScene: React.FC = () => {
         One, saturation.
       </Headline>
       <Spot id="llm-benchmarks-gauge" at={topAt - 6} left={1530} top={y(110)} width={240} height={322} />
-      <FigLabel n="5" title="Where the top scores sit, 0 to 100" at={from + 4} x={X0} y={y(330)} />
+      <FigLabel n="5" title="Where the top scores sat by September 2026, 0 to 100" at={from + 4} x={X0} y={y(330)} />
 
       <Drift from={from} to={end} amount={0.012} origin="40% 60%">
         {/* The scale every row shares, and its grid. */}

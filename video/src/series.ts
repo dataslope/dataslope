@@ -89,7 +89,7 @@ export const SERIES = {
     kind: "interview",
     name: "Data Analyst Interview Questions",
     units: [
-      { n: 0, title: "The interview, now", videos: ["DataAnalyst-0-Interview"] },
+      { n: 0, title: "The interview", videos: ["DataAnalyst-0-Interview"] },
       { n: 1, title: "SQL", videos: ["DataAnalyst-1-Sql"] },
       { n: 2, title: "Pandas", videos: ["DataAnalyst-2-Pandas"] },
       { n: 3, title: "Statistics and communication", videos: ["DataAnalyst-3-StatisticsCommunication"] },
@@ -104,7 +104,7 @@ export const SERIES = {
     kind: "interview",
     name: "Data Scientist Interview Questions",
     units: [
-      { n: 0, title: "The interview, now", videos: ["DataScientist-0-Interview"] },
+      { n: 0, title: "The interview", videos: ["DataScientist-0-Interview"] },
       { n: 1, title: "Statistics", videos: ["DataScientist-1-Statistics"] },
       { n: 2, title: "Probability", videos: ["DataScientist-2-Probability"] },
       { n: 3, title: "Evaluating models", videos: ["DataScientist-3-MlEvaluation"] },
@@ -122,7 +122,7 @@ export const SERIES = {
     kind: "interview",
     name: "Data Engineer Interview Questions",
     units: [
-      { n: 0, title: "The interview, now", videos: ["DataEngineer-0-Interview"] },
+      { n: 0, title: "The interview", videos: ["DataEngineer-0-Interview"] },
       { n: 1, title: "SQL patterns", videos: ["DataEngineer-1-SqlPatterns"] },
       { n: 2, title: "SQL performance", videos: ["DataEngineer-2-SqlPerformance"] },
       { n: 3, title: "Dimensional modeling", videos: ["DataEngineer-3-DimensionalModeling"] },
@@ -140,7 +140,7 @@ export const SERIES = {
     kind: "interview",
     name: "Backend Engineer Interview Questions",
     units: [
-      { n: 0, title: "The interview, now", videos: ["BackendEngineer-0-Interview"] },
+      { n: 0, title: "The interview", videos: ["BackendEngineer-0-Interview"] },
       { n: 1, title: "Approaching system design", videos: ["BackendEngineer-1-SystemDesign"] },
       { n: 2, title: "Scaling a design", videos: ["BackendEngineer-2-Scaling"] },
       { n: 3, title: "API design", videos: ["BackendEngineer-3-ApiDesign"] },
@@ -156,7 +156,7 @@ export const SERIES = {
     kind: "interview",
     name: "Analytics Engineer Interview Questions",
     units: [
-      { n: 0, title: "The interview, now", videos: ["AnalyticsEngineer-0-Interview"] },
+      { n: 0, title: "The interview", videos: ["AnalyticsEngineer-0-Interview"] },
       { n: 1, title: "Facts, dimensions and grain", videos: ["AnalyticsEngineer-1-FactsAndGrain"] },
       { n: 2, title: "Dimensions that change", videos: ["AnalyticsEngineer-2-ChangingDimensions"] },
       { n: 3, title: "How dbt builds a project", videos: ["AnalyticsEngineer-3-Dbt"] },
@@ -172,7 +172,7 @@ export const SERIES = {
     kind: "interview",
     name: "Machine Learning Engineer Interview Questions",
     units: [
-      { n: 0, title: "The interview, now", videos: ["MachineLearningEngineer-0-Interview"] },
+      { n: 0, title: "The interview", videos: ["MachineLearningEngineer-0-Interview"] },
       { n: 1, title: "Generalization and evaluation", videos: ["MachineLearningEngineer-1-Generalization"] },
       { n: 2, title: "Models and how they learn", videos: ["MachineLearningEngineer-2-Models"] },
       { n: 3, title: "Coding for machine learning", videos: ["MachineLearningEngineer-3-Coding"] },

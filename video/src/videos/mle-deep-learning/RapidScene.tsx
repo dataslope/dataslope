@@ -131,11 +131,11 @@ const Softmax: React.FC<{ c: Ctx }> = ({ c }) => {
   const whyAt = c.w("r-softmax", "Why pair softmax");
   const gradAt = c.w("r-softmax", "prediction minus target");
   const wrongAt = c.w("r-softmax", "confidently wrong");
-  const fuseAt = c.w("r-softmax", "Libraries fuse them");
-  const firstAt = c.w("r-softmax", "don't apply softmax first");
-  const twiceAt = c.w("r-softmax", "applied twice over ten classes");
-  const topsAt = c.w("r-softmax", "tops out at twenty-three percent");
-  const lossAt = c.w("r-softmax", "can't drop below");
+  const fuseAt = c.w("r-twice", "Libraries fuse them");
+  const firstAt = c.w("r-twice", "doesn't apply softmax first");
+  const twiceAt = c.w("r-twice", "Applied twice over ten classes");
+  const topsAt = c.w("r-twice", "tops out at twenty-three percent");
+  const lossAt = c.w("r-twice", "can't drop below");
   const rowA = c.y(352);
   const rowB = c.y(626);
   const BH = c.h(50);
@@ -261,7 +261,7 @@ export const RapidScene: React.FC = () => {
         <Sfx key={item.n} name="el-tap" at={item.at} level={-32} />
       ))}
       <Sfx name="el-pop" at={c.w("r-transfer", "freeze it")} level={-31} />
-      <Sfx name="el-pop" at={c.w("r-softmax", "applied twice over ten classes")} level={-34} />
+      <Sfx name="el-pop" at={c.w("r-twice", "Applied twice over ten classes")} level={-34} />
       <Sfx name="el-chime" at={end + 4} level={-33} />
 
       <Drift from={from} to={n.beat("rnn-in").to + 40} scale={0.015}>

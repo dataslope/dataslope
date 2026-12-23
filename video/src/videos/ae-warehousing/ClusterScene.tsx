@@ -67,7 +67,8 @@ export const ClusterScene: React.FC = () => {
   const capAt = n.word("cluster-diff", "often with a cap");
   const fineAt = n.word("cluster-diff", "Clustering is fine-grained");
   const manyAt = n.word("cluster-diff", "columns with many values");
-  const ruleAt = n.word("cluster-rule", "So partition by date");
+  const ruleAt = n.word("cluster-rule", "Where you choose both");
+  const dateAt = n.word("cluster-rule", "partition by date");
   const keysAt = n.word("cluster-rule", "cluster by the high-cardinality keys");
   const end = n.beat("cluster-rule").to;
 
@@ -213,9 +214,9 @@ export const ClusterScene: React.FC = () => {
           </span>
         </Note>
         <div style={{ position: "absolute", left: X0, top: y(RULE_Y), display: "flex", alignItems: "center", gap: 12, ...note(25, INK), whiteSpace: "nowrap", opacity: ease(frame, ruleAt - 2, 12) }}>
-          <Tick at={ruleAt + 4} size={25} color={OK} />
+          <Tick at={dateAt + 2} size={25} color={OK} />
           <span>
-            <b style={{ color: OK_INK }}>Partition by date</b>
+            Where you choose both: <b style={{ color: OK_INK, opacity: ease(frame, dateAt - 2, 10) }}>partition by date</b>
             <span style={{ opacity: ease(frame, keysAt, 10) }}>, cluster by the high-cardinality keys your filters use</span>
           </span>
         </div>

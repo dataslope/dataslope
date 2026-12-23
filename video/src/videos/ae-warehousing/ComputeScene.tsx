@@ -11,13 +11,15 @@ import { ds } from "../../theme/brand";
 import { COMPUTE_MODEL } from "./data";
 import { Drift, Mark, OK, OK_INK, Spot, X0, KindTag } from "./parts";
 
-const COL_X = [120, 700, 1280];
-const RULES = [650, 1230];
+const COL_X = [120, 1010];
+const RULE_X = 960;
+/** The warehouses billed that way, beside the column's name. */
+const AS_X = 236;
 const INTRO_Y = 300;
 const HEAD_Y = 352;
-/** Under Snowflake's line, what its size does to the rate. */
+/** Under the first column's line, what a size does to the rate. */
 const SIZE_Y = [84, 116];
-/** The column rules run down past Snowflake's two size lines. */
+/** The column rule runs down past the two size lines. */
 const RULE_H = 146;
 const BADGE_Y = 524;
 const ROW_Y = 584;
@@ -35,11 +37,10 @@ const WAIT = ds("green", 300);
 const BUSY = [14, 44];
 
 /**
- * Question 9. What each warehouse bills its compute by, in three columns:
- * Snowflake's credits per second while running (and, under it, what a size
- * up does to that rate: doubles it, so the bill holds only if the query
- * runs twice as fast), BigQuery's bytes scanned (or reserved slots),
- * Redshift's provisioned nodes. Then the video's own model:
+ * Question 9. The two ways compute is billed, in two columns: by time, every
+ * second it runs (and, under it, what a size up does to that rate: doubles
+ * it, so the bill holds only if the query runs twice as fast), and by query,
+ * the bytes it scans or the compute it uses. Then the video's own model:
  * an hour as sixty minute ticks, two of them busy. Billed by time and left
  * running, all sixty count, in red; suspended when idle, the two, in green,
  * and the wait before each suspend, billed too, a lighter tick after each;
@@ -56,13 +57,14 @@ export const ComputeScene: React.FC = () => {
   const qTextAt = n.word("compute", "What is a virtual warehouse");
   const runsAt = n.word("compute-def", "the compute that runs the queries");
   const apartAt = n.word("compute-def", "sized apart from the storage");
-  const snowAt = n.word("compute-def", "Snowflake bills credits");
-  const secondAt = n.word("compute-def", "per second");
-  const sizeAt = n.word("compute-size", "Each size up doubles that rate");
+  const byTimeAt = n.word("compute-time", "Where it's billed by time");
+  const secondAt = n.word("compute-time", "every second it runs");
+  const pickAt = n.word("compute-size", "Where you pick a size");
+  const sizeAt = n.word("compute-size", "each step up usually doubles that rate");
   const fastAt = n.word("compute-size", "costs no more only if it finishes twice as fast");
-  const bqAt = n.word("compute-vendors", "BigQuery bills the bytes scanned");
-  const slotsAt = n.word("compute-vendors", "reserved slots");
-  const rsAt = n.word("compute-vendors", "Redshift bills its provisioned nodes");
+  const byQueryAt = n.word("compute-query", "Other warehouses bill each query");
+  const readAt = n.word("compute-query", "by the bytes it scans");
+  const usesAt = n.word("compute-query", "the compute it uses");
   const modelAt = n.word("compute-model", "Here's a model, not a measurement");
   const busyAt = n.word("compute-model", "busy for two minutes an hour");
   const leftAt = n.word("compute-model", "Billed by time and left running");
@@ -136,10 +138,9 @@ export const ComputeScene: React.FC = () => {
   return (
     <AbsoluteFill>
       <Sfx name="el-pop" at={secondAt} level={-30} />
-      <Sfx name="el-tap" at={snowAt} level={-34} />
+      <Sfx name="el-tap" at={byTimeAt} level={-34} />
       <Sfx name="el-tap" at={sizeAt} level={-35} />
-      <Sfx name="el-tap" at={bqAt} level={-34} />
-      <Sfx name="el-tap" at={rsAt} level={-34} />
+      <Sfx name="el-tap" at={byQueryAt} level={-34} />
       <Sfx name="el-tap" at={modelAt} level={-33} />
       <Sfx name="el-tap" at={busyAt + 6} level={-34} />
       <Sfx name="el-sprinkle" at={leftAt + 6} level={-33} />
@@ -162,34 +163,36 @@ export const ComputeScene: React.FC = () => {
         </Note>
 
         {/* ── What each bills ── */}
-        {RULES.map((x, i) => (
-          <ColumnRule key={x} x={x} top={y(HEAD_Y)} height={h(RULE_H)} at={i === 0 ? bqAt : rsAt} />
+        <ColumnRule x={RULE_X} top={y(HEAD_Y)} height={h(RULE_H)} at={byQueryAt} />
+        {[
+          { name: "Billed by time", at: byTimeAt },
+          { name: "Billed by query", at: byQueryAt },
+        ].map((c, i) => (
+          <Note key={c.name} at={c.at - 2} x={COL_X[i]} y={y(HEAD_Y)}>
+            <span style={{ ...label(28, INK), whiteSpace: "nowrap" }}>{c.name}</span>
+          </Note>
         ))}
         {[
-          { name: "Snowflake", line: "Credits per second while running", at: snowAt, lineAt: secondAt },
-          { name: "BigQuery", line: "Bytes scanned, or reserved slots", at: bqAt, lineAt: bqAt + 10 },
-          { name: "Redshift", line: "Provisioned nodes, or Serverless capacity", at: rsAt, lineAt: rsAt + 10 },
+          { as: "Snowflake’s sized warehouses, Redshift’s nodes", at: byTimeAt + 10 },
+          { as: "BigQuery, on demand", at: byQueryAt + 10 },
         ].map((c, i) => (
-          <React.Fragment key={c.name}>
-            <Note at={c.at - 2} x={COL_X[i]} y={y(HEAD_Y)}>
-              <span style={{ ...label(28, INK), whiteSpace: "nowrap" }}>{c.name}</span>
-            </Note>
-            <Note at={c.lineAt} x={COL_X[i]} y={y(HEAD_Y) + h(42)}>
-              <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
-                {i === 1 ? (
-                  <>
-                    Bytes scanned<span style={{ opacity: ease(frame, slotsAt, 10) }}>, or reserved slots</span>
-                  </>
-                ) : (
-                  c.line
-                )}
-              </span>
-            </Note>
-          </React.Fragment>
+          <Note key={c.as} at={c.at} x={COL_X[i] + AS_X} y={y(HEAD_Y) + 4}>
+            <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>{c.as}</span>
+          </Note>
         ))}
-        {/* What a size up does to Snowflake's rate. */}
-        <Note at={sizeAt} x={COL_X[0]} y={y(HEAD_Y) + h(SIZE_Y[0])}>
-          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Each size up doubles the rate:</span>
+        <Note at={secondAt} x={COL_X[0]} y={y(HEAD_Y) + h(42)}>
+          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>Every second it runs, busy or idle</span>
+        </Note>
+        <Note at={readAt} x={COL_X[1]} y={y(HEAD_Y) + h(42)}>
+          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
+            The bytes it scans<span style={{ opacity: ease(frame, usesAt, 10) }}>, or the compute it uses</span>
+          </span>
+        </Note>
+        {/* What a size up does to the rate, where there is a size to pick. */}
+        <Note at={pickAt} x={COL_X[0]} y={y(HEAD_Y) + h(SIZE_Y[0])}>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
+            Each size up<span style={{ opacity: ease(frame, sizeAt, 10) }}> usually doubles the rate:</span>
+          </span>
         </Note>
         <Note at={fastAt} x={COL_X[0]} y={y(HEAD_Y) + h(SIZE_Y[1])}>
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>the same bill only at twice the speed</span>

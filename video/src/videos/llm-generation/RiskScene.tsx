@@ -61,7 +61,7 @@ export const RiskScene: React.FC = () => {
 
       <Kicker at={start - 6}>Why models hallucinate</Kicker>
       <Headline lead="The risk isn't spread evenly." turn="It climbs." at={start - 4} turnAt={climbsAt - 2} />
-      <FigLabel n="9" title="A rough risk score: one point per factor (the lesson's block, run as written)" at={start} x={X0} y={y(232)} />
+      <FigLabel n="9" title="A rough risk score: one point per factor" at={start} x={X0} y={y(232)} />
 
       <Drift from={start} to={end} amount={0.012} origin="40% 60%">
         {/* Column heads, each as the narration names it. */}

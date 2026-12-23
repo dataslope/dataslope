@@ -25,7 +25,7 @@ import { ILLUSTRATIONS, VIDEO } from "./data";
  * for intervals, and the spot bound to this video.
  */
 export { Console, consoleHeight, Drift, Headline, Kicker, lerp, LISTING_PAPER, Mark, MARK, MARK_BAD, MARK_OK, pulse, Strike, Svg, X0 } from "../da-pandas/parts";
-export { FadeIn, Source } from "../ds-python-pandas/parts";
+export { FadeIn } from "../ds-python-pandas/parts";
 export { lineOf, Title } from "../de-python/parts";
 export { OK, OK_INK, Tick };
 

@@ -98,7 +98,7 @@ export const SimpsonScene: React.FC = () => {
           What is Simpson's paradox in an experiment?
         </QuestionCard>
         <Note at={unevenAt} x={X0} y={y(MIX_TOP) - h(66)}>
-          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>A rollout that went out unevenly (the video's own numbers)</span>
+          <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>A rollout that went out unevenly (made-up numbers)</span>
         </Note>
 
         {/* Each arm's users, by device. */}

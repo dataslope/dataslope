@@ -12,11 +12,13 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *      a whole novel (Zipf's law, a vocabulary that never stops growing), and
  *      raw counts dominated by stopwords.
  *   2. Tagging words ("fish" to "pairs-in"): one spelling with two jobs, the
- *      Penn Treebank tags and their first letters, pulling patterns out by
- *      tag, and tag-then-lemmatize.
- *   3. Counting word pairs ("together" to "next"): the sliding window,
+ *      Penn Treebank tags and their first letters, and pulling patterns out
+ *      by tag. Tagging before lemmatizing is told in Unit 2 and its deep
+ *      dive (nlp-lemmas-and-tags), so it is not told again here.
+ *   3. Counting word pairs ("together" to "sweet"): the sliding window,
  *      order as meaning, phrases from counted bigrams, and why a bigger n
- *      is not better. It ends on Unit 4: a model wants numbers.
+ *      is not better. It ends on that answer, so it leads equally into the
+ *      Zipf deep dive and Unit 4.
  *
  * Every animation in the scenes is cued to a word below, so edit freely: a cue
  * whose word disappears throws in the Studio rather than silently drifting.
@@ -53,16 +55,12 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   - pos-tagging: fish is NN in "I caught a big fish." and VBP in "We fish
  *     on weekends."; "The tall man reads books." is DT JJ NN VBZ NNS; the
  *     engineer sentence keeps nouns engineer, system, adjectives talented,
- *     young, brilliant, new, verb designed and adverb quietly; the runners
- *     sentence lemmatizes running and eaten unchanged without tags, and to
- *     be, run, have and eat with them. "About thirty-six" tags and the
+ *     young, brilliant, new, verb designed and adverb quietly. "About
+ *     thirty-six" tags and the
  *     first-letter shortcut are the lesson's; VBZ is the lesson table's
  *     "3rd-person" verb ("a present-tense verb for he, she or it"). The Penn
  *     Treebank is the hand-tagged corpus NLTK's averaged perceptron tagger
- *     was trained on ("penn"). "Hand each word its tag's first letter" is
- *     the lesson's to_wordnet_pos, which maps J, V and R to WordNet's
- *     adjective, verb and adverb and everything else to noun; the full
- *     mapping is left to the lemmatizing deep dive.
+ *     was trained on ("penn").
  *   - ngrams: "the quick brown fox jumps" gives 4 bigrams and 3 trigrams
  *     (k - n + 1, said "the number of words, minus n, plus one"); "the food
  *     was not good" against "the food was good" differ only by not as sets,
@@ -198,20 +196,6 @@ export const script: NarrationScript = {
       text: "J gives the adjectives, talented, young, brilliant and new. V gives designed, and R, quietly.",
       pauseAfter: 0.9,
     },
-    {
-      id: "lemma",
-      scene: true,
-      text: "Tags fix lemmatizing, too. The WordNet lemmatizer treats every word as a noun, unless it's told otherwise.",
-      pauseAfter: 0.6,
-    },
-    {
-      id: "untouched",
-      text: "So in the runners were running and they had eaten well, running and eaten come back untouched.",
-      pauseAfter: 0.6,
-    },
-    { id: "tagfirst", text: "Tag first, hand each word its tag's first letter, and running becomes run, eaten becomes eat.", pauseAfter: 0.6 },
-    { id: "even", text: "Even were and had become be and have.", pauseAfter: 0.9 },
-    { id: "recipe", text: "Tag, then lemmatize: that's the accurate recipe.", pauseAfter: 0.9 },
     { id: "pairs-in", text: "Still, every step so far looks at one word at a time." },
 
     // ── Part 3. Counting word pairs ───────────────────────────────────────
@@ -256,8 +240,6 @@ export const script: NarrationScript = {
     {
       id: "sweet",
       text: "So bigrams are the sweet spot, and trigrams with plenty of text: enough order to help, still common enough to count.",
-      pauseAfter: 0.7,
     },
-    { id: "next", text: "But a model wants numbers, not lists of words. So next, we'll turn text into features." },
   ],
 };

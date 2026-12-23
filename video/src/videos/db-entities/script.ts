@@ -17,14 +17,12 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *      domain, plain text takes anything, a CHECK narrows it and Postgres
  *      refuses "banana", a domain is a claim about the world, one value per
  *      cell, and when a fact is an entity of its own.
- *   3. Entity-relationship diagrams ("chen" to "next"), after
+ *   3. Entity-relationship diagrams ("chen" to "line"), after
  *      entity-relationship-diagrams.mdx: Chen's 1976 model, the three pieces,
  *      the PK and FK markers (the foreign key is what the line stands for),
  *      reading the customers-orders line, and what its two ends mean: each
  *      counts the box it touches, two bars exactly one, a circle and a
- *      crow's foot zero or many (components/crowsfoot.ts draws them so). It
- *      ends on Unit 3's question: the lines carry as much meaning as the
- *      boxes.
+ *      crow's foot zero or many (components/crowsfoot.ts draws them so).
  *
  * Every animation in the scenes is cued to a word below, so edit freely: a cue
  * whose word disappears throws in the Studio rather than silently drifting.
@@ -177,10 +175,6 @@ export const script: NarrationScript = {
       id: "line",
       text: "Now read the line. One customer places zero or many orders, and each order belongs to exactly one customer. Each end counts the box it touches: two bars for exactly one, a circle and a crow's foot for zero or many.",
       pauseAfter: 0.9,
-    },
-    {
-      id: "next",
-      text: "But look how much that one line said. Entities never live alone... the lines between them carry as much meaning as the boxes.",
     },
   ],
 };

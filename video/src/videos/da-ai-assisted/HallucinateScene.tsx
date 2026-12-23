@@ -20,7 +20,8 @@ const RULE_Y = 760;
  * text as it is named; then the page's own example sentence, under the name
  * of the weekly report it comes from, its measured drop marked as traced to a query and its "because"
  * struck as a guess until timing and segments are checked; then the rule
- * that keeps both apart, and never lets the model compute a number.
+ * that keeps both apart: the model may draft the words, and a number it gives
+ * needs a query you ran.
  */
 export const HallucinateScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -45,10 +46,11 @@ export const HallucinateScene: React.FC = () => {
   const checkAt = n.word("hallucinate-guess", "did the drop start");
   const ruleAt = n.word("hallucinate-rule", "make it a rule");
   const tracesAt = n.word("hallucinate-rule", "traces to a query or a cell");
-  const draftAt = n.word("hallucinate-draft", "Let the model draft words");
-  const neverAt = n.word("hallucinate-draft", "never let it compute");
-  const cutAt = n.word("hallucinate-draft", "Cut any cause");
-  const end = n.beat("hallucinate-draft").to;
+  const draftAt = n.word("hallucinate-draft", "The model can draft the words");
+  const numberAt = n.word("hallucinate-draft", "if it hands you a number");
+  const runAt = n.word("hallucinate-draft", "run that yourself");
+  const cutAt = n.word("hallucinate-cut", "Cut any cause");
+  const end = n.beat("hallucinate-cut").to;
 
   const reportP = ease(frame, exampleAt - 6, 14);
   // The report's line: its source 12px over it, its two verdicts 26px under.
@@ -137,9 +139,10 @@ export const HallucinateScene: React.FC = () => {
             <Mark at={tracesAt}>Every number and every claim traces to a query or a cell.</Mark>
           </span>
           <div style={{ ...note(24, INK_SOFT), marginTop: 12, whiteSpace: "nowrap" }}>
-            <span style={{ opacity: ease(frame, draftAt - 2, 10) }}>The model drafts the words around numbers you computed</span>
-            <span style={{ opacity: ease(frame, neverAt - 2, 10) }}>, never the numbers</span>
-            <span style={{ opacity: ease(frame, cutAt - 2, 10) }}>; untested causes come out</span>
+            <span style={{ opacity: ease(frame, draftAt - 2, 10) }}>The model can draft the words. </span>
+            <span style={{ opacity: ease(frame, numberAt - 2, 10) }}>For a number, ask for the query</span>
+            <span style={{ opacity: ease(frame, runAt - 2, 10) }}>, and run it yourself. </span>
+            <span style={{ opacity: ease(frame, cutAt - 2, 10) }}>Untested causes come out.</span>
           </div>
         </div>
       </Drift>

@@ -24,7 +24,7 @@ const termsIn = (q: string, terms: readonly string[]) =>
  * Question 13. The page's flow as outlined boxes inked in order (query,
  * embed, vector search, top passages, prompt, answer), the card catalog
  * under the search, and the three reasons ticked. Then the miss: the track's
- * 167 answers ranked by shared words (results.json retrieval) for the
+ * written answers ranked by shared words (results.json retrieval) for the
  * question in plain words; the hallucination answer scores 0.000, below 13
  * others, sharing none of the words (red). The word counts stand in for an
  * embedding model, and the screen says so.
@@ -45,14 +45,14 @@ export const RagScene: React.FC = () => {
   const groundsAt = n.word("q13-a", "It grounds answers");
   const freshAt = n.word("q13-a", "fresh or private knowledge");
   const citeAt = n.word("q13-a", "cite sources");
-  const goodAt = n.word("q13-miss", "only as good as the retrieval");
-  const searchAt = n.word("q13-miss", "Search this track's");
+  const goodAt = n.word("q13-good", "only as good as the retrieval");
+  const searchAt = n.word("q13-miss", "Search a set of written interview answers");
   const stopAt = n.word("q13-miss", "how to stop an LLM making things up");
   const hallAt = n.word("q13-miss", "the hallucination answer scores zero");
   const noneAt = n.word("q13-miss", "sharing none of those words");
-  const meaningAt = n.word("q13-miss", "Retrieval has to match meaning");
-  const keywordAt = n.word("q13-miss", "keyword search for exact names");
-  const end = n.beat("q13-miss").to;
+  const meaningAt = n.word("q13-meaning", "Retrieval has to match meaning");
+  const keywordAt = n.word("q13-meaning", "keyword search for exact names");
+  const end = n.beat("q13-meaning").to;
 
   const R = RETRIEVAL;
   const flowTop = y(300);
@@ -125,9 +125,6 @@ export const RagScene: React.FC = () => {
               <React.Fragment key={t.i}>{t.w}</React.Fragment>
             ),
           )}
-        </Line>
-        <Line at={searchAt + 8} x={RIGHT_X} y={listTop - h(30)} size={20} color={INK_SOFT} align="right" width={600}>
-          Shared-word score over <Num>{R.passages}</Num> answers
         </Line>
         {R.top.map((r, i) => (
           <React.Fragment key={r.question}>

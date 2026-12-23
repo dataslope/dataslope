@@ -88,12 +88,12 @@ export const ActScene: React.FC = () => {
   const from = n.beat("q3").from;
   const qAt = n.word("q3", "Question three");
   const textAt = n.word("q3", "Compare sigmoid");
-  const sigAt = n.word("q3-sat", "Sigmoid maps");
-  const tanhAt = n.word("q3-sat", "tanh to minus one");
-  const centeredAt = n.word("q3-sat", "centered on zero");
+  const sigAt = n.word("q3-range", "Sigmoid maps");
+  const tanhAt = n.word("q3-range", "tanh to minus one");
+  const centeredAt = n.word("q3-range", "centered on zero");
   const flatAt = n.word("q3-sat", "Both flatten at the ends");
   const gradAt = n.word("q3-sat", "passing almost no gradient");
-  const codeAt = n.word("q3-sat", "the page's code");
+  const codeAt = n.word("q3-sat", "sigmoid's slope");
   const quarterAt = n.word("q3-sat", "a quarter");
   const tanhPeakAt = n.word("q3-sat", "peaking at one");
   const ohSevenAt = n.word("q3-sat", "point oh seven");
@@ -105,8 +105,8 @@ export const ActScene: React.FC = () => {
   const neverAt = n.word("q3-relu", "never recovers");
   const leakyAt = n.word("q3-fix", "Leaky ReLU");
   const smoothAt = n.word("q3-fix", "bend smoothly");
-  const transAt = n.word("q3-fix", "the usual choice in transformers");
-  const softmaxAt = n.word("q3-fix", "Softmax belongs");
+  const transAt = n.word("q3-fix", "transformers use GELU");
+  const softmaxAt = n.word("q3-softmax", "Softmax belongs");
   const end = n.beat("backprop-in").to;
 
   const fnTop = y(345);
@@ -153,7 +153,7 @@ export const ActScene: React.FC = () => {
       <Sfx name="el-pop" at={neverAt} level={-31} />
       <Sfx name="el-pencil" at={leakyAt} level={-36} />
       <Sfx name="el-pencil" at={smoothAt} level={-36} />
-      <Sfx name="el-chime" at={n.beat("q3-fix").to + 8} level={-33} />
+      <Sfx name="el-chime" at={n.beat("q3-softmax").to + 8} level={-33} />
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={3} at={qAt - 4} textAt={textAt - 4}>
@@ -267,7 +267,7 @@ export const ActScene: React.FC = () => {
 
         {/* ── Sigmoid's five slopes, from the page's own block ── */}
         <Line at={codeAt - 2} x={COL_X[0]} y={tableTop} size={22} color={INK_SOFT}>
-          {"The page's code"}
+          Sigmoid&apos;s slope at five inputs
         </Line>
         {[
           { name: "z", vals: page.z.map((v) => (v < 0 ? `−${-v}` : String(v))), top: tableTop + h(40) },
@@ -313,7 +313,7 @@ export const ActScene: React.FC = () => {
         </Line>
         <Line at={smoothAt + 4} x={COL_X[2]} y={y(852)} size={24} color={inkOf.purple}>
           GELU
-          <span style={{ opacity: ease(frame, transAt, 10) }}>: the usual in transformers</span>
+          <span style={{ opacity: ease(frame, transAt, 10) }}>, or a gated relative: transformers</span>
         </Line>
 
         <Line at={softmaxAt} x={COL_X[0]} y={y(880)} size={26} color={INK}>

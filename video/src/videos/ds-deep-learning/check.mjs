@@ -8,9 +8,8 @@
 //
 //   node video/src/videos/ds-deep-learning/check.mjs
 //
-// Data is either the page's own (its sigmoid check at z = -2, 0, 2; the
-// sigmoid's 0.25 slope; ten layers of it) or the video's own, marked as such
-// below and in script.ts:
+// Data is either the page's own (the sigmoid's 0.25 slope; ten layers of it)
+// or the video's own, marked as such below and in script.ts:
 //   - a neuron with three made-up inputs and weights;
 //   - two 2x2 weight matrices, to show two linear layers collapse into one;
 //   - a ravine-shaped loss, 0.5 * (0.1 x^2 + 10 y^2), for the optimizers;
@@ -71,7 +70,7 @@ R["act"] = {
     "softmax": [r2(v) for v in soft],
 }
 
-# ── 4. Backpropagation through one sigmoid neuron, and the page's check ──
+# ── 4. Backpropagation through one sigmoid neuron ──
 xb, wb, bb, yb = 1.5, 0.8, -0.2, 1.0
 zb = wb * xb + bb; ab = float(sigmoid(zb)); L = (ab - yb) ** 2
 dL_da = 2 * (ab - yb); da_dz = ab * (1 - ab); dz_dw = xb
@@ -81,15 +80,6 @@ fd = (loss_at(wb + 1e-6) - loss_at(wb - 1e-6)) / 2e-6
 R["backprop"] = {
     "x": xb, "w": wb, "b": bb, "y": yb, "z": r2(zb), "a": r3(ab), "loss": r3(L),
     "dL_da": r3(dL_da), "da_dz": r3(da_dz), "dz_dw": dz_dw, "grad": r3(grad), "finiteDiff": r3(fd),
-}
-# The page's own block: sigmoid'(z) = s(1 - s), against a finite difference.
-zp = np.array([-2.0, 0.0, 2.0]); eps = 1e-6
-s = sigmoid(zp)
-R["pageCheck"] = {
-    "z": zp.tolist(),
-    "analytic": [round(float(v), 5) for v in s * (1 - s)],
-    "numeric": [round(float(v), 5) for v in (sigmoid(zp + eps) - sigmoid(zp - eps)) / (2 * eps)],
-    "max": float(sigmoid(np.array([0.0]))[0] * (1 - sigmoid(np.array([0.0]))[0])),
 }
 
 # ── 5. Vanishing and exploding: ten layers of factors ──
@@ -230,12 +220,11 @@ json.dumps(R)
 const results = JSON.parse(out);
 writeFileSync(join(here, "results.json"), JSON.stringify(results, null, 1) + "\n");
 console.log(JSON.stringify(results.runtime));
-const { neuron, collapse, act, backprop, pageCheck, vanish, opt, overfit, dropout, decay, bn, attn, init, epoch } = results;
+const { neuron, collapse, act, backprop, vanish, opt, overfit, dropout, decay, bn, attn, init, epoch } = results;
 console.log("neuron", neuron);
 console.log("collapse", JSON.stringify(collapse));
 console.log("softmax", act.softmax);
 console.log("backprop", backprop);
-console.log("pageCheck", pageCheck);
 console.log("vanish ten", vanish.ten, "big", vanish.tenBig);
 console.log("opt dist", opt.dist, "sgd steps to adam", opt.sgdStepsToAdam);
 console.log("overfit best", overfit.bestEpoch, overfit.bestVal, "end", overfit.endVal, "train", overfit.endTrain, "decay end", overfit.decayEndVal);

@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT_INK, BLUE_INK, INK, INK_SOFT, TABULAR, label, note } from "../../editorial/style";
+import { ACCENT_INK, BLUE_INK, INK, INK_SOFT, TABULAR, note } from "../../editorial/style";
 import { Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -31,7 +31,7 @@ const RESULT_X = 1000;
 const TOPN_LIST_X = 590;
 const TOPN_RESULT_X = 1270;
 const TOPN_LIST_W = 650;
-/** QUALIFY's "runs in / not in" notes, 70px clear of its listing. */
+/** QUALIFY's notes, 70px clear of its listing. */
 const QUALIFY_NOTE_X = TOPN_LIST_X + TOPN_LIST_W + 70;
 
 /**
@@ -40,7 +40,8 @@ const QUALIFY_NOTE_X = TOPN_LIST_X + TOPN_LIST_W + 70;
  * video's own eight products: ROW_NUMBER keeps exactly two per category (one
  * of the tied pair), RANK keeps both, and QUALIFY does ROW_NUMBER's filter
  * without the wrapping query. Postgres, which ran the rest, has no QUALIFY,
- * so it is a listing with no result: what it does and where it runs.
+ * so it is a listing with no result: what it does, and what to do where a
+ * database doesn't have it.
  */
 export const RankScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -74,8 +75,7 @@ export const RankScene: React.FC = () => {
   const q5TextAt = n.word("qualify", "What is qualify");
   const filtersAt = n.word("qualify", "filters on a window function");
   const noWrapAt = n.word("qualify", "no wrapping query");
-  const supportAt = n.word("qualify", "DuckDB, Snowflake and BigQuery");
-  const wrapAt = n.word("qualify-where", "Postgres and SQL Server");
+  const missingAt = n.word("qualify-where", "Where your database doesn't have it");
   const wrapQueryAt = n.word("qualify-where", "wrap the query");
   const bridgeAt = n.beat("frame-in").from;
   // The finished page holds through the bridge and fades into the cut.
@@ -130,7 +130,7 @@ export const RankScene: React.FC = () => {
         <Listing lines={RANK.lines} x={X0} top={y(TOP)} width={700} size={SIZE} at={asked - 6} out={out3} />
         <Note at={asked} x={RESULT_X} y={y(TOP)} out={out3}>
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>
-            Ranks 7 to 14 of the page&apos;s {RANK.rows}
+            Ranks 7 to 14 of {RANK.rows}
           </span>
         </Note>
         <DataTable
@@ -220,7 +220,7 @@ export const RankScene: React.FC = () => {
 
         {/* QUALIFY: the same filter, no wrapping query. Postgres refuses it
             (data.ts checks that it did), so there is no result to show: the
-            listing, what it means, and where it runs. */}
+            listing, what it means, and the way around it. */}
         <Listing
           lines={q.lines}
           x={TOPN_LIST_X}
@@ -237,22 +237,13 @@ export const RankScene: React.FC = () => {
             </Mark>
           </span>
         </Note>
-        {/* Where it runs, in the column the results had: Postgres, which ran
-            every other listing here, is one of the engines without it. */}
-        <Note at={supportAt - 2} x={QUALIFY_NOTE_X} y={y(TOP) + h(4)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Runs in</span>
+        {/* In the column the results had: Postgres, which ran every other
+            listing here, is one of the engines without it. */}
+        <Note at={missingAt - 2} x={QUALIFY_NOTE_X} y={y(TOP) + h(4)}>
+          <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>Not every database has it</span>
         </Note>
-        <Note at={supportAt} x={QUALIFY_NOTE_X} y={y(TOP) + h(38)}>
-          <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>DuckDB, Snowflake, BigQuery</span>
-        </Note>
-        <Note at={wrapAt - 2} x={QUALIFY_NOTE_X} y={y(TOP) + h(104)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Not in</span>
-        </Note>
-        <Note at={wrapAt} x={QUALIFY_NOTE_X} y={y(TOP) + h(138)}>
-          <span style={{ ...note(25, ACCENT_INK), whiteSpace: "nowrap" }}>Postgres or SQL Server</span>
-        </Note>
-        <Note at={wrapQueryAt} x={QUALIFY_NOTE_X} y={y(TOP) + h(182)}>
-          <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap" }}>There, wrap the query as in question 4</span>
+        <Note at={wrapQueryAt - 2} x={QUALIFY_NOTE_X} y={y(TOP) + h(48)}>
+          <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>Without it, wrap the query (question 4)</span>
         </Note>
         <Note at={tieAt + 4} x={X0} y={pg.rowTop(P.rows.length) + h(20)} out={useRankAt}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap", ...TABULAR }}>Emma and Ulysses: 310 each</span>

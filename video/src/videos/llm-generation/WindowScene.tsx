@@ -94,7 +94,7 @@ export const WindowScene: React.FC = () => {
       <Headline lead="The context window" turn="is one budget." at={start - 4} turnAt={budgetAt - 2} />
       <Spot id="llm-generation-suitcase" at={start - 2} left={1450} top={y(60)} width={360} height={h(200)} />
 
-      <FigLabel n="12" title="One request in a 200,000-token window (the lesson's budget block)" at={everythingAt - 6} x={X0} y={y(266)} />
+      <FigLabel n="12" title="One request in a 200,000-token window" at={everythingAt - 6} x={X0} y={y(266)} />
       {/* The window itself: an outline the parts fill. */}
       <Svg opacity={ease(frame, everythingAt - 2, 12)}>
         <rect x={B0} y={barY} width={(B1 - B0) * ease(frame, everythingAt - 2, 18)} height={bh} fill="none" stroke={INK} strokeWidth={1.6} />

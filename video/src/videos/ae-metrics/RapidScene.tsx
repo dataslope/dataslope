@@ -4,7 +4,7 @@ import { ease } from "../../components/motion";
 import { RapidFire, type RapidItem, Tick } from "../../editorial/interview";
 import { type Layout, useLayout } from "../../editorial/layout";
 import { ACCENT, ACCENT_INK, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, label, note, svgText } from "../../editorial/style";
-import { ColumnRule, Ink, NextLine, Note } from "../../editorial/ui";
+import { ColumnRule, Ink, NextLine } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { MONO } from "../../theme/fonts";
@@ -240,8 +240,6 @@ const Where: React.FC<{ c: Ctx }> = ({ c }) => {
   const askAt = c.w("r-where", "which many ask-your-data assistants query");
   const tradeAt = c.w("r-where", "The trade-off is portability");
   const moveAt = c.w("r-where", "doesn't move to another");
-  const ossieAt = c.w("r-where", "Apache Ossie");
-  const specAt = c.w("r-where", "a vendor-neutral spec");
   const top = c.y(BODY_Y);
   const boxTop = top + c.h(56);
   const boxH = c.h(84);
@@ -267,12 +265,6 @@ const Where: React.FC<{ c: Ctx }> = ({ c }) => {
       </Line>
       <Line at={moveAt} top={boxTop + boxH + c.h(118)} color={INK_SOFT} size={22}>
         one engine&rsquo;s definition doesn&rsquo;t move to another
-      </Line>
-      <Line at={ossieAt} top={boxTop + boxH + c.h(178)} bold>
-        Apache Ossie, begun as the Open Semantic Interchange
-      </Line>
-      <Line at={specAt} top={boxTop + boxH + c.h(220)} color={OK_INK}>
-        a vendor-neutral spec for exchanging definitions
       </Line>
     </>
   );
@@ -309,11 +301,11 @@ const LookMl: React.FC<{ c: Ctx }> = ({ c }) => {
 // ── 13. Measure and metric ──────────────────────────────────────────────────
 
 const MeasureMetric: React.FC<{ c: Ctx }> = ({ c }) => {
-  const measureAt = c.w("r-measure", "A measure is a raw aggregate");
-  const sumAt = c.w("r-measure", "like the sum of amount");
-  const metricAt = c.w("r-measure", "A metric is the business number");
-  const logicAt = c.w("r-measure", "with filters, ratios or time logic");
-  const completedAt = c.w("r-measure", "like completed revenue");
+  const measureAt = c.w("r-measure-is", "A measure is a number");
+  const sumAt = c.w("r-measure-is", "like the sum of amount");
+  const metricAt = c.w("r-metric-is", "A metric is the business number");
+  const logicAt = c.w("r-metric-is", "with filters, ratios or time logic");
+  const completedAt = c.w("r-metric-is", "like completed revenue");
   const top = c.y(BODY_Y);
   const col2 = R_X + 480;
   return (
@@ -322,7 +314,7 @@ const MeasureMetric: React.FC<{ c: Ctx }> = ({ c }) => {
         Measure
       </Line>
       <Line at={measureAt + 6} top={top + c.h(48)} color={INK_SOFT} size={22}>
-        a raw aggregate on one table
+        a number you add up from one table
       </Line>
       <Ink at={sumAt} dur={12} style={{ left: R_X, top: top + c.h(100) }}>
         <span style={{ fontFamily: MONO, fontSize: 26, color: BLUE_INK, fontWeight: 500 }}>SUM(amount)</span>
@@ -599,11 +591,8 @@ export const RapidScene: React.FC = () => {
   const from = n.beat("rapid-in").from;
   const tenAt = n.word("rapid-in", "Eleven quick ones");
   const finishAt = n.word("rapid-in", "to finish");
-  const peopleAt = n.word("next", "written for people reading dashboards");
-  // The last answer stays up into the bridge's first words, then clears for it.
-  const end = peopleAt - 12;
-  const modelAt = n.word("next", "Now the reader is a language model");
   const nextAt = n.word("next", "Next:");
+  const end = nextAt - 8;
 
   const items: RapidItem[] = [
     // Lit on "source of truth" rather than "Why does" (2026-11-26 review), with
@@ -630,7 +619,7 @@ export const RapidScene: React.FC = () => {
       {items.map((it) => (
         <Sfx key={it.n} name="el-tap" at={it.at} level={-32} />
       ))}
-      <Sfx name="el-pop" at={modelAt} level={-30} />
+      <Sfx name="el-pop" at={nextAt} level={-30} />
       <Sfx name="el-pencil" at={nextAt} level={-34} />
 
       <Drift from={from} to={n.beat("next").to + 40}>
@@ -639,16 +628,8 @@ export const RapidScene: React.FC = () => {
         <RapidFire items={items} x={X0} top={y(LIST_TOP)} rowH={h(ROW)} width={620} at={n.word("r-truth", "Question nine") - 4} end={end} />
 
         {/* ── The bridge ── */}
-        <Note at={peopleAt} x={R_X} y={y(BODY_Y)}>
-          <span style={noteLine(26, INK)}>Written for people reading dashboards</span>
-        </Note>
-        <Note at={modelAt} x={R_X} y={y(BODY_Y) + h(50)}>
-          <span style={noteLine(26, INK)}>
-            Now the reader is <b style={{ color: BLUE_INK }}>a language model</b>
-          </span>
-        </Note>
-        <Spot art="pelican" at={modelAt} left={1460} top={y(BODY_Y) + h(130)} width={heroW} />
-        <NextLine at={nextAt} x={R_X} y={y(780)} width={560}>
+        <Spot art="pelican" at={nextAt - 4} left={R_X + 230} top={y(290)} width={heroW} />
+        <NextLine at={nextAt} x={R_X} y={y(780)} width={760}>
           AI and the semantic layer
         </NextLine>
       </Drift>

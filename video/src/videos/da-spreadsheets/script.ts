@@ -58,7 +58,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * Abbreviations are spelled out the first time they are said (decided
  * 2026-10-22): "stock-keeping unit, its SKU", "NA: not available", and a
  * function whose name doesn't say what it is gets a phrase ("V lookup, short
- * for vertical lookup", "the newer lookup"). The scenes gloss the same terms
+ * for vertical lookup"). The scenes gloss the same terms
  * on screen where a label uses one (sku, #N/A, #REF!).
  */
 export const script: NarrationScript = {
@@ -71,7 +71,11 @@ export const script: NarrationScript = {
     {
       id: "hook",
       scene: true,
-      text: "Nearly every analyst loop has a spreadsheet round, because that's where quick analysis still happens. The questions are rarely about menus. They're about what a formula does when you copy it, sort it, or point it at the wrong column.",
+      text: "Spreadsheet questions are rarely about menus.",
+    },
+    {
+      id: "hook-formula",
+      text: "They're about what a formula does when you copy it, sort it, or point it at the wrong column.",
       pauseAfter: 0.6,
     },
     {
@@ -142,10 +146,6 @@ export const script: NarrationScript = {
       id: "xlookup",
       text: "Question five. What does X lookup improve over both?",
       pauseAfter: 0.6,
-    },
-    {
-      id: "xlookup-newer",
-      text: "It's the newer lookup, in Excel three sixty-five and twenty twenty-one or later; older versions don't have it.",
     },
     {
       id: "xlookup-what",
@@ -244,7 +244,7 @@ export const script: NarrationScript = {
     {
       id: "rapid-in",
       scene: true,
-      text: "The last eight each fit in a single cell.",
+      text: "The last eight are things you'll meet in a sheet you inherit.",
       pauseAfter: 0.6,
     },
     {

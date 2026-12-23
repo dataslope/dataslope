@@ -6,18 +6,21 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * interview prep videos (agent-outputs/20261022-0445-data-scientist-interview-video-plan.md),
  * after content/interview/data-scientist/deep-learning.mdx. The page asks
  * sixteen questions; gradient descent and the learning rate are answered in
- * Part 3 (machine learning I), so this video takes the other fifteen: twelve
+ * Part 3, so this part takes the other fifteen: twelve
  * worked through, every number computed in NumPy, numbered aloud, then three
  * quickly (numbered 13 to 15 on screen only).
  *
  *   1. what one neuron computes; 2. why activations must be non-linear
  *      ("neuron").
- *   3. the common activations ("act").
+ *   3. which activation leaves units dead at zero, and the alternatives
+ *      ("act").
  *   4. backpropagation; 5. vanishing and exploding gradients ("backprop").
  *   6. SGD, momentum, RMSProp and Adam ("opt").
- *   7. overfitting in a network; 8. dropout; 9. weight decay and L2
+ *   7. overfitting in a network; 8. dropout, asked from its symptom, a
+ *      validation loss under the training loss; 9. weight decay and L2
  *      ("overfit").
- *   10. batch normalization ("bn").
+ *   10. batch normalization, asked from its symptom, a network that fails
+ *      on one example at a time ("bn").
  *   11. CNN, RNN or transformer; 12. self-attention ("arch").
  *   Quickly ("rapid-in"): the loss for each output layer; initialization;
  *   epoch, batch and iteration.
@@ -47,8 +50,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   - "act": softmax of 2, 1 and 0.1 is 0.66, 0.24 and 0.10.
  *   - "backprop", one sigmoid neuron (x 1.5, w 0.8, b -0.2, target 1): the
  *     three local slopes -0.538, 0.197 and 1.5 multiply to -0.159, and a
- *     finite difference agrees. The page's own block: sigmoid'(z) at -2, 0
- *     and 2 is 0.10499, 0.25 and 0.10499 by formula and by finite difference.
+ *     finite difference agrees.
  *     0.25 to the tenth is 9.5e-7; 1.5 to the tenth is 57.67.
  *   - "opt", the video's own ravine 0.5 (0.1 x^2 + 10 y^2) from (-8, 1),
  *     fifty full-gradient steps each at a rate that suits it: plain 3.07
@@ -88,10 +90,10 @@ export const script: NarrationScript = {
       pauseAfter: 0.6,
     },
     {
-      // Re-voiced after the take (review P3 #19): Q3, Q5, Q6 and Q11 are not
-      // networks with numbers, so the plan no longer says they are.
+      // Q3, Q5, Q6 and Q11 are not networks with numbers, so the plan claims
+      // only that every number is worked by hand.
       id: "plan",
-      text: "Of the fifteen questions in this video, twelve get worked through, with every number computed by hand in NumPy.",
+      text: "There are fifteen questions. Twelve get worked through, with every number computed by hand in NumPy.",
     },
     { id: "plan-quick", text: "Three quick ones close it.", pauseAfter: 0.7 },
     { id: "neuron-in", text: "The smallest piece first." },
@@ -124,7 +126,7 @@ export const script: NarrationScript = {
     {
       id: "act",
       scene: true,
-      text: "Question three. Compare the common activation functions.",
+      text: "Question three. Half the units in a layer output zero for every input. Which activation does that, and what are the alternatives?",
     },
     {
       // Re-voiced after the take (review P3 #13): why the flat ends matter.
@@ -138,7 +140,11 @@ export const script: NarrationScript = {
     },
     {
       id: "act-relu",
-      text: "ReLU, the rectified linear unit, passes positives through and zeroes the rest. It's cheap, it never flattens for positive inputs, and it's the default for hidden layers.",
+      text: "ReLU, the rectified linear unit, passes positives through and zeroes the rest.",
+    },
+    {
+      id: "act-relu-why",
+      text: "It's cheap, it never flattens for positive inputs, and it's the usual first choice in a plain network.",
     },
     {
       // Re-voiced after the take (review P3 #13): the problem by its name, and
@@ -164,14 +170,8 @@ export const script: NarrationScript = {
     {
       id: "backprop-chain",
       text: "For this one neuron, that's three local slopes: minus point five four, point two, and one point five. Their product, minus point one six, is the weight's gradient, and nudging the weight by hand gives the same number.",
-      pauseAfter: 0.6,
-    },
-    {
-      id: "backprop-page",
-      text: "The middle slope is the sigmoid's own, sigma times one minus sigma, and the page's code checks it the same way: point one oh five, point two five, point one oh five, by formula and by nudging alike.",
-      // A dense beat (a formula and five numbers): its table holds a moment
-      // longer before the cut (review P3 #14).
-      pauseAfter: 2.2,
+      // The finished product and its check hold a moment before the cut.
+      pauseAfter: 1.2,
     },
     {
       id: "vanish",
@@ -230,7 +230,15 @@ export const script: NarrationScript = {
     {
       id: "dropout",
       scene: true,
-      text: "Question eight. What does dropout do, and why does it help? On every training step, it zeroes a random share of a layer's activations, here half, and doubles the survivors, so the expected total stays the same. No unit can lean on any one neighbor, so what the network learns is spread out, like training many thinned networks at once. At inference, it's off.",
+      text: "Question eight. Validation loss is lower than training loss. Is that a bug, or is it dropout?",
+    },
+    {
+      id: "dropout-how",
+      text: "On every training step, it zeroes a random share of a layer's activations, here half, and doubles the survivors, so the expected total stays the same. No unit can lean on any one neighbor, so what the network learns is spread out, like training many thinned networks at once. At inference, it's off.",
+    },
+    {
+      id: "dropout-bug",
+      text: "And that's when validation loss is measured, so it may be no bug at all.",
       pauseAfter: 0.7,
     },
     {
@@ -256,7 +264,7 @@ export const script: NarrationScript = {
     {
       id: "bn",
       scene: true,
-      text: "Question ten. What is batch normalization, and why does it help?",
+      text: "Question ten. A network does well on whole batches, and badly on one example at a time. How could batch normalization cause that?",
     },
     {
       // Re-voiced after the take (review P3 #6): which axis it averages over.
@@ -270,7 +278,12 @@ export const script: NarrationScript = {
     },
     {
       id: "bn-why",
-      text: "It steadies training, tolerates larger learning rates, and makes the starting weights matter less. At inference it uses running averages instead of the batch. Transformers use layer norm, which normalizes across the features of each example.",
+      text: "It steadies training, tolerates larger learning rates, and makes the starting weights matter less. At inference it uses running averages instead of the batch.",
+    },
+    { id: "bn-off", text: "So if those averages are off, single examples come out wrong.", pauseAfter: 0.35 },
+    {
+      id: "bn-layer",
+      text: "Transformers use layer norm, which normalizes across the features of each example.",
       pauseAfter: 0.7,
     },
     { id: "arch-in", text: "The last two long ones are about the shape of the network itself." },

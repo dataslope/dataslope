@@ -4,7 +4,6 @@ import { EditorialPage, type EditorialProps } from "../../editorial/Page";
 import { useNarration } from "../../narration/NarrationContext";
 import { BpeScene } from "./BpeScene";
 import { BytesScene } from "./BytesScene";
-import { ChatScene } from "./ChatScene";
 import { FormatScene } from "./FormatScene";
 import { LoopScene } from "./LoopScene";
 import { ModelScene } from "./ModelScene";
@@ -24,8 +23,7 @@ const OVERLAP = 6;
  *   1. A next-token machine: ModelScene, LoopScene.
  *   2. Tokens: StrawScene, RateScene.
  *   3. Byte-pair encoding, by hand: BpeScene.
- *   4. Counts in practice: BytesScene, FormatScene, ChatScene (and the
- *      bridge to Unit 2).
+ *   4. Counts in practice: BytesScene, FormatScene.
  *
  * Every scene boundary is a narration cue, so new audio re-times the cuts
  * along with every animation inside them.
@@ -54,11 +52,8 @@ const Scenes: React.FC = () => {
       <Scene from={cut("bytes")} to={until(cut("formats"))} fade={6}>
         <BytesScene />
       </Scene>
-      <Scene from={cut("formats")} to={until(cut("chat"))} fade={6}>
+      <Scene from={cut("formats")} to={durationInFrames + OVERLAP} fade={6}>
         <FormatScene />
-      </Scene>
-      <Scene from={cut("chat")} to={durationInFrames + OVERLAP} fade={6}>
-        <ChatScene />
       </Scene>
     </>
   );

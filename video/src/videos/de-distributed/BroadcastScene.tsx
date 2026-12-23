@@ -78,13 +78,13 @@ export const BroadcastScene: React.FC = () => {
   const noShuffleAt = n.word("broadcast", "with no shuffle");
   const fitsAt = n.word("broadcast", "fits comfortably in memory");
   const lookupAt = n.word("broadcast", "like a lookup table");
-  const caseAt = n.word("bc-model", "The page's case");
+  const caseAt = n.word("bc-model", "Take");
   const tbAt = n.word("bc-model", "a two terabyte fact table");
   const mbAt = n.word("bc-model", "a twenty megabyte lookup");
-  const fiftyAt = n.word("bc-model", "Broadcast to fifty executors");
-  const gbAt = n.word("bc-model", "one gigabyte on the network");
-  const thresholdAt = n.word("bc-model", "Below a size threshold");
-  const hintAt = n.word("bc-model", "a hint forces it");
+  const fiftyAt = n.word("bc-send", "Broadcast to fifty executors");
+  const gbAt = n.word("bc-send", "one gigabyte on the network");
+  const thresholdAt = n.word("bc-send", "Below a size threshold");
+  const hintAt = n.word("bc-send", "a hint forces it");
   const q11At = n.word("smj", "Question eleven");
   const text11At = n.word("smj", "What is a sort-merge join");
   const defaultAt = n.word("smj", "Spark's default for two large tables");
@@ -228,7 +228,7 @@ export const BroadcastScene: React.FC = () => {
         </Note>
         <Note at={caseAt} x={NOTE_X} y={y(436)}>
           <span style={{ ...note(23, INK), display: "block", lineHeight: 1.4, whiteSpace: "nowrap" }}>
-            <span style={{ ...label(20, INK_SOFT) }}>The page&apos;s case</span>
+            <span style={{ ...label(20, INK_SOFT) }}>An example</span>
             <br />
             <span style={{ opacity: ease(frame, tbAt, 10) }}>
               <Num>{BROADCAST.factTB}</Num> TB fact table

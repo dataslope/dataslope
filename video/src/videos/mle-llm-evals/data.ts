@@ -1,7 +1,6 @@
 // What the mle-llm-evals video draws, read from results.json, which
 // check.mjs computed: arithmetic on the page's own inputs (its concept
-// checks, its 0.95^10) and on assumptions the narration says aloud, plus the
-// track's practice, counted. No judge, retriever or agent runs here. Pure: no
+// checks, its 0.95^10) and on assumptions the narration says aloud. No judge, retriever or agent runs here. Pure: no
 // React, no Remotion, so the scenes and any test can import it.
 import results from "./results.json" with { type: "json" };
 
@@ -48,10 +47,6 @@ export const CHAIN = results.chain as { page: Chain; reliable: Chain; shorter: C
  *  independently; pass@k = 1 - 0.2^k and pass^k = 0.8^k for k = 1..8.
  *  (pass@k reaches 0.99999 by k = 7, rounded here to 1: label it "≈100%".) */
 export const PASS_K = results.passK as { attempt: number; k: number[]; passAtK: number[]; passHatK: number[] };
-
-/** "close-practice": concept checks on every topic page (8 of 8), and the
- *  bank of 110 multiple-choice questions. */
-export const PRACTICE = results.practice as { topicPages: number; pagesWithConceptChecks: number; bank: number };
 
 /** Source lines, as the page's footnotes give them. */
 export const SOURCES = {

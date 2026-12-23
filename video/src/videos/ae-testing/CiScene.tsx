@@ -207,7 +207,7 @@ export const CiScene: React.FC = () => {
         <Box x={X0} y={cmdTop + h(18)} w={210} h={h(NODE.h)} at={prAt - 2} title="Pull request" size={22} out={q7Out} />
         <Flow points={[[X0 + 216, cmdTop + h(18) + h(NODE.h) / 2], [cmdX - 12, cmdTop + h(18) + h(NODE.h) / 2]]} at={runsAt - 4} out={q7Out} />
         <ListingTitle x={cmdX} top={cmdTop} at={runsAt} out={q7Out}>
-          The page&rsquo;s command
+          The slim CI command
         </ListingTitle>
         <Listing
           lines={CI.command}

@@ -9,7 +9,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * nine questions that are this video's, numbered aloud in the page's words,
  * with no quick round (the plan gives this video deep dives only):
  *
- *   1. What is OLTP vs OLAP, and how does storage differ? ("rows")
+ *   1. What is OLTP vs OLAP, and how does storage differ? ("rows"), asked as
+ *      why the two store the same rows differently, since Part 3 asks "OLTP
+ *      versus OLAP" about schemas.
  *   2. Why is columnar storage faster for analytics? ("cols")
  *   3. Compare Parquet, ORC, and Avro. ("fmt")
  *   4. Why is compression more effective in columnar formats? ("cmp")
@@ -49,8 +51,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * Facts. Every number ran in DuckDB v1.4.3 (DuckDB-Wasm 1.32.0; the page's
  * own blocks run on Postgres, which cannot read the Parquet files and folders
  * measured here), by check.mjs into results.json, which data.ts
- * reads. The table is the video's own, said aloud as "made up for this
- * video": a million rows with the page's six `sales` columns, 2024 in date
+ * reads. The table is the video's own, said aloud as "a million made-up
+ * sales": a million rows with the page's six `sales` columns, 2024 in date
  * order, region, category, units and amount drawn with setseed(0.42). Sizes
  * are file lengths, and "reads" is what DuckDB's file statistics counted.
  * Megabytes and kilobytes are decimal (10^6, 10^3 bytes).
@@ -98,7 +100,15 @@ export const script: NarrationScript = {
     {
       id: "hook",
       scene: true,
-      text: "Every pipeline ends by writing data somewhere. Here are a million sales, made up for this video, written twice. As a CSV file, they take thirty-nine point two megabytes. As Parquet, a columnar file format, nine point four.",
+      text: "Every pipeline ends by writing data somewhere.",
+    },
+    {
+      id: "hook-sales",
+      text: "Here are a million made-up sales, written twice.",
+    },
+    {
+      id: "hook-files",
+      text: "As a CSV file, they take thirty-nine point two megabytes. As Parquet, a columnar file format, nine point four.",
       pauseAfter: 0.5,
     },
     {
@@ -122,7 +132,7 @@ export const script: NarrationScript = {
     {
       id: "rows",
       scene: true,
-      text: "Question one. What is OLTP versus OLAP, and how does storage differ?",
+      text: "Question one. Why do the app's database and the warehouse store the same rows differently?",
     },
     {
       id: "rows-oltp",
@@ -137,7 +147,11 @@ export const script: NarrationScript = {
     },
     {
       id: "cols",
-      text: "Question two. Why is columnar storage faster for analytics? A query reads only the columns it names. The page's query names three of six: category, units and amount.",
+      text: "Question two. Why is columnar storage faster for analytics? A query reads only the columns it names.",
+    },
+    {
+      id: "cols-three",
+      text: "The revenue query names three of six: category, units and amount.",
       pauseAfter: 0.5,
     },
     {
@@ -260,6 +274,12 @@ export const script: NarrationScript = {
     {
       id: "part-bad",
       text: "Not a customer ID: that makes millions of tiny folders.",
+    },
+    {
+      // The twelve files here are about 0.8 MB each, far under Question 7's
+      // target; Analytics Engineer Part 6 says the same of a million rows.
+      id: "part-small",
+      text: "And a million rows is too small to split outside a demo. Wait until each folder would hold about a gigabyte.",
       pauseAfter: 0.6,
     },
     {
@@ -293,7 +313,7 @@ export const script: NarrationScript = {
     },
     {
       id: "cl-pair",
-      text: "In practice, partition by date, then cluster by the next column queries filter on, like region.",
+      text: "A common layout partitions by date, then clusters by the next column queries filter on, like region. Some engines pick the layout for you, but the goal is the same: skip what can't match.",
       pauseAfter: 0.8,
     },
 
@@ -329,7 +349,11 @@ export const script: NarrationScript = {
     {
       id: "cost",
       scene: true,
-      text: "Question eight. What drives cost in a cloud data warehouse, and how do you control it? Most bill for the data a query scans, like BigQuery, or for the compute time it uses, like Snowflake and Redshift.",
+      text: "Question eight. What drives cost in a cloud data warehouse, and how do you control it?",
+    },
+    {
+      id: "cost-two",
+      text: "Mostly two things: the data your queries scan, and the compute time they use.",
     },
     {
       id: "cost-store",
@@ -378,7 +402,7 @@ export const script: NarrationScript = {
     {
       id: "next-round",
       scene: true,
-      text: "Keeping it running on time is the next round. Next: orchestration and reliability.",
+      text: "Next: orchestration and reliability.",
     },
   ],
 };

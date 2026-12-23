@@ -11,15 +11,15 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *      the question a test asks, the null, the courtroom, the five steps on
  *      the lesson's worked example, one- against two-sided. It opens on Unit
  *      6's bridge: an interval gives plausible values, a test asks about one.
- *   2. The p-value ("coin" to "same"), after p-values.mdx: the tail area of a
+ *   2. The p-value ("coin" to "size"), after p-values.mdx: the tail area of a
  *      simulated null distribution, then what it is not: the chance the null
  *      is true, or the size of an effect.
  *   3. Looking many times ("uniform" to "bonferroni"), after p-values.mdx and
  *      statistical-fallacies.mdx: uniform p-values under the null, twenty
  *      tests of nothing, sixty-four percent, peeking, and the cure.
- *   4. Errors and power ("grid" to "inflate"), after errors-and-power.mdx and
- *      ab-testing.mdx: the two errors, power by simulation, the tradeoff that
- *      only more data escapes, sizing an A/B test, the winner's curse.
+ *   4. Errors and power ("grid" to "inflate"), after errors-and-power.mdx:
+ *      the two errors, power by simulation, the tradeoff that only more data
+ *      escapes, the winner's curse. Sizing an A/B test is told in Unit 9.
  *   5. t-tests ("ratio" to "own"), after t-tests.mdx: signal over noise, the
  *      three designs, pairing.
  *   6. ANOVA and chi-square ("groups" to "related"), after
@@ -45,8 +45,6 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   - the one-vs-two-sided chart: cutoffs 1.96 and 1.645 (scipy norm.ppf).
  *   - p-values tail area (seed 0): 100,000 runs of 100 fair flips; 62 heads
  *     is 12 from 50; p = 0.0211, "two point one percent" (exact test 0.0210).
- *   - p-values fixed effect (seed 7): 0.1 effect; p prints 0.8271 at 20 per
- *     group, 0.0004 at 1,000 and 0.0000 at 100,000.
  *   - errors-and-power Type I block (seed 3): 5,000 null p-values, flat over
  *     twenty bins, 4.76% at or under 0.05.
  *   - p-values twenty tests (seed 123): one under 0.05, test 14 at 0.033;
@@ -54,8 +52,6 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   - errors-and-power power block (seed 0): effect 0.5, 30 per group, 2,000
  *     runs, 950 reject, power 0.475; power by n (seed 1): 0.61 at 40, 0.90
  *     at 80; the 0.80 design target.
- *   - ab-testing: 10% to 12% at 80% power needs 3,841 per arm; the same
- *     formula for 10% to 11% needs 14,751, 3.84 times as many.
  *   - errors-and-power winner's curse (seed 4): effect 0.3, 15 per group,
  *     12% significant, those average 0.852, all runs 0.295.
  *   - t-tests paired block (seed 42): 25 patients, mean change 7.09; Welch on
@@ -222,14 +218,8 @@ export const script: NarrationScript = {
       text: "The chance of the data, given the null, isn't the chance of the null, given the data. Swap them, and you've made the prosecutor's fallacy.",
       pauseAfter: 1.0,
     },
-    { id: "size", text: "Nor is it the size of an effect. Hold a tiny effect fixed, and only grow the sample.", pauseAfter: 0.3 },
-    {
-      id: "collapse",
-      text: "Twenty per group, p is point eight three. A thousand, point zero zero zero four. A hundred thousand, and it prints as zero.",
-      pauseAfter: 0.35,
-    },
-    { id: "same", text: "The effect never changed. Only how much data could see it." },
-    { id: "hack-in", text: "Which leads to the easiest way to fool yourself." },
+    { id: "size", text: "Nor is it the size of an effect.", pauseAfter: 0.7 },
+    { id: "hack-in", text: "And p-values make it easy to fool yourself." },
 
     // ── Part 3. Looking many times ────────────────────────────────────────
     {
@@ -310,17 +300,6 @@ export const script: NarrationScript = {
       pauseAfter: 0.35,
     },
     { id: "target", text: "Studies are usually designed for at least eighty percent." },
-    {
-      id: "ab",
-      scene: true,
-      text: "That's why an A-B test is sized before it starts. To catch a lift from ten percent to twelve, with eighty percent power, takes three thousand, eight hundred and forty-one users in each arm.",
-      pauseAfter: 0.35,
-    },
-    {
-      id: "halve",
-      text: "Halve the lift, to eleven, and it takes fourteen thousand, seven hundred and fifty-one. Nearly four times as many.",
-      pauseAfter: 0.45,
-    },
     {
       id: "curse",
       scene: true,

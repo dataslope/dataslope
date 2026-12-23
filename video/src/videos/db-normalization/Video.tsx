@@ -28,7 +28,7 @@ const OVERLAP = 6;
  *   2. First normal form: CellScene, ChildScene.
  *   3. Second normal form: PairScene.
  *   4. Third normal form: ChainScene, OathScene.
- *   5. Denormalization: SummaryScene, PriceScene, and CloseScene's bridge.
+ *   5. Denormalization: SummaryScene, PriceScene, CloseScene.
  *
  * Every scene boundary is a narration cue, so new audio re-times the cuts
  * along with every animation inside them.

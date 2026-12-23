@@ -72,9 +72,9 @@ export const RunningScene: React.FC = () => {
   const orderedAt = n.word("running-sum", "ordered by day");
   const rowsBetweenAt = n.word("running-sum", "rows between unbounded preceding");
   const upAt = n.word("running-sum", "everything from the start up to here");
-  const daysAt = n.word("running-sum", "twenty-four days");
-  const tenAt = n.word("running-sum", "climbs from ten");
-  const elevenAt = n.word("running-sum", "four hundred eleven");
+  const daysAt = n.word("running-climb", "twenty-four days");
+  const tenAt = n.word("running-climb", "climbs from ten");
+  const elevenAt = n.word("running-climb", "four hundred eleven");
   const avgAt = n.word("running-move", "Average over six preceding");
   const sevenAt = n.word("running-move", "seven-row trailing average");
   const fewerAt = n.word("running-move", "The first six windows");

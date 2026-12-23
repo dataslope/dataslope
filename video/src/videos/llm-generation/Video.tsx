@@ -2,6 +2,7 @@ import React from "react";
 import { Scene } from "../../components/Scene";
 import { EditorialPage, type EditorialProps } from "../../editorial/Page";
 import { useNarration } from "../../narration/NarrationContext";
+import { AssistantScene } from "./AssistantScene";
 import { BillScene } from "./BillScene";
 import { CostScene } from "./CostScene";
 import { FixScene } from "./FixScene";
@@ -30,8 +31,8 @@ const OVERLAP = 6;
  *   1. Sampling: ScoreScene, TempScene, TopPScene, RunsScene.
  *   2. Why models hallucinate: PlausibleScene, RiskScene, FixScene.
  *   3. Context windows: WindowScene, CostScene, MiddleScene, SquareScene.
- *   4. Reasoning models: ThinkScene, ReturnsScene, BillScene (and the bridge
- *      to Unit 4).
+ *   4. From model to assistant, and reasoning models: AssistantScene,
+ *      ThinkScene, ReturnsScene, BillScene.
  *
  * Every scene boundary is a narration cue, so new audio re-times the cuts
  * along with every animation inside them.
@@ -72,8 +73,11 @@ const Scenes: React.FC = () => {
       <Scene from={cut("middle")} to={until(cut("square"))} fade={6}>
         <MiddleScene />
       </Scene>
-      <Scene from={cut("square")} to={until(cut("think"))} fade={6}>
+      <Scene from={cut("square")} to={until(cut("raw"))} fade={6}>
         <SquareScene />
+      </Scene>
+      <Scene from={cut("raw")} to={until(cut("think"))} fade={6}>
+        <AssistantScene />
       </Scene>
       <Scene from={cut("think")} to={until(cut("returns"))} fade={6}>
         <ThinkScene />

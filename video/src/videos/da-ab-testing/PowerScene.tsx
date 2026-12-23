@@ -19,11 +19,13 @@ const BARS = { x0: X0 + 260, max: 620, y: 640, pitch: 92 };
 const CURVES = { x0: 140, x1: 1000, base: 790, height: 330 };
 const POWER = { x0: 1170, x1: 1760, base: 790, top: 430 };
 
-const count = (v: number) => Math.round(v).toLocaleString("en-US");
+/** To the nearest ten, as the narration says it: the formula's last digit
+ *  changes with the version of it a calculator uses. */
+const count = (v: number) => (Math.round(v / 10) * 10).toLocaleString("en-US");
 
 /**
- * Questions 10, 11 and 12. The course's sample sizes, 3,841 users per arm to
- * catch 10% rising to 12% and 14,751 to catch 11%, drawn to scale beside
+ * Questions 10, 11 and 12. The course's sample sizes, about 3,840 users per arm
+ * to catch 10% rising to 12% and about 14,750 to catch 11%, drawn to scale beside
  * power against users for three lifts, which is up from "smaller effects
  * become detectable" through question 12; then the two curves every power
  * calculation is about: what a test sees with no effect and with one placed
@@ -50,9 +52,9 @@ export const PowerScene: React.FC = () => {
   const followsAt = n.word("power-mde", "the sample size follows");
   const worthAt = n.word("power-worth", "worth the cost of shipping");
   const twelveAt = n.word("power-n", "rising to twelve");
-  const nAt = n.word("power-n", "three thousand eight hundred forty-one");
+  const nAt = n.word("power-n", "three thousand eight hundred forty");
   const halveAt = n.word("power-n", "Halve the lift");
-  const fourteenAt = n.word("power-n", "fourteen thousand seven hundred fifty-one");
+  const fourteenAt = n.word("power-n", "fourteen thousand seven hundred fifty");
   const fourAt = n.word("power-n", "nearly four times");
   const q11At = n.word("errors", "Question eleven");
   const q11TextAt = n.word("errors", "What are Type one");
@@ -154,7 +156,7 @@ export const PowerScene: React.FC = () => {
           </span>
         </Note>
         <Note at={twelveAt - 6} x={X0} y={y(BARS.y) - h(64)} out={out10}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Users in each arm, 80% power, 5% significance</span>
+          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Users needed in each arm, to the nearest ten: 80% power, 5% significance</span>
         </Note>
         {sizes.map((s, i) => {
           const p = ease(frame, s.at, 20);

@@ -4,11 +4,11 @@ import { ease } from "../../components/motion";
 import { sx, type XScale } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
 import { fmt, headline, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER } from "../../editorial/style";
-import { FigLabel, Ink, NextLine } from "../../editorial/ui";
+import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { BINS } from "./data";
-import { Bracket, DATA, Drift, lerp, Mark, Pulse, SOFT_FILL, STAT, STAT_INK, Svg, Tag } from "./parts";
+import { Bracket, DATA, Drift, lerp, Pulse, SOFT_FILL, STAT, STAT_INK, Svg, Tag } from "./parts";
 
 const W = 680;
 const COL = [160, 1060] as const;
@@ -28,8 +28,7 @@ const scaleAt = (x0: number): XScale => ({ lo: BINS.lo, hi: BINS.hi, x0, x1: x0 
 /**
  * Part 4 closes: which plot when, the lesson's four, all drawn from the same
  * thousand values as the bin trap, so the box plot's blindness to the second
- * peak is there to see beside the violin that shows it. Then the habit, and
- * the bridge to probability.
+ * peak is there to see beside the violin that shows it. Then the habit.
  */
 export const WhichScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -51,22 +50,8 @@ export const WhichScene: React.FC = () => {
   const shapeAt = n.word("violin", "shape");
   const habitFrom = n.beat("habit").from;
   const firstAt = n.word("habit", "FIRST");
-  const haveAt = n.word("next", "data you have");
-  const seenAt = n.word("next", "haven't seen");
-  const meansAt = n.word("next", "means");
   const eachAt = n.word("ecdf", "each point");
   const summarizeAt = n.word("habit", "summarize");
-  const summaryAt = n.word("next", "summary");
-  const plotWordAt = n.word("next", "plot");
-  const whatAt = n.word("next", "what a probability");
-  const evenAt = n.word("next", "even");
-  const startingAt = n.word("next", "starting");
-  const needAt = n.word("next", "need");
-
-  const fade = 1 - ease(frame, seenAt - 4, 20) * 0.6;
-  /** After the last word, the four figures clear away one at a time. */
-  const clear = (i: number) => 1 - ease(frame, evenAt + 6 + i * 14, 14);
-  const glow = ease(frame, plotWordAt - 2, 8) * (1 - ease(frame, plotWordAt + 12, 14));
 
   // ── Histogram: twenty bins, flicked to eighty and back on "a few bin widths" ──
   const hs = scaleAt(COL[0]);
@@ -123,7 +108,7 @@ export const WhichScene: React.FC = () => {
 
   return (
     <AbsoluteFill>
-      {/* ── Sound: each of the four plots, the bridge ── */}
+      {/* ── Sound: each of the four plots ── */}
       <Sfx name="el-sprinkle" at={histAt - 4} level={-34} />
       <Sfx name="el-pencil" at={ecdfAt - 4} level={-33} />
       <Sfx name="el-pop" at={boxAt - 4} level={-30} />
@@ -143,16 +128,16 @@ export const WhichScene: React.FC = () => {
         </Ink>
       </div>
 
-      <div style={{ position: "absolute", inset: 0, opacity: fade }}>
-        <FigLabel n="13" title="The same thousand values, four ways" at={plotsFrom + 4} x={160} y={y(330)} out={evenAt + 6} />
-        <Drift from={plotsFrom} to={meansAt + 40} scale={0.02} origin={[960, y(640)]}>
+      <div style={{ position: "absolute", inset: 0 }}>
+        <FigLabel n="13" title="The same thousand values, four ways" at={plotsFrom + 4} x={160} y={y(330)} />
+        <Drift from={plotsFrom} to={n.beat("habit").to + 40} scale={0.02} origin={[960, y(640)]}>
 
-          <div style={{ position: "absolute", inset: 0, opacity: clear(0) }}>
+          <div style={{ position: "absolute", inset: 0 }}>
             {panel(COL[0], y(ROW1_TITLE), "Histogram", "the shape of one variable", shapeOfAt)}
           {/* Histogram. */}
           <Svg>
             {Array.from({ length: 80 }, (_, i) => {
-              const d = lerp(coarse.density[Math.floor(i / 4)], fine.density[i], flick) * histIn(Math.floor(i / 4)) * (1 + glow * 0.06);
+              const d = lerp(coarse.density[Math.floor(i / 4)], fine.density[i], flick) * histIn(Math.floor(i / 4));
               if (d <= 0) return null;
               const fw = W / 80;
               return <rect key={i} x={hs.x0 + i * fw} y={base1 - d * histUnit} width={fw + 0.4} height={d * histUnit} fill={DATA} />;
@@ -165,7 +150,7 @@ export const WhichScene: React.FC = () => {
 
           </div>
 
-          <div style={{ position: "absolute", inset: 0, opacity: clear(1) }}>
+          <div style={{ position: "absolute", inset: 0 }}>
             {panel(COL[1], y(ROW1_TITLE), "ECDF", "empirical cumulative distribution", percentilesAt)}
           {/* ECDF, and one percentile read off it. */}
           <Svg opacity={ease(frame, ecdfAt - 6, 10)}>
@@ -181,7 +166,6 @@ export const WhichScene: React.FC = () => {
             </Svg>
           ) : null}
           <Pulse x={readX} y={readY} at={eachAt - 2} color={STAT} r={6} />
-          <Pulse x={readX} y={readY} at={haveAt} color={STAT} r={6} />
           <Tag x={es.x0 - 8} y={readY - 14} opacity={read} color={STAT_INK} size={21} bold align="right">
             half
           </Tag>
@@ -194,7 +178,7 @@ export const WhichScene: React.FC = () => {
 
           </div>
 
-          <div style={{ position: "absolute", inset: 0, opacity: clear(2) }}>
+          <div style={{ position: "absolute", inset: 0 }}>
             {panel(COL[0], y(ROW2_TITLE), "Box plot", "a five-number summary", boxAt)}
           {/* Box plot. */}
           {box > 0 ? (
@@ -208,9 +192,6 @@ export const WhichScene: React.FC = () => {
             </Svg>
           ) : null}
           <Pulse x={q1} y={mid2 - h(BOX_H) / 2} at={quartilesAt - 2} color={INK} r={5} />
-          <Pulse x={med} y={mid2 - h(BOX_H) / 2} at={summaryAt - 2} color={INK} r={6} />
-          <Pulse x={med} y={mid2 - h(BOX_H) / 2} at={needAt - 2} color={STAT} r={6} />
-          <Pulse x={readX} y={readY} at={needAt + 4} color={STAT} r={6} />
           <Pulse x={q3} y={mid2 - h(BOX_H) / 2} at={quartilesAt + 4} color={INK} r={5} />
           {ease(frame, secondAt - 4, 14) > 0 ? (
             <Svg opacity={ease(frame, secondAt - 4, 14)}>
@@ -224,7 +205,7 @@ export const WhichScene: React.FC = () => {
 
           </div>
 
-          <div style={{ position: "absolute", inset: 0, opacity: clear(3) }}>
+          <div style={{ position: "absolute", inset: 0 }}>
             {panel(COL[1], y(ROW2_TITLE), "Violin", "the shape a box leaves out", violinAt)}
           {/* Violin. */}
           <Svg opacity={ease(frame, violinAt - 6, 10)}>
@@ -254,10 +235,6 @@ export const WhichScene: React.FC = () => {
 
         </Drift>
       </div>
-
-      <NextLine at={startingAt - 2} x={160} y={y(878)} width={1000}>
-        <Mark at={whatAt}>what a probability means</Mark>.
-      </NextLine>
     </AbsoluteFill>
   );
 };

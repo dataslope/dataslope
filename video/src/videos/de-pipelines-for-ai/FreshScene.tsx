@@ -35,14 +35,14 @@ export const FreshScene: React.FC = () => {
   const loadAt = n.word("fresh", "an incremental load");
   const idAt = n.word("fresh", "a stable id and a content hash");
   const compareAt = n.word("fresh", "compare with what's indexed");
-  const exampleAt = n.word("fresh-run", "In the page's example");
+  const exampleAt = n.word("fresh-run", "Here");
   const changedAt = n.word("fresh-run", "doc one, chunk one changed");
   const newAt = n.word("fresh-run", "doc three is new");
   const embedAt = n.word("fresh-run", "embed those two");
-  const goneAt = n.word("fresh-run", "Doc two is gone");
-  const deleteAt = n.word("fresh-run", "delete it");
-  const zeroAt = n.word("fresh-run", "Doc one, chunk zero");
-  const nothingAt = n.word("fresh-run", "costs nothing");
+  const goneAt = n.word("fresh-gone", "Doc two is gone");
+  const deleteAt = n.word("fresh-gone", "delete it");
+  const zeroAt = n.word("fresh-gone", "Doc one, chunk zero");
+  const nothingAt = n.word("fresh-gone", "costs nothing");
   const skipAt = n.word("fresh-leak", "Skip the deletes");
   const keepsAt = n.word("fresh-leak", "keeps answering questions");
   const leakAt = n.word("fresh-leak", "a data leak at worst");
@@ -84,7 +84,7 @@ export const FreshScene: React.FC = () => {
         {/* The page's block and what it printed. */}
         <Note at={loadAt - 2} x={X0} y={listTop - 40}>
           <span style={{ ...label(21, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
-            An incremental load, keyed by content: the page&apos;s block, run in Pyodide
+            An incremental load, keyed by content, run in Python
           </span>
         </Note>
         <Listing

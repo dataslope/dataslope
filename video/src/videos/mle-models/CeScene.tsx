@@ -40,9 +40,9 @@ export const CeScene: React.FC = () => {
   const wrongAt = n.word("ce-grad", "confidently wrong");
   const ceAt = n.word("ce-grad", "Cross-entropy's gradient");
   const errorAt = n.word("ce-grad", "just the error");
-  const runFrom = n.beat("ce-run").from;
-  const startAt = n.word("ce-run", "Start the page's model confidently wrong");
-  const fourteenAt = n.word("ce-run", "fourteen percent");
+  const runFrom = n.beat("ce-start").from;
+  const startAt = n.word("ce-start", "Start question four's model confidently wrong");
+  const fourteenAt = n.word("ce-start", "fourteen percent");
   const ceRunAt = n.word("ce-run", "Cross-entropy reaches");
   const twentyFourAt = n.word("ce-run", "twenty-four steps");
   const mseAt = n.word("ce-run", "Squared error, at the same rate");
@@ -135,7 +135,7 @@ export const CeScene: React.FC = () => {
         {/* ── From a confidently wrong start ── */}
         <Fade at={runFrom - 4}>
           <Line at={startAt} x={X0} y={y(300)} size={26} color={INK_SOFT}>
-            The page&apos;s model, started confidently wrong; full-batch steps at rate {CE.rate}
+            Question 4&apos;s model, started confidently wrong; full-batch steps at rate {CE.rate}
           </Line>
           <Axes
             x={T.x}

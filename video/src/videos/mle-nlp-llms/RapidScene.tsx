@@ -229,8 +229,6 @@ const Randomness: React.FC<{ c: Ctx }> = ({ c }) => {
   const toppAt = c.w("r-random", "top-p, the smallest set");
   const lowAt = c.w("r-random", "Keep it low for extraction");
   const brainAt = c.w("r-random", "higher for brainstorming");
-  const hostAt = c.w("r-random-host", "A hosted reasoning model");
-  const steerAt = c.w("r-random-host", "you steer with the prompt");
   const L = ILLUS;
   const T = 1 + (0.25 - 1) * ease(frame, zeroAt + 4, 20) + (2.2 - 0.25) * ease(frame, higherAt + 4, 24) + (1 - 2.2) * ease(frame, topkAt - 8, 16);
   const probs = softmax(L.nextScores, T);
@@ -277,13 +275,6 @@ const Randomness: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line at={lowAt} x={R_X} y={c.y(770)} size={26}>
         Low for extraction<span style={{ opacity: ease(frame, brainAt, 10) }}>, higher for brainstorming</span>
       </Line>
-      {/* The page's follow-up: a hosted model may not take these settings. */}
-      <Line at={hostAt} x={R_X} y={c.y(822)} size={24} weight={600}>
-        Hosted reasoning models may refuse them
-      </Line>
-      <Line at={steerAt} x={R_X} y={c.y(822) + c.h(38)} size={22} color={INK_SOFT}>
-        Steer with the prompt, reasoning effort, structured outputs
-      </Line>
     </>
   );
 };
@@ -291,49 +282,44 @@ const Randomness: React.FC<{ c: Ctx }> = ({ c }) => {
 // ── 19. Evaluation ──────────────────────────────────────────────────────────
 
 const Evaluation: React.FC<{ c: Ctx }> = ({ c }) => {
-  const taskAt = c.w("r-eval", "depends on the task");
-  const cols = [
-    { task: "Language modeling", metric: "Perplexity", at: c.w("r-eval", "perplexity") },
-    { task: "Translation", metric: "BLEU", at: c.w("r-eval", "BLEU for translation") },
-    { task: "Summaries", metric: "ROUGE", at: c.w("r-eval", "ROUGE for summaries") },
-    { task: "Extracted answers", metric: "Exact match, F1", at: c.w("r-eval", "exact match and F1") },
-  ];
-  const overlapAt = c.w("r-eval", "Overlap misses meaning");
+  const frame = useCurrentFrame();
+  const taskAt = c.w("r-eval", "starts from the task");
+  const exactAt = c.w("r-eval", "exact match");
+  const oneAt = c.w("r-eval", "one right answer");
   const humanAt = c.w("r-eval", "human ratings");
-  const judgeAt = c.w("r-eval", "LLM judges");
-  const heldAt = c.w("r-eval", "a held-out set");
-  const realAt = c.w("r-eval", "looks like real use");
-  const CX = [R_X, R_X + 240, R_X + 480, R_X + 720];
+  const judgeAt = c.w("r-eval", "a checked LLM judge");
+  const isntAt = c.w("r-eval", "where there isn't");
+  const overlapAt = c.w("r-eval", "Word-overlap scores");
+  const missAt = c.w("r-eval", "miss meaning");
+  const tenAt = c.w("r-eval", "Part ten");
+  const RX = R_X + 400;
+  const top = c.y(430);
   return (
     <>
       <Line at={taskAt} x={R_X} y={c.y(340)} size={28}>
-        It depends on the task
+        It starts from the task
       </Line>
-      {cols.map((col, i) => (
-        <React.Fragment key={col.task}>
-          {i > 0 ? <ColumnRule x={CX[i] - 22} top={c.y(420)} height={c.h(90)} at={col.at} /> : null}
-          <Line at={col.at} x={CX[i]} y={c.y(420)} size={21} color={INK_SOFT}>
-            {col.task}
-          </Line>
-          <Line at={col.at + 4} x={CX[i]} y={c.y(460)} size={28} weight={600}>
-            {col.metric}
-          </Line>
-        </React.Fragment>
-      ))}
-      <Line at={overlapAt} x={R_X} y={c.y(560)} size={24} color={ACCENT_INK} weight={600}>
-        Overlap misses meaning
+      <Line at={exactAt} x={R_X} y={top} size={24} color={INK_SOFT}>
+        <Mark at={oneAt}>One right answer</Mark>
       </Line>
-      <Line at={overlapAt + 30} x={R_X} y={c.y(640)} size={24}>
-        So teams add
+      <Chip x={R_X} y={top + c.h(52)} at={exactAt + 4} tone="green" size={24}>
+        Exact match
+      </Chip>
+      <ColumnRule x={RX - 40} top={top} height={c.h(160)} at={humanAt} />
+      <Line at={humanAt} x={RX} y={top} size={24} color={INK_SOFT}>
+        <Mark at={isntAt}>No single right answer</Mark>
       </Line>
-      <Chip x={R_X + 180} y={c.y(636)} at={humanAt} tone="green" size={24}>
+      <Chip x={RX} y={top + c.h(52)} at={humanAt + 4} tone="green" size={24}>
         Human ratings
       </Chip>
-      <Chip x={R_X + 390} y={c.y(636)} at={judgeAt} tone="green" size={24}>
-        LLM judges
+      <Chip x={RX} y={top + c.h(108)} at={judgeAt} tone="green" size={24}>
+        LLM judge, checked against people
       </Chip>
-      <Line at={heldAt} x={R_X} y={c.y(720)} size={24}>
-        On a held-out set <Mark at={realAt + 4}>that looks like real use</Mark>
+      <Line at={overlapAt} x={R_X} y={c.y(660)} size={24} color={ACCENT_INK} weight={600}>
+        BLEU, ROUGE: shared words<span style={{ opacity: ease(frame, missAt, 10) }}>, not meaning</span>
+      </Line>
+      <Line at={tenAt} x={R_X} y={c.y(740)} size={24} color={INK_SOFT}>
+        In full: Part <Num>10</Num>, evaluating LLM systems
       </Line>
     </>
   );

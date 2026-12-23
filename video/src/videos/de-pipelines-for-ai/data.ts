@@ -24,7 +24,6 @@ export const FILTER = results.filter;
 export const HYBRID = results.hybrid;
 export const BACKFILL = results.backfill;
 export const CHUNK = results.chunk;
-export const PRACTICE = results.practice;
 
 /** A share as a percent, the way the narration says it. */
 export const pct = (x: number, digits = 0) => `${(x * 100).toFixed(digits)}%`;

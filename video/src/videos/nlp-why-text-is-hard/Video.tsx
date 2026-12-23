@@ -10,7 +10,7 @@ import { MessScene } from "./MessScene";
 import { OrderScene } from "./OrderScene";
 import { PipelineScene } from "./PipelineScene";
 import { RulesScene } from "./RulesScene";
-import { SplitScene } from "./SplitScene";
+import { WhyScene } from "./WhyScene";
 
 /** Frames a scene is up before its beat's first word. */
 const LEAD = 8;
@@ -23,11 +23,10 @@ const OVERLAP = 6;
  * list and count from the lessons' own code run in NLTK 3.9.4 (measure.py,
  * data.ts):
  *
- *   1. Text is unstructured, ambiguous and messy: HookScene,
- *      AmbiguityScene, MessScene, SplitScene.
+ *   1. Text is unstructured, ambiguous and messy, and why these tools are
+ *      still worth learning: HookScene, WhyScene, AmbiguityScene, MessScene.
  *   2. What an NLP system does: LayersScene, RulesScene.
- *   3. The pipeline: PipelineScene, HalvesScene, OrderScene (and the bridge
- *      to Unit 2).
+ *   3. The pipeline: PipelineScene, HalvesScene, OrderScene.
  *
  * Every scene boundary is a narration cue, so new audio re-times the cuts
  * along with every animation inside them.
@@ -38,17 +37,17 @@ const Scenes: React.FC = () => {
   const until = (frame: number) => frame + OVERLAP;
   return (
     <>
-      <Scene from={0} to={until(cut("ambiguity"))} fade={6}>
+      <Scene from={0} to={until(cut("why"))} fade={6}>
         <HookScene />
+      </Scene>
+      <Scene from={cut("why")} to={until(cut("ambiguity"))} fade={6}>
+        <WhyScene />
       </Scene>
       <Scene from={cut("ambiguity")} to={until(cut("contractions"))} fade={6}>
         <AmbiguityScene />
       </Scene>
-      <Scene from={cut("contractions")} to={until(cut("split"))} fade={6}>
+      <Scene from={cut("contractions")} to={until(cut("layers"))} fade={6}>
         <MessScene />
-      </Scene>
-      <Scene from={cut("split")} to={until(cut("layers"))} fade={6}>
-        <SplitScene />
       </Scene>
       <Scene from={cut("layers")} to={until(cut("rules"))} fade={6}>
         <LayersScene />

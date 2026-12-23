@@ -254,7 +254,7 @@ export const TopicScene: React.FC = () => {
         <Note at={orderAt} x={LANE_X + LANE_W + 24} y={laneTop(avaLane) + laneH / 2 - h(16)} out={insideAt + 10}>
           <span style={{ ...label(21, USER_INK.ava), fontWeight: 500, whiteSpace: "nowrap" }}>← ava's clicks, offsets 0 to 4, in arrival order</span>
         </Note>
-        <Legend x={LANE_X} y={laneTop(2) + laneH + h(58)} at={flyAt(0) + 4} out={addAt - 4} note="· the video's own stream" />
+        <Legend x={LANE_X} y={laneTop(2) + laneH + h(58)} at={flyAt(0) + 4} out={addAt - 4} note="· an example stream" />
         <Note at={acrossAt + 6} x={LANE_X} y={laneTop(2) + laneH + h(10)} out={partsOut}>
           <span style={{ ...label(20, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
             In order of arrival: <b style={{ color: USER_INK.dee }}>dee</b>'s click from <Num>{deeClick.t}</Num> s sits after{" "}

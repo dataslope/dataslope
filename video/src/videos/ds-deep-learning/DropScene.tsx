@@ -27,9 +27,11 @@ const ROW_B = 470;
 const VAL = { left: 1200, right: 1760, top: 400, bottom: 720 };
 
 /**
- * Questions 8 and 9. Dropout on one real draw at p = 0.5: eight
+ * Questions 8 and 9. Why validation loss can sit under training loss:
+ * dropout on one real draw at p = 0.5: eight
  * activations, a mask that keeps four and doubles them, the zeroed four
- * struck; the total over 100,000 draws matches the total going in. Then
+ * struck; the total over 100,000 draws matches the total going in; and off
+ * at inference, which is how validation loss is scored. Then
  * weight decay against an L2 penalty under plain SGD, one step each from the
  * same weights, landing on identical numbers, because the penalty
  * λ/2 · ‖w‖² has gradient λw; why Adam breaks that (it divides λw by each
@@ -43,15 +45,17 @@ export const DropScene: React.FC = () => {
 
   const from = n.beat("dropout").from;
   const qAt = n.word("dropout", "Question eight");
-  const textAt = n.word("dropout", "What does dropout do");
-  const stepAt = n.word("dropout", "On every training step");
-  const zeroesAt = n.word("dropout", "it zeroes a random share");
-  const halfAt = n.word("dropout", "here half");
-  const doublesAt = n.word("dropout", "doubles the survivors");
-  const expectedAt = n.word("dropout", "the expected total stays the same");
-  const leanAt = n.word("dropout", "No unit can lean");
-  const thinnedAt = n.word("dropout", "many thinned networks");
-  const inferenceAt = n.word("dropout", "At inference");
+  const textAt = n.word("dropout", "Validation loss is lower");
+  const orAt = n.word("dropout", "or is it dropout");
+  const zeroesAt = n.word("dropout-how", "it zeroes a random share");
+  const halfAt = n.word("dropout-how", "here half");
+  const doublesAt = n.word("dropout-how", "doubles the survivors");
+  const expectedAt = n.word("dropout-how", "the expected total stays the same");
+  const leanAt = n.word("dropout-how", "No unit can lean");
+  const thinnedAt = n.word("dropout-how", "many thinned networks");
+  const inferenceAt = n.word("dropout-how", "At inference");
+  const measuredAt = n.word("dropout-bug", "that's when validation loss is measured");
+  const noBugAt = n.word("dropout-bug", "no bug at all");
   const q9At = n.word("decay", "Question nine");
   const q9TextAt = n.word("decay", "What is weight decay");
   const shrinksAt = n.word("decay", "shrinks every weight a little");
@@ -90,7 +94,9 @@ export const DropScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={8} at={qAt - 4} textAt={textAt - 4} out={q8Out} size={60}>
-          What does dropout do, and why does it help?
+          Validation loss is lower than training loss.
+          <br />
+          Is that a bug, or is it dropout?
         </QuestionCard>
         {/* Held to the cut, as every other scene is: clearing on the bridge's
             last word left a blank page through the gap. */}
@@ -100,10 +106,10 @@ export const DropScene: React.FC = () => {
 
         {/* ── Question 8: one dropout draw ── */}
         <Fade from={from} out={q8Out}>
-          <Tagline x={X0} y={y(R1) + h(14)} at={stepAt - 2} size={22} color={INK}>
+          <Tagline x={X0} y={y(R1) + h(14)} at={orAt - 2} size={22} color={INK}>
             activations
           </Tagline>
-          <Cells values={[D.act.map((v) => v.toFixed(2))]} x={CX} y={y(R1)} w={CW} h={h(CH)} at={stepAt} color={BLUE_INK} size={25} />
+          <Cells values={[D.act.map((v) => v.toFixed(2))]} x={CX} y={y(R1)} w={CW} h={h(CH)} at={orAt} color={BLUE_INK} size={25} />
           <Tagline x={X0} y={y(R2) + h(14)} at={zeroesAt - 2} size={22} color={INK}>
             mask,{" "}
             <MathRun>
@@ -137,7 +143,7 @@ export const DropScene: React.FC = () => {
             size={25}
             look={(_, c) => (kept(c) ? { ink: { color: OK_INK, at: doublesAt + 4 } } : { strikeAt: doublesAt + 6 })}
           />
-          <Tagline x={SUM_X} y={y(R1) + h(14)} at={stepAt + 6} size={23} color={INK}>
+          <Tagline x={SUM_X} y={y(R1) + h(14)} at={orAt + 6} size={23} color={INK}>
             total {D.sum.toFixed(2)}
           </Tagline>
           <Tagline x={SUM_X} y={y(R3) + h(14)} at={doublesAt + 6} size={23} color={INK}>
@@ -156,7 +162,10 @@ export const DropScene: React.FC = () => {
           </Note>
           <Note at={inferenceAt - 2} x={X0} y={y(770)}>
             <span style={{ ...note(27, INK), whiteSpace: "nowrap" }}>
-              <Mark at={inferenceAt + 4}>At inference: off</Mark>, all eight pass through
+              <Mark at={inferenceAt + 4}>At inference: off</Mark>
+              <span style={{ opacity: ease(frame, measuredAt - 4, 10) }}>
+                , which is how validation loss is scored, so it can come in lower with <Mark at={noBugAt}>no bug</Mark>
+              </span>
             </span>
           </Note>
         </Fade>

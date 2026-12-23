@@ -66,7 +66,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     8.9 mmHg per weekly hour, "about nine points"; the line fitted to each
  *     band falls (by 1.2 to 3.4 a weekly hour; the chart's caption quotes the
  *     2.7 its data was generated with); randomizing severs the confounder's
- *     link.
+ *     link. "With age held fixed" is not in the lesson: data.ts fits the same
+ *     points with one slope shared by the four bands, 1.8 mmHg down per
+ *     weekly hour.
  *   - statistical-fallacies, "Regression to the mean" (seed 3): 500
  *     salespeople, skill Normal(100, 10) plus monthly luck Normal(0, 15);
  *     the top tenth 131.7 then 112.9, "a hundred and thirty-two" and "a
@@ -187,7 +189,8 @@ export const script: NarrationScript = {
       text: "And give every effect size an interval. Here, that lift of one point two points is plausibly anywhere from zero point three to two point one.",
       pauseAfter: 0.8,
     },
-    { id: "trio", text: "How big, how precise, and whether it's there at all. Report all three." },
+    { id: "trio", text: "How big, how precise, and whether it's there at all.", pauseAfter: 0.2 },
+    { id: "together", text: "Report them together." },
     { id: "part2-in", text: "But even a well measured effect can mean something other than it seems." },
 
     // ── Part 2. Simpson's paradox and confounding ─────────────────────────
@@ -248,7 +251,12 @@ export const script: NarrationScript = {
       text: "Older people here exercise more, and have higher blood pressure. Age drives both. It's a confounder.",
       pauseAfter: 0.4,
     },
-    { id: "coin", text: "The cure is a randomized experiment. If a coin decides who exercises, age can't." },
+    { id: "coin", text: "The cure is a randomized experiment. If a coin decides who exercises, age can't.", pauseAfter: 0.5 },
+    {
+      id: "hold",
+      text: "When you can't run one, regression can draw the line with age held fixed. But it can only account for what you thought to measure.",
+      pauseAfter: 0.8,
+    },
     { id: "rtm-in", text: "Sometimes, though, there's no third variable at all. Just luck." },
 
     // ── Part 3. Regression to the mean ────────────────────────────────────

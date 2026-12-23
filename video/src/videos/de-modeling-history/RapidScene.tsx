@@ -316,10 +316,10 @@ const Uuid: React.FC<{ c: Ctx }> = ({ c }) => {
   const seqAt = c.w("r-uuid", "a surrogate key from a sequence");
   const orderAt = c.w("r-uuid", "handed out in order");
   const compactAt = c.w("r-uuid", "compact and quick to join");
-  const uuidAt = c.w("r-uuid", "a UUID, a universally unique identifier");
-  const bytesAt = c.w("r-uuid", "sixteen bytes");
-  const counterAt = c.w("r-uuid", "without a shared counter");
-  const manyAt = c.w("r-uuid", "many sources insert at once");
+  const uuidAt = c.w("r-uuid-other", "a UUID, a universally unique identifier");
+  const bytesAt = c.w("r-uuid-other", "sixteen bytes");
+  const counterAt = c.w("r-uuid-other", "without a shared counter");
+  const manyAt = c.w("r-uuid-other", "many sources insert at once");
   const costAt = c.w("r-uuid-cost", "The cost shows in the index");
   const randomAt = c.w("r-uuid-cost", "a hundred thousand random UUIDs");
   const twiceAt = c.w("r-uuid-cost", "almost twice the size");
@@ -470,8 +470,7 @@ export const RapidScene: React.FC = () => {
   const closeAt = n.word("next", "close a version");
   const placeAt = n.word("next", "insert a placeholder");
   const splitAt = n.word("next", "split a weight");
-  const codeAt = n.word("next", "Loading the model takes code");
-  const nextAt = n.word("next", "Next:");
+  const nextAt = n.word("next-topic", "Next:");
 
   const items: RapidItem[] = [
     { n: 10, label: "Degenerate dimension", at: n.word("r-degen", "A degenerate dimension"), body: <Degenerate c={c} /> },
@@ -498,7 +497,7 @@ export const RapidScene: React.FC = () => {
       ))}
       <Sfx name="el-pop" at={nextAt} level={-34} />
 
-      <Drift from={from} to={n.beat("next").to + 40}>
+      <Drift from={from} to={n.beat("next-topic").to + 40}>
         <Kicker at={lastAt}>Quick round</Kicker>
         <Headline lead="Six special cases." turn="A sentence or two each." at={lastAt} turnAt={eachAt - 2} size={64} />
         <RapidFire items={items} x={X0} top={y(LIST_TOP)} rowH={h(ROW)} width={620} at={lastAt + 6} end={end} />
@@ -513,10 +512,7 @@ export const RapidScene: React.FC = () => {
             <span style={{ ...note(25, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>· {s.text}</span>
           </Note>
         ))}
-        <Note at={codeAt} x={R_X} y={y(600)}>
-          <span style={{ ...note(28, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Loading the model takes code.</span>
-        </Note>
-        <NextLine at={nextAt} x={R_X} y={y(690)} width={520}>
+        <NextLine at={nextAt} x={R_X} y={y(616)} width={520}>
           Python for data engineering
         </NextLine>
       </Drift>

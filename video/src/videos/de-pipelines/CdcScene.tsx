@@ -23,7 +23,7 @@ const OPS = [
   ["d", "delete"],
 ] as const;
 
-/** One change as the log records it: Debezium's op code, then what changed. */
+/** One change as the log records it: an op code, then what changed. */
 const Entry: React.FC<{ at: number; x: number; y: number; op: string; text: string }> = ({ at, x, y, op, text }) => {
   const frame = useCurrentFrame();
   const p = ease(frame, at, 12);
@@ -59,7 +59,7 @@ const Entry: React.FC<{ at: number; x: number; y: number; op: string; text: stri
  * ships, order 4 is placed, order 3 is deleted). The poll on updated_at,
  * run in Postgres, returns 2 and 4: the delete leaves nothing to select. Then
  * the write-ahead log, which already holds all three in order, streamed
- * through Kafka to the warehouse, deletes included, with Debezium's op codes
+ * through Kafka to the warehouse, deletes included, with the op codes
  * (c, u, d) keyed beside it.
  */
 export const CdcScene: React.FC = () => {
@@ -85,7 +85,7 @@ export const CdcScene: React.FC = () => {
   const orderAt = n.word("cdc-log", "recorded in order");
   const passesAt = n.word("cdc-log", "passes each change downstream");
   const kafkaAt = n.word("cdc-log", "often through Kafka");
-  const debeziumAt = n.word("cdc-debezium", "Debezium");
+
   const whenAt = n.word("cdc-when", "Use it for low-latency replication");
   const noPollAt = n.word("cdc-when", "without polling the source table");
   const deletesAt = n.word("cdc-when", "whenever deletes must arrive");
@@ -129,7 +129,7 @@ export const CdcScene: React.FC = () => {
         <Sfx key={e.op} name="el-tap" at={e.at} level={-33} />
       ))}
       <Sfx name="el-whoosh" at={passesAt} level={-32} />
-      <Sfx name="el-tap" at={debeziumAt} level={-33} />
+
       <Sfx name="el-chime" at={deletesAt + 8} level={-32} />
 
       <Drift from={from} to={end + 30}>
@@ -193,10 +193,10 @@ export const CdcScene: React.FC = () => {
         {ENTRIES.map((e, i) => (
           <Entry key={e.op} at={e.at} x={ex(i)} y={logTop} op={e.op} text={e.text} />
         ))}
-        {/* What the letters mean: Debezium's op codes. */}
-        <Note at={debeziumAt} x={OPS_X} y={logTop - 38}>
+        {/* What the letters mean. */}
+        <Note at={everyAt + 22} x={OPS_X} y={logTop - 38}>
           <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>
-            Op codes as <b style={{ color: INK }}>Debezium</b> writes them:{" "}
+
             {OPS.map(([op, word], i) => (
               <React.Fragment key={op}>
                 {i ? ", " : null}

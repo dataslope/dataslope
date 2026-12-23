@@ -498,9 +498,8 @@ const Rollup: React.FC<{ c: Ctx }> = ({ c }) => {
           </Term>
         </span>
       </Note>
-      {/* Postgres, which runs the page's blocks, refuses GROUP BY ALL, so
-          there is no result to show: the listing, what it means, and where
-          it runs. */}
+      {/* Not every database has GROUP BY ALL, so it is shown without a
+          result: the listing, what it means, and the advice to check. */}
       <Listing lines={RAPID.groupByAll.lines} x={R_X} top={c.T} width={760} size={22} at={allAt - 2} marks={[{ line: allLine, at: allAt + 8 }]} />
       <Note at={everyAt - 2} x={R_X} y={c.T + allH + c.h(50)}>
         <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>
@@ -509,7 +508,7 @@ const Rollup: React.FC<{ c: Ctx }> = ({ c }) => {
       </Note>
       <Note at={everyAt + 16} x={R_X} y={c.T + allH + c.h(100)}>
         <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
-          Not standard SQL: Snowflake, Databricks and DuckDB have it. Postgres doesn&apos;t.
+          Not every database has it. Check yours.
         </span>
       </Note>
     </>
@@ -690,8 +689,8 @@ export const RapidScene: React.FC = () => {
   const c: Ctx = { w: (b, p) => n.word(b, p), y, h, T: y(TOP) };
 
   const from = n.beat("rapid-in").from;
-  const fourteenAt = n.word("rapid-fourteen", "fourteen questions");
-  const eachAt = n.word("rapid-fourteen", "one answer each");
+  const fourteenAt = n.word("rapid-fourteen", "fourteen things");
+  const checkAt = n.word("rapid-fourteen", "when you check");
   const nextAt = n.word("next", "Next");
   const end = n.beat("next").from;
 
@@ -725,10 +724,10 @@ export const RapidScene: React.FC = () => {
 
       <Drift from={from} to={n.beat("next").to + 40} scale={0.015}>
         <Kicker at={from}>Questions 11 to 24</Kicker>
-        <Headline lead="Fourteen questions," turn="one answer each." at={fourteenAt - 6} turnAt={eachAt - 4} size={64} />
+        <Headline lead="Fourteen things to know" turn="when you check a query." at={fourteenAt - 6} turnAt={checkAt - 4} size={64} />
         <Spot id="da-sql-stopwatch" at={from + 6} left={1640} top={y(112)} width={130} height={140} />
 
-        <RapidFire items={items} x={X0} top={y(LIST_TOP)} rowH={ROW} width={500} at={eachAt} end={end} />
+        <RapidFire items={items} x={X0} top={y(LIST_TOP)} rowH={ROW} width={500} at={checkAt} end={end} />
 
         {/* Questions 19 and 20: one figure, held. */}
         <Hold from={indexAt - 6} to={rollupAt - 2}>

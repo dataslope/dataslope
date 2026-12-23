@@ -29,7 +29,7 @@ export const PcaScene: React.FC = () => {
   const projAt = n.word("pca", "projects the data onto the first few");
   const whyAt = n.word("pca", "to compress, plot or decorrelate it");
   const runFrom = n.beat("pca-run").from;
-  const tenAt = n.word("pca-run", "On the page's ten scaled features");
+  const tenAt = n.word("pca-run", "On ten scaled features");
   const twoAt = n.word("pca-run", "two components keep forty-two percent");
   const noneAt = n.word("pca-run", "the last two keep none");
   const combAt = n.word("pca-run", "combinations of others");
@@ -119,7 +119,7 @@ export const PcaScene: React.FC = () => {
         {/* ── The page's ten shares of variance ── */}
         <Fade at={runFrom - 4} out={trapFrom - 6}>
           <Line at={tenAt - 2} x={R} y={y(320)} size={24} color={INK_SOFT}>
-            The page&apos;s 10 scaled features: variance per component
+            10 scaled features: variance per component
           </Line>
           {/* Why scaled: PCA follows variance, so units would decide it. */}
           <Line at={tenAt + 24} x={R} y={y(362)} size={22} color={INK_SOFT}>
@@ -168,7 +168,7 @@ export const PcaScene: React.FC = () => {
             <Mark at={signalAt}>Variance isn&apos;t signal</Mark>
           </Line>
           <Line at={simAt - 2} x={R} y={y(392)} size={24} color={INK_SOFT}>
-            The simulated cloud, coloured by its label
+            The simulated cloud, colored by its label
           </Line>
           <Line at={firstAt - 2} x={R} y={y(480)} size={28}>
             1st: {pct(t.ratio[0])} of the variance

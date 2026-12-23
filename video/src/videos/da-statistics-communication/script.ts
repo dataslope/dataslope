@@ -358,7 +358,7 @@ export const script: NarrationScript = {
     },
     {
       id: "next",
-      text: "Back to SQL, for the questions that turn a good screen into a great one: rankings, running totals, and the latest row per customer. Next: advanced SQL.",
+      text: "Next: advanced SQL.",
     },
   ],
 };

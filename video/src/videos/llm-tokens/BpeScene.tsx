@@ -216,7 +216,7 @@ export const BpeScene: React.FC = () => {
 
       <Drift from={bpeFrom} to={end} amount={0.01} origin="35% 55%">
         {/* Fig. 8: the training text, split into symbols. */}
-        <FigLabel n="8" title="The lesson's training text" at={bpeFrom} x={X0} y={y(FIG_Y)} />
+        <FigLabel n="8" title="A tiny training text" at={bpeFrom} x={X0} y={y(FIG_Y)} />
         <div
           style={{
             position: "absolute",

@@ -7,8 +7,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * (agent-outputs/20261021-2314-data-analyst-interview-video-plan.md), after
  * content/interview/data-analyst/ai-assisted-analysis.mdx. It answers the
  * page's nine questions: six in full, numbered aloud, then three short ones
- * (numbered 7 to 9 on screen only), and closes the series by pointing to the
- * track's 110-question bank.
+ * (numbered 7 to 9 on screen only), and closes the track.
  *
  *   1. how the interview changed ("changed").
  *   2. checking a query an assistant wrote ("check").
@@ -23,7 +22,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * The opening is written fresh rather than in the earlier parts' words (asked
  * for on 2026-10-22): no numbered tiles or "hide a trap", no bar of segments;
  * the assistant's own query arrives and is questioned line by line. The
- * series ends on a takeaway and a closing line rather than a "Next:" bridge.
+ * track ends on a takeaway and a closing line rather than a "Next:" bridge.
  *
  * Abbreviations are spelled out the first time they are spoken (asked for on
  * 2026-10-22): AI, BI, LLM.
@@ -50,8 +49,6 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     2 once the NULL is gone.
  *   - "hallucinate": "signups fell 12% because of the competitor's launch" is
  *     the page's own example sentence.
- *   - the question bank holds 110 questions (counted in
- *     multiple-choice-questions.mdx).
  *
  * Written for Drew's ear: "AI", "BI", "LLM" and "SQL" as said; money as
  * "four oh five fifty".
@@ -66,22 +63,21 @@ export const script: NarrationScript = {
     {
       id: "hook",
       scene: true,
-      // Re-voiced 2026-11-20 without "Most analysts now", as the page's own
-      // opening was made evergreen; the second sentence is cut from the take.
       text: "Analysts draft queries with an AI assistant that writes code from a plain request.",
       pauseAfter: 0.35,
     },
     {
       id: "hook-test",
-      text: "Interviewers know it, and it has changed what they test: less can you write this query, more can you tell whether it's right.",
+      text: "Interviewers know it. So they don't only ask if you can write this query. They ask if you can tell whether it's right.",
       pauseAfter: 0.6,
     },
+    { id: "plan", text: "Nine questions finish the track." },
     {
-      id: "plan",
-      text: "Nine questions finish the series. Six get a full answer, with a query to prove it where there is one. The last three are short.",
+      id: "plan-split",
+      text: "Six get a full answer, with a query to prove it where there is one. The last three are short.",
       pauseAfter: 0.7,
     },
-    { id: "changed-in", text: "First, what the loop looks like now." },
+    { id: "changed-in", text: "First, the interview itself." },
 
     // ── 1. How the interview changed ──────────────────────────────────────
     {
@@ -92,7 +88,7 @@ export const script: NarrationScript = {
     },
     {
       id: "changed-core",
-      text: "The live SQL screen is still the center of it, and it's usually AI off, so fluency still matters.",
+      text: "The live SQL screen is still the center of it, and you may not get an assistant there, so fluency counts.",
       pauseAfter: 0.6,
     },
     {
@@ -145,7 +141,6 @@ export const script: NarrationScript = {
       text: "The same ones people make, delivered with more confidence. The first is the date boundary.",
       pauseAfter: 0.5,
     },
-    { id: "mistakes-recall", text: "Remember the opening query." },
     {
       id: "mistakes-between",
       text: "The assistant filtered January as between the first and the thirty-first. On a timestamp, the thirty-first means midnight at its start, so the rest of that day is gone.",
@@ -210,7 +205,11 @@ export const script: NarrationScript = {
     },
     {
       id: "hallucinate-draft",
-      text: "Let the model draft words around numbers you computed, and never let it compute them itself. Cut any cause you haven't tested.",
+      text: "The model can draft the words. But if it hands you a number, ask for the query behind it, and run that yourself.",
+    },
+    {
+      id: "hallucinate-cut",
+      text: "Cut any cause you haven't tested.",
       pauseAfter: 0.7,
     },
 
@@ -283,7 +282,7 @@ export const script: NarrationScript = {
     },
     {
       id: "close",
-      text: "That's the whole data analyst track. To practice, the question bank has a hundred and ten more, each with an explanation for every answer.",
+      text: "That's the whole data analyst track.",
     },
   ],
 };

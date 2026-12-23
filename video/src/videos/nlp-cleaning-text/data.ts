@@ -1,4 +1,5 @@
 import m from "./measurements.json";
+import llm from "../llm-tokens/measurements.json";
 
 // Every token, stem, lemma, count and filtered sentence the video shows, read
 // from measurements.json: what the unit's lesson code returns under NLTK 3.9.4
@@ -18,6 +19,10 @@ export const VIDEO = "nlp-cleaning-text";
 export const ILLUSTRATIONS = true;
 
 // ── Part 1. Tokens ───────────────────────────────────────────────────────────
+
+/** One word in a large language model's own tokens (OpenAI's o200k_base),
+ *  as the llm-tokens video measured it. */
+export const LLM_TOKENS = { word: "strawberry", pieces: llm.tokens.strawberry.map((t) => t.text) };
 
 /** The lesson's sentence: split() against word_tokenize(). */
 export const WORDS = {

@@ -6,7 +6,7 @@ import { fmt, halo, HAIRLINE, INK, INK_SOFT, label, note, PAPER, TABULAR } from 
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { CONFOUND, type Line } from "./data";
+import { CONFOUND, HELD, type Line } from "./data";
 import { Arrow, BAND_COLOR, BAND_INK, DOT, Drift, Headline, lerp, Marker, partial, Ring, Spot, STAT, STAT_INK, Svg } from "./parts";
 
 const X = { lo: 0, hi: 280, x0: 230, x1: 1150 };
@@ -23,7 +23,9 @@ const PRESSURE = [1725, 690] as const;
 
 /**
  * A confounder reverses a slope: exercise against blood pressure, rising
- * across everyone, falling inside every age band, and the sketch of why.
+ * across everyone, falling inside every age band, and the sketch of why. Then
+ * the two answers: a coin that cuts age out, or, without an experiment, a
+ * regression that holds age fixed.
  */
 export const ConfoundScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -51,6 +53,11 @@ export const ConfoundScene: React.FC = () => {
   const cureAt = n.word("coin", "cure");
   const coinAt = n.word("coin", "coin");
   const cantAt = n.word("coin", "can't");
+  const cantRunAt = n.word("hold", "When");
+  const regressionAt = n.word("hold", "regression");
+  const heldAt = n.word("hold", "held fixed");
+  const butOnlyAt = n.word("hold", "only");
+  const measureAt = n.word("hold", "measure");
   const thirdAt = n.word("rtm-in", "third variable");
   const sometimesAt = n.word("rtm-in", "Sometimes");
   const luckAt = n.word("rtm-in", "luck");
@@ -75,6 +82,10 @@ export const ConfoundScene: React.FC = () => {
   });
   const stair = ease(frame, olderAt - 4, 22);
   const cut = ease(frame, coinAt + 2, 12);
+  // The coin steps aside once there is no experiment to run.
+  const noCoin = ease(frame, cantRunAt - 2, 14);
+  // Regression: the four fitted lines turn to one shared slope.
+  const shared = ease(frame, regressionAt - 2, 24);
   const ageY = y(AGE[1]);
   const lowY = y(EXERCISE[1]);
   const diagram = ease(frame, drivesAt - 8, 12);
@@ -224,7 +235,9 @@ export const ConfoundScene: React.FC = () => {
           })()}
           {CONFOUND.fits.map((f, k) => {
             const p = ease(frame, fallsAt - 6 + k * 4, 16);
-            return p > 0 ? <line key={k} {...seg(f, p)} stroke={BAND_INK[k]} strokeWidth={4} strokeLinecap="round" /> : null;
+            const g = HELD.lines[k];
+            const l = { ...f, slope: lerp(f.slope, g.slope, shared), intercept: lerp(f.intercept, g.intercept, shared) };
+            return p > 0 ? <line key={k} {...seg(l, p)} stroke={BAND_INK[k]} strokeWidth={4 + 2 * shared} strokeLinecap="round" /> : null;
           })}
           {/* The staircase the bands sit on. */}
           {stair > 0 ? (
@@ -253,6 +266,12 @@ export const ConfoundScene: React.FC = () => {
             <span style={{ ...note(20, BAND_INK[k]), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>{BAND_NAME[k]}</span>
           </Note>
         ))}
+        <Note at={regressionAt + 6} x={X.x0 + 30} y={top + 24}>
+          <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap", lineHeight: 1.4, ...halo }}>
+            Regression, <Marker at={heldAt - 2}>age held fixed</Marker>:
+            <br />−{fmt(-HELD.perHour, 1)} mmHg per weekly hour
+          </span>
+        </Note>
         <Note at={higherAt - 2} x={X.x1 - 10} y={bottom - 56} align="right">
           <span style={{ ...note(21, INK), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>older bands: more exercise, higher pressure</span>
         </Note>
@@ -267,6 +286,8 @@ export const ConfoundScene: React.FC = () => {
       {/* From the edge of Age to the edge of each node it drives, along the
           line between their centres. */}
       <Arrow from={edge(ageC, exC, 1)} to={edge(exC, ageC, -1)} at={drivesAt - 4} dur={14} dim={coinAt + 6} />
+      {/* Without the coin, age drives exercise again. */}
+      <Arrow from={edge(ageC, exC, 1)} to={edge(exC, ageC, -1)} at={cantRunAt - 2} dur={14} />
       <Arrow from={edge(ageC, bpC, 1)} to={edge(bpC, ageC, -1)} at={drivesAt + 2} dur={14} />
       {box("Age", AGE[0], ageY, drivesAt - 8)}
       {box("Exercise", EXERCISE[0], lowY, drivesAt - 6)}
@@ -278,8 +299,8 @@ export const ConfoundScene: React.FC = () => {
         </span>
       </Note>
       {/* A coin decides who exercises, and age's arrow into exercise is cut. */}
-      {cut > 0 ? (
-        <Svg>
+      {cut > 0 && noCoin < 1 ? (
+        <Svg opacity={1 - noCoin}>
           {[-1, 1].map((s) => (
             <line
               key={s}
@@ -294,15 +315,26 @@ export const ConfoundScene: React.FC = () => {
           ))}
         </Svg>
       ) : null}
-      <Spot id="interpreting-results-coin" at={coinAt - 6} left={1230} top={y(760)} width={180} height={200} />
-      <Arrow from={[1390, y(790)]} to={[EXERCISE[0], lowY + NODE_H / 2]} at={coinAt + 4} dur={12} color={STAT} />
-      <Note at={randomAt - 2} x={1440} y={y(800)}>
+      <Spot id="interpreting-results-coin" at={coinAt - 6} out={cantRunAt - 2} left={1230} top={y(760)} width={180} height={200} />
+      <Arrow from={[1390, y(790)]} to={[EXERCISE[0], lowY + NODE_H / 2]} at={coinAt + 4} dur={12} out={cantRunAt - 2} color={STAT} />
+      <Note at={randomAt - 2} out={cantRunAt - 2} x={1440} y={y(800)}>
         <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
           randomize who <Marker at={cantAt - 4}>exercises</Marker>
         </span>
       </Note>
-      <Note at={cantAt} x={1440} y={y(842)}>
+      <Note at={cantAt} out={cantRunAt - 2} x={1440} y={y(842)}>
         <span style={{ ...note(21, INK_SOFT), whiteSpace: "nowrap" }}>and age can&apos;t decide it</span>
+      </Note>
+      {/* No experiment: hold age fixed instead, and what that can't do. */}
+      <Note at={regressionAt} x={AGE[0]} y={y(790)}>
+        <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
+          No experiment? Hold age fixed
+        </span>
+      </Note>
+      <Note at={butOnlyAt - 2} x={AGE[0]} y={y(834)}>
+        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
+          but only because age <Marker at={measureAt - 4}>was measured</Marker>
+        </span>
       </Note>
       </div>
     </AbsoluteFill>

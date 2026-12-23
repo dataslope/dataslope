@@ -11,10 +11,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * differ?" and data-warehousing.mdx's "Compare the materializations: view vs
  * table vs incremental.": twenty-one headings, twenty questions read aloud.
  * Ten are worked through, then ten go quickly; all twenty are numbered aloud,
- * "Question n." and then the question in the page's words. (Question 20, dbt
- * v2, was added on 2026-11-20 after the interview-prep review rewrote
- * dbt.mdx; it and the two beats that count the round, "plan" and
- * "rapid-in", were voiced on their own after the take.)
+ * "Question n." and then the question in the page's words, except question
+ * 20, which is asked for any major version where the page asks about one.
  *
  *   1. What is dbt, and what does it actually do? ("what")
  *   2. What do `ref()` and `source()` do? ("ref"), read "ref and source".
@@ -40,7 +38,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   YAML file"; the file is dbt_project.yml, as the answer itself spells it:
  *   the card should take the answer's spelling, reported) 18. How do you
  *   version a dbt model? 19. What is `dbt debug`, and when do you use it?
- *   20. What is dbt v2, and how does it relate to dbt Core? ("r-v2")
+ *   20. How do you move a dbt project to a new major version? ("r-upgrade")
  *
  * The rest of dbt.mdx is answered elsewhere, by the plan: snapshots in Part 2;
  * the five incremental questions in Part 4; tests, freshness, contracts and CI
@@ -48,8 +46,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *
  * Opening: Part 2's bridge (the models have to be built in order, every day),
  * said fresh so the video stands alone, with the weaver bird on its nest.
- * Close: the plan's bridge into Part 4, the cost of rebuilding a large table
- * every night.
+ * Close: the next topic alone; Part 4 opens on the cost of rebuilding a large
+ * table every night.
  *
  * On screen, scene by scene (what phase 2 builds; red the trap, green the
  * right answer, yellow what the narration points at, blue data). One graph
@@ -62,7 +60,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * short.
  *   - "hook": the graph's four models as outlined boxes, unordered, the
  *     weaver bird beside them; "hook-dbt": arrows draw in and the boxes slide
- *     into build order. "plan": ten numbered squares, then nine smaller.
+ *     into build order. "plan": ten numbered squares, then ten smaller.
  *   - "what": QuestionCard 1; "E, L, T" with T highlighted. "what-wrap": a
  *     model file (`SELECT ...`, the warehousing page's dim_customer SELECT)
  *     and, beside it, the same SELECT inside `CREATE VIEW dim_customer AS`
@@ -111,8 +109,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     config line highlighted, then its SELECT moving inside a `WITH ... AS
  *     (...)` at the top of a downstream model, the warehouse drawn empty.
  *     "eph-when": two downstream models, each with its own copy of the CTE
- *     (the copy in red when a third and fourth are added); "can't query it,
- *     can't test it".
+ *     (the copy in red when a third and fourth are added); "eph-open": "no
+ *     table to open when a number looks wrong". (Not "can't test it": dbt runs
+ *     data tests on an ephemeral model, by inlining it into the test.)
  *   - "build": QuestionCard 7; three rows, run, test, build, each over the
  *     graph. "build-why": run lights every model, then test turns stg_orders
  *     red after fct_orders is already built from it (red); build runs
@@ -143,26 +142,21 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     through, and `staging` with "customized macro" under it. (Question 9's
  *     `dbt_alice.stg_orders` is a model with no custom schema; question 10
  *     adds one, which is why the schema name grows.)
- *   - "rapid-in": the RapidFire list, 11 to 19, one row each; the spots on
+ *   - "rapid-in": the RapidFire list, 11 to 20, one row each; the spots on
  *     their rows: the parcel on packages, the dashboard on exposures, the
- *     plug on dbt debug. "r-version": dim_customer's two version files, the
- *     pinned ref, and pinned consumers moving when they choose to;
+ *     plug on dbt debug. "r-version" to "r-version-pin": dim_customer's two
+ *     version files, the pinned ref, and pinned consumers moving when they
+ *     choose to;
  *     "r-version-latest": an unpinned ref -> latest_version, by default the
  *     highest, v2, for everyone at once (red), and latest_version: 1 until
  *     consumers have moved (green). "r-macros": the page's macro, and its two results
  *     from Postgres side by side, 19.99 (green) and 19 (red). "r-exposures":
  *     the graph's dashboard node, lit back along its two edges.
- *     "r-v2": the page's answer as key facts: the engine rewritten in Rust,
- *     generally available since September 2026, and on screen the name it
- *     first shipped under, the Fusion engine (read from the page by check.mjs;
- *     added after the review, on screen only, since "r-v2" was voiced on its
- *     own and a word changed there re-voices all of it); `dbt` the main distribution,
- *     under dbt's own license, and `dbt OSS` its Apache 2.0 subset (both on
- *     screen only, by the second review), and `dbt Core` the Python 1.x line
- *     ending at 1.13; a misspelled column
- *     caught at compile time; `tests:` becoming `data_tests:`, the page's own
- *     first example of a 1.x deprecation a strict v2 refuses.
- *   - "next": the list complete; NextLine "Next: Incremental models".
+ *     "r-upgrade": the four steps as a numbered list, one as each is said,
+ *     and under the third the project built twice, by the old version and
+ *     the new, with fct_orders compared.
+ *   - "next": the list complete; the weaver bird over NextLine "Next:
+ *     incremental models".
  *
  * Facts (check.mjs into results.json, which data.ts reads; check.mjs reads
  * the page's graph, exposure, selectors, macro and the warehousing page's
@@ -183,7 +177,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   - The materializations ("what-wrap", "mat-view", "mat-table"): the
  *     warehousing page's dim_customer SELECT over its customer_events (24
  *     events, 12 customers), created as a view and as a table on the site's
- *     Postgres (PGlite 0.5.16, PostgreSQL 18.6), read under EXPLAIN ANALYZE
+ *     Postgres (PGlite 0.6.3, PostgreSQL 19.0), read under EXPLAIN ANALYZE
  *     (costs, timings and buffers off): the view's plan is a HashAggregate,
  *     12 rows, over a Seq Scan on customer_events, 24 rows; the table's is a
  *     Seq Scan on dim_customer, 12 rows. After the video's own event for a
@@ -192,14 +186,10 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     "inlined as a CTE ... not materialized or queryable": dbt.mdx; "Choose
  *     by read frequency, compute cost, and data volume, not habit": the
  *     warehousing page; "mat-pick" is dbt.mdx's first concept check.
- *   - "r-v2": dbt.mdx's "What is dbt v2" answer, quoted (check.mjs reads
- *     the engine's language, its general availability and the last dbt Core
- *     release out of the page, and fails if the sentences move): a rewrite
- *     in Rust, generally available since September 2026; "dbt" the main
- *     distribution, dbt Core the Python 1.x line, "still supported and ends
- *     at 1.13"; a misspelled column "caught at compile time"; every 1.x
- *     deprecation warning resolved first, "`data_tests:`" the page's first.
- *     The misspelled column on screen is the video's own example.
+ *   - "r-upgrade": true of any major version, so it names none. dbt prints a
+ *     deprecation warning in one version for what a later one refuses; the
+ *     page's own case is "Every deprecation warning a 1.x project prints has
+ *     to be resolved before it will run" (check.mjs holds the page to it).
  *   - "r-macros": the page's cents_to_dollars, expanded as the page writes
  *     it, `(amount_cents / 100.0)`, on the video's own 1999 cents in
  *     Postgres: 19.99 (printed at two places); the same with `/ 100`: 19.
@@ -209,7 +199,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     lineage, and "env-hard", environments; `analytics.stg_orders` is the
  *     page's concept check's name); "Each call creates a directed edge";
  *     the three layers and "modular, testable, and DRY"; ephemeral's "the
- *     CTE is duplicated each time" and "test the intermediate result
+ *     CTE is duplicated each time" and "does not need to be queryable
  *     directly"; build's "runs the model, then immediately tests it before
  *     moving to downstream nodes" and "the preferred CI command" (that a
  *     failed test leaves its downstream models unbuilt is what that order
@@ -231,15 +221,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *    specified explicitly, the latest_version would be 2, because it's
  *    numerically greatest"). So adding v2 moves every unpinned consumer at
  *    once unless latest_version is held at 1, which the screen shows.
- *  - "r-v2"'s licence (on screen only, added by the same review): the
- *    page's "ships under dbt's own product license" and "dbt OSS is the
- *    subset built entirely from Apache 2.0 code", quoted by check.mjs, which
- *    reads "Apache 2.0" out of the page.
  *   - "subset-alone" (a model selected alone reads its parents as they stand
  *     in the target's schema) follows from the page's two statements that
  *     selection runs a subset and ref resolves to the active target's schema.
- *   - "hook-dbt" through "next": Part 4's "billion-row table" is the plan's
- *     bridge, a size for the argument, not a measurement.
  *
  * Reuse: none word for word. Data Engineer Part 6 (de-pipelines) answers
  * "What is dbt and where does it fit in an ELT pipeline?" in its quick round,
@@ -271,7 +255,7 @@ export const script: NarrationScript = {
     { id: "hook-dbt", text: "Working out that order, and running it, is dbt's job.", pauseAfter: 0.7 },
     {
       id: "plan",
-      text: "Twenty questions on how it builds a project: ten worked through on the page's own models, and ten quick ones to finish.",
+      text: "Twenty questions on how it builds a project: ten worked through on a small example project, and ten quick ones to finish.",
       pauseAfter: 0.7,
     },
 
@@ -317,7 +301,11 @@ export const script: NarrationScript = {
     },
     {
       id: "dag-order",
-      text: "The page's slice has two sources, four models and five edges. Both staging models depend only on sources, so they build side by side. The customer dimension waits for its staging model, and the orders fact for both branches: four models in three steps.",
+      text: "This project has two sources, four models and five edges.",
+    },
+    {
+      id: "dag-steps",
+      text: "Both staging models depend only on sources, so they build side by side. The customer dimension waits for its staging model, and the orders fact for both branches: four models in three steps.",
       pauseAfter: 0.8,
     },
     {
@@ -354,7 +342,11 @@ export const script: NarrationScript = {
     },
     {
       id: "mat-view",
-      text: "Take the page's customer dimension: one row per customer, grouped from twenty-four events. As a view, only the query is stored, so every read regroups all twenty-four. It's cheap to build, slower to read, and always current: a new customer's event shows up at once.",
+      text: "Take a customer dimension: one row per customer, grouped from twenty-four events.",
+    },
+    {
+      id: "mat-view-reads",
+      text: "As a view, only the query is stored, so every read regroups all twenty-four. It's cheap to build, slower to read, and always current: a new customer's event shows up at once.",
       pauseAfter: 0.7,
     },
     {
@@ -380,7 +372,11 @@ export const script: NarrationScript = {
     },
     {
       id: "eph-when",
-      text: "Use one for intermediate logic referenced once or twice. Referenced by many models, the same CTE is copied into each. And since it isn't a table, you can't query it or test it on its own.",
+      text: "Use one for intermediate logic referenced once or twice. Referenced by many models, the same CTE is copied into each.",
+    },
+    {
+      id: "eph-open",
+      text: "And when a number looks wrong, there's no table to open.",
       pauseAfter: 0.8,
     },
 
@@ -493,12 +489,15 @@ export const script: NarrationScript = {
     },
     {
       id: "r-version",
-      text: "Question eighteen. How do you version a dbt model? Since dbt one point five, declare versions in YAML, each with its own SQL file. Consumers pin one with ref and a version number, so a breaking change rolls out without forcing everyone across at once.",
+      text: "Question eighteen. How do you version a dbt model?",
+    },
+    { id: "r-version-yaml", text: "Declare its versions in YAML, each with its own SQL file." },
+    {
+      id: "r-version-pin",
+      text: "Consumers pin one with ref and a version number, so a breaking change rolls out without forcing everyone across at once.",
       pauseAfter: 0.8,
     },
     {
-      // Voiced on its own after the second review (2026-11-26): what an
-      // unpinned ref gets, which "pin one" left open.
       id: "r-version-latest",
       text: "A ref with no version gets the latest version, which defaults to the highest number. So set latest version to one until consumers have moved.",
       pauseAfter: 1.4,
@@ -509,18 +508,15 @@ export const script: NarrationScript = {
       pauseAfter: 0.8,
     },
     {
-      // Re-voiced (2026-12-04): it said v2 type-checks every model, which
-      // only its opt-in strict mode does (the default reports warnings), as
-      // the page now says.
-      id: "r-v2",
-      text: "Question twenty. What is dbt v2, and how does it relate to dbt Core? It's the engine rewritten in Rust, generally available since September 2026: the main distribution is now just called dbt, and dbt Core names the Python one point x line, still supported, and ending at one point thirteen. It parses your SQL, and in its opt-in strict mode, a misspelled column is caught at compile time. And it validates YAML strictly, so every one point x deprecation warning has to be fixed first.",
+      id: "r-upgrade",
+      text: "Question twenty. How do you move a dbt project to a new major version? Read the release's upgrade notes, and clear every deprecation warning on the old version first. Then run both versions in CI, and compare what they build, model by model. Move production last.",
       pauseAfter: 1.0,
     },
 
     // ── Bridge ────────────────────────────────────────────────────────────
     {
       id: "next",
-      text: "A table materialization recomputes everything on every run. For a billion-row table, every night, that's the cost incremental models cut. Next: incremental models.",
+      text: "Next: incremental models.",
     },
   ],
 };

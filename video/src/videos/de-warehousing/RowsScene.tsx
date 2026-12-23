@@ -40,7 +40,7 @@ export const RowsScene: React.FC = () => {
 
   const from = n.beat("rows").from;
   const qAt = n.word("rows", "Question one");
-  const qTextAt = n.word("rows", "What is OLTP");
+  const qTextAt = n.word("rows", "Why do the app's database");
   const qEnd = n.beat("rows").to;
   const oltpAt = n.word("rows-oltp", "OLTP, online transaction processing");
   const oltpXAt = n.word("rows-oltp", "online transaction processing");
@@ -60,10 +60,10 @@ export const RowsScene: React.FC = () => {
   const q2At = n.word("cols", "Question two");
   const q2TextAt = n.word("cols", "Why is columnar storage");
   const namesAt = n.word("cols", "A query reads only the columns it names");
-  const threeAt = n.word("cols", "names three of six");
-  const catAt = n.word("cols", "category");
-  const unitsAt = n.word("cols", "units and amount");
-  const amountAt = n.word("cols", "amount");
+  const threeAt = n.word("cols-three", "names three of six");
+  const catAt = n.word("cols-three", "category");
+  const unitsAt = n.word("cols-three", "units and amount");
+  const amountAt = n.word("cols-three", "amount");
   const fiveAt = n.word("cols-read", "read only five");
   const nineAt = n.word("cols-read", "nine point four megabytes");
   const mixesAt = n.word("cols-read", "A row format mixes those three fields");
@@ -128,7 +128,7 @@ export const RowsScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={1} at={qAt - 4} textAt={qTextAt - 2} out={q2At - 4} size={60}>
-          What is OLTP vs OLAP, and how does storage differ?
+          Why do the app&apos;s database and the warehouse store the same rows differently?
         </QuestionCard>
         <QuestionCard n={2} at={q2At} textAt={q2TextAt - 2} size={60}>
           Why is columnar storage faster for analytics?

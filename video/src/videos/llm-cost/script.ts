@@ -7,34 +7,37 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * content/courses/how-llms-work/pricing-structure.mdx, estimating-cost.mdx and
  * controlling-cost.mdx:
  *
- *   1. The price sheet ("hook" to "estimate-in"): Unit 3 ended on every token
- *      the model reads, writes or thinks being billed, so the video opens on
- *      exactly that; then the five numbers on every price sheet, why output
+ *   1. The price sheet ("hook" to "estimate-in"): every token read, written or
+ *      thought is billed; then the five numbers on every price sheet, why output
  *      costs more than input (one parallel pass against one pass per token),
- *      why cached input is cheap and what breaks it, the October 2026 market
- *      table, and the length threshold.
+ *      why cached input is cheap and what breaks it, three model sizes at
+ *      example prices, and the length threshold.
  *   2. Estimating ("request" to "control-in"): one request against a hundred
  *      thousand of them, the conversation that resends itself every turn,
  *      thinking tokens billed as output, and a month of four workloads.
- *   3. Controlling it ("levers" to "next"): the lesson's six levers in its
- *      order, the first two with their savings. It ends on Unit 5's question:
- *      "the cheapest model that passes" needs a test to pass.
+ *   3. Controlling it ("levers" to "test"): the lesson's six levers in its
+ *      order, the first two with their savings. It ends on what "the cheapest
+ *      model that passes" needs: a test of its own.
  *
  * Every animation in the scenes is cued to a word below, so edit freely: a cue
  * whose word disappears throws in the Studio rather than silently drifting.
  *
- * Facts. Nothing is looked up: the prices are the lessons' October 2026
- * snapshot. measure.py pulls every Python block out of the three lessons, runs
- * it, checks that it prints exactly what the site's Pyodide printed
- * (lib/generated/block-outputs.json, all seven match), and computes every
- * number below with the functions those blocks define; data.ts reads its
- * measurements.json.
+ * Prices. No model, vendor or date is named: every bill is worked out at the
+ * lessons' example prices, for a small, a mid-size and a large model, said to
+ * be examples in "example" and on every figure that shows one.
+ *
+ * Facts. Nothing is looked up. measure.py pulls every Python block out of the
+ * three lessons, runs it, checks that it prints exactly what the site's
+ * Pyodide printed (lib/generated/block-outputs.json, all seven match), and
+ * computes every number below with the functions those blocks define; data.ts
+ * reads its measurements.json.
  *   - "sheet", "rows": the lesson's "five numbers" are said as "five prices
- *     ... always in the same proportions" (the October review: the table holds
- *     relationships, not prices, so the narration promises proportions). They
- *     are pricing-structure's table, verbatim on screen ("5 times input, sometimes more", "10% of input or less",
- *     "Slightly above input", "About 50% off"). "The ratios hardly move" is
- *     its "remarkably stable across vendors and across years".
+ *     ... in roughly the same proportions" (the table holds relationships, not
+ *     prices, so the narration promises proportions). They are
+ *     pricing-structure's table, verbatim on screen ("5 times input, sometimes
+ *     more", "10% of input or less", "Slightly above input", "About 50% off").
+ *     "The ratios change too, just more slowly" is its "remarkably stable",
+ *     with the one it says has moved, the cache discount.
  *   - "parallel", "serial", "weights", "gap": "Why output costs more than
  *     input". "Weights" is its "The hardware spends most of its time moving
  *     weights around rather than computing": every pass moves the whole
@@ -42,52 +45,49 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     and Fig. 3's "work per pass" meters are those counts, 11 against 1. The
  *     tokens drawn going in and coming out are o200k_base pieces of the
  *     video's own two lines, tokenized by measure.py (tiktoken 0.12.0).
- *   - "reuse", "twentieth": "Why cached input is so cheap" (the 50,000-token
- *     prefix, "roughly a tenth of the work", a twentieth on Opus 5.5, Sonnet
- *     5.5 and GPT-6.1 Sol, a fortieth on Fable 5.1). On Sonnet 5.5, with
- *     estimating-cost's `cost`: 50,000 tokens at $2.00 a million is $0.10
- *     ("ten cents"), at the $0.10 cached rate $0.005 ("half a cent").
+ *   - "reuse" to "twentieth": "Why cached input is so cheap" (the 50,000-token
+ *     prefix, "roughly a tenth of the work", a tenth of the input price as the
+ *     standard rate and a twentieth on some models). At the mid-size example
+ *     price, with estimating-cost's `cost`: 50,000 tokens at $2.00 a million
+ *     is $0.10 ("ten cents"), at the $0.10 cached rate $0.005 ("half a cent").
  *     "prefix": "A single changed byte anywhere in the prefix invalidates
  *     everything after it"; the timestamp on screen is controlling-cost's
  *     own, "Session started 2026-08-03T14:22:01Z".
- *   - "market" to "choice": "The landscape, October 2026", the ten rows
- *     verbatim. The ratio is 5x in eight rows and never lower; the cheapest
- *     input ($0.10, Haiku 5.5 and GPT-6 Luna) is a hundredth of the dearest
- *     ($10.00, Fable 5.1 and GPT-6 Astra). "Usually" is the lesson's ("model
- *     selection is usually a bigger cost lever").
- *   - "threshold", "oversized": the threshold table verbatim (half the
- *     table's rows have one). The case is the lesson's own concept check, a
- *     300,000-token prompt against the GPT-6 family's 272,000-token line, on
- *     GPT-6.1 Sol ($2.00 input): $0.60 at the headline rate, $1.20 with the
- *     whole request at 2x. Fig. 6 hatches every token of that bar, not the
- *     28,000 past the line (the concept check's wrong answer).
+ *   - "sizes" to "choice": "A typical price sheet", three of its four rows:
+ *     small $0.10 in and $0.50 out, mid-size $2 and $10, large $4 and $20.
+ *     The large model's input is 40 times the small one's. "Usually" is the
+ *     lesson's ("model selection is usually a bigger cost lever").
+ *   - "length": "Watch for a length threshold". Fig. 6 is the lesson's own
+ *     concept check, a 300,000-token prompt against a 200,000-token line, at
+ *     the mid-size price: $0.60 at the headline rate, $1.20 with the whole
+ *     request at 2x. It hatches every token of that bar, not only the ones
+ *     past the line (the concept check's wrong answer).
  *   - "request" to "apart": estimating-cost, "A single request" (1,200 in,
- *     300 out): Sonnet $0.0054 ("about half a cent"); per 100,000 requests
- *     Haiku $27.00 and Fable $2,700.00, a factor of 100.
+ *     300 out): mid-size $0.0054 ("about half a cent"); per 100,000 requests
+ *     mid-size $540.00, small $27.00 and large $1,080.00, a factor of 40.
  *   - "resend" to "triple": "A conversation, with the resend",
- *     `conversation_cost("sonnet", turns)` with its defaults (2,000-token
+ *     `conversation_cost("mid", turns)` with its defaults (2,000-token
  *     system prompt, 150-token messages, 400-token replies): 10 turns
  *     $0.1325, 20 turns $0.3750, 40 turns $1.1900, the page's own table.
  *     Doubling 10 to 20 is x2.8 and 20 to 40 x3.2 ("roughly triples, and it
  *     keeps getting worse": the ratio grows with every doubling). "Sum": the
  *     function adds each turn's whole history at the input rate plus each
  *     reply at the output rate ("every one of these bars, plus each reply").
- *     The
- *     bars are the input each turn sends: 2,150 tokens on turn 1, 23,600 on
+ *     The bars are the input each turn sends: 2,150 tokens on turn 1, 23,600 on
  *     turn 40. The lesson's chart token-cost-stack draws the same idea with
  *     other numbers (400, 180, 320); the video keeps to the code block's, so
  *     the bars and the dollars are one conversation.
- *   - "think" to "invisible": "Thinking tokens", `request_cost("sonnet",
+ *   - "think" to "invisible": "Thinking tokens", `request_cost("mid",
  *     2000, 400, k)`: 8,000 thinking tokens 11.0x ("eleven times"), 20,000
  *     26.0x. Fig. 1's request (2,000 read, 2,000 thought, 400 written) is the
  *     same block's 2,000-token budget, so Fig. 9 grows it.
  *   - "month" to "total": "a monthly estimate", `monthly` on its four
- *     workloads: code review on Opus $720.00 a month, document summaries on
- *     Sonnet $864.00, total $1,759.50 ("about seventeen hundred and sixty").
+ *     workloads: code review on the large model $720.00 a month, document
+ *     summaries on the mid-size one $864.00, total $1,759.50 ("about
+ *     seventeen hundred and sixty").
  *   - "levers" to "prompt": controlling-cost's six headings in its order.
- *     "route-cost": its routing block (50,000 a day, 600 in, 15 out), Opus
- *     $4,050.00 a month and Haiku $101.25 ("a hundred and one"). "cache": the
- *     same 40-turn chat with `cached=True`, $1.19 to $0.2563 ("twenty-six
+ *     "route-cost": its routing block (50,000 a day, 600 in, 15 out), large
+ *     $4,050.00 a month and small $101.25. "cache": the same 40-turn chat with `cached=True`, $1.19 to $0.2563 ("twenty-six
  *     cents"), 78% less, the page's table. "cache-resend": the cached path
  *     still sends the whole history each turn and bills what was sent last
  *     turn at the cache rate, so the chat is resent in full and the stored
@@ -125,7 +125,7 @@ export const script: NarrationScript = {
     {
       id: "sheet",
       scene: true,
-      text: "Every big provider prices tokens the same way: five prices per million tokens, always in the same proportions.",
+      text: "Most big providers price tokens the same way: five prices per million tokens, in roughly the same proportions.",
       pauseAfter: 0.5,
     },
     {
@@ -133,7 +133,7 @@ export const script: NarrationScript = {
       text: "Input is the baseline. Output, five times that or more. Cached input, a tenth or less. Writing to the cache, a little over input. And batch, about half off.",
       pauseAfter: 1.0,
     },
-    { id: "ratios", text: "The prices keep falling. The ratios hardly move.", pauseAfter: 0.8 },
+    { id: "ratios", text: "The prices change every few months. The ratios change too, just more slowly.", pauseAfter: 0.8 },
     {
       id: "why",
       scene: true,
@@ -146,7 +146,7 @@ export const script: NarrationScript = {
       text: "The answer comes out one token at a time, and every token needs its own pass through the whole model.",
       pauseAfter: 0.8,
     },
-    // Why a pass is the cost: it moves every weight, for eleven tokens or one. Voiced after the take.
+    // Why a pass is the cost: it moves every weight, for eleven tokens or one.
     {
       id: "weights",
       text: "Each pass moves every weight in the model, whether it carries eleven tokens or one. So while it writes, the hardware mostly waits.",
@@ -160,8 +160,14 @@ export const script: NarrationScript = {
       pauseAfter: 0.6,
     },
     {
+      id: "tenth",
+      text: "That's about a tenth of the work, so it sells for about a tenth of the price, and sometimes less.",
+      pauseAfter: 0.6,
+    },
+    // The mid-size example price, which every bill after this one uses.
+    {
       id: "twentieth",
-      text: "That's about a tenth of the work, and some models now charge a twentieth. On Sonnet, ten cents a turn becomes half a cent.",
+      text: "Say input costs two dollars a million tokens, and a cache hit costs a twentieth of that. Then ten cents a turn becomes half a cent.",
       pauseAfter: 0.9,
     },
     {
@@ -169,22 +175,21 @@ export const script: NarrationScript = {
       text: "The catch: it only matches an exact prefix. Put a timestamp at the top, and one changed byte sends everything after it back to full price.",
       pauseAfter: 1.0,
     },
-    { id: "market", scene: true, text: "Here's the market in October twenty twenty-six.", pauseAfter: 0.5 },
-    { id: "ratio", text: "Output is five times input in eight of these ten rows, and never less.", pauseAfter: 0.8 },
     {
-      id: "spread",
-      text: "But the cheapest input, ten cents a million, is a hundredth of the priciest, ten dollars.",
-      pauseAfter: 0.7,
-    },
-    { id: "choice", text: "So the model you pick usually moves the bill more than any prompt trick.", pauseAfter: 1.0 },
-    {
-      id: "threshold",
-      text: "And half these rows hide a length threshold. Past two hundred seventy-two thousand tokens on GPT six, the whole request pays double for its input.",
+      id: "sizes",
+      scene: true,
+      text: "Then there's the model itself. Providers sell several sizes, and the small one costs a fraction of the big one.",
       pauseAfter: 0.6,
     },
     {
-      id: "oversized",
-      text: "So on Sol, a three-hundred-thousand-token prompt costs a dollar twenty to send, not sixty cents.",
+      id: "example",
+      text: "Take three example prices. A small model: ten cents a million tokens in, fifty cents out. A mid-size one: two dollars in, ten out. And a large one: four in, twenty out.",
+      pauseAfter: 0.8,
+    },
+    { id: "choice", text: "So the model you pick usually moves the bill more than any prompt trick.", pauseAfter: 1.0 },
+    {
+      id: "length",
+      text: "Watch for length, too. Past a certain size, some models charge more for the whole request.",
       pauseAfter: 0.9,
     },
     { id: "estimate-in", text: "That's the price sheet. Now, what does a real workload cost?" },
@@ -196,13 +201,15 @@ export const script: NarrationScript = {
       text: "Take one support-bot request: twelve hundred tokens in, three hundred out.",
       pauseAfter: 0.5,
     },
-    { id: "nothing", text: "On Sonnet, that's about half a cent. Basically nothing.", pauseAfter: 0.7 },
+    { id: "half-cent", text: "On the mid-size model, that's about half a cent." },
+    { id: "nothing", text: "Basically nothing.", pauseAfter: 0.7 },
+    { id: "serve", text: "Now serve a hundred thousand of them." },
     {
       id: "volume",
-      text: "Now serve a hundred thousand of them. Twenty-seven dollars on Haiku, twenty-seven hundred on Fable.",
+      text: "That's five hundred and forty dollars. On the small model, twenty-seven. On the large one, a thousand and eighty.",
       pauseAfter: 0.6,
     },
-    { id: "apart", text: "Same task, same tokens, a hundred times apart.", pauseAfter: 1.0 },
+    { id: "apart", text: "Same task, same tokens, forty times apart.", pauseAfter: 1.0 },
     { id: "resend", scene: true, text: "Conversations are where estimates go wrong.", pauseAfter: 0.5 },
     {
       id: "stateless",
@@ -210,13 +217,10 @@ export const script: NarrationScript = {
       pauseAfter: 0.7,
     },
     { id: "slice", text: "The new message is a thin slice on top of everything you've already paid for.", pauseAfter: 0.7 },
-    // What the bill is: every bar, plus each reply. Voiced after the take.
+    // What the bill is: every bar, plus each reply.
     { id: "sum", text: "The bill pays for every one of these bars, plus each reply.", pauseAfter: 0.7 },
-    {
-      id: "turns",
-      text: "On Sonnet, ten turns cost thirteen cents. Twenty, thirty-seven and a half. Forty, a dollar nineteen.",
-      pauseAfter: 0.6,
-    },
+    { id: "ten-turns", text: "At the mid-size price, ten turns cost thirteen cents." },
+    { id: "turns", text: "Twenty, thirty-seven and a half. Forty, a dollar nineteen.", pauseAfter: 0.6 },
     { id: "triple", text: "Double the turns, and the bill roughly triples, and it keeps getting worse.", pauseAfter: 1.0 },
     {
       id: "think",
@@ -236,10 +240,10 @@ export const script: NarrationScript = {
       text: "Now put a whole month together: four workloads, each with its own model and volume.",
       pauseAfter: 0.6,
     },
-    { id: "guess", text: "Code review on Opus looks like the big line. [curious] It isn't.", pauseAfter: 0.6 },
+    { id: "guess", text: "Code review, on the large model, looks like the big line. [curious] It isn't.", pauseAfter: 0.6 },
     {
       id: "answer",
-      text: "Document summaries on Sonnet are, at eight hundred sixty-four dollars a month, because volume and tokens multiply.",
+      text: "Document summaries are, at eight hundred sixty-four dollars a month, because volume and tokens multiply.",
       pauseAfter: 0.9,
     },
     { id: "total", text: "The whole month comes to about seventeen hundred and sixty dollars.", pauseAfter: 0.7 },
@@ -250,7 +254,7 @@ export const script: NarrationScript = {
     { id: "route", text: "First, route each task to the cheapest model that passes.", pauseAfter: 0.5 },
     {
       id: "route-cost",
-      text: "Fifty thousand classifications a day cost four thousand and fifty dollars a month on Opus, and a hundred and one on Haiku.",
+      text: "Fifty thousand classifications a day cost about four thousand dollars a month on the large model, and about a hundred on the small one.",
       pauseAfter: 0.9,
     },
     {
@@ -258,19 +262,19 @@ export const script: NarrationScript = {
       text: "Second, cache the stable prefix: whatever never changes goes first. That forty-turn chat drops from a dollar nineteen to twenty-six cents.",
       pauseAfter: 0.6,
     },
-    // How that squares with a model that keeps no memory. Voiced after the take.
+    // How that squares with a model that keeps no memory.
     { id: "cache-resend", text: "You still resend it all. The provider just recognizes that part and reads it back.", pauseAfter: 0.8 },
     { id: "output", text: "Third, cut output, not input. Each output token you save is worth five input ones.", pauseAfter: 0.9 },
     { id: "effort", text: "Fourth, turn reasoning effort, the thinking budget, down to the lowest level that passes.", pauseAfter: 0.9 },
     { id: "batch", text: "Fifth, batch anything nobody's waiting on, at about half off.", pauseAfter: 0.6 },
     { id: "prompt", text: "And only then, trim the prompt.", pauseAfter: 0.7 },
-    // Lever 6's exception, the lesson's own. Voiced after the take.
+    // Lever 6's exception, the lesson's own.
     {
       id: "retrieval",
       text: "Unless you're pasting a whole document every turn when three paragraphs would do. That's a retrieval problem, and it goes straight to the top.",
       pauseAfter: 1.0,
     },
     { id: "passes", text: "Notice the word that came up twice: passes.", pauseAfter: 0.7 },
-    { id: "next", text: "Passes what? That takes a test, and that's next: measuring whether a model is good enough." },
+    { id: "test", text: "A cheap model only saves money if its answers are good enough. So you need a way to test that." },
   ],
 };

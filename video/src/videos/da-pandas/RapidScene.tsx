@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { RapidFire, type RapidItem } from "../../editorial/interview";
 import { type Layout, useLayout } from "../../editorial/layout";
-import { BAR, INK, INK_SOFT, TABULAR, fmt, label, note } from "../../editorial/style";
+import { BAR, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { NextLine, Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -48,20 +48,23 @@ const Categorical: React.FC<{ c: Ctx }> = ({ c }) => {
   const frame = useCurrentFrame();
   const at = c.w("r-cat", "A categorical");
   const onceAt = c.w("r-cat", "each distinct string once");
-  const regionsAt = c.w("r-cat", "Three hundred regions");
-  const afterAt = c.w("r-cat", "four hundred eighteen");
+  const codeAt = c.w("r-cat", "a small code for every row");
   const { convert, before, after } = RAPID.categorical;
   const listH = listingHeight(convert.length, SIZE);
-  const barTop = c.T + listH + consoleHeight(1) + c.h(90);
+  const labelTop = c.T + listH + consoleHeight(1) + c.h(74);
+  const barTop = labelTop + c.h(52);
   const full = 720;
   const bars = [
-    { text: "as strings", bytes: before, at: regionsAt + 4, color: INK_SOFT },
-    { text: "as a category", bytes: after, at: afterAt, color: BAR },
+    { text: "as strings", bytes: before, at: codeAt - 2, color: INK_SOFT },
+    { text: "as a category", bytes: after, at: codeAt + 16, color: BAR },
   ];
   return (
     <>
       <Listing lines={convert} x={R_X} top={c.T} width={760} size={SIZE} at={at - 4} />
       <Console lines={["['East', 'North', 'South', 'West']"]} x={R_X} top={c.T + listH + c.h(12)} width={520} at={onceAt - 2} />
+      <Note at={codeAt - 6} x={R_X} y={labelTop}>
+        <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>Memory for 300 regions</span>
+      </Note>
       {bars.map((b, i) => {
         const p = ease(frame, b.at, 16);
         const top = barTop + i * c.h(70);
@@ -79,19 +82,6 @@ const Categorical: React.FC<{ c: Ctx }> = ({ c }) => {
                 borderRadius: 2,
               }}
             />
-            <div
-              style={{
-                position: "absolute",
-                left: R_X + 200 + Math.max(4, (full * b.bytes) / before) + 16,
-                top: top - 2,
-                ...note(24, INK),
-                ...TABULAR,
-                whiteSpace: "nowrap",
-                opacity: ease(frame, b.at + 8, 8),
-              }}
-            >
-              {fmt(b.bytes, 0)} bytes
-            </div>
           </React.Fragment>
         );
       })}
@@ -450,8 +440,8 @@ export const RapidScene: React.FC = () => {
   const c: Ctx = { w: (b, p) => n.word(b, p), y, h, T: y(TOP) };
 
   const from = n.beat("rapid-in").from;
-  const thirteenAt = n.word("rapid-in", "thirteen questions");
-  const eachAt = n.word("rapid-in", "one answer each");
+  const thirteenAt = n.word("rapid-thirteen", "thirteen calls");
+  const codeAt = n.word("rapid-thirteen", "in code you didn't write");
   const nextAt = n.word("next", "Next");
   const end = n.beat("next").from;
 
@@ -482,11 +472,11 @@ export const RapidScene: React.FC = () => {
 
       <Drift from={from} to={n.beat("next").to + 40} scale={0.015}>
         <Kicker at={from}>Questions 18 to 30</Kicker>
-        <Headline lead="Thirteen questions," turn="one answer each." at={thirteenAt - 6} turnAt={eachAt - 4} size={64} />
+        <Headline lead="Thirteen calls to recognize" turn="in code you didn't write." at={thirteenAt - 6} turnAt={codeAt - 4} size={64} />
         <Spot id="da-sql-stopwatch" video="da-sql" at={from + 6} left={1640} top={y(112)} width={130} height={140} />
 
         {/* The last answer stays up through the bridge, so its body sits outside the list. */}
-        <RapidFire items={items.map((it) => (it.n === 30 ? { ...it, body: undefined } : it))} x={X0} top={y(LIST_TOP)} rowH={ROW} width={500} at={eachAt} end={end} />
+        <RapidFire items={items.map((it) => (it.n === 30 ? { ...it, body: undefined } : it))} x={X0} top={y(LIST_TOP)} rowH={ROW} width={500} at={codeAt} end={end} />
         <Fade from={lastAt - 6}>
           <Shape c={c} />
         </Fade>

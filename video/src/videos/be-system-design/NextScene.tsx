@@ -4,12 +4,12 @@ import type { Pt } from "../../components/arrow";
 import { ease } from "../../components/motion";
 import { Tick } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
-import { BLUE_INK, HIGHLIGHT, INK, INK_SOFT, PAPER, note } from "../../editorial/style";
+import { BLUE_INK, INK, INK_SOFT, PAPER, note } from "../../editorial/style";
 import { NextLine, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ESTIMATE } from "./data";
-import { ART, Arrow, Drift, Headline, int, Kicker, Line, Mark, OK, OK_INK, sig, Spot, X0 } from "./parts";
+import { ART, Arrow, Drift, Headline, int, Kicker, Line, OK, OK_INK, sig, Spot, X0 } from "./parts";
 
 /** The finished design in miniature: two zones of four boxes, every box
  *  green, and above them the client reaching them through Question five's
@@ -132,9 +132,9 @@ const MiniDesign: React.FC<{ at: number; y: (v: number) => number }> = ({ at, y 
 /**
  * The close: the first design, sized for its estimate (35,000 redirects a
  * second, which Part 2 opens on) and with no single point of failure, drawn
- * small and green behind its edge; then the bridge into Part 2, ten times
- * that traffic on a row of its own, so the design's own size stays as it was. The crow looks along its signpost to
- * what comes next.
+ * small and green behind its edge; then the name of Part 2, which opens on
+ * ten times that traffic. The crow looks along its signpost to what comes
+ * next.
  */
 export const NextScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -145,7 +145,6 @@ export const NextScene: React.FC = () => {
   const firstAt = n.word("next", "That's a first design");
   const sizedAt = n.word("next", "sized for its estimate");
   const noneAt = n.word("next", "no single machine can take it down");
-  const tenAt = n.word("next-10x", "ten times the traffic");
   const nextAt = n.word("next-10x", "Next: scaling a design");
   const end = n.beat("next-10x").to;
 
@@ -158,33 +157,23 @@ export const NextScene: React.FC = () => {
     <AbsoluteFill>
       <Sfx name="el-tap" at={sizedAt} level={-35} />
       <Sfx name="el-chime" at={noneAt + 6} level={-36} />
-      <Sfx name="el-pencil" at={tenAt} level={-35} />
+      <Sfx name="el-pencil" at={nextAt} level={-35} />
 
       <Drift from={from} to={end + 40}>
         <Kicker at={from}>Backend engineer interview questions · Approaching system design</Kicker>
         <Headline lead="A first design" at={firstAt} size={70} />
         <MiniDesign at={firstAt + 4} y={y} />
 
-        <Line x={textX} y={y(352)} at={sizedAt} size={26} color={INK_SOFT} weight={500}>
+        <Line x={textX} y={y(388)} at={sizedAt} size={26} color={INK_SOFT} weight={500}>
           Sized for its estimate
         </Line>
-        <Line x={textX} y={y(352) + 46} at={sizedAt + 4} size={34} color={BLUE_INK} weight={500}>
+        <Line x={textX} y={y(388) + 46} at={sizedAt + 4} size={34} color={BLUE_INK} weight={500}>
           <Num>{int(peak)}</Num> redirects a second
         </Line>
-        <div style={{ position: "absolute", left: textX, top: y(452), display: "flex", alignItems: "center", gap: 14, fontSize: 26, opacity: ease(frame, noneAt, 12) }}>
+        <div style={{ position: "absolute", left: textX, top: y(508), display: "flex", alignItems: "center", gap: 14, fontSize: 26, opacity: ease(frame, noneAt, 12) }}>
           {frame >= noneAt ? <Tick at={noneAt + 4} size={28} /> : <span style={{ width: 28 }} />}
           <span style={{ ...note(26, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>No single point of failure</span>
         </div>
-
-        {/* The bridge: the same design, asked for ten times its estimate. */}
-        <Line x={textX} y={y(548)} at={tenAt} size={26} color={INK_SOFT} weight={500}>
-          Now ten times the traffic
-        </Line>
-        <Line x={textX} y={y(548) + 46} at={tenAt + 4} size={34} color={INK} weight={500}>
-          <Mark at={tenAt + 8} color={HIGHLIGHT}>
-            <Num>{int(peak * 10)}</Num> redirects a second
-          </Mark>
-        </Line>
 
         <Spot id="crow" at={firstAt + 10} left={1372} top={y(330)} width={crowW} height={crowH} />
         <NextLine at={nextAt} x={X0} y={y(790)} width={1100}>

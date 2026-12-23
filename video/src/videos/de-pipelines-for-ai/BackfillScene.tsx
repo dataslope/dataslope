@@ -28,8 +28,7 @@ const RESUME = CHECKPOINTS[CHECKPOINTS.length - 1];
  * million chunks at about 400 tokens is 4 billion tokens; cost is 4,000
  * times the price per million tokens; time is that over the rate limit, at a
  * million tokens a minute (labelled a rate for scale, not a provider's)
- * 4,000 minutes, 2.8 days; and, at a range of list prices for scale (2 to 20
- * cents per million), $80 to $800, so the days are the constraint. Then the
+ * 4,000 minutes, 2.8 days, which is usually the constraint. Then the
  * run drawn as batches, the first run on one row: one rate-limited and
  * retried with growing waits, checkpoints, and the crash. The restart is a
  * second row under it, from the last checkpoint, with idempotent upserts:
@@ -54,9 +53,8 @@ export const BackfillScene: React.FC = () => {
   const rateAt = n.word("backfill-div", "at a million tokens a minute");
   const minutesAt = n.word("backfill-div", "four thousand minutes");
   const daysAt = n.word("backfill-div", "nearly three days");
-  const pricesAt = n.word("backfill-price", "Embedding prices are cents per million tokens");
-  const billAt = n.word("backfill-price", "the bill is tens to hundreds of dollars");
-  const realAt = n.word("backfill-price", "the days are the real constraint");
+  const priceAt = n.word("backfill-price", "Check the price before you start");
+  const realAt = n.word("backfill-price", "the days are usually the real constraint");
   const failAt = n.word("backfill-fail", "design for failure partway");
   const batchAt = n.word("backfill-fail", "batch the requests");
   const retryAt = n.word("backfill-fail", "retry with backoff on rate limits");
@@ -72,7 +70,7 @@ export const BackfillScene: React.FC = () => {
   const barTop = y(650);
   const row2Top = barTop + CELL + 28;
   const cellX = (i: number) => X0 + i * (CELL + GAP);
-  const cents = (usd: number) => Math.round(usd * 100);
+
 
   // The run, batch by batch.
   const fill = (i: number) => {
@@ -125,12 +123,7 @@ export const BackfillScene: React.FC = () => {
             <span style={{ opacity: ease(frame, thousandAt - 2, 10) }}>
               <Num>{num(BACKFILL.millions)}</Num> × the price per million tokens
             </span>
-            <span style={{ opacity: ease(frame, pricesAt - 2, 10), color: INK_SOFT }}>
-              ; at <Num>{cents(BACKFILL.priceLow)}</Num> to <Num>{cents(BACKFILL.priceHigh)}</Num> cents,
-            </span>
-            <span style={{ opacity: ease(frame, billAt - 2, 10), color: BLUE_INK, fontWeight: 500 }}>
-              {" "}$<Num>{num(BACKFILL.costLow)}</Num> to $<Num>{num(BACKFILL.costHigh)}</Num>
-            </span>
+            <span style={{ opacity: ease(frame, priceAt - 2, 10), color: INK_SOFT }}>: check it before you start</span>
           </span>
         </Note>
         <Note at={timeAt - 2} x={X0} y={eqY + 122}>
@@ -151,7 +144,7 @@ export const BackfillScene: React.FC = () => {
           </span>
         </Note>
         <Note at={rateAt + 6} x={X0} y={eqY + 170}>
-          <span style={madeUp(19)}>The page&apos;s numbers; the rate and the price range are for scale, not a provider&apos;s quote</span>
+          <span style={madeUp(19)}>Example numbers; the rate is for scale, not a provider&apos;s limit</span>
         </Note>
 
         {/* The run, designed to fail partway. */}

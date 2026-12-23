@@ -6,7 +6,7 @@ import { HAIRLINE, INK, label, note, PAPER, TABULAR } from "../../editorial/styl
 import { FigLabel } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { IDEAS, NOW, storyYear } from "./data";
+import { IDEAS, NOW, overDecades, storyYear } from "./data";
 import { DATA, DATA_INK, drift, Headline, Mark, pulse, Svg } from "./parts";
 import { TimelineAxis, tx, YearDot } from "./timeline";
 
@@ -85,14 +85,14 @@ const Span: React.FC<{ from: number; to: number; y: number; at: number; numAt: n
           padding: "0 10px",
         }}
       >
-        {to - from} years
+        over {overDecades(from)} years
       </div>
     </>
   );
 };
 
 /**
- * The opening, on Unit 4's bridge: three of the course's ideas land on a
+ * The opening: three of the course's ideas land on a
  * timeline at the years they appeared (Fig. 1), today is marked, and the
  * youngest and oldest are measured against it. Then the figure leans in on
  * the oldest, where the story starts.

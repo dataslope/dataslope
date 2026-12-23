@@ -7,8 +7,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * (agent-outputs/20261030-1600-data-engineer-interview-video-plan.md, "0. The
  * Data Engineer interview"), after content/interview/data-engineer/index.mdx:
  * the page's "design a pipeline for X" prompt and the four things
- * interviewers probe, what AI has changed, and how the series runs, then the
- * bridge into Part 1.
+ * interviewers probe, the four topics AI adds, and how the series runs, then
+ * the bridge into Part 1.
  *
  * An overview: no question cards, and no question of its own is answered.
  * Reuse: none of another video's scenes. The headings, Drift, Mark and Mono
@@ -21,36 +21,32 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * things interviewers probe as a stack of four layers, from the query at the
  * top down to the files it reads. The prompt comes back once the four are
  * laid out ("probe-design"): a design question draws on all four at once,
- * each layer is labelled with the parts that build it, and Part 11 walks one
- * design through. The AI changes follow as a second pipeline (RAG ingestion:
- * parse, chunk, embed, index, fed only new and changed documents) over three
- * cards, ending on the page's pointer to Part 11 ("ai-more"), and the eleven
- * topic videos stand as a bar chart of their question counts, each topped by
- * its own watercolor hero.
+ * each layer is labelled with the parts that build it, and Part 11 walks
+ * through one design, a RAG assistant's ingestion ("probe-parts"). The AI
+ * topics follow as a second pipeline (RAG ingestion: parse, chunk, embed,
+ * index, fed only new and changed documents) over three columns, ending on
+ * what Part 11 covers ("ai-more"), and the eleven parts stand as a bar chart
+ * of their question counts, each topped by its own watercolor hero.
  *
  * Facts, all from the page or counted:
  * - "a level deeper than analyst screens on SQL", "design a pipeline for X",
- *   the four probes and their contents, and the four AI changes: the page's
+ *   the four probes and their contents, and the four AI topics: the page's
  *   own wording (index.mdx, intro, "What interviewers probe", "How AI has
  *   changed this interview"). The page lists partitioning under both
  *   pipelines and systems; it is said once, under systems, with file sizes.
- * - eleven videos and 157 questions, each answered once: the plan's table,
- *   held in data.ts (PARTS), one place for the counts. The pages ask 182
- *   (check.mjs counts their `###` headings); the plan answers a question two
- *   pages share once, which takes 182 to 157. The screen says so under the
- *   headline, with the 182 from results.json.
- * - "Part eleven walks one design through": Part 11's question 2, "Walk
- *   through the ingestion pipeline for a RAG assistant", the series' one
- *   design walked end to end; "Part eleven covers all four in depth" is the
- *   page's "Pipelines for AI covers these questions in depth". check.mjs
- *   fails if Pipelines for AI moves from Part 11 in PARTS.
- * - SQL and data modeling take two videos each: PARTS.
+ * - eleven parts: PARTS in data.ts, which also holds the number of questions
+ *   on each bar. No total is spoken or shown. check.mjs fails if a part's own
+ *   plan beat says another number.
+ * - "Part eleven walks through one design": Part 11's question 2, "Walk
+ *   through the ingestion pipeline for a RAG assistant". "The first three":
+ *   ingestion is its questions 2 to 5 and 11, vector search 6 to 9, and
+ *   governance 10. The fourth, reviewing AI-written code, is only named
+ *   there, so no beat promises more. check.mjs fails if Pipelines for AI
+ *   moves from Part 11 in PARTS.
+ * - SQL and data modeling take two parts each: PARTS.
  * - "most end on a quick round": the plan gives a rapid round to 8 of the
  *   11 topic videos (not SQL II, Warehousing or Pipelines for AI), and the
  *   built scripts agree.
- * - the practice, counted by check.mjs (results.json): concept checks on all
- *   9 topic pages, runnable challenges on 3 (SQL, Python, Data warehousing,
- *   5 in all), and one bank of 110 multiple-choice questions for the track.
  * - the bridge: "nearly every loop has hard SQL" stands on the page's
  *   "expect hard SQL"; the series starts there because the track does
  *   (meta.json). It does not claim that loops open with SQL, which the page
@@ -101,13 +97,17 @@ export const script: NarrationScript = {
     },
     {
       id: "probe-design",
-      text: "Designing a pipeline for X draws on all four layers at once. The series builds each layer, and Part eleven walks one design through, end to end.",
+      text: "Designing a pipeline for X draws on all four layers at once.",
+    },
+    {
+      id: "probe-parts",
+      text: "The series builds each layer, and Part eleven walks through one design: a pipeline that feeds an AI assistant.",
       pauseAfter: 0.8,
     },
-    { id: "ai", scene: true, text: "AI has changed this interview in four ways.", pauseAfter: 0.6 },
+    { id: "ai", scene: true, text: "AI adds four topics to this interview.", pauseAfter: 0.6 },
     {
       id: "ai-rag",
-      text: "Ingestion for retrieval-augmented generation, or RAG, is now a system design prompt: parse, chunk, embed, index, and keep it fresh incrementally, like any other pipeline.",
+      text: "Ingestion for retrieval-augmented generation, or RAG, is a system design prompt of its own: parse, chunk, embed, index, and keep it fresh incrementally, like any other pipeline.",
       pauseAfter: 0.6,
     },
     {
@@ -120,23 +120,23 @@ export const script: NarrationScript = {
     },
     {
       id: "ai-code",
-      text: "And AI-written pipeline code needs review for idempotency, time zones and schema drift. Some coding rounds now allow an assistant, so ask the recruiter about each one.",
+      text: "And AI-written pipeline code needs review for idempotency, time zones and schema drift.",
     },
-    { id: "ai-more", text: "Part eleven covers all four in depth.", pauseAfter: 0.8 },
+    {
+      id: "ai-rules",
+      text: "Rules on using an assistant differ from round to round, so ask the recruiter about each one.",
+      pauseAfter: 0.6,
+    },
+    { id: "ai-more", text: "Part eleven works through the first three.", pauseAfter: 0.8 },
     {
       id: "series",
       scene: true,
-      text: "This series follows the track: eleven videos and a hundred and fifty-seven questions, each answered once. Sequel and data modeling take two videos each.",
+      text: "This series covers all of it in eleven parts. Sequel and data modeling take two each.",
       pauseAfter: 0.6,
     },
     {
       id: "series-how",
-      text: "Each video works through the harder questions in figures, and most end on a quick round of one-line answers.",
-      pauseAfter: 0.6,
-    },
-    {
-      id: "practice",
-      text: "Every topic page has concept checks, three add challenges that run in the browser, and a bank of a hundred and ten multiple-choice questions covers the whole track.",
+      text: "Each part works through the harder questions in figures, and most end on a quick round of one-line answers.",
       pauseAfter: 0.8,
     },
     {

@@ -271,39 +271,6 @@ export const Wire: React.FC<{
   );
 };
 
-/**
- * A short arrow that sits in a row of text (a flex item between two words),
- * so every arrow in the row is the same length wherever the words end. It
- * draws itself left to right on `at`, head last, like a Wire.
- */
-export const InlineArrow: React.FC<{ at: number; length?: number; color?: string; width?: number }> = ({
-  at,
-  length = 64,
-  color = INK,
-  width = 2.2,
-}) => {
-  const frame = useCurrentFrame();
-  const p = ease(frame, at, 10);
-  const HEAD = 13;
-  const base: Pt = [2, 12];
-  const tip: Pt = [2 + (length - 4) * p, 12];
-  return (
-    <svg width={length} height={24} style={{ flex: "none", overflow: "visible" }}>
-      {p > 0 ? <line x1={base[0]} x2={tip[0]} y1={12} y2={12} stroke={color} strokeWidth={width} strokeLinecap="round" /> : null}
-      {segLen(base, tip) >= HEAD + 3 ? (
-        <path
-          d={arrowHead(along(base, tip), HEAD, 7)}
-          fill="none"
-          stroke={color}
-          strokeWidth={width}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      ) : null}
-    </svg>
-  );
-};
-
 /** A tick drawn as one stroke, centered on (x, y). */
 export const Tick: React.FC<{ x: number; y: number; at: number; size?: number; color?: string; out?: number }> = ({
   x,

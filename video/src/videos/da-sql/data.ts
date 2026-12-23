@@ -197,8 +197,9 @@ export const RAPID = {
   rollup: query("rollup", "rollup"),
   /** Without NULLIF: Postgres stops on the zero divisor. */
   divideByZero: refused("rapid", "divideByZero"),
-  /** GROUP BY ALL, which Postgres does not have: its listing alone. */
-  groupByAll: { lines: refused("rollup", "groupByAll").lines },
+  /** GROUP BY ALL, which not every database has: its listing alone, whether
+   *  or not the engine that ran check.mjs took it. */
+  groupByAll: { lines: step("rollup", "groupByAll").sql.split("\n") },
 };
 
 export const VERSION = FIGURES.where.version;

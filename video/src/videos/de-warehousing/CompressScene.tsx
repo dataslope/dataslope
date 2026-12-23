@@ -214,7 +214,7 @@ export const CompressScene: React.FC = () => {
           <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>
             Over a slow link, the smaller file wins
             <span style={{ opacity: ease(frame, fastAt, 10) }}>; on a fast disk, the faster codec.</span>
-            <span style={{ ...note(21, INK_SOFT), opacity: ease(frame, fastAt + 12, 10) }}> The trade-off is the page&apos;s chart of codec speeds.</span>
+
           </span>
         </Note>
       </Drift>

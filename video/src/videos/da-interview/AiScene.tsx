@@ -2,52 +2,29 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { INK, INK_SOFT, PAPER, label, note } from "../../editorial/style";
+import { ACCENT_INK, INK, TABULAR, note } from "../../editorial/style";
+import { badgeStyle, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { Drift, Headline, Hero, Kicker, Mark, X0 } from "./parts";
+import { Listing, listingHeight, MARK_BAD, MARK_OK } from "../da-sql/parts";
+import { PAIR } from "./data";
+import { Drift, Headline, Hero, Kicker, Mark, OK_INK, X0 } from "./parts";
 
-const ROW_Y = 330;
-const PITCH = 110;
-
-/**
- * A two-way switch, "AI on" and "AI off", thrown to off on `at`. The knob is
- * neutral at both ends: neither state is the right answer, so it takes
- * neither green nor red.
- */
-const Switch: React.FC<{ at: number; x: number; y: number }> = ({ at, x, y }) => {
-  const frame = useCurrentFrame();
-  const p = ease(frame, at - 4, 12);
-  const off = ease(frame, at + 10, 14);
-  if (p <= 0) return null;
-  const W = 260;
-  return (
-    <div style={{ position: "absolute", left: x, top: y, width: W, height: 56, opacity: p }}>
-      <div style={{ position: "absolute", inset: 0, borderRadius: 28, border: `2px solid ${INK_SOFT}`, background: PAPER }} />
-      <div
-        style={{
-          position: "absolute",
-          top: 4,
-          left: 4 + off * (W / 2 - 4),
-          width: W / 2 - 4,
-          height: 48,
-          borderRadius: 24,
-          background: INK_SOFT,
-        }}
-      />
-      <div style={{ position: "absolute", left: 0, width: W / 2, top: 14, textAlign: "center", ...label(22, off < 0.5 ? PAPER : INK_SOFT) }}>AI on</div>
-      <div style={{ position: "absolute", left: W / 2, width: W / 2, top: 14, textAlign: "center", ...label(22, off >= 0.5 ? PAPER : INK_SOFT) }}>AI off</div>
-    </div>
-  );
-};
+const TOP = 300;
+const SIZE = 22;
+const LIST_W = 880;
+const LIST_GAP = 28;
+/** The totals and what each query keeps, right of its listing. */
+const NOTE_X = X0 + LIST_W + 34;
+const ROUNDS_Y = 790;
 
 /**
- * What AI has changed, the role page's four points, each its own beat:
- * checking beats writing (and why), what responsible use means, BI tools that
- * answer correctly only on clean metrics, and the live SQL round that is
- * usually AI-off, drawn as a switch thrown to off. The yellow mark follows
- * the narration: row 1 while it is read, then the recruiter's advice. The
- * owl is Part 8's hero, the video these questions are covered in.
+ * Why checking is part of the interview: Part 8's January query, typed as an
+ * assistant would write it, and under it the one that is right, the same but
+ * for the last line, which is lit in both. "Is it right?" is answered by
+ * their totals. Then the rule, which differs from round to round, as two gray
+ * badges (neither one is the right answer), and the advice that covers both.
+ * The owl is Part 8's hero.
  */
 export const AiScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -55,69 +32,80 @@ export const AiScene: React.FC = () => {
   const { y, h } = useLayout();
 
   const from = n.beat("ai").from;
-  const changedAt = n.word("ai", "some of it");
-  const checkAt = n.word("ai", "Checking now matters more");
+  const writeAt = n.word("ai", "a plausible query");
+  const wrongAt = n.word("ai", "a wrong one");
+  const looksAt = n.word("ai", "looks just like");
+  const askedAt = n.word("ai", "is it right");
+  const roundsAt = n.word("ai-rounds", "Some coding rounds");
+  const banAt = n.word("ai-rounds", "others ban it");
+  const practiceAt = n.word("ai-rounds", "practice without one");
+  const askAt = n.word("ai-rounds", "ask the recruiter");
+  const end = n.beat("ai-rounds").to;
+
+  const listH = listingHeight(PAIR.wrong.lines.length, SIZE);
+  const last = PAIR.wrong.lines.length - 1;
   const rows = [
-    { at: checkAt, text: <>Checking a query an assistant wrote, more than writing one</> },
-    { at: n.word("ai-use", "You'll be asked"), text: <>Responsible use: what you paste in, disclosure, no hallucinated insights</> },
-    { at: n.word("ai-bi", "BI tools now answer"), text: <>BI tools that answer in plain language, correctly only on clean metrics</> },
-    { at: n.word("ai-off", "the live SQL round"), text: <>The live SQL round, usually AI-off</> },
-  ];
-  const offAt = n.word("ai-off", "AI-off");
-  const askAt = n.word("ai-off", "Ask the recruiter");
-  const end = n.beat("ai-off").to;
+    { ...PAIR.wrong, at: writeAt - 6, mark: MARK_BAD, ink: ACCENT_INK, keeps: "stops as January 31 begins" },
+    { ...PAIR.right, at: wrongAt - 6, mark: MARK_OK, ink: OK_INK, keeps: "all of January" },
+  ].map((r, i) => ({ ...r, top: y(TOP) + i * (listH + h(LIST_GAP)) }));
+  const roundsY = y(ROUNDS_Y);
 
   return (
     <AbsoluteFill>
-      {rows.map((r, i) => (
-        <Sfx key={i} name="el-tap" at={r.at} level={-33} />
-      ))}
-      <Sfx name="el-pop" at={offAt + 10} level={-32} />
+      <Sfx name="el-tap" at={writeAt} level={-34} />
+      <Sfx name="el-pencil" at={looksAt} level={-34} />
+      <Sfx name="el-scratch" at={askedAt + 4} level={-32} />
+      <Sfx name="el-pop" at={banAt + 2} level={-32} />
 
       <Drift from={from} to={end + 40}>
-        <Kicker at={from}>What AI has changed</Kicker>
-        <Headline lead="AI has changed" turn="some of it." at={from + 2} turnAt={changedAt} size={64} />
+        <Kicker at={from}>Checking a query</Kicker>
+        <Headline lead="A wrong query" turn="looks just like a right one." at={from + 2} turnAt={looksAt - 2} size={64} />
 
-        <Hero video="da-ai-assisted" id="da-ai-assisted-owl" at={from + 10} left={1400} top={y(300)} width={400} height={400} />
+        <Hero video="da-ai-assisted" id="da-ai-assisted-owl" at={from + 10} left={1440} top={y(300)} width={380} height={380} />
 
-        {rows.map((r, i) => {
-          const p = ease(frame, r.at - 2, 14);
-          if (p <= 0) return null;
-          return (
-            <div
-              key={i}
-              style={{
-                position: "absolute",
-                left: X0,
-                top: y(ROW_Y) + i * h(PITCH),
-                ...note(34, INK),
-                whiteSpace: "nowrap",
-                opacity: p,
-                transform: `translateX(${(1 - p) * -16}px)`,
-              }}
-            >
-              {i === 0 ? (
-                <Mark at={checkAt + 6} out={rows[1].at}>
-                  {r.text}
-                </Mark>
-              ) : (
-                r.text
-              )}
-            </div>
-          );
-        })}
-        <Switch at={offAt} x={X0 + 640} y={y(ROW_Y) + 3 * h(PITCH) - 8} />
-        <div
-          style={{
-            position: "absolute",
-            left: X0,
-            top: y(ROW_Y) + 4 * h(PITCH) + h(20),
-            ...note(28, INK),
-            whiteSpace: "nowrap",
-            opacity: ease(frame, askAt - 2, 12),
-          }}
-        >
-          <Mark at={askAt + 4}>Ask the recruiter about each round</Mark>
+        {rows.map((r) => (
+          <React.Fragment key={r.keeps}>
+            <Listing
+              lines={r.lines}
+              x={X0}
+              top={r.top}
+              width={LIST_W}
+              size={SIZE}
+              at={r.at}
+              // The one line that differs: first lit alike, as it is said to
+              // look the same, then in its verdict's color.
+              marks={[
+                { line: last, at: looksAt, out: askedAt + 2 },
+                { line: last, at: askedAt + 4, color: r.mark },
+              ]}
+            />
+            <Note at={askedAt + 6} x={NOTE_X} y={r.top + listH / 2 - 44}>
+              <div style={{ ...note(38, r.ink), fontWeight: 500, whiteSpace: "nowrap", ...TABULAR }}>{r.total}</div>
+              <div style={{ ...note(24, INK), marginTop: 6, whiteSpace: "nowrap" }}>{r.keeps}</div>
+            </Note>
+          </React.Fragment>
+        ))}
+
+        {/* ── The rule of each round ── */}
+        <Note at={roundsAt - 2} x={X0} y={roundsY}>
+          <span style={{ ...note(28, INK), whiteSpace: "nowrap", display: "flex", alignItems: "baseline", gap: 16 }}>
+            An assistant in a coding round:
+            {[
+              { text: "allowed in some", at: roundsAt + 6 },
+              { text: "banned in others", at: banAt },
+            ].map((b) => (
+              <span key={b.text} style={{ ...badgeStyle("gray", 28), opacity: ease(frame, b.at - 2, 12) }}>
+                {b.text}
+              </span>
+            ))}
+          </span>
+        </Note>
+        <div style={{ position: "absolute", left: X0, top: roundsY + h(84), ...note(32, INK), whiteSpace: "nowrap" }}>
+          <span style={{ opacity: ease(frame, practiceAt - 2, 12) }}>Practice without one</span>
+          <span style={{ opacity: ease(frame, askAt - 2, 12) }}>
+            , and{" "}
+            <Mark at={askAt + 2}>ask the recruiter about each round</Mark>
+          </span>
         </div>
       </Drift>
     </AbsoluteFill>

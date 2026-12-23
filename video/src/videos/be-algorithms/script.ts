@@ -110,8 +110,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * Opening: fresh, on code that is fast at a hundred items and the question of
  * what it costs at a million, without naming the video before it (whose
  * bridge is "reading code includes judging what it costs"). The close
- * bridges into Part 9: when an assistant writes the code, working code is
- * not what's graded.
+ * names Part 9 and leaves its opening point (working code is not what's
+ * graded) to it.
  *
  * Facts. check.mjs runs the page's own snippets unchanged in Pyodide 314.0.7
  * (Python 3.14.2), the runtime of the page's <CodeBlock>s; counts operations
@@ -590,7 +590,7 @@ export const script: NarrationScript = {
     },
     {
       id: "next",
-      text: "And when an assistant writes the code with you, working code isn't what's graded. Next: the AI-allowed round.",
+      text: "Next: the AI-allowed round.",
     },
   ],
 };

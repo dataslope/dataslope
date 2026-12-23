@@ -6,7 +6,7 @@ import { headline, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { ColumnRule, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { ALSO_ON_TRACK, PROBES, ROUNDS } from "./data";
+import { ALSO_COVERED, PROBES, ROUNDS } from "./data";
 import { Drift, Kicker, LEFT_X, Mark, PartTag, RIGHT_X, Rule, Settle, Spot, Topics } from "./parts";
 
 /** The three rounds, as three columns of one serif title each, a hairline
@@ -23,7 +23,7 @@ const MARKER_W = 150;
 const MARKER_H = 115;
 /** The caption over the probes, then the probes as a ruled list: a hairline,
  *  28px under it the name (and the parts that answer it at the right end),
- *  the topics under the name. The track's other pages, set apart below. */
+ *  the topics under the name. The other subjects, set apart below. */
 const CAPTION_Y = 266;
 const LIST_Y = 318;
 const ROW_STEP = 108;
@@ -73,7 +73,8 @@ const Row: React.FC<{
  * then, on "four areas", the index's four probes as a ruled list, each name
  * lit yellow while it is read and its topics inking word by word, with the
  * parts that answer it at the right end, so the map of the series starts
- * here. The track's three other pages close the list, set apart.
+ * here. The three other subjects with a part of their own close the list,
+ * set apart.
  */
 export const RoundsScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -86,11 +87,11 @@ export const RoundsScene: React.FC = () => {
   const fourAt = n.word("rounds", "probe four areas");
 
   const fundamentalsAt = n.word("rounds-probe", "ML fundamentals");
-  const codingAt = n.word("rounds-probe", "Coding");
+  const codingAt = n.word("rounds-coding", "Coding");
   const designAt = n.word("rounds-ops", "System design");
   const opsAt = n.word("rounds-ops", "And MLOps");
-  const moreAt = n.word("rounds-more", "The track adds pages");
-  const partToo = n.word("rounds-more", "gets a part too");
+  const moreAt = n.word("rounds-more", "And statistics");
+  const partToo = n.word("rounds-more", "each get a part");
   const end = n.beat("rounds-more").to;
 
   const topics: Topic[][] = [
@@ -102,9 +103,8 @@ export const RoundsScene: React.FC = () => {
       { text: "leakage", at: n.word("rounds-probe", "leakage") },
     ],
     [
-      { text: "data structures and algorithms", at: n.word("rounds-probe", "data structures and algorithms") },
-      { text: "NumPy", at: n.word("rounds-probe", "NumPy") },
-      { text: "pandas", at: n.word("rounds-probe", "pandas") },
+      { text: "data structures and algorithms", at: n.word("rounds-coding", "data structures and algorithms") },
+      { text: "NumPy", at: n.word("rounds-coding", "NumPy") },
     ],
     [
       { text: "training and serving pipelines", at: n.word("rounds-ops", "training and serving pipelines") },
@@ -134,8 +134,8 @@ export const RoundsScene: React.FC = () => {
     const shown = topics[i].map((t) => t.text).join(", ");
     if (shown !== p.topics) throw new Error(`the ${p.name} row shows "${shown}", data.ts says "${p.topics}"`);
   }
-  if (more.map((t) => t.text).join(", ") !== ALSO_ON_TRACK.topics) {
-    throw new Error(`the last row shows other topics than data.ts's "${ALSO_ON_TRACK.topics}"`);
+  if (more.map((t) => t.text).join(", ") !== ALSO_COVERED.topics) {
+    throw new Error(`the last row shows other topics than data.ts's "${ALSO_COVERED.topics}"`);
   }
 
   const titleTop = y(TITLE_Y);
@@ -193,7 +193,7 @@ export const RoundsScene: React.FC = () => {
             ruleAt={fourAt + i * 4}
           />
         ))}
-        <Row top={y(MORE_Y)} name={ALSO_ON_TRACK.name} at={moreAt} topics={more} parts={ALSO_ON_TRACK.parts} partsAt={partToo} soft />
+        <Row top={y(MORE_Y)} name={ALSO_COVERED.name} at={moreAt} topics={more} parts={ALSO_COVERED.parts} partsAt={partToo} soft />
       </Drift>
     </AbsoluteFill>
   );

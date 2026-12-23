@@ -33,7 +33,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * The opening is written fresh: a table too big to scan, drawn as a
  * thousand squares, and the promise counted from what the video does (ten
  * questions; nine answered on a real Postgres plan or run, isolation drawn).
- * The bridge into Part 3: a fast query starts with tables shaped for it.
+ * The bridge into Part 3: each of these shapes a table around its queries,
+ * which is where Part 3's hook picks up.
  *
  * Facts. Every plan, count and size ran on the site's Postgres (PGlite 0.5.8,
  * PostgreSQL 18.3) through scripts/lib/sql-engines.mjs, by check.mjs into
@@ -111,7 +112,7 @@ export const script: NarrationScript = {
     },
     {
       id: "hook-table",
-      text: "Here is that table: a million orders from fifty thousand customers, in Postgres, generated so every plan in this video can be run again.",
+      text: "Here is that table: a million orders from fifty thousand customers, in Postgres, generated so every plan here can be run again.",
       pauseAfter: 0.6,
     },
     {
@@ -356,7 +357,8 @@ export const script: NarrationScript = {
     },
     {
       id: "next",
-      text: "Indexes, partitions, stored results: each one shapes a table around the queries it serves. A fast query starts with tables shaped for it. Next: dimensional modeling.",
+      text: "Indexes, partitions, stored results: each one shapes a table around the queries it serves.",
     },
+    { id: "next-topic", text: "Next: dimensional modeling." },
   ],
 };

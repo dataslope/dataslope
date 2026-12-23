@@ -54,10 +54,10 @@ export const LrScene: React.FC = () => {
   const qAt = n.word("lr", "Question three");
   const textAt = n.word("lr", "How do you choose the learning rate");
   // A: three rates.
-  const bandFrom = n.beat("lr-band").from;
-  const smallAt = n.word("lr-band", "Too small");
-  const crawlAt = n.word("lr-band", "training crawls");
-  const twelveAt = n.word("lr-band", "nearly twelve hundred steps");
+  const bandFrom = n.beat("lr-small").from;
+  const smallAt = n.word("lr-small", "Too small");
+  const crawlAt = n.word("lr-small", "training crawls");
+  const twelveAt = n.word("lr-small", "nearly twelve hundred steps");
   const largeAt = n.word("lr-band", "Too large");
   const climbsAt = n.word("lr-band", "the loss climbs");
   const twoAt = n.word("lr-band", "past about two");

@@ -12,33 +12,33 @@ export const VIDEO = "llm-cost";
  *  illustrations.json. Every frame is laid out with room for them either way. */
 export const ILLUSTRATIONS = true;
 
-export type Tier = "fable" | "opus" | "sonnet" | "haiku";
-export const TIERS: readonly Tier[] = ["fable", "opus", "sonnet", "haiku"];
-/** "Claude Sonnet 5.5": each price key's row in the October 2026 table. */
+/** The three sizes the video prices, small to large. Their prices are the
+ *  lessons' examples, no provider's, and every figure that shows one says so. */
+export type Tier = "small" | "mid" | "large";
+export const TIERS: readonly Tier[] = ["small", "mid", "large"];
+/** "Mid-size": each price key's row in the lesson's example price table. */
 export const NAME = m.names as Record<Tier, string>;
+/** "mid-size model", for a title or a note. */
+export const modelOf = (t: Tier) => `${NAME[t].toLowerCase()} model`;
 
 // ── Part 1. The price sheet (pricing-structure.mdx) ─────────────────────────
 
 /** "The five numbers", the lesson's table verbatim. */
 export const SHEET = m.sheet as readonly { name: string; what: string; relation: string }[];
 
-/** "The landscape, October 2026": ten rows, the ratio as the lesson prints it
- *  and as measure.py computed it. */
-export const RATES = m.rates as readonly { model: string; in: number; out: number; ratioPrinted: string; ratio: number }[];
-export const FIVES = m.fives;
-export const MIN_RATIO = m.minRatio;
+/** The large model's input price over the small one's. */
 export const SPREAD = m.spread;
 
-/** The four tiers' rates (estimating-cost's PRICES). */
+/** The three sizes' example rates (estimating-cost's PRICES). */
 export const PRICES = m.prices as Record<Tier, { in: number; out: number; cached: number }>;
-/** Each tier's cache rate as a fraction of its input rate. */
+/** Each size's cache rate as a fraction of its input rate. */
 export const CACHE_FRACTION = m.cacheFraction as Record<Tier, number>;
-/** The lesson's 50,000-token prefix on Sonnet, full and cached. */
+/** The lesson's 50,000-token prefix on the mid-size model, full and cached. */
 export const PREFIX = m.prefix;
 
-export const THRESHOLDS = m.thresholds as readonly { model: string; threshold: number; inMult: number; outMult: number }[];
-/** The concept check's 300,000-token prompt on GPT-6.1 Sol. */
-export const OVERSIZED = m.oversized;
+/** The concept check's 300,000-token prompt against a 200,000-token length
+ *  threshold, priced on the mid-size model. */
+export const OVERSIZED = { ...m.oversized, model: m.oversized.model as Tier };
 
 /** Fig. 3's two lines, cut into o200k_base tokens. */
 export const TOKENS = m.tokens as { prompt: readonly { id: number; piece: string }[]; answer: readonly { id: number; piece: string }[] };

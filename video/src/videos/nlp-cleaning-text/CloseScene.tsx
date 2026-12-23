@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill } from "remotion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT_INK, body, INK, INK_SOFT, label, SERIF_ITALIC } from "../../editorial/style";
-import { FigLabel, Ink, NextLine } from "../../editorial/ui";
+import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { Headline, Kicker, Spot, X0 } from "./parts";
@@ -26,7 +26,6 @@ const TEXT_TOP = 22 + ART_H + ART_GAP;
 /** "threw away" and what was lost, under the name. */
 const LOST_TOP = TEXT_TOP + LINE_PITCH;
 const NOTE_Y = 746;
-const NEXT_Y = 842;
 
 /** Each step of the unit, its spot, and what it threw away, with the art's
  *  own proportions so every spot is drawn at its true shape. */
@@ -39,8 +38,8 @@ const STEPS = [
 
 /**
  * The unit in one figure: the four steps, each with its spot, and what each
- * threw away on purpose. Then the lesson's question for every step (did the
- * task need it?) and the bridge to Unit 3.
+ * threw away on purpose. Then the lesson's question for every step: did the
+ * task need it?
  */
 export const CloseScene: React.FC = () => {
   const n = useNarration();
@@ -53,8 +52,6 @@ export const CloseScene: React.FC = () => {
   const lostAt = STEPS.map((s) => n.word("close-list", s.cue));
   const cleaningAt = n.word("needed", "Cleaning");
   const neededAt = n.word("needed", "needed");
-  const countAt = n.word("next", "count");
-  const next = n.beat("next");
 
   const colX = (i: number) => X0 + i * (COL_W + COL_GAP);
   const colAt = STEPS.map((_, i) => fourAt + i * 5);
@@ -67,7 +64,7 @@ export const CloseScene: React.FC = () => {
       {lostAt.map((a, i) => (
         <Sfx key={`l${i}`} name="el-pencil" at={a - 2} level={-36} />
       ))}
-      <Sfx name="el-chime" at={next.to + 8} level={-33} />
+      <Sfx name="el-chime" at={n.beat("needed").to + 8} level={-33} />
 
       <Kicker at={from - 6}>Cleaning text</Kicker>
       <Headline lead="Every step" turn="threw something away." at={from - 4} turnAt={threwAt - 2} />
@@ -102,10 +99,6 @@ export const CloseScene: React.FC = () => {
         </span>
       </Ink>
       <Sfx name="el-pencil" at={neededAt - 6} level={-36} />
-
-      <NextLine at={countAt - 6} x={X0} y={y(NEXT_Y)} width={4 * COL_W + 3 * COL_GAP}>
-        what counting words reveals
-      </NextLine>
     </AbsoluteFill>
   );
 };

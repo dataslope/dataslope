@@ -1,48 +1,37 @@
 {
-  "bank": 110,
-  "topicPages": 8,
-  "conceptCheckPages": 8,
-  "challengePages": 4,
-  "pages": [
+  "questions": 156,
+  "parts": [
     {
-      "page": "ab-testing-and-metrics",
-      "conceptChecks": 3,
-      "challenges": 1
+      "part": "da-sql",
+      "questions": 24
     },
     {
-      "page": "advanced-sql",
-      "conceptChecks": 3,
-      "challenges": 2
+      "part": "da-pandas",
+      "questions": 30
     },
     {
-      "page": "ai-assisted-analysis",
-      "conceptChecks": 3,
-      "challenges": 0
+      "part": "da-statistics-communication",
+      "questions": 14
     },
     {
-      "page": "data-visualization",
-      "conceptChecks": 5,
-      "challenges": 0
+      "part": "da-advanced-sql",
+      "questions": 20
     },
     {
-      "page": "excel-and-spreadsheets",
-      "conceptChecks": 3,
-      "challenges": 0
+      "part": "da-spreadsheets",
+      "questions": 18
     },
     {
-      "page": "pandas",
-      "conceptChecks": 1,
-      "challenges": 1
+      "part": "da-visualization",
+      "questions": 22
     },
     {
-      "page": "sql",
-      "conceptChecks": 2,
-      "challenges": 2
+      "part": "da-ab-testing",
+      "questions": 19
     },
     {
-      "page": "statistics-and-communication",
-      "conceptChecks": 2,
-      "challenges": 0
+      "part": "da-ai-assisted",
+      "questions": 9
     }
   ]
 }

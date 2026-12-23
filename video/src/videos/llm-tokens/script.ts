@@ -10,20 +10,19 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   1. A next-token machine ("hook" to "token-in"): the model returns a
  *      probability for every token in its vocabulary, not a word; picking one
  *      is a separate step; generation is that step repeated, each pick
- *      appended; there is no plan, and no database: what it knows is in its
- *      weights.
+ *      appended; there is no written plan, and no database: what it knows is
+ *      in its weights.
  *   2. Tokens ("token" to "bpe-in"): a chunk of text with one id; strawberry
  *      as three pieces and three ids, one id with a space in front; why
  *      counting its letters is not something it can do by looking; the rough
- *      conversion rate, checked on the lesson's own opening.
+ *      conversion rate, checked on one paragraph.
  *   3. Byte-pair encoding by hand ("bpe" to "counts-in"): the lesson's
  *      training text, the first pair count, the merges in the order the
  *      lesson's code learns them, and the rule that comes out of it.
- *   4. Counts in practice ("bytes" to "next"): bytes under tokens, one word in
+ *   4. Counts in practice ("bytes" to "end"): bytes under tokens, one word in
  *      four scripts; prose against code, JSON against CSV; four tokenizers on
- *      the same JSON, Anthropic's thirty percent and the price check; the
- *      conversation that resends its history. It ends on Unit 2's question:
- *      an id is only a number.
+ *      the same JSON, Anthropic's thirty percent and the price check, and what
+ *      it asks for: count the tokens before comparing prices.
  *
  * Every animation in the scenes is cued to a word below, so edit freely: a cue
  * whose word disappears throws in the Studio rather than silently drifting.
@@ -41,16 +40,19 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     like:"); the figure says so. Their o200k ids (cat 9059, dog 6446, man
  *     873, first 1577) are measured. o200k_base has 199,998 merged tokens and
  *     2 special ones: "two hundred thousand". The hook glosses tokens as
- *     "chunks of text, often whole words", ahead of their definition. "No plan", "no database", and
- *     "the same mechanism" for a fact and an invented citation are the
- *     lesson's.
+ *     "chunks of text, often whole words", ahead of their definition. "No database" and "the same
+ *     mechanism" for a fact and an invented citation are the lesson's.
+ *     "Thinking several words ahead" is Anthropic's "Tracing the thoughts of a
+ *     large language model" (27 March 2025): the model picked a rhyme before
+ *     writing the line that reaches it. What it writes is still one token at a
+ *     time, so "plan" says a written plan is what is missing.
  *   - tokens: "strawberry" alone is st, raw, berry, ids 302, 1618 and 19772
  *     ("three oh two, sixteen eighteen, nineteen seven seven two"); with its
  *     leading space it is one id, 101830; measure.py also asserts the lesson's
  *     claim that cl100k_base, p50k_base and r50k_base give the same counts.
  *     "st" is respelled "ess-tee" for the voice. Four characters or three
  *     quarters of a word a token, and 1,000 tokens as 750 words, are the
- *     lesson's rule of thumb. The lesson's own first paragraph (190
+ *     lesson's rule of thumb. The paragraph on screen is tokens.mdx's own first (190
  *     characters, 31 words) is 36 o200k tokens: 5.3 characters a token,
  *     which is why the narration says newer tokenizers "often pack more text
  *     into each token". Fig. 4's six vocabulary rows are ids the video
@@ -84,21 +86,12 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     89 tokens as JSON, 33 as CSV (the page estimates 93 and 22), both drawn
  *     token by token with the 12 key-name tokens (customer, _id, region,
  *     amount on each of 3 records) lit against the CSV header's 4. The
- *     lesson's prose says JSON "costs several times" as much (it once said
- *     "roughly doubles"), which its block's 4.3 and the measured 2.7 bear
- *     out; the video states no ratio. The same
- *     JSON on cl100k_base (gpt-4), p50k_base (text-davinci-003) and r50k_base
+ *     same JSON on cl100k_base (gpt-4), p50k_base (text-davinci-003) and r50k_base
  *     (davinci, "GPT-3's tokenizer"): 89, 102 and 120, from tiktoken's own
  *     model table. "About thirty percent more tokens" is Anthropic's, as the
  *     lesson cites it (footnote anthropic-tokenizer). The price check is the
  *     lesson's concept check: 1.3 times 0.8 is 1.04, "about four percent
- *     more". The conversation is the lesson's block (a 2,000-token system
- *     prompt, 100 a message, 400 a reply): ten turns leave it 7,000 tokens
- *     long and bill 43,500 input tokens, 6.2 times its length ("over six
- *     times"; the lesson's prose now says "more than six times"). Each bar
- *     is drawn in its three parts: the system prompt, the earlier turns sent
- *     again, the new message.
- *   - The bridge: berry's id is 19772; " cherry" is one id, 60225.
+ *     more".
  *
  * Written for Drew's voice, casual and curious: short spoken sentences, no
  * symbols or parentheses, numbers as words, contractions, questions the next
@@ -123,7 +116,7 @@ export const script: NarrationScript = {
       text: "Not one word. A score for every token in its vocabulary, and this one has two hundred thousand.",
       pauseAfter: 0.8,
     },
-    { id: "pick", text: "Picking one is a separate step... and how it picks is a knob you control.", pauseAfter: 0.6 },
+    { id: "pick", text: "Picking one is a separate step... with settings of its own.", pauseAfter: 0.6 },
     {
       id: "loop",
       scene: true,
@@ -133,7 +126,7 @@ export const script: NarrationScript = {
     { id: "again", text: "The, cat, sat, on, the, mat, and then a token that means done.", pauseAfter: 0.8 },
     {
       id: "plan",
-      text: "Notice what's missing from that loop: a plan. The sentence shows up because each step was reasonable, not because anything decided it in advance.",
+      text: "Notice what's missing from that loop: a written plan. Researchers have caught models thinking several words ahead, but all that ever comes out is the next token.",
       pauseAfter: 0.8,
     },
     {
@@ -179,7 +172,7 @@ export const script: NarrationScript = {
     { id: "newer", text: "Newer tokenizers often pack more text into each token.", pauseAfter: 0.6 },
     {
       id: "opening",
-      text: "This one turns the lesson's opening, a hundred and ninety characters, into thirty-six tokens.",
+      text: "This one turns a paragraph of a hundred and ninety characters into thirty-six tokens.",
       pauseAfter: 0.8,
     },
     { id: "bpe-in", text: "But who decided where strawberry gets cut? Nobody did. The vocabulary was learned." },
@@ -249,10 +242,10 @@ export const script: NarrationScript = {
       text: "But in Tifinagh, a Berber script it rarely saw, hello is twelve bytes... and twelve tokens.",
       pauseAfter: 1.0,
     },
+    { id: "formats", scene: true, text: "What the text is matters too." },
     {
-      id: "formats",
-      scene: true,
-      text: "What the text is matters too. The lesson's prose sample runs four and a half characters a token. Its Python, under two and a half.",
+      id: "samples",
+      text: "This prose runs four and a half characters a token. This Python, under two and a half.",
       pauseAfter: 0.7,
     },
     {
@@ -262,7 +255,12 @@ export const script: NarrationScript = {
     },
     {
       id: "models",
-      text: "And every model family has its own tokenizer. GPT-3's counts that same JSON as a hundred and twenty. Anthropic says its newest one makes about thirty percent more tokens of the same text than the last.",
+      text: "And every model family has its own tokenizer. GPT-3's counts that same JSON as a hundred and twenty.",
+      pauseAfter: 0.5,
+    },
+    {
+      id: "changed",
+      text: "When Anthropic changed its tokenizer, the same text came to about thirty percent more tokens.",
       pauseAfter: 0.7,
     },
     {
@@ -270,17 +268,6 @@ export const script: NarrationScript = {
       text: "So a model that's twenty percent cheaper per token, but counts thirty percent more tokens, costs you about four percent more.",
       pauseAfter: 0.9,
     },
-    { id: "chat", scene: true, text: "One more trap. A chat resends its whole history on every turn.", pauseAfter: 0.6 },
-    {
-      id: "turns",
-      text: "In the lesson's example, ten turns build a conversation seven thousand tokens long. But you're billed for forty-three thousand five hundred input tokens... over six times its length.",
-      pauseAfter: 1.0,
-    },
-    {
-      id: "number",
-      text: "And each of those tokens reaches the model as an id, which is just a number.",
-      pauseAfter: 0.7,
-    },
-    { id: "next", text: "Nothing in nineteen seven seven two says berry is anything like cherry." },
+    { id: "end", text: "So count the tokens first, and then compare the prices." },
   ],
 };

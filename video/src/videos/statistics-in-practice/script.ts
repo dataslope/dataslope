@@ -63,7 +63,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     p-value after every hundred visitors dips under 0.05 twice (at 800, and
  *     from 2,000 to 4,600), and reads 0.19 at the planned 8,000. Its n counts
  *     one arm (a.slice(0, n), sqrt(2 / n)), so the screen says "per arm", and
- *     "peek" calls it another test: it is not the one sized at 3,841.
+ *     "identical" calls it another test: it is not the one sized at 3,841.
  *   - ab-testing's analysis block (seed 42): 579 of 6,000 against 702 of
  *     6,000, 9.65% and 11.70%, a lift of 2.05 points, "two points", relative
  *     +21.2%, "about a fifth more"; 95% CI 0.95 to 3.15 points, "about one
@@ -73,10 +73,10 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     significant and its CI's lower bound still clears the level worth the
  *     rollout. Here the lower bound is 0.95, "as little as one point", so
  *     "ship it only if one point is worth it".
- *   - ab-testing's third quiz question: 8.00% to 8.02% with a 95% CI of
- *     0.005 to 0.035 points, significant and not worth shipping. Its
- *     "5 million users" is not said: that interval needs about 25 million per
- *     arm (measure.py), so the narration says "a big enough test".
+ *   - "Unless the test was built for it": a sequential test, which spends its
+ *     5% across planned looks, may be read early; the demonstration after it
+ *     is of the ordinary fixed-size test, which may not. That a big sample
+ *     makes a worthless lift significant is Unit 8's, so it is not repeated.
  *   - why-statistics-matters, "Why randomness matters" (seed 0), the course's
  *     first example: two groups of forty, B ahead by 3.62, both drawn from the
  *     same Normal(50, 10): "Back then, it was" luck.
@@ -200,7 +200,8 @@ export const script: NarrationScript = {
       text: "How many users? To catch ten percent rising to twelve, with eighty percent power, you need about three thousand eight hundred per arm.",
       pauseAfter: 0.4,
     },
-    { id: "peek", text: "And no peeking. Here's another test, with both arms identical. There's nothing to find.", pauseAfter: 0.6 },
+    { id: "peek", text: "And no peeking, unless the test was built for it.", pauseAfter: 0.4 },
+    { id: "identical", text: "Here's another test, with both arms identical. There's nothing to find.", pauseAfter: 0.6 },
     {
       id: "wander",
       text: "Recompute its p-value after every hundred visitors, and it wanders... dipping under point oh five, twice.",
@@ -248,11 +249,6 @@ export const script: NarrationScript = {
       id: "verdict",
       text: "Here, the lift could be as little as one point. Ship it only if one point is worth it.",
       pauseAfter: 0.9,
-    },
-    {
-      id: "tiny",
-      text: "A big enough test makes even eight percent rising to eight point oh two significant. It's real... and worthless.",
-      pauseAfter: 0.4,
     },
     {
       id: "permit",

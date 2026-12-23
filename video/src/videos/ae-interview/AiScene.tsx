@@ -43,8 +43,8 @@ const SIDE_X = FIG_X + FIG_W + 44;
 type Topic = { n: number; title: string; at: number; sub: string; subAt: number };
 
 /**
- * What AI has changed, answering "How has the Analytics Engineer interview
- * changed with AI?". On the left, the page's answer as a column: "Still the
+ * What AI adds to the interview, answering the page's "How has the Analytics
+ * Engineer interview changed with AI?". On the left, the page's answer as a column: "Still the
  * core", with modeling, dbt and SQL as one line in the serif, then a hairline
  * and "Added on top". On the right, why: an ask-your-data assistant (the
  * speech bubble, the scene's one spot) over the stack of models from the
@@ -71,13 +71,13 @@ export const AiScene: React.FC = () => {
     { text: "SQL", at: n.word("ai", "SQL") },
   ];
   const readerAt = n.word("ai-why", "a reader");
-  const askDataAt = n.word("ai-why", "ask-your-data assistants");
+  const askDataAt = n.word("ai-why", "an assistant that answers questions");
   const metricAt = n.word("ai-why", "the metric definitions");
   const underAt = n.word("ai-why", "underneath it");
-  const workAt = n.word("ai-why", "an analytics engineer's work");
+  const workAt = n.word("ai-work", "an analytics engineer's work");
   const fourAt = n.word("ai-four", "four more topics");
   const semanticAt = n.word("ai-sql", "a semantic layer");
-  const roundsAt = n.word("ai-ask", "Some coding rounds");
+  const rulesAt = n.word("ai-ask", "Rules on using an assistant");
   const askAt = n.word("ai-ask", "ask the recruiter");
   const moreAt = n.word("ai-more", "Part nine covers");
   const end = n.beat("ai-more").to;
@@ -141,7 +141,7 @@ export const AiScene: React.FC = () => {
       <Sfx name="el-pencil" at={moreAt} level={-35} />
 
       <Drift from={from} to={end + 40} scale={0.015}>
-        <Kicker at={from}>How AI has changed the interview</Kicker>
+        <Kicker at={from}>AI and the interview</Kicker>
 
         {/* Still the core: one line, in the serif. */}
         <div style={{ position: "absolute", left: COL_X, top: y(CORE_LABEL_Y), ...label(24, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, coreAt + 4, 12) }}>
@@ -225,9 +225,9 @@ export const AiScene: React.FC = () => {
           <PartsLabel parts={[partOf("ae-ai-semantic-layer")]} />
         </div>
 
-        {/* Some rounds allow an assistant: ask about each. */}
+        {/* What is allowed differs by round: ask about each. */}
         <div style={{ position: "absolute", left: COL_X, top: y(ASK_Y), ...note(26, INK), whiteSpace: "nowrap" }}>
-          <span style={{ opacity: ease(frame, roundsAt - 2, 12) }}>Some coding rounds allow an assistant. </span>
+          <span style={{ opacity: ease(frame, rulesAt - 2, 12) }}>Rules on using an assistant differ. </span>
           <span style={{ opacity: ease(frame, askAt - 2, 12) }}>
             <Mark at={askAt + 2} out={moreAt - 4}>
               Ask the recruiter, round by round.

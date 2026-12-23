@@ -46,9 +46,9 @@ export const SolidScene: React.FC = () => {
   const nextAt = n.word("solid-d", "That's the next question");
   const lawsAt = n.word("solid-laws", "They're guidelines");
   const notLawsAt = n.word("solid-laws", "not laws");
-  const everywhereAt = n.word("solid-laws", "Applied everywhere");
-  const overAt = n.word("solid-laws", "the over-engineering this video ends on");
-  const end = n.beat("solid-laws").to;
+  const everywhereAt = n.word("solid-over", "Applied everywhere");
+  const overAt = n.word("solid-over", "over-engineering");
+  const end = n.beat("solid-over").to;
 
   const ROWS = [
     { letter: "S", at: sAt, name: "Single responsibility", def: "A class has one reason to change" },

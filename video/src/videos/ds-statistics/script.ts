@@ -340,7 +340,7 @@ export const script: NarrationScript = {
     },
     {
       id: "next",
-      text: "Every test in this video rests on probability, and the probability round brings puzzles of its own. Next: probability.",
+      text: "Next: probability.",
     },
   ],
 };

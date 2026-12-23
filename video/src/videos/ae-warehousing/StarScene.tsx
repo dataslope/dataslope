@@ -27,14 +27,14 @@ const Q_W = 650;
 const DBT_Y = 742;
 
 /**
- * Question 5. First the page's model: a 200-column table whose columns are
+ * Question 5. First a model: a 200-column table whose columns are
  * all the same width, three of them lit (1.5%), then every one, in red, for
  * SELECT *. Then the million sales, measured: six bars, one per column of the
  * Parquet file at its real size, and what DuckDB read for three queries:
  * SELECT * (the whole file), units by region (two thin columns, under 800
  * kB) and revenue by region (the wide amount column, 4.6 MB), kept as a
  * tally so the two two-column reads sit side by side: bytes, not a count of
- * columns; and a LIMIT, on BigQuery, bills the same scan. Then the habit in
+ * columns; and a LIMIT, on BigQuery, bills the same scan unless the table is clustered. Then the habit in
  * a dbt model: name the columns.
  */
 export const StarScene: React.FC = () => {
@@ -46,13 +46,13 @@ export const StarScene: React.FC = () => {
   const qAt = n.word("star", "Question five");
   const qTextAt = n.word("star", "Why does select star");
   const followsAt = n.word("star-model", "the scan follows the columns you name");
-  const modelAt = n.word("star-model", "The page's model");
-  const twoHundredAt = n.word("star-model", "two hundred column table");
-  const threeAt = n.word("star-model", "three columns");
-  const pctAt = n.word("star-model", "one and a half percent");
-  const widthAt = n.word("star-model", "the same width");
-  const allAt = n.word("star-model", "Select star is all of it");
-  const byteAt = n.word("star-model", "per-byte billing");
+  const modelAt = n.word("star-picture", "Picture a two hundred");
+  const twoHundredAt = n.word("star-picture", "two hundred column table");
+  const threeAt = n.word("star-picture", "three of its columns");
+  const pctAt = n.word("star-picture", "one and a half percent");
+  const widthAt = n.word("star-picture", "the same width");
+  const allAt = n.word("star-all", "Select star is all of it");
+  const byteAt = n.word("star-all", "per-byte billing");
   const measuredAt = n.word("star-run", "Measured in DuckDB");
   const starAt = n.word("star-run", "select star read the whole");
   const nineAt = n.word("star-run", "nine point four megabyte file");
@@ -64,8 +64,8 @@ export const StarScene: React.FC = () => {
   const halfAt = n.word("star-wide", "nearly half the file");
   const revenueAt = n.word("star-wide", "revenue by region");
   const fourAt = n.word("star-wide", "four point six megabytes");
-  const limitAt = n.word("star-limit", "a limit doesn't help");
-  const rowsAt = n.word("star-limit", "not the rows returned");
+  const limitAt = n.word("star-limit", "a limit to save money in BigQuery");
+  const fullAt = n.word("star-limit", "the full scan is billed");
   const projectAt = n.word("star-dbt", "In a project, name the columns");
   const tableAt = n.word("star-dbt", "a model built as a table from select star");
   const everyAt = n.word("star-dbt", "every column of its source");
@@ -124,7 +124,7 @@ export const StarScene: React.FC = () => {
           Why does <SmallMono>SELECT *</SmallMono> cost more in a columnar warehouse?
         </QuestionCard>
 
-        {/* ── The page's model: 200 columns, 3 named ── */}
+        {/* ── The model: 200 columns, 3 named ── */}
         <Note at={followsAt} x={X0} y={y(BADGE_Y)} out={runOut}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>The scan follows the columns you name.</span>
         </Note>
@@ -243,9 +243,10 @@ export const StarScene: React.FC = () => {
         <Note at={limitAt} x={Q_X} y={tally(4) + h(4)} dim={dim}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             <SmallMono>LIMIT</SmallMono> on BigQuery
-            <span style={{ opacity: ease(frame, rowsAt, 10) }}>
+            <span style={{ opacity: ease(frame, fullAt, 10) }}>
               : <b style={{ color: ACCENT_INK }}>the same scan</b>
             </span>
+            <span style={{ opacity: ease(frame, fullAt + 10, 10) }}>, unless clustered</span>
           </span>
         </Note>
 

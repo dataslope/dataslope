@@ -18,8 +18,9 @@ const LEFT_END = 826;
  *  so the years read as a column of their own. */
 const YEAR_GAP = 46;
 
-/** The four counting ideas the course taught; the rest are the goal and the hype. */
-const COUNTING = new Set(["zipf", "shannon", "sparck", "w2v"]);
+/** The ideas on the thread, each built on the one before; the rest are the
+ *  goal and the hype. */
+const COUNTING = new Set(["zipf", "shannon", "sparck", "w2v", "transformer"]);
 
 /** Where each story's label sits above the axis: its tier (1 is lowest) and
  *  which side of its stem it hangs, so no stem runs through another label. */
@@ -30,11 +31,12 @@ const PLACE: Record<string, { tier: number; side: "left" | "right" }> = {
   georgetown: { tier: 2, side: "left" },
   eliza: { tier: 1, side: "right" },
   sparck: { tier: 1, side: "left" },
-  w2v: { tier: 2, side: "left" },
+  w2v: { tier: 2, side: "right" },
+  transformer: { tier: 2, side: "left" },
 };
 
 /**
- * The close: Fig. 1 returns with all seven stories on it, and the counting
+ * The close: Fig. 1 returns with all eight stories on it, and the counting
  * thread runs from Zipf to today. Then the lesson's two lists, each line
  * pulsing the year it comes from: what still sits underneath (tokens, IDF,
  * the next-word guess), and the two warnings (a demo is not a system, fluent
@@ -115,7 +117,7 @@ export const CloseScene: React.FC = () => {
       <Headline at={groundAt - 4} lead="The ground" turn="everything since is built on." turnAt={groundAt + 8} size={68} />
 
       <div style={{ transform: `translateY(${-hold * 6}px)` }}>
-        <FigLabel n="1" title="How the field got here: all seven stories" at={from - 2} x={96} y={y(290)} />
+        <FigLabel n="1" title="How the field got here: all eight stories" at={from - 2} x={96} y={y(290)} />
         <TimelineAxis y={AXIS} at={from} todayAt={from + 8} />
         {/* The counting thread, from Zipf to today. */}
         <Svg>

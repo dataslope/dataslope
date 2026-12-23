@@ -22,8 +22,7 @@ const OVERLAP = 6;
  *
  *   1. What a shortcut costs: FlatScene, CostScene.
  *   2. What design is: QuestionsScene, LibraryScene.
- *   3. What design buys: JoinScene, GateScene, OrbiterScene (and the bridge
- *      to Unit 2).
+ *   3. What design buys: JoinScene, GateScene, OrbiterScene.
  *
  * Every scene boundary is a narration cue, so new audio re-times the cuts
  * along with every animation inside them.

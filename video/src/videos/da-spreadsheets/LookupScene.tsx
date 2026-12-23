@@ -65,8 +65,6 @@ export const LookupScene: React.FC = () => {
   const stillAt = n.word("index-ranges", "still costs nine");
   const q5At = n.word("xlookup", "Question five");
   const q5TextAt = n.word("xlookup", "What does X lookup");
-  const newerAt = n.word("xlookup-newer", "the newer lookup");
-  const olderAt = n.word("xlookup-newer", "older versions");
   const arraysAt = n.word("xlookup-what", "A lookup array and a return array");
   const exactAt = n.word("xlookup-what", "Exact match by default");
   const notFoundAt = n.word("xlookup-what", "says not found");
@@ -310,14 +308,6 @@ export const LookupScene: React.FC = () => {
         </Note>
 
         {/* ── Question 5: XLOOKUP ── */}
-        <Note at={newerAt - 2} x={BAR_X} y={slot(0) - h(4)} out={arraysAt}>
-          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
-            The newer lookup: <b style={{ color: INK }}>Excel 365 and 2021 or later</b>
-          </span>
-        </Note>
-        <Note at={olderAt - 2} x={BAR_X} y={slot(0) + h(40)} out={arraysAt}>
-          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>Older versions don&apos;t have it</span>
-        </Note>
         <FormulaBar
           x={BAR_X}
           top={slot(0)}

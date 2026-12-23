@@ -175,7 +175,7 @@ ORDER BY f.order_id;`}
 
 ### What is a surrogate key, and why prefer it over a natural key?
 
-A **surrogate key** is a system-generated identifier (auto-increment integer or UUID) with no business meaning. It is preferred because natural keys (customer email, product code) can change, be reused, or be long strings that make joins expensive. Surrogate keys are stable, compact, and immune to upstream business logic changes, which is especially important for SCD Type 2 where multiple rows represent the same entity.
+A **surrogate key** is a key the warehouse makes, with no business meaning: an auto-increment integer, a hash of the natural key, or a UUID. It is preferred because natural keys (customer email, product code) can change, be reused, or be long strings that make joins expensive. Surrogate keys are stable, compact, and immune to upstream business logic changes, which is especially important for SCD Type 2 where multiple rows represent the same entity.
 
 The query below joins `fact_orders` to `dim_product` on the surrogate
 `product_key` rather than the natural `product_code`, illustrating why the
@@ -363,9 +363,9 @@ ORDER BY b.sale_date, b.region;`}
 
 ### How do you handle late-arriving dimension members?
 
-Create a **dummy or unknown dimension row** (e.g., surrogate key = -1) to stand in for the missing member. Facts that arrive before the dimension record is available reference this placeholder. Once the true dimension row is inserted, update the fact table's foreign key in a reconciliation step; that repair is what makes the history accurate. Leave facts on the unknown row only when published reports must never change, and accept that those facts stay unattributed.
+Insert an **inferred member**: a placeholder row for each unresolved natural key, carrying that natural key and generic "unknown" values for the descriptive attributes (often with a flag marking it inferred), and point the fact at it. When the real member arrives, overwrite that row in place with a Type 1 update. The facts already hold the right surrogate key, so nothing has to be repointed.
 
-The other standard approach is an **inferred member**: insert a placeholder row for each unresolved natural key, carrying that natural key and generic "unknown" values for the descriptive attributes (often with a flag marking it inferred), and point the fact at it. When the real member arrives, overwrite that row in place with a Type 1 update. The facts already hold the right surrogate key, so nothing has to be repointed.
+The simpler fallback is one **shared unknown row** (e.g., surrogate key = -1) that stands in for every missing member. Facts that arrive before the dimension record is available reference it. Once the true dimension row is inserted, update the fact table's foreign key in a reconciliation step; that repair is what makes the history accurate. Leave facts on the unknown row only when published reports must never change, and accept that those facts stay unattributed.
 
 ### What is a factless fact table?
 
@@ -450,7 +450,7 @@ ORDER BY d.fiscal_quarter;`}
 
 ### What is the difference between a measure and a metric?
 
-A **measure** is a raw numeric column on a fact table (e.g., `revenue`, `quantity`). A **metric** is a derived, business-defined calculation built from one or more measures (e.g., "average order value = revenue / orders"). Measures live in the physical model; metrics live in the semantic/BI layer or in documented SQL logic. Confusing the two leads to inconsistent definitions across teams.
+A **measure** is a raw number from one table, like total revenue (`SUM(amount)`). A **metric** is a derived, business-defined calculation built from one or more measures (e.g., "average order value = revenue / orders"). Measures live in the physical model; metrics live in the semantic/BI layer or in documented SQL logic. Confusing the two leads to inconsistent definitions across teams.
 
 ### What is the purpose of a surrogate key sequence vs a UUID?
 

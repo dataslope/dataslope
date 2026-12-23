@@ -77,8 +77,8 @@ export const UniformScene: React.FC = () => {
         } at={uniformFrom - 6} bAt={randomAt - 4} out={hackingAt - 8} />
       <Head a="Keep the winner:" b="that's p-hacking." at={hackingAt - 4} bAt={hackingAt + 4} />
 
-      {/* ── Fig. 8: 5,000 p-values from a world with no effect ── */}
-      <FigLabel n="8" title={`${fmt(NULL_P.runs, 0)} tests with no effect: their p-values`} at={trueAt - 4} x={HX.x0} y={y(300)} />
+      {/* ── Fig. 7: 5,000 p-values from a world with no effect ── */}
+      <FigLabel n="7" title={`${fmt(NULL_P.runs, 0)} tests with no effect: their p-values`} at={trueAt - 4} x={HX.x0} y={y(300)} />
       <Axis scale={HX} base={y(H_BASE)} ticks={[0, 0.25, 0.5, 0.75, 1]} format={(v) => (v === 0 || v === 1 ? String(v) : fmt(v, 2))} at={pAt - 4} />
       <Svg>
         {NULL_P.bins.map((c, i) => {
@@ -131,8 +131,8 @@ export const UniformScene: React.FC = () => {
 
       <Spot id="testing-hypotheses-jellybeans" at={twentyAt - 6} left={330} top={y(690)} width={230} height={230} />
 
-      {/* ── Fig. 9: twenty tests of pure noise ── */}
-      <FigLabel n="9" title="Twenty tests of nothing, and the 0.05 line" at={twentyAt - 6} x={TX.x0 - 60} y={y(300)} />
+      {/* ── Fig. 8: twenty tests of pure noise ── */}
+      <FigLabel n="8" title="Twenty tests of nothing, and the 0.05 line" at={twentyAt - 6} x={TX.x0 - 60} y={y(300)} />
       <Axis scale={TX} base={y(T_BASE)} ticks={[0, 0.25, 0.5, 0.75, 1]} format={(v) => (v === 0 || v === 1 ? String(v) : fmt(v, 2))} at={twentyAt - 4} />
       <Svg>
         {/* The 0.05 line. */}

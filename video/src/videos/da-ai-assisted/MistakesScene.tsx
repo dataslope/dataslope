@@ -49,7 +49,8 @@ export const MistakesScene: React.FC = () => {
   const firstAt = n.word("mistakes-same", "The first is the date boundary");
   // The orders arrive as the question ends, so it never sits alone.
   const asked = n.beat("mistakes").to;
-  const recallAt = n.word("mistakes-recall", "Remember the opening query");
+  // The query starts under its label, so it stands before it is read out.
+  const queryAt = firstAt + 14;
   const betweenAt = n.word("mistakes-between", "between the first and the thirty-first");
   const midnightAt = n.word("mistakes-between", "midnight at its start");
   const goneAt = n.word("mistakes-between", "the rest of that day is gone");
@@ -89,7 +90,7 @@ export const MistakesScene: React.FC = () => {
   const cancelled = K.rows.findIndex((r) => r[status] !== "completed");
   const P = BOUNDARY.page;
   // The assistant's filter, and the FROM and WHERE that make it a query, type
-  // in as the opening query is recalled; the half-open filter between them
+  // in as the first mistake is named; the half-open filter between them
   // waits for "A half-open range".
   const between = lineOf(P.lines, "BETWEEN");
   const second = lineOf(P.lines, "FILTER", between);
@@ -97,7 +98,7 @@ export const MistakesScene: React.FC = () => {
   const openLines = P.lines.map((_, i) => i >= second && i <= halfEnd);
   let typed = 0;
   let inserted = 0;
-  const listLineAt = openLines.map((late) => (late ? halfOpenAt - 4 + 3 * inserted++ : recallAt + 3 * typed++));
+  const listLineAt = openLines.map((late) => (late ? halfOpenAt - 4 + 3 * inserted++ : queryAt + 3 * typed++));
   const geLine = lineOf(P.lines, ">=");
   const ltLine = lineOf(P.lines, "<", geLine + 1);
   const listH = listingHeight(P.lines.length, LIST_SIZE);
@@ -206,7 +207,7 @@ export const MistakesScene: React.FC = () => {
           top={y(TOP)}
           width={640}
           size={LIST_SIZE}
-          at={recallAt - 4}
+          at={queryAt - 4}
           lineAt={listLineAt}
           out={outA}
           marks={[

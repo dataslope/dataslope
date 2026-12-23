@@ -85,13 +85,13 @@ export const IdemScene: React.FC = () => {
   const textAt = n.word("idem", "What does it mean");
   const defAt = n.word("idem", "It means running it twice");
   const sameAt = n.word("idem", "the same final state");
-  const tableAt = n.word("idem-blind", "the page's events table");
-  const blindAt = n.word("idem-blind", "A blind insert loads June first");
-  const eightAt = n.word("idem-blind", "eight events");
-  const failAt = n.word("idem-blind", "The job fails after the write");
-  const retryAt = n.word("idem-blind", "the scheduler retries");
-  const againAt = n.word("idem-blind", "the insert runs again");
-  const sixteenAt = n.word("idem-blind", "sixteen");
+  const tableAt = n.word("idem-blind", "an events table");
+  const blindAt = n.word("idem-blind-twice", "A blind insert loads June first");
+  const eightAt = n.word("idem-blind-twice", "eight events");
+  const failAt = n.word("idem-blind-twice", "The job fails after the write");
+  const retryAt = n.word("idem-blind-twice", "the scheduler retries");
+  const againAt = n.word("idem-blind-twice", "the insert runs again");
+  const sixteenAt = n.word("idem-blind-twice", "sixteen");
   const overAt = n.word("idem-over", "Overwrite the partition instead");
   const deleteAt = n.word("idem-over", "delete June first");
   const insertAt = n.word("idem-over", "then insert it");
@@ -148,7 +148,7 @@ export const IdemScene: React.FC = () => {
         {/* A: the blind insert, run twice. */}
         <Note at={blindAt - 2} x={X0} y={aTop - 40}>
           <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            A blind insert, from <Mono>events_stage</Mono> <span style={{ color: INK_SOFT, fontWeight: 500 }}>(the page's 24 events)</span>
+            A blind insert, from <Mono>events_stage</Mono> <span style={{ color: INK_SOFT, fontWeight: 500 }}>(24 events)</span>
           </span>
         </Note>
         <Listing lines={blind} x={X0} top={aTop} width={LIST_W} size={SIZE} at={blindAt} dim={overAt} />

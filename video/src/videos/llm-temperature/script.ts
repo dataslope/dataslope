@@ -30,12 +30,13 @@ import type { NarrationScript } from "../../narration/types";
  *   - top-p 0.9 at T = 1.5, the lesson's rule: cat 52.8%, then 78.2% with
  *     dog, then 95.2% with bird, which passes 0.9, so rock is dropped.
  *
- * The closing advice is the lesson's "Choosing settings" callout.
+ * The closing advice is the lesson's "Choosing settings" callout, and that
+ * some models no longer take a temperature is its next section.
  *
  * Written to be spoken: short sentences, no symbols, no parentheses. It is
  * also written the way a person talks, for a voice that reads it in one take
  * (scripts/narrate.mjs): contractions, an ellipsis where a speaker would
- * hold, capitals on the contrast the last line turns on, and one [curious]
+ * hold, capitals on the contrast the advice turns on, and one [curious]
  * audio tag. Tags and capitals are directions to the voice; the timeline
  * leaves tags out of the words, and cues match either case.
  */
@@ -107,7 +108,12 @@ export const script: NarrationScript = {
     {
       id: "rule",
       scene: true,
-      text: "So turn temperature DOWN when there's one right answer, like extraction or code. And turn it UP when you want variety.",
+      text: "So a LOW temperature plays it safe, when there's one right answer, like extraction or code. And a HIGH one brings variety.",
+      pauseAfter: 0.4,
+    },
+    {
+      id: "choose",
+      text: "Some models let you set it, and others choose it for you. Either way... it's behind every word.",
     },
   ],
 };

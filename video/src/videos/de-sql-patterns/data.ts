@@ -252,10 +252,8 @@ export const RAPID = {
   // 13. A CTE against a subquery, on the page's orders.
   subquery: query("own", "cte", "subquery"),
   cte: query("own", "cte", "cte"),
-  /** The video's threshold, the page's, and how many users pass the page's. */
+  /** The video's own threshold: no user's total passes the page's 1000. */
   threshold: Number(/total > (\d+)/.exec(step("own", "cte", "cte").sql)![1]),
-  pageThreshold: Number(/total > (\d+)/.exec(step("own", "cte", "pageThreshold").sql)![1]),
-  pagePasses: Number(scalar("own", "cte", "pageThreshold")),
   // 14. UNION (da-sql's).
   storeA: table("daSql", "rapid", "storeA"),
   storeB: table("daSql", "rapid", "storeB"),
@@ -290,7 +288,3 @@ export const RAPID = {
   regions: table("daSql", "rapid", "regions"),
   cross: Number(scalar("daSql", "rapid", "crossJoin")),
 };
-
-// 17. The round says Postgres has no PIVOT clause: check.mjs ran DuckDB's on
-// ds-sql's traffic, and Postgres refused it.
-refused("own", "pivot", "pivot");

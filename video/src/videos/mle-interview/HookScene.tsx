@@ -8,7 +8,7 @@ import { Sfx } from "../../sound/Sfx";
 import { Drift, Kicker, LEFT_X, Mark, Spot } from "./parts";
 
 /** The prompts, one size, in the headline serif: the classic one under its
- *  label, then the two that are just as common now under theirs, the second
+ *  label, then the two an LLM round asks under theirs, the second
  *  over two lines. Layout units (through y()). */
 const SIZE = 56;
 const LABEL_1 = 288;
@@ -32,13 +32,13 @@ const PURSE_H = 136;
 
 /**
  * The opening, in the LLM page's words: the classic machine learning system
- * design prompt, "Design a fraud detection system.", and the two that are
- * asked just as often now, the coin purse beside "too expensive", with the
+ * design prompt, "Design a fraud detection system.", and two to expect
+ * beside it, the coin purse beside "too expensive", with the
  * red panda (this video's hero, and the track's thumbnail animal) beside
  * them from the first frame. The classic prompt stays in full ink: it is
  * still asked, so it is never struck or faded. On "still asks" the
  * highlighter lights it, and on "added" the two new ones: the two kinds of
- * question these videos cover.
+ * question the ten parts cover.
  */
 export const HookScene: React.FC = () => {
   const n = useNarration();
@@ -47,11 +47,11 @@ export const HookScene: React.FC = () => {
   const from = n.beat("hook").from;
   const classicAt = n.word("hook", "Design a fraud detection system");
   const classicLabelAt = n.word("hook", "the classic");
-  const nowAt = n.word("hook-now", "Now it's just as often");
-  const assistantAt = n.word("hook-now", "design an assistant");
-  const featureAt = n.word("hook-now", "this LLM feature");
-  const expensiveAt = n.word("hook-now", "too expensive");
-  const fixAt = n.word("hook-now", "Fix it");
+  const tooAt = n.word("hook-too", "Expect this one too");
+  const assistantAt = n.word("hook-too", "design an assistant");
+  const featureAt = n.word("hook-llm", "this LLM feature");
+  const expensiveAt = n.word("hook-llm", "too expensive");
+  const fixAt = n.word("hook-llm", "Fix it");
   const stillAt = n.word("hook-both", "still asks");
   const addedAt = n.word("hook-both", "added");
   const end = n.beat("hook-both").to;
@@ -82,8 +82,8 @@ export const HookScene: React.FC = () => {
           </span>
         </Ink>
 
-        <Ink at={nowAt} dur={14} style={{ left: LEFT_X, top: y(LABEL_2), whiteSpace: "nowrap", ...label(24, INK_SOFT) }}>
-          Now, just as often
+        <Ink at={tooAt} dur={14} style={{ left: LEFT_X, top: y(LABEL_2), whiteSpace: "nowrap", ...label(24, INK_SOFT) }}>
+          Expect these too
         </Ink>
         <Ink at={assistantAt} dur={20} style={{ left: LEFT_X, top: y(PROMPT_2), ...prompt }}>
           <span style={{ display: "inline-block", marginLeft: "-0.14em" }}>

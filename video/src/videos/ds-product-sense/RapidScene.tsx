@@ -131,9 +131,6 @@ const Ratio: React.FC<{ c: Ctx }> = ({ c }) => {
   const topAt = c.w("r-ratio", "because of its top");
   const bottomAt = c.w("r-ratio", "its bottom");
   const mixAt = c.w("r-ratio", "the mix underneath");
-  const fallAt = c.w("r-simpson", "a rate can fall in every group");
-  const riseAt = c.w("r-simpson", "yet rise overall");
-  const simpsonAt = c.w("r-simpson", "Simpson's paradox");
   const roseAt = c.w("r-ratio-ex", "Saves per user rose");
   const fellAt = c.w("r-ratio-ex", "while saves fell");
   const leftAt = c.w("r-ratio-ex", "a fifth of the users left");
@@ -161,15 +158,6 @@ const Ratio: React.FC<{ c: Ctx }> = ({ c }) => {
           A ratio moves with its top
           <span style={{ opacity: ease(frame, bottomAt, 10) }}>, its bottom</span>
           <span style={{ opacity: ease(frame, mixAt, 10) }}>, or the mix underneath</span>
-        </span>
-      </Note>
-      <Note at={fallAt - 2} x={R_X + 64} y={c.y(374)}>
-        <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
-          A rate can fall in every group
-          <span style={{ opacity: ease(frame, riseAt, 10) }}> yet rise overall</span>
-          <span style={{ opacity: ease(frame, simpsonAt, 10) }}>
-            : <b style={{ color: INK }}>Simpson&apos;s paradox</b>
-          </span>
         </span>
       </Note>
       {frac(RATIO.savesBefore, RATIO.usersBefore, RATIO.perUserBefore.toFixed(1), roseAt - 2, R_X + 40, INK)}
@@ -203,7 +191,7 @@ const Ratio: React.FC<{ c: Ctx }> = ({ c }) => {
         </span>
       </Note>
       <Note at={roseAt} x={R_X + 40} y={c.y(560)}>
-        <span style={madeUp()}>Made up for this video</span>
+        <span style={madeUp()}>Made-up numbers</span>
       </Note>
     </>
   );
@@ -212,8 +200,7 @@ const Ratio: React.FC<{ c: Ctx }> = ({ c }) => {
 /**
  * The quick round, questions 12 to 14: the numbered list on the left, ticked
  * as the round goes, each answer on the right. Then the bridge into Part 9:
- * every case ends with someone pulling the numbers, and next time that's you,
- * in Python.
+ * every case ends with someone pulling the numbers.
  */
 export const RapidScene: React.FC = () => {
   const n = useNarration();
@@ -225,8 +212,7 @@ export const RapidScene: React.FC = () => {
   const eachAt = n.word("rapid-in", "each about a number");
   const everyAt = n.word("next", "Every case in this round");
   const pullingAt = n.word("next", "someone pulling the numbers");
-  const youAt = n.word("next", "that's you, in Python");
-  const nextAt = n.word("next", "Next", { nth: 2 });
+  const nextAt = n.word("next", "Next:");
   const end = n.beat("next").from;
 
   const items: RapidItem[] = [
@@ -251,17 +237,14 @@ export const RapidScene: React.FC = () => {
 
         <RapidFire items={items} x={X0} top={y(LIST_TOP) + h(40)} rowH={h(ROW)} width={600} at={eachAt} end={end} />
 
-        {/* The bridge: someone pulls the numbers, and next time it's you. */}
+        {/* The bridge: someone has to pull the numbers. */}
         <Note at={everyAt} x={R_X + 40} y={y(360)}>
           <span style={{ ...note(30, INK), whiteSpace: "nowrap" }}>
             Every case ends with <Mark at={pullingAt + 4}>someone pulling the numbers</Mark>
           </span>
         </Note>
-        <Note at={youAt} x={R_X + 40} y={y(430)}>
-          <span style={{ ...note(30, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Next time, that&apos;s you, in Python</span>
-        </Note>
-        <NextLine at={nextAt} x={R_X + 40} y={y(560)} width={860}>
-          Python &amp; pandas
+        <NextLine at={nextAt} x={R_X + 40} y={y(480)} width={860}>
+          Python and pandas
         </NextLine>
       </Drift>
     </AbsoluteFill>

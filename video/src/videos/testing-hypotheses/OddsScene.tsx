@@ -103,8 +103,8 @@ export const OddsScene: React.FC = () => {
       <Head a="Twenty tests of nothing:" b="64% find something." at={oddsFrom - 6} bAt={sixtyAt - 6} size={72} />
 
       <div style={{ position: "absolute", inset: 0, opacity: dim }}>
-        {/* ── Fig. 10: the chance of at least one false alarm ── */}
-        <FigLabel n="10" title="Chance at least one test fires, if nothing is real" at={oddsFrom} x={160} y={y(290)} />
+        {/* ── Fig. 9: the chance of at least one false alarm ── */}
+        <FigLabel n="9" title="Chance at least one test fires, if nothing is real" at={oddsFrom} x={160} y={y(290)} />
         <Axis scale={X} base={y(BASE)} ticks={[1, 5, 10, 15, 20]} at={oddsFrom + 2} />
         <Note at={oddsFrom + 6} x={X.x1} y={y(BASE) + 40} align="right">
           <Label size={21} color={INK_SOFT} weight={520}>
@@ -136,9 +136,9 @@ export const OddsScene: React.FC = () => {
             <Count at={sixtyAt - 2} from={0.05} to={AT_LEAST.p[19]} dur={22} format={(v) => pct(v, 0)} />
           </span>
         </Note>
-        {/* ── Fig. 11: peeking, the lesson's own run of two identical arms ── */}
+        {/* ── Fig. 10: peeking, the lesson's own run of two identical arms ── */}
         <div style={{ position: "absolute", inset: 0, opacity: 1 - peekOut }}>
-          <FigLabel n="11" title="One test with nothing to find, peeked at" at={peekAt - 4} x={PK.x0} y={y(290)} />
+          <FigLabel n="10" title="One test with nothing to find, peeked at" at={peekAt - 4} x={PK.x0} y={y(290)} />
           <Ink at={peekAt} dur={14} style={{ left: PK.x0, top: y(290) + 40, whiteSpace: "nowrap" }}>
             <Label size={21} color={INK_SOFT} weight={520}>
               <MathVar>p</MathVar> after every {PEEK.step} visitors, two identical arms
@@ -203,8 +203,8 @@ export const OddsScene: React.FC = () => {
           </Label>
         </Ink>
 
-        {/* ── Fig. 12, or raise the bar: 0.05 shared by twenty tests (Bonferroni) ── */}
-        <FigLabel n="12" title="The same test, against a raised bar" at={raiseAt - 4} x={B.x0} y={y(640)} />
+        {/* ── Fig. 11, or raise the bar: 0.05 shared by twenty tests (Bonferroni) ── */}
+        <FigLabel n="11" title="The same test, against a raised bar" at={raiseAt - 4} x={B.x0} y={y(640)} />
         <Ink at={raiseAt - 2} dur={14} style={{ left: B.x0, top: y(640) + 44, whiteSpace: "nowrap" }}>
           <Label size={24}>Or raise the bar:</Label>
           <span style={{ ...note(26, STAT_INK), fontWeight: 500, marginLeft: 14, opacity: ease(frame, sharingAt - 4, 12) }}>

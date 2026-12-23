@@ -44,7 +44,7 @@ export const GateScene: React.FC = () => {
     { text: "the schema", at: n.word("quality", "the schema") },
     { text: "freshness", at: n.word("quality", "freshness") },
   ];
-  const toolsAt = n.word("quality", "dbt tests");
+
   const gateAt = n.word("gate", "Put them in a gate task");
   const betweenAt = n.word("gate", "between load and publish");
   const stagingAt = n.word("gate-wap", "Load writes to a staging table");
@@ -105,9 +105,7 @@ export const GateScene: React.FC = () => {
             );
           })}
         </div>
-        <Note at={toolsAt} x={X0} y={y(386)}>
-          <span style={{ ...label(21, INK_SOFT), whiteSpace: "nowrap" }}>Run by dbt tests · Great Expectations · Soda</span>
-        </Note>
+
 
         {/* Where they belong: a gate between load and publish. */}
         {NODES.map((name, i) => (

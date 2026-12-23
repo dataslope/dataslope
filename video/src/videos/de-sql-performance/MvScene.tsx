@@ -54,8 +54,8 @@ export const MvScene: React.FC = () => {
   const oftenAt = n.word("mv-when", "read far more often");
   const lagAt = n.word("mv-when", "some lag is fine");
   const shapesAt = n.word("next", "each one shapes a table");
-  const nextAt = n.word("next", "Next: dimensional modeling");
-  const end = n.beat("next").to;
+  const nextAt = n.word("next-topic", "Next: dimensional modeling");
+  const end = n.beat("next-topic").to;
 
   const createTop = y(TOP);
   const plansTop = createTop + listingHeight(MV.create.length, SIZE) + h(64);
