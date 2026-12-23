@@ -278,7 +278,9 @@ const Where: React.FC<{ c: Ctx }> = ({ c }) => {
 // ── 12. LookML ──────────────────────────────────────────────────────────────
 
 const LookMl: React.FC<{ c: Ctx }> = ({ c }) => {
+  const frame = useCurrentFrame();
   const langAt = c.w("r-lookml", "LookML is the modeling language of Looker");
+  const toolAt = c.w("r-lookml", "a BI tool");
   const viewsAt = c.w("r-lookml", "dimensions and measures in views");
   const exploresAt = c.w("r-lookml", "joins in explores");
   const writesAt = c.w("r-lookml", "Looker writes the SQL");
@@ -289,7 +291,7 @@ const LookMl: React.FC<{ c: Ctx }> = ({ c }) => {
   return (
     <>
       <Line at={langAt} top={top}>
-        LookML: Looker&rsquo;s modeling language
+        LookML: the modeling language of Looker<span style={{ opacity: ease(frame, toolAt, 10) }}>, a BI tool</span>
       </Line>
       <Node x={R_X} y={boxTop} w={360} h={boxH} at={viewsAt} title="view" mono sub="dimensions, measures" size={24} />
       <Node x={R_X + 420} y={boxTop} w={360} h={boxH} at={exploresAt} title="explore" mono sub="joins" size={24} />
