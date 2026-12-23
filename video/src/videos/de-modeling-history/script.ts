@@ -126,6 +126,7 @@ export const script: NarrationScript = {
     // ── 1. Preserving history ─────────────────────────────────────────────
     {
       id: "scd",
+      quick: ["SCD"],
       scene: true,
       text: "Question one. How do you preserve history when a dimension attribute changes? With a slowly changing dimension, an SCD. Three classic types.",
       pauseAfter: 0.5,
@@ -410,6 +411,7 @@ export const script: NarrationScript = {
     },
     {
       id: "r-uuid-other",
+      quick: ["UUID"],
       text: "Another choice is a UUID, a universally unique identifier: sixteen bytes any system can make without a shared counter, which matters when many sources insert at once.",
       pauseAfter: 0.6,
     },

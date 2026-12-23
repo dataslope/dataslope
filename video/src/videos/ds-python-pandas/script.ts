@@ -228,6 +228,7 @@ export const script: NarrationScript = {
     },
     {
       id: "missing-detect",
+      quick: ["NA"],
       text: "Detect it with is NA, where NA stands for not available. Summed, it counts the gaps: one region, two amounts. Never test with equals. A missing number is stored as not a number, and that isn't equal even to itself.",
       pauseAfter: 0.8,
     },

@@ -112,18 +112,18 @@ const { locateBeats, planTakes } = await import(pathToFileURL(join(VIDEO_ROOT, "
 const { spokenText, toWritten } = await import(pathToFileURL(join(VIDEO_ROOT, "src", "narration", "lexicon.ts")).href);
 /** Each beat as the voice is sent it (lexicon.ts), for matching kept takes,
  *  whose text is what was sent. */
-const spokenBeats = script.beats.map((b) => ({ ...b, text: spokenText(b.text) }));
+const spokenBeats = script.beats.map((b) => ({ ...b, text: spokenText(b.text, b.quick) }));
 /** What a beat's committed audio says: its `spoken` text, or, for audio made
  *  before the lexicon, its written text, which is what was sent then. */
 const saidBy = (entry) => entry.spoken ?? entry.text;
 /** An alignment.json entry for a beat, its timing laid onto the written text. */
 const entryFor = (beat, audio, spokenAlignment) => {
-  const spoken = spokenText(beat.text);
+  const spoken = spokenText(beat.text, beat.quick);
   return {
     text: beat.text,
     ...(spoken !== beat.text ? { spoken } : {}),
     audio,
-    alignment: toWritten(beat.text, spokenAlignment),
+    alignment: toWritten(beat.text, spokenAlignment, beat.quick),
   };
 };
 const outDir = join(VIDEO_ROOT, "public", "narration", script.id);
@@ -164,7 +164,7 @@ const todo = script.beats.filter((beat) => {
     voiceChanged ||
     !entry ||
     entry.text !== beat.text ||
-    saidBy(entry) !== spokenText(beat.text) ||
+    saidBy(entry) !== spokenText(beat.text, beat.quick) ||
     !existsSync(join(VIDEO_ROOT, "public", entry.audio))
   );
 });
@@ -260,13 +260,13 @@ if (flag("--recut")) {
       const old = existing.beats[id];
       const onDisk = old && existsSync(join(VIDEO_ROOT, "public", old.audio));
       if (onDisk && old.text === piece.beat.text && same(old, piece.entry) && !only) continue; // this cut already
-      if (!onDisk || old.text !== piece.beat.text || saidBy(old) !== spokenText(piece.beat.text) || only) beats[id] = write(piece);
+      if (!onDisk || old.text !== piece.beat.text || saidBy(old) !== spokenText(piece.beat.text, piece.beat.quick) || only) beats[id] = write(piece);
       else console.log(`  · ${id.padEnd(14)} kept as voiced on its own (--only ${id} cuts it from ${name})`);
     }
   }
   saveAlignment(beats);
   const unvoiced = script.beats
-    .filter((b) => beats[b.id]?.text !== b.text || saidBy(beats[b.id]) !== spokenText(b.text))
+    .filter((b) => beats[b.id]?.text !== b.text || saidBy(beats[b.id]) !== spokenText(b.text, b.quick))
     .map((b) => b.id);
   if (unvoiced.length) console.log(`In no kept take, so still to voice: ${unvoiced.join(", ")}`);
   console.log(`Done. Check the new timing with: npm run cues -- ${video}`);
@@ -307,7 +307,7 @@ for (let k = 0; k < plan.length; k++) {
 }
 for (const b of free) console.log(`  · ${b.id.padEnd(14)} cut from ${inTakes.get(b.id).name}, free: ${b.text}`);
 for (const b of single) {
-  const said = spokenText(b.text);
+  const said = spokenText(b.text, b.quick);
   console.log(`  · ${b.id.padEnd(14)} on its own: ${b.text}${said !== b.text ? `\n    ${"".padEnd(14)} said as: ${said}` : ""}`);
 }
 if (flag("--dry-run") || todo.length === 0) process.exit(0);
@@ -463,7 +463,7 @@ function context(k) {
   const around = (from, to) =>
     script.beats
       .slice(Math.max(0, from), Math.max(0, to))
-      .map((b) => spokenText(b.text))
+      .map((b) => spokenText(b.text, b.quick))
       .join(" ") || undefined;
   return { previous_text: around(first - 2, first), next_text: around(last + 1, last + 3) };
 }
@@ -654,7 +654,7 @@ async function voiceBeats(beats) {
     const i = script.beats.indexOf(beat);
     const r = await tts(
       {
-        text: spokenText(beat.text),
+        text: spokenText(beat.text, beat.quick),
         // The neighbouring beats, so the intonation runs on across the cut.
         previous_text: spokenBeats[i - 1]?.text,
         next_text: spokenBeats[i + 1]?.text,
@@ -688,7 +688,7 @@ if (free.length) {
 await voiceBeats(beats);
 
 const stale = script.beats
-  .filter((b) => beats[b.id]?.text !== b.text || saidBy(beats[b.id]) !== spokenText(b.text))
+  .filter((b) => beats[b.id]?.text !== b.text || saidBy(beats[b.id]) !== spokenText(b.text, b.quick))
   .map((b) => b.id);
 if (stale.length) console.log(`Still on estimated timing: ${stale.join(", ")}`);
 console.log(`Done. Check the new timing with: npm run cues -- ${video}`);

@@ -13,7 +13,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * An overview: no question cards, and no question of its own is answered.
  * Reuse: none of another video's scenes. The headings, Drift, Mark and Mono
  * are the series' furniture from da-sql/parts.tsx (as ds-interview takes
- * them), and the eleven heroes are drawn from their own videos' folders.
+ * them), and the twelve heroes are drawn from their own videos' folders.
  *
  * Its own opening, unlike the Data Analyst overview's three cards and the
  * Data Scientist overview's four-stop route: the page's "design a pipeline
@@ -25,8 +25,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * through one design, a RAG assistant's ingestion ("probe-parts"). The AI
  * topics follow as a second pipeline (RAG ingestion: parse, chunk, embed,
  * index, fed only new and changed documents) over three columns, ending on
- * what Part 11 covers ("ai-more"), and the eleven parts stand as a bar chart
- * of their question counts, each topped by its own watercolor hero.
+ * what Parts 11 and 12 cover ("ai-more", "ai-more-code"), and the twelve
+ * parts stand as a chart: a bar for the questions each of the first eleven
+ * answers, a case for the twelfth, each topped by its own watercolor hero.
  *
  * Facts, all from the page or counted:
  * - "a level deeper than analyst screens on SQL", "design a pipeline for X",
@@ -34,18 +35,18 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   own wording (index.mdx, intro, "What interviewers probe", "How AI has
  *   changed this interview"). The page lists partitioning under both
  *   pipelines and systems; it is said once, under systems, with file sizes.
- * - eleven parts: PARTS in data.ts, which also holds the number of questions
+ * - twelve parts: PARTS in data.ts, which also holds the number of questions
  *   on each bar. No total is spoken or shown. check.mjs fails if a part's own
- *   plan beat says another number.
+ *   plan beat says another number. The twelfth is a case, not a set of
+ *   questions, so it has no bar.
  * - "Part eleven walks through one design": Part 11's question 2, "Walk
  *   through the ingestion pipeline for a RAG assistant". "The first three":
  *   ingestion is its questions 2 to 5 and 11, vector search 6 to 9, and
- *   governance 10. The fourth, reviewing AI-written code, is only named
- *   there, so no beat promises more. check.mjs fails if Pipelines for AI
- *   moves from Part 11 in PARTS.
+ *   governance 10. "Part twelve takes the fourth": the case reviews a load
+ *   script an assistant wrote. check.mjs fails if either moves in PARTS.
  * - SQL and data modeling take two parts each: PARTS.
  * - "most end on a quick round": the plan gives a rapid round to 8 of the
- *   11 topic videos (not SQL II, Warehousing or Pipelines for AI), and the
+ *   11 question parts (not SQL II, Warehousing or Pipelines for AI), and the
  *   built scripts agree.
  * - the bridge: "nearly every loop has hard SQL" stands on the page's
  *   "expect hard SQL"; the series starts there because the track does
@@ -127,18 +128,25 @@ export const script: NarrationScript = {
       text: "Rules on using an assistant differ from round to round, so ask the recruiter about each one.",
       pauseAfter: 0.6,
     },
-    { id: "ai-more", text: "Part eleven works through the first three.", pauseAfter: 0.8 },
+    { id: "ai-more", text: "Part eleven works through the first three.", pauseAfter: 0.35 },
+    { id: "ai-more-code", text: "Part twelve takes the fourth: a script an assistant wrote.", pauseAfter: 0.8 },
     {
       id: "series",
       scene: true,
-      text: "This series covers all of it in eleven parts. Sequel and data modeling take two each.",
+      text: "This series covers all of it in twelve parts.",
+      pauseAfter: 0.35,
+    },
+    {
+      id: "series-two",
+      text: "Sequel and data modeling take two each.",
       pauseAfter: 0.6,
     },
     {
       id: "series-how",
       text: "Each part works through the harder questions in figures, and most end on a quick round of one-line answers.",
-      pauseAfter: 0.8,
+      pauseAfter: 0.5,
     },
+    { id: "series-case", text: "The last is different: one case, start to finish.", pauseAfter: 0.8 },
     {
       id: "next",
       text: "Nearly every loop has hard sequel, so the series starts there. Next: sequel, window functions and query patterns.",

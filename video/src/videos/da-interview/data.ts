@@ -1,7 +1,7 @@
 // The parts this overview introduces: the eight topic parts in the track's
 // order, each with the watercolor hero its own folder holds and the number of
 // questions it answers, counted from the parts by check.mjs into
-// results.json. The two queries of the "is it right?" figure are Part 8's.
+// results.json; then the case, one open question that adds none. The two queries of the "is it right?" figure are Part 8's.
 // Pure.
 
 import { BOUNDARY } from "../da-ai-assisted/data";
@@ -25,6 +25,9 @@ export const PARTS: readonly Part[] = HEROES.map((p, i) => {
   if (counted?.part !== p.video) throw new Error(`results.json has ${counted?.part} where Part ${i + 1} is ${p.video}`);
   return { n: i + 1, questions: counted.questions, ...p };
 });
+
+/** The ninth part, which asks one open question rather than a list of them. */
+export const CASE = { n: PARTS.length + 1, title: "A case", video: "da-case", hero: "da-case-hare" } as const;
 
 /** The track's questions, each answered once: the sum of the parts. */
 export const QUESTIONS: number = results.questions;

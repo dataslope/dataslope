@@ -21,7 +21,7 @@ const STEP_GAP = 84;
 const COLS_Y = 580;
 const COL_W = 516;
 const COLS_W = 1800 - X0;
-/** What Part 11 covers, under the columns. */
+/** Which parts take the four up, under the columns. */
 const POINTER_Y = 820;
 
 /** One point: its title, then its lines, the title inking in on `at`. It
@@ -63,7 +63,8 @@ const Gap: React.FC<{ at: number }> = ({ at }) => (
  * plain text, a hairline between each two, that fill line by line: vector
  * search's trade-offs, governance for AI data, and AI-written pipeline code,
  * which ends on asking the recruiter about each round. Under them, where the
- * series takes them up: Part 11 works through the first three.
+ * series takes them up: Part 11 works through the first three, and Part 12
+ * takes the fourth, a script an assistant wrote.
  */
 export const AiScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -90,7 +91,9 @@ export const AiScene: React.FC = () => {
   const vecAt = n.word("ai-vector", "Vector search trade-offs");
   const govAt = n.word("ai-gov", "Governance for AI data");
   const codeAt = n.word("ai-code", "AI-written pipeline code");
-  const end = n.beat("ai-more").to;
+  const fourthAt = n.word("ai-more-code", "Part twelve takes the fourth");
+  const wroteAt = n.word("ai-more-code", "a script an assistant wrote");
+  const end = n.beat("ai-more-code").to;
   const aiPart = PARTS.find((p) => p.video === "de-pipelines-for-ai");
 
   const stepX = (i: number) => STEP_X + i * (STEP_W + STEP_GAP);
@@ -276,6 +279,23 @@ export const AiScene: React.FC = () => {
             Part <Num>{partOf("de-pipelines-for-ai")}</Num>
           </span>
           , {aiPart?.title}, works through the first three.
+        </div>
+        {/* Part 12 takes the fourth. */}
+        <div
+          style={{
+            position: "absolute",
+            left: X0,
+            top: y(POINTER_Y) + 44,
+            ...note(26, INK),
+            whiteSpace: "nowrap",
+            opacity: ease(frame, fourthAt - 2, 12),
+            transform: `translateY(${(1 - ease(frame, fourthAt - 2, 12)) * 8}px)`,
+          }}
+        >
+          <span style={label(26, BLUE_INK)}>
+            Part <Num>{partOf("de-case")}</Num>
+          </span>{" "}
+          takes the fourth<span style={{ opacity: ease(frame, wroteAt - 2, 12) }}>: a script an assistant wrote.</span>
         </div>
       </Drift>
     </AbsoluteFill>

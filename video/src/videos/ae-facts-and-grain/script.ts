@@ -271,6 +271,7 @@ export const script: NarrationScript = {
     },
     {
       id: "star-pick",
+      quick: ["BI"],
       text: "So the star is the default for business intelligence, or BI, tools: fewer joins to get wrong, and the repeated text costs little. Snowflake a dimension only when it's huge, or genuinely shared.",
       pauseAfter: 0.8,
     },

@@ -15,7 +15,7 @@ const OVERLAP = 6;
 /**
  * "The Data Analyst interview" (16:9), Part 0 of the Data Analyst interview
  * prep videos, on the editorial page: the loop, what interviewers probe, why
- * a query needs checking, and the eight parts, ending on the bridge into
+ * a query needs checking, and the nine parts, ending on the bridge into
  * Part 1.
  *
  * No series intro yet, as in the other parts.

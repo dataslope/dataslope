@@ -159,6 +159,7 @@ export const script: NarrationScript = {
     { id: "stop", text: "Seventy of Emma's top hundred are on NLTK's stopword list.", pauseAfter: 0.7 },
     {
       id: "idf",
+      quick: ["IDF"],
       text: "And it's why IDF, inverse document frequency, gives a word more weight the fewer documents it turns up in.",
     },
   ],

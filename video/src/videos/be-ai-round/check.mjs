@@ -247,6 +247,8 @@ const claims = [
   ["design-jitter", `more than ${below1000(jitterFirst)}`],
   ["design-herd", "nearly nine times lower"],
   ["cost-cent", "about a third of a cent"],
+  // The bridge, into the case that comes after this part.
+  ["next", "next: a case, start to finish"],
 ];
 const wrong = claims.filter(([id, words]) => !text(id).includes(words));
 if (wrong.length) {

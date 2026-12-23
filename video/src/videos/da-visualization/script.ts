@@ -129,6 +129,7 @@ export const script: NarrationScript = {
     },
     {
       id: "pie",
+      quick: ["SUV"],
       text: "Question three. When is a pie chart appropriate? For a few slices of one whole, two to four. Here are five shares. On the pie, SUV and truck look the same.",
       pauseAfter: 0.6,
     },

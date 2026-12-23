@@ -5,12 +5,15 @@ import { registry } from "./audio.mjs";
 import { batch, expandOnly, planRun, releases, stitchedFrom, studioFolders } from "./releases.mjs";
 
 const all = [
-  { tag: "a", key: "A", pieces: ["A-open", "A-1", "A-2"] },
-  { tag: "b", key: "B", pieces: ["B-open", "B-1"] },
+  { tag: "a", key: "A", pieces: ["A-open", "A-1", "A-2"], chapters: ["Unit 1 - First", "Unit 2 - Second"] },
+  { tag: "b", key: "B", pieces: ["B-open", "B-1"], chapters: ["Part 0 - Only"] },
   { tag: "alone", pieces: ["Solo"] },
 ];
 const prints = Object.fromEntries(all.flatMap((r) => r.pieces).map((id) => [id, { rendered: "2026-12-01" }]));
-const published = { A: { pieces: stitchedFrom(all[0], prints) }, B: { pieces: stitchedFrom(all[1], prints) } };
+const published = {
+  A: { pieces: stitchedFrom(all[0], prints), chapters: ["0:00 Unit 1 - First", "1:02:03 Unit 2 - Second"] },
+  B: { pieces: stitchedFrom(all[1], prints), chapters: ["0:00 Part 0 - Only"] },
+};
 const run = (x) => planRun({ all, stale: new Map(), prints, published, ...x });
 const ids = (pieces) => pieces.map((p) => p.id);
 
@@ -73,6 +76,18 @@ test("a stitch that failed last time is done again, with nothing to render", () 
 test("a new order is a new stitch", () => {
   const reordered = [{ ...all[0], pieces: ["A-open", "A-2", "A-1"] }, ...all.slice(1)];
   assert.deepEqual(run({ all: reordered }).stitch, ["A"]);
+});
+
+test("a chapter list in other words is stitched again, with nothing to render", () => {
+  const old = { ...published.A, chapters: ["0:00 Unit 1 · First", "1:02:03 Unit 2 · Second"] };
+  const w = run({ published: { ...published, A: old } });
+  assert.deepEqual(w.now, []);
+  assert.deepEqual(w.stitch, ["A"]);
+});
+
+test("a chapter is its unit's label, a hyphen and its title", () => {
+  const chapters = releases().find((r) => r.key === "DataEngineer").chapters;
+  assert.deepEqual(chapters.slice(0, 2), ["Part 0 - The interview", "Part 1 - SQL patterns"]);
 });
 
 test("force renders what is named though nothing changed", () => {

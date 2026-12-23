@@ -9,9 +9,10 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * content/interview/machine-learning-engineer/index.mdx and
  * llm-systems-and-evals.mdx's "How has the ML Engineer interview changed with
  * LLMs?", which it answers ("llm" to "llm-ask"): the rounds and what they
- * probe, what LLMs added, the map of the ten parts, and the bridge into Part 1.
+ * probe, what LLMs added, the map of the eleven parts, and the bridge into
+ * Part 1.
  *
- * It opens one merged video, its ten parts in order after it, and also plays
+ * It opens one merged video, its eleven parts in order after it, and also plays
  * alone on the track's page. So it speaks of parts, never of videos or pages,
  * and it counts only what the parts themselves count: 140 questions, the sum
  * of the number each part gives in its opening.
@@ -57,12 +58,13 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     "llm-ask" sets "Ask the recruiter about each round" under the list,
  *     with "AI-on coding rounds at some companies" above it.
  *   - "series" to "next": "Decisions, and how you'd know" as the headline,
- *     with the four phrases of "series" one to a line under it, each lit as
+ *     with the four phrases of "series-why" one to a line under it, each lit as
  *     said; then the ten parts as a bar chart of the questions each answers
  *     (data.ts PARTS, 12 to 19 a bar, 4 and 6 for the LLM parts), each bar
- *     topped by its own small hero, in order, rising as "series-parts" names
- *     them; the total, "140 questions in ten parts", over it. "next-in" lights
- *     Part 1's bar, and <NextLine> "Next: generalization and evaluation"
+ *     topped by its own small hero, in order, rising as "series-parts" and
+ *     "series-case" name them; the total, "140 questions", over it. The case
+ *     is the last column, without a bar, and "then a case, start to finish"
+ *     joins the total as it comes in. "next-in" lights Part 1's bar, and <NextLine> "Next: generalization and evaluation"
  *     follows on "Next".
  *
  * Facts, all from the pages or the parts (check.mjs fails if a page stops
@@ -93,8 +95,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     LLM?" ("When a smaller model or a rule does the job better").
  *   - "llm-ask": index.mdx, "AI-on coding rounds at some companies. Ask the
  *     recruiter about each round."
- *   - "series": the plan's "What the series is for" ("why a model fails on
- *     new data, which model and loss fit a problem, what a serving system
+ *   - "series", "series-why": the plan's "What the series is for" ("why a
+ *     model fails on new data, which model and loss fit a problem, what a serving system
  *     costs, and how you would know it broke").
  *   - "series-count": the ten parts' own counts, 12, 18, 15, 17, 15, 19, 17,
  *     17, 4 and 6.
@@ -192,7 +194,12 @@ export const script: NarrationScript = {
     {
       id: "series",
       scene: true,
-      text: "Ten parts follow, each about the decisions behind the answers: why a model fails on new data, which loss fits a problem, what serving costs, and how you'd know it broke.",
+      text: "Eleven parts follow, each about the decisions behind the answers:",
+      pauseAfter: 0.4,
+    },
+    {
+      id: "series-why",
+      text: "why a model fails on new data, which loss fits a problem, what serving costs, and how you'd know it broke.",
       pauseAfter: 0.6,
     },
     {
@@ -202,7 +209,12 @@ export const script: NarrationScript = {
     },
     {
       id: "series-parts",
-      text: "First generalization, then the models and how they learn, coding, statistics, deep learning, and NLP. Then system design, and shipping and monitoring models. Last, the two LLM parts: serving them, and evaluating them.",
+      text: "First generalization, then the models and how they learn, coding, statistics, deep learning, and NLP. Then system design, and shipping and monitoring models.",
+      pauseAfter: 0.5,
+    },
+    {
+      id: "series-case",
+      text: "After that, the two LLM parts: serving them, and evaluating them. Last, a case, start to finish.",
       pauseAfter: 0.8,
     },
     {

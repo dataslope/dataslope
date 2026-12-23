@@ -454,6 +454,7 @@ export const script: NarrationScript = {
     { id: "rapid-in", scene: true, text: "Ten quick ones to finish.", pauseAfter: 0.6 },
     {
       id: "r-seeds",
+      quick: ["CSV"],
       text: "Question eleven. What are seeds in dbt? CSV files kept in the repository and loaded as tables by dbt seed: small reference data with no source system, like country codes. Nothing large, and nothing that changes often.",
       pauseAfter: 0.8,
     },

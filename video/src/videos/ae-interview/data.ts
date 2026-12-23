@@ -1,6 +1,6 @@
-// The series this overview introduces: the ten parts of the Analytics
-// Engineer track in series order (this overview, then the nine topic
-// videos), each with how many numbered questions its own script asks, its
+// The series this overview introduces: the eleven parts of the Analytics
+// Engineer track in series order (this overview, the nine topic videos, then
+// the case), each with how many numbered questions its own script asks, its
 // watercolor hero and a short title that fits its column. The counts come
 // from check.mjs, which reads every part's script.ts ("Question one." to the
 // last) and writes them to results.json, so a bar cannot drift from what a
@@ -36,19 +36,21 @@ export const PARTS: readonly Part[] = [
   { n: 7, title: "Testing", video: "ae-testing", hero: "ae-testing-woodpecker" },
   { n: 8, title: "Metrics", video: "ae-metrics", hero: "ae-metrics-pelican" },
   { n: 9, title: "AI assistants", video: "ae-ai-semantic-layer", hero: "ae-ai-semantic-layer-dolphin" },
+  { n: 10, title: "A case", video: "ae-case", hero: "ae-case-bear" },
 ];
 
 const QUESTIONS: Readonly<Record<string, number>> = results.questions;
 
-/** How many numbered questions a part's script asks (this overview asks
- *  none). */
+/** How many numbered questions a part's script asks (this overview and the
+ *  case ask none). */
 export const questionsOf = (p: Part): number => {
   const q = QUESTIONS[p.video];
   if (q === undefined) throw new Error(`results.json has no question count for ${p.video}: run check.mjs`);
   return q;
 };
 
-/** The nine topic videos (every part but this overview): the bar chart. */
+/** The parts after this overview, the nine topic videos and the case: the
+ *  columns of the bar chart. */
 export const TOPIC_PARTS: readonly Part[] = PARTS.filter((p) => p.n > 0);
 
 /** The part number of each video, by its folder, so a label that points at

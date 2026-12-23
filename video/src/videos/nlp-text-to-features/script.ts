@@ -236,6 +236,7 @@ export const script: NarrationScript = {
     },
     {
       id: "idf",
+      quick: ["IDF", "TF"],
       scene: true,
       text: "TF-IDF weighs each word by how telling it is. Start with inverse document frequency: divide the number of documents by how many contain the word, then take the natural log.",
     },

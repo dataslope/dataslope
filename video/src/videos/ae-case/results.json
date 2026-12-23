@@ -1,0 +1,355 @@
+{
+  "version": "PostgreSQL 19.0 (PGlite 0.6.3)",
+  "months": [
+    "2024-07",
+    "2024-08",
+    "2024-09",
+    "2024-10",
+    "2024-11",
+    "2024-12",
+    "2025-01",
+    "2025-02",
+    "2025-03",
+    "2025-04",
+    "2025-05",
+    "2025-06"
+  ],
+  "invoiced": [
+    23220,
+    22260,
+    23340,
+    20820,
+    23520,
+    23520,
+    130260,
+    26520,
+    24720,
+    27120,
+    23880,
+    83280
+  ],
+  "invoicedAnnual": [
+    5400,
+    4200,
+    4200,
+    600,
+    3600,
+    3600,
+    109800,
+    6000,
+    3600,
+    5400,
+    1800,
+    67200
+  ],
+  "mrr": [
+    28570,
+    29060,
+    30440,
+    31520,
+    31520,
+    31620,
+    31910,
+    32270,
+    33020,
+    33920,
+    34430,
+    34030
+  ],
+  "sql": {
+    "fast": "SELECT date_trunc('month', invoice_date)::date AS month,\n       SUM(amount) AS revenue\nFROM invoices\nGROUP BY 1\nORDER BY 1;",
+    "bySubscription": "SELECT month, subscription_id, SUM(mrr) AS mrr\nFROM fact_subscription_month\nGROUP BY month, subscription_id",
+    "byCustomer": "SELECT month, customer_id, SUM(mrr) AS mrr\nFROM fact_subscription_month\nGROUP BY month, customer_id"
+  },
+  "annualRows": [
+    [
+      "2024-07",
+      337,
+      "pro_annual",
+      "100.00",
+      "1200.00"
+    ],
+    [
+      "2024-08",
+      337,
+      "pro_annual",
+      "100.00",
+      null
+    ],
+    [
+      "2024-09",
+      337,
+      "pro_annual",
+      "100.00",
+      null
+    ],
+    [
+      "2024-10",
+      337,
+      "pro_annual",
+      "100.00",
+      null
+    ],
+    [
+      "2024-11",
+      337,
+      "pro_annual",
+      "100.00",
+      null
+    ],
+    [
+      "2024-12",
+      337,
+      "pro_annual",
+      "100.00",
+      null
+    ],
+    [
+      "2025-01",
+      337,
+      "pro_annual",
+      "100.00",
+      null
+    ],
+    [
+      "2025-02",
+      337,
+      "pro_annual",
+      "100.00",
+      null
+    ],
+    [
+      "2025-03",
+      337,
+      "pro_annual",
+      "100.00",
+      null
+    ],
+    [
+      "2025-04",
+      337,
+      "pro_annual",
+      "100.00",
+      null
+    ],
+    [
+      "2025-05",
+      337,
+      "pro_annual",
+      "100.00",
+      null
+    ],
+    [
+      "2025-06",
+      337,
+      "pro_annual",
+      "100.00",
+      null
+    ]
+  ],
+  "pausedRows": [
+    [
+      "2024-07",
+      46,
+      "pro_monthly",
+      "120.00"
+    ],
+    [
+      "2024-08",
+      46,
+      "pro_monthly",
+      "0.00"
+    ],
+    [
+      "2024-09",
+      46,
+      "pro_monthly",
+      "0.00"
+    ],
+    [
+      "2024-10",
+      46,
+      "pro_monthly",
+      "120.00"
+    ],
+    [
+      "2024-11",
+      46,
+      "pro_monthly",
+      "120.00"
+    ],
+    [
+      "2024-12",
+      46,
+      "pro_monthly",
+      "120.00"
+    ],
+    [
+      "2025-01",
+      46,
+      "pro_monthly",
+      "120.00"
+    ],
+    [
+      "2025-02",
+      46,
+      "pro_monthly",
+      "120.00"
+    ],
+    [
+      "2025-03",
+      46,
+      "pro_monthly",
+      "120.00"
+    ],
+    [
+      "2025-04",
+      46,
+      "pro_monthly",
+      "120.00"
+    ],
+    [
+      "2025-05",
+      46,
+      "pro_monthly",
+      "120.00"
+    ],
+    [
+      "2025-06",
+      46,
+      "pro_monthly",
+      "120.00"
+    ]
+  ],
+  "january": {
+    "annual": 148,
+    "onTheFirst": 112
+  },
+  "counts": {
+    "rows": 4586,
+    "invoices": 2865,
+    "payingInJune": 405,
+    "atZero": 5,
+    "onTwo": 3
+  },
+  "june": {
+    "change": -400,
+    "bySubscription": {
+      "down": {
+        "count": 2,
+        "change": -120
+      },
+      "started": {
+        "count": 83,
+        "change": 6320
+      },
+      "stopped": {
+        "count": 77,
+        "change": -6900
+      },
+      "up": {
+        "count": 5,
+        "change": 300
+      }
+    },
+    "byCustomer": {
+      "down": {
+        "count": 72,
+        "change": -1170
+      },
+      "started": {
+        "count": 13,
+        "change": 1070
+      },
+      "stopped": {
+        "count": 7,
+        "change": -600
+      },
+      "up": {
+        "count": 5,
+        "change": 300
+      }
+    },
+    "switched": 70,
+    "closed": 6300,
+    "opened": 5250,
+    "discount": 1050,
+    "without": 650
+  },
+  "examples": [
+    [
+      "up",
+      12,
+      "60.00",
+      "120.00"
+    ],
+    [
+      "stopped",
+      27,
+      "120.00",
+      "0"
+    ],
+    [
+      "down",
+      132,
+      "120.00",
+      "60.00"
+    ],
+    [
+      "started",
+      498,
+      "0",
+      "100.00"
+    ]
+  ],
+  "switcher": {
+    "customer_id": 26,
+    "stopped": 27,
+    "on_day": "2025-06-14",
+    "was": "pro_monthly",
+    "started": 498,
+    "from_day": "2025-06-14",
+    "became": "pro_annual"
+  },
+  "tests": {
+    "testGrain": 0,
+    "testPiecesSubscription": 0,
+    "testPiecesCustomer": 0,
+    "testBilling": 0
+  },
+  "late": {
+    "subscription": 25,
+    "since": "2025-03-10",
+    "was": 60,
+    "became": 120,
+    "rebuilt": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      60,
+      60,
+      60,
+      60
+    ],
+    "frozen": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      60
+    ],
+    "up": 60
+  }
+}

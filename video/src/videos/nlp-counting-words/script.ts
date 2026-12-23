@@ -174,6 +174,7 @@ export const script: NarrationScript = {
     },
     {
       id: "tagger",
+      quick: ["NN", "VBP"],
       text: "NLTK's tagger learned from text that people tagged by hand. It calls the first fish NN, a noun, and the second VBP, a verb.",
       pauseAfter: 0.9,
     },

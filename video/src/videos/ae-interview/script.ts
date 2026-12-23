@@ -62,7 +62,10 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     (with "Code only as evidence" under it); then the nine topic videos as
  *     a bar chart of the numbered questions in each (TOPIC_PARTS), each bar
  *     topped by its own small hero, in series order, rising as "series-list"
- *     names them, with "Questions in each part" under the axis. <NextLine>
+ *     names them, with "Questions in each part" under the axis. The tenth
+ *     column is the case, on "series-case": it asks no numbered question, so
+ *     its hero stands on the axis with no bar, one long problem in place of a
+ *     count. <NextLine>
  *     on "Next", with Part 1's bar lit on "facts, dimensions and grain".
  *
  * Facts, all from the pages (check.mjs fails if a page stops saying what the
@@ -91,8 +94,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     in depth", which is Part 9 (check.mjs reads the number from PARTS).
  *   - "series": the plan's "modeling decisions and their failure modes",
  *     with code on screen "short, and as evidence".
- *   - "series-parts", "series-list": nine parts after this overview, named by
- *     the plan's titles, shortened where said. The number on each bar is the
+ *   - "series-parts", "series-list", "series-case": ten parts after this
+ *     overview, nine by topic, named by the plan's titles, shortened where
+ *     said, then the case (ae-case). The number on each bar is the
  *     count of numbered questions its script asks ("Question one." to the
  *     last), counted by check.mjs, which also fails if a script skips a
  *     number.
@@ -179,13 +183,14 @@ export const script: NarrationScript = {
     },
     {
       id: "series-parts",
-      text: "After this overview come nine parts:",
+      text: "After this overview come ten parts:",
     },
     {
       id: "series-list",
       text: "facts and grain, dimensions that change, how dbt builds a project, incremental models, advanced SQL, warehouses and what they cost, testing, metrics, and the assistants that read them.",
-      pauseAfter: 0.8,
+      pauseAfter: 0.6,
     },
+    { id: "series-case", text: "And last, a case, start to finish.", pauseAfter: 0.8 },
     { id: "next", text: "Next: facts, dimensions and grain." },
   ],
 };

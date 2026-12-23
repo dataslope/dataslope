@@ -30,7 +30,8 @@
     "check:cues": "node scripts/check-cues.mjs",
     "sfx": "node scripts/sfx.mjs",
     "sfx:elevenlabs": "node scripts/sfx-elevenlabs.mjs",
-    "check:overlap": "node scripts/check-overlap.mjs"
+    "check:overlap": "node scripts/check-overlap.mjs",
+    "check:design": "node scripts/check-design.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "5.3.2",

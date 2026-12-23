@@ -1,6 +1,6 @@
-// The series this overview introduces: its eleven parts in the track's order,
+// The series this overview introduces: its twelve parts in the track's order,
 // each with the watercolor hero its own folder holds and the number of
-// questions it answers, under a short title that fits its column. The counts
+// questions it answers (none for the last, which works one case), under a short title that fits its column. The counts
 // are kept here and nowhere else, and only the bars show them: no total is
 // spoken. check.mjs fails when a part's own plan beat says another number.
 // Pure.
@@ -11,7 +11,8 @@ export const VIDEO = "de-interview";
  *  (public/images/de-interview/). */
 export const ILLUSTRATIONS = true;
 
-export type Part = { n: number; title: string; questions: number; video: string; hero: string };
+/** `questions` is null for the part that works a case from start to finish. */
+export type Part = { n: number; title: string; questions: number | null; video: string; hero: string };
 
 export const PARTS: readonly Part[] = [
   { n: 1, title: "SQL I", questions: 22, video: "de-sql-patterns", hero: "de-sql-patterns-koala" },
@@ -25,6 +26,7 @@ export const PARTS: readonly Part[] = [
   { n: 9, title: "Warehousing", questions: 9, video: "de-warehousing", hero: "de-warehousing-hamster" },
   { n: 10, title: "Orchestration", questions: 14, video: "de-orchestration", hero: "de-orchestration-collie" },
   { n: 11, title: "Pipelines for AI", questions: 11, video: "de-pipelines-for-ai", hero: "de-pipelines-for-ai-llama" },
+  { n: 12, title: "A case", questions: null, video: "de-case", hero: "de-case-kangaroo" },
 ];
 
 /** The part number of each topic video, by its folder, so a label that points

@@ -17,7 +17,7 @@ const OVERLAP = 6;
  * between raw tables and a dashboard with the platypus under it, and the four
  * things the rounds probe; what AI has added to that core, and why the
  * metric definitions under an assistant are the role's work; and the series
- * itself as a chart of its nine topic videos, ending on the bridge into
+ * itself as a chart of the parts that follow it, ending on the bridge into
  * Part 1.
  *
  * No series intro and no question cards, as in the other interview

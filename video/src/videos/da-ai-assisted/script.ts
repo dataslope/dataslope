@@ -2,12 +2,12 @@ import type { NarrationScript } from "../../narration/types";
 import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
 
 /**
- * Narration for "AI-assisted analysis" (16:9), Part 8 and the last of the
- * Data Analyst interview prep videos
+ * Narration for "AI-assisted analysis" (16:9), Part 8 of the Data
+ * Analyst interview prep videos
  * (agent-outputs/20261021-2314-data-analyst-interview-video-plan.md), after
  * content/interview/data-analyst/ai-assisted-analysis.mdx. It answers the
  * page's nine questions: six in full, numbered aloud, then three short ones
- * (numbered 7 to 9 on screen only), and closes the track.
+ * (numbered 7 to 9 on screen only), then hands over to the case.
  *
  *   1. how the interview changed ("changed").
  *   2. checking a query an assistant wrote ("check").
@@ -21,8 +21,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *
  * The opening is written fresh rather than in the earlier parts' words (asked
  * for on 2026-10-22): no numbered tiles or "hide a trap", no bar of segments;
- * the assistant's own query arrives and is questioned line by line. The
- * track ends on a takeaway and a closing line rather than a "Next:" bridge.
+ * the assistant's own query arrives and is questioned line by line. It
+ * ends on a takeaway, then the bridge into Part 9, the track's worked case.
  *
  * Abbreviations are spelled out the first time they are spoken (asked for on
  * 2026-10-22): AI, BI, LLM.
@@ -71,7 +71,7 @@ export const script: NarrationScript = {
       text: "Interviewers know it. So they don't only ask if you can write this query. They ask if you can tell whether it's right.",
       pauseAfter: 0.6,
     },
-    { id: "plan", text: "Nine questions finish the track." },
+    { id: "plan", text: "There are nine questions." },
     {
       id: "plan-split",
       text: "Six get a full answer, with a query to prove it where there is one. The last three are short.",
@@ -82,6 +82,7 @@ export const script: NarrationScript = {
     // ── 1. How the interview changed ──────────────────────────────────────
     {
       id: "changed",
+      quick: ["AI"],
       scene: true,
       text: "Question one. How has the data analyst interview changed with AI?",
       pauseAfter: 0.6,
@@ -268,7 +269,7 @@ export const script: NarrationScript = {
     { id: "r-bi-job", text: "So the analyst's job moves to building and checking those." },
     {
       id: "r-llm",
-      text: "And to sort five thousand survey answers with an LLM: fix the categories first, hand-label a hundred or two to measure it, keep the settings the same for every batch, rerun a sample to confirm the labels repeat, and quote real answers, not its paraphrases.",
+      text: "And to have an LLM sort five thousand survey answers: fix the categories first, hand-label a hundred or two to measure it, keep the settings the same for every batch, rerun a sample to confirm the labels repeat, and quote real answers, not its paraphrases.",
     },
     {
       id: "r-llm-report",
@@ -281,8 +282,8 @@ export const script: NarrationScript = {
       pauseAfter: 0.7,
     },
     {
-      id: "close",
-      text: "That's the whole data analyst track.",
+      id: "next",
+      text: "Next: a case, start to finish.",
     },
   ],
 };

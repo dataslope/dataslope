@@ -7,8 +7,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * (agent-outputs/20261022-0445-data-scientist-interview-video-plan.md), after
  * content/interview/data-scientist/index.mdx: the four kinds of round, the
  * five things interviewers probe across the loop, why each of them is about
- * telling when an answer is wrong, and what the eleven parts hold, then the
- * bridge into Part 1.
+ * telling when an answer is wrong, and what the twelve parts hold (eleven of
+ * questions, then one case), and the bridge into Part 1.
  *
  * It opens the track's one merged video and is embedded alone on the role
  * page, so it speaks of parts, never of videos or pages, and counts nothing
@@ -18,16 +18,16 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *
  * Its own opening, unlike the Data Analyst overview's three columns: the loop
  * as a route with four stops, then the five things as columns, a query and a
- * model that both report a perfect hundred and are both wrong, and the eleven
+ * model that both report a perfect hundred and are both wrong, and the twelve
  * parts as a strip of their own watercolor heroes, with the otter as this
  * part's own.
  *
  * Facts: the page's own wording for the loop and the probes; the query is
  * Part 10's inner join over January's users (100%, where the left join gives
  * 50%), and the model is Part 3's unpruned tree (100% on its training rows,
- * 84% on the others), both read from those parts' results.json; the eleven
- * parts and their 158 questions, counted from the parts themselves by
- * check.mjs.
+ * 84% on the others), both read from those parts' results.json; the 158
+ * questions of the first eleven parts, counted from the parts themselves by
+ * check.mjs. The twelfth is a case and adds none.
  *
  * Written for Drew's ear: initialisms in plain caps, and no sentence opens
  * with "A" before an initialism.
@@ -73,6 +73,10 @@ export const script: NarrationScript = {
     {
       id: "series-how",
       text: "In every part, the questions worth a figure come first, and the one-line answers close it.",
+    },
+    {
+      id: "series-case",
+      text: "The last one is different: a case, start to finish.",
       pauseAfter: 0.8,
     },
     { id: "next", text: "Next: Statistics." },

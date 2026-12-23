@@ -4,7 +4,7 @@ import { ease } from "../../components/motion";
 import { RapidFire, type RapidItem } from "../../editorial/interview";
 import { type Layout, useLayout } from "../../editorial/layout";
 import { ACCENT_INK, BLUE_INK, HAIRLINE, HIGHLIGHT, INK, INK_SOFT, TABULAR, body, label, note } from "../../editorial/style";
-import { Ink, Note } from "../../editorial/ui";
+import { Ink, NextLine, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { Drift, Headline, Kicker, Mark, OK_INK, Spot, TextPanel, X0 } from "./parts";
@@ -156,8 +156,8 @@ const Bi: React.FC<{ c: Ctx }> = ({ c }) => {
 
 const Llm: React.FC<{ c: Ctx }> = ({ c }) => {
   const frame = useCurrentFrame();
-  const at = c.w("r-llm", "sort five thousand survey answers");
-  const llmAt = c.w("r-llm", "with an LLM");
+  const at = c.w("r-llm", "have an LLM");
+  const llmAt = c.w("r-llm", "sort five thousand survey answers");
   const steps = [
     { at: c.w("r-llm", "fix the categories first"), text: "Fix the categories first" },
     { at: c.w("r-llm", "hand-label a hundred or two"), text: "Hand-label 100 to 200, and measure its accuracy" },
@@ -197,11 +197,10 @@ const Llm: React.FC<{ c: Ctx }> = ({ c }) => {
 
 /**
  * The quick round, questions 7 to 9, in this part's own words ("Three short
- * ones"), then the track's takeaway and last line, where a "Next:" would
- * otherwise go.
+ * ones"), then the takeaway the eight topic parts share, and the hand-off to
+ * the case.
  */
 export const RapidScene: React.FC = () => {
-  const frame = useCurrentFrame();
   const n = useNarration();
   const { y, h } = useLayout();
   const c: Ctx = { w: (b, p) => n.word(b, p), y, h, T: y(TOP) };
@@ -212,7 +211,7 @@ export const RapidScene: React.FC = () => {
   const whoeverAt = n.word("close-two", "Whoever wrote the query");
   const rowAt = n.word("close-two", "what one row means");
   const rightAt = n.word("close-two", "how you know the number is right");
-  const trackAt = n.word("close", "the whole data analyst track");
+  const nextAt = n.word("next", "Next");
   // The list stands ticked when the takeaway begins.
   const end = n.beat("close-two").from;
 
@@ -234,7 +233,7 @@ export const RapidScene: React.FC = () => {
       ))}
       <Sfx name="el-chime" at={end} level={-34} />
 
-      <Drift from={from} to={n.beat("close").to + 40} scale={0.015}>
+      <Drift from={from} to={n.beat("next").to + 40} scale={0.015}>
         <Kicker at={from}>Questions 7 to 9</Kicker>
         <Headline lead="Three short ones," turn="to finish." at={threeAt - 4} turnAt={finishAt - 2} size={64} />
         <Spot id="da-sql-stopwatch" video="da-sql" at={from + 6} left={1640} top={y(112)} width={130} height={140} />
@@ -253,17 +252,16 @@ export const RapidScene: React.FC = () => {
           <Llm c={c} />
         </Fade>
 
-        {/* ── The close: the track's takeaway, then its last line ── */}
+        {/* ── The close: the takeaway, then what comes next ── */}
         <Ink at={whoeverAt - 2} dur={18} style={{ left: R_X, top: twoY, ...body(34), color: INK, whiteSpace: "nowrap" }}>
           Whoever wrote the query, the interview asks the same two things:
         </Ink>
         <Ink at={rowAt - 2} dur={18} style={{ left: R_X, top: twoY + h(48), ...body(34), color: INK, whiteSpace: "nowrap" }}>
           <Mark at={rowAt + 2}>what one row means</Mark>, and <Mark at={rightAt + 2}>how you know the number is right</Mark>.
         </Ink>
-        <div style={{ position: "absolute", left: R_X, top: closeY, width: 1000, height: 1, background: HAIRLINE, opacity: ease(frame, trackAt - 4, 12) }} />
-        <Ink at={trackAt} dur={18} style={{ left: R_X, top: closeY + 28, ...body(34, true), color: INK, whiteSpace: "nowrap" }}>
-          That&apos;s the whole Data Analyst track.
-        </Ink>
+        <NextLine at={nextAt} x={R_X} y={closeY} width={1000}>
+          a case, start to finish
+        </NextLine>
       </Drift>
     </AbsoluteFill>
   );

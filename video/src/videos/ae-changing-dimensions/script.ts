@@ -221,6 +221,7 @@ export const script: NarrationScript = {
     },
     {
       id: "plan",
+      quick: ["SCD"],
       text: "That row is a slowly changing dimension, or SCD. Nine questions on dimensions that change, and on data that arrives late: seven worked through, then two quick ones.",
       pauseAfter: 0.7,
     },

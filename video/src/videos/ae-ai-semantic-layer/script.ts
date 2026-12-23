@@ -2,16 +2,16 @@ import type { NarrationScript } from "../../narration/types";
 import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
 
 /**
- * Narration for "AI and the semantic layer" (16:9), Part 9 and the last of
- * the Analytics Engineer interview prep videos
+ * Narration for "AI and the semantic layer" (16:9), Part 9 of the Analytics
+ * Engineer interview prep videos, and the last by topic
  * (agent-outputs/20261120-1200-analytics-engineer-interview-video-plan.md,
  * "9, AI and the semantic layer"), after
  * content/interview/analytics-engineer/ai-and-the-semantic-layer.mdx. It
  * answers the six of the page's seven questions the plan gives it (the
  * seventh, "How has the Analytics Engineer interview changed with AI?", is
  * Part 0's): five worked through and numbered aloud, in the page's order,
- * then one quick one. The series ends here, so there is no "Next:" bridge;
- * the close is a line for the series.
+ * then one quick one. The close is a line for the nine topics; then the
+ * bridge into Part 10, the case.
  *
  *   1. "Why does text-to-SQL over raw tables give confident wrong answers?"
  *      ("t2s")
@@ -169,11 +169,11 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     in) expanded in its box;
  *     then four badges along the path on their words: "as the user",
  *     "read-only", "cost and timeout limits", "logged".
- *   - "close": the series' ten heroes in a row, from Part
- *     0's platypus to the dolphin (the ids are each folder's
- *     `<folder>-<creature>`, as ae-interview/data.ts PARTS lists them), and
- *     the two questions as the headline in the serif, with what an
- *     assistant does with them under it.
+ *   - "close", "next": the series' heroes in a row, from Part 0's platypus to
+ *     the dolphin, the case's bear joining them on "next" (the ids are each
+ *     folder's `<folder>-<creature>`, as ae-interview/data.ts PARTS lists
+ *     them), and the two questions as the headline in the serif, with what an
+ *     assistant does with them under it, then <NextLine>.
  *
  * Facts. check.mjs reads the page's tables, query and YAML out of the page,
  * runs every statement on the site's Postgres (PGlite, PostgreSQL 19,
@@ -525,6 +525,8 @@ export const script: NarrationScript = {
       id: "close",
       scene: true,
       text: "Under every round in this series sit two questions: what does one row mean, and what does this number mean? An assistant can't decide either. It can only read what you wrote down, and it reads it literally.",
+      pauseAfter: 0.8,
     },
+    { id: "next", text: "Next: a case, start to finish." },
   ],
 };

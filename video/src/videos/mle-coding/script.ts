@@ -493,6 +493,7 @@ export const script: NarrationScript = {
     },
     {
       id: "r-knn",
+      quick: ["KD"],
       text: "And k-nearest neighbors. The n distances cost n times d. Then a full sort costs n log n, or a heap of size k, n log k. Either way, computing the distances costs more than choosing among them, so repeated queries need an index: a KD-tree, a ball tree, or an approximate one like HNSW.",
       // Time to read which index suits which data, under the badges.
       pauseAfter: 1.5,

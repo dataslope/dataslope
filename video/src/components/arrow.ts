@@ -142,6 +142,10 @@ export function headBend(line: readonly Pt[], len: number): number {
  *  sitting on it. */
 export const MAX_HEAD_BEND = 10;
 
+/** The line each drawn head belongs to, by the head's path, so
+ *  `npm run check:design` can measure where the arrow starts and ends. */
+export const arrowEnds = new Map<string, readonly Pt[]>();
+
 const reported = new Set<string>();
 const round = ([x, y]: Pt) => `${Math.round(x)},${Math.round(y)}`;
 
@@ -163,5 +167,7 @@ export function arrowHead(line: readonly Pt[], len: number, half: number, { fill
       else console.debug(report);
     }
   }
-  return filled ? headTriangle(tip, dir, len, half) : headWings(tip, dir, len, half);
+  const d = filled ? headTriangle(tip, dir, len, half) : headWings(tip, dir, len, half);
+  if (typeof window !== "undefined") arrowEnds.set(d, line);
+  return d;
 }

@@ -13,7 +13,7 @@ import { Drift, Headline, Hero, Kicker } from "./parts";
 const ROUTE_Y = 590;
 const FIRST = 210;
 const STEP = 380;
-const TITLE_W = 340;
+const TITLE_W = 300;
 /** The modeling case's question sits on one line, wider than a stop's title. */
 const QUOTE_W = 420;
 const R = 26;

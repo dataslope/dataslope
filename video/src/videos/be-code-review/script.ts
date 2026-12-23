@@ -195,6 +195,7 @@ export const script: NarrationScript = {
     },
     {
       id: "bugs-api",
+      quick: ["API"],
       text: "Invented APIs: a method, a parameter or a whole package that doesn't exist, or a real function called with the wrong signature. An invented package name is also a supply-chain risk, because an attacker can register it.",
       pauseAfter: 0.6,
     },

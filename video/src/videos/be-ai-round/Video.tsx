@@ -19,11 +19,12 @@ const LEAD = 8;
 const OVERLAP = 6;
 
 /**
- * "The AI-allowed round" (16:9), Part 9 and the last of the Backend / Software
- * Engineer interview prep videos, on the editorial page. The page's seven
+ * "The AI-allowed round" (16:9), Part 9 of the Backend / Software Engineer
+ * interview prep videos, on the editorial page, and the last that answers the
+ * pages' questions. The page's seven
  * questions this part keeps, all worked through, a scene each (the LLM
- * feature's jitter follow-up gets its own), then the close of the series,
- * which has no "Next" line. Every listing and number comes from the page or
+ * feature's jitter follow-up gets its own), then the series' own
+ * test and the bridge into Part 10, the case. Every listing and number comes from the page or
  * from check.mjs (results.json, data.ts); the retry waves are a seeded
  * simulation, and say so.
  *

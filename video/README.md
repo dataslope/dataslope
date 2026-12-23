@@ -204,7 +204,7 @@ cleanly when copied: each piece's encoder delay would leave a click at every
 join. Every piece must
 share size, frame rate and pixel format, which pieces from one `render:all`
 run do; anything else stops the stitch. Beside the video it writes
-`<name>.chapters.txt`, one line per unit ("0:00 Unit 1 · Thinking
+`<name>.chapters.txt`, one line per unit ("0:00 Unit 1 - Thinking
 statistically") for the YouTube description, which is where YouTube reads
 chapters from. ffmpeg is Remotion's own (`npx remotion ffmpeg`), so nothing
 else needs installing.
@@ -550,6 +550,15 @@ measured on Drew with pitch tracking and speech-to-text, and
   ay-you-see", it takes about 1.3 s. Captions are off in the editorial
   videos, so the respelling never reaches the screen. The cue phrases quote
   the respelling, and the on-screen text keeps the usual form.
+
+- **Where the voice drags one out, name it in the beat's `quick`.** Plain
+  caps mostly come out at a natural pace, but not everywhere: a pause or a
+  question mark after an initialism can slow it to a letter at a time. Listed
+  as `quick: ["PCA"]`, it is sent spelled as it sounds, only in that beat, and
+  the cues, captions and screen keep the caps (`byLetters` in
+  `src/narration/lexicon.ts`). Keep the new take only if it is quicker: 56 of
+  the 128 tried on 2026-12-23 were not, and kept their old recording.
+  LLM is always sent this way.
 
 A single take varies by a few tenths of a second. If one beat comes out slow,
 `npm run narrate -- <video> --only <beat>` records that beat again on its own.
@@ -1258,7 +1267,16 @@ npm run check:frames  # a frame every half second at --scale=2 (about a minute):
 npm run check:sync -- <video>   # a voiced video: every beat starts where its cue says
 npm run check:mix -- <video>    # a video with sound effects: how far under the voice they sit
 npm run check:motion -- <video> # the picture never holds still for 3 s (renders a half-size preview)
+npm run check:design -- <Id>    # a list to look at: arrow ends, small type, weak contrast
 ```
+
+`check:design` (`src/editorial/designAudit.ts`) measures a frame a second and
+writes no pixels. For every arrow it says what the tip points at and how far
+short of it the tip stops, what the start leaves, and any words the line runs
+through; for text, the sizes under 20px and the contrast under 3:1. It is not
+a gate. An arrow may well point at a gap in a row or the edge of a chart, so
+look at the frame before changing the scene. `--every 3` samples less often,
+and `--json <file>` keeps every measurement.
 
 `check:cues` reads every `n.word(beat, phrase)` in the scenes and fails one
 whose beat says the phrase more than once with no `nth`: the cue takes the

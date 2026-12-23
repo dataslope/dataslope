@@ -9,29 +9,33 @@ import { Sfx } from "../../sound/Sfx";
 import { PARTS } from "./data";
 import { Drift, Headline, Kicker, Spot } from "./parts";
 
-const COL_W = 148;
-const GAP = 8;
+const COL_W = 140;
+const GAP = 4;
 const LEFT = (1920 - (PARTS.length * COL_W + (PARTS.length - 1) * GAP)) / 2;
 /** The bars' baseline, and the tallest bar's height, in layout units. */
 const BASE = 690;
 const BAR_MAX = 250;
 const BAR_W = 92;
 /** Each hero's box, in px, standing on its bar. */
-const ART_W = 140;
+const ART_W = 124;
 const ART_H = 112;
 const LINE_Y = 834;
 
-const MOST = Math.max(...PARTS.map((p) => p.questions));
+const MOST = Math.max(...PARTS.map((p) => p.questions ?? 0));
+/** The case has no questions to count, so its bar is an outline of a fixed
+ *  height that says what it holds instead. */
+const CASE_H = 96;
+const CASE = PARTS.findIndex((p) => p.questions === null);
 
 /**
- * The series as a chart: its eleven parts in order, each a column with its
+ * The series as a chart: its twelve parts in order, each a column with its
  * hero, its part number and title under the baseline, and a bar for the
  * questions it answers. The names ink in along the baseline as "This series"
- * is said, the heroes on "eleven parts", and right after them the bars grow
+ * is said, the heroes on "twelve parts", and right after them the bars grow
  * and carry the heroes up; the note under the headline says what a bar
- * counts.
+ * counts. The last part works one case, so its bar is an outline.
  * SQL's two parts and data modeling's two are marked as pairs, each its own
- * box; then how each part runs, and the bridge, which lights SQL's two parts
+ * box; then how each part runs, how the last one differs, and the bridge, which lights SQL's two parts
  * on "hard sequel" and then Part 1 alone, where the series starts.
  */
 export const SeriesScene: React.FC = () => {
@@ -41,12 +45,14 @@ export const SeriesScene: React.FC = () => {
 
   const from = n.beat("series").from;
   const trackAt = n.word("series", "This series");
-  const elevenAt = n.word("series", "eleven parts");
-  const barsAt = n.word("series", "eleven parts", { edge: "end" });
-  const sqlAt = n.word("series", "Sequel and data modeling");
-  const modelAt = n.word("series", "data modeling take two each");
+  const twelveAt = n.word("series", "twelve parts");
+  const barsAt = n.word("series", "twelve parts", { edge: "end" });
+  const sqlAt = n.word("series-two", "Sequel and data modeling");
+  const modelAt = n.word("series-two", "data modeling take two each");
   const figureAt = n.word("series-how", "the harder questions");
   const quickAt = n.word("series-how", "a quick round");
+  const caseAt = n.word("series-case", "The last is different");
+  const oneAt = n.word("series-case", "one case");
 
   const hardAt = n.word("next", "hard sequel");
   const startsAt = n.word("next", "the series starts there");
@@ -56,15 +62,16 @@ export const SeriesScene: React.FC = () => {
   const colX = (i: number) => LEFT + i * (COL_W + GAP);
   const base = y(BASE);
   // The parts' names ink in as the series is named, their heroes
-  // as "eleven parts" is said, and their bars right after it.
+  // as "twelve parts" is said, and their bars right after it.
   const nameAt = (i: number) => trackAt + 2 + i * 3;
-  const inAt = (i: number) => elevenAt + 3 + i * 3;
+  const inAt = (i: number) => twelveAt + 3 + i * 3;
   const growAt = (i: number) => barsAt + i * 2;
   const pairs = [
-    { a: 0, b: 1, at: sqlAt },
-    { a: 2, b: 3, at: modelAt },
+    { a: 0, b: 1, at: sqlAt, out: figureAt },
+    { a: 2, b: 3, at: modelAt, out: figureAt },
+    { a: CASE, b: CASE, at: caseAt, out: hardAt },
   ];
-  const barH = (i: number) => h(BAR_MAX) * (PARTS[i].questions / MOST);
+  const barH = (i: number) => (i === CASE ? h(CASE_H) : h(BAR_MAX) * ((PARTS[i].questions ?? 0) / MOST));
   const lit = ease(frame, hardAt - 2, 12);
   const narrow = ease(frame, startsAt, 14);
   const litTop = base - Math.max(barH(0), barH(1)) - ART_H - 24;
@@ -79,14 +86,14 @@ export const SeriesScene: React.FC = () => {
 
       <Drift from={from} to={end + 40} scale={0.015}>
         <Kicker at={from}>The series</Kicker>
-        <Headline lead="All of it," turn="in eleven parts." at={trackAt} turnAt={elevenAt - 2} size={62} />
+        <Headline lead="All of it," turn="in twelve parts." at={trackAt} turnAt={twelveAt - 2} size={62} />
         {/* What the bars count. */}
         <div style={{ position: "absolute", left: 96, top: y(150) + h(84), ...note(24, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, barsAt + 8, 14) }}>
           On each bar, the questions that part answers
         </div>
 
         {pairs.map((pr) => {
-          const q = ease(frame, pr.at, 14) * (1 - ease(frame, figureAt - 6, 14));
+          const q = ease(frame, pr.at, 14) * (1 - ease(frame, pr.out - 6, 14));
           if (q <= 0) return null;
           const top = Math.min(base - barH(pr.a), base - barH(pr.b)) - ART_H - 24;
           return (
@@ -95,7 +102,7 @@ export const SeriesScene: React.FC = () => {
               style={{
                 position: "absolute",
                 // Inset 4px inside the pair's columns, so the two pairs stand
-                // apart by a 16px gap instead of touching as one block of four.
+                // apart by a 12px gap instead of touching as one block of four.
                 left: colX(pr.a) + 4,
                 top,
                 width: colX(pr.b) + COL_W - colX(pr.a) - 8,
@@ -153,8 +160,11 @@ export const SeriesScene: React.FC = () => {
                   top: base - bh,
                   width: BAR_W,
                   height: bh,
+                  boxSizing: "border-box",
                   borderRadius: "8px 8px 0 0",
-                  background: BAR,
+                  background: i === CASE ? undefined : BAR,
+                  border: i === CASE ? `2px solid ${BAR}` : undefined,
+                  borderBottom: "none",
                   // No bar at all before it grows: a padded box of height 0
                   // still drew an 8px sliver.
                   opacity: bh > 0.5 ? 1 - dim : 0,
@@ -168,12 +178,20 @@ export const SeriesScene: React.FC = () => {
                     right: 0,
                     top: 8,
                     textAlign: "center",
-                    ...label(24, PAPER),
+                    ...label(i === CASE ? 22 : 24, i === CASE ? BLUE_INK : PAPER),
                     fontWeight: 500,
                     opacity: ease(frame, growAt(i) + 14, 10),
                   }}
                 >
-                  <Num>{p.questions}</Num>
+                  {i === CASE ? (
+                    <>
+                      One
+                      <br />
+                      case
+                    </>
+                  ) : (
+                    <Num>{p.questions}</Num>
+                  )}
                 </span>
               </div>
               <div
@@ -220,6 +238,19 @@ export const SeriesScene: React.FC = () => {
         >
           Each part: the harder questions, in figures,{" "}
           <span style={{ opacity: ease(frame, quickAt - 2, 12) }}>then, in most, a quick round of one-line answers.</span>
+        </div>
+
+        <div
+          style={{
+            position: "absolute",
+            left: LEFT,
+            top: y(LINE_Y) + 46,
+            ...note(28, INK),
+            whiteSpace: "nowrap",
+            opacity: ease(frame, caseAt - 2, 12) * (1 - ease(frame, nextAt - 16, 10)),
+          }}
+        >
+          The last is different: <span style={{ opacity: ease(frame, oneAt - 2, 12) }}>one case, start to finish.</span>
         </div>
 
         <NextLine at={nextAt} x={LEFT} y={y(LINE_Y) + h(6)} width={1000}>

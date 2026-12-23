@@ -133,6 +133,7 @@ export const script: NarrationScript = {
     },
     {
       id: "vector",
+      quick: ["ID"],
       // Slowly: it and "embedding" define the unit's two core terms.
       text: "[slowly] So the model swaps each ID for a vector: a list of a few thousand numbers.",
       pauseAfter: 0.8,
@@ -305,6 +306,7 @@ export const script: NarrationScript = {
     // ── Part 4. The shape of a transformer ────────────────────────────────
     {
       id: "path",
+      quick: ["ID"],
       scene: true,
       text: "Your text becomes token IDs. Each ID becomes its embedding, plus its position.",
       pauseAfter: 0.5,

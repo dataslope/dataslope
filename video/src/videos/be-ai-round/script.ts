@@ -2,16 +2,16 @@ import type { NarrationScript } from "../../narration/types";
 import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
 
 /**
- * Narration for "The AI-allowed round" (16:9), Part 9 and the last of the
- * Backend / Software Engineer interview prep videos
+ * Narration for "The AI-allowed round" (16:9), Part 9 of the Backend /
+ * Software Engineer interview prep videos, and the last that answers questions
  * (agent-outputs/20261106-backend-interview-video-plan.md), after
  * content/interview/backend-engineer/ai-assisted-coding.mdx. It answers the
  * seven of the page's eleven questions the plan keeps here, all seven worked
  * through and numbered aloud, in the page's order: three about the round
  * itself, three about designing a feature that calls a model, and the
  * behavioral question. There is no quick round: at about a minute each, the
- * seven fill the part, and each has its own figure. The series ends here, so
- * there is no "Next:" bridge; the close is the series' last word.
+ * seven fill the part, and each has its own figure. The close is the last
+ * word on the series' questions; the bridge leads into Part 10, the case.
  *
  *   1. "In an AI-allowed round, what are interviewers actually grading?"
  *      ("grade").
@@ -100,8 +100,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     fast it feels and how fast it is, set far apart with a speedometer,
  *     over a log of three tasks timed with the assistant and without it. No
  *     figure is given for either.
- *   - "close": the series' ten heroes in a row, from the overview's capybara
- *     to the lemur, over the one test every round comes back to.
+ *   - "close": the series' heroes in a row, from the overview's capybara to
+ *     the lemur, over the one test every round comes back to. "next": the
+ *     case's bloodhound joins the row, with <NextLine>.
  *
  * Facts. check.mjs reads the page's tables and listings out of the page, runs
  * its one block in Pyodide 314.0.7 (Python 3.14), and writes results.json,
@@ -157,7 +158,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   "daily-example" and "daily-caught" are a sample answer in the
  *   candidate's voice, not a fact (the missing key is Part 3's question 5).
  *   Past the page, argued: "close" restates the page's opening ("whether you
- *   can tell good code from plausible code") as the series' last word.
+ *   can tell good code from plausible code") as the series' own test.
  *
  * Written for Drew's ear: initialisms as people write them (AI, API, LLM,
  * SQL, HTML, ID), LLM expanded once, in "plan"; OWASP is said as a word (for
@@ -476,6 +477,8 @@ export const script: NarrationScript = {
       id: "close",
       scene: true,
       text: "Every round in this series comes back to the same test: telling a good answer from a plausible one, and saying why. An assistant can produce either. Telling them apart is still your job.",
+      pauseAfter: 0.9,
     },
+    { id: "next", text: "Next: a case, start to finish." },
   ],
 };

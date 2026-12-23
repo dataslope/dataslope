@@ -9,8 +9,8 @@ import { Sfx } from "../../sound/Sfx";
 import { TOPIC_PARTS, questionsOf } from "./data";
 import { Drift, Headline, Kicker, Spot } from "./parts";
 
-const COL_W = 176;
-const GAP = 12;
+const COL_W = 164;
+const GAP = 10;
 const LEFT = (1920 - (TOPIC_PARTS.length * COL_W + (TOPIC_PARTS.length - 1) * GAP)) / 2;
 const RIGHT = 1920 - LEFT;
 /** The bars' baseline and the tallest bar's height, in layout units. */
@@ -18,7 +18,7 @@ const BASE = 690;
 const BAR_MAX = 244;
 const BAR_W = 100;
 /** The count over each bar, and the hero standing on it, in px: 100 wide,
- *  so two heroes side by side keep 88px between them. */
+ *  so two heroes side by side keep 74px between them. */
 const COUNT_H = 36;
 const ART_W = 100;
 const ART_H = 76;
@@ -33,13 +33,14 @@ const MOST = Math.max(...TOPIC_PARTS.map(questionsOf));
 
 /**
  * The series as a chart. "Decisions, and how they fail" is the headline,
- * with code only as evidence under it. Then the nine topic videos in series
- * order, each a column with its part number and title under the baseline, a
- * bar for the questions asked in it and its own watercolor hero standing on
- * the bar. The names ink in along the baseline as "This series" is said, and
- * each bar rises, its hero with it, as the narration names that part. Under
- * the names, what the bars count. Then the bridge, which lights Part 1 on
- * "facts" and dims the rest.
+ * with code only as evidence under it. Then the ten parts that follow in
+ * series order, each a column with its part number and title under the
+ * baseline, a bar for the questions asked in it and its own watercolor hero
+ * standing on the bar. The names ink in along the baseline as "This series"
+ * is said, and each bar rises, its hero with it, as the narration names that
+ * part. The last, the case, asks no numbered question, so it has no bar and
+ * its hero stands on the baseline. Under the names, what the bars count. Then
+ * the bridge, which lights Part 1 on "facts" and dims the rest.
  */
 export const SeriesScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -51,7 +52,7 @@ export const SeriesScene: React.FC = () => {
   const failAt = n.word("series", "the ways they fail");
   const codeAt = n.word("series", "Code comes on screen");
   const evidenceAt = n.word("series", "only as evidence");
-  // The map of the nine is drawn as the series is named, so the headline
+  // The map of the ten is drawn as the series is named, so the headline
   // never stands over an empty page; the bars wait for "series-list".
   const mapAt = n.word("series", "This series");
   const riseAt = [
@@ -64,6 +65,7 @@ export const SeriesScene: React.FC = () => {
     n.word("series-list", "testing"),
     n.word("series-list", "metrics"),
     n.word("series-list", "the assistants that read them"),
+    n.word("series-case", "a case"),
   ];
   const factsAt = n.word("next", "facts, dimensions");
   const nextAt = n.word("next", "Next");
@@ -73,6 +75,8 @@ export const SeriesScene: React.FC = () => {
   const base = y(BASE);
   const nameAt = (i: number) => mapAt + 2 + i * 3;
   const barH = (i: number) => h(BAR_MAX) * (questionsOf(TOPIC_PARTS[i]) / MOST);
+  // A part with no numbered questions has no count over a bar.
+  const countH = (i: number) => (questionsOf(TOPIC_PARTS[i]) ? COUNT_H : 0);
   const lit = (i: number) => (i === 0 ? ease(frame, factsAt - 2, 12) : 0);
   const dimmed = (i: number) => (i === 0 ? 0 : ease(frame, factsAt, 16) * 0.55);
 
@@ -141,20 +145,22 @@ export const SeriesScene: React.FC = () => {
                   opacity: bh > 0.5 ? keep : 0,
                 }}
               />
-              <div
-                style={{
-                  position: "absolute",
-                  left: colX(i),
-                  width: COL_W,
-                  top: base - bh - COUNT_H,
-                  textAlign: "center",
-                  ...note(26, BLUE_INK),
-                  lineHeight: `${COUNT_H}px`,
-                  opacity: ease(frame, riseAt[i] + 10, 10) * keep,
-                }}
-              >
-                <Num>{questionsOf(p)}</Num>
-              </div>
+              {countH(i) ? (
+                <div
+                  style={{
+                    position: "absolute",
+                    left: colX(i),
+                    width: COL_W,
+                    top: base - bh - COUNT_H,
+                    textAlign: "center",
+                    ...note(26, BLUE_INK),
+                    lineHeight: `${COUNT_H}px`,
+                    opacity: ease(frame, riseAt[i] + 10, 10) * keep,
+                  }}
+                >
+                  <Num>{questionsOf(p)}</Num>
+                </div>
+              ) : null}
               <div
                 style={{
                   position: "absolute",
@@ -177,7 +183,7 @@ export const SeriesScene: React.FC = () => {
                 at={riseAt[i]}
                 dim={i === 0 ? undefined : factsAt}
                 left={cx - ART_W / 2}
-                top={base - bh - COUNT_H - 8 - ART_H}
+                top={base - bh - countH(i) - 8 - ART_H}
                 width={ART_W}
                 height={ART_H}
                 phase={i * 23}

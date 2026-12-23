@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
 import { useLayout } from "../../editorial/layout";
+import { NextLine } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { HERO } from "./data";
@@ -8,7 +9,8 @@ import { Chip, Drift, Headline, Kicker, Spot, X0 } from "./parts";
 
 /**
  * The close: the three habits every answer came back to, as chips, with the
- * llama back on the page. No "Next": this is the last part.
+ * llama back on the page, then the bridge into the case, which needs all
+ * three.
  */
 export const CloseScene: React.FC = () => {
   const n = useNarration();
@@ -22,14 +24,15 @@ export const CloseScene: React.FC = () => {
     { text: "write idempotently", at: n.word("close", "write idempotently") },
     { text: "make a delete really delete", at: n.word("close", "make a delete really delete") },
   ];
-  const end = n.beat("close").to;
+  const nextAt = n.word("next", "Next");
+  const end = n.beat("next").to;
 
   return (
     <AbsoluteFill>
       {habits.map((c) => (
         <Sfx key={c.text} name="el-tap" at={c.at} level={-35} />
       ))}
-      <Sfx name="el-chime" at={habits[2].at + 20} level={-34} />
+      <Sfx name="el-chime" at={nextAt} level={-34} />
 
       <Drift from={from} to={end + 40} scale={0.015}>
         <Kicker at={from}>Data engineer interview questions</Kicker>
@@ -41,6 +44,9 @@ export const CloseScene: React.FC = () => {
           </Chip>
         ))}
         <Spot id={HERO.id} at={elevenAt + 6} left={1250} top={y(330)} width={490} height={Math.round((490 * HERO.h) / HERO.w)} />
+        <NextLine at={nextAt} x={X0} y={y(720)} width={1000}>
+          a case, start to finish, that needs all three habits
+        </NextLine>
       </Drift>
     </AbsoluteFill>
   );

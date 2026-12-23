@@ -396,6 +396,7 @@ export const script: NarrationScript = {
     },
     {
       id: "q3-coord",
+      quick: ["ID"],
       text: "The counter still hands out the blocks, but it's asked once per million IDs, and a server that dies just leaves a gap.",
       pauseAfter: 1.0,
     },

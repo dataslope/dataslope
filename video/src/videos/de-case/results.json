@@ -1,0 +1,294 @@
+{
+  "version": "PostgreSQL 19.0 (PGlite 0.6.3)",
+  "sql": {
+    "append": "INSERT INTO warehouse.orders\nSELECT * FROM app.orders\nWHERE updated_at > (\n  SELECT coalesce(max(updated_at), '-infinity')\n  FROM warehouse.orders\n);",
+    "ship": "MERGE INTO warehouse.orders w USING (\nSELECT * FROM app.orders\nWHERE updated_at > (\n  SELECT coalesce(max(updated_at), '-infinity')\n         - interval '1 hour'\n  FROM warehouse.orders\n)) a ON a.order_id = w.order_id\nWHEN MATCHED THEN UPDATE SET status = a.status,\n  amount = a.amount, updated_at = a.updated_at\nWHEN NOT MATCHED THEN INSERT VALUES\n  (a.order_id, a.status, a.amount, a.updated_at);",
+    "gone": "UPDATE warehouse.orders w SET status = 'deleted'\nWHERE NOT EXISTS (SELECT 1 FROM app.orders a\n                  WHERE a.order_id = w.order_id);"
+  },
+  "nights": [
+    {
+      "app": {
+        "count": 197363,
+        "total": "4248984.84"
+      },
+      "append": {
+        "count": 197363,
+        "total": "4248984.84"
+      },
+      "merge": {
+        "count": 197363,
+        "total": "4248984.84"
+      },
+      "ship": {
+        "count": 197363,
+        "total": "4248984.84"
+      }
+    },
+    {
+      "app": {
+        "count": 392427,
+        "total": "8457820.06"
+      },
+      "append": {
+        "count": 395755,
+        "total": "8529592.93"
+      },
+      "merge": {
+        "count": 392426,
+        "total": "8457807.43"
+      },
+      "ship": {
+        "count": 392427,
+        "total": "8457820.06"
+      }
+    },
+    {
+      "app": {
+        "count": 586477,
+        "total": "12641920.85"
+      },
+      "append": {
+        "count": 594034,
+        "total": "12804562.36"
+      },
+      "merge": {
+        "count": 586474,
+        "total": "12641878.93"
+      },
+      "ship": {
+        "count": 586477,
+        "total": "12641920.85"
+      }
+    }
+  ],
+  "twice": {
+    "paid": 1900,
+    "refunded": 5599
+  },
+  "ghosts": 61,
+  "missing": [
+    {
+      "id": 300005,
+      "amount": "12.63"
+    },
+    {
+      "id": 500146,
+      "amount": "11.64"
+    },
+    {
+      "id": 500150,
+      "amount": "17.65"
+    }
+  ],
+  "refund": {
+    "warehouse": [
+      [
+        103452,
+        "paid",
+        "54.97",
+        "2024-06-03 02:25:09"
+      ],
+      [
+        103452,
+        "refunded",
+        "54.97",
+        "2024-06-04 11:31:30"
+      ]
+    ],
+    "app": [
+      [
+        103452,
+        "refunded",
+        "54.97",
+        "2024-06-04 11:31:30"
+      ]
+    ]
+  },
+  "edit": {
+    "warehouse": [
+      [
+        106070,
+        "paid",
+        "58.71",
+        "2024-06-03 02:43:03"
+      ],
+      [
+        106070,
+        "paid",
+        "78.28",
+        "2024-06-04 02:00:59"
+      ]
+    ],
+    "app": [
+      [
+        106070,
+        "paid",
+        "78.28",
+        "2024-06-04 02:00:59"
+      ]
+    ]
+  },
+  "ghost": {
+    "warehouse": [
+      [
+        138239,
+        "paid",
+        "22.12",
+        "2024-06-03 06:33:50"
+      ]
+    ],
+    "app": []
+  },
+  "cut": {
+    "mark": -1.742,
+    "saves": [
+      {
+        "id": 299998,
+        "began": -6.973,
+        "committed": -5.311,
+        "lost": false
+      },
+      {
+        "id": 299999,
+        "began": -6.67,
+        "committed": -6.398,
+        "lost": false
+      },
+      {
+        "id": 300000,
+        "began": -6.155,
+        "committed": -5.522,
+        "lost": false
+      },
+      {
+        "id": 300001,
+        "began": -5.986,
+        "committed": -4.856,
+        "lost": false
+      },
+      {
+        "id": 300002,
+        "began": -5.677,
+        "committed": -4.782,
+        "lost": false
+      },
+      {
+        "id": 300003,
+        "began": -5.482,
+        "committed": -4.202,
+        "lost": false
+      },
+      {
+        "id": 300004,
+        "began": -5.276,
+        "committed": -4.311,
+        "lost": false
+      },
+      {
+        "id": 300005,
+        "began": -4.825,
+        "committed": 4.744,
+        "lost": true
+      },
+      {
+        "id": 300006,
+        "began": -4.032,
+        "committed": -3.853,
+        "lost": false
+      },
+      {
+        "id": 300007,
+        "began": -4.023,
+        "committed": -3.487,
+        "lost": false
+      },
+      {
+        "id": 300008,
+        "began": -3.708,
+        "committed": -1.995,
+        "lost": false
+      },
+      {
+        "id": 300009,
+        "began": -3.579,
+        "committed": -3.428,
+        "lost": false
+      },
+      {
+        "id": 300010,
+        "began": -3.37,
+        "committed": -3.134,
+        "lost": false
+      },
+      {
+        "id": 300011,
+        "began": -2.631,
+        "committed": -2.249,
+        "lost": false
+      },
+      {
+        "id": 203641,
+        "began": -2.548,
+        "committed": -1.983,
+        "lost": false
+      },
+      {
+        "id": 300012,
+        "began": -2.231,
+        "committed": -1.887,
+        "lost": false
+      },
+      {
+        "id": 300013,
+        "began": -2.203,
+        "committed": -1.71,
+        "lost": false
+      },
+      {
+        "id": 300014,
+        "began": -1.894,
+        "committed": -1.597,
+        "lost": false
+      },
+      {
+        "id": 300015,
+        "began": -1.742,
+        "committed": -1.092,
+        "lost": false
+      },
+      {
+        "id": 300016,
+        "began": -0.977,
+        "committed": 2.224,
+        "lost": false
+      }
+    ]
+  },
+  "example": {
+    "id": 300005,
+    "amount": "12.63",
+    "began": -4.825,
+    "committed": 4.744
+  },
+  "log": [
+    {
+      "id": 300005,
+      "kind": "new",
+      "status": "paid",
+      "committed": "2024-06-04 02:00:04"
+    },
+    {
+      "id": 138239,
+      "kind": "delete",
+      "status": "",
+      "committed": "2024-06-04 09:09:02"
+    },
+    {
+      "id": 103452,
+      "kind": "change",
+      "status": "refunded",
+      "committed": "2024-06-04 11:31:31"
+    }
+  ],
+  "slowest": 81.7
+}

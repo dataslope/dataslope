@@ -154,6 +154,7 @@ export const script: NarrationScript = {
     },
     {
       id: "arc",
+      quick: ["AGI"],
       text: "And Arc AGI asks for the rule behind a few grid puzzles, or in version three, the rules of a game, by playing it.",
       pauseAfter: 0.6,
     },
@@ -161,6 +162,7 @@ export const script: NarrationScript = {
     { id: "read", scene: true, text: "Reading a score starts with where it sits on the scale.", pauseAfter: 0.5 },
     {
       id: "mmlu-gap",
+      quick: ["MMLU"],
       text: "On MMLU, ninety-two point three beats ninety-one point seven. But some of its answer keys are wrong, so about ninety-five is the most anyone can score.",
       pauseAfter: 0.6,
     },

@@ -102,6 +102,7 @@ export const script: NarrationScript = {
     },
     {
       id: "srm-test",
+      quick: ["SRM"],
       text: "A chi-square test asks whether chance could do that. Here chi-square is sixteen, and p is about one in sixteen thousand. That's a sample ratio mismatch, an SRM. Four thousand nine hundred sixty against five thousand forty would be chance: p is point four two.",
       pauseAfter: 0.6,
     },
@@ -248,6 +249,7 @@ export const script: NarrationScript = {
     },
     {
       id: "r-ate",
+      quick: ["ATE", "ATT"],
       text: "The average treatment effect, ATE, is averaged over everyone. The average treatment effect on the treated, ATT, only over those who actually got it.",
     },
     {

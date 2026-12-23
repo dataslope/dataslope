@@ -15,7 +15,7 @@ const OVERLAP = 6;
  * "The Data Engineer interview" (16:9), Part 0 of the Data Engineer interview
  * prep videos, on the editorial page: the prompt "design a pipeline for X"
  * and the four things interviewers probe as a stack of layers, what AI has
- * changed, and the series itself as a chart of its eleven videos, ending on
+ * changed, and the series itself as a chart of its twelve videos, ending on
  * the bridge into Part 1.
  *
  * No series intro, as in the other interview series.

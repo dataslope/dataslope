@@ -16,8 +16,8 @@ const OVERLAP = 6;
  * interview videos, on the editorial page: the two follow-ups every later
  * part trains for, with the capybara beside them, over the five things the
  * rounds probe; the two kinds of coding round, and why the live ones
- * matter; and the series itself as a chart of its nine parts, ending on the
- * bridge into Part 1.
+ * matter; and the series itself as a chart: nine parts by the questions they
+ * answer, then the case, ending on the bridge into Part 1.
  *
  * No series intro and no question cards, as in the other interview
  * overviews.

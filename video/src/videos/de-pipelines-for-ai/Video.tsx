@@ -22,9 +22,9 @@ const LEAD = 8;
 const OVERLAP = 6;
 
 /**
- * "Pipelines for AI" (16:9), Part 11 and the last of the Data Engineer
- * interview prep videos, on the editorial page. The page's eleven questions,
- * a scene each, then the close of the series. Every number is the page's own
+ * "Pipelines for AI" (16:9), Part 11 of the Data Engineer interview prep
+ * videos and the last of its question parts, on the editorial page. The page's
+ * eleven questions, a scene each, then the bridge into the case. Every number is the page's own
  * or computed in check.mjs (results.json, data.ts); the simulation's are
  * labelled as one.
  *

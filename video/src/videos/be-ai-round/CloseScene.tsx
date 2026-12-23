@@ -3,28 +3,31 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT_INK, HAIRLINE, INK, INK_SOFT, headline, label, note } from "../../editorial/style";
-import { Ink, Note, Num } from "../../editorial/ui";
+import { Ink, NextLine, Note, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { SERIES } from "./data";
+import { CASE, SERIES } from "./data";
 import { Drift, hasArt, Kicker, line, Mark, Spot, X0 } from "./parts";
 
-const COL_W = 168;
-const LEFT = (1920 - SERIES.length * COL_W) / 2;
+const COL_W = 160;
+/** The row, centred on however many columns are in it. */
+const left = (columns: number) => (1920 - columns * COL_W) / 2;
 const ART_W = 136;
 const ART_H = 123;
 const ROW_V = 220;
 /** The one test, under the row: its label, its line in the serif, and what
  *  an assistant changes about it. */
-const TEST_V = 530;
+const TEST_V = 500;
+/** The bridge, under the test. */
+const NEXT_V = 790;
 
 /**
- * The close of the series, which has no "Next" line. The series' ten heroes
- * in a row, from the overview's capybara to this part's lemur, inking in as
- * "every round in this series" is said; then the one test they all come back
- * to, and what an assistant changes about it (nothing: telling a good answer
- * from a plausible one is still the candidate's job), which is the series'
- * last word.
+ * The close. The series so far, its ten heroes in a row from the overview's
+ * capybara to this part's lemur, inking in as "every round in this series" is
+ * said; then the one test they all come back to, and what an assistant changes
+ * about it (nothing: telling a good answer from a plausible one is still the
+ * candidate's job). On the bridge the row makes room for one more, the case
+ * that puts the test to work.
  */
 export const CloseScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -40,8 +43,13 @@ export const CloseScene: React.FC = () => {
   const eitherAt = n.word("close", "An assistant can produce either");
   const apartAt = n.word("close", "Telling them apart");
   const jobAt = n.word("close", "is still your job");
-  const end = n.beat("close").to;
+  const nextAt = n.word("next", "Next");
+  const end = n.beat("next").to;
   const ours = SERIES.length - 1;
+  const joined = ease(frame, nextAt - 4, 20);
+  const LEFT = left(SERIES.length + joined);
+  // The ten are up from the start; the case joins on the bridge.
+  const row = [...SERIES.map((s, i) => ({ ...s, at: everyAt + 2 + i * 4 })), { ...CASE, at: nextAt + 6 }];
 
   return (
     <AbsoluteFill>
@@ -50,13 +58,14 @@ export const CloseScene: React.FC = () => {
       ))}
       <Sfx name="el-pencil" at={tellingAt} level={-35} />
       <Sfx name="el-chime" at={jobAt + 10} level={-33} />
+      <Sfx name="el-pop" at={nextAt + 6} level={-31} />
 
       <Drift from={from} to={end + 80} scale={0.015}>
         <Kicker at={from}>Backend engineer interview questions · The series</Kicker>
 
-        {/* The ten parts, each with its hero. */}
-        {SERIES.map((s, i) => {
-          const at = everyAt + 2 + i * 4;
+        {/* The parts, each with its hero. */}
+        {row.map((s, i) => {
+          const { at } = s;
           const x = LEFT + i * COL_W;
           return (
             <React.Fragment key={s.n}>
@@ -113,6 +122,9 @@ export const CloseScene: React.FC = () => {
           </span>
         </Note>
 
+        <NextLine at={nextAt} x={X0} y={y(NEXT_V)} width={1000}>
+          a case, start to finish
+        </NextLine>
       </Drift>
     </AbsoluteFill>
   );

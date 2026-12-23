@@ -338,6 +338,7 @@ export const script: NarrationScript = {
     // ── 2. The KV cache ───────────────────────────────────────────────────
     {
       id: "q2",
+      quick: ["KV"],
       scene: true,
       text: "Question two. What is the KV cache, and how large does it get? During decode, each new token attends to every token before it. Recomputing their keys and values at every step would be quadratic waste, so they're cached.",
       pauseAfter: 0.6,

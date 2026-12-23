@@ -123,6 +123,8 @@ Part 1 of the same track.
 
 ### 6. Work one open case through in every interview track
 
+**Done since** ([the six cases](20261223-1100-interview-cases-and-acronyms.md)).
+
 This is the largest gap, and it is the same one in all six. Every question asks
 for one decision at a time. Real rounds hand over something vague, and choosing
 the problem is the part an assistant can't do. New scenes, and worth more than

@@ -238,6 +238,7 @@ export const script: NarrationScript = {
     },
     {
       id: "quantile-cuts",
+      quick: ["IQR"],
       text: "Here are thirteen amounts, in order. The first quartile, Q one, is ten. The median is twelve, and the third quartile, Q three, is thirteen. Between them is the interquartile range, the IQR: three.",
       pauseAfter: 0.7,
     },
@@ -251,6 +252,7 @@ export const script: NarrationScript = {
     },
     {
       id: "outlier-iqr",
+      quick: ["IQR"],
       text: "The IQR rule puts a fence one and a half IQRs past each quartile: here, at five and a half and seventeen and a half. Two hundred and one ninety are outside.",
       pauseAfter: 0.7,
     },

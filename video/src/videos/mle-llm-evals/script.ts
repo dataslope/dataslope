@@ -2,8 +2,8 @@ import type { NarrationScript } from "../../narration/types";
 import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
 
 /**
- * Narration for "Evaluating LLM systems" (16:9), Part 10 and the last of the
- * Machine Learning Engineer interview prep videos
+ * Narration for "Evaluating LLM systems" (16:9), Part 10 of the Machine
+ * Learning Engineer interview prep videos, and the last with questions
  * (agent-outputs/20261120-1400-machine-learning-engineer-interview-video-plan.md,
  * "10, Evaluating LLM systems"), after
  * content/interview/machine-learning-engineer/llm-systems-and-evals.mdx. It
@@ -17,7 +17,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *      concept check (recall at five of 0.45) as its follow-up.
  *   4. "What is an agent, and how does tool calling work?" ("q4").
  *   5. "How do you evaluate an agent?" ("q5").
- *   6. "When should you not use an LLM?" ("q6").
+ *   6. "When should you not use an LLM?" ("q6"), asked with "at all" on the
+ *      end: Drew draws the letters out when a phrase ends on them, or leans
+ *      on them, so every "LLM" here sits inside one, unstressed.
  *
  * No quick round: the page has six questions and each has a mechanism worth
  * drawing, so the budget goes to six short deep dives. The order is the
@@ -34,9 +36,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *
  * Opening and close. It opens on Part 9's bridge (fast and cheap is not
  * enough if you cannot tell whether the answers are good) by asking exactly
- * that of the assistant, never "in the last video". The series ends here, so
- * there is no "Next:" line: it closes on the two questions the track's rounds
- * share.
+ * that of the assistant, never "in the last video". It is the last part with
+ * questions, so it closes on the two things the track's rounds share, then
+ * hands over to the case that ends the track ("next").
  *
  * Overlap. The Data Scientist series' ds-llm-evaluation answers how to
  * measure an LLM feature (rubric, sampled traffic, expert labels, an
@@ -192,7 +194,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *   q6-why: the line "Shipped, not only prototyped" as a line of its own.
  *   close: the pelican returns; the two questions as the headline in the
  *     serif, inked one after the other, "Will it hold up on data it hasn't
- *     seen?" and "How would you know?". No NextLine: the series ends here.
+ *     seen?" and "How would you know?".
+ *   next: the NextLine, "a case, start to finish".
  *
  * The five "-in" beats ("q2-in" to "q6-in") are one-line turns spoken over
  * the finished figure, as the README's transitions are; each names what the
@@ -284,8 +287,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     outcomes, and question six coming before the rest.
  *
  * Written for Drew's ear: LLM, CI, MRR (expanded once: "the mean
- * reciprocal rank") and SQL as initialisms (SQL said "sequel" and JSON
- * "jay-son" by the lexicon); RAG is said as a word, "rag", and is listed for
+ * reciprocal rank") and SQL as initialisms (by the lexicon, SQL is
+ * said "sequel", JSON "jay-son", and LLM's letters quickly); RAG is said as a word, "rag", and is listed for
  * the lexicon, expanded once ("retrieval-augmented generation"); "A B tests"
  * as the README's exception; pass@k said "pass at k" and pass^k "pass hat
  * k"; τ-bench written "tau-bench"; "Zheng and colleagues" for "Zheng et
@@ -413,11 +416,13 @@ export const script: NarrationScript = {
     },
     {
       id: "q3-retrieval",
+      quick: ["MRR"],
       text: "Retrieval comes first, over a labeled set of queries and their relevant documents. Recall at k: did the right documents make the top k? And MRR, the mean reciprocal rank: how high did the first relevant one rank?",
       pauseAfter: 0.6,
     },
     {
       id: "q3-example",
+      quick: ["MRR"],
       text: "Take three queries, each with one right document. The right one ranks first, third, and nowhere. Recall at five is two in three. MRR averages one, a third and zero: point four four.",
       pauseAfter: 0.8,
     },
@@ -529,7 +534,7 @@ export const script: NarrationScript = {
     {
       id: "q6",
       scene: true,
-      text: "Question six. When should you not use an LLM? When a smaller model or a rule does the job better on the axes that matter.",
+      text: "Question six. When should you not use an LLM at all? When a smaller model or a rule does the job better on the axes that matter.",
       pauseAfter: 0.6,
     },
     {
@@ -558,6 +563,8 @@ export const script: NarrationScript = {
       id: "close",
       scene: true,
       text: "From bias and variance to agents, every round on this track asks two things: will it hold up on data it hasn't seen, and how would you know?",
+      pauseAfter: 0.9,
     },
+    { id: "next", text: "Next: a case, start to finish." },
   ],
 };

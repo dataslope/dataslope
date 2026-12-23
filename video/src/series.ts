@@ -98,6 +98,7 @@ export const SERIES = {
       { n: 6, title: "Visualization", videos: ["DataAnalyst-6-Visualization"] },
       { n: 7, title: "A/B testing and metrics", videos: ["DataAnalyst-7-AbTesting"] },
       { n: 8, title: "AI-assisted analysis", videos: ["DataAnalyst-8-AiAssisted"] },
+      { n: 9, title: "A case: the new onboarding", videos: ["DataAnalyst-9-OnboardingCase"] },
     ],
   },
   DataScientist: {
@@ -116,6 +117,7 @@ export const SERIES = {
       { n: 9, title: "Python and pandas", videos: ["DataScientist-9-PythonPandas"] },
       { n: 10, title: "SQL for data science", videos: ["DataScientist-10-Sql"] },
       { n: 11, title: "Evaluating LLMs", videos: ["DataScientist-11-LlmEvaluation"] },
+      { n: 12, title: "A case: who will cancel?", videos: ["DataScientist-12-CancelCase"] },
     ],
   },
   DataEngineer: {
@@ -134,6 +136,7 @@ export const SERIES = {
       { n: 9, title: "Warehousing and storage", videos: ["DataEngineer-9-Warehousing"] },
       { n: 10, title: "Orchestration and reliability", videos: ["DataEngineer-10-Orchestration"] },
       { n: 11, title: "Pipelines for AI", videos: ["DataEngineer-11-PipelinesForAi"] },
+      { n: 12, title: "A case: load the orders", videos: ["DataEngineer-12-OrdersCase"] },
     ],
   },
   BackendEngineer: {
@@ -150,6 +153,7 @@ export const SERIES = {
       { n: 7, title: "Reading and reviewing code", videos: ["BackendEngineer-7-CodeReview"] },
       { n: 8, title: "Algorithms as reasoning", videos: ["BackendEngineer-8-Algorithms"] },
       { n: 9, title: "The AI-allowed round", videos: ["BackendEngineer-9-AiRound"] },
+      { n: 10, title: "A case: the slow endpoint", videos: ["BackendEngineer-10-SlowEndpointCase"] },
     ],
   },
   AnalyticsEngineer: {
@@ -166,6 +170,7 @@ export const SERIES = {
       { n: 7, title: "Testing and data quality", videos: ["AnalyticsEngineer-7-Testing"] },
       { n: 8, title: "Metrics and the semantic layer", videos: ["AnalyticsEngineer-8-Metrics"] },
       { n: 9, title: "AI and the semantic layer", videos: ["AnalyticsEngineer-9-AiSemanticLayer"] },
+      { n: 10, title: "A case: design the tables", videos: ["AnalyticsEngineer-10-SubscriptionCase"] },
     ],
   },
   MachineLearningEngineer: {
@@ -183,6 +188,7 @@ export const SERIES = {
       { n: 8, title: "Shipping and monitoring models", videos: ["MachineLearningEngineer-8-Mlops"] },
       { n: 9, title: "Serving LLMs", videos: ["MachineLearningEngineer-9-ServingLlms"] },
       { n: 10, title: "Evaluating LLM systems", videos: ["MachineLearningEngineer-10-LlmEvals"] },
+      { n: 11, title: "A case: the loss won’t fall", videos: ["MachineLearningEngineer-11-StuckLossCase"] },
     ],
   },
 } satisfies Record<string, SeriesDef>;
@@ -191,6 +197,10 @@ export type SeriesKey = keyof typeof SERIES;
 
 /** "Unit 3" or "Part 0": a unit's label on its opener. */
 export const unitLabel = (s: SeriesDef, u: SeriesUnit) => `${s.kind === "course" ? "Unit" : "Part"} ${u.n}`;
+
+/** "Part 1 - SQL patterns": a unit's line in the YouTube chapter list, after
+ *  its time. A plain hyphen (the owner, 2026-12-23), not a middle dot. */
+export const chapterTitle = (s: SeriesDef, u: SeriesUnit) => `${unitLabel(s, u)} - ${u.title}`;
 
 /** The opener composition before a unit: `Series-Statistics-3`. */
 export const openerId = (key: string, u: SeriesUnit) => `Series-${key}-${u.n}`;

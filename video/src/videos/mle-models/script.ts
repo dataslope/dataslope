@@ -474,6 +474,7 @@ export const script: NarrationScript = {
     // ── 8. Support vector machines ────────────────────────────────────────
     {
       id: "svm",
+      quick: ["SVM"],
       scene: true,
       text: "Question eight. How does a support vector machine, an SVM, work? It finds the boundary with the widest margin between the classes. The points on or inside the margin are the support vectors, and they alone fix it.",
       pauseAfter: 0.6,
@@ -594,6 +595,7 @@ export const script: NarrationScript = {
     },
     {
       id: "r-loss",
+      quick: ["MAE", "MSE"],
       text: "For regression, MSE, or MAE for robustness to outliers, or Huber, which blends them. For classification, binary cross-entropy, or categorical cross-entropy with softmax. For ranking, hinge, contrastive or triplet loss.",
       pauseAfter: 0.6,
     },

@@ -603,6 +603,7 @@ export const ART: Record<string, readonly [number, number]> = {
   "ae-warehousing-camel": [1138, 1024],
   "ae-testing-woodpecker": [590, 1024],
   "ae-metrics-pelican": [852, 1013],
+  "ae-case-bear": [913, 1022],
 };
 
 /** A box `width` wide for an image, at its own aspect ratio. */

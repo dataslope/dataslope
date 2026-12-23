@@ -46,8 +46,8 @@ videos, it measured 281 illustrations and found none too large.
 
 ## Not done
 
-- **Section 6**, one open case worked through in each interview track. Still the
-  most valuable gap.
+- **Section 6**, one open case worked through in each interview track. Done
+  since: [the six cases](20261223-1100-interview-cases-and-acronyms.md).
 - **Section 7**, the 231 questions to reframe and 85 to cut. Only the few in
   each report's top ten were reworded.
 - **The four deep dives** (Llm-2-1, Llm-4-1, Nlp-2-1, Nlp-3-1) still play inside

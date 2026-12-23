@@ -251,6 +251,18 @@ import { InterpretingResults } from "./videos/interpreting-results/Video";
 import { script as interpretingResultsScript } from "./videos/interpreting-results/script";
 import { StatisticsInPractice } from "./videos/statistics-in-practice/Video";
 import { script as statisticsInPracticeScript } from "./videos/statistics-in-practice/script";
+import { DaCase } from "./videos/da-case/Video";
+import { script as daCaseScript } from "./videos/da-case/script";
+import { DsCase } from "./videos/ds-case/Video";
+import { script as dsCaseScript } from "./videos/ds-case/script";
+import { BeCase } from "./videos/be-case/Video";
+import { script as beCaseScript } from "./videos/be-case/script";
+import { MleCase } from "./videos/mle-case/Video";
+import { script as mleCaseScript } from "./videos/mle-case/script";
+import { AeCase } from "./videos/ae-case/Video";
+import { script as aeCaseScript } from "./videos/ae-case/script";
+import { DeCase } from "./videos/de-case/Video";
+import { script as deCaseScript } from "./videos/de-case/script";
 
 // Every composition is laid out in 1080p CSS pixels and rendered with
 // `--scale=2` for 4K (3840x2160). Duration comes from the narration timeline,
@@ -907,6 +919,16 @@ export const RemotionRoot: React.FC = () => (
         defaultProps={{ ...EDITORIAL_DEFAULTS, sfx: true }}
         calculateMetadata={narratedMetadata<EditorialProps>(daVisualizationScript)}
       />
+      <Composition
+        id="DataAnalyst-9-OnboardingCase"
+        component={DaCase}
+        width={1920}
+        height={1080}
+        fps={FPS}
+        durationInFrames={FPS * 60}
+        defaultProps={{ ...EDITORIAL_DEFAULTS, sfx: true }}
+        calculateMetadata={narratedMetadata<EditorialProps>(daCaseScript)}
+      />
     </Folder>
     <Folder name="Interview-Data-Scientist">
       <Composition
@@ -1029,6 +1051,16 @@ export const RemotionRoot: React.FC = () => (
         defaultProps={{ ...EDITORIAL_DEFAULTS, sfx: true }}
         calculateMetadata={narratedMetadata<EditorialProps>(dsLlmEvaluationScript)}
       />
+      <Composition
+        id="DataScientist-12-CancelCase"
+        component={DsCase}
+        width={1920}
+        height={1080}
+        fps={FPS}
+        durationInFrames={FPS * 60}
+        defaultProps={{ ...EDITORIAL_DEFAULTS, sfx: true }}
+        calculateMetadata={narratedMetadata<EditorialProps>(dsCaseScript)}
+      />
     </Folder>
     <Folder name="Interview-Backend-Engineer">
       <Composition
@@ -1130,6 +1162,16 @@ export const RemotionRoot: React.FC = () => (
         durationInFrames={FPS * 60}
         defaultProps={{ ...EDITORIAL_DEFAULTS, sfx: true }}
         calculateMetadata={narratedMetadata<EditorialProps>(beAiRoundScript)}
+      />
+      <Composition
+        id="BackendEngineer-10-SlowEndpointCase"
+        component={BeCase}
+        width={1920}
+        height={1080}
+        fps={FPS}
+        durationInFrames={FPS * 60}
+        defaultProps={{ ...EDITORIAL_DEFAULTS, sfx: true }}
+        calculateMetadata={narratedMetadata<EditorialProps>(beCaseScript)}
       />
     </Folder>
     <Folder name="Interview-Machine-Learning-Engineer">
@@ -1243,6 +1285,16 @@ export const RemotionRoot: React.FC = () => (
         defaultProps={{ ...EDITORIAL_DEFAULTS, sfx: true }}
         calculateMetadata={narratedMetadata<EditorialProps>(mleLlmEvalsScript)}
       />
+      <Composition
+        id="MachineLearningEngineer-11-StuckLossCase"
+        component={MleCase}
+        width={1920}
+        height={1080}
+        fps={FPS}
+        durationInFrames={FPS * 60}
+        defaultProps={{ ...EDITORIAL_DEFAULTS, sfx: true }}
+        calculateMetadata={narratedMetadata<EditorialProps>(mleCaseScript)}
+      />
     </Folder>
     <Folder name="Interview-Analytics-Engineer">
       <Composition
@@ -1344,6 +1396,16 @@ export const RemotionRoot: React.FC = () => (
         durationInFrames={FPS * 60}
         defaultProps={{ ...EDITORIAL_DEFAULTS, sfx: true }}
         calculateMetadata={narratedMetadata<EditorialProps>(aeAiSemanticLayerScript)}
+      />
+      <Composition
+        id="AnalyticsEngineer-10-SubscriptionCase"
+        component={AeCase}
+        width={1920}
+        height={1080}
+        fps={FPS}
+        durationInFrames={FPS * 60}
+        defaultProps={{ ...EDITORIAL_DEFAULTS, sfx: true }}
+        calculateMetadata={narratedMetadata<EditorialProps>(aeCaseScript)}
       />
     </Folder>
     <Folder name="Interview-Data-Engineer">
@@ -1466,6 +1528,16 @@ export const RemotionRoot: React.FC = () => (
         durationInFrames={FPS * 60}
         defaultProps={{ ...EDITORIAL_DEFAULTS, sfx: true }}
         calculateMetadata={narratedMetadata<EditorialProps>(dePipelinesForAiScript)}
+      />
+      <Composition
+        id="DataEngineer-12-OrdersCase"
+        component={DeCase}
+        width={1920}
+        height={1080}
+        fps={FPS}
+        durationInFrames={FPS * 60}
+        defaultProps={{ ...EDITORIAL_DEFAULTS, sfx: true }}
+        calculateMetadata={narratedMetadata<EditorialProps>(deCaseScript)}
       />
     </Folder>
     <Folder name="Logo-Reveals">

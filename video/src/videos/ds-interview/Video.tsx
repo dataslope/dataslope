@@ -16,7 +16,7 @@ const OVERLAP = 6;
  * "The Data Scientist interview" (16:9), Part 0 of the Data Scientist
  * interview prep videos, on the editorial page: the loop's four rounds, the
  * five things interviewers score, two answers that look perfect and are
- * wrong, and the eleven parts that follow, ending on the bridge into Part 1.
+ * wrong, and the twelve parts that follow, ending on the bridge into Part 1.
  *
  * No series intro yet, as in the other parts.
  */

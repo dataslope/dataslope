@@ -444,6 +444,7 @@ export const script: NarrationScript = {
     },
     {
       id: "quick-next",
+      quick: ["ID"],
       text: "And sorted input is common, rows by ID or events by time, so randomize. Quicksort's edge over merge sort is sorting in place.",
       pauseAfter: 0.6,
     },
@@ -524,6 +525,7 @@ export const script: NarrationScript = {
     },
     {
       id: "r-bst",
+      quick: ["BST"],
       text: "A binary search tree, or BST, keeps smaller keys to the left of each node and larger ones to the right, so an operation costs its height.",
     },
     {

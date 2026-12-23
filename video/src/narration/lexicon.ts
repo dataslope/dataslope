@@ -9,10 +9,12 @@ import type { CharacterAlignment } from "./types";
  * screen keep "SQL" while the voice says "sequel".
  *
  * Every initialism not listed here is read letter by letter, which is how
- * people say most of them (API, CSV, CTE, LLM). Written in plain caps, the
- * voice already does that (acronyms.test.ts); this table is only for the
- * ones said as a word. Measured on the committed narration, before this
- * table: SQL took 0.64 s (letters), and "sequel", written out, 0.40 s.
+ * people say most of them (API, CSV, CTE). Written in plain caps, the
+ * voice already does that (acronyms.test.ts); this table is for the ones
+ * said as a word, and for LLM, whose letters it drags apart. Where it drags
+ * another one, name it in the beat's `quick` (byLetters, below). Measured on
+ * the committed narration, before this table: SQL took 0.64 s (letters), and
+ * "sequel", written out, 0.40 s.
  *
  * Changing an entry changes what every beat containing it says, so
  * `npm run narrate -- <video>` re-voices exactly those beats and nothing
@@ -66,34 +68,74 @@ export const SAY: Readonly<Record<string, string>> = {
   SIMD: "sim-dee",
   argmax: "arg max",
   argpartition: "arg partition",
+  // The owner, 2026-12-23: LLM is said quickly, not letter by letter. Timed
+  // by speech-to-text: 0.48 to 0.68 s in plain caps, the slowest before a "?"
+  // or ":", and about 0.42 s spelled this way, still heard as LLM ("el-el-em"
+  // is slower than the caps). Every beat that says it was voiced again.
+  LLM: "ell-ell-em",
+  LLMs: "ell-ell-ems",
   MLOps: "em-el-ops",
   MLflow: "em-el-flow",
   ONNX: "onyx",
   XGBoost: "ex-gee-boost",
 };
 
+/** What each letter's name is spelled as. Joined with hyphens, the names are
+ *  read as one word. */
+const LETTERS: Readonly<Record<string, string>> = {
+  A: "ay", B: "bee", C: "see", D: "dee", E: "ee", F: "eff", G: "jee", H: "aitch", I: "eye",
+  J: "jay", K: "kay", L: "ell", M: "em", N: "en", O: "oh", P: "pee", Q: "cue", R: "ar", S: "ess",
+  T: "tee", U: "you", V: "vee", W: "double-you", X: "ex", Y: "why", Z: "zee",
+  "2": "two", "3": "three", "5": "five", "25": "twenty-five",
+};
+
+/**
+ * An initialism by its letters' names: CTE is "see-tee-ee", BM25 is
+ * "bee-em-twenty-five". Plain capitals get a stress and often a pause on each
+ * letter, most of all before a comma or a question mark. Timed by
+ * speech-to-text, two takes each (2026-12-23), capitals against names: LRU
+ * 0.99 and 0.54 s, IQR 0.95 and 0.81, CTE 0.82 and 0.69, MDE 0.79 and 0.74,
+ * PCA 0.70 and 0.63, CI 0.58 and 0.47. Hyphenated capitals ("C-T-E") are
+ * slower still, at 1.32.
+ *
+ * A beat asks for it by name (`quick: ["CTE"]`), so the lines already voiced
+ * well in capitals stay as they are.
+ */
+export function byLetters(initialism: string): string {
+  return (initialism.match(/[A-Z]|\d+/g) ?? [])
+    .map((part) => {
+      const name = LETTERS[part];
+      if (!name) throw new Error(`no letter name for "${part}" in ${initialism}`);
+      return name;
+    })
+    .join("-");
+}
+
 /** Longest first, so DAGs is matched before DAG. A key matches as a whole
  *  token: no letter or digit on either side, so "MySQL" and "S-Q-L" are left
  *  alone while "Spark SQL" and "SQL's" are said. */
-const KEYS = Object.keys(SAY).sort((a, b) => b.length - a.length);
-const TOKEN = new RegExp(`(?<![A-Za-z0-9])(${KEYS.join("|")})(?![A-Za-z0-9])`, "g");
+const matcher = (table: Readonly<Record<string, string>>) =>
+  new RegExp(`(?<![A-Za-z0-9])(${Object.keys(table).sort((a, b) => b.length - a.length).join("|")})(?![A-Za-z0-9])`, "g");
+const TOKEN = matcher(SAY);
 
 /** A stretch of the written text replaced in the spoken one. */
 type Swap = { written: [number, number]; spoken: [number, number] };
 
 /** The text the voice is sent for `written`, and where each replacement
- *  sits in both. A text with nothing to replace comes back unchanged. */
-export function say(written: string): { text: string; swaps: Swap[] } {
+ *  sits in both. A text with nothing to replace comes back unchanged. `quick`
+ *  names the initialisms this beat says by their letters' names. */
+export function say(written: string, quick: readonly string[] = []): { text: string; swaps: Swap[] } {
+  const table = { ...SAY, ...Object.fromEntries(quick.flatMap((q) => [[q, byLetters(q)], [`${q}s`, `${byLetters(q)}s`]])) };
   const swaps: Swap[] = [];
   let text = "";
   let at = 0;
-  for (const m of written.matchAll(TOKEN)) {
+  for (const m of written.matchAll(quick.length ? matcher(table) : TOKEN)) {
     const start = m.index ?? 0;
     text += written.slice(at, start);
     // A word that opens a sentence is capitalized, as written prose would
     // have it ("Sequel fluency"), so the voice reads the sentence's start.
     const opens = /(^|[.?!]\s+)$/.test(written.slice(0, start));
-    const word = SAY[m[1]];
+    const word = table[m[1]];
     const spoken = opens ? word[0].toUpperCase() + word.slice(1) : word;
     swaps.push({ written: [start, start + m[1].length], spoken: [text.length, text.length + spoken.length] });
     text += spoken;
@@ -103,8 +145,8 @@ export function say(written: string): { text: string; swaps: Swap[] } {
   return { text, swaps };
 }
 
-/** What `written` is said as: say(written).text. */
-export const spokenText = (written: string) => say(written).text;
+/** What `written` is said as: say(written, quick).text. */
+export const spokenText = (written: string, quick?: readonly string[]) => say(written, quick).text;
 
 /**
  * Character timing for the voice's spoken text, laid back onto the written
@@ -113,8 +155,8 @@ export const spokenText = (written: string) => say(written).text;
  * whole word that replaced it, so a cue on "SQL" starts where "sequel" does
  * and ends where it ends.
  */
-export function toWritten(written: string, spoken: CharacterAlignment): CharacterAlignment {
-  const { text, swaps } = say(written);
+export function toWritten(written: string, spoken: CharacterAlignment, quick?: readonly string[]): CharacterAlignment {
+  const { text, swaps } = say(written, quick);
   if (spoken.characters.join("") !== text) {
     throw new Error(`alignment spells "${spoken.characters.join("")}", not the spoken form "${text}"`);
   }

@@ -325,6 +325,7 @@ export const script: NarrationScript = {
     // ── 7. CTEs and subqueries ────────────────────────────────────────────
     {
       id: "cte",
+      quick: ["CTE"],
       scene: true,
       text: "Question nine. Should you use a CTE or a subquery?",
       pauseAfter: 0.6,
@@ -354,6 +355,7 @@ export const script: NarrationScript = {
     { id: "cte-back", text: "Back to question nine." },
     {
       id: "cte-same",
+      quick: ["CTE"],
       text: "And a CTE gets the same three by working out each average once, then joining. Easier to read, and easier to check.",
       pauseAfter: 0.7,
     },

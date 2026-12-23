@@ -168,6 +168,7 @@ export const script: NarrationScript = {
     },
     {
       id: "keys",
+      quick: ["PK"],
       text: "PK marks the primary key, the column that identifies each row. FK marks a foreign key: each order's customer ID holds the ID of the customer who placed it. That's what the line stands for.",
       pauseAfter: 0.8,
     },

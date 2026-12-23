@@ -18,11 +18,12 @@ const LEAD = 8;
 const OVERLAP = 6;
 
 /**
- * "LLM evaluation" (16:9), Part 11 and the last of the Data Scientist
- * interview prep videos, on the editorial page. The page's nine questions:
- * seven worked through, a scene each, then two in a sentence or two, and the
- * close of the series. Every number is the page's own arithmetic or labelled
- * as the video's own, and came out of check.mjs (results.json, data.ts).
+ * "LLM evaluation" (16:9), Part 11 of the Data Scientist interview prep
+ * videos, on the editorial page. The page's nine questions: seven worked
+ * through, a scene each, then two in a sentence or two, and the bridge into
+ * the case that ends the track. Every number is the page's own arithmetic or
+ * labelled as the video's own, and came out of check.mjs (results.json,
+ * data.ts).
  *
  * No series intro yet, as in the other parts.
  *

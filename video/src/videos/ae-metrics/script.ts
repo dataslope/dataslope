@@ -301,6 +301,7 @@ export const script: NarrationScript = {
     },
     {
       id: "fan-test",
+      quick: ["ID"],
       text: "Every test passed because each one checked an input table. Run a unique test on order ID against the joined rows, and it fails: eight orders repeat.",
       pauseAfter: 0.8,
     },
@@ -313,6 +314,7 @@ export const script: NarrationScript = {
     { id: "avoid-run", text: "Back to nineteen hundred forty-nine dollars, and thirty-eight units.", pauseAfter: 0.7 },
     {
       id: "avoid-after",
+      quick: ["ID"],
       text: "If you must aggregate after the join, count distinct order IDs, twelve, and sum only measures that live on the item rows, like quantity.",
       pauseAfter: 0.6,
     },

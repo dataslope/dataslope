@@ -273,6 +273,7 @@ export const script: NarrationScript = {
     },
     {
       id: "part-bad",
+      quick: ["ID"],
       text: "Not a customer ID: that makes millions of tiny folders.",
     },
     {
