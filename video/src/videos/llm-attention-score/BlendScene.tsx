@@ -37,7 +37,7 @@ import {
 // ═══ Scene 4: the blend of the values, and the query turned to suitcase ════
 
 const M = { chip: 600, key: 764, dot: 905, score: 1015, weight: 1135 };
-const NUM = 28;
+const NUM = 26;
 const A = TROPHY;
 const B = SUITCASE;
 
