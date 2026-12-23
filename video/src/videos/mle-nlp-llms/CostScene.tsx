@@ -9,7 +9,7 @@ import { ColumnRule, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { COST } from "./data";
-import { ACCENT_INK, BAR, BLUE_INK, Clear, commas, DATA_FILL, Drift, GOLD, Grid, INK, INK_SOFT, Line, Mark, MARK_BAD, Q_SIZE, Svg, X0 } from "./parts";
+import { BAR, BLUE_INK, Clear, commas, DATA_FILL, Drift, GOLD, Grid, INK, INK_SOFT, Line, Mark, Q_SIZE, Svg, X0 } from "./parts";
 
 const SUP: React.CSSProperties = { fontSize: "0.72em", verticalAlign: "0.45em", lineHeight: 0 };
 /** The chart's frame, in page x and layout y: multiply-adds per layer over a
@@ -123,8 +123,8 @@ export const CostScene: React.FC = () => {
           <Line at={fourAt} x={X0 + 210} y={top + 2 * A + GAP + h(50)} size={24} color={BLUE_INK}>
             <Num>{commas(C.pairs["2000"])}</Num> pairs
           </Line>
-          <Line at={doubleAt} x={X0} y={y(770)} size={30} color={ACCENT_INK} weight={600}>
-            <Mark at={fourTimesAt} color={MARK_BAD}>
+          <Line at={doubleAt} x={X0} y={y(770)} size={30} weight={600}>
+            <Mark at={fourTimesAt}>
               2× the length, 4× the attention
             </Mark>
           </Line>
