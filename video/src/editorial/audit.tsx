@@ -1,6 +1,7 @@
 import type React from "react";
 import { useLayoutEffect } from "react";
 import { getInputProps, useCurrentFrame } from "remotion";
+import { designReports } from "./designAudit";
 
 /**
  * Checks the page as drawn, for what the source cannot show. Off unless the
@@ -34,13 +35,16 @@ import { getInputProps, useCurrentFrame } from "remotion";
  *   the smaller are reported as `[overlap]`; a run that reaches past the
  *   1920x1080 page as `[offpage]`. Input props `audit: "overlap"` runs this
  *   check alone, for a fast sweep after a change of type sizes.
+ * - `audit: "design"` runs designAudit.ts instead: arrow ends, type sizes and
+ *   contrast, for `npm run check:design`.
  */
 export const PageAudit: React.FC = () => {
   const frame = useCurrentFrame();
-  const mode = (getInputProps() as { audit?: boolean | "overlap" }).audit;
+  const mode = (getInputProps() as { audit?: boolean | "overlap" | "design" }).audit;
   const on = mode === true;
   useLayoutEffect(() => {
     if (mode === "overlap" || mode === true) for (const c of overlaps()) console.warn(`${c} at frame ${frame}`);
+    if (mode === "design") for (const d of designReports()) console.warn(`${d} at frame ${frame}`);
     if (!on) return;
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
