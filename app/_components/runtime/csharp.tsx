@@ -29,6 +29,7 @@ import {
   looksLikeDiagnostics,
   parseDiagnostics,
   renderDiagnostics,
+  runComposed,
   STDIN_FILENAME,
   stdinScript,
 } from "./csharpBuild";
@@ -506,7 +507,7 @@ class CSharpRuntime implements LanguageRuntime {
     const stdin = stdinScript(this.stdin);
     const running = this.api
       .runScript(stdin)
-      .then(() => this.api.runScript(source));
+      .then(() => runComposed(source, (script) => this.api.runScript(script)));
     this.inFlight = running;
     // A disowned run must not raise an unhandled rejection later, and the
     // next one must not start until it has actually finished.

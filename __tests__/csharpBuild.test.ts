@@ -20,9 +20,11 @@ import {
   describeThrown,
   EXIT_OUTPUT_NOTE,
   formatUncaught,
+  hasCSharpAsyncMain,
   LAST_EXCEPTION_KEY,
   parseDiagnostics,
   renderDiagnostics,
+  runComposed,
   stdinScript,
   stripCSharpUsings,
 } from "../app/_components/runtime/csharpBuild";
@@ -141,6 +143,27 @@ describe("composeProgram", () => {
     });
     expect(source).toContain("var fresh = 1;");
     expect(source).not.toContain("var stale = 2;");
+  });
+});
+
+describe("hasCSharpAsyncMain", () => {
+  it.each([
+    "class P { static async Task Main() {} }",
+    "class P { public static async Task<int> Main(string[] args) => 1; }",
+    "class P { static async System.Threading.Tasks.Task Main() {} }",
+    "class P { static Task Main() => Task.CompletedTask; }",
+  ])("finds the one in %s", (source) => {
+    expect(hasCSharpAsyncMain(source)).toBe(true);
+  });
+
+  it.each([
+    "class P { static void Main() {} }",
+    "class P { static int Main(string[] args) => 0; }",
+    "// static async Task Main()\nawait Task.Delay(1);",
+    'Console.WriteLine("static async Task Main()");',
+    "class P { static async Task MainLoop() {} }",
+  ])("finds none in %s", (source) => {
+    expect(hasCSharpAsyncMain(source)).toBe(false);
   });
 });
 
@@ -578,6 +601,104 @@ describe("against the published .NET runtime", () => {
       });
       const { result } = await run(source);
       expect(result?.stdout).toBe("from Main\n");
+    },
+    600_000,
+  );
+
+  /** Run a one-file program the way the playground does. */
+  async function runProgram(entryCode: string): Promise<ScriptResult> {
+    const { source } = composeProgram({
+      entryFilename: "Program.cs",
+      entryCode,
+      files: [],
+    });
+    return runComposed(
+      source,
+      async (code) => JSON.parse(await runScript!(code)) as ScriptResult,
+    );
+  }
+
+  // The async ones printed up to their first `await` and died with "QCall".
+  it.skipIf(!available).each([
+    [
+      "Task",
+      'class Program { static async Task Main() { Console.WriteLine("a"); await Task.Delay(20); Console.WriteLine("b"); } }',
+      { stdout: "a\nb\n", stderr: "", exitCode: 0 },
+    ],
+    [
+      "Task<int> with arguments, in a namespace",
+      "namespace Demo;\npublic class Program { public static async Task<int> Main(string[] args) { await Task.Yield(); Console.WriteLine(args.Length); return 3; } }",
+      { stdout: "0\n", stderr: "", exitCode: 3 },
+    ],
+    [
+      "Task beside an ordinary Main, which is the one that starts",
+      'class A { static void Main() => Console.WriteLine("plain"); }\nclass B { static async Task Main() { await Task.Yield(); Console.WriteLine("async"); } }',
+      { stdout: "plain\n", stderr: "", exitCode: 0 },
+    ],
+    [
+      "Task beside top-level statements, which are what starts",
+      'Console.WriteLine("top");\nclass B { static async Task Main() { await Task.Yield(); Console.WriteLine("async"); } }',
+      { stdout: "top\n", stderr: "", exitCode: 0 },
+    ],
+  ])(
+    "runs a Main that returns %s",
+    async (_returns, entryCode, expected) => {
+      expect(await runProgram(entryCode)).toEqual(expected);
+    },
+    600_000,
+  );
+
+  it.skipIf(!available)(
+    "reads input in an async Main",
+    async () => {
+      await run(stdinScript("Ada\n"));
+      const result = await runProgram(
+        "class Program { static async Task Main() { await Task.Delay(1); Console.WriteLine(Console.ReadLine()); } }",
+      );
+      expect(result.stdout).toBe("Ada\n");
+    },
+    600_000,
+  );
+
+  it.skipIf(!available)(
+    "reports what an async Main throws, and where",
+    async () => {
+      clearStash();
+      const result = await runProgram(
+        'class Program {\n    static async Task Main() { Console.WriteLine("before"); await Task.Delay(1); Fail(); }\n    static void Fail() => throw new InvalidOperationException("boom");\n}',
+      );
+      expect(result.stdout).toBe("before\n");
+      expect(result.exitCode).toBe(1);
+      const rendered = formatUncaught(result.stderr, readStash());
+      expect(rendered).toContain(
+        "Unhandled exception. System.InvalidOperationException: boom",
+      );
+      // The reader's own frames and nothing below them.
+      expect(rendered.split("\n").slice(1).map((line) => line.trim())).toEqual([
+        "at Program.Fail()",
+        "at Program.Main()",
+      ]);
+    },
+    600_000,
+  );
+
+  it.skipIf(!available).each([
+    [
+      "a missing brace",
+      "class Program {\n    static async Task Main() { await Task.Delay(1); }\n",
+      "Program.cs(2,54): error CS1513",
+    ],
+    [
+      "two async Mains",
+      "class A { static async Task Main() { await Task.Yield(); } }\nclass B { static async Task Main() { await Task.Yield(); } }",
+      "Program.cs(1,29): error CS0017",
+    ],
+  ])(
+    "reports %s at the reader's own line",
+    async (_mistake, entryCode, expected) => {
+      const result = await runProgram(entryCode);
+      expect(result.stderr).toContain(expected);
+      expect(result.stderr).not.toContain("__Dataslope");
     },
     600_000,
   );

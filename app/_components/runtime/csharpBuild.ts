@@ -223,6 +223,108 @@ export function composeProgram(options: ComposeOptions): ComposedProgram {
   return { source: lines.join("\n"), sources };
 }
 
+// ─── An async Main ─────────────────────────────────────────────────────
+
+/** True when some file declares a `static … Task Main(`. */
+export function hasCSharpAsyncMain(source: string): boolean {
+  return /\bTask\s*(?:<\s*(?:int|(?:System\s*\.\s*)?Int32)\s*>)?\s+Main\s*\(/.test(
+    stripCSharpNoise(source),
+  );
+}
+
+/** Exit codes only the class `withAsyncMainHook` adds can return: it found
+ *  the program's async Main, or it could not tell which one to start. */
+export const ASYNC_MAIN_READY = 0x5d57a5c1;
+export const ASYNC_MAIN_UNCLEAR = 0x5d57a5c2;
+
+const PROGRAM_KEY = "__dataslopeCSharpProgram";
+
+/**
+ * The same program, built but not started.
+ *
+ * The host calls the assembly's entry point and waits for it to return. For
+ * `static async Task Main` that entry point is a wrapper Roslyn writes, which
+ * blocks the thread until the task is done, and on the browser's one thread
+ * the rest of the task can never run: the program printed up to its first
+ * `await` and died with `QCall`. C# picks a `Main` that is not async over one
+ * that is, so the class added here becomes the entry point instead. It leaves
+ * the program's own Main where `ASYNC_MAIN_LAUNCHER` finds it.
+ */
+export function withAsyncMainHook(source: string): string {
+  return `${source}
+#line hidden
+static class __DataslopeAsyncMain
+{
+    static int Main()
+    {
+        global::System.Reflection.MethodInfo found = null;
+        var count = 0;
+        foreach (var type in typeof(__DataslopeAsyncMain).Assembly.GetTypes())
+        {
+            if (type.ContainsGenericParameters) continue;
+            foreach (var method in type.GetMethods((global::System.Reflection.BindingFlags)62))
+            {
+                if (method.Name != "Main" || !method.IsStatic || method.IsGenericMethod) continue;
+                if (method.ReturnType != typeof(global::System.Threading.Tasks.Task)
+                    && method.ReturnType != typeof(global::System.Threading.Tasks.Task<int>)) continue;
+                var parameters = method.GetParameters();
+                if (parameters.Length > 1
+                    || (parameters.Length == 1 && parameters[0].ParameterType != typeof(string[]))) continue;
+                found = method;
+                count++;
+            }
+        }
+        if (count != 1) return ${ASYNC_MAIN_UNCLEAR};
+        global::System.AppDomain.CurrentDomain.SetData("${PROGRAM_KEY}", found);
+        return ${ASYNC_MAIN_READY};
+    }
+}`;
+}
+
+/** Starts the Main the hook found and awaits it, which the host does properly
+ *  for top-level statements. A failure is rethrown in the wrapper every other
+ *  program's arrives in, so `formatUncaught` reads it the same way, and from
+ *  the host's namespace, so that it leaves this frame out. */
+export const ASYNC_MAIN_LAUNCHER = `return await ScriptRunner.AsyncMain.Start();
+namespace ScriptRunner
+{
+    static class AsyncMain
+    {
+        internal static async Task<int> Start()
+        {
+            var main = (System.Reflection.MethodInfo)AppDomain.CurrentDomain.GetData("${PROGRAM_KEY}")!;
+            AppDomain.CurrentDomain.SetData("${PROGRAM_KEY}", null);
+            var task = (Task)main.Invoke(null, main.GetParameters().Length == 0 ? null : new object[] { Array.Empty<string>() })!;
+            try { await task; }
+            catch (Exception error) { throw new System.Reflection.TargetInvocationException(error); }
+            return task is Task<int> withCode ? withCode.Result : 0;
+        }
+    }
+}`;
+
+/**
+ * Compile and run one composed program. Everything but an async Main is one
+ * script; an async Main is built first and then started by a second one.
+ *
+ * A build that fails, or one the hook could not read, goes to the compiler
+ * again as the reader wrote it: that is where the diagnostics shown to them
+ * have to come from, and a program with an ordinary Main beside an async one
+ * is legal and starts there.
+ */
+export async function runComposed<R extends { stderr: string; exitCode: number }>(
+  source: string,
+  runScript: (code: string) => Promise<R>,
+): Promise<R> {
+  if (!hasCSharpAsyncMain(source)) return runScript(source);
+  const built = await runScript(withAsyncMainHook(source));
+  if (built.exitCode === ASYNC_MAIN_READY) return runScript(ASYNC_MAIN_LAUNCHER);
+  if (built.exitCode === ASYNC_MAIN_UNCLEAR || looksLikeDiagnostics(built.stderr)) {
+    return runScript(source);
+  }
+  // The program has top-level statements, so it has already run.
+  return built;
+}
+
 // ─── Diagnostics ───────────────────────────────────────────────────────
 
 export interface CSharpDiagnostic {
