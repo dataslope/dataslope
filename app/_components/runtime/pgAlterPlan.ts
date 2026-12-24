@@ -38,6 +38,8 @@ export interface PgCurrentColumn {
   /** Single-column foreign keys declared on it. */
   foreignKeys: {
     constraint: string;
+    /** Schema of the referenced table. */
+    schema: string;
     table: string;
     column: string;
     onDelete: string;
@@ -140,9 +142,13 @@ function isSequenceDefault(expr: string | null): boolean {
   return /^nextval\s*\(/i.test((expr ?? "").trim());
 }
 
-function fkClause(column: string, fk: NonNullable<ColumnSpec["foreignKey"]>) {
+function fkClause(
+  column: string,
+  schema: string,
+  fk: NonNullable<ColumnSpec["foreignKey"]>,
+) {
   return (
-    `FOREIGN KEY (${quoteIdent(column)}) REFERENCES ${quoteIdent(fk.table)}(${quoteIdent(fk.column)})` +
+    `FOREIGN KEY (${quoteIdent(column)}) REFERENCES ${quoteIdent(schema)}.${quoteIdent(fk.table)}(${quoteIdent(fk.column)})` +
     ` ON DELETE ${fkAction(fk.onDelete)} ON UPDATE ${fkAction(fk.onUpdate)}`
   );
 }
@@ -200,6 +206,24 @@ export function planPgAlter(
     col.foreignKey?.table && col.foreignKey.column && !col.generated
       ? col.foreignKey
       : null;
+
+  // The form lists the tables beside this one, so that is where a new target
+  // is. A key that already pointed into another schema stays there.
+  const addForeignKey = (
+    column: string,
+    want: NonNullable<ColumnSpec["foreignKey"]>,
+    was: PgCurrentColumn["foreignKeys"] = [],
+  ) => {
+    const schema =
+      was.find((fk) => fk.table === want.table)?.schema ?? current.schema;
+    const self = schema === current.schema && want.table === current.name;
+    // Renames have run by now, but the form still names the old column.
+    const target = self
+      ? (kept.find((pair) => pair.was.name === want.column)?.col.name ??
+        want.column)
+      : want.column;
+    alter(`ADD ${fkClause(column, schema, { ...want, column: target })}`);
+  };
 
   // ── 1. Constraints that go away, before the columns they sit on move ──
   for (const { col, was } of kept) {
@@ -299,9 +323,9 @@ export function planPgAlter(
     // Primary-key columns are NOT NULL by definition; never try to relax one.
     const wantNotNull = Boolean(col.notNull) || Boolean(col.primaryKey) || wantAuto;
     if (wantNotNull && !was.notNull) alter(`ALTER COLUMN ${name} SET NOT NULL`);
-    if (!wantNotNull && was.notNull && !was.primaryKey) {
-      alter(`ALTER COLUMN ${name} DROP NOT NULL`);
-    }
+    // Including a column that has just left the key: dropping a primary key
+    // leaves its columns NOT NULL.
+    if (!wantNotNull && was.notNull) alter(`ALTER COLUMN ${name} DROP NOT NULL`);
     if (wantDefault && (defaultChanged || typeChanged)) {
       alter(`ALTER COLUMN ${name} SET DEFAULT ${wantDefault}`);
     }
@@ -335,11 +359,11 @@ export function planPgAlter(
       was.foreignKeys[0].column === want.column &&
       fkAction(was.foreignKeys[0].onDelete) === fkAction(want.onDelete) &&
       fkAction(was.foreignKeys[0].onUpdate) === fkAction(want.onUpdate);
-    if (!existing) alter(`ADD ${fkClause(col.name, want)}`);
+    if (!existing) addForeignKey(col.name, want, was.foreignKeys);
   }
   for (const col of added) {
     const want = wantsFk(col);
-    if (want) alter(`ADD ${fkClause(col.name, want)}`);
+    if (want) addForeignKey(col.name, want);
   }
 
   // ── 7. The table's own name, last so everything above can address it ──

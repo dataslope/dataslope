@@ -129,6 +129,7 @@ export async function createSqliteEngine(
     listColumns: (name) => call("listColumns", [name]) as Promise<TableColumnInfo[]>,
     listForeignKeys: (name) => call("listForeignKeys", [name]) as Promise<ForeignKeyInfo[]>,
     rebuildTable: (spec) => call("rebuildTable", [spec]) as Promise<void>,
+    previewRebuild: (spec) => call("previewRebuild", [spec]) as Promise<string[]>,
     getDDL: (name) => call("getDDL", [name]) as Promise<string>,
     activeSample: () => call("activeSample") as Promise<SqliteSampleMetadata>,
     exportDatabase: () => call("exportDatabase") as Promise<Uint8Array>,

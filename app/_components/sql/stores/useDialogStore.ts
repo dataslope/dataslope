@@ -2,7 +2,6 @@
 
 import { create } from "zustand";
 import type {
-  ModifyDialogState,
   AddRowDialogState,
   CsvImportState,
   JsonImportState,
@@ -12,13 +11,8 @@ import type {
 interface DialogState {
   settingsOpen: boolean;
   ddlDialog: { title: string; sql: string } | null;
-  modifyDialog: ModifyDialogState | null;
-  modifyInvalidColIds: Set<string>;
-  modifyStructureTab: string;
   modifyStructureRefreshKey: number;
   addRowDialog: AddRowDialogState | null;
-  addTableDialog: ModifyDialogState | null;
-  addTableInvalidColIds: Set<string>;
   truncateConfirm: string | null;
   pendingDropEntity: {
     name: string;
@@ -47,11 +41,6 @@ interface DialogState {
   // Setters
   setSettingsOpen: (open: boolean) => void;
   setDdlDialog: (dialog: { title: string; sql: string } | null) => void;
-  setModifyDialog: (dialog: ModifyDialogState | null) => void;
-  setModifyInvalidColIds: (
-    updater: ((prev: Set<string>) => Set<string>) | Set<string>,
-  ) => void;
-  setModifyStructureTab: (tab: string) => void;
   setModifyStructureRefreshKey: (
     updater: ((prev: number) => number) | number,
   ) => void;
@@ -60,10 +49,6 @@ interface DialogState {
       | AddRowDialogState
       | null
       | ((prev: AddRowDialogState | null) => AddRowDialogState | null),
-  ) => void;
-  setAddTableDialog: (dialog: ModifyDialogState | null) => void;
-  setAddTableInvalidColIds: (
-    updater: ((prev: Set<string>) => Set<string>) | Set<string>,
   ) => void;
   setTruncateConfirm: (name: string | null) => void;
   setPendingDropEntity: (
@@ -112,13 +97,8 @@ interface DialogState {
 export const useDialogStore = create<DialogState>((set) => ({
   settingsOpen: false,
   ddlDialog: null,
-  modifyDialog: null,
-  modifyInvalidColIds: new Set(),
-  modifyStructureTab: "columns",
   modifyStructureRefreshKey: 0,
   addRowDialog: null,
-  addTableDialog: null,
-  addTableInvalidColIds: new Set(),
   truncateConfirm: null,
   pendingDropEntity: null,
   importSqliteOpen: false,
@@ -143,15 +123,6 @@ export const useDialogStore = create<DialogState>((set) => ({
   exportNoTabsHover: false,
   setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
   setDdlDialog: (ddlDialog) => set({ ddlDialog }),
-  setModifyDialog: (modifyDialog) => set({ modifyDialog }),
-  setModifyInvalidColIds: (updater) =>
-    set((state) => ({
-      modifyInvalidColIds:
-        typeof updater === "function"
-          ? updater(state.modifyInvalidColIds)
-          : updater,
-    })),
-  setModifyStructureTab: (modifyStructureTab) => set({ modifyStructureTab }),
   setModifyStructureRefreshKey: (updater) =>
     set((state) => ({
       modifyStructureRefreshKey:
@@ -163,14 +134,6 @@ export const useDialogStore = create<DialogState>((set) => ({
     set((state) => ({
       addRowDialog:
         typeof updater === "function" ? updater(state.addRowDialog) : updater,
-    })),
-  setAddTableDialog: (addTableDialog) => set({ addTableDialog }),
-  setAddTableInvalidColIds: (updater) =>
-    set((state) => ({
-      addTableInvalidColIds:
-        typeof updater === "function"
-          ? updater(state.addTableInvalidColIds)
-          : updater,
     })),
   setTruncateConfirm: (truncateConfirm) => set({ truncateConfirm }),
   setPendingDropEntity: (pendingDropEntity) => set({ pendingDropEntity }),

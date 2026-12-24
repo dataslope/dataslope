@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 
-// "Create Index" / "Create View" schema-tree actions: the "+" opens a shared
-// dialog that runs cross-engine DDL and refreshes the sidebar. Dialogs and
+// "Create index" / "Create view" schema-tree actions: the "+" opens a shared
+// drawer that runs cross-engine DDL and refreshes the sidebar. Drawers and
 // SQL builders are shared; only the run/refresh callback is per-engine.
 
 async function runSql(page: Page, sql: string) {
@@ -48,29 +48,25 @@ for (const { id, route } of ENGINES) {
 
     // ── Create Index ──
     await page.getByRole("button", { name: "Add index" }).click();
-    const idx = page.locator(".sql-create-popup");
+    const idx = page.locator(".sql-drawer");
     await expect(idx).toBeVisible();
 
     // Wait for the just-created table to register, then target it.
-    const tableSelect = idx.locator('select[aria-label="Table to index"]');
-    await expect(
-      tableSelect.locator("option", { hasText: /^widgets$/ }),
-    ).toHaveCount(1, { timeout: 30_000 });
-    await tableSelect.selectOption("widgets");
+    await idx.getByRole("combobox", { name: "Table to index" }).click();
+    await page
+      .getByRole("option", { name: "widgets", exact: true })
+      .click({ timeout: 30_000 });
 
     // Pick a column; the index name auto-suggests and the SQL preview is live.
-    await idx
-      .locator(".sql-create-col", { hasText: "email" })
-      .locator('input[type="checkbox"]')
-      .check();
+    await idx.getByRole("button", { name: "email" }).click();
     await expect(idx.locator('input[aria-label="Index name"]')).toHaveValue(
       "idx_widgets_email",
     );
-    await expect(idx.locator(".sql-create-preview")).toContainText(
+    await expect(idx.locator(".sql-drawer-code")).toContainText(
       'CREATE INDEX IF NOT EXISTS "idx_widgets_email" ON "widgets" ("email");',
     );
 
-    await idx.getByRole("button", { name: "Create Index" }).click();
+    await idx.getByRole("button", { name: "Create index" }).click();
     await expect(idx).toHaveCount(0);
     await expect(
       page.locator(".toast-title", {
@@ -80,17 +76,17 @@ for (const { id, route } of ENGINES) {
 
     // ── Create View ──
     await page.getByRole("button", { name: "Add view" }).click();
-    const view = page.locator(".sql-create-popup");
+    const view = page.locator(".sql-drawer");
     await expect(view).toBeVisible();
     await view.locator('input[aria-label="View name"]').fill("widget_emails");
     await view
       .locator('textarea[aria-label="View SELECT statement"]')
       .fill("SELECT id, email FROM widgets");
-    await expect(view.locator(".sql-create-preview")).toContainText(
+    await expect(view.locator(".sql-drawer-code")).toContainText(
       'CREATE VIEW "widget_emails" AS',
     );
 
-    await view.getByRole("button", { name: "Create View" }).click();
+    await view.getByRole("button", { name: "Create view" }).click();
     await expect(view).toHaveCount(0);
     await expect(
       page.locator(".toast-title", {

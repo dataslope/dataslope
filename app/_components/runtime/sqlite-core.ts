@@ -14,7 +14,9 @@ import {
   type QueryExecResult,
   type SqlValue,
 } from "./sqlite-wasm";
-import { extractCheckConstraints } from "../sql/utils/tableConstraints";
+import { generatedColumnsOf, parseCreateTable } from "../sql/utils/createTableSql";
+import { OPEN_TRANSACTION } from "../sql/utils/scriptFailure";
+import { planSqliteChanges, planSqliteRenames } from "./sqliteAlterPlan";
 import { describePartialScriptFailure } from "../sql/utils/scriptFailure";
 import {
   findSampleDatabase,
@@ -78,10 +80,13 @@ export interface TableColumnInfo {
    *  SQLite, which has no native enum type. Drives the grid's enum dropdown. */
   enumValues?: string[] | null;
   /** Covered by a single-column UNIQUE constraint (separate from the primary
-   *  key). Reported by Postgres and DuckDB; absent where the engine doesn't
-   *  supply it. A foreign key can only target a PK or unique column, so the
-   *  structure editor uses this to filter the target-column list. */
+   *  key). Absent where the engine doesn't supply it. The structure editor's
+   *  Unique box, and how it filters foreign-key targets, since one can only
+   *  reference a PK or unique column. */
   unique?: boolean;
+  /** Part of a UNIQUE constraint over several columns, where the engine
+   *  reports it. */
+  compositeUnique?: boolean;
   /** Postgres `GENERATED ... AS IDENTITY` column. The database assigns the
    *  value, so an INSERT that omits the column still succeeds — which is
    *  what lets a row with an identity primary key be duplicated. */
@@ -125,6 +130,8 @@ export interface ForeignKeyInfo {
   /** e.g. "CASCADE", "SET NULL", "NO ACTION". */
   onDelete: string;
   onUpdate: string;
+  /** One column of a key that spans several. */
+  composite?: boolean;
 }
 
 /** Specification of a single column passed to `rebuildTable`. */
@@ -275,6 +282,9 @@ export interface SqliteEngine {
    *  source column still exists, drop the old table, rename. One transaction
    *  with foreign-key enforcement disabled. */
   rebuildTable: (spec: TableRebuildSpec) => Promise<void>;
+  /** The statements `rebuildTable` would run for `spec`, in order, without
+   *  running them. */
+  previewRebuild: (spec: TableRebuildSpec) => Promise<string[]>;
   /** DDL recorded in `sqlite_master.sql` plus the entity's CREATE INDEX
    *  statements; empty string when no DDL is recorded. */
   getDDL: (name: string) => Promise<string>;
@@ -353,89 +363,87 @@ function quoteIdent(name: string): string {
   return `"${name.replace(/"/g, '""')}"`;
 }
 
-const SAFE_TYPE = /^[A-Za-z_][A-Za-z0-9_ ()]*$/;
-
-/** Render one `ColumnSpec` as a CREATE TABLE column definition. Identifiers
- *  are quoted and `type` is checked against an allowlist before inlining. */
-function renderColumnDef(col: ColumnSpec): string {
-  const parts: string[] = [quoteIdent(col.name)];
-  const type = col.type && SAFE_TYPE.test(col.type) ? col.type : "TEXT";
-  parts.push(type);
-
-  // Generated columns use a different clause; other modifiers don't apply.
-  if (col.generated) {
-    const st = col.generated.storageType === "STORED" ? "STORED" : "VIRTUAL";
-    parts.push(`GENERATED ALWAYS AS (${col.generated.expression}) ${st}`);
-    return parts.join(" ");
-  }
-
-  // Single-column PK only; multi-column PKs get a table-level constraint.
-  if (col.primaryKey && col.autoIncrement) {
-    parts.push("PRIMARY KEY AUTOINCREMENT");
-  }
-  if (col.notNull) parts.push("NOT NULL");
-  if (col.unique) parts.push("UNIQUE");
-  if (col.defaultValue !== undefined && col.defaultValue !== "") {
-    // Raw SQL literal so callers can use 'foo', 42, CURRENT_TIMESTAMP.
-    const v = col.defaultValue.trim();
-    parts.push(`DEFAULT ${v}`);
-  }
-  if (col.foreignKey && col.foreignKey.table && col.foreignKey.column) {
-    let fkClause = `REFERENCES ${quoteIdent(col.foreignKey.table)}(${quoteIdent(col.foreignKey.column)})`;
-    const onDelete = col.foreignKey.onDelete?.trim().toUpperCase();
-    const onUpdate = col.foreignKey.onUpdate?.trim().toUpperCase();
-    const validActions = new Set(["NO ACTION", "RESTRICT", "SET NULL", "SET DEFAULT", "CASCADE"]);
-    if (onDelete && validActions.has(onDelete) && onDelete !== "NO ACTION") {
-      fkClause += ` ON DELETE ${onDelete}`;
-    }
-    if (onUpdate && validActions.has(onUpdate) && onUpdate !== "NO ACTION") {
-      fkClause += ` ON UPDATE ${onUpdate}`;
-    }
-    parts.push(fkClause);
-  }
-  return parts.join(" ");
+/** The columns of each UNIQUE constraint declared on a table. A unique index
+ *  made with CREATE INDEX is not one: it is listed, and dropped, as an
+ *  index. */
+function uniqueKeysOf(db: Database, table: string): string[][] {
+  const list = execAll(db, `PRAGMA index_list(${quoteIdent(table)})`);
+  if (list.length === 0) return [];
+  // index_list columns: seq, name, unique, origin, partial. Origin "u" is a
+  // UNIQUE clause; index_info columns: seqno, cid, name.
+  return list[0].values
+    .filter((row) => Number(row[2]) === 1 && String(row[3]) === "u")
+    .map((row) =>
+      execAll(db, `PRAGMA index_info(${quoteIdent(String(row[1]))})`).flatMap(
+        (info) => info.values.map((col) => String(col[2])),
+      ),
+    );
 }
 
-/** Extract each generated column's `GENERATED ALWAYS AS (expr) [STORED|
- *  VIRTUAL]` clause from the CREATE TABLE DDL. Needed because PRAGMA
- *  table_xinfo flags generated columns but doesn't expose the expression. */
-function parseGeneratedFromDDL(
-  ddl: string,
-  generatedColNames: string[],
-): Map<string, { expression: string; storageType: "VIRTUAL" | "STORED" }> {
-  const result = new Map<string, { expression: string; storageType: "VIRTUAL" | "STORED" }>();
+function listColumnsOf(db: Database, name: string): TableColumnInfo[] {
+  // table_xinfo adds `hidden` (2 = virtual generated, 3 = stored generated).
+  const rows = execAll(db, `PRAGMA table_xinfo(${quoteIdent(name)})`);
+  if (rows.length === 0) return [];
+  const uniqueKeys = uniqueKeysOf(db, name);
+  const unique = new Set(uniqueKeys.filter((key) => key.length === 1).flat());
+  const compositeUnique = new Set(
+    uniqueKeys.filter((key) => key.length > 1).flat(),
+  );
+  // The pragma flags a generated column without saying what it computes.
+  const generated = generatedColumnsOf(
+    firstColumn(
+      db,
+      `SELECT sql FROM sqlite_master WHERE type = 'table' AND lower(name) = lower(${quoteLiteral(name)})`,
+    )[0] ?? "",
+  );
+  return rows[0].values.map((row) => {
+    const colName = String(row[1]);
+    const hidden = Number(row[6]);
+    const isGenerated = hidden === 2 || hidden === 3;
+    return {
+      cid: Number(row[0]),
+      name: colName,
+      type: String(row[2] ?? ""),
+      notNull: Number(row[3]) !== 0,
+      // Generated columns never have a user-visible default value.
+      defaultValue:
+        isGenerated || row[4] === null || row[4] === undefined
+          ? null
+          : String(row[4]),
+      pk: Number(row[5]),
+      generated: isGenerated
+        ? {
+            expression: generated.get(colName)?.expression ?? "",
+            storageType: hidden === 3 ? ("STORED" as const) : ("VIRTUAL" as const),
+          }
+        : null,
+      unique: unique.has(colName),
+      compositeUnique: compositeUnique.has(colName),
+    };
+  });
+}
 
-  for (const colName of generatedColNames) {
-    // Match the column name (quoted or unquoted) up to `GENERATED ALWAYS AS (`.
-    const escaped = colName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const pat = new RegExp(
-      `(?:"${escaped}"|\\b${escaped}\\b)[\\s\\S]*?GENERATED\\s+ALWAYS\\s+AS\\s*\\(`,
-      "i",
-    );
-    const m = pat.exec(ddl);
-    if (!m) continue;
-
-    // Walk forward from the opening paren, counting depth.
-    const start = m.index + m[0].length; // character after the opening "("
-    let depth = 1;
-    let pos = start;
-    while (pos < ddl.length && depth > 0) {
-      if (ddl[pos] === "(") depth += 1;
-      else if (ddl[pos] === ")") depth -= 1;
-      pos += 1;
-    }
-    const expression = ddl.slice(start, pos - 1).trim();
-
-    const after = ddl.slice(pos).trimStart();
-    const storageMatch = /^(STORED|VIRTUAL)\b/i.exec(after);
-    const storageType: "VIRTUAL" | "STORED" = storageMatch
-      ? (storageMatch[1].toUpperCase() as "VIRTUAL" | "STORED")
-      : "VIRTUAL";
-
-    result.set(colName, { expression, storageType });
-  }
-
-  return result;
+function listForeignKeysOf(db: Database, name: string): ForeignKeyInfo[] {
+  // Columns: id, seq, table, from, to, on_update, on_delete, match
+  const rows = execAll(
+    db,
+    `PRAGMA foreign_key_list(${quoteIdent(name)})`,
+  ).flatMap((result) => result.values);
+  return rows.map(([id, seq, table, from, to, onUpdate, onDelete]) => ({
+    from: String(from),
+    table: String(table),
+    // `REFERENCES parent` without a column means the parent's primary key.
+    to:
+      to === null || to === undefined
+        ? (firstColumn(
+            db,
+            `SELECT name FROM pragma_table_info(${quoteLiteral(String(table))}) WHERE pk = ${Number(seq) + 1}`,
+          )[0] ?? "")
+        : String(to),
+    onUpdate: String(onUpdate ?? "NO ACTION"),
+    onDelete: String(onDelete ?? "NO ACTION"),
+    composite: rows.filter((other) => other[0] === id).length > 1,
+  }));
 }
 
 /** Resolve declared column types for a result set. sqlite-wasm does NOT
@@ -498,6 +506,162 @@ function extractReferencedTables(sql: string): string[] {
     tables.push(name);
   }
   return tables;
+}
+
+/** The first column of every row a catalog query returns. */
+function firstColumn(db: Database, sql: string): string[] {
+  return execAll(db, sql).flatMap((result) =>
+    result.values.map((row) => String(row[0] ?? "")),
+  );
+}
+
+const quoteLiteral = (value: string) => `'${value.replace(/'/g, "''")}'`;
+
+/** A dropped column that a trigger or view still names would let the save
+ *  succeed and leave the table un-insertable: every INSERT then fails with
+ *  "no such column", naming something invisible in the UI. SQLite's own
+ *  `ALTER TABLE … DROP COLUMN` does not catch this either. */
+function refuseDropsInUse(
+  db: Database,
+  table: string,
+  dropped: readonly string[],
+): void {
+  if (dropped.length === 0) return;
+  const rows = execAll(
+    db,
+    `SELECT type, name, sql FROM sqlite_master WHERE type IN ('trigger', 'view') AND sql IS NOT NULL ORDER BY type, name`,
+  ).flatMap((result) => result.values);
+  const dependents = rows.flatMap(([type, name, sql]) => {
+    // Only objects that mention this table are candidates, so an unrelated
+    // object with a same-named column is not flagged.
+    if (!referencesIdentifier(String(sql), table)) return [];
+    const hit = dropped.find((col) => referencesIdentifier(String(sql), col));
+    return hit ? [`${type} "${name}" (uses ${hit})`] : [];
+  });
+  if (dependents.length === 0) return;
+  throw new Error(
+    `Cannot drop ${dropped.length === 1 ? "column" : "columns"} ${dropped
+      .map((c) => `"${c}"`)
+      .join(", ")}: still referenced by ${dependents.join(", ")}. ` +
+      `Drop or rewrite the dependent object first.`,
+  );
+}
+
+/** Reads a table as it is now and works out the statements that turn it into
+ *  `spec`, transaction included. `workingName` is the name the new table has
+ *  while it is being filled, if one is needed. */
+function planRebuild(
+  d: Database,
+  spec: TableRebuildSpec,
+): { statements: string[]; workingName: string } {
+  if (spec.columns.length === 0) {
+    throw new Error("A table must have at least one column.");
+  }
+  // Column names must be non-empty and case-insensitively unique.
+  const seen = new Set<string>();
+  for (const col of spec.columns) {
+    const trimmed = col.name.trim();
+    if (!trimmed) throw new Error("Column names cannot be empty.");
+    const key = trimmed.toLowerCase();
+    if (seen.has(key)) {
+      throw new Error(`Duplicate column name: ${trimmed}.`);
+    }
+    seen.add(key);
+  }
+
+  const definitionOf = (table: string) => {
+    const [sql] = firstColumn(
+      d,
+      `SELECT sql FROM sqlite_master WHERE type = 'table' AND lower(name) = lower(${quoteLiteral(table)})`,
+    );
+    if (sql === undefined) throw new Error(`There is no table "${table}".`);
+    const parsed = parseCreateTable(sql);
+    if (!parsed) {
+      throw new Error(`"${table}" is a virtual table, whose structure cannot be changed.`);
+    }
+    return parsed;
+  };
+  const current = {
+    name: spec.originalName,
+    columns: listColumnsOf(d, spec.originalName),
+    foreignKeys: listForeignKeysOf(d, spec.originalName),
+    autoIncrement: definitionOf(spec.originalName).columns.some((c) =>
+      c.clauses.some(
+        (clause) =>
+          clause.kind === "primary key" && /\bAUTOINCREMENT$/i.test(clause.text),
+      ),
+    ),
+  };
+  const keptSources = new Set(spec.columns.map((c) => c.originalName));
+  refuseDropsInUse(
+    d,
+    spec.originalName,
+    current.columns.map((c) => c.name).filter((name) => !keptSources.has(name)),
+  );
+
+  const renames = planSqliteRenames(current, spec);
+  // The rest is planned from what the catalog says after the renames, so they
+  // are tried out here and undone.
+  const readRenamed = () => {
+    const onTable = `lower(tbl_name) = lower(${quoteLiteral(spec.newName)}) AND sql IS NOT NULL ORDER BY name`;
+    const definition = definitionOf(spec.newName);
+    return {
+      definition,
+      indexes: firstColumn(d, `SELECT sql FROM sqlite_master WHERE type = 'index' AND ${onTable}`),
+      triggers: firstColumn(d, `SELECT sql FROM sqlite_master WHERE type = 'trigger' AND ${onTable}`),
+      hasSequence:
+        current.autoIncrement &&
+        firstColumn(
+          d,
+          `SELECT seq FROM sqlite_sequence WHERE name = ${quoteLiteral(spec.newName)}`,
+        ).length > 0,
+    };
+  };
+  let renamed: ReturnType<typeof readRenamed>;
+  if (renames.statements.length === 0) {
+    renamed = readRenamed();
+  } else {
+    d.exec("SAVEPOINT plan_structure");
+    try {
+      for (const sql of renames.statements) d.exec(sql);
+      renamed = readRenamed();
+    } finally {
+      d.exec("ROLLBACK TO plan_structure");
+      d.exec("RELEASE plan_structure");
+    }
+  }
+
+  const changes = planSqliteChanges({
+    current,
+    renamed,
+    liveNames: renames.liveNames,
+    spec,
+    takenNames: firstColumn(d, "SELECT name FROM sqlite_master"),
+    mentions: referencesIdentifier,
+  });
+  const all = [...renames.statements, ...changes.statements];
+  if (!changes.rebuilds) {
+    return {
+      statements: all.length > 1 ? ["BEGIN", ...all, "COMMIT"] : all,
+      workingName: "",
+    };
+  }
+  return {
+    // Foreign keys are off so that dropping the old table does not cascade.
+    // The legacy rename is the one that leaves views and other tables'
+    // triggers alone: they name the table being swapped in already.
+    statements: [
+      "PRAGMA foreign_keys = OFF",
+      "BEGIN",
+      ...renames.statements,
+      "PRAGMA legacy_alter_table = ON",
+      ...changes.statements,
+      "PRAGMA legacy_alter_table = OFF",
+      "COMMIT",
+      "PRAGMA foreign_keys = ON",
+    ],
+    workingName: changes.workingName,
+  };
 }
 
 /** Drop every user table, view, index, and trigger. Used when loading into
@@ -916,367 +1080,38 @@ export async function createSqliteEngineInProcess(
       require().exec(`DELETE FROM ${quoteIdent(name)}`);
     },
     listColumns(name: string) {
-      // table_xinfo adds `hidden` (2 = stored generated, 3 = virtual generated).
-      const rows = execAll(require(), 
-        `PRAGMA table_xinfo(${quoteIdent(name)})`,
-      );
-      if (rows.length === 0) return [];
-
-      const generatedColNames: string[] = [];
-      const columns: TableColumnInfo[] = rows[0].values.map((row) => {
-        const hidden = Number(row[6]);
-        const isGenerated = hidden === 2 || hidden === 3;
-        const colName = String(row[1]);
-        if (isGenerated) generatedColNames.push(colName);
-        return {
-          cid: Number(row[0]),
-          name: colName,
-          type: String(row[2] ?? ""),
-          notNull: Number(row[3]) !== 0,
-          // Generated columns never have a user-visible default value.
-          defaultValue: isGenerated
-            ? null
-            : row[4] === null || row[4] === undefined
-              ? null
-              : String(row[4]),
-          pk: Number(row[5]),
-          generated: null,
-        };
-      });
-
-      if (generatedColNames.length > 0) {
-        const ddlStmt = require().prepare(
-          `SELECT sql FROM sqlite_master WHERE name = $n AND type = 'table'`,
-        );
-        let ddl = "";
-        try {
-          ddlStmt.bind({ $n: name });
-          if (ddlStmt.step()) {
-            const row = getRow(ddlStmt);
-            if (typeof row[0] === "string") ddl = row[0];
-          }
-        } finally {
-          ddlStmt.finalize();
-        }
-        if (ddl) {
-          const info = parseGeneratedFromDDL(ddl, generatedColNames);
-          for (const col of columns) {
-            if (generatedColNames.includes(col.name)) {
-              col.generated = info.get(col.name) ?? {
-                expression: "",
-                storageType: "VIRTUAL",
-              };
-            }
-          }
-        }
-      }
-
-      return columns;
+      return listColumnsOf(require(), name);
     },
     listForeignKeys(name: string) {
-      const rows = execAll(require(), 
-        `PRAGMA foreign_key_list(${quoteIdent(name)})`,
-      );
-      if (rows.length === 0) return [];
-      return rows[0].values.map((row) => ({
-        // Columns: id, seq, table, from, to, on_update, on_delete, match
-        from: String(row[3]),
-        table: String(row[2]),
-        to: String(row[4]),
-        onUpdate: String(row[5] ?? "NO ACTION"),
-        onDelete: String(row[6] ?? "NO ACTION"),
-      }));
+      return listForeignKeysOf(require(), name);
+    },
+    previewRebuild(spec: TableRebuildSpec) {
+      return planRebuild(require(), spec).statements;
     },
     rebuildTable(spec: TableRebuildSpec) {
       const d = require();
-      if (spec.columns.length === 0) {
-        throw new Error("A table must have at least one column.");
+      // Foreign keys cannot be switched off inside a transaction, and a
+      // failed save would roll back whatever else is in it.
+      if (d.pointer && sqlite3.capi.sqlite3_get_autocommit(d.pointer) === 0) {
+        throw new Error(OPEN_TRANSACTION);
       }
-      // Column names must be non-empty and case-insensitively unique.
-      const seen = new Set<string>();
-      for (const col of spec.columns) {
-        const trimmed = col.name.trim();
-        if (!trimmed) throw new Error("Column names cannot be empty.");
-        const key = trimmed.toLowerCase();
-        if (seen.has(key)) {
-          throw new Error(`Duplicate column name: ${trimmed}.`);
-        }
-        seen.add(key);
-      }
-
-      const pkCols = spec.columns.filter((c) => c.primaryKey);
-      const useTablePk =
-        pkCols.length > 1 ||
-        (pkCols.length === 1 && !pkCols[0].autoIncrement);
-
-      const defs: string[] = spec.columns.map((c) => {
-        // Table-level PKs drop per-column AUTOINCREMENT.
-        if (useTablePk) {
-          return renderColumnDef({ ...c, primaryKey: false, autoIncrement: false });
-        }
-        return renderColumnDef(c);
-      });
-      if (useTablePk) {
-        defs.push(
-          `PRIMARY KEY (${pkCols.map((c) => quoteIdent(c.name)).join(", ")})`,
-        );
-      }
-
-      // Copy columns whose source existed in the prior table; new columns
-      // take their declared default. Generated columns are never copied.
-      const existing = new Set(
-        execAll(
-          require(),
-          `PRAGMA table_info(${quoteIdent(spec.originalName)})`,
-        ).flatMap((r) => r.values.map((row) => String(row[1]))),
-      );
-      const sourceCols: string[] = [];
-      const targetCols: string[] = [];
-      for (const c of spec.columns) {
-        if (c.generated) continue; // generated columns cannot be copied
-        const src = c.originalName ?? c.name;
-        if (existing.has(src)) {
-          sourceCols.push(quoteIdent(src));
-          targetCols.push(quoteIdent(c.name));
-        }
-      }
-
-      // originalName → newName map for patching index/trigger DDL.
-      const renameMap = new Map<string, string>();
-      for (const c of spec.columns) {
-        if (c.originalName && c.originalName !== c.name) {
-          renameMap.set(c.originalName, c.name);
-        }
-      }
-
-      // Index DDLs to recreate after the rename (auto-indexes excluded).
-      const indexSqls: string[] = [];
-      {
-        const stmt = d.prepare(
-          `SELECT sql FROM sqlite_master WHERE type = 'index' AND tbl_name = $n AND sql IS NOT NULL ORDER BY name`,
-        );
-        try {
-          stmt.bind({ $n: spec.originalName });
-          while (stmt.step()) {
-            const row = getRow(stmt);
-            if (typeof row[0] === "string") indexSqls.push(row[0]);
-          }
-        } finally {
-          stmt.finalize();
-        }
-      }
-
-      // Collect ALL trigger DDLs: SQLite validates trigger bodies at
-      // schema-change time, so any trigger referencing this table (even ON
-      // another table) fails while the table is temporarily absent mid-rebuild.
-      const triggerSqls: string[] = [];
-      const triggerNames: string[] = [];
-      {
-        const stmt = d.prepare(
-          `SELECT name, sql FROM sqlite_master WHERE type = 'trigger' AND sql IS NOT NULL ORDER BY name`,
-        );
-        try {
-          while (stmt.step()) {
-            const row = getRow(stmt);
-            triggerNames.push(String(row[0]));
-            if (typeof row[1] === "string") triggerSqls.push(row[1]);
-          }
-        } finally {
-          stmt.finalize();
-        }
-      }
-
-      // Patch collected DDL for table/column renames. Best-effort
-      // word-boundary replacement; may miss identifiers inside string
-      // literals or comments.
-      function patchDdl(sql: string): string {
-        let patched = sql;
-        if (spec.originalName !== spec.newName) {
-          const escaped = spec.originalName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-          patched = patched.replace(
-            new RegExp(`\\b${escaped}\\b`, "g"),
-            spec.newName,
-          );
-        }
-        for (const [oldCol, newCol] of renameMap) {
-          const escaped = oldCol.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-          patched = patched.replace(
-            new RegExp(`\\b${escaped}\\b`, "g"),
-            newCol,
-          );
-        }
-        return patched;
-      }
-
-      // Collect all view DDLs: like triggers, views are validated at
-      // schema-change time and fail while the table is absent mid-rebuild.
-      const viewSqls: string[] = [];
-      const viewNames: string[] = [];
-      {
-        const stmt = d.prepare(
-          `SELECT name, sql FROM sqlite_master WHERE type = 'view' AND sql IS NOT NULL ORDER BY name`,
-        );
-        try {
-          while (stmt.step()) {
-            const row = getRow(stmt);
-            viewNames.push(String(row[0]));
-            viewSqls.push(String(row[1]));
-          }
-        } finally {
-          stmt.finalize();
-        }
-      }
-
-      // A dropped column that a trigger or view still names would make the
-      // rebuild succeed and leave the table un-insertable: the recreated
-      // trigger references a column that no longer exists, and every INSERT
-      // fails with "no such column" naming something invisible in the UI.
-      // Renames are safe (patchDdl rewrites them); drops cannot be, so they
-      // are refused with the dependency named. SQLite's own
-      // `ALTER TABLE … DROP COLUMN` does not catch this either.
-      {
-        const keptSources = new Set(
-          spec.columns.map((c) => (c.originalName ?? c.name).toLowerCase()),
-        );
-        const dropped = [...existing].filter(
-          (name) => !keptSources.has(name.toLowerCase()),
-        );
-        if (dropped.length > 0) {
-          const dependents: string[] = [];
-          const scan = (names: string[], sqls: string[], kind: string) => {
-            for (let i = 0; i < names.length; i++) {
-              const sql = sqls[i] ?? "";
-              // Only objects that mention this table are candidates, so an
-              // unrelated object with a same-named column is not flagged.
-              if (!referencesIdentifier(sql, spec.originalName)) continue;
-              const hit = dropped.find((col) => referencesIdentifier(sql, col));
-              if (hit) dependents.push(`${kind} "${names[i]}" (uses ${hit})`);
-            }
-          };
-          scan(triggerNames, triggerSqls, "trigger");
-          scan(viewNames, viewSqls, "view");
-          if (dependents.length > 0) {
-            throw new Error(
-              `Cannot drop ${dropped.length === 1 ? "column" : "columns"} ${dropped
-                .map((c) => `"${c}"`)
-                .join(", ")}: still referenced by ${dependents.join(", ")}. ` +
-                `Drop or rewrite the dependent object first.`,
-            );
-          }
-        }
-      }
-
-      // CHECK constraints live only in the original CREATE text, and the
-      // form does not model them, so they are read back out and re-declared
-      // (as table-level constraints, which is legal for either kind). One
-      // written on a column goes with that column; a table-level one that
-      // still names a dropped column blocks the drop, as SQLite's own
-      // `ALTER TABLE … DROP COLUMN` does.
-      {
-        const keptSources = new Set(
-          spec.columns.map((c) => (c.originalName ?? c.name).toLowerCase()),
-        );
-        const droppedCols = [...existing].filter(
-          (name) => !keptSources.has(name.toLowerCase()),
-        );
-        const droppedSet = new Set(droppedCols.map((name) => name.toLowerCase()));
-        let originalSql = "";
-        const stmt = d.prepare(
-          `SELECT sql FROM sqlite_master WHERE type = 'table' AND name = $n`,
-        );
-        try {
-          stmt.bind({ $n: spec.originalName });
-          if (stmt.step()) originalSql = String(getRow(stmt)[0] ?? "");
-        } finally {
-          stmt.finalize();
-        }
-        for (const check of extractCheckConstraints(originalSql)) {
-          if (check.column && droppedSet.has(check.column.toLowerCase())) continue;
-          const blocker = droppedCols.find((col) =>
-            referencesIdentifier(check.expression, col),
-          );
-          if (blocker) {
-            throw new Error(
-              `Cannot drop column "${blocker}": a CHECK constraint still uses it (${check.expression}). ` +
-                `Remove the constraint first.`,
-            );
-          }
-          // Only column renames apply inside an expression; `patchDdl` would
-          // also rewrite a column that happens to share the table's name.
-          let expression = check.expression;
-          for (const [oldCol, newCol] of renameMap) {
-            const escaped = oldCol.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-            expression = expression.replace(
-              new RegExp(`(?<![\\w"])"?${escaped}"?(?![\\w"])`, "g"),
-              quoteIdent(newCol),
-            );
-          }
-          defs.push(
-            `${check.name ? `CONSTRAINT ${quoteIdent(check.name)} ` : ""}CHECK (${expression})`,
-          );
-        }
-      }
-
-      const tmpName = `${spec.newName}__new`;
-      // Foreign keys stay off inside the transaction during the rebuild.
-      d.exec("PRAGMA foreign_keys = OFF;");
-      d.exec("BEGIN");
+      const { statements, workingName } = planRebuild(d, spec);
       try {
-        // Drop views/triggers before touching the table (see above).
-        for (const name of viewNames) {
-          d.exec(`DROP VIEW IF EXISTS ${quoteIdent(name)}`);
-        }
-        for (const name of triggerNames) {
-          d.exec(`DROP TRIGGER IF EXISTS ${quoteIdent(name)}`);
-        }
-        d.exec(`CREATE TABLE ${quoteIdent(tmpName)} (${defs.join(", ")})`);
-        if (sourceCols.length > 0) {
-          d.exec(
-            `INSERT INTO ${quoteIdent(tmpName)} (${targetCols.join(", ")}) SELECT ${sourceCols.join(", ")} FROM ${quoteIdent(spec.originalName)}`,
-          );
-        }
-        d.exec(`DROP TABLE ${quoteIdent(spec.originalName)}`);
-        d.exec(
-          `ALTER TABLE ${quoteIdent(tmpName)} RENAME TO ${quoteIdent(spec.newName)}`,
-        );
-        // Recreate indexes/triggers/views with patched DDL, silently
-        // skipping any that reference a deleted column.
-        for (const sql of indexSqls) {
-          try {
-            d.exec(patchDdl(sql));
-          } catch {
-            // Index references a deleted column, drop it silently.
-          }
-        }
-        for (const sql of triggerSqls) {
-          try {
-            d.exec(patchDdl(sql));
-          } catch {
-            // Trigger references a deleted column, drop it silently.
-          }
-        }
-        for (const sql of viewSqls) {
-          try {
-            d.exec(patchDdl(sql));
-          } catch {
-            // View references a deleted column, drop it silently.
-          }
-        }
-        d.exec("COMMIT");
+        for (const sql of statements) d.exec(sql);
       } catch (err) {
         try {
           d.exec("ROLLBACK");
         } catch {
-          // ignore rollback failure
+          // Nothing was open: a single statement failed on its own.
         }
-        // The failure names the staging table (`orders__new.note`), which
-        // the reader has never seen. Report it against the real one.
-        if (err instanceof Error && err.message.includes(tmpName)) {
-          throw new Error(err.message.split(tmpName).join(spec.newName));
+        // The failure names the table being filled (`orders__new.note`),
+        // which the reader has never seen. Report it against the real one.
+        if (err instanceof Error && workingName && err.message.includes(workingName)) {
+          throw new Error(err.message.split(workingName).join(spec.newName));
         }
         throw err;
       } finally {
-        d.exec("PRAGMA foreign_keys = ON;");
+        d.exec("PRAGMA legacy_alter_table = OFF; PRAGMA foreign_keys = ON;");
       }
     },
     getDDL(name: string) {

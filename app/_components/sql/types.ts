@@ -101,45 +101,16 @@ export interface ModifyColumnDraft {
   generated: { expression: string; storageType: "VIRTUAL" | "STORED" } | null;
 }
 
+/** The structure drawer's form, for an existing table or a new one. */
 export interface ModifyDialogState {
+  /** Name of the table being edited; empty for a new one. */
   originalName: string;
   newName: string;
   columns: ModifyColumnDraft[];
-  /** Serialised snapshot of the dialog at open-time; compare with
-   *  `modifyDialogSignature` to decide whether anything has changed.
-   *  An empty string means the dialog is for a brand-new table and is
-   *  always considered dirty. */
-  originalSignature: string;
-  /** Signature of a new-table form as it first opened. The unsaved-changes
-   *  guard compares against it, since `originalSignature` is empty there. */
-  pristineSignature?: string;
-}
-
-/** Stable JSON string of every user-editable ModifyDialogState field;
- *  comparing against `originalSignature` reliably detects changes. */
-export function modifyDialogSignature(
-  state: Pick<ModifyDialogState, "newName" | "columns">,
-): string {
-  return JSON.stringify({
-    name: state.newName.trim(),
-    columns: state.columns.map((c) => ({
-      originalName: c.originalName,
-      name: c.name.trim(),
-      type: c.type,
-      notNull: c.notNull,
-      primaryKey: c.primaryKey,
-      autoIncrement: c.autoIncrement,
-      unique: c.unique,
-      defaultValue: c.defaultValue.trim(),
-      fkTable: c.fkTable,
-      fkColumn: c.fkColumn,
-      fkOnDelete: c.fkOnDelete || "NO ACTION",
-      fkOnUpdate: c.fkOnUpdate || "NO ACTION",
-      generated: c.generated
-        ? { expression: c.generated.expression.trim(), storageType: c.generated.storageType }
-        : null,
-    })),
-  });
+  /** The form as it opened. What has changed since (the count on the Save
+   *  button, the marked rows, the unsaved-changes guard) is read off the
+   *  difference; see `structureChanges`. */
+  initial: { newName: string; columns: ModifyColumnDraft[] };
 }
 
 export interface ImportColComparison {

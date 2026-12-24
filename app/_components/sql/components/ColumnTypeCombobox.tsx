@@ -16,17 +16,14 @@ import {
  *  and they had drifted: the Postgres one had been fixed to keep showing a
  *  typed custom type after blur, while the SQLite and DuckDB ones still
  *  blanked the field (the value was applied, but the reader could no longer
- *  see what would be created).
- *
- *  `classPrefix` keeps each dialect's existing class names, which the
- *  stylesheet and the e2e specs select on. */
+ *  see what would be created). */
 export function ColumnTypeCombobox({
   value,
   onChange,
   groups,
   isValidCustomType,
   placeholder,
-  classPrefix,
+  ariaLabel = "Column type",
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -35,7 +32,7 @@ export function ColumnTypeCombobox({
    *  Rejected text reverts to the committed type on blur. */
   isValidCustomType: (type: string) => boolean;
   placeholder: string;
-  classPrefix: string;
+  ariaLabel?: string;
 }) {
   const options = useMemo(() => groups.flatMap((g) => g.types), [groups]);
   const [inputVal, setInputVal] = useState(value);
@@ -90,11 +87,12 @@ export function ColumnTypeCombobox({
       openOnInputClick
       autoHighlight
     >
-      <div className={`${classPrefix}-input-group`}>
+      <div className="playground-type-input-group">
         <Combobox.Input
-          className={`sql-rename-input sql-modify-col-type ${classPrefix}-input`}
+          className="playground-type-input"
           placeholder={placeholder}
-          aria-label="Column type"
+          aria-label={ariaLabel}
+          title={value}
           onFocus={() => {
             focusedRef.current = true;
           }}
@@ -111,28 +109,28 @@ export function ColumnTypeCombobox({
           }}
         />
         <Combobox.Trigger
-          className={`${classPrefix}-trigger`}
+          className="playground-type-trigger"
           aria-label="Open type list"
         >
-          <ChevronDown size={14} />
+          <ChevronDown size={13} aria-hidden="true" />
         </Combobox.Trigger>
       </div>
       <Combobox.Portal>
         <Combobox.Positioner
           sideOffset={4}
           align="start"
-          className={`${classPrefix}-positioner`}
+          className="playground-type-positioner"
         >
-          <Combobox.Popup className={`bui-select-popup ${classPrefix}-popup`}>
+          <Combobox.Popup className="bui-select-popup playground-type-popup">
             <Combobox.List>
               {visibleGroups.map((group) => (
                 <Combobox.Group
                   key={group.label}
-                  className={`${classPrefix}-group`}
+                  className="playground-type-group"
                 >
                   {group.label && (
                     <Combobox.GroupLabel
-                      className={`${classPrefix}-group-label`}
+                      className="playground-type-group-label"
                     >
                       {group.label}
                     </Combobox.GroupLabel>
@@ -149,7 +147,7 @@ export function ColumnTypeCombobox({
                 </Combobox.Group>
               ))}
               {visibleGroups.length === 0 && (
-                <div className={`${classPrefix}-empty`}>
+                <div className="playground-type-empty">
                   No matching built-in types. You can keep the typed value.
                 </div>
               )}

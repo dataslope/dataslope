@@ -55,7 +55,7 @@ export function renderPgCreateTable(
     if (!col.foreignKey?.table || !col.foreignKey.column) continue;
     defs.push(
       [
-        `  FOREIGN KEY (${quoteIdent(col.name)}) REFERENCES ${quoteIdent(col.foreignKey.table)}(${quoteIdent(col.foreignKey.column)})`,
+        `  FOREIGN KEY (${quoteIdent(col.name)}) REFERENCES ${quoteIdent(schema)}.${quoteIdent(col.foreignKey.table)}(${quoteIdent(col.foreignKey.column)})`,
         `ON DELETE ${normalizeFkAction(col.foreignKey.onDelete)}`,
         `ON UPDATE ${normalizeFkAction(col.foreignKey.onUpdate)}`,
       ].join(" "),

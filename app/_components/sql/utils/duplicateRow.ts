@@ -402,7 +402,7 @@ export function constraintInfoFromColumns(
       name: col.name,
       isPrimaryKey: col.pk > 0,
       isAutoIncrement,
-      isUnique: col.unique === true,
+      isUnique: col.unique === true || col.compositeUnique === true,
       autoPopulated:
         isAutoIncrement || defaultGeneratesUniqueValue(col.defaultValue),
       type: col.type,

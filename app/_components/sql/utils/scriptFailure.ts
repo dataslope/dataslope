@@ -56,3 +56,8 @@ export function dropRepeatedErrorBlocks(message: string): string {
   }
   return kept.join("\n\n");
 }
+
+/** Why a structure change is refused while the user has a transaction open:
+ *  saving runs one of its own, and a failure there would undo theirs. */
+export const OPEN_TRANSACTION =
+  "A transaction is open. Run COMMIT or ROLLBACK, then save again.";

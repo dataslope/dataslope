@@ -39,6 +39,7 @@ const USERS: PgCurrentTable = {
       foreignKeys: [
         {
           constraint: "users_team_id_fkey",
+          schema: "public",
           table: "teams",
           column: "team_id",
           onDelete: "NO ACTION",
@@ -187,7 +188,7 @@ describe("planPgAlter", () => {
     };
     expect(plan(spec).statements).toEqual([
       `ALTER TABLE "public"."users" DROP CONSTRAINT "users_team_id_fkey"`,
-      `ALTER TABLE "public"."users" ADD FOREIGN KEY ("team_id") REFERENCES "teams"("team_id") ON DELETE CASCADE ON UPDATE NO ACTION`,
+      `ALTER TABLE "public"."users" ADD FOREIGN KEY ("team_id") REFERENCES "public"."teams"("team_id") ON DELETE CASCADE ON UPDATE NO ACTION`,
     ]);
   });
 

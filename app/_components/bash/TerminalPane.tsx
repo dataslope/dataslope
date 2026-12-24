@@ -177,15 +177,19 @@ export const TerminalPane = forwardRef<TerminalPaneHandle, Props>(function Termi
       onPointerDownCapture={onFocus}
     >
       <header className="bpg-pane-head">
-        <button
-          type="button"
-          className="bpg-grip"
-          aria-label={`Drag ${title} to move it`}
-          title="Drag to move this terminal"
-          {...drag}
-        >
-          <GripVertical size={14} aria-hidden="true" />
-        </button>
+        {/* The grip and the close are for a terminal with neighbors: a lone
+            one has nowhere to go, and the last one stays open. */}
+        {canClose && (
+          <button
+            type="button"
+            className="bpg-grip"
+            aria-label={`Drag ${title} to move it`}
+            title="Drag to move this terminal"
+            {...drag}
+          >
+            <GripVertical size={14} aria-hidden="true" />
+          </button>
+        )}
 
         {renaming === null ? (
           <button
@@ -285,16 +289,11 @@ export const TerminalPane = forwardRef<TerminalPaneHandle, Props>(function Termi
           </Menu.Portal>
         </Menu.Root>
 
-        <button
-          type="button"
-          className="bpg-pane-close"
-          onClick={onClose}
-          disabled={!canClose}
-          aria-label={canClose ? `Close ${title}` : "The last terminal stays open"}
-          title={canClose ? "Close" : "The last terminal stays open"}
-        >
-          <X size={14} aria-hidden="true" />
-        </button>
+        {canClose && (
+          <button type="button" className="bpg-pane-close" onClick={onClose} aria-label={`Close ${title}`} title="Close">
+            <X size={14} aria-hidden="true" />
+          </button>
+        )}
       </header>
 
       <div className="bpg-term">

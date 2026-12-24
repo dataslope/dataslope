@@ -1,0 +1,1371 @@
+/* ─── SQL playground drawers ──────────────────────────────────────────
+ * The panels that slide in from the right to change a database: edit a
+ * table's structure, add a table, a row, an index or a view, duplicate a
+ * row. One set of rules for all of them and for all three engines; loaded
+ * through `sqlPlayground.css`.
+ *
+ * The rule for what gets drawn: no borders. Things are told apart by space
+ * and by one tint (`--sd-fill`), and a control that does nothing until it is
+ * wanted (a drag handle, an unset constraint, a remove button) stays quiet
+ * until its row is hovered or focused. Touch screens, which have no hover,
+ * always show them.
+ */
+
+/* Tokens. Repeated on the popups because those are portaled to <body>,
+   outside the drawer they belong to. */
+.sql-drawer,
+.sql-structure-ref-popup,
+.sql-structure-help,
+.sql-drawer-select-popup {
+  --sd-fill: var(--bg3);
+  --sd-fill-hover: color-mix(in srgb, var(--text) 5%, var(--bg3));
+  --sd-dot: color-mix(in srgb, var(--text) 28%, var(--bg));
+  --sd-box: color-mix(in srgb, var(--text) 45%, var(--bg));
+  --sd-on: var(--ds-blue-300);
+  --sd-on-bg: var(--ds-blue-900);
+  --sd-on-strong: var(--ds-blue-100);
+  --sd-red: var(--ds-red-400);
+  --sd-ring: 0 0 0 2px var(--ds-blue-500);
+}
+html[data-playground-theme="light"]
+  :is(
+    .sql-drawer,
+    .sql-structure-ref-popup,
+    .sql-structure-help,
+    .sql-drawer-select-popup
+  ) {
+  --sd-fill: var(--bg2);
+  --sd-fill-hover: color-mix(in srgb, var(--text) 4%, var(--bg2));
+  --sd-on: var(--ds-blue-700);
+  --sd-on-bg: var(--ds-blue-100);
+  --sd-on-strong: var(--ds-blue-800);
+  --sd-red: var(--ds-red-700);
+}
+
+/* ─── Shell ─── */
+.sql-drawer-backdrop {
+  /* Lighter than behind a centered confirm: the page beside the drawer is
+     what the form is about, so it stays readable. */
+  background: #0008;
+  backdrop-filter: none;
+}
+html[data-playground-theme="light"] .sql-drawer-backdrop {
+  background: #1b1f2440;
+}
+.sql-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 401;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  box-shadow: 0 0 48px #0003;
+  outline: none;
+  transition:
+    transform 0.22s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.22s ease;
+}
+html[data-playground-theme="dark"] .sql-drawer {
+  box-shadow: 0 0 60px #000a;
+}
+.sql-drawer[data-starting-style],
+.sql-drawer[data-ending-style] {
+  transform: translateX(100%);
+  opacity: 0;
+}
+.sql-drawer-table {
+  width: min(1000px, calc(100vw - 48px));
+}
+.sql-drawer-form {
+  width: min(480px, 100vw);
+}
+.sql-drawer > form {
+  display: contents;
+}
+.sql-drawer-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 26px 28px 22px;
+}
+.sql-drawer-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+.sql-drawer-eyebrow {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+.sql-drawer-title {
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 600;
+  /* As tall as the editable title, so a name sits at one height in both. */
+  line-height: 40px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sql-drawer-title-input {
+  height: 40px;
+  width: 420px;
+  max-width: 100%;
+  margin-left: -8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 600;
+}
+.sql-drawer-title-input.is-long {
+  width: calc(100% + 8px);
+  max-width: none;
+  height: 36px;
+  font-size: 15px;
+}
+.sql-drawer-title-input::placeholder {
+  color: var(--text-dim);
+  opacity: 1;
+}
+.sql-drawer-title-input:hover {
+  background: var(--sd-fill);
+}
+.sql-drawer-title-input:focus {
+  background: transparent;
+  box-shadow: var(--sd-ring);
+}
+.sql-drawer-title-input[aria-invalid="true"] {
+  box-shadow: 0 0 0 2px var(--ds-red-600);
+}
+.sql-drawer-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.sql-drawer-close:hover {
+  background: var(--sd-fill);
+  color: var(--text);
+}
+.sql-drawer-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.sql-drawer-form .sql-drawer-body {
+  /* Room for a focus ring, which the scroll container would clip. */
+  padding: 2px 28px 8px;
+}
+.sql-drawer-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 28px 20px;
+}
+.sql-drawer-spacer {
+  flex: 1;
+}
+
+/* Labels for screen readers only. The playground loads no utility classes, so
+   the usual recipe is spelled out. */
+.sql-drawer .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ─── Buttons ─── */
+.sql-drawer-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.sql-drawer-btn:hover:not(:disabled) {
+  background: var(--sd-fill);
+}
+.sql-drawer-btn.is-primary {
+  padding: 0 16px;
+  background: var(--ds-blue-650);
+  color: #fff;
+  font-weight: 500;
+}
+.sql-drawer-btn.is-primary:hover:not(:disabled) {
+  background: var(--ds-blue-700);
+}
+.sql-drawer-btn.is-primary:disabled {
+  background: var(--sd-fill);
+  color: var(--text-dim);
+}
+.sql-drawer-btn:disabled {
+  cursor: default;
+  color: var(--text-dim);
+}
+.sql-drawer-btn.is-danger {
+  color: var(--sd-red);
+}
+.sql-drawer-btn.is-muted {
+  color: var(--text-muted);
+}
+.sql-drawer-btn.is-ink {
+  color: var(--sd-on);
+  font-size: 13px;
+  font-weight: 500;
+}
+.sql-drawer-btn.is-soft {
+  background: var(--sd-fill);
+}
+/* An icon has air of its own around it, so its side takes less padding. */
+.sql-drawer-footer > .sql-drawer-btn {
+  gap: 7px;
+  padding-left: 11px;
+}
+.sql-drawer-footer > .sql-drawer-btn.is-primary {
+  padding-left: 13px;
+}
+.sql-drawer-footer > .sql-drawer-btn > svg {
+  flex-shrink: 0;
+}
+.sql-drawer-footer > .sql-drawer-btn.is-danger {
+  margin-left: -11px;
+}
+:is(
+  .sql-drawer-btn,
+  .sql-drawer-close,
+  .sql-structure-ref,
+  .sql-structure-flag,
+  .sql-structure-remove,
+  .sql-structure-grip,
+  .sql-structure-heading,
+  .sql-structure-item-head,
+  .sql-structure-item-flags button,
+  .sql-structure-object-head button,
+  .sql-drawer-chip,
+  .sql-drawer-toggle
+):focus-visible {
+  outline: none;
+  box-shadow: var(--sd-ring);
+}
+
+/* ─── Fields ─── */
+.sql-drawer-field {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--sd-fill);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+.sql-drawer-field:hover {
+  background: var(--sd-fill-hover);
+}
+input.sql-drawer-field,
+textarea.sql-drawer-field {
+  padding: 0 12px;
+  outline: none;
+}
+textarea.sql-drawer-field {
+  display: block;
+  min-height: 132px;
+  padding: 10px 12px;
+  line-height: 1.6;
+  resize: vertical;
+}
+.sql-drawer-field > input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0 12px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.sql-drawer-field::placeholder,
+.sql-drawer-field > input::placeholder,
+.sql-drawer-select-placeholder {
+  color: var(--text-dim);
+  opacity: 1;
+}
+.sql-drawer-field:focus-within,
+.sql-drawer-field:focus {
+  background: var(--bg);
+  box-shadow: var(--sd-ring);
+}
+.sql-drawer-field[aria-invalid="true"] {
+  box-shadow: 0 0 0 2px var(--ds-red-600);
+}
+.sql-drawer-note {
+  flex-shrink: 0;
+  max-width: 60%;
+  overflow: hidden;
+  padding-right: 12px;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sql-drawer-note.is-required {
+  color: var(--sd-red);
+}
+.sql-drawer-toggle {
+  flex-shrink: 0;
+  height: 28px;
+  margin-right: 4px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--sd-on);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.sql-drawer-toggle:hover {
+  background: var(--sd-on-bg);
+}
+.sql-drawer-select {
+  gap: 8px;
+  padding: 0 12px;
+  outline: none;
+  text-align: left;
+  cursor: pointer;
+}
+.sql-drawer-select > .sql-drawer-note {
+  padding-right: 0;
+}
+.sql-drawer-select-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sql-drawer-select > svg {
+  flex-shrink: 0;
+  color: var(--text-dim);
+}
+/* Base UI places a popup through an element of its own around it, so the
+   order against the drawer (401) is set there. The confirm dialogs that open
+   over a drawer sit higher still. */
+.sql-drawer-select-positioner,
+.playground-type-positioner {
+  z-index: 520;
+}
+.sql-structure-ref-positioner,
+.sql-structure-help-positioner {
+  z-index: 510;
+}
+.sql-drawer-select-popup {
+  max-height: 280px;
+  min-width: var(--anchor-width);
+  overflow: auto;
+  font-family: var(--font-mono);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.sql-drawer-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.sql-drawer input[type="checkbox"],
+.sql-drawer input[type="radio"] {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: var(--ds-blue-500);
+}
+.sql-drawer-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.sql-drawer-errors {
+  margin: 8px 0 0;
+  color: var(--sd-red);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.sql-drawer-errors p {
+  margin: 0;
+}
+/* SQL that the drawer will run, or has read. */
+.sql-drawer-code {
+  margin: 0;
+  padding: 14px 16px;
+  overflow-wrap: anywhere;
+  border-radius: 10px;
+  background: var(--sd-fill);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+
+.sql-drawer-code.is-empty {
+  color: var(--text-muted);
+}
+
+/* Label beside field, in the narrow drawers. */
+.sql-drawer-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.sql-drawer-row {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: center;
+}
+.sql-drawer-row.is-tall {
+  align-items: start;
+}
+.sql-drawer-row > :first-child {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.sql-drawer-row.is-tall > :first-child {
+  padding-top: 8px;
+}
+.sql-drawer-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.sql-drawer-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.sql-drawer-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sql-drawer-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--sd-fill);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.sql-drawer-chip:hover {
+  background: var(--sd-fill-hover);
+}
+.sql-drawer-chip[aria-pressed="true"] {
+  padding-left: 10px;
+  background: var(--sd-on-bg);
+  color: var(--sd-on-strong);
+}
+.sql-drawer-chip > b {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ─── Structure: the column table ─── */
+.sql-structure {
+  padding: 0 20px 24px;
+  outline: none;
+}
+.sql-structure-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+.sql-structure-table col.is-gutter {
+  width: 28px;
+}
+.sql-structure-table col.is-type {
+  width: 172px;
+}
+.sql-structure-table col.is-flag {
+  width: 66px;
+}
+.sql-structure-table col.is-identity {
+  width: 70px;
+}
+.sql-structure-table col.is-default {
+  width: 116px;
+}
+.sql-structure-table col.is-ref {
+  width: 172px;
+}
+.sql-structure-table col.is-remove {
+  width: 36px;
+}
+/* "Auto-increment" is a wide heading. SQLite's types are short, so they give
+   it the room and the names keep theirs. */
+.sql-structure-table.is-sqlite col.is-identity {
+  width: 104px;
+}
+.sql-structure-table.is-sqlite col.is-type {
+  width: 124px;
+}
+.sql-structure-table.is-sqlite col.is-default {
+  width: 108px;
+}
+.sql-structure-table th {
+  padding: 0 8px 8px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+.sql-structure-table th.is-center {
+  padding-right: 0;
+  padding-left: 0;
+  text-align: center;
+}
+.sql-structure-heading {
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: help;
+}
+.sql-structure-heading:hover,
+.sql-structure-heading[data-popup-open] {
+  color: var(--text);
+}
+.sql-structure-help {
+  max-width: 240px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.sql-structure-table td {
+  height: 38px;
+  padding: 0;
+  vertical-align: middle;
+}
+.sql-structure-table td.is-center {
+  text-align: center;
+}
+.sql-structure-row > td:first-child {
+  border-radius: 8px 0 0 8px;
+}
+.sql-structure-row > td:last-child {
+  border-radius: 0 8px 8px 0;
+}
+.sql-structure-row:hover > td {
+  background: var(--sd-fill);
+}
+.sql-structure-row.is-dragging {
+  position: relative;
+  z-index: 1;
+}
+.sql-structure-row.is-dragging > td {
+  background: var(--sd-fill-hover);
+}
+/* What a row lets you do, faint until the row is in use. */
+.sql-structure-quiet {
+  opacity: 0.5;
+}
+.sql-structure-row:is(:hover, :focus-within, .is-dragging) .sql-structure-quiet,
+.sql-structure-generated:is(:hover, :focus-within) .sql-structure-quiet,
+.sql-structure-object:is(:hover, :focus-within) .sql-structure-quiet,
+.sql-structure-item .sql-structure-quiet,
+.sql-structure-quiet[data-popup-open] {
+  opacity: 1;
+}
+.sql-structure-gutter {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+}
+.sql-structure-grip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-dim);
+  cursor: grab;
+  touch-action: none;
+}
+.sql-structure-grip:active {
+  cursor: grabbing;
+}
+.sql-structure-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--ds-blue-500);
+}
+.sql-structure-gutter > .sql-structure-dot {
+  position: absolute;
+  pointer-events: none;
+}
+/* Beside the drag handle rather than on top of it. */
+.sql-structure-gutter > .sql-structure-dot.beside {
+  left: -2px;
+}
+.sql-structure-input {
+  display: block;
+  width: 100%;
+  height: 38px;
+  padding: 0 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 6px;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  text-overflow: ellipsis;
+}
+.sql-structure-input.is-name {
+  font-weight: 500;
+}
+.sql-structure-input::placeholder {
+  color: var(--text-dim);
+  opacity: 1;
+}
+:is(.sql-structure-input, .playground-type-input):focus {
+  background: var(--bg);
+  box-shadow: var(--sd-ring);
+}
+.sql-structure-input[aria-invalid="true"] {
+  box-shadow: 0 0 0 2px var(--ds-red-600);
+}
+.sql-structure-flag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sd-on);
+  vertical-align: middle;
+  cursor: pointer;
+}
+.sql-structure-flag > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 4px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--sd-dot);
+}
+.sql-structure-row:hover .sql-structure-flag:not(:disabled) > span,
+.sql-structure-flag:focus-visible > span {
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--sd-box);
+  border-radius: 5px;
+  background: transparent;
+}
+.sql-structure-flag[aria-checked="true"][aria-checked="true"] > span,
+.sql-structure-row:hover
+  .sql-structure-flag[aria-checked="true"]:not(:disabled)
+  > span {
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--sd-on-bg);
+}
+.sql-structure-flag:disabled {
+  cursor: not-allowed;
+}
+.sql-structure-flag:disabled > span {
+  opacity: 0.45;
+}
+.sql-structure-ref {
+  display: block;
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--sd-on);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.sql-structure-ref:is(:hover, [data-popup-open]) {
+  background: var(--sd-on-bg);
+  color: var(--sd-on-strong);
+}
+.sql-structure-ref.is-empty {
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+}
+.sql-structure-ref.is-empty:is(:hover, [data-popup-open]) {
+  background: var(--sd-fill-hover);
+  color: var(--text);
+}
+.sql-structure-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-dim);
+  vertical-align: middle;
+  cursor: pointer;
+}
+.sql-structure-remove:hover {
+  color: var(--sd-red);
+}
+.sql-structure-add {
+  margin-top: 6px;
+  padding: 0 12px 0 8px;
+}
+.sql-structure > .sql-drawer-errors {
+  margin: 8px 8px 0;
+}
+
+/* ─── Structure: the type picker ─── */
+.playground-type-input-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+.playground-type-input {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  padding: 0 26px 0 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 6px;
+  outline: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  text-overflow: ellipsis;
+}
+.playground-type-input:focus {
+  color: var(--text);
+}
+.playground-type-input::placeholder {
+  color: var(--text-dim);
+  opacity: 1;
+}
+.playground-type-trigger {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text-dim);
+  opacity: 0;
+  cursor: pointer;
+}
+.playground-type-trigger[data-popup-open],
+.playground-type-input-group:focus-within .playground-type-trigger,
+.sql-structure-row:hover .playground-type-trigger,
+.sql-structure-item .playground-type-trigger {
+  opacity: 1;
+}
+.playground-type-trigger:hover {
+  color: var(--text);
+}
+.playground-type-popup {
+  max-height: 280px;
+  min-width: 220px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.playground-type-group-label {
+  padding: 8px 10px 4px;
+  color: var(--text-dim);
+  font-size: 12px;
+}
+.playground-type-empty {
+  padding: 8px 10px;
+  color: var(--text-dim);
+  font-size: 12px;
+}
+
+/* ─── Structure: the reference picker ─── */
+.sql-structure-ref-popup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 280px;
+  max-width: calc(100vw - 24px);
+  padding: 14px 14px 12px;
+  border: 0;
+  border-radius: 12px;
+  box-shadow:
+    0 12px 32px #1b1f2429,
+    0 1px 3px #1b1f241a;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  outline: none;
+}
+html[data-playground-theme="light"] .sql-structure-ref-popup,
+html[data-playground-theme="light"] .sql-structure-help {
+  background: var(--bg);
+}
+html[data-playground-theme="dark"] .sql-structure-ref-popup,
+html[data-playground-theme="dark"] .sql-structure-help {
+  background: var(--bg3);
+  box-shadow: 0 16px 40px #0009;
+}
+html[data-playground-theme="dark"] .sql-structure-ref-popup {
+  --sd-fill: color-mix(in srgb, var(--text) 9%, var(--bg3));
+  --sd-fill-hover: color-mix(in srgb, var(--text) 14%, var(--bg3));
+}
+.sql-structure-ref-title {
+  margin: 0 0 2px;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sql-structure-ref-row {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  align-items: center;
+}
+.sql-structure-ref-row .sql-drawer-field {
+  min-height: 34px;
+  border-radius: 7px;
+  font-size: 12.5px;
+}
+.sql-structure-ref-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+.sql-structure-ref-actions .sql-drawer-btn {
+  height: 32px;
+  font-size: 13px;
+}
+.sql-structure-ref-actions .is-danger {
+  margin-right: auto;
+  margin-left: -14px;
+}
+
+/* ─── Structure: what follows the columns ─── */
+.sql-structure-generated,
+.sql-structure-objects,
+.sql-structure-sql {
+  margin: 26px 8px 0;
+}
+.sql-structure-objects > h3,
+.sql-structure-sql > h3 {
+  margin: 0 0 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.sql-structure-generated > header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  margin-bottom: 4px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.sql-structure-generated > header > .is-name {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+}
+.sql-structure-generated > header > .is-type {
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+.sql-structure-generated .sql-structure-remove {
+  margin-left: auto;
+}
+.sql-structure-storage {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.sql-structure-storage > select {
+  border: 0;
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--sd-on);
+  font: inherit;
+  cursor: pointer;
+}
+.sql-structure-storage > select:focus-visible {
+  outline: none;
+  box-shadow: var(--sd-ring);
+}
+/* The class is doubled to outrank the editor theme, which CodeMirror mounts
+   at run time and so after this file. */
+.sql-gen-expr-editor .cm-editor.cm-editor {
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--sd-fill);
+  font-size: 12.5px;
+  text-align: left;
+}
+.sql-gen-expr-editor .cm-editor.cm-focused {
+  outline: none;
+  box-shadow: var(--sd-ring);
+}
+.sql-gen-expr-editor .cm-scroller {
+  max-height: 200px;
+  overflow: hidden auto;
+  line-height: 1.65;
+}
+.sql-gen-expr-editor .cm-content {
+  padding: 14px 16px;
+}
+.sql-gen-expr-editor .cm-line {
+  padding: 0;
+}
+.sql-structure-object-head {
+  display: flex;
+  align-items: center;
+  margin: 0 -8px;
+  border-radius: 8px;
+}
+.sql-structure-object-head:hover {
+  background: var(--sd-fill);
+}
+.sql-structure-object-head > button:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.sql-structure-object-head > button:first-child > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sql-structure-object-head > button:first-child > svg {
+  flex-shrink: 0;
+  color: var(--text-dim);
+  transition: transform 0.15s ease;
+}
+.sql-structure-object-head > button[aria-expanded="true"] > svg {
+  transform: rotate(90deg);
+}
+.sql-structure-object > .sql-drawer-code {
+  margin: 4px 0 10px;
+}
+
+/* ─── Structure on a phone: one line per column ─── */
+.sql-structure-item.is-open {
+  margin: 4px 0;
+  border-radius: 12px;
+  background: var(--sd-fill);
+}
+.sql-structure-item-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sql-structure-item-head.is-invalid {
+  box-shadow: 0 0 0 2px var(--ds-red-600);
+}
+.sql-structure-item-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 500;
+}
+.sql-structure-item-name > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sql-structure-item-type {
+  max-width: 45vw;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sql-structure-item-summary {
+  grid-column: 1 / -1;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+  color: var(--sd-on);
+  font-size: 13px;
+}
+.sql-structure-item-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 12px 10px;
+}
+.sql-structure-item-row {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  align-items: center;
+  color: var(--text-muted);
+  font-size: 13.5px;
+}
+.sql-structure-item-row
+  :is(.sql-structure-input, .playground-type-input, .sql-structure-ref) {
+  height: 44px;
+  padding-left: 12px;
+  border-radius: 8px;
+  background: var(--bg);
+  /* Below 16px, a phone browser zooms the page when the field is tapped. */
+  font-size: 16px;
+}
+.sql-structure-item-row .playground-type-input {
+  color: var(--text);
+}
+.sql-structure-item-row .sql-structure-ref {
+  font-size: 14px;
+}
+.sql-structure-item-flags {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.sql-structure-item-flags > button {
+  height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.sql-structure-item-flags > button[aria-pressed="true"] {
+  background: var(--sd-on-bg);
+  color: var(--sd-on-strong);
+}
+.sql-structure-item-flags > button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.sql-structure-item-actions {
+  display: flex;
+  align-items: center;
+}
+.sql-structure-item-actions > .sql-drawer-btn {
+  height: 44px;
+}
+.sql-structure-item-actions > .is-danger {
+  margin-left: auto;
+}
+.sql-structure-item-actions > .sql-drawer-btn:hover:not(:disabled) {
+  background: var(--sd-fill-hover);
+}
+
+/* ─── Add row ─── */
+.sql-add-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sql-add-row-field {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+}
+.sql-add-row-field > label {
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sql-add-row > .sql-drawer-errors {
+  margin-left: 160px;
+}
+.sql-add-row-another {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+/* ─── Duplicate row ─── */
+.sql-duplicate-cols {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+.sql-duplicate-col-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin-bottom: 8px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+.sql-duplicate-col-name {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+}
+.sql-duplicate-col-head code {
+  overflow-wrap: anywhere;
+  font-family: var(--font-mono);
+}
+.sql-duplicate-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 -10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.sql-duplicate-option:hover {
+  background: var(--sd-fill);
+}
+.sql-duplicate-option-hint {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-align: right;
+}
+/* Lined up with the label of the option it belongs to. */
+.sql-duplicate-input {
+  width: calc(100% - 26px);
+  margin: 2px 0 6px 26px;
+}
+
+/* ─── Smaller screens ─── */
+/* Matches NARROW in StructureDrawer.tsx. */
+@media (max-width: 1000px) {
+  .sql-drawer-table {
+    width: min(560px, 100vw);
+  }
+}
+@media (max-width: 560px) {
+  .sql-drawer-header {
+    gap: 8px;
+    padding: 20px 12px 14px 20px;
+  }
+  .sql-drawer-title,
+  .sql-drawer-title-input:not(.is-long) {
+    font-size: 20px;
+  }
+  .sql-drawer-title-input.is-long {
+    font-size: 16px;
+  }
+  .sql-drawer-close {
+    width: 44px;
+    height: 44px;
+  }
+  .sql-structure {
+    padding: 0 8px 20px;
+  }
+  .sql-structure-add {
+    height: 46px;
+    margin-top: 0;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+  .sql-drawer-form .sql-drawer-body {
+    padding: 2px 20px 8px;
+  }
+  .sql-drawer-footer {
+    padding: 12px 20px 20px;
+  }
+  .sql-drawer-footer > .sql-drawer-btn {
+    height: 44px;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+  /* The X closes it, and the row is needed for the other two. */
+  .sql-drawer-table .sql-drawer-cancel {
+    display: none;
+  }
+  .sql-drawer-field > input,
+  input.sql-drawer-field,
+  textarea.sql-drawer-field {
+    height: 44px;
+    font-size: 16px;
+  }
+  textarea.sql-drawer-field {
+    height: auto;
+  }
+  .sql-drawer-select {
+    min-height: 44px;
+  }
+  .sql-drawer-toggle,
+  .sql-drawer-chip {
+    height: 40px;
+  }
+  .sql-add-row-field {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 4px;
+  }
+  .sql-add-row {
+    gap: 14px;
+  }
+  .sql-add-row > .sql-drawer-errors {
+    margin-left: 0;
+  }
+}
+@media (pointer: coarse) {
+  .sql-structure-quiet,
+  .playground-type-trigger {
+    opacity: 1;
+  }
+  .sql-structure-flag:not(:disabled) > span {
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid var(--sd-box);
+    border-radius: 5px;
+    background: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sql-drawer {
+    transition: opacity 0.15s ease;
+  }
+  .sql-drawer[data-starting-style],
+  .sql-drawer[data-ending-style] {
+    transform: none;
+  }
+}

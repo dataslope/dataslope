@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Dialog } from "@base-ui/react/dialog";
-import { X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { buildCreateIndexSql, suggestIndexName } from "../utils/ddl";
+import { DrawerSelect } from "./DrawerSelect";
+import { SideDrawer } from "./SideDrawer";
 
 /**
- * Shared "Create Index" dialog: the syntax is standard SQL across all three
+ * Shared "New index" drawer: the syntax is standard SQL across all three
  * engines, so only the `getColumns` / `onSubmit` callbacks are per-dialect.
  */
 export interface CreateIndexDialogProps {
@@ -21,6 +22,8 @@ export interface CreateIndexDialogProps {
   /** Run the built SQL; resolve `true` on success (closes the dialog). */
   onSubmit: (sql: string, successMessage: string) => Promise<boolean>;
 }
+
+const TABLE_FIELD_ID = "sql-create-index-table";
 
 export function CreateIndexDialog({
   open,
@@ -127,146 +130,147 @@ export function CreateIndexDialog({
     if (ok) onOpenChange(false);
   }
 
-  const noTables = tables.length === 0;
+  const pickTable = (next: string) => {
+    if (next === table) return;
+    setTable(next);
+    setSelected([]);
+    setNameEdited(false);
+    setColumns([]);
+    setColError(null);
+    setLoadingCols(!!next);
+  };
 
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Portal>
-        <Dialog.Backdrop className="confirm-backdrop" />
-        <Dialog.Popup className="confirm-popup sql-create-popup">
-          <div className="sql-create-header">
-            <Dialog.Title className="confirm-title">Create Index</Dialog.Title>
-            <Dialog.Close
-              className="sql-modify-drawer-close"
-              aria-label="Close"
-            >
-              <X size={16} aria-hidden="true" />
-            </Dialog.Close>
+    <SideDrawer
+      open={open}
+      onOpenChange={onOpenChange}
+      size="form"
+      eyebrow="New index"
+      title={
+        <input
+          className="sql-drawer-title-input is-long"
+          value={effectiveName}
+          onChange={(e) => {
+            setNameEdited(true);
+            setIndexName(e.target.value);
+          }}
+          placeholder={suggestedName}
+          spellCheck={false}
+          autoComplete="off"
+          aria-label="Index name"
+        />
+      }
+      onSubmit={() => void handleSubmit()}
+      // The name fills itself in from the columns, so start with the table.
+      initialFocus={() =>
+        document.getElementById(TABLE_FIELD_ID) ?? true
+      }
+      footer={
+        <>
+          <span className="sql-drawer-spacer" />
+          <button
+            type="button"
+            className="sql-drawer-btn"
+            onClick={() => onOpenChange(false)}
+          >
+            <X size={15} aria-hidden="true" />
+            Cancel
+          </button>
+          <button
+            type="submit"
+            className="sql-drawer-btn is-primary"
+            disabled={!canSubmit || !previewSql}
+          >
+            <Plus size={15} aria-hidden="true" />
+            {submitting ? "Creating…" : "Create index"}
+          </button>
+        </>
+      }
+    >
+      {tables.length === 0 ? (
+        <p className="sql-drawer-hint">
+          There are no tables to index yet. Create a table first.
+        </p>
+      ) : (
+        <div className="sql-drawer-rows">
+          <div className="sql-drawer-row">
+            <label htmlFor={TABLE_FIELD_ID}>Table</label>
+            <DrawerSelect
+              id={TABLE_FIELD_ID}
+              value={table}
+              onChange={pickTable}
+              options={tables.map((t) => ({ value: t, label: t }))}
+              ariaLabel="Table to index"
+            />
           </div>
 
-          {noTables ? (
-            <p className="confirm-desc sql-create-empty">
-              There are no tables to index yet. Create a table first.
-            </p>
-          ) : (
-            <div className="sql-create-body">
-              <label className="sql-create-field">
-                <span className="sql-create-label">Table</span>
-                <select
-                  className="sql-create-select"
-                  value={table}
-                  onChange={(e) => {
-                    setTable(e.target.value);
-                    setSelected([]);
-                    setNameEdited(false);
-                    setColumns([]);
-                    setColError(null);
-                    setLoadingCols(!!e.target.value);
-                  }}
-                  aria-label="Table to index"
-                >
-                  {tables.map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <div className="sql-create-field">
-                <span className="sql-create-label">
-                  Columns{" "}
-                  <span className="sql-create-label-hint">
-                    (checked order = index order)
-                  </span>
-                </span>
-                {loadingCols ? (
-                  <div className="sql-create-cols-status">Loading columns…</div>
-                ) : colError ? (
-                  <div className="sql-create-error">{colError}</div>
-                ) : columns.length === 0 ? (
-                  <div className="sql-create-cols-status">No columns found.</div>
-                ) : (
-                  <div className="sql-create-cols" role="group" aria-label="Columns to index">
+          <div className="sql-drawer-row is-tall">
+            <span>Columns</span>
+            <div className="sql-drawer-stack">
+              {loadingCols ? (
+                <p className="sql-drawer-hint">Loading columns…</p>
+              ) : colError ? (
+                <p className="sql-drawer-errors">{colError}</p>
+              ) : columns.length === 0 ? (
+                <p className="sql-drawer-hint">This table has no columns.</p>
+              ) : (
+                <>
+                  <div
+                    className="sql-drawer-chips"
+                    role="group"
+                    aria-label="Columns to index"
+                  >
                     {columns.map((col) => {
-                      const pos = selected.indexOf(col);
+                      const position = selected.indexOf(col);
                       return (
-                        <label key={col} className="sql-create-col">
-                          <input
-                            type="checkbox"
-                            checked={pos >= 0}
-                            onChange={() => toggleColumn(col)}
-                          />
-                          <span className="sql-create-col-name">{col}</span>
-                          {pos >= 0 && (
-                            <span className="sql-create-col-order">
-                              {pos + 1}
-                            </span>
-                          )}
-                        </label>
+                        <button
+                          key={col}
+                          type="button"
+                          className="sql-drawer-chip"
+                          aria-pressed={position >= 0}
+                          onClick={() => toggleColumn(col)}
+                        >
+                          {position >= 0 && <b>{position + 1}</b>}
+                          {col}
+                        </button>
                       );
                     })}
                   </div>
-                )}
-              </div>
-
-              <div className="sql-create-checks">
-                <label className="sql-create-check">
-                  <input
-                    type="checkbox"
-                    checked={unique}
-                    onChange={(e) => setUnique(e.target.checked)}
-                  />
-                  Unique
-                </label>
-                <label className="sql-create-check">
-                  <input
-                    type="checkbox"
-                    checked={ifNotExists}
-                    onChange={(e) => setIfNotExists(e.target.checked)}
-                  />
-                  IF NOT EXISTS
-                </label>
-              </div>
-
-              <label className="sql-create-field">
-                <span className="sql-create-label">Index name</span>
-                <input
-                  className="sql-create-input"
-                  value={effectiveName}
-                  onChange={(e) => {
-                    setNameEdited(true);
-                    setIndexName(e.target.value);
-                  }}
-                  spellCheck={false}
-                  aria-label="Index name"
-                />
-              </label>
-
-              <div className="sql-create-field">
-                <span className="sql-create-label">SQL to run</span>
-                <pre className="sql-create-preview">
-                  {previewSql || "-- select a table and column"}
-                </pre>
-              </div>
+                  <p className="sql-drawer-hint">
+                    Click in the order the index should sort by.
+                  </p>
+                </>
+              )}
             </div>
-          )}
-
-          <div className="confirm-actions">
-            <Dialog.Close className="confirm-btn confirm-btn-secondary">
-              Cancel
-            </Dialog.Close>
-            <button
-              type="button"
-              className="confirm-btn confirm-btn-primary"
-              onClick={() => void handleSubmit()}
-              disabled={!canSubmit || !previewSql}
-            >
-              {submitting ? "Creating…" : "Create Index"}
-            </button>
           </div>
-        </Dialog.Popup>
-      </Dialog.Portal>
-    </Dialog.Root>
+
+          <div className="sql-drawer-row">
+            <span>Options</span>
+            <div className="sql-drawer-inline">
+              <label className="sql-drawer-check">
+                <input
+                  type="checkbox"
+                  checked={unique}
+                  onChange={(e) => setUnique(e.target.checked)}
+                />
+                Unique
+              </label>
+              <label className="sql-drawer-check">
+                <input
+                  type="checkbox"
+                  checked={ifNotExists}
+                  onChange={(e) => setIfNotExists(e.target.checked)}
+                />
+                Only if it does not exist
+              </label>
+            </div>
+          </div>
+
+          <pre className={`sql-drawer-code${previewSql ? "" : " is-empty"}`}>
+            {previewSql || "-- Pick at least one column."}
+          </pre>
+        </div>
+      )}
+    </SideDrawer>
   );
 }

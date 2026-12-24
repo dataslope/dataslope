@@ -49,11 +49,9 @@ import {
   Table,
   TriangleAlert,
   Upload,
-  X,
 } from "lucide-react";
 import { SQLITE_WASM_VERSION } from "../runtime/cdn";
 import type { RuntimeInfo } from "../types";
-import { modifyDialogSignature } from "./types";
 import {
   applyMode,
   applyThemePalette,
@@ -181,8 +179,16 @@ import { useDatabaseActions } from "./hooks/useDatabaseActions";
 import { useQueryHistory } from "./hooks/useQueryHistory";
 import { useEditorResultsSplit } from "./hooks/useEditorResultsSplit";
 import { EDITOR_SPLIT_STORAGE_SUFFIX } from "./utils/editorSplit";
-import { ModifyStructureForm } from "./components/ModifyStructureForm";
-import { useDiscardGuard } from "./components/DiscardGuard";
+import { TableObjects } from "./components/TableObjects";
+import {
+  useStructureDrawers,
+  type StructureBackend,
+} from "./hooks/useStructureDrawers";
+import {
+  SQLITE_STRUCTURE,
+  columnDraft,
+  referenceTargets,
+} from "./utils/structureModel";
 import { consumeStoppedNotice, STOPPED_NOTICE } from "./utils/stopQuery";
 import {
   buildSqliteCreateTableSql,
@@ -298,6 +304,15 @@ export default function SqlPlayground() {
     </Toast.Provider>
   );
 }
+
+/** The key column a new table starts with. */
+const newKeyColumn = () =>
+  columnDraft({
+    name: "id",
+    type: "INTEGER",
+    primaryKey: true,
+    autoIncrement: true,
+  });
 
 function SqlPlaygroundInner() {
   useEffect(() => {
@@ -483,25 +498,11 @@ function SqlPlaygroundInner() {
   const setPendingDbId = useDialogStore((s) => s.setPendingDbId);
   const ddlDialog = useDialogStore((s) => s.ddlDialog);
   const setDdlDialog = useDialogStore((s) => s.setDdlDialog);
-  const modifyDialog = useDialogStore((s) => s.modifyDialog);
-  const setModifyDialog = useDialogStore((s) => s.setModifyDialog);
-  const modifyInvalidColIds = useDialogStore((s) => s.modifyInvalidColIds);
-  const setModifyInvalidColIds = useDialogStore(
-    (s) => s.setModifyInvalidColIds,
-  );
-  const modifyStructureTab = useDialogStore((s) => s.modifyStructureTab);
-  const setModifyStructureTab = useDialogStore((s) => s.setModifyStructureTab);
   const modifyStructureRefreshKey = useDialogStore(
     (s) => s.modifyStructureRefreshKey,
   );
   const addRowDialog = useDialogStore((s) => s.addRowDialog);
   const setAddRowDialog = useDialogStore((s) => s.setAddRowDialog);
-  const addTableDialog = useDialogStore((s) => s.addTableDialog);
-  const setAddTableDialog = useDialogStore((s) => s.setAddTableDialog);
-  const addTableInvalidColIds = useDialogStore((s) => s.addTableInvalidColIds);
-  const setAddTableInvalidColIds = useDialogStore(
-    (s) => s.setAddTableInvalidColIds,
-  );
   const truncateConfirm = useDialogStore((s) => s.truncateConfirm);
   const setTruncateConfirm = useDialogStore((s) => s.setTruncateConfirm);
   const pendingDropEntity = useDialogStore((s) => s.pendingDropEntity);
@@ -791,12 +792,10 @@ function SqlPlaygroundInner() {
     viewLeafDDL,
     truncateEntity,
     confirmTruncate,
-    openModifyStructure,
-    submitModifyStructure,
+    rebuildTable,
+    createTable,
     openAddRow,
     submitAddRow,
-    openAddTable,
-    submitAddTable,
     viewDDL,
     exportEntityToFormat,
     getEntityRowCount,
@@ -808,49 +807,63 @@ function SqlPlaygroundInner() {
     openTabAndRun,
   );
 
-  // ── Structure drawers: validation and the unsaved-changes guard ──
+  // ── Structure drawer ──
   const existingEntityNames = useMemo(() => [...tables, ...views], [tables, views]);
-  const addTableValidation = useMemo(
-    () =>
-      addTableDialog
-        ? validateSqliteStructure(
-            { ...addTableDialog, originalName: "" },
-            existingEntityNames,
-          )
-        : null,
-    [addTableDialog, existingEntityNames],
+  const structureBackend = useMemo<StructureBackend>(() => {
+    const requireEngine = () => {
+      const engine = engineRef.current;
+      if (!engine) throw new Error("The database is still loading.");
+      return engine;
+    };
+    return {
+      load: async (table) => {
+        const engine = requireEngine();
+        const [columns, foreignKeys, ddl] = await Promise.all([
+          engine.listColumns(table),
+          engine.listForeignKeys(table),
+          engine.getDDL(table),
+        ]);
+        // Only the CREATE statement says AUTOINCREMENT, and only an INTEGER
+        // primary key can have it.
+        const declared = /\bautoincrement\b/i.test(ddl);
+        return {
+          columns,
+          foreignKeys,
+          isAutoIncrement: (c) =>
+            declared && c.pk === 1 && /^integer$/i.test(c.type),
+        };
+      },
+      referenceColumns: async (table) =>
+        referenceTargets(await requireEngine().listColumns(table)),
+      validate: (state) => validateSqliteStructure(state, existingEntityNames),
+      createSql: (state) => buildSqliteCreateTableSql(state, { pretty: true }),
+      create: (state) => createTable(buildSqliteCreateTableSql(state)),
+      plan: async (spec) => requireEngine().previewRebuild(spec),
+      rebuild: rebuildTable,
+    };
+  }, [existingEntityNames, createTable, rebuildTable]);
+  const { openStructure, openNewTable, structureDrawers } = useStructureDrawers(
+    {
+      dialect: SQLITE_STRUCTURE,
+      backend: structureBackend,
+      tables,
+      theme: editorTheme,
+      firstColumn: newKeyColumn,
+      onDropTable: useCallback(
+        (name: string) => dropEntity(name, "table"),
+        [dropEntity],
+      ),
+      showToast,
+      renderExtras: (table) => (
+        <TableObjects
+          engine={engineForRender}
+          table={table}
+          refreshKey={modifyStructureRefreshKey}
+          onDrop={dropLeafEntity}
+        />
+      ),
+    },
   );
-  const modifyValidation = useMemo(
-    () =>
-      modifyDialog
-        ? validateSqliteStructure(modifyDialog, existingEntityNames)
-        : null,
-    [modifyDialog, existingEntityNames],
-  );
-  const addTableGuard = useDiscardGuard({
-    // A new table has no saved state to compare with, so "dirty" means it
-    // differs from the form as it first opened.
-    isDirty:
-      addTableDialog !== null &&
-      modifyDialogSignature(addTableDialog) !== addTableDialog.pristineSignature,
-    onDiscard: useCallback(() => {
-      setAddTableDialog(null);
-      setAddTableInvalidColIds(new Set());
-    }, [setAddTableDialog, setAddTableInvalidColIds]),
-    title: "Discard this table?",
-    description: "The table you were defining has not been created.",
-  });
-  const modifyGuard = useDiscardGuard({
-    isDirty:
-      modifyDialog !== null &&
-      modifyDialogSignature(modifyDialog) !== modifyDialog.originalSignature,
-    onDiscard: useCallback(() => {
-      setModifyDialog(null);
-      setModifyInvalidColIds(new Set());
-      setModifyStructureTab("columns");
-    }, [setModifyDialog, setModifyInvalidColIds, setModifyStructureTab]),
-    description: "Your edits to this table's structure have not been saved.",
-  });
 
   const [createIndexOpen, setCreateIndexOpen] = useState(false);
   const [createViewOpen, setCreateViewOpen] = useState(false);
@@ -3251,104 +3264,7 @@ function SqlPlaygroundInner() {
           onCopyFailed={() => showToast("Couldn't copy to clipboard.", "warn")}
         />
 
-        <Dialog.Root
-          open={modifyDialog !== null}
-          onOpenChange={(next) => {
-            if (!next) modifyGuard.requestClose();
-          }}
-        >
-          <Dialog.Portal>
-            <Dialog.Backdrop className="confirm-backdrop sql-modify-backdrop" />
-            <Dialog.Popup className="sql-modify-drawer sql-structure-drawer">
-              <header className="sql-modify-drawer-header">
-                <div className="sql-modify-drawer-heading">
-                  <Dialog.Title className="sql-modify-drawer-title">
-                    View/Edit Structure
-                  </Dialog.Title>
-                </div>
-                <Dialog.Close
-                  className="sql-modify-drawer-close"
-                  aria-label="Close"
-                >
-                  <X size={16} aria-hidden="true" />
-                </Dialog.Close>
-              </header>
-              {modifyDialog && (
-                <ModifyStructureForm
-                  state={modifyDialog}
-                  onChange={(next) => {
-                    setModifyDialog({
-                      ...next,
-                      originalSignature: modifyDialog!.originalSignature,
-                    });
-                    if (modifyInvalidColIds.size > 0) {
-                      setModifyInvalidColIds((prev) => {
-                        const updated = new Set(prev);
-                        for (const col of next.columns) {
-                          if (col.name.trim()) updated.delete(col.id);
-                        }
-                        return updated;
-                      });
-                    }
-                  }}
-                  invalidColumnIds={
-                    new Set([
-                      ...modifyInvalidColIds,
-                      ...(modifyValidation?.invalidColumnIds ?? []),
-                    ])
-                  }
-                  errors={modifyValidation?.errors}
-                  knownTables={tables}
-                  engine={engineForRender}
-                  onDropLeaf={dropLeafEntity}
-                  theme={editorTheme}
-                  activeTab={
-                    modifyStructureTab as
-                      | "columns"
-                      | "indexes"
-                      | "triggers"
-                      | undefined
-                  }
-                  onTabChange={setModifyStructureTab}
-                  refreshKey={modifyStructureRefreshKey}
-                />
-              )}
-              {modifyStructureTab === "columns" && (
-                <footer className="sql-modify-drawer-footer">
-                  <button
-                    type="button"
-                    className="confirm-btn confirm-btn-danger sql-modify-drawer-drop"
-                    onClick={() => {
-                      const name = modifyDialog?.originalName;
-                      setModifyDialog(null);
-                      setModifyInvalidColIds(new Set());
-                      setModifyStructureTab("columns");
-                      if (name) dropEntity(name, "table");
-                    }}
-                  >
-                    Drop Table
-                  </button>
-                  <Dialog.Close className="confirm-btn confirm-btn-secondary">
-                    Cancel
-                  </Dialog.Close>
-                  <button
-                    type="button"
-                    className="confirm-btn confirm-btn-primary"
-                    onClick={submitModifyStructure}
-                    disabled={
-                      !modifyDialog ||
-                      !modifyValidation?.isValid ||
-                      modifyDialogSignature(modifyDialog) ===
-                        modifyDialog.originalSignature
-                    }
-                  >
-                    Save
-                  </button>
-                </footer>
-              )}
-            </Dialog.Popup>
-          </Dialog.Portal>
-        </Dialog.Root>
+        {structureDrawers}
 
         {/* ── Add Row drawer ── */}
         <AddRowDialog
@@ -3357,86 +3273,6 @@ function SqlPlaygroundInner() {
           setState={setAddRowDialog}
           onSubmit={submitAddRow}
         />
-
-        {/* ── Add Table drawer ── */}
-        <Dialog.Root
-          open={addTableDialog !== null}
-          onOpenChange={(next) => {
-            if (!next) addTableGuard.requestClose();
-          }}
-        >
-          <Dialog.Portal>
-            <Dialog.Backdrop className="confirm-backdrop sql-modify-backdrop" />
-            <Dialog.Popup className="sql-modify-drawer">
-              <header className="sql-modify-drawer-header">
-                <div className="sql-modify-drawer-heading">
-                  <Dialog.Title className="sql-modify-drawer-title">
-                    Add Table
-                  </Dialog.Title>
-                  <Dialog.Description className="sql-modify-drawer-subtitle">
-                    Create a new table
-                  </Dialog.Description>
-                </div>
-                <Dialog.Close
-                  className="sql-modify-drawer-close"
-                  aria-label="Close"
-                >
-                  <X size={16} aria-hidden="true" />
-                </Dialog.Close>
-              </header>
-              {addTableDialog && (
-                <ModifyStructureForm
-                  state={addTableDialog}
-                  onChange={(next) => {
-                    setAddTableDialog({
-                      ...next,
-                      originalSignature: addTableDialog!.originalSignature,
-                      pristineSignature: addTableDialog!.pristineSignature,
-                    });
-                    if (addTableInvalidColIds.size > 0) {
-                      setAddTableInvalidColIds((prev) => {
-                        const updated = new Set(prev);
-                        for (const col of next.columns) {
-                          if (col.name.trim()) updated.delete(col.id);
-                        }
-                        return updated;
-                      });
-                    }
-                  }}
-                  invalidColumnIds={
-                    new Set([
-                      ...addTableInvalidColIds,
-                      ...(addTableValidation?.invalidColumnIds ?? []),
-                    ])
-                  }
-                  knownTables={tables}
-                  engine={engineForRender}
-                  theme={editorTheme}
-                  errors={addTableValidation?.errors}
-                  previewSql={buildSqliteCreateTableSql(addTableDialog, {
-                    pretty: true,
-                  })}
-                />
-              )}
-              <footer className="sql-modify-drawer-footer">
-                <Dialog.Close className="confirm-btn confirm-btn-secondary">
-                  Cancel
-                </Dialog.Close>
-                <button
-                  type="button"
-                  className="confirm-btn confirm-btn-primary"
-                  onClick={submitAddTable}
-                  disabled={!addTableDialog || !addTableValidation?.isValid}
-                >
-                  Create Table
-                </button>
-              </footer>
-            </Dialog.Popup>
-          </Dialog.Portal>
-        </Dialog.Root>
-
-        {addTableGuard.dialog}
-        {modifyGuard.dialog}
 
         <CreateIndexDialog
           open={createIndexOpen}
@@ -3488,7 +3324,7 @@ function SqlPlaygroundInner() {
                 expanded={tablesSectionExpanded}
                 onToggle={() => setTablesSectionExpanded((v) => !v)}
                 emptyMessage="No tables."
-                onAdd={openAddTable}
+                onAdd={openNewTable}
                 allExpanded={
                   tables.length > 0 &&
                   tables.every((n) => expandedEntities.has(n))
@@ -3512,7 +3348,7 @@ function SqlPlaygroundInner() {
                     foreignKeys={foreignKeysByEntity[name]}
                     onToggleExpanded={toggleEntityExpanded}
                     onPreview={previewTable}
-                    onModifyStructure={openModifyStructure}
+                    onModifyStructure={openStructure}
                     onAddRow={openAddRow}
                     onCount={countEntityRows}
                     onCopy={copyEntityName}
@@ -3782,7 +3618,7 @@ function SqlPlaygroundInner() {
                   foreignKeysByEntity={foreignKeysByEntity}
                   isDark={!LIGHT_THEMES.has(editorTheme)}
                   onPreview={previewTable}
-                  onModifyStructure={openModifyStructure}
+                  onModifyStructure={openStructure}
                   onAddRow={openAddRow}
                   onCount={countEntityRows}
                   onCopy={copyEntityName}

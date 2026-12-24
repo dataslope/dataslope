@@ -1,4 +1,4 @@
-// Validation and DDL for the SQLite structure editor.
+// Validation for the structure drawer, and the SQLite DDL it previews.
 //
 // The Postgres and DuckDB editors have always checked a table definition
 // before sending it; the SQLite one sent everything and let the engine
@@ -10,7 +10,10 @@
 // Pure functions, so the same answers drive the inline message, the disabled
 // Save button, the live preview and the submit, and can be unit-tested.
 
+import type { TableColumnInfo } from "../../runtime/sqlite";
+import { sqliteDefaultClause } from "../../runtime/sqliteAlterPlan";
 import type { ModifyColumnDraft, ModifyDialogState } from "../types";
+import type { StructureDialect } from "./structureModel";
 import { FK_ACTIONS } from "../constants";
 import { quoteIdent } from "./ddl";
 
@@ -55,7 +58,7 @@ export function validateSqliteStructure(
     const colName = col.name.trim();
     const label = colName || "Unnamed column";
     if (!colName) {
-      if (!blankReported) errors.push("Column names cannot be empty.");
+      if (!blankReported) errors.push(BLANK_NAME_ERROR);
       blankReported = true;
       invalidColumnIds.add(col.id);
       continue;
@@ -91,6 +94,91 @@ export function validateSqliteStructure(
   return { errors, invalidColumnIds, isValid: errors.length === 0 };
 }
 
+/** Reported once per form however many names are blank. The drawer holds it
+ *  back until the reader has left the field: a column that was only just
+ *  added has an empty name by construction. */
+export const BLANK_NAME_ERROR = "Column names cannot be empty.";
+
+const PLAIN_IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
+
+const sameTarget = (a: ModifyColumnDraft, b: ModifyColumnDraft | undefined) =>
+  a.fkTable === b?.fkTable && a.fkColumn === b?.fkColumn;
+
+/** Checks shared by the Postgres and DuckDB drawers, which know every
+ *  table's columns up front. */
+export function validateServerStructure(
+  dialect: StructureDialect,
+  state: ModifyDialogState,
+  columnsByTable: Readonly<Record<string, readonly TableColumnInfo[]>>,
+): StructureValidation {
+  const errors: string[] = [];
+  const invalidColumnIds = new Set<string>();
+  const flag = (id: string, message: string) => {
+    invalidColumnIds.add(id);
+    if (!errors.includes(message)) errors.push(message);
+  };
+  // What is already in the database is fine as it is: only what the reader
+  // is choosing now is held to the plain form.
+  const isPlain = (name: string, original: string | null) =>
+    name === original || PLAIN_IDENTIFIER.test(name);
+
+  const tableName = state.newName.trim();
+  if (!tableName) {
+    errors.push("Table name cannot be empty.");
+  } else if (!isPlain(tableName, state.originalName)) {
+    errors.push(
+      `Table name must be a valid unquoted ${dialect.label} identifier.`,
+    );
+  }
+  if (state.columns.length === 0) {
+    errors.push("A table must have at least one column.");
+  }
+
+  const before = new Map(state.initial.columns.map((c) => [c.id, c]));
+  const seen = new Map<string, string>();
+  for (const col of state.columns) {
+    const name = col.name.trim();
+    const label = name || col.originalName || "Unnamed column";
+    if (!name) {
+      flag(col.id, BLANK_NAME_ERROR);
+    } else if (!isPlain(name, col.originalName)) {
+      flag(col.id, `"${name}" is not a valid unquoted ${dialect.label} identifier.`);
+    }
+    if (name) {
+      const first = seen.get(name.toLowerCase());
+      if (first !== undefined) {
+        flag(col.id, `Duplicate column name "${name}".`);
+        invalidColumnIds.add(first);
+      } else {
+        seen.set(name.toLowerCase(), col.id);
+      }
+    }
+    if (col.generated) {
+      if (!col.generated.expression.trim()) {
+        flag(col.id, `Generated column "${label}" needs an expression.`);
+      }
+      continue;
+    }
+    const type = col.type.trim();
+    if (!type || (!dialect.isValidType(type) && before.get(col.id)?.type !== col.type)) {
+      flag(col.id, `"${label}" has an invalid type.`);
+    }
+    const identity = dialect.identity(col);
+    if (identity.checked && !identity.disabled && identity.reason) {
+      flag(col.id, `"${label}" needs an integer type to number itself.`);
+    }
+    if (Boolean(col.fkTable) !== Boolean(col.fkColumn)) {
+      flag(col.id, `"${label}" has an incomplete foreign key.`);
+    } else if (col.fkTable && !sameTarget(col, before.get(col.id))) {
+      const targets = columnsByTable[col.fkTable] ?? [];
+      if (!targets.some((target) => target.name === col.fkColumn)) {
+        flag(col.id, `"${label}" references a missing foreign key column.`);
+      }
+    }
+  }
+  return { errors, invalidColumnIds, isValid: errors.length === 0 };
+}
+
 function fkAction(action: string): string {
   return (FK_ACTIONS as readonly string[]).includes(action) ? action : "NO ACTION";
 }
@@ -109,7 +197,7 @@ function columnDef(col: ModifyColumnDraft, inlinePrimaryKey: boolean): string {
     if (col.autoIncrement) parts.push("AUTOINCREMENT");
   }
   if (col.unique && !col.primaryKey) parts.push("UNIQUE");
-  if (col.defaultValue.trim()) parts.push(`DEFAULT ${col.defaultValue.trim()}`);
+  if (col.defaultValue.trim()) parts.push(sqliteDefaultClause(col.defaultValue));
   return parts.join(" ");
 }
 

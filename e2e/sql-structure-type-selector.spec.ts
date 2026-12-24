@@ -51,7 +51,7 @@ test("postgres structure editor, a `character varying(n)` column lists all built
     .locator(".example-item", { hasText: "View/Edit Structure" })
     .click();
 
-  const drawer = page.locator(".sql-modify-drawer");
+  const drawer = page.locator(".sql-drawer");
   await expect(drawer).toBeVisible();
 
   // The second column (cname) keeps its introspected type verbatim.

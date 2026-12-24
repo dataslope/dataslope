@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
-  extractCheckConstraints,
   generatedColumnsOf,
-} from "../app/_components/sql/utils/tableConstraints";
+  indexKeyList,
+  isParenthesized,
+  parseCreateTable,
+  renameIdentifiers,
+} from "../app/_components/sql/utils/createTableSql";
 import {
   buildSqliteCreateTableSql,
   validateSqliteStructure,
@@ -17,7 +20,6 @@ import { isNumericSqlType } from "../app/_components/sql/utils/cellEditing";
 import {
   duckDbSequenceName,
   packDuckDbArchive,
-  patchDuckDbIdentifiers,
   previewDuckDbCreateTable,
   unpackDuckDbArchive,
 } from "../app/_components/runtime/duckdb";
@@ -45,50 +47,102 @@ function draft(name: string, extra: Partial<ModifyColumnDraft> = {}): ModifyColu
   };
 }
 
-describe("extractCheckConstraints", () => {
-  it("reads column-level and table-level checks, with their names", () => {
-    const sql = `CREATE TABLE "orders" (
-      id INTEGER PRIMARY KEY,
-      qty INTEGER NOT NULL CHECK (qty > 0),
-      status TEXT CONSTRAINT status_known CHECK (status IN ('open', 'closed')),
-      total REAL,
-      CONSTRAINT total_matches CHECK (total >= qty),
-      CHECK (length(status) < 10)
-    )`;
-    expect(extractCheckConstraints(sql)).toEqual([
-      { expression: "qty > 0", column: "qty", name: null },
-      { expression: "status IN ('open', 'closed')", column: "status", name: "status_known" },
-      { expression: "total >= qty", column: null, name: "total_matches" },
-      { expression: "length(status) < 10", column: null, name: null },
+describe("parseCreateTable", () => {
+  const checksOf = (sql: string) => {
+    const parsed = parseCreateTable(sql)!;
+    return [
+      ...parsed.columns.flatMap((column) => column.clauses),
+      ...parsed.constraints,
+    ]
+      .filter((part) => part.kind === "check")
+      .map((part) => part.expression);
+  };
+
+  it("reads each column's type and clauses as written", () => {
+    const parsed = parseCreateTable(`CREATE TABLE "my orders" (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      "total due" DECIMAL(10, 2) NOT NULL ON CONFLICT ABORT DEFAULT (1 + 1) COLLATE nocase,
+      [from] double precision CONSTRAINT positive CHECK ("from" > 0),
+      parent INT REFERENCES p (id) ON DELETE SET NULL ON UPDATE SET DEFAULT NOT DEFERRABLE NOT NULL,
+      label TEXT GENERATED ALWAYS AS (upper(id)) STORED UNIQUE,
+      untyped
+    )`)!;
+    expect(
+      parsed.columns.map((c) => [c.name, c.type, c.clauses.map((x) => x.text)]),
+    ).toEqual([
+      ["id", "INTEGER", ["PRIMARY KEY AUTOINCREMENT"]],
+      [
+        "total due",
+        "DECIMAL(10, 2)",
+        ["NOT NULL ON CONFLICT ABORT", "DEFAULT (1 + 1)", "COLLATE nocase"],
+      ],
+      ["from", "double precision", ['CONSTRAINT positive CHECK ("from" > 0)']],
+      [
+        "parent",
+        "INT",
+        [
+          "REFERENCES p (id) ON DELETE SET NULL ON UPDATE SET DEFAULT NOT DEFERRABLE",
+          "NOT NULL",
+        ],
+      ],
+      ["label", "TEXT", ["GENERATED ALWAYS AS (upper(id)) STORED", "UNIQUE"]],
+      ["untyped", "", []],
     ]);
   });
 
+  it("takes a default of any shape", () => {
+    const parsed = parseCreateTable(
+      `CREATE TABLE t (a INT DEFAULT -1 NOT NULL, b TEXT DEFAULT NULL UNIQUE, c TEXT DEFAULT 'it''s, (x)', d DEFAULT CURRENT_TIMESTAMP)`,
+    )!;
+    expect(parsed.columns.map((c) => c.clauses.map((x) => x.text))).toEqual([
+      ["DEFAULT -1", "NOT NULL"],
+      ["DEFAULT NULL", "UNIQUE"],
+      ["DEFAULT 'it''s, (x)'"],
+      ["DEFAULT CURRENT_TIMESTAMP"],
+    ]);
+  });
+
+  it("reads table constraints and options", () => {
+    const parsed = parseCreateTable(`CREATE TABLE t (
+      a INT, b INT,
+      CONSTRAINT pk PRIMARY KEY (a, "b" DESC) UNIQUE (b)
+      FOREIGN KEY (a, b) REFERENCES p (x, y) ON DELETE CASCADE,
+      CHECK (a > b)
+    ) WITHOUT ROWID, STRICT;`)!;
+    expect(parsed.constraints).toEqual([
+      { kind: "primary key", columns: ["a", "b"], text: 'CONSTRAINT pk PRIMARY KEY (a, "b" DESC)' },
+      { kind: "unique", columns: ["b"], text: "UNIQUE (b)" },
+      {
+        kind: "foreign key",
+        columns: ["a", "b"],
+        text: "FOREIGN KEY (a, b) REFERENCES p (x, y) ON DELETE CASCADE",
+      },
+      { kind: "check", columns: [], text: "CHECK (a > b)", expression: "a > b" },
+    ]);
+    expect(parsed.options).toBe("WITHOUT ROWID, STRICT");
+  });
+
   it("is not fooled by the word in a string, a comment or an identifier", () => {
-    const sql = `CREATE TABLE t (
-      note TEXT DEFAULT 'CHECK (this)', -- CHECK (nor this)
-      "check" INTEGER,
-      checked_at TEXT /* CHECK (still no) */
-    )`;
-    expect(extractCheckConstraints(sql)).toEqual([]);
+    expect(
+      checksOf(`CREATE TABLE t (
+        note TEXT DEFAULT 'CHECK (this)', -- CHECK (nor this)
+        "check" INTEGER,
+        checked_at TEXT /* CHECK (still no) */
+      )`),
+    ).toEqual([]);
   });
 
   it("keeps a nested expression whole", () => {
-    const [check] = extractCheckConstraints(
-      `CREATE TABLE t (a INT CHECK ((a > 0 AND a < 10) OR a = ')'))`,
-    );
-    expect(check.expression).toBe("(a > 0 AND a < 10) OR a = ')'");
+    expect(
+      checksOf(`CREATE TABLE t (a INT CHECK ((a > 0 AND a < 10) OR a = ')'))`),
+    ).toEqual(["(a > 0 AND a < 10) OR a = ')'"]);
   });
 
-  it("does not give a constraint name to the wrong constraint", () => {
-    const [check] = extractCheckConstraints(
-      `CREATE TABLE t (a INT CONSTRAINT a_required NOT NULL CHECK (a > 0))`,
-    );
-    expect(check).toEqual({ expression: "a > 0", column: "a", name: null });
-  });
-
-  it("returns nothing for text that is not a CREATE TABLE", () => {
-    expect(extractCheckConstraints("CREATE VIEW v AS SELECT 1")).toEqual([]);
-    expect(extractCheckConstraints("CREATE TABLE t AS SELECT 1")).toEqual([]);
+  it("returns null for text that is not a column list", () => {
+    expect(parseCreateTable("CREATE VIEW v AS SELECT 1")).toBeNull();
+    expect(parseCreateTable("CREATE TABLE t AS SELECT 1")).toBeNull();
+    expect(parseCreateTable("CREATE TABLE t AS SELECT (1)")).toBeNull();
+    expect(parseCreateTable("CREATE VIRTUAL TABLE t USING fts5(a)")).toBeNull();
   });
 });
 
@@ -97,11 +151,51 @@ describe("generatedColumnsOf", () => {
     const sql = `CREATE TABLE t (
       price DECIMAL(10,2),
       qty INTEGER DEFAULT (CAST(1 AS INTEGER)),
-      total DECIMAL(10,2) GENERATED ALWAYS AS (price * qty),
+      total DECIMAL(10,2) GENERATED ALWAYS AS (price * qty) STORED,
       "label" VARCHAR AS (CAST(qty AS VARCHAR)),
       note VARCHAR DEFAULT 'x AS (y)'
     )`;
-    expect(generatedColumnsOf(sql)).toEqual(["total", "label"]);
+    expect([...generatedColumnsOf(sql)]).toEqual([
+      ["total", { expression: "price * qty", storage: "STORED" }],
+      ["label", { expression: "CAST(qty AS VARCHAR)", storage: "VIRTUAL" }],
+    ]);
+  });
+});
+
+describe("renameIdentifiers", () => {
+  const swap = new Map([
+    ["qty", "count"],
+    ["count", "qty"],
+  ]);
+
+  it("renames columns, quoted or not, and swaps in one pass", () => {
+    expect(renameIdentifiers(`qty > 0 AND "qty" < Count AND qty_total = 1`, swap)).toBe(
+      `"count" > 0 AND "count" < "qty" AND qty_total = 1`,
+    );
+  });
+
+  it("leaves strings, functions, numbers and comments alone", () => {
+    const names = new Map([
+      ["qty", "n"],
+      ["count", "n"],
+      ["e5", "n"],
+    ]);
+    const sql = `count (x) + 'qty' + 1e5 /* qty */`;
+    expect(renameIdentifiers(sql, names)).toBe(sql);
+  });
+});
+
+describe("isParenthesized and indexKeyList", () => {
+  it("tells one group from two", () => {
+    expect(isParenthesized("(a + b)")).toBe(true);
+    expect(isParenthesized("(a) + (b)")).toBe(false);
+    expect(isParenthesized("f(a)")).toBe(false);
+  });
+
+  it("splits an index statement around its keys", () => {
+    expect(
+      indexKeyList(`CREATE INDEX "odd (name)" ON app.t (lower(a), b) WHERE b > 0;`),
+    ).toEqual({ keys: "lower(a), b", tail: "WHERE b > 0" });
   });
 });
 
@@ -275,26 +369,17 @@ describe("isNumericSqlType", () => {
   });
 });
 
-describe("DuckDB identity columns and identifier patching", () => {
+describe("DuckDB identity columns", () => {
   it("backs an identity column with a sequence named after it", () => {
     expect(duckDbSequenceName("orders", "id")).toBe("orders_id_seq");
-    const sql = previewDuckDbCreateTable("orders", [
+    const sql = previewDuckDbCreateTable("app", "orders", [
       { name: "id", type: "BIGINT", primaryKey: true, notNull: true, autoIncrement: true },
       { name: "note", type: "VARCHAR" },
     ]);
-    expect(sql).toContain('CREATE SEQUENCE "orders_id_seq"');
-    expect(sql).toContain(`"id" BIGINT DEFAULT nextval('orders_id_seq')`);
+    expect(sql).toContain('CREATE SEQUENCE "app"."orders_id_seq"');
+    expect(sql).toContain('CREATE TABLE "app"."orders"');
+    expect(sql).toContain(`"id" BIGINT DEFAULT nextval('"app"."orders_id_seq"')`);
     expect(sql).toContain('PRIMARY KEY ("id")');
-  });
-
-  it("renames identifiers in carried SQL without touching longer names", () => {
-    const patched = patchDuckDbIdentifiers(
-      'CREATE INDEX idx ON orders (qty, "qty", qty_total)',
-      new Map([["qty", "quantity"]]),
-    );
-    expect(patched).toContain("qty_total");
-    expect(patched).not.toMatch(/\(qty,/);
-    expect(patched).toContain("quantity");
   });
 });
 

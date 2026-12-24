@@ -25,11 +25,16 @@ import { PG_DATA_DIR, RETIRED_PG_DATA_DIRS } from "../opfs/workspace";
 import { topoSortByForeignKeys } from "../sql/utils/exportOrder";
 import { defaultGeneratesUniqueValue } from "../sql/utils/duplicateRow";
 import { fetchDatasetText } from "./remoteDatasets";
-import { planPgAlter, type PgCurrentTable } from "./pgAlterPlan";
+import {
+  planPgAlter,
+  type PgAlterPlan,
+  type PgCurrentTable,
+} from "./pgAlterPlan";
 import { splitSqlStatements } from "../sql/utils/sqlAnalysis";
 import {
   describeAtomicScriptFailure,
   hasExplicitTransactionControl,
+  OPEN_TRANSACTION,
 } from "../sql/utils/scriptFailure";
 import { renderPgCreateTable } from "./pgDdl";
 import {
@@ -271,6 +276,9 @@ export interface PostgresEngine {
   listForeignKeys: (name: string, schema?: string) => Promise<ForeignKeyInfo[]>;
   getColumnConstraintInfo: (tableName: string, schema?: string) => Promise<ColumnConstraintInfo[]>;
   createTable: (name: string, columns: ColumnSpec[], schema?: string) => Promise<void>;
+  /** The statements `rebuildTable` would run for `spec`, in order, without
+   *  running them. */
+  previewRebuild: (spec: TableRebuildSpec, schema?: string) => Promise<string[]>;
   /** Applies the structure editor's changes with `ALTER TABLE`. Resolves
    *  with `reorderIgnored` when the form moved existing columns, which
    *  Postgres cannot do in place. */
@@ -613,6 +621,109 @@ export async function createPostgresEngine(
     return `CREATE TABLE ${qualified} (\n${defs.join(",\n")}\n);`;
   }
 
+  /** Reads the table as it is now and works out how to turn it into `spec`. */
+  async function planRebuild(
+    spec: TableRebuildSpec,
+    schema: string,
+  ): Promise<PgAlterPlan> {
+    const table = spec.originalName;
+    const [cols, fks, constraintRows, sequenceRows] = await Promise.all([
+      engine.listColumns(table, schema),
+      queryRows<{
+        conname: string;
+        from_column: string;
+        to_schema: string;
+        to_table: string;
+        to_column: string;
+        delete_rule: string;
+        update_rule: string;
+      }>(
+        `
+        SELECT con.conname,
+               a.attname AS from_column,
+               refn.nspname AS to_schema,
+               ref.relname AS to_table,
+               ra.attname AS to_column,
+               CASE con.confdeltype WHEN 'c' THEN 'CASCADE' WHEN 'r' THEN 'RESTRICT'
+                 WHEN 'n' THEN 'SET NULL' WHEN 'd' THEN 'SET DEFAULT' ELSE 'NO ACTION' END AS delete_rule,
+               CASE con.confupdtype WHEN 'c' THEN 'CASCADE' WHEN 'r' THEN 'RESTRICT'
+                 WHEN 'n' THEN 'SET NULL' WHEN 'd' THEN 'SET DEFAULT' ELSE 'NO ACTION' END AS update_rule
+        FROM pg_catalog.pg_constraint con
+        JOIN pg_catalog.pg_class cls ON cls.oid = con.conrelid
+        JOIN pg_catalog.pg_namespace n ON n.oid = cls.relnamespace
+        JOIN pg_catalog.pg_class ref ON ref.oid = con.confrelid
+        JOIN pg_catalog.pg_namespace refn ON refn.oid = ref.relnamespace
+        JOIN pg_catalog.pg_attribute a ON a.attrelid = cls.oid AND a.attnum = con.conkey[1]
+        JOIN pg_catalog.pg_attribute ra ON ra.attrelid = ref.oid AND ra.attnum = con.confkey[1]
+        WHERE n.nspname = $2 AND cls.relname = $1
+          AND con.contype = 'f'
+          AND array_length(con.conkey, 1) = 1
+        `,
+        [table, schema],
+      ),
+      queryRows<{ conname: string; contype: string; column_name: string | null }>(
+        `
+        SELECT con.conname, con.contype::text AS contype,
+               CASE WHEN array_length(con.conkey, 1) = 1 THEN a.attname END AS column_name
+        FROM pg_catalog.pg_constraint con
+        JOIN pg_catalog.pg_class cls ON cls.oid = con.conrelid
+        JOIN pg_catalog.pg_namespace n ON n.oid = cls.relnamespace
+        LEFT JOIN pg_catalog.pg_attribute a ON a.attrelid = cls.oid AND a.attnum = con.conkey[1]
+        WHERE n.nspname = $2 AND cls.relname = $1 AND con.contype IN ('p', 'u')
+        `,
+        [table, schema],
+      ),
+      queryRows<{ column_name: string; seq: string | null; is_identity: string }>(
+        `
+        SELECT c.column_name,
+               pg_get_serial_sequence(format('%I.%I', c.table_schema, c.table_name), c.column_name) AS seq,
+               c.is_identity
+        FROM information_schema.columns c
+        WHERE c.table_schema = $2 AND c.table_name = $1
+        `,
+        [table, schema],
+      ),
+    ]);
+    if (cols.length === 0) {
+      throw new Error(`Table "${table}" no longer exists.`);
+    }
+    const sequenceByCol = new Map(sequenceRows.map((r) => [r.column_name, r]));
+    const uniqueByCol = new Map<string, string>();
+    let primaryKeyConstraint: string | null = null;
+    for (const row of constraintRows) {
+      if (row.contype === "p") primaryKeyConstraint = row.conname;
+      else if (row.column_name) uniqueByCol.set(row.column_name, row.conname);
+    }
+    const current: PgCurrentTable = {
+      schema,
+      name: table,
+      primaryKeyConstraint,
+      columns: cols.map((col) => ({
+        name: col.name,
+        type: col.type,
+        notNull: col.notNull,
+        primaryKey: col.pk > 0,
+        defaultValue: col.defaultValue ?? null,
+        identity: sequenceByCol.get(col.name)?.is_identity === "YES",
+        ownedSequence: sequenceByCol.get(col.name)?.seq ?? null,
+        uniqueConstraint: uniqueByCol.get(col.name) ?? null,
+        foreignKeys: fks
+          .filter((fk) => fk.from_column === col.name)
+          .map((fk) => ({
+            constraint: fk.conname,
+            schema: fk.to_schema,
+            table: fk.to_table,
+            column: fk.to_column,
+            onDelete: fk.delete_rule,
+            onUpdate: fk.update_rule,
+          })),
+        generatedExpression: col.generated?.expression ?? null,
+      })),
+    };
+
+    return planPgAlter(current, spec);
+  }
+
   const engine: PostgresEngine = {
     async loadSampleDatabase(id) {
       // Rebuild before adopting so a failed download/seed changes nothing.
@@ -948,34 +1059,36 @@ export async function createPostgresEngine(
     },
 
     async listForeignKeys(name, schema = "public") {
+      // From pg_constraint rather than information_schema, whose views pair
+      // every column of a composite key with every column it references, and
+      // match constraints by a name that two tables can share.
       const rows = await queryRows<{
         from_column: string;
         to_table: string;
         to_column: string;
         update_rule: string;
         delete_rule: string;
+        composite: boolean;
       }>(
         `
-        SELECT
-          kcu.column_name AS from_column,
-          ccu.table_name AS to_table,
-          ccu.column_name AS to_column,
-          rc.update_rule,
-          rc.delete_rule
-        FROM information_schema.table_constraints tc
-        JOIN information_schema.key_column_usage kcu
-          ON tc.constraint_name = kcu.constraint_name
-         AND tc.constraint_schema = kcu.constraint_schema
-        JOIN information_schema.constraint_column_usage ccu
-          ON ccu.constraint_name = tc.constraint_name
-         AND ccu.constraint_schema = tc.constraint_schema
-        JOIN information_schema.referential_constraints rc
-          ON rc.constraint_name = tc.constraint_name
-         AND rc.constraint_schema = tc.constraint_schema
-        WHERE tc.table_schema = $2
-          AND tc.table_name = $1
-          AND tc.constraint_type = 'FOREIGN KEY'
-        ORDER BY kcu.ordinal_position
+        SELECT a.attname AS from_column,
+               ref.relname AS to_table,
+               ra.attname AS to_column,
+               CASE con.confupdtype WHEN 'c' THEN 'CASCADE' WHEN 'r' THEN 'RESTRICT'
+                 WHEN 'n' THEN 'SET NULL' WHEN 'd' THEN 'SET DEFAULT' ELSE 'NO ACTION' END AS update_rule,
+               CASE con.confdeltype WHEN 'c' THEN 'CASCADE' WHEN 'r' THEN 'RESTRICT'
+                 WHEN 'n' THEN 'SET NULL' WHEN 'd' THEN 'SET DEFAULT' ELSE 'NO ACTION' END AS delete_rule,
+               array_length(con.conkey, 1) > 1 AS composite
+        FROM pg_catalog.pg_constraint con
+        JOIN pg_catalog.pg_class cls ON cls.oid = con.conrelid
+        JOIN pg_catalog.pg_namespace n ON n.oid = cls.relnamespace
+        JOIN pg_catalog.pg_class ref ON ref.oid = con.confrelid
+        CROSS JOIN LATERAL unnest(con.conkey, con.confkey)
+          WITH ORDINALITY AS pair(from_num, to_num, position)
+        JOIN pg_catalog.pg_attribute a ON a.attrelid = cls.oid AND a.attnum = pair.from_num
+        JOIN pg_catalog.pg_attribute ra ON ra.attrelid = ref.oid AND ra.attnum = pair.to_num
+        WHERE n.nspname = $2 AND cls.relname = $1 AND con.contype = 'f'
+        ORDER BY con.conkey[1], con.conname, pair.position
         `,
         [name, schema],
       );
@@ -985,6 +1098,7 @@ export async function createPostgresEngine(
         to: row.to_column,
         onDelete: row.delete_rule,
         onUpdate: row.update_rule,
+        composite: row.composite,
       }));
     },
 
@@ -1037,103 +1151,23 @@ export async function createPostgresEngine(
       await db.exec(createSql);
     },
 
+    async previewRebuild(spec, schema = "public") {
+      const { statements } = await planRebuild(spec, schema);
+      return statements.length > 0 ? ["BEGIN", ...statements, "COMMIT"] : [];
+    },
+
     async rebuildTable(spec, schema = "public") {
       // Despite the name (shared with the SQLite engine, which really does
       // rebuild), this alters the table in place. See pgAlterPlan.ts for why
       // a rebuild is the wrong tool in Postgres.
-      const table = spec.originalName;
-      const [cols, fks, constraintRows, sequenceRows] = await Promise.all([
-        engine.listColumns(table, schema),
-        queryRows<{
-          conname: string;
-          from_column: string;
-          to_table: string;
-          to_column: string;
-          delete_rule: string;
-          update_rule: string;
-        }>(
-          `
-          SELECT con.conname,
-                 a.attname AS from_column,
-                 ref.relname AS to_table,
-                 ra.attname AS to_column,
-                 CASE con.confdeltype WHEN 'c' THEN 'CASCADE' WHEN 'r' THEN 'RESTRICT'
-                   WHEN 'n' THEN 'SET NULL' WHEN 'd' THEN 'SET DEFAULT' ELSE 'NO ACTION' END AS delete_rule,
-                 CASE con.confupdtype WHEN 'c' THEN 'CASCADE' WHEN 'r' THEN 'RESTRICT'
-                   WHEN 'n' THEN 'SET NULL' WHEN 'd' THEN 'SET DEFAULT' ELSE 'NO ACTION' END AS update_rule
-          FROM pg_catalog.pg_constraint con
-          JOIN pg_catalog.pg_class cls ON cls.oid = con.conrelid
-          JOIN pg_catalog.pg_namespace n ON n.oid = cls.relnamespace
-          JOIN pg_catalog.pg_class ref ON ref.oid = con.confrelid
-          JOIN pg_catalog.pg_attribute a ON a.attrelid = cls.oid AND a.attnum = con.conkey[1]
-          JOIN pg_catalog.pg_attribute ra ON ra.attrelid = ref.oid AND ra.attnum = con.confkey[1]
-          WHERE n.nspname = $2 AND cls.relname = $1
-            AND con.contype = 'f'
-            AND array_length(con.conkey, 1) = 1
-          `,
-          [table, schema],
-        ),
-        queryRows<{ conname: string; contype: string; column_name: string | null }>(
-          `
-          SELECT con.conname, con.contype::text AS contype,
-                 CASE WHEN array_length(con.conkey, 1) = 1 THEN a.attname END AS column_name
-          FROM pg_catalog.pg_constraint con
-          JOIN pg_catalog.pg_class cls ON cls.oid = con.conrelid
-          JOIN pg_catalog.pg_namespace n ON n.oid = cls.relnamespace
-          LEFT JOIN pg_catalog.pg_attribute a ON a.attrelid = cls.oid AND a.attnum = con.conkey[1]
-          WHERE n.nspname = $2 AND cls.relname = $1 AND con.contype IN ('p', 'u')
-          `,
-          [table, schema],
-        ),
-        queryRows<{ column_name: string; seq: string | null; is_identity: string }>(
-          `
-          SELECT c.column_name,
-                 pg_get_serial_sequence(format('%I.%I', c.table_schema, c.table_name), c.column_name) AS seq,
-                 c.is_identity
-          FROM information_schema.columns c
-          WHERE c.table_schema = $2 AND c.table_name = $1
-          `,
-          [table, schema],
-        ),
-      ]);
-      if (cols.length === 0) {
-        throw new Error(`Table "${table}" no longer exists.`);
-      }
-      const sequenceByCol = new Map(sequenceRows.map((r) => [r.column_name, r]));
-      const uniqueByCol = new Map<string, string>();
-      let primaryKeyConstraint: string | null = null;
-      for (const row of constraintRows) {
-        if (row.contype === "p") primaryKeyConstraint = row.conname;
-        else if (row.column_name) uniqueByCol.set(row.column_name, row.conname);
-      }
-      const current: PgCurrentTable = {
-        schema,
-        name: table,
-        primaryKeyConstraint,
-        columns: cols.map((col) => ({
-          name: col.name,
-          type: col.type,
-          notNull: col.notNull,
-          primaryKey: col.pk > 0,
-          defaultValue: col.defaultValue ?? null,
-          identity: sequenceByCol.get(col.name)?.is_identity === "YES",
-          ownedSequence: sequenceByCol.get(col.name)?.seq ?? null,
-          uniqueConstraint: uniqueByCol.get(col.name) ?? null,
-          foreignKeys: fks
-            .filter((fk) => fk.from_column === col.name)
-            .map((fk) => ({
-              constraint: fk.conname,
-              table: fk.to_table,
-              column: fk.to_column,
-              onDelete: fk.delete_rule,
-              onUpdate: fk.update_rule,
-            })),
-          generatedExpression: col.generated?.expression ?? null,
-        })),
-      };
-
-      const plan = planPgAlter(current, spec);
+      const plan = await planRebuild(spec, schema);
       if (plan.statements.length > 0) {
+        // Two queries share a transaction id only inside a transaction. The
+        // BEGIN below would join it, and a failed save would roll it back.
+        const xid = `SELECT pg_current_xact_id()::text AS id`;
+        const [before] = await queryRows<{ id: string }>(xid);
+        const [after] = await queryRows<{ id: string }>(xid);
+        if (before.id === after.id) throw new Error(OPEN_TRANSACTION);
         try {
           await db.exec("BEGIN");
           for (const statement of plan.statements) await db.exec(statement);

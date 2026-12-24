@@ -1,16 +1,16 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Dialog } from "@base-ui/react/dialog";
-import { X } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { Plus, X } from "lucide-react";
 import {
   buildCreateViewSql,
   looksLikeViewBody,
   type SqlDialectId,
 } from "../utils/ddl";
+import { SideDrawer } from "./SideDrawer";
 
 /**
- * Shared "Create View" dialog. The only dialect-aware bit is replacement
+ * Shared "New view" drawer. The only dialect-aware bit is replacement
  * (CREATE OR REPLACE vs SQLite's DROP+CREATE emulation), which lives in the
  * pure `buildCreateViewSql` builder.
  */
@@ -35,6 +35,7 @@ export function CreateViewDialog({
   const [body, setBody] = useState("");
   const [orReplace, setOrReplace] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const nameRef = useRef<HTMLInputElement>(null);
 
   // Reset the form during the render that flips `open` to true (the
   // "adjust state when a prop changes" pattern — in render, not an effect).
@@ -71,92 +72,84 @@ export function CreateViewDialog({
     if (ok) onOpenChange(false);
   }
 
-  const showSqliteReplaceHint = orReplace && dialect === "sqlite";
-
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Portal>
-        <Dialog.Backdrop className="confirm-backdrop" />
-        <Dialog.Popup className="confirm-popup sql-create-popup">
-          <div className="sql-create-header">
-            <Dialog.Title className="confirm-title">Create View</Dialog.Title>
-            <Dialog.Close
-              className="sql-modify-drawer-close"
-              aria-label="Close"
-            >
-              <X size={16} aria-hidden="true" />
-            </Dialog.Close>
-          </div>
-
-          <div className="sql-create-body">
-            <label className="sql-create-field">
-              <span className="sql-create-label">View name</span>
-              <input
-                className="sql-create-input"
-                value={viewName}
-                onChange={(e) => setViewName(e.target.value)}
-                placeholder="active_users"
-                spellCheck={false}
-                aria-label="View name"
-              />
-            </label>
-
-            <label className="sql-create-field">
-              <span className="sql-create-label">
-                SELECT statement{" "}
-                <span className="sql-create-label-hint">
-                  (the query the view returns)
-                </span>
-              </span>
-              <textarea
-                className="sql-create-textarea"
-                value={body}
-                onChange={(e) => setBody(e.target.value)}
-                placeholder="SELECT * FROM users WHERE active"
-                spellCheck={false}
-                rows={5}
-                aria-label="View SELECT statement"
-              />
-            </label>
-
-            <label className="sql-create-check">
-              <input
-                type="checkbox"
-                checked={orReplace}
-                onChange={(e) => setOrReplace(e.target.checked)}
-              />
-              Replace if it already exists
-            </label>
-            {showSqliteReplaceHint && (
-              <p className="sql-create-hint">
-                SQLite has no <code>CREATE OR REPLACE VIEW</code>, so this runs{" "}
-                <code>DROP VIEW IF EXISTS</code> first.
-              </p>
-            )}
-
-            <div className="sql-create-field">
-              <span className="sql-create-label">SQL to run</span>
-              <pre className="sql-create-preview">
-                {previewSql || "-- name the view and write its SELECT"}
-              </pre>
-            </div>
-          </div>
-
-          <div className="confirm-actions">
-            <Dialog.Close className="confirm-btn confirm-btn-secondary">
-              Cancel
-            </Dialog.Close>
-            <button
-              type="button"
-              className="confirm-btn confirm-btn-primary"
-              onClick={() => void handleSubmit()}
-              disabled={!canSubmit || !previewSql}
-            >
-              {submitting ? "Creating…" : "Create View"}
-            </button>
-          </div>
-        </Dialog.Popup>
-      </Dialog.Portal>
-    </Dialog.Root>
+    <SideDrawer
+      open={open}
+      onOpenChange={onOpenChange}
+      size="form"
+      eyebrow="New view"
+      title={
+        <input
+          ref={nameRef}
+          className="sql-drawer-title-input"
+          value={viewName}
+          onChange={(e) => setViewName(e.target.value)}
+          placeholder="view_name"
+          spellCheck={false}
+          autoComplete="off"
+          aria-label="View name"
+        />
+      }
+      initialFocus={nameRef}
+      onSubmit={() => void handleSubmit()}
+      footer={
+        <>
+          <span className="sql-drawer-spacer" />
+          <button
+            type="button"
+            className="sql-drawer-btn"
+            onClick={() => onOpenChange(false)}
+          >
+            <X size={15} aria-hidden="true" />
+            Cancel
+          </button>
+          <button
+            type="submit"
+            className="sql-drawer-btn is-primary"
+            disabled={!canSubmit || !previewSql}
+          >
+            <Plus size={15} aria-hidden="true" />
+            {submitting ? "Creating…" : "Create view"}
+          </button>
+        </>
+      }
+    >
+      <div className="sql-drawer-rows">
+        <div className="sql-drawer-stack">
+          <label className="sql-drawer-hint" htmlFor="sql-create-view-body">
+            The query it returns
+          </label>
+          <textarea
+            id="sql-create-view-body"
+            className="sql-drawer-field"
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            placeholder="SELECT * FROM users WHERE active"
+            spellCheck={false}
+            rows={6}
+            aria-label="View SELECT statement"
+          />
+        </div>
+        <div className="sql-drawer-stack">
+          <label className="sql-drawer-check">
+            <input
+              type="checkbox"
+              checked={orReplace}
+              onChange={(e) => setOrReplace(e.target.checked)}
+            />
+            Replace a view of the same name
+          </label>
+          {orReplace && dialect === "sqlite" && (
+            <p className="sql-drawer-hint">
+              SQLite has no CREATE OR REPLACE VIEW, so this drops the old view
+              first.
+            </p>
+          )}
+        </div>
+        <pre className={`sql-drawer-code${previewSql ? "" : " is-empty"}`}>
+          {previewSql || "-- Name the view and write its query."}
+        </pre>
+      </div>
+    </SideDrawer>
   );
 }

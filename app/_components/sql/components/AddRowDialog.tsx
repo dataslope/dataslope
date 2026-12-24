@@ -1,11 +1,11 @@
 "use client";
 
 import { useRef } from "react";
-import { Dialog } from "@base-ui/react/dialog";
-import { Select } from "@base-ui/react/select";
-import { ChevronDown, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import type { TableColumnInfo } from "../../runtime/sqlite";
 import type { AddRowDialogState } from "../types";
+import { DrawerSelect } from "./DrawerSelect";
+import { SideDrawer, useLastShown } from "./SideDrawer";
 
 /**
  * Shared "Add Row" drawer for the three SQL playgrounds; only the
@@ -21,7 +21,7 @@ export interface AddRowDialogProps {
   /** State setter; the drawer uses the functional form to update
    *  per-column input values and the "keep open" checkbox. */
   setState: React.Dispatch<React.SetStateAction<AddRowDialogState | null>>;
-  /** Called when the user clicks the primary "Add Row" button and every
+  /** Called when the user clicks the primary "Add row" button and every
    *  required field has a value. */
   onSubmit: () => void;
 }
@@ -97,6 +97,17 @@ function booleanOptions(dialect: AddRowDialect) {
       ];
 }
 
+/** What leaving a field blank does, in the two or three words that fit
+ *  beside it. */
+function blankNote(blank: BlankMeaning, c: TableColumnInfo): string {
+  if (blank === "required") return "required";
+  if (blank === "null") return "NULL";
+  if (blank === "default" && !/^nextval\s*\(/i.test(c.defaultValue ?? "")) {
+    return `default ${c.defaultValue}`;
+  }
+  return "numbers itself";
+}
+
 export function AddRowDialog({
   dialect,
   state,
@@ -104,7 +115,10 @@ export function AddRowDialog({
   onSubmit,
 }: AddRowDialogProps) {
   const fieldsRef = useRef<HTMLDivElement>(null);
+  const shown = useLastShown(state);
   const fieldId = (name: string) => `sql-add-row-${name}`;
+  const missing =
+    shown?.showMissing === true ? missingRequired(shown, dialect) : [];
 
   const setValue = (name: string, value: string) =>
     setState((prev) =>
@@ -113,223 +127,156 @@ export function AddRowDialog({
 
   const submit = () => {
     if (!state) return;
-    const missing = missingRequired(state, dialect);
-    if (missing.length > 0) {
+    const [first] = missingRequired(state, dialect);
+    if (first !== undefined) {
       setState((prev) => (prev ? { ...prev, showMissing: true } : null));
-      document.getElementById(fieldId(missing[0]))?.focus();
+      document.getElementById(fieldId(first))?.focus();
       return;
     }
     onSubmit();
   };
 
   return (
-    <Dialog.Root
+    <SideDrawer
       open={state !== null}
       onOpenChange={(next) => {
         if (!next) setState(null);
       }}
+      size="form"
+      eyebrow="Add row"
+      title={<p className="sql-drawer-title">{shown?.tableName}</p>}
+      onSubmit={submit}
+      // Start in the first field, not on the close button: the drawer opens
+      // to be filled in.
+      initialFocus={() =>
+        fieldsRef.current?.querySelector<HTMLElement>(
+          "input, .sql-drawer-select",
+        ) ?? true
+      }
+      footer={
+        <>
+          <label className="sql-add-row-another">
+            <input
+              type="checkbox"
+              checked={shown?.addAnother ?? false}
+              onChange={(e) =>
+                setState((prev) =>
+                  prev ? { ...prev, addAnother: e.target.checked } : null,
+                )
+              }
+            />
+            Add another
+          </label>
+          <button
+            type="button"
+            className="sql-drawer-btn"
+            onClick={() => setState(null)}
+          >
+            <X size={15} aria-hidden="true" />
+            Cancel
+          </button>
+          <button type="submit" className="sql-drawer-btn is-primary">
+            <Plus size={15} aria-hidden="true" />
+            Add row
+          </button>
+        </>
+      }
     >
-      <Dialog.Portal>
-        <Dialog.Backdrop className="confirm-backdrop sql-modify-backdrop" />
-        <Dialog.Popup
-          className="sql-modify-drawer"
-          // Start in the first field, not on the close button: the drawer
-          // opens to be filled in.
-          initialFocus={() =>
-            fieldsRef.current?.querySelector<HTMLElement>(
-              "input, .sql-add-row-select-trigger",
-            ) ?? true
-          }
-        >
-          <header className="sql-modify-drawer-header">
-            <div className="sql-modify-drawer-heading">
-              <Dialog.Title className="sql-modify-drawer-title">
-                Add Row
-              </Dialog.Title>
-              <Dialog.Description className="sql-modify-drawer-subtitle">
-                {state?.tableName ?? ""}
-              </Dialog.Description>
-            </div>
-            <Dialog.Close
-              className="sql-modify-drawer-close"
-              aria-label="Close"
+      <div className="sql-add-row" ref={fieldsRef}>
+        {shown?.columns.map((c) => {
+          const blank = blankMeaning(c, dialect, shown.columns);
+          const emptyAsText = shown.emptyAsText?.[c.name] ?? false;
+          const value = shown.values[c.name] ?? "";
+          const invalid = missing.includes(c.name) || undefined;
+          const note = (
+            <span
+              className={`sql-drawer-note${blank === "required" ? " is-required" : ""}`}
+              title={blankNote(blank, c)}
             >
-              <X size={16} aria-hidden="true" />
-            </Dialog.Close>
-          </header>
-          {state && (
-            <div className="sql-modify-body">
-              <div className="sql-add-row-fields" ref={fieldsRef}>
-                {state.columns.map((c) => {
-                  const blank = blankMeaning(c, dialect, state.columns);
-                  const emptyAsText = state.emptyAsText?.[c.name] ?? false;
-                  const value = state.values[c.name] ?? "";
-                  const placeholder = emptyAsText
-                    ? "empty string"
-                    : blank === "rowid"
-                      ? "auto (next rowid)"
-                      : blank === "identity"
-                        ? "auto (identity)"
-                        : blank === "default"
-                          ? `auto (${c.defaultValue})`
-                          : blank === "required"
-                            ? "required"
-                            : "NULL if empty";
-                  const invalid =
-                    !!state.showMissing && blank === "required" && value === "";
-                  // The empty-string toggle only resolves a real ambiguity: a
-                  // blank text input that would otherwise become NULL or a
-                  // default.
-                  const canBeEmptyString =
-                    !c.generated &&
-                    (blank === "default" || blank === "null") &&
-                    acceptsEmptyString(c, dialect);
-                  const isBoolean = /^bool(ean)?$/i.test((c.type || "").trim());
-                  return (
-                    <div key={c.name} className="sql-add-row-field">
-                      <label
-                        className="sql-add-row-field-label"
-                        htmlFor={fieldId(c.name)}
-                      >
-                        <span className="sql-add-row-field-name">{c.name}</span>
-                        <span className="sql-add-row-field-type">
-                          {c.type || "—"}
-                        </span>
-                      </label>
-                      <span className="sql-add-row-field-input">
-                        {isBoolean ? (
-                          // A boolean is a choice of three, not free text.
-                          <Select.Root
-                            value={value}
-                            onValueChange={(next) => setValue(c.name, next ?? "")}
-                          >
-                            <Select.Trigger
-                              id={fieldId(c.name)}
-                              className="sql-rename-input sql-add-row-select-trigger"
-                              aria-invalid={invalid || undefined}
-                            >
-                              <Select.Value>
-                                {(v: string) =>
-                                  v === "" ? (
-                                    <span className="sql-add-row-select-placeholder">
-                                      {placeholder}
-                                    </span>
-                                  ) : (
-                                    (booleanOptions(dialect).find(
-                                      (o) => o.value === v,
-                                    )?.label ?? v)
-                                  )
-                                }
-                              </Select.Value>
-                              <ChevronDown size={13} aria-hidden="true" />
-                            </Select.Trigger>
-                            <Select.Portal>
-                              <Select.Positioner
-                                className="sql-add-row-select-positioner"
-                                sideOffset={4}
-                                alignItemWithTrigger={false}
-                              >
-                                <Select.Popup className="bui-select-popup">
-                                  <Select.Item value="" className="bui-select-item">
-                                    <Select.ItemText>{placeholder}</Select.ItemText>
-                                  </Select.Item>
-                                  {booleanOptions(dialect).map((opt) => (
-                                    <Select.Item
-                                      key={opt.value}
-                                      value={opt.value}
-                                      className="bui-select-item"
-                                    >
-                                      <Select.ItemText>{opt.label}</Select.ItemText>
-                                    </Select.Item>
-                                  ))}
-                                </Select.Popup>
-                              </Select.Positioner>
-                            </Select.Portal>
-                          </Select.Root>
-                        ) : (
-                          <input
-                            id={fieldId(c.name)}
-                            className="sql-rename-input"
-                            value={value}
-                            onChange={(e) => setValue(c.name, e.target.value)}
-                            placeholder={placeholder}
-                            aria-invalid={invalid || undefined}
-                          />
-                        )}
-                        {canBeEmptyString ? (
-                          <button
-                            type="button"
-                            className={`sql-add-row-empty-toggle${emptyAsText ? " active" : ""}`}
-                            aria-pressed={emptyAsText}
-                            title={
-                              emptyAsText
-                                ? "A blank field inserts the empty string ''. Click to insert NULL or the default instead."
-                                : "A blank field inserts NULL or the default. Click to insert the empty string '' instead."
-                            }
-                            onClick={() =>
-                              setState((prev) =>
-                                prev
-                                  ? {
-                                      ...prev,
-                                      emptyAsText: {
-                                        ...prev.emptyAsText,
-                                        [c.name]: !emptyAsText,
-                                      },
-                                    }
-                                  : null,
-                              )
-                            }
-                          >
-                            Empty string
-                          </button>
-                        ) : (
-                          // Holds the toggle's column so every field ends at
-                          // the same edge.
-                          <span
-                            className="sql-add-row-empty-slot"
-                            aria-hidden="true"
-                          />
-                        )}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-              {state.showMissing &&
-                missingRequired(state, dialect).length > 0 && (
-                <p className="sql-add-row-missing" role="alert">
-                  Fill in the required fields to add the row.
-                </p>
-              )}
-              <label className="sql-add-row-another">
-                <input
-                  type="checkbox"
-                  checked={state.addAnother}
-                  onChange={(e) =>
-                    setState((prev) =>
-                      prev ? { ...prev, addAnother: e.target.checked } : null,
-                    )
-                  }
-                />
-                Keep open to add another row
+              {blankNote(blank, c)}
+            </span>
+          );
+          // A blank text input is ambiguous: it would become NULL or the
+          // default, and the empty string is a value too. There the note is
+          // a button that switches between them.
+          const canBeEmptyString =
+            !c.generated &&
+            (blank === "default" || blank === "null") &&
+            acceptsEmptyString(c, dialect);
+          return (
+            <div key={c.name} className="sql-add-row-field">
+              <label htmlFor={fieldId(c.name)} title={c.name}>
+                {c.name}
               </label>
+              {/^bool(ean)?$/i.test((c.type || "").trim()) ? (
+                // A boolean is a choice of three, not free text.
+                <DrawerSelect
+                  id={fieldId(c.name)}
+                  value={value}
+                  onChange={(next) => setValue(c.name, next)}
+                  options={[
+                    { value: "", label: blankNote(blank, c) },
+                    ...booleanOptions(dialect),
+                  ]}
+                  placeholder={c.type}
+                  invalid={invalid}
+                  note={note}
+                />
+              ) : (
+                <div className="sql-drawer-field" aria-invalid={invalid}>
+                  <input
+                    id={fieldId(c.name)}
+                    value={value}
+                    onChange={(e) => setValue(c.name, e.target.value)}
+                    placeholder={c.type}
+                    aria-invalid={invalid}
+                    spellCheck={false}
+                    autoComplete="off"
+                  />
+                  {value === "" &&
+                    (canBeEmptyString ? (
+                      <button
+                        type="button"
+                        className="sql-drawer-toggle"
+                        aria-pressed={emptyAsText}
+                        aria-label={`Save ${c.name} as an empty string when blank`}
+                        title={
+                          emptyAsText
+                            ? `Left blank, this saves an empty string. Click for ${blankNote(blank, c)}.`
+                            : `Left blank, this saves ${blankNote(blank, c)}. Click for an empty string.`
+                        }
+                        onClick={() =>
+                          setState((prev) =>
+                            prev
+                              ? {
+                                  ...prev,
+                                  emptyAsText: {
+                                    ...prev.emptyAsText,
+                                    [c.name]: !emptyAsText,
+                                  },
+                                }
+                              : null,
+                          )
+                        }
+                      >
+                        {emptyAsText ? "empty string" : blankNote(blank, c)}
+                      </button>
+                    ) : (
+                      note
+                    ))}
+                </div>
+              )}
             </div>
-          )}
-          <footer className="sql-modify-drawer-footer">
-            <Dialog.Close className="confirm-btn confirm-btn-secondary">
-              Cancel
-            </Dialog.Close>
-            <button
-              type="button"
-              className="confirm-btn confirm-btn-primary"
-              onClick={submit}
-              disabled={!state}
-            >
-              Add Row
-            </button>
-          </footer>
-        </Dialog.Popup>
-      </Dialog.Portal>
-    </Dialog.Root>
+          );
+        })}
+        {missing.length > 0 && (
+          <p className="sql-drawer-errors" role="alert">
+            {missing.length === 1
+              ? `${missing[0]} needs a value.`
+              : `${missing.slice(0, -1).join(", ")} and ${missing[missing.length - 1]} need a value.`}
+          </p>
+        )}
+      </div>
+    </SideDrawer>
   );
 }

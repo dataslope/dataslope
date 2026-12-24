@@ -4,7 +4,11 @@
 /* Layers on playground.css: the chrome (root/app/header) is shared, this file
    adds the two panes, the terminal strip beneath them, and the mobile sheet.
    Every color is a role token the language playgrounds also read, or a step
-   on the brand ramp; the type floor is 12px and the touch floor 32px. */
+   on the brand ramp; the type floor is 12px and the touch floor 32px.
+
+   What gets drawn follows the SQL drawers: no rules and no outlines. Parts
+   are told apart by space and by one tint (`--shell-fill`, in gitPanels.css),
+   which is what makes the terminal its own surface. */
 
 .gitx-body {
   flex-direction: column;
@@ -63,10 +67,26 @@
   background: var(--primary-glow);
 }
 
+.gitx-body .gitx-btn.primary {
+  color: var(--shell-on);
+}
+
 .gitx-btn.small {
   min-height: 28px;
   padding: 2px 8px;
   font-size: 12.5px;
+}
+
+/* Beside a heading a button is a step quieter than the heading, and comes up
+   to full ink under the pointer. */
+.gitx-pane-head .gitx-btn.quiet:not(.on),
+.gitx-console-head .gitx-btn.quiet {
+  color: var(--text-muted);
+}
+
+.gitx-pane-head .gitx-btn.quiet:not(.on):hover:not(:disabled),
+.gitx-console-head .gitx-btn.quiet:hover:not(:disabled) {
+  color: var(--text);
 }
 
 .gitx-btn.mono {
@@ -146,18 +166,22 @@
   background: var(--bg);
 }
 
-.gitx-changes {
-  border-right: 1px solid var(--border);
-}
-
 .gitx-pane-head {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 4px 12px 4px 16px;
-  border-bottom: 1px solid var(--border);
+  gap: 4px;
+  min-height: 48px;
+  padding: 10px 16px 6px 24px;
   flex: none;
+}
+
+.gitx-pane-title {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--text);
 }
 
 .gitx-pane-sep {
@@ -165,6 +189,7 @@
 }
 
 .gitx-pane-sub {
+  margin-left: 8px;
   font-family: var(--font-ui);
   font-size: 12.5px;
   color: var(--text-dim);
@@ -174,7 +199,13 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 14px 16px 18px;
+  padding: 8px 24px 24px;
+  /* What scrolls away fades under the heading; there is no rule to cut it. */
+  mask-image: linear-gradient(to bottom, transparent, #000 8px);
+}
+
+.gitx-history .gitx-pane-body {
+  padding-left: 14px;
 }
 
 /* ─── New file ─── */
@@ -188,9 +219,9 @@
   flex: 1;
   min-width: 0;
   min-height: 32px;
-  border: 1px solid var(--primary);
-  border-radius: 7px;
-  background: var(--bg2);
+  border: 0;
+  border-radius: 6px;
+  background: var(--shell-fill);
   color: var(--text);
   font-family: var(--font-mono, monospace);
   font-size: 13px;
@@ -198,26 +229,37 @@
   outline: none;
 }
 
+.gitx-newfile-input:focus {
+  box-shadow: var(--shell-ring);
+}
+
 /* ─── Try this ─── */
-/* A block of the pane, not a card: a rule under it separates it from the
-   three areas below. */
+/* The one tinted block in the pane: a suggestion, set apart from the state
+   of the repository below it. */
 .gitx-try {
-  padding: 2px 0 10px;
-  margin-bottom: 12px;
-  border-bottom: 1px solid var(--border);
+  padding: 8px 8px 10px;
+  margin: 0 -8px 20px;
+  border-radius: 10px;
+  background: var(--shell-fill);
 }
 
 .gitx-try-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding-left: 8px;
   font-family: var(--font-ui);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--text-dim);
-  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.gitx-try-head .gitx-btn {
+  color: var(--text-muted);
+}
+
+.gitx-try-head .gitx-btn:hover {
+  color: var(--text);
 }
 
 .gitx-try-steps {
@@ -230,15 +272,15 @@
 
 .gitx-try-step {
   display: grid;
-  grid-template-columns: 20px minmax(0, 1fr);
+  grid-template-columns: 16px minmax(0, 1fr);
   grid-template-rows: auto auto;
   column-gap: 8px;
-  align-items: center;
+  align-items: baseline;
   width: 100%;
   min-height: 36px;
-  padding: 4px 6px;
+  padding: 5px 8px;
   border: none;
-  border-radius: 7px;
+  border-radius: 6px;
   background: transparent;
   color: var(--text);
   text-align: left;
@@ -246,50 +288,46 @@
 }
 
 .gitx-try-step:hover:not(:disabled) {
-  background: var(--menu-item-hover);
+  background: var(--shell-fill-hover);
+}
+
+.gitx-try-step:focus-visible {
+  outline: none;
+  box-shadow: var(--shell-ring);
 }
 
 .gitx-try-step:disabled {
   cursor: default;
-  color: var(--text-dim);
+  color: var(--text-muted);
 }
 
 .gitx-try-mark {
-  grid-row: 1 / span 2;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  border: 1.5px solid var(--text-dim);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   font-family: var(--font-ui);
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--text-dim);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.gitx-try-mark svg {
+  position: relative;
+  top: 1px;
 }
 
 .gitx-try-steps li.done .gitx-try-mark {
-  background: var(--ds-green-600);
-  border-color: var(--ds-green-600);
-  color: #fff;
+  color: var(--shell-done);
 }
 
 .gitx-try-label {
   font-family: var(--font-ui);
   font-size: 13px;
-  font-weight: 600;
-}
-
-.gitx-try-steps li.done .gitx-try-label {
-  text-decoration: line-through;
   font-weight: 500;
 }
 
 .gitx-try-cmd {
+  grid-column: 2;
   font-family: var(--font-mono, monospace);
   font-size: 12px;
-  color: var(--text-dim);
+  color: var(--text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -302,7 +340,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin: 2px 0 4px;
+  margin: 2px 0 0;
+  padding: 0 8px;
   font-family: var(--font-ui);
   font-size: 13px;
   line-height: 1.5;
@@ -310,7 +349,7 @@
 }
 
 .gitx-try-done > svg {
-  color: var(--ds-green-600);
+  color: var(--shell-done);
   flex: none;
 }
 
@@ -320,9 +359,10 @@
 
 /* ─── Conflict banner ─── */
 .gitx-banner {
-  border-left: 3px solid var(--ds-red-500);
-  padding: 4px 0 4px 12px;
-  margin-bottom: 14px;
+  padding: 12px 16px 10px;
+  margin: 0 -8px 20px;
+  border-radius: 10px;
+  background: var(--shell-alert);
   font-family: var(--font-ui);
   font-size: 13px;
   line-height: 1.5;
@@ -338,13 +378,26 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
-/* ─── The three boxes ─── */
+/* On a tint a bare label does not read as a button, so these carry one. */
+:is(.gitx-banner-actions, .gitx-conflict-btns) .gitx-btn:not(.quiet) {
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+}
+
+:is(.gitx-banner-actions, .gitx-conflict-btns) .gitx-btn:not(.quiet):hover:not(:disabled) {
+  background: var(--bg);
+}
+
+/* ─── The three areas ─── */
+/* Three stops on one line, drawn like the commit graph beside it: dashed for
+   work that is only on disk, a ring for what is staged, solid for what is
+   committed. */
 .gitx-areas {
-  display: grid;
-  gap: 0;
+  --rail: 25px;
+  --rail-ink: color-mix(in srgb, var(--text) 22%, var(--bg));
+  padding-left: var(--rail);
   --tone-new: var(--ds-blue-600);
   --tone-modified: var(--ds-yellow-600);
   --tone-staged: var(--ds-green-600);
@@ -361,8 +414,58 @@ html:is(.dark, [data-theme="dark"]) .gitx-areas {
   --tone-conflict: var(--ds-red-400);
 }
 
-/* An area is a heading and what is in it. No box around it: the arrows
-   between the three say how they relate, and the chips are the content. */
+.gitx-box,
+.gitx-arrow {
+  position: relative;
+}
+
+/* The line, a length of it per part so it ends at the last stop however tall
+   that one is. */
+.gitx-box::after,
+.gitx-arrow::after {
+  content: "";
+  position: absolute;
+  left: calc(7px - var(--rail));
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--rail-ink);
+}
+
+.gitx-box.area-work::after {
+  top: 16px;
+}
+
+.gitx-box.area-head::after {
+  bottom: auto;
+  height: 16px;
+}
+
+/* The stop. */
+.gitx-box::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: calc(1px - var(--rail));
+  top: 10px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--primary);
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+/* Dotted, not dashed: at this size a browser fits three dashes, which reads
+   as a broken ring. */
+.gitx-box.area-work::before {
+  border-style: dotted;
+}
+
+.gitx-box.area-head::before {
+  background: var(--primary);
+}
+
 .gitx-box.muted {
   opacity: 0.55;
 }
@@ -372,16 +475,14 @@ html:is(.dark, [data-theme="dark"]) .gitx-areas {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 6px 0;
+  min-height: 32px;
 }
 
 .gitx-box-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  margin: 0;
   font-family: var(--font-ui);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 13.5px;
+  font-weight: 600;
   color: var(--text);
 }
 
@@ -399,11 +500,15 @@ html:is(.dark, [data-theme="dark"]) .gitx-areas {
 
 .gitx-box-body {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 4px 0 8px;
-  min-height: 44px;
+  flex-direction: column;
+  min-height: 32px;
+}
+
+/* What is committed is the settled part: names in a run, not a row each. */
+.gitx-box.area-head .gitx-box-body {
+  flex-flow: row wrap;
   align-content: flex-start;
+  gap: 0 12px;
 }
 
 .gitx-box-empty {
@@ -425,14 +530,19 @@ html:is(.dark, [data-theme="dark"]) .gitx-areas {
 .gitx-arrow {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 0;
-  margin: 2px 0 6px;
-  color: var(--text-dim);
+  padding: 8px 0 14px;
+  color: var(--text-muted);
 }
 
+/* The head sits on the line. */
 .gitx-arrow svg {
-  flex: none;
+  position: absolute;
+  z-index: 1;
+  left: calc(7px - var(--rail));
+  margin-left: -6.5px;
+  padding: 1px 0;
+  background: var(--bg);
+  box-sizing: content-box;
 }
 
 .gitx-arrow-text {
@@ -446,17 +556,19 @@ html:is(.dark, [data-theme="dark"]) .gitx-areas {
   color: var(--text-muted);
 }
 
-/* A file, as a chip that can move. */
+/* A file, as a row that can move. */
 .gitx-chip {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 9px;
   min-height: 32px;
-  max-width: 100%;
-  padding: 3px 10px 3px 9px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
+  min-width: 0;
+  max-width: calc(100% + 16px);
+  margin: 0 -8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
   color: var(--text);
   font-family: var(--font-mono, monospace);
   font-size: 13px;
@@ -466,12 +578,24 @@ html:is(.dark, [data-theme="dark"]) .gitx-areas {
 }
 
 .gitx-chip:hover {
-  border-color: var(--text-dim);
+  background: var(--shell-fill);
 }
 
 .gitx-chip:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 1px;
+  outline: none;
+  box-shadow: var(--shell-ring);
+}
+
+.area-head .gitx-chip {
+  color: var(--text-muted);
+}
+
+.area-head .gitx-chip:hover {
+  color: var(--text);
+}
+
+.area-head .gitx-chip-dot {
+  display: none;
 }
 
 .gitx-chip-dot {
@@ -488,10 +612,6 @@ html:is(.dark, [data-theme="dark"]) .gitx-areas {
 .gitx-chip.tone-deleted .gitx-chip-dot { background: transparent; border: 2px solid var(--tone-deleted); }
 .gitx-chip.tone-conflict .gitx-chip-dot { background: var(--tone-conflict); }
 
-.gitx-chip.tone-conflict {
-  border-color: color-mix(in srgb, var(--tone-conflict) 55%, transparent);
-}
-
 .gitx-chip.tone-deleted .gitx-chip-path {
   text-decoration: line-through;
   color: var(--text-dim);
@@ -505,7 +625,8 @@ html:is(.dark, [data-theme="dark"]) .gitx-areas {
 
 .gitx-chip-word {
   font-family: var(--font-ui);
-  font-size: 11.5px;
+  font-size: 12px;
+  margin-left: auto;
   color: var(--text-dim);
   white-space: nowrap;
 }
@@ -515,15 +636,14 @@ html:is(.dark, [data-theme="dark"]) .gitx-areas {
   font-weight: 600;
 }
 
-/* The one thing lit at a time: the chip that just moved, or just changed. */
+/* The one thing lit at a time: the row that just moved, or just changed. */
 .gitx-chip.moving,
 .gitx-chip.changed {
-  box-shadow: 0 0 0 3px var(--primary-glow);
-  border-color: var(--primary);
+  background: var(--shell-on-bg);
 }
 
 .gitx-chip.changed {
-  transition: box-shadow 0.4s ease, border-color 0.4s ease;
+  transition: background-color 0.4s ease;
 }
 
 .gitx-chip-more {
@@ -578,10 +698,9 @@ html:is(.dark, [data-theme="dark"]) .gitx-areas {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  padding: 8px 10px;
-  border: 1px solid color-mix(in srgb, var(--ds-red-500) 45%, transparent);
+  padding: 10px 12px;
   border-radius: 8px;
-  background: color-mix(in srgb, var(--ds-red-500) 8%, var(--bg));
+  background: var(--shell-alert);
   font-family: var(--font-ui);
   font-size: 12.5px;
   color: var(--text);
@@ -601,24 +720,20 @@ html:is(.dark, [data-theme="dark"]) .gitx-areas {
   flex: 1;
   min-height: 200px;
   resize: none;
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: 8px;
-  background: var(--bg2);
+  background: var(--shell-fill);
   color: var(--text);
   font-family: var(--font-mono, monospace);
   font-size: 13px;
   line-height: 1.55;
-  padding: 10px 12px;
+  padding: 12px 14px;
   outline: none;
   tab-size: 2;
 }
 
 .gitx-editor-area:focus {
-  border-color: var(--primary);
-}
-
-.gitx-editor-area.conflicted {
-  border-color: color-mix(in srgb, var(--ds-red-500) 55%, transparent);
+  box-shadow: var(--shell-ring);
 }
 
 .gitx-editor-note {
@@ -628,24 +743,90 @@ html:is(.dark, [data-theme="dark"]) .gitx-areas {
   color: var(--text-dim);
 }
 
-/* ─── The terminal strip ─── */
+/* ─── History ─── */
+/* The shared graph, dressed for this page: labels are tints without an
+   outline, and they follow the message so every message starts at one edge. */
+.gitx-history .git-graph-row {
+  gap: 8px;
+  border-radius: 6px;
+}
+
+.gitx-history .git-graph-row:focus-visible {
+  outline: none;
+  box-shadow: inset var(--shell-ring);
+}
+
+.gitx-history .git-graph-oid {
+  order: -2;
+  font-size: 12px;
+}
+
+.gitx-history .git-graph-message {
+  order: -1;
+  font-size: 13.5px;
+}
+
+.gitx-history .git-graph-message.muted {
+  padding-left: 6px;
+  font-style: normal;
+}
+
+.gitx-history .git-ref-pill,
+.gitx-history .git-ref-tag {
+  border: 0;
+  border-radius: 5px;
+  padding: 2px 7px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.gitx-history .git-ref-tag:not(.detached) {
+  background: var(--shell-fill-hover);
+  color: var(--text-muted);
+}
+
+.gitx-history .git-commit-card {
+  max-width: 560px;
+  margin: 16px 0 0 10px;
+  padding: 14px 16px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--shell-fill);
+}
+
+.gitx-history .git-commit-card-meta {
+  color: var(--text-muted);
+}
+
+.gitx-history .git-commit-card-actions {
+  gap: 2px;
+  margin: 0 -10px;
+}
+
+/* ─── The terminal ─── */
+/* A surface of its own, set into the page. */
 .gitx-console {
   flex: none;
   height: var(--gitx-console-h);
   min-height: 160px;
+  margin: 0 12px 12px;
   display: flex;
   flex-direction: column;
-  border-top: 1px solid var(--border);
-  background: var(--bg);
+  border-radius: 12px;
+  background: var(--shell-fill);
   position: relative;
 }
 
 .gitx-handle {
   position: absolute;
-  top: -5px;
+  top: -8px;
   left: 0;
   right: 0;
-  height: 10px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border: none;
   background: transparent;
   cursor: row-resize;
@@ -654,22 +835,32 @@ html:is(.dark, [data-theme="dark"]) .gitx-areas {
 }
 
 .gitx-handle span {
-  display: none;
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--shell-grip);
+  transition:
+    width 0.15s,
+    background-color 0.15s;
 }
 
-.gitx-handle:hover,
 .gitx-handle:focus-visible {
-  background: linear-gradient(to bottom, transparent 4px, var(--primary) 4px, var(--primary) 6px, transparent 6px);
   outline: none;
+}
+
+.gitx-handle:hover span,
+.gitx-handle:active span,
+.gitx-handle:focus-visible span {
+  width: 64px;
+  background: var(--primary);
 }
 
 .gitx-console-head {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 4px 12px 4px 16px;
-  border-bottom: 1px solid var(--border);
+  gap: 4px;
+  min-height: 48px;
+  padding: 10px 10px 4px 14px;
   flex: none;
   flex-wrap: wrap;
 }
@@ -677,29 +868,32 @@ html:is(.dark, [data-theme="dark"]) .gitx-areas {
 .gitx-steps {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-left: 6px;
+  gap: 2px;
+  margin-left: 10px;
 }
 
-/* A suggestion: what the palette used to be, as a handful in context. An
-   outline, not a filled pill, so the strip stays quiet. */
+/* A suggestion: what the palette used to be, as a handful in context. */
 .gitx-step {
   min-height: 28px;
-  padding: 2px 10px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 6px;
   background: transparent;
-  color: var(--primary);
+  color: var(--shell-on);
   font-family: var(--font-ui);
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
 }
 
 .gitx-step:hover:not(:disabled) {
-  border-color: var(--primary);
-  background: var(--primary-glow);
+  background: var(--shell-on-bg);
+}
+
+.gitx-step:focus-visible {
+  outline: none;
+  box-shadow: var(--shell-ring);
 }
 
 .gitx-step:disabled {
@@ -720,13 +914,13 @@ html:is(.dark, [data-theme="dark"]) .gitx-areas {
   position: absolute;
   right: 12px;
   bottom: calc(100% - 40px);
-  width: min(360px, calc(100vw - 24px));
-  max-height: 60vh;
+  width: min(400px, calc(100vw - 24px));
+  /* Never past the header, however tall the terminal has been dragged. */
+  max-height: min(60vh, calc(100dvh - var(--gitx-console-h) - 20px));
   overflow: auto;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--bg);
-  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.35);
+  border-radius: 12px;
+  background: var(--shell-popup);
+  box-shadow: var(--shell-popup-shadow);
   z-index: 21;
 }
 
@@ -734,11 +928,11 @@ html:is(.dark, [data-theme="dark"]) .gitx-areas {
   flex: 1;
   min-height: 0;
   display: flex;
-  background: var(--bg);
 }
 
 .gitx-console-body .git-terminal-scroll {
-  padding: 10px 16px;
+  padding: 8px 14px;
+  mask-image: linear-gradient(to bottom, transparent, #000 8px);
   cursor: text;
 }
 
@@ -775,11 +969,10 @@ html:is(.dark, [data-theme="dark"]) .gitx-areas {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
-  padding: 6px 84px 8px 16px;
-  border-top: 1px solid var(--border);
+  padding: 6px 84px 12px 14px;
   font-family: var(--font-ui);
   font-size: 12.5px;
-  color: var(--text-dim);
+  color: var(--text-muted);
   flex: none;
 }
 
@@ -809,7 +1002,8 @@ html:is(.dark, [data-theme="dark"]) .gitx-areas {
   .gitx-seg {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    border-bottom: 1px solid var(--border);
+    gap: 4px;
+    padding: 8px 12px 4px;
     background: var(--bg);
   }
 
@@ -818,20 +1012,21 @@ html:is(.dark, [data-theme="dark"]) .gitx-areas {
     align-items: center;
     justify-content: center;
     gap: 6px;
-    min-height: 44px;
+    min-height: 40px;
     border: none;
-    border-bottom: 2px solid transparent;
+    border-radius: 8px;
     background: transparent;
-    color: var(--text-dim);
+    color: var(--text-muted);
     font-family: var(--font-ui);
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 500;
     cursor: pointer;
   }
 
   .gitx-seg-btn.active {
-    color: var(--primary);
-    border-bottom-color: var(--primary);
+    background: var(--shell-fill);
+    color: var(--text);
+    font-weight: 600;
   }
 
   .gitx-pane {
@@ -843,23 +1038,31 @@ html:is(.dark, [data-theme="dark"]) .gitx-areas {
     display: flex;
   }
 
-  .gitx-changes {
-    border-right: none;
+  /* The tabs above already name the pane. */
+  .gitx-pane-head {
+    min-height: 40px;
+    padding: 0 12px;
   }
 
-  .gitx-pane-head .pane-label {
+  .gitx-pane-head .gitx-pane-title {
     display: none;
   }
 
   .gitx-pane-body {
-    padding: 12px 14px 16px;
+    padding: 4px 20px 20px;
+  }
+
+  .gitx-history .gitx-pane-body {
+    padding-left: 8px;
+    padding-right: 8px;
   }
 
   .gitx-console {
     min-height: 0;
     height: 46dvh;
+    margin: 0;
+    border-radius: 14px 14px 0 0;
     transition: height 0.2s ease;
-    box-shadow: 0 -8px 24px -16px rgba(0, 0, 0, 0.4);
   }
 
   .gitx-console[data-sheet="peek"] {
@@ -867,7 +1070,7 @@ html:is(.dark, [data-theme="dark"]) .gitx-areas {
   }
 
   .gitx-console[data-sheet="full"] {
-    height: calc(100dvh - 44px - 48px);
+    height: calc(100dvh - 52px - 48px);
   }
 
   .gitx-handle {
@@ -875,30 +1078,14 @@ html:is(.dark, [data-theme="dark"]) .gitx-areas {
     height: 22px;
     cursor: grab;
     touch-action: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .gitx-handle:hover,
-  .gitx-handle:focus-visible {
-    background: transparent;
-  }
-
-  .gitx-handle span {
-    display: block;
-    width: 40px;
-    height: 4px;
-    border-radius: 2px;
-    background: var(--border);
   }
 
   .gitx-console-head {
     min-height: 36px;
-    padding: 2px 10px 6px 14px;
+    padding: 0 8px 4px 8px;
   }
 
-  .gitx-console-head .pane-label {
+  .gitx-console-head .gitx-pane-title {
     display: none;
   }
 
@@ -910,12 +1097,16 @@ html:is(.dark, [data-theme="dark"]) .gitx-areas {
     padding-right: 76px;
   }
 
+  /* Placed on the screen rather than on the sheet, which can be too tall to
+     leave room above it. */
   .gitx-palette {
+    position: fixed;
+    top: 56px;
     right: 8px;
+    bottom: auto;
     left: 8px;
     width: auto;
-    bottom: calc(100% - 58px);
-    max-height: 70vh;
+    max-height: calc(100dvh - 72px);
   }
 
   /* A thumb needs more than a pointer: every control on the phone layout
@@ -933,7 +1124,7 @@ html:is(.dark, [data-theme="dark"]) .gitx-areas {
 
   .gitx-console-head {
     flex-wrap: nowrap;
-    gap: 6px;
+    gap: 4px;
     overflow: hidden;
   }
 
@@ -943,7 +1134,8 @@ html:is(.dark, [data-theme="dark"]) .gitx-areas {
     scrollbar-width: none;
     min-width: 0;
     flex: 1;
-    padding: 2px 0;
+    padding: 2px 16px 2px 0;
+    mask-image: linear-gradient(to left, transparent, #000 16px);
   }
 
   .gitx-steps::-webkit-scrollbar {

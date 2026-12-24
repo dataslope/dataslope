@@ -5308,8 +5308,7 @@ body:has([data-open][role="dialog"]) .ds-web-preview-frame {
   background: transparent;
 }
 .change-view-sep {
-  height: 1px;
-  background: var(--border);
+  border-top: 1px solid var(--border);
   margin: 6px 4px;
 }
 .change-view-hint {
@@ -5663,8 +5662,7 @@ html[data-playground-theme="dark"] {
   overflow-y: auto;
 }
 .ph-more-sep {
-  height: 1px;
-  background: var(--menu-sep);
+  border-top: 1px solid var(--menu-sep);
   margin: 6px -6px;
 }
 .ph-more-label {
