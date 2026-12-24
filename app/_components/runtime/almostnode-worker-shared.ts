@@ -568,9 +568,9 @@ export class AlmostNodeRunner {
   // Snapshot from the most recent stage(); null once a run consumes it, so
   // an un-staged run starts from a clean, empty filesystem.
   private stagedVfs: VirtualFS | null = null;
-  // Paths (and sizes) staged for the next run, so files the program writes
-  // can be told apart from the workspace it was given.
-  private stagedFiles = new Map<string, number>();
+  // What is staged for the next run, so files the program writes can be told
+  // apart from the workspace it was given.
+  private stagedFiles = new Map<string, Uint8Array>();
   private entryPath = "/index.js";
 
   /** Stage a complete workspace snapshot for the NEXT run. Rebuilt from
@@ -583,12 +583,10 @@ export class AlmostNodeRunner {
       bytes: Uint8Array,
     ) => Array<[string, Uint8Array]>,
   ): void {
-    this.stagedVfs = stageFiles(files, transformFile);
+    const vfs = stageFiles(files, transformFile);
+    this.stagedVfs = vfs;
     this.stagedFiles = new Map(
-      listFiles(this.stagedVfs).map((path) => [
-        path,
-        this.stagedVfs?.readFileSync(path).length ?? 0,
-      ]),
+      listFiles(vfs).map((path) => [path, new Uint8Array(vfs.readFileSync(path))]),
     );
   }
 
@@ -731,10 +729,13 @@ export class AlmostNodeRunner {
   }
 }
 
-/** Files the run wrote that were not part of the workspace it was given. */
+const sameBytes = (a: Uint8Array, b: Uint8Array): boolean =>
+  a.length === b.length && a.every((byte, i) => byte === b[i]);
+
+/** Files the run created, or changed from the workspace it was given. */
 function collectCreatedFiles(
   vfs: VirtualFS,
-  staged: Map<string, number>,
+  staged: Map<string, Uint8Array>,
   entryVfsPath: string,
 ): Array<[string, Uint8Array]> {
   const created: Array<[string, Uint8Array]> = [];
@@ -750,8 +751,9 @@ function collectCreatedFiles(
     } catch {
       continue;
     }
-    const stagedSize = staged.get(path);
-    if (stagedSize !== undefined && stagedSize === data.length) continue;
+    // By content: a counter going from 1 to 2 is a change of the same length.
+    const before = staged.get(path);
+    if (before && sameBytes(before, data)) continue;
     if (created.length >= 50 || bytes + data.length > 64 * 1024 * 1024) break;
     bytes += data.length;
     created.push([path.replace(/^\//, ""), new Uint8Array(data)]);

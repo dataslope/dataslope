@@ -93,6 +93,23 @@ describe("AlmostNodeRunner per-run isolation", () => {
 
   // A multi-file block stages helper modules for one run; a single-file
   // block that runs next must NOT be able to see those staged files.
+  it("reports a staged file the program changed, even to the same length", async () => {
+    const code = `const fs = require("fs");
+const n = Number(fs.readFileSync("count.txt", "utf8"));
+fs.writeFileSync("count.txt", String(n + 1));
+fs.readFileSync("notes.txt", "utf8");`;
+    const runner = new AlmostNodeRunner();
+    runner.stage([
+      ["index.js", encoder.encode(code)],
+      ["count.txt", encoder.encode("1")],
+      ["notes.txt", encoder.encode("only read")],
+    ]);
+    const { createdFiles } = await runner.run("/index.js", () => code, makeSink().sink);
+    expect(
+      createdFiles.map(([path, bytes]) => [path, new TextDecoder().decode(bytes)]),
+    ).toEqual([["count.txt", "2"]]);
+  });
+
   it("does not leak staged helper files into a later single-file run", async () => {
     const runner = new AlmostNodeRunner();
 
