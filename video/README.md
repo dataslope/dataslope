@@ -206,8 +206,10 @@ share size, frame rate and pixel format, which pieces from one `render:all`
 run do; anything else stops the stitch. Beside the video it writes
 `<name>.chapters.txt`, one line per unit ("0:00 Unit 1 - Thinking
 statistically") for the YouTube description, which is where YouTube reads
-chapters from. ffmpeg is Remotion's own (`npx remotion ffmpeg`), so nothing
-else needs installing.
+chapters from, and `<name>.srt`, the captions (see "Captions" below). ffmpeg
+is Remotion's own (`npx remotion ffmpeg`), so nothing else needs installing,
+except to put the captions inside the video: that takes a full `ffmpeg` on the
+PATH, and the run says so when there is none.
 
 **The series** are in `src/series.ts`: each course's units and each
 interview track's parts, the videos each one plays, and the title its
@@ -227,11 +229,12 @@ Each series is published at 1080p as a GitHub release holding **one video**,
 by `.github/workflows/video-releases.yml`: `videos-statistics` has
 `Statistics.mp4`, `videos-interview-data-analyst` has `DataAnalyst.mp4`, and
 so on for every series in `src/series.ts`. Each is what `render:series` makes,
-the whole course or track with an opener before each unit. Beside it is
-`<Series>.chapters.txt`, the chapter list for the YouTube description, which
-the release notes show too, under the video's length, size, commit and the
-time it was made (UTC, to the second). The seventeen stand-alone videos belong to no
-series, so `videos-landscape` holds a file for each. Statistics Unit 5's five
+the whole course or track with an opener before each unit. Beside it are
+`<Series>.srt`, its captions, and `<Series>.chapters.txt`, the chapter list for
+the YouTube description, which the release notes show too, under the video's
+length, size, commit and the time it was made (UTC, to the second). The
+seventeen stand-alone videos belong to no series, so `videos-landscape` holds a
+video and its captions for each. Statistics Unit 5's five
 parts play inside `Stats-5-Sampling` and are not released on their own.
 (Until 2026-12-22 a release held a file per chapter.)
 
@@ -267,6 +270,31 @@ a release file has to be under 2 GiB (the largest series is about 610 MB).
 ```bash
 node scripts/video-releases.mjs releases     # the releases and what each holds
 ```
+
+### Captions
+
+Every published video has its narration as captions, twice: as an `.srt` file
+beside it, which is what YouTube takes (Subtitles, Add, Upload file, With
+timing), and as an English text track inside the MP4, for people who download
+it. The track is off until the viewer turns it on.
+
+Nothing is transcribed. `scripts/lib/captions.mjs` takes the words from the
+timeline the video plays, which are the script's own at the times ElevenLabs
+gives them, and breaks them into captions of at most two lines of 42
+characters, at the end of a sentence or clause where it can. A word the script
+puts in capitals for the voice to lean on ("x and y REALLY trade") is set in
+small letters, since read it shouts: the list is `STRESSED`, and `npm test`
+fails on a new one that isn't in it. A series' captions are each video's, moved
+to where its piece starts. Measured on How Large Language Models Work (38
+minutes, 12 pieces), nine captions in ten appear within 0.08 s of their first
+word, and the last ones are as close as the first.
+
+**A caption never renders anything.** The track is added to the finished file,
+with picture and sound copied as they are. Each published fingerprint records
+the captions its video has, so when a change moves them (or a video has none),
+the plan stitches that series again, or gives that stand-alone video a new
+track, from what is already published. Remotion's ffmpeg is built without
+subtitles, so this step uses the runner's own.
 
 ### Why the compositions are 1080p
 

@@ -28,17 +28,22 @@
  *
  * Next to each video it writes `<name>.chapters.txt`, one line per unit
  * ("0:00 Unit 1 - Thinking statistically"), ready for a YouTube
- * description, which is where YouTube reads chapters from.
+ * description, which is where YouTube reads chapters from, and `<name>.srt`,
+ * the captions (lib/captions.mjs), each video's placed where its piece starts.
  *
  * ffmpeg and ffprobe are Remotion's own (`npx remotion ffmpeg`), so nothing
  * else needs installing. Its build is minimal (no ffmetadata reader), so the
- * chapters are not written into the file itself.
+ * chapters are not written into the file itself. It has no subtitles either:
+ * the captions are also put inside the video, as a text track, when the
+ * machine has a full `ffmpeg` on its PATH, and the run says so when it hasn't.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { OPENERS_OUT, SERIES, chapterTitle, seriesPieces } from "../src/series.ts";
+import { registry } from "./lib/audio.mjs";
+import { canEmbed, embedCaptions, joinCues, toSrt, videoCues } from "./lib/captions.mjs";
 
 const VIDEO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(VIDEO_ROOT, "out");
@@ -207,8 +212,18 @@ for (const name of names) {
   ]);
 
   rmSync(list);
+  const videos = registry();
+  const cues = joinCues(await Promise.all(probed.map(async (p) => ({ cues: await videoCues(videos.find((v) => v.id === p.id)?.folder), duration: p.duration }))));
+  const srtFile = path.join(SERIES_OUT, `${stem}.srt`);
+  const srt = toSrt(cues);
+  writeFileSync(srtFile, srt);
+  // Nothing said yet, nothing to embed: ffmpeg refuses an empty file.
+  const embedded = cues.length > 0 && canEmbed();
+  if (embedded) embedCaptions(output, srt);
+
   const chaptersTxt = path.join(SERIES_OUT, `${stem}.chapters.txt`);
   writeFileSync(chaptersTxt, chapters.map((c) => `${clock(c.start)} ${chapterTitle(series, c.unit)}`).join("\n") + "\n");
   console.log(`→ ${path.relative(VIDEO_ROOT, output)} (${clock(probe(output).duration)}, ${Math.round((Date.now() - started) / 1000)}s)`);
   console.log(`→ ${path.relative(VIDEO_ROOT, chaptersTxt)}`);
+  console.log(`→ ${path.relative(VIDEO_ROOT, srtFile)} (${cues.length} captions${cues.length === 0 ? "" : embedded ? ", in the video too" : "; not in the video, which needs a full ffmpeg on the PATH"})`);
 }

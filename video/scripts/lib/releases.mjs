@@ -76,15 +76,21 @@ const sameChapters = (release, published) =>
  * - `stale`: Map of piece id → why its render is out of date.
  * - `prints`: every piece's fingerprint file by id; `published`: every
  *   published series' by key.
+ * - `captions`: the captions this commit gives each published file
+ *   (captionsKey), by series key or stand-alone id.
  * - `only` (ids, or null for all), `force` and `limit` narrow or widen what
  *   renders.
  *
  * A series is stitched when a piece of it renders in this run, or when what is
  * published was stitched from other renders (a stitch that failed, a new
- * order) or lists its chapters in other words. It never mixes old and new: while one of its pieces is out of date
- * and not rendering now, it waits, and its published video stays.
+ * order), lists its chapters in other words, or has other captions. It never
+ * mixes old and new: while one of its pieces is out of date and not rendering
+ * now, it waits, and its published video stays.
+ *
+ * `caption` is the stand-alone videos to put captions in: the ones rendering
+ * now, which come without, and any whose captions are missing or have changed.
  */
-export function planRun({ all, stale, prints, published, only = null, force = false, limit = Infinity }) {
+export function planRun({ all, stale, prints, published, captions, only = null, force = false, limit = Infinity }) {
   const wanted = new Set(only ?? all.flatMap((r) => r.pieces));
   const todo = all
     .flatMap((r) => r.pieces)
@@ -101,12 +107,17 @@ export function planRun({ all, stale, prints, published, only = null, force = fa
     const changed =
       r.pieces.some((id) => stale.has(id) || rendering.has(id)) ||
       JSON.stringify(published[r.key]?.pieces) !== JSON.stringify(stitchedFrom(r, prints)) ||
-      !sameChapters(r, published[r.key]);
+      !sameChapters(r, published[r.key]) ||
+      published[r.key]?.captions !== captions[r.key];
     if (!changed) continue;
     if (behind.length) waiting.push({ key: r.key, behind });
     else stitch.push(r.key);
   }
-  return { now, later, stitch, waiting };
+  const caption = all
+    .filter((r) => !r.key)
+    .flatMap((r) => r.pieces)
+    .filter((id) => rendering.has(id) || (!stale.has(id) && prints[id]?.captions !== captions[id]));
+  return { now, later, stitch, waiting, caption };
 }
 
 /** Jobs filled to about `footage` seconds of video each, in order; a video

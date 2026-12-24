@@ -2,9 +2,9 @@ name: Video releases (1080p)
 
 # Publishes the Remotion videos in video/ at 1920x1080 as GitHub releases, one
 # video per series: each course and each interview track is a release holding
-# `<Series>.mp4`, the whole series with its openers, and its YouTube chapters.
-# The stand-alone videos are in "videos-landscape", a file each. See
-# video/scripts/video-releases.mjs.
+# `<Series>.mp4`, the whole series with its openers, its captions and its
+# YouTube chapters. The stand-alone videos are in "videos-landscape", a video
+# and its captions each. See video/scripts/video-releases.mjs.
 #
 # plan:   asks which pieces (a series' openers and videos, and the stand-alone
 #         videos) no longer match the fingerprint they were rendered from:
@@ -17,6 +17,8 @@ name: Video releases (1080p)
 # stitch: joins the pieces of each series one of them belongs to and publishes
 #         the video. The picture is copied, not encoded again, so it takes
 #         minutes. A series with a piece that failed keeps the video it has.
+#         Captions go in here too, as a text track in the video and an .srt
+#         file beside it, for the stand-alone videos as well.
 # notes:  rewrites every release's notes.
 #
 # So a README edit does nothing; an edit to one scene renders that video and
@@ -155,10 +157,13 @@ jobs:
           node-version-file: .node-version
           cache: npm
           cache-dependency-path: video/package-lock.json
-      # For Remotion's own ffmpeg.
+      # For Remotion's own ffmpeg, which joins the pieces.
       - name: Install
         working-directory: video
         run: npm ci
+      # Remotion's build has no subtitles, so the captions need a full one.
+      - name: Install ffmpeg
+        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg)
       - name: Stitch and publish
         working-directory: video
         env:
