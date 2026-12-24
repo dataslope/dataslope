@@ -1,0 +1,322 @@
+.identity {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.avatar {
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  object-fit: cover;
+}
+
+.avatarInitial {
+  display: flex;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background-color: var(--ui-primary);
+  font-size: 0.75rem;
+  line-height: 1.3334;
+  font-weight: 600;
+  color: var(--ui-primary-foreground);
+}
+
+.identityText {
+  min-width: 0;
+}
+
+.nameRow {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.you {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  line-height: 1.3334;
+  font-weight: 400;
+  color: var(--ui-muted-foreground);
+}
+
+.testBadge {
+  flex-shrink: 0;
+}
+
+.email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  line-height: 1.3334;
+  color: var(--ui-muted-foreground);
+}
+
+.inlineRow {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.swapButton {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.swapIcon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.adminBadge {
+  border-color: transparent;
+  background-color: color-mix(in oklab, var(--ds-blue-600) 10%, transparent);
+  color: var(--ds-blue-600);
+}
+:global(.dark) .adminBadge {
+  background-color: rgb(255 255 255 / 0.1);
+  color: #fff;
+}
+
+.userRole {
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  color: var(--ui-muted-foreground);
+}
+
+.elsewhere {
+  font-size: 0.75rem;
+  line-height: 1.3334;
+  color: var(--ui-muted-foreground);
+}
+
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+@media (min-width: 48rem) {
+  .confirm {
+    flex-wrap: nowrap;
+  }
+}
+
+.spinning {
+  animation: spin 1s linear infinite;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+@media (min-width: 48rem) {
+  .actions {
+    flex-wrap: nowrap;
+  }
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.search {
+  position: relative;
+}
+
+.searchIcon {
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  left: 0.75rem;
+  width: 1rem;
+  height: 1rem;
+  translate: 0 -50%;
+  color: var(--ui-muted-foreground);
+}
+
+.searchInput {
+  padding-left: 2.25rem;
+}
+
+.message {
+  padding-block: 3rem;
+  text-align: center;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  color: var(--ui-muted-foreground);
+}
+
+.messageSpinner {
+  margin-right: 0.5rem;
+  display: inline;
+  width: 1rem;
+  height: 1rem;
+  animation: spin 1s linear infinite;
+}
+
+.resultsBusy {
+  opacity: 0.6;
+  transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.results {
+  transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tableWrap {
+  display: none;
+}
+@media (min-width: 48rem) {
+  .tableWrap {
+    display: block;
+  }
+}
+
+.numericColumn {
+  text-align: right;
+}
+
+.identityCell {
+  width: 100%;
+  max-width: 0;
+}
+
+.mutedCell {
+  color: var(--ui-muted-foreground);
+}
+
+.rowActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (min-width: 48rem) {
+  .cards {
+    display: none;
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  border-bottom: 1px solid
+    color-mix(in oklab, var(--ui-zinc-500) 7%, transparent);
+  padding-block: 1rem;
+}
+.card:first-child {
+  padding-top: 0.25rem;
+}
+.card:last-child {
+  border-bottom-width: 0;
+  padding-bottom: 0.25rem;
+}
+:global(.dark) .card {
+  border-color: rgb(255 255 255 / 0.05);
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.cardMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.75rem;
+  line-height: 1.3334;
+  color: var(--ui-muted-foreground);
+}
+
+.cardActions {
+  margin-left: -0.5rem;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.75rem;
+  row-gap: 0.5rem;
+}
+
+.pageInfo {
+  font-size: 13px;
+  color: var(--ui-muted-foreground);
+}
+
+.pageButtons {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.ellipsis {
+  padding-inline: 0.125rem;
+  font-size: 13px;
+  color: var(--ui-muted-foreground);
+}
+
+.help {
+  font-size: 0.75rem;
+  line-height: 1.625;
+  color: var(--ui-muted-foreground);
+}
+
+.helpTerm {
+  font-weight: 500;
+  color: var(--ui-foreground);
+}
+
+.confirmTarget {
+  border-radius: 14px;
+  background-color: color-mix(in oklab, var(--ui-zinc-500) 6%, transparent);
+  padding: 0.75rem;
+  color: var(--ui-foreground);
+}
+:global(.dark) .confirmTarget {
+  background-color: rgb(255 255 255 / 0.045);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

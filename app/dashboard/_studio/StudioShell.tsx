@@ -35,6 +35,7 @@ import {
   type StudioRouteKey,
 } from "./nav";
 import { useViewportWidth } from "./useViewportWidth";
+import styles from "./StudioShell.module.css";
 
 export function StudioShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? "/dashboard/playground";
@@ -78,14 +79,14 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div
-      className="ds-studio flex h-screen overflow-hidden"
+      className={`ds-studio ${styles.shell}`}
       style={{ background: "var(--page-bg)", color: "var(--text)" }}
     >
       {/* Drawer backdrop */}
       {drawerOpen ? (
         <div
           onClick={closeDrawer}
-          className="fixed inset-0 z-40"
+          className={styles.scrim}
           style={{ background: "rgba(0,0,0,0.35)" }}
           aria-hidden="true"
         />
@@ -114,7 +115,7 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
 
       {/* Drawer sidebar (narrow + phone) */}
       {drawerOpen ? (
-        <div className="fixed inset-y-0 left-0 z-50">
+        <div className={styles.mobileSidebar}>
           <FullSidebar
             active={active}
             pathname={pathname}
@@ -131,7 +132,7 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
 
       {/* Main column */}
       <div
-        className="flex min-w-0 flex-1 flex-col overflow-hidden"
+        className={styles.column}
         style={{ background: "var(--main-bg)" }}
       >
         <TopBar
@@ -143,8 +144,8 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
         {/* The site-wide "Skip to main content" link targets #main, and the
             studio shell had neither the id nor a <main> landmark — so the
             skip link was focusable and did nothing on every dashboard page. */}
-        <main id="main" className="flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-[1280px] px-3.5 pb-16 pt-3.5 sm:px-4 sm:pb-[72px] sm:pt-[18px] min-[900px]:px-8 min-[900px]:pb-24 min-[900px]:pt-7">
+        <main id="main" className={styles.main}>
+          <div className={styles.content}>
             {children}
           </div>
         </main>
@@ -184,7 +185,7 @@ function FullSidebar({
   return (
     <aside
       aria-label="Studio navigation"
-      className="flex w-[264px] flex-shrink-0 flex-col overflow-y-auto px-3 pb-3 pt-4"
+      className={styles.sidebar}
       style={{
         background: elevated ? "var(--main-bg)" : "var(--side-bg)",
         boxShadow: elevated ? "0 10px 40px rgba(0,0,0,0.25)" : "none",
@@ -194,24 +195,24 @@ function FullSidebar({
       <Link
         href="/"
         onClick={onNavigate}
-        className="flex items-center gap-2 px-2.5 pt-1"
+        className={styles.brand}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/dataslope-logo-blue.svg"
           alt=""
-          className="h-[13px] w-auto"
+          className={styles.brandMark}
           style={{ position: "relative", top: 1 }}
         />
         <span
-          className="text-base font-semibold tracking-tight"
+          className={styles.brandName}
           style={{ color: "var(--ink)" }}
         >
           Dataslope
         </span>
       </Link>
 
-      <nav className="mt-6 flex flex-col gap-0.5">
+      <nav className={styles.nav}>
         {pageItems.map((item) => (
           <NavLink
             key={item.key}
@@ -227,7 +228,7 @@ function FullSidebar({
               type="button"
               onClick={onToggleAdmin}
               aria-expanded={adminOpen}
-              className="ds-nav-item w-full text-left font-medium"
+              className={`ds-nav-item ${styles.groupButton}`}
               style={{ border: "none", background: "transparent" }}
             >
               <Shield
@@ -240,7 +241,7 @@ function FullSidebar({
               Admin
               <ChevronRight
                 size={14}
-                className="ml-auto transition-transform"
+                className={styles.groupChevron}
                 style={{
                   color: "var(--faint)",
                   transform: adminOpen ? "rotate(90deg)" : "none",
@@ -250,17 +251,17 @@ function FullSidebar({
 
             {adminOpen ? (
               <div
-                className="mb-1 ml-[18px] mt-0.5 flex flex-col gap-0.5 pl-[9px]"
+                className={styles.group}
                 style={{ borderLeft: "1px solid var(--divider)" }}
               >
                 {ADMIN_ITEMS.map((item, i) => (
-                  <div key={item.key} className="contents">
+                  <div key={item.key} className={styles.railGroup}>
                     {/* Hairline between the account tools and the build/design
                         tools (different auth story, see nav.ts). */}
                     {i > 0 && item.band !== ADMIN_ITEMS[i - 1].band ? (
                       <span
                         aria-hidden="true"
-                        className="my-1 ml-1 block h-px"
+                        className={styles.railDivider}
                         style={{ background: "var(--divider)" }}
                       />
                     ) : null}
@@ -279,7 +280,7 @@ function FullSidebar({
 
         <span
           aria-hidden="true"
-          className="mx-2.5 my-2 block h-px"
+          className={styles.divider}
           style={{ background: "var(--divider)" }}
         />
         {SITE_ITEMS.map((item) => (
@@ -287,7 +288,7 @@ function FullSidebar({
         ))}
       </nav>
 
-      <div className="flex-1" />
+      <div className={styles.spacer} />
 
       <UserFooter session={session} />
     </aside>
@@ -314,16 +315,16 @@ function NavLink({
       {...(item.external ? { target: "_blank", rel: "noreferrer" } : {})}
       aria-current={active ? "page" : undefined}
       data-active={active || undefined}
-      className={`ds-nav-item font-medium ${small ? "ds-nav-sub" : ""}`}
+      className={`ds-nav-item ${styles.navLink} ${small ? "ds-nav-sub" : ""}`}
     >
       <Icon
         size={17}
-        className="flex-shrink-0"
+        className={styles.navIcon}
         style={{ color: active ? "var(--green-text)" : "var(--muted)" }}
       />
       {item.label}
       {item.external ? (
-        <ExternalLink size={12} className="ml-auto" style={{ color: "var(--faint)" }} />
+        <ExternalLink size={12} className={styles.navExternal} style={{ color: "var(--faint)" }} />
       ) : null}
     </Link>
   );
@@ -349,34 +350,34 @@ function RailSidebar({
   return (
     <aside
       aria-label="Studio navigation"
-      className="flex w-16 flex-shrink-0 flex-col items-center gap-1 pb-3 pt-4"
+      className={styles.rail}
     >
       <Link
         href="/"
         title="Dataslope"
-        className="mb-3.5 flex h-10 w-10 items-center justify-center"
+        className={styles.railBrand}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/dataslope-logo-blue.svg" alt="Dataslope" className="h-[15px] w-auto" />
+        <img src="/dataslope-logo-blue.svg" alt="Dataslope" className={styles.railBrandMark} />
       </Link>
-      <div className="flex flex-col gap-0.5">
+      <div className={styles.railNav}>
         {railItems.map((item) => (
           <RailLink key={item.key} item={item} active={active === item.key} />
         ))}
         <span
           aria-hidden="true"
-          className="mx-auto my-1.5 block h-px w-6"
+          className={styles.railGroupDivider}
           style={{ background: "var(--divider)" }}
         />
         {SITE_ITEMS.map((item) => (
           <RailLink key={item.key} item={item} active={false} />
         ))}
       </div>
-      <div className="flex-1" />
+      <div className={styles.spacer} />
       {user ? (
         <span
           title={user.email ?? undefined}
-          className="mt-1.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white"
+          className={styles.railAvatar}
           style={{ background: "#0878DD" }}
         >
           {initial}
@@ -385,7 +386,7 @@ function RailSidebar({
         <Link
           href="/sign-in"
           aria-label="Sign in"
-          className="ds-rail-item mt-1.5 flex h-[38px] w-[38px] items-center justify-center rounded-[11px]"
+          className={`ds-rail-item ${styles.railSignIn}`}
           style={{ color: "var(--muted)" }}
         >
           <LogIn size={17} />
@@ -403,7 +404,7 @@ function RailLink({ item, active }: { item: StudioNavItem; active: boolean }) {
       href={item.href}
       aria-current={active ? "page" : undefined}
       aria-label={item.label}
-      className="ds-rail-item flex h-[38px] w-[38px] items-center justify-center rounded-[11px]"
+      className={`ds-rail-item ${styles.railLink}`}
       style={{
         background: active ? "var(--side-active)" : "transparent",
         color: active ? "var(--green-text)" : "var(--muted)",
@@ -426,7 +427,7 @@ function UserFooter({ session }: { session: SessionData }) {
     if (isPending) return null;
     if (isSessionUnavailable(error)) return <SessionUnavailable compact />;
     return (
-      <Link href="/sign-in" className="ds-nav-item mt-1">
+      <Link href="/sign-in" className={`ds-nav-item ${styles.footerSignIn}`}>
         <LogIn size={17} style={{ color: "var(--muted)" }} />
         Sign in
       </Link>
@@ -450,21 +451,21 @@ function UserFooter({ session }: { session: SessionData }) {
   };
 
   return (
-    <div className="mt-1 flex items-center gap-2.5 rounded-xl px-2.5 py-2">
+    <div className={styles.user}>
       <span
-        className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white"
+        className={styles.userInitial}
         style={{ background: "#0878DD" }}
       >
         {initial}
       </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <span className={styles.userText}>
         <span
-          className="truncate text-[13px] font-semibold"
+          className={styles.userName}
           style={{ color: "var(--ink)" }}
         >
           {user.name || user.email}
         </span>
-        <span className="truncate text-[11px]" style={{ color: "var(--faint)" }}>
+        <span className={styles.userEmail} style={{ color: "var(--faint)" }}>
           {plan}
         </span>
       </span>
@@ -474,7 +475,7 @@ function UserFooter({ session }: { session: SessionData }) {
         disabled={signingOut}
         aria-label="Sign out"
         title="Sign out"
-        className="inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-[var(--chip-hover)] disabled:opacity-50"
+        className={styles.signOut}
         style={{ color: "var(--muted)" }}
       >
         <LogOut size={16} />
@@ -501,32 +502,32 @@ function TopBar({
   // The breadcrumb names the admin section: "Admin / Test Users".
   const adminCrumb = active === "admin" ? adminCrumbFor(pathname) : null;
   return (
-    <div className="flex h-14 flex-shrink-0 items-center gap-3 px-2 sm:px-3.5 min-[900px]:px-6">
+    <div className={styles.topBar}>
       <button
         type="button"
         onClick={onToggleSidebar}
         aria-label={isPhone ? "Open menu" : "Toggle sidebar"}
         title={isPhone ? "Menu" : "Toggle sidebar"}
-        className="ds-topbar-btn -ml-2"
+        className={`ds-topbar-btn ${styles.menuButton}`}
       >
         {isPhone ? <Menu size={18} /> : <PanelLeft size={16} />}
       </button>
-      <div className="flex min-w-0 items-center gap-2 text-sm">
+      <div className={styles.crumbs}>
         {adminCrumb ? (
           <>
             <span style={{ color: "var(--faint)" }}>{crumbFor(active)}</span>
             <span style={{ color: "var(--faint)" }}>/</span>
-            <span className="truncate font-semibold" style={{ color: "var(--ink)" }}>
+            <span className={styles.crumb} style={{ color: "var(--ink)" }}>
               {adminCrumb}
             </span>
           </>
         ) : (
-          <span className="truncate font-semibold" style={{ color: "var(--ink)" }}>
+          <span className={styles.crumb} style={{ color: "var(--ink)" }}>
             {crumbFor(active)}
           </span>
         )}
       </div>
-      <div className="flex-1" />
+      <div className={styles.spacer} />
       <ThemePillToggle />
     </div>
   );

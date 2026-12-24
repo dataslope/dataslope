@@ -1,0 +1,50 @@
+.hero {
+  pointer-events: none;
+  position: relative;
+  left: 50%;
+  margin-top: 1.5rem;
+  height: 300px;
+  width: 100vw;
+  translate: -50% 0;
+  user-select: none;
+}
+@media (min-width: 40rem) {
+  .hero {
+    margin-top: 2rem;
+  }
+}
+
+.pattern {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 260px;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 18%,
+    black 82%,
+    transparent
+  );
+  opacity: 0.6;
+}
+:global(.dark) .pattern {
+  opacity: 0.5;
+}
+
+.art {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  height: 260px;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.image {
+  height: 115%;
+  width: auto;
+  max-width: min(100%, 52rem);
+  object-fit: contain;
+}

@@ -1,0 +1,623 @@
+.activeBlue {
+  color: var(--ds-blue-700);
+}
+:global(.dark) .activeBlue {
+  color: var(--ds-blue-400);
+}
+
+.activeGreen {
+  color: var(--ds-green-500);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  background-color: var(--ds-green-500);
+  padding: 0.125rem 0.5rem;
+  font-size: 11px;
+  line-height: 1.5;
+  font-weight: 600;
+  color: #fff;
+}
+
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 10px;
+  padding: 0.5rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition-property: color, font-size;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 200ms;
+}
+@media (min-width: 80rem) {
+  .navLink {
+    padding-inline: 0.75rem;
+  }
+}
+
+.navLinkCompact {
+  font-size: 0.875rem;
+  line-height: 1.4286;
+}
+@media (min-width: 80rem) {
+  .navLinkCompact {
+    font-size: 14.5px;
+  }
+}
+
+.navLinkRegular {
+  font-size: 0.875rem;
+  line-height: 1.4286;
+}
+@media (min-width: 80rem) {
+  .navLinkRegular {
+    font-size: 15px;
+  }
+}
+
+.navLinkIdle {
+  color: var(--ui-neutral-600);
+}
+@media (hover: hover) {
+  .navLinkIdle:hover {
+    color: var(--ui-neutral-900);
+  }
+}
+:global(.dark) .navLinkIdle {
+  color: var(--ui-neutral-400);
+}
+@media (hover: hover) {
+  :global(.dark) .navLinkIdle:hover {
+    color: var(--ui-neutral-200);
+  }
+}
+
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  color: #121212;
+  transition-property: color, background-color, width, height;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 200ms;
+}
+@media (hover: hover) {
+  .iconButton:hover {
+    background-color: var(--ds-gray-100);
+  }
+}
+:global(.dark) .iconButton {
+  color: #fff;
+}
+@media (hover: hover) {
+  :global(.dark) .iconButton:hover {
+    background-color: rgb(255 255 255 / 0.06);
+  }
+}
+
+.iconButtonCompact {
+  width: 34px;
+  height: 34px;
+}
+
+.iconButtonRegular {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.brandMark {
+  position: relative;
+  top: 1px;
+  width: auto;
+  transition-property: transform, height;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 200ms;
+  will-change: transform;
+}
+@media (hover: hover) {
+  .brand:hover .brandMark {
+    rotate: 8deg;
+  }
+}
+
+.brandMarkCompact {
+  height: 12px;
+}
+@media (min-width: 64rem) {
+  .brandMarkCompact {
+    height: 11px;
+  }
+}
+@media (min-width: 80rem) {
+  .brandMarkCompact {
+    height: 12px;
+  }
+}
+
+.brandMarkRegular {
+  height: 13px;
+}
+@media (min-width: 64rem) {
+  .brandMarkRegular {
+    height: 12px;
+  }
+}
+@media (min-width: 80rem) {
+  .brandMarkRegular {
+    height: 13px;
+  }
+}
+
+.brandName {
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: #121212;
+  transition-property: transform, font-size;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 200ms;
+  will-change: transform;
+}
+@media (hover: hover) {
+  .brand:hover .brandName {
+    translate: 0.125rem 0;
+  }
+}
+:global(.dark) .brandName {
+  color: #fff;
+}
+
+.brandNameCompact {
+  font-size: 17px;
+}
+@media (min-width: 64rem) {
+  .brandNameCompact {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+}
+@media (min-width: 80rem) {
+  .brandNameCompact {
+    font-size: 17px;
+  }
+}
+
+.brandNameRegular {
+  font-size: 1.125rem;
+  line-height: 1.5556;
+}
+@media (min-width: 64rem) {
+  .brandNameRegular {
+    font-size: 17px;
+  }
+}
+@media (min-width: 80rem) {
+  .brandNameRegular {
+    font-size: 1.125rem;
+    line-height: 1.5556;
+  }
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  border-radius: 10px;
+  padding: 0.625rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  font-weight: 500;
+  color: var(--ds-gray-800);
+  transition-property:
+    color, background-color, border-color, outline-color, text-decoration-color,
+    fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+@media (hover: hover) {
+  .row:hover {
+    background-color: var(--ds-gray-100);
+    color: var(--ds-gray-900);
+  }
+}
+:global(.dark) .row {
+  color: var(--ds-gray-100);
+}
+@media (hover: hover) {
+  :global(.dark) .row:hover {
+    background-color: rgb(255 255 255 / 0.06);
+    color: #fff;
+  }
+}
+
+.authPlaceholder {
+  display: block;
+  height: 2.25rem;
+  width: 100%;
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  border-radius: 10px;
+  background-color: var(--ds-gray-100);
+}
+:global(.dark) .authPlaceholder {
+  background-color: rgb(255 255 255 / 0.1);
+}
+
+.signInRow {
+  width: 100%;
+  justify-content: center;
+}
+
+.signedInAs {
+  padding: 0.375rem 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1.3334;
+  color: var(--ds-gray-500);
+}
+
+.signedInName {
+  font-weight: 500;
+  color: var(--ds-gray-800);
+}
+:global(.dark) .signedInName {
+  color: var(--ds-gray-200);
+}
+
+.signOutRow {
+  width: 100%;
+  text-align: left;
+}
+
+.menuTrigger {
+  width: 2.25rem;
+  height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  color: #121212;
+  transition-property:
+    color, background-color, border-color, outline-color, text-decoration-color,
+    fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+@media (hover: hover) {
+  .menuTrigger:hover {
+    background-color: var(--ds-gray-100);
+  }
+}
+:global(.dark) .menuTrigger {
+  color: #fff;
+}
+@media (hover: hover) {
+  :global(.dark) .menuTrigger:hover {
+    background-color: rgb(255 255 255 / 0.1);
+  }
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background-color: rgb(0 0 0 / 0.4);
+  backdrop-filter: blur(8px);
+  transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+.backdrop[data-ending-style],
+.backdrop[data-starting-style] {
+  opacity: 0;
+}
+
+.drawer {
+  position: fixed;
+  inset-block: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  height: 100dvh;
+  width: min(82vw, 320px);
+  flex-direction: column;
+  border-left: 1px solid var(--ds-gray-200);
+  background-color: #fff;
+  padding: 1rem;
+  box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+  transition-property: transform, translate, scale, rotate;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 200ms;
+}
+.drawer[data-ending-style],
+.drawer[data-starting-style] {
+  translate: 100% 0;
+}
+:global(.dark) .drawer {
+  border-color: rgb(255 255 255 / 0.1);
+  background-color: #121212;
+}
+
+.drawerTop {
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.drawerClose {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  color: var(--ds-gray-500);
+  transition-property:
+    color, background-color, border-color, outline-color, text-decoration-color,
+    fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+@media (hover: hover) {
+  .drawerClose:hover {
+    background-color: var(--ds-gray-100);
+    color: var(--ds-gray-900);
+  }
+
+  :global(.dark) .drawerClose:hover {
+    background-color: rgb(255 255 255 / 0.1);
+    color: #fff;
+  }
+}
+
+.drawerAuth {
+  margin-bottom: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--ds-gray-200);
+  padding-bottom: 0.75rem;
+}
+:global(.dark) .drawerAuth {
+  border-color: rgb(255 255 255 / 0.1);
+}
+
+.drawerLinks {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.25rem;
+  overflow-y: auto;
+}
+
+.drawerLink {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  border-radius: 10px;
+  padding: 0.625rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  font-weight: 500;
+  transition-property:
+    color, background-color, border-color, outline-color, text-decoration-color,
+    fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+@media (hover: hover) {
+  .drawerLink:hover {
+    background-color: var(--ds-gray-100);
+  }
+
+  :global(.dark) .drawerLink:hover {
+    background-color: rgb(255 255 255 / 0.06);
+  }
+}
+
+.drawerLinkIdle {
+  color: var(--ds-gray-800);
+}
+@media (hover: hover) {
+  .drawerLinkIdle:hover {
+    color: var(--ds-gray-900);
+  }
+}
+:global(.dark) .drawerLinkIdle {
+  color: var(--ds-gray-100);
+}
+@media (hover: hover) {
+  :global(.dark) .drawerLinkIdle:hover {
+    color: #fff;
+  }
+}
+
+.drawerFooter {
+  margin-top: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--ds-gray-200);
+  padding-top: 0.75rem;
+}
+:global(.dark) .drawerFooter {
+  border-color: rgb(255 255 255 / 0.1);
+}
+
+.drawerGithub {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 10px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  color: var(--ds-gray-700);
+  transition-property:
+    color, background-color, border-color, outline-color, text-decoration-color,
+    fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+@media (hover: hover) {
+  .drawerGithub:hover {
+    background-color: var(--ds-gray-100);
+  }
+}
+:global(.dark) .drawerGithub {
+  color: var(--ds-gray-200);
+}
+@media (hover: hover) {
+  :global(.dark) .drawerGithub:hover {
+    background-color: rgb(255 255 255 / 0.06);
+  }
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 3.5rem;
+  transform: translateZ(0);
+}
+@media (min-width: 48rem) {
+  .header {
+    height: 4rem;
+  }
+}
+
+.surface {
+  pointer-events: none;
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  background-color: #fff;
+  transition: height 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+:global(.dark) .surface {
+  background-color: #121212;
+}
+
+.surfaceCompact {
+  height: 2.75rem;
+}
+@media (min-width: 48rem) {
+  .surfaceCompact {
+    height: 3rem;
+  }
+}
+
+.surfaceRegular {
+  height: 3.5rem;
+}
+@media (min-width: 48rem) {
+  .surfaceRegular {
+    height: 4rem;
+  }
+}
+
+.nav {
+  position: relative;
+  display: grid;
+  width: 100%;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding-inline: 1rem;
+  transition: height 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+@media (min-width: 40rem) {
+  .nav {
+    padding-inline: 1.5rem;
+  }
+}
+@media (min-width: 64rem) {
+  .nav {
+    grid-template-columns: 1fr auto 1fr;
+    padding-inline: 2rem;
+  }
+}
+
+.start {
+  display: flex;
+  align-items: center;
+}
+
+.menu {
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, calc(10px + (100vw - 1024px) * 0.0235), 16px);
+}
+@media (min-width: 80rem) {
+  .menu {
+    gap: 1rem;
+  }
+}
+@media (min-width: 96rem) {
+  .menu {
+    gap: 1.5rem;
+  }
+}
+
+.end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+
+.icons {
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.fade {
+  pointer-events: none;
+  position: absolute;
+  inset-inline: 0;
+  height: 0.75rem;
+  background-image: linear-gradient(
+    to bottom in oklab,
+    #fff 0%,
+    transparent 100%
+  );
+  transition-property: opacity, top;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 200ms;
+  will-change: opacity;
+}
+:global(.dark) .fade {
+  background-image: linear-gradient(
+    to bottom in oklab,
+    #121212 0%,
+    transparent 100%
+  );
+}
+
+.fadeCompact {
+  top: 2.75rem;
+  opacity: 1;
+}
+@media (min-width: 48rem) {
+  .fadeCompact {
+    top: 3rem;
+  }
+}
+
+.fadeRegular {
+  top: 100%;
+  opacity: 0;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}

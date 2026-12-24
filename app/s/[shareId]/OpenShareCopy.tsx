@@ -19,6 +19,7 @@ import {
   setPendingBundleRef,
 } from "@/app/_components/cloud/materialize";
 import { isOpfsSupported } from "@/app/_components/opfs/featureDetect";
+import styles from "./OpenShareCopy.module.css";
 
 export function OpenShareCopy({
   shareId,
@@ -69,16 +70,16 @@ export function OpenShareCopy({
         type="button"
         onClick={() => void handleOpen()}
         disabled={busy}
-        className="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--ds-green-600)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--ds-green-700)] disabled:opacity-60"
+        className={styles.open}
       >
         {busy ? "Opening your copy…" : "Open a copy in the playground"}
       </button>
       {error && (
-        <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className={styles.error}>
           {error}
         </p>
       )}
-      <p className="mt-3 text-sm text-[var(--ds-gray-500)] dark:text-[var(--ds-gray-400)]">
+      <p className={styles.note}>
         Opening creates your own private copy, nothing you do affects the
         shared original.
       </p>

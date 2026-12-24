@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useSession } from "@/lib/auth/client";
 import { isAdminUser, type PlanUser } from "@/lib/plan";
 import type { PreviewKey } from "./samples";
+import styles from "./EmailPreviewClient.module.css";
 
 /**
  * Renders one email's HTML in an isolated <iframe srcDoc> and auto-sizes the
@@ -27,7 +28,7 @@ export function PreviewFrame({ title, html }: { title: string; html: string }) {
       srcDoc={html}
       onLoad={fit}
       style={{ height }}
-      className="w-full rounded-xl bg-white shadow-[0_0_0_1px_rgba(113,113,122,0.14)]"
+      className={styles.frame}
     />
   );
 }
@@ -94,13 +95,13 @@ export function SendTestEmail({ templates }: { templates: TemplateChoice[] }) {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className={styles.controls}>
         <select
           aria-label="Email template to send"
           value={key}
           onChange={(e) => setKey(e.target.value as PreviewKey)}
           disabled={sending}
-          className="rounded-lg bg-zinc-500/[0.07] px-3 py-1.5 text-sm disabled:opacity-60 dark:bg-white/[0.07]"
+          className={styles.select}
         >
           {templates.map((t) => (
             <option key={t.key} value={t.key}>
@@ -112,18 +113,18 @@ export function SendTestEmail({ templates }: { templates: TemplateChoice[] }) {
           type="button"
           onClick={send}
           disabled={sending}
-          className="rounded-lg bg-[var(--ds-blue-600)] px-4 py-1.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+          className={styles.send}
         >
           {sending ? "Sending…" : "Send test email"}
         </button>
       </div>
       {status.type === "ok" && (
-        <p className="mt-3 text-sm text-emerald-700 dark:text-emerald-400">{status.msg}</p>
+        <p className={styles.success}>{status.msg}</p>
       )}
       {status.type === "error" && (
-        <p className="mt-3 text-sm text-red-700 dark:text-red-400">{status.msg}</p>
+        <p className={styles.error}>{status.msg}</p>
       )}
-      <p className="mt-3 text-xs text-muted-foreground">
+      <p className={styles.note}>
         Admin-only. The email is sent to your own account address using a sample
         (non-functional) link.
       </p>

@@ -10,34 +10,25 @@ import type { CatalogCourse } from "@/lib/courseCatalog";
 import imageManifest from "@/lib/generated/images";
 import { imageSrcSet } from "@/lib/imageVariants";
 import { CourseGlyph } from "./courseArt";
+import styles from "./CourseCard.module.css";
 
-const HEADING = "text-[var(--ds-gray-900)] dark:text-white";
 // Hover affordance: no background fill, just glyph + title shifting toward
 // brand blue and the description darkening a shade.
-const HOVER_TEXT =
-  "transition-colors group-hover:text-[var(--ds-blue-700)] dark:group-hover:text-[var(--ds-blue-400)]";
-const HOVER_GLYPH =
-  "transition-[color,translate] duration-200 group-hover:translate-x-0.5 group-hover:text-[var(--ds-blue-700)] dark:group-hover:text-[var(--ds-blue-400)]";
-const HOVER_DESC =
-  "transition-colors group-hover:text-[var(--ds-gray-600)] dark:group-hover:text-[var(--ds-gray-300)]";
+const HOVER_TEXT = styles.hoverText;
 
 /** Bar-style level meter: three bars, 1 green / 2 blue / 3 red filled. */
 export function LevelBars({ level }: { level: string }) {
   const n = level === "beginner" ? 1 : level === "advanced" ? 3 : 2;
   const fill =
     level === "beginner"
-      ? "bg-[var(--ds-green-500)]"
-      : level === "advanced"
-        ? "bg-[var(--ds-red-500)]"
-        : "bg-[var(--ds-blue-500)]";
+      ? styles.fillBeginner : level === "advanced"
+        ? styles.fillAdvanced : styles.fillIntermediate;
   return (
-    <span className="inline-flex gap-0.5" aria-hidden="true">
+    <span className={styles.levelBars} aria-hidden="true">
       {[0, 1, 2].map((i) => (
         <span
           key={i}
-          className={`h-1 w-[11px] rounded-[1px] ${
-            i < n ? fill : "bg-[#e2e5ea] dark:bg-white/[0.14]"
-          }`}
+          className={`${styles.levelBar} ${i < n ? fill : styles.levelBarEmpty}`}
         />
       ))}
     </span>
@@ -80,7 +71,7 @@ function CourseThumb({
         slug={course.slug}
         tags={course.tags}
         size={22}
-        className={`mt-0.5 justify-self-center text-[var(--ds-gray-900)] dark:text-white ${HOVER_GLYPH}`}
+        className={`${styles.glyph} ${styles.hoverGlyph}`}
       />
     );
   }
@@ -89,7 +80,7 @@ function CourseThumb({
   return (
     // <picture> is inline by default; `block` is needed for the width and
     // auto margins `thumbClass` sets.
-    <picture className={`block ${thumbClass}`}>
+    <picture className={`${styles.picture} ${thumbClass}`}>
       {sources.map((ext) => (
         <source key={ext} srcSet={`/images/${slug}.${ext}`} type={THUMB_MIME[ext]} />
       ))}
@@ -104,7 +95,7 @@ function CourseThumb({
         loading={eager ? "eager" : "lazy"}
         fetchPriority={eager ? "high" : "auto"}
         decoding="async"
-        className="mt-0.5 h-auto w-full transition-transform duration-200 group-hover:scale-105"
+        className={styles.image}
       />
     </picture>
   );
@@ -120,22 +111,22 @@ export type CourseCardLayout = "catalog" | "preview";
 
 const LAYOUT = {
   catalog: {
-    row: "grid-cols-1 gap-5 py-8 sm:grid-cols-[104px_1fr] sm:gap-6",
-    text: "gap-2",
+    row: styles.catalogRow,
+    text: styles.catalogText,
     // 65% centred when stacked on a phone; on desktop `w-full` fills the
     // 104px column and the auto margins do nothing.
-    thumb: "w-[65%] mx-auto sm:w-full",
+    thumb: styles.catalogThumb,
     sizes: "(min-width: 640px) 104px, 65vw",
-    title: "text-[17px] leading-[1.7] tracking-[-0.02em]",
-    desc: "line-clamp-2 text-[16px] leading-[1.7] sm:line-clamp-none",
+    title: styles.catalogTitle,
+    desc: styles.catalogDescription,
   },
   preview: {
-    row: "grid-cols-[84px_1fr] gap-5 py-6",
-    text: "gap-[5px]",
-    thumb: "w-full",
+    row: styles.compactRow,
+    text: styles.compactText,
+    thumb: styles.compactThumb,
     sizes: "84px",
-    title: "text-[17px] tracking-[-0.01em]",
-    desc: "line-clamp-2 text-[15px] leading-[1.6]",
+    title: styles.compactTitle,
+    desc: styles.compactDescription,
   },
 } as const satisfies Record<CourseCardLayout, Record<string, string>>;
 
@@ -157,7 +148,7 @@ export function CourseCard({
       href={`/courses/${course.slug}`}
       // Don't viewport-prefetch every course row (see app/_components/Link.tsx).
       prefetch={false}
-      className={`group -mx-3 grid items-start px-3 ${l.row}`}
+      className={`${styles.card} ${l.row}`}
     >
       <CourseThumb
         course={course}
@@ -165,25 +156,25 @@ export function CourseCard({
         sizes={l.sizes}
         eager={eager}
       />
-      <span className={`flex min-w-0 flex-col ${l.text}`}>
+      <span className={`${styles.text} ${l.text}`}>
         <span
-          className={`font-semibold ${l.title} ${HEADING} ${HOVER_TEXT}`}
+          className={`${styles.title} ${l.title} ${styles.heading} ${HOVER_TEXT}`}
         >
           {course.title}
         </span>
         <span
-          className={`text-[#999999] dark:text-[var(--ds-gray-400)] ${l.desc} ${HOVER_DESC}`}
+          className={`${styles.description} ${l.desc} ${styles.hoverDescription}`}
         >
           {course.description}
         </span>
         {/* The fixed-width difficulty column lines the language icons up
             across rows. */}
-        <span className="mt-2.5 grid grid-cols-[9.5rem_auto] items-center text-[13.5px] text-[#121212] dark:text-white">
-          <span className="inline-flex items-center gap-3">
+        <span className={styles.meta}>
+          <span className={styles.level}>
             <LevelBars level={level} />
-            <span className="font-medium capitalize">{level}</span>
+            <span className={styles.levelName}>{level}</span>
           </span>
-          <span className="inline-flex items-center gap-1.5">
+          <span className={styles.lessons}>
             <LangIcon id={lang} size={14} />
             {formatTagLabel(lang)}
           </span>

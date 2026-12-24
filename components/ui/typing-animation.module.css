@@ -1,0 +1,29 @@
+@layer components {
+  .text {
+    line-height: 5rem;
+    letter-spacing: -0.02em;
+  }
+
+  .inlineBlock {
+    display: inline-block;
+  }
+
+  .blinking {
+    animation: blink-cursor 1s step-end infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .blinking {
+      animation: none;
+    }
+  }
+}
+
+@keyframes blink-cursor {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}

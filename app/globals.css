@@ -1,3 +1,10 @@
+/* Every cascade layer the site uses, lowest first. This file loads on every
+   route before any other that has layers, so the order is fixed here:
+   the reset (reset.css, or Fumadocs' own on lessons) sits in `base`, the shared
+   components in components/ui in `components`. Everything else is outside a
+   layer and wins over both. */
+@layer theme, base, components, utilities;
+
 /* What text is set in until Inter arrives, on systems without Arial, which is
    the only font next/font's own stand-in looks for. Android is one: its text
    appeared in a serif and moved at the swap. Sized to Inter the same way. */
@@ -35,8 +42,7 @@ html, body {
   font-family: var(--font-sans, Inter, system-ui, sans-serif);
   /* Slightly tighten the default letter-spacing for Inter/sans body text
      sitewide, for a more polished feel. This is a *default*: any element that
-     sets its own letter-spacing, e.g. Tailwind's `tracking-*` utilities or an
-     explicit negative value, overrides it via the cascade, so already-tracked
+     sets its own letter-spacing overrides it via the cascade, so already-tracked
      text is left untouched. Monospace/code is reset back to `normal` just
      below (and the playground IDE opts out in playground.css).
 
@@ -56,11 +62,11 @@ code, kbd, samp, pre, .font-mono {
   letter-spacing: normal;
 }
 
-/* Actionable controls get a pointer cursor everywhere. Tailwind v4's
-   Preflight (and the browser default) leaves buttons on `cursor: default`,
+/* Actionable controls get a pointer cursor everywhere. The base
+   reset (and the browser default) leaves buttons on `cursor: default`,
    which made every button across the app — most visibly the dashboard's —
-   read as inert. Unlayered on purpose so it also wins over utility classes;
-   disabled controls keep the default cursor. */
+   read as inert. Outside any layer on purpose, so it also wins over the shared
+   components' own styles; disabled controls keep the default cursor. */
 button:not(:disabled),
 [role="button"]:not(:disabled),
 input[type="button"]:not(:disabled),
@@ -89,7 +95,7 @@ html.dark {
 /* ── Brand-lockup hover ──────────────────────────────────────────────────
    Shared so every Dataslope logo animates identically: on hover the mark
    tilts and, when a wordmark is present, the wordmark nudges right. (The home
-   nav carries an equivalent inline Tailwind version.) Add `ds-logo-hover` to
+   nav carries its own version.) Add `ds-logo-hover` to
    the link/container, `ds-logo-mark` to the logo image, and `ds-logo-word` to
    the wordmark. */
 .ds-logo-hover .ds-logo-mark {
@@ -224,8 +230,8 @@ html:is(.dark, [data-theme="dark"]) .ds-striped-shell-blue-hover:hover {
 }
 
 /* Shared light/dark pill toggle (app/_components/ThemePillToggle.tsx). Plain
-   CSS rather than Tailwind so it renders identically on every surface,
-   including the /playground pages, which don't load a Tailwind root. The knob
+   global CSS so it renders identically on every surface,
+   including the /playground pages, which don't load the base reset. The knob
    position and glyph are keyed off the `.dark` class on <html> (set
    pre-paint), so they never mismatch on hydration. */
 .ds-theme-pill {

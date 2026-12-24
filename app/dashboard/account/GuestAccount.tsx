@@ -1,6 +1,7 @@
 import { Cloud, Link2, LogIn, UserRound } from "lucide-react";
 import Link from "@/app/_components/Link";
 import { FREE_LIMITS, GUEST_SHARE_TTL_DAYS } from "@/lib/workspaces/policy";
+import styles from "./GuestAccount.module.css";
 
 /** Where both buttons send the learner back to once they have an account. */
 const RETURN_HERE = "?next=/dashboard/account";
@@ -36,34 +37,34 @@ const PERKS = [
 export function GuestAccount() {
   return (
     <>
-      <div className="rounded-2xl p-6" style={{ background: "var(--panel)" }}>
-        <div className="flex items-center gap-4">
+      <div className={styles.card} style={{ background: "var(--panel)" }}>
+        <div className={styles.profile}>
           <span
             aria-hidden="true"
-            className="flex size-14 shrink-0 items-center justify-center rounded-full"
+            className={styles.avatar}
             style={{ border: "1.5px dashed var(--faint)", color: "var(--muted)" }}
           >
             <UserRound size={24} strokeWidth={1.8} />
           </span>
-          <div className="min-w-0">
-            <h2 className="text-lg font-semibold" style={{ color: "var(--ink)" }}>
+          <div className={styles.profileText}>
+            <h2 className={styles.heading} style={{ color: "var(--ink)" }}>
               You&apos;re browsing as a guest
             </h2>
-            <p className="mt-0.5 text-sm" style={{ color: "var(--muted)" }}>
+            <p className={styles.tagline} style={{ color: "var(--muted)" }}>
               Everything on Dataslope works without an account.
             </p>
           </div>
         </div>
 
         <p
-          className="mt-5 pt-5 text-[15px] leading-relaxed [text-wrap:pretty]"
+          className={styles.pitch}
           style={{ borderTop: "1px solid var(--divider)", color: "var(--text)" }}
         >
           Sign in to keep your playground work in the cloud and manage the links
           you share.
         </p>
 
-        <div className="mt-5 flex flex-wrap items-center gap-2.5">
+        <div className={styles.actions}>
           <Link href={`/sign-in${RETURN_HERE}`} className="ds-btn-primary">
             <LogIn size={16} aria-hidden="true" />
             Sign in
@@ -78,42 +79,42 @@ export function GuestAccount() {
             Create a free account
           </Link>
         </div>
-        <p className="mt-3 text-[13px]" style={{ color: "var(--muted)" }}>
+        <p className={styles.providers} style={{ color: "var(--muted)" }}>
           With Google, GitHub or email.
         </p>
       </div>
 
-      <section aria-labelledby="account-perks" className="mt-8">
+      <section aria-labelledby="account-perks" className={styles.perks}>
         <h2
           id="account-perks"
-          className="text-[13px] font-semibold uppercase tracking-[0.06em]"
+          className={styles.perksHeading}
           style={{ color: "var(--muted)" }}
         >
           What an account adds
         </h2>
         <ul
-          className="mt-3 list-none overflow-hidden rounded-2xl p-0"
+          className={styles.perksList}
           style={{ border: "1px solid var(--divider)" }}
         >
           {PERKS.map(({ icon: Icon, title, body, tint }, i) => (
             <li
               key={title}
-              className="flex gap-4 px-5 py-4"
+              className={styles.perk}
               style={i > 0 ? { borderTop: "1px solid var(--divider)" } : undefined}
             >
               <span
                 aria-hidden="true"
-                className="flex size-9 shrink-0 items-center justify-center rounded-[10px]"
+                className={styles.perkIcon}
                 style={tint}
               >
                 <Icon size={18} strokeWidth={2} />
               </span>
-              <div className="min-w-0">
-                <h3 className="text-[15px] font-semibold" style={{ color: "var(--ink)" }}>
+              <div className={styles.profileText}>
+                <h3 className={styles.perkTitle} style={{ color: "var(--ink)" }}>
                   {title}
                 </h3>
                 <p
-                  className="mt-0.5 text-sm leading-relaxed [text-wrap:pretty]"
+                  className={styles.perkText}
                   style={{ color: "var(--muted)" }}
                 >
                   {body}
@@ -125,14 +126,14 @@ export function GuestAccount() {
       </section>
 
       <p
-        className="mt-6 text-sm leading-relaxed [text-wrap:pretty]"
+        className={styles.plans}
         style={{ color: "var(--muted)" }}
       >
         Courses, interview prep, challenges and every playground stay free without
         one, and your challenge progress and local saves are kept in this browser.{" "}
         <Link
           href="/pricing"
-          className="font-medium underline-offset-2 hover:underline"
+          className={styles.plansLink}
           style={{ color: "var(--green-text)" }}
         >
           Compare plans

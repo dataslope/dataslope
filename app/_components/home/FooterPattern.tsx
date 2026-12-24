@@ -2,6 +2,7 @@
 
 import { TabbiedPattern } from "tabbied/react";
 import { glazing } from "tabbied/patterns";
+import styles from "./FooterPattern.module.css";
 
 /**
  * Faint decorative band above the footer content. Colors are theme-neutral
@@ -23,7 +24,7 @@ export function FooterPattern() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none w-full select-none opacity-60 dark:opacity-50"
+      className={styles.pattern}
       style={{ maskImage: MASK, WebkitMaskImage: MASK }}
     >
       <TabbiedPattern

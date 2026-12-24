@@ -1,0 +1,25 @@
+.page {
+  min-height: 100vh;
+  background-color: #fff;
+  color: var(--ds-gray-800);
+}
+:global(.dark) .page {
+  background-color: #121212;
+  color: var(--ds-gray-100);
+}
+
+.main {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1120px;
+  padding-inline: 1rem;
+  padding-top: 3rem;
+  padding-bottom: 4rem;
+}
+@media (min-width: 40rem) {
+  .main {
+    padding-inline: 1.5rem;
+    padding-top: 4rem;
+    padding-bottom: 6rem;
+  }
+}

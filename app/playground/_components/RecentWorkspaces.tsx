@@ -64,6 +64,7 @@ import {
   pendingBackupCandidates,
 } from "@/app/_components/cloud/backupLocalWorkspaces";
 import { recoverOrphanWorkspaces } from "@/app/_components/opfs/orphanWorkspaces";
+import styles from "./RecentWorkspaces.module.css";
 
 /** How many of the most-recent workspaces the preview shows. */
 const RECENT_LIMIT = 5;
@@ -125,7 +126,7 @@ function RowIcon({ id }: { id: string }) {
   if (!Icon) return null;
   const factor = LANGUAGE_ICON_SIZE_FACTOR[id] ?? 1;
   return (
-    <span className="flex w-4 shrink-0 justify-center">
+    <span className={styles.rowIcon}>
       <Icon size={Math.round(16 * factor)} aria-hidden="true" />
     </span>
   );
@@ -411,21 +412,21 @@ export function RecentWorkspaces() {
   const shown = recent.length;
 
   return (
-    <section className="mt-24 sm:mt-28">
-      <h2 className="text-center text-xl font-semibold text-[#121212] dark:text-white">
+    <section className={styles.section}>
+      <h2 className={styles.heading}>
         Recent Workspaces
       </h2>
 
       {error && (
         <p
           role="alert"
-          className="mx-auto mt-6 max-w-xl rounded-lg bg-[var(--ds-red-100)] px-3 py-2 text-center text-[13px] text-[var(--ds-red-700)] dark:bg-[var(--ds-red-900)]/40 dark:text-[var(--ds-red-300)]"
+          className={styles.error}
         >
           {error}
         </p>
       )}
 
-      <ul className="mt-8 flex flex-col">
+      <ul className={styles.list}>
         {recent.map((row) => {
           const busy = openingId === row.id;
           const removing = deletingId === row.id;
@@ -437,10 +438,10 @@ export function RecentWorkspaces() {
           return (
             <li
               key={row.id}
-              className="group relative border-t border-[var(--ds-gray-100)] first:border-t-0 dark:border-white/[0.07]"
+              className={styles.item}
             >
               {/* Full-row open action sits under the delete button (which lifts
-                  itself above with z-10). */}
+                  itself above with a z-index). */}
               <button
                 type="button"
                 onClick={() => void openRow(row)}
@@ -448,25 +449,25 @@ export function RecentWorkspaces() {
                 aria-label={`Open “${row.name}” in the ${playgroundLabel(
                   row.playground,
                 )} playground`}
-                className="absolute inset-0 rounded-lg"
+                className={styles.open}
               />
-              <div className="pointer-events-none flex items-center gap-3 px-2 py-4">
+              <div className={styles.row}>
                 <span
-                  className="flex shrink-0 text-[var(--ds-gray-400)]"
+                  className={styles.store}
                   title={storeTitle}
                 >
                   <StoreIcon size={14} aria-hidden="true" />
                 </span>
 
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-sm text-[#121212] transition-colors group-hover:text-[var(--ds-blue-700)] dark:text-white dark:group-hover:text-[var(--ds-blue-400)]">
+                <span className={styles.details}>
+                  <span className={styles.name}>
                     {row.name}
                   </span>
                   {/* Compact meta line for narrow screens (the columns below
                       collapse under md). */}
-                  <span className="mt-0.5 flex items-center gap-1.5 text-xs text-[var(--ds-gray-500)] md:hidden dark:text-[var(--ds-gray-400)]">
+                  <span className={styles.inlineMeta}>
                     <RowIcon id={row.playground} />
-                    <span className="truncate">
+                    <span className={styles.truncate}>
                       {playgroundLabel(row.playground)}
                       {when ? ` · ${when}` : ""}
                       {row.sizeBytes != null
@@ -476,18 +477,18 @@ export function RecentWorkspaces() {
                   </span>
                 </span>
 
-                <span className="hidden w-[132px] items-center gap-2 text-[13px] text-[var(--ds-gray-500)] md:flex dark:text-[var(--ds-gray-400)]">
+                <span className={styles.language}>
                   <RowIcon id={row.playground} />
-                  <span className="truncate">
+                  <span className={styles.truncate}>
                     {playgroundLabel(row.playground)}
                   </span>
                 </span>
-                <span className="hidden w-[140px] items-center gap-2 text-[13px] text-[var(--ds-gray-500)] md:flex dark:text-[var(--ds-gray-400)]">
-                  <Clock size={12} className="shrink-0" aria-hidden="true" />
-                  <span className="truncate">{when}</span>
+                <span className={styles.edited}>
+                  <Clock size={12} className={styles.metaIcon} aria-hidden="true" />
+                  <span className={styles.truncate}>{when}</span>
                 </span>
-                <span className="hidden w-[84px] items-center gap-2 text-[13px] tabular-nums text-[var(--ds-gray-500)] md:flex dark:text-[var(--ds-gray-400)]">
-                  <HardDrive size={12} className="shrink-0" aria-hidden="true" />
+                <span className={styles.size}>
+                  <HardDrive size={12} className={styles.metaIcon} aria-hidden="true" />
                   {row.sizeBytes != null ? formatBytes(row.sizeBytes) : ""}
                 </span>
 
@@ -497,10 +498,10 @@ export function RecentWorkspaces() {
                   disabled={removing}
                   aria-label={`Delete “${row.name}”`}
                   title="Delete workspace"
-                  className="pointer-events-auto relative z-10 flex size-7 shrink-0 items-center justify-center rounded-lg text-[var(--ds-red-500)] opacity-70 transition hover:scale-110 hover:opacity-100 disabled:opacity-40 dark:text-[var(--ds-red-400)]"
+                  className={styles.remove}
                 >
                   {removing ? (
-                    <Loader2 size={15} className="animate-spin" aria-hidden="true" />
+                    <Loader2 size={15} className={styles.spinning} aria-hidden="true" />
                   ) : (
                     <Trash2 size={15} aria-hidden="true" />
                   )}
@@ -508,10 +509,10 @@ export function RecentWorkspaces() {
               </div>
               {busy && (
                 <span
-                  className="pointer-events-none absolute right-11 top-1/2 z-10 -translate-y-1/2 text-[var(--ds-gray-400)]"
+                  className={styles.opening}
                   aria-hidden="true"
                 >
-                  <Loader2 size={15} className="animate-spin" />
+                  <Loader2 size={15} className={styles.spinning} />
                 </span>
               )}
             </li>
@@ -521,12 +522,12 @@ export function RecentWorkspaces() {
 
       {/* Footer line: session count + cloud usage (signed in) or a sign-in
           nudge (signed out). */}
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-2">
-        <span className="text-[13px] text-[var(--ds-gray-400)]">
+      <div className={styles.footer}>
+        <span className={styles.hint}>
           Your {shown} most recent {shown === 1 ? "session" : "sessions"}
         </span>
         {cloudUsage ? (
-          <span className="inline-flex items-center gap-2.5 text-[13px] text-[var(--ds-gray-500)] dark:text-[var(--ds-gray-400)]">
+          <span className={styles.usage}>
             <UsageDonut fraction={usageFraction} />
             {formatBytes(cloudUsage.bytesUsed)} of{" "}
             {formatBytes(cloudUsage.bytesLimit)} in the cloud ·{" "}
@@ -537,7 +538,7 @@ export function RecentWorkspaces() {
             <Link
               href="/sign-in"
               prefetch={false}
-              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--ds-blue-500)] transition-colors hover:text-[var(--ds-blue-400)]"
+              className={styles.signIn}
             >
               <Cloud size={14} aria-hidden="true" />
               Sign in to save to the cloud
@@ -547,17 +548,17 @@ export function RecentWorkspaces() {
       </div>
 
       {/* Through to the full, paginated list on the dashboard. */}
-      <div className="mt-6 flex justify-center">
+      <div className={styles.allRow}>
         <Link
           href="/dashboard/playground"
           prefetch={false}
-          className="inline-flex items-center gap-2 rounded-lg bg-[var(--ds-blue-500)] px-[18px] py-2.5 text-[15px] font-medium text-white transition-colors hover:bg-[var(--ds-blue-600)]"
+          className={styles.allLink}
         >
           <Folder size={15} aria-hidden="true" />
           All workspaces
           <ArrowRight
             size={15}
-            className="opacity-70"
+            className={styles.allArrow}
             aria-hidden="true"
             style={{ marginLeft: -2 } as CSSProperties}
           />

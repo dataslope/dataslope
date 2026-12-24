@@ -24,6 +24,7 @@ import { effectivePlan, type PlanUser } from "@/lib/plan";
 import { Highlighter } from "@/components/ui/highlighter";
 import { PatternBackdrop } from "../PatternBackdrop";
 import { stashCheckoutPeriod, startProCheckout } from "../billing/proCheckout";
+import styles from "./PricingSection.module.css";
 
 /** A capability line. `included: false` renders a not-available row (red ✕),
  *  kept in place so rows line up across plans. */
@@ -62,9 +63,9 @@ interface Plan {
   checkout?: boolean;
 }
 
-// Feature rows per plan. If you change this, also update the hardcoded
-// subgrid row counts in the render below (FEATURE_COUNT + 3) — Tailwind
-// needs literal class strings.
+// Feature rows per plan. If you change this, also update the subgrid row
+// counts in PricingSection.module.css (FEATURE_COUNT + 3: the header, price
+// and button rows come first).
 const FEATURE_COUNT = 7;
 
 const PLANS: Plan[] = [
@@ -183,7 +184,7 @@ const NO_CATCH = ["No credit card", "No trial period", "No expiry"];
 
 // Explicit column placement keeps each plan in its own column while spanning
 // all of the subgrid's rows.
-const COL_START = ["lg:col-start-1", "lg:col-start-2", "lg:col-start-3"];
+const COL_START = [styles.column1, styles.column2, styles.column3];
 
 /** Two features are "the same" (so the row can be collapsed on mobile) when
  *  their text, note, and availability all match. */
@@ -204,7 +205,7 @@ function FeatureText({ feature }: { feature: Feature }) {
     <>
       {feature.text.slice(0, at)}
       <Highlighter action="underline" color="#20C621" padding={-2} isView>
-        <span className="font-semibold">{feature.highlight}</span>
+        <span className={styles.strong}>{feature.highlight}</span>
       </Highlighter>
       {feature.text.slice(at + feature.highlight.length)}
     </>
@@ -226,23 +227,21 @@ function FeatureRow({
   const Icon = included ? (feature.icon ?? Check) : X;
   return (
     <div
-      className={`${mobileHidden ? "hidden lg:flex" : "flex"} gap-3 ${last ? "lg:pb-8" : ""}`}
+      className={`${styles.row} ${mobileHidden ? styles.rowDesktop : styles.rowAlways} ${last ? styles.rowLast : ""}`}
     >
       <span
-        className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full ${
-          included ? "bg-[var(--ds-green-500)]" : "bg-[var(--ds-red-500)]"
-        }`}
+        className={`${styles.mark} ${included ? styles.markIncluded : styles.markExcluded}`}
         aria-hidden="true"
       >
-        <Icon size={12} strokeWidth={2.5} className="text-white" />
+        <Icon size={12} strokeWidth={2.5} className={styles.markIcon} />
       </span>
       {/* leading-relaxed so the Magic UI underline under a highlighted word
           clears the wrapped continuation line. Applied to every column for
           vertical consistency. */}
-      <span className="text-[15px] leading-relaxed text-[var(--ds-gray-900)] dark:text-white">
+      <span className={styles.featureText}>
         <FeatureText feature={feature} />
         {feature.note && (
-          <span className="mt-0.5 block text-[13px] text-[var(--ds-gray-400)]">
+          <span className={styles.featureNote}>
             {feature.note}
           </span>
         )}
@@ -290,17 +289,17 @@ function ProCheckoutCta({ plan, annual }: { plan: Plan; annual: boolean }) {
   }
 
   return (
-    <div className="my-3">
+    <div className={styles.checkout}>
       <button
         type="button"
         onClick={() => void handleClick()}
         disabled={busy}
-        className="inline-flex w-full items-center justify-center rounded-lg bg-[var(--ds-green-600)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--ds-green-700)] disabled:opacity-60"
+        className={styles.checkoutButton}
       >
         {busy ? "Opening checkout…" : isPro ? "Manage your plan" : plan.cta}
       </button>
       {error && (
-        <p role="alert" className="mt-2 text-center text-xs text-red-500">
+        <p role="alert" className={styles.checkoutError}>
           {error}
         </p>
       )}
@@ -311,11 +310,7 @@ function ProCheckoutCta({ plan, annual }: { plan: Plan; annual: boolean }) {
 /** The free tiers' link button: solid green on the promoted tier, tinted
  *  otherwise. */
 function linkCtaClass(plan: Plan): string {
-  return `my-3 inline-flex w-full items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors ${
-    plan.highlighted
-      ? "bg-[var(--ds-green-600)] text-white hover:bg-[var(--ds-green-700)]"
-      : "bg-[var(--ds-green-50)] text-[var(--ds-green-700)] hover:bg-[var(--ds-green-100)] dark:bg-[var(--ds-green-500)]/10 dark:text-[var(--ds-green-300)] dark:hover:bg-[var(--ds-green-500)]/15"
-  }`;
+  return `${styles.linkCta} ${plan.highlighted ? styles.linkCtaPrimary : styles.linkCtaSoft}`;
 }
 
 /**
@@ -337,10 +332,10 @@ function MemberAwareCta({
     return (
       <span
         aria-hidden="true"
-        className="my-3 inline-flex w-full animate-pulse items-center justify-center rounded-lg bg-[var(--ds-gray-100)] px-4 py-2.5 text-sm font-semibold dark:bg-white/10"
+        className={styles.ctaPlaceholder}
       >
         {/* Invisible text sizes the skeleton exactly like the real button. */}
-        <span className="invisible">{plan.cta}</span>
+        <span className={styles.ctaPlaceholderText}>{plan.cta}</span>
       </span>
     );
   }
@@ -375,18 +370,16 @@ function PlanColumn({
     // Each plan is a row-subgrid spanning FEATURE_COUNT + 3 rows so rows
     // align across plans. Vertical padding stays off the subgrid container
     // (it would offset the shared row tracks).
-    <div
-      className={`flex flex-col gap-3 px-6 py-6 lg:row-span-10 lg:row-start-1 lg:grid lg:grid-rows-subgrid lg:px-8 lg:py-0 ${colClass}`}
-    >
+    <div className={`${styles.plan} ${colClass}`}>
       {/* `relative` so the marmot is lifted out of flow below — in flow a
           120px image would set the row height and break column alignment. */}
-      <div className="relative lg:pt-8">
-        <div className="flex items-center gap-2.5">
-          <h3 className="text-lg font-semibold text-[var(--ds-gray-900)] dark:text-white">
+      <div className={styles.planHead}>
+        <div className={styles.planTitleRow}>
+          <h3 className={styles.planName}>
             {plan.name}
           </h3>
           {plan.badge && (
-            <span className="inline-flex items-center rounded-full bg-[var(--ds-green-500)] px-2.5 py-0.5 text-xs font-semibold text-white">
+            <span className={styles.planBadge}>
               {plan.badge}
             </span>
           )}
@@ -406,20 +399,20 @@ function PlanColumn({
           aria-hidden="true"
           loading="lazy"
           decoding="async"
-          className="pointer-events-none absolute -right-6 top-1/2 size-24 -translate-y-[60%] object-contain lg:right-0 lg:size-[120px] lg:-translate-y-[40%]"
+          className={styles.planArt}
         />
       </div>
 
       <div>
-        <span className="text-4xl font-medium tracking-tight text-[var(--ds-gray-900)] dark:text-white">
+        <span className={styles.price}>
           {price}
         </span>
         {/* Billing-period suffix, moved by the toggle when there is one
             (always "/ month" while Pro is hidden). */}
-        <span className="ml-1 text-base font-normal text-[var(--ds-gray-500)] dark:text-[var(--ds-gray-400)]">
+        <span className={styles.priceUnit}>
           {annual ? "/ year" : "/ month"}
         </span>
-        <p className="mt-1 text-[15px] text-[var(--ds-gray-900)] dark:text-white">
+        <p className={styles.planTagline}>
           {note}
         </p>
       </div>
@@ -438,14 +431,14 @@ function PlanColumn({
       {/* Mobile only: stacked columns lead with "Everything in <plan>, plus"
           and show only the differing rows; desktop renders every row. */}
       {prevPlan && (
-        <div className="flex items-center gap-3 lg:hidden">
+        <div className={styles.inherits}>
           <span
-            className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--ds-green-500)]"
+            className={styles.inheritsMark}
             aria-hidden="true"
           >
-            <Check size={12} strokeWidth={2.5} className="text-white" />
+            <Check size={12} strokeWidth={2.5} className={styles.markIcon} />
           </span>
-          <span className="text-[15px] font-semibold leading-snug text-[var(--ds-gray-900)] dark:text-white">
+          <span className={styles.inheritsText}>
             Everything in {prevPlan.name}, plus:
           </span>
         </div>
@@ -478,13 +471,13 @@ export function PricingSection({
   const annual = billing === "annual";
 
   return (
-    <section id="pricing" className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+    <section id="pricing" className={styles.section}>
       {showHeading && (
-        <div className="mx-auto mb-10 max-w-2xl text-center">
-          <h2 className="text-4xl font-semibold tracking-tight text-[var(--ds-gray-900)] sm:text-5xl dark:text-white">
+        <div className={styles.header}>
+          <h2 className={styles.heading}>
             Pricing
           </h2>
-          <p className="mt-8 text-base text-[var(--ds-gray-900)] sm:text-lg dark:text-white">
+          <p className={styles.lead}>
             Every course, interview track, and playground is free to use, and
             anyone can share a playground with a link. Create a free account to
             save and share your work in the cloud.
@@ -496,8 +489,8 @@ export function PricingSection({
           strip while Pro is hidden (a toggle over all-$0 columns was a dead
           control). Restoring Pro is one flag: SHOW_PRO_PLAN. */}
       {SHOW_PRO_PLAN ? (
-      <div className="mb-10 flex items-center justify-center">
-        <div className="inline-flex items-center rounded-full border border-[var(--ds-gray-200)] bg-white p-1 dark:border-white/15 dark:bg-[#121212]">
+      <div className={styles.periodRow}>
+        <div className={styles.periodToggle}>
           {(["monthly", "annual"] as const).map((option) => {
             const active = billing === option;
             return (
@@ -506,20 +499,12 @@ export function PricingSection({
                 type="button"
                 onClick={() => setBilling(option)}
                 aria-pressed={active}
-                className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-                  active
-                    ? "bg-[var(--ds-gray-900)] text-white dark:bg-white dark:text-[#121212]"
-                    : "text-[var(--ds-gray-600)] hover:text-[var(--ds-gray-900)] dark:text-[var(--ds-gray-300)] dark:hover:text-white"
-                }`}
+                className={`${styles.periodButton} ${active ? styles.periodActive : styles.periodIdle}`}
               >
                 {option === "monthly" ? "Monthly" : "Annual"}
                 {option === "annual" && (
                   <span
-                    className={`rounded-full px-1.5 py-0.5 text-[0.7rem] font-semibold ${
-                      active
-                        ? "bg-[var(--ds-green-500)] text-white"
-                        : "bg-[var(--ds-green-50)] text-[var(--ds-green-700)] dark:bg-[var(--ds-green-500)]/15 dark:text-[var(--ds-green-300)]"
-                    }`}
+                    className={`${styles.saving} ${active ? styles.savingActive : styles.savingIdle}`}
                   >
                     Best value
                   </span>
@@ -530,17 +515,17 @@ export function PricingSection({
         </div>
       </div>
       ) : (
-        <ul className="mb-10 flex flex-wrap items-center justify-center gap-2.5">
+        <ul className={styles.perks}>
           {NO_CATCH.map((assurance) => (
             <li
               key={assurance}
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--ds-gray-200)] bg-white py-1.5 pr-4 pl-2 text-[15px] font-medium text-[var(--ds-gray-900)] dark:border-white/15 dark:bg-[#121212] dark:text-white"
+              className={styles.perk}
             >
               <span
-                className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--ds-green-500)]"
+                className={styles.perkMark}
                 aria-hidden="true"
               >
-                <Check size={12} strokeWidth={2.5} className="text-white" />
+                <Check size={12} strokeWidth={2.5} className={styles.markIcon} />
               </span>
               {assurance}
             </li>
@@ -567,16 +552,12 @@ export function PricingSection({
           "rgba(32,198,33,0.20)",
         ]}
         cellSize={54}
-        className="mb-40 sm:mb-44"
+        className={styles.backdrop}
       >
-        <div className="ds-striped-shell rounded-2xl">
-          <div className="rounded-2xl border border-[var(--ds-gray-200)] bg-white dark:border-white/10 dark:bg-[#121212]">
-            {/* Subgrid row count is FEATURE_COUNT + 3 (header/price/CTA),
-                as literal class strings for Tailwind's JIT. */}
+        <div className={`ds-striped-shell ${styles.shell}`}>
+          <div className={styles.card}>
             <div
-              className={`grid grid-cols-1 divide-y divide-[var(--ds-gray-200)] lg:grid-rows-[repeat(10,auto)] lg:gap-y-3 lg:divide-x lg:divide-y-0 dark:divide-white/10 ${
-                SHOW_PRO_PLAN ? "lg:grid-cols-3" : "lg:grid-cols-2"
-              }`}
+              className={`${styles.columns} ${SHOW_PRO_PLAN ? styles.columnsThree : styles.columnsTwo}`}
             >
               {VISIBLE_PLANS.map((plan, i) => (
                 <PlanColumn

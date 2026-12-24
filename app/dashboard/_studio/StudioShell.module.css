@@ -1,0 +1,331 @@
+.shell {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+.mobileSidebar {
+  position: fixed;
+  inset-block: 0;
+  left: 0;
+  z-index: 50;
+}
+
+.column {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.main {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.content {
+  margin-inline: auto;
+  max-width: 1280px;
+  padding-inline: 0.875rem;
+  padding-top: 0.875rem;
+  padding-bottom: 4rem;
+}
+@media (min-width: 900px) {
+  .content {
+    padding-inline: 2rem;
+    padding-top: 1.75rem;
+    padding-bottom: 6rem;
+  }
+}
+@media (min-width: 40rem) {
+  .content {
+    padding-inline: 1rem;
+    padding-top: 18px;
+    padding-bottom: 72px;
+  }
+}
+
+.sidebar {
+  display: flex;
+  width: 264px;
+  flex-shrink: 0;
+  flex-direction: column;
+  overflow-y: auto;
+  padding-inline: 0.75rem;
+  padding-top: 1rem;
+  padding-bottom: 0.75rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 0.625rem;
+  padding-top: 0.25rem;
+}
+
+.brandMark {
+  height: 13px;
+  width: auto;
+}
+
+.brandName {
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.nav {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.groupButton {
+  width: 100%;
+  text-align: left;
+  font-weight: 500;
+}
+
+.groupChevron {
+  margin-left: auto;
+  transition-property: transform, translate, scale, rotate;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+.group {
+  margin-top: 0.125rem;
+  margin-bottom: 0.25rem;
+  margin-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding-left: 9px;
+}
+
+.railGroup {
+  display: contents;
+}
+
+.railDivider {
+  margin-block: 0.25rem;
+  margin-left: 0.25rem;
+  display: block;
+  height: 1px;
+}
+
+.divider {
+  margin: 0.5rem 0.625rem;
+  display: block;
+  height: 1px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.navLink {
+  font-weight: 500;
+}
+
+.navIcon {
+  flex-shrink: 0;
+}
+
+.navExternal {
+  margin-left: auto;
+}
+
+.rail {
+  display: flex;
+  width: 4rem;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding-top: 1rem;
+  padding-bottom: 0.75rem;
+}
+
+.railBrand {
+  margin-bottom: 0.875rem;
+  display: flex;
+  height: 2.5rem;
+  width: 2.5rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.railBrandMark {
+  height: 15px;
+  width: auto;
+}
+
+.railNav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.railGroupDivider {
+  margin: 0.375rem auto;
+  display: block;
+  height: 1px;
+  width: 1.5rem;
+}
+
+.railAvatar {
+  margin-top: 0.375rem;
+  display: flex;
+  height: 1.75rem;
+  width: 1.75rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  line-height: 1.3334;
+  font-weight: 600;
+  color: #fff;
+}
+
+.railSignIn {
+  margin-top: 0.375rem;
+  display: flex;
+  height: 38px;
+  width: 38px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+}
+
+.railLink {
+  display: flex;
+  height: 38px;
+  width: 38px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+}
+
+.footerSignIn {
+  margin-top: 0.25rem;
+}
+
+.user {
+  margin-top: 0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  border-radius: 14px;
+  padding: 0.5rem 0.625rem;
+}
+
+.userInitial {
+  display: flex;
+  height: 1.75rem;
+  width: 1.75rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  line-height: 1.3334;
+  font-weight: 600;
+  color: #fff;
+}
+
+.userText {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.userName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.userEmail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+.signOut {
+  display: inline-flex;
+  height: 2rem;
+  width: 2rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  transition-property:
+    color, background-color, border-color, outline-color, text-decoration-color,
+    fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+@media (hover: hover) {
+  .signOut:hover {
+    background-color: var(--chip-hover);
+  }
+}
+.signOut:disabled {
+  opacity: 0.5;
+}
+
+.topBar {
+  display: flex;
+  height: 3.5rem;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.75rem;
+  padding-inline: 0.5rem;
+}
+@media (min-width: 900px) {
+  .topBar {
+    padding-inline: 1.5rem;
+  }
+}
+@media (min-width: 40rem) {
+  .topBar {
+    padding-inline: 0.875rem;
+  }
+}
+
+.menuButton {
+  margin-left: -0.5rem;
+}
+
+.crumbs {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+}
+
+.crumb {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}

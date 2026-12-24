@@ -19,6 +19,7 @@ import {
 } from "../_components/shared";
 import { EMAIL_TEMPLATES, SAMPLE_URL } from "./samples";
 import { AdminOnly, PreviewFrame, SendTestEmail } from "./EmailPreviewClient";
+import styles from "./page.module.css";
 
 export const dynamic = "force-static";
 
@@ -73,24 +74,24 @@ export default function EmailPreviewPage() {
         </Panel>
       </AdminOnly>
 
-      <div className="mt-6 flex flex-col gap-6">
+      <div className={styles.content}>
         {previews.map((p) => (
           <Panel key={p.key}>
             <PanelHeader
               title={p.name}
               description={
                 <>
-                  <span className="font-medium">Subject:</span> {p.subject}
+                  <span className={styles.subjectLabel}>Subject:</span> {p.subject}
                 </>
               }
             />
             <PanelBody>
               <PreviewFrame title={`${p.name} email preview`} html={p.html} />
-              <details className="mt-3">
-                <summary className="cursor-pointer text-sm text-muted-foreground">
+              <details className={styles.plainText}>
+                <summary className={styles.plainTextToggle}>
                   Plain-text version
                 </summary>
-                <pre className="mt-2 overflow-x-auto rounded-lg bg-zinc-500/[0.07] p-3 text-xs whitespace-pre-wrap dark:bg-white/[0.07]">
+                <pre className={styles.plainTextBody}>
                   {p.text}
                 </pre>
               </details>

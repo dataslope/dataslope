@@ -2,8 +2,9 @@
 // is a per-page decision, so this layout caps nothing. Pages stay statically
 // prerendered — authorization happens server-side on the endpoints each page
 // calls, and the build/design tools are deliberately open (see _studio/nav.ts).
-import "@/app/tailwind.css";
+import "@/app/reset.css";
 import type { Metadata } from "next";
+import styles from "./layout.module.css";
 
 export const metadata: Metadata = {
   title: { default: "Admin", template: "%s · Admin" },
@@ -17,5 +18,5 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <main className="min-w-0">{children}</main>;
+  return <main className={styles.main}>{children}</main>;
 }

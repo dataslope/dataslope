@@ -24,6 +24,7 @@ import {
   SiGnubash,
 } from "react-icons/si";
 import { RiPhpFill } from "react-icons/ri";
+import styles from "./languageIcons.module.css";
 
 /** Inline C icon (Streamline "C language logo (solid)" mark). */
 function CLanguageLogoSolidIcon({ size }: { size?: number }) {
@@ -125,7 +126,7 @@ export function LangIcon({ id, size = 16 }: { id: string; size?: number }) {
   }
   return (
     <span
-      className="inline-flex shrink-0 items-center justify-center"
+      className={styles.icon}
       style={{ width: size, height: size }}
       aria-hidden="true"
     >

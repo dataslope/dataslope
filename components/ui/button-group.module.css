@@ -1,0 +1,23 @@
+@layer components {
+  .group {
+    display: flex;
+    width: fit-content;
+    align-items: stretch;
+  }
+}
+
+/* Outside the layer: these have to beat the radius and border that each
+   button's own class sets. */
+.group > *:not(:first-child) {
+  border-left-width: 0;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.group > *:not(:last-child) {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.group > *:focus-visible {
+  position: relative;
+  z-index: 10;
+}

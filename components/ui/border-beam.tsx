@@ -3,6 +3,7 @@
 import { motion, type MotionStyle, type Transition } from "motion/react";
 
 import { cn } from "@/lib/utils";
+import styles from "./border-beam.module.css";
 
 interface BorderBeamProps {
   size?: number;
@@ -34,7 +35,7 @@ export const BorderBeam = ({
 }: BorderBeamProps) => {
   return (
     <div
-      className="pointer-events-none absolute inset-0 rounded-[inherit] border-[length:var(--border-beam-width)] border-transparent [mask-clip:padding-box,border-box] [mask-composite:intersect] [mask-image:linear-gradient(transparent,transparent),linear-gradient(#000,#000)]"
+      className={styles.frame}
       style={
         {
           "--border-beam-width": `${borderWidth}px`,
@@ -42,10 +43,7 @@ export const BorderBeam = ({
       }
     >
       <motion.div
-        className={cn(
-          "absolute aspect-square bg-gradient-to-l from-[var(--color-from)] via-[var(--color-to)] to-transparent",
-          className,
-        )}
+        className={cn(styles.beam, className)}
         style={
           {
             width: size,

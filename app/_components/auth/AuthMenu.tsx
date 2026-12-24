@@ -12,18 +12,15 @@ import { LayoutDashboard, LogIn, LogOut, Shield, User as UserIcon } from "lucide
 import { useRouter } from "next/navigation";
 import Link from "../Link";
 import { signOut, useSession } from "@/lib/auth/client";
-
-const TRIGGER_CLASS =
-  "inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-[#121212] transition-colors hover:text-[var(--ds-blue-700)] dark:text-white dark:hover:text-[var(--ds-blue-400)]";
+import styles from "./AuthMenu.module.css";
 
 /** "Sign in" button styles minus the vertical padding, split out so the
- *  compacted header can tighten the box. `whitespace-nowrap` keeps the label
+ *  compacted header can tighten the box. `white-space: nowrap` keeps the label
  *  on one line in the header's tightest band. */
-const SIGN_IN_BUTTON_BASE =
-  "inline-flex items-center gap-2 whitespace-nowrap rounded-sm bg-[#121212] px-3 text-sm font-medium tracking-tight text-white transition-colors hover:bg-[#2a2a2a] dark:bg-white dark:text-[#121212] dark:hover:bg-[var(--ds-gray-200)]";
+const SIGN_IN_BUTTON_BASE = styles.signIn;
 
 /** The button at its normal size; shared with the mobile drawer. */
-export const SIGN_IN_BUTTON_CLASS = `${SIGN_IN_BUTTON_BASE} py-1.5`;
+export const SIGN_IN_BUTTON_CLASS = `${styles.signInRegular} ${SIGN_IN_BUTTON_BASE}`;
 
 /** Circular avatar: the provider image when present, otherwise an initial. */
 function Avatar({ image, name }: { image?: string | null; name?: string | null }) {
@@ -34,7 +31,7 @@ function Avatar({ image, name }: { image?: string | null; name?: string | null }
         src={image}
         alt=""
         aria-hidden="true"
-        className="size-6 rounded-full object-cover"
+        className={styles.avatar}
         referrerPolicy="no-referrer"
       />
     );
@@ -43,7 +40,7 @@ function Avatar({ image, name }: { image?: string | null; name?: string | null }
   return (
     <span
       aria-hidden="true"
-      className="flex size-6 items-center justify-center rounded-full bg-[var(--ds-blue-600)] text-xs font-semibold text-white"
+      className={styles.avatarInitial}
     >
       {initial}
     </span>
@@ -63,9 +60,7 @@ export function AuthMenu({ compact }: { compact?: boolean } = {}) {
     return (
       <span
         aria-hidden="true"
-        className={`inline-block w-[4.5rem] animate-pulse rounded-lg bg-[var(--ds-gray-100)] transition-[height] duration-200 dark:bg-white/10 ${
-          compact ? "h-[30px]" : "h-8"
-        }`}
+        className={`${styles.placeholder} ${compact ? styles.placeholderCompact : styles.placeholderRegular}`}
       />
     );
   }
@@ -75,15 +70,13 @@ export function AuthMenu({ compact }: { compact?: boolean } = {}) {
       // Steps down in the header's tightest band (md–lg) and back up from lg.
       <Link
         href="/sign-in"
-        className={`${SIGN_IN_BUTTON_BASE} transition-[padding] duration-200 md:text-[13px] lg:text-sm ${
-          compact ? "py-[5px]" : "py-1.5"
-        }`}
+        className={`${styles.signInResponsive} ${SIGN_IN_BUTTON_BASE} ${compact ? styles.signInCompact : styles.signInRegular}`}
       >
         {/* Sized in CSS so it can follow the label's responsive size. */}
         <LogIn
           size={14}
           aria-hidden="true"
-          className="md:size-[13px] lg:size-[14px]"
+          className={styles.signInIcon}
         />
         Sign in
       </Link>
@@ -110,31 +103,31 @@ export function AuthMenu({ compact }: { compact?: boolean } = {}) {
   return (
     <Menu.Root>
       <Menu.Trigger
-        className={`${TRIGGER_CLASS} px-1.5`}
+        className={`${styles.trigger}`}
         aria-label="Account menu"
       >
         <Avatar image={user.image} name={user.name} />
       </Menu.Trigger>
       <Menu.Portal>
-        <Menu.Positioner sideOffset={8} align="end" className="z-50">
-          <Menu.Popup className="min-w-56 rounded-xl border border-[var(--ds-gray-200)] bg-white p-1.5 shadow-xl shadow-black/5 outline-none transition-[opacity,transform] data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 dark:border-white/10 dark:bg-[#1a1a1a] dark:shadow-black/40">
-            <div className="border-b border-[var(--ds-gray-200)] px-2.5 py-2 dark:border-white/10">
-              <div className="truncate text-sm font-medium text-[var(--ds-gray-900)] dark:text-white">
+        <Menu.Positioner sideOffset={8} align="end" className={styles.positioner}>
+          <Menu.Popup className={styles.popup}>
+            <div className={styles.identity}>
+              <div className={styles.identityName}>
                 {user.name}
               </div>
-              <div className="truncate text-xs text-[var(--ds-gray-500)]">
+              <div className={styles.identityEmail}>
                 {user.email}
               </div>
             </div>
             <Menu.Item
-              className="mt-1 flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-[var(--ds-gray-900)] outline-none transition-colors data-[highlighted]:bg-[var(--ds-gray-100)] dark:text-white dark:data-[highlighted]:bg-white/10"
+              className={styles.firstItem}
               render={<Link href="/dashboard/playground" />}
             >
               <LayoutDashboard size={16} />
               Dashboard
             </Menu.Item>
             <Menu.Item
-              className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-[var(--ds-gray-900)] outline-none transition-colors data-[highlighted]:bg-[var(--ds-gray-100)] dark:text-white dark:data-[highlighted]:bg-white/10"
+              className={styles.item}
               render={<Link href="/dashboard/account" />}
             >
               <UserIcon size={16} />
@@ -142,7 +135,7 @@ export function AuthMenu({ compact }: { compact?: boolean } = {}) {
             </Menu.Item>
             {isAdmin && (
               <Menu.Item
-                className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-[var(--ds-gray-900)] outline-none transition-colors data-[highlighted]:bg-[var(--ds-gray-100)] dark:text-white dark:data-[highlighted]:bg-white/10"
+                className={styles.item}
                 render={<Link href="/dashboard/admin" />}
               >
                 <Shield size={16} />
@@ -150,7 +143,7 @@ export function AuthMenu({ compact }: { compact?: boolean } = {}) {
               </Menu.Item>
             )}
             <Menu.Item
-              className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-[var(--ds-gray-900)] outline-none transition-colors data-[highlighted]:bg-[var(--ds-gray-100)] dark:text-white dark:data-[highlighted]:bg-white/10"
+              className={styles.item}
               onClick={handleSignOut}
               disabled={signingOut}
               closeOnClick={false}

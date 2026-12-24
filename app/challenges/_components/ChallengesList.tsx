@@ -62,11 +62,11 @@ const LEVELS = ["Beginner", "Intermediate", "Advanced"];
 /** Difficulty meter, matching the workspace's three-bar mark. */
 function LevelBars({ level }: { level: number }) {
   return (
-    <span aria-hidden="true" className="inline-flex shrink-0 gap-0.5">
+    <span aria-hidden="true" className={styles.levelBars}>
       {[1, 2, 3].map((n) => (
         <span
           key={n}
-          className="h-1 w-2.5 rounded-[1px]"
+          className={styles.levelBar}
           style={{ background: n <= level ? "var(--ds-blue-500)" : "var(--meter-off)" }}
         />
       ))}
@@ -112,7 +112,7 @@ function HalfCircle({ size = 16 }: { size?: number }) {
  * card itself is the link, so no `href` is passed.
  */
 function StatusMark({ status, href }: { status: ChallengeStatus; href?: string }) {
-  if (status === "new") return <span className="sr-only">{CHALLENGE_STATUS_LABELS.new}</span>;
+  if (status === "new") return <span className={styles.srOnly}>{CHALLENGE_STATUS_LABELS.new}</span>;
   const label = CHALLENGE_STATUS_LABELS[status];
   const mark = (
     <span
@@ -130,7 +130,7 @@ function StatusMark({ status, href }: { status: ChallengeStatus; href?: string }
   );
   return (
     <>
-      <span className="sr-only">{label}</span>
+      <span className={styles.srOnly}>{label}</span>
       {href ? (
         <Link
           href={href}
@@ -184,25 +184,25 @@ function FilterSelect({
     >
       <Select.Trigger
         aria-label={label}
-        className="inline-flex h-9 cursor-pointer items-center gap-2 rounded border-0 bg-[var(--field)] px-3 text-sm font-medium text-[var(--ink)] outline-none transition-colors hover:bg-[var(--field-hover)] focus-visible:ring-2 focus-visible:ring-[var(--ds-blue-400)] data-[popup-open]:bg-[var(--field-hover)]"
+        className={styles.selectTrigger}
       >
         {active.icon}
-        <Select.Value className="whitespace-nowrap text-left">{active.label}</Select.Value>
-        <Select.Icon className="flex" style={{ color: "var(--muted)" }}>
+        <Select.Value className={styles.selectValue}>{active.label}</Select.Value>
+        <Select.Icon className={styles.selectIcon} style={{ color: "var(--muted)" }}>
           <ChevronDown size={14} />
         </Select.Icon>
       </Select.Trigger>
       <Select.Portal>
-        <Select.Positioner sideOffset={6} alignItemWithTrigger={false} className="z-50">
-          <Select.Popup className={`${HOME_SELECT_POPUP} min-w-[max(var(--anchor-width),11rem)]`}>
+        <Select.Positioner sideOffset={6} alignItemWithTrigger={false} className={styles.selectPositioner}>
+          <Select.Popup className={`${styles.selectPopup} ${HOME_SELECT_POPUP}`}>
             {options.map((o) => (
               <Select.Item key={o.value || "all"} value={o.value} className={HOME_SELECT_ITEM}>
                 {o.icon}
-                <Select.ItemText className="flex-1">{o.label}</Select.ItemText>
+                <Select.ItemText className={styles.selectItemText}>{o.label}</Select.ItemText>
                 {o.count !== undefined ? (
                   <span
                     data-count={o.count}
-                    className="pl-4 text-[13px] tabular-nums text-[var(--ds-gray-500)] dark:text-[var(--ds-gray-400)]"
+                    className={styles.selectCount}
                   >
                     {o.count}
                   </span>
@@ -468,7 +468,7 @@ const STATUS_OPTIONS: FilterOption[] = [
     value: "solved",
     label: CHALLENGE_STATUS_LABELS.solved,
     icon: (
-      <span className="flex text-[var(--ds-green-700)] dark:text-[var(--ds-green-400)]">
+      <span className={styles.statusSolved}>
         <CircleCheckBig size={15} strokeWidth={2.2} aria-hidden="true" />
       </span>
     ),
@@ -477,7 +477,7 @@ const STATUS_OPTIONS: FilterOption[] = [
     value: "attempted",
     label: CHALLENGE_STATUS_LABELS.attempted,
     icon: (
-      <span className="flex text-[var(--ds-blue-700)] dark:text-[var(--ds-blue-400)]">
+      <span className={styles.statusAttempted}>
         <HalfCircle size={15} />
       </span>
     ),
@@ -609,11 +609,11 @@ function CatalogView({
   return (
     <div className={styles.catalog}>
       {/* Centered heading, matching the /courses and /pricing title blocks. */}
-      <div className="mx-auto max-w-2xl text-center">
-        <h1 className="text-4xl font-semibold tracking-tight text-[var(--ds-gray-900)] sm:text-5xl dark:text-white">
+      <div className={styles.header}>
+        <h1 className={styles.heading}>
           Challenges
         </h1>
-        <p className="mt-6 text-base text-[var(--ds-gray-900)] [text-wrap:pretty] sm:text-lg dark:text-white">
+        <p className={styles.lead}>
           Short problems with instant feedback. Some are one query or one function;
           the harder ones are broken into steps that unlock as you pass them.
         </p>
@@ -621,18 +621,18 @@ function CatalogView({
 
       <div
         ref={toolbarRef}
-        className="mt-12 flex flex-wrap items-center gap-2"
+        className={styles.filters}
         style={{ scrollMarginTop: TOOLBAR_SCROLL_MARGIN }}
       >
-        <label className="flex h-9 min-w-[200px] max-w-[320px] flex-[1_1_220px] items-center gap-2 rounded bg-[var(--field)] px-3 focus-within:ring-2 focus-within:ring-[var(--ds-blue-400)]">
-          <Search size={15} aria-hidden="true" className="shrink-0" style={{ color: "var(--muted)" }} />
+        <label className={styles.search}>
+          <Search size={15} aria-hidden="true" className={styles.searchIcon} style={{ color: "var(--muted)" }} />
           <input
             type="text"
             value={query}
             onChange={(e) => onSearch?.(e.target.value)}
             placeholder="Search challenges…"
             aria-label="Search challenges"
-            className="min-w-0 flex-1 border-none bg-transparent text-sm outline-none placeholder:text-[var(--muted)]"
+            className={styles.searchInput}
             style={{ color: "var(--ink)" }}
           />
         </label>
@@ -666,7 +666,7 @@ function CatalogView({
           <button
             type="button"
             onClick={onClear}
-            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded border-0 bg-transparent px-2.5 text-sm font-medium transition-colors hover:text-[var(--ink)]"
+            className={styles.clear}
             style={{ color: "var(--muted)" }}
           >
             <X size={14} aria-hidden="true" />
@@ -674,29 +674,29 @@ function CatalogView({
           </button>
         ) : null}
 
-        <span className="flex-1" />
+        <span className={styles.selectItemText} />
         {/* Scoped to whatever is filtered, because it sits in the same row
             as "1-10 of 43" and two different totals there read as a bug. */}
         <span
-          className="inline-flex items-center gap-1.5 whitespace-nowrap text-[13px]"
+          className={styles.solvedCount}
           style={{ color: "var(--muted)" }}
         >
           <CircleCheckBig size={14} aria-hidden="true" style={{ color: "var(--green-text)" }} />
           {solvedInView} of {total} solved
-          {hasFilters ? <span className="sr-only"> in the current filter</span> : null}
+          {hasFilters ? <span className={styles.srOnly}> in the current filter</span> : null}
         </span>
       </div>
 
       {total === 0 ? (
         <p
-          className="mt-6 rounded-lg bg-[var(--field)] px-4 py-3 text-sm"
+          className={styles.empty}
           style={{ color: "var(--muted)" }}
         >
           No challenges match.{" "}
           <button
             type="button"
             onClick={onClear}
-            className="cursor-pointer border-0 bg-transparent p-0 text-sm font-medium underline underline-offset-2"
+            className={styles.emptyClear}
             style={{ color: "var(--blue-text)" }}
           >
             Clear the filters
@@ -708,7 +708,7 @@ function CatalogView({
           {/* Narrow viewports get stacked cards, not a table scrolling
               sideways with its last columns off-screen and nothing saying so.
               Same rows, same order. */}
-          <ul className={`${styles.cards} mt-4 flex list-none flex-col p-0 md:hidden`}>
+          <ul className={styles.cards}>
             {rows.map((entry) => (
               <MobileRow key={entry.slug} entry={entry} />
             ))}
@@ -718,15 +718,15 @@ function CatalogView({
               outer padding (see `.table` in the stylesheet), so the row
               separators and the text start and end at the content column's
               edges. */}
-          <div className="mt-4 hidden md:block">
-            <table className={`${styles.table} w-full border-separate border-spacing-0`}>
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
               <thead>
                 <tr>
-                  <Th className="w-full min-w-[220px]">Title</Th>
+                  <Th className={styles.titleColumn}>Title</Th>
                   <Th>Level</Th>
                   <Th>Language</Th>
                   <Th>Format</Th>
-                  <Th className="text-right">Status</Th>
+                  <Th className={styles.numericColumn}>Status</Th>
                 </tr>
               </thead>
               <tbody>
@@ -737,15 +737,15 @@ function CatalogView({
             </table>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
-            <span className="whitespace-nowrap text-[13px]" style={{ color: "var(--muted)" }}>
+          <div className={styles.footer}>
+            <span className={styles.range} style={{ color: "var(--muted)" }}>
               {start + 1}–{start + rows.length} of {total}
             </span>
             {/* Hidden when every size would show the same thing: one page of
                 ten or fewer. */}
             {total > PAGE_SIZES[0] ? (
               <span
-                className="inline-flex items-center gap-2 whitespace-nowrap text-[13px]"
+                className={styles.pageSize}
                 style={{ color: "var(--muted)" }}
               >
                 <span aria-hidden="true">Show</span>
@@ -762,7 +762,7 @@ function CatalogView({
               </span>
             ) : null}
             {pageCount > 1 ? (
-              <nav aria-label="Pagination" className="ml-auto flex flex-wrap items-center gap-1">
+              <nav aria-label="Pagination" className={styles.pages}>
                 <button
                   type="button"
                   className={styles.pageBtn}
@@ -777,7 +777,7 @@ function CatalogView({
                     <span
                       key={`gap-${i}`}
                       aria-hidden="true"
-                      className="inline-flex h-8 w-8 items-center justify-center text-sm"
+                      className={styles.ellipsis}
                       style={{ color: "var(--faint)" }}
                     >
                       …
@@ -817,7 +817,7 @@ function CatalogView({
 function Th({ children, className = "" }: { children?: React.ReactNode; className?: string }) {
   return (
     <th
-      className={`whitespace-nowrap px-3 pb-2 text-left text-[13px] font-medium ${className}`}
+      className={`${styles.columnHeading} ${className}`}
       style={{ color: "var(--muted)" }}
     >
       {children}
@@ -834,7 +834,7 @@ function Th({ children, className = "" }: { children?: React.ReactNode; classNam
  */
 function Cell({ children, tone = "var(--text)" }: { children: React.ReactNode; tone?: string }) {
   return (
-    <span className="flex h-5 items-center gap-2 whitespace-nowrap text-sm leading-5" style={{ color: tone }}>
+    <span className={styles.cellContent} style={{ color: tone }}>
       {children}
     </span>
   );
@@ -853,31 +853,31 @@ function MobileRow({ entry }: { entry: ResolvedEntry }) {
         href={`/challenges/${entry.slug}`}
         // See `Row`.
         prefetch={false}
-        className={`${styles.card} flex flex-col gap-1 py-3 text-inherit no-underline`}
+        className={styles.card}
       >
-        <span className="flex items-start justify-between gap-3">
-          <span className={`${styles.title} text-sm font-medium leading-5`}>
+        <span className={styles.cardTop}>
+          <span className={styles.title}>
             {entry.title}
           </span>
-          <span className="shrink-0 text-[13px] leading-5">
+          <span className={styles.status}>
             <StatusMark status={entry.status} />
           </span>
         </span>
-        <span className={`${styles.topic} text-[13px]`}>
+        <span className={`${styles.metaText} ${styles.topic}`}>
           {entry.topic}
         </span>
         <span
-          className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]"
+          className={styles.cardMeta}
           style={{ color: "var(--text)" }}
         >
-          <span className="inline-flex items-center gap-1.5">
+          <span className={styles.cardMetaItem}>
             <LevelBars level={entry.level} />
             {LEVELS[entry.level - 1]}
           </span>
           <span aria-hidden="true" style={{ color: "var(--faint)" }}>
             ·
           </span>
-          <span className="inline-flex items-center gap-1.5">
+          <span className={styles.cardMetaItem}>
             <LangIcon id={entry.langs[0]} size={13} />
             {entry.langs.map((l) => INDEX_LANGUAGE_LABELS[l]).join(", ")}
           </span>
@@ -899,32 +899,32 @@ function Row({ entry }: { entry: ResolvedEntry }) {
     // link's ::after across it, so the whole row is the hit area, matching
     // the full-width hover.
     <tr className={styles.row}>
-      <td className="px-3 py-3 align-middle">
+      <td className={styles.cell}>
         <Link
           href={`/challenges/${entry.slug}`}
           // Fifty rows a page, each a whole workspace (prompt, dataset,
           // reference solutions): prefetching every row that scrolls into
           // view fetched far more than anyone opens. See app/_components/Link.tsx.
           prefetch={false}
-          className={`${styles.rowLink} flex flex-col gap-0.5 text-inherit no-underline`}
+          className={styles.rowLink}
         >
-          <span className={`${styles.title} text-sm font-medium leading-5`}>
+          <span className={styles.title}>
             {entry.title}
           </span>
           {/* --muted, not --faint: the topic is the only place a challenge's
               subject appears, and --faint fails contrast on white. */}
-          <span className={`${styles.topic} text-[13px] leading-5`}>
+          <span className={`${styles.description} ${styles.topic}`}>
             {entry.topic}
           </span>
         </Link>
       </td>
-      <td className="px-3 py-3 align-middle">
+      <td className={styles.cell}>
         <Cell>
           <LevelBars level={entry.level} />
           {LEVELS[entry.level - 1]}
         </Cell>
       </td>
-      <td className="px-3 py-3 align-middle">
+      <td className={styles.cell}>
         <Cell tone="var(--ink)">
           <LangIcon id={lang} size={15} />
           {INDEX_LANGUAGE_LABELS[lang]}
@@ -938,13 +938,13 @@ function Row({ entry }: { entry: ResolvedEntry }) {
           ) : null}
         </Cell>
       </td>
-      <td className="px-3 py-3 align-middle">
+      <td className={styles.cell}>
         <Cell>{formatLabel(entry.steps)}</Cell>
       </td>
-      <td className="px-3 py-3 text-right align-middle">
+      <td className={styles.numericCell}>
         {/* A block flex box like `Cell`'s: an inline one rests on the text
             baseline and sat a few pixels above the row's other values. */}
-        <span className="flex h-5 items-center justify-end whitespace-nowrap text-sm leading-5">
+        <span className={styles.numericContent}>
           <StatusMark status={entry.status} href={`/challenges/${entry.slug}`} />
         </span>
       </td>

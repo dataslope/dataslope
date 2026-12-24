@@ -12,10 +12,10 @@
 // per request. Progress (solved / in progress / not started) is read from
 // localStorage after hydration.
 
-// Same Tailwind bundle + home-route hardening as the home page, so the reused
-// HomeNav/HomeFooter (`.ds-home`-scoped rules) lay out correctly. The list
+// The same reset and `.ds-home` rules as the home page, so the shared
+// HomeNav/HomeFooter lay out correctly. The list
 // brings its own tokens in `_components/ChallengesList.module.css`.
-import "@/app/tailwind.css";
+import "@/app/reset.css";
 import "@/app/home.css";
 import { Suspense } from "react";
 import type { Metadata } from "next";
@@ -25,6 +25,7 @@ import { HomeNav } from "@/app/_components/home/HomeNav";
 import { HomeFooter } from "@/app/_components/home/HomeFooter";
 import { AllChallenges } from "./_components/AllChallenges";
 import { ChallengesList, ChallengesListFallback } from "./_components/ChallengesList";
+import styles from "./page.module.css";
 
 const PAGE_TITLE = "SQL, Python and JavaScript Coding Challenges";
 const PAGE_DESCRIPTION =
@@ -52,13 +53,13 @@ export default function ChallengesPage() {
     <>
       <div
         style={{ fontFamily: "var(--font-sans, Inter, system-ui, sans-serif)" }}
-        className="ds-home min-h-screen bg-white text-[var(--ds-gray-800)] dark:bg-[#121212] dark:text-[var(--ds-gray-100)]"
+        className={`ds-home ${styles.page}`}
       >
         <HomeNav />
 
         <main
           id="main"
-          className="mx-auto w-full max-w-[1120px] px-4 pb-16 pt-12 sm:px-6 sm:pb-24 sm:pt-16"
+          className={styles.main}
         >
           <Suspense fallback={<ChallengesListFallback entries={entries} />}>
             <ChallengesList entries={entries} />

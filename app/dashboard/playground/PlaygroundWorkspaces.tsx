@@ -58,6 +58,7 @@ import {
   pendingBackupCandidates,
 } from "@/app/_components/cloud/backupLocalWorkspaces";
 import { recoverOrphanWorkspaces } from "@/app/_components/opfs/orphanWorkspaces";
+import styles from "./PlaygroundWorkspaces.module.css";
 
 const PAGE_SIZE = 8;
 
@@ -115,7 +116,7 @@ function RowIcon({ id }: { id: string }) {
   const factor = LANGUAGE_ICON_SIZE_FACTOR[id] ?? 1;
   return (
     <span
-      className="flex size-[26px] items-center justify-center"
+      className={styles.rowIcon}
       title={playgroundLabel(id)}
     >
       <Icon size={Math.round(20 * factor)} aria-hidden="true" />
@@ -400,9 +401,9 @@ export function PlaygroundWorkspaces() {
       : 0;
 
   return (
-    <section className="mt-12">
+    <section className={styles.section}>
       <h2
-        className="flex items-center gap-2.5 text-[17px] font-semibold"
+        className={styles.heading}
         style={{ color: "var(--ink)" }}
       >
         <span style={{ color: "var(--green-text)" }}>
@@ -414,7 +415,7 @@ export function PlaygroundWorkspaces() {
       {cloudError && (
         <p
           role="alert"
-          className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-2 text-[13px]"
+          className={styles.error}
           style={{ background: "var(--danger-soft)", color: "var(--danger)" }}
         >
           {cloudError}
@@ -424,7 +425,7 @@ export function PlaygroundWorkspaces() {
               setCloudError(null);
               setCloudAttempt((n) => n + 1);
             }}
-            className="font-semibold underline underline-offset-2"
+            className={styles.retry}
           >
             Retry
           </button>
@@ -439,12 +440,12 @@ export function PlaygroundWorkspaces() {
         <>
           {/* Name filter. */}
           <div
-            className="mt-5 flex items-center gap-2.5 rounded-lg px-3"
+            className={styles.search}
             style={{ background: "var(--field)" }}
           >
             <Search
               size={15}
-              className="shrink-0"
+              className={styles.searchIcon}
               style={{ color: "var(--faint)" }}
               aria-hidden="true"
             />
@@ -457,7 +458,7 @@ export function PlaygroundWorkspaces() {
               }}
               placeholder="Search workspaces…"
               aria-label="Search workspaces"
-              className="h-10 w-full min-w-0 border-0 bg-transparent text-sm outline-none"
+              className={styles.searchInput}
               style={{ color: "var(--ink)" }}
             />
           </div>
@@ -465,16 +466,16 @@ export function PlaygroundWorkspaces() {
           {openError && (
             <p
               role="alert"
-              className="mt-3 rounded-lg px-3 py-2 text-[13px]"
+              className={styles.actionError}
               style={{ background: "var(--danger-soft)", color: "var(--danger)" }}
             >
               {openError}
             </p>
           )}
 
-          <div className="mt-4 h-px" style={{ background: "var(--divider)" }} />
+          <div className={styles.divider} style={{ background: "var(--divider)" }} />
 
-          <ul className="flex flex-col">
+          <ul className={styles.list}>
             {visible.map((row) => {
               const meta = PLAYGROUND_BY_ID[row.playground];
               const busy = openingId === row.id;
@@ -487,20 +488,20 @@ export function PlaygroundWorkspaces() {
                     title={`Open “${row.name}” in the ${playgroundLabel(
                       row.playground,
                     )} playground`}
-                    className="group flex w-full items-center gap-3 rounded-[10px] border-none bg-transparent px-2 py-3.5 text-left transition-colors hover:bg-[var(--rail-group)] disabled:opacity-60"
+                    className={styles.row}
                   >
-                    <span className="shrink-0" style={{ color: "var(--ink)" }}>
+                    <span className={styles.openIcon} style={{ color: "var(--ink)" }}>
                       <RowIcon id={row.playground} />
                     </span>
-                    <span className="flex min-w-0 flex-1 flex-col">
+                    <span className={styles.details}>
                       <span
-                        className="truncate text-sm font-medium"
+                        className={styles.name}
                         style={{ color: "var(--ink)" }}
                       >
                         {row.name}
                       </span>
                       <span
-                        className="truncate text-[13px]"
+                        className={styles.inlineMeta}
                         style={{ color: "var(--muted)" }}
                       >
                         {meta?.label ?? row.playground}
@@ -526,27 +527,27 @@ export function PlaygroundWorkspaces() {
                       </span>
                     </span>
                     <span
-                      className="hidden w-16 shrink-0 text-right text-[13px] tabular-nums sm:block"
+                      className={styles.size}
                       style={{ color: "var(--muted)" }}
                     >
                       {row.sizeBytes != null ? formatBytes(row.sizeBytes) : ""}
                     </span>
                     <span
-                      className="hidden w-24 shrink-0 text-right text-[13px] sm:block"
+                      className={styles.edited}
                       style={{ color: "var(--muted)" }}
                     >
                       {formatRelative(row.when)}
                     </span>
                     <span
-                      className="flex w-5 shrink-0 justify-end"
+                      className={styles.openState}
                       style={{ color: "var(--faint)" }}
                     >
                       {busy ? (
-                        <Loader2 size={15} className="animate-spin" aria-hidden="true" />
+                        <Loader2 size={15} className={styles.spinning} aria-hidden="true" />
                       ) : (
                         <ArrowRight
                           size={15}
-                          className="opacity-0 transition-opacity group-hover:opacity-100"
+                          className={styles.openArrow}
                           aria-hidden="true"
                         />
                       )}
@@ -557,7 +558,7 @@ export function PlaygroundWorkspaces() {
             })}
             {filtered.length === 0 && (
               <li
-                className="px-2 py-6 text-[13px]"
+                className={styles.noMatch}
                 style={{ color: "var(--muted)" }}
               >
                 No workspaces match “{query}”.
@@ -567,11 +568,11 @@ export function PlaygroundWorkspaces() {
 
           {/* Pagination, same chrome as the hub tables. */}
           {pageCount > 1 && (
-            <div className="mt-3.5 flex items-center gap-1.5 px-1">
-              <span className="text-[13px]" style={{ color: "var(--muted)" }}>
+            <div className={styles.pagination}>
+              <span className={styles.range} style={{ color: "var(--muted)" }}>
                 {first}–{last} of {filtered.length}
               </span>
-              <div className="ml-auto flex items-center gap-1.5">
+              <div className={styles.pageButtons}>
                 <button
                   type="button"
                   disabled={current <= 1}
@@ -605,16 +606,16 @@ export function PlaygroundWorkspaces() {
 
           {/* Footer: count + (signed-in) cloud usage, or the sign-in nudge. */}
           <div
-            className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-2 text-[13px]"
+            className={styles.footer}
             style={{ color: "var(--muted)" }}
           >
-            <span className="inline-flex items-center gap-2">
+            <span className={styles.backingUp}>
               {rows.length} {rows.length === 1 ? "workspace" : "workspaces"}
               {backingUp && (
-                <span className="inline-flex items-center gap-1.5">
+                <span className={styles.backingUpNow}>
                   <Loader2
                     size={13}
-                    className="animate-spin"
+                    className={styles.spinning}
                     aria-hidden="true"
                   />
                   Backing up {Math.min(backingUp.done + 1, backingUp.total)} of{" "}
@@ -623,7 +624,7 @@ export function PlaygroundWorkspaces() {
               )}
             </span>
             {cloudUsage ? (
-              <span className="inline-flex items-center gap-2.5">
+              <span className={styles.usage}>
                 <UsageDonut fraction={usageFraction} />
                 {formatBytes(cloudUsage.bytesUsed)} of{" "}
                 {formatBytes(cloudUsage.bytesLimit)} in the cloud ·{" "}
@@ -642,21 +643,21 @@ export function PlaygroundWorkspaces() {
 /** Loading placeholder shown until the client reads the registry. */
 function WorkspacesSkeleton() {
   return (
-    <div className="mt-5" aria-hidden="true">
+    <div className={styles.skeleton} aria-hidden="true">
       <div
-        className="ds-pulse h-10 w-full rounded-lg"
+        className={`ds-pulse ${styles.searchSkeleton}`}
         style={{ background: "var(--field)" }}
       />
-      <div className="mt-4 h-px" style={{ background: "var(--divider)" }} />
-      <div className="flex flex-col gap-1 py-2">
+      <div className={styles.divider} style={{ background: "var(--divider)" }} />
+      <div className={styles.skeletonRows}>
         {[0, 1, 2].map((i) => (
-          <div key={i} className="flex items-center gap-3 px-2 py-3.5">
+          <div key={i} className={styles.skeletonRow}>
             <div
-              className="ds-pulse size-[26px] shrink-0 rounded"
+              className={`ds-pulse ${styles.iconSkeleton}`}
               style={{ background: "var(--chip-bg)" }}
             />
             <div
-              className="ds-pulse h-4 w-40 rounded"
+              className={`ds-pulse ${styles.nameSkeleton}`}
               style={{ background: "var(--chip-bg)" }}
             />
           </div>
@@ -669,13 +670,13 @@ function WorkspacesSkeleton() {
 /** Section body when there are no workspaces yet. */
 function EmptyState({ signedOut }: { signedOut: boolean }) {
   return (
-    <div className="mt-5" style={{ borderTop: "1px solid var(--divider)" }}>
-      <div className="px-2 py-10">
-        <p className="text-sm" style={{ color: "var(--ink)" }}>
+    <div className={styles.skeleton} style={{ borderTop: "1px solid var(--divider)" }}>
+      <div className={styles.empty}>
+        <p className={styles.emptyTitle} style={{ color: "var(--ink)" }}>
           No workspaces yet.
         </p>
         <p
-          className="mt-1.5 max-w-md text-[13px]"
+          className={styles.emptyText}
           style={{ color: "var(--muted)" }}
         >
           Pick a language under “Start something new” and your work is saved
@@ -695,7 +696,7 @@ function SignInNudge({ compact = false }: { compact?: boolean }) {
       <Link
         href="/sign-in"
         prefetch={false}
-        className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--ds-blue-500)] transition-colors hover:text-[var(--ds-blue-400)]"
+        className={styles.signInLink}
       >
         <Cloud size={14} aria-hidden="true" />
         Sign in to save to the cloud
@@ -704,26 +705,26 @@ function SignInNudge({ compact = false }: { compact?: boolean }) {
   }
   return (
     <div
-      className="flex flex-wrap items-center gap-x-4 gap-y-3 px-2 py-4"
+      className={styles.nudge}
       style={{ borderTop: "1px solid var(--divider)" }}
     >
       <Cloud
         size={20}
-        className="shrink-0 text-[var(--ds-blue-500)]"
+        className={styles.nudgeIcon}
         aria-hidden="true"
       />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className="text-sm font-medium" style={{ color: "var(--ink)" }}>
+      <div className={styles.details}>
+        <span className={styles.nudgeTitle} style={{ color: "var(--ink)" }}>
           Save to the cloud
         </span>
-        <span className="text-[13px]" style={{ color: "var(--muted)" }}>
+        <span className={styles.range} style={{ color: "var(--muted)" }}>
           Sign in to keep your workspaces safe and open them on any device.
         </span>
       </div>
       <Link
         href="/sign-in"
         prefetch={false}
-        className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[var(--ds-blue-500)] px-4 py-2 text-sm font-medium text-white transition-[filter] hover:brightness-110"
+        className={styles.nudgeButton}
       >
         <LogIn size={14} aria-hidden="true" />
         Sign in

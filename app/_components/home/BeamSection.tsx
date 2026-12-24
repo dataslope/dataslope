@@ -17,6 +17,7 @@ import type { IconType } from "react-icons";
 import { AnimatedBeam } from "@/components/ui/animated-beam";
 import { cn } from "@/lib/utils";
 import { LANGUAGE_ICONS, LANGUAGE_ICON_SIZE_FACTOR } from "../languageIcons";
+import styles from "./BeamSection.module.css";
 
 // Brand-colored beams: blue → green.
 const BEAM_START = "#148CFF"; // --ds-blue-500
@@ -30,10 +31,7 @@ const Circle = forwardRef<
   <div
     ref={ref}
     aria-label={label}
-    className={cn(
-      "z-10 flex size-12 items-center justify-center rounded-full border border-[var(--ds-gray-200)] bg-white text-[var(--ds-gray-700)] shadow-[0_4px_18px_-6px_rgba(0,0,0,0.25)] dark:border-white/10 dark:bg-[#1e1e1e] dark:text-[var(--ds-gray-100)]",
-      className,
-    )}
+    className={cn(styles.circle, className)}
   >
     {children}
   </div>
@@ -81,7 +79,7 @@ function SwapIcon({ id }: { id: string }) {
     <AnimatePresence mode="wait" initial={false}>
       <motion.span
         key={id}
-        className="inline-flex items-center justify-center"
+        className={styles.swapIcon}
         initial={{ opacity: 0, y: 6, scale: 0.8 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: -6, scale: 0.8 }}
@@ -100,15 +98,12 @@ function SwapLabel({ name, align }: { name: string; align: "left" | "right" }) {
       // Desktop only. The fixed width keeps each circle's position constant
       // across cross-fades so the beams (recomputed only on container
       // resize) stay aligned.
-      className={cn(
-        "hidden w-28 whitespace-nowrap text-sm font-medium text-[var(--ds-gray-600)] sm:block dark:text-[var(--ds-gray-300)]",
-        align === "right" ? "text-right" : "text-left",
-      )}
+      className={cn(styles.label, align === "right" ? styles.labelLeft : styles.labelRight)}
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.span
           key={name}
-          className="block"
+          className={styles.swapLabel}
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -6 }}
@@ -151,7 +146,7 @@ const BeamNode = forwardRef<
   );
 
   return (
-    <div className="flex items-center gap-3">
+    <div className={styles.node}>
       {side === "left" ? (
         <>
           {text}
@@ -190,10 +185,10 @@ export function BeamSection() {
   return (
     <div
       ref={containerRef}
-      className="relative mx-auto flex h-[24rem] w-full max-w-2xl items-center justify-between overflow-hidden px-6 sm:px-10"
+      className={styles.diagram}
     >
       {/* Left column, labels hug the right edge so they sit beside the circle. */}
-      <div className="flex flex-col items-end justify-center gap-6">
+      <div className={styles.inputs}>
         <BeamNode ref={left1} active={rotationActive} side="left" label="Python and R" delay={0} items={[{ id: "python", name: "Python" }, { id: "r", name: "R" }]} />
         <BeamNode ref={left2} active={rotationActive} side="left" label="JavaScript and TypeScript" delay={700} items={[{ id: "javascript", name: "JavaScript" }, { id: "typescript", name: "TypeScript" }]} />
         <BeamNode ref={left3} active={rotationActive} side="left" label="PHP" items={[{ id: "php", name: "PHP" }]} />
@@ -204,25 +199,25 @@ export function BeamSection() {
       <Circle
         ref={centerRef}
         label="Dataslope"
-        className="size-14 border-2 shadow-[0_8px_30px_-8px_rgba(20,140,255,0.45)]"
+        className={styles.hub}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/logo-files/SVG/dataslope-logo-black.svg"
           alt="Dataslope"
-          className="block h-4 w-auto dark:hidden"
+          className={styles.logoLight}
         />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/logo-files/SVG/dataslope-logo-white.svg"
           alt=""
           aria-hidden="true"
-          className="hidden h-4 w-auto dark:block"
+          className={styles.logoDark}
         />
       </Circle>
 
       {/* Right column, labels hug the left edge, beside the circle. */}
-      <div className="flex flex-col items-start justify-center gap-6">
+      <div className={styles.outputs}>
         <BeamNode ref={right1} active={rotationActive} side="right" label="Java and C#" delay={350} items={[{ id: "java", name: "Java" }, { id: "csharp", name: "C#" }]} />
         <BeamNode ref={right2} active={rotationActive} side="right" label="PostgreSQL" items={[{ id: "postgres", name: "PostgreSQL" }]} />
         <BeamNode ref={right3} active={rotationActive} side="right" label="SQLite and DuckDB" delay={1050} items={[{ id: "sqlite", name: "SQLite" }, { id: "duckdb", name: "DuckDB" }]} />

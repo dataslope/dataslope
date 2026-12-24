@@ -35,6 +35,7 @@ import {
 import { DiamondAssembleTurnLoader } from "@/app/_components/mdx/loadingAnimations";
 import { TypingAnimation } from "@/components/ui/typing-animation";
 import { AnimatedListItem } from "@/components/ui/animated-list";
+import styles from "./statsBentoBackgrounds.module.css";
 
 /** Respect the user's reduced-motion preference for the JS-driven animations. */
 function usePrefersReducedMotion(): boolean {
@@ -53,10 +54,10 @@ function usePrefersReducedMotion(): boolean {
 
 export function DiamondBackground() {
   return (
-    <div className="pointer-events-none absolute inset-0 flex items-start justify-end overflow-hidden pr-3 pt-3 [mask-image:linear-gradient(to_bottom_left,#000_38%,transparent_85%)]">
+    <div className={styles.diamonds}>
       {/* The loader draws with currentColor; recolor the SVG to black in
           light mode and white in dark mode (overriding its brand-blue tint). */}
-      <div className="opacity-90 transition-transform duration-300 ease-out group-hover:scale-105">
+      <div className={styles.diamondsArt}>
         <DiamondAssembleTurnLoader
           size={300}
           label=""
@@ -122,7 +123,7 @@ export function TestRailBackground() {
   return (
     <div
       ref={railRef}
-      className="pointer-events-none absolute inset-0 overflow-hidden [mask-image:linear-gradient(to_top,transparent_22%,#000_78%)]"
+      className={styles.rails}
     >
       {/* Rail pinned to the right so it doesn't sit over the card's icon; the
           pass-count badge is a header row above the rail so the two never
@@ -135,10 +136,10 @@ export function TestRailBackground() {
           which is fine for a decorative background already behind a scrim and
           a fade mask. Below `lg` the cards are full width, there is room for
           both, and the rail sits where it always did. */}
-      <div className="absolute right-4 top-4 flex w-[15rem] flex-col gap-3 lg:translate-x-24">
+      <div className={styles.railPanel}>
         {/* pass-count badge, echoing the challenge card's results header */}
         <div
-          className="inline-flex items-center gap-1.5 self-start rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums transition-colors duration-300"
+          className={styles.railUrl}
           style={{
             background: allPass ? "var(--ds-green-500)" : "var(--ds-gray-100)",
             color: allPass ? "#fff" : "var(--ds-gray-600)",
@@ -148,15 +149,15 @@ export function TestRailBackground() {
           {passed}/{total}
         </div>
 
-        <div className="flex flex-col">
+        <div className={styles.railSteps}>
           {RAIL_LABELS.map((label, i) => {
           const state = states[i];
           return (
-            <div key={label} className="flex items-stretch gap-3.5">
+            <div key={label} className={styles.railStep}>
               {/* track: node + connecting segment */}
-              <div className="flex w-[34px] flex-shrink-0 flex-col items-center">
+              <div className={styles.railTrack}>
                 <span
-                  className="mt-1 inline-flex h-[34px] w-[34px] flex-shrink-0 items-center justify-center rounded-full text-[15px] font-bold leading-none text-white transition-all duration-300"
+                  className={styles.railDot}
                   style={{
                     background: STATE_COLOR[state],
                     border:
@@ -170,7 +171,7 @@ export function TestRailBackground() {
                 </span>
                 {i < RAIL_LABELS.length - 1 && (
                   <span
-                    className="my-0.5 w-[3px] flex-1 rounded-full transition-colors duration-300"
+                    className={styles.railLine}
                     style={{
                       minHeight: 22,
                       background:
@@ -182,7 +183,7 @@ export function TestRailBackground() {
                 )}
               </div>
               <span
-                className="mb-3 mt-1.5 self-start text-[15px] font-medium transition-colors duration-300"
+                className={styles.railLabel}
                 style={{
                   color:
                     state === "pending"
@@ -216,9 +217,9 @@ const INTERVIEW_KEYWORDS = [
 
 export function TypingBackground() {
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden [mask-image:linear-gradient(to_top,transparent_22%,#000_78%)]">
+    <div className={styles.rails}>
       <div
-        className="absolute left-6 right-4 top-7 text-right text-2xl font-normal"
+        className={styles.typing}
         style={{
           fontFamily: "var(--font-mono, ui-monospace, monospace)",
           color: "var(--ds-green)",
@@ -231,7 +232,7 @@ export function TypingBackground() {
           duration={85}
           pauseDelay={1100}
           cursorStyle="line"
-          className="leading-snug"
+          className={styles.typingText}
         />
       </div>
     </div>
@@ -332,10 +333,10 @@ function reorderCourses(titles: string[]): string[] {
 
 function CoursePill({ title, Icon }: { title: string; Icon: ElementType }) {
   return (
-    <figure className="flex w-full items-center gap-3 rounded-xl border border-[var(--ds-gray-200)] bg-white/90 px-3.5 py-2.5 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/[0.08]">
+    <figure className={styles.coursePill}>
       <span
         aria-hidden
-        className="grid size-8 flex-shrink-0 place-items-center rounded-lg"
+        className={styles.courseIcon}
         style={{
           background: "var(--ds-green-50)",
           color: "var(--ds-green-600)",
@@ -343,7 +344,7 @@ function CoursePill({ title, Icon }: { title: string; Icon: ElementType }) {
       >
         <Icon size={16} />
       </span>
-      <figcaption className="truncate text-sm font-medium text-[var(--ds-gray-900)] dark:text-white">
+      <figcaption className={styles.courseName}>
         {title}
       </figcaption>
     </figure>
@@ -391,7 +392,7 @@ function InfiniteCourseList({ courses }: { courses: CourseItem[] }) {
     : queue;
 
   return (
-    <div ref={listRef} className="flex w-full flex-col items-center gap-2.5">
+    <div ref={listRef} className={styles.courseList}>
       <AnimatePresence>
         {items.map((item) => (
           <AnimatedListItem key={item.key}>
@@ -409,8 +410,8 @@ export function CoursesListBackground({ titles }: { titles: string[] }) {
     Icon: iconForCourse(t),
   }));
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden [mask-image:linear-gradient(to_top,transparent_18%,#000_70%)]">
-      <div className="absolute right-5 top-5 w-[min(20rem,78%)]">
+    <div className={styles.courses}>
+      <div className={styles.coursesInner}>
         <InfiniteCourseList courses={courses} />
       </div>
     </div>

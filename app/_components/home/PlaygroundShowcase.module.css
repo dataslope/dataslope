@@ -1,0 +1,191 @@
+.glyph {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.trigger {
+  min-width: 11rem;
+}
+
+.value {
+  flex: 1;
+  text-align: left;
+}
+
+.chevron {
+  color: var(--ds-gray-400);
+}
+
+.positioner {
+  z-index: 50;
+}
+
+.popup {
+  min-width: 11rem;
+}
+
+.section {
+  padding-inline: 1rem;
+}
+@media (min-width: 40rem) {
+  .section {
+    padding-inline: 1.5rem;
+  }
+}
+
+.header {
+  margin-inline: auto;
+  max-width: 42rem;
+  text-align: center;
+}
+
+.heading {
+  font-size: 2.25rem;
+  line-height: 1.1112;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--ds-gray-900);
+}
+@media (min-width: 40rem) {
+  .heading {
+    font-size: 3rem;
+    line-height: 1;
+  }
+}
+:global(.dark) .heading {
+  color: #fff;
+}
+
+.lead {
+  margin-top: 2rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ds-gray-900);
+}
+@media (min-width: 40rem) {
+  .lead {
+    font-size: 1.125rem;
+    line-height: 1.5556;
+  }
+}
+:global(.dark) .lead {
+  color: #fff;
+}
+
+.switcher {
+  margin-top: 2.5rem;
+  margin-bottom: 2.5rem;
+  display: flex;
+  justify-content: center;
+}
+
+.shell {
+  margin-inline: auto;
+  max-width: 80rem;
+}
+
+.footer {
+  margin-top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.connector {
+  display: flex;
+  height: 6rem;
+  flex-direction: column;
+  align-items: center;
+}
+
+.line {
+  width: 1px;
+  transition-property: height, background-color;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 200ms;
+}
+
+.lineHover {
+  height: 4rem;
+  background-color: var(--ds-blue-700);
+}
+:global(.dark) .lineHover {
+  background-color: var(--ds-blue-400);
+}
+
+.lineIdle {
+  height: 3rem;
+  background-color: var(--ds-gray-800);
+}
+:global(.dark) .lineIdle {
+  background-color: var(--ds-gray-100);
+}
+
+.dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  transition-property:
+    color, background-color, border-color, outline-color, text-decoration-color,
+    fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 200ms;
+}
+
+.dotHover {
+  background-color: var(--ds-blue-700);
+}
+:global(.dark) .dotHover {
+  background-color: var(--ds-blue-400);
+}
+
+.dotIdle {
+  background-color: var(--ds-gray-800);
+}
+:global(.dark) .dotIdle {
+  background-color: var(--ds-gray-100);
+}
+
+.openLink {
+  margin-top: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 10px;
+  padding: 0.5rem 1rem;
+  font-size: 1.125rem;
+  line-height: 1.5556;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: var(--ds-gray-800);
+  transition-property:
+    color, background-color, border-color, outline-color, text-decoration-color,
+    fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+@media (hover: hover) {
+  .openLink:hover {
+    color: var(--ds-blue-700);
+  }
+}
+:global(.dark) .openLink {
+  color: var(--ds-gray-100);
+}
+@media (hover: hover) {
+  :global(.dark) .openLink:hover {
+    color: var(--ds-blue-400);
+  }
+}
+
+.openArrow {
+  transition-property: transform, translate, scale, rotate;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+@media (hover: hover) {
+  .openLink:hover .openArrow {
+    translate: 0.25rem 0;
+  }
+}

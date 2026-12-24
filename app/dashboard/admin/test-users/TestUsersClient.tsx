@@ -54,6 +54,7 @@ import {
   softInputClass,
   theadClass,
 } from "../_components/shared";
+import styles from "./TestUsersClient.module.css";
 
 interface TestUser {
   id: string;
@@ -304,12 +305,12 @@ export function TestUsersClient() {
   // --- Row pieces shared by the desktop table and the mobile card list ----
 
   const renderPlan = (user: TestUser, isBusy: boolean) => (
-    <div className="flex items-center gap-1">
+    <div className={styles.inlineRow}>
       <PlanBadge plan={user.plan} />
       <Button
         variant="ghost"
         size="icon"
-        className={`size-7 ${quietActionClass}`}
+        className={`${styles.swapButton} ${quietActionClass}`}
         onClick={() => void handleTogglePlan(user)}
         disabled={isBusy}
         title={
@@ -318,14 +319,14 @@ export function TestUsersClient() {
             : "Switch to pro"
         }
       >
-        <ArrowRightLeft className="size-3.5" />
-        <span className="sr-only">Switch plan</span>
+        <ArrowRightLeft className={styles.swapIcon} />
+        <span className={styles.srOnly}>Switch plan</span>
       </Button>
     </div>
   );
 
   const renderActions = (user: TestUser, isBusy: boolean) => (
-    <div className="flex flex-wrap items-center gap-1 md:flex-nowrap">
+    <div className={styles.actions}>
       <Button
         variant="ghost"
         size="sm"
@@ -345,7 +346,7 @@ export function TestUsersClient() {
         disabled={isBusy}
         title="Delete this test account"
       >
-        {isBusy ? <Loader2 className="animate-spin" /> : <Trash2 />}
+        {isBusy ? <Loader2 className={styles.spinning} /> : <Trash2 />}
         Remove
       </Button>
     </div>
@@ -372,12 +373,7 @@ export function TestUsersClient() {
       type="button"
       onClick={() => setPlan(value)}
       aria-pressed={plan === value}
-      className={
-        "flex-1 rounded-md px-4 py-1.5 text-sm font-medium transition-colors sm:flex-none " +
-        (plan === value
-          ? "bg-white text-foreground shadow-sm dark:bg-white/15 dark:text-white"
-          : "text-muted-foreground hover:text-foreground")
-      }
+      className={`${styles.planButton} ${plan === value ? styles.planButtonActive : styles.planButtonIdle}`}
     >
       {label}
     </button>
@@ -391,7 +387,7 @@ export function TestUsersClient() {
         title="Test users"
         description="Disposable, pre-verified accounts for testing member-gated features like the Pro storage quota."
       />
-      <div className="flex flex-col gap-5 sm:gap-6">
+      <div className={styles.body}>
         <Panel>
           <PanelHeader
             title="Create test users"
@@ -400,18 +396,18 @@ export function TestUsersClient() {
           <PanelBody>
             <form
               onSubmit={(e) => void handleCreate(e)}
-              className="flex flex-col gap-4"
+              className={styles.form}
             >
-              <div className="grid grid-cols-1 gap-4 sm:flex sm:flex-wrap sm:items-end">
-                <div className="flex flex-col gap-1.5">
-                  <span className="text-sm font-medium">Plan</span>
-                  <div className="flex items-center gap-1 rounded-lg bg-zinc-500/[0.07] p-1 sm:w-fit dark:bg-white/[0.07]">
+              <div className={styles.fields}>
+                <div className={styles.field}>
+                  <span className={styles.label}>Plan</span>
+                  <div className={styles.planToggle}>
                     {planButton("free", "Free")}
                     {planButton("pro", "Pro")}
                   </div>
                 </div>
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="test-user-count" className="text-sm font-medium">
+                <div className={styles.field}>
+                  <label htmlFor="test-user-count" className={styles.label}>
                     How many
                   </label>
                   <Input
@@ -428,11 +424,11 @@ export function TestUsersClient() {
                         ),
                       )
                     }
-                    className={`${softInputClass} w-full sm:w-24`}
+                    className={`${styles.countInput} ${softInputClass}`}
                   />
                 </div>
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="test-user-password" className="text-sm font-medium">
+                <div className={styles.field}>
+                  <label htmlFor="test-user-password" className={styles.label}>
                     Password
                   </label>
                   <Input
@@ -440,31 +436,31 @@ export function TestUsersClient() {
                     type="text"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className={`${softInputClass} w-full font-mono sm:w-48`}
+                    className={`${styles.passwordInput} ${softInputClass}`}
                     autoComplete="off"
                     spellCheck={false}
                   />
                 </div>
                 {count === 1 && (
-                  <div className="flex flex-col gap-1.5">
-                    <label htmlFor="test-user-email" className="text-sm font-medium">
+                  <div className={styles.field}>
+                    <label htmlFor="test-user-email" className={styles.label}>
                       Email{" "}
-                      <span className="font-normal text-muted-foreground">
+                      <span className={styles.optional}>
                         (optional)
                       </span>
                     </label>
-                    <div className="flex items-center gap-1.5">
+                    <div className={styles.emailRow}>
                       <Input
                         id="test-user-email"
                         type="text"
                         placeholder={`test-${plan}-abc12`}
                         value={emailPrefix}
                         onChange={(e) => setEmailPrefix(e.target.value)}
-                        className={`${softInputClass} w-full font-mono sm:w-44`}
+                        className={`${styles.emailInput} ${softInputClass}`}
                         autoComplete="off"
                         spellCheck={false}
                       />
-                      <span className="shrink-0 text-sm text-muted-foreground">
+                      <span className={styles.emailDomain}>
                         @{TEST_EMAIL_DOMAIN}
                       </span>
                     </div>
@@ -473,9 +469,9 @@ export function TestUsersClient() {
                 <Button
                   type="submit"
                   disabled={creating || password.length === 0}
-                  className="w-full sm:w-auto"
+                  className={styles.submit}
                 >
-                  {creating ? <Loader2 className="animate-spin" /> : <Plus />}
+                  {creating ? <Loader2 className={styles.spinning} /> : <Plus />}
                   Create {count > 1 ? `${count} test users` : "test user"}
                 </Button>
               </div>
@@ -484,9 +480,9 @@ export function TestUsersClient() {
             </form>
 
             {created.length > 0 && (
-              <div className="mt-5 rounded-xl bg-zinc-500/[0.06] p-4 dark:bg-white/[0.05]">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-sm font-medium">
+              <div className={styles.created}>
+                <div className={styles.createdHeader}>
+                  <p className={styles.label}>
                     Created {created.length}{" "}
                     {created.length === 1 ? "account" : "accounts"}. Save these
                     credentials, passwords aren&apos;t shown again.
@@ -501,12 +497,12 @@ export function TestUsersClient() {
                     {copied ? "Copied" : "Copy"}
                   </Button>
                 </div>
-                <pre className="mt-3 overflow-x-auto font-mono text-xs leading-6">
+                <pre className={styles.createdList}>
                   {created
                     .map((c) => `${c.email}  ${c.password}  (${c.plan})`)
                     .join("\n")}
                 </pre>
-                <p className="mt-2 text-xs text-muted-foreground">
+                <p className={styles.createdHint}>
                   Sign in with these at /sign-in from a private window, or use
                   Impersonate below to become one in this browser (come back to
                   /admin to stop).
@@ -527,7 +523,7 @@ export function TestUsersClient() {
             action={
               removeAll === "confirm" ? (
                 <>
-                  <span className="text-xs text-muted-foreground">
+                  <span className={styles.confirmText}>
                     Remove all {users.length}?
                   </span>
                   <Button
@@ -556,7 +552,7 @@ export function TestUsersClient() {
                       disabled={removeAll === "busy" || loading}
                     >
                       {removeAll === "busy" ? (
-                        <Loader2 className="animate-spin" />
+                        <Loader2 className={styles.spinning} />
                       ) : (
                         <Trash2 />
                       )}
@@ -570,36 +566,36 @@ export function TestUsersClient() {
                     onClick={() => void loadTestUsers()}
                     disabled={loading}
                   >
-                    <RefreshCw className={loading ? "animate-spin" : undefined} />
+                    <RefreshCw className={loading ? styles.spinning : undefined} />
                     Refresh
                   </Button>
                 </>
               )
             }
           />
-          <PanelBody className="flex flex-col gap-4">
+          <PanelBody className={styles.form}>
             {error && <ErrorNote>{error}</ErrorNote>}
 
             {loading ? (
-              <p className="py-12 text-center text-sm text-muted-foreground">
-                <Loader2 className="mr-2 inline size-4 animate-spin" />
+              <p className={styles.message}>
+                <Loader2 className={styles.messageSpinner} />
                 Loading…
               </p>
             ) : users.length === 0 ? (
-              <p className="py-12 text-center text-sm text-muted-foreground">
+              <p className={styles.message}>
                 No test users yet, create some above.
               </p>
             ) : (
               <>
                 {/* Desktop: table */}
-                <div className="hidden md:block">
+                <div className={styles.tableWrap}>
                   <Table>
                     <TableHeader>
                       <TableRow className={headRowClass}>
                         <TableHead className={theadClass}>User</TableHead>
                         <TableHead className={theadClass}>Plan</TableHead>
                         <TableHead className={theadClass}>Created</TableHead>
-                        <TableHead className={`${theadClass} text-right`}>
+                        <TableHead className={`${styles.numericColumn} ${theadClass}`}>
                           Actions
                         </TableHead>
                       </TableRow>
@@ -609,13 +605,13 @@ export function TestUsersClient() {
                         const isBusy = busyId === user.id;
                         return (
                           <TableRow key={user.id} className={rowClass}>
-                            {/* w-full + max-w-0: take leftover width, still truncate. */}
-                            <TableCell className={`${cellClass} w-full max-w-0`}>
-                              <div className="min-w-0">
-                                <div className="truncate font-medium">
+                            {/* width 100% + max-width 0: take leftover width, still truncate. */}
+                            <TableCell className={`${styles.identityCell} ${cellClass}`}>
+                              <div className={styles.identity}>
+                                <div className={styles.name}>
                                   {user.name || "—"}
                                 </div>
-                                <div className="truncate font-mono text-xs text-muted-foreground">
+                                <div className={styles.email}>
                                   {user.email}
                                 </div>
                               </div>
@@ -624,12 +620,12 @@ export function TestUsersClient() {
                               {renderPlan(user, isBusy)}
                             </TableCell>
                             <TableCell
-                              className={`${cellClass} text-muted-foreground`}
+                              className={`${styles.mutedCell} ${cellClass}`}
                             >
                               {formatJoined(user.createdAt)}
                             </TableCell>
-                            <TableCell className={`${cellClass} text-right`}>
-                              <div className="flex justify-end">
+                            <TableCell className={`${styles.numericColumn} ${cellClass}`}>
+                              <div className={styles.rowActions}>
                                 {renderActions(user, isBusy)}
                               </div>
                             </TableCell>
@@ -641,30 +637,30 @@ export function TestUsersClient() {
                 </div>
 
                 {/* Mobile: stacked cards */}
-                <ul className="md:hidden">
+                <ul className={styles.cards}>
                   {users.map((user) => {
                     const isBusy = busyId === user.id;
                     return (
                       <li
                         key={user.id}
-                        className="flex flex-col gap-2.5 border-b border-zinc-500/[0.07] py-4 first:pt-1 last:border-b-0 last:pb-1 dark:border-white/[0.05]"
+                        className={styles.card}
                       >
-                        <div className="flex items-center justify-between gap-3">
-                          <div className="min-w-0">
-                            <div className="truncate font-medium">
+                        <div className={styles.cardTop}>
+                          <div className={styles.identity}>
+                            <div className={styles.name}>
                               {user.name || "—"}
                             </div>
-                            <div className="truncate font-mono text-xs text-muted-foreground">
+                            <div className={styles.email}>
                               {user.email}
                             </div>
                           </div>
                           {renderPlan(user, isBusy)}
                         </div>
-                        <div className="flex flex-wrap items-center justify-between gap-1.5">
-                          <span className="text-xs text-muted-foreground">
+                        <div className={styles.cardFooter}>
+                          <span className={styles.confirmText}>
                             Created {formatJoined(user.createdAt)}
                           </span>
-                          <div className="-mr-2">
+                          <div className={styles.cardActions}>
                             {renderActions(user, isBusy)}
                           </div>
                         </div>
@@ -675,7 +671,7 @@ export function TestUsersClient() {
               </>
             )}
 
-            <p className="text-xs leading-relaxed text-muted-foreground">
+            <p className={styles.help}>
               Test users are ordinary accounts identified by the reserved
               @{TEST_EMAIL_DOMAIN} domain, safe to remove at any time. Plan
               changes reach the storage endpoints immediately, since they read

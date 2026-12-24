@@ -17,6 +17,7 @@ import { PricingSection } from "./PricingSection";
 import { Faq } from "./Faq";
 import { HomeFooter } from "./HomeFooter";
 import { PLAYGROUNDS } from "../playgrounds";
+import styles from "./HomeClient.module.css";
 
 // Every playground by name, from the registry the /playground page counts, so
 // the list can't fall behind the languages the site actually runs.
@@ -32,11 +33,11 @@ function SectionHeading({
   subtitle: React.ReactNode;
 }) {
   return (
-    <div className="mx-auto mb-10 max-w-2xl text-center">
-      <h2 className="text-4xl font-semibold tracking-tight text-[var(--ds-gray-900)] sm:text-5xl dark:text-white">
+    <div className={styles.sectionHeading}>
+      <h2 className={styles.heading}>
         {title}
       </h2>
-      <p className="mt-8 text-base text-[var(--ds-gray-900)] sm:text-lg dark:text-white">
+      <p className={styles.lead}>
         {subtitle}
       </p>
     </div>
@@ -58,18 +59,18 @@ export function HomeClient({
        bring their own type via their CSS modules and override this. */
     <div
       style={{ fontFamily: "var(--font-sans, Inter, system-ui, sans-serif)" }}
-      className="ds-home min-h-screen bg-white text-[var(--ds-gray-800)] dark:bg-[#121212] dark:text-[var(--ds-gray-100)]"
+      className={`ds-home ${styles.page}`}
     >
       <HomeNav />
 
-      {/* overflow-x-clip catches any horizontal overflow (e.g. decorative
+      {/* `overflow-x: clip` catches any horizontal overflow (e.g. decorative
             backgrounds) without breaking the sticky nav, which is a sibling. */}
-      <main className="overflow-x-clip">
+      <main className={styles.main}>
         {/* ── Hero: marquee + interactive "try it" panel. ── */}
-        <section className="px-4 pb-12 pt-10 sm:px-6 sm:pt-14">
+        <section className={styles.hero}>
           {/* The visible "heading" is the marquee; give screen readers a
                 real h1. */}
-          <h1 className="sr-only">
+          <h1 className={styles.srOnly}>
             Dataslope: learn Python, SQL, R, JavaScript, and more in your browser
           </h1>
           <AnimationPauseGate>
@@ -78,8 +79,8 @@ export function HomeClient({
             </BlurFade>
             {/* One-line "what is this" statement above the demo. */}
             <BlurFade delay={0.12}>
-              <p className="mx-auto mt-14 max-w-xl text-center [text-wrap:pretty]">
-                <AnimatedShinyText className="max-w-none text-[18px] tracking-tight text-neutral-700/90 dark:text-neutral-300/90">
+              <p className={styles.intro}>
+                <AnimatedShinyText className={styles.introText}>
                   Learn programming and prepare for coding interviews. Access
                   every course and coding playground for free,{" "}
                   <Highlighter action="underline" color="#20C621" isView>
@@ -99,7 +100,7 @@ export function HomeClient({
               </p>
             </BlurFade>
             <BlurFade delay={0.18}>
-              <div className="mt-12">
+              <div className={styles.demo}>
                 <HeroInteractive />
               </div>
             </BlurFade>
@@ -107,7 +108,7 @@ export function HomeClient({
         </section>
 
         {/* ── Animated beam ── */}
-        <section className="px-4 py-16 sm:px-6">
+        <section className={styles.faqSection}>
           <SectionHeading
             title="Everything runs in your browser"
             subtitle={
@@ -132,29 +133,29 @@ export function HomeClient({
               </>
             }
           />
-          <div className="relative mx-auto max-w-2xl">
+          <div className={styles.faqInner}>
             {/* Magic UI Flickering Grid backdrop. */}
             <FlickeringGrid
-              className="absolute inset-0 z-0 [mask-image:radial-gradient(ellipse_at_center,white,transparent_75%)]"
+              className={styles.faqGrid}
               squareSize={3}
               gridGap={6}
               color="#148CFF"
               maxOpacity={0.18}
               flickerChance={0.22}
             />
-            <div className="relative z-10">
+            <div className={styles.faqContent}>
               <BeamSection />
             </div>
           </div>
         </section>
 
         {/* ── Courses ── */}
-        <section className="py-12">
+        <section className={styles.section}>
           <CoursesSection courses={courses} />
         </section>
 
         {/* ── At-a-glance stats (bento grid) ── */}
-        <section className="py-12">
+        <section className={styles.section}>
           <AnimationPauseGate>
             <BlurFade inView>
               <StatsBento
@@ -166,19 +167,19 @@ export function HomeClient({
         </section>
 
         {/* ── Embedded playground showcase ── */}
-        <section className="py-12">
+        <section className={styles.section}>
           <PlaygroundShowcase />
         </section>
 
         {/* ── Pricing ── */}
-        <section className="py-12">
+        <section className={styles.section}>
           <BlurFade inView>
             <PricingSection />
           </BlurFade>
         </section>
 
         {/* ── FAQ ── */}
-        <section className="py-12">
+        <section className={styles.section}>
           <Faq />
         </section>
       </main>

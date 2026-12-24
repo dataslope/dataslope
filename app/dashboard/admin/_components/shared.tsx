@@ -14,6 +14,7 @@ import { authClient } from "@/lib/auth/client";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import styles from "./shared.module.css";
 
 // ─── Soft design kit ──────────────────────────────────────────────────────
 
@@ -26,12 +27,7 @@ export function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section
-      className={cn(
-        "rounded-2xl bg-zinc-500/[0.06] dark:bg-white/[0.045]",
-        className,
-      )}
-    >
+    <section className={cn(styles.panel, className)}>
       {children}
     </section>
   );
@@ -48,14 +44,14 @@ export function PanelHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3 p-5 pb-0 sm:p-6 sm:pb-0">
-      <div className="min-w-0">
-        <h2 className="text-[15px] font-semibold">{title}</h2>
+    <div className={styles.panelHeader}>
+      <div className={styles.panelHeaderText}>
+        <h2 className={styles.panelTitle}>{title}</h2>
         {description && (
-          <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
+          <p className={styles.panelDescription}>{description}</p>
         )}
       </div>
-      {action && <div className="flex items-center gap-2">{action}</div>}
+      {action && <div className={styles.panelActions}>{action}</div>}
     </div>
   );
 }
@@ -68,44 +64,39 @@ export function PanelBody({
   children: React.ReactNode;
 }) {
   return (
-    <div className={cn("p-5 pt-4 sm:p-6 sm:pt-4", className)}>{children}</div>
+    <div className={cn(styles.panelBody, className)}>{children}</div>
   );
 }
 
 /** Filled input styling (no border), pass via `className` on ui/Input. */
-export const softInputClass =
-  "rounded-lg border-transparent bg-zinc-500/[0.07] shadow-none dark:bg-white/[0.07] dark:border-transparent";
+export const softInputClass = styles.softInput;
 
 /** Column header cells: small caps, muted, no heavy rule. */
-export const theadClass =
-  "h-9 px-3 text-xs font-medium tracking-wide text-muted-foreground uppercase";
+export const theadClass = styles.tableHead;
 
 /** Header row: hairline rule only, no hover tint. */
-export const headRowClass =
-  "border-zinc-500/10 hover:bg-transparent dark:border-white/[0.07]";
+export const headRowClass = styles.tableHeadRow;
 
 /** Body rows: hairline divider + a whisper of hover. */
-export const rowClass =
-  "border-zinc-500/[0.07] hover:bg-zinc-500/[0.04] dark:border-white/[0.05] dark:hover:bg-white/[0.03]";
+export const rowClass = styles.tableRow;
 
 /** Body cells: a touch more breathing room than the ui default. */
-export const cellClass = "px-3 py-3";
+export const cellClass = styles.tableCell;
 
 /** Quiet row action (neutral): ghost button, muted until hovered. */
-export const quietActionClass = "text-muted-foreground hover:text-foreground";
+export const quietActionClass = styles.quietAction;
 
 /** Quiet row action (destructive): red ghost, no solid fill. */
-export const dangerActionClass =
-  "text-red-600 hover:bg-red-500/10 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300";
+export const dangerActionClass = styles.dangerAction;
 
 /** Borderless inline error note. */
 export function ErrorNote({ children }: { children: React.ReactNode }) {
   return (
     <p
       role="alert"
-      className="flex items-center gap-2 rounded-lg bg-red-500/[0.08] px-3 py-2 text-sm text-red-700 dark:bg-red-500/[0.12] dark:text-red-300"
+      className={styles.errorNote}
     >
-      <CircleAlert className="size-4 shrink-0" />
+      <CircleAlert className={styles.errorIcon} />
       {children}
     </p>
   );
@@ -145,22 +136,22 @@ export function ConfirmDialog({
       }}
     >
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-[60] bg-black/45 backdrop-blur-[2px]" />
+        <Dialog.Backdrop className={styles.backdrop} />
         <Dialog.Popup
           role="alertdialog"
           initialFocus={cancelRef}
-          className="fixed top-1/2 left-1/2 z-[61] w-[min(28rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-zinc-500/10 bg-popover p-5 text-popover-foreground shadow-2xl outline-none sm:p-6 dark:border-white/10"
+          className={styles.dialog}
         >
-          <Dialog.Title className="text-[15px] font-semibold">
+          <Dialog.Title className={styles.panelTitle}>
             {title}
           </Dialog.Title>
           <Dialog.Description
             render={<div />}
-            className="mt-3 flex flex-col gap-3 text-sm leading-relaxed text-muted-foreground"
+            className={styles.dialogText}
           >
             {children}
           </Dialog.Description>
-          <div className="mt-5 flex justify-end gap-2">
+          <div className={styles.dialogActions}>
             <Button
               ref={cancelRef}
               variant="ghost"
@@ -176,7 +167,7 @@ export function ConfirmDialog({
               onClick={onConfirm}
               disabled={busy}
             >
-              {busy && <Loader2 className="animate-spin" />}
+              {busy && <Loader2 className={styles.spinning} />}
               {confirmLabel}
             </Button>
           </div>
@@ -191,7 +182,7 @@ export function ConfirmDialog({
 /** Reading-width column for the table/form pages. The gallery pages (charts,
  *  illustrations) skip it and use the shell's full column instead. */
 export function AdminNarrow({ children }: { children: React.ReactNode }) {
-  return <div className="mx-auto max-w-5xl">{children}</div>;
+  return <div className={styles.narrow}>{children}</div>;
 }
 
 export function AdminPageHeader({
@@ -202,9 +193,9 @@ export function AdminPageHeader({
   description: string;
 }) {
   return (
-    <header className="mb-6 sm:mb-8">
+    <header className={styles.pageHeader}>
       <h1 className="ds-h1">{title}</h1>
-      <p className="mt-1.5 text-[15px] text-[var(--ds-gray-600)] dark:text-[var(--ds-gray-400)]">
+      <p className={styles.pageDescription}>
         {description}
       </p>
     </header>
@@ -213,7 +204,7 @@ export function AdminPageHeader({
 
 export function CenteredNote({ children }: { children: React.ReactNode }) {
   return (
-    <p className="py-16 text-center text-sm text-[var(--ds-gray-500)]">
+    <p className={styles.centeredNote}>
       {children}
     </p>
   );
@@ -221,13 +212,13 @@ export function CenteredNote({ children }: { children: React.ReactNode }) {
 
 export function SignInPrompt() {
   return (
-    <div className="py-12 text-center">
-      <p className="text-[15px] text-[var(--ds-gray-700)] dark:text-[var(--ds-gray-300)]">
+    <div className={styles.signInPrompt}>
+      <p className={styles.signInText}>
         Sign in to access the admin dashboard.
       </p>
       <Link
         href="/sign-in"
-        className="mt-5 inline-flex items-center justify-center rounded-xl bg-[var(--ds-blue-600)] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--ds-blue-700)]"
+        className={styles.signInLink}
       >
         Sign in
       </Link>
@@ -247,11 +238,11 @@ export function AccessDeniedCard({
   const [busy, setBusy] = useState(false);
   return (
     <Panel>
-      <div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
-        <CircleAlert className="size-8 text-muted-foreground" />
+      <div className={styles.accessDenied}>
+        <CircleAlert className={styles.accessDeniedIcon} />
         <div>
-          <p className="font-medium">You don&apos;t have admin access</p>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className={styles.accessDeniedTitle}>You don&apos;t have admin access</p>
+          <p className={styles.accessDeniedText}>
             {impersonated
               ? `You're currently impersonating ${email}.`
               : `Signed in as ${email}. Ask an existing admin to grant you access.`}
@@ -267,7 +258,7 @@ export function AccessDeniedCard({
             }}
             disabled={busy}
           >
-            {busy ? <Loader2 className="animate-spin" /> : <LogOut />}
+            {busy ? <Loader2 className={styles.spinning} /> : <LogOut />}
             Stop impersonating
           </Button>
         )}
@@ -299,7 +290,7 @@ export function isTestEmail(email: string): boolean {
 export function PlanBadge({ plan }: { plan: string | null | undefined }) {
   const isPro = (plan ?? "").toLowerCase() === "pro";
   return isPro ? (
-    <Badge className="bg-[var(--ds-blue-600)] text-white dark:bg-[var(--ds-blue-600)]">
+    <Badge className={styles.proBadge}>
       Pro
     </Badge>
   ) : (
@@ -311,11 +302,11 @@ export function PlanBadge({ plan }: { plan: string | null | undefined }) {
  *  alone. */
 export function StatusBadge({ banned }: { banned: boolean | null | undefined }) {
   return banned ? (
-    <Badge className="border-transparent bg-red-500/10 text-red-700 dark:bg-red-500/15 dark:text-red-300">
+    <Badge className={styles.bannedBadge}>
       Banned
     </Badge>
   ) : (
-    <Badge className="border-transparent bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+    <Badge className={styles.activeBadge}>
       Active
     </Badge>
   );

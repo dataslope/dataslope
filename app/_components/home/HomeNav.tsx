@@ -22,13 +22,13 @@ import Link from "../Link";
 import { AuthMenu, SIGN_IN_BUTTON_CLASS } from "../auth/AuthMenu";
 import { GitHubIcon } from "./icons";
 import { ThemePillToggle } from "../ThemePillToggle";
+import styles from "./HomeNav.module.css";
 
 const GITHUB_URL = "https://github.com/dataslope/dataslope/";
 
 /** Active-item colors: brand blue by default; Pricing goes green so its label
  *  and "Free" badge read as one unit. */
-const ACTIVE_BLUE = "text-[var(--ds-blue-700)] dark:text-[var(--ds-blue-400)]";
-const ACTIVE_GREEN = "text-[var(--ds-green-500)]";
+const ACTIVE_BLUE = styles.activeBlue;
 
 const NAV_SECTIONS: {
   href: string;
@@ -57,7 +57,7 @@ const NAV_SECTIONS: {
     label: "Pricing",
     icon: Tag,
     badge: "Free",
-    activeClass: ACTIVE_GREEN,
+    activeClass: styles.activeGreen,
   },
 ];
 
@@ -65,7 +65,7 @@ const NAV_SECTIONS: {
  *  smaller. Green in every state. */
 function NavBadge({ children }: { children: string }) {
   return (
-    <span className="inline-flex items-center rounded-full bg-[var(--ds-green-500)] px-2 py-0.5 text-[11px] font-semibold leading-normal text-white">
+    <span className={styles.badge}>
       {children}
     </span>
   );
@@ -108,13 +108,7 @@ function NavLink({
       // tightest point, signed out) the menu still clears the brand by
       // 131px and the right-hand cluster by 65px. The brand steps down in
       // the same band (see `BrandLogo`) to keep the two in proportion.
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-2 font-medium transition-[color,font-size] duration-200 xl:px-3 ${
-        compact ? "text-sm xl:text-[14.5px]" : "text-sm xl:text-[15px]"
-      } ${
-        active
-          ? activeClass
-          : "text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-200"
-      }`}
+      className={`${styles.navLink} ${compact ? styles.navLinkCompact : styles.navLinkRegular} ${active ? activeClass : styles.navLinkIdle}`}
     >
       {children}
       {badge && <NavBadge>{badge}</NavBadge>}
@@ -130,9 +124,7 @@ function GitHubLink({ compact }: { compact?: boolean }) {
       rel="noopener noreferrer"
       aria-label="View source on GitHub"
       title="GitHub"
-      className={`inline-flex items-center justify-center rounded-lg text-[#121212] transition-[color,background-color,width,height] duration-200 hover:bg-[var(--ds-gray-100)] dark:text-white dark:hover:bg-white/[0.06] ${
-        compact ? "size-[34px]" : "size-9"
-      }`}
+      className={`${styles.iconButton} ${compact ? styles.iconButtonCompact : styles.iconButtonRegular}`}
     >
       <GitHubIcon size={compact ? 19 : 20} />
     </a>
@@ -144,7 +136,7 @@ function BrandLogo({ compact }: { compact?: boolean }) {
     <Link
       href="/"
       aria-label="Dataslope home"
-      className="group flex items-center gap-2"
+      className={styles.brand}
       // This nav only renders on "/", where a Link to "/" is a no-op; scroll
       // to the top instead.
       onClick={() => {
@@ -166,22 +158,18 @@ function BrandLogo({ compact }: { compact?: boolean }) {
         // One step smaller across lg–xl, the band where the inline menu first
         // appears at its smaller size, so the brand does not outweigh it.
         // Phones keep the full size: they have no inline menu beside it.
-        className={`relative top-px w-auto transition-[transform,height] duration-200 will-change-transform group-hover:rotate-[8deg] ${
-          compact ? "h-[12px] lg:h-[11px] xl:h-[12px]" : "h-[13px] lg:h-[12px] xl:h-[13px]"
-        }`}
+        className={`${styles.brandMark} ${compact ? styles.brandMarkCompact : styles.brandMarkRegular}`}
         aria-hidden="true"
       />
-      {/* Shown at every width. This used to hide across md–lg, where the
-          wordmark pushed "Sign in" into wrapping, but neither half of that
-          still holds: the button carries `whitespace-nowrap` now, and the
-          inline menu waits for lg, so md–lg has an empty centre column.
+      {/* Shown at every width. This used to hide from 768px to 1024px,
+          where the wordmark pushed "Sign in" into wrapping, but neither half
+          of that still holds: the button carries `white-space: nowrap` now,
+          and the inline menu waits for 1024px, so the center column is empty.
           Measured at 768, the band's tightest point: the wordmark costs
           91.5px and leaves 379px free, with the button one line at 28px
           and no overflow. */}
       <span
-        className={`font-semibold tracking-tight text-[#121212] transition-[transform,font-size] duration-200 will-change-transform group-hover:translate-x-0.5 dark:text-white ${
-          compact ? "text-[17px] lg:text-base xl:text-[17px]" : "text-lg lg:text-[17px] xl:text-lg"
-        }`}
+        className={`${styles.brandName} ${compact ? styles.brandNameCompact : styles.brandNameRegular}`}
       >
         Dataslope
       </span>
@@ -195,14 +183,13 @@ function BrandLogo({ compact }: { compact?: boolean }) {
 function MobileAuthSection() {
   const { data: session, isPending } = useSession();
   const router = useRouter();
-  const rowClass =
-    "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--ds-gray-800)] transition-colors hover:bg-[var(--ds-gray-100)] hover:text-[var(--ds-gray-900)] dark:text-[var(--ds-gray-100)] dark:hover:bg-white/[0.06] dark:hover:text-white";
+  const rowClass = styles.row;
 
   if (isPending) {
     return (
       <span
         aria-hidden="true"
-        className="block h-9 w-full animate-pulse rounded-lg bg-[var(--ds-gray-100)] dark:bg-white/10"
+        className={styles.authPlaceholder}
       />
     );
   }
@@ -211,7 +198,7 @@ function MobileAuthSection() {
     return (
       <Dialog.Close
         render={<Link href="/sign-in" prefetch={false} />}
-        className={`${SIGN_IN_BUTTON_CLASS} w-full justify-center`}
+        className={`${styles.signInRow} ${SIGN_IN_BUTTON_CLASS}`}
       >
         <LogIn size={14} aria-hidden="true" />
         Sign in
@@ -227,9 +214,9 @@ function MobileAuthSection() {
 
   return (
     <>
-      <div className="px-3 py-1.5 text-xs text-[var(--ds-gray-500)]">
+      <div className={styles.signedInAs}>
         Signed in as{" "}
-        <span className="font-medium text-[var(--ds-gray-800)] dark:text-[var(--ds-gray-200)]">
+        <span className={styles.signedInName}>
           {session.user.email}
         </span>
       </div>
@@ -254,7 +241,7 @@ function MobileAuthSection() {
         onClick={() => {
           void signOut().then(() => router.refresh());
         }}
-        className={`${rowClass} w-full text-left`}
+        className={`${styles.signOutRow} ${rowClass}`}
       >
         <LogOut size={16} />
         Sign out
@@ -271,28 +258,28 @@ function MobileDrawer() {
       <Dialog.Trigger
         aria-label="Open menu"
         title="Menu"
-        className="ds-mobile-trigger size-9 items-center justify-center rounded-lg text-[#121212] transition-colors hover:bg-[var(--ds-gray-100)] dark:text-white dark:hover:bg-white/10"
+        className={`ds-mobile-trigger ${styles.menuTrigger}`}
       >
         <Hamburger size={18} />
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
-        <Dialog.Popup className="fixed inset-y-0 right-0 z-50 flex h-dvh w-[min(82vw,320px)] flex-col border-l border-[var(--ds-gray-200)] bg-white p-4 shadow-2xl transition-transform duration-200 data-[ending-style]:translate-x-full data-[starting-style]:translate-x-full dark:border-white/10 dark:bg-[#121212]">
+        <Dialog.Backdrop className={styles.backdrop} />
+        <Dialog.Popup className={styles.drawer}>
           {/* Top: close button, then the auth control (Sign in / account). */}
-          <div className="mb-2 flex items-center justify-end">
+          <div className={styles.drawerTop}>
             <Dialog.Close
               aria-label="Close menu"
-              className="inline-flex size-8 items-center justify-center rounded-lg text-[var(--ds-gray-500)] transition-colors hover:bg-[var(--ds-gray-100)] hover:text-[var(--ds-gray-900)] dark:hover:bg-white/10 dark:hover:text-white"
+              className={styles.drawerClose}
             >
               <X size={18} />
             </Dialog.Close>
           </div>
-          <div className="mb-2 flex flex-col gap-1 border-b border-[var(--ds-gray-200)] pb-3 dark:border-white/10">
+          <div className={styles.drawerAuth}>
             <MobileAuthSection />
           </div>
 
           {/* One unified scroll for all nav items; header and footer pinned. */}
-          <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
+          <div className={styles.drawerLinks}>
             {NAV_SECTIONS.map(({ href, label, icon: Icon, badge, activeClass }) => {
               const active = isActiveSection(pathname, href);
               return (
@@ -302,11 +289,7 @@ function MobileDrawer() {
                   aria-current={active ? "page" : undefined}
                   // Same active color as the desktop menu; idle rows keep the
                   // drawer's own (darker) neutral.
-                  className={`flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-[var(--ds-gray-100)] dark:hover:bg-white/[0.06] ${
-                    active
-                      ? (activeClass ?? ACTIVE_BLUE)
-                      : "text-[var(--ds-gray-800)] hover:text-[var(--ds-gray-900)] dark:text-[var(--ds-gray-100)] dark:hover:text-white"
-                  }`}
+                  className={`${styles.drawerLink} ${active ? (activeClass ?? ACTIVE_BLUE) : styles.drawerLinkIdle}`}
                 >
                   <Icon size={16} aria-hidden="true" />
                   {label}
@@ -316,13 +299,13 @@ function MobileDrawer() {
             })}
           </div>
 
-          <div className="mt-3 flex items-center justify-between border-t border-[var(--ds-gray-200)] pt-3 dark:border-white/10">
+          <div className={styles.drawerFooter}>
             <ThemePillToggle />
             <a
               href={GITHUB_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-[var(--ds-gray-700)] transition-colors hover:bg-[var(--ds-gray-100)] dark:text-[var(--ds-gray-200)] dark:hover:bg-white/[0.06]"
+              className={styles.drawerGithub}
             >
               <GitHubIcon size={16} />
               GitHub
@@ -362,18 +345,16 @@ export function HomeNav() {
   return (
     // `transform-gpu` keeps the sticky header on its own compositing layer so
     // hover repaints stay isolated from the animating hero marquee below.
-    <header className="sticky top-0 z-40 h-14 transform-gpu md:h-16">
+    <header className={styles.header}>
       {/* Opaque background tracking the nav's height, not the fixed header
           box's — otherwise the compacted header carries a dead white band
           below the content. A repaint inside the existing layer, not a
           resize of the layer itself. */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-x-0 top-0 bg-white transition-[height] duration-200 dark:bg-[#121212] ${
-          scrolled ? "h-11 md:h-12" : "h-14 md:h-16"
-        }`}
+        className={`${styles.surface} ${scrolled ? styles.surfaceCompact : styles.surfaceRegular}`}
       />
-      {/* Full-bleed: no `mx-auto max-w-6xl`, so the bar spans the viewport and
+      {/* Full-bleed, no centered column, so the bar spans the viewport and
           the menu keeps its room on wide screens. The desktop columns are
           `1fr auto 1fr`: the two flexible edges are equal by definition, so
           the middle column lands on the viewport's centre line whatever the
@@ -382,12 +363,10 @@ export function HomeNav() {
           those two clusters, which sits visibly right of true centre because
           the right-hand side is the wider of the two. */}
       <nav
-        className={`relative grid w-full grid-cols-[1fr_auto] items-center gap-3 px-4 transition-[height] duration-200 sm:px-6 lg:grid-cols-[1fr_auto_1fr] lg:px-8 ${
-          scrolled ? "h-11 md:h-12" : "h-14 md:h-16"
-        }`}
+        className={`${styles.nav} ${scrolled ? styles.surfaceCompact : styles.surfaceRegular}`}
       >
         {/* Left: brand */}
-        <div className="flex items-center">
+        <div className={styles.start}>
           <BrandLogo compact={scrolled} />
         </div>
 
@@ -413,7 +392,7 @@ export function HomeNav() {
             item injected (not the widest label as a proxy, which is 40px
             pessimistic) and signed out: 10px clears the right-hand cluster
             by 17px, the margin the old 6px was chosen for at 13px type. */}
-        <div className="ds-nav-menu items-center justify-center gap-[clamp(10px,calc(10px_+_(100vw_-_1024px)_*_0.0235),16px)] xl:gap-4 2xl:gap-6">
+        <div className={`ds-nav-menu ${styles.menu}`}>
           {NAV_SECTIONS.map(({ href, label, prefetch, badge, activeClass }) => (
             <NavLink
               key={href}
@@ -429,9 +408,9 @@ export function HomeNav() {
         </div>
 
         {/* Right: theme + GitHub + (mobile) hamburger */}
-        <div className="flex items-center justify-end gap-1">
+        <div className={styles.end}>
           {/* Desktop-only; the mobile drawer carries its own. */}
-          <span className="ds-nav-icons items-center gap-2">
+          <span className={`ds-nav-icons ${styles.icons}`}>
             <ThemePillToggle />
             <GitHubLink compact={scrolled} />
           </span>
@@ -448,9 +427,7 @@ export function HomeNav() {
           marquee raster ghosting. */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-x-0 h-3 bg-gradient-to-b from-white to-transparent transition-[opacity,top] duration-200 will-change-[opacity] dark:from-[#121212] ${
-          scrolled ? "top-11 opacity-100 md:top-12" : "top-full opacity-0"
-        }`}
+        className={`${styles.fade} ${scrolled ? styles.fadeCompact : styles.fadeRegular}`}
       />
     </header>
   );

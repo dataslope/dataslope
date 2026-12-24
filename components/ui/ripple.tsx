@@ -1,6 +1,7 @@
 import React, { type ComponentPropsWithoutRef, type CSSProperties } from "react";
 
 import { cn } from "@/lib/utils";
+import styles from "./ripple.module.css";
 
 interface RippleProps extends ComponentPropsWithoutRef<"div"> {
   mainCircleSize?: number;
@@ -20,10 +21,7 @@ export const Ripple = React.memo(function Ripple({
 }: RippleProps) {
   return (
     <div
-      className={cn(
-        "pointer-events-none absolute inset-0 select-none [mask-image:linear-gradient(to_bottom,white,transparent)]",
-        className,
-      )}
+      className={cn(styles.ripples, className)}
       {...props}
     >
       {Array.from({ length: numCircles }, (_, i) => {
@@ -35,7 +33,7 @@ export const Ripple = React.memo(function Ripple({
         return (
           <div
             key={i}
-            className={`animate-ripple absolute rounded-full border bg-foreground/25 shadow-xl`}
+            className={styles.ripple}
             style={
               {
                 "--i": i,

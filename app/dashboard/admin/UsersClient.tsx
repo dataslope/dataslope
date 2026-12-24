@@ -57,6 +57,7 @@ import {
   softInputClass,
   theadClass,
 } from "./_components/shared";
+import styles from "./UsersClient.module.css";
 
 /** Subset of the Better Auth admin `listUsers` row we render. */
 interface AdminUser {
@@ -404,41 +405,41 @@ export function UsersClient() {
   // --- Row pieces shared by the desktop table and the mobile card list ----
 
   const renderIdentity = (user: AdminUser, isSelf: boolean) => (
-    <div className="flex min-w-0 items-center gap-3">
+    <div className={styles.identity}>
       {user.image ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={user.image}
           alt=""
           aria-hidden="true"
-          className="size-8 shrink-0 rounded-full object-cover"
+          className={styles.avatar}
           referrerPolicy="no-referrer"
         />
       ) : (
         <span
           aria-hidden="true"
-          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground"
+          className={styles.avatarInitial}
         >
           {(user.name?.trim()?.[0] ?? "?").toUpperCase()}
         </span>
       )}
-      <div className="min-w-0">
+      <div className={styles.identityText}>
         {/* Badges sit outside the truncating span so a long name can't
             swallow them. */}
-        <div className="flex min-w-0 items-center gap-2 font-medium">
-          <span className="truncate">{user.name || "—"}</span>
+        <div className={styles.nameRow}>
+          <span className={styles.name}>{user.name || "—"}</span>
           {isSelf && (
-            <span className="shrink-0 text-xs font-normal text-muted-foreground">
+            <span className={styles.you}>
               (you)
             </span>
           )}
           {isTestEmail(user.email) && (
-            <Badge variant="secondary" className="shrink-0">
+            <Badge variant="secondary" className={styles.testBadge}>
               Test
             </Badge>
           )}
         </div>
-        <div className="truncate text-xs text-muted-foreground">
+        <div className={styles.email}>
           {user.email}
         </div>
       </div>
@@ -446,18 +447,18 @@ export function UsersClient() {
   );
 
   const renderPlan = (user: AdminUser, isBusy: boolean) => (
-    <div className="flex items-center gap-1">
+    <div className={styles.inlineRow}>
       <PlanBadge plan={user.plan} />
       <Button
         variant="ghost"
         size="icon"
-        className={`size-7 ${quietActionClass}`}
+        className={`${styles.swapButton} ${quietActionClass}`}
         onClick={() => requestChange({ kind: "plan", user })}
         disabled={isBusy}
         title={nextPlan(user) === "free" ? "Switch to free" : "Switch to pro"}
       >
-        <ArrowRightLeft className="size-3.5" />
-        <span className="sr-only">Switch plan</span>
+        <ArrowRightLeft className={styles.swapIcon} />
+        <span className={styles.srOnly}>Switch plan</span>
       </Button>
     </div>
   );
@@ -466,20 +467,20 @@ export function UsersClient() {
   // ever *grant* (re-promoted at next sign-in), so revoking means demoting
   // here AND removing from the env list. Self is excluded to avoid lock-out.
   const renderRole = (user: AdminUser, isSelf: boolean, isBusy: boolean) => (
-    <div className="flex items-center gap-1">
+    <div className={styles.inlineRow}>
       {user.role === "admin" ? (
-        <Badge className="border-transparent bg-[var(--ds-blue-600)]/10 text-[var(--ds-blue-600)] dark:bg-white/10 dark:text-white">
+        <Badge className={styles.adminBadge}>
           <ShieldCheck />
           Admin
         </Badge>
       ) : (
-        <span className="text-sm text-muted-foreground">User</span>
+        <span className={styles.userRole}>User</span>
       )}
       {!isSelf && (
         <Button
           variant="ghost"
           size="icon"
-          className={`size-7 ${quietActionClass}`}
+          className={`${styles.swapButton} ${quietActionClass}`}
           onClick={() => requestChange({ kind: "role", user })}
           disabled={isBusy}
           title={
@@ -488,8 +489,8 @@ export function UsersClient() {
               : "Grant admin access"
           }
         >
-          <ArrowRightLeft className="size-3.5" />
-          <span className="sr-only">Toggle role</span>
+          <ArrowRightLeft className={styles.swapIcon} />
+          <span className={styles.srOnly}>Toggle role</span>
         </Button>
       )}
     </div>
@@ -503,20 +504,20 @@ export function UsersClient() {
   ) => {
     if (isSelf) {
       return (
-        <span className="text-xs text-muted-foreground">Manage elsewhere</span>
+        <span className={styles.elsewhere}>Manage elsewhere</span>
       );
     }
     if (confirmId === user.id) {
       return (
-        <div className="flex flex-wrap items-center gap-2 md:flex-nowrap">
-          <span className="text-xs text-muted-foreground">Remove?</span>
+        <div className={styles.confirm}>
+          <span className={styles.elsewhere}>Remove?</span>
           <Button
             variant="destructive"
             size="sm"
             onClick={() => void handleRemove(user.id)}
             disabled={isBusy}
           >
-            {isBusy ? <Loader2 className="animate-spin" /> : "Yes, remove"}
+            {isBusy ? <Loader2 className={styles.spinning} /> : "Yes, remove"}
           </Button>
           <Button
             variant="ghost"
@@ -530,7 +531,7 @@ export function UsersClient() {
       );
     }
     return (
-      <div className="flex flex-wrap items-center gap-1 md:flex-nowrap">
+      <div className={styles.actions}>
         {!isAdminRow && (
           <Button
             variant="ghost"
@@ -641,21 +642,21 @@ export function UsersClient() {
               onClick={() => void loadUsers(query, fetchPage)}
               disabled={loading}
             >
-              <RefreshCw className={loading ? "animate-spin" : undefined} />
+              <RefreshCw className={loading ? styles.spinning : undefined} />
               Refresh
             </Button>
           }
         />
 
-        <PanelBody className="flex flex-col gap-4">
-          <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+        <PanelBody className={styles.body}>
+          <div className={styles.search}>
+            <Search className={styles.searchIcon} />
             <Input
               type="search"
               placeholder="Search by name or email"
               value={query}
               onChange={(e) => handleQueryChange(e.target.value)}
-              className={`${softInputClass} pl-9`}
+              className={`${styles.searchInput} ${softInputClass}`}
               aria-label="Search users"
             />
           </div>
@@ -663,23 +664,23 @@ export function UsersClient() {
           {error && <ErrorNote>{error}</ErrorNote>}
 
           {firstLoad ? (
-            <p className="py-12 text-center text-sm text-muted-foreground">
-              <Loader2 className="mr-2 inline size-4 animate-spin" />
+            <p className={styles.message}>
+              <Loader2 className={styles.messageSpinner} />
               Loading…
             </p>
           ) : visible.length === 0 ? (
-            <p className="py-12 text-center text-sm text-muted-foreground">
+            <p className={styles.message}>
               {trimmedQuery ? "No users match your search." : "No users yet."}
             </p>
           ) : (
             <div
               aria-busy={loading || undefined}
               className={
-                loading ? "opacity-60 transition-opacity" : "transition-opacity"
+                loading ? styles.resultsBusy : styles.results
               }
             >
               {/* Desktop: table */}
-              <div className="hidden md:block">
+              <div className={styles.tableWrap}>
                 <Table>
                   <TableHeader>
                     <TableRow className={headRowClass}>
@@ -688,7 +689,7 @@ export function UsersClient() {
                       <TableHead className={theadClass}>Role</TableHead>
                       <TableHead className={theadClass}>Status</TableHead>
                       <TableHead className={theadClass}>Joined</TableHead>
-                      <TableHead className={`${theadClass} text-right`}>
+                      <TableHead className={`${styles.numericColumn} ${theadClass}`}>
                         Actions
                       </TableHead>
                     </TableRow>
@@ -700,8 +701,8 @@ export function UsersClient() {
                       const isBusy = busyId === user.id;
                       return (
                         <TableRow key={user.id} className={rowClass}>
-                          {/* w-full + max-w-0: take leftover width, still truncate. */}
-                          <TableCell className={`${cellClass} w-full max-w-0`}>
+                          {/* width 100% + max-width 0: take leftover width, still truncate. */}
+                          <TableCell className={`${styles.identityCell} ${cellClass}`}>
                             {renderIdentity(user, isSelf)}
                           </TableCell>
                           <TableCell className={cellClass}>
@@ -714,12 +715,12 @@ export function UsersClient() {
                             <StatusBadge banned={user.banned} />
                           </TableCell>
                           <TableCell
-                            className={`${cellClass} text-muted-foreground`}
+                            className={`${styles.mutedCell} ${cellClass}`}
                           >
                             {formatJoined(user.createdAt)}
                           </TableCell>
-                          <TableCell className={`${cellClass} text-right`}>
-                            <div className="flex justify-end">
+                          <TableCell className={`${styles.numericColumn} ${cellClass}`}>
+                            <div className={styles.rowActions}>
                               {renderActions(user, isSelf, isAdminRow, isBusy)}
                             </div>
                           </TableCell>
@@ -731,7 +732,7 @@ export function UsersClient() {
               </div>
 
               {/* Mobile: stacked cards */}
-              <ul className="md:hidden">
+              <ul className={styles.cards}>
                 {visible.map((user) => {
                   const isSelf = user.id === session.user.id;
                   const isAdminRow = user.role === "admin";
@@ -739,18 +740,18 @@ export function UsersClient() {
                   return (
                     <li
                       key={user.id}
-                      className="flex flex-col gap-2.5 border-b border-zinc-500/[0.07] py-4 first:pt-1 last:border-b-0 last:pb-1 dark:border-white/[0.05]"
+                      className={styles.card}
                     >
-                      <div className="flex items-center justify-between gap-3">
+                      <div className={styles.cardTop}>
                         {renderIdentity(user, isSelf)}
                         {renderPlan(user, isBusy)}
                       </div>
-                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                      <div className={styles.cardMeta}>
                         {renderRole(user, isSelf, isBusy)}
                         <StatusBadge banned={user.banned} />
                         <span>Joined {formatJoined(user.createdAt)}</span>
                       </div>
-                      <div className="-ml-2">
+                      <div className={styles.cardActions}>
                         {renderActions(user, isSelf, isAdminRow, isBusy)}
                       </div>
                     </li>
@@ -766,12 +767,12 @@ export function UsersClient() {
           {pages > 1 && (
             <nav
               aria-label="User pages"
-              className="flex flex-wrap items-center gap-x-3 gap-y-2"
+              className={styles.pagination}
             >
-              <span className="text-[13px] text-muted-foreground">
+              <span className={styles.pageInfo}>
                 Page {current + 1} of {pages}
               </span>
-              <div className="ml-auto flex items-center gap-1.5">
+              <div className={styles.pageButtons}>
                 <button
                   type="button"
                   className="ds-page-btn"
@@ -785,7 +786,7 @@ export function UsersClient() {
                     <span
                       key={`gap-${i}`}
                       aria-hidden="true"
-                      className="px-0.5 text-[13px] text-muted-foreground"
+                      className={styles.ellipsis}
                     >
                       …
                     </span>
@@ -816,14 +817,14 @@ export function UsersClient() {
             </nav>
           )}
 
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            <strong className="font-medium text-foreground">Remove</strong>{" "}
+          <p className={styles.help}>
+            <strong className={styles.helpTerm}>Remove</strong>{" "}
             permanently deletes the account and all its sessions, freeing the
             email so the person can sign up again.{" "}
-            <strong className="font-medium text-foreground">Ban</strong> blocks
+            <strong className={styles.helpTerm}>Ban</strong> blocks
             sign-in but keeps the account.{" "}
-            <strong className="font-medium text-foreground">Plan</strong> and{" "}
-            <strong className="font-medium text-foreground">Role</strong>{" "}
+            <strong className={styles.helpTerm}>Plan</strong> and{" "}
+            <strong className={styles.helpTerm}>Role</strong>{" "}
             changes (and bans) reach the storage and admin endpoints
             immediately, since they read the session fresh, but the person&apos;s
             header/account display can lag up to five minutes (the session
@@ -846,7 +847,7 @@ export function UsersClient() {
         >
           {/* Who it applies to, avatar and email included, so a click on the
               wrong row is caught here rather than after the fact. */}
-          <div className="rounded-xl bg-zinc-500/[0.06] p-3 text-foreground dark:bg-white/[0.045]">
+          <div className={styles.confirmTarget}>
             {renderIdentity(
               pendingChange.user,
               pendingChange.user.id === session.user.id,

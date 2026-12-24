@@ -1,0 +1,14 @@
+@layer components {
+  .beam {
+    pointer-events: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform: translateZ(0);
+    stroke-width: 2;
+  }
+
+  .gradient {
+    transform: translateZ(0);
+  }
+}

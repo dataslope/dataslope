@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 /**
- * Regression: intermittent black borders on /learn. Tailwind v4's preflight
+ * Regression: intermittent black borders on /learn. The base reset (Preflight)
  * leaves the default border-color at currentColor; Fumadocs restores gray in
  * @layer base, but the App Router orders segment CSS non-deterministically on
  * soft navigation, so the preflight's `border: 0 solid` can land last and

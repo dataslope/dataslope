@@ -11,6 +11,7 @@ import {
   LANGUAGE_ICON_COLORS,
   LANGUAGE_ICON_SIZE_FACTOR,
 } from "@/app/_components/languageIcons";
+import styles from "./LanguageCategories.module.css";
 
 interface LanguageItem {
   /** Playground id / route segment, e.g. "python". */
@@ -86,21 +87,14 @@ function LanguageTile({ item }: { item: LanguageItem }) {
       href={`/playground/${item.id}`}
       prefetch={false}
       style={{ "--tile-c": color } as CSSProperties}
-      className="group flex flex-col items-center gap-3 rounded-xl px-2 pt-5 pb-4 text-center transition-colors hover:bg-[var(--ds-gray-100)] dark:hover:bg-white/[0.06]"
+      className={styles.tile}
     >
-      <span
-        className="flex size-12 items-center justify-center text-[#121212] transition-colors group-hover:text-[var(--tile-c)] dark:text-white"
-        aria-hidden="true"
-      >
+      <span className={styles.tileIcon} aria-hidden="true">
         {Icon ? <Icon size={Math.round(32 * factor)} /> : null}
       </span>
-      <span className="flex flex-col items-center gap-0.5">
-        <span className="text-sm leading-tight text-[#121212] dark:text-white">
-          {item.label}
-        </span>
-        <span className="text-sm leading-tight tabular-nums text-[var(--ds-gray-400)]">
-          {item.version}
-        </span>
+      <span className={styles.tileText}>
+        <span className={styles.tileName}>{item.label}</span>
+        <span className={styles.tileVersion}>{item.version}</span>
       </span>
     </Link>
   );
@@ -108,24 +102,17 @@ function LanguageTile({ item }: { item: LanguageItem }) {
 
 export function LanguageCategories() {
   return (
-    <div className="mt-16 sm:mt-20">
+    <div className={styles.categories}>
       {CATEGORIES.map((cat) => (
-        <div
-          key={cat.name}
-          className="grid gap-x-14 gap-y-6 py-8 sm:py-10 md:grid-cols-[minmax(0,264px)_1fr]"
-        >
-          {/* `md:pt-5` mirrors the tile's own top padding so the heading
-              aligns with the first glyph rather than the tile's empty
-              padding; only from `md`, where the two sit side by side. */}
-          <div className="md:pt-5">
-            <h2 className="text-[18px] font-medium text-[#121212] dark:text-white">
-              {cat.name}
-            </h2>
-            <p className="mt-2.5 text-sm leading-relaxed text-[var(--ds-gray-500)] [text-wrap:pretty] dark:text-[var(--ds-gray-400)]">
-              {cat.description}
-            </p>
+        <div key={cat.name} className={styles.category}>
+          {/* The top padding mirrors the tile's own, so the heading aligns with
+              the first glyph rather than the tile's empty padding; only from
+              768px, where the two sit side by side. */}
+          <div className={styles.categoryIntro}>
+            <h2 className={styles.categoryHeading}>{cat.name}</h2>
+            <p className={styles.categoryText}>{cat.description}</p>
           </div>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] content-start gap-2 sm:grid-cols-[repeat(auto-fill,minmax(120px,1fr))]">
+          <div className={styles.tiles}>
             {cat.items.map((item) => (
               <LanguageTile key={item.id} item={item} />
             ))}

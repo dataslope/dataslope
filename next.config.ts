@@ -60,9 +60,7 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ["lucide-react", "react-icons"],
     // Do NOT re-add `cssChunking`: a no-op under Turbopack and a hard build
     // error as of Next 16.3. The segment-CSS reorder mitigations (#528/#541)
-    // are CSS-level: the shared @source list in app/tailwind.shared.css
-    // (enforced by __tests__/cssCascadeParity) plus the re-assertions in
-    // app/docs.css + app/home.css.
+    // are CSS-level: the re-assertions in app/docs.css + app/home.css.
     //
     // Keep prefetched/visited payloads reusable in the client router cache.
     // Lessons are fully static and only change on deploy, so long staleness

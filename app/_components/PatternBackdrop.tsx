@@ -3,18 +3,17 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { PatternDefinition } from "tabbied";
 import { TabbiedPattern } from "tabbied/react";
+import styles from "./PatternBackdrop.module.css";
 
 /**
  * A subtle Tabbied pattern rendered behind a block of content: an
  * absolutely-positioned, aria-hidden, non-interactive layer inset by
  * `insetTop`/`insetBottom`.
  *
- * `fullWidth` breaks the layer out to viewport width (`left-1/2` /
- * `w-screen` / `-translate-x-1/2`): the container must itself be
- * page-centred, and the 100vw box overhangs by the scrollbar width, so the
- * page needs an `overflow-x-clip` ancestor that is NOT the width-constrained
- * wrapper. `fadeBottom` is masked on an inner wrapper; folding it into the
- * horizontal mask would need `mask-composite: intersect`. The palette's
+ * `fullWidth` breaks the layer out to viewport width: the container must
+ * itself be page-centred, and the 100vw box overhangs by the scrollbar width,
+ * so the page needs an `overflow-x: clip` ancestor that is NOT the
+ * width-constrained wrapper. The palette's
  * first entry is a transparent background so the page color shows through.
  */
 
@@ -31,7 +30,6 @@ export function PatternBackdrop({
   inks = DEFAULT_INKS,
   cellSize = 48,
   redrawInterval,
-  maskEdges = true,
   className = "",
   children,
 }: {
@@ -54,8 +52,6 @@ export function PatternBackdrop({
   inks?: string[];
   cellSize?: number;
   redrawInterval?: number;
-  /** Fade the pattern out at the left and right edges (default true). */
-  maskEdges?: boolean;
   className?: string;
   children: ReactNode;
 }) {
@@ -67,16 +63,10 @@ export function PatternBackdrop({
     : undefined;
 
   return (
-    <div className={`relative ${className}`}>
+    <div className={`${styles.root} ${className}`}>
       <div
         aria-hidden="true"
-        className={`pointer-events-none absolute select-none opacity-40 dark:opacity-35 ${
-          fullWidth ? "left-1/2 w-screen -translate-x-1/2" : ""
-        } ${
-          maskEdges
-            ? "[mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]"
-            : ""
-        }`}
+        className={`${styles.pattern} ${fullWidth ? styles.fullBleed : ""}`}
         style={
           fullWidth
             ? { top: insetTop, bottom: insetBottom }
@@ -88,7 +78,7 @@ export function PatternBackdrop({
               }
         }
       >
-        <div className="size-full" style={fade}>
+        <div className={styles.canvas} style={fade}>
           <TabbiedPattern
             pattern={pattern}
             palette={["transparent", ...inks]}
@@ -97,7 +87,7 @@ export function PatternBackdrop({
           />
         </div>
       </div>
-      <div className="relative">{children}</div>
+      <div className={styles.root}>{children}</div>
     </div>
   );
 }

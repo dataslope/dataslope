@@ -3,6 +3,7 @@
 import { TabbiedPattern } from "tabbied/react";
 import { fadedbar } from "tabbied/patterns";
 import imageManifest from "@/lib/generated/images";
+import styles from "./PlaygroundHero.module.css";
 
 /**
  * Full-bleed decorative band between the `/playground` title block and the
@@ -24,13 +25,10 @@ export function PlaygroundHero() {
     : null;
 
   return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none relative left-1/2 mt-6 h-[300px] w-screen -translate-x-1/2 select-none sm:mt-8"
-    >
+    <div aria-hidden="true" className={styles.hero}>
       {/* Lower 260px of the 300px band; the 40px left at the top is the room
           the artwork overhangs into. */}
-      <div className="absolute inset-x-0 bottom-0 h-[260px] opacity-60 [mask-image:linear-gradient(to_right,transparent,black_18%,black_82%,transparent)] dark:opacity-50">
+      <div className={styles.pattern}>
         <TabbiedPattern
           pattern={fadedbar}
           palette={[
@@ -49,7 +47,7 @@ export function PlaygroundHero() {
       {/* The artwork is taller than the pattern so its top breaks the band's
           upper edge; the percentage height keeps the overhang proportional at
           every breakpoint. */}
-      <div className="absolute inset-x-0 bottom-0 flex h-[260px] items-end justify-center">
+      <div className={styles.art}>
         {artSrc ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -58,7 +56,7 @@ export function PlaygroundHero() {
             height={art!.height}
             alt=""
             decoding="async"
-            className="h-[115%] w-auto max-w-[min(100%,52rem)] object-contain"
+            className={styles.image}
           />
         ) : null}
       </div>

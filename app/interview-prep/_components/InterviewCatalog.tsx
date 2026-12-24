@@ -11,6 +11,7 @@ import Link from "@/app/_components/Link";
 import imageManifest from "@/lib/generated/images";
 import { imageSrcSet } from "@/lib/imageVariants";
 import type { InterviewTrack } from "@/lib/interviewCatalog";
+import styles from "./InterviewCatalog.module.css";
 
 interface Presentation {
   /** Short paragraph under the role name. Clamped to three lines, so the
@@ -82,7 +83,7 @@ function TrackThumb({ slug, alt, eager }: { slug: string; alt: string; eager: bo
   return (
     // 65% so the banner doesn't outweigh the copy; <picture> is inline by
     // default, so `block` is stated explicitly.
-    <picture className="mx-auto block w-[65%]">
+    <picture className={styles.thumb}>
       {sources.map((ext) => (
         <source key={ext} srcSet={`/images/${slug}.${ext}`} type={MIME[ext]} sizes="(min-width: 640px) 30vw, 65vw" />
       ))}
@@ -100,7 +101,7 @@ function TrackThumb({ slug, alt, eager }: { slug: string; alt: string; eager: bo
         sizes="(min-width: 640px) 30vw, 65vw"
         // Hover matched to the /courses thumbnail; a transform (not a width)
         // so the art grows without shifting any copy.
-        className="block aspect-[3/2] w-full rounded-xl object-contain transition-transform duration-200 group-hover:scale-105"
+        className={styles.thumbImage}
       />
     </picture>
   );
@@ -108,8 +109,8 @@ function TrackThumb({ slug, alt, eager }: { slug: string; alt: string; eager: bo
 
 /**
  * One track row: thumbnail, name, description, topic count, link. No surface
- * at rest or on hover — the content answers the pointer. `-mx-3 px-3` widens
- * the click target past the text.
+ * at rest or on hover — the content answers the pointer. The negative
+ * margin and matching padding widen the click target past the text.
  */
 function TrackRow({ track, eager }: { track: InterviewTrack; eager: boolean }) {
   const p = PRESENTATION[track.slug];
@@ -118,38 +119,38 @@ function TrackRow({ track, eager }: { track: InterviewTrack; eager: boolean }) {
       href={track.url}
       // Don't viewport-prefetch every track (same opt-out as the courses grid).
       prefetch={false}
-      className="group -mx-3 flex flex-col gap-5 rounded-2xl px-3 py-4"
+      className={styles.track}
     >
       {p ? <TrackThumb slug={p.banner} alt={p.bannerAlt} eager={eager} /> : null}
 
       {/* Type matched to a `/courses` catalog row so the two lists read as
           one design. */}
-      <span className="flex min-w-0 flex-col leading-[1.7]">
-        <span className="text-[18px] font-semibold leading-[1.7] tracking-[-0.02em] text-[var(--ds-gray-900)] transition-colors group-hover:text-[var(--ds-blue-700)] dark:text-white dark:group-hover:text-[var(--ds-blue-400)]">
+      <span className={styles.trackText}>
+        <span className={styles.trackTitle}>
           {track.title}
         </span>
 
         {/* `line-clamp-3` guards against a long entry making one row taller
             than the rest of its grid line. */}
         {p ? (
-          <span className="mt-1.5 line-clamp-3 text-[16px] leading-[1.7] text-[#8a8a8a] transition-colors group-hover:text-[#6b6b6b] dark:text-[var(--ds-gray-400)] dark:group-hover:text-[var(--ds-gray-300)]">
+          <span className={styles.trackDescription}>
             {p.description}
           </span>
         ) : null}
 
         {/* The glyph carries its own green so the count reads as a labelled
             quantity rather than one grey run. */}
-        <span className="mt-2 flex items-center gap-1.5 text-[14px] leading-[1.7] text-[var(--ds-gray-400)] transition-colors group-hover:text-[var(--ds-gray-500)] dark:text-[var(--ds-gray-500)] dark:group-hover:text-[var(--ds-gray-400)]">
+        <span className={styles.trackMeta}>
           <Layers
             size={14}
             aria-hidden="true"
-            className="text-[var(--ds-green-500)] transition-colors group-hover:text-[var(--ds-green-600)] dark:group-hover:text-[var(--ds-green-400)]"
+            className={styles.trackMetaIcon}
           />
           {track.topics.length} topics
         </span>
 
-        <span className="mt-2.5 flex items-center gap-2.5 text-[16px] leading-[1.7]">
-          <span className="font-semibold text-[var(--ds-blue-700)] dark:text-[var(--ds-blue-400)]">
+        <span className={styles.trackAction}>
+          <span className={styles.trackStart}>
             Start track
           </span>
           <svg
@@ -162,7 +163,7 @@ function TrackRow({ track, eager }: { track: InterviewTrack; eager: boolean }) {
             strokeLinecap="round"
             strokeLinejoin="round"
             aria-hidden="true"
-            className="-ml-1.5 text-[var(--ds-blue-700)] transition-transform duration-200 group-hover:translate-x-0.5 dark:text-[var(--ds-blue-400)]"
+            className={styles.trackArrow}
           >
             <path d="M5 12h14" />
             <path d="m12 5 7 7-7 7" />
@@ -179,20 +180,20 @@ export function InterviewCatalog({ tracks }: { tracks: InterviewTrack[] }) {
   return (
     <>
       {/* Two columns at most — a third would leave descriptions too narrow. */}
-      <div className="mt-10 grid grid-cols-1 items-start gap-x-10 gap-y-2 sm:mt-12 sm:grid-cols-2">
+      <div className={styles.grid}>
         {tracks.map((track, i) => (
           <TrackRow key={track.slug} track={track} eager={i === 0} />
         ))}
       </div>
 
       {/* ── Footer line: totals + a pointer to the courses catalog ── */}
-      <div className="mt-11 flex flex-col gap-3 pt-6 sm:flex-row sm:items-center sm:justify-between">
-        <span className="text-[15px] text-[var(--ds-gray-400)] dark:text-[var(--ds-gray-500)]">
+      <div className={styles.footer}>
+        <span className={styles.summary}>
           {tracks.length} tracks · {topicCount} topics · all free
         </span>
         <Link
           href="/courses"
-          className="group inline-flex items-center gap-1.5 text-[15px] font-semibold text-[var(--ds-blue-700)] transition-colors hover:text-[var(--ds-blue-800)] dark:text-[var(--ds-blue-400)] dark:hover:text-[var(--ds-blue-300)]"
+          className={styles.fundamentals}
         >
           Need fundamentals first? Browse courses
           <svg
@@ -205,7 +206,7 @@ export function InterviewCatalog({ tracks }: { tracks: InterviewTrack[] }) {
             strokeLinecap="round"
             strokeLinejoin="round"
             aria-hidden="true"
-            className="transition-transform duration-200 group-hover:translate-x-0.5"
+            className={styles.fundamentalsArrow}
           >
             <path d="M5 12h14" />
             <path d="m12 5 7 7-7 7" />

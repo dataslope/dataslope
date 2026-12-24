@@ -1,7 +1,6 @@
-// Opt the pricing route into the same Tailwind + Magic UI bundle the home page
-// uses, and pull in the home-route hardening so the reused HomeNav / HomeFooter
-// (which rely on `.ds-home`-scoped rules in home.css) lay out correctly.
-import "@/app/tailwind.css";
+// The same reset and `.ds-home` rules as the home page, so the shared
+// HomeNav/HomeFooter lay out correctly.
+import "@/app/reset.css";
 import "@/app/home.css";
 import type { Metadata } from "next";
 import Link from "../_components/Link";
@@ -10,6 +9,7 @@ import { PricingSection } from "../_components/home/PricingSection";
 import { HomeFooter } from "../_components/home/HomeFooter";
 import { OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/site";
 import { PLAYGROUNDS } from "../_components/playgrounds";
+import styles from "./page.module.css";
 
 const PAGE_TITLE = "Pricing, Dataslope";
 const PAGE_DESCRIPTION =
@@ -49,15 +49,15 @@ function Footnote({
   children: React.ReactNode;
 }) {
   return (
-    <li id={`note-${n}`} className="flex scroll-mt-20 gap-4">
+    <li id={`note-${n}`} className={styles.note}>
       <span
-        className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--ds-gray-100)] text-sm font-semibold text-[var(--ds-gray-700)] dark:bg-white/10 dark:text-[var(--ds-gray-200)]"
+        className={styles.noteNumber}
         aria-hidden="true"
       >
         {n}
       </span>
-      <p className="text-[15px] leading-relaxed text-[var(--ds-gray-700)] dark:text-[var(--ds-gray-300)]">
-        <span className="font-semibold text-[var(--ds-gray-900)] dark:text-white">
+      <p className={styles.noteText}>
+        <span className={styles.noteTerm}>
           {lead}
         </span>{" "}
         {children}
@@ -71,18 +71,18 @@ export default function PricingPage() {
     <>
       <div
         style={{ fontFamily: "var(--font-sans, Inter, system-ui, sans-serif)" }}
-        className="ds-home min-h-screen bg-white text-[var(--ds-gray-800)] dark:bg-[#121212] dark:text-[var(--ds-gray-100)]"
+        className={`ds-home ${styles.page}`}
       >
         <HomeNav />
 
-        <main className="overflow-x-clip">
+        <main className={styles.main}>
           {/* ── Page heading ── */}
-          <section className="px-4 pb-4 pt-12 sm:px-6 sm:pt-16">
-            <div className="mx-auto max-w-2xl text-center">
-              <h1 className="text-4xl font-semibold tracking-tight text-[var(--ds-gray-900)] sm:text-5xl dark:text-white">
+          <section className={styles.hero}>
+            <div className={styles.heroInner}>
+              <h1 className={styles.heading}>
                 Pricing
               </h1>
-              <p className="mt-6 text-base text-[var(--ds-gray-900)] sm:text-lg dark:text-white">
+              <p className={styles.lead}>
                 Every course, interview track, and playground is free to use,
                 sign-in optional, and anyone can share a playground with a link.
                 Create a free account to save and share your work in the cloud.
@@ -93,17 +93,17 @@ export default function PricingPage() {
           </section>
 
           {/* ── Pricing table (reused from the home page) ── */}
-          <section className="py-10">
+          <section className={styles.plans}>
             <PricingSection showHeading={false} />
           </section>
 
           {/* ── Footnotes & extended explanations ── */}
-          <section className="px-4 py-12 sm:px-6">
-            <div className="mx-auto max-w-3xl">
-              <h2 className="text-2xl font-semibold tracking-tight text-[var(--ds-gray-900)] sm:text-3xl dark:text-white">
+          <section className={styles.details}>
+            <div className={styles.detailsInner}>
+              <h2 className={styles.detailsHeading}>
                 Plan details &amp; fine print
               </h2>
-              <p className="mt-3 text-[16px] leading-relaxed text-[var(--ds-gray-600)] dark:text-[var(--ds-gray-400)]">
+              <p className={styles.detailsLead}>
                 The footnotes below expand on the rows in the table above so
                 there are no surprises about what&apos;s included at each tier.
               </p>
@@ -115,7 +115,7 @@ export default function PricingPage() {
                   Pro-specific notes (monthly/annual billing, cancelling a
                   plan) and the 10 GB / "Upgrade to Pro" clauses removed
                   below. */}
-              <ol className="mt-8 space-y-6">
+              <ol className={styles.notes}>
                 <Footnote n={1} lead="Free to learn, always.">
                   Courses, interview prep, and the playgrounds, including
                   unlimited code executions across all {PLAYGROUNDS.length}{" "}
@@ -193,7 +193,7 @@ export default function PricingPage() {
                   The{" "}
                   <Link
                     href="/terms"
-                    className="font-medium text-[var(--ds-blue-700)] hover:underline dark:text-[var(--ds-blue-400)]"
+                    className={styles.link}
                   >
                     Terms of Service
                   </Link>{" "}
@@ -201,11 +201,11 @@ export default function PricingPage() {
                 </Footnote>
               </ol>
 
-              <p className="mt-10 border-t border-[var(--ds-gray-200)] pt-6 text-[15px] leading-relaxed text-[var(--ds-gray-600)] dark:border-white/10 dark:text-[var(--ds-gray-400)]">
+              <p className={styles.questions}>
                 Still have questions? Browse the{" "}
                 <Link
                   href="/#faq"
-                  className="font-medium text-[var(--ds-blue-700)] hover:underline dark:text-[var(--ds-blue-400)]"
+                  className={styles.link}
                 >
                   FAQ
                 </Link>{" "}
@@ -214,7 +214,7 @@ export default function PricingPage() {
                   href="https://github.com/dataslope/dataslope/discussions"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-medium text-[var(--ds-blue-700)] hover:underline dark:text-[var(--ds-blue-400)]"
+                  className={styles.link}
                 >
                   GitHub discussions
                 </a>

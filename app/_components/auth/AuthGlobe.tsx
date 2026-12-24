@@ -10,6 +10,7 @@
 import { useEffect, useRef, useState } from "react";
 import createGlobe, { type COBEOptions } from "cobe";
 import imageManifest from "@/lib/generated/images";
+import styles from "./AuthGlobe.module.css";
 
 const DEG = Math.PI / 180;
 
@@ -221,15 +222,15 @@ export function AuthGlobe() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 -bottom-10 z-0 flex justify-center overflow-hidden"
+      className={styles.layer}
     >
       <div
         ref={containerRef}
-        className="relative aspect-square w-[clamp(340px,80vw,1040px)] translate-y-[44%]"
+        className={styles.globe}
       >
         <canvas
           ref={canvasRef}
-          className="size-full opacity-0 transition-opacity duration-700 [contain:layout_paint_size]"
+          className={styles.canvas}
           style={{
             maskImage:
               "radial-gradient(circle at 50% 50%, #000 58%, transparent 74%)",
@@ -245,7 +246,7 @@ export function AuthGlobe() {
               ref={(el) => {
                 pinRefs.current[i] = el;
               }}
-              className="absolute left-0 top-0 flex size-[88px] items-center justify-center opacity-0 will-change-transform"
+              className={styles.pin}
             >
               {src ? (
                 // Transparent cut-out with a drop-shadow lifting it off the
@@ -256,7 +257,7 @@ export function AuthGlobe() {
                   alt=""
                   aria-hidden="true"
                   decoding="async"
-                  className="size-full object-contain [filter:drop-shadow(0_2px_5px_rgba(0,0,0,0.35))]"
+                  className={styles.pinImage}
                 />
               ) : null}
             </span>

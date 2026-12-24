@@ -6,6 +6,7 @@ import {
   TypingBackground,
   CoursesListBackground,
 } from "./statsBentoBackgrounds";
+import styles from "./StatsBento.module.css";
 
 /**
  * Turns a generated illustration into the `Icon` component `<BentoCard>`
@@ -38,16 +39,16 @@ const InterviewPrepIcon = illustrationIcon("home-icon-interview-prep-cutout");
 const ChallengesIcon = illustrationIcon("home-icon-challenges-cutout");
 const CodeBlocksIcon = illustrationIcon("home-icon-code-blocks-cutout");
 
-/** 160px square on every card. `scale-100` overrides the card's default
- *  `scale-75` icon classes. `object-contain` is load-bearing: the cut-outs
- *  are trimmed shorter than wide, and a fixed square box with no fit rule
+/** 160px square on every card, at full size rather than the card's default
+ *  three quarters. `object-fit: contain` is load-bearing: the cut-outs are
+ *  trimmed shorter than wide, and a fixed square box with no fit rule
  *  would subtly stretch them. At this size descriptions get roughly two
  *  lines inside the grid's fixed rows — copy below is written to that. */
-const ICON_SIZE = "mb-3 h-40 w-40 scale-100 object-contain";
+const ICON_SIZE = styles.icon;
 
 /** Interview-prep card only: at 160px the marmot ran into the typing
  *  animation once the grid went three-across; 140px clears it. */
-const ICON_SIZE_LG_140 = `${ICON_SIZE} lg:h-[140px] lg:w-[140px]`;
+const ICON_SIZE_LG_140 = `${styles.iconLarge} ${ICON_SIZE}`;
 
 export interface HomeStats {
   /** Runnable `<CodeBlock>` + `<SqlCodeBlock>` blocks in courses and
@@ -78,7 +79,7 @@ export function StatsBento({
         "Hands-on, browser-based courses with interactive code blocks, all free, no sign-up, no paywall.",
       href: "/courses",
       cta: "Browse courses",
-      className: "col-span-3 lg:col-span-2",
+      className: styles.wide,
       iconClassName: ICON_SIZE,
       background: <CoursesListBackground titles={courseTitles} />,
     },
@@ -89,7 +90,7 @@ export function StatsBento({
       description: "Role-based prep for analyst, data, ML, and backend roles.",
       href: "/interview-prep",
       cta: "Start prepping",
-      className: "col-span-3 lg:col-span-1",
+      className: styles.narrow,
       iconClassName: ICON_SIZE_LG_140,
       background: <TypingBackground />,
     },
@@ -102,7 +103,7 @@ export function StatsBento({
       description: `Graded SQL and coding problems, plus ${stats.lessonExercises.toLocaleString()}+ in-lesson exercises.`,
       href: "/challenges",
       cta: "Browse challenges",
-      className: "col-span-3 lg:col-span-1",
+      className: styles.narrow,
       iconClassName: ICON_SIZE,
       background: <TestRailBackground />,
     },
@@ -112,15 +113,15 @@ export function StatsBento({
       name: `${stats.runnableCodeBlocks.toLocaleString()}+ runnable code blocks`,
       description:
         "Run every example inline: Python, R, C, C++, Java, C#, JS/TS, and SQL across SQLite, Postgres & DuckDB. No setup.",
-      className: "col-span-3 lg:col-span-2",
+      className: styles.wide,
       iconClassName: ICON_SIZE,
       background: <DiamondBackground />,
     },
   ];
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 sm:px-6">
-      <BentoGrid className="lg:grid-cols-3">
+    <div className={styles.section}>
+      <BentoGrid className={styles.grid}>
         {features.map((feature) => (
           <BentoCard key={feature.name} {...feature} />
         ))}

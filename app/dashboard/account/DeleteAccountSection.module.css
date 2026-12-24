@@ -1,0 +1,220 @@
+.section {
+  margin-top: 1.5rem;
+  border-radius: 1rem;
+  border: 1px solid var(--ui-red-200);
+  background-color: #fff;
+  padding: 1.5rem;
+}
+:global(.dark) .section {
+  border-color: color-mix(in oklab, var(--ui-red-500) 25%, transparent);
+  background-color: rgb(255 255 255 / 0.05);
+}
+
+.heading {
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 600;
+  color: var(--ui-red-700);
+}
+:global(.dark) .heading {
+  color: var(--ui-red-300);
+}
+
+.lead {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  color: var(--ds-gray-600);
+}
+:global(.dark) .lead {
+  color: var(--ds-gray-400);
+}
+
+.warning {
+  margin-top: 1rem;
+  border-radius: 14px;
+  background-color: color-mix(in oklab, var(--ui-amber-500) 10%, transparent);
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  color: var(--ui-amber-800);
+}
+:global(.dark) .warning {
+  background-color: color-mix(in oklab, var(--ui-amber-500) 12%, transparent);
+  color: var(--ui-amber-200);
+}
+
+.emphasis {
+  font-weight: 500;
+}
+
+.notice {
+  margin-top: 1rem;
+  border-radius: 14px;
+  background-color: color-mix(in oklab, var(--ds-blue-600) 10%, transparent);
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  color: var(--ds-blue-600);
+}
+
+.openButton {
+  margin-top: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  border: 1px solid var(--ui-red-300);
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  font-weight: 600;
+  color: var(--ui-red-700);
+  transition-property:
+    color, background-color, border-color, outline-color, text-decoration-color,
+    fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+@media (hover: hover) {
+  .openButton:hover {
+    background-color: var(--ui-red-50);
+  }
+}
+:global(.dark) .openButton {
+  border-color: color-mix(in oklab, var(--ui-red-500) 40%, transparent);
+  color: var(--ui-red-300);
+}
+@media (hover: hover) {
+  :global(.dark) .openButton:hover {
+    background-color: color-mix(in oklab, var(--ui-red-500) 10%, transparent);
+  }
+}
+
+.confirm {
+  margin-top: 1.25rem;
+}
+
+.label {
+  display: block;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  color: var(--ds-gray-700);
+}
+:global(.dark) .label {
+  color: var(--ds-gray-300);
+}
+
+.confirmEmail {
+  font-weight: 600;
+}
+
+.input {
+  margin-top: 0.5rem;
+  width: 100%;
+  border-radius: 14px;
+  border: 1px solid var(--ds-gray-200);
+  background-color: #fff;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  color: var(--ds-gray-900);
+  outline-style: none;
+}
+.input:focus {
+  border-color: var(--ui-red-400);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--ui-red-400) 30%, transparent);
+}
+.input:disabled {
+  opacity: 0.6;
+}
+:global(.dark) .input {
+  border-color: rgb(255 255 255 / 0.15);
+  background-color: rgb(255 255 255 / 0.05);
+  color: #fff;
+}
+:global(.dark) .input:focus {
+  border-color: var(--ui-red-400);
+}
+
+.error {
+  margin-top: 0.75rem;
+  border-radius: 14px;
+  background-color: color-mix(in oklab, var(--ui-red-500) 8%, transparent);
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  color: var(--ui-red-700);
+}
+:global(.dark) .error {
+  background-color: color-mix(in oklab, var(--ui-red-500) 12%, transparent);
+  color: var(--ui-red-300);
+}
+
+.actions {
+  margin-top: 1rem;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.deleteButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background-color: var(--ui-red-600);
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  font-weight: 600;
+  color: #fff;
+  transition-property:
+    color, background-color, border-color, outline-color, text-decoration-color,
+    fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+@media (hover: hover) {
+  .deleteButton:hover {
+    background-color: var(--ui-red-700);
+  }
+}
+.deleteButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.cancelButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  border: 1px solid var(--ds-gray-200);
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  font-weight: 500;
+  color: var(--ds-gray-900);
+  transition-property:
+    color, background-color, border-color, outline-color, text-decoration-color,
+    fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+@media (hover: hover) {
+  .cancelButton:hover {
+    background-color: var(--ds-gray-100);
+  }
+}
+.cancelButton:disabled {
+  opacity: 0.6;
+}
+:global(.dark) .cancelButton {
+  border-color: rgb(255 255 255 / 0.15);
+  color: #fff;
+}
+@media (hover: hover) {
+  :global(.dark) .cancelButton:hover {
+    background-color: rgb(255 255 255 / 0.1);
+  }
+}

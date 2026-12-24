@@ -5,6 +5,21 @@ dependency bumps are left to the git history; an entry here is for anything
 that deletes data, changes what a contributor has to install, or needs a step
 run by hand.
 
+## 2026-12-24
+
+### Tailwind is gone
+
+- Every component now has a plain `.module.css` file beside it, and the shared
+  ones in `components/ui/` are documented in `components/ui/README.md`. Tailwind
+  classes in a `className` no longer do anything.
+- `app/reset.css` (the base reset) replaces `app/tailwind.css`, and the lessons
+  load Fumadocs' ready-made stylesheet. `tailwindcss`, `@tailwindcss/postcss`,
+  `tailwind-merge`, `class-variance-authority` and `@radix-ui/react-slot` are no
+  longer direct dependencies, and `postcss.config.mjs` and `components.json`
+  are removed. Run `npm install` after pulling.
+- The Tailwind option for web previews in lessons is unchanged: it loads
+  Tailwind's browser build inside the preview.
+
 ## 2026-12-19
 
 ### Node 26 is required

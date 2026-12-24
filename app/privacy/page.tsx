@@ -1,4 +1,4 @@
-import "@/app/tailwind.css";
+import "@/app/reset.css";
 import { LegalShell } from "../_components/legal/LegalShell";
 
 export const metadata = {

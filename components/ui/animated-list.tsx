@@ -2,6 +2,7 @@
 
 import React from "react";
 import { motion, type MotionProps } from "motion/react";
+import styles from "./animated-list.module.css";
 
 export function AnimatedListItem({ children }: { children: React.ReactNode }) {
   const animations: MotionProps = {
@@ -12,7 +13,7 @@ export function AnimatedListItem({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <motion.div {...animations} layout className="mx-auto w-full">
+    <motion.div {...animations} layout className={styles.item}>
       {children}
     </motion.div>
   );

@@ -3,7 +3,7 @@
  * catalog, structured like `/courses`. The role/topic docs pages live under
  * `app/interview-prep/[...slug]/` with docs chrome; this catalog route is not.
  */
-import "@/app/tailwind.css";
+import "@/app/reset.css";
 import "@/app/home.css";
 import type { Metadata } from "next";
 import { HomeNav } from "../_components/home/HomeNav";
@@ -13,6 +13,7 @@ import { getInterviewTracks } from "@/lib/interviewCatalog";
 import { pageMetadata } from "@/lib/pageMetadata";
 import { absUrl, breadcrumbLd } from "@/lib/structuredData";
 import { InterviewCatalog } from "./_components/InterviewCatalog";
+import styles from "./page.module.css";
 
 const PAGE_TITLE = "Data and Software Engineering Interview Prep";
 const PAGE_DESCRIPTION =
@@ -48,17 +49,15 @@ export default async function InterviewPrepPage() {
       <JsonLd data={structuredData} />
       <div
         style={{ fontFamily: "var(--font-sans, Inter, system-ui, sans-serif)" }}
-        className="ds-home min-h-screen bg-white text-[var(--ds-gray-800)] dark:bg-[#121212] dark:text-[var(--ds-gray-100)]"
+        className={`ds-home ${styles.page}`}
       >
         <HomeNav />
 
-        <main className="mx-auto w-full max-w-[1120px] px-4 pt-12 sm:px-6 sm:pt-16">
+        <main className={styles.main}>
           {/* Centered heading, matching the /courses + /pricing title block. */}
-          <div className="mx-auto max-w-2xl text-center">
-            <h1 className="text-4xl font-semibold tracking-tight text-[var(--ds-gray-900)] sm:text-5xl dark:text-white">
-              Interview Prep
-            </h1>
-            <p className="mt-6 text-base text-[var(--ds-gray-900)] [text-wrap:pretty] sm:text-lg dark:text-white">
+          <div className={styles.header}>
+            <h1 className={styles.heading}>Interview Prep</h1>
+            <p className={styles.lead}>
               Six role tracks where every question executes. Free, in your
               browser, no sign-up. Stop recognizing answers and start producing
               them.

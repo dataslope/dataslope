@@ -1,0 +1,5 @@
+.slot {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+}
