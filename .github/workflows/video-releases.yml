@@ -65,7 +65,9 @@ permissions:
 jobs:
   plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # An hour more than it takes: GitHub's request limit resets hourly, and gh
+    # waits for it (scripts/lib/github.mjs).
+    timeout-minutes: 75
     outputs:
       count: ${{ steps.plan.outputs.count }}
       batches: ${{ steps.plan.outputs.batches }}
@@ -140,7 +142,7 @@ jobs:
     # series with a piece that is missing or out of date.
     if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.series != '[]' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 105
     strategy:
       fail-fast: false
       matrix:
@@ -177,7 +179,7 @@ jobs:
     # holds, whatever this run managed to add to it.
     if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.releases != '' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v7
         with:
