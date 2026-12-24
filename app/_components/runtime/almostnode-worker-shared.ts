@@ -8,10 +8,11 @@
 //
 // Beyond staging and executing, this module owns the parts of Node's run
 // semantics almostnode leaves out: the event loop stays alive while timers
-// are pending (a run used to end the moment the module body returned,
-// silently discarding every `setTimeout` callback), `process.stdout.write`
-// reaches the output pane, unhandled promise rejections are reported, and
-// error stacks name the user's file and line.
+// or requests are pending (a run used to end the moment the module body
+// returned, silently discarding every `setTimeout` callback),
+// `process.stdout.write` reaches the output pane, unhandled promise
+// rejections are reported, `import` and `export` work, and error stacks name
+// the user's file and line.
 
 import { VirtualFS, Runtime } from "almostnode";
 
@@ -21,6 +22,9 @@ import {
   type OutputChannel,
   type PlaygroundConsole,
 } from "./almostnodeConsole.ts";
+import { HostWork } from "./almostnodeHostWork.ts";
+import { esmRuntime } from "./almostnodeModules.ts";
+import { cleanImportNames, esmToCjs } from "./esmToCjs.ts";
 import { installNodeDigests, verifyDigestPatch, type CryptoShim } from "./nodeDigest.ts";
 import { cleanStack, measureWrapperOffset, withSourceUrl } from "./almostnodeStacks.ts";
 import { inspect } from "./nodeInspect.ts";
@@ -33,6 +37,11 @@ export const DEFAULT_RUN_TIMEOUT_MS = 30_000;
 /** How often the loop is checked for remaining work once the module body
  *  has returned. */
 const DRAIN_POLL_MS = 5;
+/** Turns of the loop given to a program that has nothing left to do. The host
+ *  reports an unhandled rejection in a task of its own, queued once the
+ *  microtasks that rejected are done. The first turn may be ahead of that
+ *  task; the second is behind it. */
+const SETTLE_TURNS = 2;
 /** Backstop against a program that prints without bound. */
 const MAX_RUN_OUTPUT_CHARS = 2_000_000;
 
@@ -44,6 +53,16 @@ export function normalizeVfsPath(p: string): string {
   return p.startsWith("/") ? p : `/${p}`;
 }
 
+/** Why each file that could not be parsed could not, by VFS path. */
+type ParseErrors = Map<string, string>;
+
+/** ES module syntax to CommonJS, keeping the reason where it can't be done. */
+function compileModule(source: string, path: string, errors: ParseErrors): string {
+  const { code, error } = esmToCjs(source, path);
+  if (error !== null) errors.set(path, error);
+  return code;
+}
+
 /** Stage files into a freshly-created VirtualFS. Recreating per
  *  `prepare-fs` mirrors UI deletions/renames — no stale entries linger. */
 export function stageFiles(
@@ -52,6 +71,7 @@ export function stageFiles(
     path: string,
     bytes: Uint8Array,
   ) => Array<[string, Uint8Array]>,
+  parseErrors: ParseErrors = new Map(),
 ): VirtualFS {
   const vfs = new VirtualFS();
   const encoder = new TextEncoder();
@@ -65,7 +85,12 @@ export function stageFiles(
     // Every module the runtime evaluates gets a `//# sourceURL`, so a stack
     // frame names the file the error came from instead of `<anonymous>`.
     const payload = /\.(js|cjs|mjs)$/.test(vfsPath)
-      ? encoder.encode(withSourceUrl(decoder.decode(bytes), vfsPath))
+      ? encoder.encode(
+          withSourceUrl(
+            compileModule(decoder.decode(bytes), vfsPath, parseErrors),
+            vfsPath,
+          ),
+        )
       : bytes;
     vfs.writeFileSync(vfsPath, payload);
   };
@@ -259,6 +284,12 @@ class EventLoopKeeper {
   /** First error thrown out of a timer callback: it ends the run, as an
    *  uncaught exception ends a Node process. */
   error: unknown = null;
+  /** True once the run is over early, by an uncaught error or an exit. */
+  stopped = false;
+  /** Resolves at that moment. The module body may be waiting for a timer
+   *  that has just been cleared, and would wait for it for ever. */
+  whenStopped: Promise<void> = Promise.resolve();
+  private signalStop: () => void = () => {};
 
   readonly realSetTimeout: typeof setTimeout;
   private readonly realSetInterval: typeof setInterval;
@@ -305,8 +336,7 @@ class EventLoopKeeper {
       try {
         fn(...args);
       } catch (err) {
-        if (this.error === null) this.error = err;
-        this.clearAll();
+        this.fail(err);
       }
       this.drainNextTicks();
     };
@@ -370,15 +400,39 @@ class EventLoopKeeper {
       try {
         callback?.();
       } catch (err) {
-        if (this.error === null) this.error = err;
+        this.fail(err);
       }
     }
+  }
+
+  /** End the run with an uncaught error. */
+  fail(err: unknown): void {
+    if (this.error === null) this.error = err;
+    this.stop();
+  }
+
+  /** End the run now, whatever is still pending. */
+  stop(): void {
+    this.stopped = true;
+    this.clearAll();
+    this.signalStop();
+  }
+
+  /** A turn of the event loop, on the host's own timer. */
+  turn(ms: number): Promise<void> {
+    return new Promise((resolve) => {
+      this.realSetTimeout(resolve, ms);
+    });
   }
 
   beginRun(): void {
     this.install();
     this.active = true;
     this.error = null;
+    this.stopped = false;
+    this.whenStopped = new Promise((resolve) => {
+      this.signalStop = resolve;
+    });
     this.live.clear();
     this.unrefed.clear();
     this.nextTicks.length = 0;
@@ -413,6 +467,8 @@ interface Bootstrap {
   keeper: EventLoopKeeper;
   /** Lines almostnode's module wrapper adds above the user's first line. */
   lineOffset: number;
+  /** The same for the entry file, which is wrapped twice. */
+  entryLineOffset: number;
   /** False when the crypto shim could not be corrected (see nodeDigest). */
   digestsCorrect: boolean;
 }
@@ -420,9 +476,29 @@ interface Bootstrap {
 let bootstrap: Bootstrap | null = null;
 /** Where the active run's output goes; null between runs. */
 let activeSink: ConsoleSink | null = null;
+/** Points a stack at the active run's files. */
+let activeCleanStack: (stack: string) => string = (stack) => stack;
+/** The active run's `process`, for the handlers a program puts on it. */
+let activeProcess: RunProcess | null = null;
 /** Rejections seen during the active run, by promise so a late `.catch()`
  *  can retract them the way Node's `rejectionHandled` does. */
 let unhandledRejections = new Map<unknown, unknown>();
+
+/** The parts of almostnode's `process` a run reads or replaces. */
+interface RunProcess {
+  nextTick: (cb: (...a: unknown[]) => void, ...args: unknown[]) => void;
+  exit: (code?: unknown) => never;
+  emit: (event: string, ...args: unknown[]) => boolean;
+  listenerCount: (event: string) => number;
+}
+
+/** What `process.exit()` throws to unwind the code that called it. Not an
+ *  error of the program's, so it is never reported as one. */
+class ProcessExit extends Error {
+  constructor(code: number) {
+    super(`Process exited with code ${code}`);
+  }
+}
 
 /** Format a value the way `console.log` would, for error reporting. */
 function describe(value: unknown, cleanStackText: (stack: string) => string): string {
@@ -446,12 +522,18 @@ function ensureBootstrap(): Bootstrap {
   const probeVfs = new VirtualFS();
   const probeRuntime = new Runtime(probeVfs);
   let digestsCorrect = false;
+  let timersModule: object = {};
   try {
     const { exports } = probeRuntime.execute(
-      `module.exports = { crypto: require("crypto"), Buffer: require("buffer").Buffer };`,
+      `module.exports = { crypto: require("crypto"), Buffer: require("buffer").Buffer, timers: require("timers") };`,
       "/__pg_bootstrap.js",
     );
-    const shims = exports as { crypto: CryptoShim; Buffer: { from(b: Uint8Array): unknown } };
+    const shims = exports as {
+      crypto: CryptoShim;
+      Buffer: { from(b: Uint8Array): unknown };
+      timers: object;
+    };
+    timersModule = shims.timers;
     installNodeDigests(shims.crypto, shims.Buffer);
     digestsCorrect = verifyDigestPatch(shims.crypto);
   } catch {
@@ -461,28 +543,46 @@ function ensureBootstrap(): Bootstrap {
   // Measure the wrapper rather than assume it: an almostnode upgrade that
   // changes the prologue would otherwise shift every reported line. The
   // probe is a bare module (no async IIFE), so this counts almostnode's
-  // prologue only; the run adds ENTRY_WRAP_LINES for its own wrapper.
+  // prologue only, and ENTRY_WRAP_LINES is the run's own wrapper. A file
+  // that is required gets a different prologue from the one that is run.
   let lineOffset = 0;
+  let entryLineOffset = ENTRY_WRAP_LINES;
   try {
     const measureVfs = new VirtualFS();
     const measureRuntime = new Runtime(measureVfs);
+    const probe = `new Error("offset probe").stack`;
+    measureVfs.writeFileSync("/__pg_required.js", `module.exports = ${probe};`);
     const { exports } = measureRuntime.execute(
-      `module.exports = new Error("offset probe").stack;`,
+      `module.exports = [${probe}, require("./__pg_required.js")];`,
       "/__pg_offset.js",
     );
-    lineOffset =
-      (typeof exports === "string" ? measureWrapperOffset(exports) : null) ?? 0;
+    const [entry, required] = (exports as string[]).map(measureWrapperOffset);
+    lineOffset = required ?? 0;
+    entryLineOffset = (entry ?? 0) + ENTRY_WRAP_LINES;
   } catch {
-    lineOffset = 0;
+    // Left alone rather than guessed at.
   }
 
   const keeper = new EventLoopKeeper();
   keeper.install();
-  (globalThis as unknown as { __pgTick: () => void }).__pgTick = () => {
-    queueMicrotask(() => keeper.drainNextTicks());
-  };
+  // `require("timers")` kept the functions it found when almostnode loaded,
+  // which the keeper does not count.
+  const { setTimeout, setInterval, setImmediate } = globalThis;
+  const { clearTimeout, clearInterval, clearImmediate } = globalThis;
+  Object.assign(timersModule, {
+    setTimeout,
+    setInterval,
+    setImmediate,
+    clearTimeout,
+    clearInterval,
+    clearImmediate,
+  });
 
-  bootstrap = { keeper, lineOffset, digestsCorrect };
+  const globals = globalThis as unknown as Record<string, unknown>;
+  globals.__pgTick = () => queueMicrotask(() => keeper.drainNextTicks());
+  globals.__pgEsm = esmRuntime;
+
+  bootstrap = { keeper, lineOffset, entryLineOffset, digestsCorrect };
   return bootstrap;
 }
 
@@ -492,19 +592,15 @@ let playgroundConsole: PlaygroundConsole | null = null;
 /** Install the playground console as the worker's global console. Called
  *  once, before any module is compiled: almostnode's console wrapper binds
  *  `table`/`group`/`count`/`time` to whatever `console` is at that moment. */
-function ensureConsole(
-  entryPath: () => string,
-  cleanStackText: (stack: string) => string,
-): PlaygroundConsole {
+function ensureConsole(): PlaygroundConsole {
   if (playgroundConsole) return playgroundConsole;
-  void entryPath;
   const host = globalThis.console as unknown as Record<
     string,
     (...args: unknown[]) => void
   >;
   playgroundConsole = createPlaygroundConsole({
     sink: () => activeSink,
-    cleanStack: cleanStackText,
+    cleanStack: (stack) => activeCleanStack(stack),
     hostConsole: host,
   });
   (globalThis as unknown as { console: unknown }).console = playgroundConsole.global;
@@ -514,7 +610,21 @@ function ensureConsole(
 /** Record a rejection nothing handled. Called by the worker's global
  *  listener; exposed so tests can drive the same path. */
 export function reportUnhandledRejection(reason: unknown, promise?: unknown): void {
-  if (!activeSink) return;
+  if (!activeSink || reason instanceof ProcessExit) return;
+  // A program that listens for these has handled it, as in Node.
+  const listened: Array<[event: string, detail: unknown]> = [
+    ["unhandledRejection", promise],
+    ["uncaughtException", "unhandledRejection"],
+  ];
+  for (const [event, detail] of listened) {
+    if (!activeProcess?.listenerCount(event)) continue;
+    try {
+      activeProcess.emit(event, reason, detail);
+    } catch (err) {
+      bootstrap?.keeper.fail(err);
+    }
+    return;
+  }
   unhandledRejections.set(promise ?? reason, reason);
 }
 
@@ -539,6 +649,68 @@ export function installRejectionReporting(): void {
   scope.addEventListener("rejectionhandled", ((ev: PromiseRejectionEvent) => {
     retractUnhandledRejection(ev.promise);
   }) as (ev: never) => void);
+}
+
+interface RejectionEvents {
+  on(event: string, listener: (...args: never[]) => void): void;
+  off(event: string, listener: (...args: never[]) => void): void;
+  rawListeners(event: string): Array<(...args: never[]) => void>;
+  removeAllListeners(event: string): void;
+}
+
+/** Node's `process`, when this is Node: the content sweeps and the output
+ *  generator run lessons there. Read now, because almostnode replaces it. */
+const hostProcess = (() => {
+  const { process } = globalThis as unknown as {
+    process?: { versions?: { node?: string } } & Partial<RejectionEvents>;
+  };
+  return process?.versions?.node && process.rawListeners
+    ? (process as RejectionEvents)
+    : null;
+})();
+
+/**
+ * Node's half of `installRejectionReporting`, for the length of one run.
+ *
+ * Node has no `unhandledrejection` event. It tells the process, and ends it
+ * when nobody listens, so a lesson that leaves a rejection unhandled would
+ * take the sweep down with it. The listeners already there stand aside: they
+ * would blame the script for what the lesson did.
+ */
+function captureHostRejections(): () => void {
+  if (!hostProcess) return () => {};
+  const event = "unhandledRejection";
+  const others = hostProcess.rawListeners(event);
+  const onHandled = (promise: unknown) => retractUnhandledRejection(promise);
+  hostProcess.removeAllListeners(event);
+  hostProcess.on(event, reportUnhandledRejection);
+  hostProcess.on("rejectionHandled", onHandled);
+  return () => {
+    hostProcess.off(event, reportUnhandledRejection);
+    hostProcess.off("rejectionHandled", onHandled);
+    for (const listener of others) hostProcess.on(event, listener);
+  };
+}
+
+/** The mistake in a file with imports that could not be parsed. Such a file
+ *  is run as it was typed, and the engine objects to its first `import`
+ *  rather than to what is wrong with it. */
+function realSyntaxError(err: unknown, entryPath: string, errors: ParseErrors): unknown {
+  if (!(err instanceof SyntaxError) || !/\b(?:import|export)\b/.test(err.message)) return err;
+  // almostnode names the file, unless it is the entry.
+  const path = /\(in (\/[^)]+)\)$/.exec(err.message)?.[1];
+  const message = errors.get(path ?? entryPath);
+  if (message === undefined) return err;
+  return new SyntaxError(path ? `${message} (in ${path})` : message);
+}
+
+/** "1 timer and 2 async operations", for a run stopped with work to do. */
+function describePending(timers: number, operations: number): string {
+  const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
+  return [
+    ...(timers > 0 || operations === 0 ? [count(timers, "timer")] : []),
+    ...(operations > 0 ? [count(operations, "async operation")] : []),
+  ].join(" and ");
 }
 
 // ─── Running ────────────────────────────────────────────────────────
@@ -571,7 +743,8 @@ export class AlmostNodeRunner {
   // What is staged for the next run, so files the program writes can be told
   // apart from the workspace it was given.
   private stagedFiles = new Map<string, Uint8Array>();
-  private entryPath = "/index.js";
+  private parseErrors: ParseErrors = new Map();
+  private readonly hostWork = new HostWork();
 
   /** Stage a complete workspace snapshot for the NEXT run. Rebuilt from
    *  scratch each call so UI deletions/renames propagate. `transformFile`
@@ -583,7 +756,8 @@ export class AlmostNodeRunner {
       bytes: Uint8Array,
     ) => Array<[string, Uint8Array]>,
   ): void {
-    const vfs = stageFiles(files, transformFile);
+    this.parseErrors = new Map();
+    const vfs = stageFiles(files, transformFile, this.parseErrors);
     this.stagedVfs = vfs;
     this.stagedFiles = new Map(
       listFiles(vfs).map((path) => [path, new Uint8Array(vfs.readFileSync(path))]),
@@ -602,14 +776,15 @@ export class AlmostNodeRunner {
     settings: RunSettings = {},
   ): Promise<RunResult> {
     const boot = ensureBootstrap();
-    this.entryPath = entryVfsPath;
 
     const vfs = this.stagedVfs ?? new VirtualFS();
     const staged = this.stagedFiles;
+    const parseErrors = this.parseErrors;
     this.stagedVfs = null;
     this.stagedFiles = new Map();
+    this.parseErrors = new Map();
 
-    const entrySource = resolveEntrySource(vfs);
+    const entrySource = compileModule(resolveEntrySource(vfs), entryVfsPath, parseErrors);
     // `//# sourceURL` is what makes V8 report the user's filename instead of
     // `<anonymous>` for every frame in the entry module.
     vfs.writeFileSync(
@@ -619,15 +794,24 @@ export class AlmostNodeRunner {
 
     const userPaths = new Set<string>([entryVfsPath, ...staged.keys()]);
     const clean = (stack: string) =>
-      cleanStack(stack, {
+      cleanStack(cleanImportNames(stack), {
         entryPath: entryVfsPath,
-        lineOffset: boot.lineOffset + ENTRY_WRAP_LINES,
+        lineOffset: boot.lineOffset,
+        entryLineOffset: boot.entryLineOffset,
         userPaths,
       });
 
     const keeper = boot.keeper;
     const timeLimitMs = settings.timeLimitMs ?? DEFAULT_RUN_TIMEOUT_MS;
-    activeSink = sink;
+    let exitCode: number | null = null;
+    activeSink = {
+      // Code that catches what `process.exit()` throws carries on, but the
+      // program it was part of is over.
+      write: (channel, text) => {
+        if (exitCode === null) sink.write(channel, text);
+      },
+    };
+    const output = activeSink;
     unhandledRejections = new Map();
     keeper.beginRun();
 
@@ -639,12 +823,10 @@ export class AlmostNodeRunner {
       );
     }
 
-    // The console is created once and reads `clean` through this closure, so
-    // every run's stacks are mapped with that run's own file set.
-    const consoleForRun = ensureConsole(
-      () => this.entryPath,
-      (stack) => clean(stack),
-    );
+    // The console is created once, for every run there will be, so this is
+    // how it maps a stack with the files of the run that printed it.
+    activeCleanStack = clean;
+    const consoleForRun = ensureConsole();
 
     const runtime = new Runtime(vfs, {
       // User-code console calls only: almostnode's own logging goes through
@@ -654,20 +836,37 @@ export class AlmostNodeRunner {
       // `process.stdout.write` / `process.stderr.write` used to be dropped
       // on the floor and report success. No implicit newline: writing
       // without one is the whole point of `write`.
-      onStdout: (data: string) => sink.write("stdout", data),
-      onStderr: (data: string) => sink.write("stderr", data),
+      onStdout: (data: string) => output.write("stdout", data),
+      onStderr: (data: string) => output.write("stderr", data),
     });
     // Node drains the nextTick queue before promise microtasks; almostnode
     // maps it onto queueMicrotask, which puts it last.
-    const process = runtime.getProcess() as unknown as {
-      nextTick: (cb: (...a: unknown[]) => void, ...args: unknown[]) => void;
-    };
+    const process = runtime.getProcess() as unknown as RunProcess;
+    activeProcess = process;
     process.nextTick = (callback, ...args) => {
       keeper.queueNextTick(() => callback(...args));
       queueMicrotask(() => keeper.drainNextTicks());
     };
+    // almostnode's own `exit` only throws, which an async function turns
+    // into a rejection and a `try` into nothing at all.
+    let exiting = false;
+    process.exit = (code) => {
+      const status = Number(code ?? 0) || 0;
+      if (!exiting) {
+        exiting = true;
+        try {
+          process.emit("exit", status);
+        } finally {
+          exitCode = status;
+          keeper.stop();
+        }
+      }
+      throw new ProcessExit(status);
+    };
 
     const startedAt = Date.now();
+    const releaseRejections = captureHostRejections();
+    this.hostWork.begin();
     try {
       const result = await runtime.runFileAsync(entryVfsPath);
       const exports = result.exports;
@@ -678,7 +877,7 @@ export class AlmostNodeRunner {
         typeof exports === "object" &&
         typeof (exports as { then?: unknown }).then === "function"
       ) {
-        await exports;
+        await Promise.race([exports, keeper.whenStopped]);
       }
       keeper.drainNextTicks();
       // The module body returning is not the program ending: Node keeps
@@ -687,16 +886,18 @@ export class AlmostNodeRunner {
       if (keeper.error !== null) {
         error = describe(keeper.error, clean);
       } else if (stopped) {
-        const pending = keeper.pending;
+        const pending = describePending(keeper.pending, this.hostWork.pending);
         sink.write(
           "stderr",
-          `Stopped after ${Math.round(timeLimitMs / 1000)}s with ${pending} timer${pending === 1 ? "" : "s"} still pending.\n`,
+          `Stopped after ${Math.round(timeLimitMs / 1000)}s with ${pending} still pending.\n`,
         );
       }
     } catch (err) {
-      error = describe(err, clean);
+      error = describe(realSyntaxError(err, entryVfsPath, parseErrors), clean);
     } finally {
       keeper.endRun();
+      this.hostWork.end();
+      releaseRejections();
     }
 
     // A rejection nobody handled is the most common async mistake there is,
@@ -706,9 +907,14 @@ export class AlmostNodeRunner {
       error = `Uncaught (in promise) ${describe(reason, clean)}`;
     }
     unhandledRejections = new Map();
+    // An exit is how the program ended, whatever it unwound on the way.
+    if (exitCode !== null) {
+      error = exitCode === 0 ? null : `Process exited with code ${exitCode}`;
+    }
 
     const createdFiles = collectCreatedFiles(vfs, staged, entryVfsPath);
     activeSink = null;
+    activeProcess = null;
     runtime.clearCache();
     return { error, createdFiles };
   }
@@ -720,11 +926,19 @@ export class AlmostNodeRunner {
     startedAt: number,
     timeLimitMs: number,
   ): Promise<boolean> {
-    while (keeper.pending > 0 && keeper.error === null) {
-      if (Date.now() - startedAt > timeLimitMs) return true;
-      await new Promise((resolve) => keeper.realSetTimeout(resolve, DRAIN_POLL_MS));
-      keeper.drainNextTicks();
-    }
+    const busy = () => !keeper.stopped && keeper.pending + this.hostWork.pending > 0;
+    do {
+      while (busy()) {
+        if (Date.now() - startedAt > timeLimitMs) return true;
+        await keeper.turn(DRAIN_POLL_MS);
+        keeper.drainNextTicks();
+      }
+      for (let i = 0; i < SETTLE_TURNS; i += 1) {
+        await keeper.turn(0);
+        keeper.drainNextTicks();
+      }
+      // A handler that ran in those turns may have started something new.
+    } while (busy());
     return false;
   }
 }

@@ -33,6 +33,9 @@ export function transpileTs(
       target: ts.ScriptTarget.ES2022,
       // CommonJS so almostnode's require() resolves modules from VirtualFS.
       module: ts.ModuleKind.CommonJS,
+      // `./util.ts` is staged as `/util.js`, so an import that names the
+      // file as it is written has to follow it there.
+      rewriteRelativeImportExtensions: true,
       esModuleInterop: true,
       allowJs: true,
       isolatedModules: true,
