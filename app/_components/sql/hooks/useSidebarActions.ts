@@ -3,7 +3,7 @@
 import { useCallback } from "react";
 import { startTransition } from "react";
 import { Toast } from "@base-ui/react/toast";
-import type { SqliteEngine, ColumnSpec, ForeignKeyInfo } from "../../runtime/sqlite";
+import type { SqliteEngine, TableRebuildSpec } from "../../runtime/sqlite";
 import {
   exportResultToCsv,
   exportResultToJson,
@@ -15,17 +15,12 @@ import { useEngineStore } from "../stores/useEngineStore";
 import { useDialogStore } from "../stores/useDialogStore";
 import { useTabStore } from "../stores/useTabStore";
 import { DROP_KIND_LABELS } from "../constants";
-import type { ModifyColumnDraft } from "../types";
-import { modifyDialogSignature } from "../types";
-import {
-  buildSqliteCreateTableSql,
-  validateSqliteStructure,
-} from "../utils/structureValidation";
 import { dbScopedKey } from "../../sqlitePlaygroundTabs";
 import { blankMeaning } from "../components/AddRowDialog";
 
-function newDraftId(): string {
-  return `c_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+function requireEngine(engine: SqliteEngine | null): SqliteEngine {
+  if (!engine) throw new Error("The database is still loading.");
+  return engine;
 }
 
 export interface SidebarActionsRefs {
@@ -64,11 +59,7 @@ export function useSidebarActions(
 
   const setPendingDropEntity = useDialogStore((s) => s.setPendingDropEntity);
   const setDdlDialog = useDialogStore((s) => s.setDdlDialog);
-  const setModifyDialog = useDialogStore((s) => s.setModifyDialog);
-  const setModifyInvalidColIds = useDialogStore((s) => s.setModifyInvalidColIds);
   const setAddRowDialog = useDialogStore((s) => s.setAddRowDialog);
-  const setAddTableDialog = useDialogStore((s) => s.setAddTableDialog);
-  const setAddTableInvalidColIds = useDialogStore((s) => s.setAddTableInvalidColIds);
   const setTruncateConfirm = useDialogStore((s) => s.setTruncateConfirm);
   const setModifyStructureRefreshKey = useDialogStore((s) => s.setModifyStructureRefreshKey);
 
@@ -299,141 +290,53 @@ export function useSidebarActions(
     })();
   }, [engineRef, showToast, setTruncateConfirm]);
 
-  const openModifyStructure = useCallback(
-    (name: string) => {
-      const engine = engineRef.current;
-      if (!engine) return;
-      void (async () => {
-      try {
-        const [cols, fks, ddl] = await Promise.all([
-          engine.listColumns(name),
-          engine.listForeignKeys(name),
-          engine.getDDL(name),
-        ]);
-        const fkByCol = new Map<string, ForeignKeyInfo>();
-        for (const fk of fks) fkByCol.set(fk.from, fk);
-        const autoIncMatch =
-          /\bautoincrement\b/i.test(ddl) && cols.some((c) => c.pk === 1);
-        const drafts: ModifyColumnDraft[] = cols.map((c) => {
-          const fk = fkByCol.get(c.name);
-          return {
-            id: newDraftId(),
-            originalName: c.name,
-            name: c.name,
-            type: c.type || "TEXT",
-            notNull: c.notNull,
-            primaryKey: c.pk > 0,
-            autoIncrement:
-              autoIncMatch && c.pk === 1 && /^integer$/i.test(c.type ?? ""),
-            unique: false,
-            defaultValue: c.defaultValue ?? "",
-            fkTable: fk?.table ?? "",
-            fkColumn: fk?.to ?? "",
-            fkOnDelete: fk?.onDelete ?? "NO ACTION",
-            fkOnUpdate: fk?.onUpdate ?? "NO ACTION",
-            generated: c.generated ?? null,
-          };
-        });
-        setModifyDialog({
-          originalName: name,
-          newName: name,
-          columns: drafts,
-          originalSignature: modifyDialogSignature({ newName: name, columns: drafts }),
-        });
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
-        showToast(`Couldn't load structure: ${msg}`, "warn");
-      }
-      })();
-    },
-    [engineRef, showToast, setModifyDialog],
-  );
-
-  const submitModifyStructure = useCallback(() => {
-    const engine = engineRef.current;
-    const dialog = useDialogStore.getState().modifyDialog;
-    if (!engine || !dialog) return;
-    const trimmedName = dialog.newName.trim();
-    {
-      const { tables: existingTables, views: existingViews } =
-        useEngineStore.getState();
-      const validation = validateSqliteStructure(dialog, [
-        ...existingTables,
-        ...existingViews,
-      ]);
-      if (!validation.isValid) {
-        showToast(validation.errors[0], "warn");
-        setModifyInvalidColIds(validation.invalidColumnIds);
-        return;
-      }
-    }
-    const spec = {
-      originalName: dialog.originalName,
-      newName: trimmedName,
-      columns: dialog.columns.map<ColumnSpec>((c) => ({
-        name: c.name.trim(),
-        type: c.type,
-        notNull: c.notNull,
-        primaryKey: c.primaryKey,
-        autoIncrement: c.autoIncrement,
-        unique: c.unique,
-        defaultValue: c.defaultValue.trim() || undefined,
-        foreignKey:
-          c.fkTable && c.fkColumn
-            ? {
-                table: c.fkTable.trim(),
-                column: c.fkColumn.trim(),
-                onDelete: c.fkOnDelete || "NO ACTION",
-                onUpdate: c.fkOnUpdate || "NO ACTION",
-              }
-            : undefined,
-        originalName: c.originalName ?? undefined,
-        generated: c.generated ?? undefined,
-      })),
-    };
-    void (async () => {
-    try {
+  /** Applies the structure drawer's edits, then refreshes everything in the
+   *  sidebar that a rebuilt or renamed table can have changed. */
+  const rebuildTable = useCallback(
+    async (spec: TableRebuildSpec) => {
+      const engine = requireEngine(engineRef.current);
       await engine.rebuildTable(spec);
-      const [nextTables, nextViews, nextIndexes, nextTriggers] = await Promise.all([
-        engine.listTables(),
-        engine.listViews(),
-        engine.listIndexes(),
-        engine.listTriggers(),
-      ]);
+      const [nextTables, nextViews, nextIndexes, nextTriggers] =
+        await Promise.all([
+          engine.listTables(),
+          engine.listViews(),
+          engine.listIndexes(),
+          engine.listTriggers(),
+        ]);
       setTables(nextTables);
       setViews(nextViews);
       setIndexes(nextIndexes);
       setTriggers(nextTriggers);
-      refreshEntityMetadata(trimmedName);
-      if (trimmedName !== dialog.originalName) {
+      refreshEntityMetadata(spec.newName);
+      if (spec.newName !== spec.originalName) {
         setExpandedEntities((prev) => {
-          if (!prev.has(dialog.originalName)) return prev;
+          if (!prev.has(spec.originalName)) return prev;
           const next = new Set(prev);
-          next.delete(dialog.originalName);
-          next.add(trimmedName);
+          next.delete(spec.originalName);
+          next.add(spec.newName);
           return next;
         });
       }
-      setModifyDialog(null);
-      setModifyInvalidColIds(new Set());
-      showToast(`Updated table "${trimmedName}".`);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      showToast(`Save failed: ${msg}`, "warn");
-    }
-    })();
-  }, [
-    engineRef,
-    refreshEntityMetadata,
-    showToast,
-    setTables,
-    setViews,
-    setIndexes,
-    setTriggers,
-    setExpandedEntities,
-    setModifyDialog,
-    setModifyInvalidColIds,
-  ]);
+    },
+    [
+      engineRef,
+      refreshEntityMetadata,
+      setTables,
+      setViews,
+      setIndexes,
+      setTriggers,
+      setExpandedEntities,
+    ],
+  );
+
+  const createTable = useCallback(
+    async (sql: string) => {
+      const engine = requireEngine(engineRef.current);
+      await engine.exec(sql);
+      setTables(await engine.listTables());
+    },
+    [engineRef, setTables],
+  );
 
   const openAddRow = useCallback(
     (name: string) => {
@@ -498,68 +401,6 @@ export function useSidebarActions(
     }
     })();
   }, [engineRef, showToast, setAddRowDialog]);
-
-  const openAddTable = useCallback(() => {
-    const initial = {
-      originalName: "",
-      newName: "new_table",
-      columns: [
-        {
-          id: newDraftId(),
-          originalName: null,
-          name: "id",
-          type: "INTEGER",
-          notNull: false,
-          primaryKey: true,
-          autoIncrement: true,
-          unique: false,
-          defaultValue: "",
-          fkTable: "",
-          fkColumn: "",
-          fkOnDelete: "NO ACTION",
-          fkOnUpdate: "NO ACTION",
-          generated: null,
-        },
-      ],
-      // New tables are always dirty (there's no previous state to compare).
-      originalSignature: "",
-    };
-    setAddTableDialog({
-      ...initial,
-      pristineSignature: modifyDialogSignature(initial),
-    });
-  }, [setAddTableDialog]);
-
-  const submitAddTable = useCallback(() => {
-    const engine = engineRef.current;
-    const dialog = useDialogStore.getState().addTableDialog;
-    if (!engine || !dialog) return;
-    const trimmedName = dialog.newName.trim();
-    const { tables: existingTables, views: existingViews } =
-      useEngineStore.getState();
-    const validation = validateSqliteStructure(
-      { ...dialog, originalName: "" },
-      [...existingTables, ...existingViews],
-    );
-    if (!validation.isValid) {
-      showToast(validation.errors[0], "warn");
-      setAddTableInvalidColIds(validation.invalidColumnIds);
-      return;
-    }
-    const sql = buildSqliteCreateTableSql(dialog);
-    void (async () => {
-    try {
-      await engine.exec(sql);
-      setTables(await engine.listTables());
-      setAddTableDialog(null);
-      setAddTableInvalidColIds(new Set());
-      showToast(`Created table "${trimmedName}".`);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      showToast(`Create failed: ${msg}`, "warn");
-    }
-    })();
-  }, [engineRef, showToast, setTables, setAddTableDialog, setAddTableInvalidColIds]);
 
   const viewDDL = useCallback(
     (name: string, kind: "table" | "view") => {
@@ -734,12 +575,10 @@ export function useSidebarActions(
     viewLeafDDL,
     truncateEntity,
     confirmTruncate,
-    openModifyStructure,
-    submitModifyStructure,
+    rebuildTable,
+    createTable,
     openAddRow,
     submitAddRow,
-    openAddTable,
-    submitAddTable,
     viewDDL,
     exportEntityToFormat,
     getEntityRowCount,

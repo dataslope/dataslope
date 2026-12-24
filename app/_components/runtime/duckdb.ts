@@ -24,7 +24,14 @@ import {
   describePartialScriptFailure,
   dropRepeatedErrorBlocks,
 } from "../sql/utils/scriptFailure";
-import { generatedColumnsOf } from "../sql/utils/tableConstraints";
+import {
+  generatedColumnsOf,
+  indexKeyList,
+  isParenthesized,
+  parseCreateTable,
+  renameIdentifiers,
+} from "../sql/utils/createTableSql";
+import { OPEN_TRANSACTION } from "../sql/utils/scriptFailure";
 import {
   toDateOnlyString,
   toTimestampString,
@@ -643,23 +650,29 @@ function renderDuckDbType(col: ColumnSpec): string {
   return (col.type || "INTEGER").trim();
 }
 
-/** DuckDB has no `GENERATED … AS IDENTITY` (it parses the clause and then
- *  fails with "Constraint not implemented!"), so an auto-numbered column is
- *  a sequence plus a `nextval` default, which is also how the catalog
- *  reports one back. `sequenceDefaults` maps a column name to the default
- *  expression to use for it. */
+interface DuckDbColumnExtras {
+  /** Default expression of each auto-numbered column, by column name. DuckDB
+   *  has no `GENERATED … AS IDENTITY` (it parses the clause and then fails
+   *  with "Constraint not implemented!"), so auto-numbering is a sequence
+   *  plus a `nextval` default, which is also how the catalog reports it. */
+  sequenceDefaults?: ReadonlyMap<string, string>;
+  /** `COLLATE …` of the columns that have one, by column name. */
+  collations?: ReadonlyMap<string, string>;
+}
+
 function renderDuckDbColumnDef(
   col: ColumnSpec,
-  sequenceDefaults?: ReadonlyMap<string, string>,
+  { sequenceDefaults, collations }: DuckDbColumnExtras = {},
 ): string {
   const name = quoteIdent(col.name);
   const type = renderDuckDbType(col);
   if (col.generated) {
-    // DuckDB only supports STORED generated columns; `storageType` is
-    // deliberately ignored so shared forms can't produce invalid VIRTUAL DDL.
-    return `${name} ${type} GENERATED ALWAYS AS (${col.generated.expression}) STORED`;
+    // Always VIRTUAL: this build refuses STORED.
+    return `${name} ${type} GENERATED ALWAYS AS (${col.generated.expression})`;
   }
   const parts = [name, type];
+  const collation = collations?.get(col.name);
+  if (collation) parts.push(collation);
   const sequenceDefault = col.autoIncrement
     ? sequenceDefaults?.get(col.name)
     : undefined;
@@ -679,42 +692,27 @@ export function duckDbSequenceName(table: string, column: string): string {
   return `${table}_${column}_seq`;
 }
 
-/** Rewrite whole-word occurrences of renamed identifiers in a fragment of
- *  DDL (a CHECK expression, an index definition). Best effort, the same
- *  trade the SQLite rebuild makes: it can touch a string literal that
- *  happens to spell a column name. */
-export function patchDuckDbIdentifiers(
-  sql: string,
-  renames: ReadonlyMap<string, string>,
-): string {
-  const live = [...renames].filter(([from, to]) => from !== to);
-  if (live.length === 0) return sql;
-  const lookup = new Map(live.map(([from, to]) => [from.toLowerCase(), to]));
-  const alternation = live
-    .map(([from]) => from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
-    .join("|");
-  // One pass, so a swap (a→b, b→a) cannot rename something twice.
-  return sql.replace(
-    new RegExp(`(?<![\\w"])"?(${alternation})"?(?![\\w"])`, "gi"),
-    (match, name: string) => {
-      const to = lookup.get(name.toLowerCase());
-      return to === undefined ? match : quoteIdent(to);
-    },
-  );
+/** `"schema"."name"`. Every statement the structure drawer runs is qualified:
+ *  the drawer can be open on any schema, and an unqualified name means
+ *  whichever one the session happens to be in. */
+function duckDbName(schema: string, name: string): string {
+  return `${quoteIdent(schema)}.${quoteIdent(name)}`;
+}
+
+function nextvalOf(schema: string, sequence: string): string {
+  return `nextval('${duckDbName(schema, sequence).replace(/'/g, "''")}')`;
 }
 
 function renderDuckDbCreateTable(
+  schema: string,
   name: string,
   columns: ColumnSpec[],
-  options: {
-    sequenceDefaults?: ReadonlyMap<string, string>;
-    /** Table-level constraints carried over verbatim (CHECKs). */
+  options: DuckDbColumnExtras & {
+    /** Table-level constraints the form does not model, ready to declare. */
     extraConstraints?: readonly string[];
   } = {},
 ): string {
-  const defs = columns.map(
-    (col) => `  ${renderDuckDbColumnDef(col, options.sequenceDefaults)}`,
-  );
+  const defs = columns.map((col) => `  ${renderDuckDbColumnDef(col, options)}`);
   const pk = columns.filter((col) => col.primaryKey);
   if (pk.length > 0) {
     defs.push(
@@ -727,7 +725,7 @@ function renderDuckDbCreateTable(
     // DDL round-trips through SQLite/Postgres without losing intent.
     defs.push(
       [
-        `  FOREIGN KEY (${quoteIdent(col.name)}) REFERENCES ${quoteIdent(col.foreignKey.table)}(${quoteIdent(col.foreignKey.column)})`,
+        `  FOREIGN KEY (${quoteIdent(col.name)}) REFERENCES ${duckDbName(schema, col.foreignKey.table)}(${quoteIdent(col.foreignKey.column)})`,
         `ON DELETE ${normalizeFkAction(col.foreignKey.onDelete)}`,
         `ON UPDATE ${normalizeFkAction(col.foreignKey.onUpdate)}`,
       ].join(" "),
@@ -736,12 +734,13 @@ function renderDuckDbCreateTable(
   for (const constraint of options.extraConstraints ?? []) {
     defs.push(`  ${constraint}`);
   }
-  return `CREATE TABLE ${quoteIdent(name)} (\n${defs.join(",\n")}\n)`;
+  return `CREATE TABLE ${duckDbName(schema, name)} (\n${defs.join(",\n")}\n)`;
 }
 
 /** The statements the Add Table drawer will run, for its live preview:
  *  the sequence behind each auto-numbered column, then the table. */
 export function previewDuckDbCreateTable(
+  schema: string,
   name: string,
   columns: ColumnSpec[],
 ): string {
@@ -754,10 +753,12 @@ export function previewDuckDbCreateTable(
   for (const col of named) {
     if (!col.autoIncrement || col.generated) continue;
     const seq = duckDbSequenceName(finalName, col.name);
-    statements.push(`CREATE SEQUENCE ${quoteIdent(seq)} START 1;`);
-    sequenceDefaults.set(col.name, `nextval('${seq.replace(/'/g, "''")}')`);
+    statements.push(`CREATE SEQUENCE ${duckDbName(schema, seq)} START 1;`);
+    sequenceDefaults.set(col.name, nextvalOf(schema, seq));
   }
-  statements.push(`${renderDuckDbCreateTable(finalName, named, { sequenceDefaults })};`);
+  statements.push(
+    `${renderDuckDbCreateTable(schema, finalName, named, { sequenceDefaults })};`,
+  );
   return statements.join("\n");
 }
 
@@ -809,7 +810,7 @@ async function copyDuckDbCatalog(
     const [schema, table, createSql] = byKey.get(key)!;
     const qualified = (db: string) =>
       `${quoteIdent(db)}.${quoteIdent(String(schema))}.${quoteIdent(String(table))}`;
-    const generated = generatedColumnsOf(String(createSql ?? ""));
+    const generated = [...generatedColumnsOf(String(createSql ?? "")).keys()];
     await query(
       generated.length > 0
         ? `INSERT INTO ${qualified(to)} BY NAME SELECT * EXCLUDE (${generated.map(quoteIdent).join(", ")}) FROM ${qualified(from)}`
@@ -993,8 +994,11 @@ export interface DuckDbEngine {
   listColumns: (name: string, schema?: string) => Promise<TableColumnInfo[]>;
   listForeignKeys: (name: string, schema?: string) => Promise<ForeignKeyInfo[]>;
   getColumnConstraintInfo: (tableName: string, schema?: string) => Promise<ColumnConstraintInfo[]>;
-  createTable: (name: string, columns: ColumnSpec[]) => Promise<void>;
-  rebuildTable: (spec: TableRebuildSpec) => Promise<void>;
+  createTable: (name: string, columns: ColumnSpec[], schema?: string) => Promise<void>;
+  /** The statements `rebuildTable` would run for `spec`, in order, without
+   *  running them. */
+  previewRebuild: (spec: TableRebuildSpec, schema?: string) => Promise<string[]>;
+  rebuildTable: (spec: TableRebuildSpec, schema?: string) => Promise<void>;
   dropEntity: (
     name: string,
     kind: "table" | "view" | "index" | "trigger" | "sequence",
@@ -1535,6 +1539,314 @@ export async function createDuckDbEngine(
     }
   }
 
+  /** Reads the table as it is now and works out the statements that turn it
+   *  into `spec`. They belong in one transaction. */
+  async function planRebuild(
+    spec: TableRebuildSpec,
+    schema: string,
+  ): Promise<string[]> {
+    const finalName = spec.newName.trim();
+    if (!finalName) throw new Error("Table name cannot be empty.");
+    const columns = spec.columns
+      .filter((col) => col.name.trim())
+      .map((col) => ({
+        ...col,
+        name: col.name.trim(),
+        type: (col.type || "INTEGER").trim(),
+      }));
+    if (columns.length === 0)
+      throw new Error("A table must have at least one column.");
+    for (const col of columns) {
+      if (
+        col.autoIncrement &&
+        !col.generated &&
+        !IDENTITY_TYPES.has(col.type.toLowerCase().split("(")[0].trim())
+      ) {
+        throw new Error(
+          `Column "${col.name}" must use an integer type for IDENTITY.`,
+        );
+      }
+    }
+
+    const original = spec.originalName;
+    const lit = (value: string) => `'${value.replace(/'/g, "''")}'`;
+    const ofTable = `schema_name = ${lit(schema)} AND table_name = ${lit(original)}`;
+    const [
+      currentCols,
+      currentFks,
+      constraintRows,
+      indexRows,
+      inboundRows,
+      definitionRows,
+    ] = await Promise.all([
+      engine.listColumns(original, schema),
+      engine.listForeignKeys(original, schema),
+      rowsFor(
+        `SELECT constraint_type, constraint_text, constraint_column_names,
+                referenced_table, referenced_column_names
+         FROM duckdb_constraints()
+         WHERE ${ofTable}
+           AND constraint_type IN ('CHECK', 'UNIQUE', 'FOREIGN KEY')`,
+      ),
+      rowsFor(
+        `SELECT index_name, is_unique, sql FROM duckdb_indexes()
+         WHERE ${ofTable} AND sql IS NOT NULL
+         ORDER BY index_name`,
+      ),
+      rowsFor(
+        `SELECT DISTINCT table_name FROM duckdb_constraints()
+         WHERE constraint_type = 'FOREIGN KEY'
+           AND schema_name = ${lit(schema)}
+           AND referenced_table = ${lit(original)}
+           AND table_name <> ${lit(original)}`,
+      ),
+      rowsFor(`SELECT sql FROM duckdb_tables() WHERE ${ofTable}`),
+    ]);
+    const currentByName = new Map(currentCols.map((c) => [c.name, c]));
+    const fkByCol = new Map(
+      currentFks.filter((fk) => !fk.composite).map((fk) => [fk.from, fk]),
+    );
+    const isSequenceDefault = (expr: string | null | undefined) =>
+      /^nextval\s*\(/i.test((expr ?? "").trim());
+
+    // ── The cheap, lossless path: nothing existing changed, and every new
+    //    column is one `ALTER TABLE … ADD COLUMN` can express. DuckDB
+    //    allows that even on a table other tables reference, which a
+    //    rebuild never can. ──
+    const kept = columns.filter(
+      (col) => col.originalName && currentByName.has(col.originalName),
+    );
+    const added = columns.filter(
+      (col) => !col.originalName || !currentByName.has(col.originalName),
+    );
+    const norm = (value: string | null | undefined) =>
+      (value ?? "").trim().toLowerCase().replace(/\s+/g, " ");
+    const untouched =
+      finalName === original &&
+      kept.length === currentCols.length &&
+      kept.every((col, i) => {
+        const was = currentCols[i];
+        if (col.originalName !== was.name || col.name !== was.name) return false;
+        const wasAuto = isSequenceDefault(was.defaultValue);
+        const fk = fkByCol.get(was.name);
+        const wantFk = col.foreignKey;
+        return (
+          norm(col.type) === norm(was.type) &&
+          Boolean(col.notNull) === Boolean(was.notNull) &&
+          Boolean(col.primaryKey) === was.pk > 0 &&
+          Boolean(col.unique) === Boolean(was.unique) &&
+          Boolean(col.autoIncrement) === wasAuto &&
+          (wasAuto || norm(col.defaultValue) === norm(was.defaultValue)) &&
+          (col.generated?.expression.trim() ?? null) ===
+            (was.generated?.expression.trim() ?? null) &&
+          (wantFk?.table ?? "") === (fk?.table ?? "") &&
+          (wantFk?.column ?? "") === (fk?.to ?? "")
+        );
+      });
+    const addable = added.every(
+      (col) =>
+        !col.primaryKey &&
+        !col.unique &&
+        !col.notNull &&
+        !col.autoIncrement &&
+        !col.generated &&
+        !col.foreignKey,
+    );
+    // New columns have to follow every existing one, since that is where
+    // ADD COLUMN puts them.
+    const addedLast = columns
+      .slice(0, kept.length)
+      .every((col) => col.originalName && currentByName.has(col.originalName));
+    if (untouched && addable && addedLast) {
+      return added.map(
+        (col) =>
+          `ALTER TABLE ${duckDbName(schema, original)} ADD COLUMN ${renderDuckDbColumnDef(col)}`,
+      );
+    }
+
+    // ── Everything else is a rebuild: DuckDB refuses most ALTERs on a
+    //    table that has an index, and cannot change keys in place. ──
+    if (inboundRows.length > 0) {
+      const tables = inboundRows.map((r) => `"${String(r[0])}"`).join(", ");
+      throw new Error(
+        `DuckDB cannot change "${original}" while ${tables} ${inboundRows.length === 1 ? "references" : "reference"} it with a foreign key. ` +
+          `Adding plain columns works; for anything else, drop that foreign key first.`,
+      );
+    }
+
+    const renameMap = new Map<string, string>();
+    for (const col of columns) {
+      if (col.originalName && col.originalName !== col.name) {
+        renameMap.set(col.originalName, col.name);
+      }
+    }
+    const keptSources = new Set(kept.map((col) => col.originalName!.toLowerCase()));
+    const droppedNames = currentCols
+      .map((c) => c.name)
+      .filter((name) => !keptSources.has(name.toLowerCase()));
+    const mentions = (sql: string, name: string) =>
+      new RegExp(
+        `(?<![\\w"])"?${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"?(?![\\w"])`,
+        "i",
+      ).test(sql);
+
+    // The form names this table and its columns as they were, in a generated
+    // column's expression and in a foreign key back to the table itself.
+    const patched = columns.map((col) => ({
+      ...col,
+      generated: col.generated && {
+        ...col.generated,
+        expression: renameIdentifiers(col.generated.expression, renameMap),
+      },
+      foreignKey:
+        col.foreignKey?.table === original
+          ? {
+              ...col.foreignKey,
+              table: finalName,
+              column: renameMap.get(col.foreignKey.column) ?? col.foreignKey.column,
+            }
+          : col.foreignKey,
+    }));
+
+    // What the form does not model is read from the catalog and declared
+    // again: CHECKs, and keys over several columns. Each goes when a column
+    // it uses does, as it would under any ALTER.
+    const keyList = (names: readonly string[]) =>
+      names.map((name) => quoteIdent(renameMap.get(name) ?? name)).join(", ");
+    const extraConstraints: string[] = [];
+    for (const [type, text, names, parent, parentNames] of constraintRows) {
+      if (type === "CHECK") {
+        const check = String(text ?? "").trim();
+        if (!check || droppedNames.some((name) => mentions(check, name))) continue;
+        extraConstraints.push(renameIdentifiers(check, renameMap));
+        continue;
+      }
+      const members = parseConstraintColumnNames(names);
+      if (members.length < 2) continue;
+      if (members.some((name) => droppedNames.includes(name))) continue;
+      if (type === "UNIQUE") {
+        extraConstraints.push(`UNIQUE (${keyList(members)})`);
+        continue;
+      }
+      const targets = parseConstraintColumnNames(parentNames);
+      const self = String(parent) === original;
+      if (self && targets.some((name) => droppedNames.includes(name))) continue;
+      extraConstraints.push(
+        `FOREIGN KEY (${keyList(members)}) REFERENCES ${duckDbName(schema, self ? finalName : String(parent))}(${
+          self ? keyList(targets) : targets.map(quoteIdent).join(", ")
+        })`,
+      );
+    }
+    const collations = new Map<string, string>();
+    for (const parsed of parseCreateTable(String(definitionRows[0]?.[0] ?? ""))
+      ?.columns ?? []) {
+      const collate = parsed.clauses.find((c) => c.kind === "collate");
+      const col = patched.find((c) => c.originalName === parsed.name);
+      // Only text has one, so it goes with a change to another type.
+      if (collate && col && /char|text|string/i.test(col.type)) {
+        collations.set(col.name, collate.text);
+      }
+    }
+
+    // Sequence defaults: an existing one is reused verbatim so numbering
+    // carries on; a newly auto-numbered column gets a sequence that starts
+    // past the values already in it.
+    const sequenceDefaults = new Map<string, string>();
+    const newSequences: { name: string; column: string; source: string | null }[] = [];
+    for (const col of patched) {
+      if (!col.autoIncrement || col.generated) continue;
+      const was = col.originalName ? currentByName.get(col.originalName) : undefined;
+      if (was && isSequenceDefault(was.defaultValue)) {
+        sequenceDefaults.set(col.name, String(was.defaultValue).trim());
+        continue;
+      }
+      const seq = duckDbSequenceName(finalName, col.name);
+      newSequences.push({ name: seq, column: col.name, source: was?.name ?? null });
+      sequenceDefaults.set(col.name, nextvalOf(schema, seq));
+    }
+
+    const copyable = patched.filter(
+      (col) =>
+        col.originalName && currentByName.has(col.originalName) && !col.generated,
+    );
+    const targetCols = copyable.map((col) => quoteIdent(col.name)).join(", ");
+    const stageCols = copyable
+      .map((col) => `${quoteIdent(col.originalName!)} AS ${quoteIdent(col.name)}`)
+      .join(", ");
+    const indexSqls = indexRows.flatMap(([name, isUnique, sql]) => {
+      const index = indexKeyList(String(sql));
+      if (!index || droppedNames.some((col) => mentions(index.keys, col))) {
+        return [];
+      }
+      return [
+        `CREATE ${isUnique ? "UNIQUE " : ""}INDEX ${quoteIdent(String(name))} ON ${duckDbName(schema, finalName)} (${renameIdentifiers(index.keys, renameMap)})${index.tail ? ` ${index.tail}` : ""}`,
+      ];
+    });
+
+    // The rows wait in a plain staging table while the real one is dropped
+    // and recreated under its own name, so a failed constraint reports
+    // the table the reader knows, not an internal one.
+    const stage = duckDbName(
+      schema,
+      `${original}__tmp_rebuild_${duckRebuildCounter + 1}`,
+    );
+    const statements: string[] = [];
+    for (const seq of newSequences) {
+      let start = 1;
+      if (seq.source) {
+        const rows = await rowsFor(
+          `SELECT COALESCE(MAX(${quoteIdent(seq.source)}), 0) + 1 FROM ${duckDbName(schema, original)}`,
+        );
+        start = Math.max(1, Number(rows[0]?.[0] ?? 1));
+      }
+      statements.push(
+        `CREATE SEQUENCE IF NOT EXISTS ${duckDbName(schema, seq.name)} START ${start}`,
+      );
+    }
+    if (copyable.length > 0) {
+      statements.push(
+        `CREATE TABLE ${stage} AS SELECT ${stageCols} FROM ${duckDbName(schema, original)}`,
+      );
+    }
+    statements.push(
+      `DROP TABLE ${duckDbName(schema, original)}`,
+      renderDuckDbCreateTable(schema, finalName, patched, {
+        sequenceDefaults,
+        collations,
+        extraConstraints,
+      }),
+    );
+    if (copyable.length > 0) {
+      statements.push(
+        `INSERT INTO ${duckDbName(schema, finalName)} (${targetCols}) SELECT ${targetCols} FROM ${stage}`,
+        `DROP TABLE ${stage}`,
+      );
+    }
+    return [...statements, ...indexSqls];
+  }
+
+  /** Names of the views that work right now, qualified. DuckDB keeps a view as
+   *  text and only finds out that a column it reads is gone when the view is
+   *  next used. */
+  async function workingViews(): Promise<string[]> {
+    const rows = await rowsFor(
+      `SELECT schema_name, view_name FROM duckdb_views()
+       WHERE NOT internal AND database_name = current_database()
+       ORDER BY schema_name, view_name`,
+    );
+    const names: string[] = [];
+    for (const [schema, view] of rows) {
+      const name = duckDbName(String(schema), String(view));
+      try {
+        await conn.query(`DESCRIBE SELECT * FROM ${name}`);
+        names.push(name);
+      } catch {
+        // Broken already: not this change's doing.
+      }
+    }
+    return names;
+  }
+
   const engine: DuckDbEngine = {
     async loadSampleDatabase(id) {
       const target = findDuckDbSampleDatabase(id);
@@ -1824,17 +2136,27 @@ export async function createDuckDbEngine(
         (row) => String(row[0]).toUpperCase() === "PRIMARY KEY",
       );
       const pkCols = parseConstraintColumnNames(pkRow?.[1]);
+      const uniqueKeys = constraintRows
+        .filter((row) => String(row[0]).toUpperCase() === "UNIQUE")
+        .map((row) => parseConstraintColumnNames(row[1]));
       const uniqueCols = new Set(
-        constraintRows
-          .filter((row) => String(row[0]).toUpperCase() === "UNIQUE")
-          .flatMap((row) => parseConstraintColumnNames(row[1])),
+        uniqueKeys.filter((key) => key.length === 1).flat(),
       );
+      const compositeUniqueCols = new Set(
+        uniqueKeys.filter((key) => key.length > 1).flat(),
+      );
+      // `duckdb_columns()` reports a generated column's expression as if it
+      // were a default, so the CREATE statement is what tells them apart.
+      const [definition] = await rowsFor(
+        `SELECT sql FROM duckdb_tables() WHERE schema_name = '${safeSch}' AND table_name = '${safe}'`,
+      );
+      const generated = generatedColumnsOf(String(definition?.[0] ?? ""));
       return rows.map((row) => {
         const colName = String(row[1]);
         const pkIndex = pkCols.indexOf(colName);
         const def = row[4];
-        const defStr = def == null ? null : String(def);
-        const isGenerated = false; // duckdb_columns() does not surface generation_expression in all builds
+        const computed = generated.get(colName)?.expression;
+        const defStr = def == null || computed !== undefined ? null : String(def);
         const dataType = String(row[2] ?? "");
         return {
           cid: Number(row[0]),
@@ -1843,11 +2165,19 @@ export async function createDuckDbEngine(
           notNull: String(row[3]).toLowerCase() === "false",
           defaultValue: defStr,
           pk: pkIndex >= 0 ? pkIndex + 1 : 0,
-          generated: isGenerated
-            ? { expression: "", storageType: "STORED" as const }
-            : null,
+          generated:
+            computed === undefined
+              ? null
+              : {
+                  // The catalog adds a pair of parentheses of its own.
+                  expression: isParenthesized(computed)
+                    ? computed.slice(1, -1).trim()
+                    : computed,
+                  storageType: "VIRTUAL" as const,
+                },
           enumValues: parseDuckDbEnumValues(dataType),
           unique: uniqueCols.has(colName),
+          compositeUnique: compositeUniqueCols.has(colName),
         };
       });
     },
@@ -1884,6 +2214,7 @@ export async function createDuckDbEngine(
             // DuckDB exposes no action info; NO ACTION matches its runtime.
             onDelete: "NO ACTION",
             onUpdate: "NO ACTION",
+            composite: fromCols.length > 1,
           });
         }
       }
@@ -1900,7 +2231,7 @@ export async function createDuckDbEngine(
       );
     },
 
-    async createTable(name, columns) {
+    async createTable(name, columns, schema = "main") {
       const finalName = name.trim();
       if (!finalName) throw new Error("Table name cannot be empty.");
       const filtered = columns
@@ -1934,16 +2265,18 @@ export async function createDuckDbEngine(
           if (!col.autoIncrement || col.generated) continue;
           const seq = duckDbSequenceName(finalName, col.name);
           try {
-            await conn.query(`DROP SEQUENCE IF EXISTS ${quoteIdent(seq)}`);
+            await conn.query(`DROP SEQUENCE IF EXISTS ${duckDbName(schema, seq)}`);
           } catch {
             // Still backing another table's column: share it.
           }
-          await conn.query(`CREATE SEQUENCE IF NOT EXISTS ${quoteIdent(seq)} START 1`);
+          await conn.query(
+            `CREATE SEQUENCE IF NOT EXISTS ${duckDbName(schema, seq)} START 1`,
+          );
           createdSequences.push(seq);
-          sequenceDefaults.set(col.name, `nextval('${seq.replace(/'/g, "''")}')`);
+          sequenceDefaults.set(col.name, nextvalOf(schema, seq));
         }
         await conn.query(
-          renderDuckDbCreateTable(finalName, filtered, { sequenceDefaults }),
+          renderDuckDbCreateTable(schema, finalName, filtered, { sequenceDefaults }),
         );
         await conn.query("COMMIT");
       } catch (err) {
@@ -1956,250 +2289,49 @@ export async function createDuckDbEngine(
       }
     },
 
-    async rebuildTable(spec) {
-      const finalName = spec.newName.trim();
-      if (!finalName) throw new Error("Table name cannot be empty.");
-      const columns = spec.columns
-        .filter((col) => col.name.trim())
-        .map((col) => ({
-          ...col,
-          name: col.name.trim(),
-          type: (col.type || "INTEGER").trim(),
-        }));
-      if (columns.length === 0)
-        throw new Error("A table must have at least one column.");
-      for (const col of columns) {
-        if (
-          col.autoIncrement &&
-          !col.generated &&
-          !IDENTITY_TYPES.has(col.type.toLowerCase().split("(")[0].trim())
-        ) {
-          throw new Error(
-            `Column "${col.name}" must use an integer type for IDENTITY.`,
-          );
-        }
+    async previewRebuild(spec, schema = "main") {
+      const statements = await planRebuild(spec, schema);
+      return statements.length > 0
+        ? ["BEGIN TRANSACTION", ...statements, "COMMIT"]
+        : [];
+    },
+
+    async rebuildTable(spec, schema = "main") {
+      const statements = await planRebuild(spec, schema);
+      if (statements.length === 0) return;
+      // Two queries share a transaction id only inside a transaction. A BEGIN
+      // there fails, and DuckDB then discards everything the user had in it.
+      const [before, after] = [
+        await rowsFor("SELECT txid_current()"),
+        await rowsFor("SELECT txid_current()"),
+      ];
+      if (String(before[0]?.[0]) === String(after[0]?.[0])) {
+        throw new Error(OPEN_TRANSACTION);
       }
-
-      const original = spec.originalName;
-      const lit = (value: string) => `'${value.replace(/'/g, "''")}'`;
-      const [currentCols, currentFks, checkRows, indexRows, inboundRows] =
-        await Promise.all([
-          engine.listColumns(original),
-          engine.listForeignKeys(original),
-          rowsFor(
-            `SELECT constraint_text FROM duckdb_constraints()
-             WHERE schema_name = current_schema() AND table_name = ${lit(original)}
-               AND constraint_type = 'CHECK'`,
-          ),
-          rowsFor(
-            `SELECT index_name, sql FROM duckdb_indexes()
-             WHERE schema_name = current_schema() AND table_name = ${lit(original)}
-               AND sql IS NOT NULL
-             ORDER BY index_name`,
-          ),
-          rowsFor(
-            `SELECT DISTINCT table_name FROM duckdb_constraints()
-             WHERE constraint_type = 'FOREIGN KEY'
-               AND referenced_table = ${lit(original)}
-               AND table_name <> ${lit(original)}`,
-          ),
-        ]);
-      const currentByName = new Map(currentCols.map((c) => [c.name, c]));
-      const fkByCol = new Map(currentFks.map((fk) => [fk.from, fk]));
-      const isSequenceDefault = (expr: string | null | undefined) =>
-        /^nextval\s*\(/i.test((expr ?? "").trim());
-
-      // ── The cheap, lossless path: nothing existing changed, and every new
-      //    column is one `ALTER TABLE … ADD COLUMN` can express. DuckDB
-      //    allows that even on a table other tables reference, which a
-      //    rebuild never can. ──
-      const kept = columns.filter(
-        (col) => col.originalName && currentByName.has(col.originalName),
-      );
-      const added = columns.filter(
-        (col) => !col.originalName || !currentByName.has(col.originalName),
-      );
-      const norm = (value: string | null | undefined) =>
-        (value ?? "").trim().toLowerCase().replace(/\s+/g, " ");
-      const untouched =
-        finalName === original &&
-        kept.length === currentCols.length &&
-        kept.every((col, i) => {
-          const was = currentCols[i];
-          if (col.originalName !== was.name || col.name !== was.name) return false;
-          const wasAuto = isSequenceDefault(was.defaultValue);
-          const fk = fkByCol.get(was.name);
-          const wantFk = col.foreignKey;
-          return (
-            norm(col.type) === norm(was.type) &&
-            Boolean(col.notNull) === Boolean(was.notNull) &&
-            Boolean(col.primaryKey) === was.pk > 0 &&
-            Boolean(col.unique) === Boolean(was.unique) &&
-            Boolean(col.autoIncrement) === wasAuto &&
-            (wasAuto || norm(col.defaultValue) === norm(was.defaultValue)) &&
-            (col.generated?.expression.trim() ?? null) ===
-              (was.generated?.expression.trim() ?? null) &&
-            (wantFk?.table ?? "") === (fk?.table ?? "") &&
-            (wantFk?.column ?? "") === (fk?.to ?? "")
-          );
-        });
-      const addable = added.every(
-        (col) =>
-          !col.primaryKey &&
-          !col.unique &&
-          !col.notNull &&
-          !col.autoIncrement &&
-          !col.generated &&
-          !col.foreignKey,
-      );
-      // New columns have to follow every existing one, since that is where
-      // ADD COLUMN puts them.
-      const addedLast = columns
-        .slice(0, kept.length)
-        .every((col) => col.originalName && currentByName.has(col.originalName));
-      const transact = async (run: () => Promise<void>) => {
-        try {
-          await conn.query("BEGIN TRANSACTION");
-          await run();
-          await conn.query("COMMIT");
-        } catch (err) {
+      const views = await workingViews();
+      duckRebuildCounter += 1;
+      try {
+        await conn.query("BEGIN TRANSACTION");
+        for (const statement of statements) await conn.query(statement);
+        for (const view of views) {
           try {
-            await conn.query("ROLLBACK");
-          } catch {
-            /* ignore */
-          }
-          throw err;
-        }
-      };
-      if (untouched && addable && addedLast) {
-        await transact(async () => {
-          for (const col of added) {
-            await conn.query(
-              `ALTER TABLE ${quoteIdent(original)} ADD COLUMN ${renderDuckDbColumnDef(col)}`,
+            await conn.query(`DESCRIBE SELECT * FROM ${view}`);
+          } catch (err) {
+            const [reason] = (err instanceof Error ? err.message : String(err)).split("\n");
+            throw new Error(
+              `The view ${view} would stop working. Drop or rewrite it first. (${reason})`,
             );
           }
-        });
-        return;
+        }
+        await conn.query("COMMIT");
+      } catch (err) {
+        try {
+          await conn.query("ROLLBACK");
+        } catch {
+          /* ignore */
+        }
+        throw err;
       }
-
-      // ── Everything else is a rebuild: DuckDB refuses most ALTERs on a
-      //    table that has an index, and cannot change keys in place. ──
-      if (inboundRows.length > 0) {
-        const tables = inboundRows.map((r) => `"${String(r[0])}"`).join(", ");
-        throw new Error(
-          `DuckDB cannot change "${original}" while ${tables} ${inboundRows.length === 1 ? "references" : "reference"} it with a foreign key. ` +
-            `Adding plain columns works; for anything else, drop that foreign key first.`,
-        );
-      }
-
-      const renameMap = new Map<string, string>();
-      for (const col of columns) {
-        if (col.originalName && col.originalName !== col.name) {
-          renameMap.set(col.originalName, col.name);
-        }
-      }
-      const keptSources = new Set(kept.map((col) => col.originalName!.toLowerCase()));
-      const droppedNames = currentCols
-        .map((c) => c.name)
-        .filter((name) => !keptSources.has(name.toLowerCase()));
-      const mentions = (sql: string, name: string) =>
-        new RegExp(
-          `(?<![\\w"])"?${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"?(?![\\w"])`,
-          "i",
-        ).test(sql);
-
-      const patched = columns.map((col) =>
-        col.generated && renameMap.size > 0
-          ? {
-              ...col,
-              generated: {
-                ...col.generated,
-                expression: patchDuckDbIdentifiers(
-                  col.generated.expression,
-                  renameMap,
-                ),
-              },
-            }
-          : col,
-      );
-
-      // CHECK constraints are not something the form models, so they are
-      // carried across as written. One that names a dropped column goes with
-      // the column, as it would under any ALTER.
-      const extraConstraints = checkRows
-        .map((r) => String(r[0] ?? "").trim())
-        .filter((text) => text && !droppedNames.some((name) => mentions(text, name)))
-        .map((text) => patchDuckDbIdentifiers(text, renameMap));
-
-      // Sequence defaults: an existing one is reused verbatim so numbering
-      // carries on; a newly auto-numbered column gets a sequence that starts
-      // past the values already in it.
-      const sequenceDefaults = new Map<string, string>();
-      const newSequences: { name: string; column: string; source: string | null }[] = [];
-      for (const col of patched) {
-        if (!col.autoIncrement || col.generated) continue;
-        const was = col.originalName ? currentByName.get(col.originalName) : undefined;
-        if (was && isSequenceDefault(was.defaultValue)) {
-          sequenceDefaults.set(col.name, String(was.defaultValue).trim());
-          continue;
-        }
-        const seq = duckDbSequenceName(finalName, col.name);
-        newSequences.push({ name: seq, column: col.name, source: was?.name ?? null });
-        sequenceDefaults.set(col.name, `nextval(${lit(seq)})`);
-      }
-
-      const copyable = patched.filter(
-        (col) =>
-          col.originalName && currentByName.has(col.originalName) && !col.generated,
-      );
-      const targetCols = copyable.map((col) => quoteIdent(col.name)).join(", ");
-      const stageCols = copyable
-        .map((col) => `${quoteIdent(col.originalName!)} AS ${quoteIdent(col.name)}`)
-        .join(", ");
-      const indexRenames = new Map(renameMap);
-      if (finalName !== original) indexRenames.set(original, finalName);
-      const indexSqls = indexRows
-        .map((r) => String(r[1] ?? "").trim())
-        .filter((sql) => sql && !droppedNames.some((name) => mentions(sql, name)))
-        .map((sql) => patchDuckDbIdentifiers(sql, indexRenames));
-
-      // The rows wait in a plain staging table while the real one is dropped
-      // and recreated under its own name, so a failed constraint reports
-      // the table the reader knows, not an internal one.
-      const stage = `${original}__tmp_rebuild_${++duckRebuildCounter}`;
-      await transact(async () => {
-        for (const seq of newSequences) {
-          let start = 1;
-          if (seq.source) {
-            const rows = await rowsFor(
-              `SELECT COALESCE(MAX(${quoteIdent(seq.source)}), 0) + 1 FROM ${quoteIdent(original)}`,
-            );
-            start = Math.max(1, Number(rows[0]?.[0] ?? 1));
-          }
-          await conn.query(
-            `CREATE SEQUENCE IF NOT EXISTS ${quoteIdent(seq.name)} START ${start}`,
-          );
-        }
-        if (copyable.length > 0) {
-          await conn.query(
-            `CREATE TABLE ${quoteIdent(stage)} AS SELECT ${stageCols} FROM ${quoteIdent(original)}`,
-          );
-        }
-        await conn.query(`DROP TABLE ${quoteIdent(original)}`);
-        await conn.query(
-          renderDuckDbCreateTable(finalName, patched, {
-            sequenceDefaults,
-            extraConstraints,
-          }),
-        );
-        if (copyable.length > 0) {
-          await conn.query(
-            `INSERT INTO ${quoteIdent(finalName)} (${targetCols}) SELECT ${targetCols} FROM ${quoteIdent(stage)}`,
-          );
-          await conn.query(`DROP TABLE ${quoteIdent(stage)}`);
-        }
-        for (const sql of indexSqls) await conn.query(sql);
-      });
     },
 
     async dropEntity(name, kind, schema = "main") {
@@ -2265,7 +2397,7 @@ export async function createDuckDbEngine(
       if (cols.length === 0) return "";
       const lines = cols.map((col) => {
         if (col.generated) {
-          return `  ${quoteIdent(col.name)} ${col.type} GENERATED ALWAYS AS (${col.generated.expression}) STORED`;
+          return `  ${quoteIdent(col.name)} ${col.type} GENERATED ALWAYS AS (${col.generated.expression})`;
         }
         const parts = [quoteIdent(col.name), col.type];
         if (col.notNull) parts.push("NOT NULL");
@@ -2490,6 +2622,8 @@ export async function createDuckDbEngine(
       "loadSampleDatabase",
       "loadBlankDatabase",
       "importSqlDump",
+      "createSchema",
+      "createTable",
       "rebuildTable",
       "dropEntity",
       "truncateTable",

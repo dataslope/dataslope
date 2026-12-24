@@ -21,6 +21,15 @@ async function runSql(page: Page, sql: string) {
   });
 }
 
+// Preview a table that was just created. The grid is only editable once the
+// schema tree knows the table, so wait for it to be listed there first.
+async function previewTable(page: Page, table: string) {
+  await expect(
+    page.locator(".sql-tree-item-name", { hasText: new RegExp(`^${table}$`) }),
+  ).toBeVisible({ timeout: 40_000 });
+  await runSql(page, `SELECT * FROM ${table};`);
+}
+
 // Right-click the first data row and return the "Duplicate row" menu item
 // (its label gains an ellipsis when it opens the dialog).
 async function openRowMenu(page: Page) {
@@ -60,7 +69,7 @@ for (const { id, route } of ENGINES) {
     await page.locator(".cm-content").waitFor({ timeout: 150_000 });
 
     await runSql(page, CONFLICTING);
-    await runSql(page, "SELECT * FROM zz_dup_conflict;");
+    await previewTable(page, "zz_dup_conflict");
     await expect(dataRows(page)).toHaveCount(1);
 
     const item = await openRowMenu(page);
@@ -69,7 +78,7 @@ for (const { id, route } of ENGINES) {
     await expect(item).toHaveText(/…$/);
     await item.click();
 
-    const dialog = page.locator(".sql-duplicate-popup");
+    const dialog = page.locator(".sql-drawer");
     await expect(dialog).toBeVisible();
     // Both unique columns are listed; the key defaults to the generated
     // option, the text column to an input seeded with a "(copy)" suggestion.
@@ -118,10 +127,10 @@ for (const { id, route } of ENGINES) {
         "INSERT INTO zz_dup_pair VALUES (1, 2, 'Ada');",
       ].join("\n"),
     );
-    await runSql(page, "SELECT * FROM zz_dup_pair;");
+    await previewTable(page, "zz_dup_pair");
     await (await openRowMenu(page)).click();
 
-    const dialog = page.locator(".sql-duplicate-popup");
+    const dialog = page.locator(".sql-drawer");
     await expect(dialog).toBeVisible();
     // Both members are asked about, and both may keep their value — one
     // member changing is enough to make the pair fresh.
@@ -165,14 +174,14 @@ test("SQLite: an INTEGER PRIMARY KEY duplicates without asking", async ({
       "INSERT INTO zz_dup_rowid (name) VALUES ('Ada');",
     ].join("\n"),
   );
-  await runSql(page, "SELECT * FROM zz_dup_rowid;");
+  await previewTable(page, "zz_dup_rowid");
   await expect(dataRows(page)).toHaveCount(1);
 
   const item = await openRowMenu(page);
   await expect(item).toHaveText("Duplicate row");
   await item.click();
 
-  await expect(page.locator(".sql-duplicate-popup")).toHaveCount(0);
+  await expect(page.locator(".sql-drawer")).toHaveCount(0);
   await expect(dataRows(page)).toHaveCount(2, { timeout: 60_000 });
   await expect(dataRows(page).nth(1).locator("td").nth(1)).toHaveText("2");
   await expect(dataRows(page).nth(1).locator("td").nth(2)).toHaveText("Ada");

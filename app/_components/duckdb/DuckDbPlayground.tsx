@@ -1,22 +1,5 @@
 "use client";
 
-import {
-  DndContext,
-  KeyboardSensor,
-  PointerSensor,
-  closestCenter,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from "@dnd-kit/core";
-import {
-  SortableContext,
-  arrayMove,
-  sortableKeyboardCoordinates,
-  useSortable,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import { CSS as DndCSS } from "@dnd-kit/utilities";
 import type { Compartment } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import {
@@ -41,23 +24,19 @@ import {
   FolderOpen,
   Info,
   ChevronDown,
-  Columns3,
   Database,
   DatabasePlus,
   FilePlus,
   FileJson,
   FileText,
-  GripVertical,
   History,
   Layers,
   Network,
   Pencil,
   Plus,
   Table,
-  Trash2,
   TriangleAlert,
   Upload,
-  X,
   FolderTree,
 } from "lucide-react";
 import React, {
@@ -100,8 +79,6 @@ import { DiamondRippleLoader } from "../mdx/loadingAnimations";
 import { SqlSettingsPanelContent } from "../sql/components/SqlSettingsPanel";
 import { SqlSettingsConfirmDialogs } from "../sql/components/SqlSettingsConfirmDialogs";
 import { DdlViewerDialog } from "../sql/components/DdlViewerDialog";
-import { DdlViewer } from "../sql/components/DdlViewer";
-import { useDiscardGuard } from "../sql/components/DiscardGuard";
 import { consumeStoppedNotice, STOPPED_NOTICE } from "../sql/utils/stopQuery";
 import { CloseTabConfirmDialog } from "../sql/components/CloseTabConfirmDialog";
 import { SwitchDatabaseDialog } from "../sql/components/SwitchDatabaseDialog";
@@ -110,6 +87,17 @@ import {
   formatSqlDumpValue,
 } from "../sql/utils/exportOrder";
 import { AddRowDialog } from "../sql/components/AddRowDialog";
+import {
+  useStructureDrawers,
+  type StructureBackend,
+} from "../sql/hooks/useStructureDrawers";
+import {
+  DUCKDB_STRUCTURE,
+  columnDraft,
+  referenceTargets,
+  structureColumnSpecs,
+} from "../sql/utils/structureModel";
+import { validateServerStructure } from "../sql/utils/structureValidation";
 import { SqlPlaygroundShell } from "../sql/components/SqlPlaygroundShell";
 import { SchemaActionDialogs } from "../sql/components/SchemaActionDialogs";
 import { ImportSqlDumpDialog } from "../sql/components/ImportSqlDumpDialog";
@@ -181,7 +169,6 @@ const DUCKDB_SAMPLE_DATABASES = duckdbAdapter.samples;
 const DUCKDB_BLANK_DATABASE = duckdbAdapter.blankSample!;
 import type {
   ColumnConstraintInfo,
-  ColumnSpec,
   ForeignKeyInfo,
   TableColumnInfo,
 } from "../runtime/sqlite";
@@ -211,13 +198,8 @@ import {
   DatabaseSelector,
   type DatabaseSelectorAction,
 } from "../sql/components/DatabaseSelector";
-import { GenExprEditor } from "../sql/components/GenExprEditor";
 import { SqlIconSidebar } from "../sql/components/SqlIconSidebar";
 import { ToastList } from "../sql/components/ToastList";
-import { ColumnFlag } from "../sql/components/ModifyStructureForm";
-import { FkCombobox } from "../sql/components/StructureCombobox";
-import { ColumnTypeCombobox } from "../sql/components/ColumnTypeCombobox";
-import { StructureTableHeader } from "../sql/components/StructureTableHeader";
 import { QueryHistoryPane } from "../sql/components/QueryHistoryPane";
 import { useQueryHistory } from "../sql/hooks/useQueryHistory";
 import { FilesPanel, type VirtualFile } from "./FilesPanel";
@@ -279,7 +261,6 @@ import {
   tableNameFromFilename,
   isDuckDbReadableFile,
 } from "./duckdbImport";
-import { FK_ACTIONS } from "../sql/constants";
 
 const PLAYGROUND_ID = duckdbAdapter.playgroundId;
 const STORAGE_PREFIX = duckdbAdapter.storagePrefix;
@@ -337,549 +318,17 @@ const INFINITE_SCROLL_PAGE_SIZE = 500;
 // transition can complete and be clearly visible to the user.
 const MIN_ANIMATION_MS = 300;
 
-// ─── DuckDB structure drawer types ────────────────────────────────────
-
-interface DuckDbStructureColumn {
-  id: string;
-  /** Existing columns keep their pre-edit name; new unsaved columns use null. */
-  originalName: string | null;
-  name: string;
-  type: string;
-  nullable: boolean;
-  /** Raw SQL default expression; an empty string means no DEFAULT clause. */
-  defaultValue: string;
-  isPk: boolean;
-  unique: boolean;
-  autoIncrement: boolean;
-  fkTable: string;
-  fkColumn: string;
-  fkOnDelete: string;
-  fkOnUpdate: string;
-  /** Non-null when this is a generated column. `expression` may be edited;
-   *  `originalExpression` records the pre-edit value for change detection.
-   *  DuckDB only supports STORED generated columns. */
-  generated: {
-    expression: string;
-    originalExpression: string;
-  } | null;
-}
-
-interface DuckDbStructureDialogState {
-  tableName: string;
-  newTableName: string;
-  columns: DuckDbStructureColumn[];
-  originalSignature: string;
-  /** Signature of a new-table form as it first opened, for the
-   *  unsaved-changes guard (`originalSignature` is empty there). */
-  pristineSignature?: string;
-}
-
-let _duckdbStructureIdCounter = 0;
-function newDuckDbStructureId(): string {
-  return `pgc_${++_duckdbStructureIdCounter}`;
-}
-
-const DUCKDB_TYPE_GROUPS = [
-  {
-    label: "Numbers",
-    types: [
-      "TINYINT",
-      "SMALLINT",
-      "INTEGER",
-      "BIGINT",
-      "HUGEINT",
-      "UTINYINT",
-      "USMALLINT",
-      "UINTEGER",
-      "UBIGINT",
-      "DECIMAL(18,3)",
-      "REAL",
-      "DOUBLE",
-    ],
-  },
-  {
-    label: "Text",
-    types: ["VARCHAR", "VARCHAR(255)", "TEXT", "CHAR(1)"],
-  },
-  { label: "Boolean / identifiers", types: ["BOOLEAN", "UUID"] },
-  { label: "JSON", types: ["JSON"] },
-  {
-    label: "Date / time",
-    types: ["DATE", "TIME", "TIMESTAMP", "TIMESTAMPTZ", "INTERVAL"],
-  },
-  { label: "Binary", types: ["BLOB"] },
-  {
-    label: "Nested",
-    // The free-text type input still accepts arbitrary composite
-    // expressions like `STRUCT(name VARCHAR, value DOUBLE)`.
-    types: ["INTEGER[]", "VARCHAR[]", "MAP(VARCHAR, INTEGER)"],
-  },
-] as const;
-
-// DuckDB has no serial pseudo-types and no working IDENTITY clause (it
-// parses `GENERATED BY DEFAULT AS IDENTITY` and then fails with "Constraint
-// not implemented!"). The form's "Identity" box therefore means a sequence
-// plus a `nextval` default, which the engine sets up on any integer-family
-// type and which the catalog reports back as that default.
-const DUCKDB_IDENTITY_TYPES = new Set([
-  "tinyint",
-  "smallint",
-  "integer",
-  "bigint",
-  "ubigint",
-  "uinteger",
-  "usmallint",
-  "utinyint",
-  "hugeint",
-]);
-// Accepts DuckDB type text including parameterized types
-// (`DECIMAL(10,2)`), array suffixes (`INTEGER[]`), and nested types
-// (`STRUCT(...)`, `MAP(K, V)`, `LIST(T)`).
-const DUCKDB_TYPE_VALIDATION_REGEX =
-  /^[A-Za-z_][A-Za-z0-9_]*(?:\s+[A-Za-z_][A-Za-z0-9_]*)*(?:\s*\([^()]*(?:\([^()]*\)[^()]*)*\))?(?:\s*\[\s*\])*$/;
-
-function normalizeDuckDbFkAction(action: string | undefined): string {
-  const normalized = (action || "NO ACTION").trim().toUpperCase();
-  return FK_ACTIONS.includes(normalized as (typeof FK_ACTIONS)[number])
-    ? normalized
-    : "NO ACTION";
-}
-
-/** Can this column type be auto-numbered from a sequence? Only an
- *  eligibility test: it says nothing about whether the column *is*
- *  auto-numbered. It used to be read that way, which ticked the Identity
- *  box on every INTEGER/BIGINT column and could not be unticked (the flag
- *  came from the type, not from state). */
-function canBeDuckDbIdentity(type: string): boolean {
-  return DUCKDB_IDENTITY_TYPES.has(type.trim().toLowerCase());
-}
-
-function duckdbStructureSignature(
-  state: Pick<DuckDbStructureDialogState, "newTableName" | "columns">,
-): string {
-  return JSON.stringify({
-    table: state.newTableName.trim(),
-    columns: state.columns.map((c) => ({
-      originalName: c.originalName,
-      name: c.name.trim(),
-      type: c.type.trim(),
-      nullable: c.nullable,
-      defaultValue: c.defaultValue.trim(),
-      isPk: c.isPk,
-      unique: c.unique,
-      autoIncrement: c.autoIncrement,
-      fkTable: c.fkTable,
-      fkColumn: c.fkColumn,
-      fkOnDelete: normalizeDuckDbFkAction(c.fkOnDelete),
-      fkOnUpdate: normalizeDuckDbFkAction(c.fkOnUpdate),
-      generated: c.generated
-        ? { expression: c.generated.expression.trim() }
-        : null,
-    })),
-  });
-}
-
-function validateDuckDbStructure(
-  state: DuckDbStructureDialogState | null,
-  tableColumns: Record<string, TableColumnInfo[]>,
-) {
-  const invalidColumnIds = new Set<string>();
-  const errors: string[] = [];
-  let hasTableNameError = false;
-  if (!state)
-    return {
-      invalidColumnIds,
-      errors,
-      hasTableNameError,
-      isValid: false,
-      isDirty: false,
-    };
-  const tableName = state.newTableName.trim();
-  const identifierRe = /^[A-Za-z_][A-Za-z0-9_]*$/;
-  if (!tableName) {
-    errors.push("Table name cannot be empty.");
-    hasTableNameError = true;
-  } else if (!identifierRe.test(tableName)) {
-    errors.push("Table name must be a valid unquoted DuckDB identifier.");
-    hasTableNameError = true;
-  }
-  const seen = new Map<string, string>();
-  for (const col of state.columns) {
-    if (col.generated) {
-      if (!col.generated.expression.trim()) {
-        errors.push(
-          `Generated column "${col.name || col.originalName || "unnamed"}" needs an expression.`,
-        );
-        invalidColumnIds.add(col.id);
-      }
-      continue;
-    }
-    const name = col.name.trim();
-    const lower = name.toLowerCase();
-    if (!name) {
-      errors.push("Column names cannot be empty.");
-      invalidColumnIds.add(col.id);
-    } else if (!identifierRe.test(name)) {
-      errors.push(`"${name}" is not a valid unquoted DuckDB identifier.`);
-      invalidColumnIds.add(col.id);
-    } else if (seen.has(lower)) {
-      errors.push(`Duplicate column name "${name}".`);
-      invalidColumnIds.add(col.id);
-      invalidColumnIds.add(seen.get(lower)!);
-    } else {
-      seen.set(lower, col.id);
-    }
-    const type = col.type.trim();
-    if (!type || !DUCKDB_TYPE_VALIDATION_REGEX.test(type)) {
-      errors.push(`"${name || "Unnamed column"}" has an invalid type.`);
-      invalidColumnIds.add(col.id);
-    }
-    if (
-      col.autoIncrement &&
-      !/^(tinyint|smallint|integer|bigint|hugeint|utinyint|usmallint|uinteger|ubigint)(\s*\([^)]*\))?$/i.test(type)
-    ) {
-      errors.push(
-        `"${name || "Unnamed column"}" must use an integer-family type for an IDENTITY column.`,
-      );
-      invalidColumnIds.add(col.id);
-    }
-    if ((col.fkTable && !col.fkColumn) || (!col.fkTable && col.fkColumn)) {
-      errors.push(
-        `"${name || "Unnamed column"}" has an incomplete foreign key.`,
-      );
-      invalidColumnIds.add(col.id);
-    }
-    if (col.fkTable && col.fkColumn) {
-      const targetColumns = tableColumns[col.fkTable] ?? [];
-      if (!targetColumns.some((target) => target.name === col.fkColumn)) {
-        errors.push(
-          `"${name || "Unnamed column"}" references a missing foreign key column.`,
-        );
-        invalidColumnIds.add(col.id);
-      }
-    }
-  }
-  return {
-    invalidColumnIds,
-    errors: Array.from(new Set(errors)),
-    hasTableNameError,
-    isValid: errors.length === 0,
-    isDirty: duckdbStructureSignature(state) !== state.originalSignature,
-  };
-}
-
-/** The form's columns as the engine's `ColumnSpec`s. Shared by the submit
- *  and the live preview so the statement shown is the statement run. */
-function duckdbDialogColumnSpecs(dialog: DuckDbStructureDialogState): ColumnSpec[] {
-  return dialog.columns.map((col) => ({
-    name: col.name.trim(),
-    type: col.type.trim(),
-    notNull: !col.nullable,
-    primaryKey: col.isPk,
-    unique: col.unique,
-    autoIncrement: col.autoIncrement,
-    defaultValue: col.defaultValue.trim() || undefined,
-    foreignKey:
-      col.fkTable && col.fkColumn
-        ? {
-            table: col.fkTable,
-            column: col.fkColumn,
-            onDelete: normalizeDuckDbFkAction(col.fkOnDelete),
-            onUpdate: normalizeDuckDbFkAction(col.fkOnUpdate),
-          }
-        : undefined,
-    originalName: col.originalName ?? undefined,
-    generated: col.generated
-      ? {
-          expression: col.generated.expression.trim(),
-          storageType: "STORED" as const,
-        }
-      : undefined,
-  }));
-}
-
-function makeNewDuckDbColumn(): DuckDbStructureColumn {
-  return {
-    id: newDuckDbStructureId(),
-    originalName: null,
-    name: "",
-    type: "VARCHAR",
-    nullable: true,
-    defaultValue: "",
-    isPk: false,
-    unique: false,
-    autoIncrement: false,
-    fkTable: "",
-    fkColumn: "",
-    fkOnDelete: "NO ACTION",
-    fkOnUpdate: "NO ACTION",
-    generated: null,
-  };
-}
-
-function DuckDbTypeSelector({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <ColumnTypeCombobox
-      value={value}
-      onChange={onChange}
-      groups={DUCKDB_TYPE_GROUPS}
-      isValidCustomType={(type) => DUCKDB_TYPE_VALIDATION_REGEX.test(type)}
-      placeholder="e.g. varchar(255)"
-      classPrefix="duckdb-type"
-    />
-  );
-}
-
-function DuckDbStructureColumnRow({
-  col,
-  onChange,
-  onRemove,
-  hasError,
-  onBlurName,
-  knownTables,
-  columnsByTable,
-}: {
-  col: DuckDbStructureColumn;
-  onChange: (patch: Partial<DuckDbStructureColumn>) => void;
-  onRemove: () => void;
-  hasError?: boolean;
-  onBlurName?: () => void;
-  knownTables: string[];
-  columnsByTable: Record<string, TableColumnInfo[]>;
-}) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: col.id });
-
-  const style: React.CSSProperties = {
-    transform: DndCSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0.5 : undefined,
-    position: isDragging ? "relative" : undefined,
-    zIndex: isDragging ? 1 : undefined,
-  };
-  const fkTargetColumns = col.fkTable
-    ? (columnsByTable[col.fkTable] ?? [])
-    : [];
-  const identityAllowed = canBeDuckDbIdentity(col.type);
-
-  return (
-    <tr
-      ref={setNodeRef}
-      style={style}
-      className="sql-modify-col-row"
-      {...attributes}
-    >
-      <td className="sql-modify-drag-cell">
-        <span
-          className="sql-modify-drag-handle"
-          title="Drag to reorder"
-          {...listeners}
-        >
-          <GripVertical size={14} aria-hidden="true" />
-        </span>
-      </td>
-      <td>
-        <label className="sql-modify-cell-field">
-          <input
-            className={`sql-rename-input sql-modify-col-name${hasError ? " sql-modify-col-name-error" : ""}`}
-            value={col.name}
-            onChange={(e) => onChange({ name: e.target.value })}
-            onBlur={onBlurName}
-            placeholder="column name"
-            aria-label="Column name"
-            data-col-id={col.id}
-          />
-        </label>
-      </td>
-      <td>
-        <DuckDbTypeSelector
-          value={col.type}
-          onChange={(type) => onChange({ type })}
-        />
-      </td>
-      <td>
-        <ColumnFlag
-          checked={!col.nullable}
-          onChange={(notNull) => onChange({ nullable: !notNull })}
-          label="Not null"
-          showLabel={false}
-        />
-      </td>
-      <td>
-        <ColumnFlag
-          checked={col.isPk}
-          onChange={(isPk) => onChange({ isPk })}
-          label="Primary key"
-          showLabel={false}
-        />
-      </td>
-      <td>
-        <ColumnFlag
-          checked={col.unique}
-          onChange={(unique) => onChange({ unique })}
-          label="Unique"
-          showLabel={false}
-        />
-      </td>
-      <td>
-        <ColumnFlag
-          checked={col.autoIncrement}
-          onChange={(autoIncrement) => onChange({ autoIncrement })}
-          label="Identity"
-          showLabel={false}
-          disabled={!identityAllowed}
-        />
-      </td>
-      <td>
-        <label className="sql-modify-cell-field">
-          <input
-            className="sql-rename-input sql-modify-col-default"
-            value={col.defaultValue}
-            onChange={(e) => onChange({ defaultValue: e.target.value })}
-            placeholder="'text' or 0"
-            aria-label="Default value"
-            disabled={col.autoIncrement}
-          />
-        </label>
-      </td>
-      <td>
-        <FkCombobox
-          value={col.fkTable}
-          onChange={(fkTable) => onChange({ fkTable, fkColumn: "" })}
-          options={knownTables}
-          placeholder="(none)"
-          ariaLabel="Foreign key target table"        />
-      </td>
-      <td>
-        <FkCombobox
-          value={col.fkColumn}
-          onChange={(fkColumn) => onChange({ fkColumn })}
-          options={fkTargetColumns.map((target) => target.name)}
-          placeholder="(column)"
-          ariaLabel="Foreign key target column"          disabled={!col.fkTable}
-        />
-      </td>
-      <td>
-        <label className="sql-modify-cell-field">
-          <select
-            className="sql-modify-col-type sql-modify-fk-cascade"
-            value={col.fkOnDelete}
-            onChange={(e) => onChange({ fkOnDelete: e.target.value })}
-            aria-label="On delete action"
-            disabled={!col.fkTable}
-          >
-            {FK_ACTIONS.map((action) => (
-              <option key={action} value={action}>
-                {action}
-              </option>
-            ))}
-          </select>
-        </label>
-      </td>
-      <td>
-        <label className="sql-modify-cell-field">
-          <select
-            className="sql-modify-col-type sql-modify-fk-cascade"
-            value={col.fkOnUpdate}
-            onChange={(e) => onChange({ fkOnUpdate: e.target.value })}
-            aria-label="On update action"
-            disabled={!col.fkTable}
-          >
-            {FK_ACTIONS.map((action) => (
-              <option key={action} value={action}>
-                {action}
-              </option>
-            ))}
-          </select>
-        </label>
-      </td>
-      <td>
-        <button
-          type="button"
-          className="sql-modify-col-remove"
-          onClick={onRemove}
-          aria-label={`Remove column ${col.name || "unnamed column"}`}
-          title="Remove column"
-        >
-          <Trash2 size={13} aria-hidden="true" />
-        </button>
-      </td>
-    </tr>
-  );
-}
-
-/** Row for a generated column inside the DuckDB structure drawer.
- *  DuckDB only supports STORED generated columns, so there is no
- *  storage-type selector, only the expression is editable. */
-function PgGeneratedColumnRow({
-  col,
-  onExpressionChange,
-  onRemove,
-  theme,
-}: {
-  col: DuckDbStructureColumn;
-  onExpressionChange: (id: string, expression: string) => void;
-  onRemove: (id: string) => void;
-  theme: string;
-}) {
-  const gen = col.generated!;
-  return (
-    <tr className="sql-modify-col-row sql-modify-gen-row">
-      <td>
-        <div className="sql-modify-gen-name">
-          <span
-            className="sql-modify-gen-name-text"
-            title={col.originalName ?? col.name}
-          >
-            {col.originalName ?? col.name}
-          </span>
-        </div>
-      </td>
-      <td className="sql-modify-gen-storage-cell">
-        <span className="sql-modify-col-type-badge">{col.type || "—"}</span>
-      </td>
-      <td className="sql-modify-gen-expr-cell">
-        <GenExprEditor
-          value={gen.expression}
-          onChange={(expression) => onExpressionChange(col.id, expression)}
-          placeholder="e.g. price * quantity"
-          ariaLabel={`Generation expression for ${col.originalName}`}
-          isPostgres
-          theme={theme}
-        />
-      </td>
-      <td className="sql-modify-gen-storage-cell">
-        <span className="sql-modify-col-type-badge">Stored</span>
-      </td>
-      <td>
-        <button
-          type="button"
-          className="sql-modify-col-remove"
-          onClick={() => onRemove(col.id)}
-          aria-label={`Remove generated column ${col.originalName ?? col.name}`}
-          title="Remove column"
-        >
-          <Trash2 size={13} aria-hidden="true" />
-        </button>
-      </td>
-    </tr>
-  );
-}
-
 const storageKey = (key: string) => `${STORAGE_PREFIX}${key}`;
 const DEFAULT_PAGE_SIZE = 50;
+/** The key column a new table starts with. */
+const newKeyColumn = () =>
+  columnDraft({
+    name: "id",
+    type: "BIGINT",
+    notNull: true,
+    primaryKey: true,
+    autoIncrement: true,
+  });
 
 const RUNTIME_INFO: RuntimeInfo = {
   language: "DuckDB",
@@ -1186,107 +635,8 @@ function DuckDbPlaygroundInner() {
     [],
   );
 
-  // ─── View Structure drawer state ──────────────────────────────────────
-  const [viewStructureDialog, setViewStructureDialog] =
-    useState<DuckDbStructureDialogState | null>(null);
-  const [viewStructureTouchedColIds, setViewStructureTouchedColIds] = useState<
-    Set<string>
-  >(new Set());
-  const [viewStructurePendingFocusId, setViewStructurePendingFocusId] = useState<
-    string | null
-  >(null);
-  const viewStructureBodyRef = useRef<HTMLDivElement | null>(null);
   const schemaSelectorTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const [addTableDialog, setAddTableDialog] =
-    useState<DuckDbStructureDialogState | null>(null);
-  const [addTableTouchedColIds, setAddTableTouchedColIds] = useState<
-    Set<string>
-  >(new Set());
-  const [addTablePendingFocusId, setAddTablePendingFocusId] = useState<
-    string | null
-  >(null);
-  const addTableBodyRef = useRef<HTMLDivElement | null>(null);
   const [addRowDialog, setAddRowDialog] = useState<AddRowDialogState | null>(null);
-  const duckdbStructureSensors = useSensors(
-    useSensor(PointerSensor),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    }),
-  );
-  const duckdbStructureValidation = useMemo(
-    () => validateDuckDbStructure(viewStructureDialog, columnsByEntity),
-    [viewStructureDialog, columnsByEntity],
-  );
-  // New columns only surface empty-name errors once touched (blurred) or
-  // named; existing columns show validation errors immediately.
-  const viewStructureDisplayValidation = useMemo(() => {
-    if (!viewStructureDialog) {
-      return {
-        invalidColumnIds: new Set<string>(),
-        errors: [] as string[],
-        hasTableNameError: false,
-        isValid: false,
-        isDirty: false,
-      };
-    }
-    const displayCols = viewStructureDialog.columns.filter(
-      (c) =>
-        c.generated ||
-        c.originalName !== null ||
-        c.name.trim() ||
-        viewStructureTouchedColIds.has(c.id),
-    );
-    return validateDuckDbStructure(
-      { ...viewStructureDialog, columns: displayCols },
-      columnsByEntity,
-    );
-  }, [viewStructureDialog, viewStructureTouchedColIds, columnsByEntity]);
-  const addTableValidation = useMemo(
-    () => validateDuckDbStructure(addTableDialog, columnsByEntity),
-    [addTableDialog, columnsByEntity],
-  );
-  // Columns only surface empty-name errors once touched (blurred) or named.
-  const addTableDisplayValidation = useMemo(() => {
-    if (!addTableDialog) {
-      return {
-        invalidColumnIds: new Set<string>(),
-        errors: [] as string[],
-        hasTableNameError: false,
-        isValid: false,
-        isDirty: false,
-      };
-    }
-    const displayCols = addTableDialog.columns.filter(
-      (c) => c.generated || c.name.trim() || addTableTouchedColIds.has(c.id),
-    );
-    return validateDuckDbStructure(
-      { ...addTableDialog, columns: displayCols },
-      columnsByEntity,
-    );
-  }, [addTableDialog, addTableTouchedColIds, columnsByEntity]);
-
-  // Every way of closing a structure drawer (Escape, a click outside, the X,
-  // Cancel) goes through these, so a half-written definition is not lost to
-  // one stray keypress.
-  const addTableGuard = useDiscardGuard({
-    isDirty:
-      addTableDialog !== null &&
-      duckdbStructureSignature(addTableDialog) !== addTableDialog.pristineSignature,
-    onDiscard: useCallback(() => {
-      setAddTableDialog(null);
-      setAddTableTouchedColIds(new Set());
-    }, []),
-    title: "Discard this table?",
-    description: "The table you were defining has not been created.",
-  });
-  const viewStructureGuard = useDiscardGuard({
-    isDirty: viewStructureDialog !== null && duckdbStructureValidation.isDirty,
-    onDiscard: useCallback(() => {
-      setViewStructureDialog(null);
-      setViewStructureTouchedColIds(new Set());
-    }, []),
-    description: "Your edits to this table's structure have not been saved.",
-  });
 
   // ─── Refs ─────────────────────────────────────────────────────────────
   const editorHostRef = useRef<HTMLDivElement | null>(null);
@@ -1867,30 +1217,6 @@ function DuckDbPlaygroundInner() {
     activeDbId,
     run: runSqlForTab,
   });
-
-  // Focus the newly added column's name input in the View/Edit Structure drawer.
-  useEffect(() => {
-    if (!viewStructurePendingFocusId) return;
-    const input = viewStructureBodyRef.current?.querySelector<HTMLElement>(
-      `[data-col-id="${viewStructurePendingFocusId}"]`,
-    );
-    if (input) {
-      input.focus();
-      setViewStructurePendingFocusId(null);
-    }
-  }, [viewStructurePendingFocusId]);
-
-  // Focus the newly added column's name input in the Add Table drawer.
-  useEffect(() => {
-    if (!addTablePendingFocusId) return;
-    const input = addTableBodyRef.current?.querySelector<HTMLElement>(
-      `[data-col-id="${addTablePendingFocusId}"]`,
-    );
-    if (input) {
-      input.focus();
-      setAddTablePendingFocusId(null);
-    }
-  }, [addTablePendingFocusId]);
 
   useEffect(() => {
     tabsRef.current = tabs;
@@ -3629,161 +2955,73 @@ function DuckDbPlaygroundInner() {
     };
   }, []);
 
-  // ─── View Structure drawer ────────────────────────────────────────────
+  // ─── Structure drawer ─────────────────────────────────────────────────
 
-  const openViewStructure = useCallback(
-    async (name: string) => {
+  const structureBackend = useMemo<StructureBackend>(() => {
+    const requireEngine = () => {
       const engine = engineRef.current;
-      if (!engine) return;
-      try {
-        const schema = selectedSchemaRef.current;
-        const [cols, fks, constraints] = await Promise.all([
-          engine.listColumns(name, schema),
-          engine.listForeignKeys(name, schema),
-          engine.getColumnConstraintInfo(name, schema),
-        ]);
-        const fkByCol = new Map<string, ForeignKeyInfo>();
-        for (const fk of fks) fkByCol.set(fk.from, fk);
-        const constraintsByCol = new Map(constraints.map((c) => [c.name, c]));
-        const columns = cols.map<DuckDbStructureColumn>((c) => {
-          const fk = fkByCol.get(c.name);
-          const constraint = constraintsByCol.get(c.name);
-          const isAutoIncrement =
-            constraint?.isAutoIncrement ??
-            /^nextval\s*\(/i.test(c.defaultValue ?? "");
-          return {
-            id: newDuckDbStructureId(),
-            originalName: c.name,
-            name: c.name,
-            type: c.type || "VARCHAR",
-            nullable: !c.notNull,
-            defaultValue: isAutoIncrement ? "" : (c.defaultValue ?? ""),
-            isPk: c.pk > 0,
-            unique: constraint?.isUnique ?? false,
-            autoIncrement: isAutoIncrement,
-            fkTable: fk?.table ?? "",
-            fkColumn: fk?.to ?? "",
-            fkOnDelete: normalizeDuckDbFkAction(fk?.onDelete),
-            fkOnUpdate: normalizeDuckDbFkAction(fk?.onUpdate),
-            generated: c.generated
-              ? {
-                expression: c.generated.expression,
-                originalExpression: c.generated.expression,
-              }
-              : null,
-          };
-        });
-        const nextDialog = {
-          tableName: name,
-          newTableName: name,
-          columns,
-          originalSignature: "",
-        };
-        setViewStructureDialog({
-          ...nextDialog,
-          originalSignature: duckdbStructureSignature(nextDialog),
-        });
-      } catch (err) {
-        showToast(
-          `Couldn't load structure: ${err instanceof Error ? err.message : String(err)}`,
-          "warn",
-        );
-      }
-    },
-    [showToast],
-  );
-
-  const submitViewStructure = useCallback(async () => {
-    const dialog = viewStructureDialog;
-    const engine = engineRef.current;
-    if (!dialog || !engine) return;
-    const validation = validateDuckDbStructure(dialog, columnsByEntity);
-    if (!validation.isValid) {
-      showToast(
-        validation.errors[0] ?? "Fix validation errors before saving.",
-        "warn",
-      );
-      return;
-    }
-    if (!validation.isDirty) return;
-    try {
-      await engine.rebuildTable({
-        originalName: dialog.tableName,
-        newName: dialog.newTableName.trim(),
-        columns: duckdbDialogColumnSpecs(dialog),
-      });
-      await refreshSchema();
-      showToast(`Updated structure of "${dialog.newTableName.trim()}".`);
-      setViewStructureDialog(null);
-    } catch (err) {
-      showToast(
-        `Update failed: ${err instanceof Error ? err.message : String(err)}`,
-        "warn",
-      );
-    }
-  }, [viewStructureDialog, columnsByEntity, refreshSchema, showToast]);
-
-  const openAddTable = useCallback(() => {
-    setAddTableTouchedColIds(new Set());
-    const initial = {
-      tableName: "",
-      newTableName: "new_table",
-      columns: [
-        {
-          id: newDuckDbStructureId(),
-          originalName: null,
-          name: "id",
-          type: "BIGINT",
-          nullable: false,
-          defaultValue: "",
-          isPk: true,
-          unique: false,
-          autoIncrement: true,
-          fkTable: "",
-          fkColumn: "",
-          fkOnDelete: "NO ACTION",
-          fkOnUpdate: "NO ACTION",
-          generated: null,
-        },
-      ],
-      originalSignature: "",
+      if (!engine) throw new Error("The database is still loading.");
+      return engine;
     };
-    setAddTableDialog({
-      ...initial,
-      pristineSignature: duckdbStructureSignature(initial),
-    });
-  }, []);
-
-  const submitAddTable = useCallback(async () => {
-    const dialog = addTableDialog;
-    const engine = engineRef.current;
-    if (!dialog || !engine) return;
-    const validation = validateDuckDbStructure(dialog, columnsByEntity);
-    if (!validation.isValid) {
-      // Mark all columns as touched so errors are shown in the form.
-      setAddTableTouchedColIds(new Set(dialog.columns.map((c) => c.id)));
-      showToast(
-        validation.errors[0] ?? "Fix validation errors before saving.",
-        "warn",
-      );
-      return;
-    }
-    const trimmedName = dialog.newTableName.trim();
-    try {
-      await engine.createTable(
-        trimmedName,
-        duckdbDialogColumnSpecs(dialog),
-      );
-      await refreshSchema();
-      showToast(`Created table "${trimmedName}".`);
-      setAddTableDialog(null);
-    } catch (err) {
-      showToast(
-        `Create failed: ${err instanceof Error ? err.message : String(err)}`,
-        "warn",
-      );
-    }
-  }, [addTableDialog, columnsByEntity, refreshSchema, showToast]);
+    return {
+      load: async (table) => {
+        const engine = requireEngine();
+        const schema = selectedSchemaRef.current;
+        const [columns, foreignKeys] = await Promise.all([
+          engine.listColumns(table, schema),
+          engine.listForeignKeys(table, schema),
+        ]);
+        return {
+          columns,
+          foreignKeys,
+          isAutoIncrement: (c) =>
+            c.identity === true || /^nextval\s*\(/i.test(c.defaultValue ?? ""),
+        };
+      },
+      referenceColumns: async (table) =>
+        referenceTargets(
+          columnsByEntity[table] ??
+            (await requireEngine().listColumns(table, selectedSchemaRef.current)),
+        ),
+      validate: (state) =>
+        validateServerStructure(DUCKDB_STRUCTURE, state, columnsByEntity),
+      createSql: (state) =>
+        previewDuckDbCreateTable(
+          selectedSchemaRef.current,
+          state.newName,
+          structureColumnSpecs(DUCKDB_STRUCTURE, state.columns),
+        ),
+      create: async (state) => {
+        const engine = requireEngine();
+        await engine.createTable(
+          state.newName.trim(),
+          structureColumnSpecs(DUCKDB_STRUCTURE, state.columns),
+          selectedSchemaRef.current,
+        );
+        await refreshSchema();
+      },
+      plan: async (spec) =>
+        requireEngine().previewRebuild(spec, selectedSchemaRef.current),
+      rebuild: async (spec) => {
+        await requireEngine().rebuildTable(spec, selectedSchemaRef.current);
+        await refreshSchema();
+      },
+    };
+  }, [columnsByEntity, refreshSchema]);
+  const { openStructure, openNewTable, structureDrawers } = useStructureDrawers(
+    {
+      dialect: DUCKDB_STRUCTURE,
+      backend: structureBackend,
+      tables,
+      theme: editorTheme,
+      firstColumn: newKeyColumn,
+      onDropTable: useCallback(
+        (name: string) => requestDropEntity(name, "table"),
+        [requestDropEntity],
+      ),
+      showToast,
+    },
+  );
 
   // ─── Export database helpers ──────────────────────────────────────────
 
@@ -4822,293 +4060,7 @@ function DuckDbPlaygroundInner() {
           onClearAllDataConfirm={clearAllLocalData}
         />
 
-        {/* ── View/Edit Structure drawer ── */}
-        <Dialog.Root
-          open={viewStructureDialog !== null}
-          onOpenChange={(next) => {
-            if (!next) viewStructureGuard.requestClose();
-          }}
-        >
-          <Dialog.Portal>
-            <Dialog.Backdrop className="confirm-backdrop sql-modify-backdrop" />
-            <Dialog.Popup className="sql-modify-drawer sql-structure-drawer">
-              <header className="sql-modify-drawer-header">
-                <div className="sql-modify-drawer-heading">
-                  <Dialog.Title className="sql-modify-drawer-title">
-                    View/Edit Structure
-                  </Dialog.Title>
-                </div>
-                <Dialog.Close
-                  className="sql-modify-drawer-close"
-                  aria-label="Close"
-                >
-                  <X size={16} aria-hidden="true" />
-                </Dialog.Close>
-              </header>
-              {viewStructureDialog && (
-                <div className="sql-modify-body" ref={viewStructureBodyRef}>
-                  <label className="sql-modify-field">
-                    <span className="sql-modify-field-label">Table name</span>
-                    <div className="sql-modify-table-name-wrap">
-                      <Table
-                        size={14}
-                        className="sql-modify-table-name-icon"
-                        aria-hidden="true"
-                      />
-                      <input
-                        className={`sql-rename-input sql-modify-table-name-input${duckdbStructureValidation.hasTableNameError ? " sql-modify-col-name-error" : ""}`}
-                        value={viewStructureDialog.newTableName}
-                        onChange={(e) =>
-                          setViewStructureDialog((prev) =>
-                            prev
-                              ? { ...prev, newTableName: e.target.value }
-                              : null,
-                          )
-                        }
-                      />
-                    </div>
-                  </label>
-                  {(() => {
-                    const regularCols = viewStructureDialog.columns.filter(
-                      (c) => !c.generated,
-                    );
-                    const generatedCols = viewStructureDialog.columns.filter(
-                      (c) => c.generated !== null,
-                    );
-                    return (
-                      <>
-                        <div className="sql-modify-columns">
-                          <div className="sql-modify-cols-header">
-                            <span className="sql-modify-cols-title">
-                              <Columns3
-                                size={13}
-                                className="sql-modify-cols-icon"
-                                aria-hidden="true"
-                              />
-                              Columns
-                            </span>
-                            <span className="sql-modify-cols-count">
-                              {/* The editor always renders one blank row for
-                                  adding a column; counting it told the user a
-                                  5-column table had 6. */}
-                              {
-                                regularCols.filter((c) => c.name.trim() !== "")
-                                  .length
-                              }
-                            </span>
-                          </div>
-                          <DndContext
-                            sensors={duckdbStructureSensors}
-                            collisionDetection={closestCenter}
-                            onDragEnd={(event: DragEndEvent) => {
-                              const { active, over } = event;
-                              if (!over || active.id === over.id) return;
-                              const cols = viewStructureDialog.columns;
-                              const oldIndex = cols.findIndex(
-                                (c) => c.id === active.id,
-                              );
-                              const newIndex = cols.findIndex(
-                                (c) => c.id === over.id,
-                              );
-                              if (oldIndex === -1 || newIndex === -1) return;
-                              setViewStructureDialog({
-                                ...viewStructureDialog,
-                                columns: arrayMove(cols, oldIndex, newIndex),
-                              });
-                            }}
-                          >
-                            <SortableContext
-                              items={regularCols.map((c) => c.id)}
-                              strategy={verticalListSortingStrategy}
-                            >
-                              <div className="sql-modify-table-wrap">
-                                <table className="sql-modify-table">
-                                  <StructureTableHeader />
-                                  <tbody>
-                                    {regularCols.map((col) => (
-                                      <DuckDbStructureColumnRow
-                                        key={col.id}
-                                        col={col}
-                                        onChange={(patch) =>
-                                          setViewStructureDialog((prev) =>
-                                            prev
-                                              ? {
-                                                ...prev,
-                                                columns: prev.columns.map(
-                                                  (c) =>
-                                                    c.id === col.id
-                                                      ? { ...c, ...patch }
-                                                      : c,
-                                                ),
-                                              }
-                                              : null,
-                                          )
-                                        }
-                                        onRemove={() =>
-                                          setViewStructureDialog((prev) =>
-                                            prev
-                                              ? {
-                                                ...prev,
-                                                columns: prev.columns.filter(
-                                                  (c) => c.id !== col.id,
-                                                ),
-                                              }
-                                              : null,
-                                          )
-                                        }
-                                        hasError={viewStructureDisplayValidation.invalidColumnIds.has(
-                                          col.id,
-                                        )}
-                                        onBlurName={() =>
-                                          setViewStructureTouchedColIds(
-                                            (prev) =>
-                                              new Set([...prev, col.id]),
-                                          )
-                                        }
-                                        knownTables={tables}
-                                        columnsByTable={columnsByEntity}
-                                      />
-                                    ))}
-                                  </tbody>
-                                </table>
-                              </div>
-                            </SortableContext>
-                          </DndContext>
-                        </div>
-                        <button
-                          type="button"
-                          className="confirm-btn confirm-btn-secondary sql-modify-add"
-                          onClick={() => {
-                            const newCol = makeNewDuckDbColumn();
-                            setViewStructurePendingFocusId(newCol.id);
-                            setViewStructureDialog((prev) => {
-                              if (!prev) return null;
-                              const firstGenIdx = prev.columns.findIndex(
-                                (col) => col.generated,
-                              );
-                              const insertAt =
-                                firstGenIdx === -1
-                                  ? prev.columns.length
-                                  : firstGenIdx;
-                              const nextColumns = [...prev.columns];
-                              nextColumns.splice(insertAt, 0, newCol);
-                              return { ...prev, columns: nextColumns };
-                            });
-                          }}
-                        >
-                          <Plus size={12} aria-hidden="true" /> Add column
-                        </button>
-                        {viewStructureDisplayValidation.errors.length > 0 && (
-                          <div className="sql-modify-validation" role="alert">
-                            {viewStructureDisplayValidation.errors.map((error) => (
-                              <div key={error}>{error}</div>
-                            ))}
-                          </div>
-                        )}
-                        {generatedCols.length > 0 && (
-                          <div className="sql-modify-gen-section">
-                            <div className="sql-modify-gen-section-header">
-                              Generated columns
-                            </div>
-                            <div className="sql-modify-table-wrap">
-                              <table className="sql-modify-table">
-                                <thead>
-                                  <tr>
-                                    <th>Name</th>
-                                    <th>Type</th>
-                                    <th>Expression</th>
-                                    <th>Storage</th>
-                                    <th>Actions</th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  {generatedCols.map((col) => (
-                                    <PgGeneratedColumnRow
-                                      key={col.id}
-                                      col={col}
-                                      theme={editorTheme}
-                                      onExpressionChange={(id, expression) =>
-                                        setViewStructureDialog((prev) =>
-                                          prev
-                                            ? {
-                                              ...prev,
-                                              columns: prev.columns.map(
-                                                (c) =>
-                                                  c.id === id && c.generated
-                                                    ? {
-                                                      ...c,
-                                                      generated: {
-                                                        ...c.generated,
-                                                        expression,
-                                                      },
-                                                    }
-                                                    : c,
-                                              ),
-                                            }
-                                            : null,
-                                        )
-                                      }
-                                      onRemove={(id) =>
-                                        setViewStructureDialog((prev) =>
-                                          prev
-                                            ? {
-                                              ...prev,
-                                              columns: prev.columns.filter(
-                                                (c) => c.id !== id,
-                                              ),
-                                            }
-                                            : null,
-                                        )
-                                      }
-                                    />
-                                  ))}
-                                </tbody>
-                              </table>
-                            </div>
-                            <p className="sql-modify-pg-note">
-                              <Pencil size={12} aria-hidden="true" />
-                              DuckDB generated columns are stored. Editing
-                              the expression rebuilds the table structure.
-                            </p>
-                          </div>
-                        )}
-                      </>
-                    );
-                  })()}
-                </div>
-              )}
-              <footer className="sql-modify-drawer-footer">
-                <button
-                  type="button"
-                  className="confirm-btn confirm-btn-danger sql-modify-drawer-drop"
-                  onClick={() => {
-                    const name = viewStructureDialog?.tableName;
-                    setViewStructureDialog(null);
-                    setViewStructureTouchedColIds(new Set());
-                    if (name) requestDropEntity(name, "table");
-                  }}
-                >
-                  Drop Table
-                </button>
-                <Dialog.Close className="confirm-btn confirm-btn-secondary">
-                  Cancel
-                </Dialog.Close>
-                <button
-                  type="button"
-                  className="confirm-btn confirm-btn-primary"
-                  onClick={() => void submitViewStructure()}
-                  disabled={
-                    !viewStructureDialog ||
-                    !duckdbStructureValidation.isDirty ||
-                    !duckdbStructureValidation.isValid
-                  }
-                >
-                  Save
-                </button>
-              </footer>
-            </Dialog.Popup>
-          </Dialog.Portal>
-        </Dialog.Root>
+        {structureDrawers}
 
         {/* ── Add Row drawer ── */}
         <AddRowDialog
@@ -5143,197 +4095,6 @@ function DuckDbPlaygroundInner() {
           onCopyFailed={() => showToast("Couldn't copy to clipboard.", "warn")}
         />
 
-        {/* ── Add Table drawer ── */}
-        <Dialog.Root
-          open={addTableDialog !== null}
-          onOpenChange={(next) => {
-            if (!next) addTableGuard.requestClose();
-          }}
-        >
-          <Dialog.Portal>
-            <Dialog.Backdrop className="confirm-backdrop sql-modify-backdrop" />
-            <Dialog.Popup className="sql-modify-drawer">
-              <header className="sql-modify-drawer-header">
-                <div className="sql-modify-drawer-heading">
-                  <Dialog.Title className="sql-modify-drawer-title">
-                    Add Table
-                  </Dialog.Title>
-                  <Dialog.Description className="sql-modify-drawer-subtitle">
-                    Create a new table
-                  </Dialog.Description>
-                </div>
-                <Dialog.Close
-                  className="sql-modify-drawer-close"
-                  aria-label="Close"
-                >
-                  <X size={16} aria-hidden="true" />
-                </Dialog.Close>
-              </header>
-              {addTableDialog && (
-                <div className="sql-modify-body" ref={addTableBodyRef}>
-                  <label className="sql-modify-field">
-                    <span className="sql-modify-field-label">Table name</span>
-                    <div className="sql-modify-table-name-wrap">
-                      <Table
-                        size={14}
-                        className="sql-modify-table-name-icon"
-                        aria-hidden="true"
-                      />
-                      <input
-                        className={`sql-rename-input sql-modify-table-name-input${addTableDisplayValidation.hasTableNameError ? " sql-modify-col-name-error" : ""}`}
-                        value={addTableDialog.newTableName}
-                        onChange={(e) =>
-                          setAddTableDialog((prev) =>
-                            prev
-                              ? { ...prev, newTableName: e.target.value }
-                              : null,
-                          )
-                        }
-                      />
-                    </div>
-                  </label>
-                  {(() => {
-                    const regularCols = addTableDialog.columns.filter(
-                      (c) => !c.generated,
-                    );
-                    return (
-                      <>
-                        <div className="sql-modify-columns">
-                          <DndContext
-                            sensors={duckdbStructureSensors}
-                            collisionDetection={closestCenter}
-                            onDragEnd={(event: DragEndEvent) => {
-                              const { active, over } = event;
-                              if (!over || active.id === over.id) return;
-                              const cols = addTableDialog.columns;
-                              const oldIndex = cols.findIndex(
-                                (c) => c.id === active.id,
-                              );
-                              const newIndex = cols.findIndex(
-                                (c) => c.id === over.id,
-                              );
-                              if (oldIndex === -1 || newIndex === -1) return;
-                              setAddTableDialog({
-                                ...addTableDialog,
-                                columns: arrayMove(cols, oldIndex, newIndex),
-                              });
-                            }}
-                          >
-                            <SortableContext
-                              items={regularCols.map((c) => c.id)}
-                              strategy={verticalListSortingStrategy}
-                            >
-                              <div className="sql-modify-table-wrap">
-                                <table className="sql-modify-table">
-                                  <StructureTableHeader />
-                                  <tbody>
-                                    {regularCols.map((col) => (
-                                      <DuckDbStructureColumnRow
-                                        key={col.id}
-                                        col={col}
-                                        onChange={(patch) =>
-                                          setAddTableDialog((prev) =>
-                                            prev
-                                              ? {
-                                                ...prev,
-                                                columns: prev.columns.map(
-                                                  (c) =>
-                                                    c.id === col.id
-                                                      ? { ...c, ...patch }
-                                                      : c,
-                                                ),
-                                              }
-                                              : null,
-                                          )
-                                        }
-                                        onRemove={() =>
-                                          setAddTableDialog((prev) =>
-                                            prev
-                                              ? {
-                                                ...prev,
-                                                columns: prev.columns.filter(
-                                                  (c) => c.id !== col.id,
-                                                ),
-                                              }
-                                              : null,
-                                          )
-                                        }
-                                        hasError={addTableDisplayValidation.invalidColumnIds.has(
-                                          col.id,
-                                        )}
-                                        onBlurName={() =>
-                                          setAddTableTouchedColIds(
-                                            (prev) =>
-                                              new Set([...prev, col.id]),
-                                          )
-                                        }
-                                        knownTables={tables}
-                                        columnsByTable={columnsByEntity}
-                                      />
-                                    ))}
-                                  </tbody>
-                                </table>
-                              </div>
-                            </SortableContext>
-                          </DndContext>
-                        </div>
-                        <button
-                          type="button"
-                          className="confirm-btn confirm-btn-secondary sql-modify-add"
-                          onClick={() => {
-                            const newCol = makeNewDuckDbColumn();
-                            setAddTablePendingFocusId(newCol.id);
-                            setAddTableDialog((prev) => {
-                              if (!prev) return null;
-                              return {
-                                ...prev,
-                                columns: [...prev.columns, newCol],
-                              };
-                            });
-                          }}
-                        >
-                          <Plus size={12} aria-hidden="true" /> Add column
-                        </button>
-                        {addTableDisplayValidation.errors.length > 0 && (
-                          <div className="sql-modify-validation" role="alert">
-                            {addTableDisplayValidation.errors.map((error) => (
-                              <div key={error}>{error}</div>
-                            ))}
-                          </div>
-                        )}
-                        <div className="sql-modify-preview">
-                          <div className="sql-modify-preview-label">
-                            SQL preview
-                          </div>
-                          <DdlViewer
-                            sql={previewDuckDbCreateTable(addTableDialog.newTableName, duckdbDialogColumnSpecs(addTableDialog))}
-                            theme={editorTheme}
-                          />
-                        </div>
-                      </>
-                    );
-                  })()}
-                </div>
-              )}
-              <footer className="sql-modify-drawer-footer">
-                <Dialog.Close className="confirm-btn confirm-btn-secondary">
-                  Cancel
-                </Dialog.Close>
-                <button
-                  type="button"
-                  className="confirm-btn confirm-btn-primary"
-                  onClick={() => void submitAddTable()}
-                  disabled={!addTableDialog || !addTableValidation.isValid}
-                >
-                  Create Table
-                </button>
-              </footer>
-            </Dialog.Popup>
-          </Dialog.Portal>
-        </Dialog.Root>
-
-        {addTableGuard.dialog}
-        {viewStructureGuard.dialog}
         <CloseTabConfirmDialog
           open={confirmCloseTabId !== null}
           onCancel={cancelCloseTab}
@@ -5557,7 +4318,7 @@ function DuckDbPlaygroundInner() {
                     expanded={tablesExpanded}
                     onToggle={() => setTablesExpanded((v) => !v)}
                     emptyMessage="No tables."
-                    onAdd={openAddTable}
+                    onAdd={openNewTable}
                     allExpanded={
                       tables.length > 0 &&
                       tables.every((name) => expandedEntities.has(name))
@@ -5584,7 +4345,7 @@ function DuckDbPlaygroundInner() {
                         onPreview={previewEntity}
                         onAddRow={(n) => void openAddRow(n)}
                         onTruncate={truncateEntity}
-                        onModifyStructure={(n) => void openViewStructure(n)}
+                        onModifyStructure={openStructure}
                         onCount={countEntityRows}
                         onCopy={copyEntityName}
                         onDrop={requestDropEntity}
@@ -5816,7 +4577,7 @@ function DuckDbPlaygroundInner() {
                   onPreview={previewEntity}
                   onAddRow={(n) => void openAddRow(n)}
                   onTruncate={truncateEntity}
-                  onModifyStructure={(n) => void openViewStructure(n)}
+                  onModifyStructure={openStructure}
                   onCount={countEntityRows}
                   onCopy={copyEntityName}
                   onDrop={requestDropEntity}

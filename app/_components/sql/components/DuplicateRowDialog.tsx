@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Dialog } from "@base-ui/react/dialog";
-import { X } from "lucide-react";
+import { Fragment, useState } from "react";
+import { Copy, X } from "lucide-react";
 import { formatCellDisplay } from "../utils/cellUtils";
 import {
   buildDuplicateRowPlan,
@@ -14,6 +13,7 @@ import {
   type DuplicateRowPlan,
   type DuplicateStrategy,
 } from "../utils/duplicateRow";
+import { SideDrawer, useLastShown } from "./SideDrawer";
 
 /** The row a duplicate was asked for, plus the columns that stop it being
  *  copied verbatim. `null` closes the dialog. */
@@ -43,7 +43,7 @@ function autoLabel(choice: DuplicateColumnChoice): string {
 function autoHint(choice: DuplicateColumnChoice): string {
   return choice.autoKind === "uuid"
     ? "Generated in the browser"
-    : `MAX(${choice.name}) + 1, read when the row is inserted`;
+    : `MAX(${choice.name}) + 1`;
 }
 
 /**
@@ -67,7 +67,7 @@ export function DuplicateRowDialog({
   // Seed the form during the render that opens the dialog (the "adjust state
   // when a prop changes" pattern — in render, not an effect), so reopening on
   // another row never shows the previous row's answers.
-  if (request !== seed) {
+  if (request !== null && request !== seed) {
     setSeed(request);
     // Null-prototype seeds: a column literally named "__proto__" would
     // otherwise vanish into the prototype setter here. The spreads in the
@@ -75,7 +75,7 @@ export function DuplicateRowDialog({
     const nextStrategies: Record<string, DuplicateStrategy> =
       Object.create(null);
     const nextText: Record<string, string> = Object.create(null);
-    for (const choice of request?.choices ?? []) {
+    for (const choice of request.choices) {
       nextStrategies[choice.name] = defaultDuplicateStrategy(choice);
       // No UUID is minted here: `newUuid()` is random, and render stays pure.
       // A UUID column that starts on "Auto" gets one when it is inserted;
@@ -86,7 +86,8 @@ export function DuplicateRowDialog({
     setCustomText(nextText);
   }
 
-  const choices = request?.choices ?? [];
+  const shown = useLastShown(request);
+  const choices = shown?.choices ?? [];
   const complete = isDuplicatePlanComplete(choices, strategies, customText);
 
   function selectStrategy(
@@ -112,169 +113,126 @@ export function DuplicateRowDialog({
     onOpenChange(false);
   }
 
+  /** The options a column has, with what each one does. */
+  const optionsFor = (choice: DuplicateColumnChoice) =>
+    [
+      choice.autoKind !== null && {
+        strategy: "auto" as const,
+        label: autoLabel(choice),
+        hint: autoHint(choice),
+      },
+      { strategy: "custom" as const, label: "Custom value", hint: "" },
+      choice.canBeNull && {
+        strategy: "null" as const,
+        label: "Set to NULL",
+        hint: "NULLs never collide",
+      },
+      choice.canKeep && {
+        strategy: "keep" as const,
+        label: "Keep original",
+        hint: "if another key column changes",
+      },
+    ].filter((option) => option !== false);
+
   return (
-    <Dialog.Root
+    <SideDrawer
       open={request !== null}
-      onOpenChange={(next) => {
-        if (!next) onOpenChange(false);
-      }}
+      onOpenChange={onOpenChange}
+      size="form"
+      eyebrow="Duplicate row"
+      title={<p className="sql-drawer-title">{shown?.tableName}</p>}
+      onSubmit={handleConfirm}
+      footer={
+        <>
+          <span className="sql-drawer-spacer" />
+          <button
+            type="button"
+            className="sql-drawer-btn"
+            onClick={() => onOpenChange(false)}
+          >
+            <X size={15} aria-hidden="true" />
+            Cancel
+          </button>
+          <button
+            type="submit"
+            className="sql-drawer-btn is-primary"
+            disabled={!complete}
+          >
+            <Copy size={15} aria-hidden="true" />
+            Duplicate row
+          </button>
+        </>
+      }
     >
-      <Dialog.Portal>
-        <Dialog.Backdrop className="confirm-backdrop" />
-        <Dialog.Popup className="confirm-popup sql-duplicate-popup">
-          <div className="sql-create-header">
-            <Dialog.Title className="confirm-title">Duplicate row</Dialog.Title>
-            <Dialog.Close
-              className="sql-modify-drawer-close"
-              aria-label="Close"
-            >
-              <X size={16} aria-hidden="true" />
-            </Dialog.Close>
-          </div>
-          <Dialog.Description className="confirm-desc sql-duplicate-desc">
-            {choices.length === 1
-              ? "One column in "
-              : `${choices.length} columns in `}
-            <strong>{request?.tableName}</strong>
-            {choices.length === 1
-              ? " has to stay unique, so the copy needs its own value."
-              : " have to stay unique, so the copy needs its own values."}
-          </Dialog.Description>
-          <div className="sql-create-body sql-duplicate-body">
-            {choices.map((choice) => {
-              const strategy =
-                strategies[choice.name] ?? defaultDuplicateStrategy(choice);
-              const radioName = `sql-duplicate-${choice.name}`;
-              return (
-                <div key={choice.name} className="sql-duplicate-col">
-                  <div className="sql-duplicate-col-head">
-                    <span className="sql-duplicate-col-name">
-                      {choice.name}
-                    </span>
-                    {choice.isPrimaryKey && (
-                      <span className="sql-duplicate-badge">PRIMARY KEY</span>
-                    )}
-                    {choice.isUnique && (
-                      <span className="sql-duplicate-badge">UNIQUE</span>
-                    )}
-                    {choice.type && (
-                      <span className="sql-duplicate-type">{choice.type}</span>
-                    )}
-                  </div>
-                  <div className="sql-duplicate-current">
-                    Current value:{" "}
-                    <code>{formatCellDisplay(choice.originalValue)}</code>
-                  </div>
-                  <div
-                    className="sql-duplicate-options"
-                    role="radiogroup"
-                    aria-label={`New value for ${choice.name}`}
-                  >
-                    {choice.autoKind !== null && (
-                      <label className="sql-duplicate-option">
-                        <input
-                          type="radio"
-                          name={radioName}
-                          checked={strategy === "auto"}
-                          onChange={() => selectStrategy(choice, "auto")}
-                        />
-                        <span className="sql-duplicate-option-text">
-                          <span>{autoLabel(choice)}</span>
-                          <span className="sql-duplicate-option-hint">
-                            {autoHint(choice)}
-                          </span>
-                        </span>
-                      </label>
-                    )}
+      <div className="sql-duplicate-cols">
+        <p className="sql-drawer-hint">
+          {choices.length === 1
+            ? "This column has to stay unique, so the copy needs its own value."
+            : "These columns have to stay unique, so the copy needs its own values."}
+        </p>
+        {choices.map((choice) => {
+          const strategy =
+            strategies[choice.name] ?? defaultDuplicateStrategy(choice);
+          return (
+            <section key={choice.name} className="sql-duplicate-col">
+              <div className="sql-duplicate-col-head">
+                <span className="sql-duplicate-col-name">{choice.name}</span>
+                <span>
+                  {choice.isPrimaryKey ? "primary key" : "unique"}, now{" "}
+                  <code>{formatCellDisplay(choice.originalValue)}</code>
+                </span>
+              </div>
+              <div role="radiogroup" aria-label={`New value for ${choice.name}`}>
+                {optionsFor(choice).map((option) => (
+                  <Fragment key={option.strategy}>
                     <label className="sql-duplicate-option">
                       <input
                         type="radio"
-                        name={radioName}
-                        checked={strategy === "custom"}
-                        onChange={() => selectStrategy(choice, "custom")}
+                        name={`sql-duplicate-${choice.name}`}
+                        checked={strategy === option.strategy}
+                        onChange={() => selectStrategy(choice, option.strategy)}
                       />
-                      <span className="sql-duplicate-option-text">
-                        <span>Custom value</span>
-                      </span>
+                      <span>{option.label}</span>
+                      {option.hint && (
+                        <span className="sql-duplicate-option-hint">
+                          {option.hint}
+                        </span>
+                      )}
                     </label>
-                    {choice.canBeNull && (
-                      <label className="sql-duplicate-option">
-                        <input
-                          type="radio"
-                          name={radioName}
-                          checked={strategy === "null"}
-                          onChange={() => selectStrategy(choice, "null")}
-                        />
-                        <span className="sql-duplicate-option-text">
-                          <span>Set to NULL</span>
-                          <span className="sql-duplicate-option-hint">
-                            NULLs never collide in a unique index
-                          </span>
-                        </span>
-                      </label>
+                    {option.strategy === "custom" && strategy === "custom" && (
+                      <input
+                        className="sql-drawer-field sql-duplicate-input"
+                        value={customText[choice.name] ?? ""}
+                        onChange={(e) =>
+                          setCustomText((prev) => ({
+                            ...prev,
+                            [choice.name]: e.target.value,
+                          }))
+                        }
+                        spellCheck={false}
+                        autoComplete="off"
+                        placeholder={choice.type || `New ${choice.name}`}
+                        aria-label={`Custom value for ${choice.name}`}
+                      />
                     )}
-                    {choice.canKeep && (
-                      <label className="sql-duplicate-option">
-                        <input
-                          type="radio"
-                          name={radioName}
-                          checked={strategy === "keep"}
-                          onChange={() => selectStrategy(choice, "keep")}
-                        />
-                        <span className="sql-duplicate-option-text">
-                          <span>Keep original</span>
-                          <span className="sql-duplicate-option-hint">
-                            Only works if another key column changes
-                          </span>
-                        </span>
-                      </label>
-                    )}
-                  </div>
-                  {strategy === "custom" && (
-                    <input
-                      className="sql-create-input sql-duplicate-input"
-                      value={customText[choice.name] ?? ""}
-                      onChange={(e) =>
-                        setCustomText((prev) => ({
-                          ...prev,
-                          [choice.name]: e.target.value,
-                        }))
-                      }
-                      spellCheck={false}
-                      placeholder={`New ${choice.name}`}
-                      aria-label={`Custom value for ${choice.name}`}
-                    />
-                  )}
-                </div>
-              );
-            })}
-          </div>
-          {!complete && (
-            <p className="confirm-desc sql-duplicate-warning">
-              {choices.some(
-                (c) =>
-                  (strategies[c.name] ?? defaultDuplicateStrategy(c)) ===
-                    "custom" && !(customText[c.name] ?? ""),
-              )
-                ? "Fill in every custom value, or pick another option for it."
-                : "At least one key column has to change, or the copy collides with the row it came from."}
-            </p>
-          )}
-          <div className="confirm-actions">
-            <Dialog.Close className="confirm-btn confirm-btn-secondary">
-              Cancel
-            </Dialog.Close>
-            <button
-              type="button"
-              className="confirm-btn confirm-btn-primary"
-              onClick={handleConfirm}
-              disabled={!complete}
-            >
-              Duplicate row
-            </button>
-          </div>
-        </Dialog.Popup>
-      </Dialog.Portal>
-    </Dialog.Root>
+                  </Fragment>
+                ))}
+              </div>
+            </section>
+          );
+        })}
+        {!complete && (
+          <p className="sql-drawer-errors sql-duplicate-warning">
+            {choices.some(
+              (c) =>
+                (strategies[c.name] ?? defaultDuplicateStrategy(c)) ===
+                  "custom" && !(customText[c.name] ?? ""),
+            )
+              ? "Fill in every custom value, or pick another option for it."
+              : "At least one key column has to change, or the copy collides with the row it came from."}
+          </p>
+        )}
+      </div>
+    </SideDrawer>
   );
 }

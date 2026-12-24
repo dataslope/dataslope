@@ -27,26 +27,6 @@ const PRAGMA_DESCRIPTIONS: Record<keyof PragmaSettings, string> = {
 
 // ─── Column header popovers in the modify-table drawer ───────────────────────
 
-const COLUMN_HEADER_DESCRIPTIONS: Record<string, string> = {
-  type: "The SQLite data type for this column, such as INTEGER, TEXT, REAL, or BLOB.",
-  notNull:
-    "When checked, every row must have a value in this column. NULL values are not allowed.",
-  primary:
-    "When checked, this column is the primary key used to uniquely identify each row.",
-  unique: "When checked, no two rows can have the same value in this column.",
-  autoIncrement:
-    "When checked, SQLite automatically assigns an incrementing integer value for each new row.",
-  defaultValue:
-    "The value automatically used for this column when no value is provided during insertion.",
-  fkTable: "The table that this column references as a foreign key.",
-  fkColumn:
-    "The column in the referenced table that this foreign key column maps to.",
-  onDelete:
-    "The action to perform when the referenced row in the foreign table is deleted.",
-  onUpdate:
-    "The action to perform when the referenced value in the foreign table is updated.",
-};
-
 export function PragmaInfoButton({ pragma }: { pragma: keyof PragmaSettings }) {
   return (
     <Popover.Root>
@@ -67,35 +47,6 @@ export function PragmaInfoButton({ pragma }: { pragma: keyof PragmaSettings }) {
         >
           <Popover.Popup className="bui-popup pragma-info-popup">
             <p className="pragma-info-text">{PRAGMA_DESCRIPTIONS[pragma]}</p>
-          </Popover.Popup>
-        </Popover.Positioner>
-      </Popover.Portal>
-    </Popover.Root>
-  );
-}
-
-export function ColumnHeaderPopover({ pragma }: { pragma: string }) {
-  return (
-    <Popover.Root>
-      <Popover.Trigger
-        className="sql-col-header-info"
-        aria-label="More info"
-        openOnHover
-        delay={80}
-        closeDelay={120}
-      >
-        <CircleHelp size={11} aria-hidden="true" />
-      </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Positioner
-          className="sql-col-header-positioner"
-          sideOffset={6}
-          align="center"
-        >
-          <Popover.Popup className="bui-popup sql-col-header-popup">
-            <p className="sql-col-header-text">
-              {COLUMN_HEADER_DESCRIPTIONS[pragma]}
-            </p>
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
