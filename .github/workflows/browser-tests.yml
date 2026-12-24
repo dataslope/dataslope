@@ -1,0 +1,114 @@
+name: Browser tests
+
+# Every Playwright spec in e2e/, in Chromium against a real dev server, once a
+# week. Nothing else runs them: checks.yml has no browser, and without a
+# schedule a spec that looks for a renamed button stays broken until someone
+# happens to run it by hand.
+#
+# Weekly rather than on every pull request because each playground downloads
+# its runtime from a CDN and the suite takes hours of runner time. It also
+# catches what no commit causes: a CDN file that moved, or a browser release
+# that behaves differently.
+#
+# New specs are picked up by themselves. Three files are left out by name:
+# code-blocks-run and challenge-solutions, which content-sweeps.yml runs over
+# all content, and capture-block-outputs, which records output and tests
+# nothing.
+
+on:
+  pull_request:
+    # Only what this workflow is made of, so a change to it is tried out.
+    paths:
+      - "playwright.config.ts"
+      - ".github/workflows/browser-tests.yml"
+  schedule:
+    # 04:20 UTC Sundays, off the hour, before the content sweeps.
+    - cron: "20 4 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  browser:
+    name: Browser tests (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      # One broken spec should not hide the results of the others.
+      fail-fast: false
+      matrix:
+        include:
+          - name: SQL playgrounds
+            specs: '/(sql|duckdb)-'
+          - name: Pages and playgrounds
+            skip: '/(sql|duckdb)-|/playground-audit\.'
+            grep-invert: "every reference solution"
+          - name: Playground examples
+            specs: '/playground-audit\.'
+          - name: Challenge solutions
+            specs: "challenge-workspace"
+            grep: "every reference solution"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      # Not `--ignore-scripts`: this serves the actual site, so the
+      # postinstall codegen has to run.
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      # The account page reads the session, which needs a secret to sign with.
+      # This one signs nothing real.
+      - name: Set a throwaway sign-in secret
+        run: echo 'BETTER_AUTH_SECRET="browser-tests-only"' > .dev.vars
+
+      # playwright.config.ts starts a bare `next dev`, without the generators
+      # `npm run dev` runs first. The list comes from the `dev` script, as in
+      # content-sweeps.yml, because a copy goes stale.
+      - name: Generate content sources
+        run: |
+          node -e "process.stdout.write(require('./package.json').scripts.dev
+            .split('&&').map(s => s.trim())
+            .filter(s => !s.startsWith('next '))
+            .join(' && '))" > .browser-generators.sh
+          PATH="$PWD/node_modules/.bin:$PATH" sh .browser-generators.sh
+
+      - name: Run the specs
+        env:
+          SPECS: ${{ matrix.specs }}
+          SKIP: ${{ matrix.skip }}
+          GREP: ${{ matrix.grep }}
+          GREP_INVERT: ${{ matrix.grep-invert }}
+          # The specs that are off by default because their runtimes are large.
+          R_E2E: "1"
+          CSV_E2E: "1"
+          AUDIT_PLAYGROUNDS: "1"
+        run: |
+          files=$(ls e2e/*.spec.ts \
+            | grep -vE 'e2e/(code-blocks-run|challenge-solutions|capture-block-outputs)\.' \
+            | grep -E "${SPECS:-.}" \
+            | grep -vE "${SKIP:-^$}")
+          echo "$files"
+          npx playwright test $files --retries=1 \
+            ${GREP:+--grep "$GREP"} ${GREP_INVERT:+--grep-invert "$GREP_INVERT"}
+
+      - name: Upload traces of failures
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-tests-${{ strategy.job-index }}
+          path: test-results
+          if-no-files-found: ignore
+          retention-days: 14
