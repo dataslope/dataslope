@@ -9,7 +9,7 @@ import { ColumnRule, OutlineBadge } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { REG } from "./data";
-import { Drift, Fade, line, LIT_LINE, NOISE_C, OK_INK, PlanMap, pulse, Q_SIZE, Say, StraightArrow, Svg, X0 } from "./parts";
+import { Drift, Fade, line, LIT_LINE, OK_INK, PlanMap, pulse, Q_SIZE, Say, StraightArrow, Svg, X0 } from "./parts";
 
 const SLOT = 76;
 const BARS_L = 210;
@@ -173,6 +173,7 @@ export const RegScene: React.FC = () => {
               <span style={{ opacity: ease(frame, fiveAt - 2, 10), color: BLUE_INK }}>
                 <span style={TABULAR}>{REG.informative.length}</span> informative
               </span>
+              <span style={{ opacity: ease(frame, ridgeAt - 2, 10) }}>. Each bar: the size of one feature’s weight</span>
             </span>
           </Say>
           {strips.map((s) => (
@@ -215,26 +216,43 @@ export const RegScene: React.FC = () => {
                   );
                 }
                 return (
-                  <div
-                    key={i}
-                    style={{
-                      position: "absolute",
-                      left: slotX(i),
-                      top: s.base - barH(v) * g,
-                      width: BAR_W,
-                      height: barH(v) * g,
-                      background: useful ? BAR : NOISE_C,
-                      borderRadius: "4px 4px 0 0",
-                      transform: `scaleX(${1 + 0.25 * lit})`,
-                    }}
-                  />
+                  <React.Fragment key={i}>
+                    <div
+                      style={{
+                        position: "absolute",
+                        left: slotX(i),
+                        top: s.base - barH(v) * g,
+                        width: BAR_W,
+                        height: barH(v) * g,
+                        background: useful ? BAR : INK_SOFT,
+                        borderRadius: useful ? "4px 4px 0 0" : 0,
+                        transform: `scaleX(${1 + 0.25 * lit})`,
+                      }}
+                    />
+                    {useful ? (
+                      <div
+                        style={{
+                          position: "absolute",
+                          left: slotX(i) - 16,
+                          top: s.base - barH(v) - 34,
+                          width: BAR_W + 32,
+                          textAlign: "center",
+                          ...label(22, BLUE_INK),
+                          ...TABULAR,
+                          opacity: ease(frame, s.at + i * 1.1 + 10, 10),
+                        }}
+                      >
+                        {Math.abs(v).toFixed(1)}
+                      </div>
+                    ) : null}
+                  </React.Fragment>
                 );
               })}
             </React.Fragment>
           ))}
           <Say at={quarterAt - 2} x={X0} y={strips[0].base + h(14)}>
             <span style={line(24, INK_SOFT)}>
-              The <span style={TABULAR}>15</span> useless: all below <span style={TABULAR}>0.25</span>
+              The <span style={TABULAR}>15</span> useless weights: all below <span style={TABULAR}>0.25</span>
               <span style={{ opacity: ease(frame, noneAt - 2, 10) }}>, none at 0</span>
             </span>
           </Say>

@@ -181,7 +181,7 @@ export const SampleScene: React.FC = () => {
         title={`Satisfaction scores of ${POP_SIZE.toLocaleString("en-US")} customers`}
         at={customersAt - 8}
         x={160}
-        y={y(lerp(384, 112, m))}
+        y={y(lerp(384, 270, m))}
       />
 
       {/* The easy way's weighting, behind the bars it favours. */}
@@ -254,11 +254,11 @@ export const SampleScene: React.FC = () => {
         </span>
       </Note>
 
-      {/* ── P2: the two headlines, top left ── */}
-      <Ink at={randomFrom - 4} dur={18} style={{ left: 96, top: y(190), ...headline(52), whiteSpace: "nowrap" }}>
+      {/* ── P2: the two headlines, top left, over Fig. 1's caption ── */}
+      <Ink at={randomFrom - 4} dur={18} style={{ left: 96, top: y(112), ...headline(52), whiteSpace: "nowrap" }}>
         Five hundred, <span style={{ color: RANDOM_INK }}>at random.</span>
       </Ink>
-      <Ink at={takeAt - 6} dur={18} style={{ left: 96, top: y(258), ...headline(52, true), whiteSpace: "nowrap" }}>
+      <Ink at={takeAt - 6} dur={18} style={{ left: 96, top: y(178), ...headline(52, true), whiteSpace: "nowrap" }}>
         Five hundred, <span style={{ color: EASY_INK }}>the easy way.</span>
       </Ink>
 
@@ -276,7 +276,7 @@ export const SampleScene: React.FC = () => {
         opacity={fig2}
       />
       <TruthLine x={truth2X} bottom={y(FIG2_BASE)} top={y(FIG2_TOP)} at={fig2At + 6} />
-      <Note at={fig2At + 12} x={truth2X + 12} y={y(FIG2_TOP - 10)}>
+      <Note at={fig2At + 12} x={truth2X + 16} y={y(FIG2_TOP - 10)}>
         <span style={{ ...note(22, INK_SOFT), ...halo }}>True {SHOWN.truth}</span>
       </Note>
 
@@ -346,8 +346,8 @@ export const SampleScene: React.FC = () => {
 };
 
 /** Dashed hairlines from the stretch of Fig. 1 that Fig. 2 enlarges down to
- *  Fig. 2's ends. They stop above the strip of sample dots and pick up again
- *  below it, so they never run through the customers. */
+ *  Fig. 2's ends, each in one piece: straight down past the strip where the
+ *  sample's dots land (the dots are drawn over it), then out to the corner. */
 const ZoomFan: React.FC<{ at: number; base: number }> = ({ at, base }) => {
   const frame = useCurrentFrame();
   const { y } = useLayout();
@@ -358,17 +358,19 @@ const ZoomFan: React.FC<{ at: number; base: number }> = ({ at, base }) => {
   const from = STRIP_Y + STRIP_H + 10;
   const to = FIG2_TOP - 4;
   const line = { stroke: INK_SOFT, strokeWidth: 1.2, strokeDasharray: "3 6", opacity: 0.8 };
-  const above = y(STRIP_Y) - 10;
   return (
     <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, opacity: p }}>
-      {above > y(base) + 4 ? (
-        <>
-          <line x1={a} x2={a} y1={y(base) + 4} y2={above} {...line} />
-          <line x1={b} x2={b} y1={y(base) + 4} y2={above} {...line} />
-        </>
-      ) : null}
-      <line x1={a} y1={y(from)} x2={a + (X2.x0 - a) * p} y2={y(from + (to - from) * p)} {...line} />
-      <line x1={b} y1={y(from)} x2={b + (X2.x1 - b) * p} y2={y(from + (to - from) * p)} {...line} />
+      {[
+        [a, X2.x0],
+        [b, X2.x1],
+      ].map(([x, end]) => (
+        <polyline
+          key={x}
+          points={`${x},${Math.min(y(base) + 4, y(from))} ${x},${y(from)} ${x + (end - x) * p},${y(from + (to - from) * p)}`}
+          fill="none"
+          {...line}
+        />
+      ))}
     </svg>
   );
 };

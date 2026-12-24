@@ -9,7 +9,7 @@ import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ds } from "../../theme/brand";
 import { SELECTION } from "./data";
-import { BAD, BAD_INK, DATA, Drift, Heading, Line, MUTED, mulberry32, OK, OK_INK, pulse, Spot, Svg, X0, QMark } from "./parts";
+import { BAD, BAD_INK, DATA, Drift, Heading, Line, MUTED, mulberry32, OK, OK_INK, pulse, Spot, Svg, X0 } from "./parts";
 
 const COLS = 25;
 const ROWS = 16;
@@ -116,7 +116,7 @@ export const BiasScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={10} at={qAt - 4} textAt={textAt - 4} size={60}>
-          What is <QMark at={n.word("q10", "What is selection bias?")} after="?">selection (sampling) bias</QMark>
+          What is selection (sampling) bias?
         </QuestionCard>
 
         <Line at={sampleAt} x={X0} y={y(282)} size={28}>
@@ -228,7 +228,7 @@ export const BiasScene: React.FC = () => {
         <Svg opacity={ease(frame, closeAt, 12)}>
           <line x1={bx(SELECTION.population)} x2={bx(SELECTION.population)} y1={sizes[0].y - 20} y2={exploreY + 16} stroke={INK} strokeWidth={2} strokeDasharray="6 5" />
         </Svg>
-        <Line at={closeAt + 4} x={bx(SELECTION.population) + 12} y={sizes[1].y - 13} size={22} color={INK_SOFT}>
+        <Line at={closeAt + 4} x={bx(SELECTION.population) + 16} y={sizes[1].y - 13} size={22} color={INK_SOFT}>
           The truth
         </Line>
 

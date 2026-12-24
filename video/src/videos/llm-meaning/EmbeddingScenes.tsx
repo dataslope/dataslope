@@ -534,7 +534,7 @@ export const SpaceScene: React.FC = () => {
           const [tx, ty] = P(end3);
           return (
             <g key={ax}>
-              <text x={tx} y={ty + 7} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT, opacity: 1 - unnamed }}>
+              <text x={tx} y={ty + (k === 1 ? 4 : 13)} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT, opacity: 1 - unnamed }}>
                 {ax}
               </text>
               <text x={tx} y={ty + 8} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 26, fontWeight: 500, fill: INK, opacity: unnamed }}>

@@ -104,7 +104,12 @@ export const script: NarrationScript = {
     {
       id: "hook",
       scene: true,
-      text: "Every job ran last night, and every one reported success. At six, the dashboard still shows yesterday's numbers. Nothing failed. Nothing was ready, either.",
+      text: "Every job ran last night, and every one reported success.",
+    },
+    { id: "hook-six", text: "At six, yesterday is still missing from the dashboard." },
+    {
+      id: "hook-ready",
+      text: "Nothing failed. Nothing was ready, either.",
       pauseAfter: 0.7,
     },
     {
@@ -211,8 +216,8 @@ export const script: NarrationScript = {
     {
       id: "kinds-safe",
       text: "All three are safe only on idempotent tasks.",
+      pauseAfter: 0.8,
     },
-    { id: "kinds-part", text: "Part six shows how.", pauseAfter: 0.8 },
 
     // ── 6. Backfills ──────────────────────────────────────────────────────
     {

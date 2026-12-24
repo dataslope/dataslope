@@ -59,9 +59,10 @@ const RISKS = [
  * fallback; structured output the "invalid" loop; cost the quota, now counted
  * in tokens, and a spend alert; caching the cache and the provider's prefix
  * caching; quality an eval set and a log under the provider. The concerns run
- * along the top as they are named. Two edges are the drawing's own: a hit goes
- * from the cache straight back to the app server, and a queued job leaves the
- * queue for the provider.
+ * along the top as they are named. Three edges are the drawing's own: a hit
+ * goes from the cache straight back to the app server, a queued job leaves the
+ * queue for the provider, and text for a person goes from the provider to the
+ * app server without waiting for the check.
  */
 export const DesignScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -93,6 +94,8 @@ export const DesignScene: React.FC = () => {
   const fallbackAt = n.word("design-fail", "a fallback");
   const validateAt = n.word("design-shape", "validate every response");
   const trustAt = n.word("design-shape", "Never trust the shape");
+  const streamTextAt = n.word("design-order", "stream text");
+  const codeAt = n.word("design-order", "validate first when code");
   const tokensAt = n.word("design-cost", "counted in tokens");
   const alertAt = n.word("design-cost", "an alert on spend");
   const exactAt = n.word("design-cost", "exact-match caching");
@@ -134,6 +137,10 @@ export const DesignScene: React.FC = () => {
   const hitToApiX = 656;
   const hitX = BOX.Cache.x + 40;
   const hitY = bottom("Cache") + h(80);
+  // Text for a person skips the check: over the validation box, up between
+  // the two arrows that already reach the app server.
+  const textX = 628;
+  const textY = top("V") - h(32);
   // The queue's way to the provider, under the validation loop.
   const jobsX = 676;
   const jobsY = y(788);
@@ -255,7 +262,7 @@ export const DesignScene: React.FC = () => {
         <Flow points={[[right("API") + 6, mid("API")], [BOX.Q.x - 8, mid("Q")]]} at={quotaAt - 6} head={13} />
         <Flow points={[[right("Q") + 6, mid("Q")], [BOX.Cache.x - 8, mid("Cache")]]} at={cacheBoxAt - 6} head={13} lit={cacheAt} litOut={qualityAt - 4} />
         <Flow points={[[cacheX, bottom("Cache") + 6], [cacheX, top("LLM") - 8]]} at={missAt} head={13} lit={failAt} litOut={shapeAt - 4} />
-        <Note at={missAt + 4} x={cacheX - 14} y={y(510)} align="right">
+        <Note at={missAt + 4} x={cacheX - 18} y={y(510)} align="right">
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>{missLabel}</span>
         </Note>
         {/* A hit answers from the cache: back to the app server, no provider. */}
@@ -277,8 +284,8 @@ export const DesignScene: React.FC = () => {
         <Flow points={[[BOX.LLM.x - 6, mid("LLM")], [right("V") + 8, mid("V")]]} at={validAt - 6} head={13} />
         <Flow
           points={[
-            [990, bottom("V") + 6],
-            [990, loopY],
+            [1014, bottom("V") + 6],
+            [1014, loopY],
             [1170, loopY],
             [1170, bottom("LLM") + 8],
           ]}
@@ -288,7 +295,7 @@ export const DesignScene: React.FC = () => {
           lit={shapeAt}
           litOut={costAt - 4}
         />
-        <Note at={validAt + 14} x={1000} y={loopY + 8}>
+        <Note at={validAt + 14} x={1054} y={loopY + 8}>
           <span style={{ ...note(22, ACCENT_INK), whiteSpace: "nowrap" }}>{invalidLabel}</span>
         </Note>
         <Flow
@@ -301,6 +308,30 @@ export const DesignScene: React.FC = () => {
           head={13}
           color={INK}
         />
+
+        {/* Two ways back: text a person reads is streamed straight from the
+            provider, a reply that code reads is checked whole first. */}
+        <Flow
+          points={[
+            [BOX.LLM.x - 6, top("LLM") + 18],
+            [1080, top("LLM") + 18],
+            [1080, textY],
+            [textX, textY],
+            [textX, bottom("API") + 8],
+          ]}
+          at={streamTextAt}
+          dur={18}
+          head={13}
+          color={BAR}
+          lit={streamTextAt}
+          litOut={codeAt - 4}
+        />
+        <Note at={streamTextAt + 6} x={684} y={textY - 34}>
+          <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Text for a person: streamed</span>
+        </Note>
+        <Note at={codeAt} x={BOX.V.x} y={bottom("V") + h(10)}>
+          <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>For code: check first</span>
+        </Note>
 
         {/* Latency: a queue for long jobs, with a status endpoint the client polls. */}
         <Node x={QUEUE.x} y={queueTop} w={QUEUE.w} h={bh} at={queueAt} title="Queue" sub="long jobs" tone="plain" lit={queueAt} litOut={failAt - 4} />

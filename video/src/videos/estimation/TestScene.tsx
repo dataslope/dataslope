@@ -17,8 +17,8 @@ const ROW1 = 440;
 const ROW2 = 620;
 const AXIS = 760;
 
-/** "−0.5", "8.0": a difference the way the figure prints it. */
-const signed = (v: number) => (v < 0 ? `−${fmt(-v, 1)}` : fmt(v, 1));
+/** "−$0.50", "$8.00": a difference in dollars, as the figure prints it. */
+const dollars = (v: number) => (v < 0 ? `−$${fmt(-v, 2)}` : `$${fmt(v, 2)}`);
 
 /**
  * Part 2's close: intervals and tests as two views of one thing. An interval
@@ -96,8 +96,8 @@ export const TestScene: React.FC = () => {
         />
       </Svg>
 
-      <FigLabel n="6" title="95% intervals for a difference in two groups’ means, two examples" at={testFrom - 2} x={160} y={y(262)} />
-      <Axis scale={X} base={y(AXIS)} ticks={[-4, 0, 4, 8, 12, 16, 20]} format={(v) => (v < 0 ? `−${-v}` : String(v))} at={testFrom} />
+      <FigLabel n="6" title="95% intervals for a difference in two groups’ average spend, two examples" at={testFrom - 2} x={160} y={y(262)} />
+      <Axis scale={X} base={y(AXIS)} ticks={[-4, 0, 4, 8, 12, 16, 20]} format={(v) => (v < 0 ? `−$${-v}` : `$${v}`)} at={testFrom} />
       <Rule
         x={zeroX}
         y0={y(AXIS)}
@@ -108,7 +108,7 @@ export const TestScene: React.FC = () => {
         width={2.4 + 1.6 * (pulse(frame, leavesOutAt - 2, 18) + pulse(frame, includesAt - 2, 18) + pulse(frame, noEffectAt - 2, 18))}
         dash="7 6"
       />
-      <Note at={leavesAt} x={zeroX + 12} y={y(318)}>
+      <Note at={leavesAt} x={zeroX + 28} y={y(318)}>
         <span style={{ ...note(22, INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>
           Zero: no difference
           <span style={{ color: INK_SOFT, fontWeight: 500, opacity: ease(frame, viewsAt + 8, 12) }}>. The test asks: is it inside?</span>
@@ -130,10 +130,10 @@ export const TestScene: React.FC = () => {
         <circle cx={sx(X, clear.estimate)} cy={y(ROW1)} r={6.5 * ease(frame, differenceAt + 4, 10)} fill={EST} stroke={PAPER} strokeWidth={1.4} />
       </Svg>
       <Note at={differenceAt + 6} x={sx(X, clear.lo) - 14} y={y(ROW1) - 16} align="right" from="right">
-        <span style={{ ...note(24, INK), fontWeight: 500, ...halo }}>{signed(clear.lo)}</span>
+        <span style={{ ...note(24, INK), fontWeight: 500, ...halo }}>{dollars(clear.lo)}</span>
       </Note>
       <Note at={differenceAt + 8} x={sx(X, clear.hi) + 14} y={y(ROW1) - 16}>
-        <span style={{ ...note(24, INK), fontWeight: 500, ...halo }}>{signed(clear.hi)}</span>
+        <span style={{ ...note(24, INK), fontWeight: 500, ...halo }}>{dollars(clear.hi)}</span>
       </Note>
       <Note at={significantAt - 4} x={sx(X, clear.lo)} y={y(ROW1) + 26}>
         <span style={{ ...note(23, INK), ...halo, whiteSpace: "nowrap" }}>
@@ -141,6 +141,8 @@ export const TestScene: React.FC = () => {
           <Marked at={fiveAt - 2} color={HIGHLIGHT}>
             5% level
           </Marked>
+          {/* The word is the next chapter's, so here in its few words. */}
+          <span style={{ color: INK_SOFT, opacity: ease(frame, levelAt + 6, 12) }}>, a gap luck alone would rarely make</span>
         </span>
       </Note>
       {/* Why 5% goes with 95%: the test and the interval draw the same line. */}
@@ -188,10 +190,10 @@ export const TestScene: React.FC = () => {
         />
       </Svg>
       <Note at={minusAt - 2} x={sx(X, straddle.lo) - 22} y={y(ROW2) - 16} align="right" from="right">
-        <span style={{ ...note(24, INK), fontWeight: 500, ...halo }}>{signed(straddle.lo)}</span>
+        <span style={{ ...note(24, INK), fontWeight: 500, ...halo }}>{dollars(straddle.lo)}</span>
       </Note>
       <Note at={eightAt - 4} x={sx(X, straddle.hi) + 26} y={y(ROW2) - 16}>
-        <span style={{ ...note(24, INK), fontWeight: 500, ...halo }}>{signed(straddle.hi)}</span>
+        <span style={{ ...note(24, INK), fontWeight: 500, ...halo }}>{dollars(straddle.hi)}</span>
       </Note>
       <Note at={noEffectAt - 6} x={zeroX + 26} y={y(ROW2) + 30}>
         <span style={{ ...note(23, INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>Includes zero: can’t rule out no effect</span>

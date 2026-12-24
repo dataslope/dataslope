@@ -100,7 +100,7 @@ export const CoinScene: React.FC = () => {
             </Label>
           </Ink>
           <Axis scale={X} base={y(BASE)} ticks={[30, 38, 50, 62, 70]} at={coinFrom + 2} />
-          <Note at={flipsAt - 2} x={X.x1} y={y(BASE) + 40} align="right">
+          <Note at={flipsAt - 2} x={X.x1} y={y(BASE) + 46} align="right">
             <Label size={22} color={INK_SOFT} weight={520}>
               heads in 100 flips
             </Label>

@@ -72,7 +72,7 @@ export const ReadyScene: React.FC = () => {
   const staleAt = n.word("ready-rest", "refuse to answer from stale data");
   const inputFrom = n.beat("ready-caution").from;
   const inputAt = n.word("ready-caution", "documentation is now an input");
-  const dropAt = n.word("ready-input", "Drop the words");
+  const deleteAt = n.word("ready-input", "Delete the words");
   const reportsAt = n.word("ready-input", "eleven hundred ninety");
   const reviewAt = n.word("ready-review", "review them like code");
   const end = n.beat("ready-review").to;
@@ -114,7 +114,7 @@ export const ReadyScene: React.FC = () => {
       <Sfx name="el-pencil" at={martsAt + 6} level={-35} />
       <Sfx name="el-scratch" at={martsAt + 26} level={-34} />
       <Sfx name="el-pop" at={markAt + 6} level={-30} />
-      <Sfx name="el-scratch" at={dropAt + 8} level={-34} />
+      <Sfx name="el-scratch" at={deleteAt + 8} level={-34} />
       <Sfx name="el-tap" at={reportsAt} level={-30} />
       <Sfx name="el-chime" at={reviewAt + 6} level={-33} />
 
@@ -152,7 +152,7 @@ export const ReadyScene: React.FC = () => {
             { line: valuesLine, at: acceptedAt + 4, out: knowsAt },
             ...READY.accepted.map((v, i) => ({ line: valuesLine, text: v, at: valueAt[i], out: accessFrom })),
             { line: "access: public", at: markAt + 6, out: inputFrom },
-            { line: READY.description, text: READY.cut, at: dropAt + 8, color: INK, kind: "strike" as const },
+            { line: READY.description, text: READY.cut, at: deleteAt + 8, color: INK, kind: "strike" as const },
           ]}
         />
         {/* Each test passes on the page's orders. */}
@@ -294,7 +294,7 @@ export const ReadyScene: React.FC = () => {
         </Ink>
         <Swap
           showAt={inputAt + 18}
-          cutAt={dropAt + 8}
+          cutAt={deleteAt + 8}
           at={reportsAt}
           left={R_X}
           top={desc.mid - 22}

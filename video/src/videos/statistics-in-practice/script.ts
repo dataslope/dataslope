@@ -58,7 +58,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     analysis's simulated experiment is told as that button's test.
  *   - charts/randomisation-balances-confounders.mjs (in ab-testing): ten
  *     covariates, all ten over the 0.1 balance line when users self-select,
- *     one (age, 0.102) when randomized; "Motivation" and "Health literacy"
+ *     one (age, 0.102) when randomized; "Motivation" and "Patience" (the lesson's chart calls it "Health literacy")
  *     marked never recorded.
  *   - ab-testing's sample-size block: 10% to 12% at 80% power and alpha 0.05
  *     needs 3,841 users per arm, "about three thousand eight hundred".

@@ -9,7 +9,7 @@ import { Sfx } from "../../sound/Sfx";
 import { ds, inkOf } from "../../theme/brand";
 import { MONO } from "../../theme/fonts";
 import { CSV_PIECES, ENCODING, FAMILIES, FORMATS, JSON_PIECES, num, PRICE, SAMPLES } from "./data";
-import { Drift, FIG_Y, Headline, Out, TOKEN, TokenRun, X0 } from "./parts";
+import { Drift, FIG_Y, Headline, Marked, Out, TOKEN, TokenRun, X0 } from "./parts";
 
 /** Fig. 12 and Fig. 14, on the left: rows of bars. */
 const LBAR = { labelW: 300, barX: X0 + 300, row0: 410, step: 84 };
@@ -98,6 +98,7 @@ export const FormatScene: React.FC = () => {
   const fourAt = n.word("price", "four percent");
   const countAt = n.word("end", "count the tokens");
   const compareAt = n.word("end", "compare");
+  const saidAt = n.beat("end").to;
   const end = n.durationInFrames;
 
   const rowY = (i: number) => y(LBAR.row0) + i * h(LBAR.step);
@@ -280,7 +281,10 @@ export const FormatScene: React.FC = () => {
           </div>
           {/* The close: what the sum asks for. */}
           <Note at={countAt - 4} x={X0} y={y(EQ_Y) + h(230)}>
-            <div style={{ ...body(36), color: INK, whiteSpace: "nowrap" }}>Count the tokens first,</div>
+            <div style={{ ...body(36), color: INK, whiteSpace: "nowrap" }}>
+              {/* The one thing to keep, marked as the last word ends. */}
+              <Marked at={saidAt - 4}>Count the tokens</Marked> first,
+            </div>
             <div style={{ ...body(36, true), color: INK, whiteSpace: "nowrap", marginTop: 6, opacity: ease(frame, compareAt - 4, 12) }}>
               then compare the prices.
             </div>

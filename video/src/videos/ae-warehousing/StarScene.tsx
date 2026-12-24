@@ -31,7 +31,7 @@ const BAD_W = 670;
 const GOOD = { x: X0 + BAD_W + 60, w: 860 };
 
 /**
- * Question 5. First a model: a 200-column table whose columns are
+ * Question 5. First an estimate: a 200-column table whose columns are
  * all the same width, three of them lit (1.5%), then every one, in red, for
  * SELECT *. Then the million sales, measured: six bars, one per column of the
  * Parquet file at its real size, and what DuckDB read for three queries:
@@ -128,13 +128,13 @@ export const StarScene: React.FC = () => {
           Why does <SmallMono>SELECT *</SmallMono> cost more in a columnar warehouse?
         </QuestionCard>
 
-        {/* ── The model: 200 columns, 3 named ── */}
+        {/* ── The estimate: 200 columns, 3 named ── */}
         <Note at={followsAt} x={X0} y={y(BADGE_Y)} out={runOut}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>The scan follows the columns you name.</span>
         </Note>
         <Note at={modelAt} x={X0} y={y(BADGE_Y) + h(46)} out={runOut}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: "0.6em", fontSize: 23 }}>
-            <KindTag kind="model" />
+            <KindTag kind="estimate" />
             <span>
               <Num>{model.columns}</Num> columns
               <span style={{ opacity: ease(frame, widthAt, 10) }}>, every one the same width</span>

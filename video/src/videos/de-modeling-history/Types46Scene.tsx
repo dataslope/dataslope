@@ -115,11 +115,13 @@ export const Types46Scene: React.FC = () => {
             "Split the table",
             y(BAND4),
             <div style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap", marginTop: 14 }}>
-              <div style={{ opacity: ease(frame, kimballAt, 10) }}>Kimball&rsquo;s Type 4:</div>
+              <div style={{ opacity: ease(frame, kimballAt, 10) }}>Kimball&rsquo;s (question 13):</div>
               <div style={{ color: INK, fontWeight: 500, marginTop: 4, opacity: ease(frame, miniAt, 10) }}>
-                a mini-dimension
+                a mini-dimension,
                 <br />
-                (question 13)
+                fast-changing attributes
+                <br />
+                in a small table
               </div>
             </div>,
           )}

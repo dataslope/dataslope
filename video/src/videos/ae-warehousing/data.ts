@@ -6,8 +6,8 @@ import de from "../de-warehousing/results.json" with { type: "json" };
 // in this video's check.mjs, and, for the figures it shares with Data
 // Engineer Part 9, what de-warehousing's check.mjs measured on the same
 // million-row table (check.mjs refuses to run unless the table it rebuilds
-// matches that one's checksum and file size). The models are computed in
-// check.mjs from stated assumptions and marked as models here. No number is
+// matches that one's checksum and file size). The estimates are computed in
+// check.mjs from stated assumptions and marked as estimates here. No number is
 // a vendor warehouse's. Pure (no Remotion, no DOM).
 
 export const VIDEO = "ae-warehousing";
@@ -57,7 +57,7 @@ export const COLUMNAR = {
 // ── 5. SELECT * ─────────────────────────────────────────────────────────────
 
 export const SELECT_STAR = {
-  /** The page's model: 3 columns of 200, every column the same width. */
+  /** The page's estimate: 3 columns of 200, every column the same width. */
   model: own.selectModel,
   star: own.select.star,
   regionUnits: own.select.regionUnits,
@@ -68,7 +68,7 @@ export const SELECT_STAR = {
 // ── 6. Partitioning (de-warehousing's month folders, and the page's chart) ──
 
 export const PRUNE = {
-  /** A model: the page's chart's own constants, read by check.mjs. */
+  /** An estimate: the page's chart's own constants, read by check.mjs. */
   model: own.pruneModel,
   files: de.partition.files,
   /** "2024-03", one per folder, in order. */
@@ -102,9 +102,9 @@ export const SMALL = {
 /** "128 MB to 1 GB", the target as de-warehousing writes it (binary units). */
 export const TARGET_TEXT = `${SMALL.target.lo / 2 ** 20} MB to ${SMALL.target.hi / 2 ** 30} GB`;
 
-// ── 9. Compute: a model ─────────────────────────────────────────────────────
+// ── 9. Compute: an estimate ─────────────────────────────────────────────────────
 
-/** A model, the video's own assumption: busy two minutes in an hour. */
+/** An estimate, the video's own assumption: busy two minutes in an hour. */
 export const COMPUTE_MODEL = own.computeModel;
 
 // ── 10. One big table against a star ────────────────────────────────────────

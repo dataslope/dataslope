@@ -98,7 +98,7 @@ export const QuantileScene: React.FC = () => {
           <Svg opacity={ease(frame, avgAt - 2, 12) * 0.7}>
             <line x1={sx(X, scale)} x2={sx(X, scale)} y1={base} y2={base - h(70)} stroke={INK} strokeWidth={2} strokeDasharray="6 6" />
           </Svg>
-          <Note at={avgAt + 4} x={sx(X, scale) + 12} y={base - h(60)}>
+          <Note at={avgAt + 4} x={sx(X, scale) + 16} y={base - h(60)}>
             <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", ...halo }}>Average {scale} ms</span>
           </Note>
 
@@ -170,8 +170,11 @@ export const QuantileScene: React.FC = () => {
 
           {/* The density the curve sums up: its area left of the tracer is the
               curve's height there, and 95% of it is what 599 ms reads back. */}
-          <Ink at={responseAt - 2} dur={14} style={{ left: PANEL_X, top: y(IN_BASE - IN_TALL - 56), whiteSpace: "nowrap" }}>
-            <span style={label(22, INK_SOFT)}>The density of response times</span>
+          <Ink at={responseAt - 2} dur={14} style={{ left: PANEL_X, top: y(IN_BASE - IN_TALL - 86), whiteSpace: "nowrap" }}>
+            <span style={label(22, INK_SOFT)}>
+              Their density: <span style={{ color: INK }}>exponential,</span>
+            </span>
+            <div style={{ ...label(22, INK), marginTop: 4 }}>as waits often are</div>
           </Ink>
           <Svg opacity={inset}>
             {draw > 0 ? (

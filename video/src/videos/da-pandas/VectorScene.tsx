@@ -76,8 +76,11 @@ export const VectorScene: React.FC = () => {
   const rangeCol = "axis=1";
   const F = VECTOR.frame;
   const table = { cols: [...F.cols, rangeCol], rows: F.rows.map((r, i) => [...r, VECTOR.byRow.rows[i][1]]) };
-  // Wide gaps, so the arrows down the columns stand clear of the digits.
-  const fg = geoOf(table, X0, y(TOP), h, { pad: 28 });
+  // Wide gaps and tall rows, so the arrows down the columns and along the rows
+  // stand clear of the digits and the rules.
+  const fg = geoOf(table, X0, y(TOP), h, { pad: 28, rowH: 70 });
+  // Midway between the digits' feet, 10px under a row's middle, and its rule.
+  const alongY = (i: number) => fg.rowMid(i) + (10 + fg.rowH / 2) / 2;
   const fcols = colsOf(table, { [rangeCol]: { at: rowAt - 2, ink: BLUE_INK } });
   const qCols = [2, 3];
   const under = fg.rowTop(F.rows.length) + h(10);
@@ -167,6 +170,8 @@ export const VectorScene: React.FC = () => {
               at={axis0At + 4 + k * 4}
               color={BAR}
               width={3}
+              // One direction at a time: gone before axis=1's arrows cross them.
+              out={axis1At - 4}
             />
             <Ink at={colAt + 2 + k * 4} dur={12} style={{ left: fg.xs[j], top: under, width: fg.widths[j] - fg.pad, textAlign: "right" }}>
               <span style={{ fontFamily: MONO, fontSize: 26, color: BLUE_INK, fontVariantLigatures: "none" }}>{VECTOR.byColumn.rows[k][1]}</span>
@@ -182,13 +187,13 @@ export const VectorScene: React.FC = () => {
             key={i}
             points={[
               // Under the row's numbers, not through them.
-              [fg.xs[2] + 6, fg.rowMid(i) + h(20)],
-              [fg.xs[4] - 6, fg.rowMid(i) + h(20)],
+              [fg.xs[2] + 6, alongY(i)],
+              [fg.xs[4] - 6, alongY(i)],
             ]}
             at={axis1At + 4 + i * 4}
             color={BAR}
             width={2.4}
-            out={rowAt + 30}
+            out={out14}
           />
         ))}
         <Listing

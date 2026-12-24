@@ -9,7 +9,7 @@ import { ColumnRule, Ink, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { CI, SLICE } from "./data";
-import { BAD, BAD_INK, Baseline, DATA, Drift, Heading, HIGHLIGHT, Line, Mark, mulberry32, OK, OK_INK, POINT, pulse, Svg, X0, QMark } from "./parts";
+import { BAD, BAD_INK, Baseline, DATA, Drift, Heading, HIGHLIGHT, Line, Mark, mulberry32, OK, OK_INK, POINT, pulse, Svg, X0 } from "./parts";
 
 const STACK_X1 = 980;
 const LO = 0.874;
@@ -115,8 +115,7 @@ export const CiScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={4} at={qAt - 4} textAt={textAt - 4} size={60}>
-          What is a <QMark at={n.word("q4", "confidence interval, really?")} after=",">confidence interval</QMark>{" "}
-          <QMark at={n.word("q4", "really?")} after="?">really</QMark>
+          What is a confidence interval, really?
         </QuestionCard>
 
         {/* ── A procedure ── */}
@@ -161,7 +160,7 @@ export const CiScene: React.FC = () => {
             at={builtAt}
             ticks={[0.88, 0.9, 0.92, 0.94].map((v) => ({ v, x: ix(v), text: `${Math.round(v * 100)}%` }))}
           />
-          <Line at={containsAt + 6} x={ix(CI.truth) + 10} y={top - h(44)} size={22}>
+          <Line at={containsAt + 6} x={ix(CI.truth) + 16} y={top - h(44)} size={22}>
             The true value, <Num>91%</Num>
           </Line>
         </div>
@@ -242,7 +241,7 @@ export const CiScene: React.FC = () => {
           at={sliceAt + 4}
           ticks={[0.8, 0.85, 0.9, 0.95, 1].map((v) => ({ v, x: sx(v), text: `${Math.round(v * 100)}%` }))}
         />
-        <Line at={sevenAt + 4} x={sx(SLICE.p) - 10} y={rowY(0) - h(64)} size={22} align="right" width={300}>
+        <Line at={sevenAt + 4} x={sx(SLICE.p) - 16} y={rowY(0) - h(64)} size={22} align="right" width={300}>
           True <Num>97%</Num>
         </Line>
         <Line at={pointAt + 6} x={sx(1) + 14} y={rowY(perfect.indexOf(true)) - 16} size={22} color={BAD_INK}>

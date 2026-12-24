@@ -33,7 +33,8 @@ import { designReports } from "./designAudit";
  * - Text drawn over other text, or off the page. Two settled runs of text
  *   from unrelated elements whose glyph boxes cross by more than OVERLAP of
  *   the smaller are reported as `[overlap]`; a run that reaches past the
- *   1920x1080 page as `[offpage]`. Input props `audit: "overlap"` runs this
+ *   1920x1080 page as `[offpage]`. Solid cards that slide over one another
+ *   (a shuffle) carry data-passing while they move. Input props `audit: "overlap"` runs this
  *   check alone, for a fast sweep after a change of type sizes.
  * - `audit: "design"` runs designAudit.ts instead: arrow ends, type sizes and
  *   contrast, for `npm run check:design`.
@@ -255,7 +256,7 @@ function overlaps(): string[] {
     const text = node.textContent ?? "";
     const first = text.search(/\S/);
     const el = node.parentElement;
-    if (first < 0 || !el || el.closest("style, script") || alpha(el) <= 0.9) continue;
+    if (first < 0 || !el || el.closest("style, script, [data-passing]") || alpha(el) <= 0.9) continue;
     const range = document.createRange();
     range.setStart(node, first);
     range.setEnd(node, text.trimEnd().length);
@@ -285,6 +286,9 @@ function overlaps(): string[] {
       const a = runs[i];
       const b = runs[j];
       if (a.owner === b.owner || a.owner.contains(b.owner) || b.owner.contains(a.owner)) continue;
+      // A heading two pages share, drawn by both during the turn between
+      // them: the same words within a pixel on every side read as one.
+      if (a.text === b.text && (["left", "right", "top", "bottom"] as const).every((k) => Math.abs(a.r[k] - b.r[k]) <= 1)) continue;
       const x = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
       const y = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
       if (x <= 0 || y <= 0) continue;

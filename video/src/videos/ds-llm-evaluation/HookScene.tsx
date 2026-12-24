@@ -1,5 +1,6 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { roundedPolyline } from "../../components/arrow";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { INK, INK_SOFT, label, note } from "../../editorial/style";
@@ -77,26 +78,30 @@ export const HookScene: React.FC = () => {
           <Note at={askAt + 2} x={X0} y={y(300) + 14}>
             <span style={{ ...note(30, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Can I return a jacket after 45 days?</span>
           </Note>
-          <Note at={twiceAt + 2} x={X0 + 640} y={y(312)}>
+          {/* On the question's baseline. */}
+          <Note at={twiceAt + 2} x={X0 + 640} y={y(300) + 23}>
             <span style={label(22, INK_SOFT)}>The same model, asked twice</span>
           </Note>
           <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: arrow }}>
+            {/* One question, two runs: matching elbows from under it, each
+                ending over its run's name. */}
             {[0, 1].map((k) => {
-              const x = X0 + 120 + k * (CARD_W + CARD_GAP) * arrow;
-              return (
-                <path
-                  key={k}
-                  d={`M ${X0 + 120} ${y(372)} C ${X0 + 120} ${y(400)}, ${x} ${y(392)}, ${x} ${y(CARD_Y - 10)}`}
-                  fill="none"
-                  stroke={INK_SOFT}
-                  strokeWidth={2}
-                  strokeDasharray="4 7"
-                />
+              const run = X0 + 30 + k * (CARD_W + CARD_GAP);
+              const stem = X0 + 30 + (CARD_W + CARD_GAP) / 2;
+              const { d } = roundedPolyline(
+                [
+                  [stem, y(374)],
+                  [stem, y(396)],
+                  [run, y(396)],
+                  [run, y(CARD_Y - 6)],
+                ],
+                12,
               );
+              return <path key={k} d={d} fill="none" stroke={INK_SOFT} strokeWidth={2} pathLength={1} strokeDasharray={`${arrow} 1`} />;
             })}
           </svg>
-          {/* The two replies as plain text under the fork's arrows, which
-              part them, so no hairline between. */}
+          {/* The two replies as plain text under the fork, which parts them,
+              so no hairline between. */}
           <Reply x={X0} y={y(CARD_Y)} width={CARD_W} at={twoAt - 2} title="Run 1" verdict={{ at: policyAt + 8, ok: false }}>
             Yes. Returns are accepted within 60 days of purchase.
           </Reply>

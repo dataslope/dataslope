@@ -45,6 +45,7 @@ const PX_PER_GB = 2.5;
 const GIB = 2 ** 30;
 /** A 128K context and an 8K request with 64 KV heads, in GB. */
 const ctxGB = (KV.context128kGiB * GIB) / 1e9;
+const noGqaGB = (KV.per8kNoGqaGiB * GIB) / 1e9;
 /** The grouped-query sketch: one query head's box, and its left edge. */
 const Q_W_BOX = 34;
 const Q_PITCH = 42;
@@ -417,10 +418,10 @@ export const KvScene: React.FC = () => {
               <Num>8</Num>K tokens a request: <Num>{KV.per8kGiB}</Num> GiB = <Num>{KV.per8kGB}</Num> GB each
             </span>
             <span style={{ gridArea: "1 / 1", opacity: cap128 }}>
-              <Num>128</Num>K tokens a request: <Num>{KV.context128kGiB}</Num> GiB each
+              <Num>128</Num>K tokens a request: <Num>{KV.context128kGiB}</Num> GiB = <Num>{ctxGB.toFixed(1)}</Num> GB each
             </span>
             <span style={{ gridArea: "1 / 1", opacity: cap64 }}>
-              <Num>8</Num>K tokens, <Num>{KV.queryHeads}</Num> KV heads: <Num>{KV.per8kNoGqaGiB}</Num> GiB each
+              <Num>8</Num>K tokens, <Num>{KV.queryHeads}</Num> KV heads: <Num>{KV.per8kNoGqaGiB}</Num> GiB = <Num>{noGqaGB.toFixed(1)}</Num> GB each
             </span>
           </span>
         </div>

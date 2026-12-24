@@ -2,12 +2,13 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { BLUE_INK, body, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
+import { BLUE_INK, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
 import { FigLabel } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ds } from "../../theme/brand";
 import { ENCODING, GREETINGS } from "./data";
+import { HELLO_FACE } from "./helloFont";
 import { BYTE, Drift, FIG_Y, Headline, Kicker, pulse, TOKEN, X0 } from "./parts";
 
 const CELL = 32;
@@ -15,8 +16,8 @@ const CELL_GAP = 9;
 /** Extra room between one character's bytes and the next one's. */
 const CHAR_GAP = 8;
 const BX = 470;
-const ROW0 = 420;
-const ROW_STEP = 104;
+const ROW0 = 396;
+const ROW_STEP = 112;
 const COUNT_X = 1330;
 const KEY_Y = 846;
 /** A token's pad: a stronger tint than a chip's, since it sits under gray squares. */
@@ -27,8 +28,8 @@ const byteX = (b: number, perChar: number) => BX + b * (CELL + CELL_GAP) + Math.
 
 /**
  * Bytes under tokens: hello in four scripts, each byte a gray square, each
- * o200k_base token an outline around the bytes it covers. English and
- * Japanese come out as one token each; Hindi as four; Tifinagh, which the
+ * o200k_base token an outline around the bytes it covers. English comes out
+ * as one token, Korean as two, Hindi as four; Tifinagh, which the
  * tokenizer rarely saw in training, as twelve, one for every byte.
  */
 export const BytesScene: React.FC = () => {
@@ -41,13 +42,13 @@ export const BytesScene: React.FC = () => {
   const bytesAt = n.word("bytes", "bytes");
   const englishAt = n.word("bytes", "English");
   const oneByteAt = n.word("bytes", "one byte");
-  const japaneseAt = n.word("bytes", "Japanese");
+  const koreanAt = n.word("bytes", "Korean");
   const hindiAt = n.word("bytes", "Hindi");
   const threeAt = n.word("bytes", "three");
   const startsAt = n.word("hello", "starts");
   const mergesAt = n.word("hello", "merges");
   const fifteenAt = n.word("hello", "fifteen");
-  const oneTokenAt = n.word("hello", "one token");
+  const twoTokensAt = n.word("hello", "two tokens");
   const eighteenAt = n.word("hello", "eighteen");
   const fourAt = n.word("hello", "four");
   const tifinaghAt = n.word("azul", "Tifinagh");
@@ -56,9 +57,9 @@ export const BytesScene: React.FC = () => {
   const end = n.beat("formats").from;
 
   // Each row's bytes, and when its tokens wrap them.
-  const rowAt = [englishAt, japaneseAt, hindiAt, tifinaghAt];
+  const rowAt = [englishAt, koreanAt, hindiAt, tifinaghAt];
   const bytesCountAt = [oneByteAt, fifteenAt, eighteenAt, twelveBytesAt];
-  const tokensAt = [mergesAt + 4, oneTokenAt, fourAt, twelveTokensAt];
+  const tokensAt = [mergesAt + 4, twoTokensAt, fourAt, twelveTokensAt];
   const rowY = (i: number) => y(ROW0) + i * h(ROW_STEP);
   // Each row's characters-times-bytes line, on the words that give the rule.
   const perCharAt = [oneByteAt, threeAt, threeAt + 6, tifinaghAt + 8];
@@ -100,9 +101,13 @@ export const BytesScene: React.FC = () => {
           });
           return (
             <React.Fragment key={g.language}>
-              <div style={{ position: "absolute", left: X0, top: top + 2, opacity: p }}>
-                <div style={{ ...label(24, INK), whiteSpace: "nowrap" }}>{g.language}</div>
-                <div style={{ ...body(24, true), color: INK_SOFT, whiteSpace: "nowrap", marginTop: 2 }}>{g.romanized}</div>
+              <div style={{ position: "absolute", left: X0, top: top - 8, opacity: p }}>
+                {/* The word itself, in its own script, and how it sounds. */}
+                <div style={{ fontFamily: HELLO_FACE, fontSize: 40, lineHeight: "46px", color: INK, whiteSpace: "nowrap" }}>{g.word}</div>
+                <div style={{ ...label(22, INK), whiteSpace: "nowrap" }}>
+                  {g.language}
+                  {i > 0 ? <span style={note(22, INK_SOFT)}>, {g.romanized}</span> : null}
+                </div>
                 {/* What the gaps between the squares mean: one character each. */}
                 <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", marginTop: 2, opacity: ease(frame, perCharAt[i], 12), ...TABULAR }}>
                   {g.chars} {i === 0 ? "letters" : "characters"} × {perChar} {perChar === 1 ? "byte" : "bytes"}
@@ -179,7 +184,7 @@ export const BytesScene: React.FC = () => {
           />
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", opacity: ease(frame, startsAt, 12) }}>One token</span>
           <span style={{ ...note(22, INK_SOFT), marginLeft: 40, whiteSpace: "nowrap", opacity: ease(frame, threeAt - 2, 12) }}>
-            UTF-8: 1 byte for an English letter, 3 for a Japanese or Hindi character
+            UTF-8: 1 byte for an English letter, 3 for a Korean or Hindi character
           </span>
         </div>
         <div
@@ -192,7 +197,7 @@ export const BytesScene: React.FC = () => {
             opacity: ease(frame, twelveTokensAt + 16, 12),
           }}
         >
-          A script it rarely saw: one token a byte
+          A Berber script it rarely saw: one token a byte
         </div>
       </Drift>
     </AbsoluteFill>

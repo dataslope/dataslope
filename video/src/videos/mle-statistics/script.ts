@@ -143,9 +143,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     the null" marked on "passes": offline it passes, and an online test
  *     (q9-online) decides.
  *   q9: question card; the page's two-worlds picture: the null and
- *     alternative curves, a critical line, α (red tail) and β (red area
+ *     alternative curves, a critical line, α (purple tail) and β (red area
  *     under the alternative), power (green area).
- *   q9-trade: the critical line slides right on "lowering alpha": the red α
+ *   q9-trade: the critical line slides right on "lowering alpha": the α
  *     tail shrinks and the β area grows.
  *   q9-online: power against users per arm (POWER.curve), 80% dashed, the
  *     crossing at about 31,000 lit; "5% → 5.5% click rate"; "Half the lift:

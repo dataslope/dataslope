@@ -143,7 +143,7 @@ export const MedianScene: React.FC = () => {
       {/* The real incomes in this stretch, under the spikes. */}
       <Svg opacity={ease(frame, valuesAt - 4, 14)}>
         {near.map((v, i) => (
-          <line key={i} x1={sx(XZ, v)} x2={sx(XZ, v)} y1={y(HIST_BASE) + 36} y2={y(HIST_BASE) + 50} stroke={DATA} strokeWidth={2.4} />
+          <line key={i} x1={sx(XZ, v)} x2={sx(XZ, v)} y1={y(HIST_BASE) + 42} y2={y(HIST_BASE) + 56} stroke={DATA} strokeWidth={2.4} />
         ))}
       </Svg>
       <Note at={onlyAt - 2} x={sx(XZ, 37.6)} y={y(HIST_BASE) - h(HIST_H * 0.62)}>

@@ -363,13 +363,13 @@ export const Axes: React.FC<{
         {xTicks.map((v) => (
           <g key={v}>
             <line x1={at(x, v)} x2={at(x, v)} y1={base + 1} y2={base + 7} stroke={INK} strokeWidth={1.2} />
-            <text x={at(x, v)} y={base + 30} textAnchor="middle" style={tickText(size)}>
+            <text x={at(x, v)} y={base + 32} textAnchor="middle" style={tickText(size)}>
               {minus(xFormat(v))}
             </text>
           </g>
         ))}
         {xTitle ? (
-          <text x={x.b} y={base + 60} textAnchor="end" style={{ ...tickText(22), fontVariantNumeric: "normal" }}>
+          <text x={x.b} y={base + 62} textAnchor="end" style={{ ...tickText(22), fontVariantNumeric: "normal" }}>
             {xTitle}
           </text>
         ) : null}

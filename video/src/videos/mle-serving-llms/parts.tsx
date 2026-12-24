@@ -206,8 +206,6 @@ export const Strike: React.FC<{ at: number; color?: string; children: React.Reac
           minHeight: 3,
           background: color,
           borderRadius: 2,
-          transform: "rotate(-2deg)",
-          transformOrigin: "0 50%",
           opacity: p > 0 ? 1 : 0,
         }}
       />

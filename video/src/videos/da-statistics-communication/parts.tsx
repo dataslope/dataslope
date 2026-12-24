@@ -108,7 +108,7 @@ export const Axes: React.FC<{
         {xTicks.map((v) => (
           <g key={v}>
             <line x1={at(x, v)} x2={at(x, v)} y1={base + 1} y2={base + 7} stroke={INK} strokeWidth={1.2} />
-            <text x={at(x, v)} y={base + 30} textAnchor="middle" style={tickText(size)}>
+            <text x={at(x, v)} y={base + 32} textAnchor="middle" style={tickText(size)}>
               {minus(xFormat(v))}
             </text>
           </g>
@@ -116,7 +116,7 @@ export const Axes: React.FC<{
         {/* A title is words: tabular figures would set its hyphens a digit
             wide ("p - value"), so only the ticks take them. */}
         {xTitle ? (
-          <text x={x.b} y={base + 58} textAnchor="end" style={{ ...tickText(22), fontWeight: 500, fontVariantNumeric: "normal" }}>
+          <text x={x.b} y={base + 62} textAnchor="end" style={{ ...tickText(22), fontWeight: 500, fontVariantNumeric: "normal" }}>
             {xTitle}
           </text>
         ) : null}
@@ -201,8 +201,8 @@ export const VLine: React.FC<{
         <div
           style={{
             position: "absolute",
-            left: side === "right" ? x + 12 : undefined,
-            right: side === "left" ? 1920 - x + 12 : undefined,
+            left: side === "right" ? x + 16 : undefined,
+            right: side === "left" ? 1920 - x + 16 : undefined,
             top: (labelY ?? top) - 6,
             whiteSpace: "nowrap",
             opacity: ease(frame, from + 6, 10) * (1 - o),

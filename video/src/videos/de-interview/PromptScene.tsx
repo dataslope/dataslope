@@ -45,7 +45,7 @@ type Layer = {
   chips: { at: number; text: React.ReactNode; line: 0 | 1 }[];
 };
 
-/** "Parts 1–2" or "Parts 6, 8, 10": a run of two is a range, anything else a
+/** "Parts 3–4" or "Parts 1, 2, 6": a run of two is a range, anything else a
  *  list. Each number in tabular figures, the dash and commas outside them. */
 const PartsLabel: React.FC<{ parts: number[] }> = ({ parts }) => {
   const nums = parts.map((p) => <Num key={p}>{p}</Num>);
@@ -104,7 +104,7 @@ export const PromptScene: React.FC = () => {
       name: "Advanced SQL",
       at: sqlAt,
       until: n.beat("probe-model").from,
-      parts: ["de-sql-patterns", "de-sql-performance"],
+      parts: ["de-sql-patterns", "de-sql-performance", "de-pipelines"],
       chips: [
         { at: n.word("probe-sql", "window functions"), text: "window functions", line: 0 },
         { at: n.word("probe-sql", "qualify"), text: <Mono>QUALIFY</Mono>, line: 0 },

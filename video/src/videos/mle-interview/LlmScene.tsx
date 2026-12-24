@@ -92,8 +92,9 @@ const Item: React.FC<{
  * the page's four additions take their slots as a numbered list, each with its topics as the
  * narration names them and the parts that answer it (retrieval in 6, the
  * rest of application design in 10; the economics in 9; evaluation and when
- * not to use one in 10). Last, under the list, the index's note on AI-on
- * coding rounds and its advice: ask the recruiter about each round.
+ * not to use one in 10). Last, under the list, the index's note that some
+ * coding rounds allow an AI assistant, and its advice: ask the recruiter
+ * about each round.
  */
 export const LlmScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -189,7 +190,7 @@ export const LlmScene: React.FC = () => {
         ))}
 
         <Settle at={someAt} top={y(ASK_Y)}>
-          <div style={{ ...label(24, INK_SOFT), whiteSpace: "nowrap" }}>AI-on coding rounds at some companies</div>
+          <div style={{ ...label(24, INK_SOFT), whiteSpace: "nowrap" }}>Some coding rounds allow an AI assistant</div>
         </Settle>
         <Settle at={askAt} top={y(ASK_Y) + 44}>
           <div style={{ ...note(30, INK), fontWeight: 600, whiteSpace: "nowrap", marginLeft: "-0.14em" }}>

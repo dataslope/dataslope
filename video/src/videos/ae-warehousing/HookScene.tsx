@@ -32,7 +32,7 @@ const QUICK = 3;
  * either the bytes a query scans or the time its compute runs. The camel,
  * the video's hero, carries the load beside it. Then the promise, counted
  * from what the video does: ten numbered squares and three smaller ones, and
- * the two kinds of number the video shows, measured and modelled.
+ * the two kinds of number the video shows, measured and estimated.
  */
 export const HookScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -53,7 +53,7 @@ export const HookScene: React.FC = () => {
   const vendorAt = n.word("plan", "No vendor's warehouse");
   const measuredAt = n.word("plan-sizes", "Sizes are measured in DuckDB");
   const millionAt = n.word("plan-sizes", "a million made-up sales");
-  const modelBadgeAt = n.word("plan-sizes", "anything bigger is a model");
+  const estimateAt = n.word("plan-sizes", "anything bigger is an estimate");
   const end = n.beat("plan-sizes").to;
 
   const whTop = y(WH.top);
@@ -77,7 +77,7 @@ export const HookScene: React.FC = () => {
       <Sfx name="el-sprinkle" at={tenAt} level={-33} />
       <Sfx name="el-tap" at={threeAt + 2} level={-33} />
       <Sfx name="el-tap" at={measuredAt + 2} level={-33} />
-      <Sfx name="el-tap" at={modelBadgeAt + 2} level={-33} />
+      <Sfx name="el-tap" at={estimateAt + 2} level={-33} />
 
       <Drift from={from} to={end + 40}>
         <Kicker at={from}>{SERIES}</Kicker>
@@ -181,9 +181,9 @@ export const HookScene: React.FC = () => {
             </span>
           </span>
         </Note>
-        <Note at={modelBadgeAt} x={X0} y={y(838)}>
+        <Note at={estimateAt} x={X0} y={y(838)}>
           <span style={{ ...note(23, INK), whiteSpace: "nowrap", display: "inline-flex", alignItems: "center", gap: "0.6em", fontSize: 23 }}>
-            <KindTag kind="model" />
+            <KindTag kind="estimate" />
             <span>anything bigger, from stated assumptions</span>
           </span>
         </Note>

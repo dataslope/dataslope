@@ -172,7 +172,7 @@ export const HookScene: React.FC = () => {
               strokeDasharray="6 5"
             />
           </svg>
-          <Note at={thousandAt + 10} x={ONE + 12} y={y(300)}>
+          <Note at={thousandAt + 10} x={ONE + 16} y={y(300)}>
             <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>1 second</span>
           </Note>
 

@@ -45,7 +45,7 @@ export const EmailScene: React.FC = () => {
   const { y, h } = useLayout();
 
   // ── Cues ──
-  const from = n.beat("email").from;
+  const from = n.beat("email-too").from;
   const keyAt = n.word("email", "email the key");
   const changesAt = n.word("email", "changes hers");
   const refusesAt = n.word("email", "refuses");

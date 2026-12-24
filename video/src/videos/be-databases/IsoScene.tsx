@@ -18,8 +18,8 @@ const GRID_LOW = 584;
 const LEVEL_W = 312;
 const COL_W = 274;
 const R_X = 1288;
-const LANE_A = 350;
-const LANE_B = 462;
+const LANE_A = 368;
+const LANE_B = 478;
 const T0 = 470;
 const T1 = 1760;
 

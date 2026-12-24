@@ -179,7 +179,7 @@ export const CvScene: React.FC = () => {
           {BEST.test === BEST.cv ? <span style={{ opacity: ease(frame, againAt - 2, 10) }}>, as on the new points</span> : null}
         </span>
       </Note>
-      <Note at={resultFrom + 24} x={sx(X, exitDegree("cv", TOP_VALUE)) + 22} y={by(box, 0.3) - 14}>
+      <Note at={resultFrom + 24} x={sx(X, exitDegree("cv", TOP_VALUE)) + 22} y={by(box, 0.3) - 42}>
         <span style={{ ...note(22, NEW_INK), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>off the chart</span>
       </Note>
 

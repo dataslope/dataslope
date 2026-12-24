@@ -182,7 +182,7 @@ export const DivisorScene: React.FC = () => {
               <line x1={sx(X, 0)} x2={sx(X, 0)} y1={base} y2={base - (base - y(420)) * truthIn} stroke={INK} strokeWidth={2.2} strokeDasharray="8 6" />
             </Svg>
           ) : null}
-          <Tag x={sx(X, 0) + 10} y={y(420) - 8} opacity={truthIn} size={22} align="left">
+          <Tag x={sx(X, 0) + 16} y={y(420) - 8} opacity={truthIn} size={22} align="left">
             True mean 0
           </Tag>
 
@@ -199,7 +199,7 @@ export const DivisorScene: React.FC = () => {
               ))}
             </Svg>
           ) : null}
-          <Tag x={meanX - 10} y={y(470) - 8} opacity={sticks} color={STAT_INK} size={22} bold align="right" knockout>
+          <Tag x={meanX - 16} y={y(470) - 8} opacity={sticks} color={STAT_INK} size={22} bold align="right" knockout>
             Sample mean <span style={TABULAR}>{signed(DIVISOR.fiveMean)}</span>
           </Tag>
           <Tag x={cx} y={y(430) - 34} opacity={wig} size={22} bold>

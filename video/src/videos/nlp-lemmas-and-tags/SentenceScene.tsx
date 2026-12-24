@@ -239,6 +239,12 @@ export const SentenceScene: React.FC = () => {
         </Tag>
       ))}
 
+      {/* What the tags are, where the next row will stand; gone before the
+          figure beside it opens. */}
+      <Ink at={pennAt + 6} dur={14} out={fourAt - 8} style={{ left: CHIP_X, top: rowTop(ROW.pos) + 14, whiteSpace: "nowrap" }}>
+        <span style={label(26, INK)}>A Penn Treebank tag: a short code for each word’s job</span>
+      </Ink>
+
       {rowLabel(ROW.pos, firstAt, "WordNet pos")}
       {S.wordnetPos.map((p, i) => (
         <Chip

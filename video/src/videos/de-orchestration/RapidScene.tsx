@@ -67,7 +67,7 @@ const Deps: React.FC<{ c: Ctx }> = ({ c }) => {
       </svg>
       <div style={{ position: "absolute", left: R_X, top: aY - 15, ...note(23, INK), fontWeight: 500 }}>Pipeline A</div>
       <div style={{ position: "absolute", left: R_X, top: bY - 15, ...note(23, INK), fontWeight: 500, opacity: ease(frame, offsetAt, 10) }}>Pipeline B</div>
-      <Note at={offsetAt + 4} x={tx(4) + 10} y={aY - c.h(64)}>
+      <Note at={offsetAt + 4} x={tx(4) + 16} y={aY - c.h(64)}>
         <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>B at 04:00: a cron offset</span>
       </Note>
       <Note at={lateAt + 20} x={tx(4) + 0.9 * PH + 12} y={bY - 14}>

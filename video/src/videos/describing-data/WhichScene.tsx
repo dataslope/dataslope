@@ -174,7 +174,7 @@ export const WhichScene: React.FC = () => {
           <Tag x={es.x0 - 8} y={base1 - h(ROW1_H) - 14} opacity={ease(frame, ecdfAt, 12)} color={INK_SOFT} size={22} align="right">
             All
           </Tag>
-          <Tag x={readX + 10} y={base1 + 10} opacity={read} color={STAT_INK} size={22} align="left">
+          <Tag x={readX + 16} y={base1 + 10} opacity={read} color={STAT_INK} size={22} align="left">
             At or below {fmt(BINS.box.median, 1)}
           </Tag>
 

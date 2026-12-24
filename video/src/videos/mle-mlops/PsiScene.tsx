@@ -4,7 +4,7 @@ import { ease } from "../../components/motion";
 import { QuestionCard } from "../../editorial/interview";
 import { useLayout } from "../../editorial/layout";
 import { I, M, MathRun } from "../../editorial/math";
-import { ACCENT, ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, label, svgText } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, BAR, BLUE_INK, INK, INK_SOFT, label, PAPER, svgText } from "../../editorial/style";
 import { ColumnRule, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
@@ -121,11 +121,15 @@ export const PsiScene: React.FC = () => {
     return lerp(lerp(d, s, toSlight), d, toLarge);
   });
   // The pages' two conventions (below 0.1 stable, above 0.25 action, since
-  // #746) on a scale to 0.4, so the action band reads as more than a sliver.
+  // #746) on a scale to 0.4, so the action band reads as more than a sliver;
+  // then a break, and the large shift's own score past it.
   const STABLE = 0.1;
   const ACTION = 0.25;
   const TOP = 0.4;
-  const scale = { x: RIGHT_X + 20, w: 680, top: y(650) };
+  const scale = { x: RIGHT_X + 20, w: 580, top: y(650) };
+  const breakX = scale.x + scale.w + 24;
+  const farX = scale.x + scale.w + 90;
+  const scaleEnd = farX + 26;
   const sx = (v: number) => scale.x + (v / TOP) * scale.w;
 
   // ── D: the noise ──
@@ -210,23 +214,34 @@ export const PsiScene: React.FC = () => {
           <Line at={largeAt - 2} x={RIGHT_X} y={y(520) + h(44)} size={25} color={BLUE_INK}>
             A large shift, PSI <b><Num>{PSI.openDrifted.toFixed(1)}</Num></b>
           </Line>
-          <Svg opacity={ease(frame, stableAt - 4, 10)}>
-            <line x1={scale.x} x2={scale.x + scale.w} y1={scale.top} y2={scale.top} stroke={INK_SOFT} strokeWidth={1.6} />
+          <Svg opacity={ease(frame, slightAt, 10)}>
+            <line x1={scale.x} x2={scaleEnd} y1={scale.top} y2={scale.top} stroke={INK_SOFT} strokeWidth={1.6} />
             {[0, STABLE, ACTION, TOP].map((v) => (
-              <React.Fragment key={v}>
+              <g key={v} opacity={v === STABLE || v === ACTION ? ease(frame, stableAt - 4, 10) : 1}>
                 <line x1={sx(v)} x2={sx(v)} y1={scale.top - 8} y2={scale.top + 8} stroke={INK_SOFT} strokeWidth={1.6} />
                 <text x={sx(v)} y={scale.top + 34} textAnchor="middle" style={svgText(label(22, INK_SOFT))}>
                   {v === 0 ? "0" : String(v)}
                 </text>
-              </React.Fragment>
+              </g>
             ))}
             <rect x={sx(0)} y={scale.top - 5} width={(sx(STABLE) - sx(0)) * ease(frame, stableAt, 14)} height={10} rx={3} fill={BLOCK_SOFT} />
-            <rect x={sx(ACTION)} y={scale.top - 5} width={(sx(TOP) - sx(ACTION)) * ease(frame, actionAt, 14)} height={10} rx={3} fill={ACCENT} opacity={0.75} />
+            <rect x={sx(ACTION)} y={scale.top - 5} width={(scaleEnd - sx(ACTION)) * ease(frame, actionAt, 14)} height={10} rx={3} fill={ACCENT} opacity={0.75} />
+            {/* The scale is cut here: two slanted strokes with the page between. */}
+            <path d={`M${breakX - 2},${scale.top + 12} l8,-24 h10 l-8,24 Z`} fill={PAPER} />
+            {[0, 10].map((dx) => (
+              <line key={dx} x1={breakX - 2 + dx} x2={breakX + 6 + dx} y1={scale.top + 12} y2={scale.top - 12} stroke={INK_SOFT} strokeWidth={1.6} />
+            ))}
+            {/* The two simulated windows, where they score. */}
+            <text x={farX} y={scale.top + 34} textAnchor="middle" opacity={ease(frame, largeAt + 4, 10)} style={svgText({ ...label(22, BLUE_INK), fontWeight: 600 })}>
+              {PSI.openDrifted.toFixed(1)}
+            </text>
+            <circle cx={sx(PSI.openStable)} cy={scale.top} r={9 * ease(frame, slightAt + 6, 12)} fill={BAR} />
+            <circle cx={farX} cy={scale.top} r={9 * ease(frame, largeAt + 6, 12)} fill={BAR} />
           </Svg>
           <Line at={stableAt} x={(sx(0) + sx(STABLE)) / 2} width={220} align="center" y={scale.top - h(46)} size={22} color={INK}>
             Stable
           </Line>
-          <Line at={actionAt} x={(sx(ACTION) + sx(TOP)) / 2} width={220} align="center" y={scale.top - h(46)} size={22} color={ACCENT_INK}>
+          <Line at={actionAt} x={(sx(ACTION) + scaleEnd) / 2} width={220} align="center" y={scale.top - h(46)} size={22} color={ACCENT_INK}>
             Needs action
           </Line>
           <Line at={convAt - 2} x={RIGHT_X} y={scale.top + h(64)} size={23} color={INK}>

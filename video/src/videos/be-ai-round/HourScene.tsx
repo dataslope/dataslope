@@ -69,7 +69,7 @@ export const HourScene: React.FC = () => {
   const sixtyAt = n.word("hour", "sixty minutes");
   const fourAt = n.word("hour", "In four phases");
   const totalAt = n.word("hour-past", "That's fifty to fifty-five minutes");
-  const halfAt = n.word("hour-past", "building is only half of it");
+  const halfAt = n.word("hour-past", "building is only half the hour");
   const spareAt = n.word("hour-spare", "Keep the rest spare");
   const questionsAt = n.word("hour-spare", "for questions");
   const lateAt = n.word("hour-spare", "a bug that bites late");

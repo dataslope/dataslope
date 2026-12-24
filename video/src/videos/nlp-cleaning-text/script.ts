@@ -242,7 +242,7 @@ export const script: NarrationScript = {
     { id: "fox", text: "Filter a sentence against that list.", pauseAfter: 1.5 },
     {
       id: "removed",
-      text: "Five of its twelve tokens drop out, and the seven left carry the meaning: quick brown fox, lazy dog, park.",
+      text: "Five of its twelve tokens drop out, and the seven left carry the meaning: quick brown fox jumps, lazy dog, park.",
       pauseAfter: 0.9,
     },
     { id: "win", text: "For a search index, or for finding a text's topic, that's a clear win.", pauseAfter: 0.6 },

@@ -141,7 +141,7 @@ const Kmeans: React.FC<{ c: Ctx }> = ({ c }) => {
       </Svg>
       <Svg opacity={ease(frame, wrongAt, 12)}>
         {KMEANS.x.map((v, i) =>
-          MATCH[KMEANS.assigned[i]] !== KMEANS.truth[i] ? <circle key={i} cx={at(sx, v)} cy={at(sy, KMEANS.y[i])} r={8.4} fill="none" stroke={ACCENT} strokeWidth={1.6} /> : null,
+          MATCH[KMEANS.assigned[i]] !== KMEANS.truth[i] ? <Shape key={i} kind={KMEANS.truth[i]} x={at(sx, v)} y={at(sy, KMEANS.y[i])} r={5.2} color={ACCENT} /> : null,
         )}
       </Svg>
       <Line at={startAt - 2} x={tx} y={c.y(390)} size={24}>
@@ -165,8 +165,11 @@ const Kmeans: React.FC<{ c: Ctx }> = ({ c }) => {
       <Line at={wrongAt + 10} x={tx} y={c.y(700)} size={22} color={INK_SOFT}>
         Round clusters: {pct(KMEANS.round)} right
       </Line>
-      <Line at={startAt + 10} x={R_X} y={box.top + box.height + c.h(16)} size={22} color={INK_SOFT}>
+      <Line at={startAt + 10} x={R_X} y={box.top + box.height + c.h(16)} size={24} color={INK_SOFT}>
         Shape: true cluster · shade: k-means
+      </Line>
+      <Line at={wrongAt} x={R_X} y={box.top + box.height + c.h(54)} size={24} color={ACCENT_INK}>
+        Red: in the wrong cluster
       </Line>
     </>
   );

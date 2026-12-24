@@ -259,7 +259,7 @@ export const TailScene: React.FC = () => {
       <Note at={closesAt + 30} x={GX1} y={gBase + 10} align="right">
         <div style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>to the last</div>
       </Note>
-      <Note at={closesAt + 20} x={GX0 + 10} y={gBase - gTall - 6}>
+      <Note at={closesAt + 20} x={GX0 + 16} y={gBase - gTall - 6}>
         <div style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>different words so far</div>
       </Note>
       <Note at={newAt - 2} x={GX1 + 18} y={gy(EMMA.distinct) - 4}>

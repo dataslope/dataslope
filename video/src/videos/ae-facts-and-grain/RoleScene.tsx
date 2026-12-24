@@ -132,7 +132,7 @@ export const RoleScene: React.FC = () => {
             at={roleAt[i] + 2}
             label={r.name}
             labelAt={roleAt[i] + 8}
-            labelPos={[fact.right + 52, fact.anchor("right", r.key)[1] - 30]}
+            labelPos={[fact.right + 52, fact.anchor("right", r.key)[1] - 36]}
           />
         ))}
         <Note at={rolesAt} x={date.left} y={date.bottom + h(22)}>

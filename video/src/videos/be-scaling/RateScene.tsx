@@ -182,7 +182,7 @@ export const RateScene: React.FC = () => {
           {[0, 20, 40, 60].map((t) => (
             <g key={t}>
               <line x1={ax(t)} x2={ax(t)} y1={axY} y2={axY + 7} stroke={INK} strokeWidth={1.2} />
-              <text x={ax(t)} y={axY + 30} textAnchor="middle" style={svgText({ ...note(22, t === 60 ? INK : INK_SOFT), fontWeight: t === 60 ? 500 : 500 })}>
+              <text x={ax(t)} y={axY + 32} textAnchor="middle" style={svgText({ ...note(22, t === 60 ? INK : INK_SOFT), fontWeight: t === 60 ? 500 : 500 })}>
                 {t} s
               </text>
             </g>

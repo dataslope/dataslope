@@ -204,7 +204,7 @@ export const CasesScene: React.FC = () => {
         {[1, 10, 100, 1000, 10_000, 100_000].map((k) => (
           <g key={k}>
             <line x1={gx(k)} x2={gx(k)} y1={y(CH.base) + 1} y2={y(CH.base) + 7} stroke={INK} strokeWidth={1.2} />
-            <text x={gx(k)} y={y(CH.base) + 30} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
+            <text x={gx(k)} y={y(CH.base) + 32} textAnchor="middle" style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT }}>
               {k >= 1000 ? `${k / 1000}k` : k}
             </text>
           </g>

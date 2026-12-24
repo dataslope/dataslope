@@ -9,7 +9,7 @@ import { Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { mulberry32, VIDEO } from "./data";
-import { DATA, DATA_INK, DOOR_ASPECT, DOORWAY_X, GOLD_INK, Headline, Kicker, PaintedDoor, Spot, STAT, STAT_INK, Svg } from "./parts";
+import { DATA, DATA_INK, DOOR_ASPECT, GOLD_INK, GoatInDoorway, Headline, Kicker, PaintedDoor, STAT, STAT_INK, Svg } from "./parts";
 
 const DOOR = { x: [200, 520, 840], w: 240, top: 410, h: 360 } as const;
 /** How far your pick's ring stands off the painted frame. */
@@ -141,10 +141,8 @@ export const DoorsScene: React.FC = () => {
           Your pick
         </span>
       </Note>
-      {/* What the open door shows, in the middle of its dark doorway. */}
-      <Note at={goatAt} x={DOOR.x[2] + DOOR.w / 2 + (DOORWAY_X - 0.5) * dh * DOOR_ASPECT} y={top + dh * 0.44} from="up">
-        <span style={{ ...label(28, PAPER), display: "inline-block", transform: "translateX(-50%)" }}>Goat</span>
-      </Note>
+      {/* What the open door shows, standing in its dark doorway. */}
+      <GoatInDoorway cx={DOOR.x[2] + DOOR.w / 2} top={top} height={dh} opacity={ease(frame, goatAt - 6, 14)} />
       <Ink at={hostAt - 2} dur={14} style={{ left: DOOR.x[0], top: top + dh + 94, whiteSpace: "nowrap" }}>
         <span style={{ ...note(26, INK_SOFT) }}>The host knows where the car is, and opens a door with a goat.</span>
       </Ink>
@@ -165,8 +163,6 @@ export const DoorsScene: React.FC = () => {
       </Note>
 
       {/* ── The column, and the letters ── */}
-      {/* The goat, small, over the column, with room above "Parade". */}
-      <Spot id="probability-goat" at={goatAt - 2} left={1440} top={y(340)} width={118} height={200} />
       <Ink at={ninetyAt - 4} dur={16} style={{ left: 1250, top: y(618), whiteSpace: "nowrap" }}>
         <span style={label(23, INK_SOFT)}>Parade magazine, 1990</span>
       </Ink>

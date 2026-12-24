@@ -14,6 +14,8 @@ import { ACCENT, ACCENT_INK, Arrow, BAR, BLUE_INK, Cell, Drift, Fade, INK, INK_S
 /** The vectors' origin and scale, in page pixels (y through the layout). */
 const OX = 1250;
 const SCALE = 330;
+/** From one sorted score to the next, in px. */
+const SORT_PITCH = 88;
 /** Two places, rounding a half up as it is written (0.045 → 0.05). */
 const fmt2 = (v: number) => (Math.round(v * 100 + 1e-9) / 100).toFixed(2);
 /** Where each item's score is written, beside its tip. */
@@ -188,14 +190,24 @@ export const CosineScene: React.FC = () => {
         {/* ── nan sorts last, so a descending top three puts it first ── */}
         <div style={{ position: "absolute", left: X0, top: y(612), display: "flex", alignItems: "center", gap: 14, fontSize: 23, opacity: ease(frame, sortsAt, 12) }}>
           <span style={{ ...note(23, INK_SOFT), whiteSpace: "nowrap", marginRight: 6 }}>Sorted by NumPy:</span>
-          {COSINE.sortedWithNan.map((v, i) => (
-            <div key={i} style={{ position: "relative", width: 76, height: h(44) }}>
-              <Cell x={0} y={0} w={76} h={h(44)} size={24} radius={5} tone={v === null ? "bad" : "ink"} opacity={ease(frame, sortsAt + 2 + i * 3, 8)}>
-                {v === null ? "nan" : v.toFixed(1)}
-              </Cell>
-            </div>
-          ))}
-          <span style={{ ...note(22, INK), whiteSpace: "nowrap", marginLeft: 6, opacity: ease(frame, sortsAt + 16, 10) }}>last of all</span>
+          <div style={{ position: "relative", width: COSINE.sortedWithNan.length * SORT_PITCH - 12, height: h(44) }}>
+            {COSINE.sortedWithNan.map((v, i) =>
+              v === null ? (
+                <Cell key={i} x={i * SORT_PITCH} y={0} w={SORT_PITCH - 12} h={h(44)} size={24} radius={5} tone="bad" opacity={ease(frame, sortsAt + 2 + i * 3, 8) * (1 - ease(frame, zeroAt, 8))}>
+                  nan
+                </Cell>
+              ) : (
+                <Cell key={i} x={(i + reRank) * SORT_PITCH} y={0} w={SORT_PITCH - 12} h={h(44)} size={24} radius={5} tone="ink" opacity={ease(frame, sortsAt + 2 + i * 3, 8)}>
+                  {fmt2(v)}
+                </Cell>
+              ),
+            )}
+            {/* Guarded, the new item's 0 sorts below every score. */}
+            <Cell x={0} y={0} w={SORT_PITCH - 12} h={h(44)} size={24} radius={5} tone="ok" opacity={ease(frame, zeroAt + 18, 10)}>
+              0
+            </Cell>
+          </div>
+          <span style={{ ...note(22, INK), whiteSpace: "nowrap", marginLeft: 6, opacity: ease(frame, sortsAt + 16, 10) * (1 - ease(frame, zeroAt, 8)) }}>last of all</span>
         </div>
 
         <Line at={topAt} x={X0} y={y(736) - h(48)} size={23} color={INK}>

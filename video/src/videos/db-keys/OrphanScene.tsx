@@ -112,7 +112,7 @@ export const OrphanScene: React.FC = () => {
           lineAt={[orderAt - 2, ninetyAt - 6]}
           marks={[{ line: 1, at: ninetyAt + 2, color: MARK_BAD }]}
         />
-        <Reply x={X0 + listW + 24} top={lineMid(0) - 24} at={inAt} tag={ORPHAN.ok.tag} />
+        <Reply x={X0 + listW + 24} top={lineMid(0) - 24} at={inAt} tag={ORPHAN.ok.tag} gloss="1 row added" />
 
         {/* ── The two tables ── */}
         <TableName g={orders} at={from - 2}>

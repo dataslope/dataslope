@@ -243,7 +243,7 @@ export const MleScene: React.FC = () => {
             </MathRun>
           </span>
         </Note>
-        <Note at={lowAt} x={vx(five) + 16} y={vy(rows[five].byN) + h(10)}>
+        <Note at={lowAt} x={vx(five) + 16} y={vy(rows[five].byN) + h(26)}>
           <span style={{ ...noteText(24, ACCENT_INK), ...TABULAR }}>
             <Mark at={lowAt + 4}>{fmt(rows[five].byN, 2)}</Mark>: about 20% low
           </span>

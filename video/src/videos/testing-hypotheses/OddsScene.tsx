@@ -106,7 +106,7 @@ export const OddsScene: React.FC = () => {
         {/* ── Fig. 9: the chance of at least one false alarm ── */}
         <FigLabel n="9" title="Chance at least one test fires, if nothing is real" at={oddsFrom} x={160} y={y(290)} />
         <Axis scale={X} base={y(BASE)} ticks={[1, 5, 10, 15, 20]} at={oddsFrom + 2} />
-        <Note at={oddsFrom + 6} x={X.x1} y={y(BASE) + 40} align="right">
+        <Note at={oddsFrom + 6} x={X.x1} y={y(BASE) + 46} align="right">
           <Label size={22} color={INK_SOFT} weight={520}>
             tests run
           </Label>
@@ -167,12 +167,12 @@ export const OddsScene: React.FC = () => {
               {v}
             </div>
           ))}
-          <Note at={stopAt - 2} x={PK.x1} y={y(PK_BASE) + 56} align="right">
+          <Note at={stopAt - 2} x={PK.x1} y={y(PK_BASE) + 62} align="right">
             <Label size={22} color={INK} style={halo}>
               Under 0.05: stop and ship?
             </Label>
           </Note>
-          <Note at={dipsAt + 10} x={PK.x1} y={y(PK_BASE) + 94} align="right">
+          <Note at={dipsAt + 10} x={PK.x1} y={y(PK_BASE) + 100} align="right">
             <span style={{ ...note(24, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
               Dips under 0.05: {dips} {dips === 1 ? "time" : "times"}, with nothing there
             </span>
@@ -212,7 +212,7 @@ export const OddsScene: React.FC = () => {
           </span>
           <span style={{ ...label(24, INK_SOFT), marginLeft: 12, opacity: ease(frame, sharingAt + 4, 12) }}>(Bonferroni)</span>
         </Ink>
-        <Note at={raiseAt + 2} x={B.x1} y={y(B_BASE) + 40} align="right">
+        <Note at={raiseAt + 2} x={B.x1} y={y(B_BASE) + 46} align="right">
           <Label size={22} color={INK_SOFT} weight={520}>
             p-value
           </Label>

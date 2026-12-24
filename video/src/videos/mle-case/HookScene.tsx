@@ -146,10 +146,10 @@ export const HookScene: React.FC = () => {
         <div style={{ opacity: 1 - ease(frame, runAt, 10) }}>
           <Curve plot={plot} xs={[0, 10]} ys={[STUCK.start, STUCK.loss[9]]} p={Math.max(frame >= startAt ? 0.0001 : 0, flat)} color={ACCENT} />
         </div>
-        <Value at={startAt + 2} out={runAt} x={plotX(plot, 0) + 26} y={plotY(plot, STUCK.start) + 32} align="left" color={ACCENT_INK}>
+        <Value at={startAt + 2} out={runAt} x={plotX(plot, 0) + 26} y={plotY(plot, STUCK.start) + 26} align="left" color={ACCENT_INK}>
           {two(STUCK.start)}
         </Value>
-        <Value at={stillAt} out={runAt} x={plotX(plot, 10)} y={plotY(plot, STUCK.loss[9]) + 32} align="right" color={ACCENT_INK}>
+        <Value at={stillAt} out={runAt} x={plotX(plot, 10)} y={plotY(plot, STUCK.loss[9]) + 26} align="right" color={ACCENT_INK}>
           {two(STUCK.loss[9])}
         </Value>
 

@@ -4,7 +4,7 @@ import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { fmt, halo, headline, HAIRLINE, INK, INK_SOFT, label, note, PAPER, TABULAR, BAR, BLUE_INK } from "../../editorial/style";
 import { M } from "../../editorial/math";
-import { FigLabel, Ink } from "../../editorial/ui";
+import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { DINO, type DinoStats } from "./data";
@@ -232,6 +232,15 @@ export const DinoScene: React.FC = () => {
             </div>
           );
         })}
+        {/* What the last row measures: Unit 7 teaches it, and this is its first
+            use. */}
+        <Note at={corrAt + 4} x={1500} y={y(410) + 4 * 64 - 16}>
+          <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
+            How closely <M>x</M> and <M>y</M>
+            <br />
+            move together
+          </span>
+        </Note>
         {/* Which dataset is being drawn: one chip for each of the thirteen. */}
         <Svg>
           {DINO.order.map((key, i) => {

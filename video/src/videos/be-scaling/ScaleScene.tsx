@@ -321,7 +321,7 @@ export const ScaleScene: React.FC = () => {
             <g opacity={ease(frame, nn99At, 10)}>
               <line x1={cx(m99.rho)} x2={cx(m99.rho)} y1={y(C.base)} y2={y(C.top) - 6} stroke={ACCENT} strokeWidth={2.4} />
               <path d={arrowHead(up99, 14, 8)} fill="none" stroke={ACCENT} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
-              <text x={cx(m99.rho) - 18} y={y(C.top) - 8} textAnchor="end" style={svgText({ ...note(23, ACCENT_INK), fontWeight: 500 })}>
+              <text x={cx(m99.rho) - 18} y={y(C.top) - 14} textAnchor="end" style={svgText({ ...note(23, ACCENT_INK), fontWeight: 500 })}>
                 99× at 99%, off the top
               </text>
             </g>

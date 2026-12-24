@@ -6,8 +6,8 @@ import { useLayout } from "../../editorial/layout";
 import { INK, INK_SOFT, note, TABULAR } from "../../editorial/style";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { SVM } from "./data";
-import { ACCENT_INK, at, type Box, CLASS, Contours, DATA, DATA_FILL, Dots, Drift, Fade, int, Line, Mark, OK_INK, PanelTitle, POINT, Q_SIZE, Regions, scales, Svg, X0 } from "./parts";
+import { MARGIN, SVM } from "./data";
+import { ACCENT_INK, at, type Box, CLASS, Contours, DATA, DATA_FILL, Dots, Drift, Fade, Flow, int, lerp, Line, Mark, OK_INK, PanelTitle, POINT, Q_SIZE, Regions, scales, Svg, TINT, X0 } from "./parts";
 
 const SIDE = 440;
 
@@ -41,14 +41,70 @@ const ShareBar: React.FC<{ x: number; y: number; w: number; part: number; whole:
   );
 };
 
+/** The two clouds' window, in data units: the box is drawn at one scale both
+ *  ways, so the margin's width is square to the boundary. */
+const CLOUD_X = 2.3;
+const CLOUD_Y = 1.4;
+
 /**
- * Question 8, on two noisy rings: the RBF kernel's boundary with its support
- * vectors ringed, then a straight boundary beside it, each scored on the
- * held-out half. Then the follow-up, cost: support vectors against rows,
- * and how the fit time grew each time the rows doubled.
+ * Two clouds and the straight boundary between them, from check.mjs's fit:
+ * the line on `lineAt`, its margin as dashed lines with the width marked
+ * across it on `marginAt`, and the points on it ringed on `svAt`.
+ */
+const Clouds: React.FC<{ box: Box; at: number; lineAt: number; marginAt: number; svAt: number }> = ({ box, at: from, lineAt, marginAt, svAt }) => {
+  const frame = useCurrentFrame();
+  const { x: sx, y: sy } = scales(box, [-CLOUD_X, CLOUD_X], [-CLOUD_Y, CLOUD_Y]);
+  const [w1, w2] = MARGIN.w;
+  // Where w·x + b = level crosses a height y.
+  const xAt = (level: number, v: number) => (level - MARGIN.b - w2 * v) / w1;
+  const line = (level: number) => ({ x1: at(sx, xAt(level, CLOUD_Y)), y1: box.top, x2: at(sx, xAt(level, -CLOUD_Y)), y2: box.top + box.height });
+  const mid = line(0);
+  const right = box.left + box.width;
+  const bottom = box.top + box.height;
+  const grow = ease(frame, lineAt, 18);
+  const tint = ease(frame, lineAt + 10, 14);
+  const wide = ease(frame, marginAt, 14);
+  // The width, across the margin near the foot of the plot, clear of the points.
+  const foot = -1.12;
+  const norm = Math.hypot(w1, w2);
+  const cross = (level: number): [number, number] => {
+    const t = level / norm;
+    return [at(sx, xAt(0, foot) + (t * w1) / norm), at(sy, foot + (t * w2) / norm)];
+  };
+  return (
+    <>
+      <Svg opacity={tint}>
+        <path d={`M${box.left},${box.top} L${mid.x1},${mid.y1} L${mid.x2},${mid.y2} L${box.left},${bottom} Z`} fill={TINT[0]} />
+        <path d={`M${right},${box.top} L${mid.x1},${mid.y1} L${mid.x2},${mid.y2} L${right},${bottom} Z`} fill={TINT[1]} />
+      </Svg>
+      <Svg opacity={wide}>
+        {[-1, 1].map((l) => (
+          <line key={l} {...line(l)} stroke={INK} strokeWidth={2} strokeDasharray="7 7" />
+        ))}
+      </Svg>
+      <Svg>
+        <line x1={mid.x1} y1={mid.y1} x2={lerp(mid.x1, mid.x2, grow)} y2={lerp(mid.y1, mid.y2, grow)} stroke={INK} strokeWidth={2.8} opacity={grow > 0 ? 1 : 0} />
+      </Svg>
+      <Flow points={[cross(0), cross(-1)]} at={marginAt + 6} />
+      <Flow points={[cross(0), cross(1)]} at={marginAt + 6} />
+      <Dots dots={MARGIN.x.map((v, i) => ({ x: at(sx, v), y: at(sy, MARGIN.y[i]), at: from + 4 + (i / MARGIN.x.length) * 16, color: CLASS[MARGIN.label[i]] }))} r={7} opacity={0.9} />
+      <Svg opacity={ease(frame, svAt - 2, 12)}>
+        {MARGIN.support.map((i) => (
+          <circle key={i} cx={at(sx, MARGIN.x[i])} cy={at(sy, MARGIN.y[i])} r={14} fill="none" stroke={POINT} strokeWidth={3} />
+        ))}
+      </Svg>
+    </>
+  );
+};
+
+/**
+ * Question 8. First the margin, on two clouds a straight line separates, the
+ * support vectors ringed. Then two noisy rings: the RBF kernel's boundary,
+ * and a straight one beside it, each scored on the held-out half. Then the
+ * follow-up, cost: support vectors against rows, and how the fit time grew
+ * each time the rows doubled.
  */
 export const SvmScene: React.FC = () => {
-  const frame = useCurrentFrame();
   const n = useNarration();
   const { y, h } = useLayout();
 
@@ -76,14 +132,15 @@ export const SvmScene: React.FC = () => {
 
   const top = y(400);
   const panels = [
-    // The first panel is named for its kernel only once the kernel is.
-    { key: "rbf", left: X0 + 40, grid: SVM.gridRbf, f: SVM.decisionRbf, title: "Radial basis function kernel", at: from + 8, titleAt: kernelAt - 2, score: SVM.rbf, scoreAt: rbfAt, ink: OK_INK },
-    { key: "lin", left: X0 + 40 + SIDE + 110, grid: SVM.gridLinear, f: SVM.decisionLinear, title: "Straight boundary", at: straightAt - 4, titleAt: straightAt - 4, score: SVM.linear, scoreAt: straightAt + 10, ink: ACCENT_INK },
+    { key: "rbf", left: X0 + 40, grid: SVM.gridRbf, f: SVM.decisionRbf, title: "Radial basis function kernel", at: kernelAt - 4, titleAt: rbfAt - 2, score: SVM.rbf, scoreAt: rbfAt, ink: OK_INK },
+    { key: "lin", left: X0 + 40 + SIDE + 110, grid: SVM.gridLinear, f: SVM.decisionLinear, title: "Straight boundary", at: ringsAt - 4, titleAt: straightAt - 4, score: SVM.linear, scoreAt: straightAt + 10, ink: ACCENT_INK },
   ];
-  const sv = new Set(SVM.support);
   const R = 1290;
-  /** The middle column, where the straight boundary later goes. */
-  const M = panels[1].left;
+  /** The margin's two clouds, one scale both ways. */
+  const unit = h(156);
+  const clouds: Box = { left: X0, top: y(372), width: 2 * CLOUD_X * unit, height: 2 * CLOUD_Y * unit };
+  const M = clouds.left + clouds.width + 90;
+  const cloudsOut = kernelAt - 10;
   const out = costFrom - 6;
   const svs = [
     { rows: 200, k: "200" as const },
@@ -102,7 +159,8 @@ export const SvmScene: React.FC = () => {
       <Sfx name="el-sprinkle" at={from + 10} level={-35} />
       <Sfx name="el-pencil" at={widestAt} level={-35} />
       <Sfx name="el-sprinkle" at={svAt} level={-33} />
-      <Sfx name="el-whoosh" at={straightAt - 4} level={-36} />
+      <Sfx name="el-whoosh" at={kernelAt - 6} level={-36} />
+      <Sfx name="el-sprinkle" at={ringsAt - 4} level={-36} />
       <Sfx name="el-pop" at={straightAt + 10} level={-32} />
       <Sfx name="el-pop" at={rbfAt} level={-32} />
       {svs.map((s, i) => (
@@ -117,58 +175,51 @@ export const SvmScene: React.FC = () => {
           How does a support vector machine (SVM) work?
         </QuestionCard>
 
-        <Fade at={from} out={out}>
+        <Fade at={from} out={cloudsOut}>
           <Line at={widestAt - 2} x={X0} y={y(300)} size={28}>
             The boundary with the widest margin between the classes
           </Line>
+          <Clouds box={clouds} at={from + 8} lineAt={widestAt} marginAt={marginAt + 6} svAt={svAt} />
+          <Line at={onAt} x={M} y={clouds.top + h(40)} size={26} color={INK_SOFT}>
+            Dashed: the margin
+          </Line>
+          <Line at={svAt - 2} x={M} y={clouds.top + h(104)} size={28}>
+            <Mark at={svAt}>Support vectors</Mark>
+          </Line>
+          <Line at={svAt + 8} x={M} y={clouds.top + h(152)} size={26} color={INK_SOFT}>
+            The points on or inside the margin
+          </Line>
+          <Line at={aloneAt - 2} x={M} y={clouds.top + h(200)} size={26}>
+            They alone fix the boundary
+          </Line>
+        </Fade>
+
+        {/* ── Two noisy rings: the boundary bent, and straight ── */}
+        <Fade at={kernelAt - 4} out={out}>
           {panels.map((p) => {
             const box: Box = { left: p.left, top, width: SIDE, height: h(SIDE / 1.14) };
             const { x: sx, y: sy } = scales(box, SVM.range, SVM.range);
-            const dots = SVM.x.map((v, i) => ({ x: at(sx, v), y: at(sy, SVM.y[i]), at: p.at + 4 + (i / SVM.x.length) * 16, color: CLASS[SVM.label[i]] }));
+            // A point past the window's edge is left out, not drawn on the page.
+            const inside = SVM.range[1] - 0.03;
+            const dots = SVM.x
+              .map((v, i) => ({ v, w: SVM.y[i], x: at(sx, v), y: at(sy, SVM.y[i]), at: p.at + 4 + (i / SVM.x.length) * 16, color: CLASS[SVM.label[i]] }))
+              .filter((d) => Math.abs(d.v) < inside && Math.abs(d.w) < inside);
+            const bendAt = kernelAt + 12;
             return (
               <React.Fragment key={p.key}>
                 <PanelTitle x={box.left} y={box.top - h(46)} at={p.titleAt}>
                   {p.title}
                 </PanelTitle>
-                <Regions grid={p.grid} box={box} at={p.key === "rbf" ? widestAt : p.at + 4} dur={20} />
-                {/* The boundary is the decision function's zero contour, drawn
-                    smooth; the margin its contours at −1 and +1, dashed. */}
-                <Contours
-                  f={p.f}
-                  box={box}
-                  lines={
-                    p.key === "rbf"
-                      ? [
-                          { level: 0, color: INK, width: 2.6, at: widestAt },
-                          { level: -1, color: INK, width: 2, dash: "7 7", at: marginAt + 6 },
-                          { level: 1, color: INK, width: 2, dash: "7 7", at: marginAt + 6 },
-                        ]
-                      : [{ level: 0, color: INK, width: 2.6, at: p.at + 4 }]
-                  }
-                />
+                <Regions grid={p.grid} box={box} at={p.key === "rbf" ? bendAt : straightAt - 4} dur={20} />
+                {/* The boundary is the decision function's zero contour. */}
+                <Contours f={p.f} box={box} lines={[{ level: 0, color: INK, width: 2.6, at: p.key === "rbf" ? bendAt : straightAt - 4 }]} />
                 <Dots dots={dots} r={4} opacity={0.85} />
-                {p.key === "rbf" ? (
-                  <Svg opacity={ease(frame, svAt - 2, 12)}>
-                    {SVM.x.map((v, i) =>
-                      sv.has(i) ? <circle key={i} cx={at(sx, v)} cy={at(sy, SVM.y[i])} r={7.5} fill="none" stroke={POINT} strokeWidth={2.2} /> : null,
-                    )}
-                  </Svg>
-                ) : null}
                 <Line at={p.scoreAt - 2} x={box.left} y={box.top + box.height + h(18)} size={28} color={p.ink}>
                   {Math.round(p.score * 100)}% <span style={{ color: INK_SOFT }}>held out</span>
                 </Line>
               </React.Fragment>
             );
           })}
-          <Line at={svAt - 2} x={M} y={top + h(40)} size={28} out={straightAt - 8}>
-            <Mark at={svAt}>Support vectors</Mark>
-          </Line>
-          <Line at={onAt} x={M} y={top + h(92)} size={26} color={INK_SOFT} out={straightAt - 8}>
-            On or inside the margin, dashed
-          </Line>
-          <Line at={aloneAt - 2} x={M} y={top + h(140)} size={26} out={straightAt - 8}>
-            They alone fix the boundary
-          </Line>
           <Line at={kernelAt - 2} x={R} y={top + h(40)} size={26}>
             The kernel trick bends the boundary
           </Line>

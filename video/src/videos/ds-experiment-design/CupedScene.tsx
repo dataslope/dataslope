@@ -40,7 +40,9 @@ const WORDS = [
  * pre-period average, so the cloud flattens onto the same mean. The
  * variance falls from 8.09 to 3.52; the mean does not move. The share it
  * loses is the squared correlation of X and Y (0.75), and the axes are named
- * X and Y, then Y_adj, so the formula's letters land on the plot.
+ * X and Y, then Y_adj, so the formula's letters land on the plot. The block's
+ * numbers have no unit, so the page calls them net spend, which can go below
+ * zero (a refund), as a few of them do.
  */
 export const CupedScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -84,7 +86,7 @@ export const CupedScene: React.FC = () => {
     {
       text: (
         <>
-          variance of{" "}
+          variance of net spend,{" "}
           <MathRun>
             <I>Y</I>
           </MathRun>
@@ -132,13 +134,13 @@ export const CupedScene: React.FC = () => {
             <tspan data-math="" style={AXIS_LETTER}>
               X
             </tspan>
-            : a user’s metric before the test
+            : a user’s net spend before the test, in dollars
           </text>
           <text x={BOX.left - 14} y={y(BOX.top) - 26} textAnchor="start" style={AXIS_TITLE} opacity={1 - adjTitle}>
             <tspan data-math="" style={AXIS_LETTER}>
               Y
             </tspan>
-            : the same metric during it
+            : net spend during it
           </text>
           <text x={BOX.left - 14} y={y(BOX.top) - 26} textAnchor="start" style={AXIS_TITLE} opacity={adjTitle}>
             <tspan data-math="" style={AXIS_LETTER}>
@@ -147,7 +149,7 @@ export const CupedScene: React.FC = () => {
                 adj
               </tspan>
             </tspan>
-            <tspan dy={-5}>: during</tspan> it, adjusted
+            <tspan dy={-5}>: net spend</tspan> during it, adjusted
           </text>
         </svg>
         <Svg opacity={shown}>
@@ -191,7 +193,7 @@ export const CupedScene: React.FC = () => {
           </div>
         </Note>
         <Note at={pageAt} x={COL_X} y={y(500)}>
-          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>{CUPED.n} users</span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap", ...TABULAR }}>{CUPED.n} simulated users</span>
         </Note>
         {bars.map((b, i) => {
           const p = ease(frame, b.at - 4, 14);

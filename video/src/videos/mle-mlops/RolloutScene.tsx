@@ -160,11 +160,12 @@ export const RolloutScene: React.FC = () => {
         </Line>
         <Flow points={[[MODEL.x + MODEL.w + 4, newMid], [LOG.x - 3, newMid]]} at={logAt} color={BAR} head={14} opacity={1 - canary * 0.6} />
         <Box x={LOG.x} y={box(newMid)} w={LOG.w} h={BOX_H} at={logAt} title="Log" icon={ScrollText} size={24} dim={canaryAt} />
-        <Line at={noneAt} x={LOG.x} y={newMid + BOX_H / 2 + 12} size={22} color={INK_SOFT} dim={canaryAt}>
+        <Line at={noneAt} x={LOG.x} y={newMid + BOX_H / 2 + 12} size={22} color={INK_SOFT} out={canaryAt}>
           Never returned
         </Line>
-        {/* In a canary, its slice does reach users. */}
-        <Flow points={[[MODEL.x + MODEL.w + 4, newMid - 16], [MODEL.x + MODEL.w + 44, newMid - 16], [MODEL.x + MODEL.w + 44, curMid + 26], [OUT_X - 8, curMid + 26]]} at={sliceAt + 6} color={BAR} width={2 + 4 * share} head={12} out={momentAt + 6} radius={12} />
+        {/* In a canary its slice does reach users: it joins the current
+            model's arrow, and "Never returned" has left with the shadow. */}
+        <Flow points={[[MODEL.x + MODEL.w + 4, newMid - 16], [MODEL.x + MODEL.w + 32, newMid - 16], [MODEL.x + MODEL.w + 32, curMid]]} at={sliceAt + 6} color={BAR} width={2 + 4 * share} head={0} out={momentAt + 6} radius={12} />
         {/* The shadow's claim leaves with the shadow: a canary does expose
             users, so "no user exposed" must not sit beside it. */}
         <Line at={compareAt - 2} out={canaryAt} x={LOG.x + LOG.w + 50} y={newMid - 36} size={23} color={INK}>

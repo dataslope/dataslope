@@ -410,7 +410,7 @@ const claims = [
   ["t2s-valid", `more than ${below100(Math.floor(every / governed))} times the smallest`],
   ["sem-same", money(compiledNet)],
   ["ready-tests", statuses.length === 3 ? "completed, refunded and cancelled" : "(the statuses changed)"],
-  ["ready-input", CUT],
+  ["ready-input", `the words ${CUT.replace(/^and /, "about ")}`],
   ["ready-input", money(describedCut)],
   ["eval-run", `three answers`],
   ["eval-run", `also returns ${money(scored[1].result[0][0] * 1)}`],

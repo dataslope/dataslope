@@ -13,6 +13,10 @@ import { arrowEnds } from "../components/arrow";
  *   whatever transforms it sits under.
  * - `[type]` also gives its contrast with the fill behind it, and says `tint`
  *   where colored text sits on a colored tint that is not a badge's own.
+ * - `[close]` How near the ink of the words comes to a straight line drawn by
+ *   them: a `tick` its number belongs to, a line that ends at a label (`end`),
+ *   a `rule` over or under the words, an `axis` under them, a line standing at
+ *   their `side`, or the edge of a `box` they stand outside of.
  */
 type Box = { l: number; t: number; r: number; b: number; el: Element; name: string; text: boolean; fill: string | null };
 type P = readonly [number, number];
@@ -143,6 +147,114 @@ function meets(boxes: Box[], from: P, dir: P, other: P) {
   return best;
 }
 
+const inks = new Map<string, readonly [number, number]>();
+/** Where the ink of `text` starts and ends in its content box, as fractions of
+ *  that box: digits have nothing under the line, a "g" does. */
+function inkOf(el: Element, text: string) {
+  const st = getComputedStyle(el);
+  const font = `${st.fontStyle} ${st.fontWeight} ${parseFloat(st.fontSize)}px ${st.fontFamily}`;
+  const key = `${font}|${text}`;
+  const known = inks.get(key);
+  if (known) return known;
+  rgba("black"); // makes the canvas
+  if (!ctx) throw new Error("no canvas");
+  ctx.font = font;
+  const m = ctx.measureText(text);
+  const all = m.fontBoundingBoxAscent + m.fontBoundingBoxDescent;
+  const out = [(m.fontBoundingBoxAscent - m.actualBoundingBoxAscent) / all, (m.fontBoundingBoxAscent + m.actualBoundingBoxDescent) / all] as const;
+  inks.set(key, out);
+  return out;
+}
+
+/** The furthest gap worth writing down, and a tick's longest length. */
+const CLOSE = 24;
+const TICK = 16;
+/** `of`: the box a border belongs to. */
+type Rect = { l: number; t: number; r: number; b: number; of?: Element };
+
+/** Every settled run of words that has a straight line within CLOSE of it. */
+function closeReports(alpha: (el: Element) => number, scale: number): string[] {
+  const page = document.body.getBoundingClientRect();
+  const lines: Rect[] = [];
+  const shapes: Rect[] = [];
+  const thin = 4.5 * scale;
+  for (const el of document.querySelectorAll("line, path, polyline, rect, div, span, td, th")) {
+    if (alpha(el) < 0.5) continue;
+    const st = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    if (r.width > page.width * 0.9 && r.height > page.height * 0.8) continue;
+    const svg = el instanceof SVGElement;
+    if (svg) {
+      const drawn = (st.stroke !== "none" && rgba(st.stroke)[3] > 0.1) || (st.fill !== "none" && rgba(st.fill)[3] > 0.1 && el.tagName !== "line");
+      if (!drawn || (r.width < 1 && r.height < 1)) continue;
+      // The box of a line leaves out the width it is drawn with.
+      const half = st.stroke === "none" ? 0 : (parseFloat(st.strokeWidth) * scale) / 2;
+      const [dx, dy] = [r.width < half ? half : 0, r.height < half ? half : 0];
+      if (Math.min(r.width, r.height) <= thin) lines.push({ l: r.left - dx, t: r.top - dy, r: r.right + dx, b: r.bottom + dy });
+      else if (el.tagName === "rect") shapes.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
+      continue;
+    }
+    if (r.width < 1 || r.height < 1) continue;
+    if (Math.min(r.width, r.height) <= thin) {
+      if (rgba(st.backgroundColor)[3] > 0.1 && !el.textContent) lines.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
+      continue;
+    }
+    const w = (["Top", "Right", "Bottom", "Left"] as const).map((s) => (rgba(st[`border${s}Color`])[3] > 0.1 ? parseFloat(st[`border${s}Width`]) * scale : 0));
+    if (w[0]) lines.push({ l: r.left, r: r.right, t: r.top, b: r.top + w[0], of: el });
+    if (w[1]) lines.push({ l: r.right - w[1], r: r.right, t: r.top, b: r.bottom, of: el });
+    if (w[2]) lines.push({ l: r.left, r: r.right, t: r.bottom - w[2], b: r.bottom, of: el });
+    if (w[3]) lines.push({ l: r.left, r: r.left + w[3], t: r.top, b: r.bottom, of: el });
+  }
+
+  // A line with ticks on it is an axis, and its numbers have those to keep off.
+  const ticks = lines.filter((s) => s.b - s.t > s.r - s.l && s.b - s.t <= TICK * scale);
+  const on = (s: Rect) => ticks.filter((k) => k.l > s.l - 4 * scale && k.r < s.r + 4 * scale && k.t < s.b + 3 * scale && k.b > s.t - 3 * scale);
+  const axes = new Set(lines.filter((s) => s.r - s.l > 100 * scale && s.b - s.t <= thin && on(s).length > 1));
+
+  const out = new Set<string>();
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const el = node.parentElement;
+    const text = (node.textContent ?? "").trim();
+    // A fraction's bar and a radical's roof belong where math sets them.
+    if (!text || !el || /^(style|script|title)$/i.test(el.tagName) || el.closest(".katex, [data-math]") || alpha(el) < 0.9) continue;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const [from, to] = inkOf(el, text);
+    for (const r of range.getClientRects()) {
+      if (r.width < 1 || r.height < 1) continue;
+      const w: Rect = { l: r.left, r: r.right, t: r.top + r.height * from, b: r.top + r.height * to };
+      const best = new Map<string, readonly [number, number]>();
+      const note = (kind: string, d: number, s: Rect) => {
+        const v = Math.round(d / scale);
+        if (v >= 0 && v < CLOSE && v < (best.get(kind)?.[0] ?? Infinity)) best.set(kind, [v, Math.round(Math.max(s.r - s.l, s.b - s.t) / scale)]);
+      };
+      const across = (s: Rect) => Math.min(w.r, s.r) - Math.max(w.l, s.l);
+      const down = (s: Rect) => Math.min(w.b, s.b) - Math.max(w.t, s.t);
+      const apartY = (s: Rect) => Math.max(s.t - w.b, w.t - s.b);
+      const apartX = (s: Rect) => Math.max(s.l - w.r, w.l - s.r);
+      for (const s of lines) {
+        // Words inside a badge or a cell keep that box's own padding.
+        if (s.of?.contains(el)) continue;
+        const [sw, sh] = [s.r - s.l, s.b - s.t];
+        if (sh > sw) {
+          // Standing: it ends over or under the words, or runs beside them.
+          if (across(s) > 0) note(sh <= TICK * scale ? "tick" : "end", apartY(s), s);
+          else if (down(s) >= 0.5 * (w.b - w.t)) note("side", apartX(s), s);
+        } else if (across(s) >= Math.min(0.5 * (w.r - w.l), 40 * scale)) note(axes.has(s) && s.t >= w.b ? "axis" : "rule", apartY(s), s);
+        else if (sw <= TICK * scale && down(s) > 0) note("tick", apartX(s), s);
+      }
+      for (const s of shapes) {
+        if (across(s) >= Math.min(0.5 * (w.r - w.l), 0.5 * (s.r - s.l))) note("box", apartY(s), s);
+        else if (down(s) >= Math.min(0.5 * (w.b - w.t), 0.5 * (s.b - s.t))) note("box", apartX(s), s);
+      }
+      for (const [kind, [d, long]] of best) out.add(`[close] ${kind} ${d}/${long} ${corner(w, scale)} "${text.slice(0, 40)}"`);
+    }
+  }
+  return [...out];
+}
+const corner = (w: Rect, scale: number) => `${Math.round(w.l / scale)},${Math.round(w.t / scale)}`;
+
 export function designReports(): string[] {
   const { boxes, alpha, scale } = collect();
   const out: string[] = [];
@@ -206,5 +318,6 @@ export function designReports(): string[] {
     if (!seen.has(key)) out.push(key);
     seen.add(key);
   });
+  out.push(...closeReports(alpha, scale));
   return out;
 }

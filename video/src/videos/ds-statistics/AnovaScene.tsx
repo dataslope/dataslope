@@ -82,7 +82,7 @@ export const AnovaScene: React.FC = () => {
           xTicks={[]}
           yTicks={[5, 5.5, 6, 6.5]}
           yFormat={(v) => fmt(v, 1)}
-          yTitle="value, made-up data"
+          yTitle="load time in seconds, made-up data"
           at={testAt}
         />
         <Curve points={[[GROUP_X[0] - 120, vy(grand)], [GROUP_X[2] + 120, vy(grand)]]} at={betweenAt - 2} dur={16} color={INK} width={2} dash="7 6" />

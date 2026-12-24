@@ -257,6 +257,9 @@ export const WeightsScene: React.FC = () => {
           </Mark>{" "}
           to each scaled score, then <Mark at={divideAt}>divide</Mark> by the total
         </div>
+        <div style={{ ...body(27), color: INK_SOFT, marginTop: 10, whiteSpace: "nowrap", opacity: ease(frame, raiseAt + 8, 12) }}>
+          <M>e</M>: a constant, about 2.718
+        </div>
       </Note>
       <Fade at={realAt - 2} out={dividedAt - 6} style={{ left: 1390, top: headY + 4 }}>
         <div style={{ ...body(30, true), color: INK_SOFT, width: 430 }}>

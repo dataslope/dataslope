@@ -74,6 +74,7 @@ export const SizesScene: React.FC = () => {
   const pastAt = n.word("length", "Past");
   const moreAt = n.word("length", "charge more");
   const wholeAt = n.word("length", "whole request");
+  const sheetAt = n.word("estimate-in", "price sheet");
   const nowAt = n.word("estimate-in", "Now");
   const workloadAt = n.word("estimate-in", "workload");
 
@@ -98,8 +99,10 @@ export const SizesScene: React.FC = () => {
         Three sizes,
       </Headline>
 
-      {/* The turn: the prices set back slowly while the next question is asked. */}
-      <Dim at={nowAt - 4} to={0.4} dur={Math.max(16, workloadAt - nowAt + 46)}>
+      {/* The turn, in two steps to 0.4: the prices set back on "that's the price
+          sheet", and slowly further while the next question is asked. */}
+      <Dim at={sheetAt - 4} to={0.7} dur={24}>
+      <Dim at={nowAt - 4} to={0.57} dur={Math.max(16, workloadAt - nowAt + 46)}>
         {/* ── Fig. 5: the three sizes ── */}
         <FigLabel n="5" title="Example prices, USD per million tokens" at={modelAt - 6} x={X0} y={y(FIG_Y)} />
         {[
@@ -197,7 +200,7 @@ export const SizesScene: React.FC = () => {
           fill={`repeating-linear-gradient(135deg, ${ds("blue", 800)} 0 4px, transparent 4px 9px)`}
         />
         <Guide x={lineX} y0={y(F6_BAR_Y) - 10} y1={y(F6_BAR_Y) + h(34) + 12} at={pastAt - 2} color={INK} />
-        <Note at={pastAt + 2} x={lineX + 10} y={y(F6_BAR_Y) + h(34) + 12} align="right">
+        <Note at={pastAt + 2} x={lineX + 16} y={y(F6_BAR_Y) + h(34) + 12} align="right">
           <span style={{ ...note(22, INK_SOFT), ...TABULAR, whiteSpace: "nowrap" }}>The line, at {int(OVERSIZED.threshold)} tokens</span>
         </Note>
         <Note at={moreAt - 4} x={F6_X1 + 40} y={y(F6_BAR_Y) - 8}>
@@ -211,6 +214,7 @@ export const SizesScene: React.FC = () => {
             not <Strike at={wholeAt + 8}>{usd(OVERSIZED.headline)}</Strike>
           </span>
         </Note>
+      </Dim>
       </Dim>
     </AbsoluteFill>
   );

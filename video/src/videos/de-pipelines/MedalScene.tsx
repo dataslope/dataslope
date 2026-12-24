@@ -13,14 +13,20 @@ import { Drift, Flow, Node, OK, OK_INK, Pill, pulse } from "./parts";
 const TIER_X = 520;
 const TIER_W = 820;
 const TIER_H = 112;
-const GAP = 34;
+/** Between two layers: room for the arrow that rebuilds one from the other. */
+const GAP = 66;
+/** The arrows' column, which the sources' own arrow starts. */
+const FLOW_X = TIER_X + 410;
+/** The notes on a layer end here, just left of the dashed box. */
+const NOTES_R = TIER_X - 48;
 
 /**
  * Question 7. The three layers stacked as the narration says them, bronze at
  * the bottom and gold on top, all data (a blue that deepens as the data is
  * refined), with the sources under bronze and the dashboards and models over
- * gold. Then the reason for the layers: each rebuilds from the one below, so
- * a wrong cleaning rule is fixed and rebuilt from the untouched bronze.
+ * gold. Then the reason for the layers: each rebuilds from the one below, an
+ * arrow in the gap between them, so a wrong cleaning rule is fixed and rebuilt
+ * from the untouched bronze.
  */
 export const MedalScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -47,15 +53,14 @@ export const MedalScene: React.FC = () => {
   const end = n.beat("medal-why").to;
 
   // Top to bottom: gold, silver, bronze.
-  const tierTop = (k: number) => y(330) + k * h(TIER_H + GAP);
+  const tierTop = (k: number) => y(310) + k * h(TIER_H + GAP);
   const th = h(TIER_H);
   const TIERS = [
     { name: "Gold", at: goldAt, fill: ds("blue", 300), text: "business aggregates", more: "for a dashboard or a model", moreAt: shapedAt },
     { name: "Silver", at: silverAt, fill: ds("blue", 200), text: "cleaned, deduplicated, conformed", more: "joins applied", moreAt: joinsAt },
     { name: "Bronze", at: bronzeAt, fill: ds("blue", 100), text: "raw source data", more: "exactly as it arrived", moreAt: asAt },
   ];
-  const srcTop = tierTop(3) + h(10);
-  const railX = TIER_X - 70;
+  const srcTop = tierTop(2) + th + h(82);
   const wrongP = ease(frame, wrongAt, 12);
   const fixP = ease(frame, fixAt + 4, 12);
   const bronzeLit = pulse(frame, holdsAt + 4, 28);
@@ -139,33 +144,35 @@ export const MedalScene: React.FC = () => {
           ) : null,
         )}
         {/* Sources feed bronze; gold feeds what the business reads. */}
-        <Node x={TIER_X + 250} y={srcTop + h(30)} w={320} h={h(64)} at={bronzeAt - 4} tone="plain" title="source systems" size={24} />
-        <Flow points={[[TIER_X + 410, srcTop + h(30) - 6], [TIER_X + 410, tierTop(2) + th + 8]]} at={bronzeAt} color={BAR} />
+        <Node x={FLOW_X - 160} y={srcTop} w={320} h={h(64)} at={bronzeAt - 4} tone="plain" title="source systems" size={24} />
+        <Flow points={[[FLOW_X, srcTop - 6], [FLOW_X, tierTop(2) + th + 8]]} at={bronzeAt} color={BAR} />
         <Pill x={TIER_X + TIER_W + 40} y={tierTop(0) + th / 2 - 22} at={shapedAt} tone="data" size={22}>
           Dashboards, models
         </Pill>
 
-        {/* Each layer rebuilds from the one below. */}
-        <Flow points={[[railX, tierTop(2) + th / 2], [railX, tierTop(1) + th / 2 + 4]]} at={silverFromAt} color={OK} width={3.2} />
-        <Flow points={[[railX, tierTop(1) + th / 2], [railX, tierTop(0) + th / 2 + 4]]} at={goldFromAt} color={OK} width={3.2} />
-        <Note at={rebuiltAt} x={120} y={tierTop(0) - h(20)}>
-          <span style={{ ...label(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Rebuilt from</span>
-          <br />
-          <span style={{ ...label(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>the layer below</span>
-        </Note>
-        <Note at={wrongAt + 4} x={120} y={tierTop(1) + h(26)}>
-          <span style={{ ...note(23, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>A wrong rule</span>
-        </Note>
-        <Note at={fixAt + 4} x={120} y={tierTop(1) + h(62)}>
-          <span style={{ ...note(23, OK_INK), fontWeight: 500, whiteSpace: "nowrap", opacity: fixP }}>Fixed, rebuilt</span>
-        </Note>
-        <Note at={holdsAt} x={120} y={tierTop(2) + h(26)}>
-          <span style={{ ...note(23, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
-            Still the
-            <br />
-            original
-          </span>
-        </Note>
+        {/* Each layer rebuilds from the one below: an arrow up through each
+            gap, stopping clear of the ring around silver, then what it says. */}
+        {[
+          { k: 0, from: "silver", at: rebuiltAt, textAt: goldFromAt },
+          { k: 1, from: "bronze", at: rebuiltAt + 8, textAt: silverFromAt },
+        ].map((f) => (
+          <React.Fragment key={f.from}>
+            <Flow points={[[FLOW_X, tierTop(f.k + 1) - 12], [FLOW_X, tierTop(f.k) + th + 12]]} at={f.at} color={OK} width={3.2} />
+            <Note at={f.textAt} x={FLOW_X + 24} y={tierTop(f.k) + th + h(GAP) / 2 - 15}>
+              <span style={{ ...label(23, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>Rebuilt from {f.from}</span>
+            </Note>
+          </React.Fragment>
+        ))}
+        {/* What happens to a layer, right beside it. */}
+        {[
+          { text: "A wrong rule", at: wrongAt + 4, top: tierTop(1) + th / 2 - 34, ink: ACCENT_INK },
+          { text: "Fixed, rebuilt", at: fixAt + 4, top: tierTop(1) + th / 2 + 4, ink: OK_INK },
+          { text: "Still the original", at: holdsAt, top: tierTop(2) + th / 2 - 15, ink: INK },
+        ].map((l) => (
+          <Note key={l.text} at={l.at} x={0} y={l.top}>
+            <div style={{ width: NOTES_R, textAlign: "right", ...note(24, l.ink), fontWeight: 500, whiteSpace: "nowrap" }}>{l.text}</div>
+          </Note>
+        ))}
       </Drift>
     </AbsoluteFill>
   );

@@ -63,13 +63,15 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     each inking in as it is read: filters (refunds, tax, cancelled),
  *     date logic (order date or ship date), grain, a fan trap.
  *     disagree-here: "a fan trap" lit (red), with an arrow to the second tile.
- *     disagree-cure: one shared definition box (the orders-grain sum, "SUM(amount)
+ *     disagree-widen: under the two unequal tiles, two lines over time that
+ *     run close, part at one shift in the business and close up a little at
+ *     the next, no axis numbers (drawn: the page's claim, not data).
+ *     disagree-cure: the sketch leaves; one shared definition box (the orders-grain sum, "SUM(amount)
  *     FROM orders", not labelled as the one true revenue) with two arrows down
  *     to the two tiles, which now both read 1,949.25 (green). (The
  *     rubber-stamp spot moved to Question 16's certification: the right
- *     side of this page has no clear 80px for it.) disagree-widen: two lines that
- *     start close and spread apart over time, unlabelled, no axis numbers
- *     (drawn: the page's claim, not data).
+ *     side of this page has no clear 80px for it.) Under the tiles, what a
+ *     semantic layer is, in its few words (question five defines it).
  *   fan: QuestionCard 2; orders (one) and order_items (many) as two ERD
  *     boxes, a one-to-many relation. fan-two: orders 1 and 2 (100.00, 50.00:
  *     150.00) and their four items; the join's four rows, order 1's 100.00
@@ -158,7 +160,7 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     item count, for all twelve. "The tell is the row count": the page's
  *     join-fanout-rows chart ("Count your rows before and after a join,
  *     every time"), here 12 orders in and 24 rows out.
- *   - "disagree": the four causes, the cure and the widening gap are the
+ *   - "disagree": the four causes, the cure and the changing gap are the
  *     page's (the last is its metric-definition-drift chart's claim, drawn
  *     without its numbers, which are illustrative).
  *   - "avoid": the page's fix as written: 1,949.25 and 38 units. After the
@@ -262,13 +264,13 @@ export const script: NarrationScript = {
     },
     { id: "disagree-here", text: "Here, it's the fan trap.", pauseAfter: 0.6 },
     {
-      id: "disagree-cure",
-      text: "The cure is one shared definition, in a semantic layer or a certified mart, so both dashboards run identical SQL.",
+      id: "disagree-widen",
+      text: "Left alone, the gap keeps changing: every shift in the business moves the two numbers by different amounts.",
       pauseAfter: 0.6,
     },
     {
-      id: "disagree-widen",
-      text: "Left alone, the gap grows: each definition weighs a shift in traffic differently, so they drift apart just when everyone is looking.",
+      id: "disagree-cure",
+      text: "The cure is one shared definition, in a semantic layer or a certified mart, so both dashboards run identical SQL.",
       pauseAfter: 0.8,
     },
 

@@ -192,10 +192,13 @@ const Dists: React.FC<{ c: Ctx }> = ({ c }) => {
         Mean = variance
       </Line>
       <Line at={supportsAt} x={cx(2)} y={rowTop(5) + c.h(30)} size={24} weight={600}>
-        Their supports and moments
+        Which one fits the data?
       </Line>
       <Line at={supportsAt + 6} x={cx(2)} y={rowTop(5) + c.h(70)} size={24}>
-        say which likelihood fits
+        Support: possible values
+      </Line>
+      <Line at={c.w("r-dist", "moments say")} x={cx(2)} y={rowTop(5) + c.h(108)} size={24}>
+        Moments: mean, variance
       </Line>
     </>
   );

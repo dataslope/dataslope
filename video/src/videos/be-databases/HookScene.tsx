@@ -224,7 +224,7 @@ export const HookScene: React.FC = () => {
           style={{
             position: "absolute",
             left: sqX(0) + SQ / 2,
-            top: sqTop - 32,
+            top: sqTop - 36,
             ...label(22, INK),
             fontWeight: 500,
             background: HIGHLIGHT,

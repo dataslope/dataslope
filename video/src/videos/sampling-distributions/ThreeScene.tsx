@@ -4,7 +4,7 @@ import { Illustration } from "../../components/Illustration";
 import { bob, ease, pop } from "../../components/motion";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { Axis, Bars, sx, type XScale } from "../../editorial/charts";
+import { Axis, Bars, sx, tickBaseline, type XScale } from "../../editorial/charts";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT_INK, body, fmt, HAIRLINE, halo, headline, HIGHLIGHT, INK, INK_SOFT, label, note, PAPER, TABULAR } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
@@ -791,7 +791,7 @@ const PileAxis: React.FC<{ scale: XScale; z: number; base: number; at: number }>
                   <line x1={x} x2={x} y1={base + 1} y2={base + 7} stroke={INK} strokeWidth={1.2} />
                   <text
                     x={x}
-                    y={base + 26}
+                    y={tickBaseline(base)}
                     textAnchor="middle"
                     style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT, fontVariantNumeric: "tabular-nums" }}
                   >

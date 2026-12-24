@@ -21,7 +21,8 @@ const NOTE_X = 1300;
  * Kappa underneath: one streaming job reading the event log, and history
  * reprocessed by replaying the log from its start through the same code, in
  * a second copy of the job that writes a new table; readers switch to it once
- * it catches up. Then when each fits, with "batch semantics" defined.
+ * it catches up. Then when each fits, with "batch semantics" and the
+ * two terms it rests on defined.
  */
 export const LambdaScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -53,6 +54,7 @@ export const LambdaScene: React.FC = () => {
   const reachesAt = n.word("kappa-when", "the log reaches back far enough");
   const meansAt = n.word("kappa-batch", "Batch semantics means");
   const windowsAt = n.word("kappa-batch", "event-time windows");
+  const onceAt = n.word("kappa-batch", "exactly-once results");
   const fallbackAt = n.word("kappa-fallback", "Lambda is the fallback");
   const end = n.beat("kappa-fallback").to;
 
@@ -178,16 +180,17 @@ export const LambdaScene: React.FC = () => {
         </Note>
 
         {/* When each fits. */}
-        <Note at={simplerAt} x={NOTE_X} y={kY - h(20)}>
+        <Note at={simplerAt} x={NOTE_X} y={kY - h(62)}>
           <div style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Kappa is simpler, when</div>
           <div style={{ ...note(23, INK), whiteSpace: "nowrap", marginTop: 6, opacity: ease(frame, semanticsAt, 10) }}>the engine handles batch semantics</div>
           <div style={{ ...note(23, INK), whiteSpace: "nowrap", marginTop: 2, opacity: ease(frame, reachesAt, 10) }}>and the log reaches back far enough</div>
         </Note>
-        <Note at={meansAt} x={NOTE_X} y={kY + h(84)}>
+        <Note at={meansAt} x={NOTE_X} y={kY + h(44)}>
           <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
-            <b style={{ color: INK }}>Batch semantics:</b> a batch job’s answers,
+            <b style={{ color: INK }}>Batch semantics:</b> a batch job’s answers
           </div>
-          <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", marginTop: 2, opacity: ease(frame, windowsAt, 10) }}>event-time windows, exactly-once results</div>
+          <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", marginTop: 4, opacity: ease(frame, windowsAt, 10) }}>Event-time windows: by the hour it happened</div>
+          <div style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", marginTop: 4, opacity: ease(frame, onceAt, 10) }}>Exactly-once results: each event counted once</div>
         </Note>
         <Note at={fallbackAt} x={NOTE_X} y={kY + h(152)}>
           <span style={{ ...note(24, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Lambda: the fallback when it can’t</span>

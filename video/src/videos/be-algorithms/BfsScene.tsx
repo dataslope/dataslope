@@ -61,10 +61,10 @@ export const BfsScene: React.FC = () => {
   const flipsAt = n.word("bfs-chain", "On a long chain it flips");
   const wholeAt = n.word("bfs-chain", "DFS the whole chain");
   const dequeAt = n.word("bfs-deque", "And make the queue a deque");
-  const poppingAt = n.word("bfs-deque", "Popping a Python list's front");
-  const billionAt = n.word("bfs-deque", "two hundred seventy-five billion moves here");
-  const eitherAt = n.word("bfs-deque", "A deque pops either end in constant time");
-  const end = n.beat("bfs-deque").to;
+  const poppingAt = n.word("bfs-shift", "Popping a Python list's front");
+  const billionAt = n.word("bfs-shift", "two hundred seventy-five billion moves");
+  const eitherAt = n.word("bfs-ends", "A deque pops either end in constant time");
+  const end = n.beat("bfs-ends").to;
 
   const gTop = y(388);
   const left = diamond(300, gTop);
@@ -228,11 +228,11 @@ export const BfsScene: React.FC = () => {
         {Array.from({ length: CELLS - 1 }, (_, i) => (
           <Flow key={`s${i}`} points={[[cx0 + (i + 1) * 76 + 46, rowY1 + 71], [cx0 + (i + 1) * 76 - 12, rowY1 + 71]]} at={poppingAt + 18 + i * 2} dur={10} color={ACCENT} width={2} head={9} />
         ))}
-        <Line at={poppingAt + 18} x={cx0 + CELLS * 76 + 20} y={rowY1 + 12} size={23} color={INK} weight={500}>
-          Every item behind it shifts
-          <span style={{ opacity: ease(frame, billionAt, 10) }}>
-            : <b style={TABULAR}>{int(TRAVERSAL.listShifts)}</b> moves for this tree
-          </span>
+        <Line at={poppingAt + 18} x={cx0 + CELLS * 76 + 20} y={rowY1 - 4} size={23} color={INK} weight={500}>
+          Every item behind it shifts:
+        </Line>
+        <Line at={billionAt} x={cx0 + CELLS * 76 + 20} y={rowY1 + 30} size={23} color={INK} weight={500}>
+          <b style={TABULAR}>{int(TRAVERSAL.listShifts)}</b> moves on the million-node tree
         </Line>
         <Line at={dequeAt} x={140} y={rowY2 + 14} size={23} weight={500}>
           Deque

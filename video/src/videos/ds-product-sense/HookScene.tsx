@@ -186,11 +186,12 @@ export const HookScene: React.FC = () => {
           <Note at={madeUpAt} x={X0} y={y(TILE.top) - h(44)}>
             <span style={{ ...madeUp(22), opacity: 1 }}>One made-up recipe app: all its numbers are invented</span>
           </Note>
-          <Note at={codeAt} x={col2 + COL.lineW} align="right" y={y(TILE.top) - h(44)}>
-            <span style={madeUp(22)}>No code in this round</span>
-          </Note>
 
-          {/* Fourteen questions: eleven with a figure, three in a sentence. */}
+          {/* Fourteen questions, under what kind of round they make: eleven
+              with a figure, three in a sentence. */}
+          <Note at={codeAt} x={X0} y={y(SQUARES.top) - 62} out={beginAt - 8}>
+            <span style={{ ...note(26, INK), whiteSpace: "nowrap" }}>No code in this round</span>
+          </Note>
           <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
             {Array.from({ length: 14 }, (_, i) => {
               const p = ease(frame, sqIn(i), 8);

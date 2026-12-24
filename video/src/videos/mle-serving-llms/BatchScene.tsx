@@ -279,11 +279,16 @@ export const BatchScene: React.FC = () => {
 
         {/* ── Part B: the cache's memory ── */}
         <Enter at={clearA + 6}>
-          <Line at={memAt + 4} x={X0} y={bufTop - h(46)} size={24} color={INK}>
-            One request’s cache
-            <span style={{ opacity: ease(frame, reserveAt - 4, 12) }}>
-              , reserved up front: <Num>{commas(PAGING.reservedTokens)}</Num> tokens
-            </span>
+          <Clear at={lessAt - 6}>
+            <Line at={memAt + 4} x={X0} y={bufTop - h(46)} size={24} color={INK}>
+              One request’s cache
+              <span style={{ opacity: ease(frame, reserveAt - 4, 12) }}>
+                , reserved up front: <Num>{commas(PAGING.reservedTokens)}</Num> tokens
+              </span>
+            </Line>
+          </Clear>
+          <Line at={lessAt + 6} x={X0} y={bufTop - h(46)} size={24} color={INK}>
+            The same <Num>{commas(PAGING.reservedTokens)}</Num> tokens, now four requests
           </Line>
           <Svg>
             {frame < reserveAt + 12 ? (
@@ -310,10 +315,10 @@ export const BatchScene: React.FC = () => {
           <Line at={knowsAt} x={X0} y={bufTop + bufH + h(14)} size={24} color={INK_SOFT} out={reserveAt}>
             How long will the answer be?
           </Line>
-          <Line at={usingAt + 4} x={X0} y={bufTop + bufH + h(14)} size={24} color={INK}>
-            <Num>{commas(PAGING.usedTokens)}</Num> used
-          </Line>
           <Clear at={lessAt + 4}>
+            <Line at={usingAt + 4} x={X0} y={bufTop + bufH + h(14)} size={24} color={INK}>
+              <Num>{commas(PAGING.usedTokens)}</Num> used
+            </Line>
             <Line at={quartersAt} x={X0 + usedW + 30} y={bufTop + bufH + h(14)} size={24} color={INK}>
               <Mark at={quartersAt + 4}>
                 <Num>{pct(PAGING.emptyShare)}</Num> empty

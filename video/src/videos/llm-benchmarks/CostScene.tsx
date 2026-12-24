@@ -90,7 +90,7 @@ export const CostScene: React.FC = () => {
 
       <Drift from={from} to={end} amount={0.01} origin="50% 55%">
         <Ink at={ninetyOneAt - 8} dur={12} style={{ left: ACC.x0, top: y(352), whiteSpace: "nowrap" }}>
-          <span style={label(22, INK_SOFT)}>Accuracy on the task</span>
+          <span style={label(22, INK_SOFT)}>Accuracy, measured on a few thousand examples</span>
         </Ink>
         <Ink at={millionAt - 8} dur={12} style={{ left: BILL.x0, top: y(352), whiteSpace: "nowrap" }}>
           <span style={label(22, INK_SOFT)}>Monthly bill</span>

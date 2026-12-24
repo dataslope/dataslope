@@ -15,7 +15,7 @@ const COLS_Y = 286;
 const COL_X = [X0, 760];
 const YAML_Y = 470;
 const YAML_SIZE = 24;
-const AXIS = { x0: 860, x1: 1784, y: 630, from: 0, to: 15 };
+const AXIS = { x0: 860, x1: 1784, y: 630, from: 0, to: 16 };
 const CLOCK = { x: 1630, w: 130 };
 const WARN_FILL = `color-mix(in srgb, ${ds("yellow", 400)} 34%, transparent)`;
 const ERROR_FILL = MARK_RED;
@@ -207,7 +207,7 @@ export const FreshScene: React.FC = () => {
             warn
           </text>
           {/* Right of the 14:00 check's line, which runs up through the zone. */}
-          <text x={ax(hourOf(FRESHNESS.checks[FRESHNESS.checks.length - 1].checkedAt)) + 5} y={zoneTop + 30} style={svgText(label(22, INK))} opacity={ease(frame, errorAt + 10, 10)}>
+          <text x={ax(hourOf(FRESHNESS.checks[FRESHNESS.checks.length - 1].checkedAt)) + 16} y={zoneTop + 30} style={svgText(label(22, INK))} opacity={ease(frame, errorAt + 10, 10)}>
             error
           </text>
           {/* The newest row. */}

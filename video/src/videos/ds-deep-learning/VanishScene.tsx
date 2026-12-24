@@ -11,9 +11,9 @@ import { Sfx } from "../../sound/Sfx";
 import { VANISH } from "./data";
 import { Axes, Drift, Fade, Mark, type Scale, Svg, Tagline, WARM, WARM_INK } from "./parts";
 
-const BOX = { left: 230, right: 1000, top: 410, bottom: 812 };
+const BOX = { left: 230, right: 1000, top: 430, bottom: 830 };
 const FIX_X = 1180;
-const FIX_Y = 372;
+const FIX_Y = 392;
 const FIX_ROW = 64;
 
 const power = (v: number) => (v >= 1 ? v.toLocaleString("en-US", { maximumFractionDigits: 0 }) : v.toFixed(Math.max(0, -Math.floor(Math.log10(v)))));
@@ -104,13 +104,13 @@ export const VanishScene: React.FC = () => {
             {/* The opening builds a step at a time: the empty axes as the
                 question ends, then each line on its words, so the page never
                 holds still for 3 s while the question is read. */}
-            <Tagline x={120} y={y(262)} at={sweepAt} size={24} color={INK}>
+            <Tagline x={120} y={y(286)} at={sweepAt} size={24} color={INK}>
               Each layer:{" "}
               <span style={{ opacity: ease(frame, productAt + 2, 10) }}>
                 <Mark at={whyAt + 4}>× its weight × its activation’s slope</Mark>
               </span>
             </Tagline>
-            <Tagline x={120} y={y(308)} at={slopeAt - 2} size={24} color={INK}>
+            <Tagline x={120} y={y(330)} at={slopeAt - 2} size={24} color={INK}>
               The sigmoid’s slope: <Mark at={quarterAt + 4}>at most 0.25</Mark>, so × 0.25 a layer
               <span style={{ opacity: ease(frame, nearAt - 2, 10) }}>, with weights near 1</span>
             </Tagline>
@@ -159,7 +159,7 @@ export const VanishScene: React.FC = () => {
                 : under one in a million
               </span>
             </Note>
-            <Note at={earlyAt + 2} x={px(0.3)} y={py(1e-5) + h(40)}>
+            <Note at={earlyAt + 2} x={px(0.3)} y={py(1e-6) + 10}>
               <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>The early layers barely learn</span>
             </Note>
             <Note at={explodesAt - 2} x={px(10) - 330} y={py(VANISH.tenBig) - h(50)}>

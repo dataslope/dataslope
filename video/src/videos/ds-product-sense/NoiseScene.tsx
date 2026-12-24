@@ -115,7 +115,7 @@ export const NoiseScene: React.FC = () => {
               </>
             ) : null}
           </Svg>
-          <Note at={threeAt + 8} x={CHART.x0 + 12} y={at(ys, NOISE.band[1]) - h(36)}>
+          <Note at={threeAt + 8} x={CHART.x0 + 12} y={at(ys, NOISE.band[1]) - h(44)}>
             {/* The band is two standard deviations either side (check.mjs);
                 the ±3% beside the chart is one, so the band says its width. */}
             <span style={{ ...label(22, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>

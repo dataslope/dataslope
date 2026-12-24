@@ -206,13 +206,13 @@ export const GapScene: React.FC = () => {
       </Svg>
       <Axis scale={X} base={y(AXIS)} ticks={[10, 30, 50, 70, 90]} at={groupsAt - 6} />
       {/* What the axis measures, in the column the group names use. */}
-      <Ink at={groupsAt} dur={12} style={{ left: 160, top: y(AXIS) + 5, whiteSpace: "nowrap" }}>
+      <Ink at={groupsAt} dur={12} style={{ left: 160, top: y(AXIS) + 11, whiteSpace: "nowrap" }}>
         <span style={label(22, INK)}>Score</span>
       </Ink>
 
       {/* The one way both groups are made: fifty, plus or minus luck. */}
       <TruthLine x={sx(X, GAPS.mu)} bottom={y(AXIS)} top={y(STRIP_A - 56)} at={fiftyAt - 4} />
-      <Note at={fiftyAt} x={sx(X, GAPS.mu)} y={y(AXIS + 44)} from="up">
+      <Note at={fiftyAt} x={sx(X, GAPS.mu)} y={y(AXIS + 44) + 6} from="up">
         <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
           Every score: {GAPS.mu}, plus or minus luck
         </span>

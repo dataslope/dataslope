@@ -127,6 +127,9 @@ export const PeekScene: React.FC = () => {
         <Ink at={perArmAt - 4} dur={14} style={{ left: 684, top: y(388), whiteSpace: "nowrap" }}>
           <span style={{ ...note(22, INK) }}>users in each arm</span>
         </Ink>
+        <Ink at={perArmAt + 6} dur={14} style={{ left: 684, top: y(388) + 32, whiteSpace: "nowrap" }}>
+          <span style={{ ...note(22, INK_SOFT) }}>An arm: one of the two groups</span>
+        </Ink>
         {(["A", "B"] as const).map((g, i) => (
           <React.Fragment key={g}>
             <div
@@ -262,12 +265,12 @@ export const PeekScene: React.FC = () => {
         dur={10}
         color={ACCENT}
       />
-      <Note at={firstDipAt + 2} x={pts[FIRST][0] + 12} y={py(0.47) - 30}>
+      <Note at={firstDipAt + 2} x={pts[FIRST][0] + 16} y={py(0.47) - 30}>
         <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>
           Stop here at {num(rows[FIRST].n)}
         </span>
       </Note>
-      <Note at={noiseAt - 4} x={pts[FIRST][0] + 12} y={py(0.47)}>
+      <Note at={noiseAt - 4} x={pts[FIRST][0] + 16} y={py(0.47)}>
         <span style={{ ...note(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>and you ship noise</span>
       </Note>
       <Note at={nineteenAt - 4} x={pts[last][0] - 16} y={pts[last][1] + 14} align="right">

@@ -83,6 +83,8 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     8 holidays that no date function knows.
  *   - "r-metric": over the same page's 24 orders, average order value is
  *     186.04 (4,465.00 over 24); without the 8 holiday orders, 163.44.
+ *   - "r-narrow": customer 1 and its attributes are the video's own, the
+ *     same on the wide table and the narrow one.
  *   - Quoted from the page, not measured: the definitions; "denormalization
  *     buys read speed at the cost of storage and the risk of copies
  *     disagreeing"; "OLTP schemas are typically designed to 3NF"; snowflake
@@ -381,7 +383,15 @@ export const script: NarrationScript = {
     },
     {
       id: "r-wide",
-      text: "A wide table puts one entity on each row, with every attribute a column: fast, and easy in a dashboard, but each new attribute is a new column. A narrow table keeps few columns and joins to the rest: flexible, at the cost of joins. Columnar warehouses handle wide tables well.",
+      text: "A wide table puts one entity on each row, with every attribute a column: fast, and easy in a dashboard, but each new attribute is a new column.",
+    },
+    {
+      id: "r-narrow",
+      text: "A narrow table has one row per attribute, its name and value: a new attribute is just new rows, but reading them side by side takes a pivot.",
+    },
+    {
+      id: "r-wide-col",
+      text: "Columnar warehouses handle wide tables well.",
       pauseAfter: 0.6,
     },
     {

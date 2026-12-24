@@ -19,7 +19,7 @@ const COL_W = 160;
 const GAP = 5;
 const LEFT = (1920 - (COLUMNS.length * COL_W + (COLUMNS.length - 1) * GAP)) / 2;
 const colX = (i: number) => LEFT + i * (COL_W + GAP);
-/** Layout units down: the four decisions, one to a line in the serif, while
+/** Layout units down: the four questions, one to a line in the serif, while
  *  they are said; then the count under the headline, the bars' baseline and
  *  the tallest bar, and the bridge under the names. */
 const PHRASES_Y = 300;
@@ -39,7 +39,7 @@ const MOST = Math.max(...PARTS.map((p) => p.questions));
 
 type Phrase = { text: string; at: number; out: number };
 
-/** One of the four decisions, a line of its own in the serif, inking and lit
+/** One of the four questions, a line of its own in the serif, inking and lit
  *  as it is said; all four leave together on `gone`, rising, as the count
  *  and the chart take the page. */
 const PhraseLine: React.FC<{ p: Phrase; top: number; gone: number }> = ({ p, top, gone }) => (
@@ -53,16 +53,16 @@ const PhraseLine: React.FC<{ p: Phrase; top: number; gone: number }> = ({ p, top
 );
 
 /** The red panda, back for the opening of the closing scene, where the
- *  hook had it: right of the four decisions, until the chart takes the page. */
+ *  hook had it: right of the four questions, until the chart takes the page. */
 const PANDA_X = 1400;
 const PANDA_TOP = 280;
 const PANDA_W = 360;
 const PANDA_H = 503;
 
 /**
- * The eleven parts as a chart, after the Backend overview's: "Decisions, and
- * how you'd know" as the headline, with the four things the parts argue one
- * to a line under it, each lit as it is said, and the red panda back beside
+ * The eleven parts as a chart, after the Backend overview's: "The questions
+ * they answer" as the headline, with four of those questions one to a line
+ * under it, each lit as it is said, and the red panda back beside
  * them. They give way to the count, 140 questions between the ten. The parts
  * ink in along the baseline as the count starts; on "a hundred and forty"
  * each one's share rises in pale blue, and each bar, the questions that part
@@ -78,12 +78,12 @@ export const SeriesScene: React.FC = () => {
 
   const from = n.beat("series").from;
   const decisionsAt = n.word("series", "the decisions behind the answers");
-  const knowAt = n.word("series-why", "how you'd know it broke");
+  const answersAt = n.word("series", "the answers");
   const phraseAt = [
     n.word("series-why", "why a model fails on new data"),
     n.word("series-why", "which loss fits a problem"),
     n.word("series-why", "what serving costs"),
-    knowAt,
+    n.word("series-why", "how you'd know it broke"),
   ];
   const countFrom = n.beat("series-count").from;
   const phrases: Phrase[] = [
@@ -111,7 +111,7 @@ export const SeriesScene: React.FC = () => {
   const end = n.beat("next").to;
 
   const base = y(BASE);
-  // The decisions give way to the count and the chart in the pause before
+  // The questions give way to the count and the chart in the pause before
   // the count, and the parts ink in along the baseline as it starts.
   const phrasesOut = countFrom - 10;
   const nameAt = (i: number) => countFrom + 4 + i * 3;
@@ -138,7 +138,7 @@ export const SeriesScene: React.FC = () => {
 
       <Drift from={from} to={end + 40} scale={0.015}>
         <Kicker at={from}>The eleven parts</Kicker>
-        <Headline lead="Decisions," turn="and how you’d know." at={decisionsAt} turnAt={knowAt} size={62} />
+        <Headline lead="The questions" turn="they answer." at={decisionsAt} turnAt={answersAt} size={62} />
         <Spot id="mle-interview-red-panda" at={from - 20} out={phrasesOut} left={PANDA_X} top={y(PANDA_TOP)} width={PANDA_W} height={PANDA_H} amp={4} />
         {phrases.map((p, k) => (
           <PhraseLine key={p.text} p={p} top={y(PHRASES_Y) + k * h(PHRASE_STEP)} gone={phrasesOut} />

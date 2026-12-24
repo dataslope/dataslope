@@ -247,16 +247,16 @@ export const QuantScene: React.FC = () => {
             Reasoning and rare cases <span style={{ color: ACCENT_INK }}>slip first</span>
           </Line>
           <Line at={perplexAt} x={X0} y={riskTop + h(84)} size={26} color={INK}>
-            Average perplexity can still look fine
+            Average perplexity, the usual next-token score, still looks fine
           </Line>
           <Line at={kernelsAt} x={X0} y={riskTop + h(126)} size={26} color={INK}>
             Fast kernels may be missing for the format
           </Line>
-          <VRule x={880} top={riskTop + h(40)} bottom={riskTop + h(160)} at={evalAt} />
-          <Line at={evalAt} x={940} y={riskTop + h(42)} size={30} color={INK}>
+          <VRule x={940} top={riskTop + h(40)} bottom={riskTop + h(160)} at={evalAt} />
+          <Line at={evalAt} x={1000} y={riskTop + h(42)} size={30} color={INK}>
             Evaluate on your own task
           </Line>
-          <Line at={genericAt} x={940} y={riskTop + h(90)} size={26} color={INK}>
+          <Line at={genericAt} x={1000} y={riskTop + h(90)} size={26} color={INK}>
             not a generic benchmark
           </Line>
         </Clear>

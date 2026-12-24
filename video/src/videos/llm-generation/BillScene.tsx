@@ -20,7 +20,7 @@ const BAR_H = 64;
 /** Fig. 22: the effort setting, low to high. */
 const LEVELS = ["low", "medium", "high"] as const;
 const DIAL = [560, 1360] as const;
-const DIAL_Y = 740;
+const DIAL_Y = 762;
 
 /**
  * Bill, effort: thinking tokens are output tokens. In the lesson's transcript
@@ -100,7 +100,7 @@ export const BillScene: React.FC = () => {
       </Ink>
 
       {/* Fig. 22: the control that is left, set low on purpose. */}
-      <FigLabel n="22" title="Reasoning effort, a setting" at={settingAt - 4} x={X0} y={y(DIAL_Y - 70)} />
+      <FigLabel n="22" title="Reasoning effort, a setting" at={settingAt - 4} x={X0} y={y(DIAL_Y - 92)} />
       <Svg opacity={ease(frame, settingAt, 12)}>
         <line x1={DIAL[0]} x2={DIAL[1]} y1={y(DIAL_Y)} y2={y(DIAL_Y)} stroke={INK} strokeWidth={1.6} />
         {LEVELS.map((_, k) => {
@@ -125,11 +125,10 @@ export const BillScene: React.FC = () => {
           {l}
         </div>
       ))}
-      <Note at={passesAt - 2} x={DIAL[0] - 30} y={y(DIAL_Y) - 22} align="right">
-        <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>The lowest that passes your tests</span>
-      </Note>
-      <Note at={purposeAt - 2} x={DIAL[0]} y={y(DIAL_Y) + 54} from="up" style={{ transform: "translateX(-50%)" }}>
-        <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>Set on purpose</span>
+      <Note at={passesAt - 2} x={DIAL[0] - 15} y={y(DIAL_Y) - 58}>
+        <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
+          <Marked at={purposeAt - 2}>The lowest</Marked> that passes your tests
+        </span>
       </Note>
       </Drift>
     </AbsoluteFill>

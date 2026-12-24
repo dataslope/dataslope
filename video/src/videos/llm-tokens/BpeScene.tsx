@@ -159,11 +159,14 @@ export const BpeScene: React.FC = () => {
   const singleAt = n.word("after", "low and newest");
   const fourAt = n.word("after", "still four");
   const widAt = n.word("after", "wid");
+  const neverAt = n.word("after", "never");
+  const listAt = n.word("list", "list");
   const tokenizerAt = n.word("list", "tokenizer");
   const replayedAt = n.word("list", "replayed");
   const orderAt = n.word("list", "order");
   const frequentAt = n.word("rule", "Frequent");
   const rareAt = n.word("rule", "Rare");
+  const staysAt = n.word("rule", "stays");
   const piecesAt = n.word("counts-in", "pieces");
   const end = n.beat("bytes").from;
 
@@ -188,10 +191,10 @@ export const BpeScene: React.FC = () => {
   // Rows named again later: "low and newest", widest's four pieces.
   const rowGlow = (w: string) =>
     (w === "low" || w === "newest" ? pulse(frame, singleAt, 24) + pulse(frame, frequentAt, 24) : 0) +
-    (w === "widest" ? pulse(frame, rareAt, 24) + pulse(frame, piecesAt, 24) : 0);
+    (w === "widest" ? pulse(frame, staysAt, 24) + pulse(frame, piecesAt, 24) : 0);
 
-  // The list rows light in order on "replayed in order".
-  const replay = (i: number) => pulse(frame, replayedAt + i * 3, 14);
+  // The list rows light in order on "that list" and on "replayed in order".
+  const replay = (i: number) => pulse(frame, listAt - 2 + i * 2, 14) + pulse(frame, replayedAt + i * 3, 14);
 
   return (
     <AbsoluteFill>
@@ -316,7 +319,9 @@ export const BpeScene: React.FC = () => {
           color={INK_SOFT}
         />
         <Note at={fourAt} x={tileX(0)} y={rowY(3) + TILE_H + 20}>
-          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>Four pieces: wid never earned a merge</span>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>
+            Four pieces<span style={{ opacity: ease(frame, neverAt, 12) }}>: wid never earned a merge</span>
+          </span>
         </Note>
 
         {/* Fig. 9: the first count of neighbouring pairs, the lesson's top five. */}

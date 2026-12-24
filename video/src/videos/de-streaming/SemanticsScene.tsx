@@ -54,6 +54,7 @@ export const SemanticsScene: React.FC = () => {
   const dupAt = n.word("sem-least", "but duplicates");
   const defaultAt = n.word("sem-retain", "the usual default");
   const deletedAt = n.word("sem-retain", "a message deleted by retention");
+  const unreadAt = n.word("sem-retain", "before anyone read it");
   const exactAt = n.word("sem-exact", "Exactly-once means");
   const effectAt = n.word("sem-exact", "one effect on the result");
   const twiceAt = n.word("sem-exact", "it can run twice");
@@ -215,7 +216,7 @@ export const SemanticsScene: React.FC = () => {
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: ease(frame, crashAt, 10) }}>
           <line x1={crashX} x2={crashX} y1={rowTop(0) + h(4)} y2={cellsTop(2) + CELL_H + h(4)} stroke={ACCENT} strokeWidth={3} strokeDasharray="7 6" />
         </svg>
-        <Note at={crashAt + 2} x={crashX + 10} y={rowTop(0) - h(40)}>
+        <Note at={crashAt + 2} x={crashX + 16} y={rowTop(0) - h(40)}>
           <span style={{ ...label(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>✕ Crash after 7</span>
         </Note>
 
@@ -232,7 +233,11 @@ export const SemanticsScene: React.FC = () => {
           </span>
         </Note>
         <Note at={deletedAt} x={VERDICT_X} y={cellsTop(1) + h(36)}>
-          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>Can’t save a message retention deleted before it was read</span>
+          <span style={{ ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap" }}>
+            Kafka deletes messages after a set time, its retention,
+            <br />
+            <span style={{ opacity: ease(frame, unreadAt, 10) }}>and one nobody read by then is still lost</span>
+          </span>
         </Note>
         <Note at={effectAt} x={VERDICT_X} y={cellsTop(2) - h(4)}>
           <span style={{ ...note(25, INK), fontWeight: 500, whiteSpace: "nowrap" }}><span style={{ color: OK_INK }}>One effect each</span> on the result</span>

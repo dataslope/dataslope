@@ -20,7 +20,7 @@ const NO_X = 1060;
 
 /**
  * Pitfall four, construct mismatch (Fig. 8): SWE-bench's task carries over
- * to agentic coding and not to reading invoices, and a model third on every
+ * to fixing code and not to reading invoices, and a model third on every
  * leaderboard can still be the best for your task. Then the part's four
  * questions for any row of a launch table (Fig. 9), the last one marked as
  * the one only your own test answers.
@@ -38,10 +38,10 @@ export const MismatchScene: React.FC = () => {
   const yourTaskAt = n.word("mismatch", "your task");
   const theBenchmarkAt = n.word("mismatch", "the benchmark");
   const sweAt = n.word("transfer", "SWE-bench");
-  const codingAt = n.word("transfer", "agentic coding");
+  const codingAt = n.word("transfer", "fixes code on its own");
   const jobAt = n.word("transfer", "job");
-  const nothingAt = n.word("transfer", "almost nothing");
-  const invoicesAt = n.word("transfer", "invoices");
+  const nothingAt = n.word("invoices", "almost nothing");
+  const invoicesAt = n.word("invoices", "invoices");
   const thirdAt = n.word("third", "third");
   const bestAt = n.word("third", "best");
   const leaderboardAt = n.word("third", "leaderboard");
@@ -100,7 +100,7 @@ export const MismatchScene: React.FC = () => {
           dash="7 6"
         />
         <Tag at={codingAt - 2} out={out8} x={DST_X} y={y(DST.coding) - 24} tone="green">
-          Agentic coding
+          Fixing code on its own
         </Tag>
         <Tag at={invoicesAt - 4} out={out8} x={DST_X} y={y(DST.invoices) - 24} tone="red" light>
           Reading your invoices
@@ -108,7 +108,7 @@ export const MismatchScene: React.FC = () => {
         <Arrow from={[SRC.x + SRC.w + 10, y(SRC.y) - 6]} to={[DST_X - 12, y(DST.coding)]} at={codingAt - 6} out={out8} color={OK} />
         <Arrow from={[SRC.x + SRC.w + 10, y(SRC.y) + 6]} to={[DST_X - 12, y(DST.invoices)]} at={nothingAt - 4} out={out8} color={TRAP} dash="7 6" />
         <Svg opacity={1 - ease(frame, out8, 10)}>
-          <Check x={DST_X + 236} y={y(DST.coding)} at={jobAt - 2} size={24} />
+          <Check x={DST_X + 306} y={y(DST.coding)} at={jobAt - 2} size={24} />
           <Cross x={DST_X + 300} y={y(DST.invoices)} at={invoicesAt + 6} size={20} />
         </Svg>
 

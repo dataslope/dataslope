@@ -239,7 +239,11 @@ export const script: NarrationScript = {
     {
       id: "prices",
       scene: true,
-      text: "And some copies aren't copies. Northwind stores a price on each product, and another on every order line.",
+      text: "And some copies aren't copies.",
+    },
+    {
+      id: "northwind",
+      text: "Northwind, Microsoft's sample database, keeps a price on each product, and another on every order line.",
       pauseAfter: 0.35,
     },
     {

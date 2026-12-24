@@ -75,7 +75,7 @@ export const HookScene: React.FC = () => {
       <Sfx name="el-tap" at={digitAt} level={-30} />
 
       <Drift from={from} to={end + 40}>
-        <Kicker at={from}>Machine learning engineer interview questions</Kicker>
+        <Kicker at={from}>Machine learning engineer interview questions · Deep learning</Kicker>
         <Headline lead="Maximum likelihood," turn="at scale" at={mlAt - 4} turnAt={scaleAt - 4} />
 
         <Art name="orangutan" at={from + 6} left={1330} top={y(250)} h={440} />

@@ -4,6 +4,8 @@
 
 The severe findings, and every wrong statement in the review's first table, were checked again on the real frames. The rest are as the reviewers reported them, so look at the page before changing it.
 
+**All of these are now fixed**, a few of them in another way than suggested here. The list describes the videos as they were released on 2026-12-23, and stays here as the record of what changed.
+
 These released videos had nothing worth reporting: BaseRate, BoxSizing, Llm-4-1-ConversationCost, Nlp-1-WhyTextIsHard, SimpsonsParadox, TypeErasure, WhyNormalization and WindowFunctions (which does show one "the lesson" caption).
 
 ## Data Analyst

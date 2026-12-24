@@ -144,15 +144,15 @@ const Ranks: React.FC<{ c: Ctx }> = ({ c }) => {
           <span style={{ ...noteText(22, r.ink), ...TABULAR }}>median {fmt(r.median, 1)}</span>
         </Note>
       ))}
-      <Note at={queuesAt + 8} x={s.b} y={c.y(690)} align="right">
-        <span style={{ ...label(22, INK_SOFT), fontWeight: 500 }}>minutes to resolve a ticket</span>
+      <Note at={queuesAt + 4} x={R_X} y={c.y(446)}>
+        <span style={{ ...noteText(24, INK) }}>Two support queues: minutes to resolve each ticket</span>
       </Note>
       {rows.map((r) => (
         <Note key={r.name} at={queuesAt} x={R_X + 30} y={r.y - c.h(52)}>
           <span style={{ ...label(22, INK_SOFT) }}>{r.name}</span>
         </Note>
       ))}
-      <Note at={monsterAt + 4} x={R_END} y={c.y(470)} align="right">
+      <Note at={monsterAt + 4} x={R_END} y={c.y(508)} align="right">
         <span style={{ ...noteText(22, WARM_INK) }}>Three monster tickets each</span>
       </Note>
       <Note at={tAt - 4} x={R_X} y={c.y(740)}>
@@ -172,7 +172,7 @@ const Ranks: React.FC<{ c: Ctx }> = ({ c }) => {
       </Note>
       <Note at={uAt - 4} x={R_X} y={c.y(850)}>
         <span style={{ ...noteText(26, INK) }}>
-          Mann-Whitney:{" "}
+          Mann-Whitney, on ranks:{" "}
           <Mark at={uAt + 4} color={MARK_OK}>
             <MathRun style={{ ...TABULAR }}>
               <I>p</I> = {fmt(RANKS.u, 3)}

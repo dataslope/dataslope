@@ -9,7 +9,7 @@ import { ColumnRule, Ink, Leader, Num, OutlineBadge } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { CLT, LLN } from "./data";
-import { Baseline, Curve, DATA, Drift, Heading, Hist, Line, Mark, normalPoints, Svg, X0, QMark } from "./parts";
+import { Baseline, Curve, DATA, Drift, Heading, Hist, Line, Mark, normalPoints, Svg, X0 } from "./parts";
 
 const L_X1 = 780;
 const R_X0 = 960;
@@ -108,12 +108,10 @@ export const CltScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={2} at={qAt - 4} textAt={textAt - 4} out={q2Out} size={60}>
-          What does the <QMark at={n.word("q2", "Central Limit Theorem")}>Central Limit Theorem</QMark> say, and{" "}
-          <QMark at={n.word("q2", "why does it matter?")} after="?">why does it matter</QMark>
+          What does the Central Limit Theorem say, and why does it matter?
         </QuestionCard>
         <QuestionCard n={3} at={q3At} textAt={q3TextAt - 2} size={60}>
-          What is the <QMark at={n.word("q3", "Law of Large Numbers")} after=",">Law of Large Numbers</QMark> and how is it different from the{" "}
-          <QMark at={n.word("q3", "CLT?", { nth: 1 })} after="?">CLT</QMark>
+          What is the Law of Large Numbers, and how is it different from the CLT?
         </QuestionCard>
 
         {/* ── The theorem, in a line and a half ── */}
@@ -239,7 +237,7 @@ export const CltScene: React.FC = () => {
             opacity={runDraw > 0 ? 1 : 0}
           />
         </Svg>
-        <Line at={popMeanAt} x={lx(30)} y={ly(LLN.truth) - h(52)} size={22} color={INK}>
+        <Line at={popMeanAt} x={lx(30)} y={ly(LLN.truth) - h(58)} size={22} color={INK}>
           Population mean <Num>{LLN.truth.toFixed(2)}</Num>
         </Line>
         <Ink at={popMeanAt + 6} dur={14} style={{ left: RUN_X1 + 14, top: ly(LLN.truth) - 20, whiteSpace: "nowrap" }}>

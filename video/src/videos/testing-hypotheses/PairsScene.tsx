@@ -173,7 +173,7 @@ export const PairsScene: React.FC = () => {
         {/* ── Fig. 16: the changes alone ── */}
         <FigLabel n="16" title="Each patient’s own change, before minus after" at={ownAt + 4} x={D.x0} y={y(400)} />
         <Axis scale={D} base={y(D_AXIS)} ticks={[0, 5, 10, 15, 20]} at={ownAt + 6} />
-        <Note at={ownAt + 10} x={D.x1} y={y(D_AXIS) + 40} align="right">
+        <Note at={ownAt + 10} x={D.x1} y={y(D_AXIS) + 46} align="right">
           <Label size={22} color={INK_SOFT} weight={520}>
             mmHg
           </Label>

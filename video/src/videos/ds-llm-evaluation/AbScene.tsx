@@ -142,8 +142,12 @@ export const AbScene: React.FC = () => {
           Randomize by user, and keep it sticky
         </Title>
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: ease(frame, userAt, 12) }}>
-          <circle cx={COL[0] + 40} cy={y(ROW[0]) + 92} r={18} fill={INK} />
-          <path d={`M ${COL[0] + 22} ${y(ROW[0]) + 140} Q ${COL[0] + 40} ${y(ROW[0]) + 104} ${COL[0] + 58} ${y(ROW[0]) + 140} Z`} fill={INK} />
+          {/* One user: a head, and shoulders wider than it. */}
+          <circle cx={COL[0] + 40} cy={y(ROW[0]) + 95} r={15} fill={INK} />
+          <path
+            d={`M ${COL[0] + 10} ${y(ROW[0]) + 146} V ${y(ROW[0]) + 138} A 22 22 0 0 1 ${COL[0] + 32} ${y(ROW[0]) + 116} H ${COL[0] + 48} A 22 22 0 0 1 ${COL[0] + 70} ${y(ROW[0]) + 138} V ${y(ROW[0]) + 146} Z`}
+            fill={INK}
+          />
         </svg>
         {[0, 1, 2].map((k) => (
           <Tag key={k} x={COL[0] + 110 + k * 170} y={y(ROW[0]) + 94} w={150} at={stickyAt + k * 4} tone="green">
@@ -158,15 +162,24 @@ export const AbScene: React.FC = () => {
         <Title n={2} x={COL[1]} y={y(ROW[0])} at={varianceAt - 2}>
           Expect more variance
         </Title>
-        <Tag x={COL[1]} y={y(ROW[0]) + 94} w={160} at={varianceAt + 2} tone="blue">
+        <Tag x={COL[1]} y={y(ROW[0]) + 118} w={150} at={varianceAt + 2} tone="blue">
           same input
         </Tag>
-        {[260, 150, 330].map((w, k) => (
-          <Tag key={k} x={COL[1] + 210} y={y(ROW[0]) + 64 + k * 54} w={w} at={outputsAt + k * 4} tone="blue">
+        {/* One input, three outputs: a line to each, at its badge's middle. */}
+        <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+          {[0, 1, 2].map((k) => {
+            const p = ease(frame, outputsAt - 4 + k * 4, 10);
+            const [x0, y0] = [COL[1] + 158, y(ROW[0]) + 141];
+            const [x1, y1] = [COL[1] + 222, y(ROW[0]) + 87 + k * 54];
+            return p > 0 ? <line key={k} x1={x0} y1={y0} x2={x0 + (x1 - x0) * p} y2={y0 + (y1 - y0) * p} stroke={INK_SOFT} strokeWidth={2} strokeLinecap="round" /> : null;
+          })}
+        </svg>
+        {[250, 150, 310].map((w, k) => (
+          <Tag key={k} x={COL[1] + 230} y={y(ROW[0]) + 64 + k * 54} w={w} at={outputsAt + k * 4} tone="blue">
             output {k + 1}
           </Tag>
         ))}
-        <Note at={distAt} x={COL[1] + 560} y={y(ROW[0]) + 106}>
+        <Note at={distAt} x={COL[1] + 574} y={y(ROW[0]) + 106}>
           <span style={{ ...note(24, INK), whiteSpace: "nowrap" }}>
             <Mark at={distAt + 6}>
               The treatment is
@@ -206,7 +219,7 @@ export const AbScene: React.FC = () => {
         <Note at={pinAt + 4} x={TL.x0} y={TL.y - 82}>
           <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>The test, start to finish, one model name</span>
         </Note>
-        <Note at={updateAt + 6} x={mid + 12} y={TL.y - 54} from="right">
+        <Note at={updateAt + 6} x={mid + 16} y={TL.y - 54} from="right">
           <span style={{ ...label(22, ACCENT_INK), fontWeight: 500, whiteSpace: "nowrap" }}>updated under the same name</span>
         </Note>
         <Note at={halfAt} x={TL.x0} y={TL.y + 50}>

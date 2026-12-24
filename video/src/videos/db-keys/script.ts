@@ -175,10 +175,10 @@ export const script: NarrationScript = {
       text: "One unique number, shared by thousands, and the permanent one got cancelled. A natural key bets on promises you don't control.",
     },
 
+    { id: "email-too", scene: true, text: "It goes wrong in smaller ways, too." },
     {
       id: "email",
-      scene: true,
-      text: "It goes wrong quietly, too. Make email the key, and when Ada changes hers, Postgres refuses: her order still points at the old one.",
+      text: "Make email the key, and when Ada changes hers, Postgres refuses: her order still points at the old one.",
       pauseAfter: 0.4,
     },
     {

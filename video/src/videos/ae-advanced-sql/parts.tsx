@@ -357,7 +357,7 @@ export const SyntaxBreak: React.FC<{
     starts.push(col);
     col += p.text.length + 1;
   }
-  const lineY = top + size * 1.3;
+  const lineY = top + size * 1.42;
   return (
     <div style={{ position: "absolute", inset: 0, opacity: (1 - d) * (1 - o) }}>
       {parts.map((p, i) => (

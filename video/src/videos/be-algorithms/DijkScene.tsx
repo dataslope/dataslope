@@ -33,7 +33,7 @@ const Glow: React.FC<{ a: P; b: P; at: number; color?: string }> = ({ a, b, at, 
 
 /** Which side of an edge its weight sits on, so no weight lands on another
  *  edge: the normal points left of the direction of travel. */
-const SIDE: Record<string, number> = { AB: 24, AC: -24, BC: 24, BD: 24, CD: -24, CB: 24 };
+const SIDE: Record<string, number> = { AB: 24, AC: -24, BC: 24, BD: 24, CD: -24, CB: 30 };
 
 /**
  * Question 7. The page's graph and weights, distances settling in the order
@@ -116,7 +116,7 @@ export const DijkScene: React.FC = () => {
           Explain Dijkstra’s algorithm and its complexity.
         </QuestionCard>
         <Line at={findsAt} x={96} y={y(262)} size={24} color={INK_SOFT}>
-          Shortest paths from one source<span style={{ opacity: ease(frame, noNegAt, 10) }}>, no negative weights</span>
+          Shortest paths from one source, here A<span style={{ opacity: ease(frame, noNegAt, 10) }}>, no negative weights</span>
           <span style={{ opacity: ease(frame, heapAt, 10) }}>: a min-heap hands out the closest unfinished node</span>
         </Line>
         <Art name="map" at={findsAt} out={whyAt - 20} left={1240} top={y(400)} h={200} />
@@ -158,6 +158,10 @@ export const DijkScene: React.FC = () => {
             badgeSide={k === "A" ? "below" : k === "D" ? "below" : k === "B" ? "above" : "below"}
           />
         ))}
+        {/* Where every path starts. */}
+        <Line at={findsAt + 6} x={L.A[0] - 100} y={L.A[1] - 15} size={22} weight={500}>
+          Start
+        </Line>
         <Line at={throughCAt + 6} x={140} y={y(700)} size={22} color={INK_SOFT} weight={500}>
           Its output
         </Line>

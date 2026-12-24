@@ -68,6 +68,9 @@ export const SkewScene: React.FC = () => {
   const compareAt = n.word("q2-silent", "compare logged serving features");
   const end = n.beat("q2-silent").to;
 
+  /** The log, the report and the fix, one block from here down. */
+  const silentTop = y(500);
+
   const defMid = y(372);
   const forkMid = [y(330), y(430)];
   const axisY = y(424);
@@ -158,7 +161,7 @@ export const SkewScene: React.FC = () => {
           sub="for training and serving"
           size={22}
         />
-        <Ink at={codeAt} dur={12} style={{ left: X0, top: y(500), whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 12, fontSize: 22 }}>
+        <Ink at={codeAt} dur={12} out={errorsAt - 12} style={{ left: X0, top: y(500), whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 12, fontSize: 22 }}>
           <span style={{ ...note(22, INK) }}>Different</span>
           <span style={{ opacity: ease(frame, codeAt, 8) }}>
             <Tag size={22}>code</Tag>
@@ -331,8 +334,8 @@ export const SkewScene: React.FC = () => {
           <span style={{ color: ACCENT_INK }}>Zero</span> <Num>6</Num> times in <Num>10</Num>
         </Line>
 
-        {/* ── Silent: a clean log, and the fix ── */}
-        <Ink at={errorsAt} dur={14} style={{ left: X0, top: y(600) }}>
+        {/* ── Silent: a clean log and a good report, then the fix, as one block ── */}
+        <Ink at={errorsAt} dur={14} style={{ left: X0, top: silentTop }}>
           <div
             style={{
               width: 640,
@@ -355,14 +358,14 @@ export const SkewScene: React.FC = () => {
             </div>
           </div>
         </Ink>
-        <Line at={cantSeeAt + 4} x={X0} y={y(600) + h(130)} size={22}>
+        <Line at={cantSeeAt + 4} x={X0} y={silentTop + h(122)} size={22}>
           Offline report: <Num>{pct(recall.offline)}</Num> of fraud caught
         </Line>
-        <Line at={compareAt} x={X0} y={y(840)} size={22}>
+        <Line at={compareAt} x={X0} y={silentTop + h(172)} size={22}>
           Compare logged serving features
         </Line>
-        <Flow points={[[X0 + 374, y(840) + 15], [X0 + 452, y(840) + 15]]} at={compareAt + 8} color={OK} head={12} both />
-        <Line at={compareAt + 12} x={X0 + 470} y={y(840)} size={22}>
+        <Flow points={[[X0 + 374, silentTop + h(172) + 15], [X0 + 452, silentTop + h(172) + 15]]} at={compareAt + 8} color={OK} head={12} both />
+        <Line at={compareAt + 12} x={X0 + 470} y={silentTop + h(172)} size={22}>
           with training ones
         </Line>
       </Drift>

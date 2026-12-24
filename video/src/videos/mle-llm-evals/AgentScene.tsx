@@ -175,11 +175,11 @@ export const AgentScene: React.FC = () => {
   const end = n.beat("q5-in").to;
 
   // The loop, in screen pixels: model left, application right, the call
-  // over the top and the result under it.
-  const model: Rect = { cx: 300, cy: y(470), w: 230, h: 76 };
-  const app: Rect = { cx: 1030, cy: y(470), w: 270, h: 76 };
-  const call: Rect = { cx: 665, cy: y(350), w: 550, h: 62 };
-  const result: Rect = { cx: 665, cy: y(590), w: 340, h: 62 };
+  // over the top and the result under it. Left of it, the way out.
+  const model: Rect = { cx: 630, cy: y(470), w: 230, h: 76 };
+  const app: Rect = { cx: 1360, cy: y(470), w: 270, h: 76 };
+  const call: Rect = { cx: 995, cy: y(350), w: 550, h: 62 };
+  const result: Rect = { cx: 995, cy: y(590), w: 340, h: 62 };
   const g = 8;
   const up: Pt[] = [
     [model.cx, model.cy - model.h / 2 - g],
@@ -283,13 +283,15 @@ export const AgentScene: React.FC = () => {
           {/* The loop, repeated: a step counter and a dot going round. */}
           {riding && !inBox ? <Dot at={dotAt} color={DATA} r={8} /> : null}
           <Line x={(model.cx + app.cx) / 2} width={200} align="center" y={model.cy - 16} at={loopAt} size={24} weight={600}>
-            {frame >= doneAt ? (
-              <span>Done</span>
-            ) : (
-              <>
-                step <Num>{step}</Num>
-              </>
-            )}
+            Step <Num>{step}</Num>
+          </Line>
+          {/* The way out: the model decides it's done, and answers. */}
+          <Arrow points={[[model.cx - model.w / 2 - g, model.cy], [X0 + 236, model.cy]]} at={doneAt - 4} />
+          <Line x={(model.cx - model.w / 2 + X0 + 236) / 2} width={150} align="center" y={model.cy - 44} at={doneAt} size={24} weight={600}>
+            Done
+          </Line>
+          <Line x={X0} y={model.cy - 16} at={doneAt + 6} size={26} weight={600}>
+            Answer the user
           </Line>
 
           {/* The design around the loop. */}

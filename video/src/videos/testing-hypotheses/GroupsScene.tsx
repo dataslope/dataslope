@@ -211,7 +211,7 @@ export const GroupsScene: React.FC = () => {
       {/* ── Fig. 17: the three warehouses ── */}
       <FigLabel n="17" title="Delivery hours, three warehouses" at={wareAt - 4} x={W.x0} y={y(455)} />
       <Axis scale={W} base={y(AXIS)} ticks={[15, 20, 25, 30, 35, 40]} at={wareAt - 4} />
-      <Note at={wareAt} x={W.x1} y={y(AXIS) + 40} align="right">
+      <Note at={wareAt} x={W.x1} y={y(AXIS) + 46} align="right">
         <Label size={22} color={INK_SOFT} weight={520}>
           hours to fulfill an order
         </Label>
@@ -274,7 +274,7 @@ export const GroupsScene: React.FC = () => {
           Between
         </Label>
       </Note>
-      <Note at={wareAt + 24} x={W.x0} y={y(AXIS) + 72}>
+      <Note at={wareAt + 24} x={W.x0} y={y(AXIS) + 78}>
         <Label size={22} color={INK} weight={520}>
           Black bars: the spread within, at the scale of a mean (SD ÷ √{WAREHOUSES[0].values.length})
         </Label>

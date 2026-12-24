@@ -20,15 +20,18 @@ const TILE_W = 380;
 const TILE_H = 160;
 const TILES_Y = 470;
 const CHART = { x: 980, w: 740, top: 700, h: 170 };
+/** When the business shifts, as fractions of the sketch's time. */
+const SHIFTS = [0.3, 0.68] as const;
 
 /**
  * Question 1, first because the opening asks it. Two hand-written
  * definitions, and the four ways they part (the page's list, each inking in
  * as it is read). Here it is the fan trap: the cause turns red, with an arrow
- * to the second tile. The cure is one shared definition with an arrow down to
- * each tile, which then both read 1,949.25. Left alone, the gap grows: two
- * lines that start close and spread apart, drawn without numbers (the page's
- * claim, not data).
+ * to the second tile. Left alone, the gap keeps changing: two lines under the
+ * tiles that part at one shift in the business and close up a little at the
+ * next, drawn without numbers (the page's claim, not data). The cure is one
+ * shared definition with an arrow down to each tile, which then both read
+ * 1,949.25.
  */
 export const DisagreeScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -49,10 +52,13 @@ export const DisagreeScene: React.FC = () => {
   const cureAt = n.word("disagree-cure", "one shared definition");
   const bothAt = n.word("disagree-cure", "both dashboards");
   const identicalAt = n.word("disagree-cure", "identical SQL");
-  const widenAt = n.word("disagree-widen", "Left alone, the gap grows");
-  const driftAt = n.word("disagree-widen", "they drift apart");
-  const lookingAt = n.word("disagree-widen", "just when everyone is looking");
-  const end = n.beat("disagree-widen").to;
+  const layerAt = n.word("disagree-cure", "a semantic layer");
+  const widenAt = n.word("disagree-widen", "Left alone, the gap keeps changing");
+  const shiftAt = n.word("disagree-widen", "every shift in the business");
+  const moveAt = n.word("disagree-widen", "moves the two numbers");
+  const amountsAt = n.word("disagree-widen", "by different amounts");
+  const chartOut = n.beat("disagree-cure").from - 8;
+  const end = n.beat("disagree-cure").to;
 
   const listTop = y(LIST_Y);
   const tilesTop = y(TILES_Y);
@@ -63,18 +69,25 @@ export const DisagreeScene: React.FC = () => {
   const midA = TILE_A + TILE_W / 2;
   const midB = TILE_B + TILE_W / 2;
 
-  // ── The drift: two lines, close at first, then apart ──
+  // ── The gap: two lines, close at first, that part at the first shift and
+  //    close up a little at the second ──
   const cTop = y(CHART.top);
   const cH = h(CHART.h);
   const base = cTop + cH;
   const pts = 60;
-  const lineA = (t: number) => base - cH * (0.28 + 0.12 * t + 0.5 * t * t + 0.03 * Math.sin(t * 7));
-  const lineB = (t: number) => base - cH * (0.3 + 0.12 * t - 0.12 * t * t + 0.03 * Math.sin(t * 7 + 0.4));
-  const grow = ease(frame, widenAt + 4, 40);
+  const step = (t: number, a: number, b: number) => {
+    const u = Math.max(0, Math.min(1, (t - a) / (b - a)));
+    return u * u * (3 - 2 * u);
+  };
+  const apart = (t: number) => 0.05 + 0.5 * step(t, SHIFTS[0], SHIFTS[0] + 0.24) - 0.32 * step(t, SHIFTS[1], SHIFTS[1] + 0.2);
+  const middle = (t: number) => 0.4 + 0.12 * t + 0.03 * Math.sin(t * 9);
+  const lineA = (t: number) => base - cH * (middle(t) + 0.6 * apart(t));
+  const lineB = (t: number) => base - cH * (middle(t) - 0.4 * apart(t));
+  const grow = SHIFTS[0] * ease(frame, widenAt + 4, Math.max(20, shiftAt - widenAt)) + (1 - SHIFTS[0]) * ease(frame, moveAt - 2, 44);
   const shown = Math.max(0, Math.min(pts, Math.round(grow * pts)));
   const path = (f: (t: number) => number) =>
     Array.from({ length: shown + 1 }, (_, i) => `${i ? "L" : "M"}${CHART.x + (CHART.w * i) / pts},${f(i / pts).toFixed(1)}`).join(" ");
-  const gap = ease(frame, driftAt, 16);
+  const gap = ease(frame, moveAt, 16);
   const gapPath =
     shown > 1
       ? `${path(lineA)} ${Array.from({ length: shown + 1 }, (_, k) => {
@@ -83,7 +96,9 @@ export const DisagreeScene: React.FC = () => {
         }).join(" ")} Z`
       : "";
   const nowX = CHART.x + CHART.w;
-  const now = ease(frame, lookingAt, 12);
+  /** The gap measured twice: at its widest, and at the end. */
+  const gaugeT = [SHIFTS[1] - 0.06, 1];
+  const chartIn = 1 - ease(frame, chartOut, 12);
 
   return (
     <AbsoluteFill>
@@ -96,6 +111,8 @@ export const DisagreeScene: React.FC = () => {
       <Sfx name="el-pencil" at={bothAt} level={-35} />
       <Sfx name="el-chime" at={identicalAt + 6} level={-33} />
       <Sfx name="el-pencil" at={widenAt + 4} level={-35} />
+      <Sfx name="el-pencil" at={moveAt - 2} level={-34} />
+      <Sfx name="el-tap" at={amountsAt} level={-33} />
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={1} at={qAt - 4} textAt={textAt - 4} size={62}>
@@ -162,7 +179,7 @@ export const DisagreeScene: React.FC = () => {
           at={trapAt}
           dur={18}
           color={ACCENT}
-          out={cureAt - 2}
+          out={widenAt - 10}
         />
 
         {/* ── The cure: one shared definition, the same SQL for both ── */}
@@ -180,27 +197,51 @@ export const DisagreeScene: React.FC = () => {
           <Flow key={x} points={[[x, boxTop + boxH + 6], [x, tilesTop - 10]]} at={bothAt + i * 4} dur={10} />
         ))}
 
-        {/* ── Left alone, the gap grows ── */}
-        <Ink at={widenAt - 2} dur={14} style={{ left: CHART.x, top: cTop - h(44) }}>
-          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>Left alone, the gap grows</span>
+        {/* What the cure's new word means, where the sketch stood. */}
+        <Ink at={layerAt} dur={14} style={{ left: midA - 90, top: tilesTop + TILE_H + h(44) }}>
+          <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
+            <b style={{ color: INK, fontWeight: 600 }}>Semantic layer:</b> one central place for metric definitions
+          </span>
         </Ink>
-        <Svg>
+
+        {/* ── Left alone, the gap keeps changing ── */}
+        <Ink at={widenAt - 2} dur={14} out={chartOut} style={{ left: CHART.x, top: cTop - h(44) }}>
+          <span style={{ ...note(23, INK), whiteSpace: "nowrap" }}>Left alone, the gap keeps changing</span>
+        </Ink>
+        <Svg opacity={chartIn}>
           <line x1={CHART.x} y1={base} x2={CHART.x + CHART.w * ease(frame, widenAt, 16)} y2={base} stroke={INK} strokeWidth={1.5} />
           {gapPath ? <path d={gapPath} fill={HIGHLIGHT} opacity={gap * 0.9} /> : null}
           {shown > 0 ? <path d={path(lineA)} fill="none" stroke={BAR} strokeWidth={3} strokeLinejoin="round" /> : null}
           {shown > 0 ? <path d={path(lineB)} fill="none" stroke={ds("blue", 300)} strokeWidth={3} strokeLinejoin="round" /> : null}
-          {now > 0 ? (
-            <line x1={nowX + 14} y1={lineA(1)} x2={nowX + 14} y2={lineB(1)} stroke={inkOf.yellow} strokeWidth={4} strokeLinecap="round" opacity={now} />
-          ) : null}
+          {gaugeT.map((t, i) => (
+            <line
+              key={t}
+              x1={CHART.x + CHART.w * t + (i ? 14 : 0)}
+              y1={lineA(t)}
+              x2={CHART.x + CHART.w * t + (i ? 14 : 0)}
+              y2={lineB(t)}
+              stroke={inkOf.yellow}
+              strokeWidth={4}
+              strokeLinecap="round"
+              opacity={ease(frame, amountsAt + i * 8, 10)}
+            />
+          ))}
+          {/* The two shifts, on the axis, and their name. */}
+          {SHIFTS.map((t, i) => (
+            <line key={t} x1={CHART.x + CHART.w * t} y1={base - 9} x2={CHART.x + CHART.w * t} y2={base + 9} stroke={INK} strokeWidth={3} strokeLinecap="round" opacity={ease(frame, shiftAt + i * 6, 10)} />
+          ))}
+          <text x={CHART.x + (CHART.w * (SHIFTS[0] + SHIFTS[1])) / 2} y={base + 34} textAnchor="middle" style={svgText(note(22, INK))} opacity={ease(frame, shiftAt, 12)}>
+            Shifts in the business
+          </text>
           <text x={CHART.x + CHART.w + 14} y={base + 7} textAnchor="start" style={svgText(note(22, INK_SOFT))} opacity={ease(frame, widenAt + 20, 10)}>
-            time
+            Time
           </text>
           {/* Which line is which: one per hand-written definition. */}
-          <text x={nowX - 8} y={lineA(1) - 18} textAnchor="end" style={svgText(note(22, INK_SOFT))} opacity={ease(frame, driftAt, 12)}>
-            definition A
+          <text x={nowX - 8} y={lineA(1) - 18} textAnchor="end" style={svgText(note(22, INK_SOFT))} opacity={ease(frame, moveAt + 34, 12)}>
+            Definition A
           </text>
-          <text x={nowX - 8} y={lineB(1) + 32} textAnchor="end" style={svgText(note(22, INK_SOFT))} opacity={ease(frame, driftAt + 4, 12)}>
-            definition B
+          <text x={nowX - 8} y={lineB(1) + 32} textAnchor="end" style={svgText(note(22, INK_SOFT))} opacity={ease(frame, moveAt + 38, 12)}>
+            Definition B
           </text>
         </Svg>
       </Drift>

@@ -118,7 +118,7 @@ export const DidScene: React.FC = () => {
         <Axes x={x} y={yS} xTicks={[1, 3, 5, 7, 9, 11]} yTicks={[20, 30, 40, 50, 60]} xTitle="week" yTitle="weekly sign-ups, simulated" at={policyAt - 6} />
         <Curve points={line(DID.control)} x={x} y={yS} at={notAt} dur={22} color={CONTROL} dots={5} />
         <Curve points={line(DID.treated)} x={x} y={yS} at={policyAt + 2} dur={22} color={TREAT} dots={5} />
-        <Note at={policyAt + 10} x={at(x, split) + 12} y={y(PLOT.top) - h(12)}>
+        <Note at={policyAt + 10} x={at(x, split) + 16} y={y(PLOT.top) - h(12)}>
           <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>the policy starts</span>
         </Note>
         <Note at={policyAt + 8} x={at(x, 12.4) + 12} y={at(yS, DID.treated[11]) - 16}>

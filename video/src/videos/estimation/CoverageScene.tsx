@@ -217,7 +217,7 @@ export const CoverageScene: React.FC = () => {
           opacity={1 - hidden}
         />
       </Svg>
-      <Note at={hundredAt} x={truthX + 12} y={y(POP_BASE - POP_H * 0.45)} out={seeAt - 4}>
+      <Note at={hundredAt} x={truthX + 16} y={y(POP_BASE - POP_H * 0.45)} out={seeAt - 4}>
         <span style={{ ...note(22, INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>True mean</span>
       </Note>
       <Note at={yourAt} x={sx(XI, COVERAGE.intervals[YOURS].hi) + 16} y={rowY(YOURS) - 15}>

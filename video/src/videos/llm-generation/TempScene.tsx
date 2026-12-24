@@ -118,7 +118,7 @@ export const TempScene: React.FC = () => {
                 position: "absolute",
                 left: BX(i) - 110,
                 width: 220,
-                top: base - full * p - 40,
+                top: base - full * p - 37,
                 textAlign: "center",
                 opacity: ease(frame, start + 8 + i * 3, 12),
                 ...note(24, TEXT[i]),

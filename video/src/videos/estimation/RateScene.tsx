@@ -162,7 +162,7 @@ export const RateScene: React.FC = () => {
 
       <Axis scale={X} base={y(AXIS)} ticks={[15, 16, 17, 18, 19, 20, 21]} format={(v) => `${v}%`} at={eighteenAt - 8} />
       <Rule x={px(RATE.pHat)} y0={y(AXIS)} y1={y(BAR_Y) - 30} at={eighteenAt - 2} color={EST} width={3.4} />
-      <Note at={eighteenAt} x={px(RATE.pHat) + 12} y={y(BAR_Y) - 70}>
+      <Note at={eighteenAt} x={px(RATE.pHat) + 16} y={y(BAR_Y) - 70}>
         <span style={{ ...note(22, EST_INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>
           <PHat /> = {pct(RATE.pHat)}
         </span>
@@ -184,7 +184,7 @@ export const RateScene: React.FC = () => {
           />
         ))}
       </Svg>
-      <Note at={nineSixAt} x={(COL + 1760) / 2} y={y(AXIS) + 46} from="up">
+      <Note at={nineSixAt} x={(COL + 1760) / 2} y={y(AXIS) + 52} from="up">
         <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
           {fmt(RATE.z)} standard errors either way
         </span>
@@ -196,7 +196,7 @@ export const RateScene: React.FC = () => {
       <Note at={sixteenAt - 2} x={px(RATE.lo) - 14} y={y(BAR_Y) - 16} align="right" from="right">
         <span style={{ ...note(26, INK), fontWeight: 500, ...halo }}>{pct(RATE.lo)}</span>
       </Note>
-      <Note at={percentAt - 2} x={(COL + 1760) / 2} y={y(AXIS) + 84} from="up">
+      <Note at={percentAt - 2} x={(COL + 1760) / 2} y={y(AXIS) + 90} from="up">
         <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
           A 95% interval for the true rate
         </span>

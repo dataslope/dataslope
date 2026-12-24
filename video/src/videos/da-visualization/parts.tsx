@@ -244,7 +244,7 @@ export const XTicks: React.FC<{
         const x = x0 + ((t - lo) / (hi - lo)) * (x1 - x0);
         return (
           <g key={t} transform={`translate(${x},${y}) scale(${1 + 0.18 * lift})`}>
-            <line x1={0} x2={0} y1={-27} y2={-20} stroke={INK} strokeWidth={1.4} />
+            <line x1={0} x2={0} y1={-31} y2={-24} stroke={INK} strokeWidth={1.4} />
             <text x={0} y={0} textAnchor="middle" style={{ ...tickText(size), fill: lift > 0.05 ? INK : INK_SOFT }}>
               {format(t)}
             </text>

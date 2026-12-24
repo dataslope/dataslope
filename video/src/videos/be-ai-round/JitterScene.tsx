@@ -93,15 +93,15 @@ export const JitterScene: React.FC = () => {
   const from = n.beat("design-jitter").from;
   const followAt = n.word("design-jitter", "Expect the follow-up");
   const whyAt = n.word("design-jitter", "why jitter");
-  const simAt = n.word("design-jitter", "Model it with a seeded simulation");
-  const thousandAt = n.word("design-jitter", "a thousand requests rejected at once");
-  const secondAt = n.word("design-jitter", "each retrying after a second");
-  const withoutAt = n.word("design-jitter", "Without jitter");
-  const sameAt = n.word("design-jitter", "come back in the same instant");
-  const againAt = n.word("design-jitter", "rejected together again");
-  const withAt = n.word("design-jitter", "With a random wait");
-  const tenthAt = n.word("design-jitter", "no tenth of it gets more than");
-  const n115At = n.word("design-jitter", "a hundred and fifteen");
+  const simAt = n.word("design-sim", "Model it with a small simulation");
+  const thousandAt = n.word("design-sim", "a thousand requests rejected at once");
+  const secondAt = n.word("design-sim", "each retrying after a second");
+  const withoutAt = n.word("design-waves", "Without jitter");
+  const sameAt = n.word("design-waves", "come back in the same instant");
+  const againAt = n.word("design-waves", "rejected together again");
+  const withAt = n.word("design-waves", "With a random wait");
+  const tenthAt = n.word("design-waves", "no tenth of it gets more than");
+  const n115At = n.word("design-waves", "a hundred and fifteen");
   const lowerAt = n.word("design-herd", "nearly nine times lower");
   const trickleAt = n.word("design-herd", "a trickle the provider can absorb");
   const herdAt = n.word("design-herd", "a thundering herd");
@@ -124,7 +124,7 @@ export const JitterScene: React.FC = () => {
         </QuestionCard>
         <Note at={simAt} x={X0} y={y(262)}>
           <span style={line(27, INK)}>
-            A seeded simulation:{" "}
+            A small simulation:{" "}
             <span style={{ opacity: ease(frame, thousandAt - 2, 10) }}>
               <Num>{thousands(RETRY.n)}</Num> requests rejected at once,
             </span>
@@ -173,17 +173,8 @@ export const JitterScene: React.FC = () => {
           </span>
         </Note>
 
-        {/* The footnote comes in with the simulation, so it has the scene to be read in. */}
         <Note at={simAt + 20} x={X0} y={y(816)}>
-          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
-            Requests per tenth of a second, in a simulation (Python’s random.Random, seed {RETRY.seed}); no provider is called.
-          </span>
-        </Note>
-        <Note at={n115At + 10} x={X0} y={y(844)}>
-          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
-            The next two waves, after 2 and 4 s: busiest tenths <Num>{RETRY.jitter[1].busiest}</Num> and <Num>{RETRY.jitter[2].busiest}</Num> with jitter,{" "}
-            <Num>{thousands(RETRY.plain[1].busiest)}</Num> without.
-          </span>
+          <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Requests per tenth of a second, simulated</span>
         </Note>
       </Drift>
     </AbsoluteFill>

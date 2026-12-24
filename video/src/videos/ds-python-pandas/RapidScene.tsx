@@ -86,12 +86,14 @@ const MapBody: React.FC<{ c: Ctx }> = ({ c }) => {
   );
 };
 
-/** 11. The page's chain, top to bottom, and what it returns. */
+/** 11. The page's chain, top to bottom, and what it returns; under it, what
+ *  the frame holds and what the assign adds. */
 const ChainBody: React.FC<{ c: Ctx }> = ({ c }) => {
   const C = QUICK.chain;
   const at = c.w("r-chain", "Method chaining writes the steps");
   const steps = ["query", "assign", "group", "sum"].map((s) => c.w("r-chain", s));
   const g = geoOf(C, R_X + 830, c.y(370), c.h, { rowH: 52 });
+  const under = c.y(370) + listingHeight(C.lines.length, SIZE) + c.h(22);
   return (
     <>
       <Listing
@@ -113,7 +115,13 @@ const ChainBody: React.FC<{ c: Ctx }> = ({ c }) => {
         at={steps[3]}
         rows={C.rows.map((cells, i) => ({ cells, at: steps[3] + 4 + i * 3 }))}
       />
-      <Line at={c.w("r-chain", "no throwaway variables")} top={c.y(370) + listingHeight(C.lines.length, SIZE) + c.h(22)}>
+      <Line at={at + 10} top={under}>
+        <Mono color={BLUE_INK}>df</Mono> one sale a row: its region and amount
+      </Line>
+      <Line at={steps[1]} top={under + c.h(48)}>
+        <Mono color={BLUE_INK}>.assign</Mono> adds a tax column, 8% of the amount
+      </Line>
+      <Line at={c.w("r-chain", "no throwaway variables")} top={under + c.h(108)}>
         No throwaway variables in between
       </Line>
     </>

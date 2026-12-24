@@ -164,7 +164,7 @@ export const BellScene: React.FC = () => {
             );
           })}
         </Svg>
-        <Note at={nudgesEnd - 30} x={160} y={y(BASE + 50)}>
+        <Note at={nudgesEnd - 30} x={160} y={y(BASE + 50) + 6}>
           <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>Each dot is one penguin.</span>
         </Note>
 

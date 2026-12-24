@@ -310,10 +310,10 @@ export const script: NarrationScript = {
     { id: "attn-in", text: "So let's put all the pieces in order." },
 
     // ── Part 4. The shape of a transformer ────────────────────────────────
+    { id: "design", scene: true, text: "Together, they make a design called a transformer." },
     {
       id: "path",
       quick: ["ID"],
-      scene: true,
       text: "Your text becomes token IDs. Each ID becomes its embedding, plus its position.",
       pauseAfter: 0.5,
     },

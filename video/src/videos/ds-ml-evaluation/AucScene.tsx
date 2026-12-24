@@ -74,7 +74,7 @@ const ChanceLine: React.FC<{ b: Box; level: number; at: number; dash: string; ch
       <Svg>
         <line x1={b.left} x2={b.left + (b.right - b.left) * p} y1={ly} y2={ly} stroke={INK_SOFT} strokeWidth={2} strokeDasharray={dash} />
       </Svg>
-      <div style={{ position: "absolute", left: b.left + 14, top: ly - 32, ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, from + 6, 10) }}>
+      <div style={{ position: "absolute", left: b.left + 16, top: ly - 38, ...label(22, INK_SOFT), fontWeight: 500, whiteSpace: "nowrap", opacity: ease(frame, from + 6, 10) }}>
         {children}
       </div>
     </>

@@ -59,14 +59,14 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  * chain) appear where named.
  *   hook: the assistant as three outlined boxes, "Documents" → "Assistant"
  *     → "File a ticket", drawn as named; a user's question coming in; the
- *     pelican. On "fast now, and cheap", two small green ticks (Part 9's two
+ *     pelican. On "already fast and cheap", two small green ticks (Part 9's two
  *     levers met); on "Is it any good?", a yellow question mark over the
  *     answer.
  *   hook-hard: two small panels with a hairline between. "Classifier": one
  *     input, one label, a tick. "Assistant": one question and three
  *     different answers, two of them good (green) and one wrong (red).
- *   q1: question card; an empty ladder of five numbered rungs, "cheap" at
- *     the bottom and "expensive" at the top. Only the rung being said keeps
+ *   q1: question card; an empty ladder of five numbered rungs, "Offline" at
+ *     the bottom and "Online" at the top. Only the rung being said keeps
  *     its chips and notes: when the next rung inks in, the one before fades
  *     back to its title (rung 2 keeps its judge chip, which q1-human points
  *     back at), so the finished ladder is five titles with
@@ -304,9 +304,10 @@ export const script: NarrationScript = {
     {
       id: "hook",
       scene: true,
-      text: "Here's the LLM design prompt in its usual form: an assistant that answers questions from a company's documents, and can file a support ticket. It's fast now, and cheap. Is it any good?",
-      pauseAfter: 0.7,
+      text: "Here's the LLM design prompt in its usual form: an assistant that answers questions from a company's documents, and can file a support ticket.",
+      pauseAfter: 0.4,
     },
+    { id: "hook-good", text: "Suppose it's already fast and cheap. Is it any good?", pauseAfter: 0.7 },
     {
       id: "hook-hard",
       text: "A classifier has one right label per example. This has many good answers to every question, and more bad ones, so measuring it is a design problem of its own. Six questions.",
@@ -317,9 +318,10 @@ export const script: NarrationScript = {
     {
       id: "q1",
       scene: true,
-      text: "Question one. How do you evaluate an LLM application? In layers, from cheap to expensive.",
-      pauseAfter: 0.5,
+      text: "Question one. How do you evaluate an LLM application?",
+      pauseAfter: 0.4,
     },
+    { id: "q1-layers", text: "In layers, from offline to online.", pauseAfter: 0.5 },
     {
       id: "q1-set",
       text: "First, an offline eval set: realistic inputs, each with a reference answer or a rubric. A hundred or two well-chosen cases beat thousands of synthetic ones, and the set grows from real production failures.",

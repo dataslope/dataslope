@@ -118,7 +118,7 @@ export const BiggerScene: React.FC = () => {
             <line x1={lx(s)} x2={lx(s)} y1={y(SCORE.base) + 1} y2={y(SCORE.base) + 7} stroke={INK} strokeWidth={1.2} />
             <text
               x={lx(s)}
-              y={y(SCORE.base) + 30}
+              y={y(SCORE.base) + 32}
               textAnchor="middle"
               style={{ fontFamily: SANS, fontSize: 22, fontWeight: 500, fill: INK_SOFT, fontVariantNumeric: "tabular-nums" }}
             >
@@ -173,7 +173,7 @@ export const BiggerScene: React.FC = () => {
       <Note at={steadierAt + 6} x={930} y={y(668)}>
         <span style={{ ...note(22, INK_SOFT), ...halo }}>Shaded: where 95 in 100 averages land</span>
       </Note>
-      <Note at={paceAt - 2} x={930} y={y(584)}>
+      <Note at={paceAt - 2} x={930} y={y(584) - 6}>
         <div style={{ ...label(22, INK), ...halo }}>The scatter, from 50 to 20,000 a sample:</div>
         <div style={{ ...note(22, INK_SOFT), marginTop: 6, ...halo }}>
           <b style={{ color: RANDOM_INK }}>{Math.round(TIGHTENING.random)} times</b> tighter at random,{" "}

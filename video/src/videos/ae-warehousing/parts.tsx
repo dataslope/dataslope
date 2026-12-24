@@ -50,11 +50,12 @@ export { OK, OK_INK };
 
 /**
  * The tag on every number's source: "measured" (DuckDB, on the million
- * sales) in the data blue, "model" (stated assumptions) in purple. Outlined,
+ * sales) in the data blue, "estimate" (stated assumptions) in purple; "model"
+ * is kept for a dbt model. Outlined,
  * the owner's newer badge (README, "Or outlined"): no fill, a 2px border and
  * its text in one hue.
  */
-export const KindTag: React.FC<{ kind: "measured" | "model"; size?: number }> = ({ kind, size = 23 }) => (
+export const KindTag: React.FC<{ kind: "measured" | "estimate"; size?: number }> = ({ kind, size = 23 }) => (
   <OutlineBadge tone={kind === "measured" ? "blue" : "purple"} size={size}>
     {kind}
   </OutlineBadge>

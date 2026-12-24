@@ -7,7 +7,7 @@ import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { CONFOUND, HELD, type Line } from "./data";
-import { Arrow, BAND_COLOR, BAND_INK, DOT, Drift, Headline, lerp, Marker, partial, Ring, Spot, Svg } from "./parts";
+import { Arrow, BAND_COLOR, BAND_INK, Bracket, DOT, Drift, Headline, lerp, Marker, partial, Ring, Spot, Svg } from "./parts";
 
 const X = { lo: 0, hi: 280, x0: 230, x1: 1150 };
 const Y = { lo: 100, hi: 150 };
@@ -256,8 +256,10 @@ export const ConfoundScene: React.FC = () => {
             Everyone: +{fmt(CONFOUND.pooledPerHour, 1)} mmHg <Marker at={hourAt - 2}>per weekly hour</Marker>
           </span>
         </Note>
-        <Note at={hourAt + 6} x={px(70)} y={py(CONFOUND.pooled.intercept + CONFOUND.pooled.slope * 40) + 8} from="up" out={colorAt}>
-          <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)", ...halo }}>
+        {/* The hour's length, measured under the lowest of the dots. */}
+        <Bracket x0={px(40)} x1={px(100)} y={py(106.4)} at={hourAt} out={colorAt} color={INK} width={2.4} up />
+        <Note at={hourAt + 6} x={px(70)} y={py(106.4) + 8} from="up" out={colorAt}>
+          <span style={{ ...note(22, INK), fontWeight: 500, whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
             One hour
           </span>
         </Note>

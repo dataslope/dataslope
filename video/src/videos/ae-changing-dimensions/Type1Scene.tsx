@@ -323,6 +323,9 @@ export const Type1Scene: React.FC = () => {
         <TableName g={gm} at={versionsAt}>
           dim_customer, customer <Num>42</Num>: a row per version
         </TableName>
+        <Note at={versionsAt + 16} x={gm.x} y={y(LOW + 96) + listingHeight(lines.length, SIZE) + h(22)}>
+          <span style={{ ...note(25, INK_SOFT), whiteSpace: "nowrap" }}>A move adds a row with its own key: Type 2, up next</span>
+        </Note>
         <Listing
           lines={lines}
           x={X0}

@@ -10,7 +10,7 @@ import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ds } from "../../theme/brand";
 import { MODELS, PERM_MODELS, PERM_PAGE } from "./data";
-import { Baseline, DATA, Drift, Heading, Hist, Line, Mark, mulberry32, OK_INK, POINT, Svg, X0, QMark } from "./parts";
+import { Baseline, DATA, Drift, Heading, Hist, Line, Mark, mulberry32, OK_INK, POINT, Svg, X0 } from "./parts";
 
 const GROUP_B = ds("teal", 500);
 const DOT = 14;
@@ -124,7 +124,7 @@ export const PermScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={8} at={qAt - 4} textAt={textAt - 4} size={60}>
-          What is a <QMark at={n.word("q8", "a permutation test?")} after="?">permutation test</QMark>
+          What is a permutation test?
         </QuestionCard>
 
         {/* ── The page's two groups, shuffled ── */}
@@ -170,7 +170,7 @@ export const PermScene: React.FC = () => {
           <Svg opacity={ease(frame, diffAt, 10)}>
             <line x1={nullX(PERM_PAGE.observed)} x2={nullX(PERM_PAGE.observed)} y1={nullBase} y2={nullBase - h(170)} stroke={POINT} strokeWidth={3} />
           </Svg>
-          <Line at={diffAt} x={nullX(PERM_PAGE.observed) + 12} y={nullBase - h(170)} size={24}>
+          <Line at={diffAt} x={nullX(PERM_PAGE.observed) + 16} y={nullBase - h(170)} size={24}>
             Observed <Num>{PERM_PAGE.observed.toFixed(1)}</Num>
           </Line>
           <Line at={twoFourAt} x={R_X0} y={nullBase + h(64)} size={28} weight={600}>
@@ -200,7 +200,7 @@ export const PermScene: React.FC = () => {
         />
         <Baseline x0={X0} x1={L_X1} base={histBase} at={poolAt} ticks={pointTicks(ux)} title="Accuracy difference, points" />
         {gapLine(ux, sixTwoAt - 10, h(250))}
-        <Line at={sixTwoAt - 8} x={ux(PERM_MODELS.gap) + 12} y={histBase - h(250)} size={22}>
+        <Line at={sixTwoAt - 8} x={ux(PERM_MODELS.gap) + 17} y={histBase - h(250)} size={22}>
           The gap
         </Line>
         <Line at={sixTwoAt} x={X0} y={y(790)} size={28} weight={600}>
@@ -277,7 +277,7 @@ export const PermScene: React.FC = () => {
         />
         <Baseline x0={R_X0} x1={R_X1} base={histBase} at={withinAt} ticks={pointTicks(px)} title="Accuracy difference, points" />
         {gapLine(px, ohThreeAt - 10, h(150))}
-        <Line at={ohThreeAt - 8} x={px(PERM_MODELS.gap) + 12} y={histBase - h(150)} size={22}>
+        <Line at={ohThreeAt - 8} x={px(PERM_MODELS.gap) + 17} y={histBase - h(150)} size={22}>
           The same gap
         </Line>
         <Line at={withinAt} x={R_X0} y={y(512)} size={22} color={INK_SOFT}>

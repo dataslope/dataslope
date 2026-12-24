@@ -1,6 +1,6 @@
 {
  "meta": {
-  "python": "3.13.16",
+  "python": "3.13.18",
   "tiktoken": "0.12.0",
   "encoding": "o200k_base"
  },
@@ -1494,6 +1494,7 @@
   "greetings": [
    {
     "language": "English",
+    "word": "hello",
     "romanized": "hello",
     "chars": 5,
     "bytes": 5,
@@ -1506,13 +1507,15 @@
     ]
    },
    {
-    "language": "Japanese",
-    "romanized": "konnichiwa",
+    "language": "Korean",
+    "word": "안녕하세요",
+    "romanized": "annyeonghaseyo",
     "chars": 5,
     "bytes": 15,
-    "tokens": 1,
+    "tokens": 2,
     "tokenBytes": [
-     15
+     3,
+     12
     ],
     "bytesPerChar": [
      3
@@ -1520,6 +1523,7 @@
    },
    {
     "language": "Hindi",
+    "word": "नमस्ते",
     "romanized": "namaste",
     "chars": 6,
     "bytes": 18,
@@ -1536,6 +1540,7 @@
    },
    {
     "language": "Tifinagh",
+    "word": "ⴰⵣⵓⵍ",
     "romanized": "azul",
     "chars": 4,
     "bytes": 12,

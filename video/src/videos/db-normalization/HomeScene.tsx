@@ -7,7 +7,7 @@ import { BLUE_INK, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { badgeStyle, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
-import { CUSTOMERS, F, FLAT, JOINED, MUG, ORDERS, PRODUCTS, SPLIT_TAGS } from "./data";
+import { CUSTOMERS, F, FLAT, JOINED, MUG, ORDERS, PRODUCTS, SPLIT_DID } from "./data";
 import { DbTable, Fig, FIG_Y, HEAD_H, Headline, KEY, KEY_INK, MARK_KEY, Mono, ROW_H, tableGeometry, X0 } from "./kit";
 import { Drift, Fade, InlineArrow, Reply, Svg } from "./parts";
 
@@ -237,15 +237,15 @@ export const HomeScene: React.FC = () => {
               ...ORDERS.rows.map((_, i) => ({ row: i, col: 2, at: bothAt + 2 + i * 3, color: MARK_KEY })),
             ]}
           />
-          <Reply at={changeAt + 2} x={cg.x} y={cg.bottom(CUSTOMERS.rows.length) + 16}>
-            {SPLIT_TAGS.update}
+          <Reply words at={changeAt + 2} x={cg.x} y={cg.bottom(CUSTOMERS.rows.length) + 16}>
+            {SPLIT_DID.update}
           </Reply>
-          <Reply at={waitAt - 2} x={pg.x} y={pg.bottom(PRODUCTS.rows.length + 1) + 16}>
-            {SPLIT_TAGS.insert}
+          <Reply words at={waitAt - 2} x={pg.x} y={pg.bottom(PRODUCTS.rows.length + 1) + 16}>
+            {SPLIT_DID.insert}
           </Reply>
           {/* After Grace's order has closed up, so the chip sits under the new rule. */}
-          <Reply at={graceAt + 34} x={og.x} y={og.bottom(ORDERS.rows.length - 1) + 16}>
-            {SPLIT_TAGS.delete}
+          <Reply words at={graceAt + 34} x={og.x} y={og.bottom(ORDERS.rows.length - 1) + 16}>
+            {SPLIT_DID.delete}
           </Reply>
         </Fade>
 

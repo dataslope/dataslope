@@ -25,7 +25,8 @@ const inkFor = (l: string) => (l === "positive" ? POS_INK : l === "negative" ? N
 /**
  * Where the rules run out, from the lesson's limits list: sarcasm scored on
  * its words, a word whose sense depends on context (put in the negative list
- * for brakes, it sinks a thriller), and a word in neither list. Then why a
+ * for brakes, it sinks a thriller), and a review whose one telling word is in
+ * neither list. Then why a
  * rule-based baseline is still worth building.
  */
 export const LimitsScene: React.FC = () => {
@@ -109,7 +110,7 @@ export const LimitsScene: React.FC = () => {
       <TraceRow trace={UNKNOWN} top={y(ROW_Y.missing)} at={missingAt - 2} verdictAt={nothingAt} />
       <Note at={nothingAt + 4} x={CHIPS_X} y={y(ROW_Y.missing) + 46}>
         <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap" }}>
-          In the two lists, <i>unpredictable</i> is in neither
+          <i>{cap(UNKNOWN.steps[UNKNOWN.steps.length - 1].token)}</i> is in neither list, so it adds nothing
         </span>
       </Note>
 

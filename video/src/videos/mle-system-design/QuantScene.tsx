@@ -18,7 +18,7 @@ const SIZE_X = 990;
 /** The accuracy axis: 0 to 100% across this span. */
 const ACC = { x0: 1060, x1: 1400 };
 const CHANGED_X = 1500;
-const ROW = { top: 384, pitch: 70 };
+const ROW = { top: 384, pitch: 63 };
 const NAMES: Record<number, string> = { 32: "32-bit float", 8: "8-bit integer", 4: "4 bits", 3: "3 bits", 2: "2 bits" };
 
 const kb = (bytes: number) => {

@@ -93,7 +93,7 @@ export const TrapScene: React.FC = () => {
           whiteSpace: "nowrap",
         }}
       >
-        <Underline at={noRowsAt + 10} color={ACCENT}>
+        <Underline at={noRowsAt + 10} color={ACCENT} top={1.28}>
           Nobody,
         </Underline>{" "}
         says Postgres.

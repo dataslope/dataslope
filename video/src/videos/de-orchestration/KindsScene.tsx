@@ -26,7 +26,7 @@ const RERUN = DAYS.indexOf("Jun 6");
  * of it: a retry inside today's run (one task fails and is tried again), a
  * rerun of a date that already finished, and a backfill of the dates before
  * the pipeline existed, or a range of past ones again. All three need
- * idempotent tasks, which Part 6 answers.
+ * idempotent tasks, which the next question shows how to write.
  */
 export const KindsScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -47,8 +47,7 @@ export const KindsScene: React.FC = () => {
   const rangeAt = n.word("kinds", "or a whole range again");
   const safeAt = n.word("kinds-safe", "All three are safe");
   const idemAt = n.word("kinds-safe", "only on idempotent tasks");
-  const partAt = n.word("kinds-part", "Part six shows how");
-  const end = n.beat("kinds-part").to;
+  const end = n.beat("kinds-safe").to;
 
   const stripY = y(590);
   const boxH = h(74);
@@ -128,7 +127,7 @@ export const KindsScene: React.FC = () => {
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: ease(frame, stripAt + 8, 10) }}>
           <line x1={bx(LAUNCH) - GAP / 2} x2={bx(LAUNCH) - GAP / 2} y1={stripY - boxH / 2 - h(30)} y2={stripY + boxH / 2 + h(44)} stroke={INK} strokeWidth={2} strokeDasharray="4 4" />
         </svg>
-        <Note at={stripAt + 10} x={bx(LAUNCH) + 4} y={stripY - boxH / 2 - h(40)}>
+        <Note at={stripAt + 10} x={bx(LAUNCH) - GAP / 2 + 16} y={stripY - boxH / 2 - h(40)}>
           <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>Pipeline starts</span>
         </Note>
 
@@ -221,7 +220,6 @@ export const KindsScene: React.FC = () => {
         <Note at={idemAt + 10} x={X_START + 640} y={y(806)}>
           <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
             The same end state however often they run
-            <span style={{ ...label(23, INK_SOFT), opacity: ease(frame, partAt, 10) }}> · Part 6</span>
           </span>
         </Note>
       </Drift>

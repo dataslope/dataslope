@@ -143,7 +143,7 @@ export const TailScene: React.FC = () => {
         <Line x={sx(P.marks.p99) - 14} y={rowB} at={oneAt + 4} size={24} weight={500} color={INK_SOFT} align="right">
           one request in a hundred is this slow
         </Line>
-        <Line x={sx(MAG_FROM) + 12} y={magTop - 6} at={oneAt + 6} size={22} weight={500}>
+        <Line x={sx(MAG_FROM) + 16} y={magTop - 6} at={oneAt + 6} size={22} weight={500}>
           From here on, drawn <Num>{MAG}</Num>× taller
         </Line>
         <Line x={sx(P.marks.p99) - 14} y={rowB + 46} at={p99At + 14} size={22} weight={500} color={INK_SOFT} align="right">

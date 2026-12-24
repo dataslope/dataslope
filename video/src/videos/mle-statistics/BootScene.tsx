@@ -10,7 +10,7 @@ import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { ds } from "../../theme/brand";
 import { BOOT_P95, CLUSTER } from "./data";
-import { BAD, BAD_INK, Baseline, DATA, DATA_FILL, Drift, Heading, Hist, Line, Mark, MUTED, mulberry32, OK, OK_INK, POINT, Svg, X0, QMark } from "./parts";
+import { BAD, BAD_INK, Baseline, DATA, DATA_FILL, Drift, Heading, Hist, Line, Mark, MUTED, mulberry32, OK, OK_INK, POINT, Svg, X0 } from "./parts";
 
 const R_X0 = 980;
 const R_X1 = 1780;
@@ -122,8 +122,7 @@ export const BootScene: React.FC = () => {
 
       <Drift from={from} to={end + 40}>
         <QuestionCard n={5} at={qAt - 4} textAt={textAt - 4} size={60}>
-          What is <QMark at={n.word("q5", "bootstrapping, and")} after=",">bootstrapping</QMark> and{" "}
-          <QMark at={n.word("q5", "when do you use it?")} after="?">when do you use it</QMark>
+          What is bootstrapping, and when do you use it?
         </QuestionCard>
 
         {/* ── Left: ten points, resampled ── */}
@@ -234,7 +233,7 @@ export const BootScene: React.FC = () => {
           <Svg opacity={ease(frame, p95At - 2, 10)}>
             <line x1={lx(BOOT_P95.p95)} x2={lx(BOOT_P95.p95)} y1={latBase} y2={latBase - h(150) - 10} stroke={POINT} strokeWidth={3} />
           </Svg>
-          <Line at={p95At} x={lx(BOOT_P95.p95) + 12} y={latBase - h(150) - 6} size={24}>
+          <Line at={p95At} x={lx(BOOT_P95.p95) + 16} y={latBase - h(150) - 6} size={24}>
             <Mark at={p95At + 4}>
               p95: <Num>{Math.round(BOOT_P95.p95)}</Num> ms
             </Mark>
@@ -270,7 +269,7 @@ export const BootScene: React.FC = () => {
               />
             ))}
           </Svg>
-          <Line at={percentilesAt + 6} out={betweenAt} x={bx(BOOT_P95.high) + 12} y={bootBase - h(120)} size={22}>
+          <Line at={percentilesAt + 6} out={betweenAt} x={bx(BOOT_P95.high) + 17} y={bootBase - h(120)} size={22}>
             The middle <Num>95%</Num>
           </Line>
           <Baseline x0={R_X0} x1={R_X1} base={bootBase} at={fiveKAt} ticks={[100, 110, 120, 130].map((v) => ({ v, x: bx(v), text: `${v} ms` }))} />

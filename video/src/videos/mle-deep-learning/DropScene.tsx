@@ -9,7 +9,7 @@ import { ColumnRule, Num } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { DROPOUT } from "./data";
-import { ACCENT_INK, BAR, BLUE_INK, Drift, GREY_INK, INK, INK_SOFT, Line, Mark, OK_INK, Pixels, Svg } from "./parts";
+import { ACCENT_INK, BAR, BLUE_INK, Drift, Fade, GREY_INK, INK, INK_SOFT, Line, Mark, OK_INK, Pixels, Svg } from "./parts";
 
 const UNITS = 12;
 const U_X = 250;
@@ -84,11 +84,12 @@ export const DropScene: React.FC = () => {
   // ── L2's pull, and early stopping ──
   const shrink = ease(frame, pullAt, 30);
   const L2_X = 130;
-  const L2_BASE = y(790);
-  const ES_X0 = 1330;
-  const ES_X1 = 1760;
-  const ES_TOP = y(735);
-  const ES_BOT = y(840);
+  const L2_PITCH = 76;
+  const L2_BASE = y(500);
+  const ES_X0 = 1010;
+  const ES_X1 = 1740;
+  const ES_TOP = y(390);
+  const ES_BOT = y(640);
   const val = (t: number) => 0.35 + 1.6 * (t - 0.45) ** 2;
   const esPts = Array.from({ length: 41 }, (_, i) => {
     const t = i / 40;
@@ -119,6 +120,7 @@ export const DropScene: React.FC = () => {
         </QuestionCard>
 
         {/* ── Dropout, step by step ── */}
+        <Fade at={zeroesAt - 6} out={l2At - 10}>
         {steps.map((s, k) => (
           <React.Fragment key={s.name}>
             <Line at={s.at - 2} x={120} y={stepY(k) - 15} size={22} color={k === 3 ? INK : INK_SOFT}>
@@ -224,8 +226,10 @@ export const DropScene: React.FC = () => {
           Serve in evaluation mode: <Mark at={oneOutAt}>one input, one output</Mark>
         </Line>
 
+        </Fade>
+
         {/* ── L2: a pull toward zero ── */}
-        <Line at={l2At} x={120} y={y(690)} size={24} color={INK}>
+        <Line at={l2At} x={120} y={y(320)} size={28} color={INK}>
           L2: add{" "}
           <MathRun>
             <I>λ</I> Σ <I>w</I>²
@@ -234,23 +238,27 @@ export const DropScene: React.FC = () => {
         </Line>
         <Svg>
           <g opacity={ease(frame, l2At, 12)}>
-            <line x1={L2_X - 10} x2={L2_X + L2_W.length * 34} y1={L2_BASE} y2={L2_BASE} stroke={INK} strokeWidth={1.4} />
+            <line x1={L2_X - 10} x2={L2_X + L2_W.length * L2_PITCH - 10} y1={L2_BASE} y2={L2_BASE} stroke={INK} strokeWidth={1.4} />
             {L2_W.map((w, k) => {
               const v = w * (1 - 0.6 * shrink);
-              const hh = Math.abs(v) * h(60);
-              return <rect key={k} x={L2_X + k * 34} y={v > 0 ? L2_BASE - hh : L2_BASE} width={24} height={hh} rx={2} fill={BAR} />;
+              const hh = Math.abs(v) * h(118);
+              return <rect key={k} x={L2_X + k * L2_PITCH} y={v > 0 ? L2_BASE - hh : L2_BASE} width={48} height={hh} rx={2} fill={BAR} />;
             })}
           </g>
         </Svg>
-        <Line at={sgdAt} x={480} y={y(735)} size={22} color={INK_SOFT}>
+        <Line at={pullAt} x={120} y={y(620)} size={24} color={INK_SOFT}>
+          Every weight pulled toward zero
+        </Line>
+        <Line at={sgdAt} x={120} y={y(680)} size={26} color={INK}>
           Plain SGD: the same as weight decay
         </Line>
-        <Line at={adamAt} x={480} y={y(778)} size={22} color={INK}>
+        <Line at={adamAt} x={120} y={y(726)} size={26} color={INK}>
           Adam: <Mark at={decayAt}>decay the weights directly</Mark> (AdamW)
         </Line>
 
         {/* ── Early stopping: the best validation epoch ── */}
-        <Line at={earlyAt - 2} x={ES_X0 - 30} y={y(690)} size={24} color={INK}>
+        <ColumnRule x={880} top={y(320)} height={y(760) - y(320)} at={earlyAt - 4} />
+        <Line at={earlyAt - 2} x={ES_X0} y={y(320)} size={28} color={INK}>
           Early stopping
           <span style={{ color: INK_SOFT }}>: validation loss by epoch</span>
         </Line>
@@ -276,11 +284,11 @@ export const DropScene: React.FC = () => {
             </g>
           ) : null}
         </Svg>
-        <Line at={bestAt + 4} x={bestX - 14} width={260} align="right" y={bestY + 6} size={22} color={OK_INK}>
+        <Line at={bestAt + 4} x={bestX} width={300} align="center" y={bestY - h(52)} size={24} color={OK_INK}>
           Keep these weights
         </Line>
 
-        <Line at={allAt} x={120} y={y(880)} size={26} color={INK}>
+        <Line at={allAt} x={120} y={y(830)} size={28} color={INK}>
           All three limit what a network can memorize
         </Line>
       </Drift>

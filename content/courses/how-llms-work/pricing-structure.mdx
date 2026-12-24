@@ -56,7 +56,7 @@ a real efficiency gap.
 If you send the same 50,000-token prefix on every turn, the provider
 can store its processed internal state and skip recomputing it. What
 you pay for is retrieving that state rather than producing it, which
-is roughly a tenth of the work.
+skips most of the work.
 
 A tenth of the input price was the standard rate for years, and some
 providers have gone further: a twentieth of the input price for a cache
@@ -191,7 +191,7 @@ between the two phases.`}
 - Nothing, once the prefix is stored.
   > Retrieval has a real cost, just a small one.
 - [o] A tenth, and less on some models.
-  > Retrieving stored state is roughly a tenth of the work of computing it, and some models price a hit at a twentieth or a fortieth.
+  > Retrieving stored state skips most of the work of computing it. A tenth is the usual price, and some models charge a twentieth or a fortieth.
 
 A tenth is the number to remember as the ceiling. Some models go below
 it.`}

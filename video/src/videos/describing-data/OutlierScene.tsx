@@ -134,7 +134,7 @@ export const OutlierScene: React.FC = () => {
             <line x1={fenceX} x2={fenceX} y1={base} y2={base - (base - (strip - JIT - 40)) * fence} stroke={INK} strokeWidth={2.4} strokeDasharray="8 6" />
           </Svg>
         ) : null}
-        <Tag x={fenceX - 10} y={strip - JIT - 100} opacity={ease(frame, fenceNamedAt - 4, 12)} size={22} bold align="right">
+        <Tag x={fenceX - 16} y={strip - JIT - 100} opacity={ease(frame, fenceNamedAt - 4, 12)} size={22} bold align="right">
           <div style={{ textAlign: "right" }}>
             <div>The IQR fence</div>
             <div style={{ fontWeight: 500, opacity: ease(frame, halfIqrAt - 4, 12) }}>
@@ -147,7 +147,7 @@ export const OutlierScene: React.FC = () => {
             <line x1={zX} x2={zX} y1={base} y2={base - (base - (strip - JIT - 40)) * zLine} stroke={STAT} strokeWidth={2.4} strokeDasharray="8 6" />
           </Svg>
         ) : null}
-        <Tag x={zX + 10} y={strip - JIT - 100} opacity={ease(frame, zRuleWordAt - 4, 12)} color={STAT_INK} size={22} bold align="left">
+        <Tag x={zX + 16} y={strip - JIT - 100} opacity={ease(frame, zRuleWordAt - 4, 12)} color={STAT_INK} size={22} bold align="left">
           <div>The z-score cut</div>
           <div style={{ fontWeight: 500, opacity: ease(frame, zRuleAt - 4, 12) }}>
             mean + 3 SD = <span style={TABULAR}>{fmt(OUTLIERS.zCut, 1)}</span>
@@ -204,10 +204,10 @@ export const OutlierScene: React.FC = () => {
         </Tag>
 
         {/* The counts. */}
-        <Tag x={fenceX - 12} y={strip + JIT + 26} opacity={ease(frame, sixAt, 12)} size={22} bold align="right">
+        <Tag x={fenceX - 16} y={strip + JIT + 20} opacity={ease(frame, sixAt, 12)} size={22} bold align="right">
           One rule: {OUTLIERS.iqrFlags} flagged
         </Tag>
-        <Tag x={sx(X, 160)} y={strip + JIT + 26} opacity={ease(frame, twoAt + 2, 12)} color={STAT_INK} size={22} bold>
+        <Tag x={sx(X, 160)} y={strip + JIT + 20} opacity={ease(frame, twoAt + 2, 12)} color={STAT_INK} size={22} bold>
           Another: {OUTLIERS.zFlags} flagged
         </Tag>
         <Tag x={(fenceX + zX) / 2} y={strip - JIT - 46} opacity={ease(frame, ordinaryAt - 2, 12)} color={INK} size={22}>

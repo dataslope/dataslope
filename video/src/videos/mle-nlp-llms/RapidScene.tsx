@@ -265,10 +265,10 @@ const Randomness: React.FC<{ c: Ctx }> = ({ c }) => {
         {kCut > 0 ? <line x1={cutX(L.topK)} x2={cutX(L.topK)} y1={base - MAXH - c.h(10)} y2={base + 6} stroke={GOLD} strokeWidth={2.4} strokeDasharray="6 5" opacity={kCut} /> : null}
         {pCut > 0 ? <line x1={cutX(L.topPCount)} x2={cutX(L.topPCount)} y1={base - MAXH + c.h(40)} y2={base + 6} stroke={GOLD} strokeWidth={2.4} strokeDasharray="6 5" opacity={pCut} /> : null}
       </Svg>
-      <Line at={topkAt + 6} x={cutX(L.topK) + 12} y={base - MAXH - c.h(10)} size={24}>
+      <Line at={topkAt + 6} x={cutX(L.topK) + 16} y={base - MAXH - c.h(10)} size={24}>
         top-k, <MathRun><I>k</I> = {L.topK}</MathRun>
       </Line>
-      <Line at={toppAt + 6} x={cutX(L.topPCount) + 12} y={base - MAXH + c.h(40)} size={24}>
+      <Line at={toppAt + 6} x={cutX(L.topPCount) + 16} y={base - MAXH + c.h(40)} size={24}>
         top-p, <MathRun><I>p</I> = {L.topP}</MathRun>
       </Line>
       <Line at={tempAt + 10} x={R_X + 20} y={base + c.h(14)} size={22} color={INK_SOFT}>

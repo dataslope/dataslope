@@ -46,8 +46,9 @@ import { COURSE_MIN_PAUSE } from "../../editorial/course.ts";
  *     tokens drawn going in and coming out are o200k_base pieces of the
  *     video's own two lines, tokenized by measure.py (tiktoken 0.12.0).
  *   - "reuse" to "twentieth": "Why cached input is so cheap" (the 50,000-token
- *     prefix, "roughly a tenth of the work", a tenth of the input price as the
- *     standard rate and a twentieth on some models). At the mid-size example
+ *     prefix, a tenth of the input price as the standard rate and a twentieth
+ *     on some models; the page's "a tenth of the work" has no source, so the
+ *     voice says "most of the work"). At the mid-size example
  *     price, with estimating-cost's `cost`: 50,000 tokens at $2.00 a million
  *     is $0.10 ("ten cents"), at the $0.10 cached rate $0.005 ("half a cent").
  *     "prefix": "A single changed byte anywhere in the prefix invalidates
@@ -146,10 +147,10 @@ export const script: NarrationScript = {
       text: "The answer comes out one token at a time, and every token needs its own pass through the whole model.",
       pauseAfter: 0.8,
     },
-    // Why a pass is the cost: it moves every weight, for eleven tokens or one.
+    // Why a pass is the cost: it fetches every weight from memory, for eleven tokens or one.
     {
       id: "weights",
-      text: "Each pass moves every weight in the model, whether it carries eleven tokens or one. So while it writes, the hardware mostly waits.",
+      text: "Each pass has to fetch every weight from memory, whether it carries eleven tokens or one. So while it writes, the hardware mostly waits on memory.",
       pauseAfter: 0.9,
     },
     { id: "gap", text: "Five times the price is a real gap in the work.", pauseAfter: 0.8 },
@@ -161,7 +162,7 @@ export const script: NarrationScript = {
     },
     {
       id: "tenth",
-      text: "That's about a tenth of the work, so it sells for about a tenth of the price, and sometimes less.",
+      text: "That skips most of the work, so it sells for about a tenth of the price, and sometimes less.",
       pauseAfter: 0.6,
     },
     // The mid-size example price, which every bill after this one uses.

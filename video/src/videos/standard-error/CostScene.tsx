@@ -170,14 +170,14 @@ export const CostScene: React.FC = () => {
               <span style={{ ...note(24, EST_INK), fontWeight: 500, ...halo }}>{fmt(se, 1)}</span>
             </Note>
             {mk.n % 400 !== 0 ? (
-              <Note at={mk.at} x={px - 60} width={120} y={y(BASE) + 34} from="up" style={{ textAlign: "center" }}>
+              <Note at={mk.at} x={px - 60} width={120} y={y(BASE) + 40} from="up" style={{ textAlign: "center" }}>
                 <span style={{ ...note(22, EST_INK), fontWeight: 500 }}>{thousands(mk.n)}</span>
               </Note>
             ) : null}
           </React.Fragment>
         );
       })}
-      <Note at={curveFrom + 10} x={X.x1} y={y(BASE) + 62} align="right">
+      <Note at={curveFrom + 10} x={X.x1} y={y(BASE) + 68} align="right">
         <span style={label(22, INK_SOFT)}>people in the sample</span>
       </Note>
 

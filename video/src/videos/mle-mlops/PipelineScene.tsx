@@ -35,6 +35,7 @@ const xsOf = () => {
 const XS = xsOf();
 const TRAIN = 2;
 const GATE_I = 3;
+const REGISTER = 4;
 /** The bars: 0 to 100% across this width, from BAR_X. */
 const BAR_X = 330;
 const BAR_W = 620;
@@ -177,6 +178,12 @@ export const PipelineScene: React.FC = () => {
             <span style={{ color: ACCENT_INK }}>A regression</span>, stopped
           </Line>
         </Phase>
+        <Line at={stageAt[REGISTER] + 4} x={XS[REGISTER] + 4} y={top + ph + h(28)} size={22} color={INK_SOFT}>
+          Registry: the catalog
+        </Line>
+        <Line at={stageAt[REGISTER] + 8} x={XS[REGISTER] + 4} y={top + ph + h(28) + 32} size={22} color={INK_SOFT}>
+          of trained versions
+        </Line>
         <Line at={beatAt - 2} x={gateX + 4} y={top + ph + h(28)} size={22} color={INK}>
           Must beat production
         </Line>
@@ -192,8 +199,12 @@ export const PipelineScene: React.FC = () => {
 
         {/* ── What "beat" means: a simulated retrain, overall and on one group ── */}
         <Phase from={clearA}>
-          <Line at={simAt} x={X0} y={y(551)} size={22} color={INK_SOFT}>
-            Simulation: retrained on last month, <Num>{GATE.groupRowsMonth}</Num> of its <Num>{GATE.trainMonth.toLocaleString("en-US")}</Num> rows from the group
+          {/* Two lines, so it ends well short of the gate's own note. */}
+          <Line at={simAt} x={X0} y={y(551) - 32} size={22} color={INK_SOFT}>
+            Simulation: retrained on last month,
+          </Line>
+          <Line at={simAt + 6} x={X0} y={y(551)} size={22} color={INK_SOFT}>
+            <Num>{GATE.groupRowsMonth}</Num> of its <Num>{GATE.trainMonth.toLocaleString("en-US")}</Num> rows from the group
           </Line>
           <Line at={winsAt - 4} x={X0} y={rowY(0) - h(44)} size={22} color={INK}>
             Overall

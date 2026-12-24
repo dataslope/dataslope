@@ -118,6 +118,13 @@ export const ResendScene: React.FC = () => {
         </text>
       </Svg>
 
+      {/* What the bills are worked out from. */}
+      <Note at={billCue[0] - 8} x={CHART_X0 - 12} y={y(BASE) + 46}>
+        <span style={{ ...note(23, INK_SOFT), ...TABULAR, whiteSpace: "nowrap" }}>
+          {int(CONVERSATION.system)}-token system prompt, {CONVERSATION.user}-token messages, {CONVERSATION.reply}-token replies
+        </span>
+      </Note>
+
       {/* The staircase: everything resent, and the new message on top. */}
       <Svg>
         {turns.map((t) => {

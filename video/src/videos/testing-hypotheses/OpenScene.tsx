@@ -232,6 +232,13 @@ export const OpenScene: React.FC = () => {
         </span>
       </Note>
 
+      {/* The example is dropped here and answered at the course's end. */}
+      <Note at={tenAt + 10} x={C.x0} y={y(NEW_Y) + h(BAR_H) / 2 + 40} out={noDiffAt - 6}>
+        <Label size={24} color={INK_SOFT}>
+          The last chapter runs a test like this from start to finish
+        </Label>
+      </Note>
+
       {/* ── Noise makes gaps for free: the same checkout twice ── */}
       <Ink at={noiseAt - 2} dur={14} style={{ left: SELF.x, top: y(SELF.y), whiteSpace: "nowrap" }}>
         <Label size={22} color={INK_SOFT}>

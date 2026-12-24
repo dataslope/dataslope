@@ -223,7 +223,7 @@ export const TurnScene: React.FC = () => {
         <Ink at={laterAt - 4} out={lineOut} style={{ left: X0, width: px(MARK_T) - 70 - X0, top: laneY(markLane) - 14, ...note(25, BLUE_INK), textAlign: "right", whiteSpace: "nowrap" }}>
           Stamped {clock(MARK_T)}
         </Ink>
-        <Ink at={becameAt} out={lineOut} style={{ left: px(LOST.began), width: px(MARK_T) - px(LOST.began) - 14, top: axisY + h(48), ...note(26, BLUE_INK), textAlign: "right", whiteSpace: "nowrap" }}>
+        <Ink at={becameAt} out={lineOut} style={{ left: px(LOST.began), width: px(MARK_T) - px(LOST.began) - 18, top: axisY + h(48), ...note(26, BLUE_INK), textAlign: "right", whiteSpace: "nowrap" }}>
           Latest change
         </Ink>
         <Ink at={everyAt + 14} out={lineOut} style={{ left: px(MARK_T) + 6, top: axisY + h(92), ...note(26, INK), whiteSpace: "nowrap" }}>

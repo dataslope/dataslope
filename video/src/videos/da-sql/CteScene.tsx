@@ -25,8 +25,8 @@ const LIST_W = 840;
  * used twice, a chain, or a hierarchy. Then a correlated subquery re-run for
  * every order (the row it reads steps down the table, which is why it gets
  * slow), which keeps the three orders above their own customer's average; the
- * uncorrelated one, run once, which keeps two; and, back under Question 9,
- * the CTE again, which finds the same three.
+ * uncorrelated one, run once, which keeps two; and the CTE again, which
+ * brings back the correlated one's three rows.
  */
 export const CteScene: React.FC = () => {
   const n = useNarration();
@@ -51,7 +51,6 @@ export const CteScene: React.FC = () => {
   const onceAt = n.word("cte-plain", "runs once");
   const everyoneAt = n.word("cte-plain", "everyone's average");
   const twoAt = n.word("cte-plain", "only two orders");
-  const backAt = n.word("cte-back", "Back to question nine");
   const sameAt = n.word("cte-same", "the same three");
   const eachAt = n.word("cte-same", "each average once");
   const joiningAt = n.word("cte-same", "then joining");
@@ -103,12 +102,8 @@ export const CteScene: React.FC = () => {
         <QuestionCard n={9} at={qAt - 4} textAt={textAt - 4} out={q10At - 4}>
           Should you use a <Mono>CTE</Mono> or a subquery?
         </QuestionCard>
-        <QuestionCard n={10} at={q10At} textAt={q10TextAt - 2} out={backAt - 4}>
+        <QuestionCard n={10} at={q10At} textAt={q10TextAt - 2}>
           What’s a correlated subquery?
-        </QuestionCard>
-        {/* Question 9's answer closes under its own card. */}
-        <QuestionCard n={9} at={backAt} textAt={backAt + 4}>
-          Should you use a <Mono>CTE</Mono> or a subquery?
         </QuestionCard>
 
         {/* ── The page's orders, and each customer's average ── */}

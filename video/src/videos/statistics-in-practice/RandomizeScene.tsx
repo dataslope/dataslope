@@ -16,7 +16,7 @@ import { Arrow, Headline, lerp, Marker, Ring, Spot, STAT, STAT_INK, Svg } from "
 const X: XScale = { lo: 0, hi: 1, x0: 560, x1: 1380 };
 const ROW0 = 392;
 const PITCH = 44;
-const AXIS = 852;
+const AXIS = 860;
 const LABEL_RIGHT = 530;
 const rowY = (i: number) => ROW0 + i * PITCH;
 /** The arc's next two steps, "Sample size" and "Run to plan": the two
@@ -130,12 +130,12 @@ export const RandomizeScene: React.FC = () => {
             <line key={i} x1={X.x0} x2={X.x1} y1={y(rowY(i))} y2={y(rowY(i))} stroke={HAIRLINE} strokeWidth={1} opacity={0.25} />
           ))}
         </Svg>
-        <Ink at={shrinksAt + 6} dur={14} style={{ left: sx(X, BALANCE.threshold) + 10, top: y(AXIS) - 34, whiteSpace: "nowrap" }}>
+        <Ink at={apartAt - 4} dur={14} style={{ left: sx(X, BALANCE.threshold) + 16, top: y(AXIS) - 41, whiteSpace: "nowrap" }}>
           <span style={{ ...note(22, INK_SOFT), ...halo }}>{fmt(BALANCE.threshold, 1)}: the usual balance line</span>
         </Ink>
         {/* Age's coin-flipped gap lands a hair past that line: noise as well.
             Set in the gap under its row, off the row's connecting line. */}
-        <Ink at={noiseAt + 8} dur={14} style={{ left: sx(X, rows[0].randomised) + 14, top: y(rowY(0)) + 11, whiteSpace: "nowrap" }}>
+        <Ink at={noiseAt + 8} dur={14} style={{ left: sx(X, rows[0].randomised) + 16, top: y(rowY(0)) + 11, whiteSpace: "nowrap" }}>
           <span style={{ ...note(22, BLUE_INK), fontWeight: 500, ...halo }}>A hair over, by chance</span>
         </Ink>
         <Axis
@@ -145,7 +145,7 @@ export const RandomizeScene: React.FC = () => {
           format={(v) => String(v)}
           at={whoFrom + 2}
         />
-        <Ink at={startsAt - 4} dur={14} style={{ left: X.x1, top: y(AXIS) + 40, whiteSpace: "nowrap", transform: "translateX(-100%)" }}>
+        <Ink at={startsAt - 4} dur={14} style={{ left: X.x1, top: y(AXIS) + 46, whiteSpace: "nowrap", transform: "translateX(-100%)" }}>
           <span style={{ ...note(22, INK_SOFT) }}>gap between the groups, in standard deviations</span>
         </Ink>
 

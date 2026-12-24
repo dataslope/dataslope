@@ -160,7 +160,7 @@ export const LeadScene: React.FC = () => {
           <Line xs={xs} ys={ys} values={LEAD.leading} upTo={leadUp} color={DATA} />
           <Line xs={xs} ys={ys} values={LEAD.lagging} upTo={lagUp} color={WARM} />
         </Svg>
-        <Note at={leadDefAt + 10} x={at(xs, 8)} y={at(ys, 0.36) - h(50)} out={out3}>
+        <Note at={leadDefAt + 10} x={at(xs, 8)} y={at(ys, 0.36) - h(44)} out={out3}>
           <span style={{ ...label(22, BLUE_INK), fontWeight: 500, whiteSpace: "nowrap" }}>week-one cooking</span>
         </Note>
         <Note at={lagDefAt + 10} x={at(xs, 6)} y={at(ys, 0.255)} out={out3}>

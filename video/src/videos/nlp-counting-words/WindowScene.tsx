@@ -2,22 +2,26 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { BAR, body, headline, INK, INK_SOFT, label, SERIF_ITALIC } from "../../editorial/style";
+import { BAR, body, INK, INK_SOFT, label, SERIF_ITALIC } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { I, MathRun } from "../../editorial/math";
 import { WINDOW } from "./data";
-import { flow, Kicker, lerp, Marked, numStyle, REPEAT_WASH, Svg, Tile, tileH, tileW } from "./parts";
+import { flow, Headline, Kicker, lerp, numStyle, REPEAT_WASH, Svg, Tile, tileH, tileW } from "./parts";
 
 const X0 = 120;
 const SIZE = 32;
 const CHIP = 24;
 const LIST_X = 330;
 const PAIRS = ["New York", "machine learning", "not good"] as const;
+const PAIR_SIZE = 28;
+/** The line that says what an n-gram is. */
+const NGRAM_Y = 322;
 
 /**
- * Part 3 opens: phrases whose meaning lives in the pair, what an n-gram is,
+ * Part 3 opens: three phrases whose meaning lives in the pair, as chips under
+ * the title (lit again as the bigram is named), what an n-gram is,
  * the lesson's window sliding along "the quick brown fox jumps" (four
  * bigrams, then three trigrams), and k - n + 1.
  */
@@ -29,6 +33,7 @@ export const WindowScene: React.FC = () => {
   // ── Cues ──
   const from = n.beat("together").from;
   const pairAts = [n.word("together", "New York"), n.word("together", "machine learning"), n.word("together", "not good")];
+  const onlyAt = n.word("together", "only");
   const togetherAt = n.word("together", "together");
   const ngramAt = n.word("ngram", "n-gram");
   const rowAt = n.word("ngram", "in a row");
@@ -57,6 +62,7 @@ export const WindowScene: React.FC = () => {
   const tokens = WINDOW.tokens;
   const tiles = flow(tokens, X0 + 10, y(470), 1800, SIZE, 18, 0);
   const th = tileH(SIZE);
+  const pairTiles = flow(PAIRS, X0, y(246), 1800, PAIR_SIZE, 16, 0);
   const biY = y(600);
   const triY = y(690);
   // Bigram window: in on "window", then a step at a time.
@@ -123,17 +129,29 @@ export const WindowScene: React.FC = () => {
 
       <Kicker at={from - 10}>Counting word pairs</Kicker>
 
+      <Headline at={from - 4} second={onlyAt - 2} italic="only mean something together.">
+        Some words
+      </Headline>
+
       {/* The phrases, each a pair. */}
-      <div style={{ position: "absolute", left: 92, top: y(150), display: "flex", gap: "0.9em", whiteSpace: "nowrap", fontSize: headline(60).fontSize }}>
-        {PAIRS.map((p, i) => (
-          <Ink key={p} at={pairAts[i] - 4} dur={16} style={{ position: "relative", ...headline(60, i === 2) , color: INK }}>
-            <Marked at={togetherAt - 2 + i * 4}>{p}</Marked>
-          </Ink>
-        ))}
-      </div>
+      {pairTiles.map((t, i) => (
+        <Tile
+          key={t.text}
+          text={t.text}
+          x={t.x}
+          y={t.y}
+          size={PAIR_SIZE}
+          at={pairAts[i] - 4}
+          outline
+          marks={[
+            { at: togetherAt - 2 + i * 4, out: ngramAt - 4 },
+            { at: bigramAt - 2 + i * 4, out: trigramAt - 4 },
+          ]}
+        />
+      ))}
 
       {/* What an n-gram is. */}
-      <Ink at={ngramAt - 4} dur={16} style={{ left: X0, top: y(280), whiteSpace: "nowrap" }}>
+      <Ink at={ngramAt - 4} dur={16} style={{ left: X0, top: y(NGRAM_Y), whiteSpace: "nowrap" }}>
         <span style={{ ...body(36), color: INK }}>
           An <span style={{ fontStyle: SERIF_ITALIC }}>n-gram</span>:{" "}
           <Slot at={rowAt - 2}>
@@ -144,7 +162,7 @@ export const WindowScene: React.FC = () => {
           </Slot>
         </span>
       </Ink>
-      <Note at={bigramAt - 2} x={X0 + 640} y={y(280) + 4}>
+      <Note at={bigramAt - 2} x={X0 + 640} y={y(NGRAM_Y) + 4}>
         <div style={{ ...label(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
           Bigram{" "}
           <span style={{ ...numStyle(24, INK_SOFT) }}>
@@ -154,7 +172,7 @@ export const WindowScene: React.FC = () => {
           </span>
         </div>
       </Note>
-      <Note at={trigramAt - 2} x={X0 + 900} y={y(280) + 4}>
+      <Note at={trigramAt - 2} x={X0 + 900} y={y(NGRAM_Y) + 4}>
         <div style={{ ...label(26, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
           Trigram{" "}
           <span style={{ ...numStyle(24, INK_SOFT) }}>
@@ -165,7 +183,7 @@ export const WindowScene: React.FC = () => {
         </div>
       </Note>
 
-      <FigLabel n="11" title="A window, sliding one step at a time" at={windowAt - 6} x={X0} y={y(400)} />
+      <FigLabel n="11" title="A window, sliding one step at a time" at={windowAt - 6} x={X0} y={y(412)} />
       {tiles.map((t, i) => (
         <Tile
           key={i}

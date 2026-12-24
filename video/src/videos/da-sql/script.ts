@@ -350,9 +350,8 @@ export const script: NarrationScript = {
     {
       id: "cte-plain",
       text: "An uncorrelated subquery runs once. Against everyone's average, about sixty-two, only two orders do.",
-      pauseAfter: 0.8,
+      pauseAfter: 0.9,
     },
-    { id: "cte-back", text: "Back to question nine." },
     {
       id: "cte-same",
       quick: ["CTE"],

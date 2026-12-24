@@ -55,6 +55,10 @@ export const Bars: React.FC<{
   </Frame>
 );
 
+/** Where an axis's numbers are set, below its baseline: their tops stand 9px
+ *  clear of the ticks at any size (Inter's figures are 0.73em tall). */
+export const tickBaseline = (base: number, size = 22) => base + 16 + Math.round(size * 0.73);
+
 /** A baseline, small ticks below it, numbers, and an optional axis title. */
 export const Axis: React.FC<{
   scale: XScale;
@@ -87,7 +91,7 @@ export const Axis: React.FC<{
               <line x1={x} x2={x} y1={base + 1} y2={base + 7} stroke={INK} strokeWidth={1.2} />
               <text
                 x={x}
-                y={base + 26}
+                y={tickBaseline(base, size)}
                 textAnchor="middle"
                 style={{ fontFamily: SANS, fontSize: size, fontWeight: 500, fill: INK_SOFT, fontVariantNumeric: "tabular-nums" }}
               >
@@ -99,7 +103,7 @@ export const Axis: React.FC<{
         {title ? (
           <text
             x={scale.x1}
-            y={base + 26}
+            y={tickBaseline(base, size)}
             textAnchor="end"
             style={{
               fontFamily: SANS,

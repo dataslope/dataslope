@@ -335,8 +335,8 @@ export const TreeScene: React.FC = () => {
             when it sat above the dot. */}
         <Note
           at={lowestAt}
-          x={at(sx, best) + 16}
-          y={at(gy, TREE.best[1]) + h(2)}
+          x={at(sx, best) + 22}
+          y={at(gy, TREE.best[1]) - h(5)}
         >
           <span
             style={{

@@ -166,7 +166,7 @@ const Metrics: React.FC = () => {
         <Say at={rmseAt + 4} x={B.left + 12} y={at(ys, rmse0) - 36}>
           <span style={{ ...line(23, SERIES2_INK), ...TABULAR }}>{fmt(rmse0, 1)}</span>
         </Say>
-        <Say at={maeAt} x={B.left + 12} y={at(ys, mae0) + 12}>
+        <Say at={maeAt} x={B.left + 12} y={at(ys, mae0) + 17}>
           <span style={{ ...line(23, BLUE_INK), ...TABULAR }}>{fmt(mae0, 1)}</span>
         </Say>
         <Say at={dominatesAt} x={B.right + 16} y={at(ys, rmse1) - 18}>

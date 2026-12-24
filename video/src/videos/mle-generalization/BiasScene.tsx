@@ -20,7 +20,6 @@ import {
   fitTree,
   Key,
   line,
-  LIT_INK,
   LIT_LINE,
   NOISE_C,
   OK,
@@ -318,27 +317,27 @@ export const BiasScene: React.FC = () => {
             <path
               d={`M${stumpMean},${rowY.stump - h(40)} L${stumpMean},${rowY.stump - h(52)} L${stumpMean + (targetX - stumpMean) * ease(frame, offAt, 16)},${rowY.stump - h(52)}`}
               fill="none"
-              stroke={LIT_LINE}
+              stroke={BIAS_C}
               strokeWidth={3.4}
             />
-            <line x1={targetX} x2={targetX} y1={rowY.stump - h(52)} y2={rowY.stump - h(40)} stroke={LIT_LINE} strokeWidth={3.4} opacity={ease(frame, offAt + 12, 6)} />
+            <line x1={targetX} x2={targetX} y1={rowY.stump - h(52)} y2={rowY.stump - h(40)} stroke={BIAS_C} strokeWidth={3.4} opacity={ease(frame, offAt + 12, 6)} />
           </Svg>
           <Say at={biasAt - 2} x={(stumpMean + targetX) / 2} y={rowY.stump - h(96)} width={200} align="center">
-            <span style={line(24, LIT_INK)}>Bias</span>
+            <span style={line(24, BIAS_INK)}>Bias</span>
           </Say>
           {/* Variance: the deep trees' spread, one standard deviation each side. */}
           <Svg opacity={ease(frame, scatterAt, 12)}>
             <path
               d={`M${deepLo},${rowY.deep - h(40)} L${deepLo},${rowY.deep - h(52)} L${deepHi},${rowY.deep - h(52)} L${deepHi},${rowY.deep - h(40)}`}
               fill="none"
-              stroke={LIT_LINE}
+              stroke={VAR_C}
               strokeWidth={3.4}
               pathLength={1}
               strokeDasharray={`${ease(frame, scatterAt, 18)} 1`}
             />
           </Svg>
           <Say at={varAt - 2} x={deepHi + 14} y={rowY.deep - h(68)}>
-            <span style={line(24, LIT_INK)}>Variance</span>
+            <span style={line(24, VAR_INK)}>Variance</span>
           </Say>
         </Fade>
 

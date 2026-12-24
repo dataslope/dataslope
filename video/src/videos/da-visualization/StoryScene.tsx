@@ -155,7 +155,7 @@ export const StoryScene: React.FC = () => {
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: ease(frame, fellAt + 4, 12) * (1 - ease(frame, out13, 10)) }}>
           <line x1={riseX} x2={riseX} y1={top - 10} y2={base} stroke={INK} strokeWidth={1.6} strokeDasharray="5 5" />
         </svg>
-        <Note at={fellAt + 6} x={riseX + 10} y={top - h(14)} out={out13}>
+        <Note at={fellAt + 6} x={riseX + 16} y={top - h(14)} out={out13}>
           <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>price rise</span>
         </Note>
         <Note at={fellAt + 10} x={fellX - 24} y={yRev(S.revenue[S.rise]) - h(36)} out={out13}>
@@ -184,7 +184,7 @@ export const StoryScene: React.FC = () => {
             <path key={s.from} d={`M${s.x0},${s.y0} H${s.x1} V${s.y1} Z`} fill={s.fill} stroke={s.stroke} strokeWidth={2.4} strokeLinejoin="round" opacity={ease(frame, s.at, 12)} />
           ))}
         </svg>
-        <Note at={markAt + 6} x={shipX + 12} y={top - h(6)}>
+        <Note at={markAt + 6} x={shipX + 16} y={top - h(6)}>
           <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>June pricing change</span>
         </Note>
         <Note at={fourAt - 4} x={slopes[0].x0} y={slopes[0].y0 + 12}>

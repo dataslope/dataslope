@@ -30,7 +30,7 @@ const Phrase: React.FC<{ at: number; underlineAt: number; color: string; childre
             position: "absolute",
             left: 0,
             // Below the descenders of "key," and "nothing", not through them.
-            top: "1.2em",
+            top: "1.25em",
             width: `${u * 100}%`,
             height: "0.07em",
             borderRadius: 3,
@@ -56,7 +56,7 @@ const Gloss: React.FC<{ at: number; form: string; gist: string; color: string }>
 /**
  * Both dependency rules in Kent's one sentence (CACM, February 1983): "the
  * whole key" is second normal form, "nothing but the key" third, and the
- * later "so help me Codd". It ends on whether every table should stay that
+ * later "so help me Codd", with who Codd was. It ends on whether every table should stay that
  * way.
  */
 export const OathScene: React.FC = () => {
@@ -142,9 +142,12 @@ export const OathScene: React.FC = () => {
           <Ink at={coddAt - 2} dur={20} style={{ left: X0, top: y(714), whiteSpace: "nowrap" }}>
             <span style={{ ...body(40, true), color: INK }}>…so help me Codd.</span>
           </Ink>
+          <Ink at={coddAt + 14} dur={16} style={{ left: X0, top: y(772), whiteSpace: "nowrap" }}>
+            <span style={{ ...note(24, INK_SOFT) }}>Ted Codd invented the relational model: data in linked tables</span>
+          </Ink>
         </Fade>
         </div>
-        <Ink at={almostAt - 4} dur={18} style={{ left: X0 - 4, top: y(800), whiteSpace: "nowrap" }}>
+        <Ink at={almostAt - 4} dur={18} style={{ left: X0 - 4, top: y(832), whiteSpace: "nowrap" }}>
           <span style={{ ...headline(76, true), color: INK }}>Almost.</span>
         </Ink>
       </Drift>

@@ -115,15 +115,15 @@ export const MisreadScene: React.FC = () => {
         <circle cx={sx(NARROW, USERS.xBar)} cy={y(ROWS[0] + 70)} r={6.5 * ease(frame, thisAt, 10) * (1 + 0.4 * pulse(frame, drawnAt - 2, 16))} fill={EST} />
       </Svg>
       <Rule x={muX} y0={y(ROWS[0] + 130)} y1={y(ROWS[0] + 20)} at={neverAt} dur={16} color={INK} width={2.4} dash="7 6" />
-      <Note at={movesAt} x={muX - 12} y={y(ROWS[0] + 2)} align="right" from="right">
+      <Note at={movesAt} x={muX - 16} y={y(ROWS[0] + 2)} align="right" from="right">
         <span style={{ ...note(22, INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>
-          The true mean, <Mu /> = ${USERS.mu}: fixed
+          Suppose the true mean, <Mu />, is ${USERS.mu}
         </span>
       </Note>
       <Note at={randomAt - 2} x={sx(NARROW, USERS.hi) + 18} y={y(ROWS[0] + 56)}>
         <span style={{ ...note(22, INK_SOFT), ...halo, whiteSpace: "nowrap" }}>Nothing random left</span>
       </Note>
-      <Note at={inAt - 2} x={muX + 12} y={y(ROWS[0] + 84)}>
+      <Note at={inAt - 2} x={muX + 16} y={y(ROWS[0] + 84)}>
         <span style={{ ...note(22, INK), fontWeight: 500, ...halo, whiteSpace: "nowrap" }}>In</span>
       </Note>
 

@@ -116,13 +116,13 @@ export const SprtScene: React.FC = () => {
           <line x1={BOX.left} x2={BOX.left + (BOX.right - BOX.left) * bounds} y1={at(ys, SPRT.upper)} y2={at(ys, SPRT.upper)} stroke={OK} strokeWidth={2.6} strokeDasharray="8 6" />
           <line x1={BOX.left} x2={BOX.left + (BOX.right - BOX.left) * bounds} y1={at(ys, SPRT.lower)} y2={at(ys, SPRT.lower)} stroke={INK} strokeWidth={2.6} strokeDasharray="8 6" />
         </Svg>
-        <Note at={boundsAt + 6} x={BOX.right - 6} y={at(ys, SPRT.upper) - h(40)} width={620} align="right">
+        <Note at={boundsAt + 6} x={BOX.right - 6} y={at(ys, SPRT.upper) - h(32)} width={620} align="right">
           <span style={{ ...label(22, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Stop: an effect · {upperLog} = {SPRT.upper.toFixed(2)}
           </span>
         </Note>
         {/* At the left, where neither path comes near the lower line. */}
-        <Note at={boundsAt + 10} x={BOX.left + 6} y={at(ys, SPRT.lower) - h(40)}>
+        <Note at={boundsAt + 10} x={BOX.left + 6} y={at(ys, SPRT.lower) - h(32)}>
           <span style={{ ...label(22, INK), fontWeight: 500, whiteSpace: "nowrap" }}>
             Stop: favors no effect · {lowerLog} = −{(-SPRT.lower).toFixed(2)}
           </span>
@@ -137,13 +137,20 @@ export const SprtScene: React.FC = () => {
           <span style={{ ...note(24, INK), fontWeight: 500, whiteSpace: "nowrap" }}>In between: keep going</span>
         </Note>
 
-        {/* The two hypotheses, and what 2,000 runs each way cost. */}
-        <Note at={h0At - 2} x={COL_X} y={y(340)}>
+        {/* The ratio in words, the two hypotheses, and what 2,000 runs each way cost. */}
+        <Note at={tracksAt + 4} x={COL_X} y={y(276)}>
+          <div style={{ ...note(24, INK_SOFT), lineHeight: 1.4, whiteSpace: "nowrap" }}>
+            <span style={{ color: INK }}>Likelihood ratio</span>: how much better one
+            <br />
+            hypothesis explains the data than the other
+          </div>
+        </Note>
+        <Note at={h0At - 2} x={COL_X} y={y(364)}>
           <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
             <Hyp n={0} /> no effect
           </span>
         </Note>
-        <Note at={h1At - 2} x={COL_X} y={y(384)}>
+        <Note at={h1At - 2} x={COL_X} y={y(406)}>
           <span style={{ ...note(25, INK), whiteSpace: "nowrap" }}>
             <Hyp n={1} /> the effect designed for, 0.2 SD
           </span>

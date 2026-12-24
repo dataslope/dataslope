@@ -20,7 +20,6 @@ import {
   Drift,
   Line,
   Mark,
-  
   Q_SIZE,
   Q_W,
   Spot,
@@ -30,7 +29,9 @@ import {
   X0,
 } from "./parts";
 
-const PALE = ds("blue", 200);
+/** Tokens are green here, weights and cache the video's blues. */
+const TOKEN = ds("green", 500);
+const TOKEN_PALE = ds("green", 200);
 const COL_B = 780;
 
 /** The timeline's shape at a frame: prefill's width, a decode step's pitch,
@@ -178,7 +179,7 @@ export const PrefillScene: React.FC = () => {
                   width={cw}
                   height={ch}
                   rx={3}
-                  fill={`color-mix(in srgb, ${DATA} ${prefillLit * 100}%, ${PALE})`}
+                  fill={`color-mix(in srgb, ${TOKEN} ${prefillLit * 100}%, ${TOKEN_PALE})`}
                 />
               );
             })}
@@ -195,7 +196,7 @@ export const PrefillScene: React.FC = () => {
             return (
               <g key={i} opacity={show}>
                 <rect x={x} y={top} width={stepW} height={bh} rx={5} fill="none" stroke={INK} strokeWidth={2} />
-                <rect x={x + 5} y={top + h(12)} width={stepW - 10} height={h(20)} rx={3} fill={`color-mix(in srgb, ${DATA} ${tok * 100}%, ${PALE})`} opacity={0.35 + 0.65 * tok} />
+                <rect x={x + 5} y={top + h(12)} width={stepW - 10} height={h(20)} rx={3} fill={`color-mix(in srgb, ${TOKEN} ${tok * 100}%, ${TOKEN_PALE})`} opacity={0.35 + 0.65 * tok} />
                 <rect x={cx - 4} y={barTop} width={8} height={weightsH * rd} rx={2} fill={DATA} />
                 <rect
                   x={cx - 4}
@@ -227,6 +228,12 @@ export const PrefillScene: React.FC = () => {
         </Svg>
         <div style={{ position: "absolute", left: lastX + 48, top: axisY - 15, ...note(22, INK_SOFT), opacity: ease(frame, phasesAt + 10, 12) }}>time</div>
 
+        {["Prompt", "tokens"].map((t, i) => (
+          <div key={t} style={{ position: "absolute", left: X0 + shape.p / 2 + 90, top: top + bh / 2 - 30 + i * 30, whiteSpace: "nowrap", ...note(22, INK), opacity: ease(frame, passAt - 6, 12) }}>
+            {t}
+          </div>
+        ))}
+
         {/* ── The two brackets: time to first token, time per output token ── */}
         <Bracket x1={X0} x2={X0 + shape.p} y={axisY + h(18)} at={ttftAt} up={false} />
         <div
@@ -248,7 +255,7 @@ export const PrefillScene: React.FC = () => {
           <Mark at={tpotAt + 4}>Time per output token</Mark>
         </div>
 
-        {/* ── What each step reads ── */}
+        {/* ── What each step writes and reads: the key to the colors ── */}
         <div
           style={{
             position: "absolute",
@@ -259,13 +266,18 @@ export const PrefillScene: React.FC = () => {
             gap: 10,
             fontSize: 24,
             whiteSpace: "nowrap",
-            opacity: ease(frame, readsAt, 12),
+            opacity: ease(frame, stepAt, 12),
             ...note(24, INK),
           }}
         >
-          <span>Each step reads</span>
-          <span style={{ width: 14, height: 14, borderRadius: 3, background: DATA }} />
-          <span>all weights</span>
+          <span>Each step writes</span>
+          <span style={{ width: 14, height: 14, borderRadius: 3, background: TOKEN }} />
+          <span>one token</span>
+          <span style={{ opacity: ease(frame, readsAt, 12), display: "flex", alignItems: "center", gap: 10 }}>
+            <span>and reads</span>
+            <span style={{ width: 14, height: 14, borderRadius: 3, background: DATA }} />
+            <span>all weights</span>
+          </span>
           <span style={{ opacity: ease(frame, contextAt, 12), display: "flex", alignItems: "center", gap: 10 }}>
             <span>+</span>
             <span style={{ width: 14, height: 14, borderRadius: 3, background: CACHE }} />

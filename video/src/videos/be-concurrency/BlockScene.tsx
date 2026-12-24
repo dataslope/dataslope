@@ -75,8 +75,11 @@ export const BlockScene: React.FC = () => {
   const runsAt = poolAt + 22;
   const flow = ease(frame, runsAt, 20);
   const stalled = ease(frame, stallsAt, 10) * (1 - flow);
-  // Each request turns green, holds so it is seen, then leaves.
-  const servedAt = (k: number) => runsAt + k * 5;
+  // Six requests wait behind the call; once it has moved out of the way each
+  // turns green, then gives its place to one of the next six, served in turn.
+  const reqAt = (k: number) => (k < REQS ? serverAt + 4 + k * 3 : awaitAt + 14 + (k - REQS) * 3);
+  const servedAt = (k: number) => (k < REQS ? runsAt + k * 5 : reqAt(k) + 10);
+  const leavesAt = (k: number) => (k < REQS ? awaitAt + 4 + k * 3 : end + 60);
   const callX = lerp(AXIS.x, POOL.x + 24, moved);
   const callY = lerp(laneY, y(POOL.y) + h(46), moved);
   const callText = frame >= heavyAt ? "a heavy computation" : frame >= httpAt ? "a sync HTTP request" : "a blocking sleep";
@@ -158,13 +161,12 @@ export const BlockScene: React.FC = () => {
         </Note>
         {/* The loop's lane: a hairline under it. */}
         <div style={{ position: "absolute", left: AXIS.x - 10, top: laneY + laneH + 8, width: 920, height: 1, background: HAIRLINE, opacity: ease(frame, serverAt, 12) }} />
-        {Array.from({ length: REQS }, (_, k) => {
-          const at = serverAt + 4 + k * 3;
-          const p = ease(frame, at, 10);
+        {Array.from({ length: 2 * REQS }, (_, k) => {
+          const p = ease(frame, reqAt(k), 10);
           if (p <= 0) return null;
           const done = ease(frame, servedAt(k), 10);
-          const gone = ease(frame, awaitAt + 16 + k * 4, 14);
-          const x = AXIS.x + CALL_W + 30 + k * 96 - gone * 60;
+          const gone = ease(frame, leavesAt(k), 10);
+          const x = AXIS.x + CALL_W + 30 + (k % REQS) * 96 - gone * 60;
           return (
             <div
               key={k}

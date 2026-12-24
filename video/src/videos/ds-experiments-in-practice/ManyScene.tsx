@@ -196,7 +196,7 @@ export const ManyScene: React.FC = () => {
                 drawn below the rings and down between the rank labels. */}
             <line x1={fenceX} x2={fenceX} y1={fenceTop} y2={fenceTop + (y(TEN.base) + 40 - fenceTop) * fence} stroke={OK} strokeWidth={2.5} strokeDasharray="7 6" />
           </svg>
-          <Note at={keepAt + 12} x={fenceX + 12} y={y(TEN.base) - h(86)}>
+          <Note at={keepAt + 12} x={fenceX + 16} y={y(TEN.base) - h(86)}>
             <span style={{ ...label(24, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>← keeps ranks 1–{lastKept}</span>
           </Note>
           <Note at={realAt + 2} x={TEN.x0 + 10} y={y(TEN.top) + 4}>

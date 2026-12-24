@@ -32,7 +32,7 @@ export const OneManyScene: React.FC = () => {
     text: 24,
     name: "customers",
     columns: [
-      { name: "id", type: "serial", key: "PK" },
+      { name: "id", type: "integer", key: "PK" },
       { name: "name", type: "text" },
       { name: "email", type: "text" },
     ],
@@ -44,7 +44,7 @@ export const OneManyScene: React.FC = () => {
     text: 24,
     name: "orders",
     columns: [
-      { name: "id", type: "serial", key: "PK" },
+      { name: "id", type: "integer", key: "PK" },
       { name: "customer_id", type: "integer", key: "FK" },
       { name: "placed_on", type: "date" },
       { name: "total", type: "numeric" },

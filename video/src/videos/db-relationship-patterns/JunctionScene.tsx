@@ -115,7 +115,7 @@ export const JunctionScene: React.FC = () => {
           at={otmAt}
           dur={18}
           label="has"
-          labelPos={[midR + 12, cId[1] - 34]}
+          labelPos={[midR + 12, cId[1] - 37]}
         />
         <Tag at={twoAt + 8} x={(sId[0] + eS[0]) / 2} y={sId[1] + 30} color={KEY_INK} align="center">
           one to many

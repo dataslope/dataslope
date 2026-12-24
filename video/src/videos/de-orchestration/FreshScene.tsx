@@ -204,7 +204,7 @@ export const FreshScene: React.FC = () => {
             );
           })}
         </svg>
-        <Note at={sixAt + 10} x={hx(0)} y={bandY + bandH / 2 + h(6)}>
+        <Note at={sixAt + 10} x={hx(0)} y={bandY + bandH / 2 + h(11)}>
           <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>An order every 3 minutes</span>
         </Note>
         <Note at={newestAt + 6} x={hx(newest) - 12} y={bandY - bandH / 2 - h(58)} align="right">
@@ -213,7 +213,7 @@ export const FreshScene: React.FC = () => {
         <Note at={nightAt + 6} x={hx(58)} y={bandY - 14}>
           <span style={{ ...label(22, ACCENT_INK), whiteSpace: "nowrap" }}>The source sent nothing</span>
         </Note>
-        <Note at={sixHAt + 6} x={hx(now1) + 12} y={b1Y - 16}>
+        <Note at={sixHAt + 6} x={hx(now1) + 16} y={b1Y - 16}>
           <span style={{ ...note(23, OK_INK), fontWeight: 500, whiteSpace: "nowrap" }}>{hm(FRESH.fine.minutes)}: fresh</span>
         </Note>
         <Note at={thirtyAt + 6} x={hx(now2) - 12} y={b2Y + h(4)} align="right">

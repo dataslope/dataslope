@@ -226,13 +226,11 @@ export const BackpropScene: React.FC = () => {
           label="Backprop: one forward pass, then one backward"
           valueText={
             <span style={{ opacity: ease(frame, sevenAt, 10) }}>
-              <Num>1</Num> + <Num>{BACKPROP.backwardOverForward}</Num> = <Num>{(1 + BACKPROP.backwardOverForward).toFixed(2)}</Num>
+              <Num>1</Num> + <Num>{BACKPROP.backwardOverForward}</Num> = <Num>{(1 + BACKPROP.backwardOverForward).toFixed(2)}</Num> forward passes
+              <span style={{ color: INK_SOFT, fontWeight: 400 }}>, counting multiply-adds</span>
             </span>
           }
         />
-        <Line at={sevenAt + 8} x={RIGHT_X} y={y(546)} size={22} color={INK_SOFT}>
-          Forward passes per gradient, counting multiply-adds
-        </Line>
 
         {/* ── The gradient check: twenty weights, both ways ── */}
         <Line at={testAt} x={RIGHT_X} y={plotTop - h(48)} size={22} color={INK_SOFT}>
@@ -246,7 +244,7 @@ export const BackpropScene: React.FC = () => {
             <text x={sx.b + 10} y={at(sy, 0) + 7} style={{ ...label(22, INK_SOFT), fill: INK_SOFT }}>
               nudging
             </text>
-            <text x={at(sx, 0) - 10} y={sy.b + 16} textAnchor="end" style={{ ...label(22, INK_SOFT), fill: INK_SOFT }}>
+            <text x={at(sx, 0) - 16} y={sy.b + 16} textAnchor="end" style={{ ...label(22, INK_SOFT), fill: INK_SOFT }}>
               backprop
             </text>
           </g>

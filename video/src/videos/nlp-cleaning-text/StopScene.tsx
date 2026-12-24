@@ -7,7 +7,7 @@ import { FigLabel, Ink } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { Sfx } from "../../sound/Sfx";
 import { FOX, STOPLIST } from "./data";
-import { Chip, Headline, Kicker, LabelEnd, lerp, Mark, rowLayout, rowWidth, Spot, X0 } from "./parts";
+import { Chip, chipHeight, Headline, Kicker, LabelEnd, lerp, Mark, rowLayout, rowWidth, Spot, X0 } from "./parts";
 
 const SIZE = 32;
 const FIG9_Y = 300;
@@ -20,10 +20,8 @@ const COUNT_X = 520;
 /** The list's size to the nearest hundred, as it is said: NLTK's list changes
  *  a little between releases. */
 const ABOUT = Math.round(STOPLIST.count / 100) * 100;
-/** The list's size as a stat: the number on a line of its own, its words
- *  12px under it, the whole block a little below the figure label so the
- *  number never shares the label's line. Px under y(FIG9_Y). */
-const COUNT_DY = 50;
+/** The list's size, level with the example words beside it. */
+const COUNT_SIZE = 56;
 
 /**
  * Part 3 opens: NLTK's English stopword list (about 200 words, the lesson's
@@ -46,7 +44,7 @@ export const StopScene: React.FC = () => {
   const dropAt = n.word("removed", "drop");
   const sevenAt = n.word("removed", "seven");
   const meaningAt = n.word("removed", "meaning");
-  const named = ["quick", "brown", "fox", "lazy", "dog", "park"].map((w) => ({ w, at: n.word("removed", w) }));
+  const named = ["quick", "brown", "fox", "jumps", "lazy", "dog", "park"].map((w) => ({ w, at: n.word("removed", w) }));
   const searchAt = n.word("win", "search");
   const winAt = n.word("win", "win");
   const elseAt = n.word("trap-in", "else");
@@ -85,11 +83,13 @@ export const StopScene: React.FC = () => {
       {["the", "is", "of"].map((w, i) => (
         <Chip look="outline" key={w} text={w} x={sample[i].x} y={y(SAMPLE_Y)} at={sampleAt[i]} size={SIZE} marks={[{ at: stopwordsAt + i * 3, out: filterAt }]} />
       ))}
-      <Ink at={countAt - 2} dur={18} style={{ left: COUNT_X, top: y(FIG9_Y) + COUNT_DY, whiteSpace: "nowrap" }}>
-        <div style={{ ...headline(104), ...TABULAR, color: INK }}>
+      <Ink at={countAt - 2} dur={18} style={{ left: COUNT_X, top: y(SAMPLE_Y) + (chipHeight(SIZE) - COUNT_SIZE) / 2, whiteSpace: "nowrap" }}>
+        {/* The mark's own margin is taken back, so the number starts where its
+            caption does. */}
+        <div style={{ ...headline(COUNT_SIZE), ...TABULAR, lineHeight: 1, marginLeft: "-0.1em", color: INK }}>
           <Mark at={elseAt}>About {ABOUT}</Mark>
         </div>
-        <div style={{ ...body(32), color: INK_SOFT, marginTop: 12 }}>words on the list</div>
+        <div style={{ ...body(28), color: INK_SOFT, marginTop: 14 }}>words on the list</div>
       </Ink>
 
       {/* Fig. 10: the fox sentence, filtered. */}

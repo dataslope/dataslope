@@ -302,7 +302,7 @@ export const IdemScene: React.FC = () => {
           dur={10}
           head={12}
         />
-        <Lane x={topicL.x} y={topicL.y} w={topicL.w} h={topicL.h} at={producerAt + 6} name="input topic, on the broker" />
+        <Lane x={topicL.x} y={topicL.y} w={topicL.w} h={topicL.h} at={producerAt + 6} name="input topic, on the broker (a Kafka server)" />
         {/* Last first, so each message slides in behind the ones already on
             the log, and shows its number once it is past them. */}
         {[...seqs.entries()].reverse().map(([k, s]) => {

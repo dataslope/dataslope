@@ -301,8 +301,8 @@ export const TrendScene: React.FC = () => {
       />
 
       {/* "Only ever a slice": the two years, bracketed under the axis. */}
-      <Bracket x0={X.x0} x1={X.x1} y={y(BASE) + 50} at={sliceAt - 4} up color={INK_SOFT} tick={10} width={2} />
-      <Note at={sliceAt + 4} x={(X.x0 + X.x1) / 2} y={y(BASE) + 58} from="up">
+      <Bracket x0={X.x0} x1={X.x1} y={y(BASE) + 56} at={sliceAt - 4} up color={INK_SOFT} tick={10} width={2} />
+      <Note at={sliceAt + 4} x={(X.x0 + X.x1) / 2} y={y(BASE) + 64} from="up">
         <span style={{ ...note(22, INK_SOFT), whiteSpace: "nowrap", display: "inline-block", transform: "translateX(-50%)" }}>
           The {TREND.months.length} months you saw
         </span>

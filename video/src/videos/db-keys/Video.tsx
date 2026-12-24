@@ -37,7 +37,7 @@ const SCENES: [string, React.FC][] = [
   ["roster", RosterScene],
   ["kinds", KindsScene],
   ["wallet", WalletScene],
-  ["email", EmailScene],
+  ["email-too", EmailScene],
   ["fk", PointScene],
   ["defend", OrphanScene],
   ["delete", DeleteScene],
