@@ -17,7 +17,7 @@ import {
   getWorkspaceRegistry,
   type WorkspaceEntry,
 } from "../opfs/workspace";
-import { setActiveWorkspaceId } from "../opfs/activeWorkspace";
+import { keepDraft, setActiveWorkspaceId } from "../opfs/activeWorkspace";
 import { writeFile, flushFileWrites } from "../opfs/fileStorage";
 import {
   newFileId,
@@ -86,6 +86,7 @@ export async function materializeCodeWorkspace(
     active.id,
     openTabIds && openTabIds.length > 0 ? openTabIds : undefined,
   );
+  keepDraft(bundle.playground);
   setActiveWorkspaceId(bundle.playground, entry.id);
   return entry;
 }

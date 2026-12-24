@@ -210,7 +210,6 @@ import {
 } from "./components/DatabaseSelector";
 import { SqlIconSidebar } from "./components/SqlIconSidebar";
 import {
-  copyTabWorkspaceKeys,
   dbScopedKey,
   loadActiveTabId,
   claimDbFilename,
@@ -227,6 +226,7 @@ import {
 import { stateForAdoptedWorkspace } from "./shared/tabScope";
 import { readQueryLog, restoreQueryLog } from "./utils/queryLogBundle";
 import { themeFor } from "../cmExtensions";
+import { showTab } from "../editorTabHistory";
 
 const PLAYGROUND_ID = sqliteAdapter.playgroundId;
 
@@ -391,7 +391,6 @@ function SqlPlaygroundInner() {
           playgroundId: PLAYGROUND_ID,
           sourceId: source.id,
           sourceName: source.name,
-          copyScopedKeys: copyTabWorkspaceKeys,
         });
         if (!copy) {
           setConflictCopyBusy(false);
@@ -1423,13 +1422,7 @@ function SqlPlaygroundInner() {
           const t = tabsRef.current.find(
             (x) => x.id === activeTabIdRef.current,
           );
-          view.dispatch({
-            changes: {
-              from: 0,
-              to: view.state.doc.length,
-              insert: t?.code ?? "",
-            },
-          });
+          showTab(view, activeTabIdRef.current, t?.code ?? "");
         }
 
         setLoaded(true);
@@ -1572,15 +1565,7 @@ function SqlPlaygroundInner() {
     if (!loaded) return;
     const view = editorRef.current;
     if (!view || !activeTab) return;
-    if (view.state.doc.toString() !== activeTab.code) {
-      view.dispatch({
-        changes: {
-          from: 0,
-          to: view.state.doc.length,
-          insert: activeTab.code,
-        },
-      });
-    }
+    showTab(view, activeTab.id, activeTab.code);
     if (typeof window !== "undefined") {
       try {
         localStorage.setItem(

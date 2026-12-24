@@ -9,6 +9,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
 const TAB_SCOPE = "../app/_components/sql/shared/tabScope";
+const WORKSPACE_KEYS = "../app/_components/opfs/workspaceKeys";
 const PREFIX = "playground_postgres_";
 
 /** Storage stub with the parts of the Storage API the migration walks
@@ -179,7 +180,8 @@ describe("the database a workspace holds", () => {
     const { createTabScope } = await import(TAB_SCOPE);
     const scope = createTabScope(PREFIX, "postgres");
     scope.writeActiveDbId("chinook", "ws_1");
-    scope.copyScopedKeys("ws_1", "ws_copy");
+    const { copyWorkspaceKeys } = await import(WORKSPACE_KEYS);
+    copyWorkspaceKeys("postgres", "ws_1", "ws_copy");
     expect(local.getItem("playground_postgres_ws_ws_copy_active_db")).toBe(
       "chinook",
     );
@@ -270,7 +272,8 @@ describe("the name a workspace gives its database", () => {
     const { createTabScope } = await import(TAB_SCOPE);
     const scope = createTabScope(PREFIX, "postgres");
     scope.writeDbFilename("__blank__", "sales.pg", "ws_1");
-    scope.copyScopedKeys("ws_1", "ws_copy");
+    const { copyWorkspaceKeys } = await import(WORKSPACE_KEYS);
+    copyWorkspaceKeys("postgres", "ws_1", "ws_copy");
     scope.setWorkspaceScope("ws_copy");
     expect(scope.readDbFilename("__blank__")).toBe("sales.pg");
   });

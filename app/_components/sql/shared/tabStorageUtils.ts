@@ -21,8 +21,6 @@ export interface TabStorageUtils {
   /** See `createTabScope`: called once the workspace bootstrap resolves. True
    *  when the scope moved, meaning tabs must be read again. */
   setWorkspaceScope: (workspaceId: string) => boolean;
-  /** See `createTabScope`: carries a workspace's tabs onto a duplicate. */
-  copyScopedKeys: (fromWorkspaceId: string, toWorkspaceId: string) => number;
   /** See `createTabScope`: the database the active workspace holds. */
   readActiveDbId: () => string | null;
   /** See `createTabScope`: records the database a workspace holds. */
@@ -129,7 +127,6 @@ export function createTabStorage(
     seedTabs,
     loadActiveTabId,
     setWorkspaceScope: scope.setWorkspaceScope,
-    copyScopedKeys: scope.copyScopedKeys,
     readActiveDbId: scope.readActiveDbId,
     writeActiveDbId: scope.writeActiveDbId,
     readDbFilename: scope.readDbFilename,

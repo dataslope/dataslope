@@ -45,7 +45,10 @@ import {
   type WorkspaceEntry,
 } from "@/app/_components/opfs/workspace";
 import { estimateWorkspaceSize } from "@/app/_components/opfs/fileStorage";
-import { setActiveWorkspaceId } from "@/app/_components/opfs/activeWorkspace";
+import {
+  keepDraft,
+  setActiveWorkspaceId,
+} from "@/app/_components/opfs/activeWorkspace";
 import {
   deleteCloudWorkspace,
   fetchCloudWorkspaceBundle,
@@ -339,6 +342,7 @@ export function RecentWorkspaces() {
   const openRow = useCallback(async (row: WorkspaceRow) => {
     setError(null);
     if (row.onDevice) {
+      keepDraft(row.playground);
       setActiveWorkspaceId(row.playground, row.id);
       window.location.assign(`/playground/${row.playground}`);
       return;

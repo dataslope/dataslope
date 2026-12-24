@@ -59,6 +59,7 @@ const ErDiagramPane = dynamic(
   { ssr: false, loading: ErDiagramLoadingFallback },
 );
 import { themeFor } from "../cmExtensions";
+import { showTab } from "../editorTabHistory";
 import {
   applyMode,
   applyThemePalette,
@@ -116,6 +117,7 @@ import { findPostgresSampleDatabase } from "../runtime/postgresSamples";
 import { postgresAdapter } from "./postgresAdapter";
 import {
   ensureActiveWorkspace,
+  keepDraft,
   saveDraftWorkspace,
   setActiveWorkspaceId,
   switchActiveWorkspace,
@@ -258,7 +260,6 @@ const {
   seedTabs,
   loadActiveTabId,
   setWorkspaceScope,
-  copyScopedKeys,
   readActiveDbId,
   writeActiveDbId,
   readDbFilename,
@@ -1452,12 +1453,7 @@ function PostgresPlaygroundInner() {
       activeTab.kind === "query-history"
     )
       return;
-    const current = view.state.doc.toString();
-    if (current !== activeTab.code) {
-      view.dispatch({
-        changes: { from: 0, to: current.length, insert: activeTab.code },
-      });
-    }
+    showTab(view, activeTab.id, activeTab.code);
     // First focus after mount goes through the shared entry policy (cursor at
     // end on desktop, no keyboard-popping focus on mobile); applied once.
     if (!entryFocusDoneRef.current) {
@@ -1673,6 +1669,7 @@ function PostgresPlaygroundInner() {
           `${sample.label} Workspace`,
           PLAYGROUND_ID,
         );
+        keepDraft(PLAYGROUND_ID);
         setActiveWorkspaceId(PLAYGROUND_ID, newWs.id);
         // This switch happens in place, so the tab keys have to follow it:
         // left on the old scope, the new workspace read and rewrote the old
@@ -1727,7 +1724,6 @@ function PostgresPlaygroundInner() {
           playgroundId: PLAYGROUND_ID,
           sourceId: source.id,
           sourceName: source.name,
-          copyScopedKeys,
         });
         if (!copy) {
           setConflictCopyBusy(false);
@@ -1839,6 +1835,7 @@ function PostgresPlaygroundInner() {
           `${filename} Workspace`,
           PLAYGROUND_ID,
         );
+        keepDraft(PLAYGROUND_ID);
         setActiveWorkspaceId(PLAYGROUND_ID, newWs.id);
         // In place, like performNewWorkspaceSwitch: move the tab keys too.
         setWorkspaceScope(newWs.id);

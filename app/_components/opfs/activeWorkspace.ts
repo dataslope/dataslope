@@ -29,7 +29,9 @@ const LAST_DRAFT_KEY_PREFIX = "playground_last_draft_ws_";
  *  still-unsaved draft. */
 export type ActiveWorkspace = WorkspaceEntry & { saved: boolean };
 
-const DEFAULT_NAMES: Record<string, string> = {
+/** What a SQL playground calls its first workspace. The code playgrounds are
+ *  named after their language. */
+const SQL_DEFAULT_NAMES: Record<string, string> = {
   sqlite: "Default SQLite Workspace",
   postgres: "Default Postgres Workspace",
   duckdb: "Default DuckDB Workspace",
@@ -174,6 +176,32 @@ export function setActiveWorkspaceId(
 }
 
 /**
+ * Puts the draft this device is on in the saved list, for when it is about to
+ * move to another workspace: the active pointer is the only thing that
+ * reaches a draft, so leaving one behind loses it.
+ *
+ * An untouched code draft is dropped, being only the starter files, unless
+ * `evenUnchanged`. A SQL draft is always kept: it changes through its
+ * database as well as its editor, and neither sets the dirty latch.
+ */
+export function keepDraft(
+  playgroundId: string,
+  { evenUnchanged = false }: { evenUnchanged?: boolean } = {},
+): void {
+  const activeId = peekActiveWorkspaceId(playgroundId);
+  const draft = getDraftWorkspace(playgroundId) ?? readLastDraft(playgroundId);
+  if (!draft || draft.id !== activeId) return;
+  const kept =
+    evenUnchanged ||
+    playgroundId in SQL_DEFAULT_NAMES ||
+    isWorkspaceDirty(draft.id);
+  if (!kept) return;
+  registerWorkspace(draft);
+  clearDraftWorkspace(playgroundId);
+  clearWorkspaceDirty(draft.id);
+}
+
+/**
  * Switches the active workspace and reloads the page. A reload is simpler
  * than an in-place engine re-bootstrap and indistinguishable to the user.
  */
@@ -181,6 +209,9 @@ export function switchActiveWorkspace(
   playgroundId: string,
   workspaceId: string,
 ): void {
+  if (workspaceId !== getActiveWorkspaceId(playgroundId)) {
+    keepDraft(playgroundId);
+  }
   setActiveWorkspaceId(playgroundId, workspaceId);
   if (typeof window !== "undefined") {
     window.location.reload();
@@ -337,7 +368,7 @@ export async function ensureActiveWorkspace(
   const last = await resumeLastWorkspace(playgroundId);
   if (last) return last;
 
-  const defaultName = DEFAULT_NAMES[playgroundId] ?? `Default ${playgroundId}`;
+  const defaultName = SQL_DEFAULT_NAMES[playgroundId] ?? `Default ${playgroundId}`;
   // Default is a draft: OPFS-backed but unregistered until the user saves it.
   const created = await createWorkspace(defaultName, playgroundId, {
     register: false,
