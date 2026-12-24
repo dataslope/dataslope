@@ -8,9 +8,13 @@
  *
  * Coverage:
  *  - Organization + WebSite on the home page (brand entity / knowledge panel).
- *  - BreadcrumbList on every /learn page (breadcrumb rich result in SERPs).
- *  - Course on course landing pages (Course rich-result eligibility), marked
- *    free to match the site's "everything is free" positioning.
+ *  - BreadcrumbList on lessons, interview prep, challenges and playgrounds.
+ *  - Course on course landing pages, marked free to match the site's
+ *    "everything is free" positioning, and an ItemList of them on /courses:
+ *    together they make the catalog eligible for the course list result.
+ *
+ * Playgrounds deliberately carry no SoftwareApplication: that result needs a
+ * rating or a review, and without one Search Console reports an error.
  */
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -32,6 +36,7 @@ export function organizationLd() {
     name: ORG_NAME,
     url: SITE_URL,
     logo: absUrl("/dataslope-logo-blue.svg"),
+    sameAs: ["https://github.com/dataslope/dataslope"],
   };
 }
 
@@ -91,5 +96,19 @@ export function courseLd({ name, description, url }: CourseLdInput) {
       price: 0,
       priceCurrency: "USD",
     },
+  };
+}
+
+/** The catalog as an ordered list of course landing pages. Each of those
+ *  carries the matching Course, so an entry here is only its URL. */
+export function courseListLd(urls: string[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: urls.map((url, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      url,
+    })),
   };
 }

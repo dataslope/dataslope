@@ -21,7 +21,7 @@ import { BlockOutputsProvider } from "@/app/_components/mdx/BlockOutputs";
 import { ReactBundlesProvider } from "@/app/_components/mdx/ReactBundles";
 import { lessonBlockOutputs } from "@/lib/blockOutputs";
 import { lessonReactBundles } from "@/lib/reactBundles";
-import { OG_IMAGE, SITE_NAME } from "@/lib/site";
+import { pageMetadata, plainDescription } from "@/lib/pageMetadata";
 import { getCourseMeta, sectionPageTitle } from "@/lib/courseMeta";
 import { JsonLd } from "@/app/_components/JsonLd";
 import { MarkdownDescription } from "@/app/_components/MarkdownDescription";
@@ -93,7 +93,10 @@ export default async function CoursePage(props: CoursePageProps) {
     // the breadcrumb would render nothing (the course is the only node in scope).
     <DocsPage toc={toc} full={page.data.full} breadcrumb={{ includeRoot: true }}>
       <JsonLd data={structuredData} />
-      <DocsTitle>{page.data.title}</DocsTitle>
+      {/* A landing page's own title is "Welcome"; its heading is the course. */}
+      <DocsTitle>
+        {isCourseRoot && courseMeta ? courseMeta.title : page.data.title}
+      </DocsTitle>
       {page.data.description ? (
         <DocsDescription>
           <MarkdownDescription>{page.data.description}</MarkdownDescription>
@@ -152,35 +155,23 @@ export async function generateMetadata(
   const page = courseSource.getPage(params.slug);
   if (!page) return {};
 
-  const { description } = page.data;
-  // Relative canonical; Next resolves it against `metadataBase` (app/layout.tsx).
-  const url = page.url;
   // Qualified with the course name, since frontmatter titles repeat across
   // courses (see sectionPageTitle). Same scoping as the breadcrumb above.
   const courseMeta = page.slugs[0] ? await getCourseMeta(page.slugs[0]) : null;
-  const title = sectionPageTitle(
-    page.data.title,
-    courseMeta?.root ? courseMeta.title : null,
-    page.slugs.length === 1,
-  );
+  const course = courseMeta?.root ? courseMeta.title : null;
+  const isLanding = page.slugs.length === 1;
 
-  return {
-    title,
-    description,
-    alternates: { canonical: url },
-    openGraph: {
-      type: "article",
-      url,
-      siteName: SITE_NAME,
-      title,
-      description,
-      images: [OG_IMAGE],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: [OG_IMAGE],
-    },
-  };
+  return pageMetadata({
+    title: sectionPageTitle(page.data.title, course, isLanding),
+    description: plainDescription(
+      page.data.description ?? "",
+      isLanding
+        ? "A free interactive course that runs in your browser."
+        : course
+          ? `A free interactive lesson from ${course}.`
+          : undefined,
+    ),
+    path: page.url,
+    type: "article",
+  });
 }

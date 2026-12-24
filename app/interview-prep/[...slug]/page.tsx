@@ -19,7 +19,7 @@ import { BlockOutputsProvider } from "@/app/_components/mdx/BlockOutputs";
 import { ReactBundlesProvider } from "@/app/_components/mdx/ReactBundles";
 import { lessonBlockOutputs } from "@/lib/blockOutputs";
 import { lessonReactBundles } from "@/lib/reactBundles";
-import { OG_IMAGE, SITE_NAME } from "@/lib/site";
+import { pageMetadata, plainDescription } from "@/lib/pageMetadata";
 import {
   getCourseMeta,
   interviewTrackName,
@@ -84,7 +84,11 @@ export default async function InterviewPage(props: InterviewPageProps) {
   return (
     <DocsPage toc={toc} full={page.data.full} breadcrumb={{ includeRoot: true }}>
       <JsonLd data={structuredData} />
-      <DocsTitle>{page.data.title}</DocsTitle>
+      <DocsTitle>
+        {isRoleIndex && roleMeta
+          ? interviewTrackName(roleMeta.title)
+          : page.data.title}
+      </DocsTitle>
       {page.data.description ? (
         <DocsDescription>
           <MarkdownDescription>{page.data.description}</MarkdownDescription>
@@ -125,36 +129,20 @@ export async function generateMetadata(
   const page = interviewSource.getPage(params.slug);
   if (!page) return {};
 
-  const { description } = page.data;
-  const url = page.url;
   // "SQL · Data Analyst Interview Prep": every role has its own "SQL" and
   // "Multiple Choice Questions" page (see sectionPageTitle).
   const roleMeta = page.slugs[0]
     ? await getCourseMeta(page.slugs[0], "interview")
     : null;
-  const title = sectionPageTitle(
-    page.data.title,
-    roleMeta ? interviewTrackName(roleMeta.title) : null,
-    page.slugs.length === 1,
-  );
+  const track = roleMeta ? interviewTrackName(roleMeta.title) : null;
 
-  return {
-    title,
-    description,
-    alternates: { canonical: url },
-    openGraph: {
-      type: "article",
-      url,
-      siteName: SITE_NAME,
-      title,
-      description,
-      images: [OG_IMAGE],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: [OG_IMAGE],
-    },
-  };
+  return pageMetadata({
+    title: sectionPageTitle(page.data.title, track, page.slugs.length === 1),
+    description: plainDescription(
+      page.data.description ?? "",
+      track ? `Free practice from ${track}.` : undefined,
+    ),
+    path: page.url,
+    type: "article",
+  });
 }

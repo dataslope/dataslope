@@ -11,13 +11,13 @@ import { HomeNav } from "../_components/home/HomeNav";
 import { HomeFooter } from "../_components/home/HomeFooter";
 import { JsonLd } from "../_components/JsonLd";
 import { PLAYGROUNDS } from "../_components/playgrounds";
-import { OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/site";
+import { pageMetadata } from "@/lib/pageMetadata";
 import { absUrl, breadcrumbLd } from "@/lib/structuredData";
 import { LanguageCategories } from "./_components/LanguageCategories";
 import { PlaygroundHero } from "./_components/PlaygroundHero";
 import { RecentWorkspaces } from "./_components/RecentWorkspaces";
 
-const PAGE_TITLE = `Playground · ${SITE_NAME}`;
+const PAGE_TITLE = "Online Playgrounds for Python, SQL, C++ and More";
 // Named from the registry, like the count on the page, so neither can fall
 // behind when a playground is added.
 const PLAYGROUND_NAMES = new Intl.ListFormat("en", {
@@ -25,26 +25,11 @@ const PLAYGROUND_NAMES = new Intl.ListFormat("en", {
 }).format(PLAYGROUNDS.map((p) => p.label));
 const PAGE_DESCRIPTION = `Free online coding playgrounds that run entirely in your browser: ${PLAYGROUND_NAMES}. No sign-up, no install, powered by WebAssembly.`;
 
-export const metadata: Metadata = {
-  // Bare string so the root layout's template renders "Playground · Dataslope".
-  title: "Playground",
+export const metadata: Metadata = pageMetadata({
+  title: PAGE_TITLE,
   description: PAGE_DESCRIPTION,
-  alternates: { canonical: "/playground" },
-  openGraph: {
-    type: "website",
-    url: `${SITE_URL}/playground`,
-    siteName: SITE_NAME,
-    title: PAGE_TITLE,
-    description: PAGE_DESCRIPTION,
-    images: [OG_IMAGE],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: PAGE_TITLE,
-    description: PAGE_DESCRIPTION,
-    images: [OG_IMAGE],
-  },
-};
+  path: "/playground",
+});
 
 export default function PlaygroundPage() {
   // BreadcrumbList + an ItemList of the language playgrounds, for the

@@ -2,7 +2,8 @@ import "@/app/tailwind.css";
 import { LegalShell } from "../_components/legal/LegalShell";
 
 export const metadata = {
-  title: "License, Dataslope",
+  title: "License",
+  alternates: { canonical: "/license" },
   description:
     "How Dataslope is licensed: MIT for the source code, CC BY-NC 4.0 for the learning content, and the third-party runtimes that keep their own terms.",
 };
