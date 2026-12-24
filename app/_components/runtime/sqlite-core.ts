@@ -190,14 +190,16 @@ function runStatements(db: Database, sql: string): SqliteRunDetail {
       // ("Column index 0 is out of range"), so check columnCount first.
       if (stmt.columnCount === 0) {
         // Non-SELECT statement (INSERT, UPDATE, CREATE TABLE, …)
+        const before = Number(db.changes(true));
         while (stmt.step()) {
           // execute fully, discard any rows
         }
         sets.push(null);
-        // `changes()` counts the rows the *last* statement modified, so it is
-        // read here rather than once at the end. DDL reports 0, which is not
-        // worth showing, so it becomes null.
-        const changed = Number(db.changes());
+        // `changes()` counts the rows the *last* INSERT, UPDATE or DELETE
+        // modified, so it is read here rather than once at the end, and only
+        // when the running total moved: a COMMIT or a CREATE TABLE leaves the
+        // count of the statement before it in place.
+        const changed = Number(db.changes(true)) > before ? Number(db.changes()) : 0;
         affectedRows.push(changed > 0 ? changed : null);
       } else {
         const columns = stmt.getColumnNames();
