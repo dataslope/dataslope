@@ -159,6 +159,7 @@ export const BpeScene: React.FC = () => {
   const singleAt = n.word("after", "low and newest");
   const fourAt = n.word("after", "still four");
   const widAt = n.word("after", "wid");
+  const neverAt = n.word("after", "never");
   const listAt = n.word("list", "list");
   const tokenizerAt = n.word("list", "tokenizer");
   const replayedAt = n.word("list", "replayed");
@@ -318,7 +319,9 @@ export const BpeScene: React.FC = () => {
           color={INK_SOFT}
         />
         <Note at={fourAt} x={tileX(0)} y={rowY(3) + TILE_H + 20}>
-          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>Four pieces: wid never earned a merge</span>
+          <span style={{ ...label(22, INK), whiteSpace: "nowrap" }}>
+            Four pieces<span style={{ opacity: ease(frame, neverAt, 12) }}>: wid never earned a merge</span>
+          </span>
         </Note>
 
         {/* Fig. 9: the first count of neighbouring pairs, the lesson's top five. */}

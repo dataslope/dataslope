@@ -51,7 +51,9 @@ export const SparseScene: React.FC = () => {
   const plentyAt = n.word("sweet", "plenty");
   const orderAt = n.word("sweet", "enough order");
   const commonAt = n.word("sweet", "common enough");
-  const countAt = n.word("sweet", "to count");
+  // The closing mark sweeps as the last word ends, so the page moves into
+  // the hold after the narration.
+  const saidAt = n.beat("sweet").to;
   const biSaid = n.word("sweet", "bigrams");
   const triSaid = n.word("sweet", "trigrams");
 
@@ -180,7 +182,7 @@ export const SparseScene: React.FC = () => {
             </div>
             <div style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap", marginTop: 6, opacity: ease(frame, orderAt - 2, 10) }}>Enough order to help,</div>
             <div style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap", marginTop: 4, opacity: ease(frame, commonAt - 2, 10) }}>
-              still <Marked at={countAt - 2}>common enough to count</Marked>
+              still <Marked at={saidAt - 4}>common enough to count</Marked>
             </div>
           </Note>
         </div>
