@@ -4517,10 +4517,12 @@ html[data-playground-theme="light"] .bui-select-popup {
   border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
 }
 
+/* A border, not a filled 1px box: at 140% or 150% display scaling a box can
+   round up to two screen pixels, and this read as a double rule beside the
+   menu's own hairlines. A border always rounds down. */
 .sql-ctx-menu .ctx-separator {
-  height: 1px;
   margin: 4px -4px;
-  background: var(--border);
+  border-top: 1px solid var(--border);
 }
 
 html[data-playground-theme="light"] .sql-ctx-danger .ex-title,
