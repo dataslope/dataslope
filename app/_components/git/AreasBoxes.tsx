@@ -1,14 +1,16 @@
 "use client";
 
 /**
- * The three areas as three boxes, top to bottom, with files as chips that
- * move between them.
+ * The three areas as three stops on one line, top to bottom, with files as
+ * rows that move between them. The line is drawn the way the commit graph
+ * beside it is: a dashed node for work not yet recorded, a solid one for
+ * what is committed.
  *
  * This is the playground's version of `ThreeAreasPanel`. The table there
  * reads the same `statusMatrix` rows as a grid of dots; this reads them as
  * places. `git add` moves a chip from the top box to the middle one and
  * `git commit` moves it to the bottom, with a FLIP transition so the move is
- * seen rather than inferred. The arrows between the boxes are labelled with
+ * seen rather than inferred. The arrows on the line are labelled with
  * the command that crosses them, so the panel doubles as the cheat sheet for
  * the two commands that matter most.
  *
@@ -19,7 +21,7 @@
  */
 
 import { useLayoutEffect, useRef } from "react";
-import { ArrowDown, GitCommit, FileText } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import type { FileStatus, RepoState } from "./protocol";
 import { isConflicted } from "./repoFacts";
 
@@ -164,10 +166,7 @@ export function AreasBoxes({ state, changed, internals, onOpen }: Props) {
     <div className="gitx-areas" ref={root}>
       <section className="gitx-box area-work" aria-label={titles.work}>
         <header className="gitx-box-head">
-          <span className="gitx-box-title">
-            <FileText size={13} aria-hidden="true" />
-            {titles.work}
-          </span>
+          <h3 className="gitx-box-title">{titles.work}</h3>
           <span className={conflicts ? "gitx-box-count conflict" : "gitx-box-count"}>{workCount}</span>
         </header>
         <div className="gitx-box-body">
@@ -186,7 +185,7 @@ export function AreasBoxes({ state, changed, internals, onOpen }: Props) {
       </section>
 
       <div className="gitx-arrow" aria-hidden="true">
-        <ArrowDown size={14} strokeWidth={2} />
+        <ArrowDown size={13} strokeWidth={2} />
         <span className="gitx-arrow-text">
           <code>git add</code> moves a file here
         </span>
@@ -197,10 +196,7 @@ export function AreasBoxes({ state, changed, internals, onOpen }: Props) {
         aria-label={titles.stage}
       >
         <header className="gitx-box-head">
-          <span className="gitx-box-title">
-            <GitCommit size={13} aria-hidden="true" />
-            {titles.stage}
-          </span>
+          <h3 className="gitx-box-title">{titles.stage}</h3>
           <span className="gitx-box-count">
             {!state.initialized ? "needs a repository" : stage.length ? `${stage.length} ready` : "empty"}
           </span>
@@ -210,14 +206,14 @@ export function AreasBoxes({ state, changed, internals, onOpen }: Props) {
             stage.map(renderChip)
           ) : (
             <p className="gitx-box-empty">
-              {state.initialized ? "Nothing staged. What is here goes into the next commit." : "Run git init first."}
+              {state.initialized ? "Files here go into the next commit." : "Run git init first."}
             </p>
           )}
         </div>
       </section>
 
       <div className="gitx-arrow" aria-hidden="true">
-        <ArrowDown size={14} strokeWidth={2} />
+        <ArrowDown size={13} strokeWidth={2} />
         <span className="gitx-arrow-text">
           <code>git commit</code> records it
         </span>
@@ -228,10 +224,7 @@ export function AreasBoxes({ state, changed, internals, onOpen }: Props) {
         aria-label={titles.head}
       >
         <header className="gitx-box-head">
-          <span className="gitx-box-title">
-            <GitCommit size={13} aria-hidden="true" />
-            {titles.head}
-          </span>
+          <h3 className="gitx-box-title">{titles.head}</h3>
           <span className="gitx-box-count">{headLine}</span>
         </header>
         <div className="gitx-box-body">

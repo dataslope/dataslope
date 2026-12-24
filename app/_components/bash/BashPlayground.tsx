@@ -649,54 +649,53 @@ export default function BashPlayground() {
             </div>
           )}
 
-          <button
-            type="button"
-            className="bpg-btn"
-            onClick={() => addPane(focusId, "row")}
-            disabled={!ready || !canSplit}
-            title={canSplit ? `New terminal beside ${focusedTitle}` : `Up to ${MAX_TERMINALS} terminals`}
-            aria-label="New terminal"
-          >
-            <Plus size={14} aria-hidden="true" />
-            <span className="bpg-btn-label">New</span>
-          </button>
-
-          {/* Split stays in the header in both layouts, disabled under Tabs,
-              so choosing a layout does not move the buttons beside it. On a
-              phone the header has no room for it. */}
+          {/* One control for one more terminal: the button puts it beside the
+              focused one, the chevron offers below as well. The chevron stays
+              under Tabs, disabled, so choosing a layout does not move the
+              buttons beside it. A phone adds terminals from its tab strip. */}
           {!mobile && (
-            <Menu.Root>
-              <Menu.Trigger
+            <div className="bpg-new" role="group" aria-label="Add a terminal">
+              <button
+                type="button"
                 className="bpg-btn"
-                disabled={!ready || !canSplit || tabbed}
-                aria-label="Split the focused terminal"
-                title={tabbed ? "Splitting is for the Panes layout" : "Split the focused terminal"}
+                onClick={() => addPane(focusId, "row")}
+                disabled={!ready || !canSplit}
+                title={canSplit ? `New terminal beside ${focusedTitle}` : `Up to ${MAX_TERMINALS} terminals`}
               >
-                <SplitSquareHorizontal size={14} aria-hidden="true" />
-                <span className="bpg-btn-label">Split</span>
-                <ChevronDown size={12} aria-hidden="true" />
-              </Menu.Trigger>
-              <Menu.Portal>
-                <Menu.Positioner sideOffset={6} align="end" className={menuStyles.positioner}>
-                  <Menu.Popup className={menuStyles.popup}>
-                    <Menu.Item className={menuStyles.item} onClick={() => addPane(focusId, "row")}>
-                      <SplitSquareHorizontal strokeWidth={1.8} aria-hidden />
-                      <span className={menuStyles.itemLabel}>
-                        Split right
-                        <span className={menuStyles.itemNote}>Alt+Shift+→</span>
-                      </span>
-                    </Menu.Item>
-                    <Menu.Item className={menuStyles.item} onClick={() => addPane(focusId, "col")}>
-                      <SplitSquareVertical strokeWidth={1.8} aria-hidden />
-                      <span className={menuStyles.itemLabel}>
-                        Split down
-                        <span className={menuStyles.itemNote}>Alt+Shift+↓</span>
-                      </span>
-                    </Menu.Item>
-                  </Menu.Popup>
-                </Menu.Positioner>
-              </Menu.Portal>
-            </Menu.Root>
+                <Plus size={14} aria-hidden="true" />
+                <span>New terminal</span>
+              </button>
+              <Menu.Root>
+                <Menu.Trigger
+                  className="bpg-btn bpg-new-where"
+                  disabled={!ready || !canSplit || tabbed}
+                  aria-label="Choose which side it opens on"
+                  title={tabbed ? "Splitting is for the Panes layout" : "Choose which side it opens on"}
+                >
+                  <ChevronDown size={12} aria-hidden="true" />
+                </Menu.Trigger>
+                <Menu.Portal>
+                  <Menu.Positioner sideOffset={6} align="end" className={menuStyles.positioner}>
+                    <Menu.Popup className={menuStyles.popup}>
+                      <Menu.Item className={menuStyles.item} onClick={() => addPane(focusId, "row")}>
+                        <SplitSquareHorizontal strokeWidth={1.8} aria-hidden />
+                        <span className={menuStyles.itemLabel}>
+                          Split right
+                          <span className={menuStyles.itemNote}>Alt+Shift+→</span>
+                        </span>
+                      </Menu.Item>
+                      <Menu.Item className={menuStyles.item} onClick={() => addPane(focusId, "col")}>
+                        <SplitSquareVertical strokeWidth={1.8} aria-hidden />
+                        <span className={menuStyles.itemLabel}>
+                          Split down
+                          <span className={menuStyles.itemNote}>Alt+Shift+↓</span>
+                        </span>
+                      </Menu.Item>
+                    </Menu.Popup>
+                  </Menu.Positioner>
+                </Menu.Portal>
+              </Menu.Root>
+            </div>
           )}
 
           <button
@@ -793,7 +792,7 @@ export default function BashPlayground() {
           </Dialog.Portal>
         </Dialog.Root>
 
-        <div className={`playground-body bpg-body${drag?.active ? " dragging" : ""}`} ref={stage} data-layout={tabbed ? "tabs" : "split"}>
+        <div className={`playground-body bpg-body${drag?.active ? " dragging" : ""}`} ref={stage} data-layout={tabbed ? "tabs" : "split"} data-count={count}>
           {paletteOpen && (
             <>
               <button type="button" className="gitx-palette-backdrop" aria-label="Close the command list" onClick={closePalette} tabIndex={-1} />
