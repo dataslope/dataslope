@@ -210,18 +210,47 @@ export function getRow(stmt: PreparedStatement): SqlValue[] {
 // Multi-statement helpers
 // ---------------------------------------------------------------------------
 
+/** What opens a statement whose body has semicolons of its own. */
+const TRIGGER_HEAD = /^(EXPLAIN (QUERY PLAN )?)?CREATE (TEMP |TEMPORARY )?TRIGGER$/;
+
 /**
  * Split a multi-statement SQL script, aware of string literals,
- * identifiers, comments, and `BEGIN ... END` trigger bodies (whose `;`
- * doesn't terminate the outer CREATE TRIGGER). Segments keep their
- * trailing semicolon.
+ * identifiers, comments, and trigger bodies, whose `;` doesn't terminate
+ * the CREATE TRIGGER around them. Segments keep their trailing semicolon.
+ *
+ * A trigger ends the way `sqlite3_complete()` says it does: at the `;` after
+ * an END that itself follows a `;`, which an END closing a CASE never does.
+ * Everywhere else BEGIN and END are transaction control, statements like any
+ * other, so `BEGIN; …; COMMIT;` is as many statements as it looks.
  */
 export function splitSqlStatements(sql: string): string[] {
   const out: string[] = [];
   const n = sql.length;
   let i = 0;
   let start = 0;
-  let beginDepth = 0;
+  /** The statement's leading keywords, while they could still open a trigger. */
+  let head = "";
+  let inTrigger = false;
+  /** The last two tokens: a keyword, ";", or "" for anything else. */
+  let last = "";
+  let beforeLast = "";
+  const token = (t: string) => {
+    beforeLast = last;
+    last = t;
+  };
+  const quoted = (q: string) => {
+    i++;
+    while (i < n) {
+      if (sql[i] === q) {
+        // Doubled is the escape sequence inside.
+        if (sql[i + 1] !== q) break;
+        i++;
+      }
+      i++;
+    }
+    i++;
+    token("");
+  };
   while (i < n) {
     const c = sql[i];
     // Line comment
@@ -237,37 +266,8 @@ export function splitSqlStatements(sql: string): string[] {
       if (i < n) i += 2;
       continue;
     }
-    // String literal, '' is the escape sequence inside.
-    if (c === "'") {
-      i++;
-      while (i < n) {
-        if (sql[i] === "'") {
-          if (sql[i + 1] === "'") {
-            i += 2;
-            continue;
-          }
-          i++;
-          break;
-        }
-        i++;
-      }
-      continue;
-    }
-    // Quoted identifier, "" or `` is the escape sequence inside.
-    if (c === '"' || c === "`") {
-      const q = c;
-      i++;
-      while (i < n) {
-        if (sql[i] === q) {
-          if (sql[i + 1] === q) {
-            i += 2;
-            continue;
-          }
-          i++;
-          break;
-        }
-        i++;
-      }
+    if (c === "'" || c === '"' || c === "`") {
+      quoted(c);
       continue;
     }
     // Bracketed identifier (T-SQL style, accepted by SQLite).
@@ -275,35 +275,34 @@ export function splitSqlStatements(sql: string): string[] {
       i++;
       while (i < n && sql[i] !== "]") i++;
       if (i < n) i++;
+      token("");
       continue;
     }
-    // BEGIN / END keyword tracking. Match whole words only.
-    if (
-      (c === "B" || c === "b") &&
-      /\bbegin\b/i.test(sql.slice(i, i + 5)) &&
-      !/\w/.test(sql[i - 1] ?? " ")
-    ) {
-      beginDepth++;
-      i += 5;
+    if (/\w/.test(c)) {
+      const from = i;
+      while (i < n && /[\w$]/.test(sql[i])) i++;
+      token(sql.slice(from, i).toUpperCase());
+      if (!inTrigger && head.length < 40) {
+        head = head ? `${head} ${last}` : last;
+        inTrigger = TRIGGER_HEAD.test(head);
+      }
       continue;
     }
-    if (
-      (c === "E" || c === "e") &&
-      /\bend\b/i.test(sql.slice(i, i + 3)) &&
-      !/\w/.test(sql[i - 1] ?? " ") &&
-      !/\w/.test(sql[i + 3] ?? " ")
-    ) {
-      if (beginDepth > 0) beginDepth--;
-      i += 3;
-      continue;
-    }
-    if (c === ";" && beginDepth === 0) {
-      const seg = sql.slice(start, i + 1);
-      if (seg.trim().length > 0) out.push(seg);
+    if (c === ";") {
       i++;
+      if (inTrigger && !(last === "END" && beforeLast === ";")) {
+        token(";");
+        continue;
+      }
+      const seg = sql.slice(start, i);
+      if (seg.trim().length > 0) out.push(seg);
       start = i;
+      head = "";
+      inTrigger = false;
+      last = beforeLast = "";
       continue;
     }
+    if (!/\s/.test(c)) token("");
     i++;
   }
   const tail = sql.slice(start);

@@ -4,10 +4,9 @@
  * "Open a copy" from the workspace-conflict overlay. A workspace can only run
  * in one tab (engines take an exclusive OPFS access handle; a second open
  * deadlocks the boot), so the second tab gets a real duplicate instead.
- * Caveats: the copy is taken while the other tab has the database open, so a
+ * Caveat: the copy is taken while the other tab has the database open, so a
  * mid-write copy can fail to open (ordinary engine-boot error, not silent
- * corruption); and the tab list lives in localStorage, so it is copied
- * separately via `copyScopedKeys`.
+ * corruption).
  */
 
 import {
@@ -23,8 +22,6 @@ export interface CopyConflictedWorkspaceOptions {
   sourceId: string;
   /** Its name, when the caller already has it (the header shows it). */
   sourceName?: string;
-  /** Duplicates the playground's workspace-scoped localStorage keys. */
-  copyScopedKeys?: (fromWorkspaceId: string, toWorkspaceId: string) => number;
 }
 
 /** `"<name> (copy)"`, and `"<name> (copy 2)"` on a name already ending that
@@ -45,13 +42,11 @@ export async function copyConflictedWorkspace({
   playgroundId,
   sourceId,
   sourceName,
-  copyScopedKeys,
 }: CopyConflictedWorkspaceOptions): Promise<WorkspaceEntry | null> {
   const name =
     sourceName ?? (await readOpfsWorkspaceMeta(sourceId))?.name ?? "Workspace";
   const copy = await duplicateWorkspace(sourceId, copyNameFor(name));
   if (!copy) return null;
-  copyScopedKeys?.(sourceId, copy.id);
   switchActiveWorkspace(playgroundId, copy.id);
   return copy;
 }

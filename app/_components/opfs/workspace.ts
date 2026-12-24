@@ -7,6 +7,7 @@
  */
 
 import { isOpfsSupported, hasWebLocks } from "./featureDetect";
+import { copyWorkspaceKeys } from "./workspaceKeys";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -301,7 +302,8 @@ export async function renameWorkspace(
 }
 
 /**
- * Duplicates a workspace's OPFS tree into a freshly-created workspace.
+ * Duplicates a workspace, its OPFS tree and its localStorage keys, into a
+ * freshly-created one.
  * Returns `null` when the source is unknown to both registry and OPFS.
  */
 export async function duplicateWorkspace(
@@ -331,6 +333,7 @@ export async function duplicateWorkspace(
       // Source missing or unreadable; leave the new workspace empty.
     }
   }
+  copyWorkspaceKeys(source.playground, sourceId, created.id);
 
   return created;
 }

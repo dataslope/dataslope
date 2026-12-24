@@ -12,6 +12,7 @@ import { makeOpfsRoot } from "./opfsMock";
 const COPY = "../app/_components/opfs/copyConflictedWorkspace";
 const WORKSPACE = "../app/_components/opfs/workspace";
 const TAB_SCOPE = "../app/_components/sql/shared/tabScope";
+const KEYS = "../app/_components/opfs/workspaceKeys";
 
 function makeStorageStub() {
   const map = new Map<string, string>();
@@ -140,7 +141,6 @@ describe("copyConflictedWorkspace", () => {
     const copy = await copyConflictedWorkspace({
       playgroundId: "postgres",
       sourceId: draft.id,
-      copyScopedKeys: scope.copyScopedKeys,
     });
 
     expect(
@@ -168,23 +168,21 @@ describe("copyConflictedWorkspace", () => {
   });
 });
 
-describe("copyScopedKeys", () => {
+describe("copyWorkspaceKeys", () => {
   it("copies nothing when the source and target are the same workspace", async () => {
-    const { createTabScope } = await import(TAB_SCOPE);
-    const scope = createTabScope("playground_sqlite_", "sqlite");
-    scope.setWorkspaceScope("ws_1");
-    local.setItem(scope.scopedKey("chinook", "tabs"), "[]");
-    expect(scope.copyScopedKeys("ws_1", "ws_1")).toBe(0);
+    const { copyWorkspaceKeys } = await import(KEYS);
+    local.setItem("playground_sqlite_ws_ws_1_db_chinook_tabs", "[]");
+    copyWorkspaceKeys("sqlite", "ws_1", "ws_1");
+    expect(local.length).toBe(1);
   });
 
   it("leaves other workspaces' and other playgrounds' keys alone", async () => {
-    const { createTabScope } = await import(TAB_SCOPE);
-    const scope = createTabScope("playground_sqlite_", "sqlite");
+    const { copyWorkspaceKeys } = await import(KEYS);
     local.setItem("playground_sqlite_ws_ws_1_db_chinook_tabs", "[1]");
     local.setItem("playground_sqlite_ws_ws_9_db_chinook_tabs", "[9]");
     local.setItem("playground_postgres_ws_ws_1_db_chinook_tabs", "[pg]");
 
-    expect(scope.copyScopedKeys("ws_1", "ws_2")).toBe(1);
+    copyWorkspaceKeys("sqlite", "ws_1", "ws_2");
     expect(local.getItem("playground_sqlite_ws_ws_2_db_chinook_tabs")).toBe("[1]");
     expect(local.getItem("playground_postgres_ws_ws_2_db_chinook_tabs")).toBeNull();
     expect(local.getItem("playground_sqlite_ws_ws_9_db_chinook_tabs")).toBe("[9]");

@@ -25,7 +25,6 @@ import {
 } from "@codemirror/view";
 import {
   defaultKeymap,
-  history,
   historyKeymap,
   indentWithTab,
 } from "@codemirror/commands";
@@ -37,6 +36,7 @@ import {
 import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
 import { searchKeymap, highlightSelectionMatches } from "@codemirror/search";
 import { loadLanguage, themeFor, redoKeymap } from "./cmExtensions";
+import { showTab, tabHistory } from "./editorTabHistory";
 import { languageCompletion } from "./completion/languageCompletion";
 import {
   DEFAULT_COMPLETION_TRIGGER,
@@ -1415,6 +1415,25 @@ function PlaygroundInner({ adapter }: PlaygroundProps) {
   }, [workspaceReady, workspaceId]);
 
   // ─── Files pane handlers ───────────────────────────────────────────────
+  /** Whether something other than `movingPath` (and what is inside it)
+   *  already has this path. Says so when it does: every caller would
+   *  otherwise write over it. */
+  const refuseTakenPath = useCallback(
+    (path: string, movingPath?: string): boolean => {
+      const inside = (parent: string | undefined, p: string) =>
+        parent !== undefined && (p === parent || p.startsWith(`${parent}/`));
+      const taken = [
+        ...filesRef.current.map((f) => f.filename),
+        ...virtualFilesRef.current.map((f) => f.path),
+      ].some((p) => !inside(movingPath, p) && inside(path, p));
+      if (taken) {
+        showToast(`"${path}" already exists in this workspace.`, "warn");
+      }
+      return taken;
+    },
+    [showToast],
+  );
+
   const handleFilesUpload = useCallback(
     (fileList: FileList, parentPath: string) => {
       void (async () => {
@@ -1505,6 +1524,7 @@ function PlaygroundInner({ adapter }: PlaygroundProps) {
 
   const handleFilesRename = useCallback(
     (oldPath: string, newPath: string) => {
+      if (newPath === oldPath || refuseTakenPath(newPath, oldPath)) return;
       void (async () => {
         const wsId = workspaceIdRef.current;
         if (wsId) {
@@ -1527,16 +1547,14 @@ function PlaygroundInner({ adapter }: PlaygroundProps) {
         showToast(`Renamed to "${newPath}".`);
       })();
     },
-    [showToast],
+    [refuseTakenPath, showToast],
   );
 
   const handleFilesCreateFolder = useCallback(
     (parentPath: string, name: string) => {
       const path = parentPath ? `${parentPath}/${name}` : name;
-      setVirtualFiles((prev) => {
-        if (prev.some((f) => f.path === path)) return prev;
-        return [...prev, { path, size: 0, isFolder: true }];
-      });
+      if (refuseTakenPath(path)) return;
+      setVirtualFiles((prev) => [...prev, { path, size: 0, isFolder: true }]);
       setExpandedFolders((prev) => {
         const next = new Set(prev);
         next.add(path);
@@ -1546,12 +1564,13 @@ function PlaygroundInner({ adapter }: PlaygroundProps) {
       const wsId = workspaceIdRef.current;
       if (wsId) void upsertDataFolder(wsId, path);
     },
-    [],
+    [refuseTakenPath],
   );
 
   const handleFilesCreateFile = useCallback(
     (parentPath: string, name: string) => {
       const path = parentPath ? `${parentPath}/${name}` : name;
+      if (refuseTakenPath(path)) return;
       void (async () => {
         const wsId = workspaceIdRef.current;
         const emptyBytes = new Uint8Array(0);
@@ -1577,7 +1596,7 @@ function PlaygroundInner({ adapter }: PlaygroundProps) {
         }
       })();
     },
-    [],
+    [refuseTakenPath],
   );
 
   const handleFilesToggleFolder = useCallback((path: string) => {
@@ -1591,10 +1610,10 @@ function PlaygroundInner({ adapter }: PlaygroundProps) {
 
   const handleFilesMove = useCallback(
     (sourcePath: string, destFolderPath: string) => {
+      const leaf = sourcePath.split("/").pop() ?? sourcePath;
+      const newPath = destFolderPath ? `${destFolderPath}/${leaf}` : leaf;
+      if (newPath === sourcePath || refuseTakenPath(newPath, sourcePath)) return;
       void (async () => {
-        const leaf = sourcePath.split("/").pop() ?? sourcePath;
-        const newPath = destFolderPath ? `${destFolderPath}/${leaf}` : leaf;
-        if (newPath === sourcePath) return;
         const wsId = workspaceIdRef.current;
         if (wsId) {
           await renameDataEntry(wsId, sourcePath, newPath);
@@ -1622,7 +1641,7 @@ function PlaygroundInner({ adapter }: PlaygroundProps) {
         }
       })();
     },
-    [],
+    [refuseTakenPath],
   );
   useEffect(() => {
     let cancelled = false;
@@ -1671,7 +1690,7 @@ function PlaygroundInner({ adapter }: PlaygroundProps) {
           "",
         parent: editorHostRef.current,
         extensions: [
-          history(),
+          tabHistory(),
           drawSelection(),
           dropCursor(),
           EditorState.allowMultipleSelections.of(true),
@@ -1812,17 +1831,11 @@ function PlaygroundInner({ adapter }: PlaygroundProps) {
     if (!view) return;
     if (!activeFileId) return;
     const target = dirtyBuffersRef.current.get(activeFileId) ?? "";
-    if (view.state.doc.toString() !== target) {
-      suppressPersistRef.current = true;
-      try {
-        view.dispatch({
-          changes: { from: 0, to: view.state.doc.length, insert: target },
-          // Drop selection to the start so it's never out of range.
-          selection: { anchor: 0 },
-        });
-      } finally {
-        suppressPersistRef.current = false;
-      }
+    suppressPersistRef.current = true;
+    try {
+      showTab(view, activeFileId, target);
+    } finally {
+      suppressPersistRef.current = false;
     }
     // Focus the editor after tab ops (the Settings tab early-returns above,
     // so its form never loses focus). Hold off while the boot overlay
@@ -2678,23 +2691,14 @@ function PlaygroundInner({ adapter }: PlaygroundProps) {
         nextPath = `${parentDir}${trimmed}`;
       }
       if (nextPath === target.filename) return;
-      // Refuse to overwrite another tab at the same path.
-      if (
-        filesRef.current.some((f) => f.id !== fileId && f.filename === nextPath)
-      ) {
-        showToast(
-          `A file at "${nextPath}" already exists in this workspace.`,
-          "warn",
-        );
-        return;
-      }
+      if (refuseTakenPath(nextPath, target.filename)) return;
       const next = filesRef.current.map((f) =>
         f.id === fileId ? { ...f, filename: nextPath } : f,
       );
       filesRef.current = next;
       setFiles(next);
     },
-    [adapter.lockWorkspaceFiles, setFiles, showToast],
+    [adapter.lockWorkspaceFiles, refuseTakenPath, setFiles],
   );
 
   /** Reorder the file tabs after a drag-and-drop, projecting the TabBar's
@@ -3001,9 +3005,7 @@ function PlaygroundInner({ adapter }: PlaygroundProps) {
         if (view) {
           suppressPersistRef.current = true;
           try {
-            view.dispatch({
-              changes: { from: 0, to: view.state.doc.length, insert: ex.code },
-            });
+            showTab(view, entryFile.id, ex.code);
           } finally {
             suppressPersistRef.current = false;
           }

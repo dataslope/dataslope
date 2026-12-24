@@ -37,17 +37,21 @@ interface IdleWindow {
   ) => number;
 }
 
-async function flush(): Promise<void> {
-  scheduled = false;
-  if (pending.size === 0) return;
-  if (!isOpfsSupported()) {
-    pending.clear();
-    return;
-  }
+let writing: Promise<void> = Promise.resolve();
 
+/** Resolves once everything queued so far is on disk, including what an
+ *  earlier flush is still writing. */
+function flush(): Promise<void> {
+  scheduled = false;
   const writes = [...pending.values()];
   pending.clear();
+  if (writes.length > 0 && isOpfsSupported()) {
+    writing = writing.then(() => write(writes)).catch(() => {});
+  }
+  return writing;
+}
 
+async function write(writes: PendingDbWrite[]): Promise<void> {
   const root = await navigator.storage.getDirectory();
   for (const w of writes) {
     try {
@@ -107,7 +111,9 @@ export function writeDatabase(
   schedule();
 }
 
-/** Reads a database file's raw bytes; null when unavailable or missing. */
+/** Reads a database file's raw bytes; null when there is none. Throws when
+ *  there is one and it cannot be read, which is not the same thing: a caller
+ *  told "none" goes on to save over it. */
 export async function readDatabase(
   workspaceId: string,
   name: string,
@@ -124,9 +130,31 @@ export async function readDatabase(
     const file = await fh.getFile();
     const buf = await file.arrayBuffer();
     return new Uint8Array(buf);
-  } catch {
-    return null;
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "NotFoundError") return null;
+    throw err;
   }
+}
+
+/** Moves a database file to another name in the same workspace. The original
+ *  goes only once the copy is written. */
+export async function renameDatabase(
+  workspaceId: string,
+  from: string,
+  to: string,
+): Promise<void> {
+  const root = await navigator.storage.getDirectory();
+  const workspaces = await root.getDirectoryHandle("workspaces");
+  const dir = await (
+    await workspaces.getDirectoryHandle(workspaceId)
+  ).getDirectoryHandle("db");
+  const source = await (await dir.getFileHandle(from)).getFile();
+  const writable = await (
+    await dir.getFileHandle(to, { create: true })
+  ).createWritable();
+  await writable.write(await source.arrayBuffer());
+  await writable.close();
+  await dir.removeEntry(from);
 }
 
 /** Force-flushes all pending database writes. */

@@ -3,7 +3,8 @@
 /**
  * Workspace scoping for the SQL playgrounds' localStorage keys
  * (`<prefix>ws_<workspaceId>_db_<dbId>_<k>`): two workspaces built from the
- * same sample must not share tab keys. The scope resolves lazily because the
+ * same sample must not share tab keys. (`opfs/workspaceKeys.ts` copies them
+ * when a workspace is duplicated, exported or imported.) The scope resolves lazily because the
  * playgrounds read tabs in a `useState` initializer, before the async
  * workspace bootstrap resolves; when the bootstrap lands elsewhere it calls
  * `setWorkspaceScope`, which reports the change so the caller re-reads.
@@ -30,9 +31,6 @@ export interface TabScope {
   /** Point the scope at a resolved workspace. True when that differs from
    *  the scope keys were being built under, i.e. re-read what was read. */
   setWorkspaceScope: (workspaceId: string) => boolean;
-  /** Copy one workspace's tab keys onto another's (workspace duplication —
-   *  the OPFS copy carries the database, not these keys). Returns the count. */
-  copyScopedKeys: (fromWorkspaceId: string, toWorkspaceId: string) => number;
   /** The database id the active workspace holds, else the device-wide id that
    *  predates per-workspace selection (a workspace never opened since, or a
    *  new one), else null. */
@@ -171,36 +169,6 @@ export function createTabScope(
       scope = workspaceId;
       migrateUnscopedKeys(workspaceId);
       return true;
-    },
-    copyScopedKeys(fromWorkspaceId, toWorkspaceId) {
-      if (typeof window === "undefined") return 0;
-      if (fromWorkspaceId === toWorkspaceId) return 0;
-      const fromPrefix = `${storagePrefix}ws_${fromWorkspaceId}_`;
-      const toPrefix = `${storagePrefix}ws_${toWorkspaceId}_`;
-      try {
-        // Collected first: writing while walking `key(i)` would shift the
-        // indices out from under the loop.
-        const keys: string[] = [];
-        for (let i = 0; i < window.localStorage.length; i += 1) {
-          const key = window.localStorage.key(i);
-          if (key && key.startsWith(fromPrefix)) keys.push(key);
-        }
-        let copied = 0;
-        for (const key of keys) {
-          const value = window.localStorage.getItem(key);
-          if (value === null) continue;
-          window.localStorage.setItem(
-            `${toPrefix}${key.slice(fromPrefix.length)}`,
-            value,
-          );
-          copied += 1;
-        }
-        return copied;
-      } catch {
-        // Quota / private mode: the copy opens on default tabs, which is a
-        // smaller loss than failing the copy itself.
-        return 0;
-      }
     },
     readActiveDbId() {
       if (typeof window === "undefined") return null;

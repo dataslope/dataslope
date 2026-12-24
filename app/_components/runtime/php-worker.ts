@@ -289,7 +289,13 @@ interface PhpBinary {
 
 // Staging root matches PHP's default Emscripten CWD so that
 // `require 'math_utils.php'` resolves to `/math_utils.php`.
-const stagedPaths = new Set<string>();
+//
+// Kept with their contents, so a run that rewrites one can be told from a run
+// that only read it.
+const staged = new Map<string, Uint8Array>();
+
+const sameBytes = (a: Uint8Array, b: Uint8Array): boolean =>
+  a.length === b.length && a.every((byte, i) => byte === b[i]);
 
 function joinStagedPath(relPath: string): string {
   const trimmed = relPath.replace(/^\/+/, "");
@@ -326,8 +332,9 @@ async function phpFs(): Promise<PhpFS> {
 async function writeEntryFile(entryPath: string, code: string): Promise<void> {
   const FS = await phpFs();
   ensureDirs(FS, entryPath);
-  FS.writeFile(entryPath, new TextEncoder().encode(code));
-  stagedPaths.add(entryPath);
+  const bytes = new TextEncoder().encode(code);
+  FS.writeFile(entryPath, bytes);
+  staged.set(entryPath, bytes);
 }
 
 // Emscripten's own furniture, plus php-wasm's. None of it is the reader's.
@@ -346,12 +353,14 @@ const MAX_CREATED_FILES = 50;
 const MAX_CREATED_BYTES = 64 * 1024 * 1024;
 
 /**
- * Files the run wrote that are not part of the workspace.
+ * Files the run created or rewrote.
  *
  * `file_put_contents('report.csv', …)` succeeded and `scandir` could see
  * the result, but the Files rail never did, so the output was real and
  * unreachable, and gone on reload. Generating a file is an ordinary PHP
- * exercise, so the VFS is diffed against what was staged.
+ * exercise, so the VFS is diffed against what was staged. A counter or a log
+ * the script appends to is staged *and* written, so contents are compared:
+ * the next run stages the workspace's copy over whatever this one wrote.
  */
 async function collectCreatedFiles(): Promise<Array<[string, Uint8Array]>> {
   const FS = await phpFs();
@@ -380,12 +389,16 @@ async function collectCreatedFiles(): Promise<Array<[string, Uint8Array]>> {
         walk(path);
         continue;
       }
-      if (stagedPaths.has(path)) continue;
       try {
         const data = FS.readFile(path);
+        const before = staged.get(path);
+        if (before && sameBytes(before, data)) continue;
         if (bytes + data.length > MAX_CREATED_BYTES) return;
         bytes += data.length;
         found.push([path.replace(/^\//, ""), data]);
+        // Part of the workspace from here on: reported once, and taken away
+        // before a later run if the reader has deleted it.
+        staged.set(path, data);
       } catch {
         // Unreadable (a device node the walk reached anyway); skip it.
       }
@@ -404,10 +417,10 @@ async function prepareFs(files: Array<[string, Uint8Array]>): Promise<void> {
   const phpModule = await (php as unknown as { binary: Promise<PhpBinary> }).binary;
   const FS = phpModule.FS;
 
-  const nextPaths = new Set<string>();
+  const next = new Map<string, Uint8Array>();
   for (const [relPath, bytes] of files) {
     const abs = joinStagedPath(relPath);
-    nextPaths.add(abs);
+    next.set(abs, bytes);
     ensureDirs(FS, abs);
     try {
       FS.writeFile(abs, bytes);
@@ -419,8 +432,8 @@ async function prepareFs(files: Array<[string, Uint8Array]>): Promise<void> {
   }
 
   // Remove paths from a previous run that are no longer in the snapshot.
-  for (const prev of stagedPaths) {
-    if (!nextPaths.has(prev)) {
+  for (const prev of staged.keys()) {
+    if (!next.has(prev)) {
       try {
         FS.unlink(prev);
       } catch {
@@ -428,8 +441,8 @@ async function prepareFs(files: Array<[string, Uint8Array]>): Promise<void> {
       }
     }
   }
-  stagedPaths.clear();
-  for (const p of nextPaths) stagedPaths.add(p);
+  staged.clear();
+  for (const [path, bytes] of next) staged.set(path, bytes);
 }
 
 self.addEventListener("message", (ev: MessageEvent<InMessage>) => {

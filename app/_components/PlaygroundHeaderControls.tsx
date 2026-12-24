@@ -34,7 +34,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { signOut, useSession } from "@/lib/auth/client";
-import { switchActiveWorkspace } from "./opfs/activeWorkspace";
+import { keepDraft, switchActiveWorkspace } from "./opfs/activeWorkspace";
 import {
   createWorkspace,
   getWorkspaceRegistry,
@@ -206,6 +206,8 @@ export function NewWorkspaceControl({
     setBusy(true);
     try {
       const created = await createWorkspace(name.trim() || suggested, playgroundId);
+      // The dialog says the current workspace is kept, changed or not.
+      keepDraft(playgroundId, { evenUnchanged: true });
       // Reloads the page onto the new workspace.
       switchActiveWorkspace(playgroundId, created.id);
     } finally {

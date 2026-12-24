@@ -14,7 +14,6 @@ import {
 } from "@codemirror/autocomplete";
 import {
   defaultKeymap,
-  history,
   historyKeymap,
   indentWithTab,
 } from "@codemirror/commands";
@@ -48,6 +47,7 @@ import {
   type KeyBinding,
 } from "@codemirror/view";
 import { themeFor, redoKeymap } from "../../cmExtensions";
+import { tabHistory } from "../../editorTabHistory";
 import {
   completionAcceptsEnter,
   createSqlCompletionSource,
@@ -358,7 +358,7 @@ export function createSqlEditorExtensions(
   } = opts;
 
   return [
-    history(),
+    tabHistory(),
     drawSelection(),
     dropCursor(),
     EditorState.allowMultipleSelections.of(true),

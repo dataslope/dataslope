@@ -21,7 +21,12 @@ import JSZip from "jszip";
 
 import { findWorkspaceEntry } from "./activeWorkspace";
 import { isOpfsSupported } from "./featureDetect";
-import { loadManifest } from "../playgroundTabs";
+import {
+  loadManifest,
+  saveManifest,
+  type PlaygroundFile,
+} from "../playgroundTabs";
+import { readTabKeys, writeTabKeys } from "./workspaceKeys";
 import {
   createWorkspace,
   getWorkspaceRegistry,
@@ -54,6 +59,11 @@ interface ArchiveHeader {
   /** Editor files, mapping the opaque OPFS id under `files/` to the path the
    *  user sees. Absent in archives written before this field existed. */
   files?: { id: string; path: string }[];
+  /** Which of `files` was being edited, and the open tabs in order. */
+  activeFileId?: string;
+  openTabIds?: string[];
+  /** A SQL playground's query tabs, as `readTabKeys` returns them. */
+  tabs?: Record<string, string>;
 }
 
 // ---------------------------------------------------------------------------
@@ -240,13 +250,21 @@ export async function exportWorkspaceToZip(
     zip.file(`${ARCHIVE_SOURCE_DIR}/${sanitizeArchivePath(path)}`, await stored.async("uint8array"));
   }
 
+  const tabs = readTabKeys(entry.playground, workspaceId);
   const header: ArchiveHeader = {
     version: 1,
     name: entry.name,
     playground: entry.playground,
     createdAt: entry.createdAt,
     exportedAt: Date.now(),
-    ...(fileMap.length > 0 ? { files: fileMap } : {}),
+    ...(manifest
+      ? {
+          files: fileMap,
+          activeFileId: manifest.activeFileId,
+          openTabIds: manifest.openTabIds,
+        }
+      : {}),
+    ...(Object.keys(tabs).length > 0 ? { tabs } : {}),
   };
   zip.file(ARCHIVE_HEADER_FILE, JSON.stringify(header, null, 2));
 
@@ -292,6 +310,23 @@ export interface ImportWorkspaceOptions {
 
 export interface ImportWorkspaceResult {
   entry: WorkspaceEntry;
+}
+
+/** The editor files the header names and the archive actually holds. */
+function archivedFiles(
+  header: ArchiveHeader,
+  zip: JSZip,
+  prefix: string,
+): PlaygroundFile[] {
+  const out: PlaygroundFile[] = [];
+  if (!Array.isArray(header.files)) return out;
+  for (const file of header.files) {
+    if (typeof file?.id !== "string" || typeof file.path !== "string") continue;
+    if (!zip.file(`${prefix}files/${file.id}`)) continue;
+    if (out.some((f) => f.id === file.id || f.filename === file.path)) continue;
+    out.push({ id: file.id, filename: file.path, pristineFilename: file.path });
+  }
+  return out;
 }
 
 /** Materializes a workspace archive as a fresh workspace under a new ID.
@@ -367,6 +402,22 @@ export async function importWorkspaceFromZip(
   }
 
   await extractZipIntoDir(zip, dstDir, prefix);
+
+  // The tree above is opaque ids until the manifest says which is which: with
+  // none, the playground opened on its starter files, the imported ones
+  // sitting in storage where nothing could reach them.
+  const files = archivedFiles(header, zip, prefix);
+  if (files.length > 0) {
+    saveManifest(
+      created.playground,
+      created.id,
+      files,
+      // `loadManifest` settles an id that is not in the list.
+      typeof header.activeFileId === "string" ? header.activeFileId : files[0].id,
+      Array.isArray(header.openTabIds) ? header.openTabIds : undefined,
+    );
+  }
+  writeTabKeys(created.playground, created.id, header.tabs);
 
   // Re-write meta.json so the on-disk name matches the registry entry (the
   // archive's meta still carries the source workspace's name/createdAt).
