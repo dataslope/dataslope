@@ -1,5 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 
+import { moreMenuItem, openMoreMenu } from "./_moreMenu";
+
 // E2E coverage for every playground route: wait for the runtime, run the
 // default example, assert the expected output. Catches pages that render but
 // silently fail to execute. CDN runtime downloads make the timeouts generous.
@@ -225,14 +227,28 @@ test.describe("Playgrounds (fast)", () => {
   });
 });
 
-test.describe("Packages button visibility", () => {
-  test("PHP playground hides the Packages button (no installable packages)", async ({
+/** Packages is an entry of the "More" menu, next to Examples. */
+async function expectPackagesEntry(page: Page, shown: boolean) {
+  const menu = await openMoreMenu(page);
+  await expect(moreMenuItem(menu, "Examples")).toBeVisible();
+  await expect(moreMenuItem(menu, "Packages")).toHaveCount(shown ? 1 : 0);
+  if (shown) {
+    await moreMenuItem(menu, "Packages").click();
+    await expect(page.locator(".pkg-drawer")).toBeVisible();
+  } else {
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+  }
+}
+
+test.describe("Packages entry visibility", () => {
+  test("PHP playground hides the Packages entry (no installable packages)", async ({
     page,
   }) => {
     await page.goto("/playground/php");
     await waitForRuntimeReady(page);
-    // Desktop button: rendered only when packages.length > 0.
-    await expect(page.getByRole("button", { name: "Packages" })).toHaveCount(0);
+    // Desktop menu entry: rendered only when packages.length > 0.
+    await expectPackagesEntry(page, false);
 
     // The mobile Packages action lives in the menu drawer, which only exists
     // at the mobile breakpoint (≤768px); shrink the viewport to reach it.
@@ -245,59 +261,51 @@ test.describe("Packages button visibility", () => {
     ).toHaveCount(0);
   });
 
-  test("JavaScript playground hides the Packages button (native runtime)", async ({
+  test("JavaScript playground hides the Packages entry (native runtime)", async ({
     page,
   }) => {
     await page.goto("/playground/javascript");
     await waitForRuntimeReady(page);
-    await expect(page.getByRole("button", { name: "Packages" })).toHaveCount(0);
+    await expectPackagesEntry(page, false);
   });
 
-  test("TypeScript playground hides the Packages button (transpile-only)", async ({
+  test("TypeScript playground hides the Packages entry (transpile-only)", async ({
     page,
   }) => {
     await page.goto("/playground/typescript");
     await waitForRuntimeReady(page);
-    await expect(page.getByRole("button", { name: "Packages" })).toHaveCount(0);
+    await expectPackagesEntry(page, false);
   });
 
-  test("C playground shows the Packages button (stdlib headers)", async ({
+  test("C playground shows the Packages entry (stdlib headers)", async ({
     page,
   }) => {
     await page.goto("/playground/c");
     await waitForRuntimeReady(page);
-    await expect(
-      page.getByRole("button", { name: "Packages" }).first(),
-    ).toBeVisible();
+    await expectPackagesEntry(page, true);
   });
 
-  test("C++ playground shows the Packages button (stdlib headers)", async ({
+  test("C++ playground shows the Packages entry (stdlib headers)", async ({
     page,
   }) => {
     await page.goto("/playground/cpp");
     await waitForRuntimeReady(page);
-    await expect(
-      page.getByRole("button", { name: "Packages" }).first(),
-    ).toBeVisible();
+    await expectPackagesEntry(page, true);
   });
 
-  test("Java playground shows the Packages button (JDK packages)", async ({
+  test("Java playground shows the Packages entry (JDK packages)", async ({
     page,
   }) => {
     await page.goto("/playground/java");
     await waitForRuntimeReady(page);
-    await expect(
-      page.getByRole("button", { name: "Packages" }).first(),
-    ).toBeVisible();
+    await expectPackagesEntry(page, true);
   });
 
-  test("C# playground shows the Packages button (BCL namespaces)", async ({
+  test("C# playground shows the Packages entry (BCL namespaces)", async ({
     page,
   }) => {
     await page.goto("/playground/csharp");
     await waitForRuntimeReady(page);
-    await expect(
-      page.getByRole("button", { name: "Packages" }).first(),
-    ).toBeVisible();
+    await expectPackagesEntry(page, true);
   });
 });
