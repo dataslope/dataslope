@@ -15,6 +15,8 @@ const inter = Inter({
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
+  // After next/font's own Arial stand-in (`@font-face` in globals.css).
+  fallback: ["SansFallback", "sans-serif"],
 });
 
 // The generated fallback is Arial stretched to JetBrains Mono's average width,

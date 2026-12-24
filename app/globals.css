@@ -1,3 +1,16 @@
+/* What text is set in until Inter arrives, on systems without Arial, which is
+   the only font next/font's own stand-in looks for. Android is one: its text
+   appeared in a serif and moved at the swap. Sized to Inter the same way. */
+@font-face {
+  font-family: SansFallback;
+  src: local("Roboto"), local("Roboto-Regular"), local("Liberation Sans"),
+    local("Arimo");
+  size-adjust: 107.35%;
+  ascent-override: 90.24%;
+  descent-override: 22.47%;
+  line-gap-override: 0%;
+}
+
 /* What code is set in until JetBrains Mono arrives (`fallback` in
    app/layout.tsx): whichever of these the system has. Each is monospaced at
    0.6em a character, as JetBrains Mono is, so nothing moves at the swap. The
