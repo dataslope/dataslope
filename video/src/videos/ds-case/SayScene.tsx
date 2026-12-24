@@ -74,12 +74,13 @@ export const SayScene: React.FC = () => {
   const coinAt = n.word("say", "a coin");
   const lessAt = n.word("say", "If the phoned half");
   const workAt = n.word("say", "the calls work");
-  const betterAt = n.word("say", "a better list");
+  const worthAt = n.word("say", "the model worth building");
+  const notWhoAt = n.word("say", "not who's likeliest");
   const alikeAt = n.word("say-stop", "If both halves");
   const stopAt = n.word("say-stop", "stop phoning");
-  const sharperAt = n.word("say-stop", "A sharper model");
+  const sharperAt = n.word("say-stop", "Finding more people");
   const llmAt = n.word("say-llm", "Would an LLM");
-  const notAt = n.word("say-llm", "Not at ranking");
+  const notAt = n.word("say-llm", "Probably not");
   const readAt = n.word("say-llm", "Let it read");
   const flagAt = n.word("say-llm", "flag the salon");
   const exportAt = n.word("say-llm", "export its bookings");
@@ -130,8 +131,10 @@ export const SayScene: React.FC = () => {
           <Say x={bx + 572} y={up - 12} at={workAt} style={line(42)}>
             The calls work
           </Say>
-          <Say x={bx + 572} y={up + 46} at={betterAt} style={soft(29)}>
-            Now a better list is worth building
+          <Say x={bx + 572} y={up + 46} at={worthAt} style={soft(29)}>
+            Next, model who a call can keep,
+            <br />
+            <span style={{ opacity: ease(frame, notWhoAt, 10) }}>not who&rsquo;s likeliest to leave</span>
           </Say>
 
           <Pair x={bx} y={down + 8} at={alikeAt + 4} phoned={HALF_LEAVERS} />
@@ -139,9 +142,9 @@ export const SayScene: React.FC = () => {
             Stop phoning
           </Say>
           <Say x={bx + 572} y={down + 46} at={sharperAt} style={soft(29)}>
-            A sharper model finds more
+            Finding more people who&rsquo;ll leave
             <br />
-            people the calls can&rsquo;t keep
+            is no use until something keeps them
           </Say>
         </div>
 

@@ -180,10 +180,10 @@ export const script: NarrationScript = {
       text: "Start an hour before the latest change. The slowest save here took eighty-two seconds, so an hour is plenty.",
     },
     { id: "ship-merge", text: "Merge on the order id, so reading an order twice changes nothing." },
-    { id: "ship-gone", text: "Fetch just the ids from the app, and mark the orders that are gone." },
+    { id: "ship-gone", text: "Fetch just the ids from the app, a few bytes each, and mark the orders that are gone." },
     {
       id: "ship-check",
-      text: "Then, before finance sees any of it, compare the count and the total with the app's, as of the same moment. If they differ, stop, and page someone.",
+      text: "Then, before you commit any of it, compare the count and the total with the app's, as of the same moment. If they differ, undo it, and page someone.",
       pauseAfter: 0.7,
     },
     {
@@ -201,12 +201,12 @@ export const script: NarrationScript = {
     {
       id: "say",
       scene: true,
-      text: "So, would you ship the assistant's script? No. Ship this one, and say how sure you are: it holds as long as no save outlasts that hour.",
+      text: "So, would you ship the assistant's script? No. Ship this one, and say how sure you are: it holds if every change moves the stamp, and no save outlasts that hour.",
       pauseAfter: 0.6,
     },
     {
       id: "say-mind",
-      text: "If one could, or if finance needed its numbers within minutes, read the database's change log instead. It lists every change as it's saved, deletes included.",
+      text: "If either could fail, or finance needs its numbers within minutes, read the database's change log instead. It lists every change as it's saved, deletes included.",
       pauseAfter: 0.6,
     },
     {
@@ -216,7 +216,7 @@ export const script: NarrationScript = {
     },
     {
       id: "close",
-      text: "An assistant can write you the load in a minute. Whether an order can change is still yours to ask.",
+      text: "An assistant can write you the load in a minute. Whether an order can change is yours to find out.",
     },
   ],
 };

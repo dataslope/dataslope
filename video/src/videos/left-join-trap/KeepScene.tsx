@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { Illustration } from "../../components/Illustration";
 import { bob, pop } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { ACCENT, ACCENT_INK, headline, HIGHLIGHT, INK, label } from "../../editorial/style";
+import { ACCENT, ACCENT_INK, BAR, headline, HIGHLIGHT, INK, label } from "../../editorial/style";
 import { Ink, Note } from "../../editorial/ui";
 import { MONO } from "../../theme/fonts";
 import { useNarration } from "../../narration/NarrationContext";
@@ -28,6 +28,7 @@ export const KeepScene: React.FC = () => {
 
   // The page opens just ahead of the first word, so a longer lead-in moves it too.
   const open = Math.max(0, n.beat("hook").from - 13);
+  const everyAt = n.word("hook", "every row");
   const filterAt = n.word("hook", "One small filter");
   const breakAt = n.word("hook", "break");
   const figAt = n.word("tables", "Here");
@@ -47,7 +48,7 @@ export const KeepScene: React.FC = () => {
         <span style={label(26, ACCENT_INK)}>Outer joins in Postgres</span>
       </Ink>
       <Ink at={open + 2} dur={22} style={{ left: 92, top: y(150), ...headline(80), whiteSpace: "nowrap" }}>
-        A left join keeps every row.
+        A left join keeps <Underline at={everyAt - 2} color={BAR}>every row.</Underline>
       </Ink>
       <Ink at={filterAt - 4} dur={22} style={{ left: 92, top: y(236), ...headline(80, true), whiteSpace: "nowrap" }}>
         One filter can quietly <Underline at={breakAt - 2} color={ACCENT}>break it.</Underline>

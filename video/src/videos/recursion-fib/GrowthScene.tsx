@@ -36,6 +36,7 @@ export const GrowthScene: React.FC = () => {
     n.word("fifty", "fifty"),
   ];
   const multipliesAt = n.word("factor", "multiplies");
+  const ratioAt = n.word("factor", "a hundred and twenty-three");
   const ranAt = n.word("fifty", "takes");
   const billionAt = n.word("fifty", "billion");
 
@@ -160,7 +161,7 @@ export const GrowthScene: React.FC = () => {
                 position: "absolute",
                 left: BRACKET_X + 26,
                 top: (y0 + y1) / 2 - 16,
-                opacity: p,
+                opacity: ease(frame, Math.max(ratioAt - 2 + i * 4, rowAt[i + 1]), 12),
                 ...note(26, NAIVE_INK),
                 fontWeight: 500,
               }}

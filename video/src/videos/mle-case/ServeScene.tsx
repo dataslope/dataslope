@@ -72,7 +72,7 @@ export const ServeScene: React.FC = () => {
   const guessAt = n.word("serve-read", "Guessing would get");
   const missAt = n.word("serve-read", "To miss every single one");
   const learnedAt = n.word("serve-read", "learned its digits");
-  const elseAt = n.word("serve-read", "be looking at something else");
+  const elseAt = n.word("serve-read", "something changes");
   const oneAt = n.beat("serve-both").from;
   const trainAt = n.word("serve-both", "training", { nth: 1 });
   const servingAt = n.word("serve-both", "serving");
@@ -178,7 +178,7 @@ export const ServeScene: React.FC = () => {
           It has learned its digits
         </Line>
         <Line at={elseAt - 2} out={out} x={COL} y={gridTop + 456} size={36} weight={600}>
-          It’s looking at <span style={{ color: ACCENT_INK }}>something else</span>
+          <span style={{ color: ACCENT_INK }}>Something changes</span> on the way in, or out
         </Line>
 
         {/* ── One picture, both paths ── */}

@@ -36,9 +36,9 @@ export const SayScene: React.FC = () => {
   const noAt = n.word("say", "No", { nth: 1 });
   const thisAt = n.word("say", "Ship this one");
   const sureAt = n.word("say", "say how sure you are");
-  const holdsAt = n.word("say", "it holds as long as");
+  const holdsAt = n.word("say", "it holds if");
   const outlastsAt = n.word("say", "outlasts that hour");
-  const mindAt = n.word("say-mind", "If one could");
+  const mindAt = n.word("say-mind", "If either could fail");
   const minutesAt = n.word("say-mind", "within minutes");
   const logAt = n.word("say-mind", "read the database's change log");
   const listsAt = n.word("say-mind", "It lists every change");
@@ -51,7 +51,7 @@ export const SayScene: React.FC = () => {
   const closeAt = n.beat("close").from;
   const minuteAt = n.word("close", "in a minute");
   const canAt = n.word("close", "Whether an order can change");
-  const yoursAt = n.word("close", "still yours to ask");
+  const yoursAt = n.word("close", "yours to find out");
   const out = closeAt - 10;
 
   const rowY = [y(312), y(500), y(704)];
@@ -91,16 +91,16 @@ export const SayScene: React.FC = () => {
         </div>
 
         {row(0, sureAt, "How sure you are", [
-          [holdsAt, "It holds as long as no save"],
-          [outlastsAt - 6, <Mark key="m" at={outlastsAt}>outlasts the hour</Mark>],
+          [holdsAt, "It holds if every change moves the stamp,"],
+          [outlastsAt - 14, <React.Fragment key="m">and no save <Mark at={outlastsAt}>outlasts the hour</Mark></React.Fragment>],
         ])}
         <Ink at={thisAt} out={out} style={{ left: FIG_X, top: rowY[0], ...note(29, INK), whiteSpace: "nowrap" }}>
           <span style={{ color: OK_INK }}>Ship the merge</span>, an hour back,
           <br />
-          with the check after it
+          checked before the commit
         </Ink>
         {row(1, mindAt, "What would change it", [
-          [mindAt + 8, "A save that could outlast it,"],
+          [mindAt + 8, "Either one could fail,"],
           [minutesAt - 24, "or numbers needed within minutes:"],
           [logAt, "read the database’s change log"],
         ])}
@@ -161,7 +161,7 @@ export const SayScene: React.FC = () => {
           change?
         </Ink>
         <Ink at={yoursAt} style={{ left: X0, top: y(700), ...body(40), color: BLUE_INK, whiteSpace: "nowrap" }}>
-          That’s yours to ask.
+          That’s yours to find out.
         </Ink>
       </Drift>
     </AbsoluteFill>

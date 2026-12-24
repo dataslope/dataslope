@@ -42,7 +42,7 @@ export const SayScene: React.FC = () => {
 
   const from = n.beat("say").from;
   const sayAt = n.word("say", "what you'd say");
-  const cashAt = n.word("say", "Invoices for cash");
+  const cashAt = n.word("say", "Invoices for billing");
   const mrrAt = n.word("say", "subscriptions by month");
   const whyAt = n.word("say", "the reasons");
   const rulesAt = n.word("say", "on finance's rules");
@@ -51,7 +51,7 @@ export const SayScene: React.FC = () => {
   const keepsAt = n.word("say-late", "keeps its number");
   const landsAt = n.word("say-late", "the difference lands");
   const testsFrom = n.beat("say-tests").from;
-  const testAt = [n.word("say-tests", "one row per"), n.word("say-tests", "four pieces that add up"), n.word("say-tests", "invoices that match")];
+  const testAt = [n.word("say-tests", "one row per"), n.word("say-tests", "four pieces that add up"), n.word("say-tests", "invoices and active")];
   const cantAt = n.word("say-limit", "what they can't catch");
   const allAt = n.word("say-limit", "All three passed");
   const firstAt = n.word("say-limit", "June's first explanation");
@@ -60,7 +60,7 @@ export const SayScene: React.FC = () => {
 
   const out = testsFrom - 6;
   const lines = [
-    { what: "Cash", answer: "Invoices", at: cashAt },
+    { what: "Billing", answer: "Invoices", at: cashAt },
     { what: "Recurring revenue", answer: "Subscriptions, by month", at: mrrAt },
     { what: "Why it changed", answer: "Worked out by customer", at: whyAt },
     { what: "The rules", answer: "Finance’s", at: rulesAt },
@@ -77,7 +77,7 @@ export const SayScene: React.FC = () => {
   const june = LATE.months.indexOf(JUN);
   const added = LATE.frozen[JUN];
 
-  const tests = ["One row per subscription per month", "Four pieces that add up to the change", "Invoices that match billing’s own total"];
+  const tests = ["One row per subscription per month", "Four pieces that add up to the change", "Invoices and subscriptions that match billing"];
 
   return (
     <AbsoluteFill>

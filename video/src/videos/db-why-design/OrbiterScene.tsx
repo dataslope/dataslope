@@ -126,7 +126,7 @@ export const OrbiterScene: React.FC = () => {
       />
 
       <Drift from={from} to={end} amount={0.014} origin="50% 45%">
-        <FigLabel n="7" title="The Mars Climate Orbiter, lost on 23 September 1999" at={yearAt - 4} x={X0} y={y(FIG_FLOW_Y)} />
+        <FigLabel n="7" title="The Mars Climate Orbiter, lost on September 23, 1999" at={yearAt - 4} x={X0} y={y(FIG_FLOW_Y)} />
 
         {program(WROTE.x, WROTE.w, wroteAt - 6, "One program wrote", "pound-force seconds", poundAt)}
         {program(READ.x, READ.w, readAt, "Another read", "newton-seconds", newtonAt)}

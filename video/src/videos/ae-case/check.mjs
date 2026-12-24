@@ -170,6 +170,13 @@ function company() {
 
 const made = company();
 
+/** Billing's own count of the subscriptions paying on each month's last day,
+ *  taken from the generator and not from the tables under test. */
+const active = Array.from({ length: MONTHS }, (_, m) => {
+  const last = iso(m + 1, 0);
+  return made.history.filter((v) => v.status === "active" && v.from <= last && last < v.to).length;
+});
+
 // ── The raw tables, and the design ──────────────────────────────────────────
 const q = (v) => (typeof v === "number" ? String(v) : `'${v}'`);
 const values = (rows) => rows.map((r) => `(${r.map(q).join(", ")})`).join(",\n");
@@ -184,9 +191,9 @@ ${values(made.history.map((v) => [v.sub, v.customer, v.plan, v.status, v.from, v
 CREATE TABLE raw_invoices (invoice_id integer, subscription_id integer, customer_id integer, plan_id text, invoice_date date, amount numeric(10,2));
 INSERT INTO raw_invoices VALUES
 ${values(made.invoices.map((i) => [i.id, i.sub, i.customer, i.plan, i.date, i.amount]))};
-CREATE TABLE billing_totals (month date, billed numeric(12,2));
+CREATE TABLE billing_totals (month date, billed numeric(12,2), active integer);
 INSERT INTO billing_totals VALUES
-${values(billed)};
+${values(billed.map((r, m) => [...r, active[m]]))};
 `;
 /** The case's model, as the screen prints it. */
 const FACT = `SELECT m.month, s.subscription_id, s.customer_id, s.plan_id,
@@ -321,6 +328,9 @@ WHERE f.month = DATE '${JAN1}';`,
   testBilling: `SELECT b.month FROM billing_totals b
 LEFT JOIN (SELECT month, SUM(amount) AS invoiced FROM fact_invoice GROUP BY 1) f ON f.month = b.month
 WHERE f.invoiced IS DISTINCT FROM b.billed;`,
+  testActive: `SELECT b.month FROM billing_totals b
+LEFT JOIN (SELECT month, COUNT(*) FILTER (WHERE mrr > 0) AS paying FROM fact_subscription_month GROUP BY 1) f ON f.month = b.month
+WHERE f.paying IS DISTINCT FROM b.active;`,
 });
 
 const rows = (fig, id) => {
@@ -340,7 +350,7 @@ const [nSwitched, closedOut, opened, discount, monthlyToAnnual, leastMonths, mos
 const [annualInJanuary, onTheFirst] = rows(main, "january")[0].map(num);
 const [nRows, nInvoices, payingInJune, atZero, onTwo] = rows(main, "counts")[0].map(num);
 const change = mrr[JUNE] - mrr[JUNE - 1];
-const failing = Object.fromEntries(["testGrain", "testPiecesSubscription", "testPiecesCustomer", "testBilling"].map((t) => [t, rows(main, t).length]));
+const failing = Object.fromEntries(["testGrain", "testPiecesSubscription", "testPiecesCustomer", "testBilling", "testActive"].map((t) => [t, rows(main, t).length]));
 
 // ── An upgrade backdated into closed months ─────────────────────────────────
 /** One starter subscription, active and unchanged all year. In June, support
@@ -461,6 +471,7 @@ const claims = [
   ["turn-why", "from monthly to annual"],
   ["turn-cash", "second-best month"],
   ["say-tests", `${below100(3)} tests`],
+  ["say-tests", "invoices and active subscriptions that match billing's own totals"],
   ["turn-june", `grew by ${said(change + discount)}`],
 ];
 for (const [id, phrase] of claims) if (!text(id).includes(phrase)) problems.push(`script.ts "${id}" does not say "${phrase}"`);

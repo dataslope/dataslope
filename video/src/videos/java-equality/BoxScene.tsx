@@ -34,9 +34,10 @@ export const BoxScene: React.FC = () => {
 
   const start = n.beat("boxing").from;
   const trapAt = n.word("boxing", "sharper trap");
+  const objectAt = n.word("boxing", "an object");
+  const boxingAt = n.word("boxing", "That is boxing");
   const boxAt = n.word("boxing", "Box", { nth: 1 });
   const n127At = n.word("boxing", "one hundred twenty-seven");
-  const intsAt = n.word("boxing", "two Integers");
   const eqAt = n.word("boxing", "equals equals");
   const trueAt = n.word("boxing", "true");
   const box128At = n.word("boxing-128", "Box");
@@ -54,7 +55,7 @@ export const BoxScene: React.FC = () => {
     alignItems: "center",
     whiteSpace: "nowrap",
   });
-  const shelf = pop(frame, intsAt - 6, fps, 16);
+  const shelf = pop(frame, objectAt - 4, fps, 16);
   const outAt: Record<number, number> = {
     [SAME_127]: trueAt,
     [SAME_128]: falseAt,
@@ -120,7 +121,7 @@ export const BoxScene: React.FC = () => {
         </span>
       </Ink>
 
-      <Fig n="3" at={boxAt - 8} x={LEFT} y={y(330)}>
+      <Fig n="3" at={boxingAt - 2} x={LEFT} y={y(330)}>
         Two boxings of 127, then two of 128
       </Fig>
       <Ink at={trueAt - 8} dur={12} style={{ left: OUT_X, top: y(330) }}>

@@ -13,7 +13,7 @@ const SCALE = { x0: 420, x1: 1620 };
 const BAR_H = 92;
 const ROWS = [
   { mix: "women" as Group, top: 404, rate: TOTAL.women.rate, head: "Where women applied", sub: "The mix they actually sent" },
-  { mix: "men" as Group, top: 596, rate: WOMEN_AT_MEN_MIX, head: "Where men applied", sub: "The men’s mix instead" },
+  { mix: "men" as Group, top: 596, rate: WOMEN_AT_MEN_MIX, head: "Where men applied", sub: "Women’s rates, men’s mix" },
 ];
 const px = (rate: number) => SCALE.x0 + (SCALE.x1 - SCALE.x0) * rate;
 const shade = (d: Dept): Step => (d.rate >= 0.5 ? 300 : d.rate >= 0.3 ? 500 : d.rate >= 0.2 ? 700 : 900);
@@ -49,8 +49,10 @@ export const WeightScene: React.FC = () => {
   const { y, h } = useLayout();
   const start = n.beat("average").from;
   const weightedAt = n.word("average", "weighted");
-  const leanedAt = n.word("leaned", "hardest");
+  const leanedAt = n.word("leaned", "leaned on");
+  const hardestAt = n.word("leaned", "hardest");
   const mixAt = n.word("swap", "men's mix");
+  const ownAt = n.word("swap", "their own");
   const fiftyTwoAt = n.word("swap", "fifty-two");
   const aheadAt = n.word("swap", "Ahead");
   const growAt = [start + 10, fiftyTwoAt - 14];
@@ -82,7 +84,7 @@ export const WeightScene: React.FC = () => {
           <React.Fragment key={r.mix}>
             <Ink at={at} dur={14} style={{ left: 120, top: top + 2, whiteSpace: "nowrap" }}>
               <div style={{ ...body(28), color: INK, lineHeight: 1.15 }}>{r.head}</div>
-              <div style={{ ...note(22, INK_SOFT), marginTop: 4 }}>{r.sub}</div>
+              <div style={{ ...note(22, INK_SOFT), marginTop: 4, opacity: i === 0 ? 1 : ease(frame, ownAt - 2, 12) }}>{r.sub}</div>
             </Ink>
             <Note at={at + 6} x={120} y={top + 82}>
               <MixStrip group={r.mix} x={0} top={0} width={240} />
@@ -115,7 +117,7 @@ export const WeightScene: React.FC = () => {
       {/* The leaning: almost all of the women's weight sat on C to F. */}
       <Note at={leanedAt - 2} x={SCALE.x0 + 14} y={y(ROWS[0].top) + h(BAR_H) + 12}>
         <span style={{ ...note(22, INK), ...halo }}>
-          <b style={{ color: COLOR_INK.women }}>{pct(1 - EASY_SHARE.women, 0)}</b> of the weight on C to F, the four hardest
+          <b style={{ color: COLOR_INK.women }}>{pct(1 - EASY_SHARE.women, 0)}</b> of the weight on C to F<span style={{ opacity: ease(frame, hardestAt - 2, 10) }}>, the four hardest</span>
         </span>
       </Note>
 

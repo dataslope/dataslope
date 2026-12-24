@@ -30,6 +30,8 @@ export const TreeScene: React.FC = () => {
   const threeAt = n.word("repeat", "Fib of three");
   const twoAt = n.word("repeat", "fib of two");
   const branchAt = n.word("repeat", "Each repeat");
+  const stackAt = n.word("stack", "The stack");
+  const waitingAt = n.word("stack", "still waiting");
   const pathAt = n.word("stack", "one path");
   const deepAt = n.word("stack", "five calls deep");
   const depthAt = n.word("point", "Depth");
@@ -40,6 +42,8 @@ export const TreeScene: React.FC = () => {
   const pos = NAIVE_TREE.map((c) => [nodeX(c.slot), y(levelTop(c.depth))] as const);
   const onPath = new Set(DEEP_PATH);
   const pathStep = Math.max(3, (deepAt - pathAt) / DEEP_PATH.length);
+  /** The first call goes on the stack as "still waiting" is said, the rest down the path. */
+  const frameAt = (k: number) => (k === 0 ? waitingAt : pathAt + k * pathStep);
   const shown = NAIVE_TREE.filter((c) => frame >= appearAt(c.i) + 4).length;
   const ringOut = ease(frame, pathAt - 10, 10);
   const stackDim = ease(frame, depthAt - 2, 12);
@@ -67,7 +71,7 @@ export const TreeScene: React.FC = () => {
             to={pos[c.i]}
             draw={ease(frame, appearAt(c.i) - 3, 8)}
             color={onPath.has(c.i) && frame >= pathAt - 2 ? INK : INK_SOFT}
-            width={onPath.has(c.i) ? 1.8 + 2.2 * ease(frame, pathAt + DEEP_PATH.indexOf(c.i) * pathStep, 8) : 1.8}
+            width={onPath.has(c.i) ? 1.8 + 2.2 * ease(frame, frameAt(DEEP_PATH.indexOf(c.i)), 8) : 1.8}
           />
         ),
       )}
@@ -84,7 +88,7 @@ export const TreeScene: React.FC = () => {
             to={c.repeat ? "repeat" : "call"}
             mix={c.repeat ? ease(frame, branchAt - 2 + (c.i % 5) * 1.5, 12) : 0}
             ring={ringOn === null ? 0 : ease(frame, ringOn - 2 + (c.i % 3) * 3, 12) * (1 - ringOut)}
-            glow={k < 0 ? 0 : ease(frame, pathAt + k * pathStep, 8) * 0.9}
+            glow={k < 0 ? 0 : ease(frame, frameAt(k), 8) * 0.9}
           />
         );
       })}
@@ -110,11 +114,11 @@ export const TreeScene: React.FC = () => {
       />
 
       {/* The stack at its deepest: the calls open on that one path. */}
-      <Ink at={pathAt - 6} dur={14} style={{ left: SIDE_X, top: y(452), width: SIDE_W, opacity: 1 - stackDim * 0.6 }}>
+      <Ink at={stackAt - 2} dur={14} style={{ left: SIDE_X, top: y(452), width: SIDE_W, opacity: 1 - stackDim * 0.6 }}>
         <span style={label(22, INK_SOFT)}>The call stack, at its deepest</span>
       </Ink>
       {DEEP_PATH.map((i, k) => {
-        const p = ease(frame, pathAt + k * pathStep, 8);
+        const p = ease(frame, frameAt(k), 8);
         if (p <= 0) return null;
         const top = y(STACK_BASE) - (k + 1) * h(FRAME_H + FRAME_GAP) + h(FRAME_GAP);
         return (

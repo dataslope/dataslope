@@ -112,7 +112,7 @@ export const script: NarrationScript = {
     },
     {
       id: "fast",
-      text: "The assistant has an answer ready. The learning rate's too high, so lower it. Use a bigger network. Train for longer.",
+      text: "The usual advice comes fast. The learning rate's too high, so lower it. Use a bigger network. Train for longer.",
       pauseAfter: 0.5,
     },
     {
@@ -163,7 +163,7 @@ export const script: NarrationScript = {
     },
     {
       id: "full-tempt",
-      text: "This time, though, the assistant's advice works. A much bigger network, trained for much longer, takes the loss down to point oh two. You could stop here.",
+      text: "This time, though, the usual advice works. A much bigger network, trained for much longer, takes the loss down to point oh two. You could stop here.",
       pauseAfter: 0.9,
     },
     {
@@ -171,7 +171,7 @@ export const script: NarrationScript = {
       text: "But show it digits it hasn't seen, and it scores one in ten. That's guessing again.",
       pauseAfter: 0.7,
     },
-    { id: "full-turn", text: "It memorized every answer, the way it memorized that batch, and nothing carried over. Time to look at the answers." },
+    { id: "full-turn", text: "It memorized every answer, and nothing carried over. Plain overfitting would still beat guessing, so look at the answers." },
 
     // ── The pairs ─────────────────────────────────────────────────────────
     {
@@ -204,7 +204,7 @@ export const script: NarrationScript = {
     },
     {
       id: "serve-read",
-      text: "Read this number too. Guessing would get about thirty-five. To miss every single one, a model has to have learned its digits, and be looking at something else.",
+      text: "Read this number too. Guessing would get about thirty-five. To miss every single one, a model has to have learned its digits. So something changes on the way in, or on the way out.",
       pauseAfter: 0.7,
     },
     {
@@ -223,7 +223,7 @@ export const script: NarrationScript = {
     },
     {
       id: "say-checks",
-      text: "The first loss, against the log of the number of classes. One batch, down to almost nothing. A few pairs, from the middle of the file. And one example, through both paths.",
+      text: "The first loss, against the log of the number of classes. One batch, down to almost nothing. As many labels as pictures, and a few pairs from the middle. And one example, through both paths.",
       pauseAfter: 1.1,
     },
     {

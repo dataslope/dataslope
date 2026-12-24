@@ -112,7 +112,7 @@ export const script: NarrationScript = {
     {
       id: "finish",
       scene: true,
-      text: "Start with the finishers. Someone who gives up on the product in week two never gets to call four. So the finishers are customers who hadn't left, and they'd renew more often even if the calls did nothing.",
+      text: "Start with the finishers. Someone who gives up on the product in week two never gets to call four. So the finishers are customers who hadn't left, and they'd renew more often even if the calls did nothing. That's survivorship bias.",
       pauseAfter: 0.7,
     },
     {
@@ -185,12 +185,12 @@ export const script: NarrationScript = {
     },
     {
       id: "say-know",
-      text: "Since April, about three more customers in every hundred renew. That doesn't pay for the calls, and I can't say yet that the calls did it.",
+      text: "Since April, about three more customers in every hundred renew. Three wouldn't pay for the calls, and I can't say yet that the calls did it.",
       pauseAfter: 0.6,
     },
     {
       id: "say-next",
-      text: "So don't roll them out, and don't cancel them. From tomorrow, flip a coin for each new customer, and offer the calls to half.",
+      text: "So don't keep them for good, and don't cancel them. From tomorrow, flip a coin for each new customer, and offer the calls to half.",
     },
     {
       id: "say-enough",
@@ -199,7 +199,7 @@ export const script: NarrationScript = {
     },
     {
       id: "say-change",
-      text: "Agree on the rule today. If the half with the calls comes out five points ahead, offer them to everyone. If it's three again, they cost more than they bring in, so stop.",
+      text: "Agree on the rule today. Five points ahead or more, offer them to everyone. Anything less, stop: our best guess would be that they cost more than they bring in.",
       pauseAfter: 0.8,
     },
 

@@ -44,7 +44,7 @@ import {
 
 /**
  * The turn. The mended loop's full run, ten passes: 2.30 to 2.25. Then the
- * assistant's advice, on the same chart and the same axes, which stretch from
+ * usual advice, on the same chart and the same axes, which stretch from
  * 10 passes to 150: the bigger network's loss falls to 0.02, in green, with a
  * check beside it. Then the script gives its place to the digits the model
  * hasn't seen, and the green line turns red with them.
@@ -69,8 +69,8 @@ export const FullScene: React.FC = () => {
   const scoresAt = n.word("full-held", "it scores one in ten");
   const guessAt = n.word("full-held", "That's guessing again");
   const everyAt = n.word("full-turn", "It memorized every answer");
-  const carriedAt = n.word("full-turn", "nothing carried over");
-  const lookAt = n.word("full-turn", "Time to look");
+  const plainAt = n.word("full-turn", "Plain overfitting");
+  const lookAt = n.word("full-turn", "so look at the answers");
   const end = n.beat("full-turn").to;
 
   const stretch = glide(frame, longerAt + 4, 34);
@@ -177,8 +177,8 @@ export const FullScene: React.FC = () => {
           Digits it trained on
         </MarksHead>
         <div style={{ position: "absolute", left: X0, top: barTop + 48, width: MARKS_W * ease(frame, everyAt + 4, 26), height: 26, borderRadius: 4, background: OK }} />
-        <Line at={carriedAt} x={X0} y={barTop + 92} size={24} color={INK_SOFT}>
-          Every answer by heart<Fade at={lookAt}>, so look at the answers: the labels</Fade>
+        <Line at={plainAt} x={X0} y={barTop + 92} size={24} color={INK_SOFT}>
+          Plain overfitting would still beat guessing<Fade at={lookAt}>, so look at the labels</Fade>
         </Line>
       </Drift>
     </AbsoluteFill>

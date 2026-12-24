@@ -100,7 +100,7 @@ export const PASSED = { share: 73, by: "Jones and Bergen, PNAS, 2026" };
 
 /** Hutchins, "The Georgetown-IBM experiment demonstrated in January 1954":
  *  "250 words, 6 rules, limited sentences (just over 60)". */
-export const DEMO = { date: "7 January 1954", words: 250, rules: 6, sentences: 60 };
+export const DEMO = { date: "January 7, 1954", words: 250, rules: 6, sentences: 60 };
 /** Leon Dostert's forecast, "five, perhaps three, years hence" (Christian
  *  Science Monitor, via Hutchins): set in GeorgetownScene with its two
  *  numbers marked as they are said. */

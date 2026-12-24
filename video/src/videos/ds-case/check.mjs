@@ -293,7 +293,7 @@ says("stay", `${words(Math.round(use.rule)).replace(/^./, (c) => c.toUpperCase()
 says("stay", `The other ${words(use.stay).replace(/^a /, "")} stay`);
 says("stay-report", `${words(use.stay)} customers saved`);
 says("hold", `the top ${words(2 * use.calls)}`);
-says("hold", `${words(toss.leaversPerHalf)} leavers a month instead of ${words(Math.round(use.rule))}`);
+says("hold", `${words(toss.leaversPerHalf)} salons a month that were about to leave, instead of ${words(Math.round(use.rule))}`);
 check(toss.months > 3 && toss.months < 4, "three or four months");
 
 console.log(results.runtime);

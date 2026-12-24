@@ -40,6 +40,7 @@ export const CollapseScene: React.FC = () => {
   const zeroAt = n.word("collapse", "nearly zero");
   const sevenAt = n.word("collapse", "seven in ten");
   const twoAt = n.word("collapse", "two in ten thousand");
+  const outOfAt = n.word("collapse", "ten thousand do");
   const leave = leaveAt(n.beat("rule").from);
 
   const base = y(HIST_BASE);
@@ -151,7 +152,7 @@ export const CollapseScene: React.FC = () => {
       {/* The count, and what it is out of on a line under it: one size per line. */}
       <Note at={twoAt} x={COL[2]} y={row(1) - 6}>
         <div style={{ ...headline(44), color: COLOR_INK.a }}>{DIFFS_PAST_25}</div>
-        <div style={{ ...note(22, INK_SOFT), marginTop: 4, whiteSpace: "nowrap" }}>of {PAIRS.toLocaleString("en-US")}</div>
+        <div style={{ ...note(22, INK_SOFT), marginTop: 4, whiteSpace: "nowrap", opacity: ease(frame, outOfAt, 12) }}>of {PAIRS.toLocaleString("en-US")}</div>
       </Note>
 
       <Note at={sameAt + 20} x={TABLE_X} y={row(2) + LEGEND_DROP} width={TABLE_W}>

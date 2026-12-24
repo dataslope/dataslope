@@ -32,7 +32,7 @@ const ticketsOn = (morning: number) => (morning > CANCELS ? 1 : 0);
 const BIG: React.CSSProperties = { ...headline(122), fontVariantNumeric: "tabular-nums lining-nums" };
 
 /** The morning the line stands on, as a date. */
-const dateOf = (morning: number) => (morning >= JULY ? `${morning - JULY + 1} July` : `${morning - JUNE + 1} June`);
+const dateOf = (morning: number) => (morning >= JULY ? `July ${morning - JULY + 1}` : `June ${morning - JUNE + 1}`);
 
 /** Calmer than ease(): the line has to be seen travelling. */
 const glide = (frame: number, at: number, dur: number) =>
@@ -65,7 +65,9 @@ export const LeakScene: React.FC = () => {
   const areAt = n.word("leak-one", "are the days since");
   const countedAt = n.word("leak-why", "counted");
   const julyAt = n.word("leak-why", "the first of July");
-  const alreadyAt = n.word("leak-why", "The cancellation");
+  const alreadyAt = n.word("leak-why", "after the cancellation");
+  const leakAt = n.word("leak-why", "That's leakage");
+  const inDataAt = n.word("leak-why", "the answer was already");
   const againAt = n.word("asof", "So count every column");
   const slideAt = n.word("asof", "as it stood");
   const landAt = n.word("asof", "the first of June", { edge: "end" });
@@ -117,13 +119,13 @@ export const LeakScene: React.FC = () => {
         {old}
       </Say>
       <Say x={x + 4} y={colY + 170} at={julyAt} style={soft(24)}>
-        1 July
+        July 1
       </Say>
       <Say x={x + 278} y={colY + 38} at={slideAt} style={{ ...BIG, color: mix(CANCEL, INK, landed) }}>
         <Mark at={markAt}>{value}</Mark>
       </Say>
       <Say x={x + 282} y={colY + 170} at={landAt} style={soft(24)}>
-        1 June
+        June 1
       </Say>
       <Svg opacity={ease(frame, slideAt, 12)}>
         <line x1={x + 158} x2={x + 238} y1={colY + 108} y2={colY + 108} stroke={INK} strokeWidth={3} />
@@ -144,8 +146,9 @@ export const LeakScene: React.FC = () => {
       <Sfx name="el-scratch" at={scoreAt} level={-34} />
 
       <Drift from={from} to={end + 40}>
-        <Headline lead="Check the score" turn="against that morning." at={from} turnAt={againstAt} size={66} top={118} out={againAt - 6} />
-        <Headline lead="Count every column again," turn="as of 1 June." at={againAt} turnAt={landAt - 18} size={66} top={118} out={worseAt - 10} />
+        <Headline lead="Check the score" turn="against that morning." at={from} turnAt={againstAt} size={66} top={118} out={leakAt - 8} />
+        <Headline lead="Leakage:" turn="the answer was in the data." at={leakAt} turnAt={inDataAt} size={66} top={118} out={againAt - 6} />
+        <Headline lead="Count every column again," turn="as of June 1." at={againAt} turnAt={landAt - 18} size={66} top={118} out={worseAt - 10} />
         <Headline lead="A worse score," turn="and one you can believe." at={worseAt} turnAt={believeAt} size={66} top={118} />
 
         {/* What the tree leans on. */}
@@ -250,7 +253,7 @@ export const LeakScene: React.FC = () => {
           Salon {SALON.id}
         </Say>
         <Say x={dayX(CANCELS + 0.5)} y={lane - 72} at={phonesAt} center style={line(25, stands < CANCELS + 0.5 ? ds("gray", 400) : CANCEL_INK)}>
-          {SALON.cancelDay} June: phones support and cancels
+          June {SALON.cancelDay}: phones support and cancels
         </Say>
         <Say x={(dayX(CANCELS + 0.5) + dayX(JULY)) / 2} y={lane + 52} at={quietAt + 10} out={slideAt - 6} center style={line(25, CANCEL_INK)}>
           {SALON.july.days_since_login} days
@@ -292,7 +295,7 @@ export const LeakScene: React.FC = () => {
           {ASOF.auc.toFixed(2)}
         </Say>
         <Say x={dayX(JUNE) + 370} y={otherY(0) + 128} at={seventyAt + 10} style={soft(24)}>
-          ROC-AUC, as of 1 June
+          ROC-AUC, as of June 1
         </Say>
       </Drift>
     </AbsoluteFill>

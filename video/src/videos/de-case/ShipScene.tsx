@@ -39,7 +39,7 @@ export const ShipScene: React.FC = () => {
   const nothingAt = n.word("ship-merge", "changes nothing");
   const idsAt = n.word("ship-gone", "Fetch just the ids");
   const goneAt = n.word("ship-gone", "mark the orders");
-  const beforeAt = n.word("ship-check", "before finance sees");
+  const beforeAt = n.word("ship-check", "before you commit");
   const compareAt = n.word("ship-check", "compare the count");
   const sameAt = n.word("ship-check", "as of the same moment");
   const differAt = n.word("ship-check", "If they differ");
@@ -159,9 +159,9 @@ export const ShipScene: React.FC = () => {
           Read an order twice: <span style={{ color: OK_INK, opacity: ease(frame, nothingAt, 10) }}>still one row</span>
         </Ink>
 
-        {/* The check, before finance reads. */}
+        {/* The check, before anything is committed. */}
         <Ink at={beforeAt} style={{ left: FIG_X, top: top - 38, ...label(23, INK), whiteSpace: "nowrap" }}>
-          The check, before finance sees it<span style={{ opacity: ease(frame, sameAt, 10), color: INK_SOFT }}>, both as of 2:00</span>
+          The check, before you commit<span style={{ opacity: ease(frame, sameAt, 10), color: INK_SOFT }}>, both as of 2:00</span>
         </Ink>
         <DataTable
           g={checkG}
@@ -173,11 +173,11 @@ export const ShipScene: React.FC = () => {
         <Ink at={differAt - 14} style={{ left: FIG_X, top: checkG.rowTop(2) + 24, ...note(26, INK), whiteSpace: "nowrap", display: "flex", gap: 12, alignItems: "center" }}>
           <Tick at={differAt - 12} size={23} />
           <span>
-            <span style={{ color: OK_INK }}>Same:</span> finance reads it
+            <span style={{ color: OK_INK }}>Same:</span> commit it
           </span>
         </Ink>
         <Ink at={differAt} style={{ left: FIG_X + 400, top: checkG.rowTop(2) + 24, ...note(26, INK), whiteSpace: "nowrap" }}>
-          <span style={{ color: ACCENT_INK }}>Different:</span> stop<span style={{ opacity: ease(frame, pageAt, 8) }}>, and page someone</span>
+          <span style={{ color: ACCENT_INK }}>Different:</span> undo it<span style={{ opacity: ease(frame, pageAt, 8) }}>, and page someone</span>
         </Ink>
 
         {/* Three versions over the same nights. */}

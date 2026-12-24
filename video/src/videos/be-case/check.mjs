@@ -493,7 +493,7 @@ const claims = [
   ["fix-flat", "the fix sends one each time", ran.flat.fix.every((q) => q === 1)],
   ["limit", `fifty parcels, ${words(r50)} queries`, r50 === 51],
   ["guard", "it used two parcels, so it passed", ran.tests.releaseTest.release.passed && ran.tests.releaseTest.fix.passed],
-  ["guard", "fails if twenty parcels take more than two do", !ran.tests.countTest.release.passed && ran.tests.countTest.fix.passed],
+  ["guard", "fails if twenty parcels take more queries than two parcels do", !ran.tests.countTest.release.passed && ran.tests.countTest.fix.passed],
   ["guard", "the middle barely moved", during.median - before.median < 15],
   ["say", "a query for every parcel", ran.queries.release.every((q, i) => q === ran.parcels[i] + 1)],
   ["say", "one query, however long the list", ran.queries.fix.every((q) => q === 1)],

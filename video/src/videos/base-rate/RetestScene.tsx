@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
-import { headline, INK, INK_SOFT, label, note } from "../../editorial/style";
+import { headline, HIGHLIGHT, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { FigLabel, Ink, Note } from "../../editorial/ui";
 import { useNarration } from "../../narration/NarrationContext";
 import { COLOR, COLOR_INK, COUNT, POSITIVES, PPV, PPV2, PREVALENCE, SENSITIVITY, SPECIFICITY, num, pct } from "./data";
@@ -29,6 +29,9 @@ export const RetestScene: React.FC = () => {
   const ninetyOneAt = n.word("answer", "ninety-one");
   const ruleAt = n.beat("rule").from;
   const rareAt = n.word("rule", "ask how rare");
+  /** How rare it is, before any test: marked as the rule asks for it. */
+  const thingAt = n.word("rule", "the thing is");
+  const rareMark = ease(frame, thingAt + 8, 24);
 
   const sx = (p: number) => SCALE.x0 + (SCALE.x1 - SCALE.x0) * p;
   const line = y(SCALE.top);
@@ -158,8 +161,16 @@ export const RetestScene: React.FC = () => {
           from="up"
           style={{ textAlign: m.below ? "left" : "center" }}
         >
-          <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>
-            {m.text}: <b style={{ color: m.ink }}>{pct(m.p, m.p < 0.01 ? 1 : 0)}</b>
+          <span
+            style={{
+              ...note(22, INK),
+              whiteSpace: "nowrap",
+              ...(m.below
+                ? { padding: "3px 8px", margin: "0 -8px", background: `linear-gradient(${HIGHLIGHT}, ${HIGHLIGHT}) no-repeat 0 0 / ${rareMark * 100}% 100%` }
+                : {}),
+            }}
+          >
+            {m.text}: <b style={{ color: m.below && rareMark > 0.5 ? INK : m.ink }}>{pct(m.p, m.p < 0.01 ? 1 : 0)}</b>
           </span>
         </Note>
       ))}

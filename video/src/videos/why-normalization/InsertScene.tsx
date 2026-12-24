@@ -15,6 +15,7 @@ import {
   Headline,
   Listing,
   MARK_BAD,
+  MARK_KEY,
   RIGHT_X,
   ROW_H,
   TABLE_Y,
@@ -39,6 +40,7 @@ export const InsertScene: React.FC = () => {
   const alanAt = n.word("insert", "Alan");
   const signsAt = n.word("insert", "signs up");
   const yetAt = n.word("insert", "hasn't");
+  const orderAt = n.word("refused", "is an order");
   const noIdAt = n.word("refused", "no order ID");
   const refusedAt = n.word("refused", "refused");
 
@@ -80,7 +82,11 @@ export const InsertScene: React.FC = () => {
         ]}
         at={open + 6}
         numeric={[F.id]}
-        marks={[{ row: ghost, col: F.id, at: noIdAt, color: MARK_BAD }]}
+        marks={[
+          // Every row here is an order: each has its order ID, and this one can't.
+          ...FLAT_ROWS.map((_, i) => ({ row: i, col: F.id, at: orderAt - 2 + i * 4, color: MARK_KEY })),
+          { row: ghost, col: F.id, at: noIdAt, color: MARK_BAD },
+        ]}
       />
       <Note at={refusedAt + 8} x={RIGHT_X} y={g.rowMid(ghost) - 15}>
         <span style={{ ...note(22, ACCENT_INK), whiteSpace: "nowrap" }}>Refused, so Alan is not stored</span>

@@ -57,6 +57,7 @@ export const SplitScene: React.FC = () => {
   const open = n.beat("split").from - 10;
   const fixesAt = n.word("split", "fixes");
   const splitAt = n.word("split", "splitting");
+  const eachAt = n.word("customers", "each customer");
   const onceAt = n.word("customers", "once");
   const idAt = n.word("fk", "customer ID");
   const keyAt = n.word("fk", "foreign key");
@@ -154,7 +155,10 @@ export const SplitScene: React.FC = () => {
         at={splitAt}
         numeric={[C.id]}
         colInk={{ [C.id]: KEY_INK }}
-        marks={[{ row: 0, col: C.email, at: onceAt }]}
+        marks={[
+          { row: 0, col: C.email, at: onceAt },
+          ...CUSTOMERS.map((_, i) => ({ row: i, col: C.id, at: eachAt - 2 + i * 4, color: MARK_KEY })),
+        ]}
         swaps={[{ row: 0, col: C.email, at: updateAt, value: CUSTOMERS_AFTER[0][C.email] ?? "" }]}
         bands={[{ row: 1, at: leavesAt }]}
       />

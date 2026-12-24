@@ -143,7 +143,7 @@ export const RuleScene: React.FC = () => {
         <div style={{ ...headline(58), color: SET_INK, fontVariantNumeric: "tabular-nums lining-nums" }}>
           {fmt(MILLION.setNs, 1)} ns
         </div>
-        <div style={{ ...body(30, true), color: INK_SOFT, marginTop: 10 }}>
+        <div style={{ ...body(30, true), color: INK_SOFT, marginTop: 10, opacity: ease(frame, freeAt + 14, 14) }}>
           where a scan of the list takes {fmt(MILLION.listMs)} ms
         </div>
       </Ink>

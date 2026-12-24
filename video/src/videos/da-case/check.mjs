@@ -274,7 +274,9 @@ says("say-enough", `a gap of ${words(NEEDED)}`);
 check(new Date(Date.UTC(2026, 7, 31 + 30)).toISOString().slice(5, 10) === "09-30", "the last renewal isn't September 30");
 says("say-enough", "the end of September");
 says("say-change", `${words(NEEDED)} points ahead`);
-says("say-change", `${words(honest)} again`);
+check(honest < NEEDED, "the three isn't under what the calls need");
+says("say-know", `${words(honest)} wouldn't pay`);
+says("say-change", "Anything less, stop");
 says("close", `plus ${words(fast)}, minus ${words(-flip)}, plus ${words(honest)}`);
 
 // ── results.json ────────────────────────────────────────────────────────────
