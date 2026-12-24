@@ -9,12 +9,13 @@ const all = [
   { tag: "b", key: "B", pieces: ["B-open", "B-1"], chapters: ["Part 0 - Only"] },
   { tag: "alone", pieces: ["Solo"] },
 ];
-const prints = Object.fromEntries(all.flatMap((r) => r.pieces).map((id) => [id, { rendered: "2026-12-01" }]));
+const captions = { A: "cap-a", B: "cap-b", Solo: "cap-solo" };
+const prints = Object.fromEntries(all.flatMap((r) => r.pieces).map((id) => [id, { rendered: "2026-12-01", captions: captions[id] }]));
 const published = {
-  A: { pieces: stitchedFrom(all[0], prints), chapters: ["0:00 Unit 1 - First", "1:02:03 Unit 2 - Second"] },
-  B: { pieces: stitchedFrom(all[1], prints), chapters: ["0:00 Part 0 - Only"] },
+  A: { pieces: stitchedFrom(all[0], prints), chapters: ["0:00 Unit 1 - First", "1:02:03 Unit 2 - Second"], captions: "cap-a" },
+  B: { pieces: stitchedFrom(all[1], prints), chapters: ["0:00 Part 0 - Only"], captions: "cap-b" },
 };
-const run = (x) => planRun({ all, stale: new Map(), prints, published, ...x });
+const run = (x) => planRun({ all, stale: new Map(), prints, published, captions, ...x });
 const ids = (pieces) => pieces.map((p) => p.id);
 
 test("every video is released once: in its series, in Statistics Unit 5, or on its own", () => {
@@ -38,7 +39,7 @@ test("a series' videos share one Studio folder, which names its release", () => 
 });
 
 test("nothing changed: nothing renders and nothing is stitched", () => {
-  assert.deepEqual(run({}), { now: [], later: [], stitch: [], waiting: [] });
+  assert.deepEqual(run({}), { now: [], later: [], stitch: [], waiting: [], caption: [] });
 });
 
 test("one changed video renders alone, and only its series is stitched", () => {
@@ -51,6 +52,22 @@ test("a stand-alone video renders without touching a series", () => {
   const w = run({ stale: new Map([["Solo", "changed"]]) });
   assert.deepEqual(ids(w.now), ["Solo"]);
   assert.deepEqual(w.stitch, []);
+  // It renders without captions, so they go in after.
+  assert.deepEqual(w.caption, ["Solo"]);
+});
+
+test("a published video with no captions, or older ones, gets them with nothing rendered", () => {
+  const w = run({ captions: { ...captions, A: "new", Solo: "new" } });
+  assert.deepEqual(w.now, []);
+  assert.deepEqual(w.stitch, ["A"]);
+  assert.deepEqual(w.caption, ["Solo"]);
+  const { captions: _, ...bare } = prints.Solo;
+  assert.deepEqual(run({ prints: { ...prints, Solo: bare } }).caption, ["Solo"]);
+});
+
+test("a stand-alone video that is out of date and not rendering now is not captioned", () => {
+  const w = run({ stale: new Map([["Solo", "changed"], ["A-1", "changed"]]), only: ["A-1"], captions: { ...captions, Solo: "new" } });
+  assert.deepEqual(w.caption, []);
 });
 
 test("a series waits while a piece of it is out of date and not in this run", () => {
