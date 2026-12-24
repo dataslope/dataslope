@@ -172,8 +172,18 @@ for (const { id, route, ready } of ENGINES) {
     await save(page, "1 cell");
     await expectRows(page, ["79|item 79", "77|item 77 b", "76|item 76"]);
     await expect(pager).toContainText("of 10 · filtered from 128");
+    // So does undoing the save, in the order the rows are in by then.
+    await sortBy(page, "label");
+    await expectRows(page, ["7|item 7", "70|item 70"]);
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    await expect(rows(page).filter({ hasText: "item 77 b" })).toHaveCount(0, { timeout: 20_000 });
+    await expectRows(page, ["7|item 7", "70|item 70"]);
+    await expect(pager).toContainText("of 10 · filtered from 128");
+    await expect(
+      page.locator(".sql-result-table thead th").filter({ hasText: "label" }).first(),
+    ).toHaveAttribute("aria-sort", "ascending");
     await filter.fill("");
-    await expectRows(page, ["130|item 130", "128|item 128"]);
+    await expect(pager).toContainText("of 128");
   });
 
   test(`${id}: a table without a primary key saves and undoes the row that was edited`, async ({

@@ -771,8 +771,6 @@ function ResultViewImpl({
   const [commitUndo, setCommitUndo] = useState<{
     tableName: string;
     reverseUpdates: readonly CellUpdate[];
-    refetchSql?: string;
-    refetchBaseSql?: string;
     cellCount: number;
   } | null>(null);
   const commitUndoTimerRef = useRef<number | null>(null);
@@ -1289,16 +1287,13 @@ function ResultViewImpl({
     (
       setIdx: number,
       set: QueryExecResult,
-      { filtered = true }: { filtered?: boolean } = {},
     ): { refetchSql?: string; refetchBaseSql?: string } => {
       const pkCols = pkColumnsForSet(set) ?? [];
       const baseSql = result?.lazyBaseSql ?? result?.lazySql;
       if (baseSql) {
         // Only a filter the engine applied: the grid does the rest itself.
         const filterText =
-          filtered && serverFilterByIndex[setIdx] !== undefined
-            ? (filterByIndex[setIdx] ?? "")
-            : "";
+          serverFilterByIndex[setIdx] !== undefined ? (filterByIndex[setIdx] ?? "") : "";
         const sorting = sortingByIndex[setIdx] ?? [];
         let refetchSql = composeLazyQuery(baseSql, filterText, set.columns, sorting);
         // With no user sort, order the re-fetch by PK: Postgres/DuckDB move
@@ -1395,8 +1390,6 @@ function ResultViewImpl({
         setCommitUndo({
           tableName: sourceTable,
           reverseUpdates: undo,
-          // Undoing clears the filter box, so its reload has no filter.
-          ...refetchQueryFor(setIdx, set, { filtered: false }),
           cellCount: updates.length,
         });
         commitUndoTimerRef.current = window.setTimeout(() => {
@@ -1429,13 +1422,22 @@ function ResultViewImpl({
     }
     const snap = commitUndo;
     setCommitUndo(null);
-    onUpdateRows(
-      snap.tableName,
-      snap.reverseUpdates,
-      snap.refetchSql,
-      snap.refetchBaseSql,
-    );
-  }, [commitUndo, onUpdateRows]);
+    // Reload what is on screen now, which may have been sorted or filtered
+    // again since the save.
+    const set = result?.sets[activeSetClamped];
+    const { refetchSql, refetchBaseSql } = set
+      ? refetchQueryFor(activeSetClamped, set)
+      : {};
+    preserveStateForReload();
+    onUpdateRows(snap.tableName, snap.reverseUpdates, refetchSql, refetchBaseSql);
+  }, [
+    activeSetClamped,
+    commitUndo,
+    onUpdateRows,
+    preserveStateForReload,
+    refetchQueryFor,
+    result,
+  ]);
 
   /** Dismiss the undo offer without reverting. */
   const dismissCommitUndo = useCallback(() => {
