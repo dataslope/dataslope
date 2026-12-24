@@ -65,7 +65,7 @@ export const script: NarrationScript = {
       text: "Now multiply by term frequency, each word's share of its document. Cat is one word in six, so it scores about zero point one eight.",
       pauseAfter: 0.3,
     },
-    { id: "flip", text: "The word the is two in six, times zero. The column that led every row drops to zero.", pauseAfter: 0.5 },
+    { id: "flip", text: "The word the is two words in six, times zero. The column that led every row drops to zero.", pauseAfter: 0.5 },
     {
       id: "distinct",
       text: "What stays high is what only one document says. Cat and mat. Dog and park. Comet and sky.",
@@ -79,6 +79,7 @@ export const script: NarrationScript = {
     },
     {
       id: "rule",
+      quick: ["TF-IDF"],
       scene: true,
       text: "Raw counts reward common words. TF-IDF rewards the words that are frequent here and rare elsewhere.",
     },

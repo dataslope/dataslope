@@ -1,8 +1,8 @@
 # Dataslope videos
 
 Short tutorial videos, made in code with [Remotion](https://www.remotion.dev).
-Each one is timed to a narration script, so the voice-over can be added later
-without re-timing anything by hand.
+Each one is timed to its narration script: from the recorded voice once there is
+one, and from a reading-speed estimate until then. Every video below is voiced.
 
 This is its own package: nothing here is part of the site's build, and the
 site's `tsconfig.json` and ESLint config ignore it.
@@ -16,7 +16,7 @@ Every video is 16:9 and drawn in the **editorial** style described below.
 | `WhyNormalization` | The three anomalies of one wide table, and the split that fixes them |
 | `BaseRate` | A 99% accurate test that is usually wrong |
 | `Overfitting` | Polynomials of rising degree, scored on training and held-out data |
-| `CPointers` | `&n`, `*p`, and the swap that changes nothing until it takes addresses (voiced) |
+| `CPointers` | `&n`, `*p`, and the swap that changes nothing until it takes addresses |
 | `WindowFunctions` | What `GROUP BY` throws away and `OVER` keeps |
 | `LeftJoinTrap` | A `WHERE` on the right table that turns a `LEFT JOIN` back into an inner one |
 | `PandasGroupby` | Split, apply, combine on a seven-row frame |
@@ -24,7 +24,7 @@ Every video is 16:9 and drawn in the **editorial** style described below.
 | `RecursionFib` | Why naive `fib(50)` takes so long, and the memo that fixes it |
 | `TypeErasure` | TypeScript's types are gone at runtime, and what checks a value instead |
 | `BoxSizing` | `content-box` against `border-box`, and the two columns that stop fitting |
-| `LlmTemperature` | What temperature does to a model's next-token choice (voiced) |
+| `LlmTemperature` | What temperature does to a model's next-token choice |
 | `TfIdf` | Term frequency, inverse document frequency, and the word that scores zero |
 | `JavaEquality` | `==` or `.equals()`, with the stack, the heap and the `Integer` cache |
 | `SimpsonsParadox` | Berkeley's 1973 admissions: women ahead in most departments, behind overall |
