@@ -22,8 +22,8 @@ async function open(page: Page, route: string, ready: string) {
 }
 
 async function runSql(page: Page, sql: string) {
-  const editor = page.locator(".cm-content").first();
-  await editor.click();
+  // Focused, not clicked: the last query's completion list can be in the way.
+  await page.locator(".cm-content").first().focus();
   await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.press("Delete");
   await page.keyboard.insertText(sql);

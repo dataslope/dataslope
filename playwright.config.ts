@@ -25,7 +25,11 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"] },
+      // The full browser, as readers have, not the headless shell. The shell
+      // runs a sandboxed frame in the page's own process, so a preview stuck
+      // in a loop froze the playground around it, and it crashed when a test
+      // followed links between DuckDB lessons.
+      use: { ...devices["Desktop Chrome"], channel: "chromium" },
     },
   ],
   webServer: {
