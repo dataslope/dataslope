@@ -37,7 +37,10 @@ declare module "pyodide" {
     ): Promise<unknown>;
     setStdout(options?: { batched?: (output: string) => void }): void;
     setStderr(options?: { batched?: (output: string) => void }): void;
+    setInterruptBuffer(buffer: Uint8Array): void;
   }
+  /** The npm package, for the tests that run Pyodide under Node. */
+  export function loadPyodide(): Promise<PyodideInterface>;
 }
 
 // php-wasm: mirrors the PhpWeb members the worker calls. PhpWeb extends

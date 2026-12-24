@@ -294,6 +294,8 @@ export function useSqlEngineBoot({
   // a second caller query a table that didn't exist yet (racy on DuckDB,
   // whose multi-second WASM download widens the window).
   const enginePromiseRef = useRef<Promise<SqlEngineLike> | null>(null);
+  /** Set while `destroyEngine` waits to see whether the block comes back. */
+  const releaseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [engineLabel, setEngineLabel] = useState<string>(() =>
     defaultSqlEngineLabel(dialect),
   );
@@ -310,6 +312,10 @@ export function useSqlEngineBoot({
   const [bootSeeding, setBootSeeding] = useState(false);
 
   const ensureEngine = useCallback(async (): Promise<SqlEngineLike> => {
+    if (releaseTimerRef.current !== null) {
+      clearTimeout(releaseTimerRef.current);
+      releaseTimerRef.current = null;
+    }
     if (!enginePromiseRef.current) {
       setBooting(true);
       setBootFailed(false);
@@ -356,14 +362,22 @@ export function useSqlEngineBoot({
   }, [dialect, initSql, remoteInitSql]);
 
   /** Destroy the current engine (if any), used on unmount so the
-   *  underlying WASM workers don't leak. */
+   *  underlying WASM workers don't leak.
+   *
+   *  A tick late, and `ensureEngine` calls it off: React unmounts and
+   *  remounts every component once in development, with refs kept. Destroyed
+   *  on the spot, the engine the second mount had just been handed was shut
+   *  down under it, which left Run disabled and could crash the tab. */
   const destroyEngine = useCallback(() => {
-    const p = enginePromiseRef.current;
-    if (p) {
-      void p.then((e) => e.destroy?.()).catch(() => {
+    if (releaseTimerRef.current !== null) return;
+    releaseTimerRef.current = setTimeout(() => {
+      releaseTimerRef.current = null;
+      const p = enginePromiseRef.current;
+      enginePromiseRef.current = null;
+      void p?.then((e) => e.destroy?.()).catch(() => {
         /* engine never finished initialising; nothing to clean up */
       });
-    }
+    }, 0);
   }, []);
 
   /** Destroy the current engine and re-arm boot state so the next

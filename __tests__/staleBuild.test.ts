@@ -8,27 +8,9 @@ import {
   ASSET_FAILURE_GLOBAL,
   RELOAD_COOLDOWN_MS,
   STALE_BUILD_WATCHER_SCRIPT,
-  isBuildAssetUrl,
   looksLikeStaleBuildError,
   shouldReloadForStaleBuild,
 } from "../app/_components/staleBuild";
-
-describe("isBuildAssetUrl", () => {
-  it("matches hashed build output, absolute or relative", () => {
-    expect(isBuildAssetUrl("/_next/static/chunks/23dphzdqxtiv6.js")).toBe(true);
-    expect(
-      isBuildAssetUrl("https://dataslope.com/_next/static/chunks/2j13i86rt3126.css"),
-    ).toBe(true);
-  });
-
-  it("ignores everything else", () => {
-    expect(isBuildAssetUrl("/logo-files/SVG/dataslope-logo-white.svg")).toBe(false);
-    expect(isBuildAssetUrl("https://cdn.jsdelivr.net/pyodide/pyodide.js")).toBe(false);
-    expect(isBuildAssetUrl("/_next/image?url=%2Fcover.webp")).toBe(false);
-    expect(isBuildAssetUrl(undefined)).toBe(false);
-    expect(isBuildAssetUrl(null)).toBe(false);
-  });
-});
 
 describe("looksLikeStaleBuildError", () => {
   it("recognises the messages bundlers and browsers use", () => {

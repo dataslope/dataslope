@@ -4,7 +4,7 @@
  * table/chart/figure a reader would see.
  *
  * Keep the wire shape (`{type: "stdout"|"stderr"|"dataframe"|"html"|"image"|
- * "plot"}`) in step with `_display_outputs` in
+ * "plot"}`) in step with what `_pg_emit_cell` is given in
  * `app/_components/runtime/pyodide-worker.ts`; the JS side is shared via
  * `toOutputCells()` in `pythonDisplayOutputs.ts`, but the Python half here is
  * a second implementation, pinned by `__tests__/blockOutputs.test.ts`.

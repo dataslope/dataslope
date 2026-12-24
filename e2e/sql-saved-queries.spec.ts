@@ -17,7 +17,7 @@ async function runSql(page: Page, sql: string) {
 }
 
 async function openHistory(page: Page) {
-  await page.locator('button[aria-label="Query history"]').first().click();
+  await page.locator('button[aria-label="View Query History"]').first().click();
 }
 
 const ENGINES: { id: string; route: string; table: string }[] = [

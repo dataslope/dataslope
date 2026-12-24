@@ -29,6 +29,14 @@ import {
 } from "./sqliteSamples";
 import { fetchDatasetBytes, fetchDatasetText } from "./remoteDatasets";
 import {
+  claimMatchingRow,
+  groupUpdatesByRow,
+  narrowingCells,
+  ROW_NOT_FOUND,
+  type CellUpdate,
+  type RowSnapshot,
+} from "../sql/utils/rowUpdates";
+import {
   defaultGeneratesUniqueValue,
   isSqliteRowidAlias,
 } from "../sql/utils/duplicateRow";
@@ -301,19 +309,11 @@ export interface SqliteEngine {
     pkColumns: string[],
     pkRows: ReadonlyArray<ReadonlyArray<unknown>>,
   ) => Promise<number>;
-  /** Update individual cells. Rows are identified by 0-based scan-order
-   *  index (`rowid OFFSET`), which is safe in this single-user playground
-   *  and needs no primary key. One transaction; failures roll back the
-   *  whole batch. Returns the number of UPDATEs executed. */
+  /** Update individual cells, one UPDATE per row in one transaction; a
+   *  failure rolls back the whole batch. Returns the number of cells. */
   updateRows: (
     tableName: string,
-    updates: ReadonlyArray<{
-      rowIndex: number;
-      column: string;
-      value: unknown;
-      /** Identify the row by primary-key value(s) instead of rowid offset. */
-      pk?: ReadonlyArray<{ column: string; value: unknown }>;
-    }>,
+    updates: readonly CellUpdate[],
   ) => Promise<number>;
   /** Replace the active database with a fresh empty one. */
   loadBlankDatabase: () => Promise<SqliteSampleMetadata>;
@@ -1204,66 +1204,79 @@ export async function createSqliteEngineInProcess(
       }
       return deleted;
     },
-    updateRows(
-      tableName: string,
-      updates: ReadonlyArray<{
-        rowIndex: number;
-        column: string;
-        value: unknown;
-        pk?: ReadonlyArray<{ column: string; value: unknown }>;
-      }>,
-    ) {
+    updateRows(tableName: string, updates: readonly CellUpdate[]) {
       if (updates.length === 0) return 0;
       const d = require();
-      // Rows are identified by PK values when available, else rowid OFFSET
-      // (for PK-less tables). One prepared statement per (column, key-shape).
-      const stmtCache = new Map<string, ReturnType<Database["prepare"]>>();
-      let count = 0;
-      try {
-        d.exec("BEGIN");
-        try {
-          for (const upd of updates) {
-            const usePk = !!(upd.pk && upd.pk.length > 0);
-            const pkCols = usePk ? upd.pk!.map((p) => p.column) : [];
-            const colKey = usePk
-              ? `pk:${upd.column}:${pkCols.join(",")}`
-              : `off:${upd.column}`;
-            let stmt = stmtCache.get(colKey);
-            if (!stmt) {
-              const sql = usePk
-                ? `UPDATE ${quoteIdent(tableName)} SET ${quoteIdent(upd.column)} = ?1 ` +
-                  `WHERE ${pkCols.map((c, i) => `${quoteIdent(c)} = ?${i + 2}`).join(" AND ")}`
-                : `UPDATE ${quoteIdent(tableName)} SET ${quoteIdent(upd.column)} = ?1 ` +
-                  `WHERE rowid = (SELECT rowid FROM ${quoteIdent(tableName)} ORDER BY rowid LIMIT 1 OFFSET ?2)`;
-              stmt = d.prepare(sql);
-              stmtCache.set(colKey, stmt);
-            }
-            // A JS boolean can't be bound; coerce to 0/1.
-            const toBind = (v: unknown): SqlValue =>
-              typeof v === "boolean" ? (v ? 1 : 0) : (v as SqlValue);
-            const binds: SqlValue[] = usePk
-              ? [toBind(upd.value), ...upd.pk!.map((p) => toBind(p.value))]
-              : [toBind(upd.value), upd.rowIndex];
-            stmt.bind(binds);
-            stmt.step();
-            stmt.reset();
-            count += 1;
-          }
-          d.exec("COMMIT");
-        } catch (err) {
+      const table = quoteIdent(tableName);
+      // A JS boolean can't be bound; coerce to 0/1.
+      const toBind = (v: unknown): SqlValue =>
+        typeof v === "boolean" ? (v ? 1 : 0) : (v as SqlValue);
+
+      /** Address a row in a table without a primary key by its rowid. Such a
+       *  table always has one: WITHOUT ROWID requires a key. */
+      const claimed = new Set<SqlValue>();
+      const locate = (original: RowSnapshot) => {
+        const names = new Set(original.columns.map((c) => c.toLowerCase()));
+        const rowid = ["rowid", "_rowid_", "oid"].find((n) => !names.has(n));
+        if (!rowid) throw new Error(ROW_NOT_FOUND);
+        const cols = original.columns.map(quoteIdent).join(", ");
+        const search = (narrow: ReturnType<typeof narrowingCells>) => {
+          const where = narrow.map((c, i) => `${quoteIdent(c.column)} IS ?${i + 1}`);
+          const stmt = d.prepare(
+            `SELECT ${rowid}, ${cols} FROM ${table}` +
+              (where.length > 0 ? ` WHERE ${where.join(" AND ")}` : ""),
+          );
           try {
-            d.exec("ROLLBACK");
-          } catch {
-            // ignore rollback failure
+            if (narrow.length > 0) stmt.bind(narrow.map((c) => toBind(c.value)));
+            const rows: { id: SqlValue; values: SqlValue[] }[] = [];
+            while (stmt.step()) {
+              const [id, ...values] = getRow(stmt);
+              rows.push({ id, values });
+            }
+            return claimMatchingRow(original, rows, claimed);
+          } finally {
+            stmt.finalize();
           }
-          throw err;
+        };
+        const found = search(narrowingCells(original)) ?? search([]);
+        if (found === null) throw new Error(ROW_NOT_FOUND);
+        return { where: `${rowid} = ?`, address: [found] };
+      };
+
+      // A savepoint, unlike BEGIN, also works inside the user's transaction.
+      d.exec("SAVEPOINT grid_update");
+      try {
+        // Every row is found before any is changed, so one edit cannot turn a
+        // row into what another is looking for.
+        const rows = groupUpdatesByRow(updates).map(({ cells, pk, original }) => {
+          if (!pk && !original) throw new Error(ROW_NOT_FOUND);
+          if (!pk) return { cells, ...locate(original!) };
+          return {
+            cells,
+            where: pk.map((p) => `${quoteIdent(p.column)} IS ?`).join(" AND "),
+            address: pk.map((p) => toBind(p.value)),
+          };
+        });
+        for (const { cells, where, address } of rows) {
+          const set = cells.map((c) => `${quoteIdent(c.column)} = ?`).join(", ");
+          const stmt = d.prepare(`UPDATE ${table} SET ${set} WHERE ${where}`);
+          try {
+            stmt.bind([...cells.map((c) => toBind(c.value)), ...address]);
+            stmt.step();
+          } finally {
+            stmt.finalize();
+          }
         }
-      } finally {
-        for (const stmt of stmtCache.values()) {
-          stmt.finalize();
+        d.exec("RELEASE grid_update");
+      } catch (err) {
+        try {
+          d.exec("ROLLBACK TO grid_update; RELEASE grid_update");
+        } catch {
+          // ignore rollback failure
         }
+        throw err;
       }
-      return count;
+      return updates.length;
     },
     loadBlankDatabase() {
       if (persistent && db) {

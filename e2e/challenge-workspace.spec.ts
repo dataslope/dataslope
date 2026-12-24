@@ -44,14 +44,19 @@ async function catalogSlugs(page: Page): Promise<string[]> {
       .getByRole("navigation", { name: "Pagination" })
       .getByRole("button", { name: "Next", exact: true });
     if ((await next.count()) === 0 || (await next.isDisabled())) break;
-    // Paging is a router navigation now, so wait for the URL to land before
-    // sampling the button again — otherwise `isDisabled` reads the previous
-    // render and the click waits on a button that is already disabled.
-    const before = page.url();
+    // Paging is a router navigation, and its URL lands before its rows do, so
+    // wait for the rows. Otherwise the next pass reads the page it just left,
+    // and on the last one it waits on a Next that is about to be disabled.
+    const first = hrefs[0];
     await next.click();
-    await page.waitForFunction((url) => window.location.href !== url, before, {
-      timeout: 15_000,
-    });
+    await page.waitForFunction(
+      (href) =>
+        document
+          .querySelector('table a[href^="/challenges/"]')
+          ?.getAttribute("href") !== href,
+      first,
+      { timeout: 15_000 },
+    );
   }
   return slugs;
 }
@@ -115,22 +120,29 @@ async function fillEditor(page: Page, slug: string, code: string | "solution") {
   );
 }
 
+/** Move to a step or language, and wait until the workspace shows it: the
+ *  switch re-seeds the editor, so code set before it lands is thrown away. */
+async function selectTask(page: Page, slug: string, key: string) {
+  await page.waitForFunction(
+    ([s, k]) => {
+      const handle = window.__dsChallengeWorkspace?.[s];
+      if (!handle) return false;
+      if (handle.currentTaskKey() === k) return true;
+      handle.selectTask(k);
+      return false;
+    },
+    [slug, key] as const,
+    { timeout: 15_000 },
+  );
+}
+
 /** Load a task's reference solution, submit it, and report what the UI says. */
 async function submitSolution(
   page: Page,
   slug: string,
   key: string,
 ): Promise<{ ok: boolean; detail: string }> {
-  await page.evaluate(
-    ([s, k]) => {
-      const handle = window.__dsChallengeWorkspace?.[s];
-      handle?.selectTask(k);
-    },
-    [slug, key] as const,
-  );
-  // selectTask re-seeds the editor from the new task, so the solution has to
-  // be loaded after React has committed that swap.
-  await page.waitForTimeout(50);
+  await selectTask(page, slug, key);
   await fillEditor(page, slug, "solution");
   await page.evaluate((s) => window.__dsChallengeWorkspace?.[s]?.submit(), slug);
   await page.waitForFunction(
@@ -222,11 +234,7 @@ test.describe("Challenge workspace", () => {
 
   test("a wrong answer fails, and the workspace says why", async ({ page }) => {
     await openWorkspace(page, "two-sum");
-    await page.evaluate(() => {
-      const handle = window.__dsChallengeWorkspace?.["two-sum"];
-      handle?.selectTask("javascript");
-    });
-    await page.waitForTimeout(50);
+    await selectTask(page, "two-sum", "javascript");
     await fillEditor(page, "two-sum", "function twoSum(nums, target) {\n  return [];\n}\n");
     await page.evaluate(() => window.__dsChallengeWorkspace?.["two-sum"]?.submit());
     await page.waitForFunction(
@@ -312,11 +320,7 @@ test.describe("Challenge workspace", () => {
 
   test("submitting announces the verdict and moves focus", async ({ page }) => {
     await openWorkspace(page, "two-sum");
-    await page.evaluate(() => {
-      const handle = window.__dsChallengeWorkspace?.["two-sum"];
-      handle?.selectTask("javascript");
-    });
-    await page.waitForTimeout(50);
+    await selectTask(page, "two-sum", "javascript");
     await fillEditor(page, "two-sum", "solution");
     await page.evaluate((s) => window.__dsChallengeWorkspace?.[s]?.submit(), "two-sum");
     await page.waitForFunction(
@@ -484,8 +488,7 @@ test.describe("Challenge workspace", () => {
 
   test("CH-3: a submission that throws says so in Test cases", async ({ page }) => {
     await openWorkspace(page, "two-sum");
-    await page.evaluate(() => window.__dsChallengeWorkspace?.["two-sum"]?.selectTask("javascript"));
-    await page.waitForTimeout(50);
+    await selectTask(page, "two-sum", "javascript");
     await fillEditor(
       page,
       "two-sum",

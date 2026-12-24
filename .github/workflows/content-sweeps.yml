@@ -52,6 +52,9 @@ on:
       - "scripts/lib/datasets.mjs"
       - "app/_components/challengeHarness.ts"
       - "app/_components/runtime/almostnode-worker-shared.ts"
+      - "app/_components/runtime/almostnodeHostWork.ts"
+      - "app/_components/runtime/almostnodeModules.ts"
+      - "app/_components/runtime/esmToCjs.ts"
       - "app/_components/runtime/tsTranspile.ts"
       - "app/_components/runtime/rPackages.ts"
       - "app/_components/sqlChallengeHarness.ts"
@@ -122,7 +125,7 @@ jobs:
 
           # Interpreter changes invalidate a partial run: a block can start
           # failing without its file being touched.
-          if echo "$changed" | grep -qE '^(scripts/(check-(code-blocks|challenge-cards|js-blocks|sql-blocks|r-blocks|browser-blocks)\.mjs|lib/(mdx-blocks|pyodide-runner|sync-http|sql-engines|datasets)\.mjs)|e2e/(_adapterFilter|_discoverPages|code-blocks-run\.spec|challenge-solutions\.spec)\.ts|app/_components/(challengeHarness|sqlChallengeHarness|runtime/almostnode-worker-shared|runtime/tsTranspile|runtime/rPackages)\.ts|\.github/workflows/content-sweeps\.yml)$'; then
+          if echo "$changed" | grep -qE '^(scripts/(check-(code-blocks|challenge-cards|js-blocks|sql-blocks|r-blocks|browser-blocks)\.mjs|lib/(mdx-blocks|pyodide-runner|sync-http|sql-engines|datasets)\.mjs)|e2e/(_adapterFilter|_discoverPages|code-blocks-run\.spec|challenge-solutions\.spec)\.ts|app/_components/(challengeHarness|sqlChallengeHarness|runtime/almostnode-worker-shared|runtime/almostnodeHostWork|runtime/almostnodeModules|runtime/esmToCjs|runtime/tsTranspile|runtime/rPackages)\.ts|\.github/workflows/content-sweeps\.yml)$'; then
             echo "filter=" >> "$GITHUB_OUTPUT"
             echo "run=true" >> "$GITHUB_OUTPUT"
             echo "label=full sweep (sweep internals changed)" >> "$GITHUB_OUTPUT"

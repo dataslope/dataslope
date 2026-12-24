@@ -41,6 +41,10 @@ async function waitForPlayground(page: Page) {
   ).toBeEnabled({ timeout: 150_000 });
 }
 
+/** The dialog that is open. One that was just cancelled stays in the page
+ *  while it fades out, and would otherwise be a second match. */
+const OPEN_DIALOG = ".sql-import-popup[data-open]";
+
 const CSV = "id,city\n1,Davis\n2,Woodland\n";
 
 test("SQLite: a dropped CSV becomes a table, and a dropped dump replaces the database", async ({
@@ -50,7 +54,7 @@ test("SQLite: a dropped CSV becomes a table, and a dropped dump replaces the dat
   await page.goto("/playground/sqlite");
   await waitForPlayground(page);
 
-  const dialog = page.locator(".sql-import-popup");
+  const dialog = page.locator(OPEN_DIALOG);
 
   // ── A CSV is offered as a new table, and lands in the CSV preview ──
   await dropFile(page, "cities.csv", CSV);
@@ -88,7 +92,7 @@ test("SQLite: an unreadable file is refused, and the editor's own drops still wo
   await page.goto("/playground/sqlite");
   await waitForPlayground(page);
 
-  const dialog = page.locator(".sql-import-popup");
+  const dialog = page.locator(OPEN_DIALOG);
   await dropFile(page, "notes.md", "# just some prose, not a data file\n");
   await expect(dialog).toBeVisible({ timeout: 15_000 });
   await expect(dialog).toContainText("Can't import notes.md");
@@ -110,7 +114,7 @@ for (const { id, route } of [
 
     // The 16-byte magic header is what the sniffer recognises.
     await dropFile(page, "chinook.db", `SQLite format 3\0${"x".repeat(200)}`);
-    const dialog = page.locator(".sql-import-popup");
+    const dialog = page.locator(OPEN_DIALOG);
     await expect(dialog).toBeVisible({ timeout: 15_000 });
     await expect(dialog).toContainText("SQLite database");
     await expect(dialog).toContainText(/Open it in the SQLite playground/);

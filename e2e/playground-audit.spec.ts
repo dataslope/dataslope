@@ -2,6 +2,8 @@ import { test, expect, type Page } from "@playwright/test";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
+import { moreMenuItem, openExamples, openMoreMenu } from "./_moreMenu";
+
 // Playground audit: for every non-SQL playground, run all built-in examples
 // and package demos, recording error cells. One runtime init per playground;
 // results go to audit-results/<lang>.json and a stdout summary.
@@ -105,27 +107,25 @@ function classifyError(langId: string, stderr: string): boolean {
 
 /** Load the i-th example from the Examples menu. */
 async function loadExample(page: Page, index: number) {
-  await page.locator('button[aria-label="Examples"]').click();
-  const items = page.locator(".example-item");
-  await items.first().waitFor({ state: "visible", timeout: 10_000 });
-  await items.nth(index).click();
+  await (await openExamples(page)).nth(index).click();
   await acceptDiscardIfPresent(page);
 }
 
 async function exampleTitles(page: Page): Promise<string[]> {
-  await page.locator('button[aria-label="Examples"]').click();
-  const items = page.locator(".example-item .ex-title");
-  await items.first().waitFor({ state: "visible", timeout: 10_000 });
-  const titles = await items.allTextContents();
+  const items = await openExamples(page);
+  const titles = await items.locator(".ex-title").allTextContents();
   await page.keyboard.press("Escape");
   await page.locator(".example-item").first().waitFor({ state: "hidden" }).catch(() => {});
   return titles;
 }
 
 async function packageExampleNames(page: Page): Promise<string[]> {
-  const pkgBtn = page.locator('button[aria-label="Packages"]');
-  if ((await pkgBtn.count()) === 0) return [];
-  await pkgBtn.first().click();
+  const packages = moreMenuItem(await openMoreMenu(page), "Packages");
+  if ((await packages.count()) === 0) {
+    await page.keyboard.press("Escape");
+    return [];
+  }
+  await packages.click();
   const btns = page.locator(".pkg-example-btn");
   try {
     await btns.first().waitFor({ state: "visible", timeout: 5000 });
@@ -147,7 +147,7 @@ async function packageExampleNames(page: Page): Promise<string[]> {
 
 /** Open the drawer and click the package-example button for `name`. */
 async function loadPackageExample(page: Page, name: string) {
-  await page.locator('button[aria-label="Packages"]').first().click();
+  await moreMenuItem(await openMoreMenu(page), "Packages").click();
   const btn = page.locator(
     `.pkg-example-btn[aria-label="Load example using ${name}"]`,
   );

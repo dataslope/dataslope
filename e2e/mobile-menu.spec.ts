@@ -32,15 +32,15 @@ test("SQL mobile menu: badge hidden, DB selector present, sub-sheet dismisses on
   // The database selector is rendered inside the drawer.
   await expect(menu.locator(".mobile-menu-db-selector")).toBeVisible();
 
-  // Open the "Export DB" sub-sheet.
-  await menu.locator(".mobile-menu-action", { hasText: "Export DB" }).click();
+  // Open the "Export database" sub-sheet.
+  await menu.locator(".mobile-menu-action", { hasText: "Export database" }).click();
   const exportSheet = page.locator(
-    ".mobile-menu-nested-drawer[aria-label='Export DB']",
+    ".mobile-menu-nested-drawer[aria-label='Export database']",
   );
   await expect(exportSheet).toBeVisible();
 
   // Tapping the "Import" row now lands on the dismiss-catch: it closes
-  // "Export DB" and must NOT open "Import".
+  // "Export database" and must NOT open "Import".
   await tapRow(page, menu.locator(".mobile-menu-action", { hasText: "Import" }));
   await expect(exportSheet).toBeHidden();
   await expect(

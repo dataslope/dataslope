@@ -78,7 +78,9 @@ for (const { id, route, t1, t2 } of ENGINES) {
         .waitFor({ state: "visible", timeout: 40_000 });
 
     // Set 1: a LIMIT window's rows are arbitrary without ORDER BY, so confirm
-    // the commit via the undo bar (which reports the table).
+    // the commit via the undo bar (which reports the table). A run opens on its
+    // last result.
+    await setTabs.getByRole("tab").nth(0).click();
     await waitForPkLoaded();
     await commitCell(page, row1().locator("td:nth-child(3)"), S1);
     await expect(undoBar).toContainText("Updated 1 cell", { timeout: 40_000 });

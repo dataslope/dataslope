@@ -15,15 +15,17 @@ import { extname, join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
-  allDiagnosticsMapped,
   composeProgram,
   csharpString,
   describeThrown,
   EXIT_OUTPUT_NOTE,
   formatUncaught,
+  hasCSharpAsyncMain,
   LAST_EXCEPTION_KEY,
   parseDiagnostics,
   renderDiagnostics,
+  runComposed,
+  stdinScript,
   stripCSharpUsings,
 } from "../app/_components/runtime/csharpBuild";
 import {
@@ -98,8 +100,6 @@ describe("composeProgram", () => {
       entryFilename: "Program.cs",
       entryCode,
       files: [["Greeter.cs", greeter]],
-      stdin: null,
-      instrument: false,
     });
     expect(source).toBe(
       [
@@ -120,8 +120,6 @@ describe("composeProgram", () => {
       entryFilename: "Program.cs",
       entryCode: "Console.WriteLine(1);",
       files: [["Types.cs", "class A { }"]],
-      stdin: null,
-      instrument: false,
     });
     expect(source.indexOf("Console.WriteLine(1);")).toBeLessThan(
       source.indexOf("class A { }"),
@@ -133,8 +131,6 @@ describe("composeProgram", () => {
       entryFilename: "Program.cs",
       entryCode: "using System;\nvar x = 1;",
       files: [["B.cs", "using System;\nclass B { }"]],
-      stdin: null,
-      instrument: false,
     });
     expect(source.split("using System;").length - 1).toBe(1);
   });
@@ -144,40 +140,61 @@ describe("composeProgram", () => {
       entryFilename: "Program.cs",
       entryCode: "var fresh = 1;",
       files: [["Program.cs", "var stale = 2;"]],
-      stdin: null,
-      instrument: false,
     });
     expect(source).toContain("var fresh = 1;");
     expect(source).not.toContain("var stale = 2;");
   });
+});
 
-  it("hides the prelude from the compiler's line numbering", () => {
-    const { source } = composeProgram({
-      entryFilename: "Program.cs",
-      entryCode: "var x = 1;",
-      files: [],
-      stdin: "hello\n",
-      instrument: true,
-    });
-    expect(source).toContain("#line hidden");
-    expect(source).toContain(
+describe("hasCSharpAsyncMain", () => {
+  it.each([
+    "class P { static async Task Main() {} }",
+    "class P { public static async Task<int> Main(string[] args) => 1; }",
+    "class P { static async System.Threading.Tasks.Task Main() {} }",
+    "class P { static Task Main() => Task.CompletedTask; }",
+  ])("finds the one in %s", (source) => {
+    expect(hasCSharpAsyncMain(source)).toBe(true);
+  });
+
+  it.each([
+    "class P { static void Main() {} }",
+    "class P { static int Main(string[] args) => 0; }",
+    "// static async Task Main()\nawait Task.Delay(1);",
+    'Console.WriteLine("static async Task Main()");',
+    "class P { static async Task MainLoop() {} }",
+  ])("finds none in %s", (source) => {
+    expect(hasCSharpAsyncMain(source)).toBe(false);
+  });
+});
+
+describe("stdinScript", () => {
+  it("points Console.In at the input", () => {
+    expect(stdinScript("hello\n")).toBe(
       'System.Console.SetIn(new System.IO.StringReader("hello\\n"));',
     );
-    expect(source.indexOf("#line hidden")).toBeLessThan(
-      source.indexOf('#line 1 "Program.cs"'),
-    );
+  });
+
+  it("points it at an empty reader when there is none", () => {
+    // Not nothing at all: `Console.ReadLine()` throws on a runtime with no
+    // console until something has been set.
+    const empty = "System.Console.SetIn(System.IO.TextReader.Null);";
+    expect(stdinScript(null)).toBe(empty);
+    expect(stdinScript("")).toBe(empty);
   });
 });
 
 describe("csharpString", () => {
   it("keeps a multi-line value on one line", () => {
-    // The prelude is one line so the `#line` arithmetic after it is fixed.
     expect(csharpString('a\nb\t"c"\\d')).toBe('"a\\nb\\t\\"c\\"\\\\d"');
     expect(csharpString("a\nb")).not.toContain("\n");
   });
 
   it("escapes control characters Roslyn will not take raw", () => {
     expect(csharpString(`a${String.fromCharCode(1)}b`)).toBe('"a\\u0001b"');
+    // Line breaks as far as C# is concerned, so raw they end the literal.
+    expect(csharpString("a\u0085\u2028\u2029b")).toBe(
+      '"a\\u0085\\u2028\\u2029b"',
+    );
   });
 });
 
@@ -442,17 +459,67 @@ describe("against the published .NET runtime", () => {
   };
 
   it.skipIf(!available)(
-    "runs a multi-file workspace, reading the stdin the composer supplied",
+    "runs a multi-file workspace, reading the stdin it was given",
     async () => {
-      const { source } = composeProgram({
-        ...workspace,
-        stdin: "Ada\n",
-        instrument: true,
-      });
+      const { source } = composeProgram(workspace);
+      await run(stdinScript("Ada\n"));
       const { result } = await run(source);
       expect(result?.stderr).toBe("");
       expect(result?.stdout).toBe("Hello, Ada!\n6\n");
       expect(result?.exitCode).toBe(0);
+    },
+    600_000,
+  );
+
+  /** Every way a console program asks for input, one per line. */
+  const READS = [
+    'System.Console.WriteLine("line=" + (System.Console.ReadLine() ?? "null"));',
+    'System.Console.WriteLine("read=" + System.Console.Read());',
+    'System.Console.WriteLine("rest=" + System.Console.In.ReadToEnd().Replace("\\n", "|"));',
+    'System.Console.WriteLine("again=" + (System.Console.ReadLine() ?? "null"));',
+  ].join("\n");
+  const SHAPES = [
+    ["top-level statements", READS],
+    ["an explicit Main", `class App { static void Main() { ${READS} } }`],
+    [
+      "a file-scoped namespace",
+      `namespace Demo;\nclass App { static void Main() { ${READS} } }`,
+    ],
+  ];
+
+  it.skipIf(!available).each(SHAPES)(
+    "reads the end of the input when there is none, in %s",
+    async (_shape, entryCode) => {
+      // It threw PlatformNotSupportedException. The reader an earlier run left
+      // behind still has input in it, and that must not reach this one.
+      const { source } = composeProgram({
+        entryFilename: "Program.cs",
+        entryCode,
+        files: [],
+      });
+      await run(stdinScript("Ada\nxyz\nlast"));
+      await run(stdinScript(null));
+      const { result } = await run(source);
+      expect(result?.stderr).toBe("");
+      expect(result?.stdout).toBe("line=null\nread=-1\nrest=\nagain=null\n");
+    },
+    600_000,
+  );
+
+  it.skipIf(!available).each(SHAPES)(
+    "reads the input it was given, in %s",
+    async (_shape, entryCode) => {
+      const { source } = composeProgram({
+        entryFilename: "Program.cs",
+        entryCode,
+        files: [],
+      });
+      await run(stdinScript("Ada\nxyz\nlast"));
+      const { result } = await run(source);
+      expect(result?.stderr).toBe("");
+      expect(result?.stdout).toBe(
+        "line=Ada\nread=120\nrest=yz|last\nagain=null\n",
+      );
     },
     600_000,
   );
@@ -469,12 +536,10 @@ describe("against the published .NET runtime", () => {
       const { source, sources } = composeProgram({
         ...workspace,
         files: [["Greeter.cs", broken]],
-        stdin: null,
-        instrument: true,
       });
       const { result } = await run(source);
       const diagnostics = parseDiagnostics(result!.stderr);
-      expect(allDiagnosticsMapped(diagnostics, sources)).toBe(true);
+      expect(diagnostics.every((d) => sources.has(d.filename!))).toBe(true);
       expect(diagnostics[0].filename).toBe("Greeter.cs");
       expect(diagnostics[0].line).toBe(4);
       expect(renderDiagnostics(diagnostics, sources)).toContain(
@@ -495,8 +560,6 @@ describe("against the published .NET runtime", () => {
         entryCode:
           'void Boom() => throw new InvalidOperationException("deliberate uncaught");\nBoom();\n',
         files: [],
-        stdin: null,
-        instrument: true,
       });
       const { result } = await run(source);
       expect(result!.exitCode).toBe(1);
@@ -518,8 +581,6 @@ describe("against the published .NET runtime", () => {
         entryFilename: "Program.cs",
         entryCode: 'Console.WriteLine("before exit");\nEnvironment.Exit(3);\n',
         files: [],
-        stdin: null,
-        instrument: true,
       });
       const { thrown } = await run(source);
       expect(thrown).toBeDefined();
@@ -532,18 +593,112 @@ describe("against the published .NET runtime", () => {
   it.skipIf(!available)(
     "still runs a program written as an explicit Main",
     async () => {
-      // Instrumentation is off for this shape: there is no file-scope
-      // statement position to put a prelude in.
       const { source } = composeProgram({
         entryFilename: "Program.cs",
         entryCode:
           'class App { static void Main() { System.Console.WriteLine("from Main"); } }\n',
         files: [],
-        stdin: null,
-        instrument: false,
       });
       const { result } = await run(source);
       expect(result?.stdout).toBe("from Main\n");
+    },
+    600_000,
+  );
+
+  /** Run a one-file program the way the playground does. */
+  async function runProgram(entryCode: string): Promise<ScriptResult> {
+    const { source } = composeProgram({
+      entryFilename: "Program.cs",
+      entryCode,
+      files: [],
+    });
+    return runComposed(
+      source,
+      async (code) => JSON.parse(await runScript!(code)) as ScriptResult,
+    );
+  }
+
+  // The async ones printed up to their first `await` and died with "QCall".
+  it.skipIf(!available).each([
+    [
+      "Task",
+      'class Program { static async Task Main() { Console.WriteLine("a"); await Task.Delay(20); Console.WriteLine("b"); } }',
+      { stdout: "a\nb\n", stderr: "", exitCode: 0 },
+    ],
+    [
+      "Task<int> with arguments, in a namespace",
+      "namespace Demo;\npublic class Program { public static async Task<int> Main(string[] args) { await Task.Yield(); Console.WriteLine(args.Length); return 3; } }",
+      { stdout: "0\n", stderr: "", exitCode: 3 },
+    ],
+    [
+      "Task beside an ordinary Main, which is the one that starts",
+      'class A { static void Main() => Console.WriteLine("plain"); }\nclass B { static async Task Main() { await Task.Yield(); Console.WriteLine("async"); } }',
+      { stdout: "plain\n", stderr: "", exitCode: 0 },
+    ],
+    [
+      "Task beside top-level statements, which are what starts",
+      'Console.WriteLine("top");\nclass B { static async Task Main() { await Task.Yield(); Console.WriteLine("async"); } }',
+      { stdout: "top\n", stderr: "", exitCode: 0 },
+    ],
+  ])(
+    "runs a Main that returns %s",
+    async (_returns, entryCode, expected) => {
+      expect(await runProgram(entryCode)).toEqual(expected);
+    },
+    600_000,
+  );
+
+  it.skipIf(!available)(
+    "reads input in an async Main",
+    async () => {
+      await run(stdinScript("Ada\n"));
+      const result = await runProgram(
+        "class Program { static async Task Main() { await Task.Delay(1); Console.WriteLine(Console.ReadLine()); } }",
+      );
+      expect(result.stdout).toBe("Ada\n");
+    },
+    600_000,
+  );
+
+  it.skipIf(!available)(
+    "reports what an async Main throws, and where",
+    async () => {
+      clearStash();
+      const result = await runProgram(
+        'class Program {\n    static async Task Main() { Console.WriteLine("before"); await Task.Delay(1); Fail(); }\n    static void Fail() => throw new InvalidOperationException("boom");\n}',
+      );
+      expect(result.stdout).toBe("before\n");
+      expect(result.exitCode).toBe(1);
+      const rendered = formatUncaught(result.stderr, readStash());
+      expect(rendered).toContain(
+        "Unhandled exception. System.InvalidOperationException: boom",
+      );
+      // The reader's own frames and nothing below them.
+      expect(rendered.split("\n").slice(1).map((line) => line.trim())).toEqual([
+        "at Program.Fail()",
+        "at Program.Main()",
+      ]);
+    },
+    600_000,
+  );
+
+  it.skipIf(!available).each([
+    [
+      "a missing brace",
+      "class Program {\n    static async Task Main() { await Task.Delay(1); }\n",
+      "Program.cs(2,54): error CS1513",
+    ],
+    [
+      "two async Mains",
+      "class A { static async Task Main() { await Task.Yield(); } }\nclass B { static async Task Main() { await Task.Yield(); } }",
+      "Program.cs(1,29): error CS0017",
+    ],
+  ])(
+    "reports %s at the reader's own line",
+    async (_mistake, entryCode, expected) => {
+      const result = await runProgram(entryCode);
+      expect(result.stderr).toContain(expected);
+      expect(result.stderr).not.toContain("__Dataslope");
     },
     600_000,
   );
@@ -567,8 +722,6 @@ describe("against the published .NET runtime", () => {
             "public record class Cat(string Name);\npublic record class Dog(string Name);\npublic union Pet(Cat, Dog);\n",
           ],
         ],
-        stdin: null,
-        instrument: true,
       });
       const { result, thrown } = await run(source);
       expect(thrown).toBeUndefined();
@@ -587,8 +740,6 @@ describe("against the published .NET runtime", () => {
         entryCode:
           "Console.WriteLine(System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription);\n",
         files: [],
-        stdin: null,
-        instrument: true,
       });
       expect((await run(source)).result?.stdout.trim()).toBe(
         `.NET ${DOTNET_VERSION}`,

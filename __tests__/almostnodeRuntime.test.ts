@@ -5,7 +5,11 @@
  * finding from the JS/TS playground audit.
  */
 import { createHash } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+// Imported, because a run replaces the global one.
+import hostProcess from "node:process";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   AlmostNodeRunner,
@@ -222,6 +226,168 @@ describe("errors", () => {
     );
     expect(result.error).toContain("boom-unhandled-rejection");
     expect(s.stdout()).toContain("A sync");
+  });
+});
+
+describe("work the host is doing keeps the run alive", () => {
+  const server = createServer((request, response) => {
+    if (request.url === "/never") return;
+    response.end("a body of text");
+  });
+  let origin = "";
+  beforeAll(async () => {
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  });
+  afterAll(() => {
+    server.closeAllConnections();
+    server.close();
+  });
+
+  it("prints what an un-awaited fetch leads to", async () => {
+    const { stdout, error } = await run(`
+      fetch("${origin}/").then((r) => r.text()).then((t) => console.log("body:", t));
+      async function main() {
+        const response = await fetch("${origin}/");
+        console.log("status:", response.status);
+        let size = 0;
+        for await (const chunk of response.body) size += chunk.length;
+        console.log("size:", size);
+      }
+      main();
+      console.log("end of module");
+    `);
+    expect(error).toBeNull();
+    expect(stdout.startsWith("end of module\n")).toBe(true);
+    expect(stdout).toContain("body: a body of text\n");
+    expect(stdout).toContain("status: 200\n");
+    expect(stdout).toContain("size: 14\n");
+  });
+
+  it("waits for a digest and for require('timers')", async () => {
+    const { stdout } = await run(`
+      crypto.subtle.digest("SHA-256", new Uint8Array(1)).then((d) => console.log(d.byteLength));
+      require("timers").setTimeout(() => console.log("timers"), 10);
+    `);
+    expect(stdout.split("\n").sort()).toEqual(["", "32", "timers"]);
+  });
+
+  it("reports a fetch that fails and is not caught", async () => {
+    const { stdout, error } = await run(`
+      fetch("http://127.0.0.1:1/");
+      console.log("end of module");
+    `);
+    expect(stdout).toBe("end of module\n");
+    expect(error).toContain("Uncaught (in promise) TypeError");
+  });
+
+  it("stops waiting for a request nobody answers", async () => {
+    const { stderr } = await run(`fetch("${origin}/never").then(() => console.log("?"));`, {
+      timeLimitMs: 120,
+    });
+    expect(stderr).toMatch(/Stopped after .*1 async operation still pending/);
+  });
+
+  it("puts back what it patched, and drops an answer that comes too late", async () => {
+    const names = [
+      [globalThis, "fetch"],
+      [Response.prototype, "text"],
+      [ReadableStream.prototype, "values"],
+      [Object.getPrototypeOf(crypto.subtle), "digest"],
+      [WebAssembly, "compile"],
+    ] as const;
+    const read = () => names.map(([owner, name]) => Object.getOwnPropertyDescriptor(owner, name));
+    const before = read();
+    const { stdout } = await run(`
+      const patched = fetch;
+      setTimeout(() => process.exit(), 1);
+      await patched("${origin}/never");
+      console.log("unreachable");
+    `);
+    expect(stdout).toBe("");
+    expect(read()).toEqual(before);
+    await expect((await fetch(`${origin}/`)).text()).resolves.toBe("a body of text");
+  });
+
+  it("adds no wait to a program that has none", async () => {
+    const started = Date.now();
+    for (let i = 0; i < 20; i += 1) await run(`console.log(${i});`);
+    expect(Date.now() - started).toBeLessThan(2_000);
+  });
+});
+
+describe("a rejection nobody handles", () => {
+  it("is reported when the async function was not awaited", async () => {
+    const { stdout, error } = await run(
+      [
+        `async function main() {`,
+        `  throw new Error("lost in main");`,
+        `}`,
+        `main();`,
+        `console.log("end of module");`,
+      ].join("\n"),
+    );
+    expect(stdout).toBe("end of module\n");
+    expect(error).toContain("Uncaught (in promise) Error: lost in main");
+    expect(error).toContain("/index.js:2:");
+  });
+
+  it("is not reported once something catches it, however late", async () => {
+    const { stdout, error } = await run(`
+      const p = Promise.reject(new Error("caught later"));
+      setTimeout(() => p.catch((e) => console.log(e.message)), 10);
+    `);
+    expect(stdout).toBe("caught later\n");
+    expect(error).toBeNull();
+  });
+
+  it("goes to the program's own handler when there is one", async () => {
+    const { stdout, error } = await run(`
+      process.on("unhandledRejection", (reason) => console.log("handled:", reason.message));
+      Promise.reject(new Error("mine"));
+    `);
+    expect(stdout).toBe("handled: mine\n");
+    expect(error).toBeNull();
+  });
+
+  it("leaves the host's own listeners where they were", async () => {
+    const before = hostProcess.rawListeners("unhandledRejection");
+    const onHandled = hostProcess.listenerCount("rejectionHandled");
+    await run(`Promise.reject(new Error("theirs"));`);
+    expect(hostProcess.rawListeners("unhandledRejection")).toEqual(before);
+    expect(hostProcess.listenerCount("rejectionHandled")).toBe(onHandled);
+  });
+});
+
+describe("process.exit", () => {
+  it("ends the run quietly, from an async function too", async () => {
+    const { stdout, error } = await run(`
+      setInterval(() => console.log("never"), 1_000);
+      async function main() {
+        console.log("last line");
+        process.exit();
+      }
+      main().catch(() => console.log("nor this"));
+    `);
+    expect(stdout).toBe("last line\n");
+    expect(error).toBeNull();
+  });
+
+  it("reports a failing code", async () => {
+    const { error } = await run(`
+      Promise.reject(new Error("x")).catch(() => process.exit(3));
+    `);
+    expect(error).toBe("Process exited with code 3");
+  });
+
+  it("ends a top-level await that would never settle", async () => {
+    const { stdout, error } = await run(`
+      setTimeout(() => { throw new Error("from a timer"); }, 5);
+      await new Promise(() => {});
+      console.log("unreachable");
+    `);
+    expect(stdout).toBe("");
+    expect(error).toContain("Error: from a timer");
   });
 });
 

@@ -22,6 +22,7 @@ import {
   type TsDiagnosticMessage,
   type TsEnvironment,
 } from "../app/_components/runtime/tsAnalysisConfig";
+import { typescriptAdapter } from "../app/_components/runtime/typescript";
 
 const require_ = createRequire(import.meta.url);
 const LIB_DIR = path.dirname(require_.resolve("typescript"));
@@ -130,6 +131,30 @@ describe("the Node environment", () => {
     ].join("\n");
     expect(analyze([["index.ts", source]])).toEqual([]);
   });
+
+  it("gives a file without imports its own scope and top-level await", () => {
+    const source = [
+      `const crypto = require("node:crypto");`,
+      `const text: string = await (await fetch("https://example.com")).text();`,
+      `console.log(crypto.createHash("sha256").update(text).digest("hex"));`,
+    ].join("\n");
+    expect(analyze([["index.ts", source]])).toEqual([]);
+    // Two files that share nothing may use the same name.
+    expect(analyze([["a.ts", `const total = 1;`], ["index.ts", `const total = "x";`]])).toEqual([]);
+    // It is still checked.
+    expect(analyze([["index.ts", `const n: number = await Promise.resolve("x");`]])).toHaveLength(1);
+  });
+
+  it.each(typescriptAdapter.examples.map((ex) => [ex.title, ex] as const))(
+    "finds nothing wrong with the playground's own example: %s",
+    (_, ex) => {
+      const others = (ex.files ?? []).map((f): [string, string] => [f.filename, f.content]);
+      const files = others.some(([name]) => name === "index.ts")
+        ? others
+        : [["index.ts", ex.code] as [string, string], ...others];
+      expect(analyze(files)).toEqual([]);
+    },
+  );
 
   it("does not offer browser globals that do not exist at runtime", () => {
     const diagnostics = analyze([

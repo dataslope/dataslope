@@ -94,25 +94,31 @@ export function stripCSharpUsings(source: string): {
   return { usings, body: lines.slice(i).join("\n"), consumedLines: i };
 }
 
-// ─── Instrumentation injected into the compilation unit ────────────────
+// ─── Around the program ────────────────────────────────────────────────
 
 /** Where the injected `FirstChanceException` handler parks the exception it
  *  saw, for `formatUncaught` to read after the run. */
 export const LAST_EXCEPTION_KEY = "__dataslopeCSharpLastException";
 
 /**
- * Statements the playground adds ahead of the reader's own.
+ * Points `Console.In` at a run's input. Run as a script of its own, ahead of
+ * the program, on every run.
  *
- * They sit behind `#line hidden`, so none of them can be named by a
- * diagnostic, and they are emitted only for a program made of top-level
- * statements — an explicit `Main` has no file-scope statement position to
- * put them in.
+ * With no input too: the browser runtime has no console, so left alone
+ * `Console.ReadLine()` throws PlatformNotSupportedException where a console
+ * program with nothing piped in reads null. And whatever reader one run left
+ * behind is still there for the next, `stdin.txt` deleted or not.
+ *
+ * It is not part of the compiled program because there is nowhere in one that
+ * suits every shape: a statement added to a program with an explicit `Main`
+ * is a second entry point, and an added type shows up in the program's own
+ * reflection and in the diagnostics of an unclosed brace.
  */
-function preludeStatements(stdin: string | null): string[] {
-  if (stdin === null) return [];
-  return [
-    `System.Console.SetIn(new System.IO.StringReader(${csharpString(stdin)}));`,
-  ];
+export function stdinScript(stdin: string | null): string {
+  const reader = stdin
+    ? `new System.IO.StringReader(${csharpString(stdin)})`
+    : "System.IO.TextReader.Null";
+  return `System.Console.SetIn(${reader});`;
 }
 
 /**
@@ -147,8 +153,9 @@ export function csharpString(value: string): string {
     .replace(/\t/g, "\\t")
     // Any remaining control character becomes an escape: Roslyn will not
     // take a raw one inside a literal, and stdin is arbitrary user text.
+    // The last three are line breaks to C#, which end the literal.
     .replace(
-      /[\u0000-\u001f]/g,
+      /[\u0000-\u001f\u0085\u2028\u2029]/g,
       (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`,
     );
   return `"${escaped}"`;
@@ -161,11 +168,6 @@ export interface ComposeOptions {
   entryCode: string;
   /** Every other `.cs` file in the workspace, as [filename, text]. */
   files: Array<[string, string]>;
-  /** Contents of `stdin.txt`, or null when the workspace has none. */
-  stdin: string | null;
-  /** Add the prelude. Off for an explicit-`Main` entry, and off for the
-   *  retry that runs after a failure blamed on the prelude itself. */
-  instrument: boolean;
 }
 
 export interface ComposedProgram {
@@ -187,7 +189,7 @@ export interface ComposedProgram {
  * reader had not touched.
  */
 export function composeProgram(options: ComposeOptions): ComposedProgram {
-  const { entryFilename, entryCode, files, stdin, instrument } = options;
+  const { entryFilename, entryCode, files } = options;
 
   const sources = new Map<string, string[]>();
   sources.set(entryFilename, entryCode.split("\n"));
@@ -211,10 +213,6 @@ export function composeProgram(options: ComposeOptions): ComposedProgram {
   }
 
   const lines: string[] = [...new Set(usings)];
-  if (instrument) {
-    lines.push("#line hidden");
-    lines.push(...preludeStatements(stdin));
-  }
   lines.push(`#line ${entry.consumedLines + 1} ${csharpString(entryFilename)}`);
   lines.push(entry.body);
   for (const part of bodies) {
@@ -223,6 +221,108 @@ export function composeProgram(options: ComposeOptions): ComposedProgram {
   }
 
   return { source: lines.join("\n"), sources };
+}
+
+// ─── An async Main ─────────────────────────────────────────────────────
+
+/** True when some file declares a `static … Task Main(`. */
+export function hasCSharpAsyncMain(source: string): boolean {
+  return /\bTask\s*(?:<\s*(?:int|(?:System\s*\.\s*)?Int32)\s*>)?\s+Main\s*\(/.test(
+    stripCSharpNoise(source),
+  );
+}
+
+/** Exit codes only the class `withAsyncMainHook` adds can return: it found
+ *  the program's async Main, or it could not tell which one to start. */
+export const ASYNC_MAIN_READY = 0x5d57a5c1;
+export const ASYNC_MAIN_UNCLEAR = 0x5d57a5c2;
+
+const PROGRAM_KEY = "__dataslopeCSharpProgram";
+
+/**
+ * The same program, built but not started.
+ *
+ * The host calls the assembly's entry point and waits for it to return. For
+ * `static async Task Main` that entry point is a wrapper Roslyn writes, which
+ * blocks the thread until the task is done, and on the browser's one thread
+ * the rest of the task can never run: the program printed up to its first
+ * `await` and died with `QCall`. C# picks a `Main` that is not async over one
+ * that is, so the class added here becomes the entry point instead. It leaves
+ * the program's own Main where `ASYNC_MAIN_LAUNCHER` finds it.
+ */
+export function withAsyncMainHook(source: string): string {
+  return `${source}
+#line hidden
+static class __DataslopeAsyncMain
+{
+    static int Main()
+    {
+        global::System.Reflection.MethodInfo found = null;
+        var count = 0;
+        foreach (var type in typeof(__DataslopeAsyncMain).Assembly.GetTypes())
+        {
+            if (type.ContainsGenericParameters) continue;
+            foreach (var method in type.GetMethods((global::System.Reflection.BindingFlags)62))
+            {
+                if (method.Name != "Main" || !method.IsStatic || method.IsGenericMethod) continue;
+                if (method.ReturnType != typeof(global::System.Threading.Tasks.Task)
+                    && method.ReturnType != typeof(global::System.Threading.Tasks.Task<int>)) continue;
+                var parameters = method.GetParameters();
+                if (parameters.Length > 1
+                    || (parameters.Length == 1 && parameters[0].ParameterType != typeof(string[]))) continue;
+                found = method;
+                count++;
+            }
+        }
+        if (count != 1) return ${ASYNC_MAIN_UNCLEAR};
+        global::System.AppDomain.CurrentDomain.SetData("${PROGRAM_KEY}", found);
+        return ${ASYNC_MAIN_READY};
+    }
+}`;
+}
+
+/** Starts the Main the hook found and awaits it, which the host does properly
+ *  for top-level statements. A failure is rethrown in the wrapper every other
+ *  program's arrives in, so `formatUncaught` reads it the same way, and from
+ *  the host's namespace, so that it leaves this frame out. */
+export const ASYNC_MAIN_LAUNCHER = `return await ScriptRunner.AsyncMain.Start();
+namespace ScriptRunner
+{
+    static class AsyncMain
+    {
+        internal static async Task<int> Start()
+        {
+            var main = (System.Reflection.MethodInfo)AppDomain.CurrentDomain.GetData("${PROGRAM_KEY}")!;
+            AppDomain.CurrentDomain.SetData("${PROGRAM_KEY}", null);
+            var task = (Task)main.Invoke(null, main.GetParameters().Length == 0 ? null : new object[] { Array.Empty<string>() })!;
+            try { await task; }
+            catch (Exception error) { throw new System.Reflection.TargetInvocationException(error); }
+            return task is Task<int> withCode ? withCode.Result : 0;
+        }
+    }
+}`;
+
+/**
+ * Compile and run one composed program. Everything but an async Main is one
+ * script; an async Main is built first and then started by a second one.
+ *
+ * A build that fails, or one the hook could not read, goes to the compiler
+ * again as the reader wrote it: that is where the diagnostics shown to them
+ * have to come from, and a program with an ordinary Main beside an async one
+ * is legal and starts there.
+ */
+export async function runComposed<R extends { stderr: string; exitCode: number }>(
+  source: string,
+  runScript: (code: string) => Promise<R>,
+): Promise<R> {
+  if (!hasCSharpAsyncMain(source)) return runScript(source);
+  const built = await runScript(withAsyncMainHook(source));
+  if (built.exitCode === ASYNC_MAIN_READY) return runScript(ASYNC_MAIN_LAUNCHER);
+  if (built.exitCode === ASYNC_MAIN_UNCLEAR || looksLikeDiagnostics(built.stderr)) {
+    return runScript(source);
+  }
+  // The program has top-level statements, so it has already run.
+  return built;
 }
 
 // ─── Diagnostics ───────────────────────────────────────────────────────
@@ -281,18 +381,6 @@ export function parseDiagnostics(text: string): CSharpDiagnostic[] {
  *  that threw: only Roslyn writes `file(line,col): error CSnnnn:`. */
 export function looksLikeDiagnostics(text: string): boolean {
   return text.split("\n").some((line) => DIAGNOSTIC_RE.test(line));
-}
-
-/** True when every diagnostic names a file the reader has open. A
- *  diagnostic that names none came from the prelude or the host's own
- *  preamble, and blaming the reader for it would be a lie. */
-export function allDiagnosticsMapped(
-  diagnostics: CSharpDiagnostic[],
-  sources: Map<string, string[]>,
-): boolean {
-  return diagnostics.every(
-    (d) => d.filename !== null && sources.has(d.filename),
-  );
 }
 
 /**

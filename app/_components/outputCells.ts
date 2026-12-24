@@ -33,6 +33,11 @@ export interface AppendOptions {
  * `<ChallengeCard>` that is not cosmetic, because these cells become the
  * stdout that `stdoutEquals` grades: a correct C answer failed its own test.
  *
+ * Writing to an address again without `append` replaces what is there. PHP
+ * does that when a run ends, to trim the last line or to turn a printed page
+ * into HTML, and a second copy of the output failed a correct PHP answer. A
+ * cell addressed late still goes in its own place, as R's plots do.
+ *
  * Everything else (Python, R, the JS runners) emits one cell per statement,
  * where a newline between consecutive stdout cells is exactly right — it is
  * the line `console.log` implies, and without it a loop of logs runs together
@@ -46,15 +51,23 @@ export function appendOutputCell(
   const last = prev[prev.length - 1];
 
   if (seq !== undefined) {
-    if (append && last && last.type === cell.type) {
-      const joined: OutputCell = {
-        ...last,
-        content: last.content + cell.content,
+    const next = [...prev];
+    const at = prev.findIndex((c) => c.seq === seq);
+    const held = prev[at];
+    if (held && append && held.type === cell.type) {
+      next[at] = { ...held, content: held.content + cell.content, elapsed };
+    } else if (held && !append) {
+      next[at] = { id: held.id, elapsed, ...cell, seq };
+    } else {
+      const after = prev.findIndex((c) => c.seq !== undefined && c.seq > seq);
+      next.splice(after === -1 ? prev.length : after, 0, {
+        id: nextId(),
         elapsed,
-      };
-      return [...prev.slice(0, -1), joined];
+        ...cell,
+        seq,
+      });
     }
-    return [...prev, { id: nextId(), elapsed, ...cell }];
+    return next;
   }
 
   if (cell.type === "stdout" && last && last.type === "stdout") {

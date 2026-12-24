@@ -405,7 +405,7 @@ print(long)
     desc: "Fast CSV/TSV reading with type inference",
     example: `library(readr)
 
-csv <- "name,age\\nAda,36\\nLinus,54\\nGrace,40\\n"
+csv <- I("name,age\\nAda,36\\nLinus,54\\nGrace,40\\n")
 df <- read_csv(csv, show_col_types = FALSE)
 print(df)
 `,
@@ -1030,7 +1030,20 @@ local({
   attach(list(download.file = download_file, print = print_override,
               .pg_run_file = run_file, .pg_file_stamps = file_stamps),
          name = "webr:playground", warn.conflicts = FALSE)
+  assign(".pg_search", search(), "webr:playground")
 })
+`;
+
+/** Start a run as a new session would: no variables, and no packages an
+ *  earlier run attached. `library()` leaves an attached package where it is,
+ *  so after a run with data.table, lubridate's `wday(d, label = TRUE)` found
+ *  data.table's. What was attached before the first run stays. */
+const RESET_SESSION_R = `
+rm(list = ls(envir = .GlobalEnv, all.names = TRUE), envir = .GlobalEnv)
+if (exists(".pg_search")) local(
+  for (name in base::setdiff(base::search(), .pg_search))
+    base::detach(name, character.only = TRUE, force = TRUE)
+)
 `;
 
 // Backstop against one run flooding the UI with megabytes of text. Streamed
@@ -1660,9 +1673,7 @@ class WebRRuntime implements LanguageRuntime {
     const installWarnings = await this.ensurePackages(code, options?.onStatus);
     const webR = this.webR;
 
-    await webR.evalRVoid(
-      `rm(list = ls(envir = .GlobalEnv, all.names = TRUE), envir = .GlobalEnv)`,
-    );
+    await webR.evalRVoid(RESET_SESSION_R);
     // User code goes in via a VFS file so it never needs escaping into R
     // source; the driver parses it by path.
     await webR.FS.writeFile(RUN_CODE_PATH, new TextEncoder().encode(code));

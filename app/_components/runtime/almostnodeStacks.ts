@@ -23,6 +23,9 @@ export interface StackCleanOptions {
   entryPath: string;
   /** Lines the module wrapper adds above the user's first line. */
   lineOffset: number;
+  /** The same for the entry file, whose wrapper is a longer one. Taken to be
+   *  `lineOffset` when left out. */
+  entryLineOffset?: number;
   /** Files of this run, so only their frames get the offset subtracted. */
   userPaths?: ReadonlySet<string>;
   /** True for frames inside the worker bundle rather than user code. */
@@ -62,9 +65,11 @@ export function cleanFrame(frame: string, options: StackCleanOptions): string | 
   const evaluated =
     isVfsPath(file) && (options.userPaths?.has(file) ?? true);
   if (!evaluated && isInternal(file)) return null;
-  const line = evaluated
-    ? Math.max(1, Number(rawLine) - options.lineOffset)
-    : Number(rawLine);
+  const added =
+    file === options.entryPath
+      ? (options.entryLineOffset ?? options.lineOffset)
+      : options.lineOffset;
+  const line = evaluated ? Math.max(1, Number(rawLine) - added) : Number(rawLine);
   const name = FUNCTION_NAME_RE.exec(frame)?.[1]?.trim();
   const location = `${file}:${line}:${rawColumn}`;
   // A frame for the module body itself reads better without the eval name

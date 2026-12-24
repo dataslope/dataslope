@@ -23,6 +23,7 @@ import {
   bareTableSelectSource,
   bareTableSelectSources,
 } from "../utils/sqlAnalysis";
+import type { CellUpdate } from "../utils/rowUpdates";
 import {
   exportResultToCsv,
   exportResultToJson,
@@ -527,6 +528,8 @@ export function useQueryRunner(refs: SqlPlaygroundRefs) {
       tableName: string,
       pkColumns: string[],
       pkRows: ReadonlyArray<ReadonlyArray<unknown>>,
+      refetchSql?: string,
+      refetchBaseSql?: string,
     ) => {
       const engine = engineRef.current;
       if (!engine) return;
@@ -538,8 +541,10 @@ export function useQueryRunner(refs: SqlPlaygroundRefs) {
         showToast(
           `Deleted ${deleted} row${deleted === 1 ? "" : "s"} from "${tableName}".`,
         );
-        const sql = `SELECT * FROM ${quoteIdent(tableName)};`;
-        runSqlForTab(tabId, sql, `Table: ${tableName}`, tableName);
+        const sql = refetchSql
+          ? `${refetchSql};`
+          : `SELECT * FROM ${quoteIdent(tableName)};`;
+        runSqlForTab(tabId, sql, `Table: ${tableName}`, tableName, 0, refetchBaseSql);
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
         showToast(`Delete failed: ${msg}`, "warn");
@@ -552,11 +557,7 @@ export function useQueryRunner(refs: SqlPlaygroundRefs) {
   const updateRowsInTable = useCallback(
     (
       tableName: string,
-      updates: ReadonlyArray<{
-        rowIndex: number;
-        column: string;
-        value: unknown;
-      }>,
+      updates: readonly CellUpdate[],
       refetchSql?: string,
       refetchBaseSql?: string,
     ) => {

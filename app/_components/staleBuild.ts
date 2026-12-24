@@ -44,11 +44,6 @@ export const RELOAD_GUARD_KEY = "ds:stale-build-reloaded-at";
  *  nothing must fall through to the error UI rather than fire again. */
 export const RELOAD_COOLDOWN_MS = 60_000;
 
-/** True for URLs of build output, whose names change every deploy. */
-export function isBuildAssetUrl(url: unknown): boolean {
-  return typeof url === "string" && url.includes("/_next/static/");
-}
-
 /** Messages browsers and bundlers use when a chunk cannot be loaded or
  *  instantiated. A useful signal on its own, but not a sufficient one — see
  *  the module comment for why the 404 is tracked separately. */

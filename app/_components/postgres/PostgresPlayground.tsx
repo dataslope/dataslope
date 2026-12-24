@@ -211,6 +211,7 @@ import {
   splitSqlStatements,
   statementAtCursor,
 } from "../sql/utils/sqlAnalysis";
+import type { CellUpdate } from "../sql/utils/rowUpdates";
 import { computeImportColComparison } from "../sql/utils/importUtils";
 import { IMPORT_COL_STATUS_LABEL } from "../sql/constants";
 import {
@@ -2266,6 +2267,8 @@ function PostgresPlaygroundInner() {
       tableName: string,
       pkColumns: string[],
       pkRows: ReadonlyArray<ReadonlyArray<unknown>>,
+      refetchSql?: string,
+      refetchBaseSql?: string,
     ) => {
       const engine = engineRef.current;
       if (!engine) return;
@@ -2276,8 +2279,10 @@ function PostgresPlaygroundInner() {
         showToast(
           `Deleted ${deleted} row${deleted === 1 ? "" : "s"} from "${tableName}".`,
         );
-        const sql = `SELECT * FROM ${quoteIdent(schema)}.${quoteIdent(tableName)};`;
-        void runSqlForTab(tabId, sql, `Table: ${tableName}`, tableName);
+        const sql = refetchSql
+          ? `${refetchSql};`
+          : `SELECT * FROM ${quoteIdent(schema)}.${quoteIdent(tableName)};`;
+        void runSqlForTab(tabId, sql, `Table: ${tableName}`, tableName, 0, refetchBaseSql);
       }).catch((err: unknown) => {
         const msg = err instanceof Error ? err.message : String(err);
         showToast(`Failed to delete rows from "${tableName}": ${msg}`, "warn");
@@ -2289,11 +2294,7 @@ function PostgresPlaygroundInner() {
   const updateRowsInTable = useCallback(
     (
       tableName: string,
-      updates: ReadonlyArray<{
-        rowIndex: number;
-        column: string;
-        value: unknown;
-      }>,
+      updates: readonly CellUpdate[],
       refetchSql?: string,
       refetchBaseSql?: string,
     ) => {

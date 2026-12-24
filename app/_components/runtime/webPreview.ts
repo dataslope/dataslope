@@ -29,6 +29,13 @@ export const PREVIEW_IFRAME_CLASS = "ds-web-preview-frame";
 /** Sandbox grants. `allow-same-origin` is deliberately absent (see module docs). */
 export const PREVIEW_SANDBOX = "allow-scripts allow-modals allow-forms";
 
+/** What a frame the reader ran may do besides. Chrome ignores `.focus()` in a
+ *  cross-origin frame nobody has clicked in, which failed a correct answer
+ *  whose check clicks a button and reads `document.activeElement`. The
+ *  auto-rendered starter does not get this: it runs by itself, and would take
+ *  the focus from the lesson. */
+const PREVIEW_RUN_ALLOW = "focus-without-user-activation";
+
 /** Wait after `load` before resolving a non-harness run. Console output
  *  keeps forwarding afterwards via the live-listener registry below. */
 const LOADED_SETTLE_MS = 150;
@@ -760,6 +767,7 @@ export function runPreviewDocument(req: PreviewRunRequest): Promise<void> {
     const iframe = document.createElement("iframe");
     iframe.className = PREVIEW_IFRAME_CLASS;
     iframe.setAttribute("sandbox", PREVIEW_SANDBOX);
+    iframe.setAttribute("allow", PREVIEW_RUN_ALLOW);
     iframe.setAttribute("title", "Page preview");
     iframe.srcdoc = req.doc;
 

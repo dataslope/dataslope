@@ -5,15 +5,32 @@ export function stripSqlComments(sql: string): string {
     .replace(/--[^\r\n]*/g, "");
 }
 
-/** True when `sql` is a single SELECT/WITH statement (no multi-statement
- *  semicolons); decides whether lazy LIMIT/OFFSET pagination applies. Pass
- *  `noComments` when comments are already stripped. */
+/** A write that can follow a CTE list, or sit inside one in Postgres. */
+const DATA_MODIFYING =
+  /\binsert\s+(?:or\s+\w+\s+)?into\b|\breplace\s+into\b|\bdelete\s+from\b|\bmerge\s+into\b|\bupdate\b[\s\S]*?\bset\b/i;
+
+/** String literals, quoted identifiers and dollar-quoted text emptied, so a
+ *  keyword search only sees SQL. */
+function blankQuoted(sql: string): string {
+  return sql.replace(
+    /'(?:''|[^'])*'|"(?:""|[^"])*"|`(?:``|[^`])*`|(\$(?:[A-Za-z_]\w*)?\$)[\s\S]*?\1/g,
+    "''",
+  );
+}
+
+/** True when `sql` is a single SELECT/WITH statement that only reads; decides
+ *  whether lazy LIMIT/OFFSET pagination applies. Pass `noComments` when
+ *  comments are already stripped.
+ *
+ *  `WITH … INSERT` does not count: the page's LIMIT lands on the SELECT that
+ *  feeds the INSERT, so only the first page of rows would be written. */
 export function isSingleSelectSql(sql: string, noComments?: string): boolean {
   const stripped = (noComments ?? stripSqlComments(sql))
     .trim()
     .replace(/;+\s*$/, "");
   if (stripped.includes(";")) return false;
-  return /^(select|with)\s/i.test(stripped);
+  if (/^select\s/i.test(stripped)) return true;
+  return /^with\s/i.test(stripped) && !DATA_MODIFYING.test(blankQuoted(stripped));
 }
 
 /** If `sql` is a bare `SELECT * FROM <table>` (optional trailing ORDER BY /

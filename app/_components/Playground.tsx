@@ -119,6 +119,7 @@ import {
   suggestNextFilename,
   type PlaygroundFile,
 } from "./playgroundTabs";
+import { planExample } from "./playgroundExamples";
 import { utf8ByteLength } from "./utf8Size";
 import { getPlaygroundStore } from "./stores/createPlaygroundStore";
 import {
@@ -695,9 +696,11 @@ function PlaygroundInner({ adapter }: PlaygroundProps) {
   // Workspace-manager drawer, opened from the mobile hamburger menu.
   const [workspaceManagerOpen, setWorkspaceManagerOpen] = useState(false);
   // Confirm dialog when picking an example would discard typed contents.
-  const [pendingExample, setPendingExample] = useState<ExampleSnippet | null>(
-    null,
-  );
+  const [pendingExample, setPendingExample] = useState<{
+    example: ExampleSnippet;
+    /** The files it would write over, as the prompt names them. */
+    overwrites: string[];
+  } | null>(null);
   // Confirmations for the Settings panel's destructive actions.
   const [confirmRestoreOpen, setConfirmRestoreOpen] = useState(false);
   const [confirmClearStorageOpen, setConfirmClearStorageOpen] = useState(false);
@@ -964,6 +967,8 @@ function PlaygroundInner({ adapter }: PlaygroundProps) {
   // Monotonic per-run id stamped on every cell a run appends, so the
   // output pane can render one merged frame per run (see outputGroups).
   const runCounter = useRef(0);
+  /** Set by Stop, for a run that has not reached the runtime yet. */
+  const stopRequestedRef = useRef(false);
   const runtimeRef = useRef<LanguageRuntime | null>(null);
 
   // ─── CodeMirror ─────────────────────────────────────────────────────────
@@ -2135,6 +2140,7 @@ function PlaygroundInner({ adapter }: PlaygroundProps) {
       }
       setStatusState("running");
       setEmptyRunFileId(null);
+      stopRequestedRef.current = false;
 
       if (clearBeforeRun) {
         setOutputsForFile(targetFileId, []);
@@ -2296,6 +2302,13 @@ function PlaygroundInner({ adapter }: PlaygroundProps) {
             });
           }
         }
+        // A Stop during staging finds no program to cancel, so the runtime
+        // would take this one as a new run and start it after all.
+        if (stopRequestedRef.current) {
+          const err = new Error("Run stopped.");
+          err.name = "RunCancelledError";
+          throw err;
+        }
         const runOptions: RunOptions = {
           // Mid-run waits (Python's first-run package install) explain
           // themselves in the output panel instead of looking like a hang.
@@ -2373,6 +2386,7 @@ function PlaygroundInner({ adapter }: PlaygroundProps) {
   const stopRun = useCallback(async () => {
     const rt = runtimeRef.current;
     if (!rt?.cancelRun) return;
+    stopRequestedRef.current = true;
     setStopping(true);
     try {
       await rt.cancelRun();
@@ -2956,9 +2970,23 @@ function PlaygroundInner({ adapter }: PlaygroundProps) {
     [handleFilesMove, renameFileTab, tabIdForFilesPath],
   );
 
+  /** What loading an example would do to the files as they are now. */
+  const planFor = useCallback(
+    (ex: ExampleSnippet) =>
+      planExample(
+        adapter,
+        ex,
+        filesRef.current,
+        activeFileIdRef.current,
+        (f) => dirtyBuffersRef.current.get(f.id) ?? "",
+      ),
+    [adapter],
+  );
+
   // Apply an example immediately (use `requestExample` for user picks so
   // we can prompt first). Multi-file examples replace the whole workspace
-  // file set; single-file examples replace only the active editor.
+  // file set; single-file examples replace one file and clear away what is
+  // left of the example before (see `planExample`).
   const applyExample = useCallback(
     (ex: ExampleSnippet) => {
       if (ex.files && ex.files.length > 0) {
@@ -3016,27 +3044,54 @@ function PlaygroundInner({ adapter }: PlaygroundProps) {
         return;
       }
 
-      // Single-file fallback: replace the active editor's contents; in the
-      // split view, write the buffer and let the pane sync itself.
+      const { target, remove, blank } = planFor(ex);
+      if (!target) return;
+      const wsId = workspaceIdRef.current;
+      const removed = new Set(remove.map((f) => f.id));
+      for (const id of removed) {
+        clearDirtyBuffer(id);
+        clearOutputsForFile(id);
+        if (wsId) void opfsDeleteFile(wsId, id);
+      }
+      for (const { id } of [target, ...blank]) {
+        const content = id === target.id ? ex.code : "";
+        updateDirtyBuffer(id, content);
+        if (wsId) void opfsWriteFile(wsId, id, content);
+      }
+      if (removed.size > 0) {
+        const remaining = filesRef.current.filter((f) => !removed.has(f.id));
+        filesRef.current = remaining;
+        setFiles(remaining);
+      }
+      setOpenTabIds((prev) => {
+        const open = prev.filter((id) => !removed.has(id));
+        return open.includes(target.id) ? open : [...open, target.id];
+      });
+      activeFileIdRef.current = target.id;
+      setActiveFileId(target.id);
+      setActiveTabId(target.id);
+      markDirty();
+
+      // The split view's panes sync themselves from the buffers.
       const view = editorRef.current;
       if (view) {
-        view.dispatch({
-          changes: { from: 0, to: view.state.doc.length, insert: ex.code },
-        });
-        view.focus();
-      } else {
-        const fileId = activeFileIdRef.current;
-        if (fileId) {
-          updateDirtyBuffer(fileId, ex.code);
-          const wsId = workspaceIdRef.current;
-          if (wsId) void opfsWriteFile(wsId, fileId, ex.code);
+        suppressPersistRef.current = true;
+        try {
+          showTab(view, target.id, ex.code);
+        } finally {
+          suppressPersistRef.current = false;
         }
+        view.focus();
       }
       setMobileTab(MOBILE_EDITOR_TAB);
       showToast(`Loaded ${ex.title} in the editor.`);
     },
     [
       adapter,
+      clearDirtyBuffer,
+      clearOutputsForFile,
+      markDirty,
+      planFor,
       setActiveFileId,
       setActiveTabId,
       setFiles,
@@ -3048,21 +3103,14 @@ function PlaygroundInner({ adapter }: PlaygroundProps) {
 
   const requestExample = useCallback(
     (ex: ExampleSnippet) => {
-      // Split view: the panes' contents live in the dirty buffers.
-      const current =
-        (splitActiveRef.current
-          ? dirtyBuffersRef.current.get(activeFileIdRef.current ?? "")
-          : editorRef.current?.state.doc.toString()
-        )?.trim() ?? "";
-      // Prompt only when the editor holds content that isn't already the
-      // chosen example.
-      if (current.length > 0 && current !== ex.code.trim()) {
-        setPendingExample(ex);
+      const { overwrites } = planFor(ex);
+      if (overwrites.length > 0) {
+        setPendingExample({ example: ex, overwrites });
         return;
       }
       applyExample(ex);
     },
-    [applyExample],
+    [applyExample, planFor],
   );
 
   // Wrap a package's `example` snippet in the ExampleSnippet shape so the
@@ -4045,9 +4093,9 @@ function PlaygroundInner({ adapter }: PlaygroundProps) {
                 Discard current code?
               </Dialog.Title>
               <Dialog.Description className="confirm-desc">
-                Loading <strong>“{pendingExample?.title}”</strong> will
-                overwrite the code currently in the editor. This can&rsquo;t be
-                undone.
+                Loading <strong>“{pendingExample?.example.title}”</strong> will
+                overwrite the code in {pendingExample?.overwrites.join(", ")}.
+                This can&rsquo;t be undone.
               </Dialog.Description>
               <div className="confirm-actions">
                 <Dialog.Close className="confirm-btn confirm-btn-secondary">
@@ -4056,7 +4104,7 @@ function PlaygroundInner({ adapter }: PlaygroundProps) {
                 <Dialog.Close
                   className="confirm-btn confirm-btn-danger"
                   onClick={() => {
-                    if (pendingExample) applyExample(pendingExample);
+                    if (pendingExample) applyExample(pendingExample.example);
                     setPendingExample(null);
                   }}
                 >

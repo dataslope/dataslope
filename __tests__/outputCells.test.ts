@@ -63,6 +63,38 @@ describe("addressing runtimes (c, cpp, java, csharp)", () => {
     ]);
   });
 
+  it("replaces a cell that is written again without append", () => {
+    // PHP re-sends its last cell when the run ends, without the trailing
+    // newline. Kept as a second cell, every line was printed twice.
+    const cells = run([
+      { type: "stdout", content: "7 x 1 = 7\n", seq: 0 },
+      { type: "stdout", content: "7 x 2 = 14\n", seq: 0, append: true },
+      { type: "stdout", content: "7 x 1 = 7\n7 x 2 = 14", seq: 0 },
+    ]);
+    expect(cells.map((c) => c.content)).toEqual(["7 x 1 = 7\n7 x 2 = 14"]);
+  });
+
+  it("replaces text with the page it turned out to be, in its place", () => {
+    const cells = run([
+      { type: "stdout", content: "<h1>Hi</h1>", seq: 0 },
+      { type: "log", content: "note", seq: 1 },
+      { type: "html", content: "<h1>Hi</h1>", seq: 0 },
+    ]);
+    expect(cells.map((c) => [c.id, c.type])).toEqual([
+      [1, "html"],
+      [2, "log"],
+    ]);
+  });
+
+  it("puts a cell that arrives late where its address says", () => {
+    const cells = run([
+      { type: "stdout", content: "before", seq: 0 },
+      { type: "stdout", content: "after", seq: 2 },
+      { type: "image", content: "plot", seq: 1 },
+    ]);
+    expect(cells.map((c) => c.content)).toEqual(["before", "plot", "after"]);
+  });
+
   it("keeps a correct C answer gradeable", () => {
     // What `stdoutEquals` sees for the invoice card's single printf. Before
     // the fix this read "Item: Widget\n  Qty: 5" and failed its own test.

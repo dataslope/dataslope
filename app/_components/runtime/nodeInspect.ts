@@ -11,6 +11,8 @@
  * (very large) implementation into the worker bundle.
  */
 
+import { isModuleNamespace } from "./almostnodeModules.ts";
+
 export interface InspectOptions {
   /** Levels of nesting before `[Object]` / `[Array]` stands in. */
   depth?: number;
@@ -441,15 +443,26 @@ export function inspect(value: unknown, options: InspectOptions = {}): string {
       const proto = Object.getPrototypeOf(obj);
       deepest = level;
       const parts: string[] = [];
+      const isNamespace = isModuleNamespace(obj);
       for (const key of Object.keys(obj)) {
         const descriptor = Object.getOwnPropertyDescriptor(obj, key);
         // Don't run getters: side effects belong to the program, not to
-        // printing it. Node labels them the same way.
-        if (descriptor && !("value" in descriptor)) {
+        // printing it. Node labels them the same way. A module's exports are
+        // getters too, of our own making, and Node shows what they hold.
+        if (descriptor && !("value" in descriptor) && !isNamespace) {
           parts.push(`${formatKey(key)}: ${descriptor.get ? "[Getter]" : "[Setter]"}`);
           continue;
         }
-        parts.push(`${formatKey(key)}: ${walk((obj as Record<string, unknown>)[key], nested, childIndent)}`);
+        let entry: unknown;
+        try {
+          entry = (obj as Record<string, unknown>)[key];
+        } catch {
+          // An export read before its module got that far, in a circular
+          // import.
+          parts.push(`${formatKey(key)}: <uninitialized>`);
+          continue;
+        }
+        parts.push(`${formatKey(key)}: ${walk(entry, nested, childIndent)}`);
       }
       for (const sym of Object.getOwnPropertySymbols(obj)) {
         const descriptor = Object.getOwnPropertyDescriptor(obj, sym);
@@ -457,8 +470,11 @@ export function inspect(value: unknown, options: InspectOptions = {}): string {
         parts.push(`[${sym.toString()}]: ${walk((obj as Record<symbol, unknown>)[sym], nested, childIndent)}`);
       }
 
-      const name =
-        proto === null ? "[Object: null prototype]" : (constructorName(obj) ?? "");
+      const name = isNamespace
+        ? "[Module: null prototype]"
+        : proto === null
+          ? "[Object: null prototype]"
+          : (constructorName(obj) ?? "");
       return wrap(
         parts, "{", "}", name, refBase(obj),
         indent, breakLength, null, compactOk(level),

@@ -80,6 +80,12 @@ console.log(
     `${runnable.length} item(s)`,
 );
 
+/** What a new session has attached, kept inside R: anything beyond it was
+ *  attached by an item. */
+await webR.evalRVoid(
+  'attach(list(.initial_search = c(search(), "sweep")), name = "sweep")',
+);
+
 const encoder = new TextEncoder();
 const installed = new Set();
 const failures = [];
@@ -113,12 +119,16 @@ for (const [i, item] of runnable.entries()) {
     installFailures.push({ file: item.file, line: item.line, error: installError });
   }
 
-  // A fresh global environment per item: the browser gives each block its own
-  // session, so a block must not pass because an earlier one defined its
-  // inputs.
-  await webR.evalRVoid(
-    "rm(list = ls(envir = .GlobalEnv, all.names = TRUE), envir = .GlobalEnv)",
-  );
+  // A fresh session per item, as RESET_SESSION_R in r.tsx gives every run: a
+  // block must not pass because an earlier one defined its inputs or attached
+  // its packages.
+  await webR.evalRVoid(`
+    rm(list = ls(envir = .GlobalEnv, all.names = TRUE), envir = .GlobalEnv)
+    local(
+      for (name in base::setdiff(base::search(), .initial_search))
+        base::detach(name, character.only = TRUE, force = TRUE)
+    )
+  `);
 
   // Stage sibling files where `source("helpers.R")` will find them, mirroring
   // `prepareFileSystem` in r.tsx; skipping this reports multi-file lessons as

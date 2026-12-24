@@ -38,7 +38,7 @@ A Worker runs *ahead* of Cloudflare's CDN cache, and its response is not stored 
 > - **If** URI Path starts with `/courses/` (add `/interview-prep/` and `/fumadocs-dev/` to taste)
 > - **Then** Eligible for cache, Edge TTL → *Use cache-control header if present*
 
-This is safe here because lesson content only changes on deploy and every asset URL is build-ID-scoped, so a new deploy can never be served the previous build's HTML. Leave `/api/*` out of the rule: those routes are `force-dynamic` and several are per-user.
+**Only with a purge after every deploy** (Caching → Configuration → Purge Everything, or the API). Lesson URLs do not carry a build ID, so without one the edge keeps serving the previous build's HTML, which names chunks the deploy has removed. Leave `/api/*` out of the rule: those routes are `force-dynamic` and several are per-user.
 
 ### Cloudflare Workers Builds configuration
 

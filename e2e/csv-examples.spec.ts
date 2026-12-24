@@ -1,5 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 
+import { openExamples } from "./_moreMenu";
+
 // "Read/Fetch CSV from URL" examples in the Python/R/JS/TS playgrounds: load
 // from the Examples menu, run, assert the remote penguins.csv was read.
 // Needs heavy runtimes and a real network fetch, so opt-in:
@@ -22,10 +24,9 @@ async function waitForRuntimeReady(page: Page) {
 }
 
 async function loadExampleByTitle(page: Page, title: string) {
-  await page.locator('button[aria-label="Examples"]').click();
-  const item = page
-    .locator(".example-item")
-    .filter({ has: page.locator(".ex-title", { hasText: title }) });
+  const item = (await openExamples(page)).filter({
+    has: page.locator(".ex-title", { hasText: title }),
+  });
   await item.first().waitFor({ state: "visible", timeout: 10_000 });
   await item.first().click();
   // Loading an example over the (different) default code pops a confirm.
@@ -39,27 +40,16 @@ async function loadExampleByTitle(page: Page, title: string) {
 }
 
 async function runAndCollect(page: Page) {
-  const runBtn = page.locator(".run-btn").first();
-  await runBtn.click();
-  await expect(runBtn).toBeDisabled({ timeout: 5_000 }).catch(() => {});
-  await expect(runBtn).toBeEnabled({ timeout: 150_000 });
-  await page
-    .waitForFunction(
-      () => {
-        const runs = [...document.querySelectorAll(".run-cell")];
-        return (
-          runs.length > 0 &&
-          runs.every((c) =>
-            (c.querySelector(".run-cell-ms")?.textContent ?? "").includes(
-              "Done in",
-            ),
-          )
-        );
-      },
-      null,
-      { timeout: 150_000 },
-    )
-    .catch(() => {});
+  await page.locator(".run-btn:not(.stop)").first().click();
+  // Run turns into Stop while the program runs and is never disabled, and
+  // output shows as it arrives, so the end is Stop turning back into Run.
+  await page.waitForFunction(
+    () =>
+      document.querySelector(".run-cell") !== null &&
+      document.querySelector(".run-btn.stop") === null,
+    null,
+    { timeout: 150_000 },
+  );
 
   // One entry per segment of the newest run, in the order they appear.
   return page.evaluate(() => {
