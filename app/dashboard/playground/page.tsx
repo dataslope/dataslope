@@ -23,9 +23,8 @@ export const metadata: Metadata = {
   // this is the dashboard view built around the learner's own workspaces.
   title: "Playground workspaces",
   description: PLAYGROUND_DESCRIPTION,
-  // The public `/playground` landing page is the canonical, indexable surface;
-  // this personalized dashboard view points at it to consolidate signals.
-  alternates: { canonical: "/playground" },
+  // A learner's own workspace list. `/playground` is the page to find.
+  robots: { index: false },
 };
 
 /** Monochrome language glyph for the "Start something new" grid. Renders in

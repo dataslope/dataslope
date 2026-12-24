@@ -20,36 +20,21 @@ import "@/app/home.css";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getChallengeIndex } from "@/lib/challenges";
-import { OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/site";
+import { pageMetadata } from "@/lib/pageMetadata";
 import { HomeNav } from "@/app/_components/home/HomeNav";
 import { HomeFooter } from "@/app/_components/home/HomeFooter";
+import { AllChallenges } from "./_components/AllChallenges";
 import { ChallengesList, ChallengesListFallback } from "./_components/ChallengesList";
 
-const PAGE_TITLE = `Challenges · ${SITE_NAME}`;
+const PAGE_TITLE = "SQL, Python and JavaScript Coding Challenges";
 const PAGE_DESCRIPTION =
   "Short problems with instant feedback, from single queries to multi-step challenges that unlock as you pass them.";
 
-export const metadata: Metadata = {
-  // Bare string so the root template renders "Challenges · Dataslope".
-  title: "Challenges",
+export const metadata: Metadata = pageMetadata({
+  title: PAGE_TITLE,
   description: PAGE_DESCRIPTION,
-  alternates: { canonical: "/challenges" },
-  // Without these the share card fell back to the home page's title.
-  openGraph: {
-    type: "website",
-    url: `${SITE_URL}/challenges`,
-    siteName: SITE_NAME,
-    title: PAGE_TITLE,
-    description: PAGE_DESCRIPTION,
-    images: [OG_IMAGE],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: PAGE_TITLE,
-    description: PAGE_DESCRIPTION,
-    images: [OG_IMAGE],
-  },
-};
+  path: "/challenges",
+});
 
 export default function ChallengesPage() {
   // Read on the server and handed over as a prop, so the client bundle carries
@@ -78,6 +63,7 @@ export default function ChallengesPage() {
           <Suspense fallback={<ChallengesListFallback entries={entries} />}>
             <ChallengesList entries={entries} />
           </Suspense>
+          <AllChallenges entries={entries} />
         </main>
 
         <HomeFooter />

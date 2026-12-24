@@ -1,11 +1,8 @@
 import type { ReactNode } from "react";
+import { PlaygroundRoute, playgroundMetadata } from "../_components/PlaygroundRoute";
 
-export const metadata = {
-  title: "Git Playground",
-  description:
-    "Learn Git in your browser: a real shell, a real repository, and live views of the working tree, index, and commit graph. Nothing to install.",
-};
+export const metadata = playgroundMetadata("git");
 
 export default function GitLayout({ children }: { children: ReactNode }) {
-  return children;
+  return <PlaygroundRoute id="git">{children}</PlaygroundRoute>;
 }

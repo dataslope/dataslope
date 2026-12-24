@@ -2,7 +2,8 @@ import "@/app/tailwind.css";
 import { LegalShell } from "../_components/legal/LegalShell";
 
 export const metadata = {
-  title: "Privacy Policy, Dataslope",
+  title: "Privacy Policy",
+  alternates: { canonical: "/privacy" },
   description:
     "How Dataslope handles your data: optional accounts, code that runs entirely in your browser, and clear choices about your data.",
 };

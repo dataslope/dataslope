@@ -1,0 +1,60 @@
+/* Set in the catalog's two sizes: 14px for names, 13px for headings. */
+.all {
+  margin-top: 40px;
+  color: var(--ds-gray-700);
+}
+
+:global(.dark) .all {
+  color: var(--ds-gray-300);
+}
+
+.summary {
+  width: fit-content;
+  color: var(--ds-gray-500);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+:global(.dark) .summary {
+  color: var(--ds-gray-400);
+}
+
+.summary:hover,
+.all[open] > .summary {
+  color: inherit;
+}
+
+.heading {
+  margin: 24px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  columns: 220px 4;
+  column-gap: 24px;
+}
+
+.list li {
+  break-inside: avoid;
+}
+
+.list a {
+  display: block;
+  padding: 4px 0;
+  color: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  text-decoration: none;
+}
+
+.list a:hover {
+  color: var(--ds-blue-700);
+}
+
+:global(.dark) .list a:hover {
+  color: var(--ds-blue-400);
+}

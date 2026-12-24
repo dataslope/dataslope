@@ -18,9 +18,10 @@
 // "unknown" and sort last.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { freshness } from "./lib/build-cache.mjs";
+import { git, horizonCommits, isShallow } from "./lib/git-history.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "lib", "generated", "created-at.js");
@@ -33,45 +34,6 @@ const SNAPSHOT = join(ROOT, "data", "created-at.json");
  *  The cut-out is the file the site actually serves, so its birth is the
  *  illustration's birth. */
 const CUTOUT_SUFFIX = "-cutout.webp";
-
-/** One `git` invocation, trimmed; "" when git or the repository is missing. */
-function git(args) {
-  try {
-    return execFileSync("git", args, {
-      cwd: ROOT,
-      encoding: "utf8",
-      maxBuffer: 64 * 1024 * 1024,
-      stdio: ["ignore", "pipe", "ignore"],
-    }).trim();
-  } catch {
-    return "";
-  }
-}
-
-/** True when this clone's history has been cut short. */
-const isShallow = () => git(["rev-parse", "--is-shallow-repository"]) === "true";
-
-/**
- * The commits sitting on a shallow clone's horizon: git presents them as
- * parentless, so every file in them is reported as an addition. A full clone
- * has none.
- */
-function horizonCommits() {
-  if (!isShallow()) return new Set();
-  // `.git/shallow` lists them exactly; --git-path resolves it for worktrees
-  // and separate git dirs.
-  const path = git(["rev-parse", "--git-path", "shallow"]);
-  if (path) {
-    try {
-      const shas = readFileSync(resolve(ROOT, path), "utf8").split("\n").filter(Boolean);
-      if (shas.length) return new Set(shas);
-    } catch {
-      // Fall through: unreadable is not a reason to trust the boundary.
-    }
-  }
-  // In a shallow clone "parentless" and "grafted" are the same set.
-  return new Set(git(["rev-list", "--max-parents=0", "HEAD"]).split("\n").filter(Boolean));
-}
 
 /**
  * Map every path git records as *added* under `pathspec` to the ISO-8601 UTC
@@ -144,6 +106,7 @@ const cutoutFiles = present("public/images", (f) => f.endsWith(CUTOUT_SUFFIX));
 const cache = freshness(ROOT, "created-at", {
   inputs: [
     fileURLToPath(import.meta.url),
+    join(ROOT, "scripts", "lib", "git-history.mjs"),
     SNAPSHOT,
     ...[...chartFiles].map((f) => join(ROOT, "charts", f)),
     ...[...cutoutFiles].map((f) => join(ROOT, "public", "images", f)),

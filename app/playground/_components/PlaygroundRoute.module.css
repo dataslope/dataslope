@@ -1,0 +1,117 @@
+/* The frame of the playground's own confirm dialogs (`.confirm-popup`). */
+.dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  padding: 22px 22px 18px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg2);
+  color: var(--text);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.5);
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 13px;
+  line-height: 1.55;
+  overscroll-behavior: contain;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.6);
+  backdrop-filter: blur(2px);
+}
+
+.title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.intro {
+  margin: 10px 0 0;
+}
+
+.notes {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  list-style: disc;
+  color: var(--text-muted);
+}
+
+.notes li + li {
+  margin-top: 4px;
+}
+
+.heading {
+  margin: 16px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.links {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.links a {
+  color: var(--ds-blue-600);
+  text-decoration: none;
+}
+
+:global(.dark) .links a {
+  color: var(--ds-blue-400);
+}
+
+.links a:hover {
+  text-decoration: underline;
+}
+
+.commands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0 0;
+}
+
+.commands code {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--bg3);
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+.close {
+  padding: 7px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--bg3);
+}
+
+@media (pointer: coarse) {
+  .links a {
+    display: inline-block;
+    padding: 6px 0;
+  }
+
+  .close {
+    min-height: 40px;
+  }
+}

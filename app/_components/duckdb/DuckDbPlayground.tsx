@@ -39,6 +39,7 @@ import {
   Upload,
   FolderTree,
 } from "lucide-react";
+import { useAboutPlaygroundItems } from "../playgroundAbout";
 import React, {
   Fragment,
   useCallback,
@@ -350,6 +351,7 @@ function quoteIdent(name: string): string {
 type ImportFlavor = "csv" | "json" | "parquet";
 
 function DuckDbPlaygroundInner() {
+  const aboutItems = useAboutPlaygroundItems();
   // Coalesced localStorage writer for settings, install the
   // pagehide/visibilitychange flush listener once per playground mount.
   useEffect(() => {
@@ -3744,6 +3746,7 @@ function DuckDbPlaygroundInner() {
                       icon: SettingsIcon,
                       onSelect: openSettingsTab,
                     },
+                    ...aboutItems,
                   ],
                 },
               ];

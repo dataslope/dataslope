@@ -13,7 +13,7 @@
  * The playground opens on the starting files and a bare prompt: no
  * scenarios, no hints. The header's ellipsis menu holds an "All commands"
  * palette of coreutils (a row fills the focused prompt; the reader presses
- * Enter) and an "About this shell" note on what is installed and what the
+ * Enter) and an "About this playground" note on what is installed and what the
  * shell cannot do.
  *
  * The session is the list of commands each terminal ran. That is what a
@@ -60,7 +60,7 @@ import { TabBar } from "../tabs/TabBar";
 import type { TabDescriptor } from "../tabs/tabTypes";
 import { useGitSession } from "../git/gitRuntime";
 import menuStyles from "../sqlCardTools/SqlCardToolsMenu.module.css";
-import { BASH_ABOUT } from "./bashAbout";
+import { openPlaygroundAbout } from "../playgroundAbout";
 import { DEFAULT_BASH_SCENARIO } from "./bashScenarios";
 import { BashCommandPalette } from "./BashCommandPalette";
 import { HOME } from "./prompt";
@@ -190,7 +190,6 @@ export default function BashPlayground() {
    *  confirmation and the reload restore. */
   const [ran, setRan] = useState<Record<string, string[]>>({});
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [aboutOpen, setAboutOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const seq = useRef(1);
   const stage = useRef<HTMLDivElement>(null);
@@ -726,13 +725,15 @@ export default function BashPlayground() {
                       <span className={menuStyles.itemNote}>Fills the prompt. You press Enter.</span>
                     </span>
                   </Menu.Item>
-                  <Menu.Item className={menuStyles.item} onClick={() => setAboutOpen(true)}>
-                    <Info strokeWidth={1.8} aria-hidden />
-                    <span className={menuStyles.itemLabel}>
-                      About this shell
-                      <span className={menuStyles.itemNote}>What is installed, and what it cannot do</span>
-                    </span>
-                  </Menu.Item>
+                  {!embedded && (
+                    <Menu.Item className={menuStyles.item} onClick={openPlaygroundAbout}>
+                      <Info strokeWidth={1.8} aria-hidden />
+                      <span className={menuStyles.itemLabel}>
+                        About this playground
+                        <span className={menuStyles.itemNote}>What is installed, and what it cannot do</span>
+                      </span>
+                    </Menu.Item>
+                  )}
                 </Menu.Popup>
               </Menu.Positioner>
             </Menu.Portal>
@@ -757,36 +758,6 @@ export default function BashPlayground() {
                 <Dialog.Close className="confirm-btn confirm-btn-danger" onClick={() => void startOver()}>
                   Reset
                 </Dialog.Close>
-              </div>
-            </Dialog.Popup>
-          </Dialog.Portal>
-        </Dialog.Root>
-
-        <Dialog.Root open={aboutOpen} onOpenChange={setAboutOpen}>
-          <Dialog.Portal>
-            <Dialog.Backdrop className="confirm-backdrop" />
-            <Dialog.Popup className="confirm-popup bpg-about">
-              <Dialog.Title className="confirm-title">About this shell</Dialog.Title>
-              <Dialog.Description className="confirm-desc">{BASH_ABOUT.shell}</Dialog.Description>
-              <p className="bpg-about-label">Installed</p>
-              <p className="bpg-about-list">
-                {BASH_ABOUT.installed.map((c) => (
-                  <code key={c}>{c}</code>
-                ))}
-              </p>
-              <p className="bpg-about-label">Not here</p>
-              <p className="bpg-about-list">
-                {BASH_ABOUT.missing.map((c) => (
-                  <code key={c}>{c}</code>
-                ))}
-              </p>
-              <ul className="bpg-about-notes">
-                {BASH_ABOUT.notes.map((n) => (
-                  <li key={n}>{n}</li>
-                ))}
-              </ul>
-              <div className="confirm-actions">
-                <Dialog.Close className="confirm-btn confirm-btn-secondary">Close</Dialog.Close>
               </div>
             </Dialog.Popup>
           </Dialog.Portal>

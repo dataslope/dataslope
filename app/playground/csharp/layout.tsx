@@ -1,11 +1,8 @@
 import type { ReactNode } from "react";
+import { PlaygroundRoute, playgroundMetadata } from "../_components/PlaygroundRoute";
 
-export const metadata = {
-  title: "C# Playground",
-  description:
-    "Run C# in the browser via Roslyn on the .NET WebAssembly runtime.",
-};
+export const metadata = playgroundMetadata("csharp");
 
 export default function CSharpLayout({ children }: { children: ReactNode }) {
-  return children;
+  return <PlaygroundRoute id="csharp">{children}</PlaygroundRoute>;
 }

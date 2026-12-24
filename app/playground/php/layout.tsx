@@ -1,10 +1,8 @@
 import type { ReactNode } from "react";
+import { PlaygroundRoute, playgroundMetadata } from "../_components/PlaygroundRoute";
 
-export const metadata = {
-  title: "PHP Playground",
-  description: "Run PHP in the browser via php-wasm.",
-};
+export const metadata = playgroundMetadata("php");
 
 export default function PhpLayout({ children }: { children: ReactNode }) {
-  return children;
+  return <PlaygroundRoute id="php">{children}</PlaygroundRoute>;
 }

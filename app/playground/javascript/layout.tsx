@@ -1,10 +1,8 @@
 import type { ReactNode } from "react";
+import { PlaygroundRoute, playgroundMetadata } from "../_components/PlaygroundRoute";
 
-export const metadata = {
-  title: "JavaScript Playground",
-  description: "Run JavaScript natively in the browser.",
-};
+export const metadata = playgroundMetadata("javascript");
 
 export default function JavascriptLayout({ children }: { children: ReactNode }) {
-  return children;
+  return <PlaygroundRoute id="javascript">{children}</PlaygroundRoute>;
 }

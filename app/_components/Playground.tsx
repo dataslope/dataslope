@@ -81,6 +81,7 @@ import {
   ChevronDown,
   X,
 } from "lucide-react";
+import { useAboutPlaygroundItems } from "./playgroundAbout";
 import {
   LANGUAGE_ICONS as PLAYGROUND_ICONS,
   LANGUAGE_ICON_SIZE_FACTOR as PLAYGROUND_ICON_SIZE_FACTOR,
@@ -1955,6 +1956,7 @@ function PlaygroundInner({ adapter }: PlaygroundProps) {
   usePlaygroundThemeSync(setEditorTheme);
   // Hide the brand logo + wordmark when embedded (the home page's iframe).
   const embedded = useIsFramed();
+  const aboutItems = useAboutPlaygroundItems();
 
   const setWordWrap = useCallback(
     (b: boolean) => {
@@ -3726,11 +3728,13 @@ function PlaygroundInner({ adapter }: PlaygroundProps) {
             icon: Settings,
             onSelect: openSettingsTab,
           },
+          ...aboutItems,
         ],
       },
     ],
     [
       adapter,
+      aboutItems,
       requestExample,
       exportCode,
       exportFormatsForActiveFile,

@@ -1,10 +1,8 @@
 import type { ReactNode } from "react";
+import { PlaygroundRoute, playgroundMetadata } from "../_components/PlaygroundRoute";
 
-export const metadata = {
-  title: "TypeScript Playground",
-  description: "Transpile TypeScript in the browser, then run it natively.",
-};
+export const metadata = playgroundMetadata("typescript");
 
 export default function TypescriptLayout({ children }: { children: ReactNode }) {
-  return children;
+  return <PlaygroundRoute id="typescript">{children}</PlaygroundRoute>;
 }

@@ -1,10 +1,9 @@
 /**
  * What this shell is and is not, for the reader who wonders why `python3`
- * is missing or why `cat > file` returns at once. Shown from the Bash
- * playground's menu.
+ * is missing or why `cat > file` returns at once. Shown in the Bash
+ * playground's About dialog (`app/playground/bash/layout.tsx`).
  */
 export const BASH_ABOUT = {
-  shell: "bash 5.1, running in your browser tab. Nothing leaves it and nothing is installed on your machine.",
   installed: [
     "ls", "cd", "pwd", "cat", "echo", "printf", "touch", "mkdir", "rm", "cp", "mv", "head", "tail", "wc",
     "grep", "sed", "awk", "sort", "uniq", "cut", "tr", "find", "xargs", "diff", "jq", "tee", "du", "seq",

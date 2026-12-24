@@ -1,10 +1,8 @@
 import type { ReactNode } from "react";
+import { PlaygroundRoute, playgroundMetadata } from "../_components/PlaygroundRoute";
 
-export const metadata = {
-  title: "Python Playground",
-  description: "Run Python in the browser via Pyodide.",
-};
+export const metadata = playgroundMetadata("python");
 
 export default function PythonLayout({ children }: { children: ReactNode }) {
-  return children;
+  return <PlaygroundRoute id="python">{children}</PlaygroundRoute>;
 }

@@ -5,39 +5,32 @@ import "@/app/home.css";
 import type { Metadata } from "next";
 import { HomeNav } from "../_components/home/HomeNav";
 import { HomeFooter } from "../_components/home/HomeFooter";
+import { JsonLd } from "../_components/JsonLd";
 import { getCourseCatalog } from "@/lib/courseCatalog";
-import { OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/site";
+import { pageMetadata } from "@/lib/pageMetadata";
+import { absUrl, breadcrumbLd, courseListLd } from "@/lib/structuredData";
 import { CoursesCatalog } from "./_components/CoursesCatalog";
 
-const PAGE_TITLE = `Courses · ${SITE_NAME}`;
+const PAGE_TITLE = "Free Python, SQL and Coding Courses";
 const PAGE_DESCRIPTION =
   "Hands-on, browser-based tracks across data and engineering. Every lesson runs live, no setup, no sign-up.";
 
-export const metadata: Metadata = {
-  // Bare string so the root template renders "Courses · Dataslope".
-  title: "Courses",
+export const metadata: Metadata = pageMetadata({
+  title: PAGE_TITLE,
   description: PAGE_DESCRIPTION,
-  alternates: { canonical: "/courses" },
-  openGraph: {
-    type: "website",
-    url: `${SITE_URL}/courses`,
-    siteName: SITE_NAME,
-    title: PAGE_TITLE,
-    description: PAGE_DESCRIPTION,
-    images: [OG_IMAGE],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: PAGE_TITLE,
-    description: PAGE_DESCRIPTION,
-    images: [OG_IMAGE],
-  },
-};
+  path: "/courses",
+});
 
 export default async function CoursesPage() {
   const courses = await getCourseCatalog();
   return (
     <>
+      <JsonLd
+        data={[
+          breadcrumbLd([{ name: "Courses", url: absUrl("/courses") }]),
+          courseListLd(courses.map((c) => absUrl(`/courses/${c.slug}`))),
+        ]}
+      />
       <div
         style={{ fontFamily: "var(--font-sans, Inter, system-ui, sans-serif)" }}
         className="ds-home min-h-screen bg-white text-[var(--ds-gray-800)] dark:bg-[#121212] dark:text-[var(--ds-gray-100)]"

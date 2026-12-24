@@ -1,0 +1,67 @@
+name: Refresh lesson dates
+
+# Keeps `data/lesson-dates.json` (when each lesson last changed, for the
+# sitemap) in step with the lessons. Production builds clone shallow and cannot
+# see most of that history, so a job that can writes it down for them; see
+# scripts/build-lesson-dates.mjs.
+#
+# Only on main, because only the live sitemap reads the dates. No loop: the
+# job's commit touches only the snapshot, and GITHUB_TOKEN pushes do not
+# trigger workflows.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "content/courses/**"
+      - "content/interview/**"
+      - "scripts/build-lesson-dates.mjs"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-lesson-dates-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+          # The dates are the history, so this needs all of it.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+
+      # No dependencies: the script is git plus node built-ins.
+      - name: Refresh the snapshot
+        run: node scripts/build-lesson-dates.mjs --refresh
+
+      - name: Commit the snapshot if it changed
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/lesson-dates.json
+          if git diff --cached --quiet; then
+            echo "Lesson dates already up to date, nothing to commit."
+            exit 0
+          fi
+          git commit -m "chore(dates): refresh lesson dates [skip ci]"
+          for i in 1 2 3; do
+            if git pull --rebase --autostash origin "$BRANCH" \
+              && git push origin "HEAD:$BRANCH"; then
+              echo "Pushed refreshed lesson dates."
+              exit 0
+            fi
+            echo "Push attempt $i failed; retrying…"
+            sleep "$((2 ** i))"
+          done
+          echo "::error::Could not push refreshed lesson dates after 3 attempts."
+          exit 1

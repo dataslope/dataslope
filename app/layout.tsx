@@ -15,12 +15,19 @@ const inter = Inter({
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
+  // After next/font's own Arial stand-in (`@font-face` in globals.css).
+  fallback: ["SansFallback", "sans-serif"],
 });
 
+// The generated fallback is Arial stretched to JetBrains Mono's average width,
+// so code wrapped differently until the font arrived and the page jumped. This
+// one is a monospace of the same width (`@font-face` in globals.css).
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
   display: "swap",
+  adjustFontFallback: false,
+  fallback: ["MonoFallback", "monospace"],
 });
 
 const SITE_DESCRIPTION =

@@ -55,6 +55,7 @@ run("node", ["scripts/build-charts.mjs"]);
 run("node", ["scripts/build-search-corpus.mjs"]);
 run("node", ["scripts/build-search-sql.mjs"]);
 run("node", ["scripts/build-created-at.mjs"]);
+run("node", ["scripts/build-lesson-dates.mjs"]);
 run("node", ["scripts/build-course-catalog.mjs"]);
 run("node", ["scripts/build-home-stats.mjs"]);
 run("node", ["scripts/build-images.mjs"]);
