@@ -39,7 +39,7 @@ import {
   LayoutList,
   Plus,
   RotateCcw,
-  Terminal as TerminalIcon,
+  SquareTerminal,
   Undo2,
   X,
 } from "lucide-react";
@@ -188,6 +188,12 @@ export default function GitPlayground() {
   const [changed, setChanged] = useState<Set<string>>(new Set());
   const [internals, setInternals] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
+  /** The pane the editor opens in. It keeps its own scroll, so opening a file
+   *  from halfway down the list would start halfway down the editor. */
+  const changesBody = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    changesBody.current?.scrollTo({ top: 0 });
+  }, [editing]);
   const [newFile, setNewFile] = useState<string | null>(null);
   const [pane, setPane] = useState<Pane>("changes");
   const [snap, setSnap] = useState<Snap>("half");
@@ -850,10 +856,7 @@ export default function GitPlayground() {
 
             <section className="gitx-pane gitx-changes" id="gitx-pane-changes" role="tabpanel" aria-labelledby="gitx-tab-changes">
               <header className="gitx-pane-head">
-                <span className="pane-label">
-                  <Files size={12} aria-hidden="true" />
-                  Changes
-                </span>
+                <h2 className="gitx-pane-title">Changes</h2>
                 <span className="gitx-pane-sep" />
                 <button type="button" className="gitx-btn quiet small" onClick={() => setNewFile("")} disabled={disabled || newFile !== null}>
                   <Plus size={13} aria-hidden="true" />
@@ -871,7 +874,7 @@ export default function GitPlayground() {
                 </button>
               </header>
 
-              <div className="gitx-pane-body">
+              <div className="gitx-pane-body" ref={changesBody}>
                 {newFile !== null && (
                   <form
                     className="gitx-newfile"
@@ -1000,11 +1003,7 @@ export default function GitPlayground() {
 
             <section className="gitx-pane gitx-history" id="gitx-pane-history" role="tabpanel" aria-labelledby="gitx-tab-history">
               <header className="gitx-pane-head">
-                <span className="pane-label">
-                  <HistoryIcon size={12} aria-hidden="true" />
-                  History
-                </span>
-                <span className="gitx-pane-sep" />
+                <h2 className="gitx-pane-title">History</h2>
                 <span className="gitx-pane-sub">
                   {state.commits.length} commit{state.commits.length === 1 ? "" : "s"}
                   {state.branches.length > 1 && ` · ${state.branches.length} branches`}
@@ -1039,10 +1038,7 @@ export default function GitPlayground() {
             </button>
 
             <div className="gitx-console-head">
-              <span className="pane-label">
-                <TerminalIcon size={12} aria-hidden="true" />
-                Terminal
-              </span>
+              <h2 className="gitx-pane-title">Terminal</h2>
               <div className="gitx-steps" role="group" aria-label="Suggested next steps">
                 {suggestions.map((s) => (
                   <button key={s.command} type="button" className="gitx-step" onClick={() => compose(s.command)} title={s.command} disabled={disabled}>
@@ -1063,7 +1059,8 @@ export default function GitPlayground() {
                 aria-expanded={paletteOpen}
                 aria-haspopup="dialog"
               >
-                All commands
+                <SquareTerminal size={14} aria-hidden="true" />
+                <span>All commands</span>
               </button>
             </div>
 

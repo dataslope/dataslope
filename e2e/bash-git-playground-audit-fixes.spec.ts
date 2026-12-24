@@ -100,6 +100,20 @@ test("Bash: choosing Panes or Tabs does not move the layout buttons", async ({ p
   expect(Math.abs((await panes.boundingBox())!.x - before.x)).toBeLessThan(1);
 });
 
+test("Bash: a lone terminal has nothing to drag or close; a second one brings both", async ({ page }) => {
+  await open(page, "bash");
+  const handles = page.locator(".bpg-grip, .bpg-pane-close");
+  await expect(handles).toHaveCount(0);
+  await page.getByRole("button", { name: "Choose which side it opens on" }).click();
+  await page.getByRole("menuitem", { name: /Split down/ }).click();
+  await expect(page.locator(".bpg-pane")).toHaveCount(2);
+  const [top, below] = await Promise.all([0, 1].map((i) => page.locator(".bpg-pane").nth(i).boundingBox()));
+  expect(below!.y).toBeGreaterThan(top!.y + top!.height - 1);
+  await expect(handles).toHaveCount(4);
+  await page.getByRole("button", { name: "Close bash 2" }).click();
+  await expect(handles).toHaveCount(0);
+});
+
 test("Bash: the Tabs layout uses the editor playgrounds' tab bar", async ({ page }) => {
   await open(page, "bash");
   await page.getByRole("button", { name: "New terminal" }).click();
