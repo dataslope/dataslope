@@ -60,6 +60,7 @@ const ErDiagramPane = dynamic(
   { ssr: false, loading: ErDiagramLoadingFallback },
 );
 import { themeFor } from "../cmExtensions";
+import { showTab } from "../editorTabHistory";
 import {
   applyMode,
   applyThemePalette,
@@ -81,6 +82,8 @@ import { SqlSettingsConfirmDialogs } from "../sql/components/SqlSettingsConfirmD
 import { DdlViewerDialog } from "../sql/components/DdlViewerDialog";
 import { consumeStoppedNotice, STOPPED_NOTICE } from "../sql/utils/stopQuery";
 import { CloseTabConfirmDialog } from "../sql/components/CloseTabConfirmDialog";
+import { SavedDatabaseDialog } from "./SavedDatabaseDialog";
+import { describeLeftOut, leftOutScript } from "./leftOut";
 import { SwitchDatabaseDialog } from "../sql/components/SwitchDatabaseDialog";
 import {
   topoSortByForeignKeys,
@@ -476,6 +479,9 @@ function DuckDbPlaygroundInner() {
   const [loadingMessage, setLoadingMessage] = useState(
     "Loading DuckDB engine…",
   );
+  /** Why this workspace's saved database did not open, until the reader has
+   *  said what to do about it. */
+  const [restoreFailure, setRestoreFailure] = useState<string | null>(null);
   const [activeWorkspace, setActiveWorkspace] = useState<{
     id: string;
     name: string;
@@ -807,6 +813,27 @@ function DuckDbPlaygroundInner() {
       }
     },
     [],
+  );
+
+  /** Hand back the views and macros a restore or an import had to leave out,
+   *  as a query tab to repair them in. */
+  const reportLeftOut = useCallback(
+    (engine: DuckDbEngine, dbId: string) => {
+      const leftOut = engine.takeLeftOut();
+      if (leftOut.length === 0) return;
+      const next = [
+        ...tabsRef.current,
+        ...seedTabs([{ title: "Left out", code: leftOutScript(leftOut) }]),
+      ];
+      persistTabs(next, dbId);
+      // Not after the usual delay: the saved database no longer has them.
+      saveTabs(dbId, next);
+      showToast(
+        `Couldn't recreate ${describeLeftOut(leftOut)}. The SQL is in the "Left out" tab.`,
+        "warn",
+      );
+    },
+    [persistTabs, showToast],
   );
 
   // The database and its tabs are read in `useState` initializers, before
@@ -1394,29 +1421,19 @@ function DuckDbPlaygroundInner() {
         setCustomDbFilenameState(claimDbFilename(bootDbId));
         await refreshSchemas();
         await refreshSchema();
+        setRestoreFailure(engine.restoreFailure());
+        reportLeftOut(engine, bootDbId);
         setLoaded(true);
         // The page was reloaded by the toolbar's Stop button: say what
         // became of the query and the database.
         if (consumeStoppedNotice()) showToast(STOPPED_NOTICE);
         setStatusState("ready");
 
-        // Rehydrate uploaded data files from OPFS into DuckDB's virtual
-        // filesystem so they stay queryable across reloads. Best-effort.
+        // List the uploaded files. The engine registered them before it
+        // restored the database, whose views may read them.
         if (workspaceId) {
           try {
             const persisted = await opfsLoadDataFiles(workspaceId);
-            if (cancelled) return;
-            for (const entry of persisted) {
-              if (entry.isFolder) continue;
-              const bytes = await opfsReadDataFile(workspaceId, entry.path);
-              if (cancelled) return;
-              if (!bytes) continue;
-              try {
-                await engine.registerFileBuffer(entry.path, bytes);
-              } catch {
-                /* skip unreadable entry, UI still shows it as available */
-              }
-            }
             if (!cancelled && persisted.length > 0) {
               setVirtualFiles(persisted);
               const folders = new Set<string>();
@@ -1474,12 +1491,7 @@ function DuckDbPlaygroundInner() {
       activeTab.kind === "query-history"
     )
       return;
-    const current = view.state.doc.toString();
-    if (current !== activeTab.code) {
-      view.dispatch({
-        changes: { from: 0, to: current.length, insert: activeTab.code },
-      });
-    }
+    showTab(view, activeTab.id, activeTab.code);
     // First focus after mount goes through the shared entry policy (cursor at
     // end on desktop, no keyboard-popping focus on mobile); applied once.
     if (!entryFocusDoneRef.current) {
@@ -2111,6 +2123,7 @@ function DuckDbPlaygroundInner() {
         setImportDuckDbOpen(false);
         setImportSqlDumpOpen(false);
         showToast(`Loaded "${filename}".`);
+        reportLeftOut(engine, DUCKDB_BLANK_DATABASE.id);
       } catch (err) {
         // importBinaryImage restored the previous sample on failure; re-read
         // the schema so the sidebar reflects the restored state.
@@ -3120,12 +3133,17 @@ function DuckDbPlaygroundInner() {
     const filename = `${baseName}.duckdb`;
     try {
       showToast("Preparing the database file…");
-      const image = await engine.exportBinaryImage();
+      const { image, leftOut } = await engine.exportBinaryImage();
       triggerDownload(
         new Blob([image as BlobPart], { type: "application/octet-stream" }),
         filename,
       );
-      showToast(`Exported ${filename}.`);
+      showToast(
+        leftOut.length > 0
+          ? `Exported ${filename} without ${describeLeftOut(leftOut)}.`
+          : `Exported ${filename}.`,
+        leftOut.length > 0 ? "warn" : "info",
+      );
     } catch (err) {
       showToast(
         `Export failed: ${err instanceof Error ? err.message : String(err)}`,
@@ -4095,6 +4113,21 @@ function DuckDbPlaygroundInner() {
           onCopyFailed={() => showToast("Couldn't copy to clipboard.", "warn")}
         />
 
+        <SavedDatabaseDialog
+          reason={restoreFailure}
+          sampleLabel={findDuckDbSampleDatabase(activeDbId).label}
+          onStartOver={() => {
+            void engineRef.current
+              ?.setSavedDatabaseAside()
+              .then(() => window.location.reload())
+              .catch((err: unknown) =>
+                showToast(
+                  `Couldn't start over: ${err instanceof Error ? err.message : String(err)}`,
+                  "warn",
+                ),
+              );
+          }}
+        />
         <CloseTabConfirmDialog
           open={confirmCloseTabId !== null}
           onCancel={cancelCloseTab}

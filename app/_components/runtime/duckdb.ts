@@ -899,6 +899,74 @@ export function unpackDuckDbArchive(bytes: Uint8Array): DuckDbArchiveFile[] | nu
   }
 }
 
+/** A view or macro a saved database defines that could not be created again:
+ *  a column it reads was renamed, a table was dropped. */
+export interface DuckDbLeftOut {
+  /** Its `CREATE` statement. */
+  statement: string;
+  /** What DuckDB said. */
+  reason: string;
+}
+
+/** A native `.duckdb` file, and what it had to go without. */
+export interface DuckDbExport {
+  image: Uint8Array;
+  leftOut: DuckDbLeftOut[];
+}
+
+/** The scripts of a catalog archive, read here rather than by DuckDB. */
+const isArchiveScript = (name: string) =>
+  name === "schema.sql" || name === "load.sql";
+
+/** Recreate a database from a catalog archive whose data files are registered
+ *  under `dir`. The rows are always all there or it throws; a view or macro
+ *  that no longer runs is left out and returned instead.
+ *
+ *  This is `IMPORT DATABASE`, which runs the same two scripts, minus its habit
+ *  of giving up on the first statement that fails. `EXPORT DATABASE` lists
+ *  views by name rather than by what they read, so a view on a later-named
+ *  view fails in a perfectly sound database, and one view broken by a renamed
+ *  column fails too. Either one used to cost the reader every table. */
+async function loadCatalogArchive(
+  query: (sql: string) => Promise<unknown>,
+  files: DuckDbArchiveFile[],
+  dir: string,
+): Promise<DuckDbLeftOut[]> {
+  const script = (name: string) => {
+    const file = files.find((f) => f.name === name);
+    if (!file) return [];
+    const sql = new TextDecoder().decode(file.bytes);
+    return splitDuckDbStatements(sql.split("'{{dir}}/").join(`'${dir}/`));
+  };
+
+  // Round after round, until one gets nothing further: whatever a view reads
+  // has been created by the time its turn comes again.
+  let waiting = script("schema.sql");
+  let failed: DuckDbLeftOut[] = [];
+  while (waiting.length > 0) {
+    failed = [];
+    for (const statement of waiting) {
+      try {
+        await query(statement);
+      } catch (err) {
+        failed.push({
+          statement,
+          reason: err instanceof Error ? err.message : String(err),
+        });
+      }
+    }
+    if (failed.length === waiting.length) break;
+    waiting = failed.map((f) => f.statement);
+  }
+  const lost = failed.find(
+    (f) => !/^CREATE\s+(VIEW|MACRO)\b/i.test(f.statement.trim()),
+  );
+  if (lost) throw new Error(lost.reason);
+
+  for (const statement of script("load.sql")) await query(statement);
+  return failed;
+}
+
 /** Write a real `.duckdb` file holding the contents of a catalog archive.
  *
  *  The obvious route does not work in this build: ATTACH a registered
@@ -913,7 +981,9 @@ export function unpackDuckDbArchive(bytes: Uint8Array): DuckDbArchiveFile[] | nu
  *  reliably releases the file. The bytes are then read from OPFS like any
  *  other file and the scratch file is removed. The reader's own instance is
  *  never touched, so a failure here cannot disturb their session. */
-async function writeNativeDuckDbImage(files: DuckDbArchiveFile[]): Promise<Uint8Array> {
+async function writeNativeDuckDbImage(
+  files: DuckDbArchiveFile[],
+): Promise<DuckDbExport> {
   const storage = typeof navigator === "undefined" ? undefined : navigator.storage;
   if (!storage?.getDirectory) {
     throw new Error(
@@ -924,6 +994,7 @@ async function writeNativeDuckDbImage(files: DuckDbArchiveFile[]): Promise<Uint8
   const name = `_dataslope_export_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}.duckdb`;
   const duckdb = await loadDuckDbModule();
   const { db: scratch } = await instantiateDuckDb();
+  let leftOut: DuckDbLeftOut[] = [];
   try {
     try {
       if (!scratch.open) throw new Error("no file-backed databases");
@@ -933,19 +1004,15 @@ async function writeNativeDuckDbImage(files: DuckDbArchiveFile[]): Promise<Uint8
       });
       const scratchConn = await scratch.connect();
       const dir = "_archive";
-      const decoder = new TextDecoder();
-      const encoder = new TextEncoder();
       for (const file of files) {
-        await scratch.registerFileBuffer(
-          `${dir}/${file.name}`,
-          file.name === "load.sql"
-            ? encoder.encode(
-                decoder.decode(file.bytes).split("'{{dir}}/").join(`'${dir}/`),
-              )
-            : file.bytes,
-        );
+        if (isArchiveScript(file.name)) continue;
+        await scratch.registerFileBuffer(`${dir}/${file.name}`, file.bytes);
       }
-      await scratchConn.query(`IMPORT DATABASE '${dir}'`);
+      leftOut = await loadCatalogArchive(
+        (sql) => scratchConn.query(sql),
+        files,
+        dir,
+      );
       await scratchConn.query("CHECKPOINT");
       await scratchConn.close();
     } finally {
@@ -953,7 +1020,8 @@ async function writeNativeDuckDbImage(files: DuckDbArchiveFile[]): Promise<Uint8
       await scratch.terminate();
     }
     const handle = await root.getFileHandle(name);
-    return new Uint8Array(await (await handle.getFile()).arrayBuffer());
+    const image = new Uint8Array(await (await handle.getFile()).arrayBuffer());
+    return { image, leftOut };
   } catch (err) {
     const detail = err instanceof Error ? err.message.trim() : "";
     throw new Error(
@@ -1042,7 +1110,7 @@ export interface DuckDbEngine {
   importSqlDump: (sql: string) => Promise<DuckDbSampleDatabase>;
   /** A native `.duckdb` file of the whole catalog, for downloading. Can
    *  fail on a DuckDB build that cannot read back a file it attached. */
-  exportBinaryImage: () => Promise<Uint8Array>;
+  exportBinaryImage: () => Promise<DuckDbExport>;
   /** The whole catalog as a catalog archive: what the workspace snapshot
    *  stores and what cloud and share bundles carry. `importBinaryImage`
    *  reads it back. */
@@ -1051,6 +1119,16 @@ export interface DuckDbEngine {
    *  image. On failure the previous sample is restored, mirroring
    *  importSqlDump. */
   importBinaryImage: (bytes: Uint8Array) => Promise<DuckDbSampleDatabase>;
+  /** The views and macros the last restore or import had to leave out. They
+   *  are handed over once: the next saved copy does not have them. */
+  takeLeftOut: () => DuckDbLeftOut[];
+  /** Why this workspace's saved database could not be opened, null when it
+   *  was, or when there was none. An engine with a reason saves nothing, so
+   *  the file stays as it was. */
+  restoreFailure: () => string | null;
+  /** Keep the file that would not open under another name. The next engine
+   *  opened on the workspace starts from the sample. */
+  setSavedDatabaseAside: () => Promise<void>;
   /** Whole-database export as a portable SQL script (CREATE TABLE / INSERT). */
   exportDatabase: () => Promise<{ data: Uint8Array; mimeType: string; suggestedExtension: string }>;
   activeSample: () => DuckDbSampleDatabase;
@@ -1061,8 +1139,9 @@ export interface DuckDbEngine {
   destroy: () => Promise<void>;
 }
 
-/** Drop all user objects from the main schema before loading a sample, so
- *  revisits/switches never hit "already exists" errors. Views first, then
+/** Drop everything the user made before loading a sample or a saved database,
+ *  so revisits/switches never hit "already exists" errors. Other schemas go
+ *  whole; in main, views first, then
  *  tables in iterative passes (CASCADE first, plain DROP for older builds
  *  that reject it) — avoids computing a topological FK order. */
 async function cleanDuckDbSchema(conn: DuckDbConnection): Promise<void> {
@@ -1080,6 +1159,13 @@ async function cleanDuckDbSchema(conn: DuckDbConnection): Promise<void> {
     return listNames(
       `SELECT table_name FROM duckdb_tables() WHERE schema_name = 'main' AND NOT internal`,
     );
+  }
+
+  const schemas = await listNames(
+    `SELECT schema_name FROM duckdb_schemas() WHERE database_name = current_database() AND NOT internal`,
+  );
+  for (const schema of schemas) {
+    await conn.query(`DROP SCHEMA IF EXISTS ${quoteIdent(schema)} CASCADE`);
   }
 
   const views = await listNames(
@@ -1157,63 +1243,98 @@ async function cleanDuckDbSchema(conn: DuckDbConnection): Promise<void> {
       /* ignore, sample SQL would re-create any name conflicts explicitly */
     }
   }
+
+  // Last, because a table's column can use a type and a view a macro.
+  const leftovers = await listNames(
+    `SELECT 'TYPE "' || replace(type_name, '"', '""') || '"' FROM duckdb_types()
+      WHERE database_name = current_database() AND schema_name = 'main' AND NOT internal
+     UNION ALL
+     SELECT DISTINCT CASE function_type WHEN 'table_macro' THEN 'MACRO TABLE "' ELSE 'MACRO "' END
+            || replace(function_name, '"', '""') || '"' FROM duckdb_functions()
+      WHERE database_name = current_database() AND schema_name = 'main' AND NOT internal
+        AND function_type IN ('macro', 'table_macro')`,
+  );
+  for (const leftover of leftovers) {
+    await conn.query(`DROP ${leftover}`);
+  }
 }
 
-// Bootstraps share one module-level catalog, so two concurrent bootstraps
-// (StrictMode double-effects, rapid database switches) can interleave
-// cleanup/create steps and produce "already exists" errors. This promise
-// chain queues them to run one at a time.
-let _bootstrapChain: Promise<unknown> = Promise.resolve();
+// Every workspace engine shares one module-level catalog, and a page left and
+// reopened (or StrictMode's double effects) has two of them for a moment. So
+// whatever fills or empties the catalog waits its turn here: opening an
+// engine, switching its database, and the last save of one being closed.
+let _catalogChain: Promise<unknown> = Promise.resolve();
 
-async function bootstrapDatabase(
-  sample: DuckDbSampleDatabase,
-  db: AsyncDuckDB,
-): Promise<DuckDbConnection> {
-  const run = async (): Promise<DuckDbConnection> => {
-    // Download remote payloads before the cleanup step so a failed
-    // download leaves the current catalog intact.
-    const seedSql = sample.remoteSql
-      ? await fetchDatasetText(sample.remoteSql)
-      : sample.sql;
-    const remoteFiles = await Promise.all(
-      (sample.remoteFiles ?? []).map(async (file) => ({
-        name: file.registerAs ?? datasetFileName(file.path),
-        bytes: await fetchDatasetBytes(file.path),
-      })),
-    );
-    const conn = await db.connect();
-    // Force consistent timestamp formatting for reproducible output.
-    await conn.query("SET TimeZone='UTC'");
-    await cleanDuckDbSchema(conn);
-    for (const { name, bytes } of remoteFiles) {
-      // Drop any same-named file first (re-register throws). Hand DuckDB a
-      // copy: the buffer is transferred to its worker, which would detach
-      // the module-level bytes cache.
-      try {
-        await db.dropFile?.(name);
-      } catch {
-        /* not registered yet */
-      }
-      await db.registerFileBuffer(name, bytes.slice());
-    }
-    if (seedSql && seedSql.trim()) {
-      const stmts = splitDuckDbStatements(seedSql);
-      for (const stmt of stmts) {
-        await conn.query(stmt);
-      }
-    }
-    return conn;
-  };
-  const next = _bootstrapChain.then(run, run);
-  // Swallow rejection on the chain so one failed bootstrap doesn't poison
-  // subsequent calls; the error still reaches the caller via `next`.
-  _bootstrapChain = next.catch(() => undefined);
+function inCatalogTurn<T>(run: () => Promise<T>): Promise<T> {
+  const next = _catalogChain.then(run, run);
+  // Swallow rejection on the chain so one failure doesn't poison subsequent
+  // calls; the error still reaches the caller via `next`.
+  _catalogChain = next.catch(() => undefined);
   return next;
 }
 
-export async function createDuckDbEngine(
+/** The newest workspace engine asked for. An older one still winding down
+ *  must not save: the catalog it would read belongs to this one. */
+let _catalogOwner = 0;
+
+const bootstrapDatabase = (sample: DuckDbSampleDatabase, db: AsyncDuckDB) =>
+  inCatalogTurn(() => seedDatabase(sample, db));
+
+async function seedDatabase(
+  sample: DuckDbSampleDatabase,
+  db: AsyncDuckDB,
+): Promise<DuckDbConnection> {
+  // Download remote payloads before the cleanup step so a failed
+  // download leaves the current catalog intact.
+  const seedSql = sample.remoteSql
+    ? await fetchDatasetText(sample.remoteSql)
+    : sample.sql;
+  const remoteFiles = await Promise.all(
+    (sample.remoteFiles ?? []).map(async (file) => ({
+      name: file.registerAs ?? datasetFileName(file.path),
+      bytes: await fetchDatasetBytes(file.path),
+    })),
+  );
+  const conn = await db.connect();
+  // Force consistent timestamp formatting for reproducible output.
+  await conn.query("SET TimeZone='UTC'");
+  await cleanDuckDbSchema(conn);
+  for (const { name, bytes } of remoteFiles) {
+    // Drop any same-named file first (re-register throws). Hand DuckDB a
+    // copy: the buffer is transferred to its worker, which would detach
+    // the module-level bytes cache.
+    try {
+      await db.dropFile?.(name);
+    } catch {
+      /* not registered yet */
+    }
+    await db.registerFileBuffer(name, bytes.slice());
+  }
+  if (seedSql && seedSql.trim()) {
+    const stmts = splitDuckDbStatements(seedSql);
+    for (const stmt of stmts) {
+      await conn.query(stmt);
+    }
+  }
+  return conn;
+}
+
+export function createDuckDbEngine(
   initialSampleId: string,
   workspaceId?: string | null,
+  onProgress?: (fraction: number) => void,
+): Promise<DuckDbEngine> {
+  if (!workspaceId) return openEngine(initialSampleId, null, 0, onProgress);
+  const turn = ++_catalogOwner;
+  return inCatalogTurn(() =>
+    openEngine(initialSampleId, workspaceId, turn, onProgress),
+  );
+}
+
+async function openEngine(
+  initialSampleId: string,
+  workspaceId: string | null,
+  turn: number,
   onProgress?: (fraction: number) => void,
 ): Promise<DuckDbEngine> {
   let sample = findDuckDbSampleDatabase(initialSampleId);
@@ -1221,7 +1342,8 @@ export async function createDuckDbEngine(
   // clobber each other's catalog; the Playground keeps the singleton.
   const isolated = !workspaceId;
   const { db } = await getDuckDbInstance(isolated, onProgress);
-  let conn = await bootstrapDatabase(sample, db);
+  // A workspace engine is opened in its turn already.
+  let conn = await (isolated ? bootstrapDatabase : seedDatabase)(sample, db);
   let destroyed = false;
 
   // ─── OPFS persistence ───────────────────────────────────────────────
@@ -1230,31 +1352,42 @@ export async function createDuckDbEngine(
   // databaseStorage.writeDatabase debounces and flushes on pagehide.
   const DUCKDB_FILE = "duckdb.db";
   let snapshotTimer: ReturnType<typeof setTimeout> | null = null;
-  let snapshotInFlight = false;
+  let snapshotRun: Promise<void> | null = null;
   let snapshotPending = false;
+  /** Why the saved database could not be opened. Set, it also stops the
+   *  snapshots, which would write the sample over it. */
+  let restoreFailure: string | null = null;
+  /** What the last import or restore left out, until the caller takes it. */
+  let leftOut: DuckDbLeftOut[] = [];
 
-  async function takeSnapshot(): Promise<void> {
-    if (!workspaceId || destroyed) return;
-    if (snapshotInFlight) {
-      snapshotPending = true;
-      return;
-    }
-    snapshotInFlight = true;
-    try {
-      const bytes = await exportCatalogArchive();
-      if (!destroyed) {
+  const canSave = () =>
+    !!workspaceId && !destroyed && restoreFailure === null && turn === _catalogOwner;
+
+  /** Resolves once the catalog as it is now has been handed to storage. */
+  function takeSnapshot(): Promise<void> {
+    if (!canSave()) return Promise.resolve();
+    return saveCatalog(workspaceId!);
+  }
+
+  function saveCatalog(id: string): Promise<void> {
+    // Asked for during a save, it runs again after: that one may already have
+    // read past the change.
+    snapshotPending = true;
+    snapshotRun ??= (async () => {
+      try {
         const { writeDatabase } = await import("../opfs/databaseStorage");
-        writeDatabase(workspaceId, DUCKDB_FILE, bytes);
-      }
-    } catch {
-      // Snapshots are best-effort; the in-memory DB is still intact.
-    } finally {
-      snapshotInFlight = false;
-      if (snapshotPending) {
+        while (snapshotPending) {
+          snapshotPending = false;
+          writeDatabase(id, DUCKDB_FILE, await exportCatalogArchive());
+        }
+      } catch {
+        // Snapshots are best-effort; the in-memory DB is still intact.
         snapshotPending = false;
-        scheduleSnapshot(0);
+      } finally {
+        snapshotRun = null;
       }
-    }
+    })();
+    return snapshotRun;
   }
 
   function scheduleSnapshot(delayMs = 1500): void {
@@ -1304,7 +1437,7 @@ export async function createDuckDbEngine(
    *  the catalog in, DETACH, read the file); whether the last step works
    *  depends on the DuckDB build, so a failure there is reported plainly. */
   /** A native `.duckdb` file of the current catalog. */
-  async function exportAsBinaryInternal(): Promise<Uint8Array> {
+  async function exportAsBinaryInternal(): Promise<DuckDbExport> {
     const files = unpackDuckDbArchive(await exportCatalogArchive());
     if (!files) throw new Error("The database export produced no archive.");
     return writeNativeDuckDbImage(files);
@@ -1376,27 +1509,24 @@ export async function createDuckDbEngine(
     prepare?: () => Promise<void>,
   ): Promise<void> {
     const dir = `_playground_restore_${++duckRebuildCounter}`;
-    const decoder = new TextDecoder();
-    const encoder = new TextEncoder();
     const paths: string[] = [];
     try {
       for (const file of files) {
+        if (isArchiveScript(file.name)) continue;
         const path = `${dir}/${file.name}`;
         paths.push(path);
-        await db.registerFileBuffer(
-          path,
-          file.name === "load.sql"
-            ? encoder.encode(
-                decoder.decode(file.bytes).split("'{{dir}}/").join(`'${dir}/`),
-              )
-            : file.bytes,
-        );
+        await db.registerFileBuffer(path, file.bytes);
       }
       await target.query("BEGIN TRANSACTION");
       try {
         await prepare?.();
-        await target.query(`IMPORT DATABASE '${dir}'`);
+        const missing = await loadCatalogArchive(
+          (sql) => target.query(sql),
+          files,
+          dir,
+        );
         await target.query("COMMIT");
+        leftOut = missing;
       } catch (err) {
         try {
           await target.query("ROLLBACK");
@@ -1421,10 +1551,12 @@ export async function createDuckDbEngine(
     const alias = "_playground_import_alias";
     await db.registerFileBuffer(importFile, bytes);
     try {
-      await prepare?.();
+      // Opened before anything is cleared for it: most files that will not
+      // load fail here.
       await target.query(
         `ATTACH '${importFile}' AS ${quoteIdent(alias)} (READ_ONLY)`,
       );
+      await prepare?.();
       await copyDuckDbCatalog((sql) => target.query(sql), alias, "memory");
       await target.query(`DETACH ${quoteIdent(alias)}`);
     } finally {
@@ -1448,37 +1580,52 @@ export async function createDuckDbEngine(
     else await importDuckDbImage(target, bytes, prepare);
   }
 
+  /** Put the workspace's uploaded files back in DuckDB's virtual filesystem,
+   *  which starts out empty. */
+  async function registerWorkspaceFiles(id: string): Promise<void> {
+    try {
+      const { loadDataFiles, readDataFile } = await import(
+        "../files/opfsDataStorage"
+      );
+      for (const entry of await loadDataFiles(id)) {
+        if (entry.isFolder) continue;
+        const bytes = await readDataFile(id, entry.path);
+        if (!bytes) continue;
+        try {
+          await db.registerFileBuffer(entry.path, bytes);
+        } catch {
+          /* one unreadable file; the Files panel still lists it. */
+        }
+      }
+    } catch {
+      /* no OPFS: nothing was uploaded either. */
+    }
+  }
+
   /** Restore a saved snapshot, replacing the freshly-bootstrapped sample
-   *  data. Failure leaves the sample data intact. */
-  async function restoreFromOpfs(): Promise<boolean> {
-    if (!workspaceId) return false;
+   *  data. False when nothing was saved. A snapshot that will not open sets
+   *  `restoreFailure` and leaves the sample data as it was. */
+  async function restoreFromOpfs(id: string): Promise<boolean> {
     try {
       const { readDatabase } = await import("../opfs/databaseStorage");
-      const bytes = await readDatabase(workspaceId, DUCKDB_FILE);
+      const bytes = await readDatabase(id, DUCKDB_FILE);
       if (!bytes || bytes.byteLength === 0) return false;
       // The sample is cleared inside the import's own transaction where the
       // format allows it, so a snapshot that will not load leaves it alone.
       await importCatalogBytes(conn, bytes, () => cleanDuckDbSchema(conn));
-      return true;
-    } catch {
-      return false;
+    } catch (err) {
+      restoreFailure = err instanceof Error ? err.message : String(err);
     }
+    return true;
   }
 
   if (workspaceId) {
-    const restored = await restoreFromOpfs();
+    // First, because a saved view may read one of them.
+    await registerWorkspaceFiles(workspaceId);
+    const restored = await restoreFromOpfs(workspaceId);
     if (!restored) {
       // First visit: take an initial snapshot so the file exists next time.
       scheduleSnapshot(0);
-    }
-    // Queue a fresh snapshot by pagehide; databaseStorage flushes it.
-    if (typeof window !== "undefined") {
-      const flushHandler = () => {
-        // Fire-and-forget: pagehide doesn't await.
-        void takeSnapshot();
-      };
-      window.addEventListener("pagehide", flushHandler);
-      window.addEventListener("visibilitychange", flushHandler);
     }
   }
 
@@ -1932,6 +2079,26 @@ export async function createDuckDbEngine(
 
     async exportCatalogArchive() {
       return exportCatalogArchive();
+    },
+
+    takeLeftOut() {
+      const taken = leftOut;
+      leftOut = [];
+      // The caller has the definitions, so the saved copy can go without.
+      if (taken.length > 0) scheduleSnapshot(0);
+      return taken;
+    },
+
+    restoreFailure: () => restoreFailure,
+
+    async setSavedDatabaseAside() {
+      if (!workspaceId || restoreFailure === null) return;
+      const { renameDatabase } = await import("../opfs/databaseStorage");
+      await renameDatabase(
+        workspaceId,
+        DUCKDB_FILE,
+        `duckdb-unopened-${Date.now()}.db`,
+      );
     },
 
     async importBinaryImage(bytes) {
@@ -2586,23 +2753,28 @@ export async function createDuckDbEngine(
         window.removeEventListener("visibilitychange", onHide);
         window.removeEventListener("pagehide", onHide);
       }
-      if (snapshotTimer) {
-        clearTimeout(snapshotTimer);
-        snapshotTimer = null;
-        // A pending snapshot is the user's most recent work; take it before
-        // tearing the connection down rather than dropping it.
-        try {
-          await takeSnapshot();
-        } catch {
-          /* best effort */
-        }
-      }
+      const unsaved = snapshotTimer !== null;
+      if (snapshotTimer) clearTimeout(snapshotTimer);
+      snapshotTimer = null;
+      const saving = canSave();
       destroyed = true;
-      try {
-        await conn.close();
-      } catch {
-        /* ignore */
-      }
+      const close = async () => {
+        // The user's most recent work, saved before the connection goes. Its
+        // turn comes before that of an engine opened from here on.
+        if (saving && unsaved) await saveCatalog(workspaceId!);
+        else await snapshotRun;
+        if (saving) {
+          // On disk, not only queued: the next engine may read it at once.
+          const { flushDatabaseWrites } = await import("../opfs/databaseStorage");
+          await flushDatabaseWrites();
+        }
+        try {
+          await conn.close();
+        } catch {
+          /* ignore */
+        }
+      };
+      await (workspaceId ? inCatalogTurn(close) : close());
       // Isolated learn instances own their worker; terminate it so a page
       // of SQL blocks doesn't leak a worker + WASM heap per block.
       if (isolated) {

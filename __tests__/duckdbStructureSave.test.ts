@@ -1,73 +1,15 @@
 /** Saves from the structure drawer, run against a real DuckDB. */
 
-import { createRequire } from "node:module";
-import path from "node:path";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { DUCKDB_STRUCTURE } from "../app/_components/sql/utils/structureModel";
+import { setUpDuckDbNode } from "./duckdbNode";
 import { structureSpec, type StructureEdit } from "./structureSave";
 
-interface BlockingConnection {
-  query: (sql: string) => unknown;
-  prepare: (sql: string) => {
-    query: (...params: unknown[]) => unknown;
-    close: () => void;
-  };
-  close: () => void;
-}
-interface BlockingDuckDb {
-  instantiate: (onProgress: () => void) => Promise<unknown>;
-  connect: () => BlockingConnection;
-}
-
-// The browser build is a worker fetched from a CDN; Node has a blocking one
-// in the same package, wrapped here to look asynchronous.
-vi.mock("https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.32.0/+esm", () => {
-  const require = createRequire(import.meta.url);
-  const entry = require.resolve("@duckdb/duckdb-wasm/dist/duckdb-node-blocking.cjs");
-  const duckdb = require(entry);
-  const bundle = {
-    mainModule: path.join(path.dirname(entry), "duckdb-eh.wasm"),
-    mainWorker: "",
-  };
-  class VoidLogger {
-    log() {}
-  }
-  class AsyncDuckDB {
-    private db!: BlockingDuckDb;
-    async instantiate() {
-      this.db = await duckdb.createDuckDB(
-        { mvp: bundle, eh: bundle },
-        new VoidLogger(),
-        duckdb.NODE_RUNTIME,
-      );
-      await this.db.instantiate(() => {});
-    }
-    async connect() {
-      const conn = this.db.connect();
-      return {
-        query: async (sql: string) => conn.query(sql),
-        prepare: async (sql: string) => {
-          const statement = conn.prepare(sql);
-          return {
-            query: async (...params: unknown[]) => statement.query(...params),
-            close: async () => statement.close(),
-          };
-        },
-        close: async () => conn.close(),
-      };
-    }
-    async terminate() {}
-  }
-  return {
-    AsyncDuckDB,
-    VoidLogger,
-    getJsDelivrBundles: () => ({ mvp: bundle, eh: bundle }),
-    selectBundle: async () => bundle,
-  };
-});
-vi.stubGlobal("Worker", class {});
-vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:test");
-vi.spyOn(URL, "revokeObjectURL").mockReturnValue();
+vi.mock(
+  "https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@1.32.0/+esm",
+  async () => (await import("./duckdbNode")).duckDbNode(),
+);
+setUpDuckDbNode();
 
 const { createDuckDbEngine } = await import("../app/_components/runtime/duckdb");
 

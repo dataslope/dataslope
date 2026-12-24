@@ -33,11 +33,12 @@ async function dropFile(
   );
 }
 
+// Run is on the page before the database is, but disabled: a drop is ignored
+// until there is something to import into.
 async function waitForPlayground(page: Page) {
-  await page
-    .locator("button.run-btn-split-main, button.run-btn")
-    .first()
-    .waitFor({ state: "visible", timeout: 150_000 });
+  await expect(
+    page.locator("button.run-btn-split-main, button.run-btn").first(),
+  ).toBeEnabled({ timeout: 150_000 });
 }
 
 const CSV = "id,city\n1,Davis\n2,Woodland\n";
