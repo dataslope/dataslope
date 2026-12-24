@@ -323,7 +323,13 @@ export function createGitCommand(opts: GitCommandOptions) {
   const fs = opts.fs as FsArg;
   const promises = (fs as never as {
     promises: {
-      readFile: (p: string, e: string) => Promise<string>;
+      readFile: {
+        (p: string, e: string): Promise<string>;
+        (p: string): Promise<Uint8Array>;
+      };
+      writeFile: (p: string, data: string | Uint8Array) => Promise<void>;
+      readdir: (p: string) => Promise<string[]>;
+      rmdir: (p: string) => Promise<void>;
       unlink: (p: string) => Promise<void>;
       stat: (p: string) => Promise<unknown>;
     };
@@ -332,7 +338,7 @@ export function createGitCommand(opts: GitCommandOptions) {
   /** isomorphic-git never writes MERGE_HEAD, so a conflicted merge is tracked
    *  here. Without it the commit that resolves a conflict would have a single
    *  parent, and the history would claim a merge never happened. */
-  let pendingMerge: { branch: string; oid: string } | null = null;
+  let pendingMerge: { branch: string; oid: string; paths: string[] } | null = null;
   /** For `git switch -`. */
   let previousBranch: string | null = null;
   /** `git config user.name` and friends, kept here before there is a
@@ -891,8 +897,7 @@ export function createGitCommand(opts: GitCommandOptions) {
             const index = await indexEntries();
             const oid = index.get(path);
             if (oid) {
-              const store = (fs as never as { promises: { writeFile: (p: string, d: string) => Promise<void> } }).promises;
-              await store.writeFile(`${dir}/${path}`, await blobText(oid));
+              await promises.writeFile(`${dir}/${path}`, await blobText(oid));
             }
           }
         }
@@ -1457,19 +1462,101 @@ export function createGitCommand(opts: GitCommandOptions) {
   const detachedNote = (rev: string, oid: string, subject: string) =>
     `Note: switching to '${rev}'.\n\nYou are in 'detached HEAD' state. You can look around, make experimental\nchanges and commit them, and you can discard any commits you make in this\nstate without impacting any branches by switching back to a branch.\n\nHEAD is now at ${short(oid)} ${subject}\n`;
 
-  async function moveTo(ref: string, oid: string | null, opts: { force: boolean }): Promise<void> {
-    try {
-      await git.checkout({ fs, dir, ref: oid ?? ref, force: opts.force, noUpdateHead: false });
-    } catch (e) {
-      const err = e as { code?: string; data?: { filepaths?: string[] } };
-      if (err.code === "CheckoutConflictError") {
-        throw new GitError(
-          `error: Your local changes to the following files would be overwritten by checkout:\n${(err.data?.filepaths ?? []).map((f) => `\t${f}`).join("\n")}\nPlease commit your changes or stash them before you switch branches.\nAborting`,
-          1,
-        );
-      }
-      throw e;
+  /**
+   * The paths to rewrite so the files go from one tree to another, or a
+   * refusal when that would cost the reader work.
+   *
+   * The rule is git's own two-tree merge. A path both trees agree on is left
+   * alone, whatever has been done to it here, which is how an edit, staged or
+   * not, comes along to the other branch. A path the trees disagree on has to
+   * be untouched, or already staged as the incoming version.
+   */
+  async function planUpdate(
+    had: Map<string, string>,
+    wanted: Map<string, string>,
+    action: "checkout" | "merge",
+  ): Promise<string[]> {
+    const index = await indexEntries();
+    const onDisk = new Map<string, { edited: boolean }>();
+    for (const [f, , w, s] of await git.statusMatrix({ fs, dir })) {
+      if (w !== 0) onDisk.set(String(f), { edited: w !== s });
     }
+    const update: string[] = [];
+    const edited: string[] = [];
+    const untracked = new Set<string>();
+    for (const path of [...new Set([...had.keys(), ...wanted.keys()])].sort()) {
+      const from = had.get(path);
+      const to = wanted.get(path);
+      const staged = index.get(path);
+      if (from === to || staged === to) continue;
+      update.push(path);
+      if (staged !== from) edited.push(path);
+      else if (staged === undefined) {
+        if (onDisk.has(path)) untracked.add(path);
+      } else if (onDisk.get(path)?.edited) edited.push(path);
+    }
+    // A file cannot land where a folder with other files in it stands, nor
+    // inside something that is itself a file.
+    const updating = new Set(update);
+    const lost = new Set<string>();
+    for (const path of update) {
+      if (!wanted.has(path)) continue;
+      for (const other of onDisk.keys()) {
+        if (other.startsWith(`${path}/`) && !updating.has(other)) lost.add(path);
+      }
+      for (let at = path.lastIndexOf("/"); at > 0; at = path.lastIndexOf("/", at - 1)) {
+        const parent = path.slice(0, at);
+        if (onDisk.has(parent) && !updating.has(parent)) untracked.add(parent);
+      }
+    }
+    const list = (paths: Iterable<string>) => [...paths].map((f) => `\t${f}`).join("\n");
+    const before = action === "merge" ? "merge" : "switch branches";
+    const problems: string[] = [];
+    if (edited.length) {
+      problems.push(`error: Your local changes to the following files would be overwritten by ${action}:\n${list(edited)}\nPlease commit your changes or stash them before you ${before}.`);
+    }
+    if (lost.size) {
+      problems.push(`error: Updating the following directories would lose untracked files in them:\n${list(lost)}\n`);
+    }
+    if (untracked.size) {
+      problems.push(`error: The following untracked working tree files would be overwritten by ${action}:\n${list(untracked)}\nPlease move or remove them before you ${before}.`);
+    }
+    if (problems.length) throw new GitError(`${problems.join("\n")}\nAborting`, 1);
+    return update;
+  }
+
+  /** Write `paths` as they are in `oid`, to the index and the working tree. */
+  async function writePaths(oid: string, paths: string[]): Promise<void> {
+    if (!paths.length) return;
+    await git.checkout({ fs, dir, ref: oid, force: true, filepaths: paths, noUpdateHead: true });
+    // git keeps no folders, so one that lost its last file goes with it.
+    for (const path of paths) {
+      for (let at = path.lastIndexOf("/"); at > 0; at = path.lastIndexOf("/", at - 1)) {
+        const parent = `${dir}/${path.slice(0, at)}`;
+        const left = await promises.readdir(parent).catch(() => null);
+        if (left === null) continue;
+        if (left.length) break;
+        await promises.rmdir(parent);
+      }
+    }
+  }
+
+  async function moveTo(ref: string, oid: string | null, opts: { force: boolean }): Promise<void> {
+    if (opts.force) {
+      await git.checkout({ fs, dir, ref: oid ?? ref, force: true, noUpdateHead: false });
+      return;
+    }
+    const from = await headOid();
+    const to = oid ?? (await git.resolveRef({ fs, dir, ref: `refs/heads/${ref}` }));
+    if (from !== to) {
+      const had = from ? await treeEntries(from) : new Map<string, string>();
+      await writePaths(to, await planUpdate(had, await treeEntries(to), "checkout"));
+    }
+    await git.writeRef(
+      oid
+        ? { fs, dir, ref: "HEAD", value: oid, force: true }
+        : { fs, dir, ref: "HEAD", value: `refs/heads/${ref}`, symbolic: true, force: true },
+    );
   }
 
   async function checkout(args: string[], asSwitch: boolean, cwd: string): Promise<ExecResult> {
@@ -1562,6 +1649,31 @@ export function createGitCommand(opts: GitCommandOptions) {
     return { cleanMerge, mergedText };
   };
 
+  /** Paths whose staged version is not the one in `tree`. */
+  async function stagedPaths(tree: Map<string, string>): Promise<string[]> {
+    const index = await indexEntries();
+    return [...new Set([...tree.keys(), ...index.keys()])].filter((p) => tree.get(p) !== index.get(p)).sort();
+  }
+
+  /** The tracked files with unstaged edits outside `except`, kept so they can
+   *  be written back. */
+  async function uncommittedFiles(except: Set<string>): Promise<{ putBack: () => Promise<void> }> {
+    const kept: Array<[string, Uint8Array | null]> = [];
+    for (const [f, h, w, s] of await git.statusMatrix({ fs, dir })) {
+      const path = String(f);
+      if (w === s || (h === 0 && s === 0) || except.has(path)) continue;
+      kept.push([path, w === 0 ? null : await promises.readFile(`${dir}/${path}`)]);
+    }
+    return {
+      putBack: async () => {
+        for (const [path, bytes] of kept) {
+          if (bytes) await promises.writeFile(`${dir}/${path}`, bytes);
+          else await promises.unlink(`${dir}/${path}`).catch(() => {});
+        }
+      },
+    };
+  }
+
   async function merge(args: string[]): Promise<ExecResult> {
     await requireRepo();
     const { flags, values, rest } = parseOpts(args, {
@@ -1573,8 +1685,12 @@ export function createGitCommand(opts: GitCommandOptions) {
     // Handled before the target guard: `--abort` takes no branch name.
     if (flags.has("abort")) {
       if (!pendingMerge) return fail("fatal: There is no merge to abort (MERGE_HEAD missing).\n", 128);
+      const head = (await headOid())!;
+      // Only what the merge touched or the reader staged since goes back; an
+      // edit to any other file was there before the merge and stays.
+      const staged = await stagedPaths(await treeEntries(head));
+      await writePaths(head, [...new Set([...pendingMerge.paths, ...staged])]);
       pendingMerge = null;
-      if (ours) await git.checkout({ fs, dir, ref: ours, force: true });
       return ok();
     }
     if (flags.has("continue")) {
@@ -1590,16 +1706,35 @@ export function createGitCommand(opts: GitCommandOptions) {
     const theirOid = await resolveRevision(theirs).catch(() => null);
     if (!theirOid) return fail(`merge: ${theirs} - not something we can merge\n`, 1);
     const before = (await headOid())!;
-    if ((await classify()).some((r) => r.y !== " " && !r.untracked)) {
-      // Merging over local edits is where isomorphic-git and git disagree
-      // most; git refuses when the edits overlap, and so does this.
-      const changed = new Set((await worktreeVsIndex()).map((c) => c.path));
-      const incoming = await changesBetween(await treeEntries(before), await treeEntries(theirOid));
-      const overlap = incoming.filter((c) => changed.has(c.path));
-      if (overlap.length) {
-        return fail(`error: Your local changes to the following files would be overwritten by merge:\n${overlap.map((c) => `\t${c.path}`).join("\n")}\nPlease commit your changes or stash them before you merge.\nAborting\n`, 1);
+    const base = (await git.findMergeBase({ fs, dir, oids: [before, theirOid] }))[0] as string | undefined;
+    const fastForward = base === before && !flags.has("no-ff");
+    let paths: string[] = [];
+    /** Paths our side never changed, so theirs arrive as they are. */
+    const theirsAlone = new Set<string>();
+    // Nothing to protect when the merge is not going to happen.
+    if (base !== theirOid && (fastForward || !flags.has("ff-only"))) {
+      const had = await treeEntries(before);
+      let wanted = await treeEntries(theirOid);
+      if (!fastForward) {
+        const staged = await stagedPaths(had);
+        if (staged.length) {
+          return fail(`error: Your local changes to the following files would be overwritten by merge:\n${staged.map((f) => `  ${f}`).join("\n")}\nMerge with strategy ort failed.\n`, 2);
+        }
+        // What arrives is their side of the history, not their whole tree.
+        const start = base ? await treeEntries(base) : new Map<string, string>();
+        const theirTree = wanted;
+        wanted = new Map(had);
+        for (const path of new Set([...start.keys(), ...theirTree.keys()])) {
+          const theirs = theirTree.get(path);
+          if (theirs === start.get(path)) continue;
+          if (had.get(path) === start.get(path)) theirsAlone.add(path);
+          if (theirs === undefined) wanted.delete(path);
+          else wanted.set(path, theirs);
+        }
       }
+      paths = await planUpdate(had, wanted, "merge");
     }
+    const edits = await uncommittedFiles(new Set(paths));
     try {
       const who = await author();
       const branches = await git.listBranches({ fs, dir });
@@ -1624,8 +1759,8 @@ export function createGitCommand(opts: GitCommandOptions) {
       if (result.alreadyMerged) return ok("Already up to date.\n");
       // isomorphic-git moves the ref but leaves the working tree alone, so
       // without this the merged files never appear on disk.
-      await git.checkout({ fs, dir, ref: ours, force: true });
       const after = (await headOid())!;
+      await writePaths(after, paths);
       const changes = await changesBetween(await treeEntries(before), await treeEntries(after));
       if (result.fastForward) {
         return ok(`Updating ${short(before)}..${short(after)}\nFast-forward\n${stat(changes).join("\n")}\n`);
@@ -1636,7 +1771,16 @@ export function createGitCommand(opts: GitCommandOptions) {
       const err = e as { code?: string; data?: { filepaths?: string[] } };
       if (err.code === "MergeConflictError") {
         const files = err.data?.filepaths ?? [];
-        pendingMerge = { branch: theirs, oid: theirOid };
+        pendingMerge = { branch: theirs, oid: theirOid, paths };
+        // It writes the whole merged tree out over the working files, edits
+        // the merge has nothing to do with included, and stages none of what
+        // merged cleanly: committing the resolution would leave those out.
+        await edits.putBack();
+        const clean = paths.filter((p) => !files.includes(p));
+        await writePaths(theirOid, clean.filter((p) => theirsAlone.has(p)));
+        for (const p of clean) {
+          if (!theirsAlone.has(p)) await git.add({ fs, dir, filepath: p, force: true });
+        }
         return fail(
           [
             ...files.map((f) => `Auto-merging ${f}`),
