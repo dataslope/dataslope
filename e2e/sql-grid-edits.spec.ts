@@ -84,6 +84,15 @@ async function save(page: Page, count: string) {
 const sortBy = (page: Page, column: string) =>
   page.locator(".sql-result-table thead th").filter({ hasText: column }).first().click();
 
+async function deleteRow(page: Page, row: string) {
+  await rows(page).filter({ hasText: row }).first().getByRole("checkbox").click();
+  await page.locator(".sql-result-selection-delete").click();
+  await page.getByRole("button", { name: /^Delete rows?$/ }).last().click();
+  await expect(page.locator(".toast-title", { hasText: "Deleted 1 row" }).first()).toBeVisible({
+    timeout: 20_000,
+  });
+}
+
 for (const { id, route, ready } of ENGINES) {
   test(`${id}: an unsaved edit stays on its row through a sort, a page and a filter`, async ({
     page,
@@ -125,6 +134,46 @@ for (const { id, route, ready } of ENGINES) {
     await save(page, "1 cell");
     await runSql(page, "SELECT * FROM items WHERE id < 3 OR id > 129 ORDER BY id");
     await expectRows(page, ["1|EDITED", "2|item 2", "130|item 130"]);
+  });
+
+  test(`${id}: deleting or saving a row keeps the sort and the filter`, async ({ page }) => {
+    test.setTimeout(180_000);
+    await open(page, route, ready);
+    const series =
+      id === "SQLite"
+        ? "WITH RECURSIVE s(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM s WHERE n < 130)"
+        : "WITH s AS (SELECT * FROM generate_series(1, 130) AS g(n))";
+    await setUp(page, "items", "CREATE TABLE items (id INTEGER PRIMARY KEY, label TEXT);");
+    await runSql(page, `${series} INSERT INTO items SELECT n, 'item ' || n FROM s`);
+    await setUp(page, "items", "");
+    await runSql(page, "SELECT * FROM items");
+    await expectRows(page, ["1|item 1", "2|item 2"]);
+
+    const idHeader = page.locator(".sql-result-table thead th").filter({ hasText: "id" }).first();
+    await sortBy(page, "id");
+    await expect(idHeader).toHaveAttribute("aria-sort", "ascending");
+    await sortBy(page, "id");
+    await expectRows(page, ["130|item 130", "129|item 129"]);
+    await deleteRow(page, "item 129");
+    await expectRows(page, ["130|item 130", "128|item 128"]);
+    await expect(idHeader).toHaveAttribute("aria-sort", "descending");
+
+    // The rows the filter hides used to come back under a filter still on show.
+    const filter = page.locator(".sql-result-filter-input").first();
+    const pager = page.locator(".sql-result-pagers");
+    await filter.fill("item 7");
+    await expectRows(page, ["79|item 79", "78|item 78", "77|item 77"]);
+    await expect(pager).toContainText("filtered from 129");
+    await deleteRow(page, "item 78");
+    await expectRows(page, ["79|item 79", "77|item 77", "76|item 76"]);
+    await expect(pager).toContainText("of 10 · filtered from 128");
+    await expect(filter).toHaveValue("item 7");
+    await edit(page, "item 77", "item 77", "item 77 b");
+    await save(page, "1 cell");
+    await expectRows(page, ["79|item 79", "77|item 77 b", "76|item 76"]);
+    await expect(pager).toContainText("of 10 · filtered from 128");
+    await filter.fill("");
+    await expectRows(page, ["130|item 130", "128|item 128"]);
   });
 
   test(`${id}: a table without a primary key saves and undoes the row that was edited`, async ({

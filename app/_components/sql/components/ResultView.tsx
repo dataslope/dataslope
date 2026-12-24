@@ -711,6 +711,8 @@ function ResultViewImpl({
     tableName: string,
     pkColumns: string[],
     pkRows: ReadonlyArray<ReadonlyArray<unknown>>,
+    refetchSql?: string,
+    refetchBaseSql?: string,
   ) => void;
   onUpdateRows?: (
     tableName: string,
@@ -1280,6 +1282,78 @@ function ResultViewImpl({
     return () => document.removeEventListener("keydown", onKey);
   }, [pendingEditsByIndex, discardAllEdits]);
 
+  /** The query that reloads a result after its rows changed: the one on
+   *  screen, with the filter and the order it is shown in. `refetchBaseSql`
+   *  has neither, and is what the next filter or sort starts from. */
+  const refetchQueryFor = useCallback(
+    (
+      setIdx: number,
+      set: QueryExecResult,
+      { filtered = true }: { filtered?: boolean } = {},
+    ): { refetchSql?: string; refetchBaseSql?: string } => {
+      const pkCols = pkColumnsForSet(set) ?? [];
+      const baseSql = result?.lazyBaseSql ?? result?.lazySql;
+      if (baseSql) {
+        // Only a filter the engine applied: the grid does the rest itself.
+        const filterText =
+          filtered && serverFilterByIndex[setIdx] !== undefined
+            ? (filterByIndex[setIdx] ?? "")
+            : "";
+        const sorting = sortingByIndex[setIdx] ?? [];
+        let refetchSql = composeLazyQuery(baseSql, filterText, set.columns, sorting);
+        // With no user sort, order the re-fetch by PK: Postgres/DuckDB move
+        // an updated row to the end of the heap (MVCC), so an unordered
+        // re-fetch would make it jump to the bottom of the grid.
+        if (!orderByForSort(set.columns, sorting) && pkCols.length > 0) {
+          const orderBy = pkCols.map((c) => quoteIdentSql(c)).join(", ");
+          refetchSql = `SELECT * FROM (${refetchSql}) AS __sort ORDER BY ${orderBy}`;
+        }
+        return { refetchSql, refetchBaseSql: baseSql };
+      }
+      if (result?.querySql) {
+        // Materialized result (no lazy paging): re-run the original query but
+        // order the *edited* statement by PK so the edited row keeps its
+        // place (MVCC heap movement). Other statements stay verbatim so each
+        // set stays detected as editable on the re-fetch.
+        return {
+          refetchSql:
+            pkCols.length > 0
+              ? orderEditedStatementByPk(result.querySql, setIdx, pkCols)
+              : result.querySql,
+          refetchBaseSql: result.querySql,
+        };
+      }
+      return {};
+    },
+    [
+      composeLazyQuery,
+      filterByIndex,
+      pkColumnsForSet,
+      result,
+      serverFilterByIndex,
+      sortingByIndex,
+    ],
+  );
+
+  /** Keep the grid's state for the reload after `count` rows of a set are
+   *  deleted: a filtered set also says how many rows it was filtered from. */
+  const preserveStateForDelete = useCallback(
+    (setIdx: number, count: number) => {
+      const total = serverFilterByIndex[setIdx];
+      preserveStateForReload(
+        total === undefined
+          ? undefined
+          : {
+              serverFilterByIndex: {
+                ...serverFilterByIndex,
+                [setIdx]: Math.max(0, total - count),
+              },
+            },
+      );
+    },
+    [preserveStateForReload, serverFilterByIndex],
+  );
+
   const commitEdits = useCallback(
     (setIdx: number, set: QueryExecResult) => {
       if (!sourceTable || !onUpdateRows) return;
@@ -1311,39 +1385,7 @@ function ResultViewImpl({
         }));
       }
       setActiveEditCellByIndex((prev) => ({ ...prev, [setIdx]: null }));
-      // Preserve the current sort order so the re-fetch after the update
-      // uses the same ORDER BY the user has applied, not the default order.
-      const baseSql = result?.lazyBaseSql ?? result?.lazySql;
-      let refetchSql: string | undefined;
-      let refetchBaseSql: string | undefined;
-      if (baseSql) {
-        refetchBaseSql = baseSql;
-        const userSort = orderByForSort(set.columns, sortingByIndex[setIdx] ?? []);
-        if (userSort) {
-          refetchSql = `SELECT * FROM (${baseSql}) AS __sort${userSort}`;
-        } else {
-          // With no user sort, order the re-fetch by PK: Postgres/DuckDB move
-          // an updated row to the end of the heap (MVCC), so an unordered
-          // re-fetch would make it jump to the bottom of the grid.
-          const pkCols = pkColumnsForSet(set);
-          if (pkCols && pkCols.length > 0) {
-            const orderBy = pkCols.map((c) => quoteIdentSql(c)).join(", ");
-            refetchSql = `SELECT * FROM (${baseSql}) AS __sort ORDER BY ${orderBy}`;
-          }
-        }
-        refetchSql = refetchSql ?? baseSql;
-      } else if (result?.querySql) {
-        // Materialized result (no lazy paging): re-run the original query but
-        // order the *edited* statement by PK so the edited row keeps its
-        // place (MVCC heap movement). Other statements stay verbatim so each
-        // set stays detected as editable on the re-fetch.
-        const pkCols = pkColumnsForSet(set);
-        refetchSql =
-          pkCols && pkCols.length > 0
-            ? orderEditedStatementByPk(result.querySql, setIdx, pkCols)
-            : result.querySql;
-        refetchBaseSql = result.querySql;
-      }
+      const { refetchSql, refetchBaseSql } = refetchQueryFor(setIdx, set);
       // Offer a one-step undo, set synchronously before the refetch.
       if (commitUndoTimerRef.current !== null) {
         window.clearTimeout(commitUndoTimerRef.current);
@@ -1353,8 +1395,8 @@ function ResultViewImpl({
         setCommitUndo({
           tableName: sourceTable,
           reverseUpdates: undo,
-          refetchSql,
-          refetchBaseSql,
+          // Undoing clears the filter box, so its reload has no filter.
+          ...refetchQueryFor(setIdx, set, { filtered: false }),
           cellCount: updates.length,
         });
         commitUndoTimerRef.current = window.setTimeout(() => {
@@ -1371,11 +1413,10 @@ function ResultViewImpl({
       sourceTable,
       onUpdateRows,
       pendingEditsByIndex,
-      sortingByIndex,
-      result,
       rowAt,
       preserveStateForReload,
       pkColumnsForSet,
+      refetchQueryFor,
     ],
   );
 
@@ -1482,11 +1523,12 @@ function ResultViewImpl({
       pendingDelete,
       selectedRows,
     );
-    preserveStateForReload();
+    preserveStateForDelete(pendingDelete, pkRows.length);
     setPendingDelete(null);
     setSelectedByIndex(nextSelectedByIndex);
     setPendingEditsByIndex(nextPendingEdits);
-    onDeleteRows(sourceTable, pkCols, pkRows);
+    const { refetchSql, refetchBaseSql } = refetchQueryFor(pendingDelete, set);
+    onDeleteRows(sourceTable, pkCols, pkRows, refetchSql, refetchBaseSql);
   }, [
     pendingDelete,
     rowAt,
@@ -1496,7 +1538,8 @@ function ResultViewImpl({
     onDeleteRows,
     pkColumnsForSet,
     selectedByIndex,
-    preserveStateForReload,
+    preserveStateForDelete,
+    refetchQueryFor,
   ]);
 
   const requestDeleteSingleRow = useCallback(
@@ -1540,10 +1583,11 @@ function ResultViewImpl({
       setIdx,
       deletedRows,
     );
-    preserveStateForReload();
+    preserveStateForDelete(setIdx, 1);
     setPendingDeleteSingleRow(null);
     setPendingEditsByIndex(nextPendingEdits);
-    onDeleteRows(sourceTable, pkCols, [pkValues]);
+    const { refetchSql, refetchBaseSql } = refetchQueryFor(setIdx, set);
+    onDeleteRows(sourceTable, pkCols, [pkValues], refetchSql, refetchBaseSql);
   }, [
     pendingDeleteSingleRow,
     rowAt,
@@ -1552,7 +1596,8 @@ function ResultViewImpl({
     sourceTable,
     onDeleteRows,
     pkColumnsForSet,
-    preserveStateForReload,
+    preserveStateForDelete,
+    refetchQueryFor,
   ]);
 
   useEffect(() => {
