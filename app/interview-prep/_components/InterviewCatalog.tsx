@@ -74,7 +74,7 @@ const MIME: Record<string, string> = {
  *  box keeps the whole artwork visible and all rows the same height
  *  (`object-cover` would crop the subject). `sizes` matches the painted
  *  width, about two thirds of the row. */
-function TrackThumb({ slug, alt }: { slug: string; alt: string }) {
+function TrackThumb({ slug, alt, eager }: { slug: string; alt: string; eager: boolean }) {
   const entry = imageManifest[slug];
   if (!entry) return null;
   const fallback = entry.formats[entry.formats.length - 1];
@@ -94,7 +94,8 @@ function TrackThumb({ slug, alt }: { slug: string; alt: string }) {
         alt={alt}
         width={entry.width}
         height={entry.height}
-        loading="lazy"
+        loading={eager ? "eager" : "lazy"}
+        fetchPriority={eager ? "high" : "auto"}
         decoding="async"
         sizes="(min-width: 640px) 30vw, 65vw"
         // Hover matched to the /courses thumbnail; a transform (not a width)
@@ -110,7 +111,7 @@ function TrackThumb({ slug, alt }: { slug: string; alt: string }) {
  * at rest or on hover — the content answers the pointer. `-mx-3 px-3` widens
  * the click target past the text.
  */
-function TrackRow({ track }: { track: InterviewTrack }) {
+function TrackRow({ track, eager }: { track: InterviewTrack; eager: boolean }) {
   const p = PRESENTATION[track.slug];
   return (
     <Link
@@ -119,7 +120,7 @@ function TrackRow({ track }: { track: InterviewTrack }) {
       prefetch={false}
       className="group -mx-3 flex flex-col gap-5 rounded-2xl px-3 py-4"
     >
-      {p ? <TrackThumb slug={p.banner} alt={p.bannerAlt} /> : null}
+      {p ? <TrackThumb slug={p.banner} alt={p.bannerAlt} eager={eager} /> : null}
 
       {/* Type matched to a `/courses` catalog row so the two lists read as
           one design. */}
@@ -179,8 +180,8 @@ export function InterviewCatalog({ tracks }: { tracks: InterviewTrack[] }) {
     <>
       {/* Two columns at most — a third would leave descriptions too narrow. */}
       <div className="mt-10 grid grid-cols-1 items-start gap-x-10 gap-y-2 sm:mt-12 sm:grid-cols-2">
-        {tracks.map((track) => (
-          <TrackRow key={track.slug} track={track} />
+        {tracks.map((track, i) => (
+          <TrackRow key={track.slug} track={track} eager={i === 0} />
         ))}
       </div>
 

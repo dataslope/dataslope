@@ -1,3 +1,16 @@
+/* What code is set in until JetBrains Mono arrives (`fallback` in
+   app/layout.tsx): whichever of these the system has. Each is monospaced at
+   0.6em a character, as JetBrains Mono is, so nothing moves at the swap. The
+   overrides give it JetBrains Mono's line box too. */
+@font-face {
+  font-family: MonoFallback;
+  src: local("Menlo"), local("Menlo-Regular"), local("Lucida Console"),
+    local("Liberation Mono"), local("Droid Sans Mono"), local("Courier New");
+  ascent-override: 102%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+
 /* Global resets shared by every route. Removes the default 8px body margin
    that browsers add so full-viewport pages (home, playground) sit flush
    against the window edges. */

@@ -65,10 +65,12 @@ function CourseThumb({
   course,
   thumbClass,
   sizes,
+  eager,
 }: {
   course: CatalogCourse;
   thumbClass: string;
   sizes: string;
+  eager: boolean;
 }) {
   const slug = `${course.slug}-thumbnail-cutout`;
   const entry = imageManifest[slug];
@@ -99,7 +101,8 @@ function CourseThumb({
         height={entry.height}
         alt=""
         aria-hidden="true"
-        loading="lazy"
+        loading={eager ? "eager" : "lazy"}
+        fetchPriority={eager ? "high" : "auto"}
         decoding="async"
         className="mt-0.5 h-auto w-full transition-transform duration-200 group-hover:scale-105"
       />
@@ -139,9 +142,12 @@ const LAYOUT = {
 export function CourseCard({
   course,
   layout = "preview",
+  eager = false,
 }: {
   course: CatalogCourse;
   layout?: CourseCardLayout;
+  /** Load the thumbnail at once, for the rows on the first screen. */
+  eager?: boolean;
 }) {
   const lang = course.tags.language?.[0] ?? "python";
   const level = course.tags.level?.[0] ?? "intermediate";
@@ -153,7 +159,12 @@ export function CourseCard({
       prefetch={false}
       className={`group -mx-3 grid items-start px-3 ${l.row}`}
     >
-      <CourseThumb course={course} thumbClass={l.thumb} sizes={l.sizes} />
+      <CourseThumb
+        course={course}
+        thumbClass={l.thumb}
+        sizes={l.sizes}
+        eager={eager}
+      />
       <span className={`flex min-w-0 flex-col ${l.text}`}>
         <span
           className={`font-semibold ${l.title} ${HEADING} ${HOVER_TEXT}`}

@@ -477,8 +477,13 @@ export function CoursesCatalog({ courses }: { courses: CatalogCourse[] }) {
           <SortSelect value={sort} onChange={setSort} />
         </div>
 
-        {list.map((course) => (
-          <CourseCard key={course.slug} course={course} layout="catalog" />
+        {list.map((course, i) => (
+          <CourseCard
+            key={course.slug}
+            course={course}
+            layout="catalog"
+            eager={i < 3}
+          />
         ))}
 
         {list.length === 0 &&

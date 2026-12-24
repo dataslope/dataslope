@@ -16,6 +16,7 @@ import { remarkMdxMermaid } from "fumadocs-core/mdx-plugins";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import { remarkPreserveCodeIndent } from "./lib/remarkPreserveCodeIndent";
+import { remarkOpeningFigure } from "./lib/remarkOpeningFigure";
 import { remarkSvgLabels } from "./lib/remarkSvgLabels";
 import { remarkComponentAnchors } from "./lib/search/anchors.mjs";
 
@@ -65,6 +66,7 @@ export default defineConfig({
       remarkMath,
       remarkMdxMermaid,
       remarkSvgLabels,
+      remarkOpeningFigure,
     ],
     rehypePlugins: (plugins) => [
       [rehypeKatex, { throwOnError: false, errorColor: "#ef4444" }],
