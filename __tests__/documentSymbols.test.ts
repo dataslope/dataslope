@@ -26,7 +26,9 @@ import {
 function stateFor(doc: string, ext: Extension): EditorState {
   const state = EditorState.create({ doc, extensions: [ext] });
   ensureSyntaxTree(state, doc.length, 5000);
-  return state;
+  // `state` keeps the tree from its first 20 ms of parsing, which on a busy
+  // machine stops short of the last lines. The next state has the whole one.
+  return state.update({}).state;
 }
 
 function completeAt(
