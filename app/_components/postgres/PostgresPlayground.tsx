@@ -211,6 +211,7 @@ import {
   splitSqlStatements,
   statementAtCursor,
 } from "../sql/utils/sqlAnalysis";
+import type { CellUpdate } from "../sql/utils/rowUpdates";
 import { computeImportColComparison } from "../sql/utils/importUtils";
 import { IMPORT_COL_STATUS_LABEL } from "../sql/constants";
 import {
@@ -2289,11 +2290,7 @@ function PostgresPlaygroundInner() {
   const updateRowsInTable = useCallback(
     (
       tableName: string,
-      updates: ReadonlyArray<{
-        rowIndex: number;
-        column: string;
-        value: unknown;
-      }>,
+      updates: readonly CellUpdate[],
       refetchSql?: string,
       refetchBaseSql?: string,
     ) => {

@@ -1,8 +1,9 @@
 import { test, expect, type Page } from "@playwright/test";
 
 // Inline array/LIST editor, Postgres + DuckDB: an array column renders and
-// edits as JSON; on commit the parsed JS array is bound as a real array.
-// SQLite has no native array type, so it's excluded.
+// edits in the form its engine writes one, `{1,2}` in Postgres and JSON in
+// DuckDB, and is stored as a real array on commit. SQLite has no native array
+// type, so it's excluded.
 
 async function runSql(page: Page, sql: string) {
   const editor = page.locator(".cm-content");
@@ -27,16 +28,22 @@ const ENGINES = [
     id: "PostgreSQL",
     route: "/playground/postgres",
     insert: "INSERT INTO arr VALUES (1, ARRAY[10,20,30]);",
+    before: "{10,20,30}",
+    after: "{40,50}",
+    length: "array_length(nums, 1)",
   },
   {
     id: "DuckDB",
     route: "/playground/duckdb",
     insert: "INSERT INTO arr VALUES (1, [10,20,30]);",
+    before: "[10,20,30]",
+    after: "[40,50]",
+    length: "len(nums)",
   },
 ];
 
-for (const { id, route, insert } of ENGINES) {
-  test(`${id}: array column edits as JSON and round-trips`, async ({ page }) => {
+for (const { id, route, insert, before, after, length } of ENGINES) {
+  test(`${id}: an array column edits in place and round-trips`, async ({ page }) => {
     test.setTimeout(180_000);
     await page.goto(route);
     await page
@@ -62,16 +69,15 @@ for (const { id, route, insert } of ENGINES) {
     });
     await waitIdle(page);
 
-    // The array cell shows the JSON form `[10,20,30]`.
     const cell = page
-      .locator(".sql-result-table tbody td", { hasText: "[10,20,30]" })
+      .locator(".sql-result-table tbody td", { hasText: before })
       .first();
     await expect(cell).toBeVisible();
     await cell.dblclick();
 
     const input = page.locator(".sql-cell-input").first();
     await expect(input).toBeVisible();
-    await input.fill("[40,50]");
+    await input.fill(after);
     await input.press("Enter");
 
     const commit = page.locator(".sql-edit-commit-btn");
@@ -82,16 +88,17 @@ for (const { id, route, insert } of ENGINES) {
       page.locator(".toast-title", { hasText: "Updated 1 cell" }),
     ).toBeVisible({ timeout: 40_000 });
 
-    // The re-fetched array reflects the edit (written as a real array, then
-    // read back as JSON), and the old elements are gone. The last cell of
-    // each row is the width-absorbing filler, so skip it.
-    const numsCell = page
+    // The re-fetched row shows the new array. The last cell of each row is
+    // the width-absorbing filler, so skip it.
+    const lastCell = page
       .locator(".sql-result-table tbody tr")
       .first()
       .locator("td:not(.sql-result-td-filler)")
       .last();
-    await expect(numsCell).toContainText("40", { timeout: 40_000 });
-    await expect(numsCell).toContainText("50");
-    await expect(numsCell).not.toContainText("20");
+    await expect(lastCell).toHaveText(after, { timeout: 40_000 });
+
+    // And it is an array to the engine, not text that looks like one.
+    await runSql(page, `SELECT ${length} AS n FROM arr;`);
+    await expect(lastCell).toHaveText("2", { timeout: 40_000 });
   });
 }

@@ -31,6 +31,14 @@ import {
   parseCreateTable,
   renameIdentifiers,
 } from "../sql/utils/createTableSql";
+import {
+  claimMatchingRow,
+  groupUpdatesByRow,
+  narrowingCells,
+  ROW_NOT_FOUND,
+  type CellUpdate,
+  type RowSnapshot,
+} from "../sql/utils/rowUpdates";
 import { OPEN_TRANSACTION } from "../sql/utils/scriptFailure";
 import {
   toDateOnlyString,
@@ -1080,15 +1088,11 @@ export interface DuckDbEngine {
     pkRows: ReadonlyArray<ReadonlyArray<unknown>>,
     schema?: string,
   ) => Promise<number>;
+  /** Update individual cells, one UPDATE per row. Returns the number of
+   *  cells. */
   updateRows: (
     tableName: string,
-    updates: ReadonlyArray<{
-      rowIndex: number;
-      column: string;
-      value: unknown;
-      /** Identify the row by primary-key value(s) instead of rowid offset. */
-      pk?: ReadonlyArray<{ column: string; value: unknown }>;
-    }>,
+    updates: readonly CellUpdate[],
     schema?: string,
   ) => Promise<number>;
   insertRow: (
@@ -1627,6 +1631,14 @@ async function openEngine(
       // First visit: take an initial snapshot so the file exists next time.
       scheduleSnapshot(0);
     }
+  }
+
+  /** True inside a transaction the user began: only there do two queries
+   *  share a transaction id. */
+  async function inOpenTransaction(): Promise<boolean> {
+    const before = await rowsFor("SELECT txid_current()");
+    const after = await rowsFor("SELECT txid_current()");
+    return String(before[0]?.[0]) === String(after[0]?.[0]);
   }
 
   async function rowsFor(sql: string, params?: unknown[]): Promise<unknown[][]> {
@@ -2466,15 +2478,9 @@ async function openEngine(
     async rebuildTable(spec, schema = "main") {
       const statements = await planRebuild(spec, schema);
       if (statements.length === 0) return;
-      // Two queries share a transaction id only inside a transaction. A BEGIN
-      // there fails, and DuckDB then discards everything the user had in it.
-      const [before, after] = [
-        await rowsFor("SELECT txid_current()"),
-        await rowsFor("SELECT txid_current()"),
-      ];
-      if (String(before[0]?.[0]) === String(after[0]?.[0])) {
-        throw new Error(OPEN_TRANSACTION);
-      }
+      // A BEGIN inside the user's own transaction fails, and DuckDB then
+      // discards everything they had in it.
+      if (await inOpenTransaction()) throw new Error(OPEN_TRANSACTION);
       const views = await workingViews();
       duckRebuildCounter += 1;
       try {
@@ -2612,47 +2618,91 @@ async function openEngine(
     },
 
     async updateRows(tableName, updates, schema = "main") {
-      // Prefers the PK-aware path; falls back to rowid offset for PK-less
-      // tables. Values are bound as parameters so DuckDB casts them to the
-      // target column type.
-      const qualifiedTable = `${quoteIdent(schema)}.${quoteIdent(tableName)}`;
-      let count = 0;
-      for (const update of updates) {
-        // A LIST/array value can't be bound in DuckDB-Wasm; inline it as a
-        // list literal. Everything else stays a bound parameter.
-        const isArr = Array.isArray(update.value);
-        const setExpr = isArr
-          ? `${quoteIdent(update.column)} = ${toDuckDbListLiteral(update.value as unknown[])}`
-          : `${quoteIdent(update.column)} = ?`;
-        const setParams = isArr ? [] : [update.value];
-        if (update.pk && update.pk.length > 0) {
-          const where = update.pk
-            .map((p) => `${quoteIdent(p.column)} = ?`)
-            .join(" AND ");
-          await runParams(
-            `UPDATE ${qualifiedTable}
-             SET ${setExpr}
-             WHERE ${where}`,
-            [...setParams, ...update.pk.map((p) => p.value)],
+      if (updates.length === 0) return 0;
+      const table = `${quoteIdent(schema)}.${quoteIdent(tableName)}`;
+
+      /** The rowid of a row in a table without a primary key. */
+      const claimed = new Set<SqlValue>();
+      const findRowid = async (original: RowSnapshot): Promise<SqlValue> => {
+        const cols = original.columns.map(quoteIdent).join(", ");
+        const search = async (narrow: ReturnType<typeof narrowingCells>) => {
+          const params: unknown[] = [];
+          const where = narrow.map(({ column, value }) => {
+            const col = quoteIdent(column);
+            if (value === null) return `${col} IS NULL`;
+            params.push(value);
+            return typeof value === "string"
+              ? `CAST(${col} AS VARCHAR) = ?`
+              : `TRY_CAST(${col} AS DOUBLE) = ?`;
+          });
+          const found = arrowToQueryExecResult(
+            await runParams(
+              `SELECT rowid, ${cols} FROM ${table}` +
+                (where.length > 0 ? ` WHERE ${where.join(" AND ")}` : ""),
+              params,
+            ),
           );
+          const rows = (found?.values ?? []).map(([id, ...values]) => ({ id, values }));
+          return claimMatchingRow(original, rows, claimed);
+        };
+        const id = (await search(narrowingCells(original))) ?? (await search([]));
+        if (id === null) throw new Error(ROW_NOT_FOUND);
+        return id;
+      };
+
+      // Every row is found before any is changed, so one edit cannot turn a
+      // row into what another is looking for.
+      const rows = groupUpdatesByRow(updates);
+      const addresses: { where: string; params: unknown[] }[] = [];
+      for (const { pk, original } of rows) {
+        if (pk) {
+          addresses.push({
+            where: pk.map((p) => `${quoteIdent(p.column)} = ?`).join(" AND "),
+            params: pk.map((p) => p.value),
+          });
+        } else if (original) {
+          addresses.push({ where: "rowid = ?", params: [await findRowid(original)] });
         } else {
-          // rowIndex is a trusted integer, inlined because DuckDB doesn't
-          // accept a bound parameter in OFFSET.
-          const offset = Math.trunc(Number(update.rowIndex)) || 0;
+          throw new Error(ROW_NOT_FOUND);
+        }
+      }
+      const apply = async () => {
+        for (let i = 0; i < rows.length; i++) {
+          const params: unknown[] = [];
+          const set = rows[i].cells.map(({ column, value }) => {
+            // A LIST/array value can't be bound in DuckDB-Wasm; inline it as
+            // a list literal. Everything else is bound, and DuckDB casts it
+            // to the column's type.
+            if (Array.isArray(value)) {
+              return `${quoteIdent(column)} = ${toDuckDbListLiteral(value)}`;
+            }
+            params.push(value);
+            return `${quoteIdent(column)} = ?`;
+          });
           await runParams(
-            `UPDATE ${qualifiedTable}
-             SET ${setExpr}
-             WHERE rowid = (
-               SELECT rowid FROM ${qualifiedTable}
-               ORDER BY rowid
-               LIMIT 1 OFFSET ${offset}
-             )`,
-            setParams,
+            `UPDATE ${table} SET ${set.join(", ")} WHERE ${addresses[i].where}`,
+            [...params, ...addresses[i].params],
           );
         }
-        count += 1;
+      };
+      // The user's own transaction, if there is one, is theirs to end.
+      if (rows.length === 1 || (await inOpenTransaction())) {
+        await apply();
+        return updates.length;
       }
-      return count;
+      await conn.query("BEGIN TRANSACTION");
+      try {
+        await apply();
+        await conn.query("COMMIT");
+      } catch (err) {
+        try {
+          await conn.query("ROLLBACK");
+        } catch {
+          /* ignore */
+        }
+        throw err;
+      }
+      return updates.length;
     },
 
     async insertRow(tableName, columnNames, values, schema = "main") {

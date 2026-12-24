@@ -1,5 +1,6 @@
 import type { QueryExecResult } from "../../runtime/sqlite-wasm";
 import type { PendingEditsByResult } from "../types";
+import { rowOfCellKey } from "./rowIdentity";
 
 /** Compare two SQLite cell values for client-side sorting. NULL sorts
  *  before all other values; numbers compare numerically; everything
@@ -75,29 +76,11 @@ export function parseCellEditValue(raw: string, isNumeric: boolean): unknown {
   if (raw === "") return null;
   if (!isNumeric) return raw;
   const n = Number(raw);
-  return Number.isFinite(n) ? n : raw;
-}
-
-/** Count deleted rows before a row index to calculate its post-delete shift. */
-export function countSortedValuesLessThan(
-  values: number[],
-  target: number,
-): number {
-  let lo = 0;
-  let hi = values.length;
-  while (lo < hi) {
-    const mid = Math.floor((lo + hi) / 2);
-    if (values[mid] < target) lo = mid + 1;
-    else hi = mid;
+  // More digits than a JS number holds stay as typed; the engine reads them.
+  if (isBigIntegerLiteral(raw.trim()) || /\..*\d/.test(raw) && raw.replace(/\D/g, "").length > 15) {
+    return raw.trim();
   }
-  return lo;
-}
-
-/** Parse a pending-edit key of the form `${absoluteRow}:${columnIndex}`. */
-function parseCellKey(cellKey: string): { row: number; col: string } | null {
-  const [rowStr, col] = cellKey.split(":");
-  const row = Number(rowStr);
-  return Number.isInteger(row) ? { row, col } : null;
+  return Number.isFinite(n) ? n : raw;
 }
 
 function clonePendingEdits(src: PendingEditsByResult): PendingEditsByResult {
@@ -106,26 +89,19 @@ function clonePendingEdits(src: PendingEditsByResult): PendingEditsByResult {
   ) as PendingEditsByResult;
 }
 
-/** Shift pending edit row indices after deletions and remove edits on deleted rows. */
-export function pendingEditsAfterDeletedRows(
+/** Pending edits without those on rows that are about to be deleted. */
+export function pendingEditsWithoutRows(
   src: PendingEditsByResult,
   setIdx: number,
-  deletedRows: Set<number>,
+  deletedRows: ReadonlySet<number>,
 ): PendingEditsByResult {
   const next = clonePendingEdits(src);
   const edits = next[setIdx];
   if (!edits) return next;
-  const sortedDeleted = [...deletedRows].sort((a, b) => a - b);
-  const shifted = new Map<string, unknown>();
-  for (const [cellKey, value] of edits) {
-    const parsed = parseCellKey(cellKey);
-    if (!parsed || deletedRows.has(parsed.row)) continue;
-    const { row, col } = parsed;
-    const shift = countSortedValuesLessThan(sortedDeleted, row);
-    shifted.set(`${row - shift}:${col}`, value);
+  for (const cellKey of edits.keys()) {
+    if (deletedRows.has(rowOfCellKey(cellKey))) edits.delete(cellKey);
   }
-  if (shifted.size > 0) next[setIdx] = shifted;
-  else delete next[setIdx];
+  if (edits.size === 0) delete next[setIdx];
   return next;
 }
 

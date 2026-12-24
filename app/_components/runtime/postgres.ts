@@ -38,6 +38,14 @@ import {
 } from "../sql/utils/scriptFailure";
 import { renderPgCreateTable } from "./pgDdl";
 import {
+  claimMatchingRow,
+  groupUpdatesByRow,
+  narrowingCells,
+  ROW_NOT_FOUND,
+  type CellUpdate,
+  type RowSnapshot,
+} from "../sql/utils/rowUpdates";
+import {
   toDateOnlyString,
   toPgArrayLiteral,
   toTimestampString,
@@ -75,7 +83,12 @@ function toSqlValue(value: unknown): SqlValue {
   // pick the right literal per format (see SqlValue).
   if (typeof value === "boolean") return value;
   if (typeof value === "number" || typeof value === "string") return value;
-  if (typeof value === "bigint") return Number(value);
+  // Beyond the safe range a number would show a different integer, so those
+  // travel as their digits (see `isBigIntegerLiteral`), as in SQLite and DuckDB.
+  if (typeof value === "bigint") {
+    const n = Number(value);
+    return Number.isSafeInteger(n) ? n : value.toString();
+  }
   // Array columns render as the Postgres array literal `{1,2,3}`, so a
   // displayed value pastes straight back into SQL and an edited cell
   // round-trips through the implicit text -> array cast on UPDATE.
@@ -183,7 +196,9 @@ function pgTypeName(dataTypeID: number): string {
 
 /** Exported so `__tests__/challengeSolutions` grades a Node PGlite's
  *  results in exactly the shape the browser hands the grader: a `date` as
- *  `YYYY-MM-DD`, a `bigint` as a number, a `numeric` as PGlite's string. */
+ *  `YYYY-MM-DD`, a `bigint` as a number, a `numeric` as PGlite's string.
+ *  Takes rows in either of PGlite's modes. Only `rowMode: "array"` keeps two
+ *  columns of the same name apart. */
 export function resultToQueryExecResult(result: PgliteResult): QueryExecResult & { columnTypes?: string[] } | null {
   if (result.fields.length === 0) return null;
   const columns = result.fields.map((field) => field.name);
@@ -201,7 +216,9 @@ export function resultToQueryExecResult(result: PgliteResult): QueryExecResult &
     columnTypes,
     values: result.rows.map((row) =>
       columns.map((column, i) => {
-        const value = (row as Record<string, unknown>)[column];
+        const value = Array.isArray(row)
+          ? row[i]
+          : (row as Record<string, unknown>)[column];
         if (columnIsDate[i]) return toDateOnlyString(value) ?? toSqlValue(value);
         if (columnIsNaiveTimestamp[i]) {
           return toTimestampString(value, false) ?? toSqlValue(value);
@@ -302,15 +319,11 @@ export interface PostgresEngine {
     pkRows: ReadonlyArray<ReadonlyArray<unknown>>,
     schema?: string,
   ) => Promise<number>;
+  /** Update individual cells, one UPDATE per row. Returns the number of
+   *  cells. */
   updateRows: (
     tableName: string,
-    updates: ReadonlyArray<{
-      rowIndex: number;
-      column: string;
-      value: unknown;
-      /** Identify the row by primary-key value(s) instead of ctid offset. */
-      pk?: ReadonlyArray<{ column: string; value: unknown }>;
-    }>,
+    updates: readonly CellUpdate[],
     schema?: string,
   ) => Promise<number>;
   insertRow: (
@@ -509,6 +522,15 @@ export async function createPostgresEngine(
   ): Promise<T[]> {
     const result = await db.query<T>(sql, params);
     return result.rows;
+  }
+
+  /** True inside a transaction the user began: only there do two queries
+   *  share a transaction id. */
+  async function inOpenTransaction(): Promise<boolean> {
+    const xid = `SELECT pg_current_xact_id()::text AS id`;
+    const [before] = await queryRows<{ id: string }>(xid);
+    const [after] = await queryRows<{ id: string }>(xid);
+    return before.id === after.id;
   }
 
   /** With a workspace active, a fresh dataDir would orphan the OPFS files,
@@ -751,14 +773,14 @@ export async function createPostgresEngine(
     },
 
     async exec(sql) {
-      const results = await db.exec(sql);
+      const results = await db.exec(sql, { rowMode: "array" });
       return results.map(resultToQueryExecResult);
     },
 
     async execWithCounts(sql) {
       let results: PgliteResult[];
       try {
-        results = await db.exec(sql);
+        results = await db.exec(sql, { rowMode: "array" });
       } catch (err) {
         // A failed multi-statement script was one transaction and is gone.
         // Say so, and say which statement it was: the script is replayed
@@ -808,7 +830,7 @@ export async function createPostgresEngine(
     },
 
     async execParams(sql, params) {
-      const result = await db.query<Record<string, unknown>>(sql, params);
+      const result = await db.query(sql, params, { rowMode: "array" });
       const exec = resultToQueryExecResult({
         fields: result.fields,
         rows: result.rows,
@@ -1162,12 +1184,9 @@ export async function createPostgresEngine(
       // a rebuild is the wrong tool in Postgres.
       const plan = await planRebuild(spec, schema);
       if (plan.statements.length > 0) {
-        // Two queries share a transaction id only inside a transaction. The
-        // BEGIN below would join it, and a failed save would roll it back.
-        const xid = `SELECT pg_current_xact_id()::text AS id`;
-        const [before] = await queryRows<{ id: string }>(xid);
-        const [after] = await queryRows<{ id: string }>(xid);
-        if (before.id === after.id) throw new Error(OPEN_TRANSACTION);
+        // The BEGIN below would join the user's own transaction, and a failed
+        // save would roll it back.
+        if (await inOpenTransaction()) throw new Error(OPEN_TRANSACTION);
         try {
           await db.exec("BEGIN");
           for (const statement of plan.statements) await db.exec(statement);
@@ -1515,34 +1534,83 @@ export async function createPostgresEngine(
     },
 
     async updateRows(tableName, updates, schema = "public") {
-      let count = 0;
-      const qualifiedTable = `${quoteIdent(schema)}.${quoteIdent(tableName)}`;
-      for (const update of updates) {
-        if (update.pk && update.pk.length > 0) {
-          // PK identification: stable even after an edit moves the ctid.
-          const where = update.pk
-            .map((p, i) => `${quoteIdent(p.column)} = $${i + 2}`)
-            .join(" AND ");
-          await db.query(
-            `UPDATE ${qualifiedTable}
-             SET ${quoteIdent(update.column)} = $1
-             WHERE ${where}`,
-            [update.value, ...update.pk.map((p) => p.value)],
+      if (updates.length === 0) return 0;
+      const table = `${quoteIdent(schema)}.${quoteIdent(tableName)}`;
+
+      /** Where a row without a primary key is stored. `ctid` alone repeats
+       *  across the partitions of a table. */
+      const claimed = new Set<string>();
+      const findRow = async (original: RowSnapshot): Promise<string> => {
+        const cols = original.columns.map(quoteIdent).join(", ");
+        const search = async (narrow: ReturnType<typeof narrowingCells>) => {
+          const params: string[] = [];
+          const where = narrow.map(({ column, value }) => {
+            if (value === null) return `${quoteIdent(column)} IS NULL`;
+            params.push(String(value));
+            return `${quoteIdent(column)}::text = $${params.length}`;
+          });
+          const found = resultToQueryExecResult(
+            (await db.query(
+              `SELECT tableoid::text || ' ' || ctid::text, ${cols} FROM ${table}` +
+                (where.length > 0 ? ` WHERE ${where.join(" AND ")}` : ""),
+              params,
+              { rowMode: "array" },
+            )) as PgliteResult,
           );
+          const rows = (found?.values ?? []).map(([id, ...values]) => ({
+            id: String(id),
+            values,
+          }));
+          return claimMatchingRow(original, rows, claimed);
+        };
+        const id = (await search(narrowingCells(original))) ?? (await search([]));
+        if (id === null) throw new Error(ROW_NOT_FOUND);
+        return id;
+      };
+
+      // Every row is found before any is changed, so one edit cannot turn a
+      // row into what another is looking for.
+      const rows = groupUpdatesByRow(updates);
+      const statements: { sql: string; params: unknown[] }[] = [];
+      for (const { cells, pk, original } of rows) {
+        const params: unknown[] = cells.map((c) => c.value);
+        const set = cells.map((c, i) => `${quoteIdent(c.column)} = $${i + 1}`);
+        const bind = (value: unknown) => `$${params.push(value)}`;
+        let where: string;
+        if (pk) {
+          where = pk.map((p) => `${quoteIdent(p.column)} = ${bind(p.value)}`).join(" AND ");
+        } else if (original) {
+          const [tableoid, ctid] = (await findRow(original)).split(" ");
+          where = `tableoid = ${bind(tableoid)}::text::oid AND ctid = ${bind(ctid)}::text::tid`;
         } else {
-          // PK-less fallback: locate the row by ctid (heap) order position.
-          await db.query(
-            `UPDATE ${qualifiedTable}
-             SET ${quoteIdent(update.column)} = $1
-             WHERE ctid = (
-               SELECT ctid FROM ${qualifiedTable} ORDER BY ctid LIMIT 1 OFFSET $2
-             )`,
-            [update.value, update.rowIndex],
-          );
+          throw new Error(ROW_NOT_FOUND);
         }
-        count += 1;
+        statements.push({
+          sql: `UPDATE ${table} SET ${set.join(", ")} WHERE ${where}`,
+          params,
+        });
       }
-      return count;
+      const apply = async () => {
+        for (const { sql, params } of statements) await db.query(sql, params);
+      };
+      // The user's own transaction, if there is one, is theirs to end.
+      if (statements.length === 1 || (await inOpenTransaction())) {
+        await apply();
+        return updates.length;
+      }
+      await db.exec("BEGIN");
+      try {
+        await apply();
+        await db.exec("COMMIT");
+      } catch (err) {
+        try {
+          await db.exec("ROLLBACK");
+        } catch {
+          // ignore rollback failures
+        }
+        throw err;
+      }
+      return updates.length;
     },
 
     async insertRow(tableName, columnNames, values, schema = "public") {

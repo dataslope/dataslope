@@ -23,6 +23,7 @@ import {
   bareTableSelectSource,
   bareTableSelectSources,
 } from "../utils/sqlAnalysis";
+import type { CellUpdate } from "../utils/rowUpdates";
 import {
   exportResultToCsv,
   exportResultToJson,
@@ -552,11 +553,7 @@ export function useQueryRunner(refs: SqlPlaygroundRefs) {
   const updateRowsInTable = useCallback(
     (
       tableName: string,
-      updates: ReadonlyArray<{
-        rowIndex: number;
-        column: string;
-        value: unknown;
-      }>,
+      updates: readonly CellUpdate[],
       refetchSql?: string,
       refetchBaseSql?: string,
     ) => {

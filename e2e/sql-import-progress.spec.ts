@@ -111,7 +111,8 @@ for (const { id, route } of [
     const overwrite = page.getByRole("button", {
       name: "Overwrite this workspace",
     });
-    if (await overwrite.isVisible().catch(() => false)) {
+    if (id === "PostgreSQL") {
+      await expect(overwrite).toBeVisible({ timeout: 30_000 });
       await expect(dialog).toContainText(/\d+(\.\d+)? MB/);
       await overwrite.click();
     }

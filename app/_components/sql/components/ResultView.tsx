@@ -93,7 +93,7 @@ import {
   formatCellDisplay,
   formatCellAsSql,
   parseCellEditValue,
-  pendingEditsAfterDeletedRows,
+  pendingEditsWithoutRows,
   inferColumnType,
 } from "../utils/cellUtils";
 import {
@@ -106,7 +106,6 @@ import {
   parseArrayEditValue,
   formatBytesHex,
   bytesToBase64,
-  reversibleCellValue,
   type TemporalEditorKind,
 } from "../utils/cellEditing";
 import {
@@ -122,6 +121,8 @@ import {
   type ColumnStats,
 } from "../utils/columnStats";
 import { orderEditedStatementByPk } from "../utils/sqlAnalysis";
+import { relocateRowState, rowOfCellKey, rowsInState } from "../utils/rowIdentity";
+import { buildCellUpdates, type CellUpdate } from "../utils/rowUpdates";
 import { cleanEngineError, getEngineErrorHint } from "../utils/engineErrors";
 import { DiamondMark } from "../../mdx/loadingAnimations";
 
@@ -180,6 +181,38 @@ function parseColumnId(id: string): { ci: number; name: string } | null {
   const match = id.match(/^col-(\d+)-(.+)$/);
   if (!match) return null;
   return { ci: Number(match[1]), name: match[2] };
+}
+
+/** The ORDER BY for a header sort. By position when the name is not unique:
+ *  `ORDER BY "id"` over two `id` columns is ambiguous. */
+function orderByForSort(columns: readonly string[], sorting: SortingState): string {
+  const parsed = sorting.length > 0 ? parseColumnId(sorting[0].id) : null;
+  if (!parsed) return "";
+  const repeated = columns.filter((c) => c === parsed.name).length > 1;
+  const target = repeated ? String(parsed.ci + 1) : quoteIdentSql(parsed.name);
+  return ` ORDER BY ${target} ${sorting[0].desc ? "DESC" : "ASC"}`;
+}
+
+const withoutSemicolon = (sql: string) => sql.trim().replace(/\s*;+$/, "");
+
+/** Position of a result's first loaded row. */
+function firstRowOf(result: QueryRunResult): number {
+  return result.lazySql !== undefined && result.lazyPage !== undefined
+    ? result.lazyPage * (result.lazyPageSize ?? 0)
+    : 0;
+}
+
+/** True when `next` is `prev` with another page of rows appended to it. */
+function isLoadedFurther(next: QueryRunResult | null, prev: QueryRunResult | null): boolean {
+  const before = prev?.sets[0]?.values;
+  const after = next?.sets[0]?.values;
+  return (
+    !!before?.length &&
+    !!after &&
+    after.length > before.length &&
+    after[0] === before[0] &&
+    next?.lazyInfinite === true
+  );
 }
 
 function cloneSelections(src: SelectedRowsByResult): SelectedRowsByResult {
@@ -681,12 +714,7 @@ function ResultViewImpl({
   ) => void;
   onUpdateRows?: (
     tableName: string,
-    updates: ReadonlyArray<{
-      rowIndex: number;
-      column: string;
-      value: unknown;
-      pk?: ReadonlyArray<{ column: string; value: unknown }>;
-    }>,
+    updates: readonly CellUpdate[],
     refetchSql?: string,
     refetchBaseSql?: string,
   ) => void;
@@ -740,12 +768,7 @@ function ResultViewImpl({
   // PK-addressed, so it stays correct after the row moved under MVCC.
   const [commitUndo, setCommitUndo] = useState<{
     tableName: string;
-    reverseUpdates: ReadonlyArray<{
-      rowIndex: number;
-      column: string;
-      value: unknown;
-      pk?: ReadonlyArray<{ column: string; value: unknown }>;
-    }>;
+    reverseUpdates: readonly CellUpdate[];
     refetchSql?: string;
     refetchBaseSql?: string;
     cellCount: number;
@@ -762,18 +785,44 @@ function ResultViewImpl({
   const [serverFilterByIndex, setServerFilterByIndex] = useState<
     Record<number, number>
   >({});
+  const serverFilterRef = useRef(serverFilterByIndex);
+  // eslint-disable-next-line react-hooks/refs
+  serverFilterRef.current = serverFilterByIndex;
+  // Set just before a reload of the same data (sort, page, filter, save), so
+  // the next result keeps the grid's state instead of starting clean.
   const preserveOnNextResultRef = useRef<{
-    selectedByIndex: SelectedRowsByResult;
-    pendingEditsByIndex: PendingEditsByResult;
+    /** The page of rows this waits for; any result when omitted. */
+    expects?: { sql: string; page: number };
+    keepSelection: boolean;
     sortingByIndex: Record<number, SortingState>;
-    filterByIndex?: Record<number, string>;
-    serverFilterByIndex?: Record<number, number>;
+    filterByIndex: Record<number, string>;
+    serverFilterByIndex: Record<number, number>;
   } | null>(null);
+  // Edited and ticked rows that are not among the loaded ones, by the negative
+  // row number they are keyed under until the page that holds them loads.
+  const offPageRowsRef = useRef<Record<number, Map<number, readonly unknown[]>>>({});
   // Keep a ref to the latest sortingByIndex so the result-change effect can
   // read it without adding sortingByIndex as a dependency (which would loop).
   const sortingByIndexRef = useRef<Record<number, SortingState>>(sortingByIndex);
   // eslint-disable-next-line react-hooks/refs
   sortingByIndexRef.current = sortingByIndex;
+  // Likewise for what the effect carries over to the new rows.
+  const rowStateRef = useRef({ selectedByIndex, pendingEditsByIndex });
+  // eslint-disable-next-line react-hooks/refs
+  rowStateRef.current = { selectedByIndex, pendingEditsByIndex };
+  const keyIndexesForSet = (setIdx: number, res: QueryRunResult): number[] | null => {
+    const set = res.sets[setIdx];
+    const single = res.sets.length <= 1;
+    const table = res.sourceTables?.[setIdx] ?? (single ? propSourceTable : undefined);
+    if (!set || !table) return null;
+    const pk = (tableMetaFor?.(table)?.keyHints ?? (single ? propKeyHints : undefined))?.pk;
+    if (!pk || pk.size === 0) return null;
+    const indexes = set.columns.flatMap((c, i) => (pk.has(c) ? [i] : []));
+    return indexes.length === pk.size ? indexes : null;
+  };
+  const keyIndexesForSetRef = useRef(keyIndexesForSet);
+  // eslint-disable-next-line react-hooks/refs
+  keyIndexesForSetRef.current = keyIndexesForSet;
   // Cache sorting state per result-object so it survives tab switches.
   const sortingCacheRef = useRef<WeakMap<QueryRunResult, Record<number, SortingState>>>(
     new WeakMap(),
@@ -792,23 +841,108 @@ function ResultViewImpl({
   // filter input so typing continues uninterrupted.
   const focusFilterAfterReloadRef = useRef(false);
 
+  /** What a row holds, whether it is loaded or not. */
+  const rowAt = useCallback(
+    (setIdx: number, row: number): readonly unknown[] | undefined =>
+      row < 0
+        ? offPageRowsRef.current[setIdx]?.get(row)
+        : result?.sets[setIdx]?.values[row - firstRowOf(result)],
+    [result],
+  );
+
   useEffect(() => {
+    const previous = prevResultRef.current;
+    /** Edits and selection moved onto the rows of the new result. Row numbers
+     *  are positions, and a sort, a page change or a refetch puts another row
+     *  in the same place. */
+    const carryRowState = (keepSelection: boolean, filtered: Record<number, unknown>) => {
+      const selected: SelectedRowsByResult = {};
+      const edits: PendingEditsByResult = {};
+      const offPage: typeof offPageRowsRef.current = {};
+      const { selectedByIndex: oldSelected, pendingEditsByIndex: oldEdits } =
+        rowStateRef.current;
+      result?.sets.forEach((set, i) => {
+        const oldSet = previous?.sets[i];
+        if (!set || !oldSet || !previous) return;
+        if (oldSet.columns.join("\0") !== set.columns.join("\0")) return;
+        const state = {
+          edits: oldEdits[i] ?? new Map<string, unknown>(),
+          selected: (keepSelection && oldSelected[i]) || new Set<number>(),
+        };
+        const rows = rowsInState(state, (row) =>
+          row < 0
+            ? offPageRowsRef.current[i]?.get(row)
+            : oldSet.values[row - firstRowOf(previous)],
+        );
+        // With every row loaded, one that is not there has been deleted.
+        const allLoaded =
+          result.lazySql === undefined ||
+          (firstRowOf(result) === 0 &&
+            set.values.length >= (result.lazyTotalCount ?? Infinity) &&
+            !(i in filtered));
+        const moved = relocateRowState(
+          state,
+          rows,
+          set.values,
+          firstRowOf(result),
+          keyIndexesForSetRef.current(i, result),
+          allLoaded,
+        );
+        if (moved.selected.size > 0) selected[i] = moved.selected;
+        if (moved.edits.size > 0) edits[i] = moved.edits;
+        if (moved.offPage.size > 0) offPage[i] = moved.offPage;
+      });
+      offPageRowsRef.current = offPage;
+      setSelectedByIndex(selected);
+      setPendingEditsByIndex(edits);
+    };
+
+    if (isLoadedFurther(result, previous)) {
+      // The rows already on screen have not moved, so nothing resets.
+      prevResultRef.current = result;
+      if (Object.keys(offPageRowsRef.current).length > 0) {
+        carryRowState(true, serverFilterRef.current);
+      }
+      return;
+    }
+
+    // A second reload can be asked for before the first has answered (two quick
+    // clicks on a header). State is kept through both: only the result of the
+    // last one, or a result of some other query, ends the wait.
+    const awaited = preserveOnNextResultRef.current;
+    if (awaited && !result) return; // cleared for the run that is under way
+    let preserved: typeof awaited = null;
+    if (awaited && result) {
+      const arrived =
+        awaited.expects === undefined ||
+        !!result.error ||
+        (withoutSemicolon(awaited.expects.sql) === result.lazySql &&
+          awaited.expects.page === result.lazyPage);
+      const sameQuery =
+        result.lazyBaseSql !== undefined &&
+        result.lazyBaseSql === previous?.lazyBaseSql;
+      if (arrived || sameQuery) preserved = awaited;
+      if (arrived || !sameQuery) preserveOnNextResultRef.current = null;
+    }
+
     // Save sorting for the outgoing result so it can be restored on tab switch back.
     if (prevResultRef.current) {
       sortingCacheRef.current.set(prevResultRef.current, {
         ...sortingByIndexRef.current,
       });
     }
-    const preserved = preserveOnNextResultRef.current;
-    preserveOnNextResultRef.current = null;
-    /* eslint-disable-next-line react-hooks/set-state-in-effect */
     setPageStates({});
     setFilterByIndex(preserved?.filterByIndex ?? {});
     setServerFilterByIndex(preserved?.serverFilterByIndex ?? {});
-    setSelectedByIndex(preserved?.selectedByIndex ?? {});
     setPendingDelete(null);
     setPendingDeleteSingleRow(null);
-    setPendingEditsByIndex(preserved?.pendingEditsByIndex ?? {});
+    if (preserved) {
+      carryRowState(preserved.keepSelection, preserved.serverFilterByIndex);
+    } else {
+      offPageRowsRef.current = {};
+      setSelectedByIndex({});
+      setPendingEditsByIndex({});
+    }
     // Prefer explicit preserved state (after a reload), then cached state
     // (returning to a tab), then fall back to a clean slate.
     const cachedSorting = result ? sortingCacheRef.current.get(result) : undefined;
@@ -879,17 +1013,15 @@ function ResultViewImpl({
 
   const preserveStateForReload = useCallback(
     (overrides?: {
-      selectedByIndex?: SelectedRowsByResult;
-      pendingEditsByIndex?: PendingEditsByResult;
+      expects?: { sql: string; page: number };
+      keepSelection?: boolean;
       sortingByIndex?: Record<number, SortingState>;
       filterByIndex?: Record<number, string>;
       serverFilterByIndex?: Record<number, number>;
     }) => {
       preserveOnNextResultRef.current = {
-        selectedByIndex:
-          overrides?.selectedByIndex ?? cloneSelections(selectedByIndex),
-        pendingEditsByIndex:
-          overrides?.pendingEditsByIndex ?? clonePendingEdits(pendingEditsByIndex),
+        expects: overrides?.expects,
+        keepSelection: overrides?.keepSelection ?? true,
         sortingByIndex: overrides?.sortingByIndex ?? { ...sortingByIndex },
         // Filter + server-filter state are preserved by default so a
         // sort/edit reload keeps the filter; an explicit override clears it.
@@ -898,13 +1030,7 @@ function ResultViewImpl({
           overrides?.serverFilterByIndex ?? { ...serverFilterByIndex },
       };
     },
-    [
-      selectedByIndex,
-      pendingEditsByIndex,
-      sortingByIndex,
-      filterByIndex,
-      serverFilterByIndex,
-    ],
+    [sortingByIndex, filterByIndex, serverFilterByIndex],
   );
 
   // Compose lazy SQL for server-side filter + sort pushdown: wrap the base
@@ -926,20 +1052,15 @@ function ResultViewImpl({
           )
         : null;
       if (where) sql = `SELECT * FROM (${sql}) AS _filter WHERE ${where}`;
-      if (sorting.length > 0) {
-        const parsed = parseColumnId(sorting[0].id);
-        if (parsed) {
-          sql = `SELECT * FROM (${sql}) AS __sort ORDER BY ${quoteIdentSql(parsed.name)} ${sorting[0].desc ? "DESC" : "ASC"}`;
-        }
-      }
-      return sql;
+      const orderBy = orderByForSort(columns, sorting);
+      return orderBy ? `SELECT * FROM (${sql}) AS __sort${orderBy}` : sql;
     },
     [engineLabel],
   );
 
   // Push a server-side filter for an engine-paged result; an empty term
-  // reloads the unfiltered base. Selection / pending edits are cleared
-  // because the row set (and absolute indices) change.
+  // reloads the unfiltered base. The selection is dropped, so a delete never
+  // takes in rows the filter hides; unsaved edits are kept.
   const triggerServerFilter = useCallback(
     (
       idx: number,
@@ -960,10 +1081,10 @@ function ResultViewImpl({
       else delete nextServer[idx];
       focusFilterAfterReloadRef.current = true;
       preserveStateForReload({
+        expects: { sql, page: 0 },
         filterByIndex: nextFilter,
         serverFilterByIndex: nextServer,
-        selectedByIndex: {},
-        pendingEditsByIndex: {},
+        keepSelection: false,
       });
       onLoadPage(sql, 0);
     },
@@ -1164,63 +1285,31 @@ function ResultViewImpl({
       if (!sourceTable || !onUpdateRows) return;
       const edits = pendingEditsByIndex[setIdx];
       if (!edits || edits.size === 0) return;
-      // Identify each edited row by its PK value(s) — stable even after the
-      // row moved (Postgres changes ctid on UPDATE).
       const pkCols = pkColumnsForSet(set);
-      const pkColIndexes = pkCols
-        ? pkCols.map((c) => set.columns.indexOf(c))
-        : null;
-      const lazyOffset =
-        result?.lazySql !== undefined && result?.lazyPage !== undefined
-          ? result.lazyPage * (result.lazyPageSize ?? globalPageSize)
-          : 0;
-      type CellUpdate = {
-        rowIndex: number;
-        column: string;
-        value: unknown;
-        pk?: ReadonlyArray<{ column: string; value: unknown }>;
-      };
-      const updates: CellUpdate[] = [];
-      // Reverse updates (prior values) power the post-commit undo; offered
-      // only when every prior value round-trips cleanly (reversibleCellValue).
-      const reverseUpdates: CellUpdate[] = [];
-      let undoable = true;
-      for (const [cellKey, value] of edits) {
-        const [rowStr, colStr] = cellKey.split(":");
-        const absoluteRow = Number(rowStr);
-        const colIdx = Number(colStr);
-        const colName = set.columns[colIdx];
-        if (!colName) continue;
-        const originalRow = set.values[absoluteRow - lazyOffset];
-        let pk: Array<{ column: string; value: unknown }> | undefined;
-        if (pkCols && pkColIndexes && pkColIndexes.every((i) => i >= 0)) {
-          if (originalRow) {
-            pk = pkCols.map((c, i) => ({
-              column: c,
-              value: originalRow[pkColIndexes[i]],
-            }));
-          }
-        }
-        updates.push({ rowIndex: absoluteRow, column: colName, value, pk });
-        const rev = originalRow
-          ? reversibleCellValue(originalRow[colIdx])
-          : { ok: false, value: undefined };
-        if (rev.ok) {
-          reverseUpdates.push({
-            rowIndex: absoluteRow,
-            column: colName,
-            value: rev.value,
-            pk,
-          });
-        } else {
-          undoable = false;
-        }
-      }
+      const keyIndexes = pkCols && pkCols.map((c) => set.columns.indexOf(c));
+      const { updates, undo } = buildCellUpdates(
+        edits,
+        set.columns,
+        keyIndexes,
+        (row) => rowAt(setIdx, row),
+      );
       if (updates.length === 0) return;
       const nextPendingEdits = clonePendingEdits(pendingEditsByIndex);
       delete nextPendingEdits[setIdx];
-      preserveStateForReload({ pendingEditsByIndex: nextPendingEdits });
+      preserveStateForReload();
       setPendingEditsByIndex(nextPendingEdits);
+      // A ticked row whose key is changing would be looked for by its old key.
+      const rekeyed = new Set(
+        [...edits.keys()]
+          .filter((k) => keyIndexes?.includes(Number(k.slice(k.indexOf(":") + 1))))
+          .map(rowOfCellKey),
+      );
+      if (rekeyed.size > 0) {
+        setSelectedByIndex((prev) => ({
+          ...prev,
+          [setIdx]: new Set([...(prev[setIdx] ?? [])].filter((r) => !rekeyed.has(r))),
+        }));
+      }
       setActiveEditCellByIndex((prev) => ({ ...prev, [setIdx]: null }));
       // Preserve the current sort order so the re-fetch after the update
       // uses the same ORDER BY the user has applied, not the default order.
@@ -1229,12 +1318,9 @@ function ResultViewImpl({
       let refetchBaseSql: string | undefined;
       if (baseSql) {
         refetchBaseSql = baseSql;
-        const sorting = sortingByIndex[setIdx] ?? [];
-        if (sorting.length > 0) {
-          const parsed = parseColumnId(sorting[0].id);
-          if (parsed) {
-            refetchSql = `SELECT * FROM (${baseSql}) AS __sort ORDER BY ${quoteIdentSql(parsed.name)} ${sorting[0].desc ? "DESC" : "ASC"}`;
-          }
+        const userSort = orderByForSort(set.columns, sortingByIndex[setIdx] ?? []);
+        if (userSort) {
+          refetchSql = `SELECT * FROM (${baseSql}) AS __sort${userSort}`;
         } else {
           // With no user sort, order the re-fetch by PK: Postgres/DuckDB move
           // an updated row to the end of the heap (MVCC), so an unordered
@@ -1263,10 +1349,10 @@ function ResultViewImpl({
         window.clearTimeout(commitUndoTimerRef.current);
         commitUndoTimerRef.current = null;
       }
-      if (undoable && reverseUpdates.length === updates.length) {
+      if (undo) {
         setCommitUndo({
           tableName: sourceTable,
-          reverseUpdates,
+          reverseUpdates: undo,
           refetchSql,
           refetchBaseSql,
           cellCount: updates.length,
@@ -1285,10 +1371,9 @@ function ResultViewImpl({
       sourceTable,
       onUpdateRows,
       pendingEditsByIndex,
-      selectedByIndex,
       sortingByIndex,
       result,
-      globalPageSize,
+      rowAt,
       preserveStateForReload,
       pkColumnsForSet,
     ],
@@ -1383,42 +1468,34 @@ function ResultViewImpl({
       setPendingDelete(null);
       return;
     }
-    const lazyOffset =
-      result.lazySql !== undefined && result.lazyPage !== undefined
-        ? result.lazyPage * (result.lazyPageSize ?? globalPageSize)
-        : 0;
     const pkRows: unknown[][] = [];
     for (const rowIdx of selected) {
-      const row = set.values[rowIdx - lazyOffset];
+      const row = rowAt(pendingDelete, rowIdx);
       if (!row) continue;
       pkRows.push(pkColIndexes.map((ci) => row[ci]));
     }
     const selectedRows = new Set(selected);
     const nextSelectedByIndex = cloneSelections(selectedByIndex);
     delete nextSelectedByIndex[pendingDelete];
-    const nextPendingEdits = pendingEditsAfterDeletedRows(
+    const nextPendingEdits = pendingEditsWithoutRows(
       pendingEditsByIndex,
       pendingDelete,
       selectedRows,
     );
-    preserveStateForReload({
-      selectedByIndex: nextSelectedByIndex,
-      pendingEditsByIndex: nextPendingEdits,
-    });
+    preserveStateForReload();
     setPendingDelete(null);
     setSelectedByIndex(nextSelectedByIndex);
     setPendingEditsByIndex(nextPendingEdits);
     onDeleteRows(sourceTable, pkCols, pkRows);
   }, [
     pendingDelete,
-    globalPageSize,
+    rowAt,
     pendingEditsByIndex,
     result,
     sourceTable,
     onDeleteRows,
     pkColumnsForSet,
     selectedByIndex,
-    sortingByIndex,
     preserveStateForReload,
   ]);
 
@@ -1450,11 +1527,7 @@ function ResultViewImpl({
       setPendingDeleteSingleRow(null);
       return;
     }
-    const lazyOffset =
-      result.lazySql !== undefined && result.lazyPage !== undefined
-        ? result.lazyPage * (result.lazyPageSize ?? globalPageSize)
-        : 0;
-    const row = set.values[absoluteRow - lazyOffset];
+    const row = rowAt(setIdx, absoluteRow);
     if (!row) {
       setPendingDeleteSingleRow(null);
       return;
@@ -1462,25 +1535,23 @@ function ResultViewImpl({
     const pkColIndexes = pkCols.map((c) => set.columns.indexOf(c));
     const pkValues = pkColIndexes.map((ci) => row[ci]);
     const deletedRows = new Set([absoluteRow]);
-    const nextPendingEdits = pendingEditsAfterDeletedRows(
+    const nextPendingEdits = pendingEditsWithoutRows(
       pendingEditsByIndex,
       setIdx,
       deletedRows,
     );
-    preserveStateForReload({ pendingEditsByIndex: nextPendingEdits });
+    preserveStateForReload();
     setPendingDeleteSingleRow(null);
     setPendingEditsByIndex(nextPendingEdits);
     onDeleteRows(sourceTable, pkCols, [pkValues]);
   }, [
     pendingDeleteSingleRow,
-    globalPageSize,
+    rowAt,
     pendingEditsByIndex,
     result,
     sourceTable,
     onDeleteRows,
     pkColumnsForSet,
-    selectedByIndex,
-    sortingByIndex,
     preserveStateForReload,
   ]);
 
@@ -1830,7 +1901,10 @@ function ResultViewImpl({
                     resolved,
                   );
                   // eslint-disable-next-line react-hooks/refs
-                  preserveStateForReload({ sortingByIndex: newSortingByIndex });
+                  preserveStateForReload({
+                    expects: { sql: sortedSql, page: 0 },
+                    sortingByIndex: newSortingByIndex,
+                  });
                   onLoadPage(sortedSql, 0);
                 }
               };
@@ -1946,11 +2020,11 @@ function ResultViewImpl({
               const effectiveLazySql = result.lazySql ?? baseSql;
               handlePageChange = (p: number) => {
                 // eslint-disable-next-line react-hooks/refs
-                preserveStateForReload();
+                preserveStateForReload({ expects: { sql: effectiveLazySql, page: p } });
                 onLoadPage(effectiveLazySql, p);
               };
               handlePageSizeChange = (s: number) => {
-                preserveStateForReload();
+                preserveStateForReload({ expects: { sql: effectiveLazySql, page: 0 } });
                 onSetGlobalPageSize(s);
                 onLoadPage(effectiveLazySql, 0, s);
               };
