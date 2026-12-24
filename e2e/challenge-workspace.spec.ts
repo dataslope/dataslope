@@ -656,7 +656,11 @@ test.describe("Challenge workspace", () => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto("/challenges");
-    expect(await page.locator('a[href^="/challenges/"]').count()).toBeGreaterThanOrEqual(10);
+    // Every challenge, not only the first page of the list.
+    const slugs = await page
+      .locator('a[href^="/challenges/"]')
+      .evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+    expect(new Set(slugs).size).toBe(300);
     await context.close();
 
     const sitemap = await (await request.get("/sitemap.xml")).text();
