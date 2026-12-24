@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  computeVisibleTypeGroups,
-  withCurrentTypeOption,
-} from "../app/_components/sql/utils/columnTypeSelector";
+import { computeVisibleTypeGroups } from "../app/_components/sql/utils/columnTypeSelector";
 
 // A representative subset of the real Postgres type groups.
 const PG_GROUPS = [
@@ -51,31 +48,5 @@ describe("computeVisibleTypeGroups", () => {
     // `text` and `timestamp` start with the fragment; the number types only
     // contain it.
     expect(groups.map((g) => g.label)).toEqual(["Text", "Date / time", "Numbers"]);
-  });
-});
-
-describe("withCurrentTypeOption", () => {
-  const SQLITE_TYPES = [
-    "INTEGER",
-    "REAL",
-    "TEXT",
-    "BLOB",
-    "NUMERIC",
-    "BOOLEAN",
-    "DATETIME",
-  ];
-
-  it("prepends a custom declared type so it stays selectable", () => {
-    expect(withCurrentTypeOption(SQLITE_TYPES, "VARCHAR(15)")).toEqual([
-      "VARCHAR(15)",
-      ...SQLITE_TYPES,
-    ]);
-  });
-
-  it("prepends a case-mismatched type (native select needs an exact match)", () => {
-    expect(withCurrentTypeOption(SQLITE_TYPES, "integer")).toEqual([
-      "integer",
-      ...SQLITE_TYPES,
-    ]);
   });
 });

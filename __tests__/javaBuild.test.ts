@@ -19,7 +19,6 @@ import {
   buildLauncherSource,
   buildWarmupSource,
   declaredMainClass,
-  findMainClassName,
   hasJavaMain,
   java8Notes,
   LAUNCHER_CLASS,
@@ -82,10 +81,6 @@ public class Runner {
   it("is null when the file declares no class", () => {
     expect(declaredMainClass("")).toBeNull();
     expect(declaredMainClass("import java.util.*;\n")).toBeNull();
-  });
-
-  it("still hands javac a name to complain about", () => {
-    expect(findMainClassName("")).toBe("Main");
   });
 });
 

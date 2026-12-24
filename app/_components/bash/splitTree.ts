@@ -106,8 +106,6 @@ export function resize(tree: Node, splitId: string, ratio: number): Node {
   return { ...tree, children: [resize(tree.children[0], splitId, ratio), resize(tree.children[1], splitId, ratio)] };
 }
 
-export const equalize = (tree: Node, splitId: string): Node => resize(tree, splitId, 0.5);
-
 export interface Rect {
   x: number;
   y: number;

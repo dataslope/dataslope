@@ -6,7 +6,6 @@ import {
   remove,
   move,
   resize,
-  equalize,
   neighbor,
   layout,
   type Node,
@@ -71,7 +70,6 @@ describe("resize", () => {
     const r = resize(t, "outer", 0.95);
     expect(ratios(r)).toEqual([0.9, 0.5]);
     expect(ratios(resize(t, "outer", -1))).toEqual([0.1, 0.5]);
-    expect(ratios(equalize(resize(t, "outer", 0.3), "outer"))).toEqual([0.5, 0.5]);
   });
 });
 

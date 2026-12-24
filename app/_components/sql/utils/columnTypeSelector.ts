@@ -54,21 +54,3 @@ export function computeVisibleTypeGroups(
         Math.min(...a.types.map(rank)) - Math.min(...b.types.map(rank)),
     );
 }
-
-/** A native `<select>` can only display a value that exactly matches one of
- *  its `<option>`s. SQLite is dynamically typed, so a column's declared type
- *  may be anything (`VARCHAR(15)`, `character varying(15)`, a lowercase
- *  `integer`, …) and need not appear in the built-in affinity list. Prepend
- *  the current type as an extra option whenever it isn't already an exact
- *  match so it stays visible and is preserved when the user edits other
- *  fields, instead of the select silently rendering blank. */
-export function withCurrentTypeOption(
-  knownTypes: readonly string[],
-  currentType: string,
-): string[] {
-  const trimmed = currentType.trim();
-  if (!trimmed || knownTypes.includes(trimmed)) {
-    return [...knownTypes];
-  }
-  return [trimmed, ...knownTypes];
-}

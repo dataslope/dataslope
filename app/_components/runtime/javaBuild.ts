@@ -88,12 +88,6 @@ export function declaredMainClass(source: string): string | null {
   return (pub ?? classes[0]).name;
 }
 
-/** `declaredMainClass` with Java's conventional default, for callers that
- *  need a name to hand javac even when the file declares nothing. */
-export function findMainClassName(source: string): string {
-  return declaredMainClass(source) ?? "Main";
-}
-
 export interface JavaEntryPoint {
   /** Simple class name, e.g. `Main`. */
   className: string;

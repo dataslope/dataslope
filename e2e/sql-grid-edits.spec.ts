@@ -2,8 +2,9 @@ import { test, expect, type Page } from "@playwright/test";
 
 // Unsaved edits belong to a row, not to a place in the grid: a sort, a filter
 // or a page change must not move them to another row, and saving must write to
-// the row that was edited, with or without a primary key. Also what the grid
-// shows for repeated column names, big integers and WITH ... INSERT.
+// the row that was edited, with or without a primary key, and undoing a save
+// must put it back. Also what the grid shows for repeated column names, big
+// integers, quotes, a LIMIT and WITH ... INSERT.
 // All three engines share the grid and each has its own update path.
 
 const ENGINES = [
@@ -212,6 +213,7 @@ for (const { id, route, ready } of ENGINES) {
     await expectRows(page, ["DOG|4|NULL", "b1|7|it's", "b2|7|it's", "ant|9|NULL"]);
     await page.locator(".sql-edit-undo-btn").click();
     await expectRows(page, ["dog|3|NULL", "bee|7|it's", "bee|7|it's", "ant|9|NULL"]);
+    await expect(page.locator(".sql-edit-undo-bar")).toBeHidden();
     await runSql(page, sorted);
     await expectRows(page, ["dog|3|NULL", "bee|7|it's", "bee|7|it's", "ant|9|NULL"]);
   });
@@ -232,6 +234,22 @@ for (const { id, route, ready } of ENGINES) {
     await expectRows(page, ["2|two", "9|nine"]);
     await page.locator(".sql-edit-undo-btn").click();
     await expectRows(page, ["1|one", "2|two"]);
+
+    // Quotes are stored as typed, and a LIMIT is still there after the reload
+    // that follows a save or an undo: it used to bring back the whole table.
+    await runSql(page, "SELECT * FROM keyed ORDER BY id LIMIT 1");
+    await expect(rows(page)).toHaveCount(1);
+    await edit(page, "one", "one", `O'Brien & "Sons"`);
+    await save(page, "1 cell");
+    await runSql(page, "SELECT name, id FROM keyed ORDER BY id");
+    await expectRows(page, [`O'Brien & "Sons"|1`, "two|2"]);
+    await runSql(page, "SELECT * FROM keyed ORDER BY id LIMIT 1");
+    await expectRows(page, [`1|O'Brien & "Sons"`]);
+    await edit(page, "Brien", `O'Brien & "Sons"`, "uno");
+    await save(page, "1 cell");
+    await page.locator(".sql-edit-undo-btn").click();
+    await expectRows(page, [`1|O'Brien & "Sons"`]);
+    await expect(rows(page)).toHaveCount(1);
   });
 
   test(`${id}: repeated column names and big integers are shown as they are`, async ({ page }) => {
