@@ -66,6 +66,7 @@ import { fileURLToPath } from "node:url";
 import { OPENERS_OUT } from "../src/series.ts";
 import { registry } from "./lib/audio.mjs";
 import { canEmbed, captionsKey, embedCaptions, toSrt, videoCues } from "./lib/captions.mjs";
+import { ARRIVING, gh, ghIfExists, land } from "./lib/github.mjs";
 import { batch, expandOnly, PARTS_TAG, planRun, releases, stamp, stitchedFrom } from "./lib/releases.mjs";
 import { videoTimeline } from "./lib/video-timeline.mjs";
 
@@ -84,18 +85,6 @@ const opt = (name) => {
 };
 const positional = rest.filter((a, i) => !a.startsWith("--") && !rest[i - 1]?.startsWith("--"));
 
-const gh = (args, options = {}) => execFileSync("gh", args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], ...options });
-/** gh's output, or null when the release, or the files asked for, do not
- *  exist. Any other failure throws: read as "nothing published yet", a network
- *  error would re-render every video, or create a second draft. */
-const ghIfExists = (args) => {
-  try {
-    return gh(args);
-  } catch (err) {
-    if (/release not found|no assets/i.test(String(err.stderr))) return null;
-    throw err;
-  }
-};
 const output = (name, value) => {
   if (process.env.GITHUB_OUTPUT) writeFileSync(process.env.GITHUB_OUTPUT, `${name}=${value}\n`, { flag: "a" });
   else console.log(`${name}=${value}`);
@@ -104,9 +93,10 @@ const summary = (markdown) => {
   if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, markdown + "\n", { flag: "a" });
   else console.log(markdown);
 };
-/** Runs `fn` with a scratch directory, removed afterwards. */
-const withTmp = async (fn) => {
-  const dir = mkdtempSync(path.join(os.tmpdir(), "video-releases-"));
+/** Runs `fn` with a scratch directory, removed afterwards: in `under`, for
+ *  files that are hard-linked into out/, which must be on the same disk. */
+const withTmp = async (fn, under = os.tmpdir()) => {
+  const dir = mkdtempSync(path.join(under, "video-releases-"));
   try {
     return await fn(dir);
   } finally {
@@ -142,11 +132,22 @@ const mmss = (s) => {
   return h ? `${h}:${String(Math.floor((t % 3600) / 60)).padStart(2, "0")}:${ss}` : `${Math.floor(t / 60)}:${ss}`;
 };
 
-/** A release's fingerprint files by name: {} when it has none. */
-function pullFingerprints(tag, dir) {
+/**
+ * A release's fingerprint files by name, all of them or only `ids`': {} when it
+ * has none. Each is a request of the 1,000 an hour, so ask for the ones needed.
+ * One whose video is not there (an upload that never finished) is left out, so
+ * that video is made again.
+ */
+function pullFingerprints(tag, dir, ids) {
+  const listed = ghIfExists(["release", "view", tag, "--json", "assets"]);
+  if (listed === null) return {};
+  const there = new Set(JSON.parse(listed).assets.filter((a) => a.state === "uploaded").map((a) => a.name));
+  const names = [...there].filter((n) => n.endsWith(FINGERPRINT)).map((n) => n.slice(0, -FINGERPRINT.length));
+  const wanted = names.filter((n) => there.has(`${n}.mp4`) && (!ids || ids.includes(n)));
+  if (!wanted.length) return {};
   const into = path.join(dir, tag);
   mkdirSync(into, { recursive: true });
-  if (ghIfExists(["release", "download", tag, "--pattern", `*${FINGERPRINT}`, "--dir", into, "--clobber"]) === null) return {};
+  gh(["release", "download", tag, "--dir", into, "--clobber", ...wanted.flatMap((n) => ["--pattern", `${n}${FINGERPRINT}`])]);
   const out = {};
   for (const f of readdirSync(into).filter((x) => x.endsWith(FINGERPRINT))) {
     try {
@@ -235,24 +236,38 @@ async function plan() {
   summary(lines.join("\n"));
 }
 
-/** Uploads `file` to a release under `name`, through a hard link, so a failed
- *  upload leaves the file where a retry looks for it. */
-function uploadAs(tag, file, name) {
-  const asset = path.join(OUT, name);
-  rmSync(asset, { force: true });
-  linkSync(file, asset);
+/** Uploads files to a release, `files` being { name: file }, through hard links
+ *  in a folder of their own, so a failed upload leaves the files where a retry
+ *  looks for them. */
+function uploadAs(tag, files) {
+  const dir = mkdtempSync(path.join(OUT, "upload-"));
   try {
-    gh(["release", "upload", tag, asset, "--clobber"], { stdio: "inherit" });
+    const assets = Object.entries(files).map(([name, file]) => {
+      linkSync(file, path.join(dir, name));
+      return path.join(dir, name);
+    });
+    gh(["release", "upload", tag, ...assets, "--clobber"]);
   } finally {
-    rmSync(asset, { force: true });
+    rmSync(dir, { recursive: true, force: true });
   }
 }
-function uploadJson(tag, name, data) {
-  const file = path.join(OUT, name);
-  writeFileSync(file, JSON.stringify(data, null, 2) + "\n");
-  gh(["release", "upload", tag, file, "--clobber"], { stdio: "inherit" });
-  rmSync(file);
+/** Uploads videos, { name: file }, each in place of the one there, which stays
+ *  up until the new one has arrived. */
+function uploadVideos(tag, files) {
+  uploadAs(tag, Object.fromEntries(Object.entries(files).map(([name, file]) => [ARRIVING + name, file])));
+  land(tag, Object.keys(files));
 }
+/** Uploads texts, { name: text }. */
+async function uploadTexts(tag, texts) {
+  await withTmp((dir) => {
+    const files = Object.entries(texts).map(([name, text]) => {
+      writeFileSync(path.join(dir, name), text);
+      return path.join(dir, name);
+    });
+    gh(["release", "upload", tag, ...files, "--clobber"]);
+  });
+}
+const json = (data) => JSON.stringify(data, null, 2) + "\n";
 
 async function upload() {
   const ids = (positional[0] ?? "").split(",").filter(Boolean);
@@ -269,14 +284,15 @@ async function upload() {
     // The video first, its fingerprint second: a fingerprint never claims a
     // video its release does not hold.
     const tag = storeOf(id);
-    uploadAs(tag, file, `${id}.mp4`);
-    uploadJson(tag, `${id}${FINGERPRINT}`, {
+    uploadVideos(tag, { [`${id}.mp4`]: file });
+    const print = {
       record: manifest[keyOf(id)],
       commit: process.env.GITHUB_SHA ?? null,
       rendered: new Date().toISOString(),
       seconds: Math.round((await secondsOf(id)) * 10) / 10,
       bytes: statSync(file).size,
-    });
+    };
+    await uploadTexts(tag, { [`${id}${FINGERPRINT}`]: json(print) });
     console.log(`${id} → ${tag}`);
   }
 }
@@ -288,26 +304,29 @@ async function captionAlone({ tag, pieces }) {
     const prints = pullFingerprints(tag, dir);
     return { prints, stale: stalePieces(pieces, prints, dir) };
   });
-  for (const id of pieces) {
-    // A video that doesn't match this commit is timed to other words: the run
-    // that renders it captions it.
-    if (stale.has(id) || prints[id].captions === captions[id]) continue;
-    const file = path.join(OUT, `${id}.mp4`);
+  // A video that doesn't match this commit is timed to other words: the run
+  // that renders it captions it.
+  const todo = pieces.filter((id) => !stale.has(id) && prints[id].captions !== captions[id]);
+  const srts = {};
+  for (const id of todo) {
     const cues = await videoCues(folderOf(id));
-    if (cues.length) {
-      gh(["release", "download", tag, "--dir", OUT, "--clobber", "--pattern", `${id}.mp4`], { stdio: "inherit" });
-      embedCaptions(file, toSrt(cues));
-      gh(["release", "upload", tag, file, "--clobber"], { stdio: "inherit" });
-      prints[id].bytes = statSync(file).size;
-      const srt = path.join(OUT, `${id}${CAPTIONS}`);
-      writeFileSync(srt, toSrt(cues));
-      gh(["release", "upload", tag, srt, "--clobber"], { stdio: "inherit" });
-      rmSync(file);
-      rmSync(srt);
-    }
-    uploadJson(tag, `${id}${FINGERPRINT}`, { ...prints[id], captions: captions[id] });
-    console.log(`${id}: ${cues.length} captions → ${tag}`);
+    if (cues.length) srts[id] = toSrt(cues);
+    console.log(`${id}: ${cues.length} captions`);
   }
+  const ids = Object.keys(srts);
+  if (ids.length) {
+    await withTmp((dir) => {
+      const file = (id) => path.join(dir, `${id}.mp4`);
+      gh(["release", "download", tag, "--dir", dir, ...ids.flatMap((id) => ["--pattern", `${id}.mp4`])]);
+      for (const id of ids) {
+        embedCaptions(file(id), srts[id]);
+        prints[id].bytes = statSync(file(id)).size;
+      }
+      uploadVideos(tag, Object.fromEntries(ids.map((id) => [`${id}.mp4`, file(id)])));
+    }, OUT);
+    await uploadTexts(tag, Object.fromEntries(ids.map((id) => [`${id}${CAPTIONS}`, srts[id]])));
+  }
+  if (todo.length) await uploadTexts(tag, Object.fromEntries(todo.map((id) => [`${id}${FINGERPRINT}`, json({ ...prints[id], captions: captions[id] })])));
 }
 
 async function stitch() {
@@ -318,14 +337,14 @@ async function stitch() {
   if (!release.key) return captionAlone(release);
   const { key, tag, pieces } = release;
   const prints = await withTmp((dir) => {
-    const prints = pullFingerprints(PARTS_TAG, dir);
+    const prints = pullFingerprints(PARTS_TAG, dir, pieces);
     const stale = stalePieces(pieces, prints, dir);
     if (stale.size) throw new Error(`${key}: not stitched, and its published video left as it is, because these pieces do not match this commit: ${[...stale.keys()].join(", ")}`);
     // Into out/, under the names render-series reads.
     const into = path.join(OUT, "parts");
     mkdirSync(into, { recursive: true });
     mkdirSync(path.join(OUT, OPENERS_OUT), { recursive: true });
-    gh(["release", "download", PARTS_TAG, "--dir", into, "--clobber", ...pieces.flatMap((id) => ["--pattern", `${id}.mp4`])], { stdio: "inherit" });
+    gh(["release", "download", PARTS_TAG, "--dir", into, "--clobber", ...pieces.flatMap((id) => ["--pattern", `${id}.mp4`])]);
     for (const id of pieces) renameSync(path.join(into, `${id}.mp4`), path.join(OUT, keyOf(id)));
     rmSync(into, { recursive: true });
     return prints;
@@ -340,10 +359,9 @@ async function stitch() {
   const expected = pieces.reduce((n, id) => n + prints[id].seconds, 0);
   if (!(Math.abs(seconds - expected) < 5)) throw new Error(`${key}: stitched to ${mmss(seconds)}, but its pieces add up to ${mmss(expected)}; not published`);
 
-  uploadAs(tag, file, `${key}.mp4`);
-  uploadAs(tag, path.join(OUT, "series", `${key}-fhd${CAPTIONS}`), `${key}${CAPTIONS}`);
-  uploadAs(tag, chapters, `${key}${CHAPTERS}`);
-  uploadJson(tag, `${key}${FINGERPRINT}`, {
+  uploadVideos(tag, { [`${key}.mp4`]: file });
+  uploadAs(tag, { [`${key}${CAPTIONS}`]: path.join(OUT, "series", `${key}-fhd${CAPTIONS}`), [`${key}${CHAPTERS}`]: chapters });
+  const print = {
     pieces: stitchedFrom(release, prints),
     chapters: readFileSync(chapters, "utf8").trim().split("\n"),
     captions: (await captionsNow())[key],
@@ -351,7 +369,8 @@ async function stitch() {
     rendered: new Date().toISOString(),
     seconds: Math.round(seconds * 10) / 10,
     bytes: statSync(file).size,
-  });
+  };
+  await uploadTexts(tag, { [`${key}${FINGERPRINT}`]: json(print) });
   console.log(`${key} → ${tag}`);
 }
 
@@ -365,7 +384,7 @@ async function notes() {
       for (const name of gh(["release", "view", tag, "--json", "assets", "--jq", ".assets[].name"]).split("\n").filter(Boolean)) {
         const m = /^(.+?)(\.mp4|\.srt|\.fingerprint\.json|\.chapters\.txt)$/.exec(name);
         if (!m || keep.has(m[1])) continue;
-        gh(["release", "delete-asset", tag, name, "--yes"], { stdio: "inherit" });
+        gh(["release", "delete-asset", tag, name, "--yes"]);
         console.log(`${tag}: removed ${name}`);
       }
     };
@@ -412,7 +431,7 @@ async function notes() {
           ];
       const file = path.join(dir, r.tag, "notes.md");
       writeFileSync(file, body.join("\n") + "\n");
-      gh(["release", "edit", r.tag, "--title", r.title, "--notes-file", file], { stdio: "inherit" });
+      gh(["release", "edit", r.tag, "--title", r.title, "--notes-file", file]);
       prune(r.tag, r.key ? [r.key] : r.pieces);
       console.log(`${r.tag}: notes rewritten`);
     }

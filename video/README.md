@@ -250,6 +250,16 @@ renders that video and stitches its series again; an edit to the shared kit
 renders everything that imports it. Keep `video-parts` a draft and don't
 delete it: without it the next run renders every series from nothing.
 
+**A published video stays up until its replacement has arrived.** The new file
+is uploaded beside it as `arriving-<name>`, and only then is the old one
+deleted and the new one renamed (`scripts/lib/github.mjs`; `gh release upload
+--clobber` deletes first). A workflow gets 1,000 requests an hour from GitHub
+for the whole repository, and a file in a release is one, so each job asks only
+for the files it needs, and one that meets the limit waits for it to reset. On
+2026-12-24 two runs in one hour used the limit up in mid-upload, and three
+series had no video until they were stitched again. A fingerprint whose video
+is missing counts for nothing, so the next run makes that video again.
+
 **A series is only ever stitched from pieces that all match the commit.** If
 one fails to render or upload, its series keeps the video it has, and the next
 run tries again. A stitch that fails is also tried again on the next run.
