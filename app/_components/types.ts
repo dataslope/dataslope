@@ -30,6 +30,9 @@ export interface OutputCell {
   /** For "plot" cells, the parsed Plotly figure JSON. */
   plot?: PlotlyFigure;
   elapsed: string;
+  /** Where an addressing runtime put this cell in its run (`EmitOutput`'s
+   *  `seq`), so a later write can find it. */
+  seq?: number;
   /** Run that produced this cell, so cells of one run stack in a single
    *  OUTPUT frame. Surfaces that clear outputs every run can omit it. */
   runId?: number;
