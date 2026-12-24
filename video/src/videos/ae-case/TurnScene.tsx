@@ -90,7 +90,7 @@ export const TurnScene: React.FC = () => {
   const grewAt = n.word("turn-june", "June grew by");
   const cashFrom = n.beat("turn-cash").from;
   const secondAt = n.word("turn-cash", "the second-best month");
-  const upAt = n.word("turn-cash", "Cash went up");
+  const upAt = n.word("turn-cash", "Billing went up");
   const downAt = n.word("turn-cash", "recurring revenue went down");
   const end = n.beat("turn-cash").to;
 
@@ -296,7 +296,7 @@ export const TurnScene: React.FC = () => {
         </Centered>
 
         {/* ── And the cash: the same month, on the same dollar axis ── */}
-        <Headline lead="Cash went up." turn="Recurring revenue went down." at={upAt - 2} turnAt={downAt - 2} size={64} top={126} />
+        <Headline lead="Billing went up." turn="Recurring revenue went down." at={upAt - 2} turnAt={downAt - 2} size={64} top={126} />
         <YearAxis at={cashFrom} name="Dollars a month" lit={[MAY, JUN]} litAt={secondAt} />
         <InvoiceBars at={cashFrom + 2} step={1} gray lit={{ [JUN]: secondAt, [MAY]: upAt }} />
         <RecurringLine at={cashFrom + 10} dur={40} dots={{ [MAY]: downAt, [JUN]: downAt + 6 }} />

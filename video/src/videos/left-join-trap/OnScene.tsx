@@ -35,6 +35,7 @@ export const OnScene: React.FC = () => {
   const moveAt = n.word("fix", "move");
   const onAt = n.word("fix", "ON clause");
   const decidesAt = n.word("on", "only decides");
+  const countAt = n.word("on", "count as a match");
   const backAt = n.word("on", "come back");
   const nullsAt = n.word("on", "with NULLs");
 
@@ -96,6 +97,7 @@ export const OnScene: React.FC = () => {
         rowAt={ON.rows.map((_, i) => (back.includes(i) ? backAt + 4 + back.indexOf(i) * 4 : pre))}
         rowScale={rowScale}
         marks={[
+          ...ON.rows.flatMap((_, row) => (back.includes(row) ? [] : [{ row, at: countAt - 2 + row * 4, out: backAt - 4, color: HIGHLIGHT }])),
           ...back.map((row, k) => ({ row, at: backAt + 8 + k * 4, color: KEPT_WASH })),
           ...back.flatMap((row, k) => [1, 2].map((col) => ({ row, col, at: nullsAt + k * 4 + col * 2, ring: true }))),
         ]}

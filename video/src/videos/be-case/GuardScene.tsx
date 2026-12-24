@@ -38,7 +38,7 @@ export const GuardScene: React.FC = () => {
   const passAt = n.word("guard", "so it passed");
   const addAt = n.word("guard", "Add one that counts queries");
   const failAt = n.word("guard", "fails if twenty parcels");
-  const moreAt = n.word("guard", "more than two do");
+  const moreAt = n.word("guard", "than two parcels do");
   const alertAt = n.word("guard", "put the alert");
   const p95At = n.word("guard", "p ninety-five");
   const middleAt = n.word("guard", "since the middle barely moved");

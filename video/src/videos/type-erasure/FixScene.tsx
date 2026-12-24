@@ -34,6 +34,7 @@ export const FixScene: React.FC = () => {
   const runsAt = n.word("fix", "actually runs");
   const unknownAt = n.word("fix", "unknown");
   const notLetAt = n.word("fix", "will not let you");
+  const useAt = n.word("fix", "use the value");
   const fieldAt = n.word("narrow", "each field");
   const insideAt = n.word("narrow", "Inside the check");
   const userAt = n.word("narrow", "a User");
@@ -93,7 +94,7 @@ export const FixScene: React.FC = () => {
         <div style={note(24, INK)}>
           Use <Mono>data</Mono> before the check, and tsc says:
         </div>
-        <div style={{ fontFamily: MONO, fontSize: 24, lineHeight: 1.4, color: ACCENT_INK, fontWeight: 500, marginTop: 6 }}>
+        <div style={{ fontFamily: MONO, fontSize: 24, lineHeight: 1.4, color: ACCENT_INK, fontWeight: 500, marginTop: 6, opacity: ease(frame, useAt, 12) }}>
           error {UNGUARDED_ERROR.code}: {UNGUARDED_ERROR.message}
         </div>
       </Note>

@@ -35,6 +35,7 @@ export const WhyScene: React.FC = () => {
   const everyAt = n.word("why", "Three hundred points");
   const eachAt = n.word("why", "each point");
   const plusAt = n.word("why", "plus one flip");
+  const undoAt = n.word("diff", "Differencing");
   const subtractAt = n.word("diff", "Subtract");
   const afterAt = n.word("diff", "one after it");
   const flipsAt = n.word("diff", "coin flips");
@@ -42,7 +43,7 @@ export const WhyScene: React.FC = () => {
   const leave = leaveAt(n.beat("collapse").from);
 
   const dots = ease(frame, everyAt - 2, 16);
-  const shown = ease(frame, subtractAt - 4, 12);
+  const shown = ease(frame, undoAt - 2, 12);
   const flips = ease(frame, flipsAt - 6, 22);
   const mid = y(FLIPS_MID);
   const half = h(FLIPS_HALF);

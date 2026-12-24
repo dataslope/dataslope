@@ -39,9 +39,9 @@ export const SayScene: React.FC = () => {
 
   const from = n.beat("say").from;
   const sinceAt = n.word("say-know", "Since April");
-  const payAt = n.word("say-know", "That doesn't pay");
+  const payAt = n.word("say-know", "Three wouldn't pay");
   const cantAt = n.word("say-know", "I can't say yet");
-  const dontAt = n.word("say-next", "don't roll them out");
+  const dontAt = n.word("say-next", "don't keep them for good");
   const cancelAt = n.word("say-next", "don't cancel them");
   const tomorrowAt = n.word("say-next", "From tomorrow");
   const coinAt = n.word("say-next", "flip a coin");
@@ -51,11 +51,11 @@ export const SayScene: React.FC = () => {
   const spotAt = n.word("say-enough", "spot a gap");
   const septemberAt = n.word("say-enough", "by the end of September");
   const agreeAt = n.word("say-change", "Agree on the rule");
-  const aheadAt = n.word("say-change", "five points ahead");
+  const aheadAt = n.word("say-change", "Five points ahead");
   const everyoneAt = n.word("say-change", "offer them to everyone");
-  const againAt = n.word("say-change", "three again");
+  const anyLessAt = n.word("say-change", "Anything less");
+  const stopAt = n.word("say-change", "stop");
   const costAt = n.word("say-change", "they cost more");
-  const stopAt = n.word("say-change", "so stop");
   const end = n.beat("say-change").to;
 
   const outHare = tomorrowAt - 12;
@@ -85,7 +85,7 @@ export const SayScene: React.FC = () => {
       <Sfx name="el-sprinkle" at={halfAt} level={-36} />
       <Sfx name="el-pencil" at={twoMonthsAt} level={-34} />
       <Sfx name="el-pop" at={aheadAt} level={-32} />
-      <Sfx name="el-pop" at={againAt} level={-33} />
+      <Sfx name="el-pop" at={stopAt} level={-33} />
 
       <Drift from={from} to={end + 40} scale={0.012}>
         <Kicker at={from}>The recommendation</Kicker>
@@ -98,7 +98,7 @@ export const SayScene: React.FC = () => {
           </span>
         </Note>
         <Note at={payAt - 2} x={X0} y={lineY(1)}>
-          <span style={{ ...note(30, INK), whiteSpace: "nowrap" }}>That doesn’t pay for the calls.</span>
+          <span style={{ ...note(30, INK), whiteSpace: "nowrap" }}>{Math.round(GAPS.honest)} wouldn’t pay for the calls.</span>
         </Note>
         <Note at={cantAt - 2} x={X0} y={lineY(2)}>
           <span style={{ ...note(30, INK), whiteSpace: "nowrap" }}>I can’t say yet that the calls did it.</span>
@@ -106,7 +106,7 @@ export const SayScene: React.FC = () => {
         <div style={{ position: "absolute", left: X0, top: lineY(3) + 14, width: 700 * ease(frame, dontAt - 8, 16), height: 1, background: HAIRLINE }} />
         <Note at={dontAt - 2} x={X0} y={lineY(3) + 44}>
           <span style={{ ...note(30, INK), whiteSpace: "nowrap" }}>
-            Don’t roll them out.
+            Don’t keep them for good.
             <span style={{ opacity: ease(frame, cancelAt - 2, 10) }}> Don’t cancel them.</span>
           </span>
         </Note>
@@ -121,13 +121,13 @@ export const SayScene: React.FC = () => {
         <div style={{ position: "absolute", left: X0, top: lineY(6) + 58, width: 700 * ease(frame, agreeAt - 8, 16), height: 1, background: HAIRLINE }} />
         <Note at={aheadAt - 6} x={X0} y={lineY(6) + 88}>
           <span style={{ ...note(30, INK), whiteSpace: "nowrap" }}>
-            {NEEDED} points ahead:<span style={{ opacity: ease(frame, everyoneAt - 2, 10) }}> offer them to everyone.</span>
+            {NEEDED} points ahead or more:<span style={{ opacity: ease(frame, everyoneAt - 2, 10) }}> offer them to everyone.</span>
           </span>
         </Note>
-        <Note at={againAt - 2} x={X0} y={lineY(7) + 88}>
+        <Note at={anyLessAt - 2} x={X0} y={lineY(7) + 88}>
           <span style={{ ...note(30, INK), whiteSpace: "nowrap" }}>
-            {Math.round(GAPS.honest)} again:<span style={{ opacity: ease(frame, costAt - 2, 10) }}> they cost more than they bring in.</span>
-            <span style={{ opacity: ease(frame, stopAt - 2, 10) }}> Stop.</span>
+            Anything less:<span style={{ opacity: ease(frame, stopAt - 2, 10) }}> stop.</span>
+            <span style={{ opacity: ease(frame, costAt - 2, 10) }}> They likely cost more than they earn.</span>
           </span>
         </Note>
 
@@ -182,7 +182,7 @@ export const SayScene: React.FC = () => {
             </Note>
             <ZoomAxis z={Z} y={axisY} top={y(TOP + 48)} at={agreeAt} needAt={agreeAt + 10} ticks={[0, 3, 5, 8]} title="The trial’s gap, in points" />
             <Whisker z={Z} y={rowOf(0)} v={NEEDED} margin={TRIAL.margin} at={aheadAt} color={OK} />
-            <Whisker z={Z} y={rowOf(1)} v={Math.round(GAPS.honest)} margin={TRIAL.margin} at={againAt} color={ACCENT} />
+            <Whisker z={Z} y={rowOf(1)} v={Math.round(GAPS.honest)} margin={TRIAL.margin} at={anyLessAt} color={ACCENT} />
             <Note at={everyoneAt - 2} x={1550} y={rowOf(0) - 20}>
               <span style={{ ...note(30, OK_INK), whiteSpace: "nowrap" }}>Everyone</span>
             </Note>

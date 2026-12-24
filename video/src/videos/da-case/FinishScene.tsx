@@ -42,6 +42,7 @@ export const FinishScene: React.FC = () => {
   const finishersAt = n.word("finish", "So the finishers");
   const hadntAt = n.word("finish", "who hadn't left");
   const evenAt = n.word("finish", "even if the calls did nothing");
+  const biasAt = n.word("finish", "survivorship bias");
   const cantAt = n.beat("offer").from;
   const changeAt = n.word("offer", "change one word");
   const finishedAt = n.word("offer", "finished becomes");
@@ -145,6 +146,9 @@ export const FinishScene: React.FC = () => {
             })}
             <div style={{ position: "absolute", left: DAY30 + 58, top: groupY[0] + groupH[0] / 2 + 52, ...note(25, INK), whiteSpace: "nowrap", opacity: ease(frame, evenAt - 2, 14) }}>
               They’d renew more anyway
+            </div>
+            <div style={{ position: "absolute", left: DAY30 + 58, top: groupY[0] + groupH[0] / 2 + 92, ...note(25, INK), whiteSpace: "nowrap", opacity: ease(frame, biasAt - 2, 12) }}>
+              Survivorship bias
             </div>
             <div style={{ position: "absolute", left: dayX(30), top: y(TOP) + 34, width: 1, height: SAMPLE.length * ROW + 14 + GROUP_GAP * sort, background: HAIRLINE, opacity: ease(frame, from + 28, 10) }} />
           </div>

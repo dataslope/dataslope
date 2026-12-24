@@ -48,6 +48,7 @@ export const OverScene: React.FC = () => {
   const writesAt = n.word("partition", "writes the total");
   const besideAt = n.word("partition", "beside each one");
   const northAt = n.word("same", "Three hundred fifty-five");
+  const rowsAt = n.word("same", "all three North rows");
   const nothingAt = n.word("same", "Nothing collapsed");
 
   const top = y(BODY_Y);
@@ -145,6 +146,7 @@ export const OverScene: React.FC = () => {
 
       {/* "Three hundred fifty-five, on all three North rows." */}
       <Ring g={g} from={PARTITIONS[0].first} to={PARTITIONS[0].last} col={TOTAL_COL} at={northAt - 2} out={nothingAt + 18} />
+      <Ring g={g} from={PARTITIONS[0].first} to={PARTITIONS[0].last} col={WINDOWED.columns.indexOf("region")} at={rowsAt - 2} out={nothingAt + 18} />
 
       <Ink
         at={nothingAt - 2}

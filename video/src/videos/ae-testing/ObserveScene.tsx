@@ -28,8 +28,8 @@ const TEST_NAMES: Record<string, string> = {
   relationships: "relationships",
 };
 
-/** "2026-03-02" → "2 March". */
-const dayOf = (d: string) => `${Number(d.slice(8, 10))} ${["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][Number(d.slice(5, 7)) - 1]}`;
+/** "2026-03-02" → "March 2". */
+const dayOf = (d: string) => `${["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][Number(d.slice(5, 7)) - 1]} ${Number(d.slice(8, 10))}`;
 
 /** A monitor's drawn week: values on a 0 to 1 scale inside its band (0.3 to
  *  0.7), the last one out of the band where the monitor flags. Drawn, not

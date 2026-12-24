@@ -40,6 +40,7 @@ export const JoinScene: React.FC = () => {
   const rebuildsAt = n.word("join", "rebuilds");
   const repeatsAt = n.word("join", "repeats");
   const storedAt = n.word("join", "stored only once");
+  const onceAt = n.word("join", "only once", { edge: "end" });
 
   const listTop = y(BODY_Y);
   const resultTop = listTop + listingHeight(JOIN_SQL.length, SIZE) + h(48);
@@ -92,7 +93,7 @@ export const JoinScene: React.FC = () => {
         colInk={{ [C.id]: KEY_INK }}
         marks={[{ row: 0, col: C.email, at: storedAt }]}
       />
-      <Note at={storedAt + 6} x={sg.x} y={sg.bottom(CUSTOMERS_AFTER.length) + h(30)} from="up">
+      <Note at={onceAt - 6} x={sg.x} y={sg.bottom(CUSTOMERS_AFTER.length) + h(30)} from="up">
         <span style={{ ...note(24, INK_SOFT), whiteSpace: "nowrap" }}>
           Two rows of the result, one row of <Mono>customers</Mono>
         </span>

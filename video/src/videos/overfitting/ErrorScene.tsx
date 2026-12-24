@@ -40,6 +40,7 @@ export const ErrorScene: React.FC = () => {
   const { y } = useLayout();
 
   const start = n.beat("sweep").from;
+  const twiceAt = n.word("sweep", "error twice");
   const trainAt = n.word("train", "twelve training");
   const fallsAt = n.word("train", "falls");
   const zeroAt = n.word("train", "zero");
@@ -47,6 +48,8 @@ export const ErrorScene: React.FC = () => {
   const threeAt = n.word("test", "degree three", { edge: "end" });
   const climbsAt = n.word("test", "climbs");
   const worseAt = n.word("worse", "two hundred");
+  const timesAt = n.word("worse", "times worse");
+  const atThreeAt = n.word("worse", "at three");
   const warnAt = n.word("blind", "cannot warn");
   const improvesAt = n.word("blind", "improves");
 
@@ -63,6 +66,8 @@ export const ErrorScene: React.FC = () => {
   const testPts = toPage(box, DEGREES, SWEEP.map((r) => r.test));
   const blind = ease(frame, improvesAt - 4, 12);
   const mark = ease(frame, warnAt - 2, 14);
+  /** "than at three": the lowest is marked as it is said. */
+  const lowMark = ease(frame, atThreeAt - 2, 14) * (1 - ease(frame, warnAt - 8, 10));
 
   const best = row(BEST.test);
   const last = row(MAX_DEGREE);
@@ -112,12 +117,12 @@ export const ErrorScene: React.FC = () => {
           whiteSpace: "nowrap",
         }}
       >
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 10, opacity: ease(frame, trainAt - 4, 12) }}>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 10, opacity: ease(frame, twiceAt - 2, 12) }}>
           <Swatch color={TRAIN_COLOR} />
           <span style={{ color: TRAIN_INK, fontWeight: 500 }}>{N_TRAIN} training points</span>
         </span>
         <span style={{ width: 18 }} />
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 10, opacity: ease(frame, newAt - 4, 12) }}>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 10, opacity: ease(frame, twiceAt + 10, 12) }}>
           <Swatch color={NEW_COLOR} />
           <span style={{ color: NEW_INK, fontWeight: 500 }}>{N_TEST.toLocaleString("en-US")} new points</span>
         </span>
@@ -164,8 +169,15 @@ export const ErrorScene: React.FC = () => {
       </svg>
 
       <Note at={threeAt + 2} x={px(best.degree) + 24} y={py(0.072) - 14}>
-        <span style={{ ...note(22, NEW_INK), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>
-          lowest, {fmt(best.test, 3)} at degree {best.degree}
+        <span
+          style={{
+            ...note(22, lowMark > 0.5 ? INK : NEW_INK),
+            fontWeight: 500,
+            whiteSpace: "nowrap",
+            ...(lowMark > 0 ? { padding: "3px 8px", margin: "0 -8px", background: `linear-gradient(${HIGHLIGHT}, ${HIGHLIGHT}) no-repeat 0 0 / ${lowMark * 100}% 100%` } : halo),
+          }}
+        >
+          Lowest, {fmt(best.test, 3)} at degree {best.degree}
         </span>
       </Note>
       <Note at={zeroAt} x={X.x1 + 6} y={py(0) - 50} align="right" from="right">
@@ -177,7 +189,7 @@ export const ErrorScene: React.FC = () => {
         <div style={{ ...note(24, NEW_INK), fontWeight: 500, whiteSpace: "nowrap", ...halo }}>
           {fmt(last.test, 1)} at degree {last.degree}, off the chart
         </div>
-        <div style={{ ...note(22, INK_SOFT), marginTop: 6, whiteSpace: "nowrap", ...halo }}>
+        <div style={{ ...note(22, INK_SOFT), marginTop: 6, whiteSpace: "nowrap", opacity: ease(frame, timesAt - 2, 12), ...halo }}>
           {Math.round(RATIO)} times its lowest
         </div>
       </Note>

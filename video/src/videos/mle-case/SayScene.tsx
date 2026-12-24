@@ -131,7 +131,7 @@ export const SayScene: React.FC = () => {
   const checks = [
     { at: n.word("say-checks", "The first loss"), then: n.word("say-checks", "against the log"), title: "The first loss", more: <>against <M>log 10</M>, for ten classes</> },
     { at: n.word("say-checks", "One batch"), then: n.word("say-checks", "down to almost nothing"), title: "One batch", more: "down to almost nothing" },
-    { at: n.word("say-checks", "A few pairs"), then: n.word("say-checks", "from the middle"), title: "A few pairs", more: "from the middle of the file" },
+    { at: n.word("say-checks", "As many labels"), then: n.word("say-checks", "a few pairs"), title: "As many labels as pictures", more: "and a few pairs from the middle" },
     { at: n.word("say-checks", "And one example"), then: n.word("say-checks", "through both paths"), title: "One example", more: "through both paths" },
   ];
   const end = n.beat("close").to;

@@ -51,6 +51,7 @@ export const CompareScene: React.FC = () => {
   const stillAt = n.word("depth", "still fifty");
   const removesAt = n.word("depth", "removes");
   const ruleAt = n.beat("rule").from;
+  const whenAt = n.word("rule", "When a recursion");
   const keepAt = n.word("rule", "keep");
   const notebook = pop(frame, keepAt - 8, fps, 16);
 
@@ -192,8 +193,8 @@ export const CompareScene: React.FC = () => {
         <div style={{ height: 2, background: INK, width: 140, marginBottom: 24 }} />
         <div style={{ ...label(22, ACCENT_INK), marginBottom: 14 }}>The seed of dynamic programming</div>
         <div style={{ ...headline(52, true), color: INK, lineHeight: 1.14 }}>
-          <div>When a recursion asks the same question twice,</div>
-          <div>keep the first answer.</div>
+          <div style={{ opacity: ease(frame, whenAt - 2, 14) }}>When a recursion asks the same question twice,</div>
+          <div style={{ opacity: ease(frame, keepAt - 2, 14) }}>keep the first answer.</div>
         </div>
       </Ink>
       {ILLUSTRATIONS ? (

@@ -126,7 +126,7 @@ export const script: NarrationScript = {
     },
     {
       id: "fast-run",
-      text: "It runs, and every dollar in it was really paid. January comes to a hundred thirty thousand dollars. February, twenty-seven.",
+      text: "It runs, and every invoice in it was paid the day it went out. January comes to a hundred thirty thousand dollars. February, twenty-seven.",
       pauseAfter: 0.9,
     },
     {
@@ -175,7 +175,7 @@ export const script: NarrationScript = {
     {
       id: "bridge",
       scene: true,
-      text: "That's how much. For why, compare each row with the same subscription a month earlier. If it changed, it did one of four things: it started, it went up, it went down, or it stopped.",
+      text: "That's how much. For why, compare each row with the same subscription a month earlier. If it changed, it did one of four things: it started, it went up, it went down, or it stopped. In an interview, call them new, expansion, contraction and churn.",
     },
     { id: "bridge-sum", text: "Add the four together, and you get the change, to the dollar.", pauseAfter: 0.7 },
     { id: "bridge-june", text: "Take June, the first month the total fell. It's down four hundred dollars, which sounds minor." },
@@ -207,14 +207,14 @@ export const script: NarrationScript = {
     },
     {
       id: "turn-cash",
-      text: "And in the invoices, June is the second-best month of the year. Cash went up while recurring revenue went down, which is why they're two tables.",
+      text: "And in the invoices, June is the second-best month of the year. Billing went up while recurring revenue went down, which is why they're two tables.",
     },
 
     // ── What you'd say ────────────────────────────────────────────────────
     {
       id: "say",
       scene: true,
-      text: "So what you'd say is this. Invoices for cash, subscriptions by month for recurring revenue, and the reasons worked out by customer, on finance's rules.",
+      text: "So what you'd say is this. Invoices for billing, subscriptions by month for recurring revenue, and the reasons worked out by customer, on finance's rules.",
     },
     {
       id: "say-late",
@@ -222,7 +222,7 @@ export const script: NarrationScript = {
     },
     {
       id: "say-tests",
-      text: "Three tests run every night: one row per subscription per month, four pieces that add up to the change, and invoices that match billing's own total.",
+      text: "Three tests run every night: one row per subscription per month, four pieces that add up to the change, and invoices and active subscriptions that match billing's own totals.",
       pauseAfter: 0.7,
     },
     { id: "say-limit", text: "And say what they can't catch. All three passed on June's first explanation, the wrong one." },

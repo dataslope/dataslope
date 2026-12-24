@@ -61,6 +61,8 @@ export const CrowdScene: React.FC = () => {
   const start = n.beat("crowd").from;
   const splitAt = n.word("crowd", "One in a thousand");
   const tenAt = n.word("crowd", "about ten");
+  const catchesAt = n.word("sick", "catches");
+  const nearlyAt = n.word("sick", "nearly all ten");
   const positiveAt = n.word("sick", "test positive");
   const flagAt = n.word("healthy", "flags");
   const hundredAt = n.word("healthy", "hundred false alarms");
@@ -116,7 +118,9 @@ export const CrowdScene: React.FC = () => {
             const color = toward(p.hasIt ? COLOR.hasIt : COLOR.falseAlarm, Math.min(1, lit));
             const litR = FIELD.r + lit * (p.hasIt ? 3.4 : 2.2);
             const r = interpolate(move, [0, 1], [litR, BLOCK.r]);
-            const ring = p.hasIt ? ease(frame, positiveAt - 2 + p.jitter * 0.3, 22) : 0;
+            // The ten are ringed as the test catches them, and again as they test positive.
+            const ringAt = frame < nearlyAt ? catchesAt : positiveAt;
+            const ring = p.hasIt ? ease(frame, ringAt - 2 + p.jitter * 0.3, 22) : 0;
             return (
               <g key={p.seat}>
                 {ring > 0 && ring < 1 ? (
@@ -148,7 +152,7 @@ export const CrowdScene: React.FC = () => {
       <Ink at={tenAt} dur={16} out={pullAt - 4} style={{ left: TX - 4, top: y(296), ...headline(72) }}>
         {num(COUNT.sick)}
       </Ink>
-      <Note at={positiveAt} x={TX} y={y(398)} out={pullAt - 4}>
+      <Note at={nearlyAt} x={TX} y={y(398)} out={pullAt - 4}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, whiteSpace: "nowrap", ...note(22, INK) }}>
           <Dot color={COLOR.hasIt} />
           <span>

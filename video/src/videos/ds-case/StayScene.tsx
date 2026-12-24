@@ -52,8 +52,8 @@ export const StayScene: React.FC = () => {
   const phoneAt = n.word("stay-report", "Phone all");
   const reportAt = n.word("stay-report", "the first report");
   const savedAt = n.word("stay-report", "a hundred and thirty-two");
-  const sameAt = n.word("stay-report", "It would say the same");
-  const nothingAt = n.word("stay-report", "if the calls did nothing");
+  const nothingAt = n.word("stay-report", "even if the calls do nothing");
+  const sameAt = savedAt + 16;
   const onceAt = n.word("hold", "Once you've phoned");
   const cantAt = n.word("hold", "you can't find out");
   const takeAt = n.word("hold", "So take the top");
@@ -155,8 +155,8 @@ export const StayScene: React.FC = () => {
       <Sfx name="el-tap" at={expectAt} level={-34} />
 
       <Drift from={from} to={end + 40} scale={0.02}>
-        <Headline lead="The rest of the list" turn="stays anyway." at={from} turnAt={stayAt} size={68} top={118} out={sameAt - 8} />
-        <Headline lead="The report says the same" turn="if the calls did nothing." at={sameAt} turnAt={nothingAt} size={68} top={118} out={onceAt - 6} />
+        <Headline lead="The rest of the list" turn="stays anyway." at={from} turnAt={stayAt} size={68} top={118} out={nothingAt - 8} />
+        <Headline lead="Even if the calls do nothing," turn="the report counts them saved." at={nothingAt} turnAt={reportAt} size={68} top={118} out={onceAt - 6} />
         <Headline lead="Phone a salon," turn="and you never see it unphoned." at={onceAt} turnAt={cantAt} size={68} top={118} out={takeAt - 6} />
         <Headline lead="Toss a coin," turn="and phone half." at={coinAt} turnAt={halfAt} size={68} top={118} out={halvesOut} />
         <Headline lead="Then compare" turn="the halves." at={compareAt} turnAt={compareAt + 10} size={68} top={118} />
@@ -212,11 +212,14 @@ export const StayScene: React.FC = () => {
         <Say x={RIGHT_X} y={top - 62} at={halfAt} out={halvesOut} style={line(34)}>
           Phoned: {CALLS}
         </Say>
+        <Say x={LEFT} y={under + 252} at={halfAt + 14} out={halvesOut} style={line(30)}>
+          On next month&rsquo;s list too? It keeps its side
+        </Say>
         <Say x={RIGHT_X} y={under} at={reachAt + 8} out={halvesOut} style={{ ...big, color: CANCEL_INK }}>
           {HALF_LEAVERS}
         </Say>
         <Say x={RIGHT_X} y={under + 172} at={reachAt + 16} out={halvesOut} style={{ ...body(50), color: INK }}>
-          leavers reached
+          were about to leave
         </Say>
         <Say x={RIGHT_X} y={under + 252} at={insteadAt} out={halvesOut} style={line(30)}>
           Instead of {RULE_LEAVERS}: <Mark at={priceAt}>the price of finding out</Mark>

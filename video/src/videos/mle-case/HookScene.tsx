@@ -43,7 +43,7 @@ const UNITS = [...new Set(SWEEP.map((s) => s.hidden))];
 /**
  * The prompt and the fast answer. The script stands on the left, where it
  * stands for the rest of the video; the loss draws on the right, ten passes
- * at 2.30. Then the assistant's three suggestions change their three places
+ * at 2.30. Then the usual three suggestions change their three places
  * in the script, and the nine runs they make draw nine flat lines.
  */
 export const HookScene: React.FC = () => {
@@ -61,7 +61,7 @@ export const HookScene: React.FC = () => {
   const startAt = n.word("hook-loss", "starts at two point three");
   const tenAt = n.word("hook-loss", "Ten passes");
   const stillAt = n.word("hook-loss", "still two point three");
-  const answerAt = n.word("fast", "The assistant has an answer");
+  const answerAt = n.word("fast", "The usual advice");
   const lrAt = n.word("fast", "The learning rate's");
   const lowerAt = n.word("fast", "lower it");
   const biggerAt = n.word("fast", "Use a bigger network");
@@ -138,7 +138,7 @@ export const HookScene: React.FC = () => {
           xTicks={[0, 2, 4, 6, 8, 10].map((v) => ({ v }))}
           yTitle={
             <>
-              Loss<Fade at={wrongAt - 2}>: how wrong it is</Fade>
+              Cross-entropy loss<Fade at={wrongAt - 2}>: how wrong it is</Fade>
             </>
           }
           xTitle="Passes over the data"
@@ -191,7 +191,7 @@ export const HookScene: React.FC = () => {
         </Line>
         {/* The fast answer, in the digits' place. */}
         <Line at={answerAt} out={runAt} x={COL} y={y(TOP) + 6} size={26} color={INK_SOFT}>
-          The assistant’s answer
+          The usual advice
         </Line>
         <Line at={lowerAt} out={runAt} x={COL} y={y(TOP) + 46} size={30} weight={600}>
           Lower rate<Fade at={biggerAt + 8}>, bigger network</Fade>

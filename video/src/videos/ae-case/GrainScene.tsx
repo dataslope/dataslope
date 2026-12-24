@@ -22,7 +22,7 @@ const PAUSED_V = 800;
 const FACT_W = 430;
 const DIM_W = 400;
 const DIM_X = (1920 - DIM_W) / 2;
-const INVOICE: EntityColumn[] = [{ name: "invoice_id", key: "PK" }, { name: "customer_id", key: "FK" }, { name: "plan_id", key: "FK" }, { name: "month", key: "FK" }, { name: "amount" }];
+const INVOICE: EntityColumn[] = [{ name: "invoice_id", key: "PK" }, { name: "customer_id", key: "FK" }, { name: "plan_id", key: "FK" }, { name: "month", key: "FK" }, { name: "invoice_date" }, { name: "amount" }];
 const MONTHLY: EntityColumn[] = [{ name: "subscription_id", key: "PK" }, { name: "customer_id", key: "FK" }, { name: "plan_id", key: "FK" }, { name: "month", key: "PK, FK" }, { name: "mrr" }];
 
 /**

@@ -30,16 +30,24 @@ export const ManyScene: React.FC = () => {
   const { y, h } = useLayout();
   const start = n.beat("many").from;
   const pairsAt = n.word("many", "Here are");
+  const indepAt = n.word("many", "independent");
   const leave = leaveAt(n.beat("why").from);
   const overAt = n.word("spread", "all over");
   const fiveAt = n.word("spread", "Two in five");
+  const pastAt = n.word("spread", "past one half");
+  const oneWayAt = n.word("spread", "in one direction");
+  const otherWayAt = n.word("spread", "or the other");
+  const moreAt = n.word("longer", "More data");
   const longAt = n.word("longer", "ten times");
   const wideAt = n.word("longer", "just as wide");
 
   const base = y(HIST_BASE);
   const unit = h(HIST_TALL) / Math.max(...HIST.walks);
   const top = base - h(HIST_TALL);
-  const tail = ease(frame, fiveAt - 4, 14);
+  const tail = ease(frame, pastAt - 2, 14);
+  // The tails take the color as they are said: past a half one way, then the other.
+  const right = ease(frame, oneWayAt - 2, 14);
+  const left = ease(frame, otherWayAt - 2, 14);
   const long = ease(frame, longAt - 2, 22);
 
   // The featured pair's bar, and a label above every bar.
@@ -73,16 +81,22 @@ export const ManyScene: React.FC = () => {
         color={COLOR.a}
         grow={() => ease(frame, pairsAt - 4, 20)}
       />
-      <Bars
-        counts={HIST.walks.map((c, i) => (beyond(i, 0.5) ? c : 0))}
-        lo={LO}
-        bin={BIN}
-        scale={HIST_X}
-        base={base}
-        unit={unit}
-        color={ACCENT}
-        opacity={tail}
-      />
+      {[
+        { side: (i: number) => LO + i * BIN >= 0, p: right },
+        { side: (i: number) => LO + i * BIN < 0, p: left },
+      ].map(({ side, p }, k) => (
+        <Bars
+          key={k}
+          counts={HIST.walks.map((c, i) => (beyond(i, 0.5) && side(i) ? c : 0))}
+          lo={LO}
+          bin={BIN}
+          scale={HIST_X}
+          base={base}
+          unit={unit}
+          color={ACCENT}
+          opacity={p}
+        />
+      ))}
       <Axis scale={HIST_X} base={base} ticks={TICKS} format={(v) => (v === 0 ? "0" : dec(v, v % 1 ? 1 : 0))} at={start - 4} size={22} />
       <Note at={start} x={(HIST_X.x0 + HIST_X.x1) / 2} y={base + 54} style={{ transform: "translateX(-50%)" }}>
         <span style={{ ...label(22, INK_SOFT), whiteSpace: "nowrap" }}>
@@ -109,12 +123,12 @@ export const ManyScene: React.FC = () => {
       </Layer>
 
       {/* The pair from Fig. 2, found among the ten thousand. */}
-      <Note at={pairsAt + 20} x={mx} y={labelTop} align="left" style={{ transform: "translateX(-50%)" }}>
+      <Note at={indepAt - 2} x={mx} y={labelTop} align="left" style={{ transform: "translateX(-50%)" }}>
         <span style={{ ...note(22, INK), whiteSpace: "nowrap", ...halo }}>
           Fig. 2’s pair, <b style={{ fontWeight: 600 }}>{dec(R_WALKS)}</b>
         </span>
       </Note>
-      <Leader points={[[mx, labelTop + 34], [mx, barTop - 8]]} at={pairsAt + 22} dur={12} color={INK} />
+      <Leader points={[[mx, labelTop + 34], [mx, barTop - 8]]} at={indepAt} dur={12} color={INK} />
 
       {/* The share past a half, for these walks and for walks ten times longer. */}
       <Note at={fiveAt} x={TABLE_X} y={row(0) - 62}>
@@ -133,9 +147,10 @@ export const ManyScene: React.FC = () => {
         />
       </Layer>
       {[
-        { at: fiveAt + 4, key: <Key color={COLOR.a} kind="box" />, name: `${STEPS} flips`, value: SHARE.walks50, ink: ACCENT_INK },
+        { at: fiveAt + 4, valueAt: fiveAt + 4, key: <Key color={COLOR.a} kind="box" />, name: `${STEPS} flips`, value: SHARE.walks50, ink: ACCENT_INK },
         {
-          at: longAt,
+          at: moreAt - 2,
+          valueAt: longAt,
           key: <Key color={INK} kind="outline" />,
           name: `${LONG_STEPS.toLocaleString("en-US")} flips`,
           value: SHARE.long50,
@@ -146,7 +161,7 @@ export const ManyScene: React.FC = () => {
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
             {r.key}
             <span style={{ ...note(22, INK), whiteSpace: "nowrap" }}>{r.name}</span>
-            <span style={{ ...headline(56), color: r.ink, marginLeft: "auto" }}>{pct(r.value)}</span>
+            <span style={{ ...headline(56), color: r.ink, marginLeft: "auto", opacity: ease(frame, r.valueAt, 12) }}>{pct(r.value)}</span>
           </div>
         </Note>
       ))}

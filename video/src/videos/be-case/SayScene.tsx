@@ -29,7 +29,7 @@ export const SayScene: React.FC = () => {
   const releaseAt = n.word("say", "The two o'clock release");
   const queryAt = n.word("say", "a query for every parcel");
   const soAt = n.word("say", "so our biggest accounts");
-  const waitedAt = n.word("say", "waited two seconds");
+  const waitedAt = n.word("say", "waited over two seconds");
   const backAt = n.word("say", "It's rolled back");
   const fixAt = n.word("say", "the fix sends one query");
   const longAt = n.word("say", "however long the list");
@@ -37,6 +37,7 @@ export const SayScene: React.FC = () => {
   const countAt = n.word("say-sure", "Four hundred and one queries");
   const fiveAt = n.word("say-sure", "at five milliseconds each");
   const twoAt = n.word("say-sure", "accounts for the two seconds");
+  const fewAt = n.word("say-sure", "a few servers first");
   const climbsAt = n.word("say-sure", "If p ninety-five climbs again");
   const staysAt = n.word("say-sure", "the count stays at one");
   const wrongAt = n.word("say-sure", "I'm wrong");
@@ -47,7 +48,7 @@ export const SayScene: React.FC = () => {
   const lines: { at: number; text: React.ReactNode }[] = [
     { at: releaseAt, text: <>The two o’clock release sent</> },
     { at: queryAt, text: <><Mark at={queryAt + 6} color={MARK_BAD}>a query for every parcel</Mark>,</> },
-    { at: soAt, text: <>so our biggest accounts <span style={{ opacity: ease(frame, waitedAt, 10) }}>waited two seconds.</span></> },
+    { at: soAt, text: <>so our biggest accounts <span style={{ opacity: ease(frame, waitedAt, 10) }}>waited over two seconds.</span></> },
     { at: backAt, text: <>It’s rolled back, <span style={{ opacity: ease(frame, fixAt - 8, 10) }}>and the fix sends <Mark at={fixAt + 12} color={MARK_OK}>one query</Mark>,</span></> },
     { at: longAt, text: <>however long the list.</> },
   ];
@@ -105,6 +106,10 @@ export const SayScene: React.FC = () => {
         </div>
         <Line x={X} y={sY + 158} at={countAt + 8} size={24} color={INK_SOFT}>
           Queries, one after another
+        </Line>
+
+        <Line x={X} y={chartTop + ch + 60} at={fewAt - 14} size={28}>
+          Release it to a few servers first
         </Line>
 
         <Line x={chartX} y={sY} at={climbsAt} size={28} color={INK_SOFT}>

@@ -41,8 +41,8 @@ export const AskScene: React.FC = () => {
   const usedAt = n.word("ask-tail", "used to sit at a tenth of a second");
   const p95At = n.word("ask-tail", "p ninety-five");
   const fasterAt = n.word("ask-tail", "ninety-five requests in a hundred");
-  const soAt = n.word("ask-so", "it isn't a shortage of servers");
-  const middleAt = n.word("ask-so", "slowed the middle as well");
+  const soAt = n.word("ask-so", "probably not a shortage of servers");
+  const middleAt = n.word("ask-so", "slow the middle as well");
   const whenAt = n.word("when", "Since when");
   const changedAt = n.word("when", "what changed");
   const pastAt = n.word("when", "Since two minutes past two");
@@ -50,6 +50,7 @@ export const AskScene: React.FC = () => {
   const safeAt = n.word("safe", "Can it be undone safely");
   const yesAt = n.word("safe", "Yes");
   const fieldAt = n.word("safe", "one field");
+  const withoutAt = n.word("safe", "the app can do without");
   const nothingAt = n.word("safe", "nothing in the database");
   const rollAt = n.word("roll", "roll it back");
   const tellAt = n.word("roll", "tell people you have");
@@ -118,13 +119,13 @@ export const AskScene: React.FC = () => {
         </Ink>
         <Line x={X + 2} y={y(526) + 128} at={yesAt + 2} {...answer}>
           Yes
-          <span style={{ opacity: ease(frame, fieldAt, 10) }}>: it added one field,</span>
+          <span style={{ opacity: ease(frame, withoutAt, 10) }}>: the app can do without the new field,</span>
         </Line>
         <Ink at={fieldAt + 4} dur={14} style={{ left: X + 2, top: y(526) + 172, whiteSpace: "nowrap" }}>
           <Code line={ADDED} size={24} />
         </Ink>
         <Line x={X + 2} y={y(526) + 212} at={nothingAt} {...answer}>
-          and changed nothing in the database
+          and nothing changed in the database
         </Line>
 
         {/* ── Rolled back, and said so ── */}
@@ -187,8 +188,8 @@ export const AskScene: React.FC = () => {
             style={{ clipPath: `inset(-20px ${(1 - ghost) * 100}% -20px 0)` }}
           />
         </Svg>
-        <Line x={sx(slowFrom + 9)} y={sy(1200) + 14} at={middleAt + 4} out={whenAt - 10} size={24} color={BLUE_INK}>
-          Short of servers, the middle slows too
+        <Line x={sx(slowFrom + 9)} y={sy(1000) + 16} at={middleAt + 4} out={whenAt - 10} size={24} color={BLUE_INK}>
+          Short of servers, the middle usually slows too
         </Line>
 
         {/* Labels on the lines themselves. */}

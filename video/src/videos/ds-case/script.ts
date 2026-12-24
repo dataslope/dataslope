@@ -110,7 +110,7 @@ export const script: NarrationScript = {
     },
     {
       id: "leak-why",
-      text: "The table was counted on the first of July. The cancellation was already in it.",
+      text: "The table was counted on the first of July, after the cancellation. That's leakage: the answer was already in the data.",
       pauseAfter: 1,
     },
     {
@@ -144,12 +144,12 @@ export const script: NarrationScript = {
     },
     {
       id: "stay-report",
-      text: "Phone all two hundred, and the first report will say a hundred and thirty-two customers saved. It would say the same if the calls did nothing.",
+      text: "Phone all two hundred, and even if the calls do nothing, the first report will say a hundred and thirty-two customers saved.",
       pauseAfter: 1,
     },
     {
       id: "hold",
-      text: "Once you've phoned a salon, you can't find out what it would have done without you. So take the top four hundred, toss a coin for each one, and phone half. You'll reach forty-nine leavers a month instead of sixty-eight. That's the price of finding out.",
+      text: "Once you've phoned a salon, you can't find out what it would have done without you. So take the top four hundred, toss a coin once for each, and phone half. You'll reach forty-nine salons a month that were about to leave, instead of sixty-eight. That's the price of finding out.",
     },
     {
       id: "hold-gap",
@@ -161,15 +161,15 @@ export const script: NarrationScript = {
     {
       id: "say",
       scene: true,
-      text: "So here's the answer you give. Start this month, with the SQL list and a coin. If the phoned half cancels less, the calls work, and a better list is worth building.",
+      text: "So here's the answer you give. Start this month, with the SQL list and a coin. If the phoned half cancels less, the calls work, and the model worth building finds who a call can keep, not who's likeliest to leave.",
     },
     {
       id: "say-stop",
-      text: "If both halves cancel alike, stop phoning. A sharper model would only find more people the calls can't keep.",
+      text: "If both halves cancel alike, stop phoning. Finding more people who'll leave is no use until something keeps them.",
     },
     {
       id: "say-llm",
-      text: "Would an LLM do better? Not at ranking rows of counts. Let it read the support tickets, and flag the salon asking how to export its bookings.",
+      text: "Would an LLM do better? Probably not, at ranking rows of counts. Let it read the support tickets, and flag the salon asking how to export its bookings.",
       pauseAfter: 1,
     },
     {

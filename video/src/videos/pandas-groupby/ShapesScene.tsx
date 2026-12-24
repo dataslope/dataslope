@@ -53,6 +53,7 @@ export const ShapesScene: React.FC = () => {
   const { y, h } = useLayout();
 
   const start = n.beat("miss").from;
+  const aggAt = n.word("miss", "agg");
   const groupAt = n.word("miss", "one row per group");
   const transAt = n.word("transform", "Transform");
   const handsAt = n.word("transform", "hands each total back");
@@ -96,7 +97,7 @@ export const ShapesScene: React.FC = () => {
 
       {/* ── agg: three rows ── */}
       <Ink at={start} dur={12} style={{ left: D_X, top: y(LABEL_Y) }}>
-        <Code parts={[{ text: '.agg("sum")', mark: { at: groupAt - 2, out: transAt - 4 } }]} size={24} />
+        <Code parts={[{ text: '.agg("sum")', mark: { at: aggAt - 2, out: transAt - 4 } }]} size={24} />
       </Ink>
       <Header x={D_X} top={y(D_HEADER)} width={D_W} at={start - 14} cols={KEY_COLS} />
       {AGG.map((a, k) => (

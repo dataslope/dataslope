@@ -133,13 +133,13 @@ export const script: NarrationScript = {
     },
     {
       id: "ask-so",
-      text: "So it isn't a shortage of servers. That would have slowed the middle as well.",
+      text: "So it's probably not a shortage of servers. That would usually slow the middle as well.",
       pauseAfter: 0.7,
     },
     { id: "when", text: "Since when, and what changed? Since two minutes past two. A release went out at two." },
     {
       id: "safe",
-      text: "Can it be undone safely? Yes. It added one field to the response, and changed nothing in the database.",
+      text: "Can it be undone safely? Yes. It added one field, which the app can do without, and changed nothing in the database.",
       pauseAfter: 0.7,
     },
     {
@@ -217,19 +217,19 @@ export const script: NarrationScript = {
     },
     {
       id: "guard",
-      text: "The release did have a test. It used two parcels, so it passed. Add one that counts queries, and fails if twenty parcels take more than two do. And put the alert on p ninety-five, since the middle barely moved.",
+      text: "The release did have a test. It used two parcels, so it passed. Add one that counts queries, and fails if twenty parcels take more queries than two parcels do. And put the alert on p ninety-five, since the middle barely moved.",
     },
 
     // ── What you'd say ────────────────────────────────────────────────────
     {
       id: "say",
       scene: true,
-      text: "Then say it in one breath. The two o'clock release sent a query for every parcel, so our biggest accounts waited two seconds. It's rolled back, and the fix sends one query, however long the list.",
+      text: "Then say it in one breath. The two o'clock release sent a query for every parcel, so our biggest accounts waited over two seconds. It's rolled back, and the fix sends one query, however long the list.",
       pauseAfter: 0.7,
     },
     {
       id: "say-sure",
-      text: "How sure? Four hundred and one queries at five milliseconds each accounts for the two seconds. If p ninety-five climbs again while the count stays at one, I'm wrong, and I'd pull it and open a new trace.",
+      text: "How sure? Four hundred and one queries at five milliseconds each accounts for the two seconds. Still, I'd release the fix to a few servers first. If p ninety-five climbs again while the count stays at one, I'm wrong, and I'd pull it and open a new trace.",
     },
 
     // ── The close ─────────────────────────────────────────────────────────

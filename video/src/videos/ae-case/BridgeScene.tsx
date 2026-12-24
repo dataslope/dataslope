@@ -11,8 +11,11 @@ import { Caption, Chip, type Col, DataTable, Drift, FALL, FIRST_READING, Headlin
 
 /** The recurring revenue on its own, at the left, before the waterfall. */
 const LINE = { x0: 210, x1: 860, top: 290, base: 760, lo: 28_000, hi: 35_000, ticks: [28_000, 30_000, 32_000, 34_000] } as const;
-const TABLE_X = 1000;
-const BADGE_X = 1560;
+const TABLE_X = 950;
+const BADGE_X = 1480;
+/** What an interviewer calls the four, said after them and set beside them. */
+const NAME_X = 1676;
+const NAMES: Record<Kind, string> = { started: "new", up: "expansion", down: "contraction", stopped: "churn" };
 
 const COLS: Col[] = [{ name: "subscription_id" }, { name: "May", numeric: true }, { name: "June", numeric: true }];
 const TONE: Record<Kind, "blue" | "red"> = { started: "blue", up: "blue", down: "red", stopped: "red" };
@@ -40,6 +43,12 @@ export const BridgeScene: React.FC = () => {
     down: n.word("bridge", "it went down"),
     stopped: n.word("bridge", "it stopped"),
   };
+  const nameAt: Record<Kind, number> = {
+    started: n.word("bridge", "new, expansion"),
+    up: n.word("bridge", "expansion"),
+    down: n.word("bridge", "contraction"),
+    stopped: n.word("bridge", "churn"),
+  };
   const addAt = n.word("bridge-sum", "Add the four together");
   const changeAt = n.word("bridge-sum", "you get the change");
   const juneAt = n.word("bridge-june", "Take June");
@@ -66,7 +75,7 @@ export const BridgeScene: React.FC = () => {
 
   // ── The table ──
   const rows = EXAMPLES.map((e) => [String(e.id), e.may.toFixed(2), e.june.toFixed(2)]);
-  const g = tableGeometry({ x: TABLE_X, top: y(300), cols: COLS, rows, headH: h(46), rowH: h(58), bodySize: 26, headSize: 22, pad: 22 });
+  const g = tableGeometry({ x: TABLE_X, top: y(300), cols: COLS, rows, headH: h(46), rowH: h(58), bodySize: 26, headSize: 22, pad: 18 });
 
   return (
     <AbsoluteFill>
@@ -121,6 +130,11 @@ export const BridgeScene: React.FC = () => {
         {KINDS.map((k, i) => (
           <Ink key={k} at={kindAt[k]} dur={12} style={{ left: BADGE_X, top: g.rowMid(i) - 19 }}>
             <Chip tone={TONE[k]}>{WORDS[k]}</Chip>
+          </Ink>
+        ))}
+        {KINDS.map((k, i) => (
+          <Ink key={k} at={nameAt[k]} dur={12} style={{ left: NAME_X, top: g.rowMid(i) - 18, whiteSpace: "nowrap" }}>
+            <span style={note(26, INK)}>{NAMES[k]}</span>
           </Ink>
         ))}
         {/* The four words as a sum. */}

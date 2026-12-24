@@ -64,7 +64,7 @@ export const HeapScene: React.FC = () => {
   const objectAt = n.word("refs", "object");
   const heapAt = n.word("refs", "heap");
 
-  const internedAt = n.word("literal", "interned");
+  const literalsAt = n.word("literal", "String literals");
   const twiceAt = n.word("literal", "same literal twice");
   const bothAt = n.word("literal", "both arrows");
   const sharedAt = n.word("literal", "one shared object");
@@ -84,7 +84,7 @@ export const HeapScene: React.FC = () => {
   const poolTop = y(POOL_TOP);
   const poolBottom = rowTop(0) + rowH + 34;
   const poolMid = POOL_X + OBJ_W / 2;
-  const pool = ease(frame, internedAt - 2, 16);
+  const pool = ease(frame, literalsAt - 2, 16);
 
   // Same letters: every object's "hi" carries one highlight for a moment.
   const letters = markP(frame, lettersAt - 2, differentAt + 10);

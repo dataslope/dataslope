@@ -1,5 +1,6 @@
 import React from "react";
-import { AbsoluteFill } from "remotion";
+import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { ease } from "../../components/motion";
 import { useLayout } from "../../editorial/layout";
 import { ACCENT_INK, headline, INK, INK_SOFT, label, note } from "../../editorial/style";
 import { Ink, Note } from "../../editorial/ui";
@@ -28,6 +29,7 @@ const KNOWN_IDS = ORDER_CUSTOMER_IDS.filter((v) => v !== null);
  * it, and the habit that catches the trap.
  */
 export const FixScene: React.FC = () => {
+  const frame = useCurrentFrame();
   const n = useNarration();
   const { y } = useLayout();
 
@@ -38,7 +40,8 @@ export const FixScene: React.FC = () => {
   const filterAt = n.word("filter", "filter the NULLs");
   const subqueryAt = n.word("filter", "subquery");
   const bothAt = n.word("filter", "Both return");
-  const fewerAt = n.word("rule", "fewer rows");
+  const returnsAt = n.word("rule", "returns fewer");
+  const askAt = n.word("rule", "ask what");
   const unknownsAt = n.word("rule", "unknowns");
 
   const top = y(LIST_Y);
@@ -86,7 +89,7 @@ export const FixScene: React.FC = () => {
         Take the unknown out.
       </Ink>
       <Ink
-        at={fewerAt - 6}
+        at={returnsAt - 6}
         dur={22}
         style={{
           left: LEFT - 2,
@@ -96,10 +99,13 @@ export const FixScene: React.FC = () => {
           whiteSpace: "nowrap",
         }}
       >
-        Fewer rows than you expected? Look for the{" "}
-        <Underline at={unknownsAt} color={TRUTH.unknown.lamp}>
-          unknowns.
-        </Underline>
+        Fewer rows than you expected?{" "}
+        <span style={{ opacity: ease(frame, askAt - 2, 14) }}>
+          Look for the{" "}
+          <Underline at={unknownsAt} color={TRUTH.unknown.lamp}>
+            unknowns.
+          </Underline>
+        </span>
       </Ink>
 
       <Fig n="5" at={start - 8} x={LEFT} y={y(FIG_Y)}>

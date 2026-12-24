@@ -35,8 +35,19 @@ export const DeptScene: React.FC = () => {
   const rowsAt = n.word("split", "one at a time");
   const fourAt = n.word("four", "four of the six");
   const deptAAt = n.word("four", "department A");
+  const womenAAt = n.word("four", "eighty-two");
+  const menAAt = n.word("four", "sixty-two");
   const otherAt = n.word("two", "other two");
+  const byAt = n.word("two", "less than");
   const bandA = ease(frame, deptAAt - 4, 10) * (1 - ease(frame, otherAt - 6, 10));
+
+  /** Department A's two rates grow as they are read out, and settle back after. */
+  const said: Record<Group, number> = {
+    women: ease(frame, womenAAt - 2, 12) * (1 - ease(frame, otherAt - 6, 10)),
+    men: ease(frame, menAAt - 2, 12) * (1 - ease(frame, otherAt - 6, 10)),
+  };
+  /** The two rows where men lead, marked while they are talked about. */
+  const bandTwo = ease(frame, otherAt - 2, 12) * (1 - ease(frame, n.beat("question").from - 4, 10));
 
   return (
     <AbsoluteFill>
@@ -80,6 +91,15 @@ export const DeptScene: React.FC = () => {
         }}
       />
 
+      {DEPTS.map((d, i) =>
+        d.gap > 0 ? null : (
+          <div
+            key={d.dept}
+            style={{ position: "absolute", left: 100, width: 1720, top: y(ROW_Y(i)) - 42, height: 84, background: HIGHLIGHT, opacity: bandTwo * 0.45 }}
+          />
+        ),
+      )}
+
       <Ink at={fourAt - 4} dur={14} style={{ left: GAP_X, top: y(240) }}>
         <span style={label(22, INK_SOFT)}>Women minus men</span>
       </Ink>
@@ -92,7 +112,9 @@ export const DeptScene: React.FC = () => {
         const trail: Group = lead === "women" ? "men" : "women";
         // The larger dot is drawn first so the smaller one stays visible.
         const order: Group[] = d.men.applied >= d.women.applied ? ["men", "women"] : ["women", "men"];
-        const gapAt = d.gap > 0 ? fourAt + 8 + i * 4 : otherAt + 4 + i * 3;
+        const gapAt = d.gap > 0 ? fourAt + 8 + i * 4 : byAt + i * 3;
+        const band = i === 0 ? bandA : d.gap > 0 ? 0 : bandTwo;
+        const size = (g: Group) => 22 + (i === 0 ? 12 * said[g] : 0);
         // A label that would run into the 0% line goes above its dot instead.
         const trailX = px(d[trail].rate) - radius(d[trail].applied) - 10;
         const trailAbove = trailX < PX0 + 56;
@@ -126,20 +148,20 @@ export const DeptScene: React.FC = () => {
             <Note
               at={at + 6}
               x={trailAbove ? px(d[trail].rate) : trailX}
-              y={trailAbove ? cy - radius(d[trail].applied) - 32 : cy - 14}
+              y={trailAbove ? cy - radius(d[trail].applied) - 32 : cy - size(trail) * 0.64}
               align={trailAbove ? "left" : "right"}
               style={trailAbove ? { transform: "translateX(-50%)" } : undefined}
             >
-              <span style={{ ...note(22, onTint(COLOR_INK[trail], i === 0 ? bandA : 0)), fontWeight: 500 }}>{Math.round(d[trail].rate * 100)}%</span>
+              <span style={{ ...note(size(trail), onTint(COLOR_INK[trail], band)), fontWeight: 500 }}>{Math.round(d[trail].rate * 100)}%</span>
             </Note>
-            <Note at={at + 6} x={px(d[lead].rate) + radius(d[lead].applied) + 10} y={cy - 14}>
-              <span style={{ ...note(22, onTint(COLOR_INK[lead], i === 0 ? bandA : 0)), fontWeight: 500 }}>{Math.round(d[lead].rate * 100)}%</span>
+            <Note at={at + 6} x={px(d[lead].rate) + radius(d[lead].applied) + 10} y={cy - size(lead) * 0.64}>
+              <span style={{ ...note(size(lead), onTint(COLOR_INK[lead], band)), fontWeight: 500 }}>{Math.round(d[lead].rate * 100)}%</span>
             </Note>
 
             <Note at={gapAt} x={GAP_X} y={cy - 19}>
               <span
                 style={{
-                  ...note(28, d.gap > 0 ? INK : COLOR_INK[lead]),
+                  ...note(28, d.gap > 0 ? INK : onTint(COLOR_INK[lead], band)),
                   fontWeight: 500,
                   padding: "0 8px",
                   marginLeft: -8,

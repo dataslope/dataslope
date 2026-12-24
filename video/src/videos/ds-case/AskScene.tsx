@@ -147,7 +147,7 @@ export const AskScene: React.FC = () => {
           </text>
         </Svg>
         <Say x={day(MAY)} y={lane + 58} at={firstAt} center style={line(25)}>
-          1 June: predict
+          June 1: predict
         </Say>
         <Say x={day(MAY) + 16} y={lane - 82} at={Math.max(thirtyAt, countsAt)} style={line(25, CANCEL_INK)}>
           Cancels in these thirty days
