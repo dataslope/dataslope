@@ -83,6 +83,7 @@ script-runner-src/__pycache__/
 /public/chart-svgs/
 /public/_gen/
 /lib/generated/created-at.js
+/lib/generated/lesson-dates.js
 
 # Playground audit output (e2e/playground-audit.spec.ts)
 audit-results/

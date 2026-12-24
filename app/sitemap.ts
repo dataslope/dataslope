@@ -3,88 +3,49 @@
  * indexes, every prerendered lesson, every challenge, and the playground
  * landing pages. The raw-Markdown mirrors and dev-only `/fumadocs-dev`
  * gallery are intentionally omitted, consistent with `app/robots.ts`.
+ *
+ * `lastModified` is set only where the build can prove it, which is the
+ * lessons (scripts/build-lesson-dates.mjs): search engines stop trusting the
+ * dates of a sitemap that stamps everything with the last deploy. They ignore
+ * `priority` and `changeFrequency`, so neither is here.
  */
 import type { MetadataRoute } from "next";
 import { courseSource, interviewSource } from "@/lib/source";
 import { SITE_URL } from "@/lib/site";
 import { getPlaygroundPaths } from "@/lib/playgrounds";
 import { getChallengeSlugs } from "@/lib/challenges";
+import lessonDates from "@/lib/generated/lesson-dates";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const abs = (path: string) => new URL(path, SITE_URL).toString();
+  // Keyed by path so no entry is ever emitted twice.
+  const entries = new Map<string, string | undefined>();
 
-  // Keyed by absolute URL so no entry is ever emitted twice.
-  const entries = new Map<string, MetadataRoute.Sitemap[number]>();
-
-  entries.set(abs("/"), {
-    url: abs("/"),
-    changeFrequency: "weekly",
-    priority: 1,
-  });
-
-  entries.set(abs("/pricing"), {
-    url: abs("/pricing"),
-    changeFrequency: "monthly",
-    priority: 0.8,
-  });
+  entries.set("/", undefined);
+  entries.set("/pricing", undefined);
 
   // Catalog index pages are not source pages, so they're added explicitly.
-  entries.set(abs("/courses"), {
-    url: abs("/courses"),
-    changeFrequency: "weekly",
-    priority: 0.9,
-  });
-
+  entries.set("/courses", undefined);
   for (const page of courseSource.getPages()) {
-    const url = abs(page.url);
-    entries.set(url, {
-      url,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    });
+    entries.set(page.url, lessonDates[`courses/${page.path}`]);
   }
 
-  entries.set(abs("/interview-prep"), {
-    url: abs("/interview-prep"),
-    changeFrequency: "weekly",
-    priority: 0.9,
-  });
-
+  entries.set("/interview-prep", undefined);
   for (const page of interviewSource.getPages()) {
-    const url = abs(page.url);
-    entries.set(url, {
-      url,
-      changeFrequency: "monthly",
-      priority: 0.7,
-    });
+    entries.set(page.url, lessonDates[`interview/${page.path}`]);
   }
 
   // The challenge catalog and every workspace. Every slug is prerendered, so
   // each entry here is a real page.
-  entries.set(abs("/challenges"), {
-    url: abs("/challenges"),
-    changeFrequency: "weekly",
-    priority: 0.9,
-  });
-
+  entries.set("/challenges", undefined);
   for (const slug of getChallengeSlugs()) {
-    const url = abs(`/challenges/${slug}`);
-    entries.set(url, {
-      url,
-      changeFrequency: "monthly",
-      priority: 0.6,
-    });
+    entries.set(`/challenges/${slug}`, undefined);
   }
 
-  // Playground hub + per-language landing pages (indexable, see app/robots.ts).
-  for (const path of getPlaygroundPaths()) {
-    const url = abs(path);
-    entries.set(url, {
-      url,
-      changeFrequency: "monthly",
-      priority: path === "/playground" ? 0.8 : 0.6,
-    });
-  }
+  // Playground hub + per-language landing pages.
+  for (const path of getPlaygroundPaths()) entries.set(path, undefined);
 
-  return [...entries.values()];
+  return [...entries].map(([path, lastModified]) => ({
+    url: new URL(path, SITE_URL).toString(),
+    ...(lastModified ? { lastModified } : {}),
+  }));
 }
