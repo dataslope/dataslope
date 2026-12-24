@@ -1,0 +1,82 @@
+.shell {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  overflow: hidden;
+  background-color: #fff;
+  padding: 2rem 1.25rem;
+}
+@media (min-width: 48rem) {
+  .shell {
+    background-color: var(--ui-muted);
+    padding: 2.5rem;
+  }
+}
+:global(.dark) .shell {
+  background-color: #121212;
+  --ui-card: #121212;
+}
+
+.themeToggle {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 20;
+}
+
+.column {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  width: 100%;
+  max-width: 28rem;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  align-self: center;
+}
+
+.brandMark {
+  position: relative;
+  top: 1px;
+  height: 13px;
+  width: auto;
+  transition-property: transform, translate, scale, rotate;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 200ms;
+}
+@media (hover: hover) {
+  .brand:hover .brandMark {
+    rotate: 8deg;
+  }
+}
+
+.brandName {
+  font-size: 1.125rem;
+  line-height: 1.5556;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: #121212;
+  transition-property: transform, translate, scale, rotate;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 200ms;
+}
+@media (hover: hover) {
+  .brand:hover .brandName {
+    translate: 0.125rem 0;
+  }
+}
+:global(.dark) .brandName {
+  color: #fff;
+}

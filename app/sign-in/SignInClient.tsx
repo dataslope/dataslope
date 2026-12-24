@@ -22,6 +22,7 @@ import {
   TermsNote,
 } from "../_components/auth/authBlocks";
 import { isSafeReturnPath, readReturnTo } from "../_components/auth/returnTo";
+import styles from "./SignInClient.module.css";
 
 /** Post-sign-in destination when no return path is known; see resolveCallbackUrl. */
 const FALLBACK_CALLBACK_URL = "/dashboard/account";
@@ -159,7 +160,7 @@ export function SignInClient({
 
   if (!isPending && session) {
     return (
-      <p className="text-muted-foreground text-center text-sm">
+      <p className={styles.redirecting}>
         You&apos;re signed in, redirecting…
       </p>
     );
@@ -321,17 +322,17 @@ export function SignInClient({
   const socialVerb = isSignup ? "Sign up" : "Login";
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className={styles.layout}>
       <AuthCard title={title} description={subtitle}>
         <form onSubmit={handleSubmit}>
-          <div className="grid gap-6">
+          <div className={styles.form}>
             {!isForgot && (
               <>
-                <div className="flex flex-col gap-4">
+                <div className={styles.providers}>
                   <Button
                     variant="outline"
                     type="button"
-                    className="border-border w-full"
+                    className={styles.provider}
                     disabled={busy}
                     onClick={() => void startSocial("google")}
                   >
@@ -350,7 +351,7 @@ export function SignInClient({
                   <Button
                     variant="outline"
                     type="button"
-                    className="border-border w-full"
+                    className={styles.provider}
                     disabled={busy}
                     onClick={() => void startSocial("github")}
                   >
@@ -371,7 +372,7 @@ export function SignInClient({
               </>
             )}
 
-            <div className="grid gap-3">
+            <div className={styles.field}>
               <Label htmlFor="auth-email">Email</Label>
               <Input
                 id="auth-email"
@@ -387,21 +388,21 @@ export function SignInClient({
                 aria-describedby={emailError ? "auth-email-error" : undefined}
               />
               {emailError && (
-                <p id="auth-email-error" className="text-destructive text-sm">
+                <p id="auth-email-error" className={styles.fieldError}>
                   Enter a valid email address
                 </p>
               )}
             </div>
 
             {!isForgot && (
-              <div className="grid gap-3">
-                <div className="flex items-center">
+              <div className={styles.field}>
+                <div className={styles.passwordRow}>
                   <Label htmlFor="auth-password">Password</Label>
                   {isSignin && (
                     <button
                       type="button"
                       onClick={() => go("forgot")}
-                      className="ml-auto inline-flex items-center gap-1 text-sm font-medium text-[var(--ds-blue-500)] underline-offset-4 hover:underline"
+                      className={styles.forgot}
                     >
                       <KeyRound size={14} aria-hidden="true" />
                       Forgot your password?
@@ -421,7 +422,7 @@ export function SignInClient({
                 {isSignup && (
                   <p
                     id="auth-password-hint"
-                    className={`text-sm ${pwOk ? "text-[var(--ds-green-700,#008b03)]" : "text-muted-foreground"}`}
+                    className={`${styles.hint} ${pwOk ? styles.hintMet : styles.hintUnmet}`}
                   >
                     {pwOk ? "Strong enough, looks good." : "At least 8 characters."}
                   </p>
@@ -432,7 +433,7 @@ export function SignInClient({
             {error && (
               <p
                 role="alert"
-                className="border-destructive/30 bg-destructive/10 text-destructive rounded-md border px-3 py-2 text-sm"
+                className={styles.error}
               >
                 {error}
               </p>
@@ -440,7 +441,7 @@ export function SignInClient({
             {notice && (
               <p
                 role="status"
-                className="bg-muted text-foreground rounded-md px-3 py-2 text-sm"
+                className={styles.notice}
               >
                 {notice}
               </p>
@@ -448,7 +449,7 @@ export function SignInClient({
 
             <Button
               type="submit"
-              className="w-full bg-[var(--ds-blue-500)] text-white hover:bg-[var(--ds-blue-550)]"
+              className={styles.submit}
               disabled={busy}
             >
               {submitting ? (
@@ -464,7 +465,7 @@ export function SignInClient({
               )}
             </Button>
 
-            <div className="text-center text-sm">
+            <div className={styles.backRow}>
               {isForgot ? (
                 <AuthLinkButton
                   onClick={() => go("signin")}

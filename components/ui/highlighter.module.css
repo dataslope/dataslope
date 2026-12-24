@@ -1,0 +1,7 @@
+@layer components {
+  .highlighter {
+    position: relative;
+    display: inline-block;
+    background-color: transparent;
+  }
+}

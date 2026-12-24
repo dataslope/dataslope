@@ -35,6 +35,7 @@ import {
 import { formatTagLabel } from "@/lib/tagLabels";
 import type { CatalogCourse } from "@/lib/courseCatalog";
 import { CourseCard } from "@/app/courses/_components/CourseCard";
+import styles from "./CoursesSection.module.css";
 
 // (Type-only import cycle with lib/courseCatalog is fine, erased at build.)
 export interface CourseTags {
@@ -111,12 +112,10 @@ export function CoursesSection({ courses }: { courses: CatalogCourse[] }) {
     : Star;
 
   return (
-    <section id="courses" className="mx-auto w-full max-w-5xl px-4 sm:px-6">
-      <div className="mb-8 text-center">
-        <h2 className="text-4xl font-semibold tracking-tight text-[var(--ds-gray-900)] sm:text-5xl dark:text-white">
-          Free Courses
-        </h2>
-        <p className="mt-8 text-base text-[var(--ds-gray-900)] sm:text-lg dark:text-white">
+    <section id="courses" className={styles.section}>
+      <div className={styles.header}>
+        <h2 className={styles.heading}>Free Courses</h2>
+        <p className={styles.lead}>
           Hands-on, browser-based tracks across data and engineering.
         </p>
       </div>
@@ -125,24 +124,24 @@ export function CoursesSection({ courses }: { courses: CatalogCourse[] }) {
           compact dropdown styled like the interactive preview's language
           picker. The default is a hand-curated ranking (lib/courseCatalog.ts),
           not "Most popular", there are no usage analytics yet. */}
-      <div className="mb-6 flex justify-center">
+      <div className={styles.filters}>
         <Select.Root
           value={topic ?? ""}
           onValueChange={(next) => setTopic(next ? next : null)}
         >
           <Select.Trigger
             aria-label="Filter courses by topic"
-            className={`${HOME_SELECT_TRIGGER} min-w-52 justify-between`}
+            className={`${styles.trigger} ${HOME_SELECT_TRIGGER}`}
           >
             <ActiveTopicIcon
               size={16}
               aria-hidden="true"
-              className="shrink-0 text-[var(--ds-gray-500)] dark:text-[var(--ds-gray-400)]"
+              className={styles.topicIcon}
             />
-            <Select.Value className="flex-1 truncate text-left">
+            <Select.Value className={styles.value}>
               {activeTopicLabel}
             </Select.Value>
-            <Select.Icon className="text-[var(--ds-gray-500)] dark:text-white/70">
+            <Select.Icon className={styles.chevron}>
               <ChevronDown size={14} />
             </Select.Icon>
             <HomeSelectBeam />
@@ -151,9 +150,9 @@ export function CoursesSection({ courses }: { courses: CatalogCourse[] }) {
             <Select.Positioner
               sideOffset={6}
               alignItemWithTrigger={false}
-              className="z-50"
+              className={styles.positioner}
             >
-              <Select.Popup className={`${HOME_SELECT_POPUP} min-w-52`}>
+              <Select.Popup className={`${styles.popup} ${HOME_SELECT_POPUP}`}>
                 {[
                   { value: "", label: "Featured", Icon: Star },
                   ...topics.map((d) => ({
@@ -180,22 +179,19 @@ export function CoursesSection({ courses }: { courses: CatalogCourse[] }) {
       {/* Up to four cards, the same card component the /courses catalog
           renders. Cards carry their own vertical padding (py-6), so the grid
           only adds a column gap. */}
-      <div className="grid gap-x-10 sm:grid-cols-2">
+      <div className={styles.grid}>
         {shown.map((course) => (
           <CourseCard key={course.slug} course={course} />
         ))}
       </div>
 
-      <div className="mt-6 text-center">
-        <Link
-          href="/courses"
-          className="group inline-flex items-center gap-2 rounded-lg px-4 py-2 text-lg font-medium tracking-tight text-[var(--ds-blue-700)] dark:text-[var(--ds-blue-400)]"
-        >
+      <div className={styles.more}>
+        <Link href="/courses" className={styles.moreLink}>
           <GraduationCap size={18} aria-hidden="true" />
           Browse all {courses.length} courses
           <ArrowRight
             size={18}
-            className="transition-transform group-hover:translate-x-1"
+            className={styles.moreArrow}
             aria-hidden="true"
           />
         </Link>

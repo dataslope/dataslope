@@ -74,10 +74,12 @@ underlying tools keep their own upstream licenses.
 
 Dataslope is built on many open-source packages declared in `package.json`,
 each under its own license as published on npm, for example Next.js (MIT),
-React (MIT), Better Auth (MIT), fumadocs (MIT), cobe (MIT), Tailwind CSS (MIT),
-Radix / Base UI primitives and shadcn/Magic UI-derived components (MIT), and
-lucide-react (ISC). Refer to each package's own `LICENSE` for the authoritative
-terms.
+React (MIT), Better Auth (MIT), fumadocs (MIT), cobe (MIT), Radix / Base UI
+primitives and shadcn/Magic UI-derived components (MIT), and lucide-react (ISC).
+Refer to each package's own `LICENSE` for the authoritative terms.
+
+`app/reset.css` is adapted from Tailwind CSS's Preflight (MIT, copyright
+Tailwind Labs, Inc.).
 
 Build-time only: the lesson charts are rendered by **Observable Plot** (ISC)
 into SVG by `scripts/build-charts.mjs`, using **linkedom** (ISC) for a DOM. Both

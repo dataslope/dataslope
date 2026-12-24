@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./brand.css";
 import "./globals.css";
+import "./tokens.css";
 import { OG_IMAGE, SITE_NAME, SITE_URL } from "@/lib/site";
 import NavigationLoadingIndicator from "@/app/_components/NavigationLoadingIndicator";
 import SkipToContent from "@/app/_components/SkipToContent";

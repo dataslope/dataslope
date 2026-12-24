@@ -35,6 +35,7 @@ import {
   type HomeSqlChallenge,
   type HomeWebBlock,
 } from "./challenges";
+import styles from "./HeroInteractive.module.css";
 
 // The editor/runtime-backed cards are heavy (CodeMirror + a WASM runtime), so
 // they're code-split and rendered client-only, only the active tab mounts.
@@ -42,9 +43,9 @@ import {
 // its fill must be fully opaque (the page-surface token, not a translucent
 // tint), otherwise the rings show through while a tab's card loads.
 const CardLoading = () => (
-  <div className="flex min-h-[26rem] flex-col items-center justify-center gap-3 rounded-2xl border border-[var(--ds-gray-200)] bg-[var(--color-fd-background)] text-sm text-[var(--ds-gray-500)] dark:border-white/10">
+  <div className={styles.loading}>
     <Loader2
-      className="size-6 animate-spin text-[var(--ds-blue-500)]"
+      className={styles.loadingIcon}
       aria-hidden="true"
     />
     Loading…
@@ -82,7 +83,7 @@ function OptionIcon({ id }: { id: string }) {
   if (!Icon) return null;
   const factor = LANGUAGE_ICON_SIZE_FACTOR[id] ?? 1;
   return (
-    <span className="inline-flex shrink-0 items-center" aria-hidden="true">
+    <span className={styles.glyph} aria-hidden="true">
       <Icon size={Math.round(16 * factor)} />
     </span>
   );
@@ -102,8 +103,8 @@ function PickerSelect({
 }) {
   const active = options.find((o) => o.value === value);
   return (
-    <div className="flex items-center gap-2">
-      <span className="text-xs font-medium uppercase tracking-wide text-[var(--ds-gray-500)]">
+    <div className={styles.picker}>
+      <span className={styles.pickerLabel}>
         {label}
       </span>
       <Select.Root
@@ -116,14 +117,14 @@ function PickerSelect({
             (--color-fd-background) so it reads as part of the page. */}
         <Select.Trigger
           aria-label={label}
-          className={`${HOME_SELECT_TRIGGER} min-w-40 justify-between`}
+          className={`${styles.trigger} ${HOME_SELECT_TRIGGER}`}
         >
           {active && <OptionIcon id={active.iconId} />}
           {/* Explicit label: a bare <Select.Value/> shows the raw value. */}
-          <Select.Value className="flex-1 truncate text-left">
+          <Select.Value className={styles.value}>
             {active?.label ?? value}
           </Select.Value>
-          <Select.Icon className="text-[var(--ds-gray-500)] dark:text-white/70">
+          <Select.Icon className={styles.chevron}>
             <ChevronDown size={14} />
           </Select.Icon>
           <HomeSelectBeam />
@@ -132,9 +133,9 @@ function PickerSelect({
           <Select.Positioner
             sideOffset={6}
             alignItemWithTrigger={false}
-            className="z-50"
+            className={styles.positioner}
           >
-            <Select.Popup className={`${HOME_SELECT_POPUP} min-w-44`}>
+            <Select.Popup className={`${styles.popup} ${HOME_SELECT_POPUP}`}>
               {options.map((o) => (
                 <Select.Item
                   key={o.value}
@@ -153,11 +154,11 @@ function PickerSelect({
   );
 }
 
-/** Centered row wrapper for a panel's picker / control strip. `z-20` lifts
+/** Centered row wrapper for a panel's picker / control strip. The z-index lifts
  *  it above the RippleFrame's ripple (a later sibling that would otherwise
  *  paint its rings over these opaque controls). */
 function ControlRow({ children }: { children: React.ReactNode }) {
-  return <div className="relative z-20 flex justify-center">{children}</div>;
+  return <div className={styles.controls}>{children}</div>;
 }
 
 /**
@@ -186,24 +187,25 @@ function RippleFrame({ children }: { children: React.ReactNode }) {
   const circleGap = Math.round((maxCircle - mainCircleSize) / (NUM_CIRCLES - 1));
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className={styles.rippleFrame}>
       {/* Largest-circle-sized box centered on the card. No overflow clip —
-          the rings spill slightly; <main>'s overflow-x-clip protects the page. */}
+          the rings spill slightly; <main>'s `overflow-x: clip` protects the
+          page. */}
       <div
-        className="pointer-events-none absolute left-1/2 top-1/2 z-0 -translate-x-1/2 -translate-y-1/2"
+        className={styles.rippleLayer}
         style={{ width: maxCircle, height: maxCircle }}
       >
         {/* Drop the Ripple's built-in mask (it would hide the rings); they
             fade via their own decreasing opacity. */}
         <Ripple
-          className="[mask-image:none]"
+          className={styles.ripple}
           mainCircleOpacity={0.26}
           mainCircleSize={mainCircleSize}
           circleGap={circleGap}
           numCircles={NUM_CIRCLES}
         />
       </div>
-      <div className="relative z-10">{children}</div>
+      <div className={styles.rippleContent}>{children}</div>
     </div>
   );
 }
@@ -213,7 +215,7 @@ function CodeChallengePanel() {
   const challenge =
     CODE_CHALLENGES.find((c) => c.adapter === adapterId) ?? CODE_CHALLENGES[0];
   return (
-    <div className="flex flex-col gap-4">
+    <div className={styles.panel}>
       <ControlRow>
         <PickerSelect
           label="Language"
@@ -246,7 +248,7 @@ function SqlChallengePanel() {
   const challenge =
     SQL_CHALLENGES.find((c) => c.dialect === dialect) ?? SQL_CHALLENGES[0];
   return (
-    <div className="flex flex-col gap-4">
+    <div className={styles.panel}>
       <ControlRow>
         <PickerSelect
           label="Dialect"
@@ -281,7 +283,7 @@ function WebPanel() {
   const block =
     WEB_CODE_BLOCKS.find((b) => b.flavor === flavor) ?? WEB_CODE_BLOCKS[0];
   return (
-    <div className="flex flex-col gap-4">
+    <div className={styles.panel}>
       <ControlRow>
         <PickerSelect
           label="Flavor"
@@ -310,7 +312,7 @@ function WebPanel() {
 function McqPanel() {
   const [index, setIndex] = useState(0);
   return (
-    <div className="flex flex-col gap-4">
+    <div className={styles.panel}>
       {/* Numbered button group (shadcn) to pick which question to try. */}
       <ControlRow>
         <ButtonGroup aria-label="Choose a question">
@@ -323,11 +325,7 @@ function McqPanel() {
                 aria-label={`Question ${i + 1}`}
                 aria-pressed={active}
                 onClick={() => setIndex(i)}
-                className={
-                  active
-                    ? "relative z-10 inline-flex size-9 cursor-pointer items-center justify-center rounded-md border border-[var(--ds-blue-500)] bg-[var(--ds-blue-500)] text-sm font-semibold text-white transition-colors duration-200"
-                    : "inline-flex size-9 cursor-pointer items-center justify-center rounded-md border border-[var(--ds-gray-200)] bg-[var(--color-fd-background)] text-sm font-medium text-[var(--ds-gray-700)] transition-colors duration-200 hover:bg-[var(--ds-gray-100)] dark:border-white/10 dark:text-[var(--ds-gray-200)] dark:hover:bg-white/10"
-                }
+                className={active ? styles.question : styles.questionPlain}
               >
                 {i + 1}
               </button>
@@ -350,10 +348,10 @@ export function HeroInteractive() {
   const [tab, setTab] = useState<TabId>("code");
 
   return (
-    <div className="relative mx-auto w-full max-w-3xl">
+    <div className={styles.hero}>
       {/* Tab bar; margins give the underline room and keep wrapped rows from
           crowding on narrow screens. */}
-      <div className="relative z-10 mb-10 flex flex-wrap items-center justify-center gap-x-1 gap-y-3 sm:gap-x-6">
+      <div className={styles.tabs}>
         {TABS.map((t) => {
           const active = t.id === tab;
           const Icon = t.icon;
@@ -362,11 +360,7 @@ export function HeroInteractive() {
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={
-                active
-                  ? "relative inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-2 text-base font-semibold text-[var(--ds-gray-900)] transition-[color,translate] hover:-translate-y-0.5 dark:text-white"
-                  : "relative inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-2 text-base font-medium text-[var(--ds-gray-500)] transition-[color,translate] hover:-translate-y-0.5 hover:text-[var(--ds-gray-800)] dark:text-[var(--ds-gray-400)] dark:hover:text-[var(--ds-gray-100)]"
-              }
+              className={active ? styles.tabActive : styles.tab}
             >
               <Icon size={16} aria-hidden="true" />
               {t.label}
@@ -376,7 +370,7 @@ export function HeroInteractive() {
                 <motion.span
                   layoutId="hero-tab-underline"
                   transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                  className="absolute inset-x-0 bottom-0 mx-auto hidden h-0.5 w-5 rounded-full bg-current sm:block"
+                  className={styles.tabUnderline}
                 />
               )}
             </button>

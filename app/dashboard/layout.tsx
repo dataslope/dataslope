@@ -2,7 +2,7 @@
 // sidebar + top bar). A server component that loads the CSS the shell needs;
 // the shell itself is the client component StudioShell. The theme is applied
 // to <html> before first paint by app/layout.tsx.
-import "@/app/tailwind.css";
+import "@/app/reset.css";
 import "./_studio/studio.css";
 import { StudioShell } from "./_studio/StudioShell";
 

@@ -1,0 +1,15 @@
+.glyph {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.icon {
+  display: block;
+}
+
+.headingTone {
+  color: var(--ds-gray-900);
+}
+:global(.dark) .headingTone {
+  color: #fff;
+}

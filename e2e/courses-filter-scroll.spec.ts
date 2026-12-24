@@ -91,9 +91,12 @@ test("on mobile the list clears the sticky filter bar", async ({ page }) => {
   await page.getByLabel("Filter by language").selectOption("css");
   await page.waitForTimeout(1200);
 
-  const barBottom = await page
-    .locator("div.sticky.top-11")
-    .evaluate((el) => Math.round(el.getBoundingClientRect().bottom));
+  const barBottom = await page.getByLabel("Filter by language").evaluate((el) => {
+    let bar = el.parentElement;
+    while (bar && getComputedStyle(bar).position !== "sticky") bar = bar.parentElement;
+    if (!bar) throw new Error("the filter bar is not sticky");
+    return Math.round(bar.getBoundingClientRect().bottom);
+  });
   expect(await listTop(page)).toBeGreaterThanOrEqual(barBottom);
   await expect(page.locator("a[href^='/courses/']").first()).toBeInViewport();
 });

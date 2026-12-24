@@ -1,0 +1,136 @@
+.card {
+  background-color: var(--ui-card);
+  color: var(--ui-card-foreground);
+}
+@media (min-width: 48rem) {
+  .card {
+    border-radius: 14px;
+  }
+}
+
+.cardHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding-bottom: 1.5rem;
+  text-align: center;
+}
+@media (min-width: 48rem) {
+  .cardHeader {
+    padding: 1.5rem;
+  }
+}
+
+.cardTitle {
+  font-size: 1.25rem;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+.cardDescription {
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  text-wrap: balance;
+  color: var(--ui-muted-foreground);
+}
+
+@media (min-width: 48rem) {
+  .cardContent {
+    padding: 1.5rem;
+    padding-top: 0;
+  }
+}
+
+.separator {
+  position: relative;
+  text-align: center;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+}
+.separator::after {
+  position: absolute;
+  inset: 0;
+  top: 50%;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  border-top: 1px solid var(--ui-border);
+  content: "";
+}
+
+.separatorLabel {
+  position: relative;
+  z-index: 10;
+  background-color: var(--ui-card);
+  padding-inline: 0.5rem;
+  color: var(--ui-muted-foreground);
+}
+
+.password {
+  position: relative;
+}
+
+.passwordInput {
+  padding-right: 2.5rem;
+}
+
+.passwordToggle {
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  display: flex;
+  width: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  color: var(--ui-muted-foreground);
+}
+@media (hover: hover) {
+  .passwordToggle:hover {
+    color: var(--ui-foreground);
+  }
+}
+
+.spinner {
+  width: 0.875rem;
+  height: 0.875rem;
+  animation: spin 1s linear infinite;
+  border-radius: 9999px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+}
+
+.authLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 500;
+  color: var(--ds-blue-500);
+  text-underline-offset: 4px;
+}
+@media (hover: hover) {
+  .authLink:hover {
+    text-decoration-line: underline;
+  }
+}
+
+.terms {
+  text-align: center;
+  font-size: 0.75rem;
+  line-height: 1.3334;
+  text-wrap: balance;
+  color: #121212;
+}
+:global(.dark) .terms {
+  color: #fff;
+}
+.terms a {
+  color: var(--ds-blue-500);
+  text-decoration-line: underline;
+  text-underline-offset: 4px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

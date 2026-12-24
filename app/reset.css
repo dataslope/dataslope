@@ -1,0 +1,254 @@
+/* The base reset for every page outside the lessons and the full-screen
+ * playgrounds: it removes the browser's default margins, borders and form
+ * styling, so components start from the same place everywhere. A route opts in
+ * by importing it. The lessons get the same reset from Fumadocs (app/docs.css).
+ *
+ * It sits in the lowest cascade layer, so any other rule wins over it.
+ * Adapted from Tailwind CSS's Preflight (MIT, see THIRD-PARTY-NOTICES.md). */
+@layer base {
+  /* Predictable boxes: no default margins, padding or borders. */
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
+
+  /* Page defaults. */
+  html,
+  :host {
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    tab-size: 4;
+    font-family: var(--font-sans, system-ui, sans-serif);
+    font-feature-settings: normal;
+    font-variation-settings: normal;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Horizontal rules. */
+  hr {
+    height: 0;
+    color: inherit;
+    border-top-width: 1px;
+  }
+
+  /* Abbreviations: the same underline in every browser. */
+  abbr:where([title]) {
+    -webkit-text-decoration: underline dotted;
+    text-decoration: underline dotted;
+  }
+
+  /* Headings look like body text until a component styles them. */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  /* Links look like the text around them until a component styles them. */
+  a {
+    color: inherit;
+    -webkit-text-decoration: inherit;
+    text-decoration: inherit;
+  }
+
+  /* Bold, also in Edge and Safari. */
+  b,
+  strong {
+    font-weight: bolder;
+  }
+
+  /* Code: JetBrains Mono, at the size of the text around it. */
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-feature-settings: normal;
+    font-variation-settings: normal;
+    font-size: 1em;
+  }
+
+  /* Small print. */
+  small {
+    font-size: 80%;
+  }
+
+  /* `sub` and `sup` without a taller line. */
+  sub,
+  sup {
+    font-size: 75%;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+  }
+
+  sub {
+    bottom: -0.25em;
+  }
+
+  sup {
+    top: -0.5em;
+  }
+
+  /* Tables without gaps, inheriting their colors. */
+  table {
+    text-indent: 0;
+    border-color: inherit;
+    border-collapse: collapse;
+  }
+
+  /* Firefox's own focus ring. */
+  :-moz-focusring:where(:not(iframe)) {
+    outline: auto;
+  }
+
+  /* Progress bars sit on the baseline. */
+  progress {
+    vertical-align: baseline;
+  }
+
+  /* `summary` keeps its marker. */
+  summary {
+    display: list-item;
+  }
+
+  /* Lists without markers. */
+  ol,
+  ul,
+  menu {
+    list-style: none;
+  }
+
+  /* Media are blocks, so no gap is left under them. */
+  img,
+  svg,
+  video,
+  canvas,
+  audio,
+  iframe,
+  embed,
+  object {
+    display: block;
+    vertical-align: middle;
+  }
+
+  /* Media never outgrow their column. */
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Form controls use the font and color around them. */
+  button,
+  input,
+  select,
+  optgroup,
+  textarea,
+  ::file-selector-button {
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    border-radius: 0;
+    background-color: transparent;
+    opacity: 1;
+  }
+
+  :where(select:is([multiple], [size])) optgroup {
+    font-weight: bolder;
+  }
+
+  :where(select:is([multiple], [size])) optgroup option {
+    padding-inline-start: 20px;
+  }
+
+  ::file-selector-button {
+    margin-inline-end: 4px;
+  }
+
+  /* Placeholders: half the text color, also in Firefox. */
+  ::placeholder {
+    opacity: 1;
+  }
+
+  /* Safari before 17 crashes on this color-mix(). */
+  @supports (not (-webkit-appearance: -apple-pay-button)) or
+    (contain-intrinsic-size: 1px) {
+    ::placeholder {
+      color: color-mix(in oklab, currentcolor 50%, transparent);
+    }
+  }
+
+  /* Text areas resize downwards only. */
+  textarea {
+    resize: vertical;
+  }
+
+  ::-webkit-search-decoration {
+    -webkit-appearance: none;
+  }
+
+  /* Date and time inputs: the same height filled, empty, and in Safari. */
+  ::-webkit-date-and-time-value {
+    min-height: 1lh;
+    text-align: inherit;
+  }
+
+  ::-webkit-datetime-edit {
+    display: inline-flex;
+  }
+
+  ::-webkit-datetime-edit-fields-wrapper {
+    padding: 0;
+  }
+
+  ::-webkit-datetime-edit,
+  ::-webkit-datetime-edit-year-field,
+  ::-webkit-datetime-edit-month-field,
+  ::-webkit-datetime-edit-day-field,
+  ::-webkit-datetime-edit-hour-field,
+  ::-webkit-datetime-edit-minute-field,
+  ::-webkit-datetime-edit-second-field,
+  ::-webkit-datetime-edit-millisecond-field,
+  ::-webkit-datetime-edit-meridiem-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-calendar-picker-indicator {
+    line-height: 1;
+  }
+
+  /* No red glow on invalid fields in Firefox. */
+  :-moz-ui-invalid {
+    box-shadow: none;
+  }
+
+  /* Buttons keep their native appearance hook, so iOS allows a radius. */
+  button,
+  input:where([type="button"], [type="reset"], [type="submit"]),
+  ::file-selector-button {
+    appearance: button;
+  }
+
+  ::-webkit-inner-spin-button,
+  ::-webkit-outer-spin-button {
+    height: auto;
+  }
+
+  /* `hidden` always hides. */
+  [hidden]:where(:not([hidden="until-found"])) {
+    display: none !important;
+  }
+}

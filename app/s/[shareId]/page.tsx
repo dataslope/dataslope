@@ -2,7 +2,7 @@
 // per request: expiry is enforced at read time, so an expired or revoked link
 // 404s. Shows only the D1 metadata; the R2 bundle is fetched only when the
 // visitor clicks "Open a copy". Shares are user content, so noindex.
-import "@/app/tailwind.css";
+import "@/app/reset.css";
 import "@/app/home.css";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -19,6 +19,7 @@ import {
 } from "@/lib/workspaces/server";
 import { parseManifest, type BundleManifest } from "@/lib/workspaces/types";
 import { OpenShareCopy } from "./OpenShareCopy";
+import styles from "./page.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -115,27 +116,27 @@ function ManifestSummary({ manifest }: { manifest: BundleManifest | null }) {
       : (manifest.tabs ?? []).map((t) => ({ label: t, detail: "query" }));
   if (entries.length === 0) return null;
   return (
-    <div className="mt-8 rounded-xl border border-[var(--ds-gray-200)] dark:border-white/10">
-      <div className="border-b border-[var(--ds-gray-200)] px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-[var(--ds-gray-500)] dark:border-white/10 dark:text-[var(--ds-gray-400)]">
+    <div className={styles.manifest}>
+      <div className={styles.manifestHeading}>
         {manifest.kind === "code" ? "Files" : "Queries"}
         {manifest.database ? ` · database: ${manifest.database}` : ""}
       </div>
-      <ul className="divide-y divide-[var(--ds-gray-100)] dark:divide-white/5">
+      <ul className={styles.files}>
         {entries.slice(0, 20).map((e, i) => (
           <li
             key={`${e.label}-${i}`}
-            className="flex items-center justify-between px-4 py-2 text-sm"
+            className={styles.file}
           >
-            <span className="truncate font-mono text-[13px] text-[var(--ds-gray-800)] dark:text-[var(--ds-gray-200)]">
+            <span className={styles.fileName}>
               {e.label}
             </span>
-            <span className="ml-4 shrink-0 text-xs text-[var(--ds-gray-400)]">
+            <span className={styles.fileSize}>
               {e.detail}
             </span>
           </li>
         ))}
         {entries.length > 20 && (
-          <li className="px-4 py-2 text-xs text-[var(--ds-gray-400)]">
+          <li className={styles.more}>
             …and {entries.length - 20} more
           </li>
         )}
@@ -157,19 +158,19 @@ export default async function SharePage({
     <>
       <div
         style={{ fontFamily: "var(--font-sans, Inter, system-ui, sans-serif)" }}
-        className="ds-home min-h-screen bg-white text-[var(--ds-gray-800)] dark:bg-[#121212] dark:text-[var(--ds-gray-100)]"
+        className={`ds-home ${styles.page}`}
       >
         <HomeNav />
-        <main className="overflow-x-clip">
-          <section className="px-4 pb-20 pt-12 sm:px-6 sm:pt-16">
-            <div className="mx-auto max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-wide text-[var(--ds-green-600)] dark:text-[var(--ds-green-400)]">
+        <main className={styles.main}>
+          <section className={styles.section}>
+            <div className={styles.inner}>
+              <p className={styles.eyebrow}>
                 Shared {share.playgroundLabel} playground
               </p>
-              <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--ds-gray-900)] sm:text-4xl dark:text-white">
+              <h1 className={styles.heading}>
                 {share.name}
               </h1>
-              <p className="mt-3 text-sm text-[var(--ds-gray-500)] dark:text-[var(--ds-gray-400)]">
+              <p className={styles.sharedOn}>
                 Shared {formatDate(share.createdAt)} ·{" "}
                 {formatBytes(share.sizeBytes)} compressed
                 {share.expiresAt
@@ -177,7 +178,7 @@ export default async function SharePage({
                   : ""}
               </p>
 
-              <div className="mt-8">
+              <div className={styles.action}>
                 <OpenShareCopy
                   shareId={share.id}
                   playground={share.playground}
@@ -187,7 +188,7 @@ export default async function SharePage({
 
               <ManifestSummary manifest={share.manifest} />
 
-              <p className="mt-8 text-sm leading-relaxed text-[var(--ds-gray-500)] dark:text-[var(--ds-gray-400)]">
+              <p className={styles.note}>
                 Dataslope playgrounds run entirely in your browser: nothing to
                 install, no server executing your code. This link holds a
                 snapshot the sharer chose to publish; it may stop working if

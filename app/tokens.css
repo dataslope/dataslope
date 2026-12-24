@@ -1,0 +1,71 @@
+/* Neutral interface colors for the shared components in components/ui and the
+ * pages built from them. Brand colors live in brand.css.
+ *
+ * The names are prefixed `--ui-` because the playground palette
+ * (app/_components/playground.css) already owns `--border`, `--primary`,
+ * `--accent` and friends, and writes some of them inline on <html>. */
+:root {
+  --ui-background: oklch(1 0 0);
+  --ui-foreground: oklch(0.145 0 0);
+  --ui-card: oklch(1 0 0);
+  --ui-card-foreground: oklch(0.145 0 0);
+  --ui-popover: oklch(1 0 0);
+  --ui-popover-foreground: oklch(0.145 0 0);
+  --ui-primary: oklch(0.205 0 0);
+  --ui-primary-foreground: oklch(0.985 0 0);
+  --ui-secondary: oklch(0.97 0 0);
+  --ui-secondary-foreground: oklch(0.205 0 0);
+  --ui-muted: oklch(0.97 0 0);
+  --ui-muted-foreground: oklch(0.556 0 0);
+  --ui-accent: oklch(0.97 0 0);
+  --ui-accent-foreground: oklch(0.205 0 0);
+  --ui-destructive: oklch(0.577 0.245 27.325);
+  --ui-border: oklch(0.922 0 0);
+  --ui-input: oklch(0.922 0 0);
+  --ui-ring: oklch(0.708 0 0);
+
+  /* Fixed shades, the same in both themes. */
+  --ui-neutral-200: oklch(92.2% 0 0);
+  --ui-neutral-300: oklch(87% 0 0);
+  --ui-neutral-400: oklch(70.8% 0 0);
+  --ui-neutral-600: oklch(43.9% 0 0);
+  --ui-neutral-700: oklch(37.1% 0 0);
+  --ui-neutral-800: oklch(26.9% 0 0);
+  --ui-neutral-900: oklch(20.5% 0 0);
+  --ui-zinc-500: oklch(55.2% 0.016 285.938);
+  --ui-red-50: oklch(97.1% 0.013 17.38);
+  --ui-red-200: oklch(88.5% 0.062 18.334);
+  --ui-red-300: oklch(80.8% 0.114 19.571);
+  --ui-red-400: oklch(70.4% 0.191 22.216);
+  --ui-red-500: oklch(63.7% 0.237 25.331);
+  --ui-red-600: oklch(57.7% 0.245 27.325);
+  --ui-red-700: oklch(50.5% 0.213 27.518);
+  --ui-amber-200: oklch(92.4% 0.12 95.746);
+  --ui-amber-500: oklch(76.9% 0.188 70.08);
+  --ui-amber-800: oklch(47.3% 0.137 46.201);
+  --ui-emerald-300: oklch(84.5% 0.143 164.978);
+  --ui-emerald-400: oklch(76.5% 0.177 163.223);
+  --ui-emerald-500: oklch(69.6% 0.17 162.48);
+  --ui-emerald-700: oklch(50.8% 0.118 165.612);
+}
+
+.dark {
+  --ui-background: oklch(0.145 0 0);
+  --ui-foreground: oklch(0.985 0 0);
+  --ui-card: oklch(0.205 0 0);
+  --ui-card-foreground: oklch(0.985 0 0);
+  --ui-popover: oklch(0.205 0 0);
+  --ui-popover-foreground: oklch(0.985 0 0);
+  --ui-primary: oklch(0.922 0 0);
+  --ui-primary-foreground: oklch(0.205 0 0);
+  --ui-secondary: oklch(0.269 0 0);
+  --ui-secondary-foreground: oklch(0.985 0 0);
+  --ui-muted: oklch(0.269 0 0);
+  --ui-muted-foreground: oklch(0.708 0 0);
+  --ui-accent: oklch(0.269 0 0);
+  --ui-accent-foreground: oklch(0.985 0 0);
+  --ui-destructive: oklch(0.704 0.191 22.216);
+  --ui-border: oklch(1 0 0 / 10%);
+  --ui-input: oklch(1 0 0 / 15%);
+  --ui-ring: oklch(0.556 0 0);
+}

@@ -1,5 +1,6 @@
-import "@/app/tailwind.css";
+import "@/app/reset.css";
 import { LegalShell } from "../_components/legal/LegalShell";
+import styles from "./page.module.css";
 
 export const metadata = {
   title: "License",
@@ -199,7 +200,7 @@ export default function LicensePage() {
           <strong>Attribution</strong>: give appropriate credit to Dataslope
           (
           <a
-            href="https://www.dataslope.com"
+            href="https://dataslope.com"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -259,7 +260,7 @@ export default function LicensePage() {
         below is provided for convenience and may not be exhaustive or
         perfectly current; consult each project for its authoritative license.
       </p>
-      <div className="overflow-x-auto">
+      <div className={styles.tableScroll}>
         <table>
           <thead>
             <tr>

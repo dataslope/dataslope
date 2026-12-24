@@ -3,11 +3,12 @@
 // Mobile is deliberately plainer — no globe (never created there) and no
 // card, so the form sits directly on a flat surface and narrow phones get
 // the horizontal room back.
-import "@/app/tailwind.css";
+import "@/app/reset.css";
 import type { ReactNode } from "react";
 import Link from "../Link";
 import { ThemePillToggle } from "../ThemePillToggle";
 import { AuthGlobe } from "./AuthGlobe";
+import styles from "./AuthPageShell.module.css";
 
 export function AuthPageShell({ children }: { children: ReactNode }) {
   return (
@@ -21,32 +22,26 @@ export function AuthPageShell({ children }: { children: ReactNode }) {
           the muted grey) below `md` is what dissolves it. Both themes then
           have a single flat surface on mobile, and `bg-card` keeps working
           unchanged for the "or continue with" separator's knockout. */}
-      <div className="relative isolate flex min-h-svh flex-col items-center justify-center gap-6 overflow-hidden bg-white px-5 py-8 md:bg-muted md:p-10 dark:bg-[#121212] dark:[--ui-card:#121212]">
+      <div className={styles.shell}>
         {/* Shared light/dark toggle, same control as the site header. */}
-        <div className="absolute right-4 top-4 z-20">
+        <div className={styles.themeToggle}>
           <ThemePillToggle />
         </div>
 
         {/* Decorative globe backdrop, bottom-centre, behind the card. */}
         <AuthGlobe />
 
-        <div className="relative z-10 flex w-full max-w-md flex-col gap-6">
+        <div className={styles.column}>
           {/* Brand lockup, same style as the home page's shared header. */}
-          <Link
-            href="/"
-            aria-label="Dataslope home"
-            className="group flex items-center justify-center gap-2 self-center"
-          >
+          <Link href="/" aria-label="Dataslope home" className={styles.brand}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/dataslope-logo-blue.svg"
               alt=""
               aria-hidden="true"
-              className="relative top-px h-[13px] w-auto transition-transform duration-200 group-hover:rotate-[8deg]"
+              className={styles.brandMark}
             />
-            <span className="text-lg font-semibold tracking-tight text-[#121212] transition-transform duration-200 group-hover:translate-x-0.5 dark:text-white">
-              Dataslope
-            </span>
+            <span className={styles.brandName}>Dataslope</span>
           </Link>
           {children}
         </div>

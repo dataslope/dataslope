@@ -1,0 +1,238 @@
+.card {
+  border-radius: 1rem;
+  padding: 1.5rem;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.avatarSkeleton {
+  width: 3.5rem;
+  height: 3.5rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+}
+
+.skeletonText {
+  flex: 1;
+}
+
+.nameSkeleton {
+  display: block;
+  height: 1rem;
+  width: 10rem;
+  border-radius: 0.25rem;
+}
+
+.emailSkeleton {
+  margin-top: 0.5rem;
+  display: block;
+  height: 0.75rem;
+  width: 14rem;
+  max-width: 100%;
+  border-radius: 0.25rem;
+}
+
+.avatar {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 9999px;
+  object-fit: cover;
+}
+
+.avatarInitial {
+  display: flex;
+  width: 3.5rem;
+  height: 3.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background-color: var(--ds-blue-600);
+  font-size: 1.25rem;
+  line-height: 1.4;
+  font-weight: 600;
+  color: #fff;
+}
+
+.identity {
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1.125rem;
+  line-height: 1.5556;
+  font-weight: 600;
+  color: var(--ds-gray-900);
+}
+:global(.dark) .name {
+  color: #fff;
+}
+
+.email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  color: var(--ds-gray-500);
+}
+
+.facts {
+  margin-top: 1.5rem;
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding-top: 1.5rem;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+}
+
+.fact {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.term {
+  color: var(--ds-gray-500);
+}
+
+.value {
+  font-weight: 500;
+  color: var(--ds-gray-900);
+}
+:global(.dark) .value {
+  color: #fff;
+}
+
+.notice {
+  margin-top: 1rem;
+  border-radius: 14px;
+  background-color: color-mix(in oklab, var(--ds-blue-600) 10%, transparent);
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  color: var(--ds-blue-600);
+}
+
+.error {
+  margin-top: 1rem;
+  border-radius: 14px;
+  background-color: color-mix(in oklab, var(--ui-red-500) 8%, transparent);
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  color: var(--ui-red-700);
+}
+:global(.dark) .error {
+  background-color: color-mix(in oklab, var(--ui-red-500) 12%, transparent);
+  color: var(--ui-red-300);
+}
+
+.primaryButton {
+  margin-top: 1.5rem;
+  display: inline-flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background-color: var(--ds-blue-600);
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  font-weight: 600;
+  color: #fff;
+  transition-property:
+    color, background-color, border-color, outline-color, text-decoration-color,
+    fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+@media (hover: hover) {
+  .primaryButton:hover {
+    background-color: var(--ds-blue-700);
+  }
+}
+.primaryButton:disabled {
+  opacity: 0.6;
+}
+
+.secondaryButton {
+  margin-top: 1.5rem;
+  display: inline-flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  border: 1px solid var(--ds-gray-200);
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  font-weight: 500;
+  color: var(--ds-gray-900);
+  transition-property:
+    color, background-color, border-color, outline-color, text-decoration-color,
+    fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+@media (hover: hover) {
+  .secondaryButton:hover {
+    background-color: var(--ds-gray-100);
+  }
+}
+.secondaryButton:disabled {
+  opacity: 0.6;
+}
+:global(.dark) .secondaryButton {
+  border-color: rgb(255 255 255 / 0.15);
+  color: #fff;
+}
+@media (hover: hover) {
+  :global(.dark) .secondaryButton:hover {
+    background-color: rgb(255 255 255 / 0.1);
+  }
+}
+
+.signOutButton {
+  margin-top: 0.75rem;
+  display: inline-flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  border: 1px solid var(--ds-gray-200);
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  font-weight: 500;
+  color: var(--ds-gray-900);
+  transition-property:
+    color, background-color, border-color, outline-color, text-decoration-color,
+    fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+@media (hover: hover) {
+  .signOutButton:hover {
+    background-color: var(--ds-gray-100);
+  }
+}
+.signOutButton:disabled {
+  opacity: 0.6;
+}
+:global(.dark) .signOutButton {
+  border-color: rgb(255 255 255 / 0.15);
+  color: #fff;
+}
+@media (hover: hover) {
+  :global(.dark) .signOutButton:hover {
+    background-color: rgb(255 255 255 / 0.1);
+  }
+}

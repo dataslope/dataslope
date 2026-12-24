@@ -1,0 +1,134 @@
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: 14px;
+  padding-inline: 0.5rem;
+  padding-top: 1.25rem;
+  padding-bottom: 1rem;
+  text-align: center;
+  transition-property:
+    color, background-color, border-color, outline-color, text-decoration-color,
+    fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+@media (hover: hover) {
+  .tile:hover {
+    background-color: var(--ds-gray-100);
+  }
+
+  :global(.dark) .tile:hover {
+    background-color: rgb(255 255 255 / 0.06);
+  }
+}
+
+.tileIcon {
+  display: flex;
+  width: 3rem;
+  height: 3rem;
+  align-items: center;
+  justify-content: center;
+  color: #121212;
+  transition-property:
+    color, background-color, border-color, outline-color, text-decoration-color,
+    fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+@media (hover: hover) {
+  .tile:hover .tileIcon {
+    color: var(--tile-c);
+  }
+}
+:global(.dark) .tileIcon {
+  color: #fff;
+}
+
+.tileText {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+.tileName {
+  font-size: 0.875rem;
+  line-height: 1.25;
+  color: #121212;
+}
+:global(.dark) .tileName {
+  color: #fff;
+}
+
+.tileVersion {
+  font-size: 0.875rem;
+  line-height: 1.25;
+  color: var(--ds-gray-400);
+  font-variant-numeric: tabular-nums;
+}
+
+.categories {
+  margin-top: 4rem;
+}
+@media (min-width: 40rem) {
+  .categories {
+    margin-top: 5rem;
+  }
+}
+
+.category {
+  display: grid;
+  column-gap: 3.5rem;
+  row-gap: 1.5rem;
+  padding-block: 2rem;
+}
+@media (min-width: 40rem) {
+  .category {
+    padding-block: 2.5rem;
+  }
+}
+@media (min-width: 48rem) {
+  .category {
+    grid-template-columns: minmax(0, 264px) 1fr;
+  }
+}
+
+@media (min-width: 48rem) {
+  .categoryIntro {
+    padding-top: 1.25rem;
+  }
+}
+
+.categoryHeading {
+  font-size: 18px;
+  font-weight: 500;
+  color: #121212;
+}
+:global(.dark) .categoryHeading {
+  color: #fff;
+}
+
+.categoryText {
+  margin-top: 0.625rem;
+  font-size: 0.875rem;
+  line-height: 1.625;
+  text-wrap: pretty;
+  color: var(--ds-gray-500);
+}
+:global(.dark) .categoryText {
+  color: var(--ds-gray-400);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  align-content: flex-start;
+  gap: 0.5rem;
+}
+@media (min-width: 40rem) {
+  .tiles {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
+}

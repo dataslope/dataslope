@@ -1,10 +1,9 @@
 "use client";
 
 // Shared light/dark pill toggle used by every surface that flips the color
-// scheme. Styled with plain CSS (`.ds-theme-pill*` in globals.css) rather
-// than Tailwind because the /playground pages load no Tailwind root. Wired
-// to the canonical site-theme controller (siteTheme.ts) so the choice is
-// shared across surfaces, frames, and the next-themes-driven docs routes.
+// scheme, styled by `.ds-theme-pill*` in globals.css. Wired to the canonical
+// site-theme controller (siteTheme.ts) so the choice is shared across
+// surfaces, frames, and the next-themes-driven docs routes.
 
 import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
@@ -14,6 +13,7 @@ import {
   subscribeSiteTheme,
   type SiteTheme,
 } from "./siteTheme";
+import styles from "./ThemePillToggle.module.css";
 
 // The home route defaults to light; SSR has no DOM/localStorage to read.
 function getServerTheme(): SiteTheme {
@@ -67,7 +67,7 @@ export function ThemePillToggle({ className = "" }: { className?: string }) {
  */
 export function ThemePillToggleSlot() {
   return (
-    <span className="ms-auto inline-flex items-center">
+    <span className={styles.slot}>
       <ThemePillToggle />
     </span>
   );

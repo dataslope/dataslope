@@ -1,48 +1,39 @@
-# Magic UI components
+# Shared UI components
 
-[Magic UI](https://magicui.design) components live here. They are plain
-Tailwind + Motion React components (the same delivery model as shadcn/ui).
+Buttons, inputs, tables and other shared pieces, together with the animated ones
+that came from [Magic UI](https://magicui.design) (`Ripple`, `BorderBeam`,
+`ShimmerButton`, …).
 
-## Using them in a route
+Each component is one `.tsx` file with a `.module.css` file beside it. There is
+no Tailwind: every style is ordinary CSS.
 
-Magic UI components are built from Tailwind utility classes, and this app does
-**not** load Tailwind globally (the Fumadocs routes load it through
-`app/docs.css`). To render Magic UI components in any other route, import the
-shared stylesheet once from that route's `layout.tsx` (or page):
+## How the styles fit together
+
+- **A component's own styles go in `@layer components { … }`.** Styles outside a
+  layer always win over it, so a `className` passed in from a page overrides the
+  component's defaults without `!important`.
+- **`cn()`** (`@/lib/utils`) joins class names and skips the falsy ones.
+- **Colors come from variables**: `--ds-*` for the brand and gray ramps
+  (`app/brand.css`), `--ui-*` for roles such as `--ui-border` and `--ui-muted`
+  (`app/tokens.css`). The `--ui-*` roles change with the theme by themselves;
+  for anything else, write a `:global(.dark) .name` rule.
+- **Keyframes live in the module that uses them**, with a
+  `prefers-reduced-motion` rule that turns the animation off.
+
+## The base reset
+
+`app/reset.css` removes the browser's default margins, borders and form
+styling, and the components expect it. A page outside the lessons imports it
+once:
 
 ```tsx
-import "@/app/tailwind.css";
+import "@/app/reset.css";
 ```
 
-This is scoped by Next.js to that route's bundle, so other routes stay
-Tailwind-free. The home page (`app/_components/home/`) is the working example.
+The lessons get the same reset from Fumadocs (`app/docs.css`).
 
-`app/tailwind.css` intentionally includes Tailwind's Preflight reset, and
-classes are generated only for the files matched by the `@source` globs in
-`app/tailwind.shared.css` (Tailwind's automatic content scan is disabled with
-`source(none)` for compile speed). **If you use Tailwind/Magic UI classes in a
-new directory, add an `@source` line for it in `app/tailwind.shared.css`.**
+## Adding a Magic UI component
 
-## Adding more components
-
-Two equivalent options:
-
-1. **shadcn CLI** (one-off, works in any session):
-
-   ```bash
-   npx shadcn@latest add "https://magicui.design/r/<component>.json"
-   ```
-
-   `components.json` is already configured (components → `@/components/ui`,
-   `cn` → `@/lib/utils`, css → `app/tailwind.css`).
-
-2. **Magic UI MCP server**, configured in `.mcp.json` at the repo root. It is
-   picked up by Claude Code at the start of a **new** session (MCP servers load
-   at startup, so it won't appear mid-session). In Claude Code on the web, only
-   project-scoped servers committed to `.mcp.json` are available, `claude mcp
-   add` / local user config is not.
-
-After adding a component, check `app/tailwind.css`: components that ship custom
-keyframes/animations (e.g. Marquee, ShimmerButton) need their `@keyframes` and
-`--animate-*` theme entries present there. The shadcn CLI usually injects these
-into the configured css file; verify after running it.
+Magic UI publishes its components with Tailwind classes. Copy the markup from
+<https://magicui.design>, move the classes into a `.module.css` file as plain
+CSS, and add the component's `@keyframes` to the same file.

@@ -29,6 +29,7 @@ import { LangIcon } from "@/app/_components/languageIcons";
 import { CourseCard, LevelBars } from "./CourseCard";
 import { COURSE_LANGUAGES, readFilters, writeFilters } from "./catalogFilters";
 import { catalogStickyOffset, scrollTopRevealingList } from "./catalogScroll";
+import styles from "./CoursesCatalog.module.css";
 
 const LEVELS = ["beginner", "intermediate", "advanced"] as const;
 type Level = (typeof LEVELS)[number];
@@ -47,11 +48,7 @@ const SORT_OPTIONS: { value: Sort; label: string; icon: LucideIcon }[] = [
 ];
 
 // Theme-follower shorthands (the mockup's CSS variables → brand tokens).
-const HAIRLINE = "border-[var(--ds-gray-100)] dark:border-white/[0.07]";
-const FAINT = "text-[var(--ds-gray-400)] dark:text-[var(--ds-gray-500)]";
-const MUTED = "text-[var(--ds-gray-600)] dark:text-[var(--ds-gray-400)]";
-const HEADING = "text-[var(--ds-gray-900)] dark:text-white";
-const ACCENT = "text-[var(--ds-blue-700)] dark:text-[var(--ds-blue-400)]";
+const HAIRLINE = styles.hairline;
 
 // The store behind `useSyncExternalStore` below: the page's own query string.
 // `history.replaceState` fires no event, so writes announce themselves with
@@ -92,17 +89,13 @@ function SideRow({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-0.5 py-[7px] text-left text-[14px] transition-[color,translate] hover:translate-x-0.5 ${
-        active
-          ? `font-semibold ${ACCENT}`
-          : "text-[#121212] dark:text-white"
-      }`}
+      className={`${styles.sideRow} ${active ? `${styles.sideRowActive} ${styles.accent}` : styles.sideRowIdle}`}
     >
       {glyph}
-      <span className={`flex-1 ${capitalize ? "capitalize" : ""}`}>
+      <span className={`${styles.sideLabel} ${capitalize ? styles.capitalize : ""}`}>
         {label}
       </span>
-      <span className={`text-xs font-medium ${active ? ACCENT : FAINT}`}>
+      <span className={`${styles.sideCount} ${active ? styles.accent : styles.faint}`}>
         {count}
       </span>
     </button>
@@ -123,12 +116,12 @@ function MobileFilterSelect({
   options: { value: string; label: string }[];
 }) {
   return (
-    <div className="relative">
+    <div className={styles.selectWrap}>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
         aria-label={label}
-        className={`w-full cursor-pointer appearance-none rounded-lg border bg-transparent py-2 pl-3 pr-8 text-[13px] font-medium text-[#121212] outline-none focus-visible:border-[var(--ds-blue-400)] dark:focus-visible:border-[var(--ds-blue-500)] [color-scheme:light] dark:text-white dark:[color-scheme:dark] ${HAIRLINE}`}
+        className={`${styles.select} ${HAIRLINE}`}
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
@@ -139,7 +132,7 @@ function MobileFilterSelect({
       <ChevronDown
         size={14}
         aria-hidden="true"
-        className={`pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 ${FAINT}`}
+        className={`${styles.selectChevron} ${styles.faint}`}
       />
     </div>
   );
@@ -165,11 +158,11 @@ function SortSelect({
     >
       <Select.Trigger
         aria-label="Sort courses"
-        className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[var(--ds-gray-100)] px-3 py-1.5 text-[13px] font-medium text-[#121212] outline-none transition-colors hover:bg-[var(--ds-gray-200)] focus-visible:ring-2 focus-visible:ring-[var(--ds-blue-400)] dark:bg-white/[0.06] dark:text-white dark:hover:bg-white/10 dark:focus-visible:ring-[var(--ds-blue-500)]"
+        className={styles.sortTrigger}
       >
         <ActiveIcon size={14} aria-hidden="true" />
-        <Select.Value className="text-left">{active.label}</Select.Value>
-        <Select.Icon className={FAINT}>
+        <Select.Value className={styles.sortValue}>{active.label}</Select.Value>
+        <Select.Icon className={styles.faint}>
           <ChevronDown size={14} />
         </Select.Icon>
       </Select.Trigger>
@@ -177,16 +170,16 @@ function SortSelect({
         <Select.Positioner
           sideOffset={6}
           alignItemWithTrigger={false}
-          className="z-50"
+          className={styles.sortPositioner}
         >
-          <Select.Popup className="min-w-44 overflow-y-auto rounded-xl border border-[var(--ds-gray-200)] bg-white p-1.5 shadow-xl shadow-black/5 outline-none transition-[opacity,transform] data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 dark:border-white/10 dark:bg-[#1a1a1a] dark:shadow-black/40">
+          <Select.Popup className={styles.sortPopup}>
             {SORT_OPTIONS.map((o) => {
               const Icon = o.icon;
               return (
                 <Select.Item
                   key={o.value}
                   value={o.value}
-                  className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] text-[var(--ds-gray-700)] outline-none transition-colors data-[highlighted]:bg-[var(--ds-gray-100)] data-[highlighted]:text-[var(--ds-gray-900)] data-[selected]:font-medium data-[selected]:text-[var(--ds-blue-700)] dark:text-[var(--ds-gray-200)] dark:data-[highlighted]:bg-white/10 dark:data-[highlighted]:text-white dark:data-[selected]:text-[var(--ds-blue-400)]"
+                  className={styles.sortItem}
                 >
                   <Icon size={14} aria-hidden="true" />
                   <Select.ItemText>{o.label}</Select.ItemText>
@@ -273,8 +266,8 @@ export function CoursesCatalog({ courses }: { courses: CatalogCourse[] }) {
     const top = scrollTopRevealingList(
       listRef.current.getBoundingClientRect().top,
       window.scrollY,
-      // `md:hidden`, so this measures 0 on desktop and the sidebar's offset
-      // is used instead.
+      // Hidden from 768px up, so this measures 0 on desktop and the sidebar's
+      // offset is used instead.
       catalogStickyOffset(mobileFiltersRef.current?.offsetHeight ?? 0),
     );
     if (top === null) return;
@@ -338,21 +331,19 @@ export function CoursesCatalog({ courses }: { courses: CatalogCourse[] }) {
           never show through. */}
       <div
         ref={mobileFiltersRef}
-        className="sticky top-11 z-30 -mx-4 mt-8 border-b bg-white px-4 py-3 md:hidden dark:bg-[#121212] sm:-mx-6 sm:px-6 border-[var(--ds-gray-100)] dark:border-white/[0.07]"
+        className={styles.mobileFilters}
       >
-        <label
-          className={`flex items-center gap-[9px] rounded-lg border px-3 py-2 focus-within:border-[var(--ds-blue-400)] dark:focus-within:border-[var(--ds-blue-500)] ${HAIRLINE}`}
-        >
-          <Search size={15} className={FAINT} aria-hidden="true" />
+        <label className={`${styles.mobileSearch} ${HAIRLINE}`}>
+          <Search size={15} className={styles.faint} aria-hidden="true" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search courses…"
             aria-label="Search courses"
-            className="min-w-0 flex-1 border-none bg-transparent text-[13.5px] text-[#121212] outline-none placeholder:text-[var(--ds-gray-400)] dark:text-white dark:placeholder:text-[var(--ds-gray-500)]"
+            className={styles.searchInput}
           />
         </label>
-        <div className="mt-2 grid grid-cols-2 gap-2">
+        <div className={styles.mobileSelects}>
           <MobileFilterSelect
             label="Filter by language"
             value={langs[0] ?? ""}
@@ -382,35 +373,33 @@ export function CoursesCatalog({ courses }: { courses: CatalogCourse[] }) {
           <button
             type="button"
             onClick={reset}
-            className={`mt-2.5 cursor-pointer text-[13px] font-medium ${ACCENT}`}
+            className={`${styles.mobileReset} ${styles.accent}`}
           >
             Reset filters
           </button>
         )}
       </div>
 
-      <div className="mt-8 grid grid-cols-1 items-start gap-10 md:mt-10 md:grid-cols-[224px_1fr] md:gap-14">
+      <div className={styles.layout}>
         {/* Desktop-only sticky sidebar. `top-[68px]` clears the compacted
             header plus its fade (see HomeNav); `max-h` + `overflow-y-auto`
             keep the list reachable on short viewports; `pr-2 -mr-2` gives the
             rows' hover nudge room and parks the scrollbar in the column gap. */}
-        <aside className="hidden flex-col gap-7 pt-0.5 md:sticky md:top-[68px] md:flex md:max-h-[calc(100svh-84px)] md:-mr-2 md:overflow-y-auto md:pr-2">
-        <label
-          className={`flex items-center gap-[9px] border-b px-0.5 pb-2.5 pt-1.5 focus-within:border-[var(--ds-blue-400)] dark:focus-within:border-[var(--ds-blue-500)] ${HAIRLINE}`}
-        >
-          <Search size={15} className={FAINT} aria-hidden="true" />
+        <aside className={styles.sidebar}>
+        <label className={`${styles.search} ${HAIRLINE}`}>
+          <Search size={15} className={styles.faint} aria-hidden="true" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search courses…"
             aria-label="Search courses"
-            className="min-w-0 flex-1 border-none bg-transparent text-[13.5px] text-[#121212] outline-none placeholder:text-[var(--ds-gray-400)] dark:text-white dark:placeholder:text-[var(--ds-gray-500)]"
+            className={styles.searchInput}
           />
         </label>
 
-        <div className="flex flex-col gap-px">
+        <div className={styles.filterGroup}>
           <h3
-            className={`mb-2.5 flex items-center gap-1.5 text-[11.5px] font-semibold uppercase ${FAINT}`}
+            className={`${styles.filterHeading} ${styles.faint}`}
             // Inline (not `tracking-*`) to beat the unlayered global
             // `h1…h6 { letter-spacing: -0.02em }` in docs.css.
             style={{ letterSpacing: "0.01em" }}
@@ -430,9 +419,9 @@ export function CoursesCatalog({ courses }: { courses: CatalogCourse[] }) {
           ))}
         </div>
 
-        <div className="flex flex-col gap-px">
+        <div className={styles.filterGroup}>
           <h3
-            className={`mb-2.5 flex items-center gap-1.5 text-[11.5px] font-semibold uppercase ${FAINT}`}
+            className={`${styles.filterHeading} ${styles.faint}`}
             // Inline (not `tracking-*`) to beat the unlayered global
             // `h1…h6 { letter-spacing: -0.02em }` in docs.css.
             style={{ letterSpacing: "0.01em" }}
@@ -457,7 +446,7 @@ export function CoursesCatalog({ courses }: { courses: CatalogCourse[] }) {
           <button
             type="button"
             onClick={reset}
-            className={`cursor-pointer px-0.5 text-left text-[13px] font-medium ${ACCENT}`}
+            className={`${styles.reset} ${styles.accent}`}
           >
             Reset filters
           </button>
@@ -465,15 +454,13 @@ export function CoursesCatalog({ courses }: { courses: CatalogCourse[] }) {
       </aside>
 
       {/* ── Course list ── */}
-      <div ref={listRef} className="flex min-w-0 flex-col">
-        <div
-          className={`flex items-center gap-2.5 border-b px-0.5 pb-3.5 ${HAIRLINE}`}
-        >
-          <span className="inline-flex items-center gap-1.5 text-[13.5px] text-[#121212] dark:text-white">
+      <div ref={listRef} className={styles.results}>
+        <div className={`${styles.toolbar} ${HAIRLINE}`}>
+          <span className={styles.resultCount}>
             <GraduationCap size={15} aria-hidden="true" />
             {countText}
           </span>
-          <span className="flex-1" />
+          <span className={styles.sideLabel} />
           <SortSelect value={sort} onChange={setSort} />
         </div>
 
@@ -488,16 +475,16 @@ export function CoursesCatalog({ courses }: { courses: CatalogCourse[] }) {
 
         {list.length === 0 &&
           (courses.length > 0 ? (
-            <div className="px-6 py-14 text-center">
-              <p className={`text-[15px] font-medium ${HEADING}`}>
+            <div className={styles.empty}>
+              <p className={`${styles.emptyTitle} ${styles.heading}`}>
                 No courses match
               </p>
-              <p className={`mt-1.5 text-[13.5px] ${MUTED}`}>
+              <p className={`${styles.emptyText} ${styles.muted}`}>
                 Try a different search, or{" "}
                 <button
                   type="button"
                   onClick={reset}
-                  className={`cursor-pointer text-[13.5px] font-medium ${ACCENT}`}
+                  className={`${styles.emptyReset} ${styles.accent}`}
                 >
                   reset the filters
                 </button>
@@ -505,11 +492,11 @@ export function CoursesCatalog({ courses }: { courses: CatalogCourse[] }) {
               </p>
             </div>
           ) : (
-            <div className="px-6 py-14 text-center">
-              <p className={`text-[15px] font-medium ${HEADING}`}>
+            <div className={styles.empty}>
+              <p className={`${styles.emptyTitle} ${styles.heading}`}>
                 No courses available yet
               </p>
-              <p className={`mt-1.5 text-[13.5px] ${MUTED}`}>
+              <p className={`${styles.emptyText} ${styles.muted}`}>
                 Check back soon, new courses are on the way.
               </p>
             </div>

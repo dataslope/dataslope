@@ -1,0 +1,24 @@
+@layer components {
+  .frame {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: var(--border-beam-width) solid transparent;
+    mask-image:
+      linear-gradient(transparent, transparent), linear-gradient(#000, #000);
+    mask-composite: intersect;
+    mask-clip: padding-box, border-box;
+  }
+
+  .beam {
+    position: absolute;
+    aspect-ratio: 1 / 1;
+    background-image: linear-gradient(
+      to left in oklab,
+      var(--color-from) 0%,
+      var(--color-to) 50%,
+      transparent 100%
+    );
+  }
+}

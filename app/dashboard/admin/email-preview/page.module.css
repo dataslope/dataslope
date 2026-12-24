@@ -1,0 +1,35 @@
+.content {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.subjectLabel {
+  font-weight: 500;
+}
+
+.plainText {
+  margin-top: 0.75rem;
+}
+
+.plainTextToggle {
+  cursor: pointer;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  color: var(--ui-muted-foreground);
+}
+
+.plainTextBody {
+  margin-top: 0.5rem;
+  overflow-x: auto;
+  border-radius: 10px;
+  background-color: color-mix(in oklab, var(--ui-zinc-500) 7%, transparent);
+  padding: 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1.3334;
+  white-space: pre-wrap;
+}
+:global(.dark) .plainTextBody {
+  background-color: rgb(255 255 255 / 0.07);
+}

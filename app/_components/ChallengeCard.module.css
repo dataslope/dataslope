@@ -13,16 +13,12 @@
      CodeBlock, challenges are meant to feel like a worksheet, not a
      console.
 
-     Neutral tokens (grays/slates) come from the Tailwind v4 palette
-     (https://tailwindcss.com/docs/colors) and live locally in the first
-     block, because Tailwind's preflight is only imported on /learn while
-     this module is also used by /playground. Brand colors, accent/success/
-     error, are NOT duplicated here: the semantic aliases below reference the
-     global brand ramp (`--ds-*` from app/brand.css) directly. The semantic
-     aliases (--ch-bg, --ch-text, --ch-accent…) are what the rest of the
-     module uses. */
+     The two slates live here because no other surface uses them. Everything
+     else is NOT duplicated: the semantic aliases below reference the global
+     ramps (`--ds-*` from app/brand.css) directly, and the aliases (--ch-bg,
+     --ch-text, --ch-accent…) are what the rest of the module uses. */
 
-  /* Local neutral palette (Tailwind) */
+  /* Local neutral palette */
   --ch-slate-200: #e2e8f0;
   --ch-slate-900: #0f172a;
 
@@ -434,7 +430,7 @@
 
 /* Filename inside the "Copy <file>" button, rendered in the mono stack so
    it reads as code. Scoped under `.solutionActionBar` (specificity 0,2,0)
-   so it overrides the ambient Tailwind-Typography `code` styling, pill
+   so it overrides the lesson prose's own `code` styling, pill
    background, padding, and the backtick ::before/::after, the card may
    inherit when embedded inside a `.prose` region. */
 .solutionActionBar .solutionActionFileName {
@@ -1228,7 +1224,7 @@
 
 /* The menu lives in a portal outside `.card`, so the --ch-* tokens
    defined on `.card` don't reach it via inheritance. Inline the few
-   Tailwind palette + semantic tokens the menu actually needs here so
+   semantic tokens the menu actually needs here so
    the popup renders with the same blue chrome as the Submit button. */
 .runMenuPopup {
 

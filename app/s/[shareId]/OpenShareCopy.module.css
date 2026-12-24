@@ -1,0 +1,46 @@
+.open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 10px;
+  background-color: var(--ds-green-600);
+  padding: 0.625rem 1.25rem;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  font-weight: 600;
+  color: #fff;
+  transition-property:
+    color, background-color, border-color, outline-color, text-decoration-color,
+    fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+@media (hover: hover) {
+  .open:hover {
+    background-color: var(--ds-green-700);
+  }
+}
+.open:disabled {
+  opacity: 0.6;
+}
+
+.error {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  color: var(--ui-red-600);
+}
+:global(.dark) .error {
+  color: var(--ui-red-400);
+}
+
+.note {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  color: var(--ds-gray-500);
+}
+:global(.dark) .note {
+  color: var(--ds-gray-400);
+}

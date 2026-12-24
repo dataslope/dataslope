@@ -1,6 +1,6 @@
-// Self-contained flat auth page: no home Tailwind bundle or HomeNav/HomeFooter
-// chrome, just the AuthPageShell (theme bootstrap + brand lockup + card)
-// shared across the auth routes, styled with a local CSS module.
+// Self-contained flat auth page: no HomeNav/HomeFooter chrome, just the
+// AuthPageShell (theme bootstrap + brand lockup + card) shared across the auth
+// routes, styled with a local CSS module.
 import type { Metadata } from "next";
 import { SignInClient } from "./SignInClient";
 import { AuthPageShell } from "../_components/auth/AuthPageShell";

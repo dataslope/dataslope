@@ -1,0 +1,14 @@
+.page {
+  margin-inline: auto;
+  max-width: 42rem;
+}
+
+.lead {
+  margin-top: 0.625rem;
+  font-size: 15px;
+  line-height: 1.625;
+}
+
+.content {
+  margin-top: 1.5rem;
+}

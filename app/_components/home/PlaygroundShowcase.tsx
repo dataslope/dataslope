@@ -13,6 +13,7 @@ import {
   HOME_SELECT_TRIGGER,
   HomeSelectBeam,
 } from "./homeSelect";
+import styles from "./PlaygroundShowcase.module.css";
 
 const SQL_IDS = new Set(["postgres", "sqlite", "duckdb"]);
 
@@ -30,7 +31,7 @@ function PlaygroundGlyph({ id }: { id: string }) {
   if (!Icon) return null;
   const factor = LANGUAGE_ICON_SIZE_FACTOR[id] ?? 1;
   return (
-    <span className="inline-flex shrink-0 items-center" aria-hidden="true">
+    <span className={styles.glyph} aria-hidden="true">
       <Icon size={Math.round(18 * factor)} />
     </span>
   );
@@ -55,13 +56,13 @@ function PlaygroundSwitcher({
     >
       <Select.Trigger
         aria-label="Switch playground"
-        className={`${HOME_SELECT_TRIGGER} min-w-44`}
+        className={`${styles.trigger} ${HOME_SELECT_TRIGGER}`}
       >
         {active && <PlaygroundGlyph id={active.id} />}
-        <Select.Value className="flex-1 text-left">
+        <Select.Value className={styles.value}>
           {active?.label ?? value}
         </Select.Value>
-        <Select.Icon className="text-[var(--ds-gray-400)]">
+        <Select.Icon className={styles.chevron}>
           <ChevronDown size={16} />
         </Select.Icon>
         <HomeSelectBeam />
@@ -70,9 +71,9 @@ function PlaygroundSwitcher({
         <Select.Positioner
           sideOffset={6}
           alignItemWithTrigger={false}
-          className="z-50"
+          className={styles.positioner}
         >
-          <Select.Popup className={`${HOME_SELECT_POPUP} min-w-44`}>
+          <Select.Popup className={`${styles.popup} ${HOME_SELECT_POPUP}`}>
             {PLAYGROUNDS.map((p) => (
               <Select.Item key={p.id} value={p.id} className={HOME_SELECT_ITEM}>
                 <PlaygroundGlyph id={p.id} />
@@ -106,60 +107,50 @@ export function PlaygroundShowcase() {
         : `A full in-browser ${name} playground, write and run real ${name} instantly. Pick any language from the switcher below.`;
 
   return (
-    <div className="px-4 sm:px-6">
-      <div className="mx-auto max-w-2xl text-center">
-        <h2 className="text-4xl font-semibold tracking-tight text-[var(--ds-gray-900)] sm:text-5xl dark:text-white">
-          Try the playground
-        </h2>
-        <p className="mt-8 text-base text-[var(--ds-gray-900)] sm:text-lg dark:text-white">
-          {subtitle}
-        </p>
+    <div className={styles.section}>
+      <div className={styles.header}>
+        <h2 className={styles.heading}>Try the playground</h2>
+        <p className={styles.lead}>{subtitle}</p>
       </div>
 
       {/* Switcher lives on the page (not inside the iframe), centered below the
           heading with ample spacing. */}
-      <div className="mb-10 mt-10 flex justify-center">
+      <div className={styles.switcher}>
         <PlaygroundSwitcher
           value={playgroundId}
           onValueChange={setPlaygroundId}
         />
       </div>
 
-      <div className="group ds-striped-shell ds-striped-shell-blue-hover mx-auto max-w-7xl">
+      <div
+        className={`ds-striped-shell ds-striped-shell-blue-hover ${styles.shell}`}
+      >
         <EmbeddedPlayground playgroundId={playgroundId} label={name} />
       </div>
 
       {/* Connector from the playground's bottom center down to a dot above
           the link; tracks the link's color and extends only while the link
           is hovered. */}
-      <div className="mt-2 flex flex-col items-center">
-        <div className="flex h-24 flex-col items-center" aria-hidden="true">
+      <div className={styles.footer}>
+        <div className={styles.connector} aria-hidden="true">
           <span
-            className={`w-px transition-[height,background-color] duration-200 ${
-              linkHover
-                ? "h-16 bg-[var(--ds-blue-700)] dark:bg-[var(--ds-blue-400)]"
-                : "h-12 bg-[var(--ds-gray-800)] dark:bg-[var(--ds-gray-100)]"
-            }`}
+            className={`${styles.line} ${linkHover ? styles.lineHover : styles.lineIdle}`}
           />
           <span
-            className={`size-2 rounded-full transition-colors duration-200 ${
-              linkHover
-                ? "bg-[var(--ds-blue-700)] dark:bg-[var(--ds-blue-400)]"
-                : "bg-[var(--ds-gray-800)] dark:bg-[var(--ds-gray-100)]"
-            }`}
+            className={`${styles.dot} ${linkHover ? styles.dotHover : styles.dotIdle}`}
           />
         </div>
         <Link
           href={playgroundHref(playgroundId)}
           onMouseEnter={() => setLinkHover(true)}
           onMouseLeave={() => setLinkHover(false)}
-          className="group mt-2 inline-flex items-center gap-2 rounded-lg px-4 py-2 text-lg font-medium tracking-tight text-[var(--ds-gray-800)] transition-colors hover:text-[var(--ds-blue-700)] dark:text-[var(--ds-gray-100)] dark:hover:text-[var(--ds-blue-400)]"
+          className={styles.openLink}
         >
           <SquareTerminal size={18} aria-hidden="true" />
           <span>Open the {name} playground</span>
           <ArrowRight
             size={18}
-            className="transition-transform group-hover:translate-x-1"
+            className={styles.openArrow}
             aria-hidden="true"
           />
         </Link>

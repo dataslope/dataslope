@@ -42,6 +42,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { CourseTags } from "@/app/_components/home/CoursesSection";
+import styles from "./courseArt.module.css";
 
 // Fallback only: domain tag → motif kind, for courses not yet listed in
 // COURSE_MOTIFS. First matching domain wins; "stairs" is the final fallback.
@@ -163,7 +164,7 @@ export function CourseGlyph({
   slug,
   tags,
   size = 32,
-  className = "text-[var(--ds-gray-900)] dark:text-white",
+  className = styles.headingTone,
 }: {
   slug: string;
   tags: CourseTags;
@@ -174,8 +175,8 @@ export function CourseGlyph({
   // mirroring LANGUAGE_ICONS[id] elsewhere.
   const Icon = KIND_ICONS[motifForCourse(slug, tags)] ?? TrendingUp;
   return (
-    <span className={`inline-flex shrink-0 ${className}`} aria-hidden="true">
-      <Icon size={size} strokeWidth={1.75} className="block" />
+    <span className={`${styles.glyph} ${className}`} aria-hidden="true">
+      <Icon size={size} strokeWidth={1.75} className={styles.icon} />
     </span>
   );
 }

@@ -1,0 +1,36 @@
+.root {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fullPage {
+  min-height: 100vh;
+  background-color: #fff;
+}
+:global(.dark) .fullPage {
+  background-color: #121212;
+}
+
+.inline {
+  padding-block: 6rem;
+}
+
+.spinner {
+  height: 1.5rem;
+  width: 1.5rem;
+  animation: spin 1s linear infinite;
+  border-radius: 9999px;
+  border: 2px solid var(--ds-gray-200);
+  border-top-color: var(--ds-blue-500);
+}
+:global(.dark) .spinner {
+  border-color: rgb(255 255 255 / 0.1);
+  border-top-color: var(--ds-blue-400);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

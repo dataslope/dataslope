@@ -11,6 +11,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { GitHubIcon, GoogleIcon } from "@/app/_components/home/icons";
 import { linkSocial, listAccounts, unlinkAccount } from "@/lib/auth/client";
+import styles from "./ConnectedAccountsSection.module.css";
 
 /** The subset of a Better Auth account row this section reads. */
 interface LinkedAccount {
@@ -32,11 +33,6 @@ const PROVIDERS: {
   { id: "google", label: "Google", Icon: GoogleIcon },
   { id: "github", label: "GitHub", Icon: GitHubIcon },
 ];
-
-const actionClass =
-  "rounded-lg border border-[var(--ds-gray-200)] px-2.5 py-1 text-xs font-medium text-[var(--ds-gray-900)] transition-colors hover:bg-[var(--ds-gray-100)] disabled:opacity-50 dark:border-white/15 dark:text-white dark:hover:bg-white/10";
-const dangerActionClass =
-  "rounded-lg border border-red-200 px-2.5 py-1 text-xs font-medium text-red-700 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-500/30 dark:text-red-300 dark:hover:bg-red-500/10";
 
 export function ConnectedAccountsSection() {
   const [accounts, setAccounts] = useState<LinkedAccount[] | null>(null);
@@ -124,11 +120,11 @@ export function ConnectedAccountsSection() {
   const hasPassword = accounts?.some((a) => a.providerId === "credential");
 
   return (
-    <div className="mt-6 rounded-2xl border border-[var(--ds-gray-200)] bg-white p-6 dark:border-white/10 dark:bg-white/5">
-      <h2 className="text-base font-semibold text-[var(--ds-gray-900)] dark:text-white">
+    <div className={styles.section}>
+      <h2 className={styles.heading}>
         Sign-in methods
       </h2>
-      <p className="mt-1 text-sm text-[var(--ds-gray-500)]">
+      <p className={styles.lead}>
         Connect Google or GitHub to sign in with one tap. Removing a method
         doesn&rsquo;t delete your account or your saved work.
       </p>
@@ -136,47 +132,47 @@ export function ConnectedAccountsSection() {
       {error && (
         <p
           role="alert"
-          className="mt-4 rounded-xl bg-red-500/[0.08] px-4 py-3 text-sm text-red-700 dark:bg-red-500/[0.12] dark:text-red-300"
+          className={styles.error}
         >
           {error}
         </p>
       )}
 
       {accounts === null ? (
-        <p className="mt-4 text-sm text-[var(--ds-gray-500)]">Loading…</p>
+        <p className={styles.message}>Loading…</p>
       ) : (
-        <ul className="mt-3 divide-y divide-[var(--ds-gray-100)] dark:divide-white/5">
+        <ul className={styles.list}>
           {PROVIDERS.map(({ id, label, Icon }) => {
             const linked = accounts.some((a) => a.providerId === id);
             const isOnlyMethod = linked && methodCount <= 1;
             return (
               <li
                 key={id}
-                className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3"
+                className={styles.row}
               >
-                <div className="flex min-w-0 items-center gap-3">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--ds-gray-100)] dark:bg-white/10">
+                <div className={styles.provider}>
+                  <span className={styles.providerIcon}>
                     <Icon size={18} />
                   </span>
-                  <div className="min-w-0">
-                    <div className="text-sm font-medium text-[var(--ds-gray-900)] dark:text-white">
+                  <div className={styles.details}>
+                    <div className={styles.name}>
                       {label}
                     </div>
-                    <div className="text-xs text-[var(--ds-gray-500)]">
+                    <div className={styles.meta}>
                       {linked ? "Connected" : "Not connected"}
                     </div>
                   </div>
                 </div>
-                <div className="flex shrink-0 items-center gap-2">
+                <div className={styles.actions}>
                   {isOnlyMethod && (
-                    <span className="text-xs text-[var(--ds-gray-500)]">
+                    <span className={styles.meta}>
                       Only sign-in method
                     </span>
                   )}
                   {linked ? (
                     <button
                       type="button"
-                      className={dangerActionClass}
+                      className={styles.dangerAction}
                       disabled={busy !== null || isOnlyMethod}
                       title={
                         isOnlyMethod
@@ -190,7 +186,7 @@ export function ConnectedAccountsSection() {
                   ) : (
                     <button
                       type="button"
-                      className={actionClass}
+                      className={styles.action}
                       disabled={busy !== null}
                       onClick={() => void handleConnect(id, label)}
                     >
@@ -205,10 +201,10 @@ export function ConnectedAccountsSection() {
       )}
 
       {accounts !== null && !hasPassword && (
-        <p className="mt-4 border-t border-[var(--ds-gray-200)] pt-4 text-xs leading-relaxed text-[var(--ds-gray-500)] dark:border-white/10">
+        <p className={styles.footnote}>
           You sign in with a social provider only. To add an email &amp;
           password, use{" "}
-          <span className="font-medium">Forgot password?</span> on the sign-in
+          <span className={styles.emphasis}>Forgot password?</span> on the sign-in
           page to set one for your email address.
         </p>
       )}

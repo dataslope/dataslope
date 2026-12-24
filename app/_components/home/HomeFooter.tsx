@@ -9,6 +9,7 @@ import {
   courseLanguageHref,
 } from "@/app/courses/_components/catalogFilters";
 import { formatTagLabel } from "@/lib/tagLabels";
+import styles from "./HomeFooter.module.css";
 
 const GITHUB_URL = "https://github.com/dataslope/dataslope/";
 
@@ -66,12 +67,10 @@ const PLAYGROUND_LINKS = PLAYGROUNDS.map((p) => ({
 
 // `inline-flex w-fit` so each link shrinks to its text — as a stretched flex
 // item the trailing whitespace across the column was clickable too.
-const linkClass =
-  "inline-flex w-fit items-center gap-2 py-1.5 text-sm text-[#121212] transition-[color,translate] hover:translate-x-0.5 hover:text-[var(--ds-blue-700)] dark:text-white dark:hover:text-[var(--ds-blue-400)]";
+const linkClass = styles.link;
 
 // `mb-2` so the heading reads as a label, not another list item.
-const headingClass =
-  "mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--ds-gray-400)]";
+const headingClass = styles.columnHeading;
 
 function FooterLink({
   href,
@@ -120,20 +119,20 @@ function FooterLink({
 
 export function HomeFooter() {
   return (
-    <footer className="mt-24">
-      {/* Full-bleed, outside the max-w-6xl content column below. */}
+    <footer className={styles.footer}>
+      {/* Full-bleed, outside the content column below. */}
       <FooterPattern />
       {/* Clear air below the band so the links read as the footer proper. */}
-      <div className="mx-auto max-w-6xl px-4 pt-14 pb-20 sm:px-6 sm:pt-16 sm:pb-28">
+      <div className={styles.inner}>
         <div className="ds-footer-grid">
           {/* Column 1: logo + GitHub. One row on mobile, stacked from `sm`.
               The negative margins cancel the icon button's padding so the
               mark, not the box, lines up with the column edge. */}
-          <div className="flex flex-row items-center justify-between gap-8 sm:flex-col sm:items-start sm:justify-start sm:gap-6">
+          <div className={styles.brandRow}>
             <Link
               href="/"
               aria-label="Dataslope home"
-              className="ds-logo-hover inline-flex"
+              className={`ds-logo-hover ${styles.brand}`}
             >
               {/* Lazy, which is also what stops React preloading both
                   marks from every page's <head>: this footer is part of the
@@ -144,14 +143,14 @@ export function HomeFooter() {
                 src="/logo-files/SVG/dataslope-logo-black.svg"
                 alt="Dataslope"
                 loading="lazy"
-                className="ds-logo-mark block h-5 w-auto dark:hidden"
+                className={`ds-logo-mark ${styles.logoLight}`}
               />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/logo-files/SVG/dataslope-logo-white.svg"
                 alt="Dataslope"
                 loading="lazy"
-                className="ds-logo-mark hidden h-5 w-auto dark:block"
+                className={`ds-logo-mark ${styles.logoDark}`}
               />
             </Link>
             <a
@@ -160,7 +159,7 @@ export function HomeFooter() {
               rel="noopener noreferrer"
               aria-label="View source on GitHub"
               title="GitHub"
-              className="-mr-1.5 inline-flex size-10 items-center justify-center rounded-lg text-[#121212] transition-colors hover:bg-[var(--ds-gray-100)] sm:-ml-1.5 sm:mr-0 dark:text-white dark:hover:bg-white/[0.06]"
+              className={styles.github}
             >
               {/* 28px so it carries the same weight as the h-5 logo beside it. */}
               <GitHubIcon size={28} />
@@ -169,15 +168,15 @@ export function HomeFooter() {
 
           {/* Column 2: Explore + Resources stacked vertically so their short
               lists match the weight of the long language columns beside them. */}
-          <div className="flex flex-col gap-10">
-            <div className="flex flex-col gap-1">
+          <div className={styles.stack}>
+            <div className={styles.column}>
               <h3 className={headingClass}>Explore</h3>
               {EXPLORE_LINKS.map((link) => (
                 <FooterLink key={link.href} {...link} />
               ))}
             </div>
 
-            <div className="flex flex-col gap-1">
+            <div className={styles.column}>
               <h3 className={headingClass}>Resources</h3>
               {RESOURCE_LINKS.map((link) => (
                 <FooterLink key={link.label} {...link} />
@@ -186,7 +185,7 @@ export function HomeFooter() {
           </div>
 
           {/* Column 3: one row per catalog language filter. */}
-          <div className="flex flex-col gap-1">
+          <div className={styles.column}>
             <h3 className={headingClass}>Courses</h3>
             {COURSE_LINKS.map(({ id, ...link }) => (
               <FooterLink key={id} {...link} icon={<LangIcon id={id} />} />
@@ -195,7 +194,7 @@ export function HomeFooter() {
 
           {/* Column 4: one row per playground. Longest column, hence the
               grid's `align-items: start`. */}
-          <div className="flex flex-col gap-1">
+          <div className={styles.column}>
             <h3 className={headingClass}>Playgrounds</h3>
             {PLAYGROUND_LINKS.map(({ id, ...link }) => (
               <FooterLink key={id} {...link} icon={<LangIcon id={id} />} />

@@ -1,0 +1,129 @@
+.root {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 1rem;
+  color: var(--ds-gray-800);
+}
+:global(.dark) .root {
+  color: var(--ds-gray-100);
+}
+
+.fullPage {
+  min-height: 100vh;
+  background-color: #fff;
+}
+:global(.dark) .fullPage {
+  background-color: #121212;
+}
+
+.inline {
+  padding-block: 6rem;
+}
+
+.content {
+  width: 100%;
+  max-width: 28rem;
+  text-align: center;
+}
+
+.eyebrow {
+  font-size: 0.75rem;
+  line-height: 1.3334;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  color: var(--ds-green-600);
+  text-transform: uppercase;
+}
+:global(.dark) .eyebrow {
+  color: var(--ds-green-400);
+}
+
+.heading {
+  margin-top: 0.5rem;
+  font-size: 1.5rem;
+  line-height: 1.3334;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--ds-gray-900);
+}
+:global(.dark) .heading {
+  color: #fff;
+}
+
+.detail {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.625;
+  color: var(--ds-gray-500);
+}
+:global(.dark) .detail {
+  color: var(--ds-gray-400);
+}
+
+.actions {
+  margin-top: 1.5rem;
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.retry {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 10px;
+  background-color: var(--ds-green-600);
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  font-weight: 600;
+  color: #fff;
+  transition-property:
+    color, background-color, border-color, outline-color, text-decoration-color,
+    fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+@media (hover: hover) {
+  .retry:hover {
+    background-color: var(--ds-green-700);
+  }
+}
+
+.home {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 10px;
+  border: 1px solid var(--ds-gray-200);
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.4286;
+  font-weight: 600;
+  color: var(--ds-gray-700);
+  transition-property:
+    color, background-color, border-color, outline-color, text-decoration-color,
+    fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+@media (hover: hover) {
+  .home:hover {
+    background-color: var(--ds-gray-50);
+  }
+}
+:global(.dark) .home {
+  border-color: rgb(255 255 255 / 0.1);
+  color: var(--ds-gray-200);
+}
+@media (hover: hover) {
+  :global(.dark) .home:hover {
+    background-color: rgb(255 255 255 / 0.05);
+  }
+}
+
+.reference {
+  margin-top: 1.5rem;
+  font-size: 0.75rem;
+  line-height: 1.3334;
+  color: var(--ds-gray-400);
+}

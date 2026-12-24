@@ -1,0 +1,86 @@
+@layer components {
+  .container {
+    position: relative;
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .table {
+    width: 100%;
+    caption-side: bottom;
+    font-size: 0.875rem;
+    line-height: 1.4286;
+  }
+
+  .header tr {
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+  }
+
+  .body tr:last-child {
+    border-width: 0;
+  }
+
+  .footer {
+    border-top-style: solid;
+    border-top-width: 1px;
+    background-color: color-mix(in oklab, var(--ui-muted) 50%, transparent);
+    font-weight: 500;
+  }
+  .footer > tr:last-child {
+    border-bottom-width: 0;
+  }
+
+  .row {
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    transition-property:
+      color, background-color, border-color, outline-color,
+      text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+  @media (hover: hover) {
+    .row:hover {
+      background-color: color-mix(in oklab, var(--ui-muted) 50%, transparent);
+    }
+  }
+  .row[data-state="selected"] {
+    background-color: var(--ui-muted);
+  }
+
+  .head {
+    height: 2.5rem;
+    padding-inline: 0.5rem;
+    text-align: left;
+    vertical-align: middle;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--ui-foreground);
+  }
+  .head:has([role="checkbox"]) {
+    padding-right: 0;
+  }
+  .head > [role="checkbox"] {
+    translate: 0 2px;
+  }
+
+  .cell {
+    padding: 0.5rem;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .cell:has([role="checkbox"]) {
+    padding-right: 0;
+  }
+  .cell > [role="checkbox"] {
+    translate: 0 2px;
+  }
+
+  .caption {
+    margin-top: 1rem;
+    font-size: 0.875rem;
+    line-height: 1.4286;
+    color: var(--ui-muted-foreground);
+  }
+}

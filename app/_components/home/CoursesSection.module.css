@@ -1,0 +1,133 @@
+.section {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 64rem;
+  padding-inline: 1rem;
+}
+@media (min-width: 40rem) {
+  .section {
+    padding-inline: 1.5rem;
+  }
+}
+
+.header {
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.heading {
+  font-size: 2.25rem;
+  line-height: 1.1112;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--ds-gray-900);
+}
+@media (min-width: 40rem) {
+  .heading {
+    font-size: 3rem;
+    line-height: 1;
+  }
+}
+:global(.dark) .heading {
+  color: #fff;
+}
+
+.lead {
+  margin-top: 2rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ds-gray-900);
+}
+@media (min-width: 40rem) {
+  .lead {
+    font-size: 1.125rem;
+    line-height: 1.5556;
+  }
+}
+:global(.dark) .lead {
+  color: #fff;
+}
+
+.filters {
+  margin-bottom: 1.5rem;
+  display: flex;
+  justify-content: center;
+}
+
+.trigger {
+  min-width: 13rem;
+  justify-content: space-between;
+}
+
+.topicIcon {
+  flex-shrink: 0;
+  color: var(--ds-gray-500);
+}
+:global(.dark) .topicIcon {
+  color: var(--ds-gray-400);
+}
+
+.value {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.chevron {
+  color: var(--ds-gray-500);
+}
+:global(.dark) .chevron {
+  color: rgb(255 255 255 / 0.7);
+}
+
+.positioner {
+  z-index: 50;
+}
+
+.popup {
+  min-width: 13rem;
+}
+
+.grid {
+  display: grid;
+  column-gap: 2.5rem;
+}
+@media (min-width: 40rem) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.more {
+  margin-top: 1.5rem;
+  text-align: center;
+}
+
+.moreLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 10px;
+  padding: 0.5rem 1rem;
+  font-size: 1.125rem;
+  line-height: 1.5556;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: var(--ds-blue-700);
+}
+:global(.dark) .moreLink {
+  color: var(--ds-blue-400);
+}
+
+.moreArrow {
+  transition-property: transform, translate, scale, rotate;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+@media (hover: hover) {
+  .moreLink:hover .moreArrow {
+    translate: 0.25rem 0;
+  }
+}

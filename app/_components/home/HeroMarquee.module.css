@@ -1,0 +1,132 @@
+.emoji {
+  margin-inline: 0.75rem;
+  display: inline-block;
+  height: 1.1em;
+  width: auto;
+  flex-shrink: 0;
+  vertical-align: -0.15em;
+}
+@media (min-width: 40rem) {
+  .emoji {
+    margin-inline: 1rem;
+  }
+}
+
+.glyph {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.segment {
+  margin-inline: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.lead {
+  color: var(--ds-gray-900);
+}
+:global(.dark) .lead {
+  color: #fff;
+}
+
+.rosterItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.viewport {
+  overflow: hidden;
+}
+
+.track {
+  display: flex;
+  width: max-content;
+}
+
+.copy {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.marquee {
+  position: relative;
+  margin-inline: auto;
+  width: 100%;
+  max-width: 48rem;
+  overflow: hidden;
+  padding-block: 0.5rem;
+  will-change: transform;
+  contain: paint;
+  user-select: none;
+}
+
+.row {
+  padding-block: 0.25rem;
+  font-size: 3rem;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+@media (min-width: 40rem) {
+  .row {
+    font-size: 3.75rem;
+    line-height: 1;
+  }
+}
+@media (min-width: 64rem) {
+  .row {
+    font-size: 4.5rem;
+    line-height: 1;
+  }
+}
+
+.tagline {
+  margin-inline: 2rem;
+  display: inline-flex;
+  align-items: center;
+  color: #ced7db;
+}
+
+.fadeLeft {
+  pointer-events: none;
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 6rem;
+  background-image: linear-gradient(
+    to right in oklab,
+    #fff 0%,
+    transparent 100%
+  );
+}
+:global(.dark) .fadeLeft {
+  background-image: linear-gradient(
+    to right in oklab,
+    #121212 0%,
+    transparent 100%
+  );
+}
+
+.fadeRight {
+  pointer-events: none;
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  width: 6rem;
+  background-image: linear-gradient(
+    to left in oklab,
+    #fff 0%,
+    transparent 100%
+  );
+}
+:global(.dark) .fadeRight {
+  background-image: linear-gradient(
+    to left in oklab,
+    #121212 0%,
+    transparent 100%
+  );
+}

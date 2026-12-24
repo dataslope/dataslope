@@ -16,6 +16,7 @@ import { CloudStorageSection } from "./CloudStorageSection";
 import { ConnectedAccountsSection } from "./ConnectedAccountsSection";
 import { DeleteAccountSection } from "./DeleteAccountSection";
 import { GuestAccount } from "./GuestAccount";
+import styles from "./AccountClient.module.css";
 
 /**
  * Account page, read client-side from the session. Plan comes off
@@ -86,14 +87,14 @@ export function AccountClient() {
       <div
         role="status"
         aria-label="Loading your account"
-        className="rounded-2xl p-6"
+        className={styles.card}
         style={{ background: "var(--panel)" }}
       >
-        <div className="ds-pulse flex items-center gap-4" aria-hidden="true">
-          <span className="size-14 shrink-0 rounded-full" style={{ background: "var(--panel-hover)" }} />
-          <div className="flex-1">
-            <span className="block h-4 w-40 rounded" style={{ background: "var(--panel-hover)" }} />
-            <span className="mt-2 block h-3 w-56 max-w-full rounded" style={{ background: "var(--panel-hover)" }} />
+        <div className={`ds-pulse ${styles.profile}`} aria-hidden="true">
+          <span className={styles.avatarSkeleton} style={{ background: "var(--panel-hover)" }} />
+          <div className={styles.skeletonText}>
+            <span className={styles.nameSkeleton} style={{ background: "var(--panel-hover)" }} />
+            <span className={styles.emailSkeleton} style={{ background: "var(--panel-hover)" }} />
           </div>
         </div>
       </div>
@@ -104,7 +105,7 @@ export function AccountClient() {
   // pitch nor a sign-in prompt is honest. Offer a retry.
   if (!session && isSessionUnavailable(sessionError)) {
     return (
-      <div className="rounded-2xl p-6" style={{ background: "var(--panel)" }}>
+      <div className={styles.card} style={{ background: "var(--panel)" }}>
         <SessionUnavailable />
       </div>
     );
@@ -150,48 +151,48 @@ export function AccountClient() {
 
   return (
     <>
-    <div className="rounded-2xl p-6" style={{ background: "var(--panel)" }}>
-      <div className="flex items-center gap-4">
+    <div className={styles.card} style={{ background: "var(--panel)" }}>
+      <div className={styles.profile}>
         {user.image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={user.image}
             alt=""
             aria-hidden="true"
-            className="size-14 rounded-full object-cover"
+            className={styles.avatar}
             referrerPolicy="no-referrer"
           />
         ) : (
           <span
             aria-hidden="true"
-            className="flex size-14 items-center justify-center rounded-full bg-[var(--ds-blue-600)] text-xl font-semibold text-white"
+            className={styles.avatarInitial}
           >
             {(user.name?.trim()?.[0] ?? "?").toUpperCase()}
           </span>
         )}
-        <div className="min-w-0">
-          <div className="truncate text-lg font-semibold text-[var(--ds-gray-900)] dark:text-white">
+        <div className={styles.identity}>
+          <div className={styles.name}>
             {user.name}
           </div>
-          <div className="truncate text-sm text-[var(--ds-gray-500)]">
+          <div className={styles.email}>
             {user.email}
           </div>
         </div>
       </div>
 
       <dl
-        className="mt-6 grid grid-cols-1 gap-3 pt-6 text-sm"
+        className={styles.facts}
         style={{ borderTop: "1px solid var(--divider)" }}
       >
-        <div className="flex justify-between gap-4">
-          <dt className="text-[var(--ds-gray-500)]">Plan</dt>
-          <dd className="font-medium text-[var(--ds-gray-900)] dark:text-white">
+        <div className={styles.fact}>
+          <dt className={styles.term}>Plan</dt>
+          <dd className={styles.value}>
             {planLabel(user as PlanUser)}
           </dd>
         </div>
-        <div className="flex justify-between gap-4">
-          <dt className="text-[var(--ds-gray-500)]">Email verified</dt>
-          <dd className="font-medium text-[var(--ds-gray-900)] dark:text-white">
+        <div className={styles.fact}>
+          <dt className={styles.term}>Email verified</dt>
+          <dd className={styles.value}>
             {user.emailVerified ? "Yes" : "No"}
           </dd>
         </div>
@@ -200,7 +201,7 @@ export function AccountClient() {
       {activation !== "idle" && (
         <p
           role="status"
-          className="mt-4 rounded-xl bg-[var(--ds-blue-600)]/10 px-4 py-3 text-sm text-[var(--ds-blue-600)]"
+          className={styles.notice}
         >
           {activation === "waiting"
             ? "Thanks for upgrading! Finalizing your Pro membership…"
@@ -211,7 +212,7 @@ export function AccountClient() {
       {billingError && (
         <p
           role="alert"
-          className="mt-4 rounded-xl bg-red-500/[0.08] px-4 py-3 text-sm text-red-700 dark:bg-red-500/[0.12] dark:text-red-300"
+          className={styles.error}
         >
           {billingError}
         </p>
@@ -222,7 +223,7 @@ export function AccountClient() {
           type="button"
           onClick={handleUpgrade}
           disabled={billingBusy}
-          className="mt-6 inline-flex w-full items-center justify-center rounded-xl bg-[var(--ds-blue-600)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--ds-blue-700)] disabled:opacity-60"
+          className={styles.primaryButton}
         >
           {billingBusy
             ? "Opening checkout…"
@@ -237,7 +238,7 @@ export function AccountClient() {
           type="button"
           onClick={handlePortal}
           disabled={billingBusy}
-          className="mt-6 inline-flex w-full items-center justify-center rounded-xl border border-[var(--ds-gray-200)] px-4 py-2.5 text-sm font-medium text-[var(--ds-gray-900)] transition-colors hover:bg-[var(--ds-gray-100)] disabled:opacity-60 dark:border-white/15 dark:text-white dark:hover:bg-white/10"
+          className={styles.secondaryButton}
         >
           {billingBusy ? "Opening…" : "Manage subscription"}
         </button>
@@ -247,7 +248,7 @@ export function AccountClient() {
         type="button"
         onClick={handleSignOut}
         disabled={signingOut}
-        className="mt-3 inline-flex w-full items-center justify-center rounded-xl border border-[var(--ds-gray-200)] px-4 py-2.5 text-sm font-medium text-[var(--ds-gray-900)] transition-colors hover:bg-[var(--ds-gray-100)] disabled:opacity-60 dark:border-white/15 dark:text-white dark:hover:bg-white/10"
+        className={styles.signOutButton}
       >
         {signingOut ? "Signing out…" : "Sign out"}
       </button>

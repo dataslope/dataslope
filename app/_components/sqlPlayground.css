@@ -1871,12 +1871,11 @@ html[data-playground-theme="light"] .sql-result-ok {
 
 .sql-pager-elapsed svg {
   /* Pinned to `inline` because this is the one icon in the playground that
-     lives in a genuinely inline context, and Tailwind's Preflight sets
-     `svg { display: block }` for every icon on the page. Preflight reaches
-     this footer whenever the document still carries a Tailwind stylesheet
-     from an earlier route (the App Router keeps both sheets applied after a
-     client-side navigation, see the header comment in tailwind.shared.css),
-     which is why the symptom came and went depending on how the reader
+     lives in a genuinely inline context, and the site's reset (app/reset.css)
+     sets `svg { display: block }` for every icon on the page. The reset
+     reaches this footer whenever the reader came from a route that loads it:
+     the App Router keeps both stylesheets applied after a client-side
+     navigation, which is why the symptom came and went depending on how the reader
      arrived. A block box inside this inline span splits the row-count line
      into anonymous blocks, so "Rows 1–50 of 260", the clock, and "0.021s"
      each landed on a line of their own and the footer grew to three rows,

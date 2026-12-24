@@ -1,0 +1,45 @@
+@layer components {
+  .text {
+    margin-inline: auto;
+    max-width: 28rem;
+    animation: shiny-text 8s infinite;
+    background-image: linear-gradient(
+      to right,
+      transparent 0%,
+      rgb(0 0 0 / 0.8) 50%,
+      transparent 100%
+    );
+    background-size: var(--shiny-width) 100%;
+    background-clip: text;
+    background-position: 0 0;
+    background-repeat: no-repeat;
+    color: color-mix(in oklab, var(--ui-neutral-600) 70%, transparent);
+  }
+  :global(.dark) .text {
+    color: color-mix(in oklab, var(--ui-neutral-400) 70%, transparent);
+    background-image: linear-gradient(
+      to right,
+      transparent 0%,
+      rgb(255 255 255 / 0.8) 50%,
+      transparent 100%
+    );
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .text {
+      animation: none;
+    }
+  }
+}
+
+@keyframes shiny-text {
+  0%,
+  90%,
+  100% {
+    background-position: calc(-100% - var(--shiny-width)) 0;
+  }
+  30%,
+  60% {
+    background-position: calc(100% + var(--shiny-width)) 0;
+  }
+}

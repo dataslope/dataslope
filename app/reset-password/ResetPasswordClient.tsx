@@ -13,10 +13,10 @@ import {
   Spinner,
 } from "../_components/auth/authBlocks";
 import Link from "../_components/Link";
+import styles from "./ResetPasswordClient.module.css";
 
 /** Brand-blue primary button (matches the sign-in card's CTA). */
-const SUBMIT_CLS =
-  "w-full bg-[var(--ds-blue-500)] text-white hover:bg-[var(--ds-blue-550)]";
+const SUBMIT_CLS = styles.submit;
 
 /** Minimum password length, mirrors Better Auth's default (`minPasswordLength`). */
 const MIN_PASSWORD = 8;
@@ -94,7 +94,7 @@ export function ResetPasswordClient() {
 
   if (!ready) {
     return (
-      <p className="text-muted-foreground text-center text-sm">Loading…</p>
+      <p className={styles.loading}>Loading…</p>
     );
   }
 
@@ -149,8 +149,8 @@ export function ResetPasswordClient() {
       description="Choose a new password for your account"
     >
       <form onSubmit={handleSubmit}>
-        <div className="grid gap-6">
-          <div className="grid gap-3">
+        <div className={styles.form}>
+          <div className={styles.field}>
             <Label htmlFor="reset-password">New password</Label>
             <PasswordInput
               id="reset-password"
@@ -164,13 +164,13 @@ export function ResetPasswordClient() {
             />
             <p
               id="reset-password-hint"
-              className={`text-sm ${pwOk ? "text-[var(--ds-green-700,#008b03)]" : "text-muted-foreground"}`}
+              className={`${styles.hint} ${pwOk ? styles.hintMet : styles.hintUnmet}`}
             >
               {pwOk ? "Strong enough, looks good." : "At least 8 characters."}
             </p>
           </div>
 
-          <div className="grid gap-3">
+          <div className={styles.field}>
             <Label htmlFor="reset-confirm">Confirm new password</Label>
             <PasswordInput
               id="reset-confirm"
@@ -185,7 +185,7 @@ export function ResetPasswordClient() {
               aria-describedby={mismatch ? "reset-confirm-error" : undefined}
             />
             {mismatch && (
-              <p id="reset-confirm-error" className="text-destructive text-sm">
+              <p id="reset-confirm-error" className={styles.fieldError}>
                 Passwords don&apos;t match
               </p>
             )}
@@ -194,7 +194,7 @@ export function ResetPasswordClient() {
           {error && (
             <p
               role="alert"
-              className="border-destructive/30 bg-destructive/10 text-destructive rounded-md border px-3 py-2 text-sm"
+              className={styles.error}
             >
               {error}
             </p>
@@ -214,7 +214,7 @@ export function ResetPasswordClient() {
             )}
           </Button>
 
-          <div className="text-center text-sm">
+          <div className={styles.backRow}>
             <Link href="/sign-in" className={AUTH_LINK_CLS}>
               <ArrowLeft size={14} aria-hidden="true" />
               Back to sign in

@@ -4,15 +4,9 @@
    The visual language intentionally mirrors `ChallengeCard.module.css`
    (paper card chrome, blue badge header, slate text, green/red status
    banner) so the two embeddable components feel like one product.
-   Neutral tokens are duplicated locally (the
-   playground bundle doesn't load Tailwind's preflight that defines the
-   `--color-…` vars); brand colors come from the global `--ds-*` ramp
-   (app/brand.css). */
+   Colors come from the global `--ds-*` ramps (app/brand.css). */
 
 .card {
-  /* Local neutral palette (Tailwind), kept in sync with ChallengeCard;
-     brand accent colors are referenced from --ds-* below. */
-
   /* Semantic aliases, these mirror ChallengeCard's --ch-* naming so a
      reader who knows one stylesheet can read the other. */
   --mc-bg: var(--ds-white);

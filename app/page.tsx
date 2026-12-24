@@ -1,6 +1,6 @@
-// Imported here (not app/layout.tsx) so the stylesheet scopes to the home
-// page bundle (see app/tailwind.css).
-import "@/app/tailwind.css";
+// Imported here, not in app/layout.tsx: the lessons and the full-screen
+// playgrounds do without it (see app/reset.css).
+import "@/app/reset.css";
 // Hardening against /learn's global styles leaking in after a client-side
 // back-navigation (see app/home.css).
 import "@/app/home.css";

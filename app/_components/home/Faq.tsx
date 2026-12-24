@@ -2,6 +2,7 @@
 
 import { Accordion } from "@base-ui/react/accordion";
 import { ChevronDown } from "lucide-react";
+import styles from "./Faq.module.css";
 
 const FAQS: { q: string; a: string }[] = [
   {
@@ -38,33 +39,25 @@ export function Faq() {
   return (
     // `id` is the `/#faq` deep-link target; `scroll-mt-20` clears the sticky
     // header so the heading isn't parked underneath it.
-    <section
-      id="faq"
-      className="mx-auto w-full max-w-3xl scroll-mt-20 px-4 sm:px-6"
-    >
-      <h2 className="mb-16 block text-center text-4xl font-semibold tracking-tight text-[var(--ds-gray-900)] sm:text-5xl dark:text-white">
-        Frequently asked questions
-      </h2>
-      <Accordion.Root className="border-t border-[var(--ds-gray-200)] dark:border-white/10">
+    <section id="faq" className={styles.section}>
+      <h2 className={styles.heading}>Frequently asked questions</h2>
+      <Accordion.Root className={styles.list}>
         {FAQS.map((item) => (
-          <Accordion.Item
-            key={item.q}
-            className="border-b border-[var(--ds-gray-200)] dark:border-white/10"
-          >
+          <Accordion.Item key={item.q} className={styles.item}>
             <Accordion.Header>
               {/* Neutral near-black rather than --ds-gray-900 (blue cast),
                   matching the page foreground. */}
-              <Accordion.Trigger className="group flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-left text-[17px] font-medium tracking-tight text-[#121212] outline-none dark:text-white">
+              <Accordion.Trigger className={styles.trigger}>
                 {item.q}
                 <ChevronDown
                   size={18}
-                  className="shrink-0 text-[var(--ds-gray-400)] transition-transform duration-200 group-data-[panel-open]:rotate-180"
+                  className={styles.chevron}
                   aria-hidden="true"
                 />
               </Accordion.Trigger>
             </Accordion.Header>
-            <Accordion.Panel className="h-[var(--accordion-panel-height)] overflow-hidden text-[var(--ds-gray-600)] transition-[height] duration-200 ease-out data-[ending-style]:h-0 data-[starting-style]:h-0 dark:text-[var(--ds-gray-300)]">
-              <p className="pb-4 pr-8 leading-relaxed">{item.a}</p>
+            <Accordion.Panel className={styles.panel}>
+              <p className={styles.answer}>{item.a}</p>
             </Accordion.Panel>
           </Accordion.Item>
         ))}

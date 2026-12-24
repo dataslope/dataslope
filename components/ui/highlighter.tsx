@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef } from "react";
 import type React from "react";
 import { useInView } from "motion/react";
 import { annotate } from "rough-notation";
+import styles from "./highlighter.module.css";
 
 type AnnotationAction =
   | "highlight"
@@ -128,7 +129,7 @@ export function Highlighter({
   // clears its inline transform on settle, snapping the drawing far from the
   // text without the text ever moving (so the geometry watcher can't catch it).
   return (
-    <span className="relative inline-block bg-transparent">
+    <span className={styles.highlighter}>
       <span ref={elementRef}>{children}</span>
     </span>
   );

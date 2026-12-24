@@ -1,6 +1,6 @@
 // The playground index inside the dashboard shell: heading, "Start something
 // new" language grid, and the paginated workspace list.
-import "@/app/tailwind.css";
+import "@/app/reset.css";
 import type { Metadata } from "next";
 import { Rocket } from "lucide-react";
 import Link from "@/app/_components/Link";
@@ -10,6 +10,7 @@ import {
   LANGUAGE_ICON_SIZE_FACTOR,
 } from "@/app/_components/languageIcons";
 import { PlaygroundWorkspaces } from "./PlaygroundWorkspaces";
+import styles from "./page.module.css";
 
 // Named from the registry, like /playground's own description, so neither
 // falls behind when a playground is added.
@@ -34,10 +35,7 @@ function LanguageIcon({ id }: { id: string }) {
   if (!Icon) return null;
   const factor = LANGUAGE_ICON_SIZE_FACTOR[id] ?? 1;
   return (
-    <span
-      className="inline-flex size-[18px] shrink-0 items-center justify-center"
-      aria-hidden="true"
-    >
+    <span className={styles.icon} aria-hidden="true">
       <Icon size={Math.round(18 * factor)} />
     </span>
   );
@@ -47,25 +45,19 @@ export default function DashboardPlaygroundPage() {
   return (
     <div>
       <h1 className="ds-h1">Playground</h1>
-      <p
-        className="mt-2.5 text-[15px] leading-relaxed"
-        style={{ color: "var(--muted)" }}
-      >
+      <p className={styles.lead} style={{ color: "var(--muted)" }}>
         Browser-based playgrounds across data and engineering. Everything runs
         live in your browser, no setup required.
       </p>
 
       {/* Start something new, one link per language playground. */}
-      <h2
-        className="mt-12 flex items-center gap-2.5 text-[17px] font-semibold"
-        style={{ color: "var(--ink)" }}
-      >
+      <h2 className={styles.heading} style={{ color: "var(--ink)" }}>
         <span style={{ color: "var(--green-text)" }}>
           <Rocket size={17} />
         </span>
         Start something new
       </h2>
-      <div className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-7">
+      <div className={styles.grid}>
         {PLAYGROUNDS.map((p) => (
           // Dense index grid, don't viewport-prefetch every link (see the
           // opt-out note in app/_components/Link.tsx).
@@ -73,7 +65,7 @@ export default function DashboardPlaygroundPage() {
             key={p.id}
             href={p.href}
             prefetch={false}
-            className="flex items-center gap-2.5 text-sm font-medium transition-colors hover:!text-[var(--ds-blue-500)]"
+            className={styles.link}
             style={{ color: "var(--ink)" }}
           >
             <LanguageIcon id={p.id} />

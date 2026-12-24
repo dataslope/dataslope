@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import { motion, useInView, useReducedMotion } from "motion/react";
 
 import { cn } from "@/lib/utils";
+import styles from "./animated-beam.module.css";
 
 export interface AnimatedBeamProps {
   className?: string;
@@ -133,10 +134,7 @@ export const AnimatedBeam: React.FC<AnimatedBeamProps> = ({
       width={svgDimensions.width}
       height={svgDimensions.height}
       xmlns="http://www.w3.org/2000/svg"
-      className={cn(
-        "pointer-events-none absolute top-0 left-0 transform-gpu stroke-2",
-        className,
-      )}
+      className={cn(styles.beam, className)}
       viewBox={`0 0 ${svgDimensions.width} ${svgDimensions.height}`}
     >
       <path
@@ -158,7 +156,7 @@ export const AnimatedBeam: React.FC<AnimatedBeamProps> = ({
       {animating && (
         <defs>
           <motion.linearGradient
-            className="transform-gpu"
+            className={styles.gradient}
             id={id}
             gradientUnits={"userSpaceOnUse"}
             initial={{

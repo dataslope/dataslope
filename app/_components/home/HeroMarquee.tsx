@@ -6,6 +6,7 @@ import {
   LANGUAGE_ICONS,
   LANGUAGE_ICON_SIZE_FACTOR,
 } from "../languageIcons";
+import styles from "./HeroMarquee.module.css";
 
 interface HeroItem {
   /** languageIcons id. */
@@ -52,7 +53,7 @@ function MarqueeEmoji({ name }: { name: string }) {
       aria-hidden="true"
       loading="lazy"
       decoding="async"
-      className="mx-3 inline-block h-[1.1em] w-auto shrink-0 align-[-0.15em] sm:mx-4"
+      className={styles.emoji}
     />
   );
 }
@@ -63,7 +64,7 @@ function HeroGlyph({ id, color }: { id: string; color: string }) {
   const factor = LANGUAGE_ICON_SIZE_FACTOR[id] ?? 1;
   return (
     <span
-      className="inline-flex shrink-0 items-center"
+      className={styles.glyph}
       style={{ color, fontSize: `${factor}em` }}
       aria-hidden="true"
     >
@@ -76,12 +77,12 @@ function HeroGlyph({ id, color }: { id: string; color: string }) {
  *  "Learn" recurs as a natural refrain between roster loops. */
 function RosterSegment() {
   return (
-    <span className="mx-6 inline-flex items-center gap-6">
-      <span className="text-[var(--ds-gray-900)] dark:text-white">Learn</span>
+    <span className={styles.segment}>
+      <span className={styles.lead}>Learn</span>
       {HERO_ITEMS.map((item, i) => (
-        <span key={item.name} className="inline-flex items-center gap-3">
+        <span key={item.name} className={styles.rosterItem}>
           <HeroGlyph id={item.id} color={BRAND_CYCLE[i % BRAND_CYCLE.length]} />
-          <span className="text-[var(--ds-gray-900)] dark:text-white">
+          <span className={styles.lead}>
             {item.name}
           </span>
         </span>
@@ -168,12 +169,12 @@ function JsMarquee({
   // pre-shifted one segment left (see `step`) so it never exposes its
   // trailing edge.
   return (
-    <div className={`overflow-hidden ${className}`}>
-      <div ref={trackRef} className="flex w-max">
-        <span ref={segmentRef} className="flex shrink-0">
+    <div className={`${styles.viewport} ${className}`}>
+      <div ref={trackRef} className={styles.track}>
+        <span ref={segmentRef} className={styles.copy}>
           {children}
         </span>
-        <span className="flex shrink-0" aria-hidden="true">
+        <span className={styles.copy} aria-hidden="true">
           {children}
         </span>
       </div>
@@ -186,11 +187,11 @@ export function HeroMarquee() {
   // one stable layer through the BlurFade hand-off, so any stale raster is
   // at worst a correctly-clipped copy of this box.
   return (
-    <div className="relative mx-auto w-full max-w-3xl select-none overflow-hidden py-2 will-change-transform [contain:paint]">
+    <div className={styles.marquee}>
       {/* Line 1: the language roster, scrolling left. */}
       <JsMarquee
         secondsPerLoop={42}
-        className="py-1 text-5xl font-bold tracking-tight sm:text-6xl lg:text-7xl"
+        className={styles.row}
       >
         <RosterSegment />
       </JsMarquee>
@@ -199,9 +200,9 @@ export function HeroMarquee() {
       <JsMarquee
         secondsPerLoop={30}
         reverse
-        className="py-1 text-5xl font-bold tracking-tight sm:text-6xl lg:text-7xl"
+        className={styles.row}
       >
-        <span className="mx-8 inline-flex items-center text-[#CED7DB]">
+        <span className={styles.tagline}>
           Interactive
           <MarqueeEmoji name="interactive" />
           No sign-up
@@ -212,8 +213,8 @@ export function HeroMarquee() {
       </JsMarquee>
 
       {/* Edge fades; keep in sync with HomeClient's bg (white / #121212). */}
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-white to-transparent dark:from-[#121212]" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-white to-transparent dark:from-[#121212]" />
+      <div className={styles.fadeLeft} />
+      <div className={styles.fadeRight} />
     </div>
   );
 }

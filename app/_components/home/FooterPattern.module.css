@@ -1,0 +1,9 @@
+.pattern {
+  pointer-events: none;
+  width: 100%;
+  opacity: 0.6;
+  user-select: none;
+}
+:global(.dark) .pattern {
+  opacity: 0.5;
+}

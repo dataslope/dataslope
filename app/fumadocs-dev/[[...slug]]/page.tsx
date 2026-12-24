@@ -51,8 +51,6 @@ export default async function FumadocsDevPage(props: FumadocsDevPageProps) {
           <MarkdownDescription>{page.data.description}</MarkdownDescription>
         </DocsDescription>
       ) : null}
-      {/* Inline styles on purpose: `docs.css` runs Tailwind with
-          `source(none)`, so utility classes authored here are never generated. */}
       <div
         style={{
           display: "flex",

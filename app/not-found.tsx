@@ -1,6 +1,6 @@
 // Branded site-wide 404 for every unmatched URL and notFound() call that has
 // no closer boundary.
-import "@/app/tailwind.css";
+import "@/app/reset.css";
 import "@/app/home.css";
 import Link from "next/link";
 
@@ -14,12 +14,12 @@ import {
 import imageManifest from "@/lib/generated/images";
 import { HomeNav } from "@/app/_components/home/HomeNav";
 import { HomeFooter } from "@/app/_components/home/HomeFooter";
+import styles from "./not-found.module.css";
 
 const ART_SLUG = "error-404-cutout";
 
 /** The outlined buttons; the primary one (courses) is filled green. */
-const SECONDARY =
-  "inline-flex items-center gap-2 rounded-lg border border-[var(--ds-gray-200)] px-4 py-2 text-sm font-semibold text-[var(--ds-gray-700)] transition-colors hover:bg-[var(--ds-gray-50)] dark:border-white/10 dark:text-[var(--ds-gray-200)] dark:hover:bg-white/5";
+const SECONDARY = styles.secondary;
 
 /** Renders nothing when the slug has no manifest entry, so a tree without the
  *  asset shows the page without art. The cutout carries symmetric transparent
@@ -46,7 +46,7 @@ function NotFoundArt() {
       aria-hidden="true"
       decoding="async"
       fetchPriority="low"
-      className="absolute bottom-0 left-1/2 w-[clamp(8rem,44vw,260px)] -translate-x-1/2 translate-y-[32%] md:left-auto md:right-0 md:w-[300px] md:translate-x-[70%] md:translate-y-[14%]"
+      className={styles.art}
     />
   );
 }
@@ -56,40 +56,35 @@ export default function NotFound() {
     <>
       <div
         style={{ fontFamily: "var(--font-sans, Inter, system-ui, sans-serif)" }}
-        className="ds-home min-h-screen bg-white text-[var(--ds-gray-800)] dark:bg-[#121212] dark:text-[var(--ds-gray-100)]"
+        className={`ds-home ${styles.page}`}
       >
         <HomeNav />
-        <main className="overflow-x-clip">
-          <section className="px-4 pb-20 pt-12 sm:px-6 sm:pt-16">
-            <div className="mx-auto max-w-2xl">
+        <main className={styles.main}>
+          <section className={styles.section}>
+            <div className={styles.inner}>
               {/* The composition switches at `md` (art beside the number vs.
                   on its centre) — a change of arrangement, not size. The
                   overhang is bought back as padding, not margin, which would
                   collapse with the heading's `mt-6`; the inner `w-fit` box
                   shrink-wraps the digits so the art's offsets read against
                   the number, not the column. */}
-              <div className="pb-[clamp(26px,9.2vw,62px)] md:pb-7">
-                <div className="relative w-fit">
-                  <p className="select-none text-[clamp(2.5rem,45vw,260px)] font-black leading-[0.85] tracking-[-0.049em] text-neutral-200 dark:text-neutral-700">
-                    404
-                  </p>
+              <div className={styles.figure}>
+                <div className={styles.figureInner}>
+                  <p className={styles.code}>404</p>
                   <NotFoundArt />
                 </div>
               </div>
-              <h1 className="mt-6 text-3xl font-semibold tracking-tight text-[var(--ds-gray-900)] sm:text-4xl dark:text-white">
+              <h1 className={styles.heading}>
                 No page here.
                 {/* Break on phones so "Just" doesn't orphan the payoff word. */}
-                <br className="sm:hidden" /> Just acorns.
+                <br className={styles.lineBreak} /> Just acorns.
               </h1>
-              <p className="mt-4 text-base leading-relaxed text-[var(--ds-gray-500)] dark:text-[var(--ds-gray-400)]">
+              <p className={styles.detail}>
                 The address may be mistyped, or the page may have moved.
                 Everything on Dataslope can be reached from one of these.
               </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link
-                  href="/courses"
-                  className="inline-flex items-center gap-2 rounded-lg bg-[var(--ds-green-600)] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--ds-green-700)]"
-                >
+              <div className={styles.actions}>
+                <Link href="/courses" className={styles.primary}>
                   {/* The nav's sections, with its labels and icons. Home is
                       the logo above, as on every page. */}
                   <GraduationCap size={16} aria-hidden="true" />

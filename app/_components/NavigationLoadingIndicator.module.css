@@ -3,7 +3,7 @@
    the brand "diamond assemble + quarter-turn" loader while an App Router
    navigation is in flight. Explicit light/dark values (following the site's
    html.dark class) rather than surface tokens, so it renders identically on
-   the Tailwind-based /courses pages and the plain-CSS /playground pages. The
+   the /courses pages and the /playground pages. The
    opaque card + border + drop shadow keep the loader legible over any page
    content scrolling beneath it. */
 
