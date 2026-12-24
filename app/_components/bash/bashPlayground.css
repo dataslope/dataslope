@@ -574,9 +574,9 @@
   }
 }
 
-/* ─── All commands, and About this shell ─── */
-/* Both live in the header's ellipsis menu. The palette opens as a panel
-   under the header's right edge, over the terminals. */
+/* ─── All commands ─── */
+/* Opened from the header's ellipsis menu, as a panel under the header's
+   right edge, over the terminals. */
 .bpg-palette {
   position: absolute;
   right: 10px;
@@ -588,48 +588,6 @@
   background: var(--shell-popup);
   box-shadow: var(--shell-popup-shadow);
   z-index: 21;
-}
-
-/* "About this shell": the confirm dialog's frame with a list in it. */
-.bpg-about {
-  width: min(520px, calc(100vw - 32px));
-}
-
-.bpg-about-label {
-  margin: 4px 0 0;
-  font-family: var(--font-ui);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text);
-}
-
-.bpg-about-list {
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.bpg-about-list code {
-  font-family: var(--font-mono, monospace);
-  font-size: 12px;
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: var(--bg3);
-  color: var(--text);
-}
-
-.bpg-about-notes {
-  margin: 6px 0 0;
-  padding-left: 18px;
-  font-family: var(--font-ui);
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--text);
-}
-
-.bpg-about-notes li + li {
-  margin-top: 4px;
 }
 
 @media (max-width: 860px) {

@@ -32,6 +32,7 @@ import {
   ArrowRight,
   Check,
   ChevronDown,
+  CircleQuestionMark,
   Code2,
   Files,
   GitBranch,
@@ -43,6 +44,7 @@ import {
   Undo2,
   X,
 } from "lucide-react";
+import { openPlaygroundAbout } from "../playgroundAbout";
 import Link from "../Link";
 import { PLAYGROUNDS } from "../playgrounds";
 import { useIsFramed } from "../useIsFramed";
@@ -792,6 +794,17 @@ export default function GitPlayground() {
             <span className="gitx-btn-label">Reset</span>
           </button>
 
+          {!embedded && (
+            <button
+              type="button"
+              className="gitx-btn"
+              onClick={openPlaygroundAbout}
+              title="About this playground"
+              aria-label="About this playground"
+            >
+              <CircleQuestionMark size={15} aria-hidden="true" />
+            </button>
+          )}
           <ThemePillToggle className="gitx-theme" />
         </header>
 

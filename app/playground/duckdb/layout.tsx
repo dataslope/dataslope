@@ -1,11 +1,8 @@
 import type { ReactNode } from "react";
+import { PlaygroundRoute, playgroundMetadata } from "../_components/PlaygroundRoute";
 
-export const metadata = {
-  title: "DuckDB Playground",
-  description:
-    "Browser-based DuckDB playground powered by DuckDB-Wasm, query Parquet, CSV, and JSON entirely in your browser.",
-};
+export const metadata = playgroundMetadata("duckdb");
 
 export default function DuckDbLayout({ children }: { children: ReactNode }) {
-  return children;
+  return <PlaygroundRoute id="duckdb">{children}</PlaygroundRoute>;
 }

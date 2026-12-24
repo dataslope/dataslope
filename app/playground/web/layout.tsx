@@ -1,11 +1,8 @@
 import type { ReactNode } from "react";
+import { PlaygroundRoute, playgroundMetadata } from "../_components/PlaygroundRoute";
 
-export const metadata = {
-  title: "HTML Playground",
-  description:
-    "Build web pages with a live sandboxed preview, HTML, CSS, and JavaScript run natively in your browser.",
-};
+export const metadata = playgroundMetadata("web");
 
 export default function WebLayout({ children }: { children: ReactNode }) {
-  return children;
+  return <PlaygroundRoute id="web">{children}</PlaygroundRoute>;
 }

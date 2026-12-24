@@ -1,11 +1,8 @@
 import type { ReactNode } from "react";
+import { PlaygroundRoute, playgroundMetadata } from "../_components/PlaygroundRoute";
 
-export const metadata = {
-  title: "React Playground",
-  description:
-    "Write React with TypeScript JSX, compiled and bundled entirely in your browser with a live preview.",
-};
+export const metadata = playgroundMetadata("react");
 
 export default function ReactLayout({ children }: { children: ReactNode }) {
-  return children;
+  return <PlaygroundRoute id="react">{children}</PlaygroundRoute>;
 }

@@ -76,8 +76,8 @@ test("Bash: the menu's palette fills the prompt with the caret at the end, and R
   await page.waitForFunction(() => !document.querySelector(".git-terminal-busy"));
 
   await page.getByRole("button", { name: "More" }).click();
-  await page.getByRole("menuitem", { name: /About this shell/ }).click();
-  await expect(page.locator(".bpg-about")).toContainText("no standard input");
+  await page.getByRole("menuitem", { name: /About this playground/ }).click();
+  await expect(page.locator("#playground-about")).toContainText("no standard input");
   await page.getByRole("button", { name: "Close" }).click();
 
   await page.getByRole("button", { name: "Reset" }).click();

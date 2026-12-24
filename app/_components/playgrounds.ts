@@ -42,3 +42,7 @@ export const PLAYGROUNDS: PlaygroundEntry[] = [
 export const PERSISTENT_PLAYGROUNDS: PlaygroundEntry[] = PLAYGROUNDS.filter(
   (p) => !p.ephemeral,
 );
+
+/** Element id of the server-rendered "About this playground" dialog, shared by
+ *  the layout that renders it and the menus that open it. */
+export const PLAYGROUND_ABOUT_ID = "playground-about";

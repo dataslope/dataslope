@@ -38,6 +38,7 @@ import {
   TriangleAlert,
   Upload,
 } from "lucide-react";
+import { useAboutPlaygroundItems } from "../playgroundAbout";
 import React, {
   Fragment,
   useCallback,
@@ -358,6 +359,7 @@ function quoteIdent(name: string): string {
 type ImportFlavor = "csv" | "json" | "parquet";
 
 function PostgresPlaygroundInner() {
+  const aboutItems = useAboutPlaygroundItems();
   useEffect(() => {
     ensurePersistUnloadFlush();
   }, []);
@@ -3448,6 +3450,7 @@ function PostgresPlaygroundInner() {
                       icon: SettingsIcon,
                       onSelect: openSettingsTab,
                     },
+                    ...aboutItems,
                   ],
                 },
               ];

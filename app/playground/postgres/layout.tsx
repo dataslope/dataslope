@@ -1,11 +1,8 @@
 import type { ReactNode } from "react";
+import { PlaygroundRoute, playgroundMetadata } from "../_components/PlaygroundRoute";
 
-export const metadata = {
-  title: "PostgreSQL Playground",
-  description:
-    "Browser-based PostgreSQL playground powered by PGlite, run real Postgres queries against sample databases entirely in your browser.",
-};
+export const metadata = playgroundMetadata("postgres");
 
 export default function PostgresLayout({ children }: { children: ReactNode }) {
-  return children;
+  return <PlaygroundRoute id="postgres">{children}</PlaygroundRoute>;
 }

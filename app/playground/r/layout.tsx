@@ -1,10 +1,8 @@
 import type { ReactNode } from "react";
+import { PlaygroundRoute, playgroundMetadata } from "../_components/PlaygroundRoute";
 
-export const metadata = {
-  title: "R Playground",
-  description: "Run R in the browser via WebR.",
-};
+export const metadata = playgroundMetadata("r");
 
 export default function RLayout({ children }: { children: ReactNode }) {
-  return children;
+  return <PlaygroundRoute id="r">{children}</PlaygroundRoute>;
 }

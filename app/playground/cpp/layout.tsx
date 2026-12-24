@@ -1,10 +1,8 @@
 import type { ReactNode } from "react";
+import { PlaygroundRoute, playgroundMetadata } from "../_components/PlaygroundRoute";
 
-export const metadata = {
-  title: "C++ Playground",
-  description: "Compile and run C++ in the browser via clang (WebAssembly).",
-};
+export const metadata = playgroundMetadata("cpp");
 
 export default function CppLayout({ children }: { children: ReactNode }) {
-  return children;
+  return <PlaygroundRoute id="cpp">{children}</PlaygroundRoute>;
 }

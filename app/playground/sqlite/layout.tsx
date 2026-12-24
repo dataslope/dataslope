@@ -1,10 +1,8 @@
 import type { ReactNode } from "react";
+import { PlaygroundRoute, playgroundMetadata } from "../_components/PlaygroundRoute";
 
-export const metadata = {
-  title: "SQLite Playground",
-  description: "Run SQLite queries against in-browser sample databases via sqlite-wasm.",
-};
+export const metadata = playgroundMetadata("sqlite");
 
 export default function SqliteLayout({ children }: { children: ReactNode }) {
-  return children;
+  return <PlaygroundRoute id="sqlite">{children}</PlaygroundRoute>;
 }

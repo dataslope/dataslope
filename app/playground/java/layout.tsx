@@ -1,10 +1,8 @@
 import type { ReactNode } from "react";
+import { PlaygroundRoute, playgroundMetadata } from "../_components/PlaygroundRoute";
 
-export const metadata = {
-  title: "Java Playground",
-  description: "Compile and run Java in the browser via CheerpJ (OpenJDK).",
-};
+export const metadata = playgroundMetadata("java");
 
 export default function JavaLayout({ children }: { children: ReactNode }) {
-  return children;
+  return <PlaygroundRoute id="java">{children}</PlaygroundRoute>;
 }

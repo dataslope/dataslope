@@ -50,6 +50,7 @@ import {
   TriangleAlert,
   Upload,
 } from "lucide-react";
+import { useAboutPlaygroundItems } from "../playgroundAbout";
 import { SQLITE_WASM_VERSION } from "../runtime/cdn";
 import type { RuntimeInfo } from "../types";
 import {
@@ -315,6 +316,7 @@ const newKeyColumn = () =>
   });
 
 function SqlPlaygroundInner() {
+  const aboutItems = useAboutPlaygroundItems();
   useEffect(() => {
     ensurePersistUnloadFlush();
   }, []);
@@ -2038,6 +2040,7 @@ function SqlPlaygroundInner() {
             icon: SettingsIcon,
             onSelect: openSettingsTab,
           },
+          ...aboutItems,
         ],
       },
     ],
