@@ -57,7 +57,18 @@ export function compilerOptionsFor(
     strict: true,
     skipLibCheck: true,
   };
-  return env === "node" ? { ...base, lib: NODE_LIBS } : base;
+  if (env === "dom") return base;
+  return {
+    ...base,
+    lib: NODE_LIBS,
+    // almostnode gives every file a scope of its own and lets it await at the
+    // top level, with or without an import. Read as a script, such a file was
+    // told its `await` and its `const crypto` were errors, while it ran.
+    moduleDetection: ts.ModuleDetectionKind.Force,
+    // Allows that `await` where CommonJS does not, and still knows
+    // `import fs = require("fs")` and `export =`, which ESNext rejects.
+    module: ts.ModuleKind.Preserve,
+  };
 }
 
 /** Lib files to fetch for an environment, as seeds for their reference
