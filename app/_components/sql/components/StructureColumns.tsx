@@ -197,7 +197,7 @@ function StructureRow({
           )}
           {changed && (
             <span
-              className={`sql-structure-dot${canReorder ? " yields" : ""}`}
+              className={`sql-structure-dot${canReorder ? " beside" : ""}`}
               role="img"
               aria-label={col.originalName === null ? "Added" : "Changed"}
             />

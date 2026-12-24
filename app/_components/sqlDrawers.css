@@ -214,7 +214,7 @@ html[data-playground-theme="dark"] .sql-drawer {
   height: 36px;
   padding: 0 14px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 4px;
   background: transparent;
   color: var(--text);
   font: inherit;
@@ -631,8 +631,9 @@ textarea.sql-drawer-field {
 .sql-structure-row.is-dragging > td {
   background: var(--sd-fill-hover);
 }
+/* What a row lets you do, faint until the row is in use. */
 .sql-structure-quiet {
-  opacity: 0;
+  opacity: 0.5;
 }
 .sql-structure-row:is(:hover, :focus-within, .is-dragging) .sql-structure-quiet,
 .sql-structure-generated:is(:hover, :focus-within) .sql-structure-quiet,
@@ -677,9 +678,9 @@ textarea.sql-drawer-field {
   position: absolute;
   pointer-events: none;
 }
-/* The handle takes the dot's place while the row is in use. */
-.sql-structure-row:is(:hover, :focus-within) .sql-structure-dot.yields {
-  opacity: 0;
+/* Beside the drag handle rather than on top of it. */
+.sql-structure-gutter > .sql-structure-dot.beside {
+  left: -2px;
 }
 .sql-structure-input {
   display: block;
@@ -1312,7 +1313,7 @@ html[data-playground-theme="dark"] .sql-structure-ref-popup {
   }
   .sql-drawer-footer > .sql-drawer-btn {
     height: 44px;
-    border-radius: 10px;
+    border-radius: 6px;
     font-size: 14px;
   }
   /* The X closes it, and the row is needed for the other two. */
@@ -1349,10 +1350,6 @@ html[data-playground-theme="dark"] .sql-structure-ref-popup {
 @media (pointer: coarse) {
   .sql-structure-quiet,
   .playground-type-trigger {
-    opacity: 1;
-  }
-  .sql-structure-row .sql-structure-dot.yields {
-    top: 4px;
     opacity: 1;
   }
   .sql-structure-flag:not(:disabled) > span {
