@@ -967,6 +967,8 @@ function PlaygroundInner({ adapter }: PlaygroundProps) {
   // Monotonic per-run id stamped on every cell a run appends, so the
   // output pane can render one merged frame per run (see outputGroups).
   const runCounter = useRef(0);
+  /** Set by Stop, for a run that has not reached the runtime yet. */
+  const stopRequestedRef = useRef(false);
   const runtimeRef = useRef<LanguageRuntime | null>(null);
 
   // ─── CodeMirror ─────────────────────────────────────────────────────────
@@ -2138,6 +2140,7 @@ function PlaygroundInner({ adapter }: PlaygroundProps) {
       }
       setStatusState("running");
       setEmptyRunFileId(null);
+      stopRequestedRef.current = false;
 
       if (clearBeforeRun) {
         setOutputsForFile(targetFileId, []);
@@ -2299,6 +2302,13 @@ function PlaygroundInner({ adapter }: PlaygroundProps) {
             });
           }
         }
+        // A Stop during staging finds no program to cancel, so the runtime
+        // would take this one as a new run and start it after all.
+        if (stopRequestedRef.current) {
+          const err = new Error("Run stopped.");
+          err.name = "RunCancelledError";
+          throw err;
+        }
         const runOptions: RunOptions = {
           // Mid-run waits (Python's first-run package install) explain
           // themselves in the output panel instead of looking like a hang.
@@ -2376,6 +2386,7 @@ function PlaygroundInner({ adapter }: PlaygroundProps) {
   const stopRun = useCallback(async () => {
     const rt = runtimeRef.current;
     if (!rt?.cancelRun) return;
+    stopRequestedRef.current = true;
     setStopping(true);
     try {
       await rt.cancelRun();

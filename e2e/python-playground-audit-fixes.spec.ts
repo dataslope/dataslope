@@ -38,7 +38,8 @@ async function runProgram(page: Page, code: string): Promise<void> {
   await page.locator(RUN_BUTTON).click();
 }
 
-const outputText = (page: Page) => page.locator(".run-cell-content");
+/** The latest run's output. The panel keeps the runs before it. */
+const outputText = (page: Page) => page.locator(".run-cell-content").last();
 
 test("output streams while the program is still running", async ({ page }) => {
   await openPlayground(page);
@@ -77,6 +78,51 @@ test("a runaway loop can be stopped without reloading", async ({ page }) => {
   await expect(outputText(page)).toContainText("alive after stop", {
     timeout: 120_000,
   });
+});
+
+test("stopping a run keeps everything it had printed", async ({ page }) => {
+  await openPlayground(page);
+  await runProgram(
+    page,
+    ["for i in range(100):", '    print("line", i)', "while True:", "    pass"].join(
+      "\n",
+    ),
+  );
+  // Nothing writes after line 99, so nothing but a clock can send the lines
+  // that were still being held when the loop began.
+  await expect(outputText(page)).toContainText("line 99", { timeout: 60_000 });
+  await page.locator(RUN_BUTTON).click();
+  await expect(outputText(page)).toContainText("Run stopped.", {
+    timeout: 60_000,
+  });
+  await expect(outputText(page)).toContainText("line 99");
+});
+
+test("Stop works while the run is still being set up", async ({ page }) => {
+  await openPlayground(page);
+  await typeProgram(page, 'print("it ran")\nwhile True:\n    pass');
+  await page.waitForTimeout(2_000); // saved, to be there after the reload
+  await page.reload();
+  const runButton = page.locator(RUN_BUTTON);
+  await expect(runButton).toBeEnabled({ timeout: 180_000 });
+  await expect(page.locator(".cm-content").first()).toContainText("it ran");
+  // From inside the page: files are staged for a few hundred ms at most. Run
+  // and Stop are two elements, so the button is looked up each time.
+  await page.evaluate(async (selector) => {
+    const button = () => document.querySelector<HTMLElement>(selector)!;
+    button().click();
+    while (!button().textContent?.includes("Stop")) {
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    }
+    button().click();
+  }, RUN_BUTTON);
+  await expect(outputText(page)).toContainText("Run stopped.", {
+    timeout: 60_000,
+  });
+  // It used to start on the new interpreter once that had booted.
+  await page.waitForTimeout(8_000);
+  await expect(runButton).not.toContainText("Stop");
+  await expect(outputText(page)).not.toContainText("it ran");
 });
 
 test("plt.show() renders every open figure", async ({ page }) => {

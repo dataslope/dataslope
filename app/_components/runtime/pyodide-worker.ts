@@ -9,8 +9,13 @@
 import type { PyodideInterface } from "pyodide";
 import { PYODIDE_INDEX_URL } from "./cdn";
 import { POLARS_IMPORT_PATTERN, POLARS_WASM_SHIM } from "./polarsWasm";
-import { toOutputCells } from "./pythonDisplayOutputs";
 import { annotateRunError, cleanPythonTraceback } from "./pythonErrors";
+import {
+  PYTHON_OUTPUT_SETUP,
+  PythonOutputStream,
+  createStreamSink,
+  pollOnInterruptCheck,
+} from "./pythonOutputStream";
 
 declare const self: DedicatedWorkerGlobalScope;
 
@@ -173,6 +178,8 @@ let initPromise: Promise<void> | null = null;
 let stdlibModuleNames: Set<string> | null = null;
 let packagesReady = false;
 let packagesPromise: Promise<void> | null = null;
+/** Where the run in flight sends its output; null between runs. */
+let activeOutput: PythonOutputStream | null = null;
 
 // Drawer packages that aren't in the Pyodide distribution, so
 // `loadPackagesFromImports()` can't see them; micropip-installed on first
@@ -271,6 +278,11 @@ async function initPyodide(): Promise<void> {
   post({ kind: "loading", message: "Loading Python runtime…", fraction: 0.06 });
   const { loadPyodide } = await loadPyodideModule();
   pyodide = await loadPyodide({ indexURL: PYODIDE_INDEX_URL });
+  // Nothing here interrupts Python (Stop replaces the worker). This is how
+  // text held back for batching still goes out while a program computes.
+  pyodide.setInterruptBuffer(
+    pollOnInterruptCheck(() => activeOutput?.flushIfDue()),
+  );
 
   post({
     kind: "loading",
@@ -282,132 +294,8 @@ async function initPyodide(): Promise<void> {
   // matplotlib-free: this script must run on the bare (phase A) interpreter.
   await pyodide.runPythonAsync(`
 import sys, io, base64, json, ast as _ast, re as _re
-from time import monotonic as _pg_monotonic
 from pyodide.code import find_imports as _pg_find_imports
-
-_display_outputs = []
-
-# ─── Incremental output streaming ─────────────────────────────────────
-# Output used to be posted to the surface in one lump after the run
-# finished, so a long loop showed nothing at all until it ended (and a
-# runaway loop showed nothing, ever). The list above is still the
-# authoritative record; these push each segment to the main thread as it
-# is produced, batched on a timer so a print-heavy loop doesn't turn into
-# a postMessage storm.
-#
-# _pg_stream_sink(seq, kind, content, append) is a JS callback installed
-# per run by runCode(). Text segments are streamed *stripped*: blank lines
-# before the first line of output are skipped (that line keeps its own
-# indentation) and trailing whitespace is held back until more text
-# arrives, so the streamed concatenation equals what trimOutputText()
-# gives the non-streaming path in toOutputCells().
-_pg_stream_sink = None
-# Per-entry progress: for a text entry, the index in its text up to which
-# content has been sent; for a rich entry, True once posted.
-_pg_sent = []
-# First entry that may still change; everything before it is final.
-_pg_stream_from = 0
-_pg_stream_last = 0.0
-_pg_stream_dirty = 0
-_pg_stream_tick = 0
-_PG_STREAM_INTERVAL = 0.06
-_PG_STREAM_CHARS = 8192
-
-def _pg_stream_reset():
-    global _pg_stream_from, _pg_stream_last, _pg_stream_dirty, _pg_stream_tick
-    _pg_sent.clear()
-    _pg_stream_from = 0
-    _pg_stream_last = _pg_monotonic()
-    _pg_stream_dirty = 0
-    _pg_stream_tick = 0
-
-def _pg_stream_flush(force=False):
-    """Hand everything not yet sent to the surface. Cheap to call often:
-    it walks only from the first entry that can still change, and each
-    character is scanned at most once across the whole run."""
-    global _pg_stream_from, _pg_stream_last, _pg_stream_dirty
-    sink = _pg_stream_sink
-    if sink is None:
-        return
-    now = _pg_monotonic()
-    if not force and (now - _pg_stream_last) < _PG_STREAM_INTERVAL:
-        return
-    _pg_stream_last = now
-    _pg_stream_dirty = 0
-    n = len(_display_outputs)
-    i = _pg_stream_from
-    while i < n:
-        entry = _display_outputs[i]
-        while len(_pg_sent) <= i:
-            _pg_sent.append(None)
-        kind = entry.get("type")
-        if kind == "stdout" or kind == "stderr":
-            text = entry["text"]
-            end = len(text)
-            while end > 0 and text[end - 1].isspace():
-                end -= 1
-            prev = _pg_sent[i]
-            if prev is None:
-                start = 0
-                while start < end and text[start].isspace():
-                    start += 1
-                # Back up to the start of that line, so it keeps its indent.
-                start = text.rfind("\\n", 0, start) + 1
-                if start < end:
-                    sink(i, kind, text[start:end], False)
-                    _pg_sent[i] = end
-            elif end > prev:
-                sink(i, kind, text[prev:end], True)
-                _pg_sent[i] = end
-        elif _pg_sent[i] is None:
-            sink(i, kind, json.dumps(entry), False)
-            _pg_sent[i] = True
-        # Only the newest entry can still grow, so skip the rest next time.
-        if i < n - 1:
-            _pg_stream_from = i + 1
-        i += 1
-
-def _pg_emit_text(kind, s):
-    """Append stream text to the ordered output list, merging consecutive
-    writes of the same stream into one segment (print() emits the text and
-    its newline as separate writes)."""
-    global _pg_stream_dirty, _pg_stream_tick
-    if not s:
-        return
-    if _display_outputs and _display_outputs[-1].get("type") == kind:
-        _display_outputs[-1]["text"] += s
-    else:
-        _display_outputs.append({"type": kind, "text": s})
-    # Two triggers, because either alone leaves a hole. The character count
-    # bypasses the timer so a fast loop streams by volume rather than sitting
-    # in the buffer; the tick counter catches a slow loop that never reaches
-    # the threshold, and bounds monotonic() to one call per 64 writes.
-    _pg_stream_dirty += len(s)
-    _pg_stream_tick += 1
-    if _pg_stream_dirty >= _PG_STREAM_CHARS:
-        _pg_stream_flush(True)
-    elif (_pg_stream_tick & 63) == 0:
-        _pg_stream_flush()
-
-def _pg_emit_cell(entry):
-    """Append a rich output cell (table, image, chart) and push it out
-    immediately. These are rare, and worth showing the moment they exist."""
-    _display_outputs.append(entry)
-    _pg_stream_flush(True)
-
-# Tee installed over sys.stdout/sys.stderr while user code runs, so prints
-# land in _display_outputs *in order* with display() tables, figures and
-# charts, print → display(df) → print renders exactly in that sequence,
-# like a notebook.
-class _PgTee(io.TextIOBase):
-    def __init__(self, kind):
-        self._kind = kind
-    def writable(self):
-        return True
-    def write(self, s):
-        _pg_emit_text(self._kind, s)
-        return len(s)
-
+${PYTHON_OUTPUT_SETUP}
 def _ensure_pd_notebook_options(pd):
     """Pin pandas' Jupyter-style display limits once per session.
 
@@ -1077,53 +965,25 @@ async function runCode(
     post({ kind: "run-status", id, message: "Running…", preparing: false });
   }
 
-  await pyodide.runPythonAsync(
-    "_pg_reset_user_globals(); _display_outputs.clear(); _pg_stream_reset()",
-  );
+  await pyodide.runPythonAsync("_pg_reset_user_globals()");
 
   // ─── Live output ────────────────────────────────────────────────────
-  // Cells are posted as Python produces them (see _pg_stream_flush), so a
-  // slow loop shows its progress and a stopped run keeps whatever it had
-  // already printed. `seq` positions each cell in the run's stream; the
-  // JS-level captures below take the first slots.
-  let seq = 0;
-  const postJsCapture = (
-    type: "stdout" | "stderr",
-    text: string,
-  ): void => {
-    if (!text.trim()) return;
-    post({ kind: "output", id, seq: seq++, cell: { type, content: text.trim() } });
+  // Cells are posted as the program produces them, so a slow loop shows its
+  // progress and a stopped run keeps what it had already printed. The
+  // JS-level captures below come first.
+  const output = new PythonOutputStream(({ cell, seq, append }) => {
+    post({ kind: "output", id, seq, append, cell });
+  });
+  const pushJsCaptures = (): void => {
+    if (stdout.trim()) output.push({ type: "stdout", content: stdout.trim() });
+    if (stderr.trim()) output.push({ type: "stderr", content: stderr.trim() });
+    stdout = "";
+    stderr = "";
   };
-  postJsCapture("stdout", stdout);
-  postJsCapture("stderr", stderr);
-  stdout = "";
-  stderr = "";
-  const seqOffset = seq;
+  pushJsCaptures();
 
-  const streamSink = (
-    entryIndex: number,
-    type: string,
-    content: string,
-    append: boolean,
-  ): void => {
-    const cellSeq = seqOffset + entryIndex;
-    if (type === "stdout" || type === "stderr") {
-      post({ kind: "output", id, seq: cellSeq, append, cell: { type, content } });
-      return;
-    }
-    // Rich cells arrive as the JSON of one `_display_outputs` entry, so the
-    // shared converter renders them exactly like the batched path did.
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(content);
-    } catch {
-      return;
-    }
-    for (const cell of toOutputCells([parsed])) {
-      post({ kind: "output", id, seq: cellSeq, cell });
-    }
-  };
-  pyodide.globals.set("_pg_stream_sink", streamSink);
+  activeOutput = output;
+  pyodide.globals.set("_pg_stream_sink", createStreamSink(output));
 
   // Pass the code as a Python string to avoid template-literal escaping.
   pyodide.globals.set("_user_code_str", code);
@@ -1199,34 +1059,21 @@ if _plt is not None:
     _plt.close("all")
 `;
 
-  // Drain whatever Python produced but hasn't streamed yet. Runs in a
-  // finally so pre-exception output still renders, followed by the
-  // traceback, like a notebook.
-  const flushOutputs = () => {
-    if (!pyodide) return;
-    let entryCount = 0;
-    try {
-      pyodide.runPython("_pg_stream_flush(True)");
-      entryCount = pyodide.runPython("len(_display_outputs)") as number;
-    } catch {
-      /* The interpreter is wedged; the run's error is the real story. */
-    }
-    // Anything written outside the per-run tee window (e.g. a late
-    // package-loader note) lands after the program's own output.
-    seq = seqOffset + entryCount;
-    postJsCapture("stdout", stdout);
-    postJsCapture("stderr", stderr);
-    try {
-      pyodide.runPython("_pg_stream_sink = None");
-    } catch {
-      /* Nothing to detach if the interpreter is gone. */
-    }
-  };
-
   try {
     await pyodide.runPythonAsync(wrappedCode);
   } finally {
-    flushOutputs();
+    // Also on failure, so what the program printed before it raised renders
+    // ahead of the traceback, like a notebook.
+    output.end();
+    activeOutput = null;
+    // Anything written outside the per-run tee window (e.g. a late
+    // package-loader note) lands after the program's own output.
+    pushJsCaptures();
+    try {
+      pyodide.runPython("_pg_stream_sink = None");
+    } catch {
+      /* The interpreter is wedged; the run's error is the real story. */
+    }
   }
 }
 

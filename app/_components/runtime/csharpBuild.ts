@@ -94,25 +94,31 @@ export function stripCSharpUsings(source: string): {
   return { usings, body: lines.slice(i).join("\n"), consumedLines: i };
 }
 
-// ─── Instrumentation injected into the compilation unit ────────────────
+// ─── Around the program ────────────────────────────────────────────────
 
 /** Where the injected `FirstChanceException` handler parks the exception it
  *  saw, for `formatUncaught` to read after the run. */
 export const LAST_EXCEPTION_KEY = "__dataslopeCSharpLastException";
 
 /**
- * Statements the playground adds ahead of the reader's own.
+ * Points `Console.In` at a run's input. Run as a script of its own, ahead of
+ * the program, on every run.
  *
- * They sit behind `#line hidden`, so none of them can be named by a
- * diagnostic, and they are emitted only for a program made of top-level
- * statements — an explicit `Main` has no file-scope statement position to
- * put them in.
+ * With no input too: the browser runtime has no console, so left alone
+ * `Console.ReadLine()` throws PlatformNotSupportedException where a console
+ * program with nothing piped in reads null. And whatever reader one run left
+ * behind is still there for the next, `stdin.txt` deleted or not.
+ *
+ * It is not part of the compiled program because there is nowhere in one that
+ * suits every shape: a statement added to a program with an explicit `Main`
+ * is a second entry point, and an added type shows up in the program's own
+ * reflection and in the diagnostics of an unclosed brace.
  */
-function preludeStatements(stdin: string | null): string[] {
-  if (stdin === null) return [];
-  return [
-    `System.Console.SetIn(new System.IO.StringReader(${csharpString(stdin)}));`,
-  ];
+export function stdinScript(stdin: string | null): string {
+  const reader = stdin
+    ? `new System.IO.StringReader(${csharpString(stdin)})`
+    : "System.IO.TextReader.Null";
+  return `System.Console.SetIn(${reader});`;
 }
 
 /**
@@ -147,8 +153,9 @@ export function csharpString(value: string): string {
     .replace(/\t/g, "\\t")
     // Any remaining control character becomes an escape: Roslyn will not
     // take a raw one inside a literal, and stdin is arbitrary user text.
+    // The last three are line breaks to C#, which end the literal.
     .replace(
-      /[\u0000-\u001f]/g,
+      /[\u0000-\u001f\u0085\u2028\u2029]/g,
       (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`,
     );
   return `"${escaped}"`;
@@ -161,11 +168,6 @@ export interface ComposeOptions {
   entryCode: string;
   /** Every other `.cs` file in the workspace, as [filename, text]. */
   files: Array<[string, string]>;
-  /** Contents of `stdin.txt`, or null when the workspace has none. */
-  stdin: string | null;
-  /** Add the prelude. Off for an explicit-`Main` entry, and off for the
-   *  retry that runs after a failure blamed on the prelude itself. */
-  instrument: boolean;
 }
 
 export interface ComposedProgram {
@@ -187,7 +189,7 @@ export interface ComposedProgram {
  * reader had not touched.
  */
 export function composeProgram(options: ComposeOptions): ComposedProgram {
-  const { entryFilename, entryCode, files, stdin, instrument } = options;
+  const { entryFilename, entryCode, files } = options;
 
   const sources = new Map<string, string[]>();
   sources.set(entryFilename, entryCode.split("\n"));
@@ -211,10 +213,6 @@ export function composeProgram(options: ComposeOptions): ComposedProgram {
   }
 
   const lines: string[] = [...new Set(usings)];
-  if (instrument) {
-    lines.push("#line hidden");
-    lines.push(...preludeStatements(stdin));
-  }
   lines.push(`#line ${entry.consumedLines + 1} ${csharpString(entryFilename)}`);
   lines.push(entry.body);
   for (const part of bodies) {
@@ -281,18 +279,6 @@ export function parseDiagnostics(text: string): CSharpDiagnostic[] {
  *  that threw: only Roslyn writes `file(line,col): error CSnnnn:`. */
 export function looksLikeDiagnostics(text: string): boolean {
   return text.split("\n").some((line) => DIAGNOSTIC_RE.test(line));
-}
-
-/** True when every diagnostic names a file the reader has open. A
- *  diagnostic that names none came from the prelude or the host's own
- *  preamble, and blaming the reader for it would be a lie. */
-export function allDiagnosticsMapped(
-  diagnostics: CSharpDiagnostic[],
-  sources: Map<string, string[]>,
-): boolean {
-  return diagnostics.every(
-    (d) => d.filename !== null && sources.has(d.filename),
-  );
 }
 
 /**

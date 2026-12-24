@@ -33,7 +33,7 @@ export type BareOutputCell = Omit<OutputCell, "id" | "elapsed">;
  * output and whitespace after the last are dropped, but the first line keeps
  * its own indentation. A plain `.trim()` took that too, so a right-aligned
  * table printed its first row two spaces left of the rest (`  fable:` over
- * `   opus:`). The worker's streaming path (`_pg_stream_flush`) applies the
+ * `   opus:`). The worker's streaming path (`PythonOutputStream`) applies the
  * same rule as text arrives, so a streamed cell and this one agree.
  */
 export function trimOutputText(text: string): string {

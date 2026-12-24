@@ -19,7 +19,6 @@ import {
 } from "./dotnet";
 import { getClangFormat } from "./clangFormat";
 import {
-  allDiagnosticsMapped,
   composeProgram,
   describeThrown,
   EXIT_OUTPUT_NOTE,
@@ -31,6 +30,7 @@ import {
   parseDiagnostics,
   renderDiagnostics,
   STDIN_FILENAME,
+  stdinScript,
 } from "./csharpBuild";
 
 // C# in the browser via the .NET WebAssembly runtime (Mono) + Roslyn's
@@ -466,7 +466,8 @@ class CSharpRuntime implements LanguageRuntime {
     abort(err);
   }
 
-  /** One `RunScript`, with the Stop hook and the wall-clock cap around it. */
+  /** The program, after the script that sets its input, with the Stop hook
+   *  and the wall-clock cap around both. */
   private async execute(
     source: string,
     emit: EmitOutput,
@@ -502,7 +503,10 @@ class CSharpRuntime implements LanguageRuntime {
       }, RUN_TIMEOUT_MS);
     });
 
-    const running = this.api.runScript(source);
+    const stdin = stdinScript(this.stdin);
+    const running = this.api
+      .runScript(stdin)
+      .then(() => this.api.runScript(source));
     this.inFlight = running;
     // A disowned run must not raise an unhandled rejection later, and the
     // next one must not start until it has actually finished.
@@ -551,39 +555,9 @@ class CSharpRuntime implements LanguageRuntime {
   ): Promise<void> {
     const entryFilename = options?.entryFilename ?? "Program.cs";
     const files: Array<[string, string]> = [...this.stagedFiles];
-    // The prelude is statements, so only a program made of top-level
-    // statements has a place to put it.
-    const instrument = hasCSharpTopLevel(code);
-
-    const compose = (withPrelude: boolean) =>
-      composeProgram({
-        entryFilename,
-        entryCode: code,
-        files,
-        stdin: this.stdin,
-        instrument: withPrelude,
-      });
-
     takeStashedException();
-    let composed = compose(instrument);
-    let attempt = await this.attempt(composed.source, emit, options);
-
-    // A compile error that names none of the reader's files can only have
-    // come from the prelude, so try again without it rather than show a
-    // diagnostic about code they never wrote.
-    if (
-      instrument &&
-      attempt.kind === "result" &&
-      attempt.result.exitCode !== 0 &&
-      looksLikeDiagnostics(attempt.result.stderr) &&
-      !allDiagnosticsMapped(
-        parseDiagnostics(attempt.result.stderr),
-        composed.sources,
-      )
-    ) {
-      composed = compose(false);
-      attempt = await this.attempt(composed.source, emit, options);
-    }
+    const composed = composeProgram({ entryFilename, entryCode: code, files });
+    const attempt = await this.attempt(composed.source, emit, options);
 
     if (attempt.kind === "exit") {
       this.reportExit(attempt.exitCode, emit);
@@ -649,7 +623,7 @@ export const csharpAdapter: LanguageAdapter = {
   coldDownloadMB: 35,
   // Compiles (Roslyn) on every run, so later runs are faster, not instant.
   compiled: true,
-  // `stdin.txt` read by the composed program's Console.ReadLine shim.
+  // `stdin.txt` becomes `Console.In` before the program starts.
   supportsStdin: true,
   // clang-format Microsoft style (see formatCode), keep in sync.
   indentWidth: 4,

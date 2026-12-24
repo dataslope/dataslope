@@ -885,6 +885,9 @@ export default function ChallengeCard({
       // The caller's run sequence; owning the increment there lets it guard
       // its own post-await state updates too.
       mySeq: number,
+      // Called with the cells so far as the program prints. Submit leaves it
+      // out: its stdout carries test sentinels that are filtered at the end.
+      onCells?: (cells: OutputCell[]) => void,
     ): Promise<{ cells: OutputCell[]; elapsedMs: number }> => {
       setOutputs([]);
       setBootCold(!isRuntimeReady(RuntimeScope.Fumadocs, adapter.id));
@@ -1019,6 +1022,7 @@ export default function ChallengeCard({
               elapsed: fmt,
               nextId: () => ++nextOutputId,
             });
+            onCells?.(cells);
           },
           {
             entryFilename: isMultiFile ? resolvedEntryFilename : undefined,
@@ -1081,7 +1085,12 @@ export default function ChallengeCard({
     const entryCode = snapshot.get(resolvedEntryFilename) ?? "";
     const combined = effectiveSourceFor(resolvedEntryFilename, entryCode);
     try {
-      const { cells, elapsedMs } = await execute(combined, snapshot, mySeq);
+      const { cells, elapsedMs } = await execute(
+        combined,
+        snapshot,
+        mySeq,
+        setOutputs,
+      );
       if (runSeqRef.current !== mySeq) return;
       setOutputs(cells);
       setElapsed(formatElapsed(elapsedMs));
@@ -1091,9 +1100,11 @@ export default function ChallengeCard({
     } catch (err) {
       if (runSeqRef.current !== mySeq) return;
       const message = err instanceof Error ? err.message : String(err);
-      setOutputs([
+      // After whatever it printed first, which is often the way to the cause.
+      setOutputs((prev) => [
+        ...prev,
         {
-          id: 1,
+          id: prev.length + 1,
           type: "stderr",
           content: message,
           elapsed: "",
