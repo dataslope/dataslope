@@ -4,6 +4,35 @@ Rules and patterns for AI coding agents working in this repository.
 
 ---
 
+## Always give the user the preview URL
+
+**Whenever you push to a pull request, give the user its preview URL as soon as
+the build has finished**, without being asked. Cloudflare Workers Builds deploys
+every push, usually within four to six minutes, and
+`.github/workflows/cloudflare-build-pr-comments.yml` then comments "Cloudflare
+build succeeded" on the pull request with two links:
+
+- **Pull Request/Branch Preview URL**: the one to give. It stays the same for the
+  branch and always serves its latest successful build.
+- **Commit Preview URL**: that one build, frozen. Give it as well only when the
+  user needs to compare two versions.
+
+```bash
+gh api "repos/dataslope/dataslope/issues/<pr>/comments?per_page=100" \
+  --jq '[.[] | select(.body | contains("Cloudflare build"))] | last | .body'
+```
+
+- **Check that the comment names the commit you just pushed.** Until the new
+  build finishes, the branch URL still serves the previous one.
+- **Copy the URL, never construct it** from the branch name.
+- **Link to the page that changed** when there is one, by adding its path to the
+  URL, and say what to look at.
+- If you report back before the build is done, say the preview is still
+  building, then send the URL when it is ready. If the build failed or was
+  skipped, say that and link its log instead.
+
+---
+
 ## Brand colors
 
 Dataslope's brand color palette. Use the primary colors as the default palette
@@ -376,15 +405,15 @@ to do with repository secrets.
 
 ### Non-negotiables
 
-**GPT Image 2.6 at `quality: "low"` with `background: "transparent"`, for
-every image request.** Site art and video art alike use the newest image model
-OpenAI ships, currently GPT Image 2.6. Either variant is fine,
-`gpt-image-2.6-flare` or `gpt-image-2.6-sunburst`: they cost the same, and
-flare is what every prompt file is set to today. The model is pinned in
-`meta.model` (in `data/illustration-prompts.json` and in each video's
-`illustrations.json`) so a run is reproducible, and
-`generate-illustrations.mjs` checks `/v1/models` before anything is billed and
-warns when a newer `gpt-image-*` release exists. When it does, move every `meta.model` to it in one commit rather than mixing
+**GPT Image 2.6 at `quality: "low"` with `background: "transparent"`, for every
+image request.** Site art and video art alike use the newest image model OpenAI
+ships, currently GPT Image 2.6. Either variant is fine, `gpt-image-2.6-flare`
+or `gpt-image-2.6-sunburst`: they cost the same, and flare is what every prompt
+file is set to today. The model is pinned in `meta.model` (in
+`data/illustration-prompts.json` and in each video's `illustrations.json`) so a
+run is reproducible, and `generate-illustrations.mjs` checks `/v1/models`
+before anything is billed and warns when a newer `gpt-image-*` release exists.
+When it does, move every `meta.model` to it in one commit rather than mixing
 models within a set; the same goes for the two variants, so a set is drawn on
 flare or on sunburst, not both. OpenAI describes flare as the fast one and
 sunburst as the one for detailed compositions and editing. Older models are not
@@ -402,9 +431,9 @@ apart. Measured on `gpt-image-2`: a 1536x1024 image is **158 output tokens at
 same 158 at `low`. **`gpt-image-2.6-flare` bills about four times as much at
 `low`:** 664 tokens at 1536x1024, 824 at 1024x1024 and 429 at 1536x768
 (measured 2026-11-05; sunburst and the Batch API bill the same 664). At the
-Batch rate ($15 / 1M output tokens), 1000 images at 1536x1024 is ~$10 at
-`low`, against ~$20 synchronously ($30 / 1M). `low` is visibly fine for this
-material. Never leave quality at `auto`: it picks its own tier per prompt, costing ~2x
+Batch rate ($15 / 1M output tokens), 1000 images at 1536x1024 is ~$10 at `low`,
+against ~$20 synchronously ($30 / 1M). `low` is visibly fine for this material.
+Never leave quality at `auto`: it picks its own tier per prompt, costing ~2x
 `low` with no control.
 
 **Size `1536x1024`** unless there is a specific reason otherwise. It is also
