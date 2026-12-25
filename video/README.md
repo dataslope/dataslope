@@ -1193,23 +1193,23 @@ Illustrations come from the site's own pipeline
 (`scripts/generate-illustrations.mjs` at the repo root), so they get the same
 house style and checks:
 
-- OpenAI `gpt-image-2.6-flare` (set in each `illustrations.json`)
+- OpenAI `gpt-image-2.6-flare` (set in each `illustrations.json`;
+  `gpt-image-2.6-sunburst` is equally fine for a whole set)
 - `quality: low`
 - transparent background
-- the Batch API when the model is offered there; 2.6 is not, so today the
-  generator runs every request synchronously (about $0.02 per 1536x1024 image)
+- always the Batch API, unless the user says otherwise (about $0.01 per
+  1536x1024 image)
 - an alpha check that rejects an image painted on an opaque background
 
 The art already in `public/images/` was drawn on `gpt-image-2.5-flare` and
 stays as it is; moving the model does not mean regenerating it.
 
-**When a batch stalls, generate directly.** (This applies only to a model
-the Batch API takes.) OpenAI batches usually finish
+**When a batch stalls, generate directly.** OpenAI batches usually finish
 within the hour but have sat at "0 of 2 done" for three to six hours. The
 user has approved this fallback for the video art: if a video's batch is
 still `in_progress` an hour after it was submitted, cancel it and run the
 generator's `sync` command on the same prompt file. That costs about twice
-the batch price, roughly a cent for two images at `quality: low`.
+the batch price, roughly $0.04 for two images at `quality: low`.
 
 ```bash
 node ../scripts/generate-illustrations.mjs sync --prompts src/videos/<video>/illustrations.json --out .generated/<video>
