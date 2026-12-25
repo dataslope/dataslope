@@ -65,11 +65,11 @@ Violating any of these has already been tried and rejected. Don't re-litigate.
 - **The latest OpenAI image model** (`gpt-image-2.6-flare` since 2026-11-05, and
   `gpt-image-2.5-flare` from 2026-10-21 before it, pinned in `meta.model`; the generator
   warns when `/v1/models` lists a newer one), **quality `low`**, **`background:
-  "transparent"`**, **size `1536x1024`**, and **the Batch API whenever the model is
-  offered there**. 2.6 is not (a batch naming it fails validation with
-  `model_not_found`), so the generator runs it with `sync` and `submit` refuses it; see
+  "transparent"`**, **size `1536x1024`**, and **always the Batch API unless the user
+  says otherwise** (`gpt-image-2.6-sunburst` is equally acceptable for a whole set). The
+  Batch API refused 2.6 at launch and takes both variants as of 2026-12-25; see
   "Non-negotiables" in AGENTS.md. At `low` and 1536x1024, 2.6 bills 664 output tokens
-  (824 at 1024x1024) where 2.5 billed 158, at the $30 / 1M synchronous rate, and draws
+  (824 at 1024x1024) where 2.5 billed 158, at the $15 / 1M Batch rate, and draws
   solid pixels at alpha 254, which `alphaStats` counts as solid. Nothing drawn on 2.5 is
   regenerated for the move.
   Low is the default in the script for a reason: image output tokens dominate the bill

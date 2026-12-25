@@ -4,6 +4,35 @@ Rules and patterns for AI coding agents working in this repository.
 
 ---
 
+## Always give the user the preview URL
+
+**Whenever you push to a pull request, give the user its preview URL as soon as
+the build has finished**, without being asked. Cloudflare Workers Builds deploys
+every push, usually within four to six minutes, and
+`.github/workflows/cloudflare-build-pr-comments.yml` then comments "Cloudflare
+build succeeded" on the pull request with two links:
+
+- **Pull Request/Branch Preview URL**: the one to give. It stays the same for the
+  branch and always serves its latest successful build.
+- **Commit Preview URL**: that one build, frozen. Give it as well only when the
+  user needs to compare two versions.
+
+```bash
+gh api "repos/dataslope/dataslope/issues/<pr>/comments?per_page=100" \
+  --jq '[.[] | select(.body | contains("Cloudflare build"))] | last | .body'
+```
+
+- **Check that the comment names the commit you just pushed.** Until the new
+  build finishes, the branch URL still serves the previous one.
+- **Copy the URL, never construct it** from the branch name.
+- **Link to the page that changed** when there is one, by adding its path to the
+  URL, and say what to look at.
+- If you report back before the build is done, say the preview is still
+  building, then send the URL when it is ready. If the build failed or was
+  skipped, say that and link its log instead.
+
+---
+
 ## Brand colors
 
 Dataslope's brand color palette. Use the primary colors as the default palette
@@ -99,15 +128,16 @@ keepers; only the keepers reach git.
    truth: the `/dashboard/admin/illustration-prompts` gallery, the in-lesson
    `<Figure>`, and every script read it). `lesson` must equal the MDX file stem.
 2. **Generate** — `scripts/generate-illustrations.mjs`, the **latest OpenAI
-   image model** (currently `gpt-image-2.6-flare`, see "Non-negotiables"),
+   image model** (GPT Image 2.6, `gpt-image-2.6-flare` or
+   `gpt-image-2.6-sunburst`, see "Non-negotiables"),
    **quality `low`**, **size `1536x1024`**, **`background: transparent`**,
-   via the **Batch API** when the model is offered there (2.6 is not, so
-   today every run is synchronous). The model returns a real alpha channel, so
-   what comes back *is* the cut-out: it is written to the run's `cutout`
-   artifact (`<id>-cutout.png` on disk, `…/v<n>/cutout.png` in R2) and there is
-   no separate removal step to forget. An image that comes back with no
-   transparent pixels at all is reported and not written, because a written one
-   would be promoted as a `-cutout` and serve an opaque rectangle.
+   **always via the Batch API** unless the user says otherwise. The model
+   returns a real alpha channel, so what comes back *is* the cut-out: it is
+   written to the run's `cutout` artifact (`<id>-cutout.png` on disk,
+   `…/v<n>/cutout.png` in R2) and there is no separate removal step to forget.
+   An image that comes back with no transparent pixels at all is reported and
+   not written, because a written one would be promoted as a `-cutout` and
+   serve an opaque rectangle.
 3. **Promote** — `scripts/promote-illustrations.mjs` encodes the chosen
    candidates to WebP straight into `public/images/`, the files the site
    serves, and runs `build-images` to record their dimensions. **An id with a
@@ -375,35 +405,36 @@ to do with repository secrets.
 
 ### Non-negotiables
 
-**GPT Image 2.6 at `quality: "low"` with `background: "transparent"`, for
-every image request.** Site art and video art alike use the newest image model
-OpenAI ships, currently `gpt-image-2.6-flare` (`gpt-image-2.6-sunburst` is the
-same release and price, and is acceptable where a set already uses it). It is
-pinned in `meta.model` (in
+**GPT Image 2.6 at `quality: "low"` with `background: "transparent"`, for every
+image request.** Site art and video art alike use the newest image model OpenAI
+ships, currently GPT Image 2.6. Either variant is fine, `gpt-image-2.6-flare`
+or `gpt-image-2.6-sunburst`: they cost the same, and flare is what every prompt
+file is set to today. The model is pinned in `meta.model` (in
 `data/illustration-prompts.json` and in each video's `illustrations.json`) so a
 run is reproducible, and `generate-illustrations.mjs` checks `/v1/models`
 before anything is billed and warns when a newer `gpt-image-*` release exists.
 When it does, move every `meta.model` to it in one commit rather than mixing
-models within a set. Of a release's variants, take the general-purpose
-generation one: 2.5 shipped as `-flare` (fast generation) and `-sunburst`
-(editing and fine detail) at the same per-token price, and 2.6 kept both
-names. Older models are not a fallback: `gpt-image-2` no longer accepts
-`background: "transparent"` at all (it answers HTTP 400), and the art already
-committed was drawn on 2.5 and earlier and is kept as it is, so moving the
-model does not mean regenerating anything. A subject on a transparent
-background comes back from 2.6 at alpha 254, never 255; `alphaStats` counts
-250 and above as solid, so it needs nothing, but a new check written against
-255 would call every 2.6 subject translucent.
+models within a set; the same goes for the two variants, so a set is drawn on
+flare or on sunburst, not both. OpenAI describes flare as the fast one and
+sunburst as the one for detailed compositions and editing. Older models are not
+a fallback: `gpt-image-2` no longer accepts `background: "transparent"` at all
+(it answers HTTP 400), and the art already committed was drawn on 2.5 and
+earlier and is kept as it is, so moving the model does not mean regenerating
+anything. A subject on a transparent background comes back from 2.6 at alpha
+254, never 255; `alphaStats` counts 250 and above as solid, so it needs
+nothing, but a new check written against 255 would call every 2.6 subject
+translucent.
 
 **Quality `low`.** Image output tokens dominate the bill and the tiers are far
 apart. Measured on `gpt-image-2`: a 1536x1024 image is **158 output tokens at
 `low`** vs 1372 at `medium` and 5488 at `high`; `gpt-image-2.5-flare` bills the
 same 158 at `low`. **`gpt-image-2.6-flare` bills about four times as much at
 `low`:** 664 tokens at 1536x1024, 824 at 1024x1024 and 429 at 1536x768
-(measured 2026-11-05). At the synchronous rate it is held to ($30 / 1M output
-tokens), 1000 images at 1536x1024 is ~$20 at `low`, where 2.5 through Batch
-was ~$2.37. `low` is visibly fine for this material. Never leave quality at
-`auto`: it picks its own tier per prompt, costing ~2x `low` with no control.
+(measured 2026-11-05; sunburst and the Batch API bill the same 664). At the
+Batch rate ($15 / 1M output tokens), 1000 images at 1536x1024 is ~$10 at `low`,
+against ~$20 synchronously ($30 / 1M). `low` is visibly fine for this material.
+Never leave quality at `auto`: it picks its own tier per prompt, costing ~2x
+`low` with no control.
 
 **Size `1536x1024`** unless there is a specific reason otherwise. It is also
 the cheaper option: 664 tokens vs 824 for `1024x1024` at the same quality on
@@ -414,26 +445,27 @@ Art painted into a *square* slot is that specific reason, and uses
 value rather than a flag. Chrome art that only ever renders small should also
 be promoted with `--max-width` — see the runbook's "Site chrome" section.
 
-**Batch API whenever the model is offered there, and 2.6 is not.** A batch
-naming `gpt-image-2.6-flare` or `-sunburst` fails validation with
-`model_not_found` ("not supported by the Batch API"), and the pricing page
-lists no Batch rate for either. `supportsBatch` in the generator knows this:
-`run` (which `npm run illustrations` calls) generates synchronously for a 2.6
-model and says so, `dry-run` prices it at the synchronous rate, and `submit`
-refuses before uploading anything, since a batch is only rejected after its
-file and job exist. When a 2.6 model joins the Batch API, narrow
-`NO_BATCH_MODELS` and batches come back by themselves: half price, and a
-20-image job returned in well under a minute in practice despite the 24h
-window. The generator chunks into `--batch-size` jobs and streams each output
-file. Do not "simplify" that away: images come back as inline base64 (~3.6 MB
-per 1024px PNG), so a 1000-image batch would build a ~3.6 GB string and blow
-V8's ~512 MB string cap.
+**Always the Batch API, unless the user says otherwise.** That covers one image
+as much as a thousand: use `submit` / `status` / `download`, or `run` for a
+small set (which is what `npm run illustrations` calls), and never `sync` on
+your own initiative. Batch is half price, and both 2.6 variants are offered
+there. They were not at launch (a batch naming either failed validation with
+`model_not_found`), so notes from November 2026 that say 2.6 has to run
+synchronously are out of date: on 2026-12-25 both passed validation, and a
+one-image flare batch at `low` with a transparent background came back in two
+minutes. If a batch does fail validation, `run` and `status` print the reason;
+report it rather than switching to `sync`. The generator chunks into
+`--batch-size` jobs and streams each output file. Do not "simplify" that away:
+images come back as inline base64 (~3.6 MB per 1024px PNG), so a 1000-image
+batch would build a ~3.6 GB string and blow V8's ~512 MB string cap.
 
 A batch can also stall: `gpt-image-2.5-flare` jobs sat at 0 done for an
-hour or more before starting. If one is still `in_progress` an hour after it
-was submitted, cancel it (`POST /v1/batches/<id>/cancel`, so it cannot deliver
-and bill later) and run the generator's `sync` command on the same ids. That
-costs about twice the batch price, a cent or two for a handful of images.
+hour or more before starting. A stall is not permission to go synchronous. If
+one is still `in_progress` an hour after it was submitted, say so and ask; on a
+yes, cancel it (`POST /v1/batches/<id>/cancel`, so it cannot deliver and bill
+later) and run the generator's `sync` command on the same ids, at twice the
+batch price. Video art already has that yes: see "Images" in
+`video/README.md`.
 
 ### Style
 

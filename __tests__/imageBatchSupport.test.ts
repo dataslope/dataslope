@@ -1,27 +1,44 @@
-// Pins which image models the generator sends through the Batch API
-// (AGENTS.md, "Illustrations"). A batch naming a model Batch does not take is
-// only refused after its file is uploaded and the job created, so `run` must
-// fall back to `sync`, and `submit` must refuse, before anything is sent.
-// Measured on 2026-11-05: both 2.6 variants answer `model_not_found` from
-// Batch, while 2.5-flare runs there.
+// Pins the settings every illustration run defaults to (AGENTS.md,
+// "Illustrations"): GPT Image 2.6, quality low, transparent background, always
+// through the Batch API. `dry-run` reports what `run` and `submit` would do and
+// makes no API call.
+import { execFileSync } from "node:child_process";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-import { supportsBatch } from "../scripts/generate-illustrations.mjs";
+const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
-describe("supportsBatch", () => {
-  it("keeps GPT Image 2.6 off the Batch API", () => {
-    expect(supportsBatch("gpt-image-2.6-flare")).toBe(false);
-    expect(supportsBatch("gpt-image-2.6-sunburst")).toBe(false);
-    expect(supportsBatch("gpt-image-2.6")).toBe(false);
+/** The dry run's summary: its first two lines, before the prompt text. */
+function drySummary(...args: string[]) {
+  const out = execFileSync(
+    process.execPath,
+    [
+      join(ROOT, "scripts", "generate-illustrations.mjs"),
+      "dry-run",
+      "--only",
+      "python-basics-thumbnail",
+      ...args,
+    ],
+    { cwd: ROOT, encoding: "utf8" },
+  );
+  return out.split("\n").slice(0, 2).join("\n");
+}
+
+describe("illustration run defaults", () => {
+  it("batches GPT Image 2.6 at low quality on a transparent background", () => {
+    const summary = drySummary();
+    expect(summary).toMatch(/model gpt-image-2\.6-(flare|sunburst) /);
+    expect(summary).toContain("quality low");
+    expect(summary).toContain("background transparent");
+    expect(summary).toContain("1 batch job(s)");
   });
 
-  it("still batches the models Batch takes", () => {
-    expect(supportsBatch("gpt-image-2.5-flare")).toBe(true);
-    expect(supportsBatch("gpt-image-2.5-sunburst")).toBe(true);
-    expect(supportsBatch("gpt-image-2")).toBe(true);
-  });
-
-  it("does not match a later release by prefix", () => {
-    expect(supportsBatch("gpt-image-2.60")).toBe(true);
-  });
+  it.each(["gpt-image-2.6-flare", "gpt-image-2.6-sunburst"])(
+    "prices %s at the Batch rate",
+    (model) => {
+      // 664 output tokens at $15 / 1M.
+      expect(drySummary("--model", model)).toContain("~$0.01 projected (batch pricing");
+    },
+  );
 });
